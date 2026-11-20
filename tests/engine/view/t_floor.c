@@ -40,7 +40,9 @@ extern signed char g_view_row_shade[];
 unsigned char *g_view_side_image;
 int g_view_subcell_row, g_view_subcell_col, g_party_facing;
 int *g_sintab_block_a;
-short g_sintab_table_hm[128], g_sintab_table_dl[128];
+#include "state.h"
+T_STATEDEF short g_sintab_table_hm[128];
+T_STATEDEF short g_sintab_table_dl[128];
 
 static int sintab[460];
 static unsigned char quadtex[64 * 64], planetex[2 + 64 * 64];

@@ -4,6 +4,7 @@
 int g_ui_saved_panel_right;
 int g_ui_saved_panel_left;
 /* BSS end */
+#include "c2state.h"
 /* @modular CODE2 */
 #include "codes.h"
 #include "keys.h"
@@ -27,7 +28,7 @@ int g_ui_saved_panel_left;
 extern short g_spell_item_ids[];
 #include <string.h>
 #include <stdio.h>
-#define PARTY_BASE ((struct member_effects_view *)&g_party)
+#define PARTY_BASE ((struct member_effects_view *)&g->party)
 #pragma pack(1)
 struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
@@ -37,12 +38,12 @@ extern void res_string_get(char *, int), hud_msg_post(char *), member_add_streng
 #undef PARTY_BASE
 #pragma pack()
 #include "dice.h"
-#define PARTY_BASE ((char *)&g_party)
+#define PARTY_BASE ((char *)&g->party)
 extern int clock_game_ticks(void), member_base_strength(int); extern void member_add_strength(int, int);
 #undef PARTY_BASE
 #include <stdlib.h>
 #include "world.h"
-#define PARTY_BASE ((struct missile_caster_view *)&g_party)
+#define PARTY_BASE ((struct missile_caster_view *)&g->party)
 union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
 struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
@@ -52,18 +53,18 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
 #undef PARTY_BASE
 extern char *g_missile_unload_error; extern int g_missile_count;
 #include "world.h"
-extern struct monster g_monsters[100];  extern unsigned char *g_monster_types, g_missile_dice[];
+  extern unsigned char *g_monster_types, g_missile_dice[];
 #include "records.h"
-#define PARTY_BASE ((struct party_member *)&g_party)
+#define PARTY_BASE ((struct party_member *)&g->party)
 #undef PARTY_BASE
 #include "world.h"
 struct missile_dice { unsigned char count, sides, add, mult; };
 #include "dice.h"
 #define g_missile_dice ((struct missile_dice *)g_missile_dice)
-#define PARTY_BASE ((char *)&g_party)
+#define PARTY_BASE ((char *)&g->party)
 #undef g_missile_dice
 #undef PARTY_BASE
-#define PARTY_BASE ((struct party_member *)&g_party)
+#define PARTY_BASE ((struct party_member *)&g->party)
 #undef g_missile_dice
 #undef PARTY_BASE
 int abs(int);
@@ -72,16 +73,15 @@ extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), 
 extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
 extern unsigned short g_view_draw_list;
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
-extern struct monster g_monsters[100];
 extern void hud_msg_post(char *), gfx_page_show_back(void);
 extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct mouse_pos_view { short x, y, buttons; };
 #include "chars.h"
 extern int g_party_x, g_party_y;
-#define PARTY_BASE ((struct party_member *)&g_party)
+#define PARTY_BASE ((struct party_member *)&g->party)
 #undef PARTY_BASE
 struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };
 extern struct spell_fx_anim g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int g_res_base_hud, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-#define PARTY_BASE ((struct party_heal_view *)&g_party)
+#define PARTY_BASE ((struct party_heal_view *)&g->party)
 extern void hud_msg_post(char *);
 struct party_heal_view { char name[0x10]; unsigned short status; char pad_12[2]; unsigned char race; char pad_15[7]; short hp, hp_max, level[3]; char pad_26[0x10]; unsigned char con_rolled, con_cur; char pad_38[0xfa]; unsigned int effects; char rest[MEMBER_SIZE - 0x136]; };
 extern char g_text_buf[];
@@ -89,7 +89,7 @@ extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portr
 #undef PARTY_BASE
 extern void hud_msg_post(char *);
 #include "dice.h"
-#define PARTY_BASE ((struct party_member *)&g_party)
+#define PARTY_BASE ((struct party_member *)&g->party)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 extern int clock_game_ticks(void);
 extern unsigned char g_portrait_dirty, g_spellpanel_open; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
@@ -124,13 +124,13 @@ extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3,
 extern int g_party_x, g_party_y;
 #undef snd_sfx_queue
 #include "world.h"
-#define MONSTERS_VIEW ((struct monster_death_view *)g_monsters)
+#define MONSTERS_VIEW ((struct monster_death_view *)g->monsters)
 struct monster_death_view { int row, col; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short unk_14; };
   extern unsigned char *g_monster_types;
 #undef MONSTERS_VIEW
 struct fan_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#define MONSTERS_VIEW ((struct fan_monster_view *)g_monsters)
+#define MONSTERS_VIEW ((struct fan_monster_view *)g->monsters)
 #undef MONSTERS_VIEW
 #include "dice.h"
 #define g_monster_types ((char *)g_monster_types)
@@ -140,8 +140,8 @@ struct fan_monster_view { int row, col; int flags; unsigned short cell, type; sh
 #include <stdlib.h>
 #include "dice.h"
 #include "world.h"
-#define MONSTERS_VIEW ((char *)g_monsters)
-#define PARTY_BASE ((char *)&g_party)
+#define MONSTERS_VIEW ((char *)g->monsters)
+#define PARTY_BASE ((char *)&g->party)
 #define g_monster_types ((char *)g_monster_types)
   extern int g_party_y, g_party_x; extern signed char g_turn_undead_table[];
 #undef MONSTERS_VIEW
@@ -151,14 +151,14 @@ struct fan_monster_view { int row, col; int flags; unsigned short cell, type; sh
 struct turn_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct turn_monster_type_view { char name[0x16]; unsigned short radius; char p18[5]; unsigned char hd; char p1e[0x13]; int f31; char p35[5]; int flags; char p3e[7]; };
 #pragma pack()
-#define MONSTERS_VIEW ((struct turn_monster_view *)g_monsters)
+#define MONSTERS_VIEW ((struct turn_monster_view *)g->monsters)
 #define g_monster_types ((struct turn_monster_type_view *)g_monster_types)
-#define PARTY_BASE ((struct party_member *)&g_party)
+#define PARTY_BASE ((struct party_member *)&g->party)
 #undef MONSTERS_VIEW
 #undef PARTY_BASE
 #undef g_monster_types
 struct mark_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#define MONSTERS_VIEW ((struct mark_monster_view *)g_monsters)
+#define MONSTERS_VIEW ((struct mark_monster_view *)g->monsters)
 #undef MONSTERS_VIEW
 extern void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col);
 extern int g_party_x, g_party_y;
@@ -171,8 +171,8 @@ extern int clock_game_ticks(void);
 #undef MONSTERS_VIEW
 #undef PARTY_BASE
 #undef g_monster_types
-#define PARTY_BASE ((struct party_member *)&g_party)
-#define MONSTERS_VIEW ((struct mark_monster_view *)g_monsters)
+#define PARTY_BASE ((struct party_member *)&g->party)
+#define MONSTERS_VIEW ((struct mark_monster_view *)g->monsters)
 #define MTF(t, o) (*(int *)(g_monster_types + MONSTERS_VIEW[t].type * MONSTER_TYPE_SIZE + (o)))
 #define PF ((unsigned char *)g_click_boxes - 0x72a) /* STANDIN: the portrait flags g_portrait_dirty[] addressed through the neighbouring array g_click_boxes, so that this function takes no address of g_portrait_dirty: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory node */
 /* @fragment CODE2:m186c4:5 */

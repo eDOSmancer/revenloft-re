@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 extern int g_cine_timed_delay;
 #include "c2cine.h"
@@ -358,8 +359,7 @@ int cine_open_file(int scene)
    becomes 11 if no living non-guest member remains.  Opens the scene file, resets the stream and sequence state and
    allocates the chunk buffer.  The scene actually played is stored back in *scene_io. */
 extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
-extern unsigned char g_party[];
-#define g_member0_flags ((char *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 (status word of member 0) */
+#define g_member0_flags ((char *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 (status word of member 0) */
 extern struct cine_sequence g_cine_seq;
 void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, int *out_volume)
 {

@@ -88,13 +88,17 @@ extern int g_party_cell_saved, g_party_prev_col, g_party_prev_row, g_party_last_
 
 #define MW 12
 #define MH 10
+#include "state.h"
 struct level_header g_level_header;
-unsigned short g_level_map[128 * 128];
-unsigned char g_monsters[400 * 22], g_fixtures[8 * 22], g_mtypes[4 * 0x45], g_ftypes[0xb0 * 7];
+T_STATEDEF unsigned short g_level_map[128 * 128];
+T_STATEDEF unsigned char g_monsters[400 * 22];
+unsigned char g_fixtures[8 * 22];
+unsigned char g_mtypes[4 * 0x45], g_ftypes[0xb0 * 7];
 unsigned char *g_monster_types, *g_fixture_types;
 unsigned g_party_x, g_party_y; int g_party_facing, g_level, g_pending_story_event, g_view_spin, g_view_overlay_mode, g_draw_page, g_res_base_view_pics;
 int g_turn_accum, g_move_turn, g_move_strafe, g_move_forward; unsigned char g_opt_step_movement;
-unsigned char g_party[0x920], g_portrait_dirty[4];
+T_STATEDEF unsigned char g_party[0x920];
+unsigned char g_portrait_dirty[4];
 short g_cell_ring1[16];
 char *g_snd_base_world;
 int *g_sintab_block_a_part, *g_sintab_block_a;

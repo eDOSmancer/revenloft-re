@@ -1,4 +1,5 @@
 /* @fragment CODE2:m33df0:1 */
+#include "c2state.h"
 #include "farproc.h"
 #include "c2amap.h"
 #include "c2combat.h"
@@ -37,8 +38,8 @@
 #define g_container_type0_slots_p (((struct container_type *)&g_container_types)->slots)
 #include "world.h"
 #include "chars.h"
-#define g_member0_flags (&g_party[0].status)
-#define g_member1_flags (&g_party[1].status)
+#define g_member0_flags (&g->party[0].status)
+#define g_member1_flags (&g->party[1].status)
 
 extern void cine_play(int);
 
@@ -58,7 +59,7 @@ void story_end_game(void)
    the two front-rank members (0, 1) is still alive; else 1. */
 int party_member_can_act(int member)
 {
-    if (g_level_header.sky_set == SKY_NONE && member >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) return 0;
+    if (g_level_header.sky_set == SKY_NONE && member >= 2 && (g->party[0].status < MEMBER_DEAD || g->party[1].status < MEMBER_DEAD)) return 0;   /* (g->party[0].status, not g_member0_flags[0]: the node count of the original's (&g_party[0].status)[0], so that -oe still expands the function) */
     return 1;
 }
 
@@ -74,7 +75,7 @@ int item_is_weapon(unsigned item)
 /* Does party member `member` have class `cls` (CLASS_*) in any of its three class slots? */
 int member_has_class(int member, int cls)
 {
-    if (g_party[member].cls[0] == cls || g_party[member].cls[1] == cls || g_party[member].cls[2] == cls) return 1;
+    if (g->party[member].cls[0] == cls || g->party[member].cls[1] == cls || g->party[member].cls[2] == cls) return 1;
     return 0;
 }
 
@@ -134,7 +135,7 @@ int item_mage_may_wield(unsigned item)
 #include "world.h"
 
 /* file-local views of the party record and the item table with only the members this function needs */
-#define party_view ((struct member_view *)&g_party)
+#define party_view ((struct member_view *)&g->party)
 
 struct item_grip_bits { unsigned short grip : 2, rest : 14; };
 struct item_view { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip : 2, rest : 14; unsigned char enchantment, unk_38[6], unk_3e[3]; };
@@ -193,10 +194,10 @@ int member_can_use_item(int member, int item, int *kind)
 #undef MEMBER_LEVEL
 #include "chars.h"
 #include "world.h"
-#define member0_status (g_party[0].status)
-#define member1_status (g_party[1].status)
+#define member0_status (g->party[0].status)
+#define member1_status (g->party[1].status)
 
-#define g_member0_inv_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing */
+#define g_member0_inv_hand0 (*(short *)((char *)&g->party + 92)) /* STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing */
 
 /* May party member `member` attack with hand `hand` (0 or 1)?  Yes for a weapon, missile or spell item, and for an
    empty hand (fists) unless the rear-rank rule blocks the member (see party_member_can_act).  Returns 1 / 0. */
@@ -223,7 +224,7 @@ int member_hand_can_attack(int member, int hand)
 #undef member1_status
 
 #include "records.h"
-#define party_rec ((struct party_member *)&g_party)
+#define party_rec ((struct party_member *)&g->party)
 
 /* Which of the member's two hands can attack now?  Returns the flag of hand `hand` (0 main, 1 off hand).
    Rules per hand: the item must be usable by the member's classes (member_can_use_item), the member must not be
@@ -325,7 +326,7 @@ void hud_clear_hand(int who, int hand)
 #undef member_hands
 #include "chars.h"
 extern void gfx_set_draw_page(unsigned char), hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int clock_game_ticks(void);
-#define g_member0_runtime (*(int *)((char *)&g_party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
+#define g_member0_runtime (*(int *)((char *)&g->party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
 
 /* Draws hand button `hand` of party member `member` in state `button_state` (tint, 0 normal, -1 empty) and, when
    `duration` is not 0, makes the hand unusable until `duration` game ticks from now (hand_cooldown). */
@@ -568,8 +569,8 @@ void item_shoot_bow(int member)
 extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *);
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
-#define party_rec ((struct party_member *)&g_party)
- extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; extern struct monster g_monsters[];
+#define party_rec ((struct party_member *)&g->party)
+ extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; 
 
 void item_fire_sling(int member, int sling_item, int slot)
 {
@@ -608,7 +609,7 @@ void item_fire_sling(int member, int sling_item, int slot)
                         if (g_view_draw_list[g_draw_page ^ 1][k].order == depth) break;
                     }
                     entry = &g_view_draw_list[g_draw_page ^ 1][k];
-                    if (entry->kind == 0 && g_monsters[entry->index].type < 0x22) {
+                    if (entry->kind == 0 && g->monsters[entry->index].type < 0x22) {
                         thrown_item_throw(ammo_item, ammo_flag, entry->col, member);
                         break;
                     }
@@ -639,15 +640,15 @@ void item_fire_sling(int member, int sling_item, int slot)
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
 
-#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view of g_monsters + 0xb that only reproduces the original addressing */
-#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view of g_monsters + 0xe that only reproduces the original addressing */
+#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of g_monsters + 0xb that only reproduces the original addressing */
+#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of g_monsters + 0xe that only reproduces the original addressing */
 extern unsigned char g_fixtures[];
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of g_fixtures + 0xe that only reproduces the original addressing */
 #define g_fixture0_cell (*(unsigned short *)((char *)&g_fixtures + 12)) /* STANDIN: view of g_fixtures + 0xc that only reproduces the original addressing */
- extern unsigned short g_level_map; extern unsigned char g_fixtures[];
+  extern unsigned char g_fixtures[];
 #define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
 #define FIXTURE_CELL(i) (*(unsigned short *)((char *)&g_fixture0_cell + (i) * OBJECT_RECORD_SIZE))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
+#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 void story_use_rod_of_rebirth(void)
@@ -682,12 +683,12 @@ void story_use_rod_of_rebirth(void)
    NOTE (original behaviour): quest flag 2 is tested twice and quest flag 3 never, probably a typo for flag 3. */
 #include "world.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
-#define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view of g_monsters + 0xc that only reproduces the original addressing */
- extern unsigned short g_level_map; extern int g_pending_story_event;
+#define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of g_monsters + 0xc that only reproduces the original addressing */
+  extern int g_pending_story_event;
 #define MONSTER_TYPE(off) (*(unsigned short *)((char *)&g_monster0_type + (off)))
 #define MONSTER_CELL(off) (*(unsigned short *)((char *)&g_monster0_cell + (off)))
 #define MONSTER_FLAGS(off) (*(int *)((char *)&g_monster_flags + (off)))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
+#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 void story_use_tome_of_evil(void)
 {
     int mon, mon_off, mon2, mon2_off;
@@ -724,11 +725,11 @@ void story_use_tome_of_evil(void)
    matched, story event 0x15 is queued. */
 #include "world.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
- extern unsigned short g_level_map; extern int g_pending_story_event;
+  extern int g_pending_story_event;
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
+#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 void story_use_special_scroll(int scroll_flag, int member, int hand)
 {
     int k, j, found;
@@ -763,10 +764,9 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
    uses the dust up (clears hand `hand` of `member`). */
 #include "world.h"
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int);
- extern unsigned short g_level_map;
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
+#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 void story_use_golden_dust(int member, int hand)
 {
     int k;
@@ -798,7 +798,7 @@ void story_use_golden_dust(int member, int hand)
 #include <string.h>
 #include <stdio.h>
 #define g_text_buf ((char *)g_text_buf)
-#define party_view ((struct scroll_member_view *)&g_party)
+#define party_view ((struct scroll_member_view *)&g->party)
 #define res_string_get ((void (*)(char *, char *))res_string_get)
 struct scroll_member_view { char name[0x5c]; short hand_item[0xf6]; };
  extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; extern unsigned char g_portrait_dirty[];
@@ -920,7 +920,7 @@ void item_potion_heal(int member, int hand, short amount)
 #include "world.h"
 #include "dice.h"
 #define g_text_buf ((char *)g_text_buf)
-#define party_rec ((struct party_member *)&g_party)
+#define party_rec ((struct party_member *)&g->party)
 #define g_snd_base_world (*(int *)&g_snd_base_world)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
@@ -937,7 +937,6 @@ extern unsigned char g_portrait_dirty[];
 extern signed char g_item_charges[];
 
 
-extern struct monster g_monsters[];
 void item_use_hand(int member, int hand, int target)
 {
     struct item_type *table_copy, *table_base; int wand_off, wand_off2, speed_ticks, staff_off, id, class_or_mon, direction, detect_off, member_off, cured, bow_off, staff_off2, charge_off, strength_ticks; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
@@ -1169,9 +1168,9 @@ void item_use_hand(int member, int hand, int target)
             if (g_item_charges[((struct item_type *)((char *)ITEMS + staff_off))->sub]) { /* STANDIN: uses the named offset above */
                 class_or_mon = spell_pick_monster();
                 if (class_or_mon != -1) {
-                    if (g_monsters[class_or_mon].type != 8) {
-                        g_monsters[class_or_mon].unk_8 |= 8;
-                        g_monsters[class_or_mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
+                    if (g->monsters[class_or_mon].type != 8) {
+                        g->monsters[class_or_mon].unk_8 |= 8;
+                        g->monsters[class_or_mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
                     }
                     staff_off2 = id << 6; staff_off2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                     if (!--g_item_charges[((struct item_type *)((char *)ITEMS + staff_off2))->sub]) hud_clear_hand(member, hand); /* STANDIN: uses the named offset above */

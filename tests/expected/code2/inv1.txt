@@ -1,4 +1,4 @@
-# inv1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver de5d6b9ffb24
+# inv1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 3852e7193a28
 region m1eee0.bss known                      1
 region m1eee0.data known                     1
 item_icon.0.0 item 0 bonus byte 0 word 1
@@ -232,7 +232,7 @@ title_bar.52 length 52
 describe.-2 item -1 ident 1 text="" msg=0 calls=2 crc=fc8c83cc rand next=83
 describe.-1 item -1 ident 1 text="message active" msg=1 calls=15 crc=4a86fe25 rand next=109
 describe.0 item 0 ident 0 text="ITEM 0; <61>22" msg=0 calls=18 crc=1f7e21b2 rand next=162
-describe.1 item 1 ident 1 text="ITEM 1 +2; <61>122; <65> 30" msg=0 calls=29 crc=72707265 rand next=162
+describe.1 item 1 ident 1 text="ITEM 1 +2; <61>70.5; <65> 30" msg=0 calls=29 crc=2c293cd3 rand next=162
 describe.2 item 2 ident 0 text="ITEM 2; <64> -2; <61>12" msg=0 calls=29 crc=1bd56916 rand next=162
 describe.3 item 3 ident 1 text="ITEM 3 +2; <64> -2; <61>24; CHARGES: 3" msg=0 calls=37 crc=5bce1dbc rand next=162
 describe.4 item 4 ident 0 text="ITEM 4; <64> -4; <61>28" msg=0 calls=29 crc=6929416e rand next=162
@@ -422,7 +422,7 @@ describe.127 item 127 ident 1 text="ITEM 127; <62> 5-11/2-9; <61>19.5" msg=0 cal
 describe.128 item 128 ident 0 text="ITEM 128; <62> 3-13/1-5; <61>26" msg=0 calls=33 crc=0245c261 rand next=162
 describe.129 item 129 ident 1 text="ITEM 129 +1; <61>18.5; CHARGES: 12" msg=0 calls=34 crc=57b9f66e rand next=162
 describe.130 item 130 ident 0 text="ITEM 130; <61>25.5" msg=0 calls=22 crc=d9523943 rand next=162
-describe.131 item 131 ident 1 text="ITEM 131; <61>34.5" msg=0 calls=22 crc=f8a51993 rand next=162
+describe.131 item 131 ident 1 text="ITEM 131; <61>2" msg=0 calls=20 crc=10ebc358 rand next=162
 describe.132 item 132 ident 0 text="ITEM 132; <64> -5; <61>3" msg=0 calls=29 crc=9243ff42 rand next=162
 describe.133 item 133 ident 1 text="ITEM 133; <64> -3; <61>24; CHARGES: 12" msg=0 calls=37 crc=4ff8313a rand next=162
 describe.134 item 134 ident 0 text="ITEM 134; <64> 0; <61>19" msg=0 calls=29 crc=607004bc rand next=162

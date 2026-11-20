@@ -1,4 +1,5 @@
 /* @fragment CODE2:m10010:1 */
+#include "c2state.h"
 #include "farproc.h"
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -57,8 +58,7 @@ void script_open_door_fixture(int col, int row)
 
 #include "world.h"
 struct monster_view { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };   /* 22-byte monster record seen from its flag byte (+0x0b) */
-extern unsigned char g_monsters[];
-#define g_monster_flags ((struct monster_view *)((char *)&g_monsters + 11)) /* STANDIN: view of the monster table starting at the flag byte, exists only to reproduce the original code generation */
+#define g_monster_flags ((struct monster_view *)((char *)&g->monsters + 11)) /* STANDIN: view of the monster table starting at the flag byte, exists only to reproduce the original code generation */
 
 extern void dialogue_start_encounter(int); extern void quest_flag_set(int); extern void view_render_frame(void);
 /* Story event "Strahd returns": plays dialogue encounter 0x1c, sets the quest flag, clears the dead bit (flag 2)
@@ -74,10 +74,10 @@ void story_strahd_returns(void)
 }
 
 #include "chars.h"
-#define PARTY_BASE ((char *)&g_party)
+#define PARTY_BASE ((char *)&g->party)
 int strcmp(const char *, const char *);
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
-#define g_member0_flags (g_party[0].status)
+#define g_member0_flags (g->party[0].status)
  extern unsigned char g_portrait_dirty; 
 /* Strahd's possession of a party member.
    Once the possession is over (QUEST_POSSESSION_OVER) nothing happens.  If the quest flag 0x20 is set, the
@@ -130,8 +130,7 @@ void story_possess_member(void)
 #include "chars.h"
 #include "world.h"
 extern int quest_flag_test(int), party_find_npc(char *); extern void quest_flag_set(int);
-extern struct CELL g_level_map[];
-#define g_map_cell_54 (*(unsigned short *)((char *)&g_level_map + 108)) /* STANDIN: view of map cell (column 54, row 0), exists only to reproduce the original code generation */
+#define g_map_cell_54 (*(unsigned short *)((char *)&g->level_map + 108)) /* STANDIN: view of map cell (column 54, row 0), exists only to reproduce the original code generation */
  extern int g_pending_story_event;
 
 /* Story event "Irmgarde breaks the wall": if the wall has not been broken yet and Irmgarde is in the party,
@@ -160,7 +159,7 @@ int story_irmgarde_breaks_wall(void)
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 union POS { int v; struct { unsigned short f; short i; } s; };   /* 16.16 map position: i = cell index, f = fraction (0x8000 = centre of the cell) */
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
-extern unsigned char *g_level_trigger_scripts, g_text_buf[]; extern struct CELL g_level_map[]; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern unsigned char *g_level_trigger_scripts, g_text_buf[];  extern short g_held_item; extern unsigned char g_held_item_flag;
 extern int g_pending_story_event;
 extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);

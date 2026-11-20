@@ -16,7 +16,6 @@ extern int g_frame_strip_left;
 extern int g_frame_strip_right;
 extern int g_msg_expire_tick;
 extern unsigned char g_msg_pending;
-extern char g_msg_text[2048];
 extern unsigned char g_portrait_dirty_2;
 extern unsigned char g_portrait_dirty_3;
 extern int g_speech_voice;

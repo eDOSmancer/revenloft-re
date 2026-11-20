@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 extern struct doll_hotspot *g_doll_hotspots;
 /* @fragment CODE2:m1eee0:2 */
@@ -59,7 +60,7 @@ extern unsigned short g_encumbrance_limits[][5];
    checks. */
 int party_wears_body_armour(int member)
 {
-    int body_item = g_party[member].inv[SLOT_BODY];
+    int body_item = g->party[member].inv[SLOT_BODY];
     if (body_item != -1 && ((unsigned char *)g_item_types)[body_item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_ARMOUR) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the member * MEMBER_SIZE / body_item tie as the original under -oa */
     return 0;
 }
@@ -68,9 +69,9 @@ int party_wears_body_armour(int member)
    that absorb damage before them (the temporary hit points and the extra absorbing pool). */
 int party_effective_hp(int member)
 {
-    int total = g_party[member].hp;
-    total += g_party[member].absorb_extra;
-    total += g_party[member].temp_hp;
+    int total = g->party[member].hp;
+    total += g->party[member].absorb_extra;
+    total += g->party[member].temp_hp;
     return total;
 }
 
@@ -106,7 +107,7 @@ int item_armour_ac_value(int item)
 }
 
 #include "world.h"
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
 #define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -168,17 +169,17 @@ int item_is_key(int item)
 
 /* party_slot_identified: 1 when the item in the given slot of the member is identified (bit slot of the identified
    mask of the record), else 0. */
-unsigned char party_slot_identified(int member, int slot) { return (g_party[member].identified & (1 << slot)) >> slot; }
+unsigned char party_slot_identified(int member, int slot) { return (g->party[member].identified & (1 << slot)) >> slot; }
 
 /* party_set_slot_identified: Set (identified 1) or clear (0) the identified flag of an inventory slot of the member;
    does nothing when the slot is empty. */
-#define g_member0_inv (*(short *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
+#define g_member0_inv (*(short *)((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 */
 
 void party_set_slot_identified(int member, int slot, int identified)
 {
     if (((short *)((char *)&g_member0_inv + member * MEMBER_SIZE))[slot] != -1) {
-        g_party[member].identified &= ~(1 << slot);
-        g_party[member].identified |= identified << slot;
+        g->party[member].identified &= ~(1 << slot);
+        g->party[member].identified |= identified << slot;
     }
 }
 
@@ -209,8 +210,8 @@ int item_is_elven_chain(int item)
 
 int party_wears_ring(int member, int item)
 {
-    if (g_party[member].inv[SLOT_RING0] == item) return 1;
-    if (g_party[member].inv[SLOT_RING1] == item) return 1;
+    if (g->party[member].inv[SLOT_RING0] == item) return 1;
+    if (g->party[member].inv[SLOT_RING1] == item) return 1;
     return 0;
 }
 
@@ -232,7 +233,7 @@ void inventory_draw_item_icon(int x, int y, int sprite, int item)
    and the hot-spot table of the doll. */
 int party_race_is_medium(int member)
 {
-    if (g_party[member].race == RACE_DWARF || g_party[member].race == RACE_GNOME || g_party[member].race == RACE_HALFLING) return 0;
+    if (g->party[member].race == RACE_DWARF || g->party[member].race == RACE_GNOME || g->party[member].race == RACE_HALFLING) return 0;
     return 1;
 }
 
@@ -284,7 +285,7 @@ int item_container_remove(short container, short item)
 /* party_has_item: 1 when the item in the hand, or in any slot (also inside containers) of a member who is not gone,
    is the searched item; used to test for quest items. */
 #include "chars.h"
-#define g_member0_flags (g_party[0].status) /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_member0_flags (g->party[0].status) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 int party_has_item(short item)
 {
@@ -491,8 +492,8 @@ int party_carried_weight(int member)
 
 int party_max_carry(int member)
 {
-    int strength = g_party[member].ability[ABIL_STR][AB_ROLLED];
-    int percentile = g_party[member].ability[ABIL_STR_PCT][AB_ROLLED];
+    int strength = g->party[member].ability[ABIL_STR][AB_ROLLED];
+    int percentile = g->party[member].ability[ABIL_STR_PCT][AB_ROLLED];
     if (percentile >= 1 && percentile <= 0x32) strength += 1;
     if (percentile >= 0x33 && percentile <= 0x4b) strength += 2;
     if (percentile >= 0x4c && percentile <= 0x5a) strength += 3;
@@ -536,7 +537,7 @@ void inventory_draw_ac_badge(int member)
 }
 
 #undef text_draw_centred
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void text_draw_centred(int, int, int, char *, int);
 
@@ -605,7 +606,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 
 #include <stdio.h>
 #include <string.h>
-#define party_bytes ((unsigned char *)&g_party)
+#define party_bytes ((unsigned char *)&g->party)
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
 extern void res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
@@ -762,7 +763,7 @@ void inventory_draw_open_container(int member, int part)
 #undef g_container_types
 #include "world.h"
 #define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 #define res_get ((unsigned char *(*)(int, int))res_get) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 extern void gfx_mirror_sprite(int, unsigned char *);
@@ -923,7 +924,7 @@ void inventory_close_container_anim(int member)
 #undef g_open_container0_st
 #define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
 #include "world.h"
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 
 /* inventory_draw_pack_grid: Draw the pack panel of a member: the first 12 inventory slots as a grid of item icons
    (columns of 4, 0x22 apart along x, 0x12 along y), the spell book (item 0xa6) drawn as the large book picture
@@ -1003,7 +1004,7 @@ int container_accepts_kind(unsigned outer_kind, int inner_kind)
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
 
 /* container_put_item: Put an item (with its identified flag) into the first free slot of the container carried in
    an inventory slot of a member. Returns 1 when done and 0 when a rule forbids it: the container kind takes only
@@ -1055,7 +1056,7 @@ int container_put_item(int member, int slot, int item, int identified)
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
 
 extern void res_string_get(char *, int);
 extern unsigned clock_ticks(void);
@@ -1110,7 +1111,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
 
 #include "world.h"
 #include "records.h"
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
 
 extern struct cursor_state g_cursor;
 
@@ -1296,9 +1297,9 @@ int inventory_click_pack_grid(int member, int x, int y, int mode)
 
 #include "chars.h"
   
-#define GLOVES_ITEM(member)  (g_party[member].inv[SLOT_GLOVES])
+#define GLOVES_ITEM(member)  (g->party[member].inv[SLOT_GLOVES])
 #define STRENGTH_CUR(member)  (*((unsigned char *)&g_member0_str + (member) * MEMBER_SIZE))
-#define STRENGTH_SAVED(member) (g_party[member].item_strength_saved[0])
+#define STRENGTH_SAVED(member) (g->party[member].item_strength_saved[0])
 /* member_add_strength: Add an amount to the current strength of a member (capped at 20) and return the change that
    was applied. With the strength gloves (item 0x54) worn the strength is 20 and fixed: the change goes to the saved
    real strength instead. Used by the strength spell effects and their expiry. */
@@ -1322,16 +1323,16 @@ int member_add_strength(int member, int amount)
   
 int member_base_strength(int member)
 {
-    if (g_party[member].inv[SLOT_GLOVES] == ITEM_STRENGTH_GLOVES)
-        return g_party[member].item_strength_saved[0];
+    if (g->party[member].inv[SLOT_GLOVES] == ITEM_STRENGTH_GLOVES)
+        return g->party[member].item_strength_saved[0];
     return *((unsigned char *)&g_member0_str + member * MEMBER_SIZE);
 }
 
 #include "chars.h"
  
 #define STRENGTH_CUR(member)  (*((unsigned char *)&g_member0_str + (member) * MEMBER_SIZE))
-#define DEXTERITY_CUR(member)  (g_party[member].ability[ABIL_DEX][AB_CUR])
-#define STRENGTH_SAVED(member) (g_party[member].item_strength_saved[0])
+#define DEXTERITY_CUR(member)  (g->party[member].ability[ABIL_DEX][AB_CUR])
+#define STRENGTH_SAVED(member) (g->party[member].item_strength_saved[0])
 /* party_glove_item_effects: Apply the stat effects of a change in the glove slot (inventory slot 20): taking off the
    strength gloves (0x54) restores the saved strength, putting them on saves the strength and sets 20; the
    dexterity gloves (0x53) give +1 dexterity while worn. Called with the item taken out and the item put in. */
@@ -1364,7 +1365,7 @@ struct item_head { char unk_00[0x2f]; unsigned char cls, weight; signed char sub
 struct doll_hotspot { int slot, mask, x0, y0, x1, y1; };
 extern struct doll_hotspot *g_doll_hotspots; extern int g_member_sheet_mode[]; extern short g_held_item;
  
-#define g_member0_class1 (*(signed char (*)[])((char *)&g_party + 22)) /* STANDIN: view, g_party + 0x16 */
+#define g_member0_class1 (*(signed char (*)[])((char *)&g->party + 22)) /* STANDIN: view, g_party + 0x16 */
  
 
 /* inventory_click_doll: Click at (x, y) on the paper doll of a member (`click` holds the button mask). With an
@@ -1429,7 +1430,7 @@ int inventory_click_doll(int member, int x, int y, int click)
 #pragma pack()
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define party_bytes ((unsigned char *)&g_party)
+#define party_bytes ((unsigned char *)&g->party)
 void *memmove(void *, const void *, unsigned);
 struct owned_record { unsigned short unk_lo : 11, owner : 3, unk_hi : 2; char unk_02[0x14]; };
 extern void gfx_page_copy_region(int, int, int, int, int), mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
@@ -1440,8 +1441,7 @@ extern int g_member_sheet_mode[];
 extern short g_mouse_col;
 extern unsigned char g_missiles[];
 #define g_missile0_state ((struct owned_record *)((char *)&g_missiles + 20)) /* STANDIN: view, g_missiles + 0x14 */
-extern unsigned char g_floor_items[];
-#define g_floor_item0_state ((struct owned_record *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
+#define g_floor_item0_state ((struct owned_record *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
 
 /* party_swap_members: Reorder the party: the member whose left strip was clicked is highlighted, then the next click
    selects the other member (by the panel row under the mouse) and the two records swap places completely - the
@@ -1526,7 +1526,7 @@ extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_act
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
  extern struct cursor_state g_cursor;
 /* inventory_show_effects: Show the list of the spell effects active on a member (clicked on the effects icon): an
    icon and the name (string 0x24c + effect bit number) per set bit of the effect mask, up to 14 lines, in an
@@ -1620,7 +1620,7 @@ extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_act
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
  extern struct cursor_state g_cursor;
 /* inventory_show_ailments: Show the ailments of a member (clicked on the ailment icon): an icon and the name (string
    0x28d + k) for each of possessed, held, diseased, poisoned and paralysed (status bits 0x100 .. 0x1000), in an
@@ -1658,7 +1658,7 @@ void inventory_show_ailments(int member)
 
 #undef party_records
 #define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 
 extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
 extern struct doll_hotspot *g_doll_hotspots; extern void *g_desc_bar_save;

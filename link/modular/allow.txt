@@ -130,6 +130,8 @@ mem_alloc                          3.8  mem1           # eviction stages through
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 CODE2:game_init                  3.9z main1             # registers the game's hooks with the engine first (cine_story_register, pointer_register, scene_ops_register)
 CODE1:main                       3.9z chars1            # registers the Esc action with the engine (chargen_register_esc) before the tick hook
+CODE2:party_drop_pack_inline       3.10 drop           # members of one object (g_game) share a symbol for WCC386's alias analysis: a party flag store is scheduled behind the call's stack cleanup
+CODE2:sintab_load                  3.10 sintab         # the same: an increment and a push of the tile table loop swap places
 CODE1:chargen_edit_attributes      3.11 chgen6,sted1   # UI half: cards, cursor, stat panel drawing, waits; the rules are chargen_stat_line_at / chargen_stat_adjust
 CODE2:combat_damage_member         3.11 comb2,cdm1     # UI half: clock read, dispel magic, the Irmgarde lookup, game over; the rules are combat_member_absorb_damage / combat_member_died / combat_party_all_down
 CODE2:hud_clear_hand               3.11 items2,hnd1    # UI half: hand button and page copy; the slot is member_hand_clear

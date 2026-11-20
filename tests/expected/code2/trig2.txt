@@ -1,7 +1,7 @@
-# trig2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 94b8cd75e9e0, CODE.2 045c057df5f0); driver deb78e915165
+# trig2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 9b653e9545d5, CODE.2 3be7c6152e8d); driver deb78e915165
 trig.0 id=-1 state=8f7562a4 log:
 trig.1 id=2 state=dd5dddcf log: find(2,3) find(1,1) find(4,3) qx58 find(2,0)
-trig.2 id=2 state=d24142da log: find(2,2) find(1,2) find(0,2)
+trig.2 id=2 state=e127e5b8 log: find(2,2) find(1,2) find(0,2)
 trig.3 id=1 state=02065989 log: find(0,2) qs255 find(0,1) find(0,1) find(0,2) find(1,0)
 trig.4 id=3 state=ebf188c0 log: find(1,4) qs32 find(2,1) qc58 find(0,0) find(4,4) find(1,0)
 trig.5 id=3 state=f2838fac log: find(4,1) find(4,2) qs255 find(2,0) find(0,3) find(2,4) qs32
@@ -20,13 +20,13 @@ trig.17 id=1 state=f748205c log: find(0,3)
 trig.18 id=3 state=b29fe566 log: find(2,1) find(0,0) find(0,4) find(1,0) find(4,2) qs62
 trig.19 id=1 state=3c0ddb18 log: find(1,4) find(2,3)
 trig.20 id=2 state=d8a7e0c8 log: find(1,2) find(1,0) find(2,1)
-trig.21 id=3 state=e9a5fe61 log: find(2,3) qt61 qt32 qt60 qs60 find(2,2) find(2,3) qx255
+trig.21 id=3 state=4c0875ff log: find(2,3) qt61 qt32 qt60 qs60 find(2,2) find(2,3) qx255
 trig.22 id=1 state=8ee156c8 log: find(4,1) qs60
 trig.23 id=3 state=986cb010 log: find(4,4)
 trig.24 id=3 state=c96bc50d log: find(2,2) find(0,0) find(1,3) find(3,4)
 trig.25 id=0 state=80f3366f log: find(3,0) qt70 npc(IRMGARDE) find(4,2) find(1,2)
 trig.26 id=1 state=04321f5c log: find(3,1) find(0,1) qs58 find(3,2) qc255 find(3,0)
-trig.27 id=2 state=e0a2e21e log: find(4,3) find(3,2)
+trig.27 id=2 state=866facda log: find(4,3) find(3,2)
 trig.28 id=0 state=c30b3b6a log: find(2,0) qc0 find(2,0) find(2,1) find(0,1)
 trig.29 id=3 state=36b9bf4c log: find(3,3) qt70 npc(IRMGARDE) qs70 find(0,3) find(2,4) find(3,3) door(3,3,1,open=1)
 trig.30 id=2 state=a386aeb6 log: find(2,2) door(2,2,5,open=1) find(2,4) find(3,2) qs58 find(1,3) qs58 find(3,1) qs255
@@ -39,5 +39,5 @@ trig.36 id=3 state=64980154 log: find(0,2)
 trig.37 id=-1 state=d559de26 log:
 trig.38 id=0 state=f66cf17b log: find(1,3) find(1,2) find(1,2) find(1,1) find(1,3)
 trig.39 id=3 state=d725168b log: find(4,4) qc0
-trig.crc=bac9f6bb cases=3000
+trig.crc=d86bb652 cases=3000
 PASSED

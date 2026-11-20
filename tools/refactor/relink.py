@@ -69,12 +69,21 @@ def build_program(t, prog, cfg):
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
     cmds += ['set PATH=%sBIN' % ('E:\\' if asm10 else 'C:\\'), 'wasm LAUNCH.ASM > LAUNCHA.LOG', 'wlink format dos com name LAUNCH file LAUNCH > LAUNCHL.LOG', 'set PATH=C:\\BIN']
     replace = {o.upper() + '.OBJ' for item in lst(t, 'replace') + [r for f, r in be] for o, m in testrun.link_objects(item, prog, replacing=True)}
+    states = {}                            # step 3.10: the objects that define state objects -> a generated equivalent with member labels
+    if testrun.CONFIG == 'modular' and testrun.state_objects(prog):
+        for o, f in testrun.phase3_objects(prog):
+            pub = testrun.names(os.path.join(testrun.bdir(prog), 'cc', o.upper() + '.OBJ'))[0] & set(testrun.state_objects(prog))
+            if pub:
+                n = 'STATE%d' % len(states); states[o.upper() + '.OBJ'] = n + '.OBJ'
+                open(os.path.join(d, n + '.ASM'), 'w').write(testrun.state_asm(prog, sorted(pub), bss=True))
+                cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s.ASM > %s.LOG' % (n, n)] + (['set PATH=C:\\BIN'] if asm10 else [])
     lines = []; placed = False; lnk = os.path.join(testrun.bdir(prog), 'link', 'LINK.LNK')
     for l in open(lnk):
         l = l.rstrip('\r\n'); m = re.match(r'file (\S+)$', l)
         if m and m.group(1) in replace:
             if not placed: lines += ['file ' + f for f in fake_objs]; placed = True
             continue
+        if m and m.group(1) in states: lines.append('file ' + states[m.group(1)]); continue   # the same uninitialised object, with labels
         if m: l = 'file F:\\' + m.group(1)
         if l.startswith('option stub='): l = 'option stub=F:\\STUB.EXE'
         lines.append(l.replace('option map', 'option map=RELINK.MAP'))
@@ -129,6 +138,11 @@ def relink_map(d):
     for l in open(os.path.join(d, 'RELINK.MAP'), errors='replace'):
         m = re.match(r'(000[123]):([0-9a-f]{8})[*+]?\s+(\S+)', l)
         if m: out[m.group(3)] = (int(m.group(1)), int(m.group(2), 16))
+    # step 3.10: an original global that is a member of a state object is named by the script as before; it lies at the
+    # object + the member's offset (link/modular/statemap.txt)
+    for p in ('CODE1', 'CODE2'):
+        for old, (obj, off, z) in testrun.state_map('CODE.' + p[-1]).items():
+            if obj in out and old not in out: out[old] = (out[obj][0], out[obj][1] + off)
     return out
 
 def script_text(t, prog, d):
@@ -242,8 +256,9 @@ def layout_free(lines, d):
     the CRC of the game's whole data segment, which holds code and constant pointers and heap addresses, is not
     part of the result (`data crc -`; the party, flag, palette, file and page CRCs stay)"""
     import bisect
-    mp = relink_map(d); objs = {}
-    for n, (o, off) in mp.items(): objs.setdefault(o, []).append((off, n))
+    mp = relink_map(d); objs = {}; so = {x for p in ('CODE.1', 'CODE.2') for x in testrun.state_objects(p)}
+    for n, (o, off) in mp.items():
+        if n not in so: objs.setdefault(o, []).append((off, n))    # a state object is named by its members (step 3.10)
     for o in objs: objs[o].sort()
     keys = {o: [a for a, n in v] for o, v in objs.items()}
     def sym(m):

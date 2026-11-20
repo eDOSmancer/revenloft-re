@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 extern struct SKY **g_sky_sets;
 extern short g_sky_tile_base[10];
@@ -202,9 +203,8 @@ void shade_build_fog(int density)
     }
 }
 
-extern unsigned char g_party[];
-#define g_member0_effects ((unsigned short *)((char *)&g_party + 306)) /* STANDIN: view, g_party + 0x132 */
-#define g_member0_flags ((unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_effects ((unsigned short *)((char *)&g->party + 306)) /* STANDIN: view, g_party + 0x132 */
+#define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 /* Returns 8 if a living party member (status below 0x4000) has effect bit 0x2 or 0x400 set (a light), else 0. */
 int light_party_boost(void)

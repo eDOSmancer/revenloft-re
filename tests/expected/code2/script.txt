@@ -1,4 +1,4 @@
-# script CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b43cfe7a474c
+# script CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e40bc7e66dcc
 stub data present                            1
 door.s0 n=0 cells=36 crc=00000000 twice(1,2)=00000000
 door.s1 n=6 cells=36 crc=3ab95123 twice(1,2)=dfbae433
@@ -219,10 +219,10 @@ trig.index13 find(0,0) sfx(113,255,0,0)
 trig.index26 find(0,0) sfx(126,255,0,0)
 trig.index39 find(0,0) sfx(139,255,0,0)
 trig.random.s0 150 scripts log=fa35f3ac written=dd0f2136 cinematics=11
-trig.random.s1 150 scripts log=960bd8ac written=721ca1af cinematics=12
-trig.random.s2 150 scripts log=610589df written=1886189d cinematics=24
-trig.random.s3 150 scripts log=cddcad40 written=8d8e57f2 cinematics=19
-trig.random.s4 150 scripts log=c2c99eae written=b47dda9d cinematics=17
-trig.random.s5 150 scripts log=24e8d4c8 written=0c990636 cinematics=11
+trig.random.s1 150 scripts log=960bd8ac written=177fbf46 cinematics=12
+trig.random.s2 150 scripts log=610589df written=6b98e464 cinematics=24
+trig.random.s3 150 scripts log=cddcad40 written=fe90ab0b cinematics=19
+trig.random.s4 150 scripts log=c2c99eae written=c7632664 cinematics=17
+trig.random.s5 150 scripts log=24e8d4c8 written=7f87facf cinematics=11
 property failures                            0
 PASSED

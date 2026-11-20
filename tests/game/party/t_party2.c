@@ -22,7 +22,7 @@ extern struct party_member g_party[4];
 extern unsigned char g_portrait_dirty[];
 extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1;
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
-extern unsigned char g_detect_magic_count, g_move_intent_b;        /* first and last data stub (the stubs are one contiguous block) */
+extern unsigned char t_stubdata_lo[], t_stubdata_hi[];             /* all data stubs (were named by the first and last one, g_detect_magic_count and g_move_intent_b: the same bytes; the stub region is described as the reference has it in the modular configuration, step 3.10) */
 
 static unsigned clock_;
 unsigned clock_game_ticks(void) { return clock_; }
@@ -30,7 +30,7 @@ unsigned clock_game_ticks(void) { return clock_; }
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static unsigned long snap(const t_span *ex, int n)
 {
-    return t_crc_except(dlo, dhi, ex, n) ^ t_crc_except(blo, bhi, ex, n) ^ t_crc_except(&g_detect_magic_count, &g_move_intent_b + 2, ex, n);
+    return t_crc_except(dlo, dhi, ex, n) ^ t_crc_except(blo, bhi, ex, n) ^ t_crc_except(t_stubdata_lo, t_stubdata_hi, ex, n);
 }
 
 static const unsigned short flv[] = { 0, 0x80, 0x40, 0x4000, 0x2000, 0x0001, 0x8000, 0x1000, 0x800, 0x400, 0xf240, 0x0200, 0x8240 };

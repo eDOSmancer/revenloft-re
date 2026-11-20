@@ -8,6 +8,7 @@ int g_piece_count;
 unsigned char g_dialogue_script[4096];
 unsigned char g_dialogue_answer_text[1024];
 /* BSS end */
+#include "c2state.h"
 #include "codes.h"
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -117,7 +118,7 @@ extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int
 
 void *memset(void *, int, unsigned);
 #include "chars.h"
-#define g_member0_flags (g_party[0].status)
+#define g_member0_flags (g->party[0].status)
 
 /* dialogue_expand_alternatives: copy the text src to dst (size bytes, cleared first) and resolve the groups [plural|singular]:
    with several living members (not dead, not gone) the first alternative is kept, with exactly one the second. */
@@ -191,7 +192,7 @@ void dialogue_draw_answers(int sel, int all)
 }
 
 #define script_words ((unsigned short *)g_dialogue_script)
-#define party_bytes ((unsigned char *)&g_party)
+#define party_bytes ((unsigned char *)&g->party)
 /* dialogue_select_variant: evaluate a condition list at the program counter against the speaking member
    (g_dialogue_speaker).  The list is made of pairs (condition, text id) and ends with the condition 0x21 and the default
    text id; the first pair whose condition holds gives the result, otherwise the default.  The program counter is left
@@ -327,7 +328,7 @@ extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spe
 
 #include "records.h"
 #define script_words ((unsigned short *)g_dialogue_script)
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
 extern struct party_member g_npc_member_templates[];
 void party_load_npc_template(int who)
 {
@@ -363,7 +364,7 @@ void party_load_npc_template(int who)
 #undef party_records
 /* party_find_npc: index of the party slot holding the NPC companion (MEMBER_GUEST) called `name`, -1 if there is none. */
 #include "records.h"
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
 int strcmp(const char *, const char *);
 
 int party_find_npc(const char *name)
@@ -376,7 +377,7 @@ int party_find_npc(const char *name)
 }
 
 #undef party_records
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 /* npc_leave_farewell: party slot `slot` leaves the party: if it is one of the ten named NPCs, a living one says its
    farewell line (voice and string from g_named_npc_table), the NPC's "in the party" quest flag (4 + n) is cleared, a dead
    one sets its "died" flag (0xf + n), and some NPCs set a further story flag. */
@@ -454,7 +455,7 @@ void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigne
 extern void gfx_page_show_back(void), gfx_page_show(int);
 extern char *g_drop_member_prompt; extern int g_dialogue_member_greyed[], g_dialogue_id, g_draw_page, g_handover_ident_bits;
 #include "records.h"
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 extern struct mouse_state g_mouse; extern short g_handover_items[22];
 #define MEMBER_STATUS(k) (*(unsigned short *)(party_bytes + (k) * MEMBER_SIZE + 0x10))
 int dialogue_choose_member_to_drop(void)
@@ -509,7 +510,7 @@ int dialogue_choose_member_to_drop(void)
    g_handover_ident_bits) to party slot `member`: the first PACK_SLOTS go into free pack slots, or are dropped at the party
    position when the pack is full; the remaining slots (equipment of the replaced member) are always dropped.  Item 0xa6 is not handed over. */
 
-#define g_member0_inv (*(char (*)[])((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
+#define g_member0_inv (*(char (*)[])((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 */
 extern short g_handover_items[22]; extern int g_handover_ident_bits, g_party_x, g_party_y; 
 void party_receive_handed_items(int member)
 {
@@ -646,10 +647,9 @@ void dialogue_remove_answer(void)
    revives (shows again) the monsters of type 0x2a.  The count g_level_header.n_monsters is a member of the level header
    so that it is reloaded for every test, as in the original. */
 #include "world.h"
-#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
-#define g_monster0_hp (*(unsigned short *)((char *)&g_monsters + 18)) /* STANDIN: view, g_monsters + 0x12 */
-extern unsigned char g_monsters[];
-#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
+#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
+#define g_monster0_hp (*(unsigned short *)((char *)&g->monsters + 18)) /* STANDIN: view, g_monsters + 0x12 */
+#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
@@ -933,7 +933,7 @@ int rng_next(void); void *memset(void *, int, unsigned);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
  extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  extern struct cursor_state g_cursor;
 void dialogue_speak_answer(int answer)
 {
@@ -967,7 +967,7 @@ void dialogue_speak_answer(int answer)
 #include "records.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
-#define party_records ((struct party_member *)&g_party)
+#define party_records ((struct party_member *)&g->party)
 extern int g_dialogue_member_greyed[];
 extern unsigned char g_status_tint_0_2[];
 #define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)   /* STANDIN: view of the tint tables as an array of 256-byte colour remaps */
@@ -1172,7 +1172,6 @@ extern int g_pending_story_event;
 
 #define g_dialogue_timer_m1 ((struct dialogue_timer_view *)((char *)&g_dialogue_timers - 12)) /* STANDIN: view, g_dialogue_timers - 12 (element -1 of the table: the code indexes from 1) */
 
-extern struct level_cell g_level_map[];
 
 void dialogue_start_encounter(int encounter)
 {
@@ -1213,7 +1212,7 @@ void dialogue_start_encounter(int encounter)
     gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (encounter == 0x1f && quest_flag_test(0x3f)) g_level_map[g_level_header.width * 0x71 + 0x49].wall = 0;
+    if (encounter == 0x1f && quest_flag_test(0x3f)) (*(struct level_cell (*)[])&g->level_map)[g_level_header.width * 0x71 + 0x49].wall = 0;
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
         g_party_col = 0x3c;
         g_party_row = 4;

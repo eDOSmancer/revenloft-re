@@ -1,8 +1,7 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 #include "records.h"
-extern int g_quest_flags[8];
-extern struct party_member g_party[4];
 #include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -32,19 +31,17 @@ extern struct party_member g_party[4];
    quest_flag_test (with or without a named result), and each set as SETF or quest_flag_set; the choice per site
    is a STANDIN that only reproduces the original code generation (see the STANDIN comments there). */
 #include <stdlib.h>
-extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 
 extern int party_has_item(int), party_find_npc(char *);
 /* Sets quest flag i (bit i of the 256-bit set). */
-void quest_flag_set(int i) { g_quest_flags[i / 32] |= 1 << (i % 32); }
+void quest_flag_set(int i) { g->quest_flags[i / 32] |= 1 << (i % 32); }
 
 /* quest_flag_clear, quest_flag_test: bit clear / test in g_quest_flags */
-extern int g_quest_flags[8];
 /* Clears quest flag i. */
-void quest_flag_clear(int i) { g_quest_flags[i / 32] &= ~(1 << (i % 32)); }
+void quest_flag_clear(int i) { g->quest_flags[i / 32] &= ~(1 << (i % 32)); }
 
-#define g_quest_flags ((unsigned *)g_quest_flags)
+#define g_quest_flags ((unsigned *)g->quest_flags)
 /* quest_flag_set, quest_flag_toggle: bit set / toggle in g_quest_flags */
 
 
@@ -52,33 +49,31 @@ void quest_flag_clear(int i) { g_quest_flags[i / 32] &= ~(1 << (i % 32)); }
 void quest_flag_toggle(int i) { g_quest_flags[i / 32] ^= 1 << (i % 32); }
 
 #undef g_quest_flags
-extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 
 extern int party_has_item(int), party_find_npc(char *);
 
 /* Returns 1 if quest flag i is set, else 0. */
-int quest_flag_test(int i) { return (g_quest_flags[i / 32] & (1 << (i % 32))) >> (i % 32); }
+int quest_flag_test(int i) { return (g->quest_flags[i / 32] & (1 << (i % 32))) >> (i % 32); }
 /* @modular CODE2 */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 int rng_next(void);
 int rng_next(void);
 #include "chars.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 void hud_party_say(int member, int string_no);
 #undef M000718e0_iO
 #include "chars.h"
 int rng_next(void);
 int party_random_able_member(void);
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g->party)
 int party_find_by_condition(int condition);
 /* @fragment CODE2:m2c0c0:9 */
 
 #undef M000718e0_iO
  
-extern int g_quest_flags[8];
 /* Unless one-shot flag f+0x80 is set: says the first of up to four (condition, string) lines whose condition
    is met (33 = any member), then sets the flag. */
 void story_party_remark(int once_flag, int cond1, int line1, int cond2, int line2, int cond3, int line3, int cond4, int line4)
@@ -105,17 +100,16 @@ void story_party_remark(int once_flag, int cond1, int line1, int cond2, int line
             }
         }
     }
-    if (once_flag != -1) g_quest_flags[once_flag / 32] |= 1 << once_flag % 32;
+    if (once_flag != -1) g->quest_flags[once_flag / 32] |= 1 << once_flag % 32;
 }
 
-extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 
 extern int party_has_item(int), party_find_npc(char *);
 
 
-#define FLAG(n) ((g_quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
-#define SETF(n) (g_quest_flags[(n) / 32] |= 1 << (n) % 32)
+#define FLAG(n) ((g->quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
+#define SETF(n) (g->quest_flags[(n) / 32] |= 1 << (n) % 32)
 #define RND(n) ((unsigned)(rng_next() * (n)) >> 15)
 /* Handles the pending story event id (g_pending_story_event): a big switch that makes the party comment on the place,
    sets quest flags and triggers visions. */

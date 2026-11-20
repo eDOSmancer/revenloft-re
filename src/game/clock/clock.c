@@ -1,8 +1,7 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 #include "records.h"
-extern struct party_member g_party[4];
-extern char g_msg_text[2048];
 #include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -26,34 +25,34 @@ extern char g_msg_text[2048];
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_ticks(void);
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; extern char g_msg_text[2048];
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
+extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 #undef pf_ticks
 #include "chars.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #undef M000718e0_iO
 #include "chars.h"
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g->party)
 #undef M000718e0_iO
 #include "chars.h"
   extern unsigned char g_portrait_dirty[];
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&g_party)
+#define M000718e0_iO ((struct CHR *)&g->party)
 #define pf_ticks ((int (*)(void))pf_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 void party_poison_disease_tick(int tick);
 /* @fragment CODE2:m2c0c0:13 */
 
@@ -66,10 +65,10 @@ void clock_set(int ticks) { g_game_clock = ticks; g_clock_hour_mark = ticks; }
 
 struct ST { unsigned char f : 8; };
 extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
-#define g_member0_priest_slot (*(struct ST *)((char *)&g_party + 193)) /* STANDIN: view, g_party + 0xc1 */
-#define g_member0_hp (*(short *)((char *)&g_party + 28)) /* STANDIN: view, g_party + 0x1c */
-#define g_member0_maxhp (*(short *)((char *)&g_party + 30)) /* STANDIN: view, g_party + 0x1e */
-#define g_member0_race (*(unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
+#define g_member0_priest_slot (*(struct ST *)((char *)&g->party + 193)) /* STANDIN: view, g_party + 0xc1 */
+#define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
+#define g_member0_maxhp (*(short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
+#define g_member0_race (*(unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
 extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
 #define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
 #define HP(o) (*(short *)((char *)&g_member0_hp + (o)))

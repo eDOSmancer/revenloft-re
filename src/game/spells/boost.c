@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* The effects of the spells that buff the party or a member (docs/REFACTOR.md 6.4 step 3.11): what spell_party_buff,
    spell_invisibility, spell_strength_boost and spell_dexterity_boost (cast.c) do to the party once their sound, panel
    redraw and animation are over.  Made in
@@ -6,7 +7,7 @@
 #include "records.h"
 #include "codes.h"
 #include "c2rules.h"
-extern struct party_member g_party[4]; extern unsigned char g_portrait_dirty[];
+ extern unsigned char g_portrait_dirty[];
 extern int party_class_level(int, int), clock_game_ticks(void), member_add_strength(int, int);
 #define EFFECT_STRENGTH  0x1000     /* effect bit 12 */
 #define EFFECT_DEXTERITY 0x2000     /* effect bit 13 */
@@ -16,7 +17,7 @@ extern int party_class_level(int, int), clock_game_ticks(void), member_add_stren
    added through member_add_strength, whose result is kept to be taken back when the effect ends. */
 void spell_strength_boost_apply(int member)
 {
-    struct party_member *p = &g_party[member];
+    struct party_member *p = &g->party[member];
     int duration, bonus;
     p->effects |= EFFECT_STRENGTH;
     duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
@@ -31,7 +32,7 @@ void spell_strength_boost_apply(int member)
    for the others; the bonus is added to the current dexterity and kept. */
 void spell_dexterity_boost_apply(int member)
 {
-    struct party_member *p = &g_party[member];
+    struct party_member *p = &g->party[member];
     int duration, bonus;
     p->effects |= EFFECT_DEXTERITY;
     duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
@@ -49,11 +50,11 @@ void spell_party_buff_apply(int caster)
 {
     int member, duration;
     for (member = 0; member < 4; member++) {
-        if (g_party[member].status & MEMBER_GONE) continue;
+        if (g->party[member].status & MEMBER_GONE) continue;
         g_portrait_dirty[member] = 1;
-        g_party[member].effects |= 0x200000;
+        g->party[member].effects |= 0x200000;
         duration = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
-        g_party[member].effect_timer[21] = clock_game_ticks() + duration;
+        g->party[member].effect_timer[21] = clock_game_ticks() + duration;
     }
 }
 
@@ -63,8 +64,8 @@ void spell_invisibility_apply(int caster)
 {
     int member;
     for (member = 0; member < 4; member++) {
-        if (g_party[member].status & MEMBER_GONE) continue;
+        if (g->party[member].status & MEMBER_GONE) continue;
         g_portrait_dirty[member] = 1;
-        g_party[caster].effects |= EFFECT_INVISIBLE;
+        g->party[caster].effects |= EFFECT_INVISIBLE;
     }
 }

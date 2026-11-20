@@ -26,7 +26,9 @@ extern void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 
 extern struct party_member g_party[4];
 extern int g_res_base_hud, g_palette_set, g_draw_page, g_party_facing, g_party_x, g_party_y, g_snd_base_world;
-extern unsigned char g_status_tint_0_2[768], g_status_tint_3[256], g_portrait_dirty[8], g_spellpanel_open[2];
+extern unsigned char g_status_tint_0_2[768], g_status_tint_3[256], g_portrait_dirty[8];
+unsigned char g_spellpanel_open[2];   /* the two panels' flags, indexed by panel: defined here with their full size (as a data stub the flag is
+   one byte, and the second panel's lands in whatever stub follows it - step 3.10) */
 extern int g_spellpanel_member[2], g_spellpanel_count[2], g_spellpanel_busy_until[2];
 extern char g_text_buf[200];
 extern unsigned short g_level_map[128 * 128];

@@ -9,7 +9,9 @@
 #include "t.h"
 /* the objects the damage code indexes by member or panel are defined here with their full sizes (as data stubs each
    would be a single element followed by an unrelated stub) */
-unsigned char g_party[0x920], g_portrait_dirty[4], g_spellpanel_open[2];
+#include "state.h"
+T_STATEDEF unsigned char g_party[0x920];
+unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
 int g_spellpanel_member[2], g_pending_story_event;
 
 char cdm_log[300];

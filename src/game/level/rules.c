@@ -1,7 +1,7 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 #include "records.h"
-extern struct party_member g_party[4];
 #include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -25,7 +25,7 @@ extern struct party_member g_party[4];
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
@@ -33,23 +33,23 @@ extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, in
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 #include "chars.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 #undef M000718e0_iO
 #include "chars.h"
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g->party)
 #undef M000718e0_iO
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
 extern unsigned clock_game_ticks(void);
 #include <string.h>
-#define M000718e0_iO ((struct CHR *)&g_party)
+#define M000718e0_iO ((struct CHR *)&g->party)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
 #undef M000718e0_iO
-#define g_member0_hp (*(short *)((char *)&g_party + 28)) /* STANDIN: view, g_party + 0x1c */
-#define g_member0_maxhp (*(short *)((char *)&g_party + 30)) /* STANDIN: view, g_party + 0x1e */
+#define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
+#define g_member0_maxhp (*(short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
 #define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
 #define HP(o) (*(short *)((char *)&g_member0_hp + (o)))
 #define MAXHP(o) (*(short *)((char *)&g_member0_maxhp + (o)))
@@ -123,7 +123,7 @@ unsigned short level_cell_object_facing(int pos)
 /* @modular CODE2 */
 extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
 #include "world.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))

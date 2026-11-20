@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 #include "c2amap.h"
 #include "c2eng.h"
@@ -22,23 +23,21 @@
 #endif
 #include "world.h"
 extern char g_level_work_path[];
-extern unsigned short g_level_map[];
-extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
+extern char g_fixtures[2], *g_level_trigger_scripts;
 extern char g_level_work_path[];
-extern unsigned short g_level_map[];
-extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
+extern char g_fixtures[2], *g_level_trigger_scripts;
  extern int g_level;
 #include "world.h"
-#define monster_table ((struct monster_view *)g_monsters)
+#define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
 #undef monster_table
 #include <string.h>
 #include "world.h"
 #define g_level_trigger_scripts (*(unsigned char **)&g_level_trigger_scripts)
-#define monster_table ((struct level_entity *)g_monsters)
-#define floor_item_table ((struct level_entity *)g_floor_items)
-#define level_map_words ((short *)g_level_map)
+#define monster_table ((struct level_entity *)(*(char (*)[])&g->monsters))
+#define floor_item_table ((struct level_entity *)(*(char (*)[])&g->floor_items))
+#define level_map_words ((short *)g->level_map)
 #define g_monster_types (*(char **)&g_monster_types)
 #define fixture_table ((struct level_entity *)g_fixtures)
 #pragma pack(1)

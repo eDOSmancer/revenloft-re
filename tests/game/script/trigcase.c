@@ -11,7 +11,9 @@
    trig2.
    The callees of the rule part are fakes defined here and log into trig_log (the quest flags, the cell object lookup,
    the door toggle, the NPC lookup); the state they and the module change is CRC'd by trig_state_crc. */
-extern unsigned char g_fixtures[450 * 0x16], g_monsters[100 * 0x16], g_portrait_dirty[4];
+extern unsigned char g_fixtures[450 * 0x16], g_monsters[100 * 0x16];
+unsigned char g_portrait_dirty[4];   /* the four portrait flags, written as (&g_portrait_dirty)[member]: defined here with their full size (as a data
+   stub the flag is one byte, and the writes for members 1..3 land in whatever stub follows it - step 3.10) */
 extern unsigned short g_level_map[128 * 128];
 extern struct party_member g_party[4];
 extern unsigned char *g_level_trigger_scripts;
@@ -77,6 +79,9 @@ int trig_case(void)
     for (i = 0; i < 12; i++) { g_monsters[i * 0x16 + 11] = (unsigned char)t_rand(); *(unsigned short *)(g_monsters + i * 0x16 + 14) = (unsigned short)(t_rand_n(3) ? 8 : t_rand_n(20)); }
     memset(g_party, 0, sizeof g_party); memset(g_portrait_dirty, 0, 4);
     for (i = 0; i < 4; i++) { strcpy(g_party[i].name, names[t_rand_n(6)]); g_party[i].status = sts[t_rand_n(11)]; }
+    for (i = 0; i < 4 && (g_party[i].status & 0xe080); i++) ;
+    if (i == 4) g_party[0].status = 0;      /* (no member story_possess_member could take: it would mark "member 4", the bytes behind
+                                               the party records - B202; what lies there depends on the link, step 3.10) */
     for (k = 0; k < NPOOL; k++) {
         trig_pool[k].kind = (unsigned char)(t_rand_n(3) ? (t_rand_n(2) ? 1 : 6) : t_rand_n(8));
         trig_pool[k].bits = (unsigned char)t_rand(); trig_pool[k].c2 = (unsigned char)t_rand(); trig_pool[k].p3 = trig_pool[k].p4 = trig_pool[k].p5 = 0;

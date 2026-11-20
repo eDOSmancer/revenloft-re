@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* The member target of the spells cast on a party member (docs/REFACTOR.md 6.4 step 3.11): which portrait a click
    hits, whether the member may receive the spell, and the effect it gets.  spell_cast_on_member (cast.c) keeps the
    prompt, the party panels, the mouse wait, the sound, the animation and the cures (spell_apply_cure).  Made in phase
@@ -7,7 +8,6 @@
 #include "codes.h"
 #include "spells.h"
 #include "c2rules.h"
-extern struct party_member g_party[4];
 extern short g_click_boxes[][4];
 extern int clock_game_ticks(void), dice_roll(int, int, int, int), party_class_level(int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
@@ -26,7 +26,7 @@ int spell_member_at_click(int click_x, int click_y)
    Neutralize / Slow Poison: a poisoned one; Cure Disease: a diseased one; everything else: a living one. */
 int spell_member_targetable(int spell_or_effect, int target)
 {
-    unsigned short st = g_party[target].status;
+    unsigned short st = g->party[target].status;
     if (spell_or_effect == SPELL_RAISE_DEAD) return !(st & MEMBER_GONE);
     if (spell_or_effect == SPELL_REMOVE_PARALYSIS) return (st & MEMBER_PARALYSED) != 0;
     if (spell_or_effect == SPELL_NEUTRALIZE_POISON || spell_or_effect == SPELL_SLOW_POISON) return (st & MEMBER_POISONED) != 0;
@@ -39,7 +39,7 @@ int spell_member_targetable(int spell_or_effect, int target)
    2) to +0x1f2, effect bit 11 1d8 to the second absorption pool. */
 void spell_member_effect_apply(int effect_mask, int spell_or_effect, int duration, int caster, int tick_unit, int target)
 {
-    struct party_member *p = &g_party[target];
+    struct party_member *p = &g->party[target];
     p->effects |= effect_mask;
     if (duration) p->effect_timer[spell_or_effect] = clock_game_ticks() + duration * tick_unit;
     if (effect_mask == EFFECT_STONESKIN) p->unk_1f2 += dice_roll(1, 4, 0, party_class_level(CLASS_MAGE, caster) / 2);
@@ -51,6 +51,6 @@ void spell_member_effect_apply(int effect_mask, int spell_or_effect, int duratio
 void spell_member_cast_end(int spell_or_effect, int target)
 {
     if (spell_or_effect != 0) return;
-    g_party[target].effect_timer[0] = 0;
-    g_party[target].armour_absorb = party_class_level(CLASS_MAGE, target) + 8;
+    g->party[target].effect_timer[0] = 0;
+    g->party[target].armour_absorb = party_class_level(CLASS_MAGE, target) + 8;
 }

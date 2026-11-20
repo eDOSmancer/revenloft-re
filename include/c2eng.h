@@ -120,7 +120,6 @@ extern int g_ui_font_index;
 extern int g_ui_saved_panel_left;
 extern int g_ui_saved_panel_right;
 extern void*g_ui_saved_strips[10];
-extern struct view_column g_view_columns[256];
 extern unsigned char g_view_fog_limit;
 extern int g_view_overlay_mode;
 extern unsigned char g_view_scratch_c6f4[60];

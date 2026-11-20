@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 extern unsigned char g_spell_list_tail[6095];
 extern char g_spell_list[33];
@@ -37,8 +38,8 @@ extern char g_spell_list[33];
 int party_class_level(int class_id, int member)
 {
     if (CH_CLASS_S(member) == class_id) return CH_LVLIDX(member);
-    if (g_party[member].cls[1] == class_id) return g_party[member].level[1];
-    if (g_party[member].cls[2] == class_id) return g_party[member].level[2];
+    if (g->party[member].cls[1] == class_id) return g->party[member].level[1];
+    if (g->party[member].cls[2] == class_id) return g->party[member].level[2];
     return 1;
 }
 
@@ -69,9 +70,9 @@ void missile_step(struct missile_view *missile, int hits_party)
 
 #include "chars.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, void *);
-#define g_member0_flags (g_party[0].status)
+#define g_member0_flags (g->party[0].status)
  extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
-#define CASTER_BITS(member) (g_party[member].caster)
+#define CASTER_BITS(member) (g->party[member].caster)
 /* Draw the caster class icon of party member `member` on the status bar, recoloured with row `tint_row` of the
    status tint table (the highlight for the member whose spell panel is open, the status colour otherwise).
    Nothing for members who are gone and for members without spells. Icons: 0 mage, 1 priest, 2 mage and priest,
@@ -95,8 +96,8 @@ void hud_draw_caster_icon(int member, int tint_row)
 extern void text_set_colour(unsigned char *), text_draw_at(int, int, char *, int);
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
-#define g_member0_spell_level ((unsigned char *)((char *)&g_party + 303)) /* STANDIN: view, g_party + 0x12f */
-#define g_member0_spell_top ((unsigned char *)((char *)&g_party + 304)) /* STANDIN: view, g_party + 0x130 */
+#define g_member0_spell_level ((unsigned char *)((char *)&g->party + 303)) /* STANDIN: view, g_party + 0x12f */
+#define g_member0_spell_top ((unsigned char *)((char *)&g->party + 304)) /* STANDIN: view, g_party + 0x130 */
 extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095], g_spellpanel_open[]; extern char g_spell_list[33];
 /* Draw spell panel `panel` (0: members 0 and 1, left; 1: members 2 and 3, right): the caster icons of the two
    members of the pair (the panel's member highlighted), the panel picture with the level tab marker, and up to
@@ -138,12 +139,12 @@ void spellpanel_draw(int panel, int copy_to_screen)
 
 extern void res_string_get(char *, int);
 extern int g_spellpanel_count[];
-#define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
+#define g_member0_race ((unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
 
-#define g_member0_mage_spells ((struct spell_cell *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
-#define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
+#define g_member0_mage_spells ((struct spell_cell *)((char *)&g->party + 106)) /* STANDIN: view, g_party + 0x6a */
+#define g_member0_priest_spells ((struct spell_cell *)((char *)&g->party + 186)) /* STANDIN: view, g_party + 0xba */
 
-#define g_member0_armour ((short *)((char *)&g_party + 96)) /* STANDIN: view, g_party + 0x60 */
+#define g_member0_armour ((short *)((char *)&g->party + 96)) /* STANDIN: view, g_party + 0x60 */
 
 /* One line of a spell panel list (same layout as struct spellpanel_line). */
 struct spell_line_view { char name[0x1e]; unsigned char level, slot, member, kind; };
@@ -213,7 +214,7 @@ void spellpanel_toggle(int member)
 #include <string.h>
 #include <stdio.h>
 #include "records.h"
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
@@ -328,7 +329,6 @@ extern void move_step_vector(int *, int *, int, int), missile_launch(int, int, i
 
 /* Wall bits of a map cell. */
 struct cell_wall_view { unsigned short wall : 6, rest : 10; };
-extern struct cell_wall_view g_level_map[];
 extern unsigned char g_portrait_dirty[];
 /* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
    cannot be stood on: (from a world step only) the item hurts the party unless it is a returning weapon; if it is
@@ -359,7 +359,7 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
                     item->busy = 0;
                 }
             }
-            if (g_level_map[(unsigned short)item->cell].wall) {
+            if ((*(struct cell_wall_view (*)[])&g->level_map)[(unsigned short)item->cell].wall) {
                 item->row -= d_row;
                 row_offset = ((short *)item)[1] * g_level_header.width;
                 item->col -= d_col;
@@ -409,14 +409,12 @@ extern int thrown_item_step(struct thrown_view *item, int from_world_step); /* m
 #define CURRENT_STRENGTH ((unsigned char *)&g_member0_str)
 void *memmove(void *, const void *, unsigned);
 extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
-extern struct floor_item_view g_floor_items[];
-#define g_floor_item1 ((char *)((char *)&g_floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
+#define g_floor_item1 ((char *)((char *)&g->floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
     extern int g_snd_base_world;
 struct floor_item_state { unsigned short lo : 3, face : 3, mid : 3, flying : 1, identified : 1, owner : 3, state : 2; };
 /* Floor item record as seen by the throwing code: 16.16 row and column, direction, map cell, item id, depth, range in
    steps, state bits. */
 struct floor_item_view { int row, col, dir; short cell, item, z, range; struct floor_item_state state; };
-extern struct floor_item_view g_floor_items[];
 /* Throw `item` (identified flag `identified`) from the 16.16 position (row, col) in direction `angle` (degrees)
    by party member `thrower` (-1: nobody): appends a flying floor item to the list (dropping the oldest when the list
    is full), gives it a range (30 minus the item weight rounded down to tens, halved, scaled by the thrower's
@@ -426,10 +424,10 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
 {
     struct floor_item_view *entry;
     if (g_level_header.n_floor_items == FLOOR_ITEM_MAX) {
-        memmove(g_floor_items, g_floor_item1, 0x19b2);
+        memmove((*(struct floor_item_view (*)[])&g->floor_items), g_floor_item1, 0x19b2);
         g_level_header.n_floor_items = 299;
     }
-    entry = (struct floor_item_view *)(g_level_header.n_floor_items * OBJECT_RECORD_SIZE + (int)g_floor_items);
+    entry = (struct floor_item_view *)(g_level_header.n_floor_items * OBJECT_RECORD_SIZE + (int)(*(struct floor_item_view (*)[])&g->floor_items));
     entry->row = row;
     entry->col = col;
     entry->cell = (short)(((short *)&row)[1] * g_level_header.width) + ((short *)&col)[1];

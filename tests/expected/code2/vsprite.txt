@@ -1,4 +1,4 @@
-# vsprite CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ff0d4ec7d11b
+# vsprite CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 2eb0301089a0
 size.0 changed=0 crc=00000000 first=-1 last=-1 - masks=0/00000000:
 size.7 changed=0 crc=00000000 first=-1 last=-1 - masks=0/00000000:
 size.8 changed=0 crc=00000000 first=-1 last=-1 res_get(100,3) masks=0/00000000:
@@ -98,9 +98,9 @@ edge.c-5 changed=1019 crc=9d6c864a first=20160 last=33920 res_get(100,3) masks=1
 edge.c0 changed=1568 crc=9062f012 first=20160 last=33922 res_get(100,3) masks=17/511ba502:3448334818124812
 edge.c1 changed=1723 crc=b2c20a6a first=20160 last=33922 res_get(100,3) masks=16/fd632f0b:1168816683348344
 edge.c4 changed=2101 crc=debcd3a3 first=20161 last=34000 res_get(100,3) masks=22/c4fd92f8:8843334483348181
-edge.c290 changed=703 crc=1bbef27d first=20234 last=33994 res_get(100,3) masks=7/bb58b8c2:2443348
-edge.c299 changed=436 crc=87fbda39 first=20234 last=34074 res_get(100,3) masks=6/9131fe5b:442118
-edge.c305 changed=786 crc=8bbd526e first=20234 last=33834 res_get(100,3) masks=8/79f2f51e:cc211422
+edge.c290 changed=2716 crc=ce8727a8 first=20229 last=34071 res_get(100,3) masks=28/68b83e0e:221cc28181422814
+edge.c299 changed=1581 crc=10d1f4f0 first=20231 last=34074 res_get(100,3) masks=18/99194a50:4428181433844388
+edge.c305 changed=883 crc=6b8f119b first=20233 last=33834 res_get(100,3) masks=9/e671fc06:cc211c221
 edge.width120 changed=2714 crc=1d0b0ae1 first=20184 last=34026 res_get(100,3) masks=28/68b83e0e:221cc28181422814
 shape.20.0.19 changed=3077 crc=09184e58 first=20181 last=34024 res_get(100,3) masks=32/881db975:8843386618861183
 shape.20.9.19 changed=1878 crc=e16783d8 first=20185 last=33947 res_get(100,3) masks=18/682fb59a:8811688166833483

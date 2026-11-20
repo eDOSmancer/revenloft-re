@@ -1,4 +1,5 @@
 /* @fragment CODE2:m270ac:1 */
+#include "c2state.h"
 #include "farproc.h"
 #include "c2amap.h"
 #include "c2eng.h"
@@ -83,9 +84,8 @@ extern unsigned char g_automap_cells[], g_automap_notes[];
 extern char g_level_work_path[];
 
 
-extern unsigned short g_level_map[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
-extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
+extern char g_fixtures[2], *g_level_trigger_scripts;
 #include "lev_fmt.h"
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
@@ -97,9 +97,8 @@ extern void pf_file_delete(char *), sys_fatal(char *);
 extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int);
 extern unsigned char g_automap_cells[], g_automap_notes[];
 extern char g_level_work_path[];
-extern unsigned short g_level_map[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
-extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
+extern char g_fixtures[2], *g_level_trigger_scripts;
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
    order: the level header, the map rows, for every map column the wall objects (count word + 10-byte entries),
@@ -124,7 +123,7 @@ void level_save_work(int level_no)
     if (file == -1) sys_fatal(g_msg_work_open_error);
     level_fmt_begin(&writer, file, level_write_checked);
     level_fmt_put_header(&writer, &g_level_header);
-    level_fmt_put_map(&writer, g_level_map, g_level_header.width, g_level_header.height);
+    level_fmt_put_map(&writer, g->level_map, g_level_header.width, g_level_header.height);
     for (col = 0; col < g_level_header.width; col++) {
         count = 0;
         if (g_level_col_wall_objects[col])
@@ -138,9 +137,9 @@ void level_save_work(int level_no)
             while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
         level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
     }
-    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g_monsters, g_level_header.n_monsters, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)(*(char (*)[])&g->monsters), g_level_header.n_monsters, 0);
     level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, (struct placed_object *)g_fixtures, g_level_header.n_fixtures, 1);
-    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, (struct placed_object *)g_floor_items, g_level_header.n_floor_items, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, (struct placed_object *)(*(char (*)[])&g->floor_items), g_level_header.n_floor_items, 0);
     level_fmt_put_scripts(&writer, (unsigned char *)g_level_trigger_scripts);
     level_fmt_put_automap_size(&writer, g_level_header.width, g_level_header.height);
     automap_build_cells();
@@ -159,8 +158,7 @@ void level_save_work(int level_no)
    folded into the test. */
 int rng_next(void);
 extern int quest_flag_test(int); extern void hud_party_say(int, int);
-extern unsigned char g_party[];
-#define g_member0_flags (*(unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags (*(unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
  extern int g_level;
 #define MEMBER_FLAGS_AT(o) (*(unsigned short *)((char *)&g_member0_flags + (o)))
 void story_possessed_speaks(void)
@@ -186,7 +184,7 @@ void story_possessed_speaks(void)
 
 #undef MEMBER_FLAGS_AT
 #include "world.h"
-#define monster_table ((struct monster_view *)g_monsters)
+#define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
 /* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT_0B in byte 3 */
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
@@ -275,9 +273,9 @@ void level_set_monster_presence(void)
 #include <string.h>
 #include "world.h"
 #define g_level_trigger_scripts (*(unsigned char **)&g_level_trigger_scripts)
-#define monster_table ((struct level_entity *)g_monsters)
-#define floor_item_table ((struct level_entity *)g_floor_items)
-#define level_map_words ((short *)g_level_map)
+#define monster_table ((struct level_entity *)(*(char (*)[])&g->monsters))
+#define floor_item_table ((struct level_entity *)(*(char (*)[])&g->floor_items))
+#define level_map_words ((short *)g->level_map)
 #define g_monster_types (*(char **)&g_monster_types)
 #define fixture_table ((struct level_entity *)g_fixtures)
 /* a record of levels.dat: struct level_file_record (lev_fmt.h) */

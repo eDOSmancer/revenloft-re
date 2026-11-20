@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* floor.c - C reference implementation of src/engine/view/x86/floor.asm (CODE.2 a43de0): view_fill_floor,
    view_fill_ceiling, view_draw_decal_quad, view_build_plane_table, view_draw_textured_plane.  Compiled and linked
    only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C references of assembler routines"); the
@@ -229,10 +230,10 @@ void view_build_plane_table(void)
     c4 = plane_sin(a, tab);
     e = s_plane_row_table;
     for (i = 0; i < 0x80; i++) {
-        e[5] = (unsigned char)plane_mul13(c1, g_sintab_table_hm[i]);
-        e[4] = (unsigned char)plane_mul13(c2, g_sintab_table_hm[i]);
-        *(unsigned short *)(e + 2) = plane_mul13(c3, g_sintab_table_dl[i]);
-        *(unsigned short *)e = plane_mul13(c4, g_sintab_table_dl[i]);
+        e[5] = (unsigned char)plane_mul13(c1, (*(short (*)[])&g->sintab_table_hm)[i]);
+        e[4] = (unsigned char)plane_mul13(c2, (*(short (*)[])&g->sintab_table_hm)[i]);
+        *(unsigned short *)(e + 2) = plane_mul13(c3, (*(short (*)[])&g->sintab_table_dl)[i]);
+        *(unsigned short *)e = plane_mul13(c4, (*(short (*)[])&g->sintab_table_dl)[i]);
         e += 6;
     }
 }

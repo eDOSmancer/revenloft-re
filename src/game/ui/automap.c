@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 extern short g_automap_width;
 extern short g_automap_height;
@@ -86,9 +87,8 @@ int automap_find_fixture_at(int col, int row, int start)
 #undef FIXTURE_ROW
 
 #include "world.h"
-extern unsigned char g_floor_items[];
-#define g_floor_item0_row (*(short *)((char *)&g_floor_items + 2)) /* STANDIN: view of the row field of floor item 0, exists only to reproduce the original code generation */
-#define g_floor_item0_col_frac (*(unsigned char (*)[])((char *)&g_floor_items + 4)) /* STANDIN: view of the column fraction of floor item 0, exists only to reproduce the original code generation */
+#define g_floor_item0_row (*(short *)((char *)&g->floor_items + 2)) /* STANDIN: view of the row field of floor item 0, exists only to reproduce the original code generation */
+#define g_floor_item0_col_frac (*(unsigned char (*)[])((char *)&g->floor_items + 4)) /* STANDIN: view of the column fraction of floor item 0, exists only to reproduce the original code generation */
 
 #define g_floor_item0_col (*(short *)((char *)&g_floor_item0_col_frac + 2)) /* STANDIN: view of the column of floor item 0 (through the fraction view), exists only to reproduce the original code generation */
 
@@ -136,20 +136,19 @@ int automap_find_secret_door_at(int col, int row, int start)
 int abs(int);
 #pragma intrinsic(abs)
 
-#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
-#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view of the flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
-extern unsigned short g_monsters;
-#define g_monster0_row (*(short *)((char *)&g_monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
+#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of the flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
+#define g_monster0_row (*(short *)((char *)&g->monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_col (*(short *)((char *)&g->monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of the column (high half) of the party x position, exists only to reproduce the original code generation */
-extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned short g_party_y;  extern unsigned short g_level_map; extern char *g_monster_types;
+extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned short g_party_y;   extern char *g_monster_types;
 #define MONSTER_ROW(i)   (*(short *)((char *)&g_monster0_row + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_COL(i)   (*(short *)((char *)&g_monster0_col + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_CELL(i)  (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
-#define CELL_WORD(c) (*(int *)((char *)&g_level_map + (c) * 2))
+#define CELL_WORD(c) (*(int *)((char *)&g->level_map + (c) * 2))
 
 /* Index of the first monster at (col, row), searching from index index on, that the automap may show, or -1.
    A living hostile monster is shown when detect-enemies is active, or when detect-undead is active and the
@@ -272,7 +271,7 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
    Does nothing for cells that are not shown (class byte 0xff).
    NOTE (code generation): the product width * row is kept in its own temporary before adding col. */
 #include "world.h"
-#define MAP_WORDS ((unsigned short *)&g_level_map)
+#define MAP_WORDS ((unsigned short *)&g->level_map)
 
 extern unsigned char g_automap_cells[];
   extern int g_res_base_hud;
@@ -320,9 +319,9 @@ void automap_draw_facing_marker(int x, int y)
 extern unsigned char g_automap_cells[];
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of the row (high half) of the party y position, exists only to reproduce the original code generation */
 
-#define g_monster0_col_frac (*(unsigned short *)((char *)&g_monsters + 4)) /* STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_col_frac (*(unsigned short *)((char *)&g->monsters + 4)) /* STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation */
 #define g_fixture0_col_frac (*(unsigned short *)((char *)&g_fixtures + 4)) /* STANDIN: view of the column fraction of fixture 0, exists only to reproduce the original code generation */
-extern unsigned short g_fixtures, g_monsters;
+extern unsigned short g_fixtures;
 #define RECORD_USHORT(rec0, i) (*(unsigned short *)((char *)&rec0 + (i) * OBJECT_RECORD_SIZE))
 #define SAVED_FIXTURE_USHORT(off, i) (*(unsigned short *)(g_automap_saved_fixtures + (i) * OBJECT_RECORD_SIZE + (off)))
 
@@ -358,7 +357,7 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
         }
         if (g_automap_live)
             for (floor_item = automap_find_floor_item_at(col, row, 0); floor_item != -1; floor_item = automap_find_floor_item_at(col, row, floor_item + 1))
-                gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, floor_item) / 0x2000, RECORD_USHORT(g_monsters, floor_item) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
+                gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, floor_item) / 0x2000, RECORD_USHORT((*(unsigned short *)&g->monsters), floor_item) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
         if (g_automap_live)
             if ((secret_door = automap_find_secret_door_at(col, row, 0)) != -1) { /* STANDIN: the secret-door loop as guard + do-while (same as the for) so the hoisted column can sit in the preheader */
                 int column_x = screen_x - 1; /* STANDIN: the hoisted screen_x - 1 of the secret-door loop as a block-scoped local: its id comes after the compiler's own temporaries, which moves it in the register-allocation order, exists only to reproduce the original code generation */
@@ -366,11 +365,11 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
                 while ((secret_door = automap_find_secret_door_at(col, row, secret_door + 1)) != -1); /* STANDIN: do-while half of the guarded loop */
             }
         for (ally = automap_find_ally_at(col, row, 0); ally != -1; ally = automap_find_ally_at(col, row, ally + 1))
-            gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, ally) / 0x2000, RECORD_USHORT(g_monsters, ally) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
+            gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, ally) / 0x2000, RECORD_USHORT((*(unsigned short *)&g->monsters), ally) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
     }
     if (g_automap_live)
         for (monster = automap_find_monster_at(col, row, 0); monster != -1; monster = automap_find_monster_at(col, row, monster + 1))
-            gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, monster) / 0x2000, RECORD_USHORT(g_monsters, monster) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
+            gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, monster) / 0x2000, RECORD_USHORT((*(unsigned short *)&g->monsters), monster) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
     if (g_automap_live && g_party_col == col && g_party_row == row)
         automap_draw_facing_marker(screen_x + g_party_x / 0x2000, g_party_y / 0x3333 + screen_y);
 }
@@ -488,7 +487,7 @@ void automap_redraw_window(int col0, int row0, int cols, int rows, int with_titl
 }
 
 #include "world.h"
-#define MAP_CELLS ((struct map_cell *)&g_level_map)
+#define MAP_CELLS ((struct map_cell *)&g->level_map)
 #define res_string_get ((void (*)(char *, int))res_string_get)
 /* the map word of a cell as bit fields: wall type, in view (bit 6), door (bit 7), seen (bit 10), mark (bit 11) */
 struct map_cell { unsigned short wall : 6, in_view : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };

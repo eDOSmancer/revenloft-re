@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* Trigger script operations (docs/REFACTOR.md 6.4 step 3.11): the state part of one operation of a trigger script.
    script_run_trigger (trigger.c) keeps the loop, the cell object lookup per operation and what is done for the
    player: the missile launch (it renders), the sound effect and the music, the text page with its mouse wait, the
@@ -12,7 +13,7 @@
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
 #include "c2rules.h"
-extern struct CELL g_level_map[]; extern int g_pending_story_event;
+ extern int g_pending_story_event;
 extern int door_try_toggle(int, int, struct OBJ *);
 
 /* Performs the state part of trigger operation op (5 bytes: opcode, row, column, argument, second argument) on the
@@ -43,7 +44,7 @@ int script_trigger_op(unsigned char *op, struct OBJ *obj)
         else obj->f0 ^= 1;
         break;
     case TRIG_SET_DECORATION:
-        g_level_map[op[2] * g_level_header.width + op[3]].deco = op[4];
+        (*(struct CELL (*)[])&g->level_map)[op[2] * g_level_header.width + op[3]].deco = op[4];
         break;
     case TRIG_STORY:
         if (op[4] != STORY_IRMGARDE_WALL) return TRIG_STORY;

@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 extern struct SD g_decal_far_corner[32];
 extern struct SD g_decal_near_corner[32];
@@ -23,7 +24,7 @@ extern unsigned char g_decal_near_valid[32];
 struct screen_point { int x, y; };
 /* the marker record as decal_draw_square sees it: pic = texture number, back = 1 for the ceiling face */
 struct decal_marker { unsigned char unk_00; unsigned char unk_bits0 : 5, back : 1, unk_bits6 : 2; unsigned char unk_02[7]; unsigned char pic; };
-extern int g_sintab_tile_count, g_view_scale_table[], g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
+extern int g_sintab_tile_count, g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
 
 extern char *res_get(int, int); extern void view_draw_decal_quad(struct screen_point *);
 
@@ -40,7 +41,7 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct decal_marker 
         corner_dists[i] >>= 3;
         if (corner_dists[i] > g_sintab_tile_count) corner_dists[i] = g_sintab_tile_count;
         if (corner_dists[i]) {
-            half_width = g_view_scale_table[corner_dists[i]];
+            half_width = g->view_scale_table[corner_dists[i]];
             centre = half_width / 8 + 0x80;
             floor_quad[i].y = corner_rows[i];
             if (i & 1) ceiling_quad[i ^ 2].y = corner_rows[i];

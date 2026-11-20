@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 #include "c2combat.h"
 #include "c2eng.h"
@@ -23,13 +24,13 @@ extern signed char g_str_hit_adj[];
 #include "chars.h"
 #include "dice.h"
 #include "world.h"
-#define g_member0_effects (*(int *)((char *)&g_party + 306)) /* STANDIN: view, g_party + 0x132 */
+#define g_member0_effects (*(int *)((char *)&g->party + 306)) /* STANDIN: view, g_party + 0x132 */
 #include "world.h"
 #include "chars.h"
 #include "dice.h"
 #include "world.h"
-#define PARTY_BYTES ((char *)&g_party)
-#define g_member0_temp_hp (*(int *)((char *)&g_party + 275)) /* STANDIN: view, g_party + 0x113 */
+#define PARTY_BYTES ((char *)&g->party)
+#define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
 #undef PARTY_BYTES
 #include "chars.h"
 #include "dice.h"
@@ -37,7 +38,7 @@ extern signed char g_str_hit_adj[];
 #include "dice.h"
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
-#define PARTY_BYTES ((char *)&g_party)
+#define PARTY_BYTES ((char *)&g->party)
 extern char g_text_buf[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
 #undef PARTY_BYTES
@@ -45,10 +46,9 @@ extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
 #include "records.h"
 extern char *g_monster_types;
 extern unsigned char g_monster_target_by_dir[];
-extern struct monster_view g_monsters[];
 #include "chars.h"
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
-#define PARTY_BYTES ((char *)&g_party)
+#define PARTY_BYTES ((char *)&g->party)
 extern char g_text_buf[], *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
 #undef PARTY_BYTES
 #include "world.h"
@@ -59,13 +59,12 @@ extern char g_text_buf[], *g_fmt_gains_level; extern unsigned short g_xp_table[]
 union fixed16 { int v; struct { unsigned short frac; short whole; } part; };
 struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, absent : 1, fb2 : 6; };
 struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned short cell, type; short timer, hp; unsigned short b0 : 1, b1 : 2, b3 : 3, b6 : 3, rest : 7; };
-extern struct monster_view g_monsters[];
 #include "world.h"
 extern char *g_monster_types;
 #include <stdio.h>
 #include "world.h"
-#define MONSTERS_AS_HP ((struct monster_hp_view *)g_monsters)
-#define PARTY_BYTES ((char *)&g_party)
+#define MONSTERS_AS_HP ((struct monster_hp_view *)(*(struct monster_view (*)[])&g->monsters))
+#define PARTY_BYTES ((char *)&g->party)
 #define STRENGTH_BASE ((unsigned char *)&g_member0_str)
 #define STR_PCT_BASE ((unsigned char *)&g_member0_str_pct)
 #define TEMP_HP_BASE ((int *)&g_member0_temp_hp)

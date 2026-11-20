@@ -116,7 +116,9 @@ class Obj:
                         if last is None: continue
                         si, base = last; w = 4 if loc in (9, 13, 3, 11) or (easy and loc == 5) else 2
                         self.fixed[si].update(range(base + ro, base + ro + w))
-                        if method == 2: tgt = ('ext', self.ext[ti])
+                        if method == 2:                                # the addend: the fixup's displacement + the field
+                            v = int.from_bytes(self.data[si][base + ro:base + ro + w], 'little', signed=True) if not rel else 0
+                            tgt = ('ext', self.ext[ti], disp + v)
                         elif method == 0:
                             v = int.from_bytes(self.data[si][base + ro:base + ro + w], 'little', signed=rel)
                             tgt = ('seg', ti, disp + (v + base + ro + w if rel and ti == si else v))
@@ -215,6 +217,10 @@ def graph(prog, build):
             if pub: defs.setdefault(n, (m, o.is_code(s)))
     ren = load_names(prog); recl = load_reclass(prog, ren)
     F = {}; L = {}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import lediff
+    members = {}                                                                      # state object -> [(original, offset, size)]
+    for old, (obj, off, z) in sorted(lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), prog).items(), key=lambda x: x[1][1]):
+        members.setdefault(obj, []).append((old, off, z))
     def key(m, n):
         k = n if defs.get(n, (None,))[0] == m else '%s:%s' % (m, n)
         if k not in F:                                                                # (IMPL=c: the assembler version NAME_asm counts as NAME)
@@ -229,6 +235,10 @@ def graph(prog, build):
             if tgt[0] == 'ext':
                 if tgt[1] not in defs: continue
                 dm, code = defs[tgt[1]]; dst = key(dm, tgt[1])
+                if tgt[1] in members:                                                   # step 3.10: a reference into a
+                    for old, off, z in members[tgt[1]]:                                 # state object counts as one
+                        if off <= tgt[2] < off + z or old == members[tgt[1]][-1][0]:     # into its member
+                            dst = '%s.%s' % (dst, old); F.setdefault(dst, F[key(dm, tgt[1])]); L.setdefault(dst, L[key(dm, tgt[1])]); break
             else:
                 if not (0 < tgt[1] < len(o.segs)): continue
                 code = o.is_code(tgt[1])
@@ -246,6 +256,7 @@ def graph(prog, build):
 
 
 def show(k, ren):
+    if '.' in k and ':' not in k: o, _, s = k.partition('.'); return '%s.%s' % (o, ren.get(s, s))   # a member of a state object
     m, _, s = k.rpartition(':'); s2 = ren.get(s, s)
     return s2 if not m else '%s(local, %s)' % (s2, m)
 
@@ -285,6 +296,12 @@ def report(prog, build):
             print('    %s -> %s: %d references to %d symbols (%s)' % (a, b, len(es), len({d for k, d in tg}), ', '.join('%s %d' % kv for kv in sorted(ks.items()))))
             if '--edges' in sys.argv:
                 for (k, d), ss in sorted(tg.items(), key=lambda kv: (kv[0][0], show(kv[0][1], ren))): print('      %s %s <- %s' % (k, show(d, ren), ' '.join(sorted(ss))))
+        st = collections.defaultdict(collections.Counter)                           # step 3.10: into the state objects
+        for kind, s, d in edges:
+            if '.' in d and ':' not in d and L[s] != L[d]: st[d.partition('.')[0]][L[s]] += 1
+        if st:
+            print('  cross-layer references into the state objects (step 3.10; distinct function -> member pairs, by the referring layer):')
+            for o in sorted(st): print('    %s (%s): %s' % (o, L[o], ', '.join('%s %d' % kv for kv in sorted(st[o].items()))))
     return nu
 
 

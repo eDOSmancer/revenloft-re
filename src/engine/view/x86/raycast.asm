@@ -41,10 +41,11 @@ extrn g_sintab_tile_count:byte
 extrn g_sintab_table_400:byte
 extrn g_doors_moving:byte
 extrn g_gfx_draw_page:byte
-extrn g_view_scale_table:byte
-extrn g_view_columns:byte
-extrn g_tile_data_ptr:byte
-extrn g_level_map:byte
+g_view_scale_table equ g_game+001098h        ; state member g_game.view_scale_table (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_columns equ g_game+001498h        ; state member g_game.view_columns (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_tile_data_ptr equ g_game+004a60h        ; state member g_game.tile_data_ptr (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+extrn g_game:byte
+g_level_map equ g_game+005360h        ; state member g_game.level_map (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_view_cast_cells:byte
 extrn g_ray_max_depth:byte
 extrn g_ray_aux_x:byte
