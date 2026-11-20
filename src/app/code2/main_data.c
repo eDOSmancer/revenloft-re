@@ -107,14 +107,12 @@ extern unsigned g_time_of_day; extern char *g_fmt_time_of_day;
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
-extern void *g_sintab_block_a, *g_sintab_block_b;
 #include "world.h"
 struct party_pos_view { unsigned short frac; short cell; };
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
 #define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
 extern int g_party_facing; extern unsigned g_pending_story_event;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
-extern void *g_sintab_block_a, *g_sintab_block_b;
 extern int g_party_facing; extern unsigned g_pending_story_event;
 /* @fragment CODE2:m2c0c0:25 */
 

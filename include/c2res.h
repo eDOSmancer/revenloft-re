@@ -87,4 +87,7 @@ extern void res_free_sound_block(void *);
 extern void res_lock(int, int);
 extern void res_string_get(unsigned char *, int);
 extern void *res_get(int, int);
+extern void *g_sintab_block_a;
+extern void *g_sintab_block_b;
+extern unsigned char g_sintab_table_400[1024];
 #endif

@@ -584,7 +584,6 @@ void game_init(int arg)
 char *getenv(const char *); int atoi(const char *); void exit(int);
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
-extern void *g_sintab_block_a, *g_sintab_block_b;
 
 
 #include "world.h"
@@ -608,7 +607,6 @@ void game_exit(int code)
 
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
-extern void *g_sintab_block_a, *g_sintab_block_b;
 
 
 extern int g_party_facing; extern unsigned g_pending_story_event;

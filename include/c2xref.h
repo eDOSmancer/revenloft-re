@@ -89,7 +89,6 @@ extern void view_draw_decal_quad(int *corners);
 extern void view_build_plane_table(void);
 extern void view_draw_textured_plane(void);
 extern unsigned char *g_quad_texture, *g_view_side_image;
-extern long *g_sintab_block_a;
 extern int g_quad_clip_row_min, g_quad_clip_row_max, g_view_subcell_row, g_view_subcell_col;
 extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
 extern unsigned char g_view_row_shade[];           /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
@@ -115,9 +114,7 @@ extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_
 extern int g_see_illusions_count;
 extern unsigned short *g_shade_table;
 extern unsigned char g_sintab_block_a_part[];
-extern long *g_sintab_block_b;
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
-extern int g_sintab_table_400[];
 extern unsigned long g_view_cast_cells[];
 extern unsigned short g_view_far_shade;
 extern int g_view_scale;
