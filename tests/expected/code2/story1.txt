@@ -1,4 +1,4 @@
-# story1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5bcbe63dfdf8
+# story1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0f30706e9ce1
 m2c0c0.data                                  1
 m2c0c0.bss                                   1
 msg case 0 pending=0 tick=99 fn=0 -> pending=0 expire=100 log:
@@ -232,6 +232,7 @@ clock gap=1500 phase0=-1 tod=ffff0000 ring=7 -> phase=0 hourmark=11500 effmark=1
 clock gap=1500 phase0=0 tod=ffff0000 ring=8 -> phase=1 hourmark=11500 effmark=11500 tod=00030000 hp=10,10,9,10 dirty=0111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
 clock gap=1500 phase0=1 tod=ffff0000 ring=9 -> phase=2 hourmark=11500 effmark=11500 tod=00030000 hp=14,10,9,10 dirty=1111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
 clock gap=1500 phase0=2 tod=ffff0000 ring=a -> phase=3 hourmark=11500 effmark=11500 tod=00030000 hp=10,10,9,10 dirty=0111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+clock.party crc=e462e4a8 paladin_cells=6
 timed phase=0 clock=180 -> phase=0 mark=1000 log:
 timed phase=0 clock=181 -> phase=1 mark=1181 log: trigger(31)
 timed phase=0 clock=4000 -> phase=1 mark=5000 log: trigger(31)
