@@ -50,7 +50,7 @@ extern int g_res_base_hud; extern char g_text_buf[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void gfx_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_blit(int, int, int, void *);
 void front_manual_word_check(void)
 {
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
@@ -153,7 +153,7 @@ void front_animate_title_logo(void)
 
 /* Draw the finished title screen on the draw page (background, the four logo pieces at their end positions and
    the version text) and show it. */
-extern void text_draw_at(int, int, char *, int), gfx_page_show_back(void);
+extern void gfx_page_show_back(void);
 extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
 void front_draw_title_screen(void)
 {

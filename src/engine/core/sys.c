@@ -548,16 +548,16 @@ void sys_fatal(char *msg)
 /* @modular CODE2 */
 extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
-extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void); extern void *mem_alloc(int);
+extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int);
+extern int text_get_row(void), text_get_col(void), pf_key_get(void); extern void *mem_alloc(int);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE2:m3e340:81 */
 
 #undef gfx_set_draw_page
 /* @modular CODE1 */
-extern int text_width(char *, int), pf_key_get(void);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern int pf_key_get(void);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
 extern void *mem_alloc(int);
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE1:m184d0:77 CODE2:m3e340:82 */

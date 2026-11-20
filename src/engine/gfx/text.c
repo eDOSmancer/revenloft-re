@@ -99,7 +99,7 @@ extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap
 extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 /* Returns the width in pixels of character c in font number font. */
-int text_char_width(int c, int font)
+int text_char_width(char c, int font)
 {
     g_text_font = res_get(font, 0);
     return g_text_font[(signed char)c + FONT_WIDTHS_OFFSET];
@@ -207,7 +207,6 @@ void text_set_pos(int row, int col) { g_text_row = row; g_text_col = col; }
 
 /* Draws the string s in font number font on `row`, centred in the span of span_width pixels that starts at column
    `left`. */
-extern int text_width(char *, int); extern void text_draw_string(char *, int);
 void text_draw_centred(int row, int left, int span_width, char *s, int font) { if (s) { g_text_font = res_get(font, 0); g_text_row = row; g_text_col = left + ((span_width - text_width(s, font)) >> 1); text_draw_string(s, font); } }
 /* @fragment CODE2:m3f960:35 */
 
@@ -251,12 +250,12 @@ extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap
 extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:39 CODE2:m3f960:40 */
 
-/* Sets the text colour (0 = draw the glyphs unchanged, else remap them to this colour). */
-void text_set_colour(int colour) { g_text_colour = colour; }
+/* Sets the text colour: the remap table the glyphs are drawn through (0 = draw the glyphs unchanged). */
+void text_set_colour(unsigned char *colour) { g_text_colour = (int)colour; }
 /* @fragment CODE1:m172d0:40 */
 
 /* Draws the string s so that it ends at column right_col (right-aligned) on `row`; nothing for a null string. */
-void text_draw_right(int row, int right_col, int s, int font) { if (s) { text_set_pos(row, right_col - text_width(s, font)); text_draw_string(s, font); } }
+void text_draw_right(int row, int right_col, signed char *s, int font) { if (s) { text_set_pos(row, right_col - text_width(s, font)); text_draw_string(s, font); } }
 /* @fragment CODE2:m3f960:41 */
 
 extern unsigned char *res_get(int, int);
@@ -272,7 +271,7 @@ void text_draw_right(int row, int right_col, signed char *s, int font)
 /* @fragment CODE1:m172d0:41 */
 
 /* Draws the string s at (row, col). */
-void text_draw_at(int row, int col, int s, int font) { text_set_pos(row, col); text_draw_string(s, font); }
+void text_draw_at(int row, int col, signed char *s, int font) { text_set_pos(row, col); text_draw_string(s, font); }
 /* @fragment CODE2:m3f960:42 */
 
 extern unsigned char *res_get(int, int);

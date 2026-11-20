@@ -1238,8 +1238,8 @@ void chargen_step_portrait(void)
 #undef gfx_set_draw_page
 #define PARTY_CHARS ((char *)g_chargen_party)
 void *memset(void *, int, unsigned);
-extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), gfx_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
-extern int eng_key_get(void), text_width(char *, int), text_char_width(int, int);
+extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), gfx_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int);
+extern int eng_key_get(void);
 
 /* Lets the player type the name of the current member into the name field at (x, 0x88): up to `max_chars` characters
    (letters in capitals, digits, space), Backspace deletes, Enter ends.  The name must fit NAME_FIELD_WIDTH pixels.  An
@@ -1295,7 +1295,7 @@ void chargen_edit_name(int x, int max_chars) {
 #undef PARTY_CHARS
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define PARTY_CHARS ((char *)g_chargen_party)
-extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *), text_draw_centred(int, int, int, char *, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
+extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
 /* Name screen (card 7 is the name field): edits the name of the current member, then keeps the result as the sprite of
    card 7 (g_card_sprite_name, replacing the old one) so the member cards show it. */
 void chargen_enter_name(void)
@@ -1543,7 +1543,6 @@ void chargen_roll_character(void)
 #define AC_BASE_BYTES ((signed char *)g_chargen_party_ac_base)
 #define MAXHP_BYTES ((char *)g_chargen_party_maxhp)
 #define LEVEL0_BYTES ((char *)g_chargen_party_level0)
-extern void text_set_colour(void *), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 
 int sprintf(char *, const char *, ...);
 char *strcpy(char *, const char *), *strcat(char *, const char *);

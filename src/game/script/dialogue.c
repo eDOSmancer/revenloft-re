@@ -68,7 +68,6 @@ void dialogue_load_script(int script)
    line_step per line, y stays; with centred == 1 each line is
    centred in the 0x140 wide screen instead.  The text is cut in place (a 0 is written at each line end and restored).
    A byte 1 in the text ends a line like a 0 ends the text.  Returns the number of lines printed. */
-extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int); extern int text_char_width(char, int);
 int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_width, char *text, int font)
 {
     int lines, space_width, line_width, word_width;
@@ -116,7 +115,6 @@ int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_widt
     return lines;
 }
 
-extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int); extern int text_char_width(char, int);
 
 void *memset(void *, int, unsigned);
 #include "chars.h"
@@ -171,7 +169,7 @@ void dialogue_load_answers(void)
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
-   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
+   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
 extern int g_draw_page, g_res_base_dialogue; extern struct dialogue_answer g_dialogue_answers[4]; extern char g_dialogue_text_remap[]; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_draw_answers(int sel, int all)
 {
@@ -181,7 +179,7 @@ void dialogue_draw_answers(int sel, int all)
     gfx_draw_resource_picture(0xdc, 0, g_res_base_dialogue + 2, 9);
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) {
         if (g_dialogue_answers[k].text_id != ANSWER_EMPTY) {
-            if (k == sel) text_set_colour((int)g_dialogue_text_remap);
+            if (k == sel) text_set_colour((unsigned char *)g_dialogue_text_remap);
             else text_set_colour(0);
             if (k == sel || all) {
                 text_draw_at(0xdd + k * 0x16, 0x17, str_int_to_dec(k + 1), 1);
@@ -930,7 +928,7 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
 int rng_next(void); void *memset(void *, int, unsigned);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
 #define party_records ((struct party_member *)&g->party)

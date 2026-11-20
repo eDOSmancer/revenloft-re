@@ -63,7 +63,7 @@ extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; exter
 #undef PRIEST_CELLS
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
    and released; the page then shows the game screen again (with the held item). */
-extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 void ui_msg_box_wait(char *line1, char *line2)
 {
@@ -111,10 +111,9 @@ void rest_party(void);
 #undef CW
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
-extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
+extern void pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void pal_load(unsigned char *, int, char *, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
@@ -250,7 +249,6 @@ void options_load(void)
    control below) on the draw page: a slider handle for the double-click speed, distancing and palette intensity
    (handle offset = value * 10, value and value * 10 respectively) and an on / off check box (picture 2 or 3 of the
    resource) for the others. */
-extern void text_draw_at(int, int, char *, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
 extern char *g_option_labels[]; extern char *g_res_base_hud;
 void options_draw(void)
@@ -286,7 +284,7 @@ void options_draw(void)
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res) /* STANDIN: retypes gfx_draw_res; exists only to reproduce the original code generation */
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
 int rng_next(void);
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 void options_draw_background(void)
@@ -325,7 +323,7 @@ void options_draw_background(void)
     gfx_page_show_back();
 }
 
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
@@ -350,7 +348,7 @@ void options_drag_click_speed(void)
     }
 }
 
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
@@ -486,7 +484,7 @@ extern int res_file_open_read(char *); extern long res_file_seek(long, int, int)
 #define res_file_read ((void (*)(char *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int);
 extern char g_save_slot_names[], g_save_dir_template[];
 #undef g_ui_saved_strips
 #undef gfx_grab_sprite
@@ -497,7 +495,7 @@ extern char g_save_slot_names[], g_save_dir_template[];
 #undef res_sprite_free
 #define gfx_grab_sprite ((void *(*)(int, int, int, int, int))gfx_grab_sprite) /* STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation */
 int rng_next(void);
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void gfx_page_show(int), gfx_page_show_back(void);
 extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
 #undef gfx_grab_sprite
 #include <string.h>
@@ -513,7 +511,6 @@ extern void *eng_mem_alloc(int); extern void res_file_close(int), res_file_delet
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
 extern char g_save_name_edit[80]; extern int g_draw_page;
-extern void text_draw_at(int, int, char *, int);
 #undef g_ui_saved_strips
 #undef gfx_blit
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
@@ -541,7 +538,7 @@ int save_screen_load(void);
    waits for a click on one of them (the button is drawn pressed).  Returns 1 for the lower button, 0 for the upper
    one; clicks elsewhere are ignored. */
 int rng_next(void);
-extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void gfx_page_show(int), gfx_page_show_back(void);
 
  extern char *g_res_base_hud;
 extern short g_mouse, g_mouse_col;
@@ -617,7 +614,6 @@ void ui_msg_panel(int text)
    the saved strip is restored.  Does nothing but clear g_menu_request when the mouse is not in the strip.  Marks
    the screen as ui screen 3 and inhibits level saving while it runs. */
 extern void gfx_draw_image(int, int, int, void *);
-extern void text_draw_centred(int, int, int, char *, int);
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
 
 

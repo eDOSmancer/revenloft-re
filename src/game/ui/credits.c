@@ -8,6 +8,7 @@ extern void *g_credits_lines[17];
 #include "c2gfx.h"
 #include "c2svc.h"
 #include "c2snd.h"
+#include "c2text.h"
 /* End-game credits: a scrolling list of centred text lines over the credits backdrop.
    Entry point: credits_run (never returns; it ends the program). */
 #define CREDITS_LINE_SIZE 0x50  /* bytes per line buffer; 17 lines are visible */
@@ -47,7 +48,7 @@ void credits_scroll_in_line(int line_no)
    at y = 82 - scroll mod 16 + 16 * index, and lines flagged in g_credits_underline get a 1 px underline
    (colour 0x1b) 12 px below the text. */
 /* STANDIN: y is computed from the line index in each iteration (with a start value set before the loop); this keeps y + 12 from becoming a separate induction variable. */
-extern void credits_scroll_in_line(int), text_draw_at(int, int, char *, int), gfx_draw_line(int, int, int, int, int); extern int text_width(char *, int);
+extern void credits_scroll_in_line(int), gfx_draw_line(int, int, int, int, int);
 extern char *g_credits_lines[17]; extern unsigned char g_credits_underline[];
 void credits_draw_lines(int scroll, int draw)
 {

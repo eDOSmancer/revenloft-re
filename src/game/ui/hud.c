@@ -23,6 +23,7 @@
 #include "c2spbook.h"
 #include "c2spell.h"
 #include "c2story.h"
+#include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
 #define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
@@ -42,7 +43,7 @@ void hud_msg_post(const char *text)
     g_msg_pending = 1;
 }
 
-extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 /* Draws the pending message into the message strip below the view and copies it to the other page. */
 void hud_msg_draw(void)
@@ -228,7 +229,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
-extern void gfx_sprite_mirror(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_sprite_mirror(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
@@ -291,7 +292,7 @@ int party_status_icon(int i);
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((unsigned char *)&g->party)
 #define res_get ((int *(*)(int, int))res_get)
-extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 
 extern char *str_int_to_dec(int);

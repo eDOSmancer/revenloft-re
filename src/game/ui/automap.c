@@ -412,7 +412,7 @@ void automap_draw_backdrop(void)
    runs downwards, one character per its font height; a carriage return starts a new column 12 pixels to the
    right at the note's own top. */
 struct NOTE_HEADER { short x, y, len; };
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
+extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int);
 extern char g_automap_notes[];
 void automap_draw_notes(int first_col, int first_row)
 {
@@ -458,7 +458,7 @@ void automap_draw_notes(int first_col, int first_row)
    are skipped): backdrop, all cell tiles (floors and walls), then the objects on the cells, the player notes
    if they are switched on, and, when with_title is set, the level title and the frame. */
 #include "world.h"
-extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
+extern void res_string_get(unsigned char *, int);
  extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
 void automap_redraw_window(int col0, int row0, int cols, int rows, int with_title)
 {
@@ -569,7 +569,7 @@ extern unsigned short level_door_open_state(int);
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int);
 extern int clock_ticks(void);
 extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
@@ -688,7 +688,6 @@ void gfx_print_counted(char *text, int colour, int count)
 
 /* Pixel width of text in the given font: the sum of the character widths, restarting at 0 after each carriage
    return (so the width of the longest line is not tracked, only the last line). */
-extern int text_char_width(char, int);
 int gfx_string_width(unsigned char *text, int font)
 {
     int width = 0;

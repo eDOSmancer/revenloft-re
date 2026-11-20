@@ -41,14 +41,14 @@ extern unsigned char g_automap_cells[];
 extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
+extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int);
 extern char g_automap_notes[];
 #include "world.h"
  extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
 #include "world.h"
 extern unsigned char g_automap_cells[];
 extern unsigned char g_automap_cells[];
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int);
 extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
 extern unsigned char g_automap_cells[];

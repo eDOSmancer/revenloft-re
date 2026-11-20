@@ -79,8 +79,8 @@ extern unsigned char g_chargen_made[], g_grey_tables[];
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 #undef gfx_set_draw_page
 void *memset(void *, int, unsigned);
-extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
-extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *), text_draw_centred(int, int, int, char *, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
+extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int);
+extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
 extern int g_chargen_slot;   extern unsigned short g_class_xp_table[];
  extern int g_chargen_slot; extern unsigned char g_age_base[], g_age_dice_count[], g_age_dice_sides[]; 

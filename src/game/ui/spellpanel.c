@@ -12,6 +12,7 @@ extern char g_spell_list[33];
 #include "c2items.h"
 #include "c2party.h"
 #include "c2spbook.h"
+#include "c2text.h"
 #include "c2world.h"
 /* Party spell panel, class levels, giving items to members and thrown items.
    The spell panel (one per pair of members, drawn at the bottom of the screen) lists the spells a member has
@@ -95,7 +96,6 @@ void hud_draw_caster_icon(int member, int tint_row)
 }
 
 #undef CASTER_BITS
-extern void text_set_colour(unsigned char *), text_draw_at(int, int, char *, int);
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
 #define g_member0_spell_level ((unsigned char *)((char *)&g->party + 303)) /* STANDIN: view, g_party + 0x12f */

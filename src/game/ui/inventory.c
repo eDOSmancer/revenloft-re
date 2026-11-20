@@ -12,6 +12,7 @@ extern struct doll_hotspot *g_doll_hotspots;
 #include "c2lib.h"
 #include "c2party.h"
 #include "c2svc.h"
+#include "c2text.h"
 #include "c2spbook.h"
 #include "c2story.h"
 #include "c2world.h"
@@ -364,7 +365,7 @@ int item_container_weight(int type)
    are picked with rng_next(); inventory_describe_item reseeds the generator with the item number first so the same item
    always gets the same bar. */
 int rng_next(void);
-extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
+extern void gfx_draw_res(int, int, int, int, int);
 void inventory_draw_title_bar(char *text)
 {
     int start, y, y4, body_end, bar_end;
@@ -541,7 +542,6 @@ void inventory_draw_ac_badge(int member)
 #undef text_draw_centred
 #define party_bytes ((char *)&g->party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void text_draw_centred(int, int, int, char *, int);
 
 extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -611,9 +611,9 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #define party_bytes ((unsigned char *)&g->party)
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
-extern void res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
-extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
-extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
+extern void res_string_get(char *, int);
+extern void gfx_remap_picture(char *, int);
+extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int);
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 struct member_bytes { char bytes[MEMBER_SIZE]; };
 #define MEMBER_U8_SIZEOF(m, o) (*(unsigned char *)(party_bytes + (m) * sizeof(struct member_bytes) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its member * MEMBER_SIZE with the hit point section */
@@ -1520,8 +1520,6 @@ void party_swap_members(int member)
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
 extern void res_string_get(char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
 
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
@@ -1569,8 +1567,6 @@ void inventory_show_effects(int member)
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
 extern void res_string_get(char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
 
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
@@ -1614,8 +1610,6 @@ void inventory_show_load(int member)
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
 extern void res_string_get(char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
 
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;

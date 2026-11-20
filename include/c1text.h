@@ -17,4 +17,10 @@ extern int g_stream_fd;
 extern int g_text_colour;
 extern int g_text_row;
 /* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern int text_width(signed char*,int);
+extern int text_char_width(signed char,int);
+extern void text_draw_string(signed char*,int);
+extern void text_draw_at(int,int,signed char*,int);
+extern void text_draw_right(int,int,signed char*,int);
+extern void text_set_colour(unsigned char*);
 #endif
