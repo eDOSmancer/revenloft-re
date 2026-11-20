@@ -729,7 +729,7 @@ void party_move(int d_row, int d_col)
 #undef snd_sfx_queue
 #undef MK
 union FX { int v; struct { unsigned short f; short i; } s; };
-extern unsigned char g_opt_step_movement; extern int *g_sintab_block_a_part;
+extern unsigned char g_opt_step_movement; extern struct sintab_masks g_sintab_block_a_part;
 
 /* Computes the movement for distance dist (16.16) in direction ang (degrees): *row_step and *col_step.  Normally the
    sine / cosine of the angle times dist (with a cap just below 1 cell for very short fractions); with
@@ -746,7 +746,7 @@ void move_step_vector(int *col_step, int *row_step, union FX dist, int ang)
                 dist.s.f = 0xafff;
             }
         }
-        trig = g_sintab_block_a_part[ang];
+        trig = g_sintab_block_a_part.cos_table[ang];
         *row_step = fixed_mul_trig(dist.v, trig);
         trig = ((int *)g_sintab_block_a)[ang];
         *col_step = -fixed_mul_trig(dist.v, trig);

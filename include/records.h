@@ -198,6 +198,16 @@ struct game_config {
     char unk_73[0x8d];
 };
 
+/* 4.T4: the view's run masks at g_sintab_block_a_part (100 bytes, CODE.2): the pointer to the cosine table that
+   sintab_load sets (a quarter turn into the SINTAB sine table g_sintab_block_a) and the VGA plane masks of a wall /
+   sprite run by its first column & 3 and length (first, middle, last byte of the run; view_draw_walls, the scaler) */
+struct sintab_masks {
+    int *cos_table;                     /* +0x00 g_sintab_block_a + 0x168 (move_step_vector) */
+    unsigned char run_mask_first[0x20]; /* +0x04 */
+    unsigned char run_mask_mid[0x20];   /* +0x24 */
+    unsigned char run_mask_last[0x20];  /* +0x44 */
+};
+
 /* 4.T4: resource files.  A resource of a RESn file starts with 5 bytes - magic RES_MAGIC, type RES_TYPE_* (rescodes.h)
    and the data length; res_read_entry reads them into a struct res_header and the data into a new buffer (data, 0 when
    empty), and res_load hands the header to the loader of the type (res_sprite_load, res_font_load, ...) */

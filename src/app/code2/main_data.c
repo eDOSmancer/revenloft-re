@@ -188,15 +188,15 @@ unsigned char g_palette_backup[771] = { 0xff };   /* only other modules name it:
 int g_party_facing = 0;
 void *g_sintab_block_a = 0;
 void *g_sintab_block_b = 0;
-unsigned char g_sintab_block_a_part[100] = {
-    0, 0, 0, 0, 0, 1, 3, 7, 0xf, 0xf, 0xf, 0xf, 0xf, 2, 6, 0xe,
-    0xe, 0xe, 0xe, 0xe, 0xe, 4, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 8, 8, 8,
-    8, 8, 8, 8, 8, 0, 0, 0, 0, 1, 3, 7, 0xf, 0, 0, 0,
-    1, 3, 7, 0xf, 0xf, 0, 0, 1, 3, 7, 0xf, 0xf, 0xf, 0, 1, 3,
-    7, 0xf, 0xf, 0xf, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0,
-    0, 0, 1, 3
-};   /* only other modules name it: bytes */
+struct sintab_masks g_sintab_block_a_part = {
+    0,
+    { 0, 1, 3, 7, 0xf, 0xf, 0xf, 0xf, 0xf, 2, 6, 0xe, 0xe, 0xe, 0xe, 0xe,
+      0xe, 4, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 8, 8, 8, 8, 8, 8, 8 },
+    { 8, 0, 0, 0, 0, 1, 3, 7, 0xf, 0, 0, 0, 1, 3, 7, 0xf,
+      0xf, 0, 0, 1, 3, 7, 0xf, 0xf, 0xf, 0, 1, 3, 7, 0xf, 0xf, 0xf },
+    { 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 1, 3 }
+};   /* 4.T4: struct sintab_masks (records.h) */
 int g_level = -1;
 int g_sintab_param7 = 0;   /* type from another module's declaration */
 int g_sintab_param3 = 0;   /* type from another module's declaration */

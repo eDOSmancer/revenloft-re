@@ -111,7 +111,8 @@ extern int g_party_x, g_party_y;
 extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_b, g_ray_step_c, g_ray_max_depth, g_ray_column_base;
 extern int g_see_illusions_count;
 extern unsigned short *g_shade_table;   /* c2world.h */
-extern unsigned char g_sintab_block_a_part[];
+extern struct sintab_masks g_sintab_block_a_part;   /* 4.T4: records.h */
+#define g_sintab_block_a_part ((unsigned char *)&g_sintab_block_a_part)   /* STANDIN: the C references read the run masks at their byte offsets (+4, +0x24, +0x44) */
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
 extern unsigned long g_view_cast_cells[];
 extern unsigned short g_view_far_shade;
