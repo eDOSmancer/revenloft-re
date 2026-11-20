@@ -88,6 +88,7 @@ snd       1,2   engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audi
 gfx       1,2     engine/gfx/t_gfx.c      link=src/engine/gfx/draw.c newlink=src/platform/dos/services.c stubs
 spanel    2     game/ui/t_spanel.c   link=src/game/ui/spellpanel.c stubs timeout=120
 items2    2     game/items/t_items2.c   link=src/game/items/use.c stubs timeout=120
+hnd1      2     game/items/t_hnd1.c      link=src/game/items/use.c,game/items/hndcase.c stubs
 inter     2     game/world/t_inter.c    link=src/game/world/interact.c stubs timeout=120
 # twin tests of the library modules, round 2 (T6)
 ldrs     1,2   res/t_ldrs.c     link=src/res/soundblk.c,src/res/packed.c stubs

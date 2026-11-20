@@ -1,0 +1,94 @@
+# hnd1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 707b2668160c
+hand.0 kind=1 member=3 hand=1 state=d1c96bab clock=52966
+ui.hand.0 page button(3,1,0) copy(276,301,32,16)
+hand.1 kind=1 member=2 hand=0 state=89f90e02
+ui.hand.1 page button(2,0,1) copy(276,215,32,16)
+hand.2 kind=0 member=0 hand=1 state=9d7f4386 setident(0,15,0)
+ui.hand.2 page button(0,1,-1) copy(275,37,125,53)
+hand.3 kind=1 member=2 hand=1 state=0f95749d
+ui.hand.3 page button(2,1,0) copy(276,248,32,16)
+hand.4 kind=0 member=2 hand=1 state=28fafce2 setident(2,15,0)
+ui.hand.4 page button(2,1,-1) copy(275,248,125,53)
+hand.5 kind=0 member=3 hand=1 state=d28194f2 setident(3,15,0)
+ui.hand.5 page button(3,1,-1) copy(275,301,125,53)
+hand.6 kind=0 member=0 hand=1 state=33158ffc setident(0,15,0)
+ui.hand.6 page button(0,1,-1) copy(275,37,125,53)
+hand.7 kind=0 member=3 hand=1 state=ed6898cd setident(3,15,0)
+ui.hand.7 page button(3,1,-1) copy(275,301,125,53)
+hand.8 kind=1 member=2 hand=0 state=a37926ac clock=62494
+ui.hand.8 page button(2,0,-1) copy(276,215,32,16)
+hand.9 kind=0 member=3 hand=1 state=3ac85057 setident(3,15,0)
+ui.hand.9 page button(3,1,-1) copy(275,301,125,53)
+hand.10 kind=2 member=3 hand=1 state=45fa03e2
+ui.hand.10 msg[HERO3 does not need healing.]
+hand.11 kind=1 member=1 hand=0 state=9f3ead0b clock=77333
+ui.hand.11 page button(1,0,0) copy(276,57,32,16)
+hand.12 kind=2 member=2 hand=1 state=f34bf1b7 setident(2,15,0) clock=92618
+ui.hand.12 sfxq(255,1,1) msg[HERO2 feels better.] page button(2,1,-1) copy(275,248,125,53) page button(2,1,0) copy(276,248,32,16)
+hand.13 kind=1 member=2 hand=1 state=a985b880 clock=67007
+ui.hand.13 page button(2,1,0) copy(276,248,32,16)
+hand.14 kind=2 member=2 hand=0 state=19e37f91 setident(2,14,0) clock=27836
+ui.hand.14 sfxq(255,1,1) msg[HERO2 feels better.] page button(2,0,-1) copy(275,215,125,53) page button(2,0,0) copy(276,215,32,16)
+hand.15 kind=1 member=0 hand=0 state=cadce1ce clock=69125
+ui.hand.15 page button(0,0,0) copy(276,4,32,16)
+hand.16 kind=1 member=0 hand=1 state=cbc871df clock=59386
+ui.hand.16 page button(0,1,-1) copy(276,37,32,16)
+hand.17 kind=2 member=2 hand=0 state=288e4034
+ui.hand.17 msg[HERO2 does not need healing.]
+hand.18 kind=2 member=0 hand=1 state=9b535dc2 setident(0,15,0) clock=89892
+ui.hand.18 sfxq(255,1,1) msg[HERO0 feels better.] page button(0,1,-1) copy(275,37,125,53) page button(0,1,0) copy(276,37,32,16)
+hand.19 kind=1 member=2 hand=1 state=46c73ee5 clock=76805
+ui.hand.19 page button(2,1,1) copy(276,248,32,16)
+hand.20 kind=0 member=2 hand=1 state=6363bc7f setident(2,15,0)
+ui.hand.20 page button(2,1,-1) copy(275,248,125,53)
+hand.21 kind=0 member=1 hand=0 state=1ef5c76b setident(1,14,0)
+ui.hand.21 page button(1,0,-1) copy(275,57,125,53)
+hand.22 kind=0 member=3 hand=0 state=7b2db4e9 setident(3,14,0)
+ui.hand.22 page button(3,0,-1) copy(275,268,125,53)
+hand.23 kind=1 member=2 hand=1 state=09e7a83c
+ui.hand.23 page button(2,1,0) copy(276,248,32,16)
+hand.24 kind=1 member=3 hand=0 state=e610cc09 clock=57939
+ui.hand.24 page button(3,0,0) copy(276,268,32,16)
+hand.25 kind=2 member=1 hand=1 state=48349bfb
+ui.hand.25 msg[HERO1 does not need healing.]
+hand.26 kind=1 member=1 hand=1 state=8a54b35f clock=55815
+ui.hand.26 page button(1,1,1) copy(276,90,32,16)
+hand.27 kind=2 member=2 hand=0 state=90a1e001
+ui.hand.27 msg[HERO2 does not need healing.]
+hand.28 kind=1 member=1 hand=1 state=4aa6878d clock=9331
+ui.hand.28 page button(1,1,0) copy(276,90,32,16)
+hand.29 kind=2 member=0 hand=0 state=3460a1cd setident(0,14,0) clock=15776
+ui.hand.29 sfxq(255,1,1) msg[HERO0 feels better.] page button(0,0,-1) copy(275,4,125,53) page button(0,0,0) copy(276,4,32,16)
+hand.30 kind=0 member=0 hand=1 state=3e4078a0 setident(0,15,0)
+ui.hand.30 page button(0,1,-1) copy(275,37,125,53)
+hand.31 kind=2 member=1 hand=1 state=b293ce58 setident(1,15,0) clock=45849
+ui.hand.31 sfxq(255,1,1) msg[HERO1 feels better.] page button(1,1,-1) copy(275,90,125,53) page button(1,1,0) copy(276,90,32,16)
+hand.32 kind=1 member=1 hand=1 state=de306658
+ui.hand.32 page button(1,1,0) copy(276,90,32,16)
+hand.33 kind=2 member=2 hand=0 state=be855b1f setident(2,14,0) clock=4210
+ui.hand.33 sfxq(255,1,1) msg[HERO2 feels better.] page button(2,0,-1) copy(275,215,125,53) page button(2,0,0) copy(276,215,32,16)
+hand.34 kind=2 member=3 hand=0 state=4c57b0ff setident(3,14,0) clock=10788
+ui.hand.34 sfxq(255,1,1) msg[HERO3 feels better.] page button(3,0,-1) copy(275,268,125,53) page button(3,0,0) copy(276,268,32,16)
+hand.35 kind=0 member=0 hand=1 state=7e1953b3 setident(0,15,0)
+ui.hand.35 page button(0,1,-1) copy(275,37,125,53)
+hand.36 kind=2 member=3 hand=0 state=092aac00
+ui.hand.36 msg[HERO3 does not need healing.]
+hand.37 kind=2 member=2 hand=1 state=16099903 setident(2,15,0) clock=74150
+ui.hand.37 sfxq(255,1,1) msg[HERO2 feels better.] page button(2,1,-1) copy(275,248,125,53) page button(2,1,0) copy(276,248,32,16)
+hand.38 kind=0 member=2 hand=0 state=8cec0108 setident(2,14,0)
+ui.hand.38 page button(2,0,-1) copy(275,215,125,53)
+hand.39 kind=2 member=1 hand=0 state=40880b60 setident(1,14,0) clock=18809
+ui.hand.39 sfxq(255,1,1) msg[HERO1 feels better.] page button(1,0,-1) copy(275,57,125,53) page button(1,0,0) copy(276,57,32,16)
+hand.40 kind=2 member=2 hand=0 state=c3a40e98 setident(2,14,0) clock=99308
+ui.hand.40 sfxq(255,1,1) msg[HERO2 feels better.] page button(2,0,-1) copy(275,215,125,53) page button(2,0,0) copy(276,215,32,16)
+hand.41 kind=0 member=1 hand=1 state=ef5bf8be setident(1,15,0)
+ui.hand.41 page button(1,1,-1) copy(275,90,125,53)
+hand.42 kind=1 member=0 hand=0 state=97a9573a
+ui.hand.42 page button(0,0,1) copy(276,4,32,16)
+hand.43 kind=2 member=3 hand=0 state=84041df0 setident(3,14,0) clock=48514
+ui.hand.43 sfxq(255,1,1) msg[HERO3 feels better.] page button(3,0,-1) copy(275,268,125,53) page button(3,0,0) copy(276,268,32,16)
+hand.44 kind=1 member=3 hand=0 state=a4f16b00 clock=48010
+ui.hand.44 page button(3,0,1) copy(276,268,32,16)
+hand.crc=19f0ea38
+ui.hand.crc=87aada58
+PASSED
