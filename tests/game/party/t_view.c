@@ -11,6 +11,22 @@
    tables built here with an integer sine formula (no floating point; the multiply of a45680 reads the sign from bit 31 and
    a magnitude of at most 0xffff), so the result is repeatable on any compiler.
    Per scenario: the results, and the property that the map, the monsters and the level header are unchanged. */
+/* branch-review: rest_blocked CODE2 (4.S11)
+ *   source: src/game/party/rest.c at phase3; case ids of tests/expected/code2/view.txt (36 random rooms x 5 areas, CRC view.crc;
+ *           view.r* in step mode; the area rules "rest area ...")
+ *   if#1    area 0x1d && column > 0x41: refused rest (area 0x1d x=0x42 -> 1); column 0x41 rest (x=0x41 -> 0); other areas view.s3
+ *   if#2    area 0xb && column 4..7 && row 7..0xb (five operands): allowed rest (area 0xb x=4 y=9 -> 0 flag=0); each bound fails rest
+ *           (x=3, x=8, y=6, y=12: flag=1 from if#3); area 0 view.s3
+ *   if#3    rest_area_enclosed: allowed with the flag view.s0 (flag=1); not enclosed view.s2
+ *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound view.s2 (0); early return view.s3 (1)
+ *   if#4    absent (flag bit at +0xb): skipped view.crc (a fifth of the monsters); present view.s3
+ *   if#5    not hostile: skipped view.crc; hostile view.s3
+ *   if#6    the monster's cell in view: refused / not in view view.crc (in-view bits set at random; view.s3 view.s18 refuse by
+ *           if#6 or if#7, the mutations of both killed)
+ *   if#7    within 14 rows && within 14 columns && cell seen (three operands): refused / each operand fails view.crc (mutations of
+ *           all three killed); view.s18 (area 0xb allowed by if#2, the others refused)
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "world.h"
