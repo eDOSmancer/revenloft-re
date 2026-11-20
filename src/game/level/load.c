@@ -137,35 +137,30 @@ void level_save_work(int level_no)
 /* Daily check, run from level_set_monster_presence: every living member that is possessed by Strahd (and
    not gone) loses the 0x40 status bit and, unless the party is in one of the listed safe levels (the list
    depends on quest flag 0x37), the possessed member speaks: a random one of four lines (message 0x15f + n,
-   voice 0x32 + n) is said through hud_party_say and the 0x40 bit is set again.
-   STANDIN: "{ r = 0; goto roll; }" in the first branch keeps the original je/jmp pair; a bare goto would be
-   folded into the test. */
+   voice 0x32 + n) is said through hud_party_say and the 0x40 bit is set again. */
 int rng_next(void);
-extern int quest_flag_test(int); extern void hud_party_say(int, int);
-#define g_member0_flags (*(unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-#define MEMBER_FLAGS_AT(o) (*(unsigned short *)((char *)&g_member0_flags + (o)))
 void story_possessed_speaks(void)
 {
-    int member, member_off, voice;
-    for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_RECORD_SIZE) {
-        if (!(MEMBER_FLAGS_AT(member_off) & MEMBER_GONE) && (MEMBER_FLAGS_AT(member_off) & MEMBER_POSSESSED)) {
-            MEMBER_FLAGS_AT(member_off) &= 0xffbf;
-            if (quest_flag_test(0x37)) {
-                if (g_level != 0x15 && g_level != 0x14 && g_level != 10 && g_level != 0xb && g_level != 6 && g_level != 7 && g_level != 0x12 && g_level != 8 && g_level != 0xf) { voice = 0; goto roll; }
-            } else {
-                if (g_level != 0x15 && g_level != 0x14 && g_level != 10 && g_level != 0xb && g_level != 0xc && g_level != 0x18 && g_level != 5 && g_level != 0x12 && g_level != 8 && g_level != 0xf) goto roll;
+    int member, voice, safe;
+    struct party_member *m;
+    for (member = 0; member < 4; member++) {
+        m = &g->party[member];
+        if (!(m->status & MEMBER_GONE) && (m->status & MEMBER_POSSESSED)) {
+            m->status &= ~MEMBER_STATE_0040;
+            if (quest_flag_test(0x37))
+                safe = g_level == 0x15 || g_level == 0x14 || g_level == 10 || g_level == 0xb || g_level == 6 || g_level == 7 || g_level == 0x12 || g_level == 8 || g_level == 0xf;
+            else
+                safe = g_level == 0x15 || g_level == 0x14 || g_level == 10 || g_level == 0xb || g_level == 0xc || g_level == 0x18 || g_level == 5 || g_level == 0x12 || g_level == 8 || g_level == 0xf;
+            if (!safe) {
+                voice = (unsigned)(rng_next() * 4) >> 15;
+                g_speech_voice = voice + 0x32;
+                hud_party_say(member, voice + 0x15f);
+                m->status |= MEMBER_STATE_0040;
             }
-            continue;
-        roll:
-            voice = (unsigned)(rng_next() * 4) >> 15;
-            g_speech_voice = voice + 0x32;
-            hud_party_say(member, voice + 0x15f);
-            MEMBER_FLAGS_AT(member_off) |= MEMBER_STATE_0040;
         }
     }
 }
 
-#undef MEMBER_FLAGS_AT
 #include "world.h"
 #define monster_table ((struct monster_view *)g->monsters)
 /* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT_0B in byte 3 */
