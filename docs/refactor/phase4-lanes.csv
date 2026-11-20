@@ -1,12 +1,12 @@
 lane,classes,files,functions,prereq,note
-4.T0,incomplete-array packing open-flags,,,,self-contained headers; explicit pack(1) around every record; open flags from fcntl / pf_file
-4.T1,multitype,,area=platform* area=res* area=lib*,4.T0,one declaration per symbol: platform and res symbols (in pf_*.h / res_*.h)
-4.T2a,multitype,,area=engine:gfx* area=engine:text area=engine:cursor area=engine:colormatch area=engine?(engine/gfx/draw)*,4.T0,one declaration: engine drawing and text symbols
-4.T2b,multitype,,area=engine*,4.T2a,one declaration: the other engine symbols (core audio view ui cine input)
-4.T3a,multitype,,area=game:world area=game:level area=game:interact area=game:automap area=game:story area=game:clock area=game:script* area=game:view,4.T0,one declaration: world level script story
-4.T3b,multitype,,area=game:chargen* area=game:app area=game:spell* area=game:items area=game:ui/* area=game:hud area=game:save area=game:menu area=game:options area=game:frontend,4.T3a,one declaration: chargen spells items ui
-4.T3c,multitype,,,4.T3b,one declaration: the rest (combat missile monster party advance; symbols without an area)
-4.T4,standin-struct,,,4.T3c,record types shared: per-function view structs -> records.h / world.h / area headers
+4.T0,done:incomplete-array done:packing done:open-flags,,,,done (wave A merged); self-contained headers; explicit pack(1) around every record; open flags from fcntl / pf_file
+4.T1,done:multitype,,area=platform* area=res* area=lib*,4.T0,done (wave A merged); one declaration per symbol: platform and res symbols (in pf_*.h / res_*.h); what is left of its class goes to the file's lane below
+4.T2a,done:multitype,,area=engine:gfx* area=engine:text area=engine:cursor area=engine:colormatch area=engine?(engine/gfx/draw)*,4.T0,done (wave A merged); one declaration: engine drawing and text symbols; what is left of its class goes to the file's lane below
+4.T2b,done:multitype,,area=engine*,4.T2a,done (wave A merged); one declaration: the other engine symbols (core audio view ui cine input); what is left of its class goes to the file's lane below
+4.T3a,done:multitype,,area=game:world area=game:level area=game:interact area=game:automap area=game:story area=game:clock area=game:script* area=game:view,4.T0,done (wave A merged); one declaration: world level script story; what is left of its class goes to the file's lane below
+4.T3b,done:multitype,,area=game:chargen* area=game:app area=game:spell* area=game:items area=game:ui/* area=game:hud area=game:save area=game:menu area=game:options area=game:frontend,4.T3a,done (wave A merged); one declaration: chargen spells items ui; what is left of its class goes to the file's lane below
+4.T3c,done:multitype,,,4.T3b,done (wave A merged); one declaration: the rest (combat missile monster party advance; symbols without an area); what is left of its class goes to the file's lane below
+4.T4,done:standin-struct,,,4.T3c,done (wave A merged); record types shared: per-function view structs -> records.h / world.h / area headers; what is left of its class goes to the file's lane below
 4.A1,standin-align,,,4.S1 4.S2 4.S3 4.S4 4.S5 4.S6 4.S7 4.S8 4.S9 4.S10 4.S11 4.S12 4.S13 4.S14 4.S15 4.S16 4.S17 4.S18 4.D,data layout free: fitted BSS names and blocks; filler; farproc.h; xib.asm; db / org
 4.S1,*,src/game/ui/inventory.c src/game/ui/inventory_data.c,,4.T4,inventory first half (functions in file order up to the middle)
 4.S3,*,src/game/spells/cast.c src/game/spells/cast_data.c src/game/spells/target.c,,4.T4,spell effects and missiles of spells

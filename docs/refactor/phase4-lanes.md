@@ -102,3 +102,69 @@ spl2), then by the review itself (reading the function at tag phase3 and naming 
 function of 20 - 40 branches). A session of four hours does therefore about 15 - 25 functions with light tests or
 8 - 12 behind a heavy test; the F column above is sized against that: lanes with F > 40 or a heavy test are split or
 marked high. Run the mutation runs of a lane's functions in one background job while reviewing the next function.
+
+## After wave A (lane 4.T4): what the stand-in lanes inherit
+
+Wave A is merged (4.T0 - 4.T4).  docs/refactor/phase4-lanes.csv marks the type lanes `done:` so that `make phase4-work`
+gives what is left of their classes (multitype, standin-struct) to the lane of the file; docs/refactor/phase4-work.csv
+is regenerated with that assignment (`grep ',4.S9$'`).
+
+**File sets.**  The lanes of wave B own disjoint files under the csv's first-match rule: 4.S1, 4.S4 and 4.S8 come
+before 4.S12, so 4.S12 (`src/game/ui/*`) is the ui files *without* inventory*, spellpanel* and automap*; 4.S2 has
+4.S1's files (the second half of their functions in file order: the two run one after the other); 4.S13
+(`src/game/level/*`, `src/app/code2/*`) and 4.S14 (`src/app/code1/*`, `src/core/*`, `src/game/chargen/*`) do not
+meet; 4.S16 owns `src/engine/input/*` (mouse.c, mouse_data.c, queue.c, hwevent.c, mousesvc.c), 4.S15
+`src/engine/gfx/*` (cursor.c, gfxsvc.c), 4.D `src/platform/*`.  The shared headers stay 4.H's (wave B lanes add
+their declarations as single lines at the end of the area's block, phase4-rules section 9).
+
+**Records now shared** (one definition each; size / offset checks in include/sizes.h): records.h - struct
+game_config (g_cfg, both programs), res_header / res_entry / res_group / sprite_set, sintab_masks
+(g_sintab_block_a_part), decal_corner; world.h - struct map_cell (every bit-field view of g_level_map's words),
+cell_object (switches, decals); c2eng.h - struct click_ring; c1ail.h / c2ail.h - struct ail_driver_info; pf_dos.h -
+struct dpmi_rm_regs.  The functions that took a file's own view take the record and read it through their old view
+(a STANDIN macro of the parameter name, `x_rec`): missile_step, thrown_item_step, missile_hit_monsters,
+missile_hit_party, missile_play_sound (struct placed_object); mon_wander_next_target, mon_think_type8_stalker,
+mon_think_type15_static, mon_step_toward_party, mon_move_ambient, mon_think, mon_move, combat_monster_attack,
+combat_damage_monster, level_open_wall_by_monster (struct monster); view_sprite_screen_box (struct draw_entry).
+Rewriting such a function means deleting its view macro and reading the record's members: the view's member types
+(signed / unsigned halves, other bit cuts) are what changes code, so it is a phase 4 unit of the file's lane.
+Per-function view structs that remain (the S lanes' standin-struct / view work): the monster and placed object
+views (monster.c, combat.c, combat_data.c, missile.c, spellpanel.c, cast.c, sprites.c: struct OC / MO / DE),
+the resource group / entry views of the cache (resfile.c, sys.c, sys_data.c, msgbox.c: GRP / REC, S / E, group_*),
+cast.c's cell_object_view and move.c's struct MK (other cuts of the cell object's bits 3-5).
+
+**Multi-type symbols left** (17, all CODE.2; decls.py multitype).  Each goes with the lanes of the files that
+declare it; the type to converge on is given, so that the lanes, running at once, agree:
+
+| symbol | type to converge on | why it is left | files (lane) |
+|---|---|---|---|
+| g_party_x, g_party_y | `int` (16.16 position; defined unsigned char [4] in interact_data.c's BSS) | unifying changes code (4.T3a) | inventory.c (S1), cast.c (S3), spellpanel.c (S4), use.c (S5), dialogue.c (S6), interact.c, interact_data.c (S7), automap.c (S8), combat.c, missile.c (S9), monster.c, cine_story.c (S10), move.c, rest.c (S11), save.c (S12), player.c (S16), decal.c, frame.c, sprites.c (S17), c2xref.h (H) |
+| g_res_base_hud | `int` (a resource index base) | menu.c's char * on purpose (4.T3a) | inventory.c (S1), cast.c (S3), book.c, spellpanel.c (S4), use.c (S5), interact.c, interact_data.c (S7), automap.c (S8), combat.c (S9), movement.c (S11), save.c, credits.c, frontend.c, hud.c, menu.c (S12), main.c (S13), mouse.c (S16), sprites.c (S17), gamedata.c (S18), c2xref.h (H) |
+| g_ui_screen | `unsigned char` | inventory.c's array view (4.T3a) | inventory.c (S1), dialogue.c (S6), interact.c, interact_data.c (S7), automap.c (S8), movement.c (S11), menu.c (S12), main.c (S13), mouse.c (S16), sprites.c (S17) |
+| g_monster_types | `struct monster_type *` (records.h) | monster.c's record view (4.T3a) | cast.c (S3), interact_data.c (S7), automap.c (S8), combat.c, missile.c (S9), monster.c (S10), move.c (S11), load.c (S13), sprites.c (S17), gamedata.c (S18) |
+| g_snd_base_world, g_snd_base_monster | `int` | use.c's char *, monster.c's record view (4.T3a) | cast.c (S3), spellpanel.c (S4), use.c (S5), interact.c, interact_data.c (S7), combat.c (S9), monster.c (S10), move.c (S11), gamedata.c (S18) |
+| g_dialogue_script_base | `int` | gamedata.c stores a short (4.T3a; res_load_game_data changes with any header ahead of it) | dialogue.c (S6), gamedata.c (S18) |
+| g_mouse, g_mouse_col, g_mouse_buttons | the members of one struct mouse_state (records.h) once the data layout is free (4.A1); until then `short` in the game files, the engine's byte arrays | byte arrays at odd addresses (B400): defined short the data moves (alignment), viewed from the byte array 8 functions change (4.T4) | inventory.c (S1), cast.c (S3), book.c (S4), use.c (S5), dialogue.c (S6), automap.c (S8), save.c, frontend.c, menu.c, movepanel.c (S12), cursor.c (S15), mouse.c, mouse_data.c (S16) |
+| g_cursor_save_rects, _1, _2, _3 | the first words of the cursor save rectangles (an array of struct clip_rect at g_cursor_save_rects, 4.A1) | the same: interact.c's short scalars; the byte-array view changes ui_click_dispatch (4.T4) | interact.c (S7), mouse.c, mouse_data.c (S16) |
+| missile_launch | `void missile_launch(int, int, int, int, int)` | the definition takes row / col as a 4-byte union by value (cast.c too); C89 cannot convert an int to it at the callers, and the definition reading the int's halves through its address changes code | cast.c (S3), spellpanel.c (S4), use.c (S5), trigger.c (S6), combat.c, missile.c (S9) |
+| move_step_vector | `void move_step_vector(int *, int *, int, int)` | the same union (union FX dist) in move.c; interact.c declares the pointers int | cast.c (S3), spellpanel.c (S4), interact.c (S7), automap.c (S8), monster.c (S10), move.c, rest.c (S11) |
+
+The lane of the definition's file decides the definition; a lane that changes a declaration only (its functions'
+code unchanged, gate b4 equivalent) needs no list entry.  The record splits that need the data layout (the mouse
+and cursor-save objects at odd addresses, the CODE.2 graphics block of separate g_gfx_* objects that CODE.1 has
+as struct video_mode) are 4.A1's: one object instead of several changes the symbol set that gates b / b4 compare.
+
+**Functions with no test** (phase4-work.csv rows whose tests column is empty, by lane; names that are only
+syntax noise of the tool - `void`, `int`, `pack`, macros - left out).  Here the test comes first and dominates:
+
+| lane | untested / functions with marks | functions |
+|---|---|---|
+| 4.D | 49 / 133 | the inline-assembler helpers of the DOS backend (CODE.1 cb_*, ms_*, set_page / set_split / set_start, save_vga / restore_vga, vram_clear, wait_retrace, latch_on, addr_out, bios_video, blit, blit_clip, dos_print; CODE.2 ms_reset, ms_status, mouse_setpos / _xrange / _yrange, motion_read, fcb_delete), pf_mouse_install_callback, pf_mouse_get_motion (CODE.1), pf_disk_free, pf_find_open, pf_find_more, pf_mixer_write, fk_count |
+| 4.S1 | 2 / 31 | gfx_sprite_mirror, mode_has_no_right_button |
+| 4.S3 | 1 / 25 | spell_view_has_monster |
+| 4.S12 | 7 / 37 | credits_alloc_lines, credits_draw_lines, credits_scroll_in_line, cursor_reload_shapes, front_recolour_cursor, front_title_menu, save_image_collect |
+| 4.S15 | 3 / 60 | CODE.1 blit_x, blit_xy, compass_shade |
+| 4.S16 | 2 / 44 | CODE.1 input_irq_off, input_irq_restore |
+| 4.S17 | 8 / 17 | view_draw_sprites, view_render_scene, mark_cell and the C references' helpers draw_columns, draw_run, plane_mask, plane_row, quad_span |
+| 4.H | 1 / 1 | spell_fx_anim |
+| the others | 0 | (4.S4 - 4.S11, 4.S13, 4.S14, 4.S18: every function with marks is declared by a test) |
