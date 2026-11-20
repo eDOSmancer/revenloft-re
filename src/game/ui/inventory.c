@@ -969,7 +969,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
 extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
-extern void *mem_alloc(int);
+extern void *eng_mem_alloc(int);
 extern int g_draw_page, g_panel_y, g_pending_story_event; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)
 {
@@ -979,7 +979,7 @@ void inventory_enter(void)
         g_panel_y = member * 0x50;
         inventory_redraw_member(member);
     }
-    g_desc_bar_save = mem_alloc(0x1400);
+    g_desc_bar_save = eng_mem_alloc(0x1400);
     gfx_get_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
     inventory_describe_item(g_held_item, g_held_item_flag);
     inventory_show_item_cursor(g_held_item, g_held_item_flag);
@@ -1433,9 +1433,9 @@ int inventory_click_doll(int member, int x, int y, int click)
 #define party_bytes ((unsigned char *)&g->party)
 void *memmove(void *, const void *, unsigned);
 struct owned_record { unsigned short unk_lo : 11, owner : 3, unk_hi : 2; char unk_02[0x14]; };
-extern void gfx_page_copy_region(int, int, int, int, int), mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
 
-extern void *mem_alloc(int);
+extern void *eng_mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
 extern int g_member_sheet_mode[];
 extern short g_mouse_col;
@@ -1474,13 +1474,13 @@ void party_swap_members(int member)
     } else {
         g_spellpanel_open = 0;
         g_spellpanel_open_1 = 0;
-        scratch = mem_alloc(MEMBER_SIZE);
+        scratch = eng_mem_alloc(MEMBER_SIZE);
         record_a = party_bytes + member * MEMBER_SIZE;
         memmove(scratch, record_a, MEMBER_SIZE);
         record_b = party_bytes + other * MEMBER_SIZE;
         memmove(record_a, record_b, MEMBER_SIZE);
         memmove(record_b, scratch, MEMBER_SIZE);
-        mem_free(scratch);
+        eng_mem_free(scratch);
         value = g_member_sheet_mode[other];
         sheet_mode_a = g_member_sheet_mode[member];
         g_member_sheet_mode[member] = value;
@@ -1712,7 +1712,7 @@ void inventory_panel_click(int x, int y, int mode)
     if (x >= 0x2b && x <= 0x40 && y >= 0x44 && y <= 0x4d && (mode & CLICK_LEFT)) inventory_show_effects(member);
 done:
     if (mode & CLICK_RIGHT) {
-        mem_free(g_desc_bar_save);
+        eng_mem_free(g_desc_bar_save);
         view_redraw_screen();
         mouse_poll_move_input();
     }

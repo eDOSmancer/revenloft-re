@@ -110,8 +110,8 @@ void chargen_text_load(char *buf, int text_index)
 
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), mem_free(void *);
-extern char *mem_alloc(int);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), eng_mem_free(void *);
+extern char *eng_mem_alloc(int);
 /* Draws the caption `text` on the card whose top left corner is (x, y) and whose width is `width`; `field_width` is the width
    of the field the text is centred in (the height of the card).  mode 0: card background through `remap_table`, the words
    of the text side by side, 10 pixels apart, centred; 1: label at the left of a plain card; 2: label at its right end;
@@ -123,7 +123,7 @@ void chargen_draw_card_label(int x, int y, int width, int field_width, char *tex
     int word_count, word_x;
     if (mode == 0) {
         gfx_draw_res_remap(0, x, y, 0x1a, 7, remap_table);
-        words = mem_alloc(strlen(text) + 1);
+        words = eng_mem_alloc(strlen(text) + 1);
         strcpy(words, text);
         for (scan = words, word_count = 0; *scan; word_count++) {
             while (*scan != ' ' && *scan) scan++;
@@ -136,7 +136,7 @@ void chargen_draw_card_label(int x, int y, int width, int field_width, char *tex
             word++;
             word_x += 10;
         }
-        mem_free(words);
+        eng_mem_free(words);
     } else if (mode == 1) {
         gfx_draw_res(0, x, y, 0x1a, 7);
         text_draw_centred(x + 8, y, field_width, text, 0);
@@ -148,7 +148,7 @@ void chargen_draw_card_label(int x, int y, int width, int field_width, char *tex
         text_draw_centred(width / 2 + x - 5, y, field_width, text, 0);
     } else if (mode == 4 || mode == 5) {
         if (mode != 5) gfx_draw_res(0, x, y, 0x1a, 7);
-        halves = mem_alloc(strlen(text) + 1);
+        halves = eng_mem_alloc(strlen(text) + 1);
         scan = halves;
         strcpy(scan, text);
         for (word = scan; *word; ) {
@@ -160,7 +160,7 @@ void chargen_draw_card_label(int x, int y, int width, int field_width, char *tex
         while (*scan) scan++;
         scan++;
         text_draw_centred(x + width - 0x10, y, field_width, scan, 0);
-        mem_free(halves);
+        eng_mem_free(halves);
     }
 }
 
@@ -411,9 +411,9 @@ void chargen_flip_cards(int lo, int hi)
 #undef SHOWN_SPRITE
 #undef IS_FACE_SPRITE
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
-extern void *mem_alloc(int), *res_get(int, int);
+extern void *eng_mem_alloc(int), *res_get(int, int);
 extern void gfx_set_draw_page(int), cursor_flip_page(int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_sprite_mirror(int, void *), mem_free(void *);
+extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_sprite_mirror(int, void *), eng_mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
 extern char g_chargen_msg[];
@@ -427,8 +427,8 @@ struct sprite_header { char pad[4]; unsigned short width; unsigned char height; 
 void chargen_deal_cards(int sheet_step)
 {
     int target_x; int j; int flyer_frame; int saved_w[2]; int start_x; int saved_h[2]; int saved_x[2]; int fly_x; int saved_y[2]; int target_y; struct sprite_header *sprite; int card_slot; int start_y; int fly_y; int k; void *save_buf[2]; int i;
-    save_buf[0] = mem_alloc(0x3540);
-    save_buf[1] = mem_alloc(0x3540);
+    save_buf[0] = eng_mem_alloc(0x3540);
+    save_buf[1] = eng_mem_alloc(0x3540);
     for (i = 0; i < 2; i++) {
         gfx_set_draw_page(g_draw_page);
         if (!g_chargen_step) gfx_draw_resource_picture(0, 0, 0x18, 7);
@@ -481,8 +481,8 @@ void chargen_deal_cards(int sheet_step)
         cursor_flip_page(DRAW_PAGE_INT);
         g_draw_page ^= 1;
     }
-    mem_free(save_buf[0]);
-    mem_free(save_buf[1]);
+    eng_mem_free(save_buf[0]);
+    eng_mem_free(save_buf[1]);
 }
 
 #undef g_card_pos
@@ -522,9 +522,9 @@ void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, in
 #define g_card_sprites ((void **)g_card_sprites)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void *mem_alloc(int), *res_get(int, int);
+extern void *eng_mem_alloc(int), *res_get(int, int);
 extern void gfx_set_draw_page(int), gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), eng_mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
@@ -561,8 +561,8 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
         g_draw_page ^= 1;
     }
     if (picked == -1) return;
-    save_buf[0] = mem_alloc(0x1e80);
-    save_buf[1] = mem_alloc(0x1e80);
+    save_buf[0] = eng_mem_alloc(0x1e80);
+    save_buf[1] = eng_mem_alloc(0x1e80);
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, g_card_pos[picked].x, g_card_pos[picked].y, picked + RES_CARD_BACK, 7);
     start_x = x = g_card_pos[picked].x;
@@ -586,8 +586,8 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
         cursor_flip_page(DRAW_PAGE_INT);
         g_draw_page ^= 1;
     }
-    mem_free(save_buf[0]);
-    mem_free(save_buf[1]);
+    eng_mem_free(save_buf[0]);
+    eng_mem_free(save_buf[1]);
     gfx_set_draw_page(g_draw_page);
     gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
     chargen_draw_sheet_panel(sheet_step);
@@ -962,8 +962,8 @@ extern struct card_pos_entry g_card_pos[];
 extern struct card_slot g_card_state[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
-extern void *mem_alloc(int), *res_get(int, int);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), eng_mem_free(void *);
+extern void *eng_mem_alloc(int), *res_get(int, int);
 /* Moves the card `card` (its sprite is shown, the empty card background is left behind) in nine equal steps from its
    place to (target_x, target_y), double buffered: the screen under the sprite is saved per page and put back. */
 void chargen_slide_card(int card, int target_x, int target_y)
@@ -974,8 +974,8 @@ void chargen_slide_card(int card, int target_x, int target_y)
     int step_x, step_y;
     int x, y, k;
     cursor_sync_pages();
-    save_buf[0] = mem_alloc(0x1e80);
-    save_buf[1] = mem_alloc(0x1e80);
+    save_buf[0] = eng_mem_alloc(0x1e80);
+    save_buf[1] = eng_mem_alloc(0x1e80);
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, g_card_pos[card].x, g_card_pos[card].y, card + RES_CARD_BACK, 7);
     x = g_card_pos[card].x;
@@ -998,8 +998,8 @@ void chargen_slide_card(int card, int target_x, int target_y)
         cursor_flip_page(DRAW_PAGE_INT);
         g_draw_page ^= 1;
     }
-    mem_free(save_buf[0]);
-    mem_free(save_buf[1]);
+    eng_mem_free(save_buf[0]);
+    eng_mem_free(save_buf[1]);
 }
 
 #undef gfx_draw_image
@@ -2068,13 +2068,13 @@ void chargen_load_init(void)
 
 #define res_file_read ((int (*)(void *, int, int))res_file_read)
 /* Reads the item type table from OBJECTS.DAT (a count, then ITEM_TYPE_SIZE bytes per type) into g_chargen_item_types. */
-extern int res_file_open_read(char *); extern void *mem_alloc(int); extern void res_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
+extern int res_file_open_read(char *); extern void *eng_mem_alloc(int); extern void res_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
 void chargen_load_item_types(void)
 {
     int fd = res_file_open_read("OBJECTS.DAT");
     res_file_read(&g_item_type_count, 4, fd);
     if (g_item_type_count) {
-        g_chargen_item_types = mem_alloc(g_item_type_count * ITEM_TYPE_SIZE);
+        g_chargen_item_types = eng_mem_alloc(g_item_type_count * ITEM_TYPE_SIZE);
         res_file_read(g_chargen_item_types, g_item_type_count * ITEM_TYPE_SIZE, fd);
         res_file_close(fd);
     }

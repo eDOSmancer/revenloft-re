@@ -127,8 +127,8 @@ extern void res_string_get(unsigned char *buf, int n);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
-extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
+extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
+extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
@@ -136,7 +136,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 void hud_party_say(int member, int string_no)
 {
     char *text; int lines, portrait;
-    text = mem_alloc(0x800);
+    text = eng_mem_alloc(0x800);
     memset(text, 0, 0x800);
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
@@ -166,7 +166,7 @@ void hud_party_say(int member, int string_no)
         snd_sfx_stop();
         g_speech_voice = 0;
     }
-    mem_free(text);
+    eng_mem_free(text);
 }
 /* @modular CODE2 */
 #undef M000718e0_iO

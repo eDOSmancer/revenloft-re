@@ -128,7 +128,7 @@ extern struct doll_hotspot *g_doll_hotspots; extern int g_member_sheet_mode[]; e
 #pragma pack()
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region(int, int, int, int, int), mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
 extern int g_draw_page; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
 extern int g_member_sheet_mode[];
 extern short g_mouse_col;

@@ -200,7 +200,7 @@ void party_drop_pack_inline(int who)
 #undef PARTY_RECORDS
 
 int rng_next(void);
-extern void *mem_alloc(int); extern void gfx_set_draw_page(unsigned char), gfx_copy_rect(int, int, int, int, int, int, int), mem_free(void *);
+extern void *eng_mem_alloc(int); extern void gfx_set_draw_page(unsigned char), gfx_copy_rect(int, int, int, int, int, int, int), eng_mem_free(void *);
 
 /* Screen transition used by the death sequence: 400 strips (9-byte records: x position, random delay, done flag) each
    wiped from the left edge to x = 320 in steps of 4 pixels, copying from the other video page after a random delay of up to
@@ -209,7 +209,7 @@ extern void *mem_alloc(int); extern void gfx_set_draw_page(unsigned char), gfx_c
 void gfx_wipe_random_rows(void)
 {
     char *strips, *strip; int k, finished;
-    strips = mem_alloc(3600);
+    strips = eng_mem_alloc(3600);
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < WIPE_STRIP_COUNT; k++) {
         *(int *)(strips + k * 9) = 0;
@@ -233,7 +233,7 @@ void gfx_wipe_random_rows(void)
             k++; strip += 9;
         } while (k < WIPE_STRIP_COUNT);
     } while (finished != WIPE_STRIP_COUNT);
-    mem_free(strips);
+    eng_mem_free(strips);
 }
 
 extern int g_res_base_hud, g_snd_base_ui;

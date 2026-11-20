@@ -96,17 +96,17 @@ extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_
 extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 #undef gfx_page_show_with_item
 #undef gfx_set_palette
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 #include "chars.h"
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *g_res_base_hud;
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
 extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
@@ -248,7 +248,7 @@ void save_update_fixture_flag(void)
    (g_level is set to -1 just before) and resets the pending story event.
    The blocks are read into the image over the game's present values (save_image_collect: a short read leaves them, as
    when the original read into the objects) and copied back group by group, each before the call that followed it in
-   the original (view_set_facing, clock_ticks_set, cursor_set_held_item, clock_set, mem_alloc of the template buffer).
+   the original (view_set_facing, clock_ticks_set, cursor_set_held_item, clock_set, eng_mem_alloc of the template buffer).
    The last three blocks count only when complete; the item charges are read through g_save_path, the templates and
    the open container through the allocated block, as the original did.
    Returns 1 when the file cannot be opened, else 0. */
@@ -313,12 +313,12 @@ int save_read(void)
         g_container_types[t].id_mask = img->container_mask[t];
     }
     if (img->got_charges == SAVE_CHARGES_BYTES) memmove(g_item_charges, img->item_charges, SAVE_CHARGES_BYTES);
-    buffer = mem_alloc(MEMBER_SIZE);
+    buffer = eng_mem_alloc(MEMBER_SIZE);
     img->template_buffer = buffer;
     save_fmt_read(file, img, SAVE_TEMPLATES, SAVE_END);
     for (t = 0; t < SAVE_TEMPLATE_COUNT; t++) if (img->got_template[t] == MEMBER_SIZE) memmove(g_npc_member_templates + MEMBER_SIZE * t, &img->npc_templates[t], MEMBER_SIZE);
     if (img->got_open == SAVE_OPEN_BYTES) memmove(g_open_container, img->open_container, SAVE_OPEN_BYTES);
-    mem_free(buffer);
+    eng_mem_free(buffer);
     res_file_close(file);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
@@ -442,7 +442,7 @@ void save_delete_dir_files(void)
 #define res_file_write ((int (*)(void *, int, int))res_file_write) /* STANDIN: retypes res_file_write; exists only to reproduce the original code generation */
 
 extern int res_file_size(char *), res_file_open_read(char *), res_file_create(char *), res_file_open_rw(char *);
-extern void *mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), mem_free(void *);
+extern void *eng_mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), eng_mem_free(void *);
 int save_copy_dir(char *src, char *dst)
 {
     struct res_find found; int size, file; void *buffer;
@@ -456,7 +456,7 @@ int save_copy_dir(char *src, char *dst)
         size = res_file_size(g_copy_src_path);
         file = res_file_open_read(g_copy_src_path);
         if (file == -1) return 1;
-        buffer = mem_alloc(size);
+        buffer = eng_mem_alloc(size);
         res_file_read(buffer, size, file);
         res_file_close(file);
         strcpy(g_copy_dst_path, dst);
@@ -466,16 +466,16 @@ int save_copy_dir(char *src, char *dst)
         res_file_close(res_file_create(g_copy_dst_path));
         file = res_file_open_rw(g_copy_dst_path);
         if (file == -1) {
-            mem_free(buffer);
+            eng_mem_free(buffer);
             return 1;
         }
         if (res_file_write(buffer, size, file) != size) {
-            mem_free(buffer);
+            eng_mem_free(buffer);
             res_file_close(file);
             return 1;
         }
         res_file_close(file);
-        mem_free(buffer);
+        eng_mem_free(buffer);
     } while (res_find_more(&found));
     return 0;
 }

@@ -473,13 +473,13 @@ void spellbook_palette_dim(int palette_res);
    the right or bottom edge of the screen brightens the palette (spellbook_palette_peek) and is otherwise dimmed
    (spellbook_palette_dim).  Allocates the six column tables of g_spellbook_rows and frees them on exit.  The
    other parameters are those of spellbook_draw_list (cells and level_points are passed as addresses). */
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 
  extern short g_mouse, g_mouse_col;
 int spellbook_menu(int kind, int selected, int picture_res, int palette_res, int cells, int level_points, int name_base)
 {
     int k, clicked, button_y, button_row, click_x;
-    for (k = 0; k < 6; k++) g_spellbook_rows[k] = mem_alloc(0x14);
+    for (k = 0; k < 6; k++) g_spellbook_rows[k] = eng_mem_alloc(0x14);
     spellbook_draw_list(kind, selected, picture_res, palette_res, cells, level_points, name_base);
     for (;;) {
         if (!mouse_poll_buttons()) {
@@ -502,7 +502,7 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, int
         while (mouse_poll_buttons()) ;
     }
     spellbook_leave_palette();
-    for (k = 0; k < 6; k++) mem_free(g_spellbook_rows[k]);
+    for (k = 0; k < 6; k++) eng_mem_free(g_spellbook_rows[k]);
     return clicked;
 }
 
@@ -533,7 +533,7 @@ void spellbook_slots_for_level(int mode, int member, int table_row, unsigned cha
 
 #include "chars.h"
 #define g_spellbook_rows ((void **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 
  extern short g_mouse, g_mouse_col;
 
@@ -564,7 +564,7 @@ int spellbook_screen_priest(void)
     return shown;
 }
 
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 
  extern short g_mouse, g_mouse_col;
 

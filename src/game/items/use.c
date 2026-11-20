@@ -366,7 +366,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
 /* The magnifying glass screen: grabs the picture on screen as 400 one-pixel columns, then follows the mouse with a
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
 extern void gfx_get_clip(int *), gfx_draw_image_clipped(int, int, int, int);
 extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int);
@@ -380,7 +380,7 @@ void ui_magnifier_run(void)
     int *column_sprites, k;
     int clip[4], saved_sprite[2], saved_x[2], page_used[2], saved_w[2], saved_y[2], saved_h[2];
     int warmup, i, mouse_y, mouse_x, lens_x, lens_y;
-    column_sprites = mem_alloc(SCREEN_WIDTH * sizeof(int));
+    column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(int));
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < SCREEN_WIDTH; k++) column_sprites[k] = gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff);
     gfx_page_show_back();
@@ -422,7 +422,7 @@ void ui_magnifier_run(void)
     if (page_used[0]) res_sprite_free(saved_sprite[0]);
     if (page_used[1]) res_sprite_free(saved_sprite[1]);
     for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(column_sprites[i]);
-    mem_free(column_sprites);
+    eng_mem_free(column_sprites);
 }
 
 /* Shows a picture of a magnified document (scroll / letter half) read with the magnifying glass: picture `picture`

@@ -13,20 +13,20 @@ extern void *g_credits_lines[17];
 #define CREDITS_LINE_SIZE 0x50  /* bytes per line buffer; 17 lines are visible */
 
 /* Allocates and clears the 17 line buffers. */
-extern void *mem_alloc(int); void *memset(void *, int, unsigned);
+extern void *eng_mem_alloc(int); void *memset(void *, int, unsigned);
 extern void *g_credits_lines[17];
 void credits_alloc_lines(void)
 {
     int i;
     for (i = 0; i < 17; i++) {
-        g_credits_lines[i] = mem_alloc(CREDITS_LINE_SIZE);
+        g_credits_lines[i] = eng_mem_alloc(CREDITS_LINE_SIZE);
         memset(g_credits_lines[i], 0, CREDITS_LINE_SIZE);
     }
 }
 
 /* Frees the 17 line buffers (credits_run frees them inline instead; this helper is not called). */
-extern void mem_free(void *); extern void *g_credits_lines[17];
-void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) mem_free(g_credits_lines[k]); }
+extern void eng_mem_free(void *); extern void *g_credits_lines[17];
+void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) eng_mem_free(g_credits_lines[k]); }
 
 /* Scrolls the line buffers up by one and loads the text of credits line (line_no mod 192) into the last
    buffer (resource string 0x371 + line number). */
@@ -110,7 +110,7 @@ void credits_run(void)
         scroll %= 0xc00;
         sys_wait_ticks(1, 0);
     }
-    for (k = 0; k < 0x11; k++) mem_free(g_credits_lines[k]);
+    for (k = 0; k < 0x11; k++) eng_mem_free(g_credits_lines[k]);
     snd_music_fade_out(0x9c4);
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
     snd_music_wait_fade();

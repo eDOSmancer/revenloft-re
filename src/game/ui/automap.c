@@ -928,7 +928,7 @@ void automap_delete_note_mode(void)
 }
 /* @modular CODE2 */
 #undef text_width_n
-int pf_printer_ready(void);
+int eng_printer_ready(void);
 /* @fragment CODE2:m106c0:4 */
 
 /* Looks for a note placed on map cell (col, row).  Notes are labelled in chain order with two letters: the first
@@ -960,7 +960,7 @@ int automap_note_label_at(int col, int row, char *out)
 
 #include <stdio.h>
 void *memset(void *, int, unsigned);
-extern char *mem_alloc(int);
+extern char *eng_mem_alloc(int);
 extern void res_file_write(void *, int, FILE *);
 extern unsigned char g_crlf[];
 extern char g_automap_notes[];
@@ -979,7 +979,7 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
     first_letter = 'A';
     second_letter = ' ';
     next = g_automap_notes;
-    line = mem_alloc(0x4f);
+    line = eng_mem_alloc(0x4f);
     while (1) {
         note = next;
         next += 6;
@@ -1039,7 +1039,7 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
         fputc(g_crlf[0], fp);
         fputc(g_crlf[1], fp);
     } else res_file_write(g_crlf, 2, out);
-    mem_free(line);
+    eng_mem_free(line);
 }
 
 extern void automap_print_note_list(FILE *fp, FILE *out, int tofile); /* module prototype */
@@ -1058,7 +1058,7 @@ extern void automap_print_note_list(FILE *fp, FILE *out, int tofile); /* module 
 #define FIXTURE_TYPES ((unsigned short *)&g_fixture0_type)
  
 extern void res_file_write(void *, int, FILE *);
-extern char *mem_alloc(int);
+extern char *eng_mem_alloc(int);
 void *memset(void *, int, unsigned);
 
 extern unsigned char g_automap_cells[], g_automap_print_glyphs_low[], g_crlf[];
@@ -1071,7 +1071,7 @@ void automap_print(FILE *fp, FILE *out, int tofile)
     unsigned char *merge_dst, *label_src, *cursor, *label_cursor;
     int col, row, cell_class, cell_index, fixture;
     if (!tofile) {
-        if (!pf_printer_ready()) {
+        if (!eng_printer_ready()) {
             sys_beep();
             return;
         }
@@ -1079,9 +1079,9 @@ void automap_print(FILE *fp, FILE *out, int tofile)
     }
     label[0] = 'A';
     label[1] = ' ';
-    lines[1] = mem_alloc(MAP_ROWS);
-    lines[2] = mem_alloc(MAP_ROWS);
-    lines[0] = mem_alloc(MAP_ROWS);
+    lines[1] = eng_mem_alloc(MAP_ROWS);
+    lines[2] = eng_mem_alloc(MAP_ROWS);
+    lines[0] = eng_mem_alloc(MAP_ROWS);
     for (col = 0; col < MAP_COLS; col++) {
         memset(lines[1], ' ', MAP_ROWS);
         memset(lines[2], ' ', MAP_ROWS);
@@ -1136,9 +1136,9 @@ void automap_print(FILE *fp, FILE *out, int tofile)
         fputc(0xc, fp);
         fflush(fp);
     }
-    mem_free(lines[1]);
-    mem_free(lines[2]);
-    mem_free(lines[0]);
+    eng_mem_free(lines[1]);
+    eng_mem_free(lines[2]);
+    eng_mem_free(lines[0]);
 }
 
 #undef FIXTURE_TYPES
@@ -1178,14 +1178,14 @@ void automap_save_file(int level)
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
- extern void *mem_alloc(int); extern void res_string_get(unsigned char *, int), mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
+ extern void *eng_mem_alloc(int); extern void res_string_get(unsigned char *, int), eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
 extern int g_level; extern char g_automap_notes[], g_level_work_path[]; extern unsigned char g_automap_title[]; extern short g_automap_saved_fixture_count;
 int automap_load_level(int level)
 {
     int file, offset_or_length, hundreds, hundreds_char;
     if (g_automap_saved_notes.data == 0) {
         g_automap_saved_notes.size = automap_notes_tail() - g_automap_notes;
-        g_automap_saved_notes.data = mem_alloc(g_automap_saved_notes.size);
+        g_automap_saved_notes.data = eng_mem_alloc(g_automap_saved_notes.size);
         memmove(g_automap_saved_notes.data, g_automap_notes, g_automap_saved_notes.size);
     }
     memset(g_automap_cells, AUTOMAP_CLASS_NONE, 0x4000);
@@ -1196,7 +1196,7 @@ int automap_load_level(int level)
         memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
         memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
         g_automap_saved_notes.size = 0;
-        mem_free(g_automap_saved_notes.data);
+        eng_mem_free(g_automap_saved_notes.data);
         g_automap_saved_notes.data = 0;
     } else {
         hundreds = level / 100;
@@ -1207,7 +1207,7 @@ int automap_load_level(int level)
         file = res_file_open_read(g_level_work_path);
         if (file == -1) return 0;
         if (g_automap_saved_fixtures) {
-            mem_free(g_automap_saved_fixtures);
+            eng_mem_free(g_automap_saved_fixtures);
             g_automap_saved_fixtures = 0;
         }
         res_file_seek(0xd, 0, file);
@@ -1215,7 +1215,7 @@ int automap_load_level(int level)
         res_file_seek(offset_or_length, 0, file);
         res_file_read(&g_automap_saved_fixture_count, 2, file);
         if (g_automap_saved_fixture_count) {
-            g_automap_saved_fixtures = mem_alloc(g_automap_saved_fixture_count * OBJECT_RECORD_SIZE);
+            g_automap_saved_fixtures = eng_mem_alloc(g_automap_saved_fixture_count * OBJECT_RECORD_SIZE);
             res_file_read(g_automap_saved_fixtures, g_automap_saved_fixture_count * OBJECT_RECORD_SIZE, file);
         }
         res_file_seek(0x19, 0, file);
@@ -1453,12 +1453,12 @@ void automap_screen(int unused)
     if (g_automap_saved_notes.data) {
         memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
         memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
-        mem_free(g_automap_saved_notes.data);
+        eng_mem_free(g_automap_saved_notes.data);
         g_automap_saved_notes.data = 0;
         g_automap_saved_notes.size = 0;
     }
     if (g_automap_saved_fixtures) {
-        mem_free(g_automap_saved_fixtures);
+        eng_mem_free(g_automap_saved_fixtures);
         g_automap_saved_fixtures = 0;
         g_automap_saved_fixture_count = 0;
     }

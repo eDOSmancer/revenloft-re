@@ -96,17 +96,17 @@ extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; 
 #undef gfx_page_show_with_item
 #undef gfx_set_palette
 #define g_spellbook_rows ((void **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 #undef g_spellbook_rows
 extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 #include "chars.h"
 #define g_spellbook_rows ((void **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *g_res_base_hud;
-extern void *mem_alloc(int); extern void mem_free(void *);
+extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
 #undef g_spellbook_rows
@@ -173,7 +173,7 @@ extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_stri
 #include <string.h>
 #define res_file_read ((void (*)(void *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
 extern int res_file_size(char *), res_file_open_read(char *), res_file_create(char *), res_file_open_rw(char *);
-extern void *mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), mem_free(void *);
+extern void *eng_mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), eng_mem_free(void *);
 #undef res_file_read
 #include <string.h>
 #include <ctype.h>

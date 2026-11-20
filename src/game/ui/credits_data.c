@@ -11,7 +11,7 @@ void *g_credits_lines[17];
 #include "c2pf.h"
 #include "c2snd.h"
 extern void *g_credits_lines[17];
-extern void mem_free(void *); extern void *g_credits_lines[17];
+extern void eng_mem_free(void *); extern void *g_credits_lines[17];
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern char *g_credits_lines[17];
