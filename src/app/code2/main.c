@@ -90,7 +90,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 #include "world.h"
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_active_hand;
 #undef clock_game_ticks
 #undef res_get
 #include "world.h"
@@ -159,12 +159,11 @@ void view_render_frame(void);
 #include "chars.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define res_get ((int *(*)(int, int))res_get)
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1;
 extern int g_res_base_hud, g_spellpanel_member[];
 void hud_draw_party_panels(int flip);
 #undef g_spellpanel_open
 #undef res_get
-extern short g_move_vel[];
 void move_clamp_axis(int i);
 #define g_move_vel ((char *)g_move_vel)
 void *memset(void *, int, unsigned); 
@@ -172,14 +171,14 @@ void *memset(void *, int, unsigned);
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 #define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 
 
 
@@ -208,7 +207,7 @@ void script_run_timed_triggers(void)
 
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 
 /* Marks the frame strips for recapture and, when the palette set changes, switches to it and redraws the main
    screen. */
@@ -222,7 +221,7 @@ void view_set_palette_set(int m)
 
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 
 /* Redraws the whole main screen: frame, side strips, party panels, 3D view, ambient sound, palette, overlay
    pictures and cursor, then flips pages. */
@@ -320,7 +319,6 @@ extern void gfx_page_show(int);
 
 
 extern short g_pause_requested;
-extern short g_move_vel[], g_move_accel[], g_move_decel[];
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
 extern char *g_fmt_time_of_day; 
 
@@ -528,7 +526,7 @@ void *memset(void *, int, unsigned);
 extern void sys_init(char *, int);
 extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void);
 extern char *g_cfg; extern int g_res_base_hud;
-extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
+extern unsigned char g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 /* Starts the game: opens resources, sets video mode, loads options, game data, party (or runs intro and
    title), palette, music and mouse, then enters the start level. */
 void game_init(int arg)

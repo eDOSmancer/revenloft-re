@@ -18,6 +18,7 @@
 #include "c2spell.h"
 #include "c2story.h"
 #include "c2text.h"
+#include "c2view.h"
 #include "c2world.h"
 #include "codes.h"
 /* Item use and equipment rules of the game (CODE.2).
@@ -374,7 +375,6 @@ extern void gfx_page_show_back(void);
 extern void gfx_page_show(int);
 extern int g_cursor_shapes_enabled, g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
-extern unsigned char g_palette[];
 void ui_magnifier_run(void)
 {
     int *column_sprites, k;
@@ -431,7 +431,7 @@ void ui_magnifier_run(void)
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
 extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); 
-extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
+extern unsigned char g_text_buf[]; extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {
     int pic_height; int saved_song; int text_x; unsigned char *image; int pic_y; int pic_x; int saved_group; int pic_cols; int text_y; int text_width;
@@ -569,7 +569,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
 #define party_rec ((struct party_member *)&g->party)
- extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; 
+ extern int g_draw_page; extern struct draw_entry g_view_draw_list[][400];
 
 void item_fire_sling(int member, int sling_item, int slot)
 {

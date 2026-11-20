@@ -24,7 +24,7 @@ int g_saved_opt_music;
 #include <ctype.h>
 struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
-extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
+extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page;
 extern int g_res_base_hud; extern char g_text_buf[];
 int abs(int);
 #pragma intrinsic(abs)
@@ -32,7 +32,6 @@ struct title_point { int x, y; };
 extern struct title_point g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, g_res_base_hud;
 extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
 #define g_text_buf ((unsigned char *)g_text_buf)   /* STANDIN: byte view of the text buffer; reproduces the original access code */
-extern unsigned char g_cursor_shapes[];
 #undef g_text_buf
 #define g_cursor_shapes ((char *)g_cursor_shapes)   /* STANDIN: char view of the shape table; reproduces the original call code */
 void *memmove(void *, const void *, unsigned); extern int g_res_base_hud; 
@@ -41,17 +40,16 @@ void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigne
 struct title_menu_item { int x, y, right_edge; };
 extern struct title_menu_item g_title_menu_items[4];
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void);
-extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
+extern unsigned char g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 extern unsigned clock_ticks(void); extern int eng_key_peek(void);
-extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
+extern int g_draw_page, g_res_base_hud;
 #define g_cfg ((unsigned char *)g_cfg)                          /* STANDIN: byte view of the config pointer */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
 void *memset(void *, int, unsigned);
 extern int cine_play(int);
 extern unsigned clock_ticks(void);
-extern unsigned char g_palette[];
 extern int g_res_base_hud;
 /* @fragment CODE2:m28d90:3 */
 

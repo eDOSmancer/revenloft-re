@@ -72,4 +72,15 @@ extern int g_snd_timbre_cache_seg;
 extern unsigned short g_snd_timbre_cache_sel;
 extern int g_snd_timbre_cache_size;
 extern unsigned char g_snd_timbres_loaded;
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+/* One slot of the two-slot effect queue: the sound resource (SFX_NONE = empty), an argument of snd_sfx_queue
+   of unknown purpose, and the priority (a smaller number wins). */
+struct sfx_queue_entry { int sound, unk_04, priority; };
+extern struct sfx_queue_entry g_snd_sfx_queue[2];
+extern char g_snd_sfx_enabled;
+extern int g_snd_song_handle[8];
+extern unsigned char g_snd_song_loaded[8];
+extern void*g_snd_state_buf[8];
+extern int g_snd_state_buf_seg[8];
+extern unsigned short g_snd_state_buf_sel[8];
 #endif

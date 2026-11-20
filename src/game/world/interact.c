@@ -1016,7 +1016,7 @@ extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 #define g_floor_item0_type (*(unsigned short *)((char *)&g->floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_list;
 
 extern int party_has_item(short);
 

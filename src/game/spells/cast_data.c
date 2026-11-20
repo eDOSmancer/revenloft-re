@@ -70,9 +70,9 @@ int abs(int);
 extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
 extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
 extern unsigned short g_view_draw_list;
-extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_list;
 extern void hud_msg_post(char *), gfx_page_show_back(void);
-extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct mouse_pos_view { short x, y, buttons; };
+extern int g_draw_page; struct mouse_pos_view { short x, y, buttons; };
 #include "chars.h"
 extern int g_party_x, g_party_y;
 #define PARTY_BASE ((struct party_member *)&g->party)

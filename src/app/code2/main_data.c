@@ -59,26 +59,25 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_active_hand;
 #include "world.h"
 #include "world.h"
-  extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
+  extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
 #include "chars.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1;
 extern int g_res_base_hud, g_spellpanel_member[];
 #undef g_spellpanel_open
-extern short g_move_vel[];
 #define g_move_vel ((char *)g_move_vel)
 #undef g_move_vel
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
@@ -90,13 +89,12 @@ char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern void gfx_page_show(int);
 extern short g_pause_requested;
-extern short g_move_vel[], g_move_accel[], g_move_decel[];
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
 extern char *g_fmt_time_of_day; 
 #undef g_text_buf
 #undef sys_wait_ticks
 extern char *g_cfg; extern int g_res_base_hud;
-extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
+extern unsigned char g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 #include "world.h"
 struct party_pos_view { unsigned short frac; short cell; };

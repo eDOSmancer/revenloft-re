@@ -74,7 +74,7 @@ void missile_step(struct missile_view *missile, int hits_party)
 
 #include "chars.h"
 #define g_member0_flags (g->party[0].status)
- extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
+  extern int g_res_base_hud, g_palette_set;
 #define CASTER_BITS(member) (g->party[member].caster)
 /* Draw the caster class icon of party member `member` on the status bar, recoloured with row `tint_row` of the
    status tint table (the highlight for the member whose spell panel is open, the status colour otherwise).
@@ -100,7 +100,7 @@ void hud_draw_caster_icon(int member, int tint_row)
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
 #define g_member0_spell_level ((unsigned char *)((char *)&g->party + 303)) /* STANDIN: view, g_party + 0x12f */
 #define g_member0_spell_top ((unsigned char *)((char *)&g->party + 304)) /* STANDIN: view, g_party + 0x130 */
-extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095]; extern char g_spell_list[33];
+extern unsigned char g_spell_list_tail[6095]; extern char g_spell_list[33];
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 /* Draw spell panel `panel` (0: members 0 and 1, left; 1: members 2 and 3, right): the caster icons of the two
    members of the pair (the panel's member highlighted), the panel picture with the level tab marker, and up to

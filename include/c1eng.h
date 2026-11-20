@@ -28,4 +28,7 @@ extern unsigned char g_sys_flags;
 extern int g_sys_idle_hook;
 extern unsigned char g_sys_quit_prompt_busy;
 extern int g_ui_font_index;
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern unsigned char g_pagestack[10];
+extern unsigned char g_palette[768];
 #endif

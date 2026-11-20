@@ -16,6 +16,7 @@
 #include "c2spbook.h"
 #include "c2spell.h"
 #include "c2story.h"
+#include "c2view.h"
 #include "c2world.h"
 #include "codes.h"
 
@@ -536,7 +537,7 @@ struct draw_list_entry { unsigned short x, z, a, id, hidden, key; char pad[10]; 
 extern char g_view_draw_list[];
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 #define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
-extern int g_draw_page; extern unsigned short g_view_draw_count[]; extern char g_view_draw_list[];   
+extern int g_draw_page; extern char g_view_draw_list[];
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
    draw list: entries are tried from the highest draw order down; a live monster (flags without 2) that is visible, flagged 0x10 and

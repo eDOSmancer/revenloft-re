@@ -185,7 +185,7 @@ extern void snd_sfx_stop(void);
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern char g_snd_sfx_enabled; extern void *g_snd_sfx_buf;
+extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern void *g_snd_sfx_buf;
 void snd_sfx_play(int sound)
 {
     int *data; int *block; int size;
@@ -284,10 +284,7 @@ void snd_sfx_free_block(void *p) { if (g_snd_sfx_ready && p) mem_free(p); }
 
 #pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
 
-extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned char g_snd_sfx_enabled;
-/* One slot of the two-slot effect queue: the sound resource (SFX_NONE = empty), an argument of snd_sfx_queue
-   of unknown purpose, and the priority (a smaller number wins). */
-struct sfx_queue_entry { int sound, unk_04, priority; }; extern struct sfx_queue_entry g_snd_sfx_queue[];
+extern int g_snd_sfx_ready, g_snd_sfx_driver;
 
 /* Enables (`on` != 0) or disables the sound effects; disabling stops a sample that is playing. */
 void snd_sfx_set_enabled(unsigned char on)

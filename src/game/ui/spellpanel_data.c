@@ -19,9 +19,9 @@ char g_spell_list[33];
 #include "chars.h"
 #include "world.h"
 #include "chars.h"
- extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
+  extern int g_res_base_hud, g_palette_set;
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
-extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095]; extern char g_spell_list[33];
+extern unsigned char g_spell_list_tail[6095]; extern char g_spell_list[33];
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 #define g_spell_list ((struct spell_line_view (*)[SPELLPANEL_LINES])g_spell_list)
 extern int g_spellpanel_count[];

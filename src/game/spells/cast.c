@@ -244,7 +244,7 @@ int spell_pick_direction(int mode)
 extern int view_sprite_screen_box(void *, int);
 extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
-extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_list;
 #define BTN(page, off) ((char *)&g_view_draw_list + (page) * DRAW_LIST_PAGE_BYTES + (off))
 /* Finds the hostile monster drawn under the point (x, y) of the view: walks the previous frame's draw list from the last drawn entry
    backwards and returns the monster index of the first visible hostile whose screen box contains the point, or -1. */
@@ -267,7 +267,7 @@ int spell_monster_at_point(int x, int y)
 extern void hud_msg_post(char *), gfx_page_show_back(void);
 
 #define g_draw_list0_kind (*(short *)((char *)&g_view_draw_list + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list */
-extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct mouse_pos_view { short x, y, buttons; };
+extern int g_draw_page; struct mouse_pos_view { short x, y, buttons; };
 
 /* Lets the player pick a visible monster with the mouse (the UI half of the monster picker; the rules are
    spell_view_has_monster and spell_monster_at_click, step 3.11). Gives up with -1 at once when the previous frame's draw

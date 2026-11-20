@@ -33,7 +33,7 @@ extern unsigned short g_encumbrance_limits[][5];
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
-extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
+extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */
 #include "world.h"
   extern struct container_type g_container_types[];
 #include "world.h"
@@ -58,7 +58,7 @@ extern char *str_long_to_dec(int);
  extern void gfx_draw_res(int, int, int, int, int);  
 #undef text_draw_centred
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
+extern int g_panel_y, g_res_base_portraits;
 #undef gfx_draw_res_remap
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;

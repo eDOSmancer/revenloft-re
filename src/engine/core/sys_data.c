@@ -32,7 +32,7 @@ unsigned g_frame_mark_tick;
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };

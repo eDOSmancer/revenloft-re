@@ -28,9 +28,8 @@
 #define party_rec ((struct party_member *)&g->party)
 #undef party_rec
 #include "chars.h"
-extern unsigned char g_palette[];
 #include "snd.h"
-extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
+extern unsigned char g_text_buf[]; extern int g_draw_page;
 extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
 #include "chars.h"
 #include "world.h"
@@ -43,7 +42,7 @@ extern char *g_snd_base_world;
 extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *);
 #include "records.h"
 #define party_rec ((struct party_member *)&g->party)
- extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; 
+ extern int g_draw_page; extern struct draw_entry g_view_draw_list[][400];
 #undef party_rec
 #include "world.h"
 #include "world.h"

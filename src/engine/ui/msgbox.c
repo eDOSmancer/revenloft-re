@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 #include "c1ail.h"
 #include "c1app.h"
 #include "c1chgen.h"
@@ -26,7 +25,7 @@ extern unsigned char g_pagestack[10];
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 int sys_wait_ticks(int ticks, int flags);
 #include <i86.h>

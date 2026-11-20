@@ -75,7 +75,7 @@ void credits_draw_lines(int scroll, int draw)
 #include "snd.h"
 extern void gfx_copy_page(int), sys_wait_ticks(unsigned, int);
 
-extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
+extern int g_draw_page, g_res_base_hud; extern void *g_credits_lines[17];
 void credits_run(void)
 {
     int scroll, k;

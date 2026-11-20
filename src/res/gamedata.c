@@ -201,7 +201,7 @@ extern void res_host_sfx_set_res_type(int), res_host_music_set_res_type(int), re
 extern int g_res_base_hud, g_res_base_portraits, g_res_base_textures, g_snd_base_monster, g_snd_base_world;
 #define g_res_base_item_icons (g_res_base_item_icons[0])
 extern int g_snd_base_combat, g_snd_base_script, g_res_base_view_pics, g_res_base_dialogue, g_snd_base_dialogue;
-extern short g_view_sprite_base[], g_dialogue_script_base;
+extern short g_view_sprite_base[4], g_dialogue_script_base;   /* STANDIN: declared here, not by c2view.h (the header ahead of res_load_game_data changes its register choice) */
 
 /* Loads the static game data: monster and item types, then opens INIT and reads the base resource numbers of every
    resource family (HUD, item icons, portraits, the four sprite image bases, textures, the sound groups, view pictures,

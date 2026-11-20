@@ -4,11 +4,9 @@
 #include "farproc.h"
 #include "records.h"
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
-extern short g_view_group_fixture[10];
 extern short g_view_group_dir[10];
 extern struct DE g_view_draw_list[800];
 extern short g_cell_ring2[16];
-extern short g_view_sprite_base[4];
 /* @fragment CODE2:m3ac80:2 */
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -41,7 +39,6 @@ extern struct DE g_view_draw_list[800]; extern void *g_monster_types;
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 extern void view_project_point(int, int, void *, unsigned short *), view_sprite_screen_box(void *, int);
 int rng_next(void);
-extern short g_view_sprite_base[4];
 #define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base) */
 
   extern int g_party_x, g_party_y;
@@ -89,7 +86,7 @@ int mon_type_is_bystander(int type)
     return 0;
 }
 
-extern unsigned char g_ui_screen; extern unsigned short g_view_draw_count[];
+extern unsigned char g_ui_screen;
 
 struct DE2 { short column; unsigned short dist; unsigned short image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 #pragma pack(1)
@@ -187,7 +184,7 @@ int mon_nearest_hostile_dist(void)
 struct OB { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, unk_bits6 : 10; };
 #pragma pack()
 struct DE3 { unsigned short column, dist, image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
-extern short g_view_group_dir[10], g_view_group_fixture[10], g_view_sprite_base[4]; extern int g_sintab_param3, g_party_facing;
+extern short g_view_group_dir[10]; extern int g_sintab_param3, g_party_facing;
 /* Chooses the animation frame of the sprite of entry (kind kind, source record obj, type type) for the angle the
    party views it from, and adds it to the entry's image number.  dir_frames is the number of facing frames the sprite
    type has (16, 2, or 8/4/1 for the others); the viewing angle (360 degrees = 0x168, 45 = 0x2d) is the angle to the
@@ -257,7 +254,6 @@ struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char unk_b
 struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };
 #pragma pack()
 #define g_monster_types (*(struct TY **)&g_monster_types)
-extern short g_view_sprite_base[4];
 int rng_next(void); void rng_seed(unsigned);
 /* Adds the visible monsters (alive, on a seen cell, nearer than the fog limit) to the draw list of the page being drawn,
    from entry count on, and returns the new count (capped at 400).  The image number is the type's image base plus

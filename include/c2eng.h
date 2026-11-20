@@ -127,4 +127,18 @@ extern void*g_view_side_image;
 extern int g_view_subcell_col;
 extern int g_view_subcell_row;
 extern short g_view_zone_active;
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern short g_move_accel[6];
+extern short g_move_decel[6];
+extern short g_move_vel[6];
+extern unsigned char g_palette[769];
+extern unsigned char g_palette_backup[771];
+extern unsigned char g_sky_fill_by_light[12];
+extern unsigned char g_status_tint_0_2[768];
+extern unsigned char g_status_tint_3[256];
+extern unsigned char g_status_tint_4[256];
+extern unsigned char g_status_tint_5[512];
+extern unsigned char g_cursor_item_image[522];
+extern unsigned char g_cursor_shapes[5652];
+extern unsigned char g_cursor_save_under[2][0x400];
 #endif

@@ -230,7 +230,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void gfx_sprite_mirror(int, unsigned char *);
 extern int member_hand_usable(int, int); 
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
 /* Draws the hand button h of member i (item picture or bare-hand glyph) tinted by state, with selection frame
    and the cooldown counter. */
@@ -292,7 +292,7 @@ int party_status_icon(int i);
 #define res_get ((int *(*)(int, int))res_get)
 
 
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1;
 extern int g_res_base_hud, g_spellpanel_member[];
 
 #define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))

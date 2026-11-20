@@ -89,14 +89,14 @@ extern int g_cine_handle, g_cine_pos;
    The compiler expands cine_read_bytes into cine_read_palette, and cine_read_palette into cine_run_command (case 0),
    but only one level deep: the nested call stays a call. */
 void *memmove(void *, const void *, unsigned);
-extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
+extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
 void cine_read_bytes(void *dst, int count) { memmove(dst, g_cine_buf + g_cine_pos, count); g_cine_pos += count; }
 
 extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
-extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
+extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
 
 void cine_read_palette(void)
 {
@@ -215,7 +215,7 @@ void *memset(void *, int, unsigned);
 
 
 extern void snd_sfx_queue(int, int, int, int);
-extern unsigned char g_palette_backup[], g_text_buf[];
+extern unsigned char g_text_buf[];
 void cine_run_command(void)
 {
     int data_len; unsigned short cmd; short word1, param, word0; short *words;
@@ -282,7 +282,7 @@ void cine_run_command(void)
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
 extern void clock_ticks(void);
 extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
-extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
+extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 int cine_play_frames(void)
 {
     unsigned short frame_count, cmd_count, frame, cmd_index; int aborted;
@@ -327,7 +327,7 @@ int cine_play_frames(void)
    file is missing: reload the standard palette and abort the program with "<path>...Cannot Find". */
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
-extern char *g_cannot_find; extern unsigned char g_palette[];
+extern char *g_cannot_find;
 extern void sys_fatal(char *);
 int cine_open_file(int scene)
 {
@@ -425,7 +425,6 @@ extern short g_party_x;
 extern short g_party_y;
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 extern short g_party_x, g_party_y;
-extern unsigned char g_palette[];
 void cine_end(int scene, int group, int song, int tempo, int volume)
 {
     mem_free(g_cine_buf);

@@ -280,7 +280,6 @@ struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; s
 #pragma pack()
 extern int g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
-extern short g_view_group_fixture[];
 extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int), sys_fatal(char *);
 
 

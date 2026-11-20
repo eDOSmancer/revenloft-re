@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 extern int g_frame_mark_tick;
 /* @fragment CODE1:m184d0:4 */
 #include "c1ail.h"
@@ -96,7 +95,7 @@ int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
 int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
 /* @modular CODE1 */
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 /* @fragment CODE1:m184d0:19 */
 
 /* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */

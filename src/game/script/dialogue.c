@@ -956,7 +956,6 @@ void dialogue_speak_answer(int answer)
 #include "records.h"
 
 #define party_records ((struct party_member *)&g->party)
-extern unsigned char g_status_tint_0_2[];
 #define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)   /* STANDIN: view of the tint tables as an array of 256-byte colour remaps */
 void dialogue_draw_party_panel(void)
 {
@@ -1117,7 +1116,6 @@ void dialogue_play(void)
 }
 
 
-extern unsigned char g_status_tint_0_2[];
 
 #undef g_status_tint_0_2
 #undef party_records

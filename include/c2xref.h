@@ -114,7 +114,7 @@ extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
 extern unsigned long g_view_cast_cells[];
 extern unsigned short g_view_far_shade;
 extern int g_view_scale;
-extern unsigned char g_view_scratch_c6f4[];
+extern unsigned char g_view_scratch_c6f4[60];
 extern unsigned char g_opt_sprite_dither;
 extern unsigned long s_wall_pass, s_hit_see_through, s_cast_unused_a, s_cast_cell_index, s_door_edge_lo, s_door_edge_hi;
 extern unsigned long s_door_cache_cell, s_cast_unused_b, s_run_shade_val, s_cast_last_x, s_cast_last_y, s_cast_last_facing;

@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 #include "c1ail.h"
 #include "c1app.h"
 #include "c1chgen.h"
@@ -23,7 +22,7 @@ extern unsigned char g_pagestack[10];
 /* @fragment CODE1:m184d0:17 */
 
 /* Selects `page` as the draw page, remembering the previous one on a 10-deep stack; "Page Stack Overflow" is fatal. */
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 void pagestack_push(unsigned char page) { if (g_pagestack_depth == PAGE_STACK_SIZE) sys_fatal("Page Stack Overflow"); g_pagestack[g_pagestack_depth++] = g_vmode_draw_page; gfx_set_draw_page(page); }
 /* @modular CODE2 */
 #include "farproc.h"

@@ -9,7 +9,6 @@ extern void *g_title_sprite;
 extern int g_sfx_base;
 extern void *g_chargen_item_types;
 extern int g_item_type_count;
-extern unsigned char g_palette[768];
 extern unsigned char g_fade_tables[1024];
 extern unsigned char g_grey_tables[1280];
 #include "codes.h"
@@ -82,24 +81,24 @@ extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void pf_video_fi
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void gfx_draw_res(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int);
- extern unsigned char g_palette[]; extern void *g_title_sprite; extern int g_sfx_base;
+  extern void *g_title_sprite; extern int g_sfx_base;
 extern void sys_wait_ticks(int, int);
 extern void snd_sfx_play(int), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
 #undef gfx_set_draw_page
 #undef gfx_draw_image
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
-extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_chargen_made_1;
+extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_chargen_made_1;
 int chargen_main_loop(void);
 #undef g_chargen_made
 #define g_fade_tables ((unsigned char (*)[0x100])g_fade_tables)
-extern void colormatch_build(unsigned char *); extern unsigned char g_palette[];
+extern void colormatch_build(unsigned char *);
 #undef g_fade_tables
-extern void gfx_set_colour_map(unsigned char *); extern unsigned char g_palette[], g_grey_tables[];
+extern void gfx_set_colour_map(unsigned char *); extern unsigned char g_grey_tables[];
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *g_err_open_init, *g_err_open_text; extern int g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_text_fd;
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 extern int pf_file_open_read(char *); extern void pf_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
 #undef pf_file_read
-void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);  extern unsigned char g_palette[]; 
+void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
 void chargen_init(void);
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)

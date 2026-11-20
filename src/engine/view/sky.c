@@ -114,7 +114,7 @@ void shade_build_indoor(int light_level)
     g_view_far_shade = 0x808;
 }
 
-extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short g_light_level_scale[];
+extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level;
 extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
 /* Builds the distance shading table for light level light_level (0..10, higher is darker) and extra darkness dark (0..8, e.g.
    from a light spell's boost or the party's light): for each distance step the dithered pair of shade indices, with the
@@ -243,7 +243,6 @@ void shade_set_boost(int boost)
 
 extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 
-extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
 extern int light_party_boost(void); extern void rng_seed(unsigned), shade_build_table(int, int);
 /* Hourly update of the sky: wraps the hour in the high word of the game time (0xffff becomes 23, then mod 24) and,
    when the hour changed and the level has a sky, sets the first sky object: by day (light level below 10) the sun

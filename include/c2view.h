@@ -55,4 +55,12 @@ extern int g_view_page_base;
 extern signed char g_view_row_shade[];
 extern signed char g_view_row_shade_rev[];
 extern signed char g_view_row_shade_rev_mid[];
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern short g_hour_darkness[24];
+extern unsigned short g_hour_sun_angle[25];
+extern unsigned short g_hour_sun_row[24];
+extern short g_light_level_scale[11];
+extern unsigned short g_view_draw_count[2];
+extern short g_view_group_fixture[10];
+extern short g_view_sprite_base[4];
 #endif

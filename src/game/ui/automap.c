@@ -1225,7 +1225,7 @@ int automap_load_level(int level)
    the party for the live level, else -4/-4), show/hide notes, print to the printer (live level only), save to
    a file (live level only), and leave the automap.  A button is drawn pressed while its action runs. */
 #include "world.h"
-extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
+extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes;
 extern int g_res_base_hud;
 extern void gfx_page_show(int);
 

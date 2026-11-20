@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 extern int g_frame_mark_tick;
 #include "c1ail.h"
 #include "c1app.h"
@@ -25,7 +24,7 @@ extern int g_frame_mark_tick;
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
 /* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
    blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the

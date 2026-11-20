@@ -222,7 +222,7 @@ int party_wears_ring(int member, int item)
    magic item (non-zero enchantment or non-zero magic field) is drawn through the magic tint palette. */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
-extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
+extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
     if (g_detect_magic_count[0]) { /* STANDIN: element 0 of the array view */
@@ -545,7 +545,7 @@ void inventory_draw_ac_badge(int member)
 #define party_bytes ((char *)&g->party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
 
-extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
+extern int g_panel_y, g_res_base_portraits;
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 #define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 #define MEMBER_U16(m, o) (*(unsigned short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
