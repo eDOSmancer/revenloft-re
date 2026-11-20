@@ -80,7 +80,7 @@ cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engi
 inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs timeout=60
 inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs timeout=90
 clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
-mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs timeout=60
+mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs span=g_party_x:g_level_header timeout=60
 ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
 story1   2     game/ui/t_story1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
