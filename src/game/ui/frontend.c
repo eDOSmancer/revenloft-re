@@ -47,7 +47,7 @@ struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
-extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
@@ -101,7 +101,7 @@ void front_manual_word_check(void)
                 gfx_page_copy_region(g_draw_page, 0xa0, 0, 0x50, 0x140);
                 redraw = 0;
             }
-            key = pf_key_get();
+            key = eng_key_get();
             if (key != KEY_ENTER) {
                 if (key == KEY_BACKSPACE) {
                     if (strlen(typed) > 0) {
@@ -313,7 +313,7 @@ void front_title_menu(void)
    18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
 extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
-extern unsigned clock_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
+extern unsigned clock_ticks(void); extern int eng_key_peek(void); extern unsigned char *res_get(int, int);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
 {
@@ -335,7 +335,7 @@ int front_play_title_animation(void)
         }
         pf_video_copy_page(g_draw_page ^ 1);
         while (frame_end > clock_ticks()) {
-            if (pf_key_peek() == KEY_ESCAPE) {
+            if (eng_key_peek() == KEY_ESCAPE) {
                 skipped = 1;
                 break;
             }
@@ -399,7 +399,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
             while (deadline > clock_ticks())
-                if (pf_key_peek() == KEY_ESCAPE) {
+                if (eng_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -412,7 +412,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
             while (deadline > clock_ticks())
-                if (pf_key_peek() == KEY_ESCAPE) {
+                if (eng_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -426,7 +426,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             while (deadline > clock_ticks())
-                if (pf_key_peek() == KEY_ESCAPE) {
+                if (eng_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -440,7 +440,7 @@ void front_intro_and_title(void)
             gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             while (deadline > clock_ticks())
-                if (pf_key_peek() == KEY_ESCAPE) {
+                if (eng_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }

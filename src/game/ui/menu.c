@@ -64,7 +64,7 @@ extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; exter
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
    and released; the page then shows the game screen again (with the held item). */
 extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
-extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 void ui_msg_box_wait(char *line1, char *line2)
 {
     gfx_set_draw_page(g_draw_page);
@@ -74,8 +74,8 @@ void ui_msg_box_wait(char *line1, char *line2)
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons());
-    while (!mouse_poll_buttons() && !pf_key_peek());
-    while (mouse_poll_buttons() || pf_key_peek());
+    while (!mouse_poll_buttons() && !eng_key_peek());
+    while (mouse_poll_buttons() || eng_key_peek());
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
 }

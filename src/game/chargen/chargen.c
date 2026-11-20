@@ -185,7 +185,7 @@ int chargen_hit_test(int x, int y)
     return hit;
 }
 
-extern int cursor_poll_buttons(void), pf_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
+extern int cursor_poll_buttons(void), eng_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 /* Waits until a mouse button is pressed on a card and returns its hit code (chargen_hit_test); the button state goes to
    g_chargen_buttons.  On the review screen the keypad keys + and - return 7 and 9, the codes of the cards that raise
    and lower an ability. */
@@ -196,8 +196,8 @@ int chargen_wait_choice(void)
     for (;;) {
         if (!cursor_poll_buttons()) {
             if (g_chargen_step != CHARGEN_STEP_REVIEW) continue;
-            if (pf_key_peek() == 0x14e) return 7; /* keypad + */
-            if (pf_key_peek() == 0x14a) return 9; /* keypad - */
+            if (eng_key_peek() == 0x14e) return 7; /* keypad + */
+            if (eng_key_peek() == 0x14a) return 9; /* keypad - */
             continue;
         }
         x = g_cursor_drawn_x;
@@ -1235,7 +1235,7 @@ void chargen_step_portrait(void)
 #define PARTY_CHARS ((char *)g_chargen_party)
 void *memset(void *, int, unsigned);
 extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
-extern int pf_key_get(void), text_width(char *, int), text_char_width(int, int);
+extern int eng_key_get(void), text_width(char *, int), text_char_width(int, int);
 
 /* Lets the player type the name of the current member into the name field at (x, 0x88): up to `max_chars` characters
    (letters in capitals, digits, space), Backspace deletes, Enter ends.  The name must fit NAME_FIELD_WIDTH pixels.  An
@@ -1254,14 +1254,14 @@ void chargen_edit_name(int x, int max_chars) {
     text_set_pos(x, 0xa0);
     while (key_or_col != 0xd) {
         gfx_set_draw_page(g_draw_page);
-        key_or_col = text_get_col(); /* the cursor column; key_or_col holds the key code again after pf_key_get */
+        key_or_col = text_get_col(); /* the cursor column; key_or_col holds the key code again after eng_key_get */
         pf_video_fill_rect(x, key_or_col, 10, 1, 0);
         blink_deadline = clock_ticks() + 9;
         cursor_flip_page_copy_rect(*(int *)&g_draw_page, x, 0x88, 10, 0x30);
     top:
         g_draw_page ^= 1;
     poll:
-        if (pf_key_peek()) goto got;
+        if (eng_key_peek()) goto got;
         if (blink_deadline >= clock_ticks()) goto poll;
         blink_deadline = clock_ticks() + 9;
         *(char *)&blink_on ^= 1; /* STANDIN: byte-wise toggle of the int flag */
@@ -1273,7 +1273,7 @@ void chargen_edit_name(int x, int max_chars) {
         gfx_set_draw_page(g_draw_page);
         blink_on = 0;
         pf_video_fill_rect(x, key_or_col, 10, 1, 0x5f);
-        key_or_col = pf_key_get();
+        key_or_col = eng_key_get();
         if (key_or_col == 8) {
             if (length) {
                 pf_video_fill_rect(x, 0x88, 10, 0x30, 0x5f);

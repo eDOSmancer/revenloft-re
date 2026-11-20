@@ -709,7 +709,7 @@ struct automap_note { short x, y, len; char text[1]; };   /* x, y in map pixels 
 extern char g_automap_notes[];
 
 
-extern int pf_key_get(void);
+extern int eng_key_get(void);
 extern void pf_video_blit(int, int, int, void *);
 
 /* Lets the player type a new note at screen position (screen_x, screen_y).  max_lines is the number of text
@@ -754,7 +754,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
                     redraw = 0;
                     gfx_page_copy_region(g_draw_page, screen_x, screen_y, copy_height, copy_width);
                 }
-                key = pf_key_get();
+                key = eng_key_get();
                 if (key == 8) {
                     if (note->len != 0) {
                         note->len--;

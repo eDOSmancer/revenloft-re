@@ -30,17 +30,17 @@ extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_spee
 #include "records.h"
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *eng_mouse_read_status(void); extern void *res_get(int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *eng_mouse_read_status(void); extern void *res_get(int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 #include "records.h"
-#define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
+#define eng_mouse_read_status ((short *(*)(void))eng_mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-#undef mouse_read_status
+#undef eng_mouse_read_status
 #include "records.h"
 extern unsigned char g_mouse[2];
 extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_col;
@@ -143,25 +143,25 @@ void mouse_click_move(int x, int y)
 
 /* Read the mouse as movement input for this frame (sets g_move_forward, g_move_turn, g_move_strafe).  The
    button state goes to g_mouse.buttons.  In captured mouse-look mode the motion counters of the mouse
-   (pf_mouse_get_motion) give the forward speed (vertical motion) and the turn speed (horizontal motion); holding the right button
+   (eng_mouse_get_motion) give the forward speed (vertical motion) and the turn speed (horizontal motion); holding the right button
    turns the forward axis into a growing drag value (-8 per frame), clamped to +-0xa0.  In pointer mode there is no
    motion; the left button runs mouse_click_move, releasing both buttons ends the held zones.  Without a mouse all three are 0. */
 #include "records.h"
-#define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
+#define eng_mouse_read_status ((short *(*)(void))eng_mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 
 
 
-#include "pf_input.h"
+#include "c2svc.h"
 void mouse_poll_move_input(void)
 {
     int forward, turn;
     if (CURSOR_REC.enabled) {
         sys_poll_quit();
-        if (CURSOR_REC.enabled) MOUSE_REC.buttons = *mouse_read_status();
+        if (CURSOR_REC.enabled) MOUSE_REC.buttons = *eng_mouse_read_status();
         if (!g_mouse_pointer_mode) {
-            pf_mouse_get_motion(&forward, &turn);
+            eng_mouse_get_motion(&forward, &turn);
             g_move_forward = forward;
             g_move_turn = turn;
             g_move_strafe = 0;

@@ -202,7 +202,7 @@ void spellbook_init_paladin(int member, int paladin_level)
 /* @modular CODE2 */
 #undef PRIEST_CELLS
 extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
-extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 #include "world.h"
 int abs(int);

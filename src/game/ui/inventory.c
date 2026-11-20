@@ -1745,7 +1745,7 @@ void debug_pick_item(void)
    item on the floor at the party position (floor_item_drop); a description message (the scribe result) is cleared and
    the held item described again once its time (g_desc_msg_until) has passed; then pending clicks are dispatched. The
    clock state is saved on entry and restored on exit. */
-extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned clock_ticks(void);
+extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int eng_key_peek(void); extern unsigned clock_ticks(void);
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int g_party_x, g_party_y;
 void inventory_loop(void)
 {
@@ -1754,7 +1754,7 @@ void inventory_loop(void)
     clock_state_push(0);
     inventory_enter();
     while (g_ui_screen[0] == 1) {
-        if (pf_key_peek() == 0x44 && g_held_item != -1)
+        if (eng_key_peek() == 0x44 && g_held_item != -1)
             floor_item_drop(0x80, g_held_item, g_held_item_flag, g_party_x, g_party_y, 1, 1);
         if (g_desc_msg_active) {
             if (clock_ticks() > g_desc_msg_until) {

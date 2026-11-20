@@ -288,11 +288,11 @@ int spell_pick_monster(void)
     gfx_page_show_back();
     do {
         while (mouse_poll_buttons()) {
-            if (pf_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
+            if (eng_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
         while (!mouse_poll_buttons()) {
-            if (pf_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
+            if (eng_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
         if ((*(struct mouse_pos_view *)&g_mouse).buttons & 2) break;

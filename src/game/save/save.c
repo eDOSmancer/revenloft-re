@@ -47,7 +47,7 @@ extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; exter
 #pragma pack()
  extern unsigned char g_paladin_slots[]; extern int g_priest_spells_per_level[];
 extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
-extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 extern int g_party_x, g_party_y;
 #include "world.h"
@@ -67,7 +67,7 @@ extern int g_party_x, g_party_y;
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
-extern int pf_key_get(void);
+extern int eng_key_get(void);
 extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
@@ -491,7 +491,7 @@ int save_copy_dir(char *src, char *dst)
 #include <ctype.h>
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit) /* STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation */
-#define pf_key_get ((int (*)(void))pf_key_get) /* STANDIN: retypes pf_key_get; exists only to reproduce the original code generation */
+#define eng_key_get ((int (*)(void))eng_key_get) /* STANDIN: retypes eng_key_get; exists only to reproduce the original code generation */
 extern char g_save_name_edit[80]; extern int g_draw_page;
 extern void text_draw_at(int, int, char *, int);
 extern int text_width(char *, int);
@@ -512,7 +512,7 @@ int save_edit_slot_name(char *text, int slot)
             gfx_page_copy_region(g_draw_page, strip_x, 0x64, 0xa, 0xd8);
             redraw = 0;
         }
-        key = pf_key_get();
+        key = eng_key_get();
         if (key == KEY_ESCAPE) return 0;
         if (key != KEY_ENTER) {
             if (key == KEY_BACKSPACE) {
@@ -536,7 +536,7 @@ int save_edit_slot_name(char *text, int slot)
 
 #undef g_ui_saved_strips
 #undef pf_video_blit
-#undef pf_key_get
+#undef eng_key_get
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
 /* Quick save (slot 0, directory SAVE00): saves the current level into the work directory, writes SAVE.DAT with
    save_write(0), then replaces the contents of SAVE00 by a copy of the work directory.  Posts a failure message

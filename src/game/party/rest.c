@@ -38,7 +38,7 @@
 #pragma pack()
 #define PRIEST_CELLS ((struct spell_cell *)g_member0_priest_spells)
 #undef PRIEST_CELLS
-extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 /* @fragment CODE2:m13a78:4 */
 
 #include "world.h"
@@ -279,7 +279,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
-extern int pf_key_get(void);
+extern int eng_key_get(void);
 extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
@@ -516,8 +516,8 @@ void rest_party(void)
                 }
             }
         }
-    } while (pf_key_peek() != KEY_ESCAPE);
-    if (pf_key_peek()) pf_key_get();
+    } while (eng_key_peek() != KEY_ESCAPE);
+    if (eng_key_peek()) eng_key_get();
     if (any_pending) {
         if (g_spellpanel_open) {
             g_spellpanel_open = 2;

@@ -96,7 +96,7 @@ void credits_run(void)
     pal_fade_in(g_palette, 0x90, 0xff, 0, 0, 0);
     scroll = 0xaf0;
     credits_alloc_lines();
-    while (!mouse_poll_buttons() && !pf_key_peek()) {
+    while (!mouse_poll_buttons() && !eng_key_peek()) {
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
         gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);

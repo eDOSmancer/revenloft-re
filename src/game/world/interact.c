@@ -823,8 +823,8 @@ void ui_show_picture(int picture_id)
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons()) ;
-    while (!mouse_poll_buttons() && !pf_key_peek()) ;
-    while (mouse_poll_buttons() || pf_key_peek()) ;
+    while (!mouse_poll_buttons() && !eng_key_peek()) ;
+    while (mouse_poll_buttons() || eng_key_peek()) ;
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     ui_click_flush();
     g_draw_page ^= 1;

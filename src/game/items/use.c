@@ -518,8 +518,8 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons()) sys_poll_quit();
-    while (!mouse_poll_buttons() && !pf_key_peek()) sys_poll_quit();
-    while (mouse_poll_buttons() || pf_key_peek()) sys_poll_quit();
+    while (!mouse_poll_buttons() && !eng_key_peek()) sys_poll_quit();
+    while (mouse_poll_buttons() || eng_key_peek()) sys_poll_quit();
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     ui_click_flush();
