@@ -27,12 +27,8 @@
 #include "c2world.h"
 /* @fragment CODE2:m2c0c0:3 */
 
-/* NOTE: in story_event_dispatch each quest-flag test is written either as the FLAG macro or as a call of
-   quest_flag_test (with or without a named result), and each set as SETF or quest_flag_set; the choice per site
-   is a STANDIN that only reproduces the original code generation (see the STANDIN comments there). */
 #include <stdlib.h>
 
-#define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 /* Sets quest flag i (bit i of the 256-bit set). */
 void quest_flag_set(int i) { g->quest_flags[i / 32] |= 1 << (i % 32); }
 
@@ -40,14 +36,8 @@ void quest_flag_set(int i) { g->quest_flags[i / 32] |= 1 << (i % 32); }
 /* Clears quest flag i. */
 void quest_flag_clear(int i) { g->quest_flags[i / 32] &= ~(1 << (i % 32)); }
 
-#define g_quest_flags ((unsigned *)g->quest_flags)
-/* quest_flag_set, quest_flag_toggle: bit set / toggle in g_quest_flags */
-
-
 /* Toggles quest flag i. */
-void quest_flag_toggle(int i) { g_quest_flags[i / 32] ^= 1 << (i % 32); }
-
-#undef g_quest_flags
+void quest_flag_toggle(int i) { g->quest_flags[i / 32] ^= 1 << (i % 32); }
 
 
 /* Returns 1 if quest flag i is set, else 0. */
@@ -103,15 +93,11 @@ void story_party_remark(int once_flag, int cond1, int line1, int cond2, int line
 
 
 
-#define FLAG(n) ((g->quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
-#define SETF(n) (g->quest_flags[(n) / 32] |= 1 << (n) % 32)
 #define RND(n) ((unsigned)(rng_next() * (n)) >> 15)
 /* Handles the pending story event id (g_pending_story_event): a big switch that makes the party comment on the place,
    sets quest flags and triggers visions. */
 void story_event_dispatch(void)
 {
-    int f;
-    int r; /* STANDIN: named test results (allocation order) */
     switch (g_pending_story_event) {
     case 9999:
         story_party_remark(0, 26, 0, 19, 1, 33, 2, -1, -1);
@@ -120,9 +106,7 @@ void story_event_dispatch(void)
         story_party_remark(1, 29, 3, 0, 4, 28, 5, 33, 6);
         break;
     case 4:
-        f = 0x84;
-        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
-        if (!r) {
+        if (!quest_flag_test(0x84)) {
             story_party_remark(4, 33, 8, -1, -1, -1, -1, -1, -1);
             story_party_remark(-1, 33, 9, -1, -1, -1, -1, -1, -1);
         }
@@ -140,9 +124,8 @@ void story_event_dispatch(void)
         story_party_remark(9, 33, 20, -1, -1, -1, -1, -1, -1);
         break;
     case 10:
-        f = 0x4b;
-        if (FLAG(f)) story_party_remark(10, 26, 21, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
-        SETF(0x8a);
+        if (quest_flag_test(0x4b)) story_party_remark(10, 26, 21, -1, -1, -1, -1, -1, -1);
+        quest_flag_set(0x8a);
         break;
     case 12:
         story_party_remark(12, 27, 26, 0, 26, -1, -1, -1, -1);
@@ -162,8 +145,7 @@ void story_event_dispatch(void)
         break;
     case 17:
     case 18:
-        f = 0x92;
-        if (!FLAG(f)) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (!quest_flag_test(0x92)) {
             story_party_remark(18, 33, 37, -1, -1, -1, -1, -1, -1);
             if (g_pending_story_event != 0x12) story_party_remark(-1, 33, 38, -1, -1, -1, -1, -1, -1);
         }
@@ -172,16 +154,13 @@ void story_event_dispatch(void)
         story_party_remark(19, 21, 39, 33, 40, -1, -1, -1, -1);
         break;
     case 20:
-        f = 0x55; SETF(f);
-        f = 0x4c;
-        if (FLAG(f) == 1) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
-            f = 0x30;
-            if (!quest_flag_test(f)) story_party_remark(20, 33, 41, -1, -1, -1, -1, -1, -1);
+        quest_flag_set(0x55);
+        if (quest_flag_test(0x4c) == 1) {
+            if (!quest_flag_test(0x30)) story_party_remark(20, 33, 41, -1, -1, -1, -1, -1, -1);
         }
         break;
     case 21:
-        f = 0x49;
-        if (FLAG(f)) story_party_remark(-1, 33, 43, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (quest_flag_test(0x49)) story_party_remark(-1, 33, 43, -1, -1, -1, -1, -1, -1);
         else story_party_remark(-1, 33, 42, -1, -1, -1, -1, -1, -1);
         break;
     case 22:
@@ -200,10 +179,8 @@ void story_event_dispatch(void)
         story_party_remark(-1, 33, 48, -1, -1, -1, -1, -1, -1);
         break;
     case 28:
-        f = 0x4b;
-        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
-        if (r) story_party_remark(28, 33, 54, -1, -1, -1, -1, -1, -1);
-        SETF(0x9c);
+        if (quest_flag_test(0x4b)) story_party_remark(28, 33, 54, -1, -1, -1, -1, -1, -1);
+        quest_flag_set(0x9c);
         break;
     case 29:
         story_party_remark(29, 33, 55, -1, -1, -1, -1, -1, -1);
@@ -224,8 +201,7 @@ void story_event_dispatch(void)
         story_party_remark(39, 33, 66, -1, -1, -1, -1, -1, -1);
         break;
     case 41:
-        f = 0x4d;
-        if (FLAG(f) == 1) story_party_remark(41, 33, 68, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (quest_flag_test(0x4d) == 1) story_party_remark(41, 33, 68, -1, -1, -1, -1, -1, -1);
         else story_party_remark(41, 33, 69, -1, -1, -1, -1, -1, -1);
         break;
     case 42:
@@ -235,8 +211,7 @@ void story_event_dispatch(void)
         story_party_remark(43, 34, 71, -1, -1, -1, -1, -1, -1);
         break;
     case 44:
-        f = 0xac;
-        if (!FLAG(f) && (party_find_by_condition(0x1b) != -1 || party_find_by_condition(0) != -1)) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (!quest_flag_test(0xac) && (party_find_by_condition(0x1b) != -1 || party_find_by_condition(0) != -1)) {
             story_party_remark(44, 27, 72, 0, 72, -1, -1, -1, -1);
             story_party_remark(-1, 33, 73, -1, -1, -1, -1, -1, -1);
         }
@@ -246,18 +221,13 @@ void story_event_dispatch(void)
         story_party_remark(-1, 33, 75, -1, -1, -1, -1, -1, -1);
         break;
     case 46:
-        f = 0x3e;
-        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
-        if (!r) {
-            f = 0x4e;
-            if (FLAG(f) == 1) story_party_remark(-1, 33, 76, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (!quest_flag_test(0x3e)) {
+            if (quest_flag_test(0x4e) == 1) story_party_remark(-1, 33, 76, -1, -1, -1, -1, -1, -1);
             else story_party_remark(-1, 33, 141, -1, -1, -1, -1, -1, -1);
         }
         break;
     case 47:
-        f = 0xaf;
-        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
-        if (!r) {
+        if (!quest_flag_test(0xaf)) {
             story_party_remark(47, 33, 78, -1, -1, -1, -1, -1, -1);
             if (party_has_item(0x74) && party_has_item(0x5c) && party_has_item(0x76) && party_has_item(0x8b) && party_has_item(0x77)) story_party_remark(-1, 33, 79, -1, -1, -1, -1, -1, -1);
             else story_party_remark(-1, 33, 80, -1, -1, -1, -1, -1, -1);
@@ -288,10 +258,9 @@ void story_event_dispatch(void)
         story_party_remark(55, 19, 88, -1, -1, -1, -1, -1, -1);
         break;
     case 56:
-        f = 0x2b;
-        if (FLAG(f) == 1 && !quest_flag_test(0x4a)) story_party_remark(56, 33, 89, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (quest_flag_test(0x2b) == 1 && !quest_flag_test(0x4a)) story_party_remark(56, 33, 89, -1, -1, -1, -1, -1, -1);
         else if (quest_flag_test(0x4a) == 1) story_party_remark(56, 33, 90, -1, -1, -1, -1, -1, -1);
-        SETF(0xb8);
+        quest_flag_set(0xb8);
         break;
     case 57:
         story_party_remark(57, 19, 91, -1, -1, -1, -1, -1, -1);
@@ -300,17 +269,14 @@ void story_event_dispatch(void)
         story_party_remark(58, 33, 92, -1, -1, -1, -1, -1, -1);
         break;
     case 59:
-        f = 0x38;
-        if (quest_flag_test(f)) story_party_remark(59, 33, 93, -1, -1, -1, -1, -1, -1);
+        if (quest_flag_test(0x38)) story_party_remark(59, 33, 93, -1, -1, -1, -1, -1, -1);
         break;
     case 60:
-        f = 0x4a;
-        if (FLAG(f) == 1) story_party_remark(60, 33, 95, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (quest_flag_test(0x4a) == 1) story_party_remark(60, 33, 95, -1, -1, -1, -1, -1, -1);
         else story_party_remark(60, 30, 94, -1, -1, -1, -1, -1, -1);
         break;
     case 61:
-        f = 0xbd;
-        if (quest_flag_test(f)) break;
+        if (quest_flag_test(0xbd)) break;
         story_party_remark(61, 33, 96, -1, -1, -1, -1, -1, -1);
     case 104:
         story_party_remark(-1, 33, 137, -1, -1, -1, -1, -1, -1);
@@ -352,13 +318,11 @@ void story_event_dispatch(void)
         story_party_remark(-1, 33, 104, -1, -1, -1, -1, -1, -1);
         break;
     case 74:
-        f = 0x9;
-        if (FLAG(f) == 1) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
-            f = 0xca; quest_flag_set(f); /* STANDIN: expanded call instead of SETF (allocation order) */
+        if (quest_flag_test(0x9) == 1) {
+            quest_flag_set(0xca);
             break;
         }
-        f = 0x50;
-        if (quest_flag_test(f) == 1) story_party_remark(74, 33, 107, -1, -1, -1, -1, -1, -1);
+        if (quest_flag_test(0x50) == 1) story_party_remark(74, 33, 107, -1, -1, -1, -1, -1, -1);
         else story_party_remark(74, 33, 106, -1, -1, -1, -1, -1, -1);
         break;
     case 75:
@@ -368,15 +332,14 @@ void story_event_dispatch(void)
         story_party_remark(76, 27, 109, 19, 110, 33, RND(2) + 0x6f, -1, -1);
         break;
     case 77:
-        f = 0x17;
-        if (quest_flag_test(f) == 1) story_party_remark(77, 27, 113, 0, 113, 33, 114, -1, -1);
+        if (quest_flag_test(0x17) == 1) story_party_remark(77, 27, 113, 0, 113, 33, 114, -1, -1);
         break;
     case 78:
         story_party_remark(78, 33, 115, -1, -1, -1, -1, -1, -1);
         break;
     case 79:
         if (party_has_item(0x72)) {
-            f = 0xcf; quest_flag_set(f); /* STANDIN: expanded call instead of SETF (allocation order) */
+            quest_flag_set(0xcf);
             break;
         }
         story_party_remark(79, 33, 116, -1, -1, -1, -1, -1, -1);
@@ -385,12 +348,10 @@ void story_event_dispatch(void)
         if (party_has_item(0x72)) story_party_remark(80, 33, 117, -1, -1, -1, -1, -1, -1);
         break;
     case 81:
-        f = 0xd1;
-        if (!quest_flag_test(f)) story_party_remark(-1, 33, 118, -1, -1, -1, -1, -1, -1);
+        if (!quest_flag_test(0xd1)) story_party_remark(-1, 33, 118, -1, -1, -1, -1, -1, -1);
         break;
     case 84:
-        f = 0x28;
-        if (!FLAG(f) || !quest_flag_test(0x28)) story_party_remark(84, 33, 124, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        if (!quest_flag_test(0x28)) story_party_remark(84, 33, 124, -1, -1, -1, -1, -1, -1);
         break;
     case 85:
         story_party_remark(85, 33, 125, -1, -1, -1, -1, -1, -1);
@@ -423,7 +384,7 @@ void story_event_dispatch(void)
         story_party_remark(-1, 33, 135, -1, -1, -1, -1, -1, -1);
         break;
     case 96:
-        story_party_remark(96, 19, 110, 33, ((unsigned)((r = rng_next()) * 2) >> 15) + 0x6f, -1, -1, -1, -1); /* STANDIN: named rng_next() result (one more tie conflict) */
+        story_party_remark(96, 19, 110, 33, RND(2) + 0x6f, -1, -1, -1, -1);
         break;
     case 97:
         story_party_remark(97, 33, RND(2) + 0x6f, -1, -1, -1, -1, -1, -1);
