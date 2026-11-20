@@ -181,4 +181,5 @@ Step 3.5 (save, level and CHARS formats): 5 entries added (B149-B153; certain 5)
 Step 3.9b (C references of the mode X routines): no new entry; its finding, the shaded clipped blit stepping over the skipped planes once, is B133 (merged there as "also (step 3.9b)", with the CODE.1 twin).
 Step 3.7 (view results instead of side effects): 2 entries added (B154-B155; certain 2), evidence 'found by tests, phase 3 step 3.7'.
 Step 3.9c (C references of the view routines): 4 entries added (B156-B159; certain 4), evidence 'found by the C reference (draft), phase 3 step 3.9c'; the other oddities the references reproduce were known (B027, B028, B111-B119).
-Total: 159 entries (likely 97, certain 60, guess 2).
+Step 3.11 (UI out of rules): 1 entry added (B180; certain 1), evidence 'found by tests, phase 3 step 3.11' (B160-B179 are held by the parallel steps).
+Total: 160 entries (likely 97, certain 61, guess 2).

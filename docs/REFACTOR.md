@@ -2122,6 +2122,59 @@ writes: identical).  Each routine broken once and caught (cref.csv).
   entries), names-check OK, tests modular 173 ok, reference 165 ok, coverage gate OK, `make test-slow` 4 ok; IMPL=c:
   gate b PASS (CODE.2 44 routines replaced), 173 ok; `make cref` 76 / 76.  Original defects B156 - B159.
 
+**Status: 3.11 (branch `refactor-s311`): UI out of rules, partly.**  11 functions split (CODE.2 10, CODE.1 1) into a
+UI wrapper and rule functions; 21 rule functions made in 7 new files with no data (one object each, behind the game
+code objects in `order.txt`); prototypes in the new `include/c2rules.h` / `include/c1rules.h`.
+- *Mechanics.* A body may not leave its fragment, so the original function keeps its name and fragment and becomes the
+  UI half: it asks (prompt, click, key), calls the rule with what was asked and shows the result; the rule takes its
+  inputs as arguments, returns a result or a request (an opcode, "died", "all down", a target or -1) and draws, reads
+  and waits for nothing.  The order of every call (UI, sound, rng through the dice, the game clock) is the original's;
+  where the split moved a pure call relative to plain stores that the call does not read (the Irmgarde lookup in
+  combat_damage_member) the commit says so.
+- *Split* (wrapper -> rules; tests: before = after, chain test):
+  target pickers - `spell_pick_direction`, `spell_pick_monster` -> `spell_direction_of_click`, `spell_direction_default`,
+  `spell_view_has_monster`, `spell_monster_at_click` (spells/target.c; spl2, tgt1; tgt2); `spell_cast_on_member` ->
+  `spell_member_at_click`, `_targetable`, `_effect_apply`, `_cast_end` (spells/memtgt.c; spl2, som1; som2);
+  script opcodes - `script_run_trigger` -> `script_trigger_op`, the state part of an operation, returning TRIG_DONE or
+  the opcode the wrapper still handles (script/trigops.c; script, trig1; trig2); mirror - `story_mirror_touch` ->
+  `story_mirror_kind` (party/mirror.c; story, mirr1; mirr2); combat resolution - `combat_damage_member` ->
+  `combat_member_absorb_damage`, `combat_member_died`, `combat_party_all_down` (combat/damage.c; comb2, cdm1; cdm2);
+  spell effects - `spell_strength_boost`, `spell_dexterity_boost`, `spell_party_buff`, `spell_invisibility` ->
+  `spell_*_apply` (spells/boost.c; spl2, spb1, pbf1; spb2, pbf2); CODE.1 character creation - `chargen_edit_attributes`
+  -> `chargen_stat_line_at`, `chargen_stat_adjust` (chargen/statedit.c; chgen6, sted1; sted2).
+- *Tests and the golden chain.* For each family a new class 3 test (reference first, committed first, make mutate
+  killed every mutant) links the original module with fakes for the UI callees; its cases come from a test-side
+  generator file (`tests/game/*/<x>case.c`) that both tests link, and it prints the result lines (return values, the
+  calls of the non-UI game callees, CRCs of the changed state) apart from the UI log (`ui.` lines).  The new unit test
+  of the rules (`modular-only`) links the rule file and the generator only (no fake of drawing, input or sound; the
+  non-UI callees are the generator's fakes), does what the wrapper does with the case's answers and prints the result
+  lines: its expected file is the before test's expected file without the `ui.` lines (reference build -> before
+  golden -> unit golden; checked by diff for each).  Each rule was broken once and both tests DIFFed.  Test fixes on the
+  way: objects that the code indexes by member (`g_portrait_dirty`, the spell panel flags) are defined by the
+  generators with their full size (as one-element data stubs they run into the next stub); sted1's generator first put
+  the strength percentile into dexterity, which the stat panel uses as a table index (a layout-dependent read).
+- *Not done, for phase 4 (the split would need a state machine or cannot be certified by the chain):* `rest_party`
+  (its 10-minute step loop asks up to three confirmations in data-dependent order and polls Escape per step; the
+  counting before the rest is observable only through the loop, so no chain golden; the uninitialised `heal_wanted`,
+  B035, ties the frame); `spell_turn_undead`, `spell_ray_fan`, `spell_flame_strike`, `spell_death_spell` (a class 3
+  `combat_damage_monster` inside the rule loop); `party_attack`, `combat_monster_attack` (the same callee in the same
+  module: a chain test cannot observe the damage without it); `item_potion_heal` and the other item uses
+  (`hud_clear_hand` / `hud_set_hand_cooldown`, in-module UI functions, change the hand state); `script_step` and the
+  dialogue opcodes (an interpreter that draws and waits inside opcodes: resumable state); `item_use_hand`, `level_enter`,
+  `story_event_dispatch`, the screens (frontend, inventory, automap, menus: UI themselves).  Further splits of CODE.2
+  are also bounded by the code size: the IMPL=c CODE.2 code object must stay below 0x40000 bytes (3.9c) until the
+  relative data gate of refactor-pre310 is in; this step grew CODE.2 by 0xf0 bytes (modular `_TEXT` 0x3d595 ->
+  0x3d685), CODE.1 by 0.
+- *Counts.* `testability.csv` (`tools/refactor/testability.py`) classifies the original functions from the phase 1
+  inventory, so it is unchanged: class 3 game functions 246 (CODE.2) / 32 (CODE.1); of these, 10 / 1 now have their rule
+  part in class 1 / 2 functions with unit tests (the wrappers stay class 3: they draw or wait).  Original defects: B180
+  (trigger sound / music ids read as 4 bytes).
+- *Gates* (at 0794c45, before the merge of the relative data gate, game data): gate b PASS in both programs (data layout
+  identical; CODE.1 0 different, 32 allowed; CODE.2 0 different, 109 allowed; allow-list +12 lines); names-check OK;
+  tests modular 192 ok, reference 176 ok (16 modular-only skipped), IMPL=c gate b PASS and 192 ok (CODE.2 code object
+  0x3fd45 bytes), `make cref` 76 / 76, `make test-slow` 4 ok, coverage gate OK (141 changed); `layers.py --check` 97
+  upward calls, as before (none engine -> game / app).
+
 **Status: 3.12 (branch `refactor-s312`): the engine does not call the game.**  No function of src/engine (C or
 assembler) calls a function of src/game or src/app any more, in either program; 8 functions changed (CODE.2 7, CODE.1
 1) and 3 phase-3 functions (CODE.2 `view_render_scene`, `view_render_finish`, `mouse_on_event`) adjusted, 13 functions
