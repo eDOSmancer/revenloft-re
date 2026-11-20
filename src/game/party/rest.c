@@ -222,7 +222,6 @@ void rest_count_unlearned(int member, int *priest_pending, int *mage_pending)
    for a cell marked SPELL_NOT_KNOWN or without casts left). */
 extern void spell_apply_cure(int, int, int);
 #define g_member0_flags (g->party[0].status)
-   extern unsigned char g_portrait_dirty;
 int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int *timer_slot, int *hurt_count, int minute)
 {
     int armed, target, cell_index, caster_offset;
@@ -282,9 +281,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern int eng_key_get(void);
-extern void hud_msg_post(char *);
 extern char g_text_buf[];
-extern int g_spellpanel_member;
 void rest_party(void)
 {
     int spell_number;

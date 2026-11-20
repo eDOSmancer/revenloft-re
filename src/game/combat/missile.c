@@ -28,7 +28,7 @@
 #pragma pack(1)
 struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
- extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; extern unsigned char g_portrait_dirty; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
+ extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 #undef PARTY_BASE
 #pragma pack()
 #include "dice.h"
@@ -50,7 +50,7 @@ struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
 #pragma pack()
 #define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
-extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
+extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
 extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`

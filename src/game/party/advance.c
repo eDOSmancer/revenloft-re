@@ -19,7 +19,7 @@
 #include "codes.h"
 #include "spells.h"
 #include "chars.h"
-extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 #include "chars.h"
 #include "chars.h"
 #include "dice.h"
@@ -32,7 +32,8 @@ int rng_next(void);
 #define g_member0_flags (g->party[0].status)
 #define PARTY_BYTES ((char *)&g->party)
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
-extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_spellpanel_member[]; extern char g_irmgarde[];
+extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp; extern char g_irmgarde[];
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #undef PARTY_BYTES
 #include "chars.h"
 #include "dice.h"
@@ -121,10 +122,7 @@ extern struct status_hi g_party0_state_hi[];
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
 extern char g_text_buf[];
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
-extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
-extern unsigned char g_portrait_dirty[];
-extern void hud_msg_post(char *);
 #define LEVEL_OF(member, class_slot) (*(short *)(PARTY_BYTES + 0x20 + (class_slot) * 2 + (member) * MEMBER_SIZE))
 #define LEVEL0 (*(short *)(PARTY_BYTES + 0x20 + member * MEMBER_SIZE))
 #define LEVEL1 (*(short *)(PARTY_BYTES + 0x22 + member * MEMBER_SIZE))

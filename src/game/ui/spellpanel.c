@@ -10,6 +10,7 @@ extern char g_spell_list[33];
 #include "c2eng.h"
 #include "c2game.h"
 #include "c2gfx.h"
+#include "c2hud.h"
 #include "c2items.h"
 #include "c2party.h"
 #include "c2spbook.h"
@@ -97,7 +98,9 @@ void hud_draw_caster_icon(int member, int tint_row)
 
 #undef CASTER_BITS
 
-extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
+extern int g_res_base_hud;
+#define g_spellpanel_busy_until ((int *)&g_spellpanel_busy_until) /* STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array */
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #define g_member0_spell_level ((unsigned char *)((char *)&g->party + 303)) /* STANDIN: view, g_party + 0x12f */
 #define g_member0_spell_top ((unsigned char *)((char *)&g->party + 304)) /* STANDIN: view, g_party + 0x130 */
 extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095]; extern char g_spell_list[33];
@@ -140,7 +143,6 @@ void spellpanel_draw(int panel, int copy_to_screen)
 
 #define g_spell_list ((struct spell_line_view (*)[SPELLPANEL_LINES])g_spell_list)
 
-extern int g_spellpanel_count[];
 #define g_member0_race ((unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
 
 #define g_member0_mage_spells ((struct spell_cell *)((char *)&g->party + 106)) /* STANDIN: view, g_party + 0x6a */
@@ -192,7 +194,8 @@ void spellpanel_build_list(int member, int level)
 #undef g_spell_list
 #include "chars.h"
 
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[], g_spellpanel_busy_until[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
+#define g_portrait_dirty_1 ((unsigned char *)&g_portrait_dirty_1) /* STANDIN: view, the redraw flags of portraits 1..3 as an array */
 /* Open or close the spell panel of party member `member`: closing when the panel already shows this member (the
    portraits are redrawn), otherwise opening it with the spell list of the level the member last viewed. Only for
    living members who can cast spells. */
@@ -219,10 +222,8 @@ void spellpanel_toggle(int member)
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 
-extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
 extern char g_text_buf[];
 extern int spell_cast(int, int), clock_game_ticks(void);
-extern void hud_msg_post(char *);
 
 /* Handle a mouse click (row, col) in spell panel `panel`. A click in the strip along the left edge of the panel
    scrolls the list up (row up to 0x15f) or down by six lines; a click on a level tab changes the spell level
@@ -332,7 +333,6 @@ extern void move_step_vector(int *, int *, int, int), missile_launch(int, int, i
 
 /* Wall bits of a map cell. */
 struct cell_wall_view { unsigned short wall : 6, rest : 10; };
-extern unsigned char g_portrait_dirty[];
 /* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
    cannot be stood on: (from a world step only) the item hurts the party unless it is a returning weapon; if it is
    flying it hits the monsters there (breaking the thrower's invisibility; the item stops); a wall stops it just in

@@ -63,9 +63,9 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #undef M000718e0_iO
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
-  extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 extern unsigned clock_game_ticks(void);
-extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
+extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
 #define M000718e0_iO ((struct CHR *)&g->party)
@@ -73,7 +73,7 @@ struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char 
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #undef M000718e0_iO
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -84,7 +84,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #undef M000718e0_iO
 #undef clock_game_ticks
 #undef res_get
@@ -96,8 +96,9 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((unsigned char *)&g->party)
 #define res_get ((int *(*)(int, int))res_get)
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
-extern int g_res_base_hud, g_spellpanel_member[];
+extern int g_draw_page; extern unsigned char g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_res_base_hud;
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
 #define RS(o) (*(short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
 #define RI(o) (*(int *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
@@ -133,7 +134,7 @@ void move_clear_velocity(void) { memset(g_move_vel, 0, 0xc); }
 /* Module 0002f820..0002fb80: move_reset_limits, script_run_timed_triggers (switch; its jump table sits between the two), view_set_palette_set (early return jumps to script_run_timed_triggers's ret; the tail call to view_redraw_screen falls through), view_redraw_screen. The palette-colour calls of view_redraw_screen go through the helper macros Q1/Q2: their argument p is the stack temporary the original stores and reloads */
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 
 
 /* Q1/Q2 were static helpers that the compiler expanded in line; 10.0a emits every referenced static out of line, so they are macros */

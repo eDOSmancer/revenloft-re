@@ -52,13 +52,11 @@ extern int g_party_x, g_party_y;
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-   extern unsigned char g_portrait_dirty;
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 extern char g_text_buf[];
-extern int g_spellpanel_member;
 #undef g_portrait_dirty
 #include "chars.h"
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
@@ -138,9 +136,8 @@ extern int res_file_create(char *), res_file_open_rw(char *); extern void res_fi
 #undef g_spellpanel_member
 #pragma pack()
 #include "records.h"
-extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern char g_npc_member_templates[];
-extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
+extern unsigned char g_item_charges[], g_open_container[]; 
 extern int g_party_x, g_party_y, g_member_sheet_mode;
 extern short g_detect_magic_count;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);

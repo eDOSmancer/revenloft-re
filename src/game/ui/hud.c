@@ -180,11 +180,11 @@ int rng_next(void);
 #undef M000718e0_iO
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
-  extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* @fragment CODE2:m2c0c0:11 */
 
 extern unsigned clock_game_ticks(void);
-extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
+extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 /* Clears the two spell panel deadlines when they pass and sets the panel state to redraw. */
 void hud_expire_spell_panels(void)
 {
@@ -202,7 +202,7 @@ struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char 
 #undef g_text_buf
 #undef M000718e0_iO
 #undef clock_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -230,7 +230,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void gfx_sprite_mirror(int, unsigned char *);
 extern int member_hand_usable(int, int); 
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
 /* Draws the hand button h of member i (item picture or bare-hand glyph) tinted by state, with selection frame
    and the cooldown counter. */
@@ -292,8 +292,9 @@ int party_status_icon(int i);
 #define res_get ((int *(*)(int, int))res_get)
 
 
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
-extern int g_res_base_hud, g_spellpanel_member[];
+extern int g_draw_page; extern unsigned char g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_res_base_hud;
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 
 #define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
 #define RS(o) (*(short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))

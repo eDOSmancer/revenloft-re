@@ -137,7 +137,7 @@ int party_find_by_condition(int condition)
 extern unsigned clock_game_ticks(void);
 #define g_member0_runtime (*(unsigned *)((char *)&g->party + 267)) /* STANDIN: view, g_party + 0x10b */
 #define g_member0_ready_time (*(unsigned *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
-  extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* Clears hand lock timers (+0x10b) and ready timers (+0x19e) that have expired and marks the portrait for
    redraw. */
 void party_expire_hand_timers(void)
@@ -197,7 +197,7 @@ void party_poison_disease_tick(int tick)
 #undef g_text_buf
 #undef M000718e0_iO
 #undef clock_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
 #include "world.h"
 #include "world.h"
 #include "world.h"

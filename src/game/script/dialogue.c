@@ -527,7 +527,9 @@ void party_receive_handed_items(int member)
    showed the replaced member. */
 #include "chars.h"
 
- extern unsigned char g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
+#define g_portrait_dirty_1 ((unsigned char *)&g_portrait_dirty_1) /* STANDIN: view, the redraw flags of portraits 1..3 as an array */
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 void party_npc_join(void)
 {

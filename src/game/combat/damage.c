@@ -6,13 +6,16 @@
 #include "c2rules.h"
 #include "c2story.h"
 #include "c2world.h"
+#include "c2hud.h"
+#include "c2spbook.h"
 #define MEMBER_SIZE      0x248
 #define MEMBER_DOWN_MASK 0xd040     /* gone, dead, paralysed or state 0x40 */
 #define REC(m) ((char *)&g->party + (m) * MEMBER_SIZE)
 #define I32(m, off) (*(int *)(REC(m) + (off)))
 #define I16(m, off) (*(short *)(REC(m) + (off)))
 #define U16(m, off) (*(unsigned short *)(REC(m) + (off)))
- extern unsigned char g_portrait_dirty[]; extern int g_spellpanel_member[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 extern int quest_flag_test(int);
 
 /* Member `member` takes `dmg` points at game clock `now`: records the damage and the tick until which the member shows

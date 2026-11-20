@@ -46,7 +46,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #define M000718e0_iO ((struct party_member *)&g->party)
 #undef M000718e0_iO
 #include "chars.h"
-  extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
 #define M000718e0_iO ((struct CHR *)&g->party)
@@ -69,7 +69,7 @@ extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_maxhp (*(short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
 #define g_member0_race (*(unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
 #define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
 #define HP(o) (*(short *)((char *)&g_member0_hp + (o)))
 #define MAXHP(o) (*(short *)((char *)&g_member0_maxhp + (o)))

@@ -124,7 +124,6 @@ void mon_snap_to_grid(void)
 #undef MON_ROW
 #undef MON_COL
 #undef MON_DIR
-extern void hud_msg_post(char *);
 #define g_party_x (*(short *)((char *)&g_party_x)) /* STANDIN: the first bytes of the object */
 #define g_party_y (*(short *)((char *)&g_party_y)) /* STANDIN: the first bytes of the object */
 extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern char *g_msg_stepping_on, *g_msg_stepping_off;
@@ -419,7 +418,6 @@ extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_h
 #pragma pack(1)
 struct container_type_view { unsigned char slot_count, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
-extern void hud_msg_post(char *);
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 extern struct container_type_view g_container_types[];
 struct member_flag_bits { unsigned short x : 15, busy : 1; };
@@ -1020,7 +1018,6 @@ extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_l
 
 extern int party_has_item(short);
 
-extern void hud_msg_post(char *);
 #define ENTRY_WORD(entry, offset) (*(unsigned short *)((entry) + (offset)))
 /* Mouse click at (x, y) with button flags fl (bit 0 = main button) on the 3D view. The draw list of the page that is
    on screen is scanned from the front (highest draw order) to the back for the first sprite whose box contains the

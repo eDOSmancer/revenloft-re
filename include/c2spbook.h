@@ -49,4 +49,9 @@ extern int g_priest_spells_per_level[8];  /* the spells of a priest level (g_mag
 extern unsigned char g_spell_slots[2];    /* with g_spell_slots_l3 and g_spell_slots_tail: the 8 slot counts of a member */
 extern struct LBOX g_spellbook_list_pos[6];
 extern struct LSP *g_spellbook_rows[6];
+/* 4.T3b: the state of the two spell panels (spellpanel_data.c; the right panel's: g_spellpanel_member_1 and
+   g_spellpanel_busy_until_1, which follow) */
+extern unsigned g_spellpanel_busy_until;  /* the clock tick until which the left panel is busy, 0: not busy */
+extern int g_spellpanel_count[2];
+extern int g_spellpanel_member;           /* the member of the left panel */
 #endif

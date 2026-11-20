@@ -62,10 +62,10 @@ int rng_next(void);
 void story_event_dispatch(void);
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
-  extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 void party_expire_hand_timers(void);
 extern unsigned clock_game_ticks(void);
-extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
+extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 void hud_expire_spell_panels(void);
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
@@ -73,7 +73,7 @@ void hud_expire_spell_panels(void);
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #undef pf_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
 void clock_advance_time(void);
 #include "world.h"
 #include "world.h"
@@ -90,7 +90,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 #include "world.h"
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #undef clock_game_ticks
 #undef res_get
 #include "world.h"
@@ -159,8 +159,9 @@ void view_render_frame(void);
 #include "chars.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define res_get ((int *(*)(int, int))res_get)
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
-extern int g_res_base_hud, g_spellpanel_member[];
+extern int g_draw_page; extern unsigned char g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_res_base_hud;
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 void hud_draw_party_panels(int flip);
 #undef g_spellpanel_open
 #undef res_get
@@ -172,14 +173,14 @@ void *memset(void *, int, unsigned);
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 #define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 
 
 
@@ -208,7 +209,7 @@ void script_run_timed_triggers(void)
 
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 
 /* Marks the frame strips for recapture and, when the palette set changes, switches to it and redraws the main
    screen. */
@@ -222,7 +223,7 @@ void view_set_palette_set(int m)
 
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 
 /* Redraws the whole main screen: frame, side strips, party panels, 3D view, ambient sound, palette, overlay
    pictures and cursor, then flips pages. */

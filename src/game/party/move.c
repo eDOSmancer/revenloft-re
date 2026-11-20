@@ -133,7 +133,8 @@ int move_cell_has_exit_gate(int col, int row)
 extern int party_find_npc(char *);
 
 #define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-extern int g_party_facing;  extern unsigned char g_portrait_dirty[];
+extern int g_party_facing; 
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
 #define MEMBER_STATUS(i) (*(unsigned short *)((char *)g_member0_flags + (i) * MEMBER_SIZE))
@@ -372,7 +373,6 @@ int story_mirror_touch(int slot)
 #undef party_row_fx
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
- extern unsigned char g_portrait_dirty[];
 /* Vladislav leaves the party for good (when he is in it): he says his farewell line (string 0x2fb), drops his pack,
    his record is cleared and marked gone, quest flag 0xc cleared; then checks whether anyone is left standing. */
 void story_vladislav_leaves(void)
@@ -394,7 +394,6 @@ void story_vladislav_leaves(void)
 
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
- extern unsigned char g_portrait_dirty[];
 /* Irmgarde leaves the party (story event 0x49) unless she is dead or gone already: drops her pack, clears her record
    and quest flag 9; then checks whether anyone is left standing. */
 void story_irmgarde_leaves(void)

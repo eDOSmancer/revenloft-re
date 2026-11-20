@@ -58,7 +58,6 @@ extern int g_party_x, g_party_y;
 #pragma pack()
 #undef PARTY_MEMBERS
 #pragma pack()
-   extern unsigned char g_portrait_dirty;
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
@@ -66,9 +65,7 @@ extern int g_party_x, g_party_y;
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern int eng_key_get(void);
-extern void hud_msg_post(char *);
 extern char g_text_buf[];
-extern int g_spellpanel_member;
 #undef PARTY_MEMBERS
 #undef g_portrait_dirty
 #include "chars.h"
@@ -139,7 +136,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
 #include "save_fmt.h"
 extern char g_npc_member_templates[];
 #define g_missiles (*(char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
-extern int g_party_x, g_party_y, g_spellpanel_member;
+extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item;
 extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[];
 extern struct container_type g_container_types[];
@@ -242,9 +239,8 @@ void save_update_fixture_flag(void)
    Returns 1 when the file cannot be opened, else 0. */
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
-extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern char g_npc_member_templates[];
-extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
+extern unsigned char g_item_charges[], g_open_container[]; 
 extern int g_party_x, g_party_y, g_member_sheet_mode;
 extern short g_detect_magic_count;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
@@ -528,7 +524,7 @@ int save_edit_slot_name(char *text, int slot)
    when the directory or the copy fails, a "no space" panel when SAVE.DAT cannot be written.
    NOTE (original behaviour): on the two failure returns g_save_dir_template[6] keeps its terminating 0 (the
    template is not restored to SAVEnn\SAVE.DAT). */
-extern void hud_msg_post(char *), sys_fatal(char *);
+extern void sys_fatal(char *);
 extern unsigned char g_level_save_inhibit; 
 
 void save_quick_save(void)
@@ -556,7 +552,7 @@ void save_quick_save(void)
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
 #include <string.h>
 extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
-extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);
+extern void sys_fatal(char *); extern int save_read(void);
 void save_quick_load(void)
 {
     g_save_dir_template[4] = '0';

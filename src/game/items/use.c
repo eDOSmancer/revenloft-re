@@ -535,7 +535,7 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
    throws it straight ahead; messages when there is no quiver or no arrow. */
 #include "chars.h"
 #include "world.h"
-extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
+extern void snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
 extern char *g_snd_base_world;
 #pragma pack(1)
 #pragma pack()
@@ -565,7 +565,7 @@ void item_shoot_bow(int member)
    (type < 0x22) in the view, searching the draw list front to back.  The stone is used up (hand cleared or pouch
    slot emptied); messages when the stones are missing. */
 #include "world.h"
-extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *);
+extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int);
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
 #define party_rec ((struct party_member *)&g->party)
@@ -797,8 +797,9 @@ void story_use_golden_dust(int member, int hand)
 #define party_view ((struct scroll_member_view *)&g->party)
 #define res_string_get ((void (*)(char *, char *))res_string_get)
 struct scroll_member_view { char name[0x5c]; short hand_item[0xf6]; };
- extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; extern unsigned char g_portrait_dirty[];
-extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int), hud_msg_post(char *); extern int spell_cast(char *, int);
+ extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; 
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
+extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); extern int spell_cast(char *, int);
 void spell_cast_from_scroll(char *spell, int member, int hand)
 {
     int saved_identified; char *member_name; char *spell_name; int saved_item; int result;
@@ -852,7 +853,6 @@ void story_dig_with_pick(void)
    reorders the two stores. */
 #include "chars.h"
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int);
-extern unsigned char g_portrait_dirty[];
 #define PACK_ITEM(member, k) (*(short *)(CHAR_REC(member) + 0x40 + (k) * 2))
 #define HAND_ITEM(member, k) (*(short *)(CHAR_REC(member) + 0x5c + (k) * 2))
 void member_rearm_hand(int member, int hand, int item)
@@ -879,8 +879,8 @@ void member_rearm_hand(int member, int hand, int item)
 #include "chars.h"
 #define g_text_buf ((char *)g_text_buf)
 int sprintf(char *, const char *, ...);
-extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int);
-extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; extern unsigned char g_portrait_dirty[];
+extern void snd_sfx_queue(void *, int, int, int);
+extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; 
 #define MEMBER_SHORT(member, off) (*(short *)(CHAR_REC(member) + (off)))
 void item_potion_heal(int member, int hand, short amount)
 {
@@ -924,12 +924,11 @@ int rng_next(void);
 
 extern void party_attack(int, int, int, int);
 
-extern void missile_launch(int, int, int, int, int), hud_msg_post(char *);
+extern void missile_launch(int, int, int, int, int);
 
 extern int party_has_item(int), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
 
 extern int g_party_x, g_party_y;
-extern unsigned char g_portrait_dirty[];
 extern signed char g_item_charges[];
 
 

@@ -32,7 +32,7 @@
 /* the head of a party record as far as this function needs it (the hands are inv[SLOT_HAND0], inv[SLOT_HAND1]) */
 struct member_hands { char name[0x10]; unsigned short status; char pad_12[0x4a]; short hand_item[2]; char pad_rest[MEMBER_SIZE - 0x60]; };
 
-extern unsigned char g_portrait_dirty[];
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* Selects the next ready hand: steps g_active_hand (0..7 = member * 2 + hand) forward, wrapping, to the next hand of a
    member who can act (status below MEMBER_STATE_2000) and whose hand is usable and empty or holds a weapon or
    a throwable item. Stays on the old hand when no other qualifies. Marks both portraits dirty. */
@@ -295,7 +295,8 @@ void party_check_all_down(void)
 extern int clock_game_ticks(void), party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
-extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_spellpanel_member[]; extern char g_irmgarde[];
+extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp; extern char g_irmgarde[];
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH16(sym, member) (*(short *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CHU16(sym, member) (*(unsigned short *)((char *)&sym + (member) * MEMBER_SIZE))
@@ -361,10 +362,7 @@ int sprintf(char *, const char *, ...);
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
 extern char g_text_buf[];
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
-extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
-extern unsigned char g_portrait_dirty[];
-extern void hud_msg_post(char *);
 #define LEVEL_OF(member, class_slot) (*(short *)(PARTY_BYTES + 0x20 + (class_slot) * 2 + (member) * MEMBER_SIZE))
 #define LEVEL0 (*(short *)(PARTY_BYTES + 0x20 + member * MEMBER_SIZE))
 #define LEVEL1 (*(short *)(PARTY_BYTES + 0x22 + member * MEMBER_SIZE))
@@ -597,7 +595,7 @@ void advance_gain_level_hp(int member, int class_slot, int new_level);
 #define XP_BASE ((char *)g_member0_xp)
 #define THAC0_BASE ((unsigned char *)&g_member0_thac0)
 int sprintf(char *, const char *, ...);
-extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int), hud_msg_post(char *);
+extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
 extern char g_text_buf[], *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
 
 #define BYTES_U16(a, o) (*(unsigned short *)((a) + (o)))
@@ -845,7 +843,6 @@ alive:
     snd_sfx_queue(*(unsigned short *)(monster_type + 0x41) + g_snd_base_monster, 0xff, 0, 1);
 }
 
- extern unsigned char g_portrait_dirty[];
 #define EFFECTS_OF(k) (g->party[k].effects)
 /* Attacking breaks Invisibility on the whole party (effect bit 0x20, portraits refreshed), and breaks the attacking member's
    Invisibility to Undead (bit 0x200, its timer cleared). The effect words are ints tested with masks. */
@@ -885,7 +882,7 @@ extern unsigned char g_item_charges[]; extern signed char g_str_dmg_adj[];
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
 extern int g_snd_base_world;
 extern int clock_game_ticks(void);
-extern void snd_sfx_queue(int, int, int, int), hud_msg_post(char *);
+extern void snd_sfx_queue(int, int, int, int);
 /* Party member `member` attacks with the weapon `weapon` (item number, -1 bare-handed) held in hand `hand`; `target` is the monster
    index, or -1 to pick one (combat_pick_target). The attack breaks Invisibility; in a level without sky (a dungeon) members of
    the rear row (index bit 1) can only reach a monster with a two-handed weapon. Rolls to hit (combat_member_attack_roll) and

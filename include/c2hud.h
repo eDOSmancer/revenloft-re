@@ -21,4 +21,9 @@ extern unsigned char g_portrait_dirty_3;
 extern int g_speech_voice;
 extern int g_view_frame_piece_col[12];
 extern int g_view_frame_piece_row[12];
+/* 4.T3b: the hand glyphs, the portrait-redraw flags and the message line (main_data.c, hud.c) */
+extern int g_hand_glyph_mask[2];
+extern unsigned char g_portrait_dirty;    /* redraw portrait 0 (g_portrait_dirty_1.._3 follow: the four flags) */
+extern unsigned char g_portrait_dirty_1;
+extern void hud_msg_post(const char*);
 #endif

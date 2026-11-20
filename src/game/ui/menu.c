@@ -87,7 +87,6 @@ extern int g_party_x, g_party_y;
 #pragma pack()
 #pragma pack()
 #define PRIEST_CELLS ((struct spell_cell *)g_member0_priest_spells)
-   extern unsigned char g_portrait_dirty;
 #undef PRIEST_CELLS
 #include <stdio.h>
 #include <string.h>
@@ -95,7 +94,6 @@ extern int g_party_x, g_party_y;
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern char g_text_buf[];
-extern int g_spellpanel_member;
 void rest_party(void);
 #undef g_portrait_dirty
 #include "chars.h"
@@ -456,9 +454,8 @@ extern int res_file_create(char *), res_file_open_rw(char *); extern void res_fi
 #undef res_file_write
 #pragma pack()
 #include "records.h"
-extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern char g_npc_member_templates[];
-extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
+extern unsigned char g_item_charges[], g_open_container[]; 
 extern int g_party_x, g_party_y, g_member_sheet_mode;
 extern short g_detect_magic_count;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);

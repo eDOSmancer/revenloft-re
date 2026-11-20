@@ -46,39 +46,40 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include "chars.h"
 #include "records.h"
 #include "chars.h"
-  extern unsigned char g_portrait_dirty[];
-extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
+extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
 #include "world.h"
 #include "world.h"
 #include "world.h"
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
- extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #include "world.h"
 #include "world.h"
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
 #include "chars.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
-extern int g_res_base_hud, g_spellpanel_member[];
+extern int g_draw_page; extern unsigned char g_spellpanel_open_1, g_status_tint_0_2[];
+extern int g_res_base_hud;
+#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #undef g_spellpanel_open
 extern short g_move_vel[];
 #define g_move_vel ((char *)g_move_vel)
 #undef g_move_vel
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 extern int g_res_base_hud;
-extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_screen;
+extern unsigned char g_palette[], g_ui_screen;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
@@ -227,7 +228,8 @@ unsigned char g_pad_0005cf51[3] = { 0, 0, 0 };   /* bytes before the next name (
 int g_msg_expire_tick = -1;
 unsigned char g_frame_recapture = 1;
 unsigned char g_msg_pending = 0;
-unsigned char g_portrait_dirty[1] = { 0 };
+#undef g_portrait_dirty
+unsigned char g_portrait_dirty = 0;
 unsigned char g_portrait_dirty_1 = 0;
 unsigned char g_portrait_dirty_2 = 0;
 unsigned char g_portrait_dirty_3 = 0;

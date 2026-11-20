@@ -3,6 +3,7 @@
 #include "farproc.h"
 #include "c2eng.h"
 #include "c2gfx.h"
+#include "c2hud.h"
 #include "c2items.h"
 #include "c2level.h"
 #include "c2script.h"
@@ -81,7 +82,6 @@ void story_strahd_returns(void)
 int strcmp(const char *, const char *);
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
 #define g_member0_flags (g->party[0].status)
- extern unsigned char g_portrait_dirty; 
 /* Strahd's possession of a party member.
    Once the possession is over (QUEST_POSSESSION_OVER) nothing happens.  If the quest flag 0x20 is set, the
    possession is ended: dialogue encounter 9 is played, QUEST_POSSESSION_OVER is set, QUEST_POSSESSION_ACTIVE

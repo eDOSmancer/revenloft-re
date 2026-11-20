@@ -212,7 +212,6 @@ int abs(int);
 #undef NB
 #pragma pack()
 #define PRIEST_CELLS ((struct spell_cell *)g_member0_priest_spells)
-   extern unsigned char g_portrait_dirty;
 #undef PRIEST_CELLS
 #include <stdio.h>
 #include <string.h>

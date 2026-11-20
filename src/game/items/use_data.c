@@ -34,13 +34,13 @@ extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_
 extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
 #include "chars.h"
 #include "world.h"
-extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
+extern void snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
 extern char *g_snd_base_world;
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
 #include "world.h"
-extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *);
+extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int);
 #include "records.h"
 #define party_rec ((struct party_member *)&g->party)
  extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; 
@@ -52,16 +52,16 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #include <string.h>
 #include <stdio.h>
 #define g_text_buf ((char *)g_text_buf)
- extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; extern unsigned char g_portrait_dirty[];
-extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int), hud_msg_post(char *); extern int spell_cast(char *, int);
+ extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; 
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
+extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); extern int spell_cast(char *, int);
 #undef g_text_buf
 #include "chars.h"
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int);
-extern unsigned char g_portrait_dirty[];
 #include "chars.h"
 #define g_text_buf ((char *)g_text_buf)
-extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int);
-extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; extern unsigned char g_portrait_dirty[];
+extern void snd_sfx_queue(void *, int, int, int);
+extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; 
 #undef g_text_buf
 #include <stdio.h>
 #include "records.h"
@@ -71,8 +71,7 @@ extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; ex
 #define party_rec ((struct party_member *)&g->party)
 #define g_snd_base_world (*(int *)&g_snd_base_world)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern void missile_launch(int, int, int, int, int), hud_msg_post(char *);
-extern unsigned char g_portrait_dirty[];
+extern void missile_launch(int, int, int, int, int);
 /* @fragment CODE2:m33df0:2 */
 
 #undef g_text_buf
