@@ -6,8 +6,7 @@
      store     each unpacked sprite in chunky form (index, bytes, buffer, set, key colour): the engine converts it
                into the planar form of the screen inside the set (gfx_sprite_store_chunky)
    The hooks are registered by this definition (a static initialiser: the loader works before any start-up code has
-   run, and the order of calls is the one the loader had with the calls written out).  The table lies in the code
-   segment, so that the data layout of the program (and of the relinked test programs) does not move. */
+   run, and the order of calls is the one the loader had with the calls written out). */
 extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, void *, int);
 struct res_sprite_ops { void (*progress)(void); void (*store)(int index, int bytes, unsigned char *chunky, void *set, int key); };
-struct res_sprite_ops __based(__segname("_CODE")) g_res_sprite_ops = { sys_poll_quit, gfx_sprite_store_chunky };
+struct res_sprite_ops g_res_sprite_ops = { sys_poll_quit, gfx_sprite_store_chunky };

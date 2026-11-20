@@ -1,4 +1,4 @@
-# amap1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 241b1984fb22
+# amap1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0962d85258f2
 region m106c0.data known                     1
 region m106c0.bss known                      1
 centre crc=9d09d96d samples: (0,7)>(-24,-17) (9,7)>(-15,-17) (18,7)>(-6,-17) (27,7)>(3,-17) (36,7)>(12,-17) (45,7)>(21,-17) (54,7)>(30,-17) (63,7)>(39,-17) (72,7)>(48,-17) (81,7)>(57,-17)
@@ -6,9 +6,9 @@ find.s0 live=0 fixtures=fea8a821 floor=fea8a821 secret=fea8a821
 find.s0 live=1 fixtures=fea8a821 floor=fea8a821 secret=fea8a821
 find.s1 live=0 fixtures=9784dac3 floor=f9be48fc secret=afee3f45
 find.s1 live=1 fixtures=afee3f45 floor=cbbb2a40 secret=afee3f45
-find.s2 live=0 fixtures=ddd9120f floor=94af80bc secret=ab351287
+find.s2 live=0 fixtures=1b135002 floor=94af80bc secret=ab351287
 find.s2 live=1 fixtures=eb214368 floor=eb1073de secret=ab351287
-find.s3 live=0 fixtures=fd4cc31c floor=e10af8f4 secret=c4d79259
+find.s3 live=0 fixtures=cfb8876f floor=e10af8f4 secret=c4d79259
 find.s3 live=1 fixtures=ed30a036 floor=bd69e87e secret=c4d79259
 find.hand from 0..6 (fixture/secret/floor): 0/0/0 2/3/1 2/3/-1 3/3/-1 5/5/-1 5/5/-1 -1/-1/-1; swapped xy: 1 4
 mon.s0.c0 monster=5dd5dfc3 ally=39bb859c

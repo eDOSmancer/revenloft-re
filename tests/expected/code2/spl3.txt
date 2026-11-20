@@ -27,7 +27,7 @@ strength.m1 race=5 lvl=4 rolled=15 e=2 ret=1 eff=dea35b95 timer=11324 boost=5 st
 strength.m1 race=5 lvl=4 rolled=19 e=0 ret=1 eff=4f2bf63b timer=11324 boost=5 str/dex=19,10 dirty=142 light=9 ill=0 det=0/0/0 logcrc=73c00e86 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
 strength.m1 race=5 lvl=4 rolled=19 e=1 ret=0 eff=f0519c1e timer=238 boost=4 str/dex=19,16 dirty=0 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
 strength.m1 race=5 lvl=4 rolled=19 e=2 ret=1 eff=0806fb81 timer=11324 boost=5 str/dex=19,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=73c00e86 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
-strength.crc=aec1426f taken=640 refused=320
+strength.crc=aa1efd64 taken=640 refused=320
 dexterity.m1 race=0 lvl=4 rolled=3 e=0 ret=1 eff=736d6fab timer=11324 boost=2 str/dex=10,5 dirty=146 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
 dexterity.m1 race=0 lvl=4 rolled=3 e=1 ret=0 eff=1b577efe timer=0 boost=2 str/dex=5,3 dirty=1 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
 dexterity.m1 race=0 lvl=4 rolled=3 e=2 ret=1 eff=603ef2da timer=11324 boost=2 str/dex=17,5 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
@@ -55,7 +55,7 @@ dexterity.m1 race=5 lvl=4 rolled=15 e=2 ret=1 eff=d94b7a59 timer=11324 boost=2 s
 dexterity.m1 race=5 lvl=4 rolled=19 e=0 ret=1 eff=d8f3ac30 timer=11324 boost=0 str/dex=7,19 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
 dexterity.m1 race=5 lvl=4 rolled=19 e=1 ret=0 eff=f3adb41d timer=8868 boost=4 str/dex=8,19 dirty=0 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
 dexterity.m1 race=5 lvl=4 rolled=19 e=2 ret=1 eff=e6c0be19 timer=11324 boost=0 str/dex=15,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
-dexterity.crc=44c86196 taken=640 refused=320
+dexterity.crc=fb16f06d taken=640 refused=320
 mark.s0 count=4 monsters crc=57a7dab6 log:
 mark.s1 count=2 monsters crc=d9fdce92 log:
 mark.s2 count=6 monsters crc=ce259b8b log:

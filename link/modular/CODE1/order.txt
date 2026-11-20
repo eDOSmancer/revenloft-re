@@ -145,8 +145,8 @@ c    hwevent  src/engine/input/hwevent.c                   -3s -s -of+ -ot -d1+ 
 c    engclock src/engine/core/engclock.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    engtick  src/engine/core/engtick.c                    -3s -s -of+ -ot -d1+ -ol -w0
 c    inqueue  src/engine/input/queue.c                     -3s -s -of+ -ot -d1+ -ol -w0
-asm  qslots   src/engine/input/qslots.asm                  -3p -mf -c
 c    sprops   src/engine/gfx/sprops.c                      -3s -s -of+ -ot -d1+ -ol -w0
+c    sysesc   src/engine/core/sysesc.c                     -3s -s -of+ -ot -d1+ -ol -w0
 cref scalec   src/engine/gfx/scaleblt.c                    -3s -ox -s
 c    chargen  src/game/chargen/chargen.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    equipmen src/game/chargen/equipment.c                 -3s -s -of+ -ot -d1+ -ol -w0

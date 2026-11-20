@@ -39,11 +39,15 @@ void view_sprite_screen_box(void *e, int n)
 
 static unsigned char ftypes[0xa0 * OBJECT_TYPE_SIZE];
 
+extern void scene_ops_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int s, i, n, count, c0; unsigned long crc, ccol, all, tproj = 0, tbox = 0; struct MO *f;
     static const int ty[] = { 0x52, 0x6e, 0x71, 0x91, 0x3c, 0x40, 0x43, 0x44, 2, 3, 4, 7, 31, 32, 0x51, 0x53, 0x90, 0x6d, 0 };
     static const int dirs[] = { 1, 2, 4, 8, 16 };
+#ifdef TEST_MODULAR
+    scene_ops_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
+#endif
     g_fixture_types = ftypes; all = 0;
     for (s = 0; s < 100; s++) {
         t_seed(9100 + s); memset(g_view_draw_list, 0x5a, 2 * DRAW_LIST_PAGE_BYTES);

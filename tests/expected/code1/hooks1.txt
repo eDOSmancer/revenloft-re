@@ -1,0 +1,7 @@
+# hooks1 CODE.1: expected output of a modular-only test, written from the modular build (CODE.1 81a2df857ad4, CODE.2 c6737ff76325); driver f581a5e4d807
+unregistered: the quit prompt is free again  0
+unregistered: and stays free                 0
+registered: the action gets the code         10
+registered: called once                      1
+registered: the busy flag is the action's business 1
+PASSED

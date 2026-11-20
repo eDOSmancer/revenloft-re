@@ -1,19 +1,503 @@
 /* @modular CODE2 */
-/* raycast.c - C reference implementation of two routines of the ray caster module src/engine/view/x86/raycast.asm
-   (CODE.2 a42620): view_pick_wall_point (the wall under a click, from the column records) and
+/* raycast.c - C reference implementation of the ray caster and the wall column drawer of the first-person view,
+   src/engine/view/x86/raycast.asm (CODE.2 a42620): view_cast, view_draw_walls, view_pick_wall_point,
    pf_video_set_plane_mask.  Compiled and linked only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C
    references of assembler routines"); the assembler stays the DOS default.  Certified by the test cast with the
-   expected file captured from the assembler (docs/refactor/cref.csv).
-   Not here yet (step 3.9c, docs/REFACTOR.md 6.4 "Status: 3.9c"): view_cast and view_draw_walls.  Their C versions
-   were written and view_cast passed cast, but with them the IMPL=c code object grows past 0x50000 and the linker
-   moves the data object by 64 KB, which gate b's data layout check (absolute addresses) refuses; view_draw_walls
-   also reads an uninitialised stack slot of the original (B154) that C cannot reproduce on every vector. */
+   expected file captured from the assembler (docs/refactor/cref.csv).  Linked in step 3.9z (the draft of 3.9c).
+   All state the assembler keeps in its _DATA (s_*, g_view_far_shade, g_see_illusions_count) stays in the assembler
+   object and is read / written here through its labels; the globals the assembler writes (g_view_scratch_c6f4,
+   g_ray_*, g_view_sin / cos, g_view_columns, g_ray_max_depth, g_pad_0005bf34, g_view_cast_cells) are written with
+   the same values.  Widths follow the assembler: 16-bit compares and adds where it has them, signed / unsigned
+   compares as its jumps, the cell index taken back from the doubled byte offset (bit 31 lost) as its shr does.
+   Like the assembler, view_draw_walls draws through the column scaler code of SINTAB (called with esi = source
+   strip, edi = destination, ecx = shade word; it may change every register but esp / ebp) and, for the pass-1
+   partial strip, patches a ret (0xc3) into that code and restores the byte; the direct scaler for tall columns is C.
+   The planes are selected through outpw(0x3C4, mask << 8 | 2) in the order of the assembler's out instructions.
+   Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
 #include <conio.h>
 #include "c2xref.h"
 
+typedef volatile unsigned char vbyte;
 typedef unsigned long u32;
 
+#define SCR(o)      (*(long *)(g_view_scratch_c6f4 + (o)))                  /* the dwords of the scratch block */
+#define MAPW(off)   (*(unsigned short *)((unsigned char *)g_level_map + (off)))   /* cell word at a byte offset */
+#define HDRW(o)     (*(unsigned short *)(g_level_header + (o)))
 #define MAP_W       ((u32)(long)*(short *)(g_level_header + 1))             /* movsx word header + 1 */
+#define HI(v)       ((long)(short)((u32)(v) >> 16))                          /* movsx word [v + 2] */
+#define HIU(v)      ((u32)(v) >> 16)                                         /* the high word, unsigned */
+#define SETHI(v, w) ((v) = (int)(((u32)(v) & 0xffffUL) | (((u32)(w) & 0xffffUL) << 16)))  /* mov word [v + 2] */
+
+/* the column scaler code of SINTAB: called with the routine address in eax, esi = source strip, edi = destination,
+   ecx = shade word (call eax; the code ends in ret); it changes eax and may change the other registers, which the
+   assembler's thunk L_00042620 saves (esi, edi, ecx) or does not rely on (ebx, edx) */
+void scaler_call(u32 code, u32 src, u32 dst, u32 shade);
+#pragma aux scaler_call = 0xff 0xd0 parm [eax] [esi] [edi] [ecx] modify [eax ebx ecx edx esi edi];
+
+/* ---- the ray caster */
+
+/* L_cast_mark_cell: bit s_cast_cell_index of g_view_cast_cells (bts: signed bit offset) */
+static void mark_cell(void)
+{
+    long i = (long)s_cast_cell_index;
+    g_view_cast_cells[i >> 5] |= 1UL << (i & 31);
+}
+
+static long *column_record(void) { return (long *)((unsigned char *)g_view_columns + (u32)SCR(8) * 0x1cUL); }
+
+/* L_00042f4c: the "nothing hit" record */
+static void column_none(void)
+{
+    long *r = column_record();
+    r[0] = 0; r[1] = 0x93; r[2] = 0x93; r[3] = 0; r[4] = 0; r[5] = 0; r[6] = 0;
+}
+
+/* the tail of the four hit routines: the record, the depth limit (0 when the second texture is 0x93, else the
+   smallest height) and the running maximum height in g_pad_0005bf34; t1 / t2: the header offsets of the texture
+   tables (x faces 394 / 266, y faces and door leaves 138 / 10) */
+static void column_fill(u32 height, u32 pos, u32 kind, u32 tex, u32 ext, u32 t1, u32 t2)
+{
+    long *r = column_record(), h;
+    r[6] = (long)kind; r[0] = (long)height; r[4] = (long)pos;
+    r[1] = (long)((u32)*(unsigned short *)(g_level_header + t1 + (tex << 1)) + ext);
+    r[2] = (long)((u32)*(unsigned short *)(g_level_header + t2 + (tex << 1)) + ext);
+    r[3] = (long)s_hit_see_through; r[5] = (long)s_cast_cell_index;
+    if (r[2] == 0x93) g_ray_max_depth = 0;
+    h = r[0];
+    if (h < g_ray_max_depth) g_ray_max_depth = (int)h;
+    if (h > *(long *)g_pad_0005bf34) *(long *)g_pad_0005bf34 = h;
+}
+
+/* L_00042f8c: a wall met in the x stepping loop */
+static void hit_x(void)
+{
+    u32 pos = ((u32)g_ray_x >> 4) & 0xfc0UL, p = pos, h, tex, ext = 0, kind, off;
+    if ((u32)g_ray_aux_offset == 0xffff0000UL) { p = 0xfc0UL - pos; SETHI(g_ray_y, HIU(g_ray_y) + 1); }
+    h = view_hit_column_height();
+    tex = (u32)SCR(0xc);
+    off = s_cast_cell_index << 1;
+    mark_cell();
+    kind = ((u32)MAPW(off) & 0xc000UL) >> 14;
+    if (MAPW(off) & 0x100) {                       /* a frame: a door in the cell one row back */
+        off -= ((u32)HI(g_ray_aux_offset) * MAP_W) << 1;
+        SETHI(g_ray_aux_y, HIU(g_ray_x));
+        if (MAPW(off) & 0x80) { tex = (u32)MAPW(off) & 0x3fUL; p = pos; ext = 1; }
+    }
+    off = s_cast_cell_index << 1;
+    mark_cell();
+    if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)level_cell_object_facing((int)s_cast_cell_index) & 0xffffUL;
+    column_fill(h, p, kind, tex, ext, 394, 266);
+}
+
+/* L_00043124: a wall met in the y stepping loop (the mirroring the other way round) */
+static void hit_y(void)
+{
+    u32 pos = ((u32)g_ray_y >> 4) & 0xfc0UL, p = pos, h, tex, ext = 0, kind, off;
+    if ((u32)g_ray_step_b == 0xffff0000UL) SETHI(g_ray_x, HIU(g_ray_x) + 1);
+    else p = 0xfc0UL - pos;
+    h = view_hit_column_height();
+    tex = (u32)SCR(0xc);
+    off = s_cast_cell_index << 1;
+    mark_cell();
+    kind = ((u32)MAPW(off) & 0xc000UL) >> 14;
+    if (MAPW(off) & 0x100) {                       /* a frame: a door in the cell one column back */
+        off -= (u32)HI(g_ray_step_b) << 1;
+        SETHI(g_ray_aux_x, HIU(g_ray_y));
+        if (MAPW(off) & 0x80) { tex = (u32)MAPW(off) & 0x3fUL; p = pos; ext = 1; }
+    }
+    off = s_cast_cell_index << 1;
+    mark_cell();
+    if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)level_cell_object_facing((int)s_cast_cell_index) & 0xffffUL;
+    column_fill(h, p, kind, tex, ext, 138, 10);
+}
+
+/* L_000432b4 / L_000433bc: the door leaf, met at the half step; v: g_ray_x (x loop) or g_ray_y (y loop); the texture
+   column is shifted by the low word of s_door_edge_hi - 0x8000 towards the cell's middle; both use the y tables */
+static void hit_door(u32 v)
+{
+    u32 e = ((u32)*(unsigned short *)&s_door_edge_hi - 0x8000UL), pos, kind;
+    if ((v & 0xffffUL) >= 0x8000UL) v -= e; else v += e;
+    pos = (v >> 4) & 0xfc0UL;
+    mark_cell();
+    kind = ((u32)MAPW(s_cast_cell_index << 1) & 0xc000UL) >> 14;
+    column_fill(view_hit_column_height(), pos, kind, (u32)SCR(0xc), 0, 138, 10);
+}
+
+/* the door state of the cell (cached per cast in s_door_cache_cell): s_door_edge_lo = the state sign-extended from 16
+   bits, s_door_edge_hi = its negation; h: the ray at the half step.  1 when the ray meets the leaf (edge_lo != 0 and
+   the sign-extended fraction of h is <= edge_lo or >= edge_hi, unsigned) */
+static int door_meets(u32 h)
+{
+    u32 f;
+    if (s_cast_cell_index != s_door_cache_cell) {
+        s_door_edge_lo = (u32)(long)(short)level_door_open_state((int)s_cast_cell_index);
+        s_door_edge_hi = 0UL - s_door_edge_lo;      /* x loop: 0xffffffff - lo + 1, y loop: neg lo */
+        s_door_cache_cell = s_cast_cell_index;
+    }
+    f = (u32)(long)(short)(h & 0xffffUL);
+    if (s_door_edge_lo == 0) return 0;
+    return f <= s_door_edge_lo || f >= s_door_edge_hi;
+}
+
+/* L_00042954: the caster proper.  Two loops step the ray cell by cell: the x loop (register state: column cx, cell
+   offset xo = 2 * index) moves g_ray_aux_x by one row and g_ray_x by g_ray_step_a, the y loop (row cy, offset yo)
+   moves g_ray_aux_y by one column and g_ray_y by g_ray_step_c.  Before every step a 16-bit signed compare picks the
+   loop: the x loop compares cx with the high word of g_ray_aux_y and goes on in the y loop when it holds, the y loop
+   compares cy with the high word of g_ray_aux_x and goes on in the x loop when it holds; the compare is <= or >= per
+   quadrant (the jle 0x8e / jge 0x8d byte the assembler patches into L_00042c1a / L_00042d04): xle, yle. */
+static void cast_rays(void)
+{
+    long a, cx, cy, A, B, *t; u32 xo, yo, i, w; int xle, yle;
+    s_door_cache_cell = 0xffffffffUL;
+    s_cast_unused_b = 0xffffffffUL;
+    if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == g_party_facing && g_party_x == (long)s_cast_last_x
+        && g_party_y == (long)s_cast_last_y) return;
+    SCR(8) = -1;
+next_col:
+    SCR(8)++;
+    if ((u32)g_sintab_param1 <= (u32)SCR(8)) return;
+    a = g_sintab_table_400[SCR(8)] + SCR(0x20);
+    t = g_sintab_block_b;
+    s_hit_see_through = 0;
+    s_cast_unused_a = 0;
+    if (a < 0) { a += 0xe10; goto q3; }
+    if (a >= 0x384) {
+        if (a < 0x708) goto q1;
+        if (a < 0xa8c) goto q2;
+        if (a < 0xe10) goto q3;
+        a -= 0xe10;                                 /* once only; then the first quadrant unchecked */
+    }
+    g_ray_aux_offset = 0x10000; g_ray_step_b = (int)0xffff0000UL; xle = 1; yle = 0;
+    g_ray_step_c = (int)t[0x383 - a]; g_ray_step_a = (int)(0UL - (u32)t[a]);
+    A = SCR(0x1c); B = SCR(0x10);
+    goto setup;
+q1: g_ray_aux_offset = (int)0xffff0000UL; g_ray_step_b = (int)0xffff0000UL; xle = 1; yle = 1;
+    g_ray_step_c = (int)(0UL - (u32)t[a - 0x384]); g_ray_step_a = (int)(0UL - (u32)t[0x707 - a]);
+    A = SCR(0x18); B = SCR(0x10);
+    goto setup;
+q2: g_ray_aux_offset = (int)0xffff0000UL; g_ray_step_b = 0x10000; xle = 0; yle = 1;
+    g_ray_step_c = (int)(0UL - (u32)t[0xa8b - a]); g_ray_step_a = (int)t[a - 0x708];
+    A = SCR(0x18); B = SCR(0x14);
+    goto setup;
+q3: g_ray_aux_offset = 0x10000; g_ray_step_b = 0x10000; xle = 0; yle = 0;
+    g_ray_step_c = (int)t[a - 0xa8c]; g_ray_step_a = (int)t[0xe0f - a];
+    A = SCR(0x1c); B = SCR(0x14);
+setup:                                              /* L_00042b80 */
+    g_ray_y = fixed_mul_frac(g_ray_step_c, (int)B) + g_ray_origin_y;
+    cy = HI(g_ray_y);
+    g_ray_x = fixed_mul_frac(g_ray_step_a, (int)A) + g_ray_origin_x;
+    cx = HI(g_ray_x);
+    g_ray_aux_x = (int)(((u32)SCR(0x30) << 16) + (u32)g_ray_aux_offset);
+    g_ray_aux_y = (int)(((u32)SCR(0x2c) << 16) + (u32)g_ray_step_b);
+    xo = ((u32)HI(g_ray_aux_x) * MAP_W + (u32)cx) << 1;
+    w = (u32)cy * MAP_W;
+    yo = ((w & 0xffff0000UL) | ((w + HIU(g_ray_aux_y)) & 0xffffUL)) << 1;   /* add ax, word [g_ray_aux_y + 2] */
+x_test:                                             /* L_00042c12 */
+    if (xle ? (short)cx <= (short)HI(g_ray_aux_y) : (short)cx >= (short)HI(g_ray_aux_y)) goto y_cell;
+x_cell:                                             /* L_00042c1f */
+    i = xo >> 1;
+    s_cast_cell_index = i;
+    if (i >= s_map_cell_count) { column_none(); goto next_col; }
+    xo = i << 1;
+    if (!(MAPW(xo) & 0x3f)) goto x_pass;
+    if (g_see_illusions_count != 0 && (MAPW(xo) & 0x800)) goto x_pass;
+    mark_cell();                                    /* L_00042ca0 */
+    w = MAPW(xo);
+    s_hit_see_through = (w & 0x200UL) >> 9;
+    SCR(0xc) = (long)(w & 0x3fUL);
+    if (MAPW(xo) & 0x80) goto x_door;
+    g_ray_y = (int)((u32)g_ray_aux_x & 0xffff0000UL);
+    SETHI(g_ray_aux_y, cx);
+    hit_x();
+    goto next_col;
+x_pass:                                             /* L_00042c46 */
+    mark_cell();
+x_step:                                             /* L_00042c4f */
+    g_ray_aux_x = (int)((u32)g_ray_aux_x + (u32)g_ray_aux_offset);
+    g_ray_x = (int)((u32)g_ray_x + (u32)g_ray_step_a);
+    cx = HI(g_ray_x);
+    w = (u32)HI(g_ray_aux_x) * MAP_W + (u32)cx;
+    xo = w << 1;
+    s_cast_cell_index = w;
+    goto x_test;
+x_door:                                             /* L_00042de6: the leaf stands at the half step */
+    w = (u32)((long)g_ray_step_a >> 1) + (u32)g_ray_x;
+    if ((short)HI(w) != (short)cx) goto x_step;
+    if (!door_meets(w)) goto x_step;
+    g_ray_x = (int)w;
+    g_ray_y = (int)(((u32)g_ray_aux_x & 0xffff0000UL) | 0x8000UL);
+    hit_door((u32)g_ray_x);
+    goto next_col;
+
+y_test:                                             /* L_00042cfc */
+    if (yle ? (short)cy <= (short)HI(g_ray_aux_x) : (short)cy >= (short)HI(g_ray_aux_x)) goto x_cell;
+y_cell:                                             /* L_00042d09 */
+    i = yo >> 1;
+    s_cast_cell_index = i;
+    if (i >= s_map_cell_count) { column_none(); goto next_col; }
+    yo = i << 1;
+    if (!(MAPW(yo) & 0x3f)) goto y_pass;
+    if (g_see_illusions_count != 0 && (MAPW(yo) & 0x800)) goto y_pass;
+    mark_cell();                                    /* L_00042d8a */
+    w = MAPW(yo);
+    s_hit_see_through = (w & 0x200UL) >> 9;
+    SCR(0xc) = (long)(w & 0x3fUL);
+    if (MAPW(yo) & 0x80) goto y_door;
+    g_ray_x = (int)((u32)g_ray_aux_y & 0xffff0000UL);
+    SETHI(g_ray_aux_x, cy);
+    hit_y();
+    goto next_col;
+y_pass:                                             /* L_00042d30 */
+    mark_cell();
+y_step:                                             /* L_00042d39 */
+    g_ray_aux_y = (int)((u32)g_ray_aux_y + (u32)g_ray_step_b);
+    g_ray_y = (int)((u32)g_ray_y + (u32)g_ray_step_c);
+    cy = HI(g_ray_y);
+    w = (u32)cy * MAP_W;
+    w = (w & 0xffff0000UL) | ((w + HIU(g_ray_aux_y)) & 0xffffUL);
+    yo = w << 1;
+    s_cast_cell_index = w;
+    goto y_test;
+y_door:                                             /* L_00042e9d */
+    w = (u32)((long)g_ray_step_c >> 1) + (u32)g_ray_y;
+    if ((short)HI(w) != (short)cy) goto y_step;
+    if (!door_meets(w)) goto y_step;
+    g_ray_y = (int)w;
+    g_ray_x = (int)(((u32)g_ray_aux_y & 0xffff0000UL) | 0x8000UL);
+    hit_door((u32)g_ray_y);
+    goto next_col;
+}
+
+/* the cell bits of the map cleared (exactly width * height bits, from bit 0; a cell count of 0 runs the loop 2^32
+   times, as the assembler's), the view vectors, the eye g_view_scale behind the party, the origin cell and fractions
+   in the scratch block, the depth limit 0x800, the cast */
+void view_cast(void)
+{
+    u32 n, i; long d;
+    s_map_cell_count = (u32)HDRW(1) * (u32)HDRW(3);
+    i = 0; n = s_map_cell_count;
+    do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
+    SCR(0x20) = (long)((u32)g_party_facing * 10UL);
+    g_view_sin = (int)g_sintab_block_a[g_party_facing];
+    g_view_cos = (int)g_sintab_block_a[g_party_facing + 0x5a];
+    d = fixed_mul_trig(g_view_scale, g_view_cos);
+    g_ray_origin_y = (int)((u32)g_party_y - (u32)d);
+    SCR(0x18) = (long)((u32)g_ray_origin_y & 0xffffUL);
+    SCR(0x1c) = (long)(0UL - (u32)SCR(0x18));
+    d = fixed_mul_trig(g_view_scale, g_view_sin);
+    g_ray_origin_x = (int)((u32)g_party_x + (u32)d);
+    SCR(0x10) = (long)((u32)g_ray_origin_x & 0xffffUL);
+    SCR(0x14) = (long)(0UL - (u32)SCR(0x10));
+    SCR(0x30) = HI(g_ray_origin_y);
+    SCR(0x2c) = HI(g_ray_origin_x);
+    SCR(0x28) = HI(g_party_y);
+    SCR(0x24) = HI(g_party_x);
+    SCR(0x38) = -1;
+    g_ray_max_depth = 0x800;
+    cast_rays();
+}
+
+/* ---- the wall drawer */
+
+/* L_000437c8: sums the rows-per-texel words table[0x102 + 2i] (16-bit sum) from i = header + 9 (signed byte)
+   downwards until the sum reaches v (signed compare) or i < 0 has been passed, then takes the code offset word one
+   entry below; an index 0 or 1 byte becomes 0, but when the sum never reaches v the index runs to -2 and the word at
+   table - 4 is returned (defect) */
+static u32 run_lookup(u32 table, long v)
+{
+    u32 c = 0; long b = (long)(signed char)g_level_header[9] * 2;
+    for (;;) {
+        c = (c + *(unsigned short *)(table + (u32)b + 0x102UL)) & 0xffffUL;
+        if ((long)c >= v) break;
+        b -= 2;
+        if (b < 0) break;
+    }
+    if ((u32)b < 2UL) b = 0; else b -= 2;
+    return *(unsigned short *)(table + (u32)b);
+}
+
+/* (a * header[9] + 0x40) / 0x80 as mul (64-bit unsigned product with the byte sign-extended to 32 bits), adc and
+   idiv do it; the quotient fits only for header[9] >= 0 or small a (the assembler faults otherwise) */
+static u32 class_rows(u32 a)
+{
+    u32 b = (u32)(long)(signed char)g_level_header[9], lo, hi, m1, m2, c;
+    lo = (a & 0xffffUL) * (b & 0xffffUL);
+    m1 = (a >> 16) * (b & 0xffffUL); m2 = (a & 0xffffUL) * (b >> 16);
+    hi = (a >> 16) * (b >> 16) + (m1 >> 16) + (m2 >> 16);
+    c = lo + (m1 << 16); hi += c < lo; lo = c;
+    c = lo + (m2 << 16); hi += c < lo; lo = c;
+    c = lo + 0x40UL; hi += c < lo; lo = c;
+    return hi << 25 | lo >> 7;                      /* the dividend is non-negative (hi < 2^15) */
+}
+
+/* L_000438c8: one strip of a tall column scaled down a plane column of the page: size rows from 128 texels (step
+   0x800000 / size, 16.16), top row (0x100 - size) / 2 + size / 8, clipped to the 256 window rows, the shade bytes
+   subtracted alternately.  *slot models the frame slot [ebp - 8] of the assembler, which is written only when the
+   strip is clipped at the top: otherwise the start position is what that stack slot held before (see view_draw_walls). */
+static void scale_direct(u32 shade, long size, u32 src, u32 dst, u32 *slot)
+{
+    long step, top, cnt = size; u32 pos; vbyte *d; unsigned char n, lo, hi, x;
+    step = 0x800000L / size;
+    top = ((0x100L - size) >> 1) + (size >> 3);
+    if (top < 0) { *slot = (u32)step * (u32)(-top); top = 0; cnt = 0x100; }
+    d = (vbyte *)(dst + 0x50UL * (u32)top);
+    if (cnt + top > 0x100) cnt -= cnt + top - 0x100;
+    pos = *slot;
+    n = (unsigned char)cnt;                         /* a byte counter: 0 counts 256 */
+    lo = (unsigned char)shade; hi = (unsigned char)(shade >> 8);
+    do {
+        *d = (unsigned char)(*(unsigned char *)(src + (pos >> 16)) - lo);
+        d += 0x50; pos += (u32)step;
+        x = lo; lo = hi; hi = x;
+    } while (--n);
+}
+
+static void plane_mask(unsigned char m) { outpw(0x3c4, (unsigned short)((unsigned)m << 8 | 2)); }
+
+/* L_0004263c: the run of g_view_scratch_c6f4 (+0 columns, +4 first column, +0xc texture id) at the height of its
+   first record: screen address, shade pair, then the scaler per byte column (masks block_a_part + 4 / 0x24 / 0x44 at
+   (first & 3) * 8 + count; the second and third only when non-zero).  Pass 1 (s_wall_pass) draws the upper part of
+   the strip only, through a ret patched into the tile; pass 2 the whole strip, tall columns with the direct scaler. */
+static void draw_run(u32 *slot)
+{
+    u32 dst, h, half, sh, tile, t1c, sel, l20, l24, l28, l2c, off, v; long r; unsigned char save, m;
+    if (SCR(0xc) == 0x93) return;
+    dst = ((u32)g_gfx_draw_page * 0x800UL + 0xa000UL) << 4;
+    h = *(u32 *)((unsigned char *)g_view_columns + (u32)SCR(4) * 0x1cUL);
+    half = (h & 0xfff8UL) >> 1;
+    sh = g_shade_table[0];
+    if (SCR(0xc) < 0x242 || SCR(0xc) > 0x24d) {
+        sh = g_view_far_shade;
+        if (!((long)half > g_sintab_shade_max)) {
+            v = s_run_shade_val & 0xffUL;
+            sh = ((u32)g_shade_table[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
+            if (sh & 0x8000UL) sh &= 0x00ffUL;      /* ah < 0: 0 */
+            if (sh & 0x0080UL) sh &= 0xff00UL;      /* al < 0: 0 */
+        }
+        if (SCR(4) & 1) sh = (sh & 0xffUL) << 8 | sh >> 8;
+    }
+    if (sh > 0x808UL) sh = 0x808UL;
+    tile = *(u32 *)((unsigned char *)g_tile_data_ptr + (half & 0xfffcUL));
+    t1c = tile;
+    dst += ((u32)SCR(4) >> 2) + (u32)g_sintab_param5;
+    sel = (((u32)SCR(4) & 3UL) << 3) + (u32)SCR(0);
+    if (s_wall_pass) {
+        l28 = (half >> 3) + 0x80UL;
+        if ((long)l28 - (long)(half >> 1) <= 0) return;
+        l2c = class_rows(half);
+        l24 = dst - l2c * 0x50UL;
+        r = (long)(l28 - (half >> 1) - l2c);
+        if (r < 0) l2c += (u32)r;
+        t1c -= 0x204UL;
+        off = *(unsigned short *)(t1c + (u32)(((long)(signed char)g_level_header[9] + 1) * 2));
+        save = *(unsigned char *)(t1c + off);
+        *(unsigned char *)(t1c + off) = 0xc3;
+        *slot = t1c;                                /* the edi the lookup and the thunk push */
+        l20 = run_lookup(t1c, (long)l2c) + t1c;
+        plane_mask(g_sintab_block_a_part[sel + 4]);
+        scaler_call(l20, (u32)g_ray_column_base, l24, sh);
+        l24++;
+        m = g_sintab_block_a_part[sel + 0x24];
+        if (m) { plane_mask(m); scaler_call(l20, (u32)g_ray_column_base, l24, sh); }
+        l24++;
+        m = g_sintab_block_a_part[sel + 0x44];
+        if (m) { plane_mask(m); scaler_call(l20, (u32)g_ray_column_base, l24, sh); }
+        off = *(unsigned short *)(t1c + (u32)(((long)(signed char)g_level_header[9] + 1) * 2));
+        *(unsigned char *)(t1c + off) = save;
+        return;
+    }
+    plane_mask(g_sintab_block_a_part[sel + 4]);
+    if ((long)half > g_sintab_shade_max) {
+        scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot);
+        dst++;
+        m = g_sintab_block_a_part[sel + 0x24];
+        if (m) { plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
+        dst++;
+        m = g_sintab_block_a_part[sel + 0x44];
+        if (m) { plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
+        return;
+    }
+    scaler_call(tile, (u32)g_ray_column_base, dst, sh);
+    dst++;
+    m = g_sintab_block_a_part[sel + 0x24];
+    if (m) { plane_mask(m); scaler_call(tile, (u32)g_ray_column_base, dst, sh); }
+    dst++;
+    m = g_sintab_block_a_part[sel + 0x44];
+    if (!m) return;
+    plane_mask(m);
+    scaler_call(tile, (u32)g_ray_column_base, dst, sh);
+}
+
+/* two passes over the column records: pass 1 the see-through records (+0xc == 1) with their first texture (+4), pass
+   2 every record with the second (+8); a run continues while height (+0) and texture column (+0x10) equal the
+   previous record's (the texture id is not compared).  STANDIN: slot stands for the stack slot the assembler's direct
+   scaler reads uninitialised; it starts at 0 here and follows what the routines of this module leave in it (the
+   direct scaler's clipped start, the pass-1 tile base); the caller's ecx that the pass-2 thunk leaves there and the
+   frames of res_get and of the caller are not known to C. */
+/* res_get as view_draw_walls calls it (texture kind 4), then the slot as the vectors pin it: the cast test's fake
+   res_get returns with ecx = 0 and zeroes the stack below its frame, where the direct scaler's slot lies (B154), so
+   after every res_get the slot is 0.  In the game it is what the real res_get left there: not modelled (cref.csv). */
+static void *res_get_slot(int id, u32 *slot) { void *p = res_get(id, 4); *slot = 0; return p; }
+
+void view_draw_walls(void)
+{
+    long *rec = (long *)g_view_columns, i = 0; u32 slot = 0;
+    s_wall_pass = 1;
+    SCR(0) = 1;
+    SCR(4) = 0;
+    s_run_shade_val = 0;
+find1:                                              /* L_00043613 */
+    for (;;) {
+        if (rec[3] == 1) break;
+        rec += 7; i++;
+        if (i == g_sintab_param1) break;
+    }
+    if (i >= g_sintab_param1) goto pass2;
+    SCR(4) = i;
+    s_run_shade_val = (u32)rec[6];
+    SCR(0xc) = rec[1];
+    g_ray_column_base = (int)((u32)rec[4] << 1);
+    g_ray_column_base = (int)((u32)g_ray_column_base + (u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+    goto next1;
+loop1:                                              /* L_0004366c */
+    if (rec[3] != 1) { draw_run(&slot); SCR(0) = 1; goto find1; }
+    if (rec[0] == rec[-7] && rec[4] == rec[-3]) SCR(0)++;
+    else {
+        draw_run(&slot);
+        SCR(0) = 1;
+        SCR(4) = i;
+        s_run_shade_val = (u32)rec[6];
+        SCR(0xc) = rec[1];
+        g_ray_column_base = (int)((u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+        g_ray_column_base = (int)((u32)g_ray_column_base + ((u32)rec[4] << 1));
+    }
+next1:                                              /* L_000436e2 */
+    i++; rec += 7;
+    if (i != g_sintab_param1) goto loop1;
+    draw_run(&slot);
+pass2:                                              /* L_000436f7 */
+    rec = (long *)g_view_columns; i = 0;
+    s_wall_pass = 0;
+    SCR(0) = 1;
+    SCR(4) = 0;
+    SCR(0xc) = rec[2];
+    s_run_shade_val = (u32)rec[6];
+    g_ray_column_base = (int)((u32)rec[4] << 1);
+    g_ray_column_base = (int)((u32)g_ray_column_base + (u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+    for (;;) {
+        i++; rec += 7;                              /* L_000437b3 */
+        if (i == g_sintab_param1) break;
+        if (rec[0] == rec[-7] && rec[4] == rec[-3]) { SCR(0)++; continue; }
+        draw_run(&slot);
+        SCR(0) = 1;
+        SCR(4) = i;
+        s_run_shade_val = (u32)rec[6];
+        SCR(0xc) = rec[2];
+        g_ray_column_base = (int)((u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+        g_ray_column_base = (int)((u32)g_ray_column_base + ((u32)rec[4] << 1));
+    }
+    draw_run(&slot);
+}
 
 /* the wall under a click: texture id, texture column (0..63), cell column and row (the cell index divided by the
    width, unsigned) of column record col; the texture row whose cumulated rows-per-texel (from the window row

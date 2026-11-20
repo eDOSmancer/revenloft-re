@@ -81,6 +81,13 @@ AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
 CONFIG = os.environ.get('CONFIG', 'modular') or 'modular'     # the build configuration whose objects the tests link
 IMPL = None                                                   # --impl=c: the modular configuration with the C references
 CONFIGS = ('modular', 'reference', 'exact')
+PERTURB = None                                                # --perturb=N: the layout-independence gate (perturb_files below)
+
+def perturb_files(d, variant):
+    """write PERTA.C and PERTB.C (tools/build.py perturb_sources) into d; returns ['PERTA', 'PERTB']"""
+    out = []
+    for n, txt in build.perturb_sources(variant): open(os.path.join(d, n + '.C'), 'w').write(txt); out.append(n)
+    return out
 MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact'}
 
 def bdir(prog, config=None):
@@ -376,7 +383,7 @@ def prepare(t, prog, cfg, root, libs):
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
-    asmpub = set(); modobjs = []
+    asmpub = set(); modobjs = []; ends = []          # ends: (item, number of files after it) - where PERTURB may cut
     for item in t.link + (t.newlink if CONFIG == 'modular' else []):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if item.startswith('src/'): pass                                      # the game's code: below
@@ -395,8 +402,9 @@ def prepare(t, prog, cfg, root, libs):
                 if getattr(t, 'mutate', None):
                     if mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate): t.mutated = True
                 files.append(base + '.OBJ')
+            ends.append((item, len(files), True))
             continue
-        files.append(base + '.OBJ')
+        files.append(base + '.OBJ'); ends.append((item, len(files), False))
     if CONFIG == 'modular':
         # code that phase 3 moved out of a linked function into a file of its own (the logic half of a handler) goes
         # with it: a phase 3 object that defines a symbol the linked game objects import is linked as well (the
@@ -463,6 +471,16 @@ def prepare(t, prog, cfg, root, libs):
     open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
     open(os.path.join(d, 'STUBS.H'), 'w').write(''.join('#define STUB_%s %d\n' % (n, k) for k, n in enumerate(code)) + '#define STUB_COUNT %d\n' % len(code))
     compile_.insert(0, 'wcc386 -3s -s -w0 STUBS.C > STUBS.LOG'); files.append('STUBS.OBJ'); files += lastobjs
+    if PERTURB:                                      # the layout-independence gate: one object first, one behind the objects of the
+        # first game item of link= (its code object and its modules' definitions objects; a fixture of tests/fix that
+        # keeps an object of the original directly ahead of a module - an original read across objects - stays with it)
+        # and a fixture directly behind it - fix/modend.asm marks the end of the module ahead of it - stays there too)
+        for p in perturb_files(d, PERTURB): compile_.insert(0, 'wcc386 -3s -s -w0 %s.C > %s.LOG' % (p, p))
+        k = next((k for k, e in enumerate(ends) if e[2]), None); cut = 2
+        if k is not None:
+            cut = ends[k][1]
+            while k + 1 < len(ends) and ends[k + 1][0].startswith('fix/'): k += 1; cut = ends[k][1]
+        files.insert(cut, 'PERTB.OBJ'); files.insert(0, 'PERTA.OBJ')
     build.write_stub(os.path.join(d, 'STUB.EXE')); liblines = []
     for k, l in enumerate(libs):                     # patch libraries first: WLINK takes a module from the first library that has it
         if l in cfg: shutil.copy(cfg[l], os.path.join(d, 'CLIBP%d.LIB' % k)); liblines.append('library CLIBP%d.LIB' % k)
@@ -703,7 +721,7 @@ def files_key(t):
     h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str)).encode())
     return h.hexdigest()
 
-def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s%s.json' % (config, '-c' if IMPL and config == 'modular' else ''))
+def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s%s%s.json' % (config, '-c' if IMPL and config == 'modular' else '', '-perturb%s' % PERTURB if PERTURB else ''))
 
 def record(verdicts, tests):
     """merge this run's verdicts into build/test/results-<CONFIG>.json: {test: {prog: {status, files, expected}}}"""
@@ -722,8 +740,11 @@ def record(verdicts, tests):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     goldens = '--goldens' in flags; verbose = '-v' in flags
-    global CONFIG, IMPL
+    global CONFIG, IMPL, PERTURB
     CONFIG = next((a.split('=', 1)[1] for a in flags if a.startswith('--config=')), CONFIG)
+    PERTURB = next((a.split('=', 1)[1] for a in flags if a.startswith('--perturb=')), None) or None
+    if PERTURB and goldens: raise SystemExit('--perturb: a check against the expected files, no goldens from it')
+    if PERTURB: build.perturb_sources(PERTURB)        # checks the variant
     IMPL = next((a.split('=', 1)[1] for a in flags if a.startswith('--impl=')), None) or None
     if IMPL and (CONFIG != 'modular' or goldens): raise SystemExit('--impl=c: only with --config=modular, and no goldens (expected files come from the reference)')
     if IMPL: build.impl_selection(IMPL); MAKE['modular'] = 'make IMPL=%s' % IMPL
@@ -801,7 +822,7 @@ def main():
             a, b = body(open(expected_path(t, 'CODE.1')).read()), body(open(expected_path(t, 'CODE.2')).read())
             n = sum(1 for k in range(max(len(a), len(b))) if (a[k:k + 1]) != (b[k:k + 1]))
             if verbose or n: print('twin %-8s CODE.1 / CODE.2 expected files differ in %d lines' % (t.name, n))
-    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG + (' IMPL=' + IMPL if IMPL else ''), time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
+    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG + (' IMPL=' + IMPL if IMPL else '') + (' PERTURB=' + PERTURB if PERTURB else ''), time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
     return 1 if bad else 0
 
 if __name__ == '__main__': sys.exit(main())

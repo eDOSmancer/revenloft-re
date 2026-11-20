@@ -86,9 +86,13 @@ static void run_all(const char *label, int w, int h, int px, int py, int floors,
     t_line("  lookups %d crc %08lx  projections %d crc %08lx  quads %d res %d crc %08lx  caches %08lx", n_look, c_look, n_proj, c_proj, n_quad, n_res, c_quad, caches);
 }
 
+extern void scene_ops_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int i, k, rows[4], dists[4]; unsigned char marker[10];
+#ifdef TEST_MODULAR
+    scene_ops_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
+#endif
     for (i = 0; i < 256; i++) g_view_scale_table[i] = 0x400 - i * 3;
     g_res_base_textures = 100;
     make_grid(11, 30);

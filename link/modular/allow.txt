@@ -122,23 +122,26 @@ CODE2:save_read                    3.5  svgame1        # through struct save_ima
 CODE2:save_update_fixture_flag     3.5  svgame4        # unchanged; gate b's extent holds the body of save_read (WCC386 placed it behind this function)
 CODE2:save_write                   3.5  svgame1        # through struct save_image / save_fmt_write
 CODE2:view_render_frame            3.6  hud2,rstep1,view1  # step and render: view_render_scene + world_step + view_render_finish
+CODE2:LAB_00042620                 3.7  cast           # the local routines of a42620 ahead of its first public symbol (compared since 3.9z): the ten ORs of the hit routines call L_cast_mark_cell
 CODE2:pf_video_set_plane_mask      3.7  cast           # unchanged; its extent now holds L_cast_mark_cell, appended behind it in the alignment bytes of a42620
 CODE2:view_cast                    3.7  cast,view1     # clears the crossed-cell bits (g_view_cast_cells), not bit 6 of the map; the ten ORs of the hit routines (ahead of its extent) call L_cast_mark_cell
 CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's crossed cells to the map (level_apply_view_cells) before world_step
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
-CODE2:script_run_trigger           3.11 script,trig1   # UI half: missile, sound, music, text page and mouse wait, story dialogue, cinematic; the state part is script_trigger_op
-CODE2:spell_pick_direction         3.11 spl2,tgt1      # UI half: prompt and mouse wait; a click's direction is spell_direction_of_click / spell_direction_default
-CODE2:spell_pick_monster           3.11 spl2,tgt1      # UI half: prompt, mouse wait, Escape; the rules are spell_view_has_monster / spell_monster_at_click
-CODE2:story_mirror_touch           3.11 story,mirr1    # UI half: flight, level change, renders, pictures, presents, damage loop and turn; the kind of the slot is story_mirror_kind
-CODE2:combat_damage_member         3.11 comb2,cdm1     # UI half: clock read, dispel magic, the Irmgarde lookup, game over; the rules are combat_member_absorb_damage / combat_member_died / combat_party_all_down
+CODE2:game_init                  3.9z main1             # registers the game's hooks with the engine first (cine_story_register, pointer_register, scene_ops_register)
+CODE1:main                       3.9z chars1            # registers the Esc action with the engine (chargen_register_esc) before the tick hook
 CODE1:chargen_edit_attributes      3.11 chgen6,sted1   # UI half: cards, cursor, stat panel drawing, waits; the rules are chargen_stat_line_at / chargen_stat_adjust
-CODE2:spell_dexterity_boost        3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_dexterity_boost_apply
-CODE2:spell_strength_boost         3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_strength_boost_apply
+CODE2:combat_damage_member         3.11 comb2,cdm1     # UI half: clock read, dispel magic, the Irmgarde lookup, game over; the rules are combat_member_absorb_damage / combat_member_died / combat_party_all_down
+CODE2:script_run_trigger           3.11 script,trig1   # UI half: missile, sound, music, text page and mouse wait, story dialogue, cinematic; the state part is script_trigger_op
 CODE2:spell_cast_on_member         3.11 spl2,som1      # UI half: panels, prompt, mouse wait, sound, animation, cures; the rules are spell_member_at_click / _targetable / _effect_apply / _cast_end
+CODE2:spell_dexterity_boost        3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_dexterity_boost_apply
 CODE2:spell_invisibility           3.11 spl2,pbf1      # UI half: sound, panels, animation; the effect is spell_invisibility_apply
 CODE2:spell_party_buff             3.11 spl2,pbf1      # UI half: sound, panels, animation; the effect is spell_party_buff_apply
+CODE2:spell_pick_direction         3.11 spl2,tgt1      # UI half: prompt and mouse wait; a click's direction is spell_direction_of_click / spell_direction_default
+CODE2:spell_pick_monster           3.11 spl2,tgt1      # UI half: prompt, mouse wait, Escape; the rules are spell_view_has_monster / spell_monster_at_click
+CODE2:spell_strength_boost         3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_strength_boost_apply
+CODE2:story_mirror_touch           3.11 story,mirr1    # UI half: flight, level change, renders, pictures, presents, damage loop and turn; the kind of the slot is story_mirror_kind
 CODE2:cine_end                     3.12 cine           # credits, story effect and redraw through the game's g_cine_story_ops (closed / effect / redraw)
 CODE2:cine_play                    3.12 cine           # the scene-7-once rule through g_cine_story_ops.may_play
 CODE2:cursor_show                  3.12 mou3,curs2     # the shape's target through the game's g_pointer_game_ops.target_at

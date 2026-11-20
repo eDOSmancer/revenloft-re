@@ -33,9 +33,13 @@ static unsigned long snap(const t_span *ex, int n)
 }
 #define SP(o) { (const void *)&(o), sizeof(o) }
 
+extern void pointer_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int bad = 0, i, j, k, x, y, r, area; unsigned long b, a; t_span ex[10]; short px, py, pb; unsigned char c;
+#ifdef TEST_MODULAR
+    pointer_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
+#endif
     t_check("m29c80.data", t_region("m29c80.data", &dlo, &dhi), 1);
     t_check("m29c80.bss", t_region("m29c80.bss", &blo, &bhi), 1);
 

@@ -26,10 +26,14 @@ void chargen_finish_and_exit(int c) { char t[30]; sprintf(t, "finish_and_exit(%d
 void sys_idle_probe(void) { put("idle_hook"); }
 void *res_get(int a, int b) { static unsigned short img[4] = { 0x20, 3, 20, 0 }; char t[30]; sprintf(t, "res_get(%d,%d)", a, b); put(t); return img; }
 void gfx_draw_image(int k, int x, int y, int img) { char t[40]; sprintf(t, "image(%d,%d,%d,%s)", k, x, y, img ? "I" : "0"); put(t); }
+extern void chargen_register_esc(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     static const int flags[] = { 0, 1, 2, 3, 4, 5, 6, 7 }; int i, j, r, bad = 0; char nm[60];
     static short ms[3] = { 1, 3, 0 };
+#if defined(TEST_MODULAR) && defined(TEST_CODE1)
+    chargen_register_esc();   /* step 3.9z: CODE.1 registers its Esc action with the engine at start-up (the reference has it built in) */
+#endif
     t_stub_counting = 1;
     for (i = 0; i < 8; i++) for (j = 0; j < 6; j++) {
         /* j: 0 nothing happens (times out), 1 key at once, 2 key later, 3 mouse at once, 4 mouse later, 5 frame mark set */

@@ -794,6 +794,29 @@ byte) and a changed string literal fail with the function, the referencing funct
 pass with both functions on the allow-list; a map with 475 names renamed passes with the name table and fails
 without it.
 
+From step 3.9z (phase 3) the data may move, and gate b compares it by symbol only. The condition, per program:
+(1) every function of the game's objects not on the allow-list is equivalent as in 3. (relocated fields and call
+displacements by symbol + offset); (2) every initialised data object not on the allow-list exists in B with the same
+size and the same initial bytes, relocated fields by symbol + offset; (3) every uninitialised object not on the
+allow-list exists in B with the same size; (4) the constants are the same multiset; (5) the pairs of
+`link/modular/adjacent.txt` - objects the original code reaches across at run time, an index past one object into the
+next (original defects B098, B149, B161, B162, B163) - keep their distance; (6) new data objects of B are listed with their
+sizes. A data object's extent ends at the next symbol or at the end of its object's part of the
+segment, whichever comes first, so that alignment gaps and whatever the linker places behind it are not compared; a
+part that begins ahead of its object's first symbol (the local data of an assembler file) is compared as a symbol
+`@object.SEGMENT` of its own, and references into it resolve there; a reference into the gap between two objects'
+parts (an address computed ahead of an object, `tbl - 1` for `tbl[i - 1]`) resolves to the next object's first symbol
+with a negative offset; the code of a game assembler object ahead of its first public symbol (local routines,
+a42620) is compared as a function named LAB_<object address> (LAB_00042620). A data object moved as a whole (the
+IMPL=c code object crossing a 64 KB step) passes. The data layout ("every data and uninitialised
+symbol at the same address") is printed as a verdict; `--require-layout` still makes it a condition (diagnostic). What
+this keeps: an unchanged function reads and writes the same objects at the same offsets, and every object starts with
+the same contents; what it does not see is a run-time index that leaves its object (an overrun into the neighbour):
+such reads are original defects (docs/refactor/original-bugs.md) whose tests pin the memory they read, and the
+perturbed runs of the suite (`make test PERTURB=1`) show that no test result depends on the layout. `make
+PERTURB=1` links the product with two perturbation objects (data, BSS, a constant and code; one ahead of the game's
+objects, one in the data spine) and runs gate b on that build: it must pass there too.
+
 Certifies: file splits, moves between files and directories, link order changes, reordering of functions, merging
 the twins into one source compiled twice - any step after which every function is expected to be the same machine
 code. A function that does come out different (first-of-file effect, lost inline expansion, another declaration
@@ -1725,10 +1748,12 @@ program), 4 functions made per program; the state written is today's (3.2b / 3.3
 
 **Status: 3.2b (branch `refactor-s32b`).** The handlers no longer write game-visible requests at interrupt time: they
 post them to the input event queue `src/engine/input/queue.c` (new, `@modular`, object `inqueue` after `hwevent` in
-both `order.txt`, its two slot bytes in `src/engine/input/qslots.asm`, object `qslots`), and `input_drain()` applies
+both `order.txt`; its two slot bytes were first in `src/engine/input/qslots.asm`, object `qslots`, and are static data of
+`queue.c` since 3.9z), and `input_drain()` applies
 them on the main side.  22 functions changed (CODE.1 9, CODE.2 13), 4 (CODE.1) / 5 (CODE.2) functions made; data
-layout, stack and heap start identical.  STANDIN: the slot bytes are in the code segment - as uninitialised C data
-they would follow the C library's `_BSS`, whose class ends on a paragraph boundary, and move the stack by 16 bytes.
+layout, stack and heap start identical.  STANDIN (removed by 3.9z): the slot bytes were in the code segment - as
+uninitialised C data they would follow the C library's `_BSS`, whose class ends on a paragraph boundary, and move the
+stack by 16 bytes; since 3.9z gate b no longer requires the layout and they are `static` data of `queue.c`.
 - *Moved (posted, applied by the drain):* the quit bit (Alt+Q, both: `g_sys_flags |= 1`), the Esc bit (CODE.1, its
   hot key), the pause request (CODE.2, P: `g_pause_requested`), the movement intent (CODE.2 `g_move_intent_a / _b`:
   the key-to-intent switch left `kbd_held_add` and is `input_post_move`, called by `kbd_on_key` and by the SWIFT axes
@@ -1964,9 +1989,9 @@ has a CODE.1 counterpart, and names/CODE1.csv has no `view_` / `world_` function
   ten `or word ptr [.. + g_level_map], 0x440` of the hit routines became `call L_cast_mark_cell` + 4 `nop` (the same 9
   bytes), a 15-byte helper that sets the bit of `s_cast_cell_index` (at all ten places the ORed word was the one at
   2 * `s_cast_cell_index`), placed in the 15 alignment bytes behind the module's code: no other byte of the module
-  moves, the `org` record layout is untouched.  STANDIN: the bit set lies in the code segment like the queue slots of
-  3.2b (as uninitialised C data it would move the stack and the heap by 2 KB); back to static data with the layout
-  clean-up.
+  moves, the `org` record layout is untouched.  STANDIN (removed by 3.9z): the bit set lay in the code segment like the
+  queue slots of 3.2b (as uninitialised data it would move the stack and the heap by 2 KB); since 3.9z it is `_BSS` of
+  castcell.asm.
 - *Applied by the game.* `level_apply_view_cells` (`src/game/level/viewmark.c`, object `viewmark` behind the game
   code objects): for each of the width * height cells, clear bit 6, then set 0x440 if the cell's bit is set - the same
   words as the original's clear-all-then-OR (the OR is idempotent, the cells independent: duplicates, the map edge,
@@ -2014,10 +2039,11 @@ functions changed (3 per program: `res_sprite_load`, `lzss_put_byte`, `mem_alloc
   stage 1 is `res_reload_ui_font`, CODE.2's `res_release_all`.
 - *Registration.* Both hooks are registered by static initialisers in the upper layer's file, not by a call: the
   unit tests (strm, mem1, mres, text, ...) run the loader and the allocator without any start-up code, and a call
-  in `sys_init` would come after its own first `mem_alloc`.  The three pointers are placed in the code segment
+  in `sys_init` would come after its own first `mem_alloc`.  The three pointers were placed in the code segment
   (`__based(__segname("_CODE"))`): as `_DATA` they fit the 12 bytes of slack before the paragraph-aligned XIB
   segment of the game link, but in the relinked integration programs (fakes in the link) they moved `_BSS` and so
-  ring1's dump; in the code object the data layout of every link stays as it was.
+  ring1's dump; in the code object the data layout of every link stayed as it was.  Since 3.9z they are ordinary
+  initialised data (`_DATA`) of sprops.c / reclaim.c: the data layout may move, and the tests no longer depend on it.
 - *Tests.* New: `sprdat` (twin, game data: all 723 sprite sets and 15 fonts of RES0..RES8 through the loaders and
   the real unpacker; per resource a CRC over the ordered events, the set and the width table) and `evict1` (CODE.2
   integration: heap filled to 300000 free bytes, groups 3, 6, 0 loaded and kept resident; the resident map shows LRU
@@ -2106,7 +2132,7 @@ which stay in the assembler object (15 `s_*` labels).  `src/engine/view/raycast.
 integration run over the 3.7 position list, `vsprite`, every other test in IMPL=c); before the Watcom build the floor
 reference was compared with the original code bytes under an emulator on 4927 calls (planes, data block, port
 writes: identical).  Each routine broken once and caught (cref.csv).
-- *Not linked, and why.* `view_cast`, `view_draw_walls` (raycast.asm) and `view_draw_scaled_sprite` (ail.asm) were
+- *Not linked, and why* (linked by 3.9z, see there). `view_cast`, `view_draw_walls` (raycast.asm) and `view_draw_scaled_sprite` (ail.asm) were
   written too (C files kept outside the repository with the step's report): `view_cast` passed `cast` in IMPL=c, the
   sprite drawer matched the original on 5130 emulated calls and passed `vsprite`.  Linked, they make the IMPL=c code
   object 0x41745 bytes long: it passes 0x50000, and the linker places the data object 64 KB higher, which gate b's
@@ -2121,6 +2147,83 @@ writes: identical).  Each routine broken once and caught (cref.csv).
 - *Gates.* Default configuration unchanged: gate b PASS in both programs (data layout identical, allow-list 110
   entries), names-check OK, tests modular 173 ok, reference 165 ok, coverage gate OK, `make test-slow` 4 ok; IMPL=c:
   gate b PASS (CODE.2 44 routines replaced), 173 ok; `make cref` 76 / 76.  Original defects B156 - B159.
+
+**Status: 3.9z (branch `refactor-pre310`): data may move.** Preparation of 3.10: no test and no gate depends on
+where the linker puts data, BSS, the stack or the heap any more, and the code-segment stand-ins of 3.2b and 3.8 are
+ordinary data again.
+- *Layout-independence gate.* `make test PERTURB=1` (testrun.py `--perturb`; variant 2 has other sizes) links two
+  perturbation objects (initialised data, BSS, a constant, code; odd sizes) into every test program - one first, one
+  behind the objects of the first game item (a fixture of `tests/fix` next to it stays there) - and into every
+  relinked game (behind istable and in the data spine); same expected files.  `make PERTURB=1` builds the product so
+  (`build/modular-p1`) and runs gate b on it.  Both are gates of phase3-rules section 4.
+- *Found and fixed (25 tests: the 12 CODE.2 integration runs through their harness, 13 unit tests; irq / irqint
+  only after the stand-ins moved).*
+  Printed addresses or distances between unrelated objects: the integration harness's data segment size (dump line of
+  world1, save1..3, levels1/2, step1, combat1, cine1, time1, ring1, view1), opts1 / spbk1 / ui1 (fake log), dlg2 (tint
+  row as address / 256).  Reads outside the test's own objects: amap1 (record -1 of the saved table), inv2 (item ids
+  up to 274 in a 200-item table), spl2 / spl3 (the STANDIN view `g_click_boxes - 0x72a` wrote the portrait flags 0x724
+  bytes ahead of them: as stubs the two objects were 6 bytes apart; `tests/fix/adj_pf.asm`).  Original reads past an
+  object or of uninitialised memory, pinned and registered: text1 (B160, negative character width), cast (B161 plane
+  mask past its table, `tests/fix/planemask.asm`; the direct scaler's uninitialised accumulator, B154, which 3.7 pinned
+  in parallel through the fake `res_get`: at the merge that pin was kept and the zeroing of those columns dropped),
+  item (B162 strength rows past the table, `tests/fix/zerotail.asm`); irq / irqint / onkey
+  / kbdev (B098) and strips / strips1 already had fixtures, which the perturbation now keeps next to their module.
+  Found by the gate run after the stand-ins moved: irq / irqint (CODE.2) overflow the 12-byte held-key list (B163),
+  whose two extra bytes then lay on the queue's slot bytes; `tests/fix/bsstail.asm` pins them (expected unchanged).
+  Expected files regenerated from the reference: only those lines changed (listed per test in the commit); mutation
+  check of the changed unit tests 140 of 140 killed.
+- *Gate b by symbol* (docs 5.4): no layout condition; data objects by size and content with object-part extents,
+  uninitialised objects by size (new), `@object.SEGMENT` for unnamed leading data, references into a gap as
+  next-object-minus-offset (found by the perturbed product: `tbl - 1` references in automap_pick_wall_tile,
+  automap_edit_note, save_edit_slot_name), `link/modular/adjacent.txt` for the cross-object reads and writes of
+  B098, B149, B161, B162, B163 (8 pairs), new data listed.
+- *Stand-ins removed.* `src/engine/input/qslots.asm` deleted (object `qslots` out of both `order.txt`); the slot bytes
+  are `static volatile` data of `queue.c`; `g_res_sprite_ops` (sprops.c) and `g_mem_reclaim` (reclaim.c) are plain
+  initialised globals; after the merge of 3.7, its bit set `g_view_cast_cells` (castcell.asm) is `_BSS` instead of
+  code.  No function's code changed apart from relocation targets (gate b: equivalent; no allow-list
+  line); `_BSS` of both programs moves by 16 bytes, the new data objects are listed by gate b.
+- *After the merge of 3.6 / 3.7 / 3.9c.* Defects renumbered B160 - B163 (3.7 / 3.9c used B154 - B159; the scaler's
+  uninitialised accumulator is their B154).  3.7's `g_view_cast_cells` is `_BSS`; its `view_fk.c` padding (kept the
+  paragraph-rounded dump size equal) is gone; its pin of the scaler's stack slot in the cast fake replaces 3.9z's
+  column zeroing.  Gate b compares the code of an assembler object ahead of its first public symbol as
+  LAB_<object> (the 3.7 change of the a42620 hit routines got its allow-list line `LAB_00042620 3.7 cast`).  For 3.9c:
+  a data object that moves as a whole (the IMPL=c code object past 0x40000) passes gate b now - the three unlinked C
+  references (view_cast, view_draw_walls, view_draw_scaled_sprite) are no longer blocked by the gate (not linked here).
+  The perturbation in the data spine skips cuts that would separate a pair of adjacent.txt (it once sat between the
+  B163 pair and gate b caught it).
+- *After the merge with 3.12: the hook tables are the engine's.* `g_cine_story_ops` (src/engine/cine/cinehook.c),
+  `g_pointer_game_ops` (src/engine/input/ptrhook.c), `g_view_scene_ops` (src/engine/view/scenehk.c) and CODE.1
+  `g_sys_esc_hook` (src/engine/core/sysesc.c) are ordinary initialised data of the engine, initialised to engine
+  defaults - the defined unregistered state: every scene may play, no story effect, the music group unchanged, no
+  close / redraw action; the pointer over nothing; no wall object in any cell, no clickable fixture; an Esc request
+  ignored (the quit prompt given free again) - and set by `cine_set_story_ops` / `pointer_set_game_ops` /
+  `view_set_scene_ops` (a copy of the caller's table) / `sys_set_esc_hook`.  The game files keep the functions and a
+  `static const` table and register it: `cine_story_register`, `pointer_register`, `scene_ops_register` as the first
+  statement of `game_init` (before sys_init installs the mouse and timer handlers and before the intro can play a
+  scene), CODE.1 `chargen_register_esc` in `main` before `chargen_init`.  The engine users (cine_play, cine_end,
+  cursor_show, mouse_on_event, mouse_get_clamped, decal_draw_all, view_collect_fixtures, sys_poll_quit) are unchanged
+  but for relocation targets; game_init and CODE.1 main got allow-list lines (3.9z, main1 / chars1).  Tests: hooks2 /
+  hooks1 (new, modular-only: the defaults, then the calls reaching registered functions, the table copied; broken once:
+  a default may_play refusing scene 7 made hooks2 DIFF); the unit tests that run the hooked engine functions with the
+  game's hooks (cine, mou3, mhand2, onmse2, clock1, vfix, decal; CODE.1 sys1, sys2, kbdev) register them under
+  TEST_MODULAR (manifest newlink= the game's hook file): their expected files are unchanged.  `layers.py --data`:
+  engine -> game code-refs 0 in both programs (CODE.2 55 data references remain: the game state of step 3.10).
+- *The three remaining C references of 3.9c, linked* (IMPL=c only; the default build is unchanged): view_cast and
+  view_draw_walls in src/engine/view/raycast.c (the draft of 3.9c: view_cast marks `g_view_cast_cells` as 3.7's
+  assembler does), view_draw_scaled_sprite in src/engine/view/sprscale.c (new cref object `sprscc`); include/c2xref.h
+  declares the globals and the assembler labels they use.  The IMPL=c code object is now 0x50000 + bytes long and the
+  linker places the data object 64 KB higher: gate b passes (data by symbol).  view_draw_walls reads an uninitialised
+  stack slot in the original (B154): the C models it as a variable that follows what the module's own routines leave
+  there and is 0 after every res_get - what the cast test pins (its fake res_get zeroes the stack below its frame);
+  cref.csv says so.  Tests: cast (view_cast, view_draw_walls), vsprite (view_draw_scaled_sprite), every other test in
+  IMPL=c; broken once each (mark_cell no-op: cast DIFF in the inview lines; the first mask at +5: cast DIFF in the walls
+  lines; the shade >> 2: vsprite DIFF).
+- *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
+  those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap
+  blocks without their pointers, since 3.9a).  Not covered by the perturbation: the order of objects inside one module's
+  data (every perturbation sits between objects), the stack contents a function inherits (B154 is pinned by the
+  cast fake, not perturbed); a reader that walks a run-time index from one object into another that is not in adjacent.txt is not
+  seen by gate b - the perturbed suite is the net for those that tests reach.
 
 **Status: 3.11 (branch `refactor-s311`): UI out of rules, partly.**  11 functions split (CODE.2 10, CODE.1 1) into a
 UI wrapper and rule functions; 21 rule functions made in 7 new files with no data (one object each, behind the game
@@ -2195,7 +2298,8 @@ reclassified for phase 4, 4 hook tables made.
   extent of an unnamed routine of a45680; `view_draw_scaled_sprite` -> `res_get`).
 - *Hooks* (the 3.8 pattern: a table of function pointers defined with a static initialiser in the upper layer's
   file, so that no start-up call is needed and the unit tests run without one; STANDIN: in the code segment, so that
-  the data layout does not move; to the data with the layout clean-up, where the registration can become a call):
+  the data layout does not move; to the data with the layout clean-up, where the registration can become a call -
+  done by 3.9z after the merge: the tables are the engine's, in data, and the game registers them):
   `g_cine_story_ops` (src/game/story/cine_story.c: `may_play` - the scene-7-once rule, `closed` - the credits after
   the endings, `effect` - the story effect of each scene, returning the music group, `redraw` - view_redraw_screen)
   for `cine_play` / `cine_end`; `g_pointer_game_ops` (src/game/ui/pointer.c: `target_at` = view_target_at_cursor for
@@ -2230,7 +2334,7 @@ reclassified for phase 4, 4 hook tables made.
   (view_render_frame), sys1 + sys2 + kbdev (CODE.1 sys_poll_quit); onmse2, mhand2, swift2 (mouse_on_event).  Broken
   once: fixture_has_box = the two-layer predicate made vfix and curs2 DIFF, a wrong facing in scene 9's effect cine.
 - *Not done.* The unregistered state of the hooks has no test: with static initialisers there is none (a null pointer
-  would be a crash, not a behaviour); it comes with registration by call.  Data references that remain (layers.py
+  would be a crash, not a behaviour); it comes with registration by call (done by 3.9z: hooks1 / hooks2).  Data references that remain (layers.py
   `--data`): CODE.2 engine -> game 55 data references to 25 objects (level header, fixtures, monsters and their type
   tables, missiles, item types, party position, ray / view parameters the game's sintab owner defines, `g_ui_screen`,
   the movement intents and pause request of the input drain, `g_shade_table`, `g_res_base_*`, `g_snd_base_ui`,

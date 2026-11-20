@@ -38,9 +38,13 @@ static void ev(const char *name, int e, int btn, int cx, int dx, short *p)
            g_click_defer_row, g_click_defer_col, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons, g_menu_request, g_last_clip_row.x, g_last_clip_row.y, g_last_clip_row.w, g_last_clip_row.h);
 }
 
+extern void pointer_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     static short joy[6] = { 0, 0, 0, -2000, 2000, -2000 }, sw[6] = { -0x1fc0, 0x1f80, 0, 0, 0, 0 };
+#ifdef TEST_MODULAR
+    pointer_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
+#endif
     t_stub_counting = 1;
     g_mouse_pointer_mode = 1; g_opt_double_click_speed = 9; g_ui_screen = 0; g_last_clip_row.x = 1; g_last_clip_row.y = 2; g_last_clip_row.w = 3; g_last_clip_row.h = 4;
     g_move_panel_active = g_view_zone_active = 7;

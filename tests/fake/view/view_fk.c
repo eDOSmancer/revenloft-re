@@ -71,8 +71,3 @@ int fk_v_amap(void)
     fk_out("  automap cells: %d shown, crc %08lx", n, fk_crc(0, g_automap_cells, 16384));
     return 0;
 }
-/* 4 bytes of initialised data, no use: the dump prints the size of the data from g_automap_cells to the C library's
-   ___Argc, which includes the paragraph alignment of the uninitialised data behind _DATA; the modular program has 8
-   bytes of _DATA more than the reference (initialised statics of phase-3 objects), and with the helpers above the
-   reference's _DATA ended exactly on a paragraph, so that the two printed sizes differed by 16 (layout only) */
-int fk_v_data_pad = 1;

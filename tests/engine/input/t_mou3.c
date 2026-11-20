@@ -81,9 +81,13 @@ static void setup(int enabled, int on, int pg)
     memset(g_cursor_save_under, 0, sizeof g_cursor_save_under); g_cursor_save_under[0][5] = 0x11; g_cursor_save_under[1][5] = 0x22;
 }
 
+extern void pointer_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int i, j, k, r; static const int btn[] = { 0, 1, 2, 3, 7, 0x104 };
+#ifdef TEST_MODULAR
+    pointer_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
+#endif
     for (i = 0; i < (int)sizeof shapes_src; i++) shapes_src[i] = (unsigned char)(i * 7 + 3);
     for (i = 0; i < (int)sizeof img_src; i++) img_src[i] = (unsigned char)(i * 5 + 1);
     for (i = 0; i < (int)sizeof items; i++) items[i] = 0; for (i = 0; i < 8; i++) *(short *)(items + i * 0x41 + 0x2d) = (short)(300 + i); g_item_types = (char *)items;

@@ -54,7 +54,11 @@ static int h_cw(int c, int font, int x, int d, int e, int f) { return (c % 5) + 
 
 #define FIX(i) (g_fixtures + (i) * 0x16)
 static void set_rec(unsigned char *r, int x, int y, unsigned type) { *(short *)(r + 6) = (short)x; *(short *)(r + 2) = (short)y; *(unsigned short *)(r + 14) = (unsigned short)type; }
-static unsigned char saved[40 * 0x16];
+/* the saved fixture table, with one zeroed record ahead of it: the searches are also called with start index -1 (the
+   game never does), and from the saved table that reads record -1 - pinned here instead of whatever the linker put
+   ahead of the table (the result depended on the layout of the test program) */
+static unsigned char saved_area[0x16 + 40 * 0x16];
+#define saved (saved_area + 0x16)
 
 int main(void)
 {
@@ -80,7 +84,7 @@ int main(void)
     /* ---- automap_find_fixture_at / automap_find_secret_door_at / automap_find_floor_item_at */
     for (seed = 0; seed < 4; seed++) {
         unsigned long cf = 0, cs = 0, cl = 0, cd = 0; int nf = seed * 7, ns = seed * 5, nl = seed * 6;
-        t_seed(seed + 77); memset(g_fixtures, 0, sizeof g_fixtures); memset(saved, 0, sizeof saved); memset(g_floor_items, 0, sizeof g_floor_items);
+        t_seed(seed + 77); memset(g_fixtures, 0, sizeof g_fixtures); memset(saved_area, 0, sizeof saved_area); memset(g_floor_items, 0, sizeof g_floor_items);
         for (i = 0; i < nf; i++) set_rec(FIX(i), (int)t_rand_n(4), (int)t_rand_n(4), t_rand_n(3) ? 0x54 : t_rand_n(0x60));
         for (i = 0; i < ns; i++) set_rec(saved + i * 0x16, (int)t_rand_n(4), (int)t_rand_n(4), 0);
         for (i = 0; i < nl; i++) set_rec(g_floor_items + i * 0x16, (int)t_rand_n(4), (int)t_rand_n(4), 0);

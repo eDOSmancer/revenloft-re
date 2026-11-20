@@ -1,4 +1,4 @@
-# irqhw CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c7b50763a1c8
+# irqhw CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 79134ba49be9
 -- install
 installed flag                               1
 vector 8 = timer handler                     1
@@ -334,7 +334,7 @@ kb e0 seq e0: 00 00 1 0
 kb e0 seq aa: 00 00 0 0
 -- held-key list overflow: 14 distinct keys added through FUN_000407f0 (the mouse callback's path; the list has 12 bytes)
 count after 14 adds 14
-list and the 8 bytes behind it=606162636465666768696a6b6c6d000088d01a00
+list and the 8 bytes behind it=606162636465666768696a6b6c6d000000000000
 FUN_000408bc finds the 13th key (beyond the list) 1
 count after removing them 0, current key 00
 -- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)
