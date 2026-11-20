@@ -171,5 +171,9 @@ struct mouse_state { short x, y, buttons, on; unsigned char page; };   /* x = ro
    import buffer at 0x29fcd, where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
 struct clip_rect { short x, y, w, h; };
 
+/* 4.T3a: dialogue timer at g_dialogue_timers (5 of them, script op 15): script position (-1 unused), period and due
+   tick in raw ticks */
+struct dialogue_timer { int script, period, due; };
+
 #pragma pack()
 #endif

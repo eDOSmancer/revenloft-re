@@ -132,8 +132,6 @@ extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
 #undef CH
 /* level_animate_wall_textures: swap the level's wall textures through the replacement table, then step the animated ones */
 #include "world.h"
-struct REPL { unsigned short from, to; };
-extern struct REPL g_wall_tex_swap[10];
 /* Per frame, replaces wall texture ids through the swap table and cycles the animated wall textures
    0x242..0x244 and 0x245..0x247. */
 void level_animate_wall_textures(void)

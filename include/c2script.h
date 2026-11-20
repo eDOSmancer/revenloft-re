@@ -49,4 +49,11 @@ extern int g_timed_script_phase;
 /* 4.T3a: multi-type symbols of the dialogue scripts, one declaration each (docs/refactor/phase4-lanes.md) */
 extern int g_dialogue_member_greyed[4];
 extern char g_dialogue_text_remap[27];
+/* 4.T3a: multi-type symbols of the dialogue scripts (2), one declaration each (docs/refactor/phase4-lanes.md) */
+/* one answer slot: string id of the answer text (ANSWER_EMPTY: unused) and the script position that runs when it is chosen */
+struct dialogue_answer { unsigned short text_id, script_pc; };
+struct named_npc { char *name; int say_string, voice; };
+extern struct dialogue_answer g_dialogue_answers[4];
+extern struct dialogue_timer g_dialogue_timers[5];
+extern struct named_npc g_named_npc_table[10];
 #endif

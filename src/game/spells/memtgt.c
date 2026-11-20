@@ -8,7 +8,8 @@
 #include "codes.h"
 #include "spells.h"
 #include "c2rules.h"
-extern short g_click_boxes[][4];
+#include "c2world.h"
+#define g_click_boxes ((short (*)[4])g_click_boxes) /* STANDIN: view of the click boxes as rows of four shorts (x0, y0, x1, y1) */
 extern int clock_game_ticks(void), dice_roll(int, int, int, int), party_class_level(int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 

@@ -8,7 +8,6 @@ extern int g_snd_base_world;
 extern struct level_header g_level_header;
 extern int g_ray_column_base;
 extern int g_view_param_a;
-extern struct IT *g_item_types;
 extern unsigned char g_party_y[4];
 extern unsigned char g_party_x[4];
 extern struct placed_object g_fixtures[450];
@@ -430,7 +429,6 @@ struct member_flag_bits { unsigned short x : 15, busy : 1; };
 #define g_member0_inv_hand1 ((char *)((char *)&g->party + 94)) /* STANDIN: view, g_party + 0x5e */
 #define g_member0_inv ((char *)((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 */
 
-struct inventory_messages { char *inventory_full; char *you_pick_up; }; extern struct inventory_messages g_msg_inventory_full; /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
 #define MEMBER_WORD(field) (*(short *)((field) + member * MEMBER_SIZE))
 #define ITEM_BYTE(item, offset) ITEM_TABLE[(item) * ITEM_TYPE_SIZE + (offset)]
 /* Click on the panel of party member `member` at (click_x, click_y); flags bit 3 = the click carries the held item,
@@ -1122,8 +1120,6 @@ extern int interact_click_lock(int tex_row, int tex_col, int wall_tex, unsigned 
 extern int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct map_object *sw); /* module prototype */
 extern int interact_click_sprites(int x, int y, int fl); /* module prototype */
 extern void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row); /* module prototype */
-struct click_box { short x0, y0, x1, y1; };
-extern struct click_box g_click_boxes[];
 
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
 

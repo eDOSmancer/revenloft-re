@@ -22,4 +22,7 @@ extern unsigned char g_level_env_light[1];
 extern unsigned char g_level_env_param3[98];
 extern unsigned char g_level_env_table[1];
 extern char g_level_work_path[16];
+/* 4.T3a: multi-type symbols of the level (2), one declaration each (docs/refactor/phase4-lanes.md) */
+struct wall_tex_swap { unsigned short from, to; };   /* level_swap_wall_textures: wall texture from -> to */
+extern struct wall_tex_swap g_wall_tex_swap[10];
 #endif

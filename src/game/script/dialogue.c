@@ -1,11 +1,10 @@
 /* @fragment CODE2:m23f70:1 */
 #include "farproc.h"
-/* one dialogue timer: script position (-1 unused), period and due tick in raw ticks */
-struct TM { int script, period, due; };
+#include "records.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 short g_handover_items[22];
 int g_handover_ident_bits;
-struct TM g_dialogue_timers[5];
+struct dialogue_timer g_dialogue_timers[5];
 int g_piece_count;
 unsigned char g_dialogue_script[4096];
 unsigned char g_dialogue_answer_text[1024];
@@ -150,10 +149,8 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
 extern void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n);
 /* dialogue_load_answers: expand the text of each used answer slot into g_dialogue_answer_text (one ANSWER_TEXT_SIZE
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
-/* One answer slot: string id of the answer text (ANSWER_EMPTY: unused) and the script position that runs when it is chosen. */
-struct dialogue_answer { unsigned short text_id, script_pc; };
 extern void res_string_get(void *, int); 
-extern int g_dialogue_answer_count, g_dialogue_text_base; extern struct dialogue_answer g_dialogue_answers[4]; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];
+extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];
 void dialogue_load_answers(void)
 {
     int k; unsigned char *text;
@@ -172,7 +169,7 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
    is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
-extern int g_draw_page, g_res_base_dialogue; extern struct dialogue_answer g_dialogue_answers[4]; extern unsigned char g_dialogue_answer_text[1024];
+extern int g_draw_page, g_res_base_dialogue; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_draw_answers(int sel, int all)
 {
     int k;
@@ -384,8 +381,6 @@ int party_find_npc(const char *name)
    farewell line (voice and string from g_named_npc_table), the NPC's "in the party" quest flag (4 + n) is cleared, a dead
    one sets its "died" flag (0xf + n), and some NPCs set a further story flag. */
 int strcmp(const char *, const char *);
-struct named_npc { char *name; int say_string, voice; };
-extern struct named_npc g_named_npc_table[10];
 
 void npc_leave_farewell(int slot)
 {
@@ -602,7 +597,7 @@ void item_drop_at_party(int item) { floor_item_drop(0x80, item, 0, g_party_x, g_
 /* dialogue_add_answer: script ops 19 / 26: read an answer (text id, script position) from the next two script words and
    put it into the first free answer slot (mode 0) or in front, shifting the others down (mode 1), then reload the texts. */void *memmove(void *, const void *, unsigned);
 
-extern int g_dialogue_pc; extern struct dialogue_answer g_dialogue_answers[4]; 
+extern int g_dialogue_pc;
 void dialogue_add_answer(int mode)
 {
     int k;
@@ -626,7 +621,7 @@ void dialogue_add_answer(int mode)
 /* dialogue_remove_answer: script op 20: remove the answer whose text id is the next script word; the later slots move up,
    the last becomes empty, then the answer texts are reloaded. */void *memmove(void *, const void *, unsigned);
 
-extern int g_dialogue_pc, g_dialogue_answer_count; extern struct dialogue_answer g_dialogue_answers[4]; 
+extern int g_dialogue_pc, g_dialogue_answer_count;
 void dialogue_remove_answer(void)
 {
     int k, next_pc; unsigned removed_id;
@@ -744,7 +739,7 @@ int party_has_all_item_pieces(void)
 /* the answer slots seen as signed shorts: text id, script position */
 struct dialogue_answer_view { short text_id, script_pc; };
 
- extern struct TM g_dialogue_timers[5]; extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
+extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
 
 extern void gfx_mirror_picture(int), gfx_page_show(int);

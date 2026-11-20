@@ -36,7 +36,7 @@ int g_ray_x;
 int g_ray_column_base;
 int g_view_param_a;
 unsigned char *g_fixture_types;
-struct IT *g_item_types;
+struct item_type *g_item_types;
 unsigned char g_party_y[4];
 unsigned char g_party_x[4];
 struct placed_object g_missiles[150];
@@ -92,7 +92,6 @@ extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, 
 #pragma pack(1)
 #pragma pack()
 extern unsigned char g_spellpanel_open[];
-struct inventory_messages { char *inventory_full; char *you_pick_up; }; extern struct inventory_messages g_msg_inventory_full; /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
 #pragma pack()
 #include "records.h"
 #include "world.h"
@@ -111,8 +110,6 @@ extern unsigned short g_view_draw_list;
 extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], g_view_draw_list;
 #undef g_text_buf
 #include "world.h"
-struct click_box { short x0, y0, x1, y1; };
-extern struct click_box g_click_boxes[];
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
 #define CLICK_RING_SIZE 20
 struct click_event { short x, y, flags; };

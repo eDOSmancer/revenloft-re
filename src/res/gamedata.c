@@ -48,7 +48,7 @@ void res_load_item_types(void)
     int handle = pf_file_open_read("OBJECTS.DAT");
     pf_file_read(&g_item_type_count, 4, handle);
     if (g_item_type_count) {
-        g_item_types = (struct IT *)mem_alloc(g_item_type_count * 0x41);
+        g_item_types = (struct item_type *)mem_alloc(g_item_type_count * 0x41);
         pf_file_read(g_item_types, g_item_type_count * 0x41, handle);
         pf_file_close(handle);
     }

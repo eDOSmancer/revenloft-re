@@ -88,4 +88,9 @@ extern unsigned char g_world_active;
 extern short g_cell_ring1[16];
 extern short g_door_sound_table[68];
 extern short g_lock_wall_types[24];
+/* 4.T3a: multi-type symbols of the world (2), one declaration each (docs/refactor/phase4-lanes.md) */
+struct click_box { short x0, y0, x1, y1; };   /* a click box of interact_click in game screen coordinates */
+extern struct click_box g_click_boxes[22];
+struct inventory_messages { char *inventory_full; char *you_pick_up; };   /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
+extern struct inventory_messages g_msg_inventory_full;
 #endif

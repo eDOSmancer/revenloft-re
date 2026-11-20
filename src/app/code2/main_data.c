@@ -64,8 +64,6 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #include "world.h"
-struct REPL { unsigned short from, to; };
-extern struct REPL g_wall_tex_swap[10];
 extern unsigned g_time_of_day; extern unsigned g_level;
 #include "world.h"
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
@@ -153,7 +151,7 @@ int g_clock_effect_mark = 0;
 int g_effect_tick_phase = -1;
 int g_view_frame_piece_row[12] = { 4, 0x3e, 0x5d, 0xb6, 0xc7, 0x100, 4, 0x37, 0x5d, 0xb5, 0xc7, 0xff };
 int g_view_frame_piece_col[12] = { 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x100, 0x11b, 0x11d, 0x11d, 0x11e, 0x113 };
-struct REPL g_wall_tex_swap[10] = {
+struct wall_tex_swap g_wall_tex_swap[10] = {
     0x15c, 0x15d,
     0x15d, 0x15e,
     0x15e, 0x15c,

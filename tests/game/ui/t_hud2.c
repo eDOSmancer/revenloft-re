@@ -47,7 +47,7 @@ extern int g_hand_glyph_mask[8], g_spellpanel_member[2], g_res_base_portraits, g
 extern short g_held_item, g_gfx_rows, g_pause_requested; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048], *g_msg_game_paused;
 extern char *g_msg_disk_low_1, *g_msg_disk_low_2, *g_msg_disk_low_3, *g_msg_disk_warn_1, *g_msg_disk_warn_2, *g_msg_disk_warn_3, *g_msg_disk_warn_4, *g_msg_disk_warn_5, *g_msg_disk_warn_6, *g_msg_press_any_key,
            *g_msg_disk_unknown_1, *g_msg_disk_unknown_2, *g_msg_disk_unknown_3, *g_msg_disk_unknown_4, *g_msg_disk_unknown_5, *g_msg_disk_unknown_6, *g_msg_disk_unknown_7;
-extern struct IT *g_item_types;
+extern struct item_type *g_item_types;
 
 static char L[5000]; static unsigned long lcrc; static int ln, ticks, clk, songs[8], nsong, si, hostile, keys[16], nkeys, ki, usable, rets;
 static void R(const char *fmt, ...)
@@ -142,7 +142,7 @@ static void party_reset(void)
 int main(void)
 {
     int i, j, k, n;
-    t_stub_counting = 1; g_res_base_hud = 1000; g_item_types = (struct IT *)itab; g_res_base_portraits = 3000;
+    t_stub_counting = 1; g_res_base_hud = 1000; g_item_types = (struct item_type *)itab; g_res_base_portraits = 3000;
     for (i = 0; i < (int)sizeof itab; i++) itab[i] = 0;
     for (i = 0; i < 0x90; i++) { *(short *)(itab + i * 0x41 + 0x2d) = (short)(200 + i); *(short *)(itab + i * 0x41 + 0x32) = 0; }
 

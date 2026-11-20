@@ -591,7 +591,6 @@ extern int clock_game_ticks(void);
 extern unsigned char g_portrait_dirty, g_spellpanel_open; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 
 
-extern char g_click_boxes[];
 
 #define g_click_boxes ((short (*)[4])g_click_boxes)
 #include "c2rules.h"
