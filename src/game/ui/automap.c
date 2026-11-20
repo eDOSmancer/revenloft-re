@@ -216,7 +216,6 @@ int automap_find_ally_at(int col, int row, int start)
    the door classes, the mask value itself (tiles 0-15 are the mask-indexed pieces) or a fixed tile chosen by
    the masks (0x20-0x2b, 0x33). */
 #include "world.h"
-extern unsigned char g_automap_cells[];  extern unsigned g_automap_wall_tiles[];
 unsigned automap_pick_wall_tile(int cell_index, int col, int row)
 {
     unsigned wall_mask, open_mask; int cell_class;
@@ -273,7 +272,6 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
 #include "world.h"
 #define MAP_WORDS ((unsigned short *)&g->level_map)
 
-extern unsigned char g_automap_cells[];
   extern int g_res_base_hud;
 void automap_draw_cell(int col, int row, int screen_x, int screen_y)
 {
@@ -316,7 +314,6 @@ void automap_draw_facing_marker(int x, int y)
 #define AUTOMAP_ICON_MONSTER     0x36
 #define AUTOMAP_ICON_ALLY        0x37
 
-extern unsigned char g_automap_cells[];
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of the row (high half) of the party y position, exists only to reproduce the original code generation */
 
 #define g_monster0_col_frac (*(unsigned short *)((char *)&g->monsters + 4)) /* STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation */
@@ -413,7 +410,6 @@ void automap_draw_backdrop(void)
    right at the note's own top. */
 struct NOTE_HEADER { short x, y, len; };
 extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
-extern char g_automap_notes[];
 void automap_draw_notes(int first_col, int first_row)
 {
     int left, top, right, bottom, x, y, text_height, k, column_top, column_x; char *p, *font; unsigned char *c; struct NOTE_HEADER *q;
@@ -459,7 +455,7 @@ void automap_draw_notes(int first_col, int first_row)
    if they are switched on, and, when with_title is set, the level title and the frame. */
 #include "world.h"
 extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
- extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
+ extern unsigned char g_automap_show_notes; extern int g_automap_level;
 void automap_redraw_window(int col0, int row0, int cols, int rows, int with_title)
 {
     int col, row;
@@ -493,7 +489,6 @@ void automap_redraw_window(int col0, int row0, int cols, int rows, int with_titl
 struct map_cell { unsigned short wall : 6, in_view : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 
 
-extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 #define MAP_COLS g_automap_width
@@ -556,7 +551,6 @@ void automap_build_cells(void)
 
 
 
-extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -571,9 +565,7 @@ extern unsigned short level_door_open_state(int);
 int rng_next(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int clock_ticks(void);
-extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
-extern char g_automap_text_buf[];
 void automap_draw_screen_frame(void)
 {
     int y, x, k, string_id;
@@ -622,7 +614,6 @@ void automap_draw_screen_frame(void)
 
 
 
-extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -631,7 +622,6 @@ extern unsigned short level_door_open_state(int);
    automap_notes_tail returns the address of the terminating (zero-length) record.
    NOTE (code generation): STANDIN - the (int) cast in automap_notes_tail only lifts its node count from 20 to
    21 so that -oe does not expand it into its callers; the original spelling is not known. */
-extern char g_automap_notes[];
 char *automap_notes_tail(void)
 {
     char *note = g_automap_notes;
@@ -642,7 +632,6 @@ char *automap_notes_tail(void)
 
 
 
-extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -657,7 +646,6 @@ int automap_notes_size(void)
 
 
 
-extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -708,7 +696,6 @@ int gfx_string_width(unsigned char *text, int font)
 #pragma pack(1)
 struct automap_note { short x, y, len; char text[1]; };   /* x, y in map pixels */
 #pragma pack()
-extern char g_automap_notes[];
 
 
 extern int eng_key_get(void);
@@ -964,8 +951,6 @@ int automap_note_label_at(int col, int row, char *out)
 void *memset(void *, int, unsigned);
 extern char *eng_mem_alloc(int);
 extern void res_file_write(void *, int, FILE *);
-extern unsigned char g_crlf[];
-extern char g_automap_notes[];
 /* Prints the list of all notes: one text line per note of at most 79 characters, "<label>:" followed by the
    note text, a carriage return inside a note starts a new line (indented to the text column); an empty line
    ends each note and a final one ends the list.  With tofile clear the lines go to the stdio stream fp (the
@@ -1063,7 +1048,6 @@ extern void res_file_write(void *, int, FILE *);
 extern char *eng_mem_alloc(int);
 void *memset(void *, int, unsigned);
 
-extern unsigned char g_automap_cells[], g_automap_print_glyphs_low[], g_crlf[];
 
 #define MAP_COLS g_automap_width
 #define MAP_ROWS g_automap_height
@@ -1153,7 +1137,6 @@ extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype 
    NOTE (original behaviour): the file name digits are written hundreds, units, tens (positions 0xd, 0xe, 0xf),
    so level 12 is saved as AUTO021.MAP; automap_load_level builds the work file name in the usual order. */
 extern void res_file_delete(char *), res_file_close(int), sys_beep(void); extern int res_file_create(char *), res_file_open_rw(char *);
-extern char g_automap_file_name[];
 void automap_save_file(int level)
 {
     int file;
@@ -1181,7 +1164,7 @@ void automap_save_file(int level)
 #define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
  extern void *eng_mem_alloc(int); extern void res_string_get(unsigned char *, int), eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
-extern int g_level; extern char g_automap_notes[], g_level_work_path[]; extern unsigned char g_automap_title[]; extern short g_automap_saved_fixture_count;
+extern int g_level; extern char g_level_work_path[]; extern short g_automap_saved_fixture_count;
 int automap_load_level(int level)
 {
     int file, offset_or_length, hundreds, hundreds_char;
@@ -1253,8 +1236,6 @@ int automap_load_level(int level)
    the party for the live level, else -4/-4), show/hide notes, print to the printer (live level only), save to
    a file (live level only), and leave the automap.  A button is drawn pressed while its action runs. */
 #include "world.h"
-struct automap_button { short x0, y0, x1, y1; };
-extern struct automap_button g_automap_buttons[];
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
 extern int g_level, g_res_base_hud;
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
@@ -1421,7 +1402,7 @@ void automap_scroll(void)
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern void gfx_page_show_back(void), gfx_page_show_with_item(int, short, unsigned char);
-extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag, g_automap_cells[]; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count; extern char g_automap_notes[];
+extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
 void automap_screen(int unused)
 {
     int i;

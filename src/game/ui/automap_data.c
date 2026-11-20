@@ -31,33 +31,21 @@ int abs(int);
 #pragma intrinsic(abs)
 #include "world.h"
 #include "world.h"
-extern unsigned char g_automap_cells[];  extern unsigned g_automap_wall_tiles[];
 #include "world.h"
-extern unsigned char g_automap_cells[];
   extern int g_res_base_hud;
 extern int g_res_base_hud;
 #include "world.h"
-extern unsigned char g_automap_cells[];
 extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
-extern char g_automap_notes[];
 #include "world.h"
- extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
+ extern unsigned char g_automap_show_notes; extern int g_automap_level;
 #include "world.h"
-extern unsigned char g_automap_cells[];
-extern unsigned char g_automap_cells[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
-extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
-extern unsigned char g_automap_cells[];
-extern char g_automap_notes[];
-extern unsigned char g_automap_cells[];
-extern unsigned char g_automap_cells[];
 #include <ctype.h>
 #include "world.h"
-extern char g_automap_notes[];
 #include "world.h"
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
@@ -66,19 +54,13 @@ extern int g_res_base_hud;
 extern void gfx_page_show(int);
 #undef text_width_n
 #include <stdio.h>
-extern unsigned char g_crlf[];
-extern char g_automap_notes[];
 #include <stdio.h>
 #include "world.h"
-extern unsigned char g_automap_cells[], g_automap_print_glyphs_low[], g_crlf[];
-extern char g_automap_file_name[];
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
-extern int g_level; extern char g_automap_notes[], g_level_work_path[]; extern unsigned char g_automap_title[]; extern short g_automap_saved_fixture_count;
+extern int g_level; extern char g_level_work_path[]; extern short g_automap_saved_fixture_count;
 #undef g_automap_cells
 #include "world.h"
-struct automap_button { short x0, y0, x1, y1; };
-extern struct automap_button g_automap_buttons[];
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
 extern int g_level, g_res_base_hud;
 extern void gfx_page_show(int);
@@ -86,7 +68,7 @@ extern void gfx_page_show(int);
 extern void gfx_page_show(int);
 extern unsigned char g_automap_scroll_cmd; extern int g_draw_page; 
 #include "world.h"
-extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag, g_automap_cells[]; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count; extern char g_automap_notes[];
+extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
 /* @fragment CODE2:m106c0:5 */
 
 /* Initialised data of the module: the map class bytes, the notes buffer, the button rectangles, the legend

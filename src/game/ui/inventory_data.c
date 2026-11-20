@@ -348,7 +348,7 @@ unsigned char g_sprite_colour_a = 0;   /* type from another module's declaration
 unsigned char g_sprite_colour_gap[3] = { 0, 0, 0 };   /* no name in the sources */
 unsigned char g_sprite_colour_b = 0;   /* type from another module's declaration */
 unsigned char g_sprite_colour_tail[74] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
-unsigned char g_automap_text_buf[1790] = { 0 };   /* only other modules name it: bytes */
+char g_automap_text_buf[1790] = { 0 };   /* only the automap names it (c2amap.h) */
 unsigned char g_xp_table_head[2] = { 0 };   /* only other modules name it: bytes */
 /* Experience points in thousands needed per level for each of six class tables. */
 unsigned short g_xp_table[6][20] = {

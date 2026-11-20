@@ -61,4 +61,16 @@ extern unsigned char g_sprite_colour_a;
 extern unsigned char g_sprite_colour_b;
 extern unsigned char g_sprite_colour_gap[3];
 extern unsigned char g_sprite_colour_tail[74];
+/* 4.T3a: multi-type symbols of the automap, one declaration each (docs/refactor/phase4-lanes.md) */
+struct automap_button { short x0, y0, x1, y1; };
+extern struct automap_button g_automap_buttons[4];
+extern unsigned char g_automap_cells[16384];
+extern char g_automap_file_name[22];
+extern unsigned char g_automap_legend_tiles[13];
+extern char g_automap_notes[2048];
+extern unsigned char g_automap_print_glyphs_low[31];
+extern char g_automap_text_buf[1790];
+extern unsigned char g_automap_title[52];
+extern unsigned g_automap_wall_tiles[8];
+extern unsigned char g_crlf[2];
 #endif
