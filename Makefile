@@ -34,10 +34,12 @@ PERTURB ?=
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --prog
-all: reference
+GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
+all: reference phase3ref
 	$(PYTHON) tools/build.py all --config modular $(IMPLOPT) -j $(J)
 	$(GATE_B) CODE1
 	$(GATE_B) CODE2
+	$(GATE_B4)
 modular: all
 code1: reference
 	$(PYTHON) tools/build.py CODE.1 --config modular $(IMPLOPT) -j $(J)
@@ -50,13 +52,21 @@ check-b:
 	$(GATE_B) CODE2
 reference:
 	$(PYTHON) tools/refactor/reference.py build
+#   make phase3ref  the second reference of phase 4: tag phase3 exported to build/ref3/src and built there in its modular
+#                   configuration (tools/refactor/phase3ref.py); nothing to do when already built.  `make` then also runs
+#                   gate b4 (default configuration only): everything not on a phase 4 list (link/modular/phase4/*.txt)
+#                   equivalent to the phase 3 build;  make check-b4  gate b4 again without building
+phase3ref: reference
+	$(PYTHON) tools/refactor/phase3ref.py build -j $(J)
+check-b4:
+	$(PYTHON) tools/refactor/phase3ref.py b4
 exact:
 	$(PYTHON) tools/build.py all --config exact
 clean:
 	$(PYTHON) -c "import shutil; shutil.rmtree('build', ignore_errors=True)"
 fragments:
 	$(PYTHON) tools/fragments.py lists
-.PHONY: all modular code1 code2 check-b reference exact clean fragments
+.PHONY: all modular code1 code2 check-b reference phase3ref check-b4 exact clean fragments
 
 # ---- names (docs/REFACTOR.md 6.1, tasks 0.2-0.3) ------------------------------------------------------------------
 #   make names-check   the fragment markers and lists agree; the symbol database names/*.csv is consistent and
@@ -98,25 +108,54 @@ layers:
 #                        target of a test that passed on the reference (coverage.py --since phase2)
 CONFIG ?= modular
 T ?=
+#   make test CONFIG=phase3 T="name ..."   these tests against the modular build of tag phase3 (tools/refactor/phase3ref.py;
+#                        phase 4: where a function made in phase 3 must be green before its change);  make goldens
+#                        CONFIG=phase3 T="name ..."  expected files of modular-only tests from that build
 test:
+ifeq ($(CONFIG),phase3)
+	$(PYTHON) tools/refactor/phase3ref.py test -j $(J) $(T)
+else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
+endif
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(T)
 goldens:
+ifeq ($(CONFIG),phase3)
+	$(PYTHON) tools/refactor/phase3ref.py test --goldens -j $(J) $(T)
+else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --all --config=reference $(T)
+endif
 coverage:
 	$(PYTHON) tools/refactor/coverage.py
 coverage-gate:
 	$(PYTHON) tools/refactor/coverage.py --since phase2
+#   make phase4-check    phase 4 (docs/refactor/phase4-rules.md): every entry of link/modular/phase4/*.txt has tests that
+#                        passed before the change and a complete branch review committed before the entry
+#                        (coverage.py --since phase3 = tools/refactor/phase4check.py)
+phase4-check:
+	$(PYTHON) tools/refactor/coverage.py --since phase3
 coverage-run:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --cover --config=$(CONFIG)
 	$(PYTHON) tools/refactor/coverage.py
 mutate:
 	$(PYTHON) tools/refactor/testrun.py --mutate --config=$(CONFIG) $(T)
+#   make mutate-branches F=FUNC T="name ..." [CONFIG=reference]   every conditional jump of FUNC inverted in turn in the
+#                        tests' link (phase 4 branch review, docs/refactor/phase4-rules.md); survivors are listed
+mutate-branches:
+	$(PYTHON) tools/refactor/testrun.py --mutate-branches=$(F) --config=$(CONFIG) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J)
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
 host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)
-.PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate cref gates gates-quick
+#   make phase4-work     the work list of phase 4: docs/refactor/phase4-work.csv (tools/refactor/phase4work.py)
+#   make phase4-status   what remains, per class and layer; the equivalence lists, host tests, syntax passes, reviews
+#                        (PROBE=1: tools/port/probe.py --no-write first, its fresh results)
+#   make warn [WRITE=1]  the warnings gate of phase 4: every C file with the original compilers at -wx (DOSBox-X) and with
+#                        OW2 / gcc -m32 (tools/port/probe.py); fails if a file has more errors or warnings than in
+#                        docs/refactor/warn-baseline.csv; WRITE=1 lowers the baseline (integration branch only)
+warn: ; $(PYTHON) tools/refactor/warn.py -j $(J) $(if $(WRITE),--write)
+phase4-work: ; $(PYTHON) tools/refactor/phase4work.py write
+phase4-status: ; $(PYTHON) tools/refactor/phase4work.py status $(if $(PROBE),--probe)
+.PHONY: test test-slow goldens coverage coverage-gate phase4-check coverage-run mutate mutate-branches cref gates gates-quick phase4-work phase4-status warn host-test
 # --- end of tests ---------------------------------------------------------------------------------------------

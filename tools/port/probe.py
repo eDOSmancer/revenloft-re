@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Portability probe (docs/REFACTOR.md 6.6, phase 5; report docs/refactor/port-probe.md).
 
-usage: tools/port/probe.py [--jobs N] [--only SUBSTR] [--no-write]
+usage: tools/port/probe.py [--jobs N] [--only SUBSTR] [--no-write | --csv PATH]
 
 Compiles every C file under src/ once per program it belongs to - the text the modular build compiles
 (tools/fragments.py modular_text: the regions of the program, names translated back to the original ones as
@@ -151,6 +151,8 @@ def main():
     if '--jobs' in args: i = args.index('--jobs'); jobs = int(args[i + 1]); del args[i:i + 2]
     if '--only' in args: i = args.index('--only'); only = args[i + 1]; del args[i:i + 2]
     if '--no-write' in args: args.remove('--no-write'); write = False
+    csvp = CSV
+    if '--csv' in args: i = args.index('--csv'); csvp = args[i + 1]; del args[i:i + 2]; write = True   # the CSV elsewhere (tools/refactor/warn.py)
     todo = [(f, p) for f, p in files() if not only or only in f]
     comps = compilers(); prep = {p: prepare(p) for p in PROGS}
     srcs = {(f, p): prep[p][1](f) for f, p in todo}
@@ -170,7 +172,7 @@ def main():
                              classes=' '.join('%s:%d' % kv for kv in sorted(cls.items()))))
     rows.sort(key=lambda r: (r['file'], r['prog'], list(comps).index(r['compiler'])))
     if write:
-        with open(CSV, 'w', newline='') as fh:
+        with open(csvp, 'w', newline='') as fh:
             w = csv.DictWriter(fh, ['file', 'prog', 'layer', 'compiler', 'result', 'errors', 'warnings', 'first_error_class', 'first_error', 'classes'])
             w.writeheader(); w.writerows(rows)
     summary = report(rows, list(comps))

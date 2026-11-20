@@ -26,7 +26,7 @@ LOGS = os.path.join(ROOT, 'build', 'gates')
 
 # (name, make arguments, needs game data, the line(s) that carry its counts)
 GATES = [
-    ('build',           ['all'],                                     False, r'^gate b: |^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('build',           ['all'],                                     False, r'^gate b4?: |^(?:[0-9a-f]{40})  CODE\.\d .*'),
     ('build PERTURB=1', ['all', 'PERTURB=1'],                        False, r'^gate b: '),
     ('build IMPL=c',    ['all', 'IMPL=c'],                           False, r'^gate b: '),
     ('build IMPL=c PERTURB=1', ['all', 'IMPL=c', 'PERTURB=1'],       False, r'^gate b: '),
@@ -35,13 +35,16 @@ GATES = [
     ('test',            ['test'],                                    True,  r'^tests \('),
     ('test reference',  ['test', 'CONFIG=reference'],                True,  r'^tests \('),
     ('coverage-gate',   ['coverage-gate'],                           False, r'^coverage gate '),
+    ('phase4-check',    ['phase4-check'],                            False, r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md)
     ('test PERTURB=1',  ['test', 'PERTURB=1'],                       True,  r'^tests \('),
     ('test IMPL=c',     ['test', 'IMPL=c'],                          True,  r'^tests \('),
     ('cref',            ['cref'],                                    False, r'^C references: '),
     ('test IMPL=c PERTURB=1', ['test', 'IMPL=c', 'PERTURB=1'],       True,  r'^tests \('),
     ('test-slow',       ['test-slow'],                               True,  r'^tests \('),
+    ('warn',            ['warn'],                                    False, r'^warn: '),               # phase 4: no file gets more warnings
+    ('host-test',       ['host-test'],                               False, r'^host tests '),  # phase 4: not worse than tests/host.txt
 ]
-JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens'}
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn'}
 
 def game_data():
     import testrun
@@ -67,8 +70,8 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build'):
-        g = [l for l in lines if l.startswith('gate b:')]
-        return 'gate b: ' + ' '.join(x.split(':', 1)[1].strip() for x in g) if g else ''
+        g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
+        return ('gate b: ' + ' '.join(x.split(':', 1)[1].strip() for x in g) if g else '') + (' | ' + g4[-1] if g4 else '')
     if name.startswith('test'):
         return '; '.join(re.sub(r'^tests \(([^)]*)\) in \d+ s: ', '', l) for l in lines[-1:])
     if name == 'layers': return ', '.join(re.sub(r'^layers: ', '', l) for l in lines)

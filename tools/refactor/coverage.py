@@ -3,6 +3,7 @@
 
 usage: tools/refactor/coverage.py [-v]       (-v: also list the tested functions per module)
        tools/refactor/coverage.py --since phase2 [-v]      the coverage gate of phase 3 (`make coverage-gate`; gate() below)
+       tools/refactor/coverage.py --since phase3 [-v]      the gate of phase 4 (`make phase4-check`): tools/refactor/phase4check.py
 
 Joins the `covers:` declarations of the tests in tests/manifest.txt with docs/refactor/functions.csv and
 testability.csv and prints, per program, module and testability class:
@@ -54,11 +55,11 @@ def gate(since, verbose=False):
     import io, contextlib, json, names, lediff
     if since != reference.TAG: raise SystemExit('coverage --since: the reference is the build of tag %s; --since %s is not available' % (reference.TAG, since))
     reference.require()
-    ents = lediff.allow_entries(ALLOW); tests = testrun.manifest(); byname = {t.name: t for t in tests}
+    ents = lediff.allow_entries(ALLOW, where=True); tests = testrun.manifest(); byname = {t.name: t for t in tests}
     errs = []; lines = []; nchanged = 0
     for k, p, n, st, ts in ents:
         for x in ts:
-            if x not in byname: errs.append('link/modular/allow.txt:%d: %s: test %s is not in tests/manifest.txt' % (k, n, x))
+            if x not in byname: errs.append('%s: %s: test %s is not in tests/manifest.txt' % (k, n, x))
     rp = testrun.results_path('reference'); res = json.load(open(rp)) if os.path.exists(rp) else {}
     mp = testrun.results_path('modular'); resm = json.load(open(mp)) if os.path.exists(mp) else {}
     def passed(t, prog, db):
@@ -113,6 +114,8 @@ def main():
     if '--since' in sys.argv:
         i = sys.argv.index('--since')
         if i + 1 >= len(sys.argv): raise SystemExit('--since REV')
+        if sys.argv[i + 1] == 'phase3':                  # phase 4: tested and reviewed before changed (tools/refactor/phase4check.py)
+            import phase4check; sys.exit(phase4check.run(verbose=verbose)[0])
         sys.exit(gate(sys.argv[i + 1], verbose))
     tw = twins.mapping()                                 # CODE.2 name -> CODE.1 name
     tested = {'CODE1': set(), 'CODE2': set()}; entry = {'CODE1': set(), 'CODE2': set()}; twin_named = set(); ntests = 0; linked = []

@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""Work list of phase 4 ("stand-ins out, natural C"; docs/REFACTOR.md): every construct phase 4 removes or rewrites,
+per program, file, function and class, with the tests that cover the function, its branch review and its lane.
+
+usage: tools/refactor/phase4work.py write             docs/refactor/phase4-work.csv (`make phase4-work`)
+       tools/refactor/phase4work.py status [--probe]   what remains, from a fresh inventory (`make phase4-status [PROBE=1]`;
+                                                       --probe first runs tools/port/probe.py --no-write)
+
+docs/refactor/phase4-work.csv, one row per (prog, file, function, class), sorted by these four:
+  prog      CODE1 / CODE2 / both: the programs of the region (tools/fragments.py) the construct lies in; a header of
+            include/: the programs whose files include it (names.headers()); both when no program uses it
+  file      repository-relative path (src/..., include/...)
+  layer     from the path: core, platform, res, engine, game, app, thirdparty, include
+  function  the C function the construct is in, "(file scope, before X)" / "(file scope)" outside one (the X of a
+            file-scope mark is used for tests and review), or the symbol / macro / struct tag the class names below
+  class     standin-view, standin-tie, standin-copy, standin-cast, standin-align, standin-dead, standin-struct,
+            standin-other   STANDIN marks as tools/refactor/standins.py finds and classifies them (view, register tie,
+                            copy chain, retyping cast macro, alignment, dead read, duplicate struct, other); the
+                            inventory is taken in memory, docs/refactor/standins.csv is not rewritten
+            multitype       a symbol declared with several types (or with a type of the file's own) x a file that declares
+                            it: the rule of tools/refactor/decls.py multitype applied to the current sources in memory
+                            (docs/refactor/multitype.csv is its last written state); the module:line items mapped
+                            through the fragment lists to the files; function = the symbol (its new name)
+            name-view       `#define NAME (*(type *)...)` / `#define NAME ((type *)...)` where NAME is a symbol of the
+                            name databases (names/*.csv, new or original): an original object name made a view
+            cross-object    `(char *)&X + 0x..` / `- n` address arithmetic from one object to another (not on a
+                            #define line: those are name-view / standin-view)
+            incomplete-array  an array of a struct type not defined at that point: from the gcc32 diagnostics of
+                            build/port/probe/diags.txt (tools/port/probe.py) when present, otherwise by scanning: per
+                            translation unit (the modular text of the file per program, headers followed through their
+                            `#include "..."`), `struct T name[` with no `struct T {` before it
+            packing         a struct defined outside a `#pragma pack(1)` region whose layout differs between byte
+                            packing and natural alignment (a member off its alignment, or a size that is no multiple of
+                            the largest member alignment; char 1, short 2, int / long / pointer / enum / float 4, double
+                            8, typedefs and struct tags of the sources resolved); a struct with a member of unknown
+                            type counts too (the summary says how many); function = the tag (or the typedef name)
+            open-flags      the numeric Watcom open() / creat() constants of include/pfcodes.h and every use of them
+            inline-pragma   `#pragma aux NAME = ...` (inline machine code or assembler); function = NAME
+            absolute-address  0xa0000 / 0x46c / 0x4006c literals (DOS real-mode addresses; any leading 0s, U/L suffix)
+                            and the segment 0xa000) << 4, in C files and headers (not the assembler files); a
+                            `#define NAME 0xa0000` is a number (16.16 distances), not counted
+            ptr-int         pointer / integer casts of different size and int <-> pointer conversions in the gcc64
+                            configuration of build/port/probe/diags.txt (classes ptr-int-size, ptr-int-conv; one per
+                            source line); no rows when the diagnostics are absent
+            libc-decl       the sources' own declaration of a C library function (LIBC below)
+            dos-construct   __far, __interrupt, int386(x), _dos_*, inp / outp / inpw / outpw, union REGS / struct SREGS,
+                            #include <dos.h> / <i86.h> / <conio.h> / <direct.h> / <io.h>
+  count     occurrences (marks, declaration items, lines, macros, structs)
+  tests     the tests of tests/manifest.txt whose `covers:` lines name the function (coverage.targets), space-separated
+  review    tools/refactor/phase4check.py review_status()[(prog, original name)] when that exists, otherwise `recorded`
+            when a file under tests/ holds `branch-review: NAME` (new or original name), else empty
+  lane      lane_of(row, lanes) over docs/refactor/phase4-lanes.csv (lane,classes,files,functions,prereq,note; classes
+            space-separated or `*`, files fnmatch globs (empty: any), functions names (empty: any)): the first match
+Comments and string literals are not scanned (the literals of a #pragma line are).  The output is deterministic."""
+import sys, os, re, csv, io, glob, json, time, fnmatch, runpy, subprocess, collections
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, HERE)
+import names as N, fragments
+D = os.path.join(ROOT, 'docs', 'refactor')
+OUT = os.path.join(D, 'phase4-work.csv'); LANES = os.path.join(D, 'phase4-lanes.csv')
+DIAGS = os.path.join(ROOT, 'build', 'port', 'probe', 'diags.txt')
+COLS = ['prog', 'file', 'layer', 'function', 'class', 'count', 'tests', 'review', 'lane']
+STANDIN = {'view': 'standin-view', 'register tie': 'standin-tie', 'copy chain': 'standin-copy', 'retyping cast macro': 'standin-cast',
+           'alignment': 'standin-align', 'dead read': 'standin-dead', 'duplicate struct': 'standin-struct', 'other': 'standin-other'}
+CLASSES = list(STANDIN.values()) + ['multitype', 'name-view', 'cross-object', 'incomplete-array', 'packing', 'open-flags',
+                                    'inline-pragma', 'absolute-address', 'ptr-int', 'libc-decl', 'dos-construct']
+LAYERS = ['core', 'platform', 'res', 'engine', 'game', 'app', 'thirdparty', 'include']
+LIBC = ('memset memcpy memmove memcmp memchr strlen strcpy strncpy strcat strncat strcmp strncmp strchr strrchr strstr strupr '
+        'stricmp strdup sprintf printf fprintf vsprintf sscanf atoi atol itoa ltoa read write open close lseek tell filelength '
+        'creat unlink remove rename access malloc free calloc realloc exit abort rand srand getenv fopen fclose fread fwrite '
+        'fseek ftell fgets fputs fputc fgetc fflush puts putchar getch kbhit time clock qsort abs labs toupper tolower '
+        'setjmp longjmp signal atexit _exit').split()
+RX = {
+    'name-view': re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+\([ \t]*(?:\*[ \t]*)?\((?:const\s+|volatile\s+)*(?:struct\s+|union\s+)?\w+(?:\s+\w+)*\s*\*', re.M),
+    'cross-object': re.compile(r'\(\s*(?:(?:un)?signed\s+)?char\s*\*\s*\)\s*&\s*\w+(?:\s*(?:\.|->)\s*\w+|\s*\[[^\]]*\])*\s*[-+]\s*(?:0x[0-9a-fA-F]+|\d+)'),
+    'inline-pragma': re.compile(r'^[ \t]*#[ \t]*pragma[ \t]+aux[ \t]+(\w+)[ \t]*=', re.M),
+    'absolute-address': re.compile(r'\b0[xX]0*(?:[aA]0000|46[cC]|4006[cC])[uUlL]*\b|\b0[xX][aA]000[uUlL]*\s*\)\s*<<\s*4'),
+    'libc-decl': re.compile(r'(?:^|[;{}])[ \t]*(?:extern\s+)?(?:(?:const|unsigned|signed|struct\s+\w+|volatile)\s+)*(?!return\b|else\b|case\b|goto\b)'
+                            r'[A-Za-z_]\w*[\s*]+\**\s*(?:__\w+\s+)?(%s)\s*\(' % '|'.join(LIBC), re.M),
+    'dos-construct': re.compile(r'\b__far\b|\b__interrupt\b|\bint386x?\s*\(|\b_dos_\w+|\b(?:inp|outp|inpw|outpw)\s*\(|\bunion\s+REGS\b|\bstruct\s+SREGS\b'
+                                r'|#[ \t]*include[ \t]*<(?:dos|i86|conio|direct|io)\.h>'),
+}
+
+def rel(p): return os.path.relpath(p, ROOT)
+def layer(f): return 'include' if f.startswith('include/') else f.split('/')[1] if f.startswith('src/') else '?'
+def c_files():
+    return [f for f in fragments.source_files() if f.endswith('.c')] + sorted(rel(p) for p in glob.glob(os.path.join(ROOT, 'include', '*.h')))
+
+def blank(s):
+    """the C text with comments and literals (not those of #pragma lines) as blanks, line breaks kept"""
+    return ''.join(s[a:b] if k == 'code' else re.sub(r'[^\n]', ' ', s[a:b]) for k, a, b in N.segments(s, 'c'))
+
+class Src:
+    """one C file / header: its text, the text without comments and literals, functions and programs per line"""
+    _hdr = None
+    def __init__(self, f):
+        self.f = f; self.s = N.read(os.path.join(ROOT, f)); s = self.s
+        self.code = blank(s)
+        self.starts = [0] + [m.end() for m in re.finditer('\n', s)]
+        self.funcs = []; depth = 0; last = ''; seg = 0          # (offset, name): a function body starts / ends ('')
+        for m in re.finditer(r'[A-Za-z_]\w*(?=\s*\()|[{};]', self.code):
+            t = m.group(0)
+            if t == '{':
+                if depth == 0:
+                    head = self.code[seg:m.start()]
+                    fn = last if not re.search(r'\b(struct|union|enum)\s*\w*\s*$|=\s*$', head) else None
+                    self.funcs.append((m.start(), fn or ''))
+                depth += 1
+            elif t == '}':
+                depth = max(depth - 1, 0)
+                if depth == 0: self.funcs.append((m.end(), '')); seg = m.end()
+            elif t == ';':
+                if depth == 0: seg = m.end()
+            elif depth == 0: last = t
+        if f.startswith('src/'):
+            self.regs = [(r.line, r.line + len(r.lines), r.progs()) for r in fragments.regions(f)]
+        else:
+            if Src._hdr is None: Src._hdr = N.headers()
+            self.hprogs = Src._hdr.get(os.path.basename(f), set())
+    def line(self, o): return self.s.count('\n', 0, o) + 1
+    def offset(self, line): return self.starts[min(max(line, 1), len(self.starts)) - 1]
+    def func(self, o):
+        r = ''
+        for p, n in self.funcs:
+            if p <= o: r = n
+            else: break
+        if r: return r
+        nxt = [n for p, n in self.funcs if p > o and n]
+        return '(file scope' + (', before %s)' % nxt[0] if nxt else ')')
+    def prog(self, line):
+        if self.f.startswith('src/'):
+            ps = next((p for a, b, p in self.regs if a <= line <= b), set())
+        else: ps = self.hprogs
+        return next(iter(ps)) if len(ps) == 1 else 'both'
+
+def standin_rows():
+    """the rows of tools/refactor/standins.py, run in memory (its CSV write goes to a buffer)"""
+    def fake_open(path, mode='r', *a, **k):
+        if 'w' in mode and os.path.abspath(path) == os.path.join(D, 'standins.csv'): return io.StringIO()
+        return open(path, mode, *a, **k)
+    out = io.StringIO(); old = sys.stdout; sys.stdout = out
+    try: g = runpy.run_path(os.path.join(HERE, 'standins.py'), init_globals={'open': fake_open})
+    finally: sys.stdout = old
+    return g['rows']
+
+def multitype_rows(srcs):
+    """[(prog, file, symbol, line)]: the declarations of the symbols decls.py multitype lists, mapped to the files"""
+    pieces = {}
+    def where(prog, mod, ln):
+        if (prog, mod) not in pieces:
+            lst = fragments.listpath(prog, mod); acc = []
+            if os.path.exists(lst):
+                for l in open(lst):
+                    w = l.split('#')[0].split()
+                    if not w: continue
+                    r = [r for r in fragments.regions(w[0]) if r.kind == 'fragment' and (prog, mod, int(w[1])) in r.tags]
+                    if r: acc.append((w[0], r[0].line, len(r[0].lines)))
+            pieces[prog, mod] = acc
+        k = ln
+        for f, mline, n in pieces[prog, mod]:
+            if k <= n: return f, mline + k
+            k -= n
+        return None, None
+    import decls                                            # the current declarations (decls.py multitype, in memory)
+    out = []; new = {p: {r['original']: r['new'] for r in N.load(p) if r['new']} for p in N.PROGS}
+    for prog in N.PROGS:
+        inv = decls.inventory(prog); d = decls.db(prog); sk = decls.skip().get(prog, set())
+        for nm in sorted(inv):
+            if nm not in d: continue
+            tys = inv[nm]; one = next(iter(tys)) if len(tys) == 1 else None
+            filetype = one is not None and d[nm]['kind'] in ('func', 'asm', 'data', 'bss', 'label') and (
+                any(t in decls.TYPEDEFS for t in re.findall(r'\w+', one)) or
+                any(t not in decls.HEADER_TAGS for t in re.findall(r'\b(?:struct|union|enum)\s+(\w+)', one)))
+            if not (len(tys) > 1 or nm in sk or filetype): continue
+            for ty, items in sorted(tys.items()):
+                for f, ln, k in sorted(set(items)):
+                    if f.startswith('module:'): g, l2 = where(prog, f[7:], ln)
+                    else: g, l2 = f, ln
+                    out.append((prog, g or '(module %s)' % f[7:], new[prog].get(nm, nm), l2))
+    return out
+
+def diag_lines(compilers, classes):
+    """{(file, line, msg)} of build/port/probe/diags.txt for the compilers and probe classes; None without the file"""
+    if not os.path.exists(DIAGS): return None
+    out = set()
+    for l in open(DIAGS, errors='replace'):
+        w = l.rstrip('\n').split(' ', 5)
+        if len(w) < 6 or w[0] not in compilers: continue
+        cls, _, msg = w[5].partition(': ')
+        if cls not in classes: continue
+        base, _, ln = w[4].rpartition(':')
+        f = w[2] if base == os.path.basename(w[2]) else 'include/' + base if os.path.exists(os.path.join(ROOT, 'include', base)) else None
+        if f is None:
+            c = os.path.join(os.path.dirname(w[2]), base); f = c if os.path.exists(os.path.join(ROOT, c)) else None
+        if f: out.add((f, int(ln), msg))
+    return out
+
+def struct_defs(code):
+    """[(offset, tag, body)] of the struct definitions in code (typedef struct { } NAME: the typedef name)"""
+    out = []
+    for m in re.finditer(r'\bstruct\s+(\w*)\s*\{', code):
+        i = m.end(); d = 1
+        while i < len(code) and d:
+            d += {'{': 1, '}': -1}.get(code[i], 0); i += 1
+        tag = m.group(1)
+        if not tag:
+            t = re.match(r'\s*(\w+)', code[i:]); tag = t.group(1) if t and re.search(r'\btypedef\s+$', code[max(0, m.start() - 20):m.start()]) else '(anonymous)'
+        out.append((m.start(), tag, code[m.end():i - 1]))
+    return out
+
+BASE = {'char': (1, 1), 'short': (2, 2), 'int': (4, 4), 'long': (4, 4), 'unsigned': (4, 4), 'signed': (4, 4), 'float': (4, 4), 'double': (8, 8)}
+TYPE = re.compile(r'\s*(?:(?:const|volatile)\s+)*((?:struct|union|enum)\s+\w+|(?:(?:unsigned|signed|short|long|char|int|float|double|void)\b\s*)+|\w+)(.*)$', re.S)
+def base_size(ty, types, tags):
+    w = ty.split()
+    if w[0] in ('struct', 'union'): return tags.get(w[1])
+    if w[0] == 'enum': return (4, 4)
+    if w[0] in BASE or w[0] == 'void': return None if w == ['void'] else BASE['char'] if 'char' in w else BASE['short'] if 'short' in w else BASE['double'] if 'double' in w else (4, 4)
+    return types.get(w[0])
+
+def split_top(s, sep):
+    out = []; d = 0; cur = ''
+    for ch in s:
+        d += (ch in '([') - (ch in ')]')
+        if ch == sep and d == 0: out.append(cur); cur = ''
+        else: cur += ch
+    return out + [cur]
+
+def layout_of(body, types, tags, macros):
+    """('changes' | 'same', (size, alignment)) for a struct body, byte packing against natural alignment; 'unknown'"""
+    off = 0; amax = 1; bad = False; unit = None                        # unit: the open bit-field unit (size, bits used)
+    if '{' in body: return 'unknown'
+    for d in split_top(body, ';'):
+        if not d.strip(): continue
+        m = TYPE.match(d)
+        if not m: return 'unknown'
+        size = base_size(m.group(1), types, tags)
+        for dcl in split_top(m.group(2), ','):
+            bw = re.search(r':\s*(\w+)\s*$', dcl); dcl = dcl[:bw.start()] if bw else dcl
+            dm = re.match(r'\s*(\**)\s*(\(\s*\*+\s*\w*\s*(?:\[[^\]]*\]\s*)*\)\s*\(.*\)|\w+)?\s*((?:\[[^\]]*\]\s*)*)$', dcl, re.S)
+            if not dm: return 'unknown'
+            sz = (4, 4) if dm.group(1) or (dm.group(2) or '').startswith('(') else size
+            if sz is None: return 'unknown'
+            n = 1
+            for e in re.findall(r'\[([^\]]*)\]', dm.group(3)):
+                e = re.sub(r'[A-Za-z_]\w*', lambda x: macros.get(x.group(0), x.group(0)), e)
+                if not e.strip(): n = 0; continue
+                if not re.fullmatch(r'[\s0-9a-fA-FxX+*()/-]+', e): return 'unknown'
+                try: n *= int(eval(e, {}))
+                except Exception: return 'unknown'
+            s, a = sz
+            if bw:
+                w = int(bw.group(1), 0) if re.fullmatch(r'\d+|0x[0-9a-fA-F]+', bw.group(1)) else 8 * s
+                if unit and unit[0] == s and unit[1] + w <= 8 * s: unit = (s, unit[1] + w); continue
+                unit = (s, w)
+            else: unit = None
+            if off % a: bad = True
+            off += s * n; amax = max(amax, a)
+    return ('changes' if bad or off % amax else 'same'), (off, amax)
+
+def pack_regions(code):
+    """[(start, end)] of the #pragma pack(1) regions"""
+    out = []; on = None
+    for m in re.finditer(r'^[ \t]*#[ \t]*pragma[ \t]+pack[ \t]*\(([^)]*)\)', code, re.M):
+        a = m.group(1).replace(' ', '')
+        if a in ('1', 'push,1'):
+            if on is None: on = m.start()
+        elif on is not None: out.append((on, m.start())); on = None
+    if on is not None: out.append((on, len(code)))
+    return out
+
+def incomplete_scan(srcs):
+    """[(file, offset, array)] of `struct T name[` before any `struct T {` in its translation unit (regex fallback)"""
+    deftags = lambda code: set(re.findall(r'\bstruct\s+(\w+)\s*\{', code))
+    hdr = {}
+    def htags(h, seen):                                     # tags a header defines, with its own includes
+        if h in seen or not os.path.exists(os.path.join(ROOT, 'include', h)): return set()
+        seen.add(h); s = srcs.get('include/' + h) or Src('include/' + h)
+        return deftags(s.code) | set().union(set(), *(htags(i, seen) for i in N.includes(s.s)))
+    out = set()
+    def scan(f, code, raw):                                 # raw: the text with its literals (the include names)
+        tags = set()
+        ev = sorted([(m.start(), 'i', m.group(1)) for m in re.finditer(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', raw, re.M)] +
+                    [(m.start(), 'd', m.group(1)) for m in re.finditer(r'\bstruct\s+(\w+)\s*\{', code)] +
+                    [(m.start(), 'a', (m.group(1), m.group(2))) for m in re.finditer(r'\bstruct\s+(\w+)\s+(\w+)\s*\[', code)])
+        for o, k, v in ev:
+            if k == 'i': tags |= hdr.setdefault(v, htags(v, set()))
+            elif k == 'd': tags.add(v)
+            elif v[0] not in tags: out.add((f, o, v[1]))
+    for f, s in srcs.items():
+        if f.startswith('include/'):
+            scan(f, s.code, s.s)
+        else:
+            for p in sorted(fragments.file_progs(f)):
+                t = fragments.modular_text(p, f)
+                scan(f, blank(t), t)
+    return sorted(out)
+
+def inventory():
+    """{(prog, file, function, class): count} and notes (what the heuristics saw)"""
+    inv = collections.Counter(); notes = {}
+    srcs = {f: Src(f) for f in c_files()}
+    def add(f, o, cls, fn=None, n=1, line=None):
+        s = srcs.get(f)
+        if s is None: inv['both', f, fn or '(file)', cls] += n; return
+        ln = line or s.line(o); o = s.offset(ln) if o is None else o
+        inv[s.prog(ln), f, fn or s.func(o), cls] += n
+    for r in standin_rows():
+        s = srcs.get(r['file']); ln = int(r['line'])
+        p = s.prog(ln) if s else ('both' if r['file'].startswith('include/') else
+                                  (lambda ps: next(iter(ps)) if len(ps) == 1 else 'both')(fragments.file_progs(r['file'])))
+        inv[p, r['file'], r['function'], STANDIN[r['kind']]] += 1
+    for prog, f, sym, ln in multitype_rows(srcs): inv[prog, f, sym, 'multitype'] += 1
+    known = set()
+    for p in N.PROGS:
+        for r in N.load(p): known.add(r['original']); known.add(r['new'])
+    types = {}; tags = {}; pk = collections.Counter()
+    for f, s in srcs.items():                                # typedefs of basic types, for the packing check
+        for m in re.finditer(r'\btypedef\s+((?:unsigned|signed|short|long|char|int)(?:\s+(?:unsigned|signed|short|long|char|int))*)\s+(\w+)\s*;', s.code):
+            t = m.group(1).split(); types[m.group(2)] = BASE['char'] if 'char' in t else BASE['short'] if 'short' in t else (4, 4)
+    macros = {m.group(1): m.group(2) for s in srcs.values() for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+\(?(0x[0-9a-fA-F]+|\d+)\)?[ \t]*$', s.code, re.M)}
+    for _ in range(3):                                      # struct sizes, nested tags resolved over a few passes
+        for f, s in sorted(srcs.items()):
+            for o, tag, body in struct_defs(s.code):
+                r = layout_of(body, types, tags, macros)
+                if r != 'unknown': tags.setdefault(tag, (r[1][0], r[1][1]))
+    for f, s in sorted(srcs.items()):
+        c = s.code
+        for m in RX['name-view'].finditer(c):
+            if m.group(1) in known: add(f, m.start(), 'name-view', m.group(1))
+        for k in ('cross-object', 'absolute-address', 'dos-construct'):
+            for m in RX[k].finditer(c):
+                ln = c[c.rfind('\n', 0, m.start()) + 1:c.find('\n', m.start())]
+                if k == 'cross-object' and re.match(r'\s*#\s*define\b', ln): continue      # a view macro: name-view
+                if k == 'absolute-address' and re.match(r'\s*#\s*define\s+\w+\s+0[xX]\w+\s*$', ln): continue   # a number (16.16)
+                add(f, m.start(), k)
+        for m in RX['inline-pragma'].finditer(c): add(f, m.start(), 'inline-pragma', m.group(1))
+        for m in RX['libc-decl'].finditer(c):
+            st = c.rfind("\n", 0, m.start(1)) + 1
+            if not c[st:m.start(1)].lstrip().startswith("#"): add(f, m.start(1), "libc-decl")
+        for m in re.finditer(r'\b(OPEN_READ_BINARY|OPEN_RDWR_BINARY|CREATE_PERMISSIONS)\b', c):
+            add(f, m.start(), 'open-flags', m.group(1) if f == 'include/pfcodes.h' else None)
+        packed = pack_regions(c)
+        for o, tag, body in struct_defs(c):
+            if any(a <= o < b for a, b in packed): pk['packed'] += 1; continue
+            r = layout_of(body, types, tags, macros); r = r if r == 'unknown' else r[0]; pk[r] += 1
+            if r != 'same': add(f, o, 'packing', tag)
+    d = diag_lines(('gcc32',), ('incomplete-array',))
+    if d is None:
+        notes['incomplete-array'] = 'regex scan (no build/port/probe/diags.txt)'
+        for f, o, arr in incomplete_scan(srcs):
+            s = srcs[f]; ln = s.code.count('\n', 0, o) + 1; add(f, None, 'incomplete-array', arr, line=ln)
+    else:
+        notes['incomplete-array'] = 'gcc32 diagnostics of build/port/probe/diags.txt'
+        for f, ln, msg in sorted({(f, ln) + ('',) for f, ln, msg in d}):
+            m = re.search(r'struct\s+\w+\s+(\w+)\s*\[', srcs[f].s.split('\n')[ln - 1]) if f in srcs else None
+            add(f, None, 'incomplete-array', m.group(1) if m else None, line=ln)
+    d = diag_lines(('gcc64',), ('ptr-int-size', 'ptr-int-conv'))
+    notes['ptr-int'] = 'gcc64 diagnostics of build/port/probe/diags.txt' if d is not None else 'no rows: build/port/probe/diags.txt absent'
+    for f, ln in sorted({(f, ln) for f, ln, msg in d or ()}): add(f, None, 'ptr-int', line=ln)
+    notes['packing'] = 'structs outside pack(1): %d change layout, %d with a member of unknown size (counted), %d same; %d inside pack(1)' % (
+        pk['changes'], pk['unknown'], pk['same'], pk['packed'])
+    return inv, notes
+
+def load_lanes():
+    if not os.path.exists(LANES): return []
+    return list(csv.DictReader(open(LANES, newline='')))
+
+def lane_of(row, lanes):
+    """the lane of a work row (dict with class, file, function): the first line of docs/refactor/phase4-lanes.csv whose
+    classes (space-separated or *), files (fnmatch globs; empty: any) and functions (empty: any) all match; '' if none"""
+    for l in lanes:
+        cl = (l.get('classes') or '*').split(); fs = (l.get('files') or '').split(); fn = (l.get('functions') or '').split()
+        if '*' not in cl and row['class'] not in cl: continue
+        if fs and not any(fnmatch.fnmatchcase(row['file'], g) for g in fs): continue
+        if fn and row['function'] not in fn and row.get('original', row['function']) not in fn: continue
+        return l.get('lane', '')
+    return ''
+
+def key_name(fn):
+    m = re.fullmatch(r'\(file scope, before (\w+)\)', fn)
+    return m.group(1) if m else fn
+
+def reviews():
+    """{(prog, original name): status}, from phase4check.review_status() or the `branch-review:` lines of tests/"""
+    try:
+        import phase4check
+        if hasattr(phase4check, 'review_status'): return phase4check.review_status(), True
+    except ImportError: pass
+    out = {}; orig = {p: {r['new']: r['original'] for r in N.load(p) if r['new']} for p in N.PROGS}
+    for dp, dn, fn in os.walk(os.path.join(ROOT, 'tests')):
+        dn.sort()
+        for f in sorted(fn):
+            try: t = open(os.path.join(dp, f), encoding='latin-1').read()
+            except OSError: continue
+            for n in re.findall(r'branch-review:\s*(\w+)', t):
+                for p in N.PROGS: out[p, orig[p].get(n, n)] = 'recorded'
+    return out, False
+
+def write():
+    t0 = time.time(); inv, notes = inventory()
+    import testrun, coverage
+    orig = {p: {r['new']: r['original'] for r in N.load(p) if r['new']} for p in N.PROGS}
+    alln = {p: {r['original'] for r in N.load(p)} for p in N.PROGS}
+    tests = collections.defaultdict(set)
+    for t in testrun.manifest():
+        for p in t.progs:
+            P = testrun.PDIR[p]
+            for n in coverage.targets(t, P, alln[P]): tests[P, n].add(t.name)
+    rev, _ = reviews(); lanes = load_lanes(); rows = []
+    for (prog, f, fn, cls), n in sorted(inv.items()):
+        ps = N.PROGS if prog == 'both' else (prog,); k = key_name(fn)
+        on = {p: orig[p].get(k, k) for p in ps}
+        ts = sorted(set().union(*(tests.get((p, on[p]), set()) for p in ps)))
+        rv = [rev.get((p, on[p]), '') for p in ps]; rv = rv[0] if len(set(rv)) == 1 else ' '.join('%s:%s' % (p, v) for p, v in zip(ps, rv) if v)
+        row = dict(prog=prog, file=f, layer=layer(f), function=fn, original=on[ps[0]], **{'class': cls})
+        rows.append(dict(row, count=n, tests=' '.join(ts), review=rv, lane=lane_of(row, lanes)))
+    rows.sort(key=lambda r: (r['prog'], r['file'], r['function'], r['class']))
+    with open(OUT, 'w', newline='') as h:
+        w = csv.DictWriter(h, COLS, extrasaction='ignore', lineterminator='\n'); w.writeheader(); w.writerows(rows)
+    c = collections.Counter()
+    for r in rows: c[r['class']] += r['count']
+    print('%s: %d rows in %.1f s' % (rel(OUT), len(rows), time.time() - t0))
+    print('  ' + ', '.join('%s %d' % (k, c[k]) for k in CLASSES))
+    for k, v in sorted(notes.items()): print('  %s: %s' % (k, v))
+
+def listfile(path):
+    """[(prog, name, step)] of an allow-list style file: [CODE1:|CODE2:]NAME STEP TEST[,TEST...]  # comment"""
+    out = []
+    for l in open(path):
+        w = l.split('#')[0].split()
+        if not w: continue
+        p, _, n = w[0].rpartition(':'); out.append((p or 'both', n, w[1] if len(w) > 1 else ''))
+    return out
+
+def status(probe):
+    t0 = time.time()
+    if probe:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'port', 'probe.py'), '--no-write'], capture_output=True, text=True)
+        print('probe (tools/port/probe.py --no-write): exit %d in %.0f s' % (r.returncode, time.time() - t0))
+    inv, notes = inventory()
+    cls = collections.Counter(); lay = collections.defaultdict(collections.Counter)
+    for (p, f, fn, c), n in inv.items(): cls[c] += n; lay[layer(f)][c] += n
+    print('\nremaining marks per class (fresh inventory):')
+    print('  ' + ', '.join('%s %d' % (k, cls[k]) for k in CLASSES if cls[k]) + '   total %d' % sum(cls.values()))
+    for k, v in sorted(notes.items()): print('  %s: %s' % (k, v))
+    AB = {'multitype': 'multi', 'name-view': 'nview', 'cross-object': 'xobj', 'incomplete-array': 'incarr', 'packing': 'pack',
+          'open-flags': 'open', 'inline-pragma': 'pragma', 'absolute-address': 'abs', 'ptr-int': 'ptrint', 'libc-decl': 'libc',
+          'dos-construct': 'dos'}
+    ab = lambda c: AB.get(c, c.replace('standin-', 's-'))
+    cs = [k for k in CLASSES if cls[k]]; wd = [max(len(ab(k)), 5) for k in cs]
+    print('\nper layer x class:')
+    print('  %-10s' % 'layer' + ''.join(' %*s' % (w, ab(k)) for w, k in zip(wd, cs)) + '  total')
+    for l in LAYERS:
+        print('  %-10s' % l + ''.join(' %*d' % (w, lay[l][k]) for w, k in zip(wd, cs)) + '  %5d' % sum(lay[l].values()))
+    grep = 0
+    for top in ('src', 'include'):
+        for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
+            for f in fn: grep += sum(1 for l in open(os.path.join(dp, f), encoding='latin-1') if 'STANDIN' in l)
+    print('\nSTANDIN: %d lines (grep -c over src/ include/), %d marks (tools/refactor/standins.py)' % (grep, sum(cls[k] for k in STANDIN.values())))
+    allow = os.path.join(ROOT, 'link', 'modular', 'allow.txt'); ph4 = sorted(glob.glob(os.path.join(ROOT, 'link', 'modular', 'phase4', '*.txt')))
+    p4 = [e for f in ph4 for e in listfile(f)]
+    print('outside the byte-equivalence set: allow.txt (phase 3) %d entries; link/modular/phase4/*.txt %d entries in %d files' % (
+        len(listfile(allow)) if os.path.exists(allow) else 0, len(p4), len(ph4)))
+    b4 = os.path.join(ROOT, 'build', 'gates', 'b4.json')
+    if os.path.exists(b4):
+        try:
+            j = json.load(open(b4))
+            print('  build/gates/b4.json: ' + '; '.join('%s %s' % (k, ', '.join('%s %s' % kv for kv in v.items()) if isinstance(v, dict) else v) for k, v in j.items()))
+        except (ValueError, AttributeError) as e: print('  build/gates/b4.json: unreadable (%s)' % e)
+    print('  phase-4 entries per lane (STEP): ' + (', '.join('%s %d' % kv for kv in sorted(collections.Counter(s for p, n, s in p4).items())) or 'none'))
+    hl = [l.split('#')[0].split() for l in open(os.path.join(ROOT, 'tests', 'host.txt'))]; hl = [w for w in hl if w]
+    print('\nhost tests: %d listed in tests/host.txt (%d test x program units)' % (len(hl), sum(len((w[1] if len(w) > 1 else '1,2').split(',')) for w in hl)))
+    for arch in ('i386', 'x86_64'):
+        sp = os.path.join(ROOT, 'build', 'port', 'host', arch, 'summary.txt')
+        if not os.path.exists(sp): print('  %s: not run' % arch); continue
+        ls = open(sp).read().splitlines(); st = collections.Counter(l.split()[0] for l in ls if l.strip() and not l.startswith('host tests'))
+        print('  %s (last run, %s): %s' % (arch, time.strftime('%Y-%m-%d %H:%M', time.localtime(os.path.getmtime(sp))), ', '.join('%s %d' % kv for kv in sorted(st.items()))))
+    src = os.path.join(ROOT, 'build', 'port', 'probe', 'summary.md') if probe else os.path.join(D, 'port-probe.csv')
+    print('\nsyntax pass per configuration (%s): ok / warn / error units' % rel(src))
+    if probe:
+        for l in open(src):
+            m = re.match(r'\| (\S+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$', l.strip())
+            if m: print('  %-16s %s / %s / %s  of %s' % (m.group(1), m.group(3), m.group(4), m.group(5), m.group(2)))
+    else:
+        pc = collections.defaultdict(collections.Counter)
+        for r in csv.DictReader(open(src, newline='')): pc[r['compiler']][r['result']] += 1
+        for c, v in pc.items(): print('  %-16s %d / %d / %d  of %d' % (c, v['ok'], v['warn'], v['error'], sum(v.values())))
+    rev, real = reviews()
+    print('\nbranch reviews recorded: %d functions (%s)' % (len({k for k, v in rev.items() if v}),
+          'phase4check.review_status' if real else '`branch-review:` lines under tests/'))
+    print('(%.1f s)' % (time.time() - t0))
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a == ['write']: write()
+    elif a[:1] == ['status'] and set(a[1:]) <= {'--probe'}: status('--probe' in a)
+    else: print(__doc__); sys.exit(2)

@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""The phase 4 gate "tested and reviewed before changed" (docs/refactor/phase4-rules.md; `make phase4-check`, also
+`coverage.py --since phase3`).
+
+usage: tools/refactor/phase4check.py [--no-history] [--strict] [-v] [NAME ...]
+
+For every entry of the phase 4 lists link/modular/phase4/*.txt (`[CODE1:|CODE2:]NAME STEP TEST[,TEST...]  # note`,
+the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entries naming NAME - it checks:
+
+  1. tests    every TEST is in tests/manifest.txt and declares NAME in a `covers:` line (new or original name); at least
+              one of them passed, with its current files and expected file, on the reference (build of tag phase2:
+              build/test/results-reference.json) or - only for a function made in phase 3, which the reference does not
+              have - on the phase 3 build (`make test CONFIG=phase3`, build/test/results-phase3.json)
+  2. review   one of the TESTs' own files (driver, or script of an integration test) holds a branch review block for
+              NAME (format below) and it is complete:
+              - at least as many `if#k` lines as the function has `if` statements, `case#k` lines as `case` / `default`
+                labels, `loop#k` lines as `for` / `while` / `do` loops and `cond#k` lines as `?:` operators - counted in
+                the function's text at tag phase3 (build/ref3/src, `make phase3ref`), the version the change starts from
+                (and at least one line for a function with none: `none: straight-line code`);
+              - every such line names a case of the test (the first token of a line of the test's expected file; a token
+                ending in `*` names every case with that prefix), or says `unreached:` with a reason;
+              - a `mutate-branches:` line `K of N killed` (`make mutate-branches F=NAME T=TEST`); when
+                build/test/mutate-branches.json has the run, K and N must be those of the run with the test's current
+                files, and each surviving site (`+0x..`) must be named in the block with its reason
+  3. history  (git; not with --no-history) the block was committed before the entry: the first commit that has the
+              entry line is a descendant of, and not the same as, the first commit whose test file has the block - or
+              the entry is not committed yet and the block is.  And the function's text in the block's commit is its
+              text at tag phase3 (the review was made on the unchanged function)
+
+The branch review block (a C comment in the driver; in a script file the same lines behind its comment character):
+
+    /* branch-review: NAME [CODE1|CODE2] (STEP)
+     *   if#1    <condition as in the source>: taken CASE..., not taken CASE...
+     *   loop#1  exit at the bound: CASE; early exit: CASE
+     *   case#1  <label>: CASE
+     *   cond#1  ...: CASE / unreached: <reason>
+     *   mutate-branches: K of N killed (CONFIG=reference); survivors: +0x2a jne (equivalent: ...)
+     *   cases added: <case ids> (commit message names them)        -- optional
+     */
+
+The block ends at the end of its comment (`*/`) or at the next `branch-review:` line.  Exit status 0 if every
+entry passes; --strict also fails an entry whose mutation run is not on record (default: reported).
+
+review_status() (imported by tools/refactor/phase4work.py): {(PROG, original name): 'ok' | 'incomplete: ...'} for
+every function a block names.
+"""
+import sys, os, re, json, csv, subprocess, collections
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+LISTS = os.path.join(ROOT, 'link', 'modular', 'phase4')
+KINDS = ('if', 'case', 'loop', 'cond')
+
+def git(*a):
+    r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+# ------------------------------------------------------------------ the function's text at tag phase3
+_p3 = {}
+def p3_tools():
+    if 'm' not in _p3:
+        import importlib.util, phase3ref
+        if not os.path.isdir(phase3ref.SRC): raise SystemExit('the phase 3 export is missing: run make phase3ref')
+        def load(name, path):
+            sp = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+        _p3['m'] = (load('p3_fragments', os.path.join(phase3ref.SRC, 'tools', 'fragments.py')), load('p3_citems', os.path.join(phase3ref.SRC, 'tools', 'refactor', 'citems.py')))
+    return _p3['m']
+
+def functions_in(text, citems):
+    """{name: text} of the function definitions in a translation unit's text"""
+    return {it.names[0]: it.text for it in citems.items(text) if it.kind == 'func' and it.names}
+
+_defs = {}
+def p3_function(P, names_):
+    """(file, text) of the first of names_ defined in tag phase3's modular text of program P, or (None, None)"""
+    fr, ci = p3_tools()
+    if P not in _defs:
+        idx = {}
+        for f in fr.source_files():
+            if not f.endswith('.c') or P not in fr.file_progs(f): continue
+            for n, t in functions_in(fr.modular_text(P, f), ci).items(): idx.setdefault(n, (f, t))
+        _defs[P] = idx
+    for n in names_:
+        if n in _defs[P]: return _defs[P][n]
+    return None, None
+
+def branch_counts(text, citems):
+    """{'if': n, 'case': n, 'loop': n, 'cond': n} of a function's text (comments and literals masked)"""
+    m = citems.mask(text); body = m[m.find('{'):] if '{' in m else m
+    body = re.sub(r'^\s*#.*$', '', body, flags=re.M)
+    return {'if': len(re.findall(r'\bif\s*\(', body)), 'case': len(re.findall(r'\bcase\b', body)) + len(re.findall(r'\bdefault\s*:', body)),
+            'loop': len(re.findall(r'\b(?:for|while)\s*\(', body)) - len(re.findall(r'\}\s*while\s*\(', body)) + len(re.findall(r'\bdo\b', body)),
+            'cond': body.count('?')}
+
+# ------------------------------------------------------------------ review blocks
+def blocks(text):
+    """[(name, prog or None, [lines])] of the branch review blocks of a test file's text"""
+    out = []; cur = None
+    for l in text.splitlines():
+        m = re.search(r'branch-review:\s*([A-Za-z_]\w*)(?:\s+(CODE[12]))?', l)
+        if m:
+            cur = (m.group(1), m.group(2), []); out.append(cur); continue
+        if cur is not None:
+            if '*/' in l: cur[2].append(l.split('*/')[0]); cur = None; continue
+            cur[2].append(l)
+    return out
+
+def case_ids(t, prog):
+    import testrun
+    p = testrun.expected_path(t, prog)
+    if not os.path.exists(p): return set()
+    return {l.split()[0] for l in testrun.body(open(p).read()) if l.split() and l not in ('PASSED', 'FAILED')}
+
+def names_case(tok, ids):
+    tok = tok.strip('.,;:()[]`\'"')
+    if tok.endswith('*') and len(tok) > 1: return any(i.startswith(tok[:-1]) for i in ids)
+    return tok in ids
+
+def check_block(lines, counts, ids, mut):
+    """[problems] of one block against the branch counts, the test's case ids and the mutation record (or None)"""
+    errs = []; have = collections.Counter(); text = '\n'.join(lines)
+    for l in lines:
+        s = re.sub(r'^\s*(\*|#|;|//)?\s*', '', l)
+        m = re.match(r'(if|case|loop|cond)#(\d+)\b(.*)$', s)
+        if not m: continue
+        have[m.group(1)] += 1
+        rest = m.group(3)
+        if 'unreached:' in rest:
+            if not re.search(r'unreached:\s*\S', rest): errs.append('%s#%s: unreached without a reason' % (m.group(1), m.group(2)))
+        elif not any(names_case(x, ids) for x in rest.split()):
+            errs.append('%s#%s names no case of the test (first tokens of the expected file)' % (m.group(1), m.group(2)))
+    for k in KINDS:
+        if have[k] < counts.get(k, 0): errs.append('%d %s line(s) for %d in the function' % (have[k], k, counts[k]))
+    if not sum(counts.values()) and not re.search(r'^\s*(\*|#|;|//)?\s*none:', text, re.M): errs.append('no branch: a `none:` line is expected')
+    mm = re.search(r'mutate-branches:\s*(\d+)\s+of\s+(\d+)\s+killed', text)
+    if not mm: errs.append('no `mutate-branches: K of N killed` line')
+    elif mut:
+        if (int(mm.group(1)), int(mm.group(2))) != (mut['killed'], mut['total']):
+            errs.append('mutate-branches: the block says %s of %s, the run on record %d of %d' % (mm.group(1), mm.group(2), mut['killed'], mut['total']))
+        for off, ins, st in mut['sites']:
+            if not st.startswith('killed') and off not in text: errs.append('surviving branch mutant %s (%s) is not named in the block' % (off, ins))
+    return errs
+
+# ------------------------------------------------------------------ the check
+def own_files(t):
+    if t.program: return [t.opt['script']] if t.opt.get('script') not in (None, True) else []
+    return [t.source] + [x for x in t.link if not x.startswith('src/') and x.endswith(('.c', '.h'))]
+
+def entries(only=()):
+    import lediff
+    if not os.path.isdir(LISTS): return []
+    return [e for e in lediff.allow_entries(LISTS, where=True) if not only or e[2] in only]
+
+def first_commit_with(path, text):
+    """the oldest commit (in HEAD's history) whose version of path contains text, or None"""
+    out = git('log', '--format=%H', '--reverse', '-S', text, '--', path)
+    if not out: return None
+    for c in out.split():
+        t = git('show', '%s:%s' % (c, path))
+        if t is not None and text in t: return c
+    return None
+
+def run(only=(), history=True, strict=False, verbose=False):
+    import testrun, coverage, names, reference, phase3ref
+    tests = {t.name: t for t in testrun.manifest()}
+    res = {c: json.load(open(testrun.results_path(c))) if os.path.exists(testrun.results_path(c)) else {} for c in ('reference', 'phase3')}
+    mp = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); mutdb = json.load(open(mp)) if os.path.exists(mp) else {}
+    rows = {P: names.load(P) for P in ('CODE1', 'CODE2')}
+    n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
+    fr, ci = p3_tools()
+    ok_all = True; report = []; status = {}
+    for where, pfx, name, step, tl in entries(only):
+        for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
+            orig = n2o[P].get(name, name); new = o2n[P].get(orig, name); prog = 'CODE.' + P[-1]
+            in_ref = orig in o2n[P]                       # a database name: it exists in the reference
+            f3, t3 = p3_function(P, [new, orig, name])
+            if not in_ref and not t3:
+                if pfx: report.append((False, where, P, name, ['not a function of the reference nor of the phase 3 build']))
+                continue                                  # a shared line for a name this program does not have
+            errs = []; notes = []; good = []
+            for x in tl:
+                t = tests.get(x)
+                if not t: errs.append('test %s is not in tests/manifest.txt' % x); continue
+                if prog not in t.progs: continue
+                if orig not in coverage.targets(t, P, {r['original'] for r in rows[P]} | {name, new}) and name not in coverage.targets(t, P, {name, new}):
+                    errs.append('test %s does not declare %s (covers:)' % (x, name)); continue
+                for cfg in (('reference',) if in_ref else ('phase3',)):
+                    r = res[cfg].get(x, {}).get(prog); exp = testrun.expected_path(t, prog)
+                    cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
+                    if r and r['files'] == testrun.files_key(t) and r['expected'] == cur and r['status'] in ('ok', 'written'): good.append((x, cfg))
+            if not good: errs.append('no test of the entry passed on the %s with its current files (make test CONFIG=%s T=...)' % (('reference', 'reference') if in_ref else ('phase 3 build', 'phase3')))
+            # the review block
+            blk = None
+            for x in tl:
+                t = tests.get(x)
+                if not t or prog not in t.progs: continue
+                for f in own_files(t):
+                    p = os.path.join(testrun.TESTS, f)
+                    if not os.path.exists(p): continue
+                    for bn, bp, bl in blocks(open(p, errors='replace').read()):
+                        if bn in (name, new, orig) and (bp in (None, P)): blk = (t, f, bl); break
+                    if blk: break
+                if blk: break
+            if not blk: errs.append('no branch-review block for %s in the files of %s' % (name, ','.join(tl)))
+            else:
+                t, f, bl = blk
+                counts = branch_counts(t3, ci) if t3 else {}
+                if not t3: notes.append('function text at phase3 not found: branch counts not checked')
+                mut = mutdb.get(t.name, {}).get(P, {}).get(name) or mutdb.get(t.name, {}).get(P, {}).get(new) or mutdb.get(t.name, {}).get(P, {}).get(orig)
+                if mut and mut.get('files') != testrun.files_key(t): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
+                if not mut: (errs if strict else notes).append('no mutation run on record (make mutate-branches F=%s T=%s CONFIG=%s)' % (name, t.name, 'reference' if in_ref else 'modular'))
+                errs += check_block(bl, counts, case_ids(t, prog), mut)
+                if history:
+                    tf = 'tests/' + f
+                    src = open(os.path.join(testrun.TESTS, f), errors='replace').read()
+                    m = re.search(r'branch-review:\s*%s\b[^\n]*' % re.escape(next(n for n in (name, new, orig) if re.search(r'branch-review:\s*%s\b' % re.escape(n), src))), src)
+                    mark = m.group(0).strip()
+                    cb = first_commit_with(tf, mark)
+                    lf = where.rsplit(':', 1)[0]; line = open(os.path.join(ROOT, lf)).read().splitlines()[int(where.rsplit(':', 1)[1]) - 1].split('#')[0].strip()
+                    ce = first_commit_with(lf, line)
+                    if not cb: errs.append('the review block of %s is not committed (commit the test first)' % name)
+                    elif ce:
+                        if ce == cb: errs.append('entry and review block came in the same commit %s (the test first, in its own commit)' % ce[:10])
+                        elif subprocess.run(['git', 'merge-base', '--is-ancestor', cb, ce], cwd=ROOT).returncode: errs.append('the review commit %s is not an ancestor of the entry commit %s' % (cb[:10], ce[:10]))
+                    if cb and t3 and f3:
+                        tcb = git('show', '%s:%s' % (cb, f3))
+                        if tcb is not None:
+                            fcb = functions_in(tcb, ci)
+                            body = next((fcb[n] for n in (new, orig, name) if n in fcb), None)
+                            if body is not None and ci.mask(body).split() != ci.mask(t3).split():
+                                errs.append('at the review commit %s %s already differs from tag phase3 (review before the change)' % (cb[:10], name))
+                        else: notes.append('%s not in the review commit (moved?): text not compared' % f3)
+            st = 'ok' if not errs else 'incomplete: ' + errs[0]
+            status[P, orig] = st
+            ok_all = ok_all and not errs
+            report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
+    for good, where, P, name, msgs in report:
+        print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
+    n = len(report)
+    print('phase 4 check: %s (%d entries checked, %d failing)' % ('OK' if ok_all else 'FAILED', n, sum(1 for r in report if not r[0])))
+    return 0 if ok_all else 1, status
+
+def review_status():
+    """{(PROG, original name): status} of every function named by a branch review block in a test's own files"""
+    import testrun, names
+    out = {}
+    import io, contextlib
+    try:
+        with contextlib.redirect_stdout(io.StringIO()): _, st = run(history=False) if entries() else (0, {})
+    except SystemExit: st = {}
+    out.update(st)
+    for t in testrun.manifest():
+        for f in own_files(t):
+            p = os.path.join(testrun.TESTS, f)
+            if not os.path.exists(p): continue
+            for bn, bp, bl in blocks(open(p, errors='replace').read()):
+                for prog in t.progs:
+                    P = testrun.PDIR[prog]; o = {r['new']: r['original'] for r in names.load(P)}.get(bn, bn)
+                    out.setdefault((P, o), 'recorded')
+    return out
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    rc, _ = run([x for x in a if not x.startswith('-')], history='--no-history' not in a, strict='--strict' in a, verbose='-v' in a)
+    sys.exit(rc)

@@ -326,8 +326,8 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
 
 def allow_entries():
     """the number of entries of the allow-list link/modular/allow.txt (phase 3: function bodies changed on purpose)"""
-    p = os.path.join(ROOT, 'link', 'modular', 'allow.txt')
-    return sum(1 for l in open(p) if l.split('#')[0].strip()) if os.path.exists(p) else 0
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff        # with the phase 4 lists link/modular/phase4/
+    return len(lediff.allow_entries(os.path.join(ROOT, 'link', 'modular', 'allow.txt')))
 
 if __name__ == '__main__':
     args = sys.argv[1:]; conf = 'exact'; impl = ''; perturb = None
