@@ -43,7 +43,7 @@ void hud_msg_post(const char *text)
     g_msg_pending = 1;
 }
 
-extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 /* Draws the pending message into the message strip below the view and copies it to the other page. */
 void hud_msg_draw(void)
@@ -58,14 +58,14 @@ void hud_msg_draw(void)
 }
 
 #define clock_ticks ((unsigned (*)(void))clock_ticks)
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 void hud_msg_expire(void);
 /* Draws a pending message, then clears an expired one. */
 void hud_msg_update(void) { hud_msg_draw(); hud_msg_expire(); }
 
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 
@@ -209,7 +209,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 /* @fragment CODE2:m2c0c0:15 */
 
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern int res_get(int, int);
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
@@ -229,7 +229,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
-extern void gfx_sprite_mirror(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+extern void gfx_sprite_mirror(int, unsigned char *);
 extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
@@ -292,7 +292,6 @@ int party_status_icon(int i);
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((unsigned char *)&g->party)
 #define res_get ((int *(*)(int, int))res_get)
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 
 extern char *str_int_to_dec(int);

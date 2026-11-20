@@ -166,7 +166,7 @@ void gfx_set_palette(unsigned char *palette) { pf_video_set_palette(palette, 0, 
 /* @fragment CODE2:m390d0:6 */
 
 /* Load all 256 palette entries (0x300 bytes of 6-bit RGB) from `palette`. */
-void gfx_set_palette(int palette) { pf_video_set_palette(palette, 0, 0x300); }
+void gfx_set_palette(unsigned char *palette) { pf_video_set_palette((int)palette, 0, 0x300); }
 /* @fragment CODE1:m164b0:7 */
 
 /* Load `count` palette entries (3 bytes each) from `palette` starting at colour `first`. */
@@ -210,39 +210,39 @@ void gfx_scroll_cols_back(int pixels) { pf_video_scroll_cols(-pixels); }
 /* @fragment CODE1:m164b0:12 */
 
 /* Copy the screen rectangle at (row, col) of `rows` x `cols` pixels, clipped to the screen, into `buffer`. */
-void gfx_get_block(int buffer, int row, int col, int rows, int cols)
+void gfx_get_block(void *buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_vmode_rows) rows = g_vmode_rows - row;
     if (col + cols > g_vmode_cols) cols = g_vmode_cols - col;
-    if (rows > 0 && cols > 0) pf_video_read_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols > 0) pf_video_read_rect((int)buffer, row, col, rows, cols);
 }
 /* @fragment CODE2:m390d0:12 */
 
 extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
 /* Copy the screen rectangle at (row, col) of `rows` x `cols` pixels, clipped to the screen, into `buffer`. */
-void gfx_get_block(int buffer, int row, int col, int rows, int cols)
+void gfx_get_block(void *buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_gfx_rows) rows = g_gfx_rows - row;
     if (col + cols > g_gfx_cols) cols = g_gfx_cols - col;
-    if (rows > 0 && cols > 0) pf_video_read_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols > 0) pf_video_read_rect((int)buffer, row, col, rows, cols);
 }
 /* @fragment CODE1:m164b0:13 */
 
 /* Copy `buffer` back to the screen rectangle at (row, col) of `rows` x `cols` pixels, clipped to the screen (the
    inverse of gfx_get_block).
    NOTE (original behaviour): the test is `cols >= 0` here but `cols > 0` in gfx_get_block. */
-void gfx_put_block(int buffer, int row, int col, int rows, int cols)
+void gfx_put_block(void *buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_vmode_rows) rows = g_vmode_rows - row;
     if (col + cols > g_vmode_cols) cols = g_vmode_cols - col;
-    if (rows > 0 && cols >= 0) pf_video_write_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols >= 0) pf_video_write_rect((int)buffer, row, col, rows, cols);
 }
 /* @fragment CODE2:m390d0:13 */
 
@@ -250,13 +250,13 @@ extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_wr
 
 /* Copy `buffer` back to the screen rectangle at (row, col) of `rows` x `cols` pixels, clipped to the screen (the
    inverse of gfx_get_block). */
-void gfx_put_block(int buffer, int row, int col, int rows, int cols)
+void gfx_put_block(void *buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_gfx_rows) rows = g_gfx_rows - row;
     if (col + cols > g_gfx_cols) cols = g_gfx_cols - col;
-    if (rows > 0 && cols >= 0) pf_video_write_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols >= 0) pf_video_write_rect((int)buffer, row, col, rows, cols);
 }
 /* @fragment CODE1:m164b0:14 */
 
@@ -726,14 +726,14 @@ int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsign
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
 extern void *res_get(int, int);
-void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, int remap) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit_remap(sprite_no, row, col, img, remap); sys_idle(); } }
+void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, unsigned char *remap) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit_remap(sprite_no, row, col, img, (int)remap); sys_idle(); } }
 /* @fragment CODE2:m390d0:28 */
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
-void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, int remap)
+void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, unsigned char *remap)
 {
     unsigned char *img = res_get(res_id, res_group);
     if (!img) return;
-    pf_video_blit_remap(sprite_no, row, col, img, remap);
+    pf_video_blit_remap(sprite_no, row, col, img, (int)remap);
     sys_idle();
 }

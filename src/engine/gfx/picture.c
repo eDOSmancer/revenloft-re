@@ -102,7 +102,6 @@ void gfx_draw_picture_part(int y, int x, int first, int count, unsigned short *i
 /* @fragment CODE2:m3e340:14 */
 
 #undef gfx_draw_picture_part_clip
-extern void gfx_draw_image(int, int, int, unsigned short *);
 /* Like gfx_draw_picture_part_clip, but without clipping and drawing the masked images (gfx_draw_image). */
 void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img)
 {
@@ -112,7 +111,7 @@ void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *im
     strip = first;
     advance = img[2];
     for (; strip < last; strip++) {
-        gfx_draw_image(strip, y, x, img);
+        gfx_draw_image(strip, y, x, (int)img);
         y += advance;
     }
 }

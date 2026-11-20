@@ -87,7 +87,7 @@ extern void mouse_reset(void), snd_music_shutdown(void), snd_sfx_shutdown(void),
 void sys_shutdown(int quit);
 extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 void sys_fatal(char *msg);
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern void mem_free(void *), pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 #include <string.h>
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);

@@ -140,7 +140,7 @@ struct LSP2 { signed char id, cnt; }; /* STANDIN: second spelling of struct LSP 
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
 /* Called while the mouse is at the screen edge on a spell screen: once (flag g_spellbook_palette_bright), loads the
    full-brightness palette palette_res, redraws the background picture picture_res and shows it. */
-extern void gfx_page_show(int), gfx_set_palette(void *);
+extern void gfx_page_show(int);
 extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
 void spellbook_palette_peek(int picture_res, int palette_res)
 {
@@ -226,7 +226,7 @@ void options_save(void)
 /* Reads the 14 option bytes from GAME.OPT (if the file exists) and applies them: the palette intensity (copied to
    g_cfg[0x6c]; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
    when the file does not exist (the defaults stay). */
-extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
+extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 void options_load(void)
 {
@@ -611,7 +611,6 @@ void ui_msg_panel(int text)
    The view is redrawn after every screen.  The menu stays until the mouse leaves its strip (x >= 0x40); on exit
    the saved strip is restored.  Does nothing but clear g_menu_request when the mouse is not in the strip.  Marks
    the screen as ui screen 3 and inhibits level saving while it runs. */
-extern void gfx_draw_image(int, int, int, void *);
 
 
 extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
@@ -753,7 +752,7 @@ void game_menu(void)
         }
     }
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_image(0, 0, 0, menu_strip);
+    gfx_draw_image(0, 0, 0, (int)menu_strip);
     res_sprite_free(menu_strip);
     gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
     ui_click_flush();

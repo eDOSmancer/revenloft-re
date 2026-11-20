@@ -88,7 +88,7 @@ extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[];
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
 #undef g_priest_spells_per_level
-extern void gfx_page_show(int), gfx_set_palette(void *);
+extern void gfx_page_show(int);
 extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item) /* STANDIN: retypes gfx_page_show_with_item; exists only to reproduce the original code generation */
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
@@ -111,7 +111,7 @@ extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_sp
 extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
 extern void ui_msgbox(char *, int); extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
-extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
+extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
 extern char *g_option_labels[]; extern char *g_res_base_hud;

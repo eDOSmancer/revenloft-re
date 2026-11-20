@@ -46,23 +46,22 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
  extern int pf_file_seek(int, int, int);
 extern struct cine_sequence g_cine_seq;
 extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
-extern void pf_file_read(void *, unsigned, int), gfx_set_palette(unsigned char *);
+extern void pf_file_read(void *, unsigned, int);
 extern unsigned char g_palette_backup[], g_text_buf[];
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *) that reproduces the original argument types */
 extern void pf_file_read(void *, unsigned, int), pf_ticks(void);
-extern void pf_video_copy_page(int), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
+extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 #undef g_text_buf
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
 extern char g_res_install_path[], *g_cannot_find; extern unsigned char g_palette[];
-extern int pf_file_open_read(char *); extern void gfx_set_palette(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
+extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_seek(int, int, int);
 #undef g_text_buf
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)   /* STANDIN: cast view of the seek function (int result) that reproduces the original call code */
 extern struct cine_sequence g_cine_seq;
 #undef pf_file_seek
 #define g_cine_buf ((void *)g_cine_buf)   /* STANDIN: cast view of the chunk buffer pointer (void *) that reproduces the original call code of mem_free */
-extern void gfx_set_palette(unsigned char *);
 extern unsigned char g_palette[];
 #undef g_cine_buf
 /* @fragment CODE2:m231dc:4 */

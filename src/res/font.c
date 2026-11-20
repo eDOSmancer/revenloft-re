@@ -19,7 +19,7 @@ extern void *mem_alloc(int);
 struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack()
 void res_sprite_free(int set);
-extern void sys_fatal(char *), gfx_get_block(unsigned char *, int, int, int, int); extern void *mem_alloc(int);
+extern void sys_fatal(char *); extern void *mem_alloc(int);
 #include "records.h"
 /* @fragment CODE1:m172d0:25 */
 
@@ -70,7 +70,7 @@ extern struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern struct sprite_image *mem_alloc(int);
+extern struct sprite_image *mem_alloc(int);
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 /* @fragment CODE2:m3f960:24 */
 

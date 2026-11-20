@@ -370,7 +370,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
-extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
+extern void gfx_page_show_back(void), res_sprite_free(int);
 extern void gfx_page_show(int);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_cursor_shapes_enabled, g_res_base_hud;

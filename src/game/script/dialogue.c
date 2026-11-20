@@ -959,7 +959,6 @@ void dialogue_speak_answer(int answer)
    (tinted by the status icon; greyed out members use tint 0) and a hit-point bar below it (hp relative to the maximum,
    in three colours), then a marker in each empty slot. */
 #include "records.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 #define party_records ((struct party_member *)&g->party)
 extern int g_dialogue_member_greyed[];
@@ -1124,7 +1123,6 @@ void dialogue_play(void)
     }
 }
 
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 extern int g_dialogue_member_greyed[];
 extern unsigned char g_status_tint_0_2[];

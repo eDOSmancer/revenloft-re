@@ -29,9 +29,9 @@
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), dialogue_expand_alternatives(unsigned char *, char *, int);
@@ -121,7 +121,7 @@ unsigned short level_cell_object_facing(int pos)
     return 0;
 }
 /* @modular CODE2 */
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern int res_get(int, int);
 #include "world.h"
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)

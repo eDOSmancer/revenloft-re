@@ -52,7 +52,6 @@ void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsi
 /* @fragment CODE2:m42150:2 */
 
 #include <string.h>
-extern void gfx_set_palette(unsigned char *);
 /* Fades palette entries from..last (inclusive) of pal towards the colour (r, g, b) in eight steps, showing each step
    on screen (g_pal_work is the displayed copy: blend multiplier 7/8 down to 0/8 of the original, the entries being
    restored from pal after every step), then disables the quit key (sys_quit_disable) - the caller re-enables it

@@ -31,7 +31,7 @@ extern unsigned short g_encumbrance_limits[][5];
 #include "world.h"
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
 #include "world.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int);
 extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
 #include "world.h"
   extern struct container_type g_container_types[];
@@ -48,7 +48,7 @@ extern void gfx_draw_res(int, int, int, int, int);
 #include "world.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
 #undef g_container_types
 #pragma pack()
 #include "world.h"
@@ -93,7 +93,7 @@ extern int g_draw_page, g_pending_story_event; extern short g_held_item; extern 
 #include "chars.h"
 extern int g_member_sheet_mode[];
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
-extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_draw_page, g_panel_y, g_pending_story_event; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 #include "world.h"
 #include "records.h"

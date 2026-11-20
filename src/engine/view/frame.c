@@ -30,11 +30,11 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 #include "chars.h"
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), dialogue_expand_alternatives(unsigned char *, char *, int);
@@ -50,7 +50,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern int res_get(int, int);
 void hud_draw_view_frame(void);
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"

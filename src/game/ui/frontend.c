@@ -220,7 +220,6 @@ struct title_menu_item { int x, y, right_edge; };
 extern struct title_menu_item g_title_menu_items[4];
 
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void); extern void *res_get(int, int);
-extern void gfx_set_palette(unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
@@ -351,7 +350,7 @@ int front_play_title_animation(void)
    config flag at +0x72 is set, play the opening cinematic, the music and the three title cards with timed
    waits (Esc skips the rest of the sequence), and the title logo animation; finally run the title menu. */
 void *memset(void *, int, unsigned);
-extern void gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
+extern void sys_wait_ticks(unsigned, int);
 extern int cine_play(int);
 extern unsigned clock_ticks(void);
 extern unsigned char g_palette[];

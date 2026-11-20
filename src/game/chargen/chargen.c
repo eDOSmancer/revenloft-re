@@ -110,7 +110,7 @@ void chargen_text_load(char *buf, int text_index)
 
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), eng_mem_free(void *);
+extern void eng_mem_free(void *);
 extern char *eng_mem_alloc(int);
 /* Draws the caption `text` on the card whose top left corner is (x, y) and whose width is `width`; `field_width` is the width
    of the field the text is centred in (the height of the card).  mode 0: card background through `remap_table`, the words
@@ -217,7 +217,6 @@ extern unsigned char g_chargen_made[], g_fade_tables[];
 #define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
 #define g_chargen_party_face (*(signed char (*)[])((char *)&g_chargen_party + 18)) /* STANDIN: view, g_chargen_party + 0x12 */
 
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 /* Draws the panels of the character sheet of the current member (g_chargen_slot) that exist after `step` screens: 1 sex
    icon, 2 race icon, 3 class icons (one per class, stacked), 4 alignment icon, 5 portrait with name, 6 stat panel. */
 void chargen_draw_sheet_panel(int step)
@@ -247,7 +246,6 @@ extern struct card_slot g_card_state[];
 extern int g_card_sprites[];
 extern unsigned char g_grey_tables[], g_fade_tables[];
 extern char g_chargen_text_buf[];
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 /* Draws the nine cards of the current screen (the sprite each card is to show next, g_card_state[].next_sprite; -1: no card)
    and the captions of the two cards at the foot of the sheet column.  On the first screen sprite 1 is a character card
    (g_card_sprites[card]); card 7 shows the name or stat sprite; a portrait id is drawn as a frame plus the face. */
@@ -279,7 +277,6 @@ void chargen_draw_cards(void)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void *res_get(int, int);
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
 #define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
@@ -411,7 +408,7 @@ void chargen_flip_cards(int lo, int hi)
 #undef IS_FACE_SPRITE
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_sprite_mirror(int, void *), eng_mem_free(void *);
+extern void gfx_sprite_mirror(int, void *), eng_mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
 extern char g_chargen_msg[];
@@ -523,8 +520,7 @@ void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, in
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), eng_mem_free(void *);
+extern void eng_mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
@@ -540,11 +536,11 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
         gfx_set_draw_page(g_draw_page);
         for (k = 0; k < 9; k++) {
             if (k == picked || g_card_next[k].sprite == -1) continue;
-            if (!g_chargen_step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, g_card_sprites[k], g_fade_tables + frame * 256);
-            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, g_card_sprite_name, g_fade_tables + frame * 256);
+            if (!g_chargen_step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (int)g_card_sprites[k], (int)(g_fade_tables + frame * 256));
+            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (int)g_card_sprite_name, (int)(g_fade_tables + frame * 256));
             else if (g_card_next[k].sprite >= g_face_res_base && g_face_res_base + FACE_COUNT > g_card_next[k].sprite) {
                 gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, 0x14, 7, g_fade_tables + frame * 256);
-                gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, res_get(g_card_next[k].sprite, 1), g_grey_tables + frame * 256);
+                gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, (int)res_get(g_card_next[k].sprite, 1), (int)(g_grey_tables + frame * 256));
             } else gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, g_card_next[k].sprite, 7, g_fade_tables + frame * 256);
         }
         cursor_flip_page(DRAW_PAGE_INT);
@@ -962,7 +958,7 @@ extern struct card_pos_entry g_card_pos[];
 extern struct card_slot g_card_state[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), eng_mem_free(void *);
+extern void eng_mem_free(void *);
 extern void *eng_mem_alloc(int), *res_get(int, int);
 /* Moves the card `card` (its sprite is shown, the empty card background is left behind) in nine equal steps from its
    place to (target_x, target_y), double buffered: the screen under the sprite is saved per page and put back. */
@@ -1152,7 +1148,6 @@ struct card_pos_hit_view { int x, y; };
 extern int g_chargen_slot, g_face_res_base; extern short g_cursor_drawn_x, g_cursor_drawn_y;
 extern unsigned char g_chargen_made[], g_grey_tables[];   
 
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 /* Portrait screen: six portraits of the member's sex per page, three pages (PORTRAITS_OFFERED); the portrait the other
    member already uses (same sex) and portrait 17 are blanked.  The portrait under the mouse cursor is shown in colour,

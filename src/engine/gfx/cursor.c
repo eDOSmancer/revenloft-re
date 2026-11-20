@@ -342,7 +342,7 @@ void gfx_page_show_back(void)
 
 /* Decrements the draw depth; when it reaches zero, puts the saved background back under the cursor on
    the cursor's page (erases the cursor). Does nothing without a mouse. */
-extern void pagestack_push(int), gfx_put_block(unsigned char *, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
+extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
 void cursor_hide(void) { if (g_cursor.on && !--g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); gfx_put_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); pagestack_pop(); } }
 /* @fragment CODE2:m29c80:8 */
 
@@ -351,7 +351,6 @@ extern unsigned char g_mouse[2];
 
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][CURSOR_SAVE_SIZE];
 
-extern void gfx_put_block(unsigned char *, int, int, int, int); 
 /* Undo one cursor_show; when the count reaches zero the saved background is put back over the cursor. */
 void cursor_hide(void)
 {
@@ -381,7 +380,7 @@ void cursor_hide_at(int cursor_x, int cursor_y)
 /* At draw depth zero, reads the pointer state into the last-drawn position, saves the background under
    the cursor and draws the cursor image on the cursor's page; always increments the depth.
    Does nothing without a mouse. */
-extern void pagestack_push(int), gfx_get_block(unsigned char *, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
+extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
 void cursor_show(void) { if (g_cursor.on) { if (!g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); cursor_get_state(&g_cursor_drawn_x, &g_cursor_drawn_y, &g_cursor_drawn_buttons); gfx_get_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); gfx_draw_image_clipped(0, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor.img); pagestack_pop(); } g_cursor_draw_depth++; } }
 /* @fragment CODE2:m29c80:9 */
 
@@ -391,7 +390,6 @@ extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 
 extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
- extern void gfx_get_block(void *, int, int, int, int);
 extern short g_cursor_shapes_enabled;
 /* step 3.12: what the pointer is over is the game's answer (src/game/ui/pointer.c) */
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };

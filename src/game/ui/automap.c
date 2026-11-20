@@ -1256,7 +1256,6 @@ struct automap_button { short x0, y0, x1, y1; };
 extern struct automap_button g_automap_buttons[];
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
 extern int g_level, g_res_base_hud;
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void gfx_page_show(int);
 
 void automap_click(int mouse_x, int mouse_y, int buttons)

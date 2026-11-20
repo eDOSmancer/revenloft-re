@@ -72,7 +72,6 @@ void missile_step(struct missile_view *missile, int hits_party)
 }
 
 #include "chars.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, void *);
 #define g_member0_flags (g->party[0].status)
  extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
 #define CASTER_BITS(member) (g->party[member].caster)

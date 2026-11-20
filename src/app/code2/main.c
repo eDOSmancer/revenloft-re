@@ -38,14 +38,14 @@ char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 void hud_msg_draw(void);
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
- extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
 #undef pf_ticks
@@ -82,7 +82,7 @@ void clock_advance_time(void);
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern int res_get(int, int);
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 void hud_draw_view_frame(void);
 /* @fragment CODE2:m2c0c0:16 */
@@ -176,7 +176,7 @@ void *memset(void *, int, unsigned);
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 extern void res_sprite_free(int);
-extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -185,7 +185,7 @@ extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, 
 /* @fragment CODE2:m2c0c0:24 */
 
 extern void res_sprite_free(int);
-extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -216,7 +216,7 @@ void script_run_timed_triggers(void)
 }
 
 extern void res_sprite_free(int);
-extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -232,7 +232,7 @@ void view_set_palette_set(int m)
 }
 
 extern void res_sprite_free(int);
-extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -538,7 +538,7 @@ void sys_check_disk_space(void)
 
 #define res_load ((void (*)(char *, int))res_load)
 void *memset(void *, int, unsigned);
-extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
+extern void sys_init(char *, int);
 extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void);
 extern void res_lock(char *, int);
 extern char *g_cfg; extern int g_res_base_hud;

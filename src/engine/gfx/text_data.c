@@ -92,7 +92,7 @@ extern void *mem_alloc(int);
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern struct sprite_image *mem_alloc(int);
+extern struct sprite_image *mem_alloc(int);
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 #undef gfx_get_block
 #include <string.h>

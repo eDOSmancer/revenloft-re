@@ -219,7 +219,7 @@ int party_wears_ring(int member, int item)
 /* inventory_draw_item_icon: Draw the inventory icon (sprite) of an item at (x, y); while detect magic is active a
    magic item (non-zero enchantment or non-zero magic field) is drawn through the magic tint palette. */
 #include "world.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int);
 extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
@@ -400,12 +400,12 @@ void inventory_draw_title_bar(char *text)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
     int max_damage; int min_damage; unsigned short weight; char unused_text[4]; unsigned char *dice; /* STANDIN: max_damage declared before min_damage - the declaration order flips the item-pointer load / sum tie under -oa */
-    gfx_put_block((int)g_desc_bar_save, 0x62, 0, 0x10, 0x140);
+    gfx_put_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
     if (g_desc_msg_active) {
         inventory_draw_title_bar(g_text_buf);
         return;
@@ -969,7 +969,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern void *eng_mem_alloc(int);
 extern int g_draw_page, g_panel_y, g_pending_story_event; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)

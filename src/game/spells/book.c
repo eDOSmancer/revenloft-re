@@ -445,7 +445,7 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
 #undef g_spellbook_rows
 #undef g_priest_spells_per_level
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
-extern void gfx_page_show(int), gfx_set_palette(void *);
+extern void gfx_page_show(int);
 extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
 void spellbook_palette_peek(int picture_res, int palette_res);
 #undef pal_load

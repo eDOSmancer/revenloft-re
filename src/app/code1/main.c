@@ -26,26 +26,22 @@ extern unsigned char g_grey_tables[1280];
 extern char *g_err_open_init;
 extern char *g_err_open_text;
 extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int g_chargen_text_fd;
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), mem_free(void *);
+extern void mem_free(void *);
 extern char *mem_alloc(int);
 extern int cursor_poll_buttons(void), pf_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 extern unsigned char g_chargen_made[], g_fade_tables[];
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern unsigned char g_grey_tables[], g_fade_tables[];
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void *res_get(int, int);
 extern unsigned char g_grey_tables[], g_fade_tables[];
 #undef gfx_draw_image
 extern void *mem_alloc(int), *res_get(int, int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), mem_free(void *);
+extern void mem_free(void *);
 extern void *res_get(int, int);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *mem_alloc(int), *res_get(int, int);
-extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
+extern void mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 #undef gfx_draw_image
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
@@ -65,14 +61,13 @@ extern unsigned char *res_get(int, int); extern void gfx_draw_image(int, int, in
 #undef gfx_draw_image_remap
 void *memset(void *, int, unsigned);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
+extern void mem_free(void *);
 extern void *mem_alloc(int), *res_get(int, int);
 #undef gfx_draw_image
 void *memset(void *, int, unsigned); extern int g_chargen_slot; 
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 extern int g_chargen_slot, g_face_res_base; extern short g_cursor_drawn_x, g_cursor_drawn_y;
 extern unsigned char g_chargen_made[], g_grey_tables[];   
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 #undef gfx_set_draw_page
 void *memset(void *, int, unsigned);
 extern unsigned pf_ticks(void); extern void text_set_pos(int, int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int);
