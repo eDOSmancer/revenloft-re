@@ -2225,8 +2225,8 @@ ordinary data again.
   cast fake, not perturbed); a reader that walks a run-time index from one object into another that is not in adjacent.txt is not
   seen by gate b - the perturbed suite is the net for those that tests reach.
 
-**Status: 3.11 (branch `refactor-s311`): UI out of rules, partly.**  11 functions split (CODE.2 10, CODE.1 1) into a
-UI wrapper and rule functions; 21 rule functions made in 7 new files with no data (one object each, behind the game
+**Status: 3.11 (branch `refactor-s311`): UI out of rules, partly.**  14 functions split (CODE.2 13, CODE.1 1) into a
+UI wrapper and rule functions; 25 rule functions made in 8 new files with no data (one object each, behind the game
 code objects in `order.txt`); prototypes in the new `include/c2rules.h` / `include/c1rules.h`.
 - *Mechanics.* A body may not leave its fragment, so the original function keeps its name and fragment and becomes the
   UI half: it asks (prompt, click, key), calls the rule with what was asked and shows the result; the rule takes its
@@ -2243,7 +2243,9 @@ code objects in `order.txt`); prototypes in the new `include/c2rules.h` / `inclu
   `story_mirror_kind` (party/mirror.c; story, mirr1; mirr2); combat resolution - `combat_damage_member` ->
   `combat_member_absorb_damage`, `combat_member_died`, `combat_party_all_down` (combat/damage.c; comb2, cdm1; cdm2);
   spell effects - `spell_strength_boost`, `spell_dexterity_boost`, `spell_party_buff`, `spell_invisibility` ->
-  `spell_*_apply` (spells/boost.c; spl2, spb1, pbf1; spb2, pbf2); CODE.1 character creation - `chargen_edit_attributes`
+  `spell_*_apply` (spells/boost.c; spl2, spb1, pbf1; spb2, pbf2); item use - `hud_clear_hand`, `hud_set_hand_cooldown`,
+  `item_potion_heal` -> `member_hand_clear`, `member_hand_cooldown`, `member_needs_healing`, `member_heal`
+  (items/hands.c; items2, hnd1; hnd2); CODE.1 character creation - `chargen_edit_attributes`
   -> `chargen_stat_line_at`, `chargen_stat_adjust` (chargen/statedit.c; chgen6, sted1; sted2).
 - *Tests and the golden chain.* For each family a new class 3 test (reference first, committed first, make mutate
   killed every mutant) links the original module with fakes for the UI callees; its cases come from a test-side
@@ -2255,28 +2257,30 @@ code objects in `order.txt`); prototypes in the new `include/c2rules.h` / `inclu
   golden -> unit golden; checked by diff for each).  Each rule was broken once and both tests DIFFed.  Test fixes on the
   way: objects that the code indexes by member (`g_portrait_dirty`, the spell panel flags) are defined by the
   generators with their full size (as one-element data stubs they run into the next stub); sted1's generator first put
-  the strength percentile into dexterity, which the stat panel uses as a table index (a layout-dependent read).
+  the strength percentile into dexterity, which the stat panel uses as a table index, and som1's drew animation numbers
+  past the table of spell animations (both layout-dependent reads, the second seen with PERTURB=1).  All the new tests
+  are ok with PERTURB=1.
 - *Not done, for phase 4 (the split would need a state machine or cannot be certified by the chain):* `rest_party`
   (its 10-minute step loop asks up to three confirmations in data-dependent order and polls Escape per step; the
   counting before the rest is observable only through the loop, so no chain golden; the uninitialised `heal_wanted`,
   B035, ties the frame); `spell_turn_undead`, `spell_ray_fan`, `spell_flame_strike`, `spell_death_spell` (a class 3
-  `combat_damage_monster` inside the rule loop); `party_attack`, `combat_monster_attack` (the same callee in the same
-  module: a chain test cannot observe the damage without it); `item_potion_heal` and the other item uses
-  (`hud_clear_hand` / `hud_set_hand_cooldown`, in-module UI functions, change the hand state); `script_step` and the
+  `combat_damage_monster` inside the rule loop); `party_attack`, `combat_monster_attack`, `combat_damage_monster` (the
+  combat resolution: the damage goes to the class 3 `combat_damage_monster` of the same module, which prints, awards
+  experience and can end the game, so the rule part cannot be observed apart from it; it needs the damage result as a
+  request first); the other item uses of `item_use_hand` (a dispatch on the item number with the rule inside each UI
+  sequence; its five-relic ending check is three lines); `script_step` and the
   dialogue opcodes (an interpreter that draws and waits inside opcodes: resumable state); `item_use_hand`, `level_enter`,
-  `story_event_dispatch`, the screens (frontend, inventory, automap, menus: UI themselves).  Further splits of CODE.2
-  are also bounded by the code size: the IMPL=c CODE.2 code object must stay below 0x40000 bytes (3.9c) until the
-  relative data gate of refactor-pre310 is in; this step grew CODE.2 by 0xf0 bytes (modular `_TEXT` 0x3d595 ->
-  0x3d685), CODE.1 by 0.
+  `story_event_dispatch`, the screens (frontend, inventory, automap, menus: UI themselves).  Until the merge of 3.9z
+  the splits were bounded by the IMPL=c code size (0x40000, 3.9c); they grew CODE.2 by 0xf0 bytes before it.
 - *Counts.* `testability.csv` (`tools/refactor/testability.py`) classifies the original functions from the phase 1
-  inventory, so it is unchanged: class 3 game functions 246 (CODE.2) / 32 (CODE.1); of these, 10 / 1 now have their rule
+  inventory, so it is unchanged: class 3 game functions 246 (CODE.2) / 32 (CODE.1); of these, 13 / 1 now have their rule
   part in class 1 / 2 functions with unit tests (the wrappers stay class 3: they draw or wait).  Original defects: B180
   (trigger sound / music ids read as 4 bytes).
-- *Gates* (at 0794c45, before the merge of the relative data gate, game data): gate b PASS in both programs (data layout
-  identical; CODE.1 0 different, 32 allowed; CODE.2 0 different, 109 allowed; allow-list +12 lines); names-check OK;
-  tests modular 192 ok, reference 176 ok (16 modular-only skipped), IMPL=c gate b PASS and 192 ok (CODE.2 code object
-  0x3fd45 bytes), `make cref` 76 / 76, `make test-slow` 4 ok, coverage gate OK (141 changed); `layers.py --check` 97
-  upward calls, as before (none engine -> game / app).
+- *Gates* (at 68b166a, after the merge of refactor 6a3a1df, game data): gate b PASS in both programs, also with
+  PERTURB=1, with IMPL=c and with IMPL=c PERTURB=1 (CODE.1 0 different, 32 allowed; CODE.2 0 different, 113 allowed;
+  allow-list 155 lines, +14); names-check OK; tests modular 196 ok, PERTURB=1 196 ok, IMPL=c 196 ok, IMPL=c PERTURB=1
+  196 ok, reference 177 ok (19 modular-only skipped); `make cref` 79 / 79; `make test-slow` 4 ok; coverage gate OK
+  (145 changed); `layers.py --check` 97 upward calls, as before (none engine -> game / app).
 
 **Status: 3.12 (branch `refactor-s312`): the engine does not call the game.**  No function of src/engine (C or
 assembler) calls a function of src/game or src/app any more, in either program; 8 functions changed (CODE.2 7, CODE.1
