@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 extern struct LSP *g_spellbook_rows[6];
 extern unsigned char g_ui_colour_map[256];
@@ -63,7 +64,7 @@ extern unsigned char g_ui_colour_map[256];
    Spells marked SPELL_NOT_KNOWN are skipped.  The spell cells of member m start at party + 0x6a + m * MEMBER_SIZE
    (the macro below indexes them as member * MEMBER_SIZE + spell_level * 10 + spell). */
 #include "chars.h"
-#define g_member0_mage_spells ((struct spell_cell *)((char *)&g_party + 106)) /* STANDIN: view of the mage spell cells at member 0 (party + 0x6a), exists only to reproduce the original code generation */
+#define g_member0_mage_spells ((struct spell_cell *)((char *)&g->party + 106)) /* STANDIN: view of the mage spell cells at member 0 (party + 0x6a), exists only to reproduce the original code generation */
 extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_mage_slots(int member, int class_level)
 {
@@ -84,7 +85,7 @@ void spellbook_fit_mage_slots(int member, int class_level)
     }
 }
 
-#define g_member0_class0 (*(signed char *)((char *)&g_party + 21)) /* STANDIN: view of the first class slot of member 0, exists only to reproduce the original code generation */
+#define g_member0_class0 (*(signed char *)((char *)&g->party + 21)) /* STANDIN: view of the first class slot of member 0, exists only to reproduce the original code generation */
 #define PARTY_CLASS0_BASE ((signed char *)&g_member0_class0)
 
 /* Priest twin of spellbook_fit_mage_slots: rebuilds the slot row for the new class level (paladin or cleric
@@ -93,7 +94,7 @@ void spellbook_fit_mage_slots(int member, int class_level)
    the memorised and left counts as the mage version does.
    NOTE (original behaviour): the loop bound is the mage spell count per level (g_mage_spells_per_level),
    not the priest one. */
-#define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation */
+#define g_member0_priest_spells ((struct spell_cell *)((char *)&g->party + 186)) /* STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation */
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_priest_slots(int member, int class_level)
 {
@@ -131,7 +132,7 @@ void spellbook_fit_priest_slots(int member, int class_level)
 
 #undef PARTY_CLASS0_BASE
 #define NB T2_NB
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 /* Resets the priest spell book of party member `member` for class level `class_level` (1-based): enables the
    cell [0][8] (presumably Turn Undead; it is refreshed daily by rest_party), and for each spell level either makes the
    spells available (cells marked SPELL_NOT_KNOWN become 0/0) when the cleric table has slots at that level, or
@@ -207,7 +208,7 @@ extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; 
 int abs(int);
 #pragma intrinsic(abs)
 #define NB T8_NB
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #pragma pack(1)
 #pragma pack()
 #undef PARTY_MEMBERS
@@ -219,7 +220,7 @@ int abs(int);
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
@@ -520,13 +521,13 @@ void spellbook_slots_for_level(int mode, int member, int table_row, unsigned cha
     memset(g_spell_slots, 0, 8);
     memmove(g_spell_slots, slot_table + table_row * 8, 8);
     if (mode == 0) {
-        if (g_party[member].cls[0] != CLASS_PALADIN) {
+        if (g->party[member].cls[0] != CLASS_PALADIN) {
             for (k = 0; k < 8; k++) {
-                if (g_cleric_slots[table_row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[member].ability[ABIL_WIS][AB_CUR] * 8 + k];
+                if (g_cleric_slots[table_row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g->party[member].ability[ABIL_WIS][AB_CUR] * 8 + k];
             }
         }
-    } else if (g_mage_max_level_by_int[g_party[member].ability[ABIL_INT][AB_CUR]] != 0) {
-        for (k = g_mage_max_level_by_int[g_party[member].ability[ABIL_INT][AB_CUR]]; k < 8; k++) g_spell_slots[k] = 0;
+    } else if (g_mage_max_level_by_int[g->party[member].ability[ABIL_INT][AB_CUR]] != 0) {
+        for (k = g_mage_max_level_by_int[g->party[member].ability[ABIL_INT][AB_CUR]]; k < 8; k++) g_spell_slots[k] = 0;
     }
 }
 

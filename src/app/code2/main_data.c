@@ -2,19 +2,8 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 #include "records.h"
-int g_quest_flags[8];
-/* the party records, 4 x MEMBER_SIZE bytes at 0x718e0, are one object (include/chars.h, docs/BSS.md) */
-struct party_member g_party[4];   /* the four character records (include/records.h, include/chars.h) */
-unsigned short g_level_map[128 * 128];   /* the map: one cell word per square */
-char g_sintab_table_dl[640];
-char g_sintab_table_hm[640];
-char *g_tile_data_ptr[256];
-struct placed_object g_floor_items[300];
-struct view_column g_view_columns[256];
-int g_view_scale_table[256];
-struct monster g_monsters[100];
-char g_msg_text[2048];
 /* BSS end */
+#include "c2state.h"
 /* @modular CODE2 */
 #include "codes.h"
 #include "c2clock.h"
@@ -41,17 +30,14 @@ char g_msg_text[2048];
 #include "c2world.h"
 extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #include <stdlib.h>
-extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
-extern int g_quest_flags[8];
-#define g_quest_flags ((unsigned *)g_quest_flags)
+#define g_quest_flags ((unsigned *)g->quest_flags)
 #undef g_quest_flags
-extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; extern char g_msg_text[2048];
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
+extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
@@ -61,15 +47,13 @@ extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern v
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 #include "records.h"
-extern int g_quest_flags[8];
-extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 #include "chars.h"
   extern unsigned char g_portrait_dirty[];
 extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
- extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
 #include "world.h"
@@ -87,7 +71,6 @@ struct REPL { unsigned short from, to; };
 extern struct REPL g_wall_tex_swap[10];
 extern unsigned g_time_of_day; extern unsigned g_level;
 #include "world.h"
-extern int g_view_scale_table[256];
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
 #include "chars.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
@@ -107,7 +90,7 @@ extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char g_msg_text[2048], *g_msg_game_paused; extern short g_pause_requested;
+extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
 #define g_text_buf ((char *)g_text_buf)
 #define sys_wait_ticks ((int (*)(unsigned, int))sys_wait_ticks)
 int abs(int);
@@ -118,14 +101,13 @@ extern void gfx_page_show(int);
 extern short g_pause_requested;
 extern short g_move_vel[], g_move_accel[], g_move_decel[];
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing; extern unsigned g_pending_story_event;
-extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; extern char g_msg_text[2048];
+extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; 
 #undef g_text_buf
 #undef sys_wait_ticks
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int g_quest_flags[8];
 #include "world.h"
 struct party_pos_view { unsigned short frac; short cell; };
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
@@ -133,7 +115,6 @@ struct party_pos_view { unsigned short frac; short cell; };
 extern int g_party_facing; extern unsigned g_pending_story_event;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int g_quest_flags[8];
 extern int g_party_facing; extern unsigned g_pending_story_event;
 /* @fragment CODE2:m2c0c0:25 */
 

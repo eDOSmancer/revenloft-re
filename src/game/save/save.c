@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 extern void clock_ticks_set(int);     /* the engine clock: src/engine/core/engclock.c */
 extern char g_fcb_wildcard[48];
@@ -38,7 +39,7 @@ extern char g_save_name_edit[80];
 #include "chars.h"
 extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #pragma pack(1)
 #pragma pack()
  extern unsigned char g_cleric_slots[]; extern int g_priest_spells_per_level[8];
@@ -49,14 +50,12 @@ extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), g
 extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 extern int g_party_x, g_party_y;
-extern unsigned short g_level_map;
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
-extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;  extern unsigned short g_level_map; 
-extern unsigned short g_level_map;
+extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;   
 extern int g_party_x, g_party_y;
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #pragma pack(1)
 #pragma pack()
 #undef PARTY_MEMBERS
@@ -65,7 +64,7 @@ extern int g_party_x, g_party_y;
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern int pf_key_get(void);
@@ -150,7 +149,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
    copied into the image (save_write; save_read first, so that what a short read leaves is the game's present value,
    as when the original read into the objects themselves) and back (save_read, block by block). */
 #include "save_fmt.h"
-extern char g_quest_flags[], g_missiles[], g_npc_member_templates[];
+extern char g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day, g_spellpanel_member;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item;
 extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[];
@@ -159,12 +158,12 @@ static void save_image_collect(struct save_image *img)
 {
     int t, i, n;
     memcpy(img->name, g_save_path, SAVE_NAME_BYTES);
-    memcpy(img->quest_flags, g_quest_flags, SAVE_QUEST_BYTES);
+    memcpy(img->quest_flags, (*(char (*)[])&g->quest_flags), SAVE_QUEST_BYTES);
     img->level = g_level; img->party_x = g_party_x; img->party_y = g_party_y; img->facing = g_party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
     img->time_of_day = g_time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
-    memcpy(img->party, &g_party, sizeof img->party);
+    memcpy(img->party, &g->party, sizeof img->party);
     img->missile_count = g_missile_count;
     memcpy(img->missiles, g_missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
     img->spellpanel_member[0] = (&g_spellpanel_member)[0]; img->spellpanel_member[1] = (&g_spellpanel_member)[1];    /* NOTE: the member of the second panel is the object after the first one */
@@ -196,7 +195,7 @@ static void save_image_collect(struct save_image *img)
 #pragma pack(1)
 /* local G: struct container_type */
 #pragma pack()
-extern char g_dir_work[], g_quest_flags[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
+extern char g_dir_work[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned clock_ticks(void);
@@ -254,9 +253,9 @@ void save_update_fixture_flag(void)
    the open container through the allocated block, as the original did.
    Returns 1 when the file cannot be opened, else 0. */
 #include "records.h"
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
-extern char g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
+extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
 extern short g_detect_magic_count;
@@ -275,7 +274,7 @@ int save_read(void)
     if (file == -1) return 1;
     save_image_collect(img);
     save_fmt_read(file, img, SAVE_NAME, SAVE_DETECT_UNDEAD);
-    memcpy(g_quest_flags, img->quest_flags, SAVE_QUEST_BYTES);
+    memcpy((*(char (*)[])&g->quest_flags), img->quest_flags, SAVE_QUEST_BYTES);
     g_party_x = img->party_x;
     g_party_y = img->party_y;
     view_set_facing(img->facing);

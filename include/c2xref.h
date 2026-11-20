@@ -84,10 +84,7 @@ extern unsigned long s_clip_plane_count;
 extern void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *vrow, int *cx, int *cy);
 extern void pf_video_set_plane_mask(int mask);
 extern unsigned char g_level_header[];
-extern int g_view_columns[];                       /* 256 records of 7 dwords */
 extern int g_sintab_tile_count;
-extern int g_view_scale_table[];
-extern unsigned char *g_tile_data_ptr[];
 extern void view_fill_floor(int colour);
 extern void view_fill_ceiling(int colour);
 extern void view_draw_decal_quad(int *corners);
@@ -97,7 +94,6 @@ extern unsigned char *g_quad_texture, *g_view_side_image;
 extern long *g_sintab_block_a;
 extern int g_quad_clip_row_min, g_quad_clip_row_max, g_view_subcell_row, g_view_subcell_col;
 extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
-extern short g_sintab_table_hm[], g_sintab_table_dl[];   /* 128 entries each */
 extern unsigned char g_view_row_shade[];           /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
 extern long s_quad_col, s_quad_left_vertex, s_quad_right_vertex, s_quad_clip_col_min, s_quad_clip_col_max;
 extern long s_quad_vertices[];                     /* 4 x (row, column) */
@@ -114,7 +110,6 @@ extern void view_cast(void);
 extern void view_draw_walls(void);
 extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut, int depth);
 extern unsigned char g_doors_moving[];
-extern unsigned short g_level_map[];
 extern unsigned char g_pad_0005bf34[];
 extern int g_party_x, g_party_y;
 extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_b, g_ray_step_c, g_ray_max_depth, g_ray_column_base;

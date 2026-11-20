@@ -1,15 +1,16 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* Damage to a party member (docs/REFACTOR.md 6.4 step 3.11): the rules of combat_damage_member (combat.c), which keeps
    the game clock read, dispel magic on death, the Irmgarde lookup and the game over sequence.  Made in phase 3: no
    original, no row in the symbol database. */
 #include "c2rules.h"
 #define MEMBER_SIZE      0x248
 #define MEMBER_DOWN_MASK 0xd040     /* gone, dead, paralysed or state 0x40 */
-#define REC(m) ((char *)&g_party + (m) * MEMBER_SIZE)
+#define REC(m) ((char *)&g->party + (m) * MEMBER_SIZE)
 #define I32(m, off) (*(int *)(REC(m) + (off)))
 #define I16(m, off) (*(short *)(REC(m) + (off)))
 #define U16(m, off) (*(unsigned short *)(REC(m) + (off)))
-extern char g_party; extern unsigned char g_portrait_dirty[], g_spellpanel_open; extern int g_spellpanel_member[], g_pending_story_event;
+ extern unsigned char g_portrait_dirty[], g_spellpanel_open; extern int g_spellpanel_member[], g_pending_story_event;
 extern int quest_flag_test(int);
 
 /* Member `member` takes `dmg` points at game clock `now`: records the damage and the tick until which the member shows

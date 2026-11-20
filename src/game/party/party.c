@@ -1,9 +1,7 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
-extern int g_quest_flags[8];
-extern struct party_member g_party[4];
-extern char g_msg_text[2048];
 #include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -27,19 +25,16 @@ extern char g_msg_text[2048];
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #include <stdlib.h>
-extern int g_quest_flags[8];
-extern int g_quest_flags[8];
-#define g_quest_flags ((unsigned *)g_quest_flags)
+#define g_quest_flags ((unsigned *)g->quest_flags)
 #undef g_quest_flags
-extern int g_quest_flags[8];
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_ticks(void);
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; extern char g_msg_text[2048];
+extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
@@ -49,7 +44,7 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 int rng_next(void);
 int rng_next(void);
 #include "chars.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
@@ -77,7 +72,7 @@ int party_random_able_member(void)
 
 #undef CH10
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g->party)
 
 /* Returns the first able member meeting story condition n (alignment, high or low ability, race, sex, class,
    guest), or -1. */
@@ -130,10 +125,8 @@ int party_find_by_condition(int condition)
 }
 /* @modular CODE2 */
 #undef M000718e0_iO
-extern int g_quest_flags[8];
-extern int g_quest_flags[8];
-#define FLAG(n) ((g_quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
-#define SETF(n) (g_quest_flags[(n) / 32] |= 1 << (n) % 32)
+#define FLAG(n) ((g->quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
+#define SETF(n) (g->quest_flags[(n) / 32] |= 1 << (n) % 32)
 #define RND(n) ((unsigned)(rng_next() * (n)) >> 15)
 /* @fragment CODE2:m2c0c0:10 */
 
@@ -142,8 +135,8 @@ extern int g_quest_flags[8];
 #undef RND
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
-#define g_member0_runtime (*(unsigned *)((char *)&g_party + 267)) /* STANDIN: view, g_party + 0x10b */
-#define g_member0_ready_time (*(unsigned *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
+#define g_member0_runtime (*(unsigned *)((char *)&g->party + 267)) /* STANDIN: view, g_party + 0x10b */
+#define g_member0_ready_time (*(unsigned *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
   extern unsigned char g_portrait_dirty[];
 /* Clears hand lock timers (+0x10b) and ready timers (+0x19e) that have expired and marks the portrait for
    redraw. */
@@ -169,10 +162,10 @@ extern int clock_ticks(void);
 
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&g_party)
+#define M000718e0_iO ((struct CHR *)&g->party)
 #define clock_ticks ((int (*)(void))clock_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 
 /* Applies poison (1 damage) and disease (3 damage) to living members and posts "<name> FEELS THE EFFECT OF
    POISON/DISEASE."; slow-poison members only every fourth tick. */
@@ -187,7 +180,7 @@ void party_poison_disease_tick(int tick)
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_poison);
             g_msg_expire_tick = clock_ticks() + 0x5a;
-            strcpy(g_msg_text, g_text_buf);
+            strcpy(g->msg_text, g_text_buf);
             g_msg_pending = 1;
         }
         if (M000718e0_iO[i].st & 0x400) {
@@ -195,7 +188,7 @@ void party_poison_disease_tick(int tick)
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_disease);
             g_msg_expire_tick = clock_ticks() + 0x5a;
-            strcpy(g_msg_text, g_text_buf);
+            strcpy(g->msg_text, g_text_buf);
             g_msg_pending = 1;
         }
     }
@@ -211,7 +204,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 #undef M000718e0_iO

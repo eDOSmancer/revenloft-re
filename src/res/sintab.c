@@ -1,4 +1,5 @@
 /* @fragment CODE2:m13810:1 */
+#include "c2state.h"
 #include "farproc.h"
 #include "c2pf.h"
 #include "c2res.h"
@@ -29,9 +30,8 @@ int sintab_pool_alloc(int size) { static int used = 0; int addr = g_sintab_pool 
    the per-tile pointer table starts at g_tile_data_ptr + 4; after a tile is read its pointer is
    advanced by 0x204 bytes (the meaning of that offset is not established). */
 extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_read(void *, unsigned, int), pf_file_close(int);
-extern int g_tile_data_ptr;
-#define g_scaler_code_1 (*(int *)((char *)&g_tile_data_ptr + 4)) /* STANDIN: view of the second word of the tile pointer table, exists only to reproduce the original code generation */
-extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b, *g_shade_table; extern char g_sintab_table_dl[], g_sintab_table_hm[], g_sintab_table_400[]; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size, g_view_scale_table, g_tile_data_ptr;
+#define g_scaler_code_1 (*(int *)((char *)&g->tile_data_ptr + 4)) /* STANDIN: view of the second word of the tile pointer table, exists only to reproduce the original code generation */
+extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b, *g_shade_table; extern char g_sintab_table_400[]; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size;
 void sintab_load(void)
 {
     int file, tile, off, size; char *data;
@@ -41,8 +41,8 @@ void sintab_load(void)
     g_sintab_block_a_part = g_sintab_block_a + 0x168;
     g_sintab_block_b = mem_alloc(0xe10);
     pf_file_read(g_sintab_block_b, 0xe10, file);
-    pf_file_read(g_sintab_table_dl, 0x100, file);
-    pf_file_read(g_sintab_table_hm, 0x100, file);
+    pf_file_read(g->sintab_table_dl, 0x100, file);
+    pf_file_read(g->sintab_table_hm, 0x100, file);
     pf_file_read(&g_sintab_param1, 4, file);
     pf_file_read(&g_sintab_param2, 4, file);
     pf_file_read(&g_sintab_param3, 4, file);
@@ -59,7 +59,7 @@ void sintab_load(void)
     pf_file_read(g_shade_table, (g_sintab_shade_max + 1) * 2, file);
     pf_file_read(&g_sintab_pool_size, 4, file);
     g_sintab_pool = mem_alloc(g_sintab_pool_size);
-    g_view_scale_table = 0;
+    (*(int *)&g->view_scale_table) = 0;
     tile = 0;
     if (g_sintab_tile_count > 0) {
         off = 4;
@@ -67,17 +67,17 @@ void sintab_load(void)
             size = 0;
             pf_file_read(&size, 2, file);
             data = (char *)sintab_pool_alloc(size);
-            *(char **)((char *)&g_tile_data_ptr + off) = data;
-            *(int *)((char *)&g_view_scale_table + off) = off;
+            *(char **)((char *)&g->tile_data_ptr + off) = data;
+            *(int *)((char *)&g->view_scale_table + off) = off;
             tile++;
             pf_file_read(data, size, file);
-            data = *(char **)((char *)&g_tile_data_ptr + off);
+            data = *(char **)((char *)&g->tile_data_ptr + off);
             off += 4;
             data += 0x204;
-            *(char **)((char *)&g_tile_data_ptr + off - 4) = data;
+            *(char **)((char *)&g->tile_data_ptr + off - 4) = data;
         } while (tile < g_sintab_tile_count);
     }
-    g_tile_data_ptr = g_scaler_code_1;
+    (*(int *)&g->tile_data_ptr) = g_scaler_code_1;
     pf_file_close(file);
 }
 

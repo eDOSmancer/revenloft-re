@@ -23,11 +23,11 @@ short g_view_sprite_base[4];
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
-extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; extern struct CELL g_level_map[];
+extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; 
 extern short g_view_sprite_base[4];
 extern unsigned char g_ui_screen; extern unsigned short g_view_draw_count[];
 #include "records.h"
-extern struct view_column g_view_columns[256]; extern short g_cell_ring1[16], g_cell_ring2[16];
+ extern short g_cell_ring1[16], g_cell_ring2[16];
 extern short g_view_group_dir[10], g_view_group_fixture[10], g_view_sprite_base[4]; extern int g_sintab_param3, g_party_facing;
 #pragma pack(1)
 struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };

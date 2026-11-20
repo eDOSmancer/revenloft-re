@@ -1,8 +1,7 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
-extern struct party_member g_party[4];
-extern char g_msg_text[2048];
 #include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -26,32 +25,32 @@ extern char g_msg_text[2048];
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #include <stdlib.h>
 /* @fragment CODE2:m2c0c0:4 */
 
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int clock_ticks(void);
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 /* Posts a one-line message: copies it to the message buffer, sets its expiry 90 ticks ahead and marks it
    pending. */
 void hud_msg_post(const char *text)
 {
     g_msg_expire_tick = clock_ticks() + 0x5a;
-    strcpy(g_msg_text, text);
+    strcpy(g->msg_text, text);
     g_msg_pending = 1;
 }
 
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; extern char g_msg_text[2048];
+extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 /* Draws the pending message into the message strip below the view and copies it to the other page. */
 void hud_msg_draw(void)
 {
     if (g_msg_pending) {
         gfx_set_draw_page(g_draw_page);
         gfx_draw_image(0, 0x106, 0x20, g_msgline_saved_rect);
-        text_draw_at(0x107, 0x22, g_msg_text, 1);
+        text_draw_at(0x107, 0x22, g->msg_text, 1);
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
         g_msg_pending = 0;
     }
@@ -126,7 +125,7 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 
 extern void res_string_get(unsigned char *buf, int n);
 #include "chars.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
@@ -177,7 +176,7 @@ int rng_next(void);
 #define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * MEMBER_SIZE))
 #undef CH10
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g->party)
 #undef M000718e0_iO
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
@@ -196,10 +195,10 @@ void hud_expire_spell_panels(void)
 /* @modular CODE2 */
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&g_party)
+#define M000718e0_iO ((struct CHR *)&g->party)
 #define pf_ticks ((int (*)(void))pf_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #undef M000718e0_iO
 #undef pf_ticks
@@ -226,7 +225,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 /* @fragment CODE2:m2c0c0:17 */
 
 #include "world.h"
-#define M000718e0_iO ((char *)&g_party)
+#define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
@@ -290,7 +289,7 @@ int party_status_icon(int i);
 
 #undef CH10
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define M000718e0_iO ((unsigned char *)&g_party)
+#define M000718e0_iO ((unsigned char *)&g->party)
 #define res_get ((int *(*)(int, int))res_get)
 extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 

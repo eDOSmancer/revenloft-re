@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
 extern short g_view_group_fixture[10];
@@ -32,14 +33,14 @@ extern short g_view_sprite_base[4];
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
-extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; extern struct CELL g_level_map[];
+extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; 
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 extern void view_project_point(int, int, void *, unsigned short *), view_sprite_screen_box(void *, int);
 int rng_next(void);
 extern short g_view_sprite_base[4];
 #define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base) */
 
-extern struct monster g_monsters[];  extern int g_party_x, g_party_y;
+  extern int g_party_x, g_party_y;
 
 /* True for the fixture types that react to a click in the 3D view (a short list of type numbers: 0x52, 0x6e, 0x71, 0x91). */
 int fixture_type_is_clickable(int type)
@@ -99,13 +100,13 @@ int view_target_at_cursor(int x, int y)
     entry = (struct DE2 *)((char *)g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES);
     for (i = 0; i < g_view_draw_count[g_draw_page ^ 1]; i++) {
         if (entry[i].kind == 0) {
-            if (mon_type_is_hostile(g_monsters[entry[i].idx].type)) {
+            if (mon_type_is_hostile(g->monsters[entry[i].idx].type)) {
                 if ((int)(entry[i].dist - DIST_DRAWN) >> 3 < 0x39) continue;
             }
         }
         if ((entry[i].box_x0 <= x && entry[i].box_x1 >= x) && (entry[i].box_y0 <= y && entry[i].box_y1 >= y)) {
             if (entry[i].kind == 0) {
-                type = g_monsters[entry[i].idx].type;
+                type = g->monsters[entry[i].idx].type;
                 if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) return 2;
                 if (mon_type_is_hostile(type)) return 1;
             } else if (entry[i].kind == 1) {
@@ -118,7 +119,7 @@ int view_target_at_cursor(int x, int y)
 }
 
 #include "records.h"
-extern struct view_column g_view_columns[256]; extern short g_cell_ring1[16], g_cell_ring2[16];
+ extern short g_cell_ring1[16], g_cell_ring2[16];
 /* Adds the light of a source of strength strength (1..3) on map cell source_cell to the shade of the screen columns whose
    wall cell is that cell (full strength) or in the ring of 8 touching cells (strength - 1; strength 3 also lights
    the second ring of 16 cells by 1).  Runs over all 256 column records. */
@@ -127,9 +128,9 @@ void view_add_light_source(int strength, int source_cell)
     int last_cell, j, i, shade;
     last_cell = -1;
     for (i = 0; i < 0x100; i++) {
-        if (last_cell != g_view_columns[i].cell) {
-            last_cell = g_view_columns[i].cell;
-            shade = g_view_columns[i].shade;
+        if (last_cell != g->view_columns[i].cell) {
+            last_cell = g->view_columns[i].cell;
+            shade = g->view_columns[i].shade;
             if (last_cell == source_cell) shade += strength;
             else {
                 if (strength > 1) {
@@ -144,7 +145,7 @@ void view_add_light_source(int strength, int source_cell)
                 }
             }
         }
-        g_view_columns[i].shade = shade;
+        g->view_columns[i].shade = shade;
     }
 }
 
@@ -163,10 +164,10 @@ int mon_nearest_hostile_dist(void)
         int i, nearest, dist;
         nearest = 0xf;
         for (i = 0; i < g_level_header.n_monsters; i++) {
-            if (g_monsters[i].absent) continue;
-            if (g_monsters[i].type == 8) continue;
-            if (mon_type_is_hostile(g_monsters[i].type)) {
-                dist = math_abs(g_monsters[i].col - g_party_x) > math_abs(g_monsters[i].row - g_party_y) ? math_abs(g_monsters[i].col - g_party_x) : math_abs(g_monsters[i].row - g_party_y);
+            if (g->monsters[i].absent) continue;
+            if (g->monsters[i].type == 8) continue;
+            if (mon_type_is_hostile(g->monsters[i].type)) {
+                dist = math_abs(g->monsters[i].col - g_party_x) > math_abs(g->monsters[i].row - g_party_y) ? math_abs(g->monsters[i].col - g_party_x) : math_abs(g->monsters[i].row - g_party_y);
                 dist += 0x8000;
                 dist >>= 16;
                 if (dist < nearest) nearest = dist;
@@ -259,11 +260,11 @@ int view_collect_monsters(int count)
     int unused_zero, i; unsigned char *frames; struct DE *entry; struct OC *monster; struct TY *mtype;
     unused_zero = 0;
     for (i = 0; i < g_level_header.n_monsters; i++) {
-        if (((struct OC *)g_monsters)[i].absent) continue;
+        if (((struct OC *)g->monsters)[i].absent) continue;
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
-        monster = (struct OC *)g_monsters + i;
+        monster = (struct OC *)g->monsters + i;
         mtype = g_monster_types + monster->type;
-        if (g_level_map[monster->cell].seen) {
+        if ((*(struct CELL (*)[])&g->level_map)[monster->cell].seen) {
             if (monster->absent) continue;
             entry->image = mtype->image_base;
             if (monster->type == 8) {
@@ -338,7 +339,7 @@ int view_collect_fixtures(int count)
     for (i = 0; i < g_level_header.n_fixtures; i++) {
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         fixture = g_fixtures + i;
-        if (g_level_map[fixture->cell].seen) {
+        if ((*(struct CELL (*)[])&g->level_map)[fixture->cell].seen) {
             entry->image = g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 4] * fixture->frame;
             entry->image += *(unsigned short *)(g_fixture_types + fixture->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
@@ -368,7 +369,6 @@ int view_collect_fixtures(int count)
 
 struct DEI { short column; unsigned short dist; short image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 struct MOI { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, item; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
-extern struct MOI g_floor_items[];
  
 /* Adds the visible items lying on the floor to the draw list from entry count on; returns the new count (capped at 400).
    Image number from the item type (image base at +0x28, direction frames at +0x2a, light at +0x2b). */
@@ -377,8 +377,8 @@ int view_collect_floor_items(int count)
     int i; struct DEI *entry; struct MOI *floor_item;
     for (i = 0; i < g_level_header.n_floor_items; i++) {
         entry = (struct DEI *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
-        floor_item = g_floor_items + i;
-        if (g_level_map[floor_item->cell].seen) {
+        floor_item = (*(struct MOI (*)[])&g->floor_items) + i;
+        if ((*(struct CELL (*)[])&g->level_map)[floor_item->cell].seen) {
             entry->image = ((unsigned char *)g_item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2a] * floor_item->frame;
             entry->image += *(short *)(((unsigned char *)g_item_types) + floor_item->item * ITEM_TYPE_SIZE + 0x28);
             entry->unk_0c = 0;
@@ -415,7 +415,7 @@ int view_collect_missiles(int count)
     for (i = 0; i < g_missile_count; i++) {
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         missile = g_missiles + i;
-        if (g_level_map[missile->cell].seen) {
+        if ((*(struct CELL (*)[])&g->level_map)[missile->cell].seen) {
             entry->image = g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4] * missile->frame;
             entry->image += *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
@@ -452,7 +452,7 @@ struct DE5 { unsigned short column, dist, image, idx, kind, order, unk_0c, box_x
 struct O5 { int row, col; unsigned char f80 : 3, glow : 1, f84 : 4; unsigned char unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct IT5 { unsigned char f0; unsigned char b0 : 1, big : 1, b2 : 6; unsigned char rest[0x14]; };
 struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigned char rest[0x13]; };
-#define g_floor_item0_state ((struct IT5 *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
+#define g_floor_item0_state ((struct IT5 *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
  extern char *g_res_base_hud; extern short g_detect_undead_count, g_detect_enemies_count;
 extern void *memset(void *, int, unsigned);
 extern void gfx_get_clip(int *), gfx_draw_res_clip(int, int, int, int, int);
@@ -494,7 +494,7 @@ void view_draw_sprites(void)
                 entry = (struct DE5 *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + j;
             }
             entry = (struct DE5 *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + best_index;
-            if (entry->kind == 0 && g_monsters[entry->idx].type == 8) {
+            if (entry->kind == 0 && g->monsters[entry->idx].type == 8) {
                 view_draw_scaled_sprite(entry->column, entry->image + 0x12, (entry->dist * 0x78 + 0x6c) / 0xd8, entry->unk_0c, 0x58, entry->dist);
                 view_draw_scaled_sprite(entry->column, entry->image, (entry->dist * 0x78 + 0x6c) / 0xd8, entry->unk_0c, 0, entry->dist);
             } else {
@@ -507,9 +507,9 @@ void view_draw_sprites(void)
                 } else view_draw_scaled_sprite(entry->column, entry->image, entry->dist, entry->unk_0c, 0, entry->dist);
             }
             if (entry->kind == 0) {
-                if (((struct O5 *)g_monsters)[entry->idx].glow) view_draw_scaled_sprite(entry->column, g_view_missile_base + 0x41, entry->dist, entry->unk_0c, 0, entry->dist);
+                if (((struct O5 *)g->monsters)[entry->idx].glow) view_draw_scaled_sprite(entry->column, g_view_missile_base + 0x41, entry->dist, entry->unk_0c, 0, entry->dist);
             }
-            if (g_detect_undead_count || g_detect_enemies_count) if (entry->kind == 0) if (g_monsters[entry->idx].type < MON_TYPE_HOSTILE_BELOW) if (g_detect_enemies_count || !((struct TY5 *)g_monster_types)[g_monsters[entry->idx].type].nolabel)
+            if (g_detect_undead_count || g_detect_enemies_count) if (entry->kind == 0) if (g->monsters[entry->idx].type < MON_TYPE_HOSTILE_BELOW) if (g_detect_enemies_count || !((struct TY5 *)g_monster_types)[g->monsters[entry->idx].type].nolabel)
                 gfx_draw_res_clip(0, view_label_row(entry->dist), entry->column + 0x18, (int)(g_res_base_hud + 0x48), 0);
             entry->order = rank;
             entry->dist += DIST_DRAWN;

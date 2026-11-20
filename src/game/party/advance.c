@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "c2combat.h"
 #include "c2eng.h"
@@ -28,9 +29,9 @@ extern unsigned char g_portrait_dirty[];
 #include "dice.h"
 #include "world.h"
 int rng_next(void);
-#define g_member0_flags (g_party[0].status)
-#define PARTY_BYTES ((char *)&g_party)
-#define g_member0_hp (*(short *)((char *)&g_party + 28)) /* STANDIN: view, g_party + 0x1c */
+#define g_member0_flags (g->party[0].status)
+#define PARTY_BYTES ((char *)&g->party)
+#define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_pending_story_event, g_spellpanel_member[];   extern unsigned char g_spellpanel_open; extern char g_irmgarde[];
 #undef PARTY_BYTES
 #include "chars.h"
@@ -42,7 +43,7 @@ extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_p
 #define CLASS_BASE ((signed char *)&g_member0_class0)
 #define LEVEL_BASE ((short *)&g_member0_level)
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
-#define g_member0_con ((unsigned char *)((char *)&g_party + 55)) /* STANDIN: view, g_party + 0x37 */
+#define g_member0_con ((unsigned char *)((char *)&g->party + 55)) /* STANDIN: view, g_party + 0x37 */
 
 /* Largest hit point total member `member` can have: for every class slot (up to 3) the sum over its levels of the class hit die
    plus the constitution bonus (a fixed gain once past the highest die level: +3 for fighters, paladins and rangers after 9,
@@ -80,7 +81,7 @@ int advance_max_hp(int member)
 
 #pragma aux dice_roll modify [ebx ecx edx];
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
-#define g_member0_maxhp ((short *)((char *)&g_party + 30)) /* STANDIN: view, g_party + 0x1e */
+#define g_member0_maxhp ((short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
 
 /* Level drain, hit point part: member `member` loses the hit points of the level `old_level` it just lost in class `class_code`
    (a roll of the class hit die plus the constitution bonus, or the fixed gain at high levels; at least 1). The maximum hit
@@ -108,7 +109,7 @@ void advance_drain_level_hp(int member, int class_code, int old_level)
 #undef HP_BASE
 
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define PARTY_BYTES ((char *)&g_party)
+#define PARTY_BYTES ((char *)&g->party)
 #define STATUS_BASE ((char *)&g_member0_flags)
 #define HP_BASE ((char *)&g_member0_hp)
 #define LEVEL_BASE ((char *)&g_member0_level)
@@ -119,7 +120,7 @@ struct status_hi { unsigned char possessed_held : 2, ailments : 3, state_2000 : 
 extern struct status_hi g_party0_state_hi[];
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
 extern char g_text_buf[];
-#define g_member0_xp ((int *)((char *)&g_party + 38)) /* STANDIN: view, g_party + 0x26 */
+#define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
 extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
 extern unsigned char g_portrait_dirty[];
@@ -220,8 +221,8 @@ int advance_thac0(int member)
 #define HP_BASE ((short *)&g_member0_hp)
 
 #pragma aux dice_roll modify [ebx ecx edx];
-#define g_member0_class1 ((signed char *)((char *)&g_party + 22)) /* STANDIN: view, g_party + 0x16 */
-#define g_member0_class2 ((signed char *)((char *)&g_party + 23)) /* STANDIN: view, g_party + 0x17 */
+#define g_member0_class1 ((signed char *)((char *)&g->party + 22)) /* STANDIN: view, g_party + 0x16 */
+#define g_member0_class2 ((signed char *)((char *)&g->party + 23)) /* STANDIN: view, g_party + 0x17 */
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
 
 /* Hit points for a level gained by member `member` in class slot `class_slot` (new level `new_level`): rolls the class hit die (at

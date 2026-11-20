@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
 extern int g_party_cell_saved;
@@ -39,7 +40,7 @@ extern int g_party_prev_row;
 /* facing angles are in degrees */
 #include "keys.h"
 #include "world.h"
-extern struct monster g_monsters[];  extern unsigned char *g_monster_types;
+  extern unsigned char *g_monster_types;
 /* True if the point (row, col) lies within reach of a living monster (not monster skip; -1 skips none): inside the
    square of side 2 * (the type's radius + 1000) around the monster, positions in 16.16. */
 int move_hits_monster(unsigned row, unsigned col, int skip)
@@ -48,12 +49,12 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
         int i; int reach; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
         for (i = 0; i < g_level_header.n_monsters; i++) {
             if (i == skip) continue;
-            if (g_monsters[i].absent) continue;
-            col_hi = g_monsters[i].col;
+            if (g->monsters[i].absent) continue;
+            col_hi = g->monsters[i].col;
             col_lo = col_hi;
-            row_hi = g_monsters[i].row;
+            row_hi = g->monsters[i].row;
             row_lo = row_hi;
-            reach = *(unsigned short *)(g_monster_types + g_monsters[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS) + 1000;
+            reach = *(unsigned short *)(g_monster_types + g->monsters[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS) + 1000;
             col_lo -= reach;
             col_hi += reach;
             row_lo -= reach;
@@ -65,7 +66,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
 }
 
 #define O T1_O
-#define monster_table ((struct monster *)g_monsters)
+#define monster_table ((struct monster *)g->monsters)
 
 /* True if the point (row, col) lies inside the square of side 2 * radius around a living hostile monster (not monster
    skip; -1 skips none). */
@@ -131,8 +132,7 @@ int move_cell_has_exit_gate(int col, int row)
 
 extern int party_find_npc(char *);
 
-extern char g_party[];
-#define g_member0_flags ((unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 extern int g_party_facing, g_pending_story_event;  extern unsigned char g_portrait_dirty[];
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
@@ -197,7 +197,7 @@ struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short c
 
 extern unsigned char *g_fixture_types; extern int g_level;
 #define fixture_table ((struct SO *)g_fixtures)
-#define monster_table ((struct O *)g_monsters)
+#define monster_table ((struct O *)g->monsters)
 #define g_monster_types (*(struct MT **)&g_monster_types)
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
@@ -371,7 +371,7 @@ int story_mirror_touch(int slot)
 #undef party_row_fx
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
-extern char g_party[]; extern unsigned char g_portrait_dirty[];
+ extern unsigned char g_portrait_dirty[];
 /* Vladislav leaves the party for good (when he is in it): he says his farewell line (string 0x2fb), drops his pack,
    his record is cleared and marked gone, quest flag 0xc cleared; then checks whether anyone is left standing. */
 void story_vladislav_leaves(void)
@@ -381,11 +381,11 @@ void story_vladislav_leaves(void)
     if (slot != -1) {
         hud_party_say(slot, 0x2fb);
         party_drop_pack(slot);
-        memset(g_party + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
+        memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
         npc_store_template(slot);
         quest_flag_clear(0xc);
-        memset(g_party + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
-        *(unsigned short *)(g_party + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
+        memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
+        *(unsigned short *)((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
         g_portrait_dirty[slot] = 1;
     }
     party_check_all_down();
@@ -393,7 +393,7 @@ void story_vladislav_leaves(void)
 
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
-extern char g_party[]; extern unsigned char g_portrait_dirty[]; extern int g_pending_story_event;
+ extern unsigned char g_portrait_dirty[]; extern int g_pending_story_event;
 /* Irmgarde leaves the party (story event 0x49) unless she is dead or gone already: drops her pack, clears her record
    and quest flag 9; then checks whether anyone is left standing. */
 void story_irmgarde_leaves(void)
@@ -401,14 +401,14 @@ void story_irmgarde_leaves(void)
     int slot;
     slot = party_find_npc("IRMGARDE");
     if (slot != -1) {
-        if (*(unsigned short *)(g_party + slot * MEMBER_SIZE + 0x10) < MEMBER_DEAD) {
+        if (*(unsigned short *)((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x10) < MEMBER_DEAD) {
             g_pending_story_event = 0x49;
             party_drop_pack(slot);
-            memset(g_party + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
+            memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
             npc_store_template(slot);
             quest_flag_clear(9);
-            memset(g_party + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
-            *(unsigned short *)(g_party + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
+            memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
+            *(unsigned short *)((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
             g_portrait_dirty[slot] = 1;
         }
     }
@@ -421,7 +421,7 @@ void move_stub_empty(void)
 }
 
 #define O T11_O
-#define monster_table ((struct monster *)g_monsters)
+#define monster_table ((struct monster *)g->monsters)
 
 extern unsigned g_party_x, g_party_y; extern int g_party_facing, g_level;
 extern int mon_respawn_random_cell(int);
@@ -477,8 +477,7 @@ struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass 
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; unsigned char rest[0xb]; };
-extern struct CELL g_level_map[];
-#define monster_table ((struct O *)g_monsters)
+#define monster_table ((struct O *)g->monsters)
 #define g_monster_types (*(struct TY **)&g_monster_types)
 
 extern struct MK *level_find_cell_object(int, int);
@@ -510,7 +509,7 @@ short move_can_stand_at(int row, int col, int who)
                 last = cell;
                 marker = level_find_cell_object(i, j);
             }
-            if (g_level_map[cell].door) {
+            if ((*(struct CELL (*)[])&g->level_map)[cell].door) {
                 door = level_door_open_state(cell);
                 if (door) {
                     if (marker && marker->kind != 8) {
@@ -533,10 +532,10 @@ short move_can_stand_at(int row, int col, int who)
                     }
                 }
             }
-            if (g_level_map[cell].lo) {
-                if (!g_level_map[cell].mark) {
-                    if (!g_level_map[cell].pass) {
-                        if (who == MOVER_PARTY && story_mirror_touch(g_level_map[cell].lo)) return 1;
+            if ((*(struct CELL (*)[])&g->level_map)[cell].lo) {
+                if (!(*(struct CELL (*)[])&g->level_map)[cell].mark) {
+                    if (!(*(struct CELL (*)[])&g->level_map)[cell].pass) {
+                        if (who == MOVER_PARTY && story_mirror_touch((*(struct CELL (*)[])&g->level_map)[cell].lo)) return 1;
                         blocked = 1;
                     } else {
                         if (marker) {
@@ -578,7 +577,7 @@ short move_can_stand_at(int row, int col, int who)
 #undef monster_table
 #undef g_monster_types
 #undef O
-#define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
+#define g_member0_race ((unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
  
 extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* The first member able to act who is an elf has a 1 in 2 chance of a vision (the member says string 0x2cd). */
@@ -600,7 +599,7 @@ void party_elf_vision(void)
 
 #define CELL T14_CELL
 struct CELL { unsigned short lo : 10, b10 : 1, b11 : 1, rest : 4; };
-#define cell_view ((struct CELL *)g_level_map)
+#define cell_view ((struct CELL *)(*(struct CELL (*)[])&g->level_map))
 extern short g_cell_ring1[];
  
 extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
@@ -637,7 +636,7 @@ void party_spot_secret_door(int cell)
 #define CELL T15_CELL
 #define MK T15_MK
 struct CELL { unsigned short lo : 6, mid : 5, mark : 1, rest : 4; };
-#define cell_view ((struct CELL *)g_level_map)
+#define cell_view ((struct CELL *)(*(struct CELL (*)[])&g->level_map))
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };

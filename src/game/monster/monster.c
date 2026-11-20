@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 extern unsigned char g_monster_dir_rank[1216];
 /* @fragment CODE2:m2af90:2 */
@@ -160,9 +161,8 @@ struct static_monster { int row, col; int flags; unsigned short cell, type; shor
 /* the monster type record (NPCS.DAT): frames = animation frames, wait = ticks between actions, snd = sound id */
 struct monster_type_view { char unk_0[0x19]; unsigned char frames; char unk_1a[0xb]; short wait; char unk_27[0x16]; unsigned short snd; char unk_end[6]; };
 extern struct monster_type_view *g_monster_types; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
-struct quest_flags_view { int words[12]; struct monster_type_view *monster_types; int after; };
-extern struct quest_flags_view g_quest_flags;
-/* STANDIN: the monster-type table pointer g_monster_types read as a member (+0x30) of a record view of g_quest_flags: -1 memory node; the module declares g_monster_types as a scalar pointer */
+struct monster_types_view { struct monster_type_view *monster_types; };
+/* STANDIN: the monster-type table pointer g_monster_types read as the member of a record view of itself: -1 memory node (the original: a view of the quest flags 0x30 bytes ahead of it, which are a member of g_game since step 3.10); the module declares g_monster_types as a scalar pointer */
 /* Think routine of monster type 15 (a static monster): 2.5% of the frames it starts an attack (attack phase 1),
    otherwise it only advances its animation frame. */
 void mon_think_type15_static(struct static_monster *monster)
@@ -224,7 +224,6 @@ struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, fla
 extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct map_cell_bits { unsigned short wall : 6, in_view : 1, door : 1, bits_8_9 : 2, seen : 1, mark : 1, rest : 4; };
-extern struct map_cell_bits g_level_map[];
 #include "world.h"
 #define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)   /* STANDIN: prototype cast, reproduces the original call code */
 struct party_pos_view { unsigned short frac; short cell; };
@@ -236,7 +235,7 @@ void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char 
 {
     int speed, angle, cells_col, cells_row, can_move; union fixed16 new_row, new_col, step_col, step_row; short row_offset;
     if (!monster->move_pending) {
-        if (g_level_map[monster->cell].in_view) {
+        if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) {
             cells_col = abs(((short *)monster)[3] - PARTY_X.cell);
             cells_row = abs(((short *)monster)[1] - PARTY_Y.cell);
             if (cells_col <= 4 && cells_row <= 4) {
@@ -283,12 +282,12 @@ void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char 
    (EFFECT_INVISIBLE), or when every living member is invisible to undead and the type is an undead of at most
    4 hit dice; such a monster does not hunt the party (see mon_think). */
 #include "chars.h"
-#define g_member0_flags (g_party[0].status)
+#define g_member0_flags (g->party[0].status)
   
 /* struct monster_type_view: defined above */
 extern struct monster_type_view *g_monster_types;
 #define MEMBER_STATUS_OF(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * MEMBER_SIZE))
-#define MEMBER_EFFECTS_OF(k)  (g_party[k].effects)
+#define MEMBER_EFFECTS_OF(k)  (g->party[k].effects)
 int mon_cannot_see_party(int type_id)
 {
     int invisible, living, undead_blind, i;
@@ -310,11 +309,9 @@ int mon_cannot_see_party(int type_id)
 #undef MEMBER_EFFECTS_OF
 extern void mon_think_type8_stalker(struct stalker_monster *m, int b);
 extern struct monster_type_view *g_monster_types; 
-extern struct quest_flags_view g_quest_flags;
 
 struct thinking_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 /* struct map_cell_bits: defined above */
-extern struct map_cell_bits g_level_map[];
 struct snd_base_view { int value; };
 extern struct snd_base_view g_snd_base_monster; /* STANDIN: record view, -1 memory node */
 #include "world.h"
@@ -346,7 +343,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         return;
     }
     if (monster->type == 0xf) {
-        if (g_level_map[monster->cell].in_view) mon_think_type15_static((struct static_monster *)monster);
+        if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) mon_think_type15_static((struct static_monster *)monster);
         return;
     }
     if (monster->flags & MONSTER_ERRATIC) {
@@ -382,7 +379,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         if (!(monster->flags & MONSTER_FLEES)) {
             monster->top = 0;
             if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(g_quest_flags.monster_types[monster->type].snd + g_snd_base_monster.value, 0xff, 0, 1);
+                snd_sfx_queue((*(struct monster_types_view *)&g_monster_types).monster_types[monster->type].snd + g_snd_base_monster.value, 0xff, 0, 1);
             if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->heading == want) {
                 monster->attack_phase = 1;
                 monster->flags &= ~0x30000000;
@@ -520,7 +517,7 @@ struct world_monster { int row, col; int flags; unsigned short cell, type; short
 /* struct monster_type_view: defined above */
 extern struct monster_type_view *g_monster_types;
 extern unsigned char *g_missile_types;
-extern struct world_monster g_monsters[], g_fixtures[], g_floor_items[], g_missiles[];
+extern struct world_monster g_fixtures[], g_missiles[];
 
 
 
@@ -535,7 +532,7 @@ void world_step(void)
     int tt; /* STANDIN: named temp for the copy below (pass-1 tie order) */
     if (g_world_active) {
         for (i = 0; i < g_level_header.n_monsters; i++) {
-            obj = &g_monsters[i];
+            obj = &(*(struct world_monster (*)[])&g->monsters)[i];
             type_ptr = &g_monster_types[obj->type]; type = type_ptr; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
             if (obj->flags & MONSTER_ABSENT) continue;
             if (obj->timer == 0) {
@@ -573,9 +570,9 @@ void world_step(void)
         }
     }
     for (i = 0; i < g_level_header.n_floor_items; i++) {
-        obj = &g_floor_items[i];
+        obj = &(*(struct world_monster (*)[])&g->floor_items)[i];
         if (obj->thrown && thrown_item_step(obj, 1)) {
-            memmove(&g_floor_items[i], &g_floor_items[i + 1], (g_level_header.n_floor_items - 1 - i) * OBJECT_RECORD_SIZE);
+            memmove(&(*(struct world_monster (*)[])&g->floor_items)[i], &(*(struct world_monster (*)[])&g->floor_items)[i + 1], (g_level_header.n_floor_items - 1 - i) * OBJECT_RECORD_SIZE);
             i--;
             g_level_header.n_floor_items--;
         }

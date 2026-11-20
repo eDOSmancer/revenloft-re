@@ -48,12 +48,10 @@ extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), g
 extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 extern int g_party_x, g_party_y;
-extern unsigned short g_level_map;
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
-extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;  extern unsigned short g_level_map; 
-extern unsigned short g_level_map;
+extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;   
 extern int g_party_x, g_party_y;
 #pragma pack(1)
 #pragma pack()
@@ -146,7 +144,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
 #define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: views the spell panel members as an int array; exists only to reproduce the original code generation */
 #pragma pack(1)
 #pragma pack()
-extern char g_dir_work[], g_quest_flags[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
+extern char g_dir_work[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
@@ -154,7 +152,7 @@ extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_
 #pragma pack()
 #include "records.h"
 extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
-extern char g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
+extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
 extern short g_detect_magic_count;

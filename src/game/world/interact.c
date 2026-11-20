@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
 extern char *g_res_base_hud;
@@ -63,8 +64,7 @@ extern unsigned char g_party_x[4];
 #define g_msg_you_pick_up (*(char * *)((char *)&g_msg_inventory_full + 0x4))
 extern void move_step_vector(int, int, int, int);
 struct monster_facing_bits { unsigned short unused_low : 3, dir : 3, rest : 10; };
-extern char g_monsters[];
-#define g_monster0_facing (*(struct monster_facing_bits *)((char *)&g_monsters + 20)) /* STANDIN: view, g_monsters + 0x14 */
+#define g_monster0_facing (*(struct monster_facing_bits *)((char *)&g->monsters + 20)) /* STANDIN: view, g_monsters + 0x14 */
 
 #define MONSTER_FACING(monster) ((struct monster_facing_bits *)((char *)&g_monster0_facing + (monster) * OBJECT_RECORD_SIZE))
 /* Step vector for monster `monster`: one step in the direction given by its facing (3-bit field, 45 degree units)
@@ -83,13 +83,12 @@ void mon_grid_step_vector(int monster, int turn, int out_row, int out_col)
 #define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
 
 extern int mon_type_is_hostile(int); extern short move_can_stand_at(int, int, int); extern void mon_respawn_random_cell(int);
- extern char g_monsters[];
-#define MON_FLAGS(mon) (*(int *)(g_monsters + (mon) * OBJECT_RECORD_SIZE + 0xb))
-#define MON_TYPE(mon) (*(unsigned short *)(g_monsters + (mon) * OBJECT_RECORD_SIZE + 0xe))
-#define MON_ROW(mon) (*(int *)(g_monsters + (mon) * OBJECT_RECORD_SIZE))
-#define MON_COL(mon) (*(int *)(g_monsters + (mon) * OBJECT_RECORD_SIZE + 4))
+#define MON_FLAGS(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xb))
+#define MON_TYPE(mon) (*(unsigned short *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xe))
+#define MON_ROW(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE))
+#define MON_COL(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 4))
 struct monster_dir_bits { unsigned short lo : 3, dir : 3, hi : 10; };
-#define MON_DIR(mon) (*(struct monster_dir_bits *)(g_monsters + (mon) * OBJECT_RECORD_SIZE + 0x14))
+#define MON_DIR(mon) (*(struct monster_dir_bits *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0x14))
 /* Entering stepping mode: every hostile monster that is in play is centred on its cell (the fraction words of row and
    column become CELL_CENTRE) and its facing is rounded to a multiple of 90 degrees (bit 0 of the 45-degree
    direction is cleared). Then each of them whose cell is blocked tries one step in a random direction (rand picks
@@ -100,8 +99,8 @@ void mon_snap_to_grid(void)
     for (mon = 0; mon < g_level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
-        *(short *)(g_monsters + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
-        *(short *)(g_monsters + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
+        *(short *)((*(char (*)[])&g->monsters) + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
+        *(short *)((*(char (*)[])&g->monsters) + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
         MON_DIR(mon).dir &= 6;
     }
     for (mon = 0; mon < g_level_header.n_monsters; mon++) {
@@ -151,7 +150,7 @@ void interact_toggle_step_mode(void)
 extern void snd_sfx_queue(int, int, int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
-extern short g_door_sound_table[]; extern unsigned short g_level_map[]; extern int g_snd_base_world;
+extern short g_door_sound_table[];  extern int g_snd_base_world;
 /* Plays the sound of door object `door` (10-byte object: +4 row, +5 column, +6 animation phase, +7 animation step).
    The sound depends on the wall texture type of the door's cell (g_door_sound_table, default DOOR_SOUND_DEFAULT) and
    its volume falls off with the distance to the party: 8 of 64 per cell (the larger of the row and column
@@ -164,7 +163,7 @@ void door_play_sound(unsigned char *door)
     delta[0] = abs(door[4] - g_party_row);
     delta[1] = abs(door[5] - g_party_col);
     wall_type = door[5] + g_level_header.width * door[4];
-    wall_type = g_level_header.wall_tex0[g_level_map[wall_type] & 0x3f];
+    wall_type = g_level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     dist = delta[delta[1] > delta[0]];
     falloff = 0x40 - dist * 8;
     volume = ((unsigned short)falloff * 0xff + 0x20) / 0x40;
@@ -273,8 +272,7 @@ int interact_lock_key_pickable(int lock_type)
     return 0;
 }
 
-extern unsigned char g_party[];
-#define g_member0_flags (*(unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+#define g_member0_flags (*(unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 #define MEMBER_CLASS(off, slot) (*(signed char *)((char *)&g_member0_flags + (off) + (slot)))
 #define MEMBER_LEVEL(off, byte_off) (*(short *)((char *)&g_member0_flags + (off) + (byte_off)))
@@ -376,7 +374,7 @@ fail:
 #include "world.h"
 extern void snd_sfx_queue(int, int, int, int);
 struct map_object { unsigned char kind; unsigned char position : 2, enabled : 1, rest : 5; signed char script; unsigned char b3, row, col; };
-extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0; extern unsigned short g_level_map[]; extern int g_snd_base_world;
+extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;  extern int g_snd_base_world;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the switch object `sw` (enabled flag,
    current position, trigger script). g_switch_hit_table has one 6-byte entry per switch texture (texture id, then the
    hit rectangle); the texture may be the entry's id or id + 1 (the two switch positions). A click inside the
@@ -399,7 +397,7 @@ int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct ma
     }
     if (*(unsigned short *)((char *)&g_switch_hit_table + k * 6) == 0xffffffff) goto fail;
     wall_type = sw->col + g_level_header.width * sw->row;
-    wall_type = g_level_header.wall_tex0[g_level_map[wall_type] & 0x3f];
+    wall_type = g_level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     sound = SWITCH_SOUND_DEFAULT;
     for (j = 0, table_off = 0; table_off < SWITCH_SOUND_ENTRIES * 4; j++, table_off += 4) {
         if (*(short *)((char *)&g_switch_sound_table + table_off) == wall_type) break;
@@ -427,11 +425,10 @@ extern void hud_msg_post(char *);
 extern unsigned char g_spellpanel_open[];
 extern struct container_type_view g_container_types[];
 struct member_flag_bits { unsigned short x : 15, busy : 1; };
-extern unsigned char g_party[];
-#define g_member0_quiver ((char *)((char *)&g_party + 102)) /* STANDIN: view, g_party + 0x66 */
-#define g_member0_inv_hand0 ((char *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
-#define g_member0_inv_hand1 ((char *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
-#define g_member0_inv ((char *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
+#define g_member0_quiver ((char *)((char *)&g->party + 102)) /* STANDIN: view, g_party + 0x66 */
+#define g_member0_inv_hand0 ((char *)((char *)&g->party + 92)) /* STANDIN: view, g_party + 0x5c */
+#define g_member0_inv_hand1 ((char *)((char *)&g->party + 94)) /* STANDIN: view, g_party + 0x5e */
+#define g_member0_inv ((char *)((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 */
 
 struct inventory_messages { char *inventory_full; char *you_pick_up; }; extern struct inventory_messages g_msg_inventory_full; /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
 #define MEMBER_WORD(field) (*(short *)((field) + member * MEMBER_SIZE))
@@ -517,7 +514,7 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
 #undef MEMBER_WORD
 #undef ITEM_BYTE
 #pragma pack()
-#define g_member0_ready_time ((char *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
+#define g_member0_ready_time ((char *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 
 #include "records.h"
 extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes) */
@@ -591,7 +588,7 @@ void hud_click_hand(int member, int hand, int flags)
 struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned short low_bits : 10, identified : 1, rest : 5; };
 void *memmove(void *, const void *, unsigned);
 extern void cursor_set_held_item(short, unsigned char); extern int party_has_item(short), item_is_elven_chain(int), quest_flag_test(int);
-extern struct floor_item_rec g_floor_items[]; extern short g_held_item; extern int g_pending_story_event;
+ extern short g_held_item; extern int g_pending_story_event;
 /* Picks up floor item `index`: it becomes the held item (with its identified flag), is cut out of the floor item
    list, and picking up certain items raises a story event (g_pending_story_event): the pieces 0x61..0x64 with item
    0x35 in the party (0xf), 0x49 (0x25), 0x9e (0x36), 0x5f (0x37), 0x8b (0x38), elven chain mail other than 0x5f
@@ -600,8 +597,8 @@ extern struct floor_item_rec g_floor_items[]; extern short g_held_item; extern i
    held-item tests). */
 void floor_item_take(int index)
 {
-    cursor_set_held_item(g_floor_items[index].item_type, g_floor_items[index].identified);
-    memmove(&g_floor_items[index], &g_floor_items[index + 1], (g_level_header.n_floor_items - 1 - index) * OBJECT_RECORD_SIZE);
+    cursor_set_held_item((*(struct floor_item_rec (*)[])&g->floor_items)[index].item_type, (*(struct floor_item_rec (*)[])&g->floor_items)[index].identified);
+    memmove(&(*(struct floor_item_rec (*)[])&g->floor_items)[index], &(*(struct floor_item_rec (*)[])&g->floor_items)[index + 1], (g_level_header.n_floor_items - 1 - index) * OBJECT_RECORD_SIZE);
     g_level_header.n_floor_items--;
     if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
     if (g_held_item == 0x49) g_pending_story_event = 0x25;
@@ -619,7 +616,7 @@ extern void move_step_vector(int, int, int, int);
 
 
 #include "world.h"
-#define FLOOR_ITEMS_VIEW ((struct floor_item_view *)g_floor_items)
+#define FLOOR_ITEMS_VIEW ((struct floor_item_view *)(*(struct floor_item_rec (*)[])&g->floor_items))
 void *memset(void *, int, unsigned);
 
 extern void cine_play(int);
@@ -657,7 +654,7 @@ void story_check_seed_puzzle(void)
 #undef FLOOR_ITEMS_VIEW
 #undef OBJ
 #include "world.h"
-#define FLOOR_ITEMS_BYTES ((char *)g_floor_items)
+#define FLOOR_ITEMS_BYTES ((char *)(*(struct floor_item_rec (*)[])&g->floor_items))
 #define move_step_vector ((void (*)(int *, int *, int, int))move_step_vector)
 void *memmove(void *, const void *, unsigned);
 extern void cursor_set_held_item(short, unsigned char); extern short move_can_stand_at(int, int, int);
@@ -714,7 +711,7 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
 #undef FLOOR_ITEMS_BYTES
 #undef move_step_vector
 struct monster_flags_rec { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
-#define g_monster_flags (*(struct monster_flags_rec (*)[])((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
+#define g_monster_flags (*(struct monster_flags_rec (*)[])((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 
 extern int mon_type_is_talk_target(int); extern void dialogue_start_encounter(int);
 /* Click on monster `monster` (sprite kind sprite_kind, 0 = monster): when it is a monster type one can talk to,
@@ -731,7 +728,7 @@ int interact_talk_npc(int monster, int sprite_kind)
 }
 
 extern int mon_type_is_bystander(int); extern void story_party_remark(int, int, int, int, int, int, int, int, int);
-#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
+#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 
 /* Click on monster `monster` (sprite kind sprite_kind, 0 = monster) that is a bystander type: the party says the
    remark that belongs to the type (types 0x48, 0x49, 0x4a, 0x4d, 0x4f; story_party_remark string 0x34, 0x33, 0x31,
@@ -1022,7 +1019,7 @@ extern int view_sprite_screen_box(struct sprite_entry *entry, int min_scale); /*
 #define ATTACK_MIN_SCALE        0x39    /* monsters farther than this scale level cannot be attacked by a click */
 extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
-#define g_floor_item0_type (*(unsigned short *)((char *)&g_floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
+#define g_floor_item0_type (*(unsigned short *)((char *)&g->floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
 extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], g_view_draw_list;
 
@@ -1101,7 +1098,7 @@ int interact_click_sprites(int x, int y, int fl)
 void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row)
 {
     struct view_column *rec; int k, span, base;
-    rec = (struct view_column *)(column * 0x1c + (int)g_view_columns);
+    rec = (struct view_column *)(column * 0x1c + (int)g->view_columns);
     *out_wall_tex = rec->tex_wall;
     *out_tex_col = rec->tex_col >> 6;
     *out_cell_col = rec->cell % g_level_header.width;
@@ -1159,7 +1156,7 @@ void interact_click(int x, int y, int fl)
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {
-                wall_size = g_view_columns[y].height / 8;
+                wall_size = g->view_columns[y].height / 8;
                 if (wall_size >= 0x2d) {
                     if (wall_size >= g_sintab_tile_count) interact_wall_hit_far(wall_size, x, y, &wall_tex, &tex_col, &tex_row, &cell_col, &cell_row);
                     else view_pick_wall_point(wall_size, x, y, &wall_tex, &tex_col, &tex_row, &cell_col, &cell_row);

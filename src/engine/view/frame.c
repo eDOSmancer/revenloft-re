@@ -1,8 +1,7 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
-extern int g_view_scale_table[256];
-extern char g_msg_text[2048];
 #include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -30,9 +29,9 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; extern char g_msg_text[2048];
+extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
@@ -46,7 +45,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include "chars.h"
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
- extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #include "world.h"
 #include "world.h"
@@ -67,7 +66,6 @@ void level_apply_view_cells(void);
 #define res_get ((void *(*)(int, int))res_get)
 
 
-extern int g_view_scale_table[256];
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
 /* Step and render (step 3.6 of docs/REFACTOR.md 6.4): draws one 3D frame and runs the world step at the point of the
    frame where the original ran it, between the scene (rays, walls, sky / ceiling, floor, decals) and the sprite pass.
@@ -106,7 +104,7 @@ void view_render_scene(void)
         view_build_plane_table();
     }
     if (g_ray_max_depth != 0x800) {
-        b = g_view_scale_table[g_ray_max_depth / 8];
+        b = g->view_scale_table[g_ray_max_depth / 8];
         g_plane_row_count = 0x80 - b / 2 + b / 8;
     } else {
         g_plane_row_count = 0x80;

@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "codes.h"
 #include "c2amap.h"
@@ -27,9 +28,9 @@
 #define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
 #define PRIEST_RELEARN_MINUTES 720     /* minutes a priest needs to relearn prayers */
 #include "chars.h"
-#define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation */
+#define g_member0_priest_spells ((struct spell_cell *)((char *)&g->party + 186)) /* STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation */
 #define NB T2_NB
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #pragma pack(1)
 #pragma pack()
 #undef PARTY_MEMBERS
@@ -44,9 +45,8 @@ extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; 
 /* 16.16 map position: i = cell index, f = fraction inside the cell */
 union FX { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short wall : 6, in_view : 1, door : 1, rest : 8; };
-#define MAPC ((struct CELL *)&g_level_map)
+#define MAPC ((struct CELL *)&g->level_map)
 extern int g_party_x, g_party_y;
-extern unsigned short g_level_map;
 extern void move_step_vector(int *, int *, int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -89,14 +89,13 @@ int rest_area_enclosed(void)
 int abs(int);
 #pragma intrinsic(abs)
 
-#define g_map_cell_seen_byte (*(unsigned short *)((char *)&g_level_map + 1)) /* STANDIN: view of the second byte of the map word (bit 2 = seen), exists only to reproduce the original code generation */
-#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view of the monster flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
-#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
-extern struct monster_rec g_monsters[];
-#define g_monster0_row (*(short *)((char *)&g_monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
-extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;  extern unsigned short g_level_map; 
+#define g_map_cell_seen_byte (*(unsigned short *)((char *)&g->level_map + 1)) /* STANDIN: view of the second byte of the map word (bit 2 = seen), exists only to reproduce the original code generation */
+#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of the monster flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
+#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_row (*(short *)((char *)&g->monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_col (*(short *)((char *)&g->monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
+extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;   
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
@@ -115,7 +114,7 @@ int rest_blocked(void)
     for (monster = 0; monster < g_level_header.n_monsters; monster++) {
         if (MONSTER_FLAGS(monster) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MONSTER_TYPE(monster))) continue;
-        if (*(int *)((char *)&g_level_map + MONSTER_CELL(monster) * 2) & CELL_IN_VIEW) return 1;
+        if (*(int *)((char *)&g->level_map + MONSTER_CELL(monster) * 2) & CELL_IN_VIEW) return 1;
         if (abs(MONSTER_ROW(monster) - ((short *)&g_party_y)[1]) < 0xf && abs(MONSTER_COL(monster) - ((short *)&g_party_x)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + MONSTER_CELL(monster) * 2) & CELL_SEEN_BYTE1)) return 1;
     }
     return 0;
@@ -130,8 +129,6 @@ int rest_blocked(void)
    bits 4-5 = state), cell index, type, timer and hit points */
 struct monster_rec { union FX y, x; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, state : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
-extern struct monster_rec g_monsters[];
-extern unsigned short g_level_map;
 extern int g_party_x, g_party_y;
 
 
@@ -150,36 +147,36 @@ int rest_wandering_monster(void)
     for (type_slot = 0; type_slot < 3; type_slot++) {
         type = g_level_header.respawn_types[type_slot];
         for (monster = 0; monster < g_level_header.n_monsters; monster++) {
-            if (g_monsters[monster].absent) continue;
-            if (MAPC[g_monsters[monster].cell].in_view) continue;
-            if (g_monsters[monster].type != type) continue;
+            if ((*(struct monster_rec (*)[])&g->monsters)[monster].absent) continue;
+            if (MAPC[(*(struct monster_rec (*)[])&g->monsters)[monster].cell].in_view) continue;
+            if ((*(struct monster_rec (*)[])&g->monsters)[monster].type != type) continue;
             found = 0;
-            if (abs(g_monsters[monster].x.s.i - ((short *)&g_party_x)[1]) > 10 &&
-                abs(g_monsters[monster].y.s.i - ((short *)&g_party_y)[1]) > 10) {
-                old_row = g_monsters[monster].y.v;
-                old_col = g_monsters[monster].x.v;
-                g_monsters[monster].x.v = g_party_x;
-                g_monsters[monster].y.v = g_party_y;
-                g_monsters[monster].y.s.i++;
-                if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
-                    g_monsters[monster].y.v = g_party_y;
-                    g_monsters[monster].y.s.i--;
-                    if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
-                        g_monsters[monster].x.v = g_party_y;
-                        g_monsters[monster].x.s.i--;
-                        if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
-                            g_monsters[monster].x.v = g_party_y;
-                            g_monsters[monster].x.s.i++;
-                            if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
-                                g_monsters[monster].x.v = old_col;
-                                g_monsters[monster].y.v = old_row;
+            if (abs((*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i - ((short *)&g_party_x)[1]) > 10 &&
+                abs((*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i - ((short *)&g_party_y)[1]) > 10) {
+                old_row = (*(struct monster_rec (*)[])&g->monsters)[monster].y.v;
+                old_col = (*(struct monster_rec (*)[])&g->monsters)[monster].x.v;
+                (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = g_party_x;
+                (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = g_party_y;
+                (*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i++;
+                if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
+                    (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = g_party_y;
+                    (*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i--;
+                    if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
+                        (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = g_party_y;
+                        (*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i--;
+                        if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
+                            (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = g_party_y;
+                            (*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i++;
+                            if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
+                                (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = old_col;
+                                (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = old_row;
                             } else found = 1;
                         } else found = 1;
                     } else found = 1;
                 } else found = 1;
             }
             if (found) {
-                g_monsters[monster].state = 1;
+                (*(struct monster_rec (*)[])&g->monsters)[monster].state = 1;
                 return 1;
             }
         }
@@ -188,7 +185,7 @@ int rest_wandering_monster(void)
 }
 
 #define NB T8_NB
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 /* Called when a member is about to die of poison or disease during a rest: removes from the pending counters what the
    member would still have recovered.  For a mage caster every missing use (memorised - left) is subtracted from
    *mage_pending; for a priest caster one is subtracted from *priest_pending per cell with missing uses. */
@@ -222,7 +219,7 @@ void rest_count_unlearned(int member, int *priest_pending, int *mage_pending)
    spells count as used and are relearned after that minute.  Returns 1 when the timer was armed, else 0 (also at once
    for a cell marked SPELL_NOT_KNOWN or without casts left). */
 extern void spell_apply_cure(int, int, int);
-#define g_member0_flags (g_party[0].status)
+#define g_member0_flags (g->party[0].status)
    extern unsigned char g_portrait_dirty;
 int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int *timer_slot, int *hurt_count, int minute)
 {
@@ -234,8 +231,8 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
         if (!PRIEST_CELLS[cell_index].left) return 0;
         armed = 0;
         for (target = 0; target < PARTY_SIZE; target++) {
-            if (!(*(unsigned short *)((char *)&g_member0_flags + target * MEMBER_SIZE) & (MEMBER_GONE | MEMBER_DEAD)) && g_party[target].hp != g_party[target].hp_max) {
-                while (PRIEST_CELLS[cell_index].left && g_party[target].hp < g_party[target].hp_max) {
+            if (!(*(unsigned short *)((char *)&g_member0_flags + target * MEMBER_SIZE) & (MEMBER_GONE | MEMBER_DEAD)) && g->party[target].hp != g->party[target].hp_max) {
+                while (PRIEST_CELLS[cell_index].left && g->party[target].hp < g->party[target].hp_max) {
                     spell_apply_cure(spell_id, target, caster);
                     (&g_portrait_dirty)[target] = 1;
                     hud_draw_party_panels(1);
@@ -245,7 +242,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
                         *timer_slot = minute + 0xf0;
                     }
                 }
-                if (g_party[target].hp == g_party[target].hp_max) (*hurt_count)--;
+                if (g->party[target].hp == g->party[target].hp_max) (*hurt_count)--;
             }
         }
     }
@@ -279,7 +276,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern int pf_key_get(void);

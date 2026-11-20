@@ -1,4 +1,5 @@
 /* @fragment CODE2:m26810:1 */
+#include "c2state.h"
 /* Loading of the static game data tables and start-up of a new party: monster types (NPCS.DAT), item types
    (OBJECTS.DAT), the tables read from the INIT file (fixture, missile and sky types and the base resource numbers of
    every resource family), the initial state of a new party, and loading of CHARS.  Entry points: res_load_game_data,
@@ -102,7 +103,7 @@ int res_init_read_entry(int index, int fd)
 #include "chars.h"
 struct NB { unsigned char lo : 4, hi : 4; };
 
-#define g_member0_mage_spells (*(unsigned char *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
+#define g_member0_mage_spells (*(unsigned char *)((char *)&g->party + 106)) /* STANDIN: view, g_party + 0x6a */
 extern signed char g_newparty_mage_clear_spells[][4]; 
 void party_clear_start_spells(int member)
 {
@@ -119,16 +120,16 @@ void party_clear_start_spells(int member)
    gets item 0xa6 (the spellbook) in the first inventory slot and the starting spells cleared (party_clear_start_spells). */
 void *memset(void *, int, unsigned);
 extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), party_clear_start_spells(int), spellbook_init_cleric(int, int);
-#define g_member0_runtime ((char *)((char *)&g_party + 267)) /* STANDIN: view, g_party + 0x10b */
-#define g_member1_runtime ((char *)((char *)&g_party + 851)) /* STANDIN: view, g_party + 0x353 */
-#define g_member0_flags (g_party[0].status)
-#define g_member1_flags (g_party[1].status)
-#define g_member2_flags (g_party[2].status)
-#define g_member3_flags (g_party[3].status)
-#define g_member1_name (g_party[1].name)
-#define g_member2_name (g_party[2].name)
+#define g_member0_runtime ((char *)((char *)&g->party + 267)) /* STANDIN: view, g_party + 0x10b */
+#define g_member1_runtime ((char *)((char *)&g->party + 851)) /* STANDIN: view, g_party + 0x353 */
+#define g_member0_flags (g->party[0].status)
+#define g_member1_flags (g->party[1].status)
+#define g_member2_flags (g->party[2].status)
+#define g_member3_flags (g->party[3].status)
+#define g_member1_name (g->party[1].name)
+#define g_member2_name (g->party[2].name)
  
-#define party_bytes ((char *)&g_party)
+#define party_bytes ((char *)&g->party)
 #define MEMBER_S8(k, o) (*(signed char *)(party_bytes + (k) * 0x248 + (o)))
 #define MEMBER_U8(k, o) (*(unsigned char *)(party_bytes + (k) * 0x248 + (o)))
 #define MEMBER_S16(k, o) (*(short *)(party_bytes + (k) * 0x248 + (o)))
