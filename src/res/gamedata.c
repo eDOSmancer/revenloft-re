@@ -105,7 +105,7 @@ int res_init_read_entry(int index, int fd)
 struct NB { unsigned char lo : 4, hi : 4; };
 
 #define g_member0_mage_spells (*(unsigned char *)((char *)&g->party + 106)) /* STANDIN: view, g_party + 0x6a */
-extern signed char g_newparty_mage_clear_spells[][4]; 
+extern signed char g_newparty_mage_clear_spells[5][4];   /* STANDIN: c2party.h's declaration; no area header may come ahead of res_load_game_data (it changes its code) */
 void party_clear_start_spells(int member)
 {
     int level_row, j;

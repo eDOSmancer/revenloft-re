@@ -80,4 +80,6 @@ extern unsigned char g_xp_table_head[2];       /* read as the 2 bytes ahead of g
 extern unsigned char g_npc_member_templates[5840];   /* the NPC companions, 10 struct party_member records */
 extern int member_add_strength(int,int);
 extern int party_find_npc(const char*);
+/* 4.T3c: the starting spells a new mage loses, per spell level (gamedata.c) */
+extern signed char g_newparty_mage_clear_spells[5][4];
 #endif
