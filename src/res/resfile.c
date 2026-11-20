@@ -70,7 +70,6 @@ extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
 extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #define pf_ticks ((int (*)(void))pf_ticks)
 #undef pf_ticks
-char *str_int_to_dec(int value);
 char *str_long_to_dec(int value);
 /* @fragment CODE2:m3e340:30 */
 
@@ -81,14 +80,13 @@ void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
 /* Reads INFO.DAT (written by the installer): 13 flag characters ('0' / '1': whether resource file n is on the
    install path) and the install path string. A missing file is fatal.
    STANDIN: path_len is volatile, only to reproduce the original code generation. */
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char g_res_path_flags[], g_res_install_path[];
+void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 void res_read_info(void) { int handle, k; volatile short path_len; handle = pf_file_open_read("INFO.DAT"); if (handle == -1) pf_host_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(g_res_path_flags, RES_FILE_COUNT, handle); memset(g_res_install_path, 0, RES_INSTALL_PATH_SIZE); for (k = 0; k < RES_FILE_COUNT; k++) g_res_path_flags[k] -= 0x30; pf_file_read((void *)&path_len, 2, handle); pf_file_read(g_res_install_path, path_len, handle); pf_file_close(handle); }
 /* @fragment CODE2:m3e340:33 */
 
 extern void sys_fatal(char *msg);
 void *memset(void *, int, unsigned);
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
- extern unsigned char g_res_path_flags[13], g_res_install_path[];
+extern void pf_file_close(int);
 /* Reads INFO.DAT (written by the installer): 13 flag characters ('0' / '1': whether resource file n is on the
    install path) and the install path string.  A missing file is fatal. */
 void res_read_info(void)
@@ -112,7 +110,6 @@ char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
 /* @fragment CODE2:m3e340:34 */
 
-extern char *str_int_to_dec(int a);
 
 extern void sys_fatal(char *msg);
 #include <string.h>
@@ -129,11 +126,7 @@ struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; u
 struct group_open { int fh; int loaded_count; int count; struct entry_open *entries; };
 #define GROUPS ((struct group_open *)g_res_groups)
 
-extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int);
 
-extern unsigned char g_res_path_flags[];
-extern char g_res_install_path[];
 void res_open_files(char *base, int group_count)
 {
     char path[RES_INSTALL_PATH_SIZE];
@@ -163,8 +156,7 @@ void res_open_files(char *base, int group_count)
 }
 /* @fragment CODE2:m3e340:38 */
 struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; extern unsigned char g_res_path_flags[]; 
- extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
+extern struct RF *g_res_groups; extern int g_res_group_count; 
 /* Opens the group_count resource files name0 .. name(group_count-1) (the install path is put in front for those flagged in
    g_res_path_flags), reads each file's entry count and allocates its entry table of 9-byte entries, all marked "not read
    yet" (type 15, state 0, unlocked).  Reads INFO.DAT first.  An unopenable file is fatal. */
@@ -306,7 +298,6 @@ int res_loaded_count(void)
 /* @fragment CODE2:m3e340:43 */
 
 #undef g_res_groups
-extern char *str_int_to_dec(int a);
 
 extern void sys_fatal(char *msg);
 #include <string.h>
@@ -319,11 +310,10 @@ struct RES { unsigned short magic; unsigned char type; short len; char *data; };
 /* @fragment CODE1:m184d0:42 CODE2:m3e340:46 */
 #pragma pack()
 /* @fragment CODE1:m184d0:43 */
-extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
+extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 /* @fragment CODE2:m3e340:47 */
-extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
+extern void pf_file_seek_entry(int, int);
 /* @fragment CODE1:m184d0:44 CODE2:m3e340:48 */
-extern char *mem_alloc(int);
 /* @fragment CODE1:m184d0:45 */
 void res_read_entry(struct res_header *res, int index, int fd, int group)
 {
@@ -397,7 +387,6 @@ int res_group_count(int group) { return *(int *)(g_res_groups + group * RES_GROU
 /* @fragment CODE2:m3e340:53 */
 
 #undef g_res_groups
-extern char *str_int_to_dec(int a);
 
 extern void res_read_entry(struct RES *r, int pos, int fh, int n);
 extern void sys_fatal(char *msg);

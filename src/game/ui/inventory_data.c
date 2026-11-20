@@ -47,13 +47,13 @@ extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int,
 #include "world.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_long_to_dec(int);
 #undef g_container_types
 #pragma pack()
 #include "world.h"
   extern unsigned short g_encumbrance_limits[][5];
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred) /* STANDIN: cast view that reproduces the original declaration of the object */
- extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
+ extern void gfx_draw_res(int, int, int, int, int);  
 #undef text_draw_centred
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void text_draw_centred(int, int, int, char *, int);
@@ -66,7 +66,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 extern void res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
 extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
-extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
+extern char *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
@@ -138,7 +138,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
@@ -146,7 +145,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern char g_text_buf[];
@@ -154,7 +152,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"

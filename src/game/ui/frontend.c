@@ -23,6 +23,7 @@ extern int g_saved_opt_music;
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"
+#include "c2lib.h"
 #include "rescodes.h"
 #define RES_PANEL_TILES 0x35            /* tiles of the stone panel of the manual check */
 #define RES_INTRO_CARD0 0x4f            /* the three title cards of the intro: +0, +1, +2 */
@@ -47,7 +48,7 @@ struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
-extern unsigned short rng_seed_from_ticks(unsigned short); extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
+extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void gfx_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);

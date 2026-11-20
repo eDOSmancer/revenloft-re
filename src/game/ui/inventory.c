@@ -399,7 +399,7 @@ void inventory_draw_title_bar(char *text)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
@@ -530,7 +530,7 @@ int party_encumbrance_level(int member)
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred) /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_ac_badge: Draw the armour class badge of a member panel: the encumbrance icon (frame = band 0..4),
    the badge frame and the armour class number. */
- extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
+ extern void gfx_draw_res(int, int, int, int, int);  
 void inventory_draw_ac_badge(int member)
 {
     gfx_draw_res(party_encumbrance_level(member), 0x10, g_panel_y + 0x44, 0x11, 2);
@@ -613,7 +613,7 @@ extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_
 
 extern void res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
 extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
-extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
+extern char *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 struct member_bytes { char bytes[MEMBER_SIZE]; };
 #define MEMBER_U8_SIZEOF(m, o) (*(unsigned char *)(party_bytes + (m) * sizeof(struct member_bytes) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its member * MEMBER_SIZE with the hit point section */
@@ -1523,7 +1523,6 @@ extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
 
-extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
@@ -1572,7 +1571,6 @@ extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
 
-extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
@@ -1617,7 +1615,6 @@ extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
 
-extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;

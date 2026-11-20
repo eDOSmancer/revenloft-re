@@ -15,7 +15,7 @@
 extern void kbd_held_add(int), kbd_held_remove(int);
 extern void input_post_quit(void), input_post_space(void);   /* the input event queue: src/engine/input/queue.c */
 /* @modular CODE1 */
-extern volatile unsigned char g_kbd_key, g_kbd_last_move_key;
+#include "c1pf.h"
 extern unsigned char g_kbd_shift;
 extern void input_post_esc(void);
 #define kbd_post_move(key) ((void)0)    /* CODE.1 has no movement intent */

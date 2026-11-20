@@ -16,11 +16,10 @@ char *g_snd_cfg;
 #include "codes.h"
 #include <string.h>
 #include <stdio.h>
-extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
+extern int pf_file_open_read(char *);
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
-extern int pf_file_size(char *);
+extern void *pf_dosmem_alloc(int, int *, unsigned short *), *lx_load(void *, int, int);
 #pragma aux lx_load modify [eax ebx ecx edx];
 extern int g_snd_state_buf_seg[];
 extern unsigned short g_snd_state_buf_sel[];
@@ -29,7 +28,7 @@ extern struct SNDCFG *g_cfg, *g_snd_cfg;
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
 #define g_snd_timbre_bank (*(signed char **)&g_snd_timbre_bank)
 #undef g_snd_timbre_bank
-extern int *mem_alloc(int); extern int g_snd_music_ready;
+extern int g_snd_music_ready;
 #define g_cfg (*(char **)&g_cfg)
 #define g_snd_cfg (*(char **)&g_snd_cfg)
 #undef g_cfg

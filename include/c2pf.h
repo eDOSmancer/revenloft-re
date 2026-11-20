@@ -120,4 +120,18 @@ extern char*g_msg_disk_warn_5;
 extern char*g_msg_disk_warn_6;
 extern char*g_msg_press_any_key;
 extern volatile int g_ticks;
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern char g_cwd_saved[81];
+extern int g_kbd_code_table[89];
+extern unsigned char g_kbd_held_keys[12];
+extern void *mem_alloc(int);
+extern short *mouse_reset(void);
+extern void pf_dos_print(signed char *);
+extern int pf_file_exists(const char *, unsigned short);
+extern int pf_file_open_read(const char *);
+extern int pf_file_read(void *, unsigned, int);
+extern long pf_file_seek(long, int, int);
+extern long pf_file_size(const char *);
+extern int pf_key_get(void);
+extern int pf_ticks(void);
 #endif

@@ -90,4 +90,20 @@ extern short g_mouse_swift;
 extern unsigned char g_pad_00032931[3];
 extern short g_pad_00038a62;
 extern volatile int g_ticks;
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern char g_cwd[89];
+extern int g_kbd_code_table[89];
+extern volatile unsigned char g_kbd_held_keys[24];
+extern volatile unsigned char g_kbd_held_count;
+extern volatile unsigned char g_kbd_key;
+extern volatile unsigned char g_kbd_last_move_key;
+extern int pf_dosmem_free(int);
+extern int pf_drive_set(int);
+extern int pf_file_read(void *, unsigned, int);
+extern int pf_file_seek(int, int, int);
+extern long pf_file_size(char *);
+extern int pf_key_get(void);
+extern short *mouse_reset(void);
+extern void *mem_alloc(int);
+extern int mouse_present(void);
 #endif

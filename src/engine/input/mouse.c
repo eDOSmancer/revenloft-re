@@ -105,7 +105,7 @@ extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra
 #define MOVE_PANEL_ROW1 0x187
 #define MOVE_PANEL_COL0 0x7e
 #define MOVE_PANEL_COL1 0xc3
-extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
+extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 /* @fragment CODE2:m29c80:3 */
 
@@ -280,7 +280,6 @@ extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 
-extern void mouse_reset(void);
 /* With a mouse present: hide the cursor if it is shown, then reset the mouse driver. */
 void mouse_refresh_cursor(void)
 {

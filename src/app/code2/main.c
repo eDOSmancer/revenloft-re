@@ -36,7 +36,6 @@ extern unsigned g_pending_story_event;
 extern unsigned g_pending_story_event;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
@@ -50,13 +49,13 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
 #undef pf_ticks
 int rng_next(void);
-extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
+extern int g_text_fd;
 int rng_next(void);
 extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 #include "chars.h"
 void *memset(void *, int, unsigned);
-extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
+extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
@@ -293,7 +292,7 @@ void view_redraw_screen(void)
 #undef Q2
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
+extern void clock_state_push(int), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
 extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
@@ -501,7 +500,7 @@ void gfx_clear_both_pages(void)
 }
 
 #include "pf_file.h"
-extern void exit(int), pf_dos_print(char *), pf_key_get(void);
+extern void exit(int);
 
 /* At start-up checks the free disk space (pf_disk_free) and prints a warning (or exits when under 2 MB) through DOS. */
 void sys_check_disk_space(void)
@@ -539,7 +538,7 @@ void sys_check_disk_space(void)
 #define res_load ((void (*)(char *, int))res_load)
 void *memset(void *, int, unsigned);
 extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
-extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
+extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
 extern void res_lock(char *, int);
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;

@@ -3,9 +3,8 @@
    the 11-byte record of LEVELS.DAT field by field, and the sections of a level file with the file calls of the
    original (level_save_work, level_enter).  Made in phase 3: no original, no row in the symbol database. */
 #include "lev_fmt.h"
+#include "c2pf.h"
 
-extern int pf_file_read(void *, unsigned, int);
-extern long pf_file_seek(long, int, int);
 
 static void put_shorts(unsigned char *p, const short *v, int n) { while (n--) { fmt_put16(p, (unsigned short)*v++); p += 2; } }
 static void get_shorts(short *v, const unsigned char *p, int n) { while (n--) { *v++ = (short)fmt_get16(p); p += 2; } }

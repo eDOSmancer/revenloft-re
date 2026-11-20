@@ -107,8 +107,8 @@ int pf_selector_base(int sel)
 
 struct gfx_row_rec { char b[0x18]; };
 extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
-extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
+extern void FUN_0001da18(void), FUN_0001da1a(void);
+extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
 /* Allocates `size` bytes of DOS memory (_dos_allocmem; 0 if size does not fit 64K paragraphs or on
    failure). Returns the linear address; the block starts with a 6-byte header: the selector (word) and
@@ -238,13 +238,12 @@ extern void pf_host_set_mode(int), pf_host_exit(int), pf_host_fatal(char *), pf_
 
 /* Out-of-memory abort: restores the text mode, prints "Terminal Error: Trouble in memory management.",
    resets the mouse, restores the interrupt vectors and exits with code 10. Does not return. */
-extern void mouse_reset(void);
 void mem_fatal_error(void) { pf_host_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); pf_host_exit(10); }
 /* @fragment CODE2:m40d80:13 */
 
 /* Fatal heap error: restores text mode, prints "Terminal Error: Trouble in memory management.", resets the mouse
    driver, restores the interrupt vectors and exits with code 10. */
-extern void gfx_set_mode(int); extern void pf_dos_print(const char *); extern void mouse_reset(void); extern void irq_restore(void); extern void sys_exit(int);
+extern void gfx_set_mode(int); extern void irq_restore(void); extern void sys_exit(int);
 
 void mem_fatal_error(void)
 {
@@ -256,7 +255,7 @@ void mem_fatal_error(void)
 }
 /* @fragment CODE1:m16f10:13 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[]; 
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the size of the largest free heap block (C runtime _memmax). */
 int mem_max_block(void) { return _memmax(); }

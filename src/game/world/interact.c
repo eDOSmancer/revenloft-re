@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 #include "records.h"
 extern char *g_res_base_hud;
@@ -1028,7 +1029,6 @@ extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw
 extern int party_has_item(short);
 
 extern void hud_msg_post(char *);
-extern char *str_int_to_dec(int);
 #define ENTRY_WORD(entry, offset) (*(unsigned short *)((entry) + (offset)))
 /* Mouse click at (x, y) with button flags fl (bit 0 = main button) on the 3D view. The draw list of the page that is
    on screen is scanned from the front (highest draw order) to the back for the first sprite whose box contains the

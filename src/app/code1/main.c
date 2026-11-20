@@ -25,9 +25,8 @@ extern unsigned char g_grey_tables[1280];
 #include "c1text.h"
 extern char *g_err_open_init;
 extern char *g_err_open_text;
-extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int g_chargen_text_fd;
+extern int g_chargen_text_fd;
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), mem_free(void *);
-extern char *mem_alloc(int);
 extern int cursor_poll_buttons(void), pf_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 extern unsigned char g_chargen_made[], g_fade_tables[];
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
@@ -40,12 +39,12 @@ extern void gfx_draw_sprite_scaled(int, int, int, int, int, void *, int, int), c
 extern void *res_get(int, int);
 extern unsigned char g_grey_tables[], g_fade_tables[];
 #undef gfx_draw_image
-extern void *mem_alloc(int), *res_get(int, int);
+extern void *res_get(int, int);
 extern void gfx_set_draw_page(int), cursor_flip_page(int);
 extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_mirror_sprite(int, void *), mem_free(void *);
 extern void *res_get(int, int);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void *mem_alloc(int), *res_get(int, int);
+extern void *res_get(int, int);
 extern void gfx_set_draw_page(int), gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
 extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
@@ -69,7 +68,7 @@ extern unsigned char *res_get(int, int); extern void gfx_draw_image(int, int, in
 void *memset(void *, int, unsigned);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
-extern void *mem_alloc(int), *res_get(int, int);
+extern void *res_get(int, int);
 #undef gfx_draw_image
 extern void gfx_set_draw_page(int);
 void *memset(void *, int, unsigned); extern int g_chargen_slot; 
@@ -112,10 +111,9 @@ int chargen_main_loop(void);
 extern void colormatch_build(unsigned char *); extern unsigned char colormatch_nearest(unsigned char, unsigned char, unsigned char, int); extern unsigned char g_palette[];
 #undef g_fade_tables
 extern void gfx_set_colour_map(unsigned char *); extern unsigned char g_palette[], g_grey_tables[];
-extern void pf_file_seek(int, int, int); extern void pf_file_read(void *, int, int);
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *g_err_open_init, *g_err_open_text; extern int g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_text_fd;
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
-extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
+extern int pf_file_open_read(char *); extern void pf_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
 #undef pf_file_read
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
 void chargen_init(void);

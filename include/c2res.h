@@ -74,4 +74,10 @@ extern int g_unused_b6a0;
 extern int g_unused_b6a8[3];
 extern int g_unused_b6b8;
 extern short g_unused_b6c0;
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern unsigned char g_lzss_sprite_mode;
+extern unsigned char g_res_install_path[80];
+extern unsigned char g_res_path_flags[13];
+extern unsigned char g_rle_run[132];
+extern unsigned char g_stream_buf[1024];
 #endif

@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 extern short g_automap_width;
 extern short g_automap_height;
@@ -569,7 +570,7 @@ extern unsigned short level_door_open_state(int);
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int clock_ticks(void);
 extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
@@ -803,7 +804,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
    page and flips the draw page.  with_title is passed on to automap_redraw_window. */
 #include "world.h"
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
 void automap_redraw_page(int with_title)
 {

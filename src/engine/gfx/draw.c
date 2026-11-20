@@ -28,6 +28,7 @@
 #define g_vmode_last_rect_w (g_vmode.last_w)   /* rows, */
 #define g_vmode_last_rect_h (g_vmode.last_h)   /* columns */
 #include "pfcodes.h"
+#include "c1lib.h"
 #define SPLIT_ROW_NONE 0xff    /* no split screen */
 #define CLIP_RECT_BYTES 0x10   /* the four ints of the clip window */
 
@@ -48,6 +49,7 @@ unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(un
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
+#include "c2lib.h"
 /* Graphics front end over the platform video routines: video mode, draw / show page, palette, lines, screen blocks,
    clipping window and clipped sprite drawing. Coordinates are (row, column): the row axis is the screen's
    g_gfx_rows axis (200 lines, 400 in the double-height mode), the column axis the 320 pixel axis; the clip window

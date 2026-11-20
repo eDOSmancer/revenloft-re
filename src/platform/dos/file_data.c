@@ -14,10 +14,10 @@ struct find_t g_find_record;
 #include <io.h>
 #include <direct.h>
 #include <ctype.h>
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern struct find_t g_find_record;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_space_flag; extern struct find_t g_find_record;
+extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;

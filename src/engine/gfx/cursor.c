@@ -31,11 +31,11 @@ void cursor_get_state(short *out_x, short *out_y, short *out_buttons) { *out_x =
    state, copies the cursor image (resource base + 0x2f) into g_cursor, sets the full-screen clip and
    installs the event handler for all events (mask 0xffff). g_cursor.on records whether a mouse exists. */
 extern struct MCUR g_cursor;
-void *memmove(void *, const void *, unsigned); extern short mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
+void *memmove(void *, const void *, unsigned); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
 void cursor_init(void) { short *status; void *image; if (g_cursor.on = mouse_present()) { mouse_set_range_y(0, CURSOR_MAX_X); mouse_set_range_x(0, 0x27e); mouse_set_pos(0xc8, 0xa0); status = mouse_read_status(); g_cursor_drawn_x = g_cursor.x = status[3]; g_cursor_drawn_y = g_cursor.y = status[2]; g_cursor_draw_depth = 0; g_cursor.buttons = 0; g_cursor_drawn_buttons = 0; g_cursor_save.pg = g_vmode_show_page; image = res_get(g_cursor_res_base + 0x2f, 0); memmove(g_cursor.img, image, CURSOR_IMAGE_SIZE); gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y); mouse_install_handler(0xffff); } }
 
 /* Removes the cursor from the screen if it is drawn and resets the mouse driver (only with a mouse). */
-extern void mouse_reset(void); extern short g_cursor_draw_depth;
+extern short g_cursor_draw_depth;
 void cursor_shutdown(void) { if (g_cursor.on) { if (g_cursor_draw_depth) cursor_hide(); mouse_reset(); } }
 
 /* Runs the quit check (sys_poll_quit), then reads the mouse status; returns the button bits (0 without a
@@ -95,7 +95,7 @@ void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cur
 #include "keys.h"
 #include "pfcodes.h"
 #include "rescodes.h"
-extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
+extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */

@@ -10,4 +10,6 @@ extern int mem_max_block(void);
 extern char*str_int_to_dec(int);
 extern char*str_long_to_dec(int);
 extern char*str_shift_chars(char*,char);
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern unsigned short rng_seed_from_ticks(unsigned short);
 #endif

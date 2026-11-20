@@ -29,8 +29,8 @@ extern struct MCUR g_cursor;
 extern union REGS g_mouse_regs_in, g_mouse_regs_out; extern struct SREGS g_mouse_sregs;
 extern struct MCUR g_cursor;
 extern struct MCUR g_cursor;
-void *memmove(void *, const void *, unsigned); extern short mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
-extern void mouse_reset(void); extern short g_cursor_draw_depth;
+void *memmove(void *, const void *, unsigned); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
+extern short g_cursor_draw_depth;
 extern void sys_poll_quit(void); extern short *mouse_read_status(void); extern short g_cursor_drawn_buttons;
 extern void sys_poll_quit(void), gfx_set_show_page(int); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
 #define gfx_set_show_page ((void (*)(unsigned char))gfx_set_show_page)

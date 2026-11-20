@@ -17,7 +17,7 @@ unsigned char g_clock_state_stack[16];
 #include "keys.h"
 #include "pfcodes.h"
 #include "rescodes.h"
-extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
+extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */

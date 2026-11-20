@@ -71,7 +71,7 @@ struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern void text_draw_centred(int, int, int, char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];

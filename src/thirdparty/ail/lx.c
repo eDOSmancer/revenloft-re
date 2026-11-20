@@ -10,6 +10,7 @@
 #define LX_IMAGE_IN_MEMORY 1
 #define LX_ALLOC_DEST 4
 #include "pf_open.h"
+#include "c1pf.h"
 /* STANDIN: the 4-byte initialiser of the signature buffer used by lx_image_size sits between lx_read and
    lx_image_size in the code segment, as in the original image */
 void *memcpy(void *, const void *, unsigned); int read(int, void *, unsigned); long lseek(int, long, int); long tell(int);
@@ -62,7 +63,7 @@ int lx_image_size(char *name, int flags)
    variable `i` is the object counter first and is then reused for the position in the fixup page table and
    for the address of the word to patch. */
 int open(const char *, int, ...); int close(int); int strcmp(const char *, const char *); void *memset(void *, int, unsigned);
-extern int lx_read(int, int, int, void *, int); extern int lx_image_size(char *, int); extern void *mem_alloc(int);
+extern int lx_read(int, int, int, void *, int); extern int lx_image_size(char *, int);
 #pragma aux lx_read modify [eax ebx ecx edx];
 #pragma aux lx_image_size modify [eax ebx ecx edx];
 #pragma aux lx_load modify [eax ebx ecx edx];
