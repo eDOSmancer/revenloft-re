@@ -106,7 +106,6 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
 #undef PARTY_BASE
 #define MISSILES_VIEW ((struct missile_record *)g_missiles)
 void *memmove(void *, const void *, unsigned);
-extern void sys_fatal(const char *);
 extern char *g_missile_unload_error; extern int g_missile_count;
 struct missile_record { char bytes[OBJECT_RECORD_SIZE]; };
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */

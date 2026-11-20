@@ -27,15 +27,15 @@ extern short g_cursor_draw_depth;
 extern void sys_poll_quit(void); extern short *mouse_read_status(void); extern short g_cursor_drawn_buttons;
 extern void sys_poll_quit(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
 #define gfx_set_show_page ((void (*)(unsigned char))gfx_set_show_page)
-void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pagestack_push(int), pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
 #undef gfx_set_show_page
 #define gfx_set_show_page ((void (*)(unsigned char))gfx_set_show_page)
-void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pagestack_push(int), pf_video_copy_rect(int, int, int, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pf_video_copy_rect(int, int, int, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
 #undef gfx_set_show_page
 void *memmove(void *, const void *, unsigned); extern void pf_video_copy_rect(int, int, int, int, int, int, int); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; extern int g_cursor_busy; 
-void *memmove(void *, const void *, unsigned); extern void pagestack_push(int), pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
-extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
-extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
+void *memmove(void *, const void *, unsigned); extern void pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
+extern void pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y;
+extern void pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 /* @fragment CODE1:m150c0:7 */
 
 /* Set while a page flip or copy redraws the cursor; the mouse handler then skips its redraw. */

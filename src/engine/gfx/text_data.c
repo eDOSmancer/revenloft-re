@@ -83,7 +83,6 @@ extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_h
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
-extern void sys_fatal(const char *);
 
 #pragma pack(1)
 #pragma pack()

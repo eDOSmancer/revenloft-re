@@ -284,7 +284,6 @@ void stream_read_raw(unsigned char *dst, int w, int h)
 
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 
-extern void sys_fatal(const char *);
 
 
 /* @modular CODE1 CODE2 */

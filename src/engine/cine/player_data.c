@@ -47,13 +47,12 @@ extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 extern unsigned char g_text_buf[];
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *) that reproduces the original argument types */
-extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
+extern void pf_video_copy_page(int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 #undef g_text_buf
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
 extern char *g_cannot_find;
-extern void sys_fatal(char *);
 #undef g_text_buf
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)   /* STANDIN: cast view of the seek function (int result) that reproduces the original call code */
 extern struct cine_sequence g_cine_seq;

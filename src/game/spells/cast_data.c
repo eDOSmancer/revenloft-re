@@ -39,7 +39,7 @@ extern void hud_msg_post(char *), member_add_strength(int, int);
 #pragma pack()
 #include "dice.h"
 #define PARTY_BASE ((char *)&g->party)
-extern int clock_game_ticks(void), member_base_strength(int); extern void member_add_strength(int, int);
+extern int member_base_strength(int); extern void member_add_strength(int, int);
 #undef PARTY_BASE
 #include <stdlib.h>
 #include "world.h"
@@ -93,7 +93,6 @@ extern void hud_msg_post(char *);
 #include "dice.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int clock_game_ticks(void);
 extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 #define g_click_boxes ((short (*)[4])g_click_boxes)
 #undef PARTY_BASE
@@ -101,17 +100,17 @@ extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portr
 #undef g_click_boxes
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right; extern void hud_draw_party_panels(int);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right; extern void hud_draw_party_panels(int);
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #include "chars.h"
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #undef snd_sfx_queue
 #define member_add_strength ((int (*)(int, int))member_add_strength)
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #undef member_add_strength
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #include "world.h"
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
@@ -174,7 +173,6 @@ extern unsigned char g_world_active, g_portrait_dirty, g_portrait_dirty_1, g_por
 #define g_monster_types ((char *)g_monster_types)
 #define missile_launch ((void (*)(int, int, int, int, int))missile_launch)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int clock_game_ticks(void);
 #undef MONSTERS_VIEW
 #undef PARTY_BASE
 #undef g_monster_types

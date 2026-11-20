@@ -64,7 +64,7 @@ extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; exter
 #undef PRIEST_CELLS
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
    and released; the page then shows the game screen again (with the held item). */
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 void ui_msg_box_wait(char *line1, char *line2)
 {
@@ -111,7 +111,6 @@ void rest_party(void);
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
@@ -206,7 +205,7 @@ int spellbook_screen_mage(void);
 /* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file; shows an error
    message box (g_options_save_failed) when the file cannot be reopened for writing. */
 extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
-extern void ui_msgbox(char *, int); extern void res_file_write(void *, unsigned, int);
+ extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
@@ -607,7 +606,7 @@ void ui_msg_panel(int text)
    the screen as ui screen 3 and inhibits level saving while it runs. */
 
 
-extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
+extern short g_mouse, g_mouse_col, g_menu_request; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
 extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 void game_menu(void)
 {

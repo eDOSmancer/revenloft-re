@@ -588,7 +588,7 @@ void inventory_draw_portrait_box(int member)
 #undef MEMBER_U16
 #undef MEMBER_I32
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 /* inventory_show_item_cursor: Make an item the mouse cursor image (on the current draw page, then flip the page).
    Picking up a mage scroll (items 0xa7 .. 0xc9) raises story event 0x3a. */
 void inventory_show_item_cursor(unsigned item, unsigned identified)
@@ -964,12 +964,11 @@ void inventory_redraw_member(int member)
     if (member == g_panel_selected) gfx_draw_frame(0, member * 80, 0x190, 0x50, 0x1a);
 }
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern void gfx_page_show_with_item(int, short, unsigned char);
 extern void *eng_mem_alloc(int);
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)
@@ -1107,7 +1106,7 @@ int member_scribe_scroll(int member, int scroll)
 
 #undef party_records
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 
 #include "world.h"
 #include "records.h"
@@ -1173,7 +1172,6 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
 }
 
 #undef party_records
-extern void gfx_page_show_with_item(int, short, unsigned char);
 
 #include "records.h"
 

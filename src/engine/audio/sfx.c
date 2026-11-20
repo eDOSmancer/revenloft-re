@@ -253,14 +253,14 @@ void snd_sfx_stop(void)
    bytes, stores the size in the first word and the data behind it. Returns the block, or 0 when the
    effects are not running (nothing is read then). `res` (the resource entry) is unused. */
 extern int g_snd_sfx_ready;
-int *snd_sfx_read_block(int res, int fd) { volatile int size; int *block; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
+void *snd_sfx_read_block(void *res, int fd) { volatile int size; int *block; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
 /* @fragment CODE2:m37d20:8 */
 
 
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer
    (length stored in the first 4 bytes of the buffer). Returns 0 when sound is not ready. The first parameter is
    unused. */
-void *snd_sfx_read_block(int unused, int fd)
+void *snd_sfx_read_block(void *unused, int fd)
 {
     int n; void *p;
     if (g_snd_sfx_ready) {
@@ -275,7 +275,7 @@ void *snd_sfx_read_block(int unused, int fd)
 /* @fragment CODE1:m1c2d0:10 */
 
 /* Frees a sound block from snd_sfx_read_block (only when the effects are running and `block` is not 0). */
-void snd_sfx_free_block(int block) { if (g_snd_sfx_ready && block) mem_free((void *)block); }
+void snd_sfx_free_block(void *block) { if (g_snd_sfx_ready && block) mem_free(block); }
 /* @fragment CODE2:m37d20:9 */
 
 /* Free a block made by snd_sfx_read_block (only when sound is ready). */

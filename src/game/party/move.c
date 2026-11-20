@@ -267,7 +267,7 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
 #undef O
 #undef SO
 
-extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), level_enter(int); extern int eng_key_peek(void);
+extern void hud_draw_view_frame(void), gfx_present_page(void), level_enter(int); extern int eng_key_peek(void);
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
 #define COL_FRAC (((short *)&party_col_fx)[0])

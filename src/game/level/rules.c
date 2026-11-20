@@ -42,8 +42,6 @@ extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
 #define M000718e0_iO ((struct party_member *)&g->party)
 #undef M000718e0_iO
 #include "chars.h"
-extern unsigned clock_game_ticks(void);
-extern unsigned clock_game_ticks(void);
 #include <string.h>
 #define M000718e0_iO ((struct CHR *)&g->party)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };

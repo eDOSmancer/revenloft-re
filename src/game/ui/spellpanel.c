@@ -221,7 +221,7 @@ void spellpanel_toggle(int member)
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
 extern char g_text_buf[];
-extern int spell_cast(int, int), clock_game_ticks(void);
+extern int spell_cast(int, int);
 extern void hud_msg_post(char *);
 
 /* Handle a mouse click (row, col) in spell panel `panel`. A click in the strip along the left edge of the panel

@@ -63,4 +63,7 @@ extern short g_light_level_scale[11];
 extern unsigned short g_view_draw_count[2];
 extern short g_view_group_fixture[10];
 extern short g_view_sprite_base[4];
+extern void view_project_point(int,int,short*,unsigned short*);
+struct screen_point { int x, y; };   /* a corner of a decal quadrilateral on the screen (view_draw_decal_quad) */
+extern void view_draw_decal_quad(struct screen_point*);
 #endif

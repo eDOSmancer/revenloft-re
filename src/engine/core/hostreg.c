@@ -12,13 +12,12 @@
 
 extern void clock_on_tick(void), kbd_on_key(int), mouse_on_event(int, int, int, int, short *);
 extern void sys_poll_quit(void), input_drain(void), gfx_set_mode(int), sys_exit(int), sys_fatal(char *);
-extern int ui_msgbox(char *, int);
 extern void snd_sfx_shutdown(void), snd_music_shutdown(void);
 extern unsigned clock_ticks(void);
 extern int sys_quit_enabled(void); extern void sys_quit_disable(void), sys_quit_enable(void);
-extern void *snd_music_read_block(void *, int), *snd_sfx_read_block(void *, int);
-extern void snd_music_free_block(void *), snd_sfx_free_block(void *);
 /* @modular CODE1 */
+#include "c1eng.h"
+#include "c1snd.h"
 static void sound_res_types(struct res_host_ops *res)   /* CODE.1 sets its sound resource types in main, not through res */
 {
     res->sfx_set_res_type = 0;
@@ -26,6 +25,8 @@ static void sound_res_types(struct res_host_ops *res)   /* CODE.1 sets its sound
     res->music_set_alt_offset = 0;
 }
 /* @modular CODE2 */
+#include "c2eng.h"
+#include "c2snd.h"
 extern void snd_sfx_set_res_type(int), snd_music_set_res_type(int), snd_music_set_alt_offset(int);
 static void sound_res_types(struct res_host_ops *res)   /* res_load_game_data passes the types read from INIT */
 {

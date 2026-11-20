@@ -81,13 +81,15 @@ extern void pf_video_set_plane_mask(int mask);
 extern int g_sintab_tile_count;
 extern void view_fill_floor(int colour);
 extern void view_fill_ceiling(int colour);
-extern void view_draw_decal_quad(int *corners);
+struct screen_point;
+extern void view_draw_decal_quad(struct screen_point *quad);   /* the type of c2view.h */
 extern void view_build_plane_table(void);
 extern void view_draw_textured_plane(void);
-extern unsigned char *g_quad_texture, *g_view_side_image;
+extern char *g_quad_texture;                       /* the types of c2view.h / c2eng.h */
+extern void *g_view_side_image;
 extern int g_quad_clip_row_min, g_quad_clip_row_max, g_view_subcell_row, g_view_subcell_col;
 extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
-extern unsigned char g_view_row_shade[];           /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
+extern signed char g_view_row_shade[];             /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
 extern long s_quad_col, s_quad_left_vertex, s_quad_right_vertex, s_quad_clip_col_min, s_quad_clip_col_max;
 extern long s_quad_vertices[];                     /* 4 x (row, column) */
 extern long s_quad_corner_v[], s_quad_corner_u[];  /* texture corner of vertex i at [2 * i] */
@@ -129,7 +131,7 @@ extern unsigned long s_sprite_shade_word;
 /* step 4.C1: the mouse driver callback of the mouse part of src/engine/gfx/x86/misc.asm (CODE.2 a373e7); its C
    reference src/platform/dos/mouse_cb.c declares mouse_callback_stub itself (a far callback, every register kept); the game's
    handler it calls */
-extern void mouse_event_callback(int event, int buttons, int x, int y, int seg_linear);
+extern void mouse_event_callback(int event, int buttons, int x, int y, short *swift_pos);   /* the type of c1cursor.h / c2pf.h */
 extern unsigned char s_mouse_cb_busy, s_mouse_cb_saved_seq_mask, s_mouse_cb_saved_seq_index, s_mouse_cb_saved_gc_mode,
     s_mouse_cb_saved_gc_index, s_mouse_cb_saved_gc_readmap;
 extern unsigned char s_mouse_cb_stack[], s_mouse_cb_stack_top[];  /* 4177 bytes and the top of the private stack */

@@ -41,7 +41,7 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 extern int g_text_fd;
 extern int g_res_base_hud;
 #include "chars.h"
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 #include "records.h"
@@ -80,7 +80,7 @@ extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
+extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused;
 #define g_text_buf ((char *)g_text_buf)
 #define sys_wait_ticks ((int (*)(unsigned, int))sys_wait_ticks)
 int abs(int);
@@ -88,7 +88,6 @@ int abs(int);
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern void gfx_page_show(int);
-extern short g_pause_requested;
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
 extern char *g_fmt_time_of_day; 
 #undef g_text_buf

@@ -86,7 +86,6 @@ int rng_next(void);
 /* @fragment CODE2:m2c0c0:7 */
 
 int rng_next(void);
-extern void pagestack_push(int);
 extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
    rounded to 32 x 16 units on page win. */
@@ -128,7 +127,7 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 #define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
 extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
@@ -179,11 +178,9 @@ int rng_next(void);
 #define M000718e0_iO ((struct party_member *)&g->party)
 #undef M000718e0_iO
 #include "chars.h"
-extern unsigned clock_game_ticks(void);
   extern unsigned char g_portrait_dirty[];
 /* @fragment CODE2:m2c0c0:11 */
 
-extern unsigned clock_game_ticks(void);
 extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 /* Clears the two spell panel deadlines when they pass and sets the panel state to redraw. */
 void hud_expire_spell_panels(void)

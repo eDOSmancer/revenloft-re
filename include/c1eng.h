@@ -31,4 +31,9 @@ extern int g_ui_font_index;
 /* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
 extern unsigned char g_pagestack[10];
 extern unsigned char g_palette[768];
+extern void pagestack_push(int);
+extern void sys_init(char*,int);
+extern int sys_wait_ticks(int,int);
+extern int ui_msgbox(char*,int);
+extern void ui_set_msgbox_style(char*,int,unsigned char);
 #endif

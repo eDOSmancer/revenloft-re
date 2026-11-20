@@ -229,7 +229,7 @@ extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_clo
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 extern int pf_file_open_read(char *); extern void pf_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
 #undef pf_file_read
-void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
+void *memset(void *, int, unsigned); extern void gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
 extern int g_chargen_text_fd; extern unsigned char g_chargen_made_1;

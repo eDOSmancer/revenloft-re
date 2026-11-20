@@ -7,10 +7,11 @@
 #include "records.h"
 #include "codes.h"
 #include "spells.h"
+#include "c2eng.h"
 #include "c2rules.h"
 #include "c2world.h"
 #define g_click_boxes ((short (*)[4])g_click_boxes) /* STANDIN: view of the click boxes as rows of four shorts (x0, y0, x1, y1) */
-extern int clock_game_ticks(void), dice_roll(int, int, int, int), party_class_level(int, int);
+extern int dice_roll(int, int, int, int), party_class_level(int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 
 /* The member whose portrait box (click boxes 4, 8, 12, 16, edges included) holds the click; the first box that holds

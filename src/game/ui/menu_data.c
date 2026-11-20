@@ -44,7 +44,7 @@ extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; exter
  extern unsigned char g_cleric_slots[]; extern int g_priest_spells_per_level[8];
 #pragma pack()
  extern unsigned char g_paladin_slots[]; extern int g_priest_spells_per_level[];
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 extern int g_party_x, g_party_y;
@@ -68,7 +68,6 @@ extern int g_spellpanel_member;
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
@@ -193,7 +192,7 @@ extern short g_mouse, g_mouse_col;
 #undef gfx_set_draw_page
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
 extern void gfx_page_show(int);
-extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
+extern short g_mouse, g_mouse_col, g_menu_request; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
 extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 /* @fragment CODE2:m13a78:11 */
 

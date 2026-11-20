@@ -281,7 +281,7 @@ void cine_run_command(void)
    Returns 1 if the player aborted with Esc, else 0.
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
 extern void clock_ticks(void);
-extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
+extern void pf_video_copy_page(int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 int cine_play_frames(void)
 {
@@ -328,7 +328,6 @@ int cine_play_frames(void)
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
 extern char *g_cannot_find;
-extern void sys_fatal(char *);
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;

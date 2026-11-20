@@ -1861,7 +1861,6 @@ void chargen_draw_title_sign(int pos, int vel)
 extern void gfx_sprite_mirror(int, void *), gfx_draw_res(int, int, int, int, int);
 
   extern void *g_title_sprite; extern int g_sfx_base;
-extern void sys_wait_ticks(int, int);
 extern void snd_sfx_play(int), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
 /* The title animation: the pictures and the title sprite are drawn on both pages; then two passes of 35 frames each, two
    timer ticks per frame, with the swinging sign (chargen_bounce_step): 10 frames of the logo (five sprites of
@@ -2071,7 +2070,7 @@ void chargen_load_item_types(void)
 #undef res_file_read
 #define HAND_COOLDOWN_BYTES ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
-void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
+void *memset(void *, int, unsigned); extern void gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
 /* Initialises the program: system and resources ("RES"), message box style, item types and INIT / T files, graphics mode 3,
    the palette from COLORS (shown black first), the colour tables, the cursor and the page state; the four character
    records are filled with -1 and marked gone (MEMBER_GONE) and their run-time words cleared. */

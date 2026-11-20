@@ -27,6 +27,7 @@ extern struct SNDCFG *g_snd_cfg;
 extern char *g_snd_cfg;
 /* @fragment CODE2:m38210:3 */
 #include "c2ail.h"
+#include "c2eng.h"
 #include "c2pf.h"
 #include "c2snd.h"
 #include "c2res.h"
@@ -46,7 +47,7 @@ extern char *g_snd_cfg;
 #include <stdio.h>
 /* @fragment CODE1:m1b060:5 */
 /* @fragment CODE2:m38210:5 */
-extern void sys_fatal(char *), pf_file_close(int);
+extern void pf_file_close(int);
 /* @fragment CODE1:m1b060:6 CODE2:m38210:6 */
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_timbres(void)
@@ -311,14 +312,14 @@ char *snd_music_find_timbre(unsigned short bank, unsigned short patch)
    kept in its first 4 bytes). Returns 0 when music is not ready. The first parameter is unused.
    STANDIN: `length` is volatile, only to reproduce the original code generation. */
 extern int g_snd_music_ready;
-int *snd_music_read_block(int unused, int fd) { volatile int length; int *block; if (g_snd_music_ready) { pf_file_read((void *)&length, 4, fd); block = mem_alloc(length + 4); *block = length; pf_file_read(block + 1, length, fd); return block; } return 0; }
+void *snd_music_read_block(void *unused, int fd) { volatile int length; int *block; if (g_snd_music_ready) { pf_file_read((void *)&length, 4, fd); block = mem_alloc(length + 4); *block = length; pf_file_read(block + 1, length, fd); return block; } return 0; }
 /* @fragment CODE2:m38210:14 */
 
 
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer (length
    kept in its first 4 bytes). Returns 0 when music is not ready. Same as snd_sfx_read_block; the first parameter is
    unused. */
-void *snd_music_read_block(int unused, int fd)
+void *snd_music_read_block(void *unused, int fd)
 {
     int length; void *block;
     if (g_snd_music_ready) {
@@ -333,17 +334,14 @@ void *snd_music_read_block(int unused, int fd)
 /* @fragment CODE1:m1b060:15 */
 
 #undef pf_file_read
-/* STANDIN: mem_free is re-typed here (block passed as int) to reproduce the original code generation. */
-#define mem_free ((void (*)(int))mem_free)
 /* Free a block made by snd_music_read_block (only when music is ready). */
-void snd_music_free_block(int block) { if (g_snd_music_ready && block) mem_free(block); }
+void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_free(block); }
 /* @fragment CODE2:m38210:15 */
 
 /* Free a block made by snd_music_read_block (only when music is ready). */
 void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_free(block); }
 /* @fragment CODE1:m1b060:16 */
 
-#undef mem_free
 /* STANDIN: the configuration pointers are viewed as char * so that the device word is read at byte offset 0x32. */
 #define g_cfg (*(char **)&g_cfg)
 #define g_snd_cfg (*(char **)&g_snd_cfg)

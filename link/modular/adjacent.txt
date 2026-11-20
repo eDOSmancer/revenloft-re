@@ -5,6 +5,7 @@
 # FIRST.  Docs: docs/REFACTOR.md 5.4, docs/refactor/phase3-rules.md section 4.
 CODE1:g_kbd_held_keys g_frame_mark_tick B163   # kbd_held_add stores behind the 24-byte list
 CODE1:g_lzss_sprite_mode g_kbd_held_keys B098   # kbd_held_remove reads the last held key as g_lzss_sprite_mode[count]
+CODE2:g_cursor_shapes_enabled g_menu_request B350   # ui_magnifier_run stores the short flag as an int: the 2 bytes behind it (g_menu_request = 0)
 CODE2:g_doors_moving g_pad_0005cf51 B330    # view_cast (raycast.asm, raycast.c) tests the one-byte door count as a dword: the 3 bytes behind it
 CODE2:g_encumbrance_limits g_cannot_find B162   # party_max_carry / party_encumbrance_level: rows past the 22-row table
 CODE2:g_encumbrance_limits g_drop_member_prompt B162   # (the same, the module after the next)

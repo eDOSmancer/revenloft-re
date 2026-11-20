@@ -130,7 +130,7 @@ void spell_effect_expire(int member, unsigned effect)
 #pragma pack()
 #include "dice.h"
 #define PARTY_BASE ((char *)&g->party)
-extern int clock_game_ticks(void), member_base_strength(int); extern void member_add_strength(int, int);
+extern int member_base_strength(int); extern void member_add_strength(int, int);
 #define g_member0_item_effects (*(int *)((char *)&g->party + 450)) /* STANDIN: view, g_party + 0x1c2 */
  extern int g_member0_item_timer0, g_member0_timer_1ee, g_member0_effect_timer0; 
 #define CH(sym, k) (*(int *)((char *)&sym + (k) * MEMBER_SIZE))
@@ -423,7 +423,6 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
 #pragma pack(1)
 struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };
 #pragma pack()
-extern void sys_wait_ticks(unsigned, int);
 extern struct spell_fx_anim g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int g_res_base_hud, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 /* Plays the spell effect animation `anim_index` (g_spell_fx_anims: image, position, frame sequence) over the portrait of party member
    `who`, or over every member still alive when `all_members` is set; one frame per three ticks. Animation 5 is drawn twice, the second copy
@@ -589,7 +588,6 @@ extern void hud_msg_post(char *);
 #include "dice.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int clock_game_ticks(void);
 extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 
 
@@ -691,7 +689,7 @@ void ui_restore_side_panels(void)
     hud_draw_party_panels(1);
 }
 
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 #define g_member0_timer21 (*(int *)((char *)&g->party + 394)) /* STANDIN: view, g_party + 0x18a */
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #include "c2rules.h"
@@ -757,7 +755,7 @@ void spell_invisibility(int caster)
 
 #undef snd_sfx_queue
 #define member_add_strength ((int (*)(int, int))member_add_strength)
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 #define g_member0_effects_byte1 (*(int *)((char *)&g->party + 307)) /* STANDIN: view, g_party + 0x133 */
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
@@ -801,7 +799,7 @@ int spell_strength_boost(int member)
 #undef member_add_strength
 #undef CH
 #undef CH8
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH8(sym, member) (*((unsigned char *)&sym + (member) * MEMBER_SIZE))
@@ -1258,7 +1256,6 @@ extern unsigned char g_world_active, g_portrait_dirty, g_portrait_dirty_1, g_por
 #define g_monster_types ((char *)g_monster_types)
 #define missile_launch ((void (*)(int, int, int, int, int))missile_launch)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int clock_game_ticks(void);
 #undef MONSTERS_VIEW
 #undef PARTY_BASE
 #undef g_monster_types

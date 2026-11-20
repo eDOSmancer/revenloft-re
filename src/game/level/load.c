@@ -78,7 +78,7 @@ void level_init_neighbour_offsets(void)
 }
 
 #include "world.h"
-extern void res_file_delete(char *), sys_fatal(char *);
+extern void res_file_delete(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 
 
@@ -90,7 +90,7 @@ void level_write_checked(void *data, int length, int file)
     if (res_file_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
 }
 
-extern void res_file_delete(char *), sys_fatal(char *);
+extern void res_file_delete(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
@@ -280,7 +280,7 @@ struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; s
 #pragma pack()
 extern int g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
-extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int), sys_fatal(char *);
+extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int);
 
 
 extern int res_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *eng_mem_alloc(int);

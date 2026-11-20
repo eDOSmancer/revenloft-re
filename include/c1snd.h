@@ -6,7 +6,7 @@
 extern void snd_music_fade_out(int);
 extern void snd_music_fade_to_song(int,int);
 extern char*snd_music_find_timbre(unsigned short,unsigned short);
-extern void snd_music_free_block(int);
+extern void snd_music_free_block(void*);
 extern int snd_music_get_group(void);
 extern int snd_music_get_song(void);
 extern int snd_music_get_tempo(void);
@@ -31,7 +31,7 @@ extern void snd_music_switch(int,int);
 extern int snd_music_volume_scaled(void);
 extern void snd_music_wait_fade(void);
 extern void snd_sfx_flush_queue(void);
-extern void snd_sfx_free_block(int);
+extern void snd_sfx_free_block(void*);
 extern int snd_sfx_is_playing(void);
 extern void snd_sfx_play(int);
 extern void snd_sfx_queue(int,int,int,int);
@@ -83,4 +83,8 @@ extern unsigned char g_snd_song_loaded[8];
 extern void*g_snd_state_buf[8];
 extern int g_snd_state_buf_seg[8];
 extern unsigned short g_snd_state_buf_sel[8];
+extern void snd_music_init(char*,int,int,int,int);
+extern void snd_sfx_init(char*,int,int,int,int);
+extern void*snd_music_read_block(void*,int);
+extern void*snd_sfx_read_block(void*,int);
 #endif

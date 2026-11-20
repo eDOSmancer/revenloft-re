@@ -81,12 +81,10 @@ extern unsigned char *g_cfg;
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
-extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
-void sys_fatal(char *msg);
+ extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 extern void pf_dos_print(char *);
-int ui_msgbox(char *msg, int mode);
 #include <string.h>
-extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
+extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int);
 /* @fragment CODE1:m184d0:81 */
 
 /* Module data. g_mouse_state: the mouse state record (see mouse_present); g_cfg: the configuration block (sound

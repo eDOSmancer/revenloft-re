@@ -241,7 +241,7 @@ void gfx_wipe_random_rows(void)
 extern int g_res_base_hud;
 extern void gfx_page_show_back(void);
 
-extern void cursor_show(void), sys_wait_ticks(unsigned, int), game_exit(int); extern int mouse_poll_buttons(void);
+extern void cursor_show(void), game_exit(int); extern int mouse_poll_buttons(void);
 /* The party has fallen: renders the last view, then plays the nine-step death animation (pictures g_res_base_hud + 0x5d + frame,
    frames 0 1 0 1 0 2 3 4 5, 18 ticks per step, music 0x11 at the start); at step 6 the next frame is shown at once with a
    sound and the random-strip wipe. Waits for a mouse click and leaves the game with exit code 0xc. */
@@ -293,7 +293,7 @@ void party_check_all_down(void)
 
 #define PARTY_BYTES ((char *)&g->party)
 
-extern int clock_game_ticks(void), party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
+extern int party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
 extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_spellpanel_member[]; extern char g_irmgarde[];
@@ -885,7 +885,6 @@ extern unsigned char g_item_charges[]; extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
 extern int g_snd_base_world;
-extern int clock_game_ticks(void);
 extern void snd_sfx_queue(int, int, int, int), hud_msg_post(char *);
 /* Party member `member` attacks with the weapon `weapon` (item number, -1 bare-handed) held in hand `hand`; `target` is the monster
    index, or -1 to pick one (combat_pick_target). The attack breaks Invisibility; in a level without sky (a dungeon) members of

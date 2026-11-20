@@ -60,7 +60,7 @@ extern char *str_long_to_dec(int);
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern int g_panel_y, g_res_base_portraits;
 #undef gfx_draw_res_remap
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 #include <stdio.h>
 #include <string.h>
@@ -92,8 +92,7 @@ extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_it
 #include "world.h"
 #include "chars.h"
 extern int g_member_sheet_mode[];
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
-extern void gfx_page_show_with_item(int, short, unsigned char);
+ extern int g_draw_page;
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 #include "world.h"
 #include "records.h"
@@ -103,10 +102,9 @@ extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_
 #include <string.h>
 #include "records.h"
 extern char g_text_buf[];
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 #include "world.h"
 #include "records.h"
-extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 extern int g_member_sheet_mode[];
 #include "world.h"

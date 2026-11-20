@@ -210,7 +210,6 @@ void kbd_empty_stub(void)
    shift state, held keypad keys, current key, the hot keys Alt+Q, F9, P, Space).  Ends with the end-of-interrupt. */
 #include <conio.h>
 extern volatile unsigned char g_kbd_port61; extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags; extern volatile unsigned char g_kbd_space_flag;
-extern volatile short g_pause_requested;
 
 void __interrupt __far irq_keyboard_handler(void)
 {

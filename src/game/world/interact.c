@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2cine.h"
 #include "c2lib.h"
 #include "bssalign.h"
 #include "records.h"
@@ -616,7 +617,6 @@ extern void move_step_vector(int, int, int, int);
 #define FLOOR_ITEMS_VIEW ((struct floor_item_view *)(*(struct floor_item_rec (*)[])&g->floor_items))
 void *memset(void *, int, unsigned);
 
-extern void cine_play(int);
 struct floor_item_view { unsigned short row_frac; short row; unsigned short col_frac; short col; unsigned char p8[6]; unsigned short type; unsigned char p10[6]; };
 
 /* The seed puzzle: on level 16, until quest flag QUEST_SEED_PUZZLE_SOLVED is set, checks whether the four marker
@@ -790,7 +790,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
 }
 
 #define res_get ((unsigned char *(*)(int, int))res_get)
-extern void hud_draw_view_frame(void), gfx_page_show(int), gfx_page_show_with_item(int, int, int);
+extern void hud_draw_view_frame(void), gfx_page_show(int);
 
 extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
 /* Shows picture resource `picture_id` centred on the screen (picture 4 also gets its caption, string 0x36f; a 256 x
@@ -844,7 +844,6 @@ void fixture_show_picture(int fixture_type)
    22-frame closing animation (picture 4 frames) plays; at frame 0x14 the party is moved to level 0x17 (column 9,
    row 0x3a, facing 180). The relic items 0x87, 0x88 and 0x74 are removed. Clock state is saved and restored
    around the scene. */
-extern void snd_sfx_is_playing(void), sys_wait_ticks(unsigned, int);
 
 
 

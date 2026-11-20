@@ -53,13 +53,11 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 #include "world.h"
 #include "records.h"
-extern void pagestack_push(int);
  extern unsigned char g_mouse[2];
 extern void gfx_copy_page(int);
 extern short g_cursor[2];
 #include "world.h"
 #include "records.h"
-extern void pagestack_push(int);
  extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 #include "records.h"

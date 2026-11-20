@@ -1,6 +1,7 @@
 /* @fragment CODE2:m10010:1 */
 #include "c2state.h"
 #include "farproc.h"
+#include "c2cine.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2items.h"
@@ -162,12 +163,12 @@ struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1,
 union POS { int v; struct { unsigned short f; short i; } s; };   /* 16.16 map position: i = cell index, f = fraction (0x8000 = centre of the cell) */
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
 extern unsigned char g_text_buf[];  extern short g_held_item; extern unsigned char g_held_item_flag;
-extern int cine_play(int), mouse_poll_buttons(void);
+extern int mouse_poll_buttons(void);
 #define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
 extern void gfx_copy_page(int);
-extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 #include "c2rules.h"
 #include "c2res.h"
 /* Runs trigger script script_id of the current level (-1 = none).  Each operation has a row, a column and

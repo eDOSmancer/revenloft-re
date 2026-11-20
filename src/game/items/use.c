@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "farproc.h"
 #include "c2amap.h"
+#include "c2cine.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -44,7 +45,6 @@
 #define g_member0_flags (&g->party[0].status)
 #define g_member1_flags (&g->party[1].status)
 
-extern void cine_play(int);
 
 /* Ends the game (the five-item ending): redraws the view one last time, flushes the sound queue, plays cinematic 10
    and leaves to screen 0xc. */
@@ -330,7 +330,7 @@ void hud_clear_hand(int who, int hand)
 
 #undef member_hands
 #include "chars.h"
-extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int clock_game_ticks(void);
+extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_member0_runtime (*(int *)((char *)&g->party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
 
 /* Draws hand button `hand` of party member `member` in state `button_state` (tint, 0 normal, -1 empty) and, when
@@ -373,7 +373,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern void gfx_page_show_back(void);
 extern void gfx_page_show(int);
-extern int g_cursor_shapes_enabled, g_res_base_hud;
+extern int g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {
@@ -387,7 +387,7 @@ void ui_magnifier_run(void)
     warmup = 2;
     page_used[1] = 0;
     page_used[0] = 0;
-    g_cursor_shapes_enabled = 0;
+    *(int *)&g_cursor_shapes_enabled = 0;   /* B350: an int store into the short flag; it also clears g_menu_request behind it */
     mouse_x = g_mouse;
     mouse_y = g_mouse_col;
     while (g_mouse_buttons == 0) {
@@ -418,7 +418,7 @@ void ui_magnifier_run(void)
         }
         sys_poll_quit();
     }
-    g_cursor_shapes_enabled = 1;
+    *(int *)&g_cursor_shapes_enabled = 1;   /* B350 */
     if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
     if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
     for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free((void *)column_sprites[i]);
@@ -478,7 +478,7 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
 
 /* Shows a document (letter, scroll, map) full screen: picture `picture` (resource picture + 0xc, type 9) with caption
@@ -926,7 +926,7 @@ extern void party_attack(int, int, int, int);
 
 extern void missile_launch(int, int, int, int, int), hud_msg_post(char *);
 
-extern int party_has_item(int), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
+extern int party_has_item(int), member_add_strength(int, int), spell_apply_cure(int, int, int);
 
 extern int g_party_x, g_party_y;
 extern unsigned char g_portrait_dirty[];

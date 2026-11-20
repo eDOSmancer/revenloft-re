@@ -87,7 +87,7 @@ int pf_dosmem_free_seg(unsigned short segment) { return _dos_freemem(segment); }
 
 struct res_group { int file, loaded_count, entry_count; void *entries; };
 extern int g_res_group_count;
-extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
+extern void lib_unused_0001df13(int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;
 extern int lib_int386(int, union REGS *, union REGS *);
 /* Returns the linear base address of the protected-mode selector `sel` (DPMI 0006h). */
@@ -304,7 +304,7 @@ void *mem_alloc(int size)
    allocation marker with "Attempt to free unalloc ptr."; otherwise marks the header as freed and frees it.
    NOTE (original behaviour): the NULL test looks at ptr - 10, so it can never trigger for ptr == 0
    (the header address is then non-zero). */
-extern void ui_msgbox(char *, int), FUN_0001db4b(void *);
+extern void FUN_0001db4b(void *);
 void mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
 /* @fragment CODE2:m40d80:16 */
 
@@ -313,7 +313,6 @@ void mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_war
    MEM_MAGIC_FREED.
    NOTE (original behaviour): the NULL test is made on the header address (p - 10), so mem_free(0) is not caught
    by the "Attempt to free NULL pointer" warning and goes on to read memory below address 0. */
-extern void ui_msgbox(char *, char *), sys_fatal(char *);
 void mem_free(void *block)
 {
     char *header = (char *)block - MEM_HEADER_SIZE;

@@ -37,7 +37,7 @@ struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types;
 #define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
-extern void view_project_point(int, int, void *, unsigned short *), view_sprite_screen_box(void *, int);
+extern void view_sprite_screen_box(void *, int);
 int rng_next(void);
 #define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base) */
 
@@ -304,7 +304,7 @@ int view_collect_monsters(int count)
                 if (monster->type == 0x51) entry->image += (mtype->unk_19 * monster->top + monster->frame);
                 else entry->image += mtype->dir_frames * monster->frame;
             } else entry->image += mtype->dir_frames * monster->frame;
-            view_project_point(monster->row, monster->col, entry, &entry->dist);
+            view_project_point(monster->row, monster->col, &entry->column, &entry->dist);
             entry->box_x0 = 0;
             entry->box_x1 = 0;
             entry->box_y0 = 0;
@@ -349,7 +349,7 @@ int view_collect_fixtures(int count)
             entry->image = g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 4] * fixture->frame;
             entry->image += *(unsigned short *)(g_fixture_types + fixture->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
-            view_project_point(fixture->row, fixture->col, entry, &entry->dist);
+            view_project_point(fixture->row, fixture->col, &entry->column, &entry->dist);
             entry->box_x0 = 0;
             entry->box_x1 = 0;
             entry->box_y0 = 0;
@@ -390,7 +390,7 @@ int view_collect_floor_items(int count)
             entry->image = ((unsigned char *)g_item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2a] * floor_item->frame;
             entry->image += *(short *)(((unsigned char *)g_item_types) + floor_item->item * ITEM_TYPE_SIZE + 0x28);
             entry->unk_0c = 0;
-            view_project_point(floor_item->row, floor_item->col, entry, &entry->dist);
+            view_project_point(floor_item->row, floor_item->col, &entry->column, &entry->dist);
             entry->box_x0 = 0;
             entry->box_x1 = 0;
             entry->box_y0 = 0;
@@ -427,7 +427,7 @@ int view_collect_missiles(int count)
             entry->image = g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4] * missile->frame;
             entry->image += *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
-            view_project_point(missile->row, missile->col, entry, &entry->dist);
+            view_project_point(missile->row, missile->col, &entry->column, &entry->dist);
             if (entry->dist != 0 && entry->dist > g_view_fog_limit) {
                 if (count != DRAW_LIST_MAX) count++;
                 view_pick_sprite_frame(missile, entry, 3, missile->type, g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4]);

@@ -57,7 +57,6 @@ unsigned char *res_font_load(char *hdr, int fd)
 #include "c2text.h"
 #include "rescodes.h"
 #include <string.h>
-extern void sys_fatal(const char *);
 
 #pragma pack(1)
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };

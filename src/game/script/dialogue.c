@@ -9,6 +9,7 @@ int g_piece_count;
 unsigned char g_dialogue_script[4096];
 unsigned char g_dialogue_answer_text[1024];
 /* BSS end */
+#include "c2cine.h"
 #include "c2state.h"
 #include "codes.h"
 #include "c2eng.h"
@@ -738,8 +739,7 @@ extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, 
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
 
 extern void gfx_page_show(int);
-extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
-extern void cine_play(int);
+extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int);
 extern int party_has_item(int), quest_flag_test(int); extern unsigned clock_ticks(void);
 #define SCRIPT script_words
 #define SCRIPT_PC g_dialogue_pc
@@ -919,7 +919,7 @@ void dialogue_goto_script(int pc) { g_dialogue_pc = pc; while (!script_step()); 
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
 int rng_next(void); void *memset(void *, int, unsigned);
-extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
 #define party_records ((struct party_member *)&g->party)

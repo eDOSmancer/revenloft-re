@@ -49,22 +49,19 @@ void hud_msg_expire(void);
 int rng_next(void);
 extern int g_text_fd;
 int rng_next(void);
-extern void pagestack_push(int);
 extern int g_res_base_hud;
 #include "chars.h"
 void *memset(void *, int, unsigned);
 extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 int rng_next(void);
 #include "records.h"
 void story_event_dispatch(void);
 #include "chars.h"
-extern unsigned clock_game_ticks(void);
   extern unsigned char g_portrait_dirty[];
 void party_expire_hand_timers(void);
-extern unsigned clock_game_ticks(void);
 extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 void hud_expire_spell_panels(void);
 #include <string.h>
@@ -169,14 +166,12 @@ void move_clamp_axis(int i);
 void *memset(void *, int, unsigned); 
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
-extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 #define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
-extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 
@@ -205,7 +200,6 @@ void script_run_timed_triggers(void)
     }
 }
 
-extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 
@@ -219,7 +213,6 @@ void view_set_palette_set(int m)
     view_redraw_screen();
 }
 
-extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_ui_screen;
 
@@ -280,7 +273,7 @@ void view_redraw_screen(void)
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern void clock_state_push(int), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
-extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
+extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused;
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
 extern void input_drain(void);
@@ -318,7 +311,6 @@ extern int clock_ticks(void);
 extern void gfx_page_show(int);
 
 
-extern short g_pause_requested;
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
 extern char *g_fmt_time_of_day; 
 
@@ -472,7 +464,7 @@ void game_main_loop(void)
 
 #undef g_text_buf
 #undef sys_wait_ticks
-extern void pagestack_push(int); extern void pf_video_fill_rect(int, int, int, int, int); extern void pagestack_pop(void);
+ extern void pf_video_fill_rect(int, int, int, int, int); extern void pagestack_pop(void);
 extern short g_gfx_rows;
 /* Fills both display pages with colour 0. */
 void gfx_clear_both_pages(void)
@@ -523,7 +515,6 @@ void sys_check_disk_space(void)
 
 #define res_load ((void (*)(char *, int))res_load)
 void *memset(void *, int, unsigned);
-extern void sys_init(char *, int);
 extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void);
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
