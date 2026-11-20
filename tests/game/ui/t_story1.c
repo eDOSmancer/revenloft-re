@@ -14,6 +14,137 @@
    clock_advance_time             hour and effect timers, midnight refresh, ring healing
    script_run_timed_triggers      phases 0..4 and the 180 tick period
    story_party_remark, story_event_dispatch call hud_party_say and the party search functions of the same module (real). */
+/* branch-review: story_event_dispatch CODE2 (4.S10)
+ *   source: src/game/story/events.c at phase3; case ids of tests/expected/code2/story1.txt (`event` lines: every id 0 .. 130 and
+ *   9999, six seeded parties / flag sets / item masks each, CRC of the log, the flags and the event; `event56`: the four flag
+ *   combinations of event 56)
+ *   case#1   9999: event 9999
+ *   case#2   1: event 1
+ *   case#3   4: event 4
+ *   case#4   5: event 5
+ *   case#5   7: event 7
+ *   case#6   8: event 8
+ *   case#7   9: event 9
+ *   case#8   10: event 10
+ *   case#9   12: event 12
+ *   case#10  13: event 13
+ *   case#11  14: event 14
+ *   case#12  15: event 15
+ *   case#13  16: event 16
+ *   case#14  17: event 17
+ *   case#15  18: event 18
+ *   case#16  19: event 19
+ *   case#17  20: event 20
+ *   case#18  21: event 21
+ *   case#19  22: event 22
+ *   case#20  23: event 23
+ *   case#21  24: event 24
+ *   case#22  25: event 25
+ *   case#23  26: event 26
+ *   case#24  28: event 28
+ *   case#25  29: event 29
+ *   case#26  32: event 32
+ *   case#27  36: event 36
+ *   case#28  37: event 37
+ *   case#29  38: event 38
+ *   case#30  39: event 39
+ *   case#31  41: event 41
+ *   case#32  42: event 42
+ *   case#33  43: event 43
+ *   case#34  44: event 44
+ *   case#35  45: event 45
+ *   case#36  46: event 46
+ *   case#37  47: event 47
+ *   case#38  48: event 48
+ *   case#39  49: event 49
+ *   case#40  50: event 50
+ *   case#41  51: event 51
+ *   case#42  52: event 52
+ *   case#43  53: event 53
+ *   case#44  54: event 54
+ *   case#45  55: event 55
+ *   case#46  56: event 56
+ *   case#47  57: event 57
+ *   case#48  58: event 58
+ *   case#49  59: event 59
+ *   case#50  60: event 60
+ *   case#51  61: event 61
+ *   case#52  104: event 104
+ *   case#53  62: event 62
+ *   case#54  63: event 63
+ *   case#55  64: event 64
+ *   case#56  65: event 65
+ *   case#57  66: event 66
+ *   case#58  67: event 67
+ *   case#59  68: event 68
+ *   case#60  69: event 69
+ *   case#61  70: event 70
+ *   case#62  71: event 71
+ *   case#63  72: event 72
+ *   case#64  73: event 73
+ *   case#65  74: event 74
+ *   case#66  75: event 75
+ *   case#67  76: event 76
+ *   case#68  77: event 77
+ *   case#69  78: event 78
+ *   case#70  79: event 79
+ *   case#71  80: event 80
+ *   case#72  81: event 81
+ *   case#73  84: event 84
+ *   case#74  85: event 85
+ *   case#75  86: event 86
+ *   case#76  87: event 87
+ *   case#77  88: event 88
+ *   case#78  89: event 89
+ *   case#79  90: event 90
+ *   case#80  91: event 91
+ *   case#81  92: event 92
+ *   case#82  93: event 93
+ *   case#83  95: event 95
+ *   case#84  96: event 96
+ *   case#85  97: event 97
+ *   case#86  98: event 98
+ *   case#87  99: event 99
+ *   case#88  100: event 100
+ *   case#89  101: event 101
+ *   case#90  102: event 102
+ *   case#91  103: event 103
+ *   case#92  105: event 105
+ *   case#93  106: event 106
+ *   case#94  107: event 107
+ *           no label (0, 2, 3, 6, 11, 27, 30, 31, 33-35, 40, 82, 83, 94, 108 .. 130): nothing said, event cleared event 0 event 2
+ *   if#1    (4) !quest_flag_test(0x84): remarks event 4 (said in 6 of 6); flag set: none, event 4 crc (seeded flag sets v 1..5)
+ *   if#2    (10) FLAG(0x4b): remark / none event 10 (crc over the six seeded flag sets)
+ *   if#3    (17, 18) !FLAG(0x92): remarks event 17 event 18; flag set: none (crc)
+ *   if#4    (17, 18) event != 0x12: second remark event 17; not taken event 18
+ *   if#5    (20) FLAG(0x4c) == 1: taken / not taken event 20 (crc)
+ *   if#6    (20) !quest_flag_test(0x30): remark / none event 20 (crc)
+ *   if#7    (21) FLAG(0x49): string 43 / string 42 event 21
+ *   if#8    (28) quest_flag_test(0x4b): remark / none event 28
+ *   if#9    (41) FLAG(0x4d) == 1: string 68 / string 69 event 41
+ *   if#10   (44) !FLAG(0xac) && (find(0x1b) != -1 || find(0) != -1): each operand both ways in event 44 (crc; seeded parties with
+ *           and without the conditions)
+ *   if#11   (46) !quest_flag_test(0x3e): taken / not taken event 46
+ *   if#12   (46) FLAG(0x4e) == 1: string 76 / string 141 event 46
+ *   if#13   (47) !quest_flag_test(0xaf): taken / not taken event 47
+ *   if#14   (47) the five party_has_item operands: all held (item mask 0xffff, run 3) string 79; each operand false in the seeded
+ *           masks string 80 event 47 (the log lists each hasitem call)
+ *   if#15   (56) FLAG(0x2b) == 1 && !quest_flag_test(0x4a): both operands both ways event56 (cases added) event 56
+ *   if#16   (56) else quest_flag_test(0x4a) == 1: string 90 / none event56 event 56
+ *   if#17   (59) quest_flag_test(0x38): remark / none event 59
+ *   if#18   (60) FLAG(0x4a) == 1: string 95 / string 94 event 60
+ *   if#19   (61) quest_flag_test(0xbd): break / remark and fall into 104 event 61
+ *   if#20   (74) FLAG(9) == 1: set flag 0xca and break / go on event 74
+ *   if#21   (74) quest_flag_test(0x50) == 1: string 107 / string 106 event 74
+ *   if#22   (77) quest_flag_test(0x17) == 1: remark / none event 77
+ *   if#23   (79) party_has_item(0x72): set flag 0xcf / remark event 79
+ *   if#24   (80) party_has_item(0x72): remark / none event 80
+ *   if#25   (81) !quest_flag_test(0xd1): remark / none event 81
+ *   if#26   (84) !FLAG(0x28) || !quest_flag_test(0x28): first operand true / both false event 84 (the second operand is the
+ *           same flag: when the first is false the second is too - an equivalent test, kept as found)
+ *   mutate-branches: 136 of 136 killed (CONFIG=reference)
+ *   cases added: event56 (4.S10)
+ */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -217,6 +348,17 @@ int main(void)
         g_timed_script_phase = v; g_timed_script_mark = 1000; clk = k == 0 ? 1000 + 0xb4 : k == 1 ? 1000 + 0xb5 : 5000; lg[0] = 0;
         before = snap(ex, NWR); script_run_timed_triggers(); after = snap(ex, NWR); if (before != after) bad++;
         t_line("timed phase=%d clock=%d -> phase=%d mark=%d log:%s", v, clk - 1000, g_timed_script_phase, g_timed_script_mark, lg);
+    }
+
+    /* story_event_dispatch, event 56 (4.S10): flags 0x2b and 0x4a in all four combinations, the one-shot flag 0xb8 clear */
+    srand(5656);
+    for (v = 0; v < 4; v++) {
+        party_random(5600 + (unsigned)v); memset(g_quest_flags, 0, sizeof g_quest_flags);
+        if (v & 1) g_quest_flags[0x2b / 32] |= 1 << (0x2b % 32);
+        if (v & 2) g_quest_flags[0x4a / 32] |= 1 << (0x4a % 32);
+        g_speech_voice = 0; g_pending_story_event = 56; g_draw_page = 0; lg[0] = 0; gcrc = 0; polls = 0;
+        before = snap(ex, NWR); story_event_dispatch(); after = snap(ex, NWR); if (before != after) bad++;
+        t_line("event56 f2b=%d f4a=%d -> flags=%08x,%08x,%08x pending=%u log:%s", v & 1, (v >> 1) & 1, g_quest_flags[1], g_quest_flags[2], g_quest_flags[5], g_pending_story_event, lg);
     }
     t_check("property failures", bad, 0);
     return t_done();
