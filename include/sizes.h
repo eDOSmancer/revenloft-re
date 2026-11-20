@@ -42,6 +42,15 @@ OFFSET_CHECK(placed_object, cell, 0xc);
 OFFSET_CHECK(draw_entry, unk_c, 0xc);
 OFFSET_CHECK(cursor_state, held_identified, 6);
 OFFSET_CHECK(mouse_state, page, 8);
+/* 4.T4: the resource records */
+SIZE_CHECK(res_header, 9);
+SIZE_CHECK(res_entry, 9);
+SIZE_CHECK(res_group, 16);
+SIZE_CHECK(sprite_set, 8);
+OFFSET_CHECK(res_header, len, 3);
+OFFSET_CHECK(res_header, data, 5);
+OFFSET_CHECK(res_entry, state, 2);
+OFFSET_CHECK(res_entry, data, 5);
 #endif
 #ifdef _WORLD_H
 SIZE_CHECK(level_header, 0x2a4);

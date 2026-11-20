@@ -66,5 +66,14 @@ extern void res_font_free(int *);
 extern void lzss_unpack_start(int, int, int, int, unsigned char);
 extern void res_sprite_merge_strips(unsigned char *);
 extern struct res_group *g_res_groups;
+/* 4.T4: the loaders that take the resource header (struct res_header, records.h), one declaration each */
+struct res_header; struct sprite_set;
+extern void res_read_entry(struct res_header *, int, int, int);
+extern struct sprite_set *res_sprite_load(struct res_header *, int);
+extern void *res_font_load(struct res_header *, int);
+extern void *res_load_sound_block(struct res_header *, int);
+extern unsigned short *res_load_packed_blob(struct res_header *, int);
+extern unsigned short *res_load_packed_blob_t7(struct res_header *, int);
+extern short sprite_set_size(struct sprite_set *);
 extern void *res_get(int, int);
 #endif

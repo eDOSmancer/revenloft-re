@@ -100,7 +100,6 @@ void chargen_finish_and_exit(int exit_code);
 
 #undef g_chargen_made
 #include <i86.h>
-struct res_group { int fh, n, count; void *tab; };
 extern int g_res_group_count;
 extern void lib_unused_0001df13(int), lib_unused_0001df73(void), pf_dos_print(char *), exit(int);
 #pragma aux exit aborts;

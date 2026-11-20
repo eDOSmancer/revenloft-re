@@ -175,5 +175,18 @@ struct clip_rect { short x, y, w, h; };
    tick in raw ticks */
 struct dialogue_timer { int script, period, due; };
 
+/* 4.T4: resource files.  A resource of a RESn file starts with 5 bytes - magic RES_MAGIC, type RES_TYPE_* (rescodes.h)
+   and the data length; res_read_entry reads them into a struct res_header and the data into a new buffer (data, 0 when
+   empty), and res_load hands the header to the loader of the type (res_sprite_load, res_font_load, ...) */
+struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
+/* the table entry of one resource of a group (RES_ENTRY_SIZE bytes): type (4 bits, 15 = not read yet), locked bit,
+   state (0 not loaded, 1 loaded), use stamp (ticks / 32) and the object the type's loader made */
+struct res_entry { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; void *data; };
+/* one resource group, the file RESn (RES_GROUP_SIZE bytes; g_res_group_count of them at g_res_groups) */
+struct res_group { int fh, loaded_count, count; struct res_entry *entries; };
+/* the header of a sprite set in memory (res_sprite_load, SPRITE_SET_HEADER_SIZE bytes): sprite size, count, width,
+   height / 8, flags (bit 7: a key colour byte precedes each sprite's pixels); count sprites of size bytes follow */
+struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
+
 #pragma pack()
 #endif

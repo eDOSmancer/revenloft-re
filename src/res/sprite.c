@@ -292,8 +292,8 @@ extern void pf_host_fatal(char *);   /* step 3.13: res_sprite_load's fatal error
 
 #pragma pack(1)
 struct sprite_file_header { short count, width; unsigned char height_div8, key_colour, compression, merge_strips; };
-struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 #pragma pack()
+#include "records.h"
 /* @fragment CODE1:m172d0:20 */
 
 
@@ -305,11 +305,11 @@ struct sprite_set { short size, count, width; unsigned char height_div8, flags; 
    the planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the
    quit key there). Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips). */
 
-struct sprite_set *res_sprite_load(char *res, int fd)
+struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 {
     int data_size; unsigned char *sprite_buf; struct sprite_file_header *header; struct sprite_set *set; int i; int k; int sprite_bytes;
     g_stream_fd = fd;
-    header = *(struct sprite_file_header **)(res + RES_ENTRY_DATA_OFFSET);
+    header = (struct sprite_file_header *)res->data;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
     set = mem_alloc(data_size + SPRITE_SET_HEADER_SIZE);
@@ -361,10 +361,10 @@ struct sprite_set *res_sprite_load(char *res, int fd)
    key there).  Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips).
    STANDIN: the int variable sprite_mode (not the literal 1) is passed to lzss_unpack_start so that the call is not
    folded by the optimiser. */
-struct sprite_set *res_sprite_load(char *res, int fd)
+struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 {
     struct sprite_file_header *header; struct sprite_set *set; int i; struct sprite_set *unused_set; int sprite_bytes; unsigned char *sprite_buf; int k; int data_size, j, pixel_count; unsigned char *out; int sprite_mode;
-    header = *(struct sprite_file_header **)(res + 5);
+    header = (struct sprite_file_header *)res->data;
     g_stream_fd = fd;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
@@ -420,15 +420,13 @@ void res_sprite_free(void *set) { mem_free(set); }
 /* @fragment CODE2:m3f960:20 */
 
 #pragma pack()
-extern struct sprite_set *res_sprite_load(char *res, int fd);
 /* Frees a sprite set. */
 void res_sprite_free(void *p) { mem_free(p); }
 /* @fragment CODE1:m172d0:22 */
 
 /* Returns the total byte size of a sprite set in memory: size (per sprite) times count plus the 8 header bytes, plus
    one when the key-colour flag (bit 7 of byte 7) is set. */
-struct sprite_set_view { short size, count; char unk_04[3]; unsigned char flags; };
-short sprite_set_size(struct sprite_set_view *set) { short bytes = set->size * set->count + SPRITE_SET_HEADER_SIZE; if (set->flags & SPRITE_FLAG_KEY) bytes++; return bytes; }
+short sprite_set_size(struct sprite_set *set) { short bytes = set->size * set->count + SPRITE_SET_HEADER_SIZE; if (set->flags & SPRITE_FLAG_KEY) bytes++; return bytes; }
 /* @fragment CODE2:m3f960:21 */
 
 /* Returns the byte size of the image img (a sprite with the 8-byte header, as made by gfx_grab_sprite): width times

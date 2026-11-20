@@ -32,7 +32,6 @@ extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
 extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
 extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #include <i86.h>
-struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count;
 char *str_int_to_dec(int value);
 char *str_long_to_dec(int value);
@@ -44,7 +43,7 @@ extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void res_set_load_hook(int hook) { g_res_load_hook = hook; }
 /* @modular CODE2 */
 #include "farproc.h"
-extern struct RES g_res_header;
+extern struct res_header g_res_header;
 extern unsigned g_frame_mark_tick;
 #include "c2ail.h"
 #include "c2eng.h"
@@ -113,7 +112,7 @@ char *strcat(char *, const char *);
 /* @fragment CODE1:m184d0:32 */
 struct entry_open { unsigned short type:4, locked:1, unk_bits5:3, unk_byte1:8; unsigned char state; short last_used; int data; };
 /* @fragment CODE2:m3e340:36 */
-struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
+/* struct RE: struct res_entry (records.h, included below) */
 /* @fragment CODE1:m184d0:33 CODE2:m3e340:37 */
 #pragma pack()
 /* @fragment CODE1:m184d0:34 */
@@ -149,14 +148,14 @@ void res_open_files(char *base, int group_count)
     }
 }
 /* @fragment CODE2:m3e340:38 */
-struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; 
+#include "records.h"
+extern struct res_group *g_res_groups; extern int g_res_group_count; 
 /* Opens the group_count resource files name0 .. name(group_count-1) (the install path is put in front for those flagged in
    g_res_path_flags), reads each file's entry count and allocates its entry table of 9-byte entries, all marked "not read
    yet" (type 15, state 0, unlocked).  Reads INFO.DAT first.  An unopenable file is fatal. */
 void res_open_files(char *name, int group_count)
 {
-    char path[80]; int i, k, entry_off; struct RF *group;
+    char path[80]; int i, k, entry_off; struct res_group *group;
     res_read_info();
     g_res_groups = mem_alloc(group_count << 4);
     g_res_group_count = group_count;
@@ -173,11 +172,11 @@ void res_open_files(char *name, int group_count)
         entry_off = 0;
         g_res_groups[i].entries = mem_alloc(g_res_groups[i].count * RES_ENTRY_SIZE);
         for (k = 0; k < (group = &g_res_groups[i])->count; k++, entry_off += RES_ENTRY_SIZE) {
-            ((struct RE *)((char *)group->entries + entry_off))->type = -1;
-            ((struct RE *)((char *)group->entries + entry_off))->locked = 0;
-            ((struct RE *)((char *)group->entries + entry_off))->state = 0;
-            ((struct RE *)((char *)group->entries + entry_off))->last_used = 0;
-            ((struct RE *)((char *)group->entries + entry_off))->data = 0;
+            ((struct res_entry *)((char *)group->entries + entry_off))->type = -1;
+            ((struct res_entry *)((char *)group->entries + entry_off))->locked = 0;
+            ((struct res_entry *)((char *)group->entries + entry_off))->state = 0;
+            ((struct res_entry *)((char *)group->entries + entry_off))->last_used = 0;
+            ((struct res_entry *)((char *)group->entries + entry_off))->data = 0;
         }
     }
 }
@@ -245,7 +244,7 @@ void res_close_files(void) { int group; res_release_all(); for (group = 0; group
 #pragma pack(1)
 #pragma pack()
 
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
 void res_close_files(void)
 {
@@ -297,9 +296,7 @@ int res_loaded_count(void)
 /* @fragment CODE1:m184d0:40 CODE2:m3e340:44 */
 #pragma pack(1)
 /* @fragment CODE1:m184d0:41 */
-struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 /* @fragment CODE2:m3e340:45 */
-struct RES { unsigned short magic; unsigned char type; short len; char *data; };
 /* @fragment CODE1:m184d0:42 CODE2:m3e340:46 */
 #pragma pack()
 /* @fragment CODE1:m184d0:43 */
@@ -329,7 +326,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
 /* Reads resource number index of group group (file handle fd) into res: seeks to its offset-table entry, reads the 5-byte
    header (magic "EH", type, length) and the data into a new buffer (res->data, 0 when empty).  A wrong magic is fatal:
    "Attempt to load non-resource file: <index>/<group>". */
-void res_read_entry(struct RES *res, int index, int fd, int group)
+void res_read_entry(struct res_header *res, int index, int fd, int group)
 {
     char buf[80];
     pf_file_seek_entry(index, fd);
@@ -381,7 +378,7 @@ int res_group_count(int group) { return *(int *)(g_res_groups + group * RES_GROU
 
 #undef g_res_groups
 
-extern void res_read_entry(struct RES *r, int pos, int fh, int n);
+extern void res_read_entry(struct res_header *r, int pos, int fh, int n);
 #include <string.h>
 #define g_res_groups ((struct GRP *)g_res_groups)
 /* @fragment CODE1:m184d0:50 CODE2:m3e340:54 */
@@ -389,7 +386,7 @@ extern void res_read_entry(struct RES *r, int pos, int fh, int n);
 /* @fragment CODE1:m184d0:51 */
 struct entry_load { unsigned short type : 4, locked : 1; unsigned char state; unsigned short last_used; void *data; };
 /* @fragment CODE2:m3e340:55 */
-/* struct RES: defined above */
+/* struct res_header: defined above */
 struct REC { unsigned short type : 4, locked : 1; unsigned char state; unsigned short last_used; void *data; };
 /* @fragment CODE1:m184d0:52 CODE2:m3e340:56 */
 #pragma pack()
@@ -400,7 +397,6 @@ struct group_load { int fh, loaded_count, count; struct entry_load *entries; };
 
 extern void res_read_entry(struct res_header *, int, int, int);
 
-extern void *res_sprite_load(struct res_header *, int), *res_font_load(struct res_header *, int), *res_load_sound_block(struct res_header *, int), *res_load_packed_blob(struct res_header *, int), *res_load_packed_blob_t7(struct res_header *, int);
 void res_load(int index, int group)
 {
     char buf[80]; struct res_header header;
@@ -434,10 +430,10 @@ void res_load(int index, int group)
 }
 /* @fragment CODE2:m3e340:57 */
 struct GRP { int fh, loaded_count, count; struct REC *entries; };
- extern void (*g_res_load_hook)(int, int); extern struct RES g_res_header;
+ extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
 
  
-extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *g_res_load_packed_blob_alt(struct RES *, int);
+extern void *g_res_load_packed_blob_alt(struct res_header *, int);
 #pragma aux g_res_load_packed_blob_alt "res_load_packed_blob";
 /* Makes resource idx of group grp resident (no-op when it is): calls the load hook, reads the entry, builds the object
    by type (1 sprite set, 2 font, 3 music block, 4 sound-effect block, 5 sound block, 6 / 7 packed blob), records
@@ -592,7 +588,7 @@ int res_evict_lru(int state)
 }
 /* @fragment CODE2:m3e340:67 */
 
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 /* Releases the resident resource with state state that is not locked and has the oldest use stamp, searching the
    groups that have loaded entries; returns 1 if one was released, 0 if there was none.  Used by mem_alloc to make room. */
 int res_evict_lru(int state)

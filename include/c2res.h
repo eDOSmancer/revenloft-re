@@ -50,6 +50,15 @@ extern unsigned char*g_lzss_sprite_hdr;
 extern int g_lzss_sprite_index;
 extern int g_lzss_sprite_set;
 extern int g_res_group_count;
+/* 4.T4: the loaders that take the resource header (struct res_header, records.h), one declaration each */
+struct res_header; struct sprite_set;
+extern void res_read_entry(struct res_header *, int, int, int);
+extern struct sprite_set *res_sprite_load(struct res_header *, int);
+extern void *res_font_load(struct res_header *, int);
+extern void *res_load_sound_block(struct res_header *, int);
+extern unsigned short *res_load_packed_blob(struct res_header *, int);
+extern struct res_group *g_res_groups;
+extern struct res_header g_res_header;
 extern void(*g_res_load_hook)(int,int);
 extern unsigned char g_rle_left;
 extern unsigned char g_rle_pad[3];

@@ -53,8 +53,8 @@ extern unsigned g_frame_mark_tick;
    on demand, lock, evict the least recently used), start-up and shutdown of the devices, the message box, fatal
    errors and the quit key.  Entry points: sys_init, res_load / res_get / res_release / res_lock, sys_wait_ticks,
    ui_msgbox, sys_fatal, sys_poll_quit.
-   A resource group is one file RESn: struct RF = file handle, number of loaded entries, entry count, entry table.  A
-   table entry (struct RE, 9 bytes) is: type (4 bits, 15 = not read yet), locked bit, state byte (0 not loaded, 1 loaded),
+   A resource group is one file RESn: struct res_group = file handle, number of loaded entries, entry count, entry table.  A
+   table entry (struct res_entry, 9 bytes) is: type (4 bits, 15 = not read yet), locked bit, state byte (0 not loaded, 1 loaded),
    last-use stamp (ticks / 32) and the data pointer. */
 #include "keys.h"
 /* @fragment CODE1:m184d0:5 CODE2:m3e340:7 */
@@ -160,7 +160,6 @@ int sys_wait_ticks(unsigned ticks, int flags)
 /* @fragment CODE1:m184d0:21 */
 
 #include <i86.h>
-struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count;
 /* @fragment CODE2:m3e340:23 */
 
@@ -206,7 +205,6 @@ void res_close_files(void);
 #include <i86.h>
 #include <string.h>
 #pragma pack(1)
-struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
 extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 void res_read_entry(struct res_header *res, int index, int fd, int group);
@@ -249,10 +247,9 @@ extern void pf_file_close(int);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
-struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
 #pragma pack()
-struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; 
+#include "records.h"
+extern struct res_group *g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
 #undef g_res_install_path
 #pragma pack()
@@ -262,7 +259,7 @@ void res_open_files(char *name, int group_count);
 #undef g_res_groups
 #pragma pack(1)
 #pragma pack()
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 void res_close_files(void);
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
@@ -295,7 +292,7 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #pragma pack()
 #pragma pack(1)
 #pragma pack()
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 #pragma pack()
 #define E T35_E
 #define S T35_S
@@ -432,14 +429,14 @@ void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset();
 #undef SW
 #pragma pack(1)
 #pragma pack()
-extern int g_ui_font_index; extern char *g_game_title; extern struct RF *g_res_groups; extern unsigned char g_msgbox_colour;
+extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 /* @fragment CODE2:m3e340:76 */
 
 #pragma pack()
 
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern char *g_cfg;
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is 0x71), closes the resource files and restores the interrupts. */
 void sys_shutdown_devices(void)
 {

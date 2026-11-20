@@ -28,7 +28,6 @@
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 #include <i86.h>
-struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
@@ -45,7 +44,6 @@ void res_close_files(void);
 #include <i86.h>
 #include <string.h>
 #pragma pack(1)
-struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
 extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 void res_read_entry(struct res_header *res, int index, int fd, int group);
@@ -93,10 +91,9 @@ extern void pf_file_close(int);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
-struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
 #pragma pack()
-struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; 
+#include "records.h"
+extern struct res_group *g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
 #undef g_res_install_path
 #pragma pack()
@@ -106,7 +103,7 @@ void res_open_files(char *name, int group_count);
 #undef g_res_groups
 #pragma pack(1)
 #pragma pack()
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
@@ -137,7 +134,7 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #pragma pack()
 #pragma pack(1)
 #pragma pack()
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 #pragma pack()
 #define E T35_E
 #define S T35_S
@@ -176,7 +173,7 @@ extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int
 #pragma pack(1)
 #pragma pack()
 
-extern int g_ui_font_index; extern char *g_game_title; extern struct RF *g_res_groups; extern unsigned char g_msgbox_colour;
+extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 /* Selects the UI font (resource font_index of group 0, locked while in use; the previous one is unlocked), the game title
    shown in the quit prompt and the colour of message boxes. */
 void ui_set_msgbox_style(char *title, int font_index, char colour)
@@ -245,7 +242,7 @@ int ui_msgbox(char *msg, int mode)
 #pragma pack()
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern char *g_cfg;
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;

@@ -85,7 +85,6 @@ void pf_dosmem_free_seg(unsigned short seg) { _dos_freemem(seg); }
 int pf_dosmem_free_seg(unsigned short segment) { return _dos_freemem(segment); }
 /* @fragment CODE1:m16f10:6 */
 
-struct res_group { int file, loaded_count, entry_count; void *entries; };
 extern int g_res_group_count;
 extern void lib_unused_0001df13(int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;

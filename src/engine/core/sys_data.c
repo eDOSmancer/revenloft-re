@@ -1,7 +1,7 @@
 /* @fragment CODE2:m3e340:1 */
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-struct RES g_res_header;
+struct res_header g_res_header;
 /* @fragment CODE1:m184d0:1 */
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 char g_numstr_buf[34];
@@ -35,7 +35,6 @@ unsigned g_frame_mark_tick;
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 #include <i86.h>
-struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void sys_idle(void);
@@ -53,7 +52,6 @@ void res_close_files(void);
 #include <i86.h>
 #include <string.h>
 #pragma pack(1)
-struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
 extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 void res_read_entry(struct res_header *res, int index, int fd, int group);
@@ -111,10 +109,9 @@ extern unsigned g_frame_mark_tick;
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
-struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
 #pragma pack()
-struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; 
+#include "records.h"
+extern struct res_group *g_res_groups; extern int g_res_group_count; 
 #undef g_res_install_path
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
@@ -123,13 +120,12 @@ extern struct RF *g_res_groups; extern int g_res_group_count;
 #undef g_res_groups
 #pragma pack(1)
 #pragma pack()
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
 #include <string.h>
 #pragma pack(1)
-struct RES { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
@@ -143,7 +139,7 @@ struct RES { unsigned short magic; unsigned char type; short len; char *data; };
 struct REC { unsigned short type : 4, locked : 1; unsigned char state; unsigned short last_used; void *data; };
 #pragma pack()
 struct GRP { int fh, loaded_count, count; struct REC *entries; };
- extern void (*g_res_load_hook)(int, int); extern struct RES g_res_header;
+ extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
 #undef g_res_groups
 #undef pf_ticks
 #pragma pack()
@@ -156,7 +152,7 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #pragma pack()
 #pragma pack(1)
 #pragma pack()
-extern int g_res_group_count; extern struct RF *g_res_groups;
+extern int g_res_group_count; extern struct res_group *g_res_groups;
 #pragma pack()
 #define E T35_E
 #define S T35_S
@@ -183,10 +179,10 @@ extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_
 extern char *g_cfg;
 #pragma pack(1)
 #pragma pack()
-extern int g_ui_font_index; extern char *g_game_title; extern struct RF *g_res_groups; extern unsigned char g_msgbox_colour;
+extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 #pragma pack()
 #include "snd.h"
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern char *g_cfg;
 #include <string.h>
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
@@ -216,7 +212,7 @@ int g_res_group_count = 0;
 /* @fragment CODE1:m184d0:86 */
 struct res_group *g_res_groups = 0;
 /* @fragment CODE2:m3e340:91 */
-struct RF *g_res_groups = 0;
+struct res_group *g_res_groups = 0;
 /* @fragment CODE1:m184d0:87 */
 int g_game_title = 0;
 /* @fragment CODE2:m3e340:92 */
