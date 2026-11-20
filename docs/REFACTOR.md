@@ -2526,6 +2526,138 @@ extended by two members.
   ok, IMPL=c 185 ok, IMPL=c PERTURB=1 185 ok, reference 168 ok (17 modular-only skipped), `make test-slow` 4 ok on
   both, `make cref` 79 / 79, coverage gate OK (149 changed).  Original defects: none new.
 
+**Status: 3.14 (branch `refactor-s314`): the game does not call the platform.**  No function of the game layer
+(layers.py's classification with reclass.csv) calls a function of the platform layer, and no file under src/game
+includes a platform header: `layers.py --exit-checks` reports 0 / 0 / 0 in both programs and is a gate of `make
+layers` from this step (before: 207 call sites in 69 functions of CODE.2 and 59 in 17 of CODE.1, 137 / 35 distinct
+caller -> callee pairs; 41 includes in 39 files).  No game function body changed: every one of the 86 callers
+compiles to the bytes it had, only its call targets moved to pass-throughs, which gate b verifies and maps.
+- *Means chosen, per family* (the work list of 3.13).  (a) An existing service with the same behaviour: only the raw
+  tick - `clock_ticks` (engclock.c) is `jmp pf_ticks` (CODE.1's engclock object is now compiled `-3s -ox -s`; with
+  `-of+` it had a stack frame); `sys_wait_ticks`, `gfx_page_copy_region`, `gfx_hline` / `gfx_vline`, the engine's
+  image drawers and `res_load` take other arguments, clip or wait differently: using them changes the callers, which
+  is phase 4 work (below).  (b) Pass-throughs where no service existed, one file per area, `@modular CODE1 CODE2`,
+  compiled `-3s -ox -s`: `src/res/filesvc.c` (res: `res_file_open_read`, `_open_rw`, `_create`, `_delete`, `_close`,
+  `_read`, `_write`, `_seek`, `_seek_entry`, `_size`, `res_dir_make`) and `src/res/slotsvc.c` (CODE.2: the save-slot
+  directory calls `res_dir_change`, `res_find_open`, `res_find_more`, `res_file_delete_fcb`; the search record
+  `struct res_find`, include/res_svc.h, has the layout of `struct pf_find`), `src/engine/input/inputsvc.c`
+  (`eng_key_peek`, `eng_key_get`) and `mousesvc.c` (CODE.2: `eng_mouse_read_status`, `eng_mouse_get_motion`),
+  `src/engine/gfx/gfxsvc.c` (`gfx_fill_rect`, `gfx_blit`, `gfx_copy_page`, `gfx_copy_rect`,
+  `gfx_draw_line`, `gfx_sprite_mirror`, `gfx_sprite_remap`), `src/engine/core/syssvc.c` (`eng_mem_alloc`,
+  `eng_mem_free`, `clock_boot_ticks`, `eng_printer_ready`); 16 functions in CODE.1, 30 in CODE.2.  The functions over
+  the platform's services object (services.c, itself made in phase 3) have objects of their own: the runner links a
+  phase-3 object into a unit test whose game objects import from it, and with them in filesvc / inputsvc every test of
+  a caller of the file or key functions linked services.c and its imports as data stubs - items3 then printed
+  `world=1` instead of 0 on 9 lines of the magnifying-glass cases (ui_magnifier_run), a dependence of that test on the
+  set of its data stubs that PERTURB does not vary (not investigated further; with the split it is ok again).  (c) No
+  reclassification: the two candidates (`res_init_read_entry` of CODE.1, an INIT table reader in chargen.c, and
+  `gfx_wipe_random_rows`, a screen wipe in combat.c) call the services like the rest; they are listed for the move of
+  phase 4.
+- *Why pass-throughs and how they stay lossless.*  A forwarding C function under the build's -3s convention compiles
+  to `jmp P` (no arguments) or to k times `push dword [esp+4k]`, `call P`, `add esp,4k`, `ret` (checked with both
+  compilers; with `-of+` (CODE.1's usual flags) a frame is added, so the new objects take `-3s -ox -s`).  A `#pragma
+  aux` alias would keep the call's relocation on P (the layer graph would still see game -> platform), and an
+  assembler thunk per interface would not build on the host (tools/port).  To make the forward exact the files
+  declare every function as the stack sees it - each argument a dword, so that a char or short parameter is not
+  extended again - and include no header; the callers keep the types they gave the platform function (c1svc.h /
+  c2svc.h declare the pass-throughs of the c<n>pf.h functions with c<n>pf.h's types, the others are declared in the
+  game files as the platform functions were, `#pragma aux` modify lines included: gfx_sprite_remap).  No variadic or
+  struct-by-value callee is among them.  Gate b (phase3-rules section 4, "the call map", lediff.py `--callmap`):
+  link/modular/callmap.txt lists the 18 / 32 pairs (with `clock_ticks` / `clock_ticks_set`); each is verified from the
+  linked code first (`call map: VERIFIED 18 / 32`; a pass-through with two arguments swapped, tried once, gave
+  `BROKEN` and failed the gate), then a direct call or jump to E counts as one to P.  names verify reads E as P and the
+  include of c<n>svc.h / res_svc.h as the include of c<n>pf.h / pf_file.h.  The game sources changed only by a token
+  rename of the callees (and of `struct pf_find`) and the include lines; every changed object was compiled before and
+  after (the real compilers under emulation, then the build) with byte-identical functions; the headers commit linked
+  both programs to the SHA-1 of the commit before it.
+- *Allow-list.*  No line added; 13 lines of step 3.3 removed (149 lines): the CODE.1 `chargen_edit_name` and the
+  shared / CODE.2 `sys_frame_mark`, `sys_wait_ticks`, `cine_play_frames`, `clock_tick_hook`, `dialogue_run_timers`,
+  `front_intro_and_title`, `front_play_title_animation`, `hud_msg_expire`, `hud_msg_post`, `inventory_loop`,
+  `member_scribe_scroll`, `party_poison_disease_tick` - their only change was `pf_ticks` -> `clock_ticks`, which the
+  verified map makes equivalent (gate b reported them as not needed).
+- *Headers.*  The 39 game files include c2svc.h / c1svc.h instead of c2pf.h / c1pf.h, save.c res_svc.h instead of
+  pf_file.h, movepanel.c c2svc.h instead of pf_input.h (eng_mouse_get_motion).  16 of the include lines lie in
+  fragments: 15 in modules names verify does not compare (state struct, allow-listed symbols), one (credits.c, m1ea90)
+  in a compared module - compared through the header substitution above.  c1pf.h / c2pf.h themselves are unchanged
+  (the engine, res, platform and app files keep including them).
+- *Tests.*  New, modular-only: `svc` (twin, synthetic properties: each pass-through reaches its platform function
+  once with all 32 bits of every argument word - bytes 0x81 0x82 0x83 0x8n, so a narrowing would show - and returns
+  its result; `struct res_find` against `struct pf_find`).  The game functions are certified by gate b (equivalent,
+  no allow-list line) and by the tests that ran them before, green in all configurations after each family: the
+  save / level round trips (save1-3, svgame1/3/4, levels1-2, lev1, fmt1-2, world1), options (opts1, ui1, spbk1),
+  automap (amap1-4, prn1-2), chargen (chars1-3, chgen1-6, chfin, sted1-2), front end (front1, fmw), cinematics
+  (cine1), dialogue (dlg1-2) and the rest of the suite.
+- *The check one level down* (reported only: `layers.py --exit-checks --report --engine`, printed by `make layers`):
+  "the engine reaches the machine only through the pf_ interface of 3.1" - engine files including a DOS header: 32
+  includes in 16 files (i86.h / dos.h / conio.h in sys.c, sys_data.c, msgbox.c, cursor.c, draw.c, picture.c, text.c,
+  pagestack.c, ... and the C references misc.c, scaleblt.c, floor.c, raycast.c for outp); calls of DOS services of the
+  C library: 1 per program (`sys_init` -> `_harderr`, 3.1 not done); calls of platform functions without a pf_ name:
+  CODE.1 50 by 31 functions (21 names), CODE.2 54 by 33 (20 names) - the present wrappers `mouse_*`, `kbd_*`,
+  `irq_install` / `irq_restore`, `mem_alloc` / `mem_free`, `vga_*`, `gfx_*_sprite` of the mode-X module (3.1 kept
+  their names); calls of pf_ functions: CODE.1 86, CODE.2 104 (with the pass-throughs).
+- *Not done.*  The C library calls of the game are not counted as platform calls: `fputc` / `fflush` to `stdprn`
+  (CODE.2 automap printing: printer output through the library, with a data reference to its stream table; 4.3
+  `pf_printer_put`), `exit` (CODE.1 chargen), and string / memory / formatting functions.  Real services instead of
+  1:1 pass-throughs (below, phase 4).  Original defects: none new.
+- *Gates* (last commit, game data).  At the start (b0e5704, the merge of 3.10 with the phase 5 probe, not gated
+  before): all green as reported for 3.10 - gate b PASS in the four configurations (CODE.1 331 / 41, CODE.2 669 / 123),
+  tests 203 ok in each, reference 177, cref 79 / 79, test-slow 4, layers 0, coverage OK (164), names-check OK,
+  allow-list 162 lines; `make host-test` 56 BUILD-FAIL (none ok: 3.10's stub views `t_views` and `state.h` are unknown
+  to the host build; not changed here).  At the end: the table below; `make layers` also with IMPL=c: 0 upward calls,
+  the three exit checks 0.
+
+**Phase 3 exit (at branch `refactor-s314`, the last commit of step 3.14; not tagged).**  The criteria of this section
+(Exit / tag `phase3`, above) and the gates of docs/refactor/phase3-rules.md section 4, with game data:
+
+| criterion | check | result |
+|---|---|---|
+| no upward call | `make layers` (layers.py --check) | 0 upward calls in both programs (also IMPL=c); 13 / 29 calls upward by file only (reclass.csv, they move in phase 4) |
+| game includes no platform header | layers.py --exit-checks | 0 includes (before 3.13: 91 in 42 files; before 3.14: 41 in 39) |
+| game calls no platform function | layers.py --exit-checks (new in 3.14) | CODE.1 0, CODE.2 0 (before 3.14: 35 / 137 caller -> callee pairs) |
+| res calls no draw function | layers.py --exit-checks | 0 in both programs |
+| `make test` green with the DOS objects under DOSBox-X | make test (and PERTURB=1, IMPL=c, IMPL=c PERTURB=1) | modular 205 ok, PERTURB=1 205 ok, IMPL=c 205 ok, IMPL=c PERTURB=1 205 ok (with GAMEDIR / GAMEISO) |
+| original save games load and re-save identically | save1, save2, save3 (the sample SAVE.DAT read and written again: equal files; 3 and 150 missile records), fmt2 (decoded and encoded byte for byte), svgame1-4 | ok in every configuration |
+| every function changed in phase 3 was tested before its change | make coverage-gate (coverage.py --since phase2) | OK (149 changed, 0 errors) |
+| gate b | make, make PERTURB=1, make IMPL=c, make IMPL=c PERTURB=1 | PASS in all four (CODE.1 334 equivalent, 38 allowed - IMPL=c 302 / 70; CODE.2 681 equivalent, 111 allowed - IMPL=c 636 / 156; state objects MAPPED, adjacent KEPT 2 / 8 pairs, call map VERIFIED 18 / 32; allow-list 149 lines, every entry differs) |
+| reference | make test CONFIG=reference | 177 ok (28 modular-only skipped) |
+| C references | make cref | 79 / 79 |
+| hardware-timed tests | make test-slow | 4 ok |
+| names | make names-check | OK (fragments, names check 0 errors, names verify 0 differ) |
+| host build of the unit tests (phase 5 probe, not a gate) | make host-test | 56 BUILD-FAIL, as at the start of 3.14 (53 `undefined: t_views`, the stub-region views of 3.10; 3 `state.h` not found): the probe predates 3.10 |
+
+Deferred to phase 4 (gathered from the Status paragraphs 3.1 - 3.14; the reasons are there):
+- *Platform interface (3.1, 3.14).*  The pass-throughs of 3.14 become real services: a res reader / writer per file
+  kind (options, automap, CHARS, INIT, the item types of chargen) and the save / level files wholly behind the codecs
+  of 3.5 (save_write / save_read, level_enter / level_save_work, party_load_chars, chargen_write_chars still open,
+  create, close and delete the files); a save-slot directory service (save_copy_dir, save_quick_*, save_screen_*,
+  save_list_slots, save_delete_dir_files; 4.3 pf_dir_*); dialogue_load_script through res_load / res_get; key reads and
+  peeks as engine input events (4.4 eng_next_event; the integration fakes still return script keys from pf_key_peek,
+  3.2b); the drawing calls through engine primitives that clip (gfx_page_copy_region, gfx_hline / gfx_vline, the image
+  drawers); the allocator as an engine / core interface (or buffers in the state structs); printer output
+  (`fputc` / `fflush` to stdprn, through the C library) behind pf_printer_put.  The present platform wrappers get pf_
+  names (irq_*, kbd_*, mouse_*, mem_*, vga_*, the mode-X gfx_*_sprite) and lose the STANDIN parameter types that make
+  the twins differ; the DOS headers of the engine files (32 includes in 16) and the remaining direct services:
+  `_harderr` in both sys_init, CODE.2 main's getenv, rng_seed_from_ticks (BIOS tick), view_render_frame (video page
+  address); thirdparty/ail/lx.c keeps its own file calls.
+- *Moves (3.6, 3.11 - 3.14).*  The functions of docs/refactor/reclass.csv (34 lines) move to the directory of their
+  layer; `view_render_frame` ("step and render") is renamed and moved to game/world, the sites that need render
+  without step are switched; candidates found in 3.14: `res_init_read_entry` (CODE.1, chargen.c: an INIT reader, res)
+  and `gfx_wipe_random_rows` (combat.c: a screen wipe, engine).
+- *State (3.10).*  CODE.1's state struct; `struct view_state` (its tables are in the m2c0c0 block for the reads across
+  B200 - B204, its scalars cannot be members); the m307e8 tables; the CODE.2 scalars; the engine -> game data
+  references (layers.py --data: level header, view / ray scalars, party position, type tables, fixtures, missiles,
+  g_shade_table, g_text_buf, g_ui_screen, the base ids) through a scene description or engine-owned view state.
+- *UI out of rules (3.11).*  rest_party, spell_turn_undead, spell_ray_fan, spell_flame_strike, spell_death_spell,
+  party_attack, combat_monster_attack, combat_damage_monster, the other item uses of item_use_hand, script_step and the
+  dialogue opcodes, level_enter, story_event_dispatch and the screens (frontend, inventory, automap, menus).
+- *Formats and resources (3.5, 3.8).*  The game data tables of m26810 (NPCS.DAT, OBJECTS.DAT, INIT) as typed
+  records (the game reads them through byte offsets); the 10-byte cell object record, trigger scripts, automap cells and
+  notes as fields; the text functions take a font pointer instead of a font number.
+- *Layout and build (3.3, 3.4, 3.9).*  The dead `lib rand` object of the data spine; the clock functions under one
+  prefix (names pass); C references for the routines of 4.7 that have none (79 have one: make cref) and the obstacle
+  of 3.9c (view_draw_walls' never-written stack slot, B154); the host build (make host-test: every test BUILD-FAIL on
+  `t_views`, the stub-region views of 3.10, since the merge of 3.10 with the probe; phase 5).
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
