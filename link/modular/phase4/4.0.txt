@@ -2,3 +2,6 @@
 # link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
 CODE1:chargen_class_combo             4.0  chgen1   # views of the class slots -> member access
 CODE1:chargen_assign_start_equipment  4.0  chgen1   # record views -> member access; register-tie initialiser removed
+CODE2:missile_play_sound              4.0  spl2     # dead read and the reused difference local removed; high-word views -> >> 16
+CODE2:missile_hit_monsters            4.0  spl2     # copy chain removed
+CODE2:missile_hit_party               4.0  spl2     # member views + member_off -> struct party_member pointer

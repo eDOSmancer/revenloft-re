@@ -21,8 +21,6 @@
 #include "chars.h"
 #include "spells.h"
 #define PARTY_HIT_RADIUS        0x8fa0  /* 16.16: distance within which a missile can hurt the party */
-#define g_member0_inv_hand0 (*(short *)((char *)&g->party + 92)) /* STANDIN: view, g_party + 0x5c */
-#define g_member0_inv_hand1 (*(short *)((char *)&g->party + 94)) /* STANDIN: view, g_party + 0x5e */
 #include <string.h>
 #include <stdio.h>
 #define PARTY_BASE ((struct member_effects_view *)&g->party)
@@ -187,7 +185,6 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
                 missile->st = 1;
             } else if (item_is_throwable(missile->type) && item->dmg_dice) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, item->enchantment);
-                { int cq; cq = amount; amount = cq; } /* STANDIN: copy out and back, +savings on the roll web damage so the missile->type reload wins the 802 tie (EAX/EDX as in the original) */
                 if (missile->type == 0x58 && (((struct monster_type *)g_monster_types)[g->monsters[i].type].flags & 0x20)) {
                     missile->st = 1;
                     amount = g->monsters[i].hp;
@@ -204,7 +201,6 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
 #include "world.h"
 struct missile_party_view { unsigned row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 3, hit : 1, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
 struct missile_dice { unsigned char count, sides, add, mult; };
-struct party_cast_view { char pad_0[0x10]; unsigned short st; char pad_12[3]; signed char cls[3]; char pad_18[8]; short lvl[3]; char pad_26[0x16]; short mem[0x7c]; };
 
 #include "dice.h"
 #define g_missile_dice ((struct missile_dice *)g_missile_dice)
@@ -212,11 +208,8 @@ struct party_cast_view { char pad_0[0x10]; unsigned short st; char pad_12[3]; si
 #define PARTY_X_UNSIGNED ((unsigned )g_party_x)
 #define PARTY_Y_UNSIGNED ((unsigned )g_party_y)
 extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
-#define CH(i) ((struct party_cast_view *)(PARTY_BASE + (i) * MEMBER_SIZE))
 #undef g_missile_dice
 #undef PARTY_BASE
-#define g_member0_effects_hi (*(int *)((char *)&g->party + 308)) /* STANDIN: view, g_party + 0x134 */
-#define g_member0_flags (*(unsigned short (*)[])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 #define PARTY_BASE ((struct party_member *)&g->party)
 /* Checks a missile against the party. Nothing happens unless the missile is within 0x8fa0 (16.16 units) of the party position on
@@ -228,7 +221,7 @@ extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_thr
    when it has none) and ends its flight; items 0x57 and 0x59 end their flight at once without hurting anybody. */
 void missile_hit_party(struct missile_party_view *missile, int is_spell)
 {
-    unsigned char *dice; int member_off; int kind_or_owner, level_mult, member, damage, save_bonus;
+    unsigned char *dice; struct party_member *pm; int kind_or_owner, level_mult, member, damage, save_bonus;
     unsigned x_lo, x_hi, y_hi, y_lo;
     x_lo = x_hi = PARTY_X_UNSIGNED;
     y_lo = y_hi = PARTY_Y_UNSIGNED;
@@ -252,20 +245,21 @@ void missile_hit_party(struct missile_party_view *missile, int is_spell)
     x_hi += PARTY_HIT_RADIUS;
     y_hi += PARTY_HIT_RADIUS;
     if (missile->col < x_lo || x_hi < missile->col || missile->row < y_lo || y_hi < missile->row) return;
-    for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
-        if (*(unsigned short *)((char *)&g_member0_flags + member_off) & MEMBER_CANNOT_ACT) continue;
+    for (member = 0; member < 4; member++) {
+        pm = &PARTY_BASE[member];
+        if (pm->status & MEMBER_CANNOT_ACT) continue;
         if (party_find_npc("VLADISLAV") == member) continue;
         if (is_spell) {
             save_bonus = 0;
             damage = dice_roll(dice[0], dice[1], dice[2], 0);
             if (dice[3]) damage = level_mult * damage;
             if (missile->type == 0) {
-                if (party_wears_ring(member, 0x44) || (*(int *)((char *)&g_member0_effects_hi + member_off) & (EFFECT_FIRE_RESIST >> 16))) {
+                if (party_wears_ring(member, 0x44) || (pm->effects & EFFECT_FIRE_RESIST)) {
                     damage = level_mult * dice_roll(dice[0], dice[1] - 2, dice[2], 0);
                     save_bonus = 2;
                 } else save_bonus = 0;
             } else if (missile->type == 1) {
-                if (*(short *)((char *)&g_member0_inv_hand0 + member_off) == 0x67 || *(short *)((char *)&g_member0_inv_hand1 + member_off) == 0x67) {
+                if (pm->inv[SLOT_HAND0] == 0x67 || pm->inv[SLOT_HAND1] == 0x67) {
                     damage = level_mult * dice_roll(dice[0], dice[1] - 2, dice[2], 0);
                     save_bonus = 2;
                 } else save_bonus = 0;
@@ -288,20 +282,16 @@ void missile_hit_party(struct missile_party_view *missile, int is_spell)
 #undef CH
 int abs(int);
 #pragma intrinsic(abs)
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 
 /* Queues the sound of a missile by its type (type 0 sound 0x1c, 1 0x37, 4 0x1e, 6 0x39 above the combat sound base; the other types are
    silent), except for a missile of owner 4 or higher (a monster or trap) in a map cell the party cannot see and 10 or more cells away on
    either axis. */
 void missile_play_sound(struct missile_view *missile)
 {
-    int dy, dx, sound, delta;
-    { extern int g_view_param_a; int delta; delta = g_view_param_a; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints */
+    int dy, dx, sound;
 
-    delta = ((short *)&missile->row)[1] - ((short *)&g_party_y)[1]; /* STANDIN: one reused difference local delta for both abs() arguments: one conflict node fewer (21 -> 20), decides the savings-6 / dx operand ties */
-    dy = abs(delta);
-    delta = ((short *)&missile->col)[1] - g_party_col; /* STANDIN: second use of the reused difference local delta (see above) */
-    dx = abs(delta);
+    dy = abs((missile->row >> 16) - (g_party_y >> 16));       /* distance in whole cells (the high words of the 16.16 positions) */
+    dx = abs((missile->col >> 16) - (g_party_x >> 16));
     sound = -1;
     switch (missile->type) {
     case 0: sound = 0x1c; break;
