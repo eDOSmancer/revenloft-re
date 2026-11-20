@@ -36,7 +36,7 @@ extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pa
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void sys_idle(void);
 void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);

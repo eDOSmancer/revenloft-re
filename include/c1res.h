@@ -65,4 +65,6 @@ extern void res_sprite_free(void *);
 extern void res_font_free(int *);
 extern void lzss_unpack_start(int, int, int, int, unsigned char);
 extern void res_sprite_merge_strips(unsigned char *);
+extern struct res_group *g_res_groups;
+extern void *res_get(int, int);
 #endif

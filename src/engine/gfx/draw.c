@@ -50,6 +50,7 @@ unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(un
 #include "c2gfx.h"
 #include "c2pf.h"
 #include "c2lib.h"
+#include "c2res.h"
 /* Graphics front end over the platform video routines: video mode, draw / show page, palette, lines, screen blocks,
    clipping window and clipped sprite drawing. Coordinates are (row, column): the row axis is the screen's
    g_gfx_rows axis (200 lines, 400 in the double-height mode), the column axis the 320 pixel axis; the clip window
@@ -577,11 +578,10 @@ void gfx_get_clip(void *dst) { memcpy(dst, g_clip_row0, 16); }
 
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
    resource is not loaded. */
-extern void *res_get(int, int);
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit(sprite_no, row, col, img); sys_idle(); } }
 /* @fragment CODE2:m390d0:21 */
 
-extern unsigned char *res_get(int, int); extern void sys_idle(void);
+extern void sys_idle(void);
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
    resource is not loaded. */
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group)
@@ -630,7 +630,7 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
 /* Draw all sprites of the picture resource (res_id, res_group) stacked at (row, col), clipped (gfx_draw_picture_clip);
    one clip record of the nesting stack is reserved meanwhile (interrupts masked while the counter changes).
    Nothing when the resource is not loaded. */
-extern unsigned char *res_get(int, int); extern void gfx_draw_picture_clip(int, int, unsigned char *);
+extern void gfx_draw_picture_clip(int, int, unsigned char *);
 void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { pf_irq_disable(); g_clip_rec_depth++; pf_irq_enable(); gfx_draw_picture_clip(row, col, picture); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); } }
 /* @fragment CODE2:m390d0:23 */
 
@@ -732,7 +732,6 @@ int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsign
 /* @fragment CODE1:m164b0:28 */
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
-extern void *res_get(int, int);
 void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, int remap) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit_remap(sprite_no, row, col, img, (unsigned char *)remap); sys_idle(); } }
 /* @fragment CODE2:m390d0:28 */
 

@@ -207,7 +207,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 /* @fragment CODE2:m2c0c0:15 */
 
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
@@ -217,7 +217,7 @@ void hud_draw_view_frame(void)
     gfx_draw_image(0, 0, 0x20, g_frame_strip_left);
     gfx_draw_image(0, 0x104, 0x20, g_frame_strip_right);
     for (k = 0; k < 12; k++)
-        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
+        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], (int)res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
 }
 /* @modular CODE2 */
 extern void gfx_page_show(int); extern int g_draw_page;

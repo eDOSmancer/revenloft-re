@@ -81,7 +81,7 @@ void clock_advance_time(void);
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 void hud_draw_view_frame(void);
 /* @fragment CODE2:m2c0c0:16 */

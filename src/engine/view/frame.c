@@ -50,7 +50,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 void hud_draw_view_frame(void);
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"

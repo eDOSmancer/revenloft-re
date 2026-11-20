@@ -86,4 +86,5 @@ extern void res_free_packed_blob(void *);
 extern void res_free_sound_block(void *);
 extern void res_lock(int, int);
 extern void res_string_get(unsigned char *, int);
+extern void *res_get(int, int);
 #endif

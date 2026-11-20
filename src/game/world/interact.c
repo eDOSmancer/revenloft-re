@@ -752,7 +752,6 @@ int interact_greet_npc(int monster, int sprite_kind)
 }
 
 struct sprite_entry { unsigned short col, dist, sprite; short index, kind, order, unk_c, top, bottom, left, right; };
-extern short *res_get(int, int);
 /* Scales the sprite of draw list entry `entry` and stores its screen box in the entry (top, bottom, left, right).
    The scale level is derived from the stored distance (dist - 0x7d00, in eighths); sprites below min_scale are not
    drawn and the function returns 0, otherwise 1. The sprite resource header gives width, left and right offset, top
@@ -767,7 +766,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
     col = entry->col;
     if (level >= min_scale) {
         result = 1;
-        header = res_get(sprite, 3) + 1;
+        header = (short *)res_get(sprite, 3) + 1;
         half_w = header[0] / 2;
         tt = header[2] - header[1]; /* STANDIN: width copied through the named temp tt: an in-block node of the header block (EDX for the half_w product) */
         width = tt;

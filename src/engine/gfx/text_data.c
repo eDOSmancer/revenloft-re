@@ -61,7 +61,7 @@ void *memset(void *, int, unsigned); extern unsigned char g_rle_left, *g_rle_ptr
 #pragma pack()
 #include "records.h"
 #include <i86.h>
-extern unsigned char *res_get(int, int); extern unsigned char *g_text_font;
+extern unsigned char *g_text_font;
 /* @fragment CODE1:m172d0:43 */
 
 /* Module data: the stream buffer and its state, the run-length run buffer, the stream file handle and the text colour. */

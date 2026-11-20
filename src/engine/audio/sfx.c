@@ -2,6 +2,7 @@
 #include "c1ail.h"
 #include "c1pf.h"
 #include "c1snd.h"
+#include "c1res.h"
 /* Digital sound effects of the title / character creation program, played through the AIL sound library:
    driver start-up and shutdown, playing and stopping a sample, reading sample blocks from resource files and
    a two-slot priority queue of pending effects. Main entry points: snd_sfx_init, snd_sfx_play,
@@ -23,6 +24,7 @@ extern struct ail_driver_info *ail_describe_driver(int);
 #include "c2ail.h"
 #include "c2pf.h"
 #include "c2snd.h"
+#include "c2res.h"
 /* Digital sound effects (Miles AIL/32 digital driver): driver loading, playing one VOC sample at a time from a
    resource, and a two-slot request queue that keeps the sample with the better (lower) priority.
    Entry points: snd_sfx_init, snd_sfx_shutdown, snd_sfx_play, snd_sfx_stop, snd_sfx_queue, snd_sfx_flush_queue. */
@@ -178,7 +180,7 @@ void snd_sfx_shutdown(void)
    data) if effects are running and enabled: stops the current sample, copies the data into the DOS sample
    buffer, formats it as a VOC file for the driver, registers the buffer and starts the playback. */
 void *memcpy(void *, const void *, unsigned);
-extern int *res_get(int, int); extern void snd_sfx_stop(void);
+extern void snd_sfx_stop(void);
 
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];

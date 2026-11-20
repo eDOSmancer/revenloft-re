@@ -121,7 +121,7 @@ unsigned short level_cell_object_facing(int pos)
     return 0;
 }
 /* @modular CODE2 */
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 #include "world.h"
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)

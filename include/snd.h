@@ -34,7 +34,6 @@ extern int g_snd_sfx_q0_id, g_snd_sfx_q1_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_pri
 extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern void *g_snd_timbre_bank, *g_snd_seq_buf;
 extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[8], g_snd_seq_buf_sel; extern char *g_cfg;
 extern void snd_sfx_play(int), snd_music_start(int), snd_music_start_fade_in(int, int), mem_free(void *);
-extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 extern int ail_register_sequence(int, int, int, int, int), ail_timbre_request(int, int);
 extern void ail_install_timbre(int, int, int, int);

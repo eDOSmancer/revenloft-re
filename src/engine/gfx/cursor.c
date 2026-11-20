@@ -13,6 +13,7 @@ extern struct MCUR g_cursor;
 #define CURSOR_MAX_X 0x18f /* last x (driver vertical range 0..399) */
 #define CURSOR_MAX_Y 0x13f /* last y (320 columns) */
 #include "pfcodes.h"
+#include "c1res.h"
 #include "vmode.h"
 #define g_vmode_show_page (g_vmode.show_page)
 struct MCUR { short buttons, y, x, on; char img[522]; };   /* button state, pointer position, mouse present, cursor image */
@@ -31,7 +32,7 @@ void cursor_get_state(short *out_x, short *out_y, short *out_buttons) { *out_x =
    state, copies the cursor image (resource base + 0x2f) into g_cursor, sets the full-screen clip and
    installs the event handler for all events (mask 0xffff). g_cursor.on records whether a mouse exists. */
 extern struct MCUR g_cursor;
-void *memmove(void *, const void *, unsigned); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
+void *memmove(void *, const void *, unsigned); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
 void cursor_init(void) { short *status; void *image; if (g_cursor.on = mouse_present()) { mouse_set_range_y(0, CURSOR_MAX_X); mouse_set_range_x(0, 0x27e); mouse_set_pos(0xc8, 0xa0); status = mouse_read_status(); g_cursor_drawn_x = g_cursor.x = status[3]; g_cursor_drawn_y = g_cursor.y = status[2]; g_cursor_draw_depth = 0; g_cursor.buttons = 0; g_cursor_drawn_buttons = 0; g_cursor_save.pg = g_vmode_show_page; image = res_get(g_cursor_res_base + 0x2f, 0); memmove(g_cursor.img, image, CURSOR_IMAGE_SIZE); gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y); mouse_install_handler(0xffff); } }
 
 /* Removes the cursor from the screen if it is drawn and resets the mouse driver (only with a mouse). */
@@ -94,6 +95,7 @@ void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cur
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"
+#include "c2res.h"
 #include "rescodes.h"
 extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
@@ -108,11 +110,11 @@ extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_spee
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 #include "records.h"
 #define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
@@ -130,7 +132,6 @@ extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
- extern void *res_get(int, int);
 extern unsigned char g_cursor_item_image[];  
 void cursor_set_held_item(short item, unsigned char identified)
 {
@@ -186,7 +187,6 @@ void gfx_page_show(int page)
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
 extern void pagestack_push(int);
-extern void *res_get(int, int);
 
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
 extern void pf_video_copy_page(int);
@@ -237,7 +237,6 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
 extern void pagestack_push(int);
-extern void *res_get(int, int);
 
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][CURSOR_SAVE_SIZE]; extern unsigned char g_mouse[2];
 extern short g_cursor[2];

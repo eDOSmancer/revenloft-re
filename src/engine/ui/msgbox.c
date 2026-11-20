@@ -31,7 +31,7 @@ extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *
 int sys_wait_ticks(int ticks, int flags);
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)

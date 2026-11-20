@@ -34,7 +34,7 @@ extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
 extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 char *str_int_to_dec(int value);
 char *str_long_to_dec(int value);
 /* @fragment CODE1:m184d0:26 */
@@ -57,7 +57,6 @@ extern unsigned g_frame_mark_tick;
 #include "c2text.h"
 #include "keys.h"
 #include "rescodes.h"
-extern int *res_get(int a, int b);
 #define res_get ((int (*)(int, int))res_get)
 #undef res_get
 extern void sys_fatal(char *msg);
@@ -701,18 +700,18 @@ void res_reload_ui_font(void)
 /* @fragment CODE1:m184d0:68 */
 
 /* Returns the data of resource `index` of group `group`, loading it first if needed; 0 if its state is not 1. */
-int res_get(int index, int group) { res_load(index, group); if ((*(unsigned char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET))[index * RES_ENTRY_SIZE + RES_ENTRY_STATE_OFFSET] == 1) return *(int *)(*(char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) + index * RES_ENTRY_SIZE + RES_ENTRY_DATA_OFFSET); return 0; }
+void *res_get(int index, int group) { res_load(index, group); if ((*(unsigned char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET))[index * RES_ENTRY_SIZE + RES_ENTRY_STATE_OFFSET] == 1) return *(void **)(*(char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) + index * RES_ENTRY_SIZE + RES_ENTRY_DATA_OFFSET); return 0; }
 /* @fragment CODE2:m3e340:72 */
 
 #undef g_res_groups
 
 #define g_res_groups ((char *)g_res_groups)
  
-int *res_get(int a, int b)
+void *res_get(int a, int b)
 {
     unsigned char *p;
     res_load(a, b);
     p = *(unsigned char **)(g_res_groups + b * RES_GROUP_SIZE + 12) + a * RES_ENTRY_SIZE;
-    if (p[2] == 1) return *(int **)(p + 5);
+    if (p[2] == 1) return *(void **)(p + 5);
     return 0;
 }

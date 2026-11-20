@@ -86,7 +86,7 @@ int pf_dosmem_free_seg(unsigned short segment) { return _dos_freemem(segment); }
 /* @fragment CODE1:m16f10:6 */
 
 struct res_group { int file, loaded_count, entry_count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;
 extern int lib_int386(int, union REGS *, union REGS *);
@@ -109,7 +109,7 @@ struct gfx_row_rec { char b[0x18]; };
 extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void);
 extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int);
-extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
+extern char *pf_selector_base(unsigned short);
 /* Allocates `size` bytes of DOS memory (_dos_allocmem; 0 if size does not fit 64K paragraphs or on
    failure). Returns the linear address; the block starts with a 6-byte header: the selector (word) and
    a zero int. */
@@ -210,7 +210,7 @@ int pf_dosmem_largest(void)
 }
 /* @fragment CODE1:m16f10:11 */
 
-extern unsigned char *res_get(int, int); extern void sys_idle(void);
+extern void sys_idle(void);
 extern int lib_int386(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
 /* Returns the largest free block of extended memory in bytes (DPMI 0500h, first word of the
    free-memory information record). */

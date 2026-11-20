@@ -39,7 +39,6 @@ extern unsigned char g_gfx_draw_page;
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
 extern void gfx_set_clip(int row0, int col0, int row1, int col1);
-extern int *res_get(int id, int sub);
 extern void gfx_draw_image_clipped(int a, int row, int col, int *image);
 
 

@@ -40,13 +40,12 @@ extern int ail_register_sequence(int, int, int, int, int); extern unsigned short
 extern int g_snd_song_handle[];
 extern unsigned char g_snd_song_loaded[];
 extern struct SNDCFG *g_cfg;
-extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[];
 extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_song_handle[], g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
 extern int g_snd_song_handle[];
 #define g_cfg (*(char **)&g_cfg)
-void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
 #undef g_cfg
 /* @modular CODE2 */
 #include "c2ail.h"

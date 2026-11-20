@@ -5,6 +5,7 @@ extern struct SNDCFG *g_snd_cfg;
 #include "c1eng.h"
 #include "c1pf.h"
 #include "c1snd.h"
+#include "c1res.h"
 /* Music playback (Miles AIL/32 XMIDI sequencer; the CODE.1 copy of the module that CODE.2 has too): driver loading,
    song groups, per-song sequence slots, volume, tempo, fades. A "group" is one resource holding the XMIDI
    sequences of a scene; it is copied into g_snd_seq_buf and its songs (0..7) are registered on demand as sequence
@@ -28,6 +29,7 @@ extern char *g_snd_cfg;
 #include "c2ail.h"
 #include "c2pf.h"
 #include "c2snd.h"
+#include "c2res.h"
 /* Music playback (Miles AIL/32 XMIDI sequencer): driver loading, song groups, per-song sequence slots, volume,
    tempo, fades. A "group" is one resource holding the XMIDI sequences of a scene; it is copied into g_snd_seq_buf
    and its songs (0..7) are registered on demand as sequence slots with their own state buffer.
@@ -417,7 +419,6 @@ extern unsigned char g_snd_song_loaded[];
 extern struct SNDCFG *g_cfg;
 
 
-extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 /* Give the sequence handle of song slot `k` back to the driver. */
 void snd_music_release_song(int k)
@@ -752,7 +753,7 @@ void snd_music_fade_to_song(int k, int fade_time)
 /* STANDIN: the configuration pointer is viewed as char * so that the device word is read at byte offset 0x32. */
 #define g_cfg (*(char **)&g_cfg)
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
-void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
 void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 /* @fragment CODE2:m38210:31 */
 

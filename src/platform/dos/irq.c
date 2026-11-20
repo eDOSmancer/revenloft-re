@@ -230,7 +230,7 @@ void __interrupt __far irq_keyboard_handler(void)
 }
 /* @fragment CODE1:m17f50:10 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the bits of `mask` (KBD_SHIFT_* values 1 left shift, 2 right shift, 4 alt, 8 ctrl) that are
    currently set in the shift state (then applies the handler's requests: input_drain, step 3.2b). */
@@ -243,7 +243,7 @@ int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; pf_host_sync(); re
 int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; pf_host_sync(); return bits; }
 /* @fragment CODE1:m17f50:11 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the "space bar pressed" flag and clears it (the handler's requests applied first: input_drain, step 3.2b). */
 int kbd_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
@@ -295,7 +295,7 @@ int pf_key_get(void)
 /* @fragment CODE1:m17f50:14 */
 
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
+extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *);
 extern int FUN_0001d280(int, int, char *);
 /* Forgets all held keys (empties the list and the last cursor-pad key); then applies the handler's requests
@@ -314,7 +314,7 @@ void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_ho
 /* STANDIN: the tag SB is renamed by a macro here because struct SB is declared with other uses elsewhere in the file */
 #define SB T13_SB
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
+extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *);
 extern int FUN_0001d280(int, int, char *);
 /* Makes the last cursor-pad key the pending key again and clears the space flag (the handler's requests are applied

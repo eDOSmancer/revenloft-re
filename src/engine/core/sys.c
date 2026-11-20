@@ -164,7 +164,7 @@ int sys_wait_ticks(unsigned ticks, int flags)
 
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 /* @fragment CODE2:m3e340:23 */
 
 #undef clock_ticks

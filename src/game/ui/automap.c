@@ -414,7 +414,7 @@ void automap_draw_backdrop(void)
    runs downwards, one character per its font height; a carriage return starts a new column 12 pixels to the
    right at the note's own top. */
 struct NOTE_HEADER { short x, y, len; };
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
+extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
 extern char g_automap_notes[];
 void automap_draw_notes(int first_col, int first_row)
 {

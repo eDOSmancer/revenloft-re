@@ -19,11 +19,11 @@ void kbd_held_remove(int key);
 extern void kbd_held_remove(int);
 #include <conio.h>
 extern volatile unsigned char g_kbd_port61; extern unsigned char g_kbd_shift, g_kbd_space_flag, g_sys_flags;
-extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
-extern unsigned char g_kbd_shift, g_kbd_space_flag;  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
 extern void sys_poll_quit(void);
-extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
+extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
+extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
 extern void sys_poll_quit(void);
 #include <dos.h>
 #include <dos.h>

@@ -18,6 +18,7 @@
    Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
 #include <conio.h>
 #include "c2xref.h"
+#include "c2res.h"
 
 typedef volatile unsigned char vbyte;
 typedef unsigned long u32;
