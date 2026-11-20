@@ -286,10 +286,9 @@ void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 void pf_cwd_save(void) { getcwd(g_cwd_saved, 0x50); }
 /* @fragment CODE1:m161c0:23 */
 
-struct gfx_row_rec { char b[0x18]; };
-extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
+extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(signed char *);
+extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(signed char *);
 
 /* Changes to the drive and directory `path` ("X:dir" or just "dir"). If a drive letter is given and
    cannot be selected returns -1; if the directory change fails the previous drive is selected again.

@@ -60,4 +60,13 @@ struct picture_header { short size; unsigned short count; };
 extern void gfx_remap_picture(unsigned char*,struct picture_header*);
 extern void gfx_mirror_picture(struct picture_header*);
 extern void gfx_flip_picture(struct picture_header*);
+/* a clip record of the clipped draw functions: data offsets to skip at the start and at the end of the sprite, visible rows, columns skipped at the start and at the end, visible columns */
+struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end, cols; };
+/* the header of a picture or sprite as the clip routines read it: +4 rows (16 bit), +6 columns / 8 */
+#pragma pack(1)
+struct IMAGE_HEADER { int unk_0; unsigned short rows; unsigned char cols_div8; };
+#pragma pack()
+extern struct CLIP_INFO g_clip_rec_stack[4];
+extern int gfx_draw_image_clip(int,int,int,struct IMAGE_HEADER*,struct CLIP_INFO*);
+extern int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*);
 #endif

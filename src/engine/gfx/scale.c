@@ -1,10 +1,8 @@
 /* @fragment CODE1:m19be0:1 */
 #include "c1gfx.h"
 /* Scaled sprite drawing: horizontal-only and two-axis variants (used for the character card flip). */
-struct gfx_row_rec { char b[0x18]; };
-extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
+extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void);
-extern int gfx_draw_image_mono_clip(int, int, int, int, int, struct gfx_row_rec *);
 
 /* Draws a sprite scaled horizontally by num/den. Equal numbers (no scaling) draw the plain picture;
    otherwise keyed != 0 selects the transparent-key blit, else the opaque blit. */

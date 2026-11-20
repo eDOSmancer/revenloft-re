@@ -105,10 +105,9 @@ int pf_selector_base(int sel)
 }
 /* @fragment CODE1:m16f10:7 */
 
-struct gfx_row_rec { char b[0x18]; };
-extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
+extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
+extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
 /* Allocates `size` bytes of DOS memory (_dos_allocmem; 0 if size does not fit 64K paragraphs or on
    failure). Returns the linear address; the block starts with a 6-byte header: the selector (word) and

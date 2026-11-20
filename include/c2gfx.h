@@ -71,4 +71,8 @@ extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
 extern void gfx_remap_picture(unsigned char*,unsigned char*);
 extern void gfx_mirror_picture(char*);
 extern int gfx_draw_text_wrapped(int,int,int,int,int,char*,int);
+/* a clip record of the clipped draw functions: data offsets to skip at the start and at the end of the sprite, visible rows, columns skipped at the start and at the end, visible columns */
+struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end, cols; };
+extern struct CLIP_INFO g_clip_rec_stack[4];
+extern int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*);
 #endif
