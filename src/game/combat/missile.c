@@ -51,7 +51,8 @@ struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char 
 #pragma pack()
 #define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
-extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
+extern void missile_step(struct missile_view *, int);
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`
    degrees, fired by `caster` (0..3 a party member, 4 and up monsters or traps). Breaks the caster's Invisibility, fills the next free

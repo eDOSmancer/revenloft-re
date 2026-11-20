@@ -184,7 +184,8 @@ struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char 
 #pragma pack()
 #define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
-extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
+extern void missile_step(struct missile_view *, int);
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col);
 #undef PARTY_BASE
 #define MISSILES_VIEW ((struct missile_record *)g_missiles)
@@ -579,6 +580,7 @@ int spell_apply_cure(int spell, int target, int caster)
 #undef FL1
 #include "dice.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
 
@@ -649,6 +651,7 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
 
 #undef PARTY_BASE
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 #undef g_click_boxes
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right; extern void hud_draw_party_panels(int);
 /* Marks the four portraits dirty, remembers which of the two spell panels were open and closes them, then redraws the party panels. */
@@ -680,7 +683,7 @@ void ui_restore_side_panels(void)
     hud_draw_party_panels(1);
 }
 
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
+extern void hud_draw_party_panels(int); extern int party_class_level(int, int);
 #define g_member0_timer21 (*(int *)((char *)&g->party + 394)) /* STANDIN: view, g_party + 0x18a */
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #include "c2rules.h"
@@ -713,6 +716,7 @@ void spell_party_buff(int caster)
 }
 
 #include "chars.h"
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
@@ -745,8 +749,9 @@ void spell_invisibility(int caster)
 }
 
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 #define member_add_strength ((int (*)(int, int))member_add_strength)
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
+extern void hud_draw_party_panels(int); extern int party_class_level(int, int);
 #define g_member0_effects_byte1 (*(int *)((char *)&g->party + 307)) /* STANDIN: view, g_party + 0x133 */
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
@@ -790,7 +795,7 @@ int spell_strength_boost(int member)
 #undef member_add_strength
 #undef CH
 #undef CH8
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
+extern void hud_draw_party_panels(int); extern int party_class_level(int, int);
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH8(sym, member) (*((unsigned char *)&sym + (member) * MEMBER_SIZE))
@@ -831,6 +836,7 @@ int spell_dexterity_boost(int member)
 #undef CH
 #undef CH8
 #include "world.h"
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 #include "records.h"
 
@@ -849,8 +855,10 @@ void spell_lock_door(int column)
 }
 
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 #include "world.h"
 #define level_find_cell_object ((struct cell_object_view *(*)(int, int))level_find_cell_object)
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 struct cell_object_view { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char trigger; unsigned char pad_3, pad_4, pad_5, key; };
 extern void script_run_trigger(int), hud_party_say(int, int);  extern int interact_lock_key_pickable(int), party_random_able_member(void);
@@ -890,6 +898,7 @@ void spell_knock(int column)
 
 #undef level_find_cell_object
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 
 #define CH(k, a) (*(int *)((char *)&a + (k) * MEMBER_SIZE))
 /* Dispel Magic on member `who` (-1: all four): skips members who are gone; ends every timed effect bit 0..25 that is set
@@ -919,6 +928,7 @@ void spell_dispel_magic(int who)
 }
 
 #undef CH
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 extern void move_step_vector(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short move_can_stand_at(int, int, int);
 extern int g_party_x, g_party_y;
@@ -945,6 +955,7 @@ void spell_wizard_eye(void)
 }
 
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 #include "world.h"
 #define MONSTERS_VIEW ((struct monster_death_view *)g->monsters)
 #pragma pack(1)
@@ -1109,6 +1120,7 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
 #include "dice.h"
 #define g_monster_types ((char *)g_monster_types)
 #define combat_damage_monster ((void (*)(void *, int, int, int, int))combat_damage_monster)
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 
 #define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view, g_monsters + 0xc */
@@ -1150,6 +1162,7 @@ void spell_flame_strike(int monster)
 #undef g_monster_types
 #undef combat_damage_monster
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 #undef NEXT_MISSILE
 #include <stdlib.h>
 #include "dice.h"
@@ -1245,6 +1258,7 @@ extern unsigned char g_world_active, g_portrait_dirty_2, g_portrait_dirty_3, g_s
 #include "dice.h"
 #define g_monster_types ((char *)g_monster_types)
 #define missile_launch ((void (*)(int, int, int, int, int))missile_launch)
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 #undef MONSTERS_VIEW
 #undef PARTY_BASE

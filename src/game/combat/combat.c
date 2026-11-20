@@ -406,7 +406,7 @@ struct monster_att_view { int row, col; short w8; unsigned short lo : 9, done : 
 #pragma pack()
 extern unsigned clock_ticks(void);
 
-extern void missile_launch(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
+extern void missile_launch(int, int, int, int, int), member_add_strength(int, int);
 extern char *g_monster_types;
 extern int g_snd_base_world, g_snd_base_monster;
 extern unsigned char g_monster_target_by_dir[];
@@ -766,7 +766,6 @@ extern int mon_respawn_random_cell(int i);
 struct monster_damage_view { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, mid : 11, st : 2; };
 #pragma pack()
 
-extern void snd_sfx_queue(int, int, int, int);
 extern int g_snd_base_world, g_snd_base_monster;
 
 extern char *g_monster_types;
@@ -881,7 +880,6 @@ extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
 extern int g_snd_base_world;
-extern void snd_sfx_queue(int, int, int, int);
 /* Party member `member` attacks with the weapon `weapon` (item number, -1 bare-handed) held in hand `hand`; `target` is the monster
    index, or -1 to pick one (combat_pick_target). The attack breaks Invisibility; in a level without sky (a dungeon) members of
    the rear row (index bit 1) can only reach a monster with a two-handed weapon. Rolls to hit (combat_member_attack_roll) and

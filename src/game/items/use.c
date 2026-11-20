@@ -535,7 +535,8 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
    throws it straight ahead; messages when there is no quiver or no arrow. */
 #include "chars.h"
 #include "world.h"
-extern void snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
+extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a void * */
 extern char *g_snd_base_world;
 #pragma pack(1)
 #pragma pack()
@@ -878,7 +879,6 @@ void member_rearm_hand(int member, int hand, int item)
 #include "chars.h"
 #define g_text_buf ((char *)g_text_buf)
 int sprintf(char *, const char *, ...);
-extern void snd_sfx_queue(void *, int, int, int);
 extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; 
 #define MEMBER_SHORT(member, off) (*(short *)(CHAR_REC(member) + (off)))
 void item_potion_heal(int member, int hand, short amount)
@@ -917,6 +917,7 @@ void item_potion_heal(int member, int hand, short amount)
 #define g_text_buf ((char *)g_text_buf)
 #define party_rec ((struct party_member *)&g->party)
 #define g_snd_base_world (*(int *)&g_snd_base_world)
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
 int rng_next(void);

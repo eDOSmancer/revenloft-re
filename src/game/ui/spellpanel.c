@@ -15,6 +15,7 @@ extern char g_spell_list[33];
 #include "c2party.h"
 #include "c2spbook.h"
 #include "c2spell.h"
+#include "c2snd.h"
 #include "c2text.h"
 #include "c2world.h"
 /* Party spell panel, class levels, giving items to members and thrown items.
@@ -410,7 +411,7 @@ extern int thrown_item_step(struct thrown_view *item, int from_world_step); /* m
 #include "world.h"
 #define CURRENT_STRENGTH ((unsigned char *)&g_member0_str)
 void *memmove(void *, const void *, unsigned);
-extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
+extern int move_point_near_party(unsigned, unsigned); 
 #define g_floor_item1 ((char *)((char *)&g->floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
     extern int g_snd_base_world;
 struct floor_item_state { unsigned short lo : 3, face : 3, mid : 3, flying : 1, identified : 1, owner : 3, state : 2; };

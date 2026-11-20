@@ -94,7 +94,6 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 /* @fragment CODE2:m2c0c0:19 */
 
 int rng_next(void);
-extern void snd_sfx_queue(int, int, int, int);
 /* Chooses a random song variant for the current level (night variants between 21:00 and 4:00) and starts it. */
 void snd_start_area_music(void)
 {

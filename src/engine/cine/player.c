@@ -201,7 +201,6 @@ extern int g_cine_handle, g_cine_pos;
 void *memset(void *, int, unsigned);
 
 
-extern void snd_sfx_queue(int, int, int, int);
 void cine_run_command(void)
 {
     int data_len; unsigned short cmd; short word1, param, word0; short *words;

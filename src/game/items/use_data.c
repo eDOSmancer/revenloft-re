@@ -33,7 +33,8 @@
 extern int g_draw_page; extern unsigned char g_held_item_flag; extern short g_held_item;
 #include "chars.h"
 #include "world.h"
-extern void snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
+extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a void * */
 extern char *g_snd_base_world;
 #pragma pack(1)
 #pragma pack()
@@ -59,7 +60,6 @@ extern unsigned char party_slot_identified(int, int); extern void party_set_slot
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int);
 #include "chars.h"
 #define g_text_buf ((char *)g_text_buf)
-extern void snd_sfx_queue(void *, int, int, int);
 extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; 
 #undef g_text_buf
 #include <stdio.h>
@@ -69,6 +69,7 @@ extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world;
 #define g_text_buf ((char *)g_text_buf)
 #define party_rec ((struct party_member *)&g->party)
 #define g_snd_base_world (*(int *)&g_snd_base_world)
+#undef snd_sfx_queue
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 extern void missile_launch(int, int, int, int, int);
 /* @fragment CODE2:m33df0:2 */
@@ -77,6 +78,7 @@ extern void missile_launch(int, int, int, int, int);
 #undef party_rec
 #undef g_snd_base_world
 #undef snd_sfx_queue
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a void * */
 
 /* string and format data of this module (_DATA 0005d8c0-0005d8e0) */
 char *g_msg_no_quiver = "YOU DO NOT HAVE A QUIVER EQUIPPED";

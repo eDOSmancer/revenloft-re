@@ -19,6 +19,7 @@ extern int g_party_prev_row;
 #include "c2svc.h"
 #include "c2res.h"
 #include "c2script.h"
+#include "c2snd.h"
 #include "c2story.h"
 #include "c2world.h"
 /* Party and monster movement rules: collision tests (is a point inside a monster, near the party, blocked by a fixture
@@ -425,7 +426,6 @@ void move_stub_empty(void)
 
 extern unsigned g_party_x, g_party_y; extern int g_party_facing;
 extern int mon_respawn_random_cell(int);
-extern void snd_sfx_queue(int, int, int, int);
 /* Teleports the party: from the cell (column from_col, row from_row) of the current level to column to_col, row
    to_row of level new_level, turning by turns * 45 degrees; monsters of the arrival area standing within twice
    their radius of the party are moved away (random cell) when their type is one of the three listed in the level

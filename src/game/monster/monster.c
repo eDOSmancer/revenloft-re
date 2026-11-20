@@ -11,6 +11,7 @@ extern unsigned char g_monster_dir_rank[1216];
 #include "c2mon.h"
 #include "c2party.h"
 #include "c2svc.h"
+#include "c2snd.h"
 #include "c2world.h"
 /* Monster movement and the per-frame world step.  Entry points: world_step (steps every monster, fixture,
    thrown floor item and missile once per game frame), mon_think (a monster chooses a heading and a mode),
@@ -233,7 +234,7 @@ int abs(int);
 #pragma pack(1)
 struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 1, gone : 1, flag_b2 : 6; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 #pragma pack()
-extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
+extern void move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct map_cell_bits { unsigned short wall : 6, in_view : 1, door : 1, bits_8_9 : 2, seen : 1, mark : 1, rest : 4; };
 #include "world.h"
@@ -337,7 +338,6 @@ union party_pos { int value; struct { unsigned short frac; short cell; } part; }
 /* the map size as level-record members (world.h), no memory node */
 extern short g_monster_turn_step[];
 
-extern void snd_sfx_queue(int, int, int, int);
 /* The monster's decision for this frame: choose a heading and a mode.  `choice` is the rank of the heading wanted
    (0 = best, higher after a blocked step; 1 for held monsters) and monster_index the monster's own index.
    Types 8 and 15 have their own routines.  Erratic monsters (MONSTER_ERRATIC) just pick a random heading.  Otherwise

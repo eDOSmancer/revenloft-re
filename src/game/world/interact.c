@@ -146,7 +146,6 @@ void interact_toggle_step_mode(void)
 
 #include <stdlib.h>
 #include "world.h"
-extern void snd_sfx_queue(int, int, int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 extern int g_snd_base_world;
@@ -295,7 +294,7 @@ void party_find_thief(int *out_member, int *out_level)
 #undef MEMBER_LEVEL
 extern int interact_lock_key_pickable(int lock_type); /* module prototype */
 #include "dice.h"
- extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), snd_sfx_queue(int, int, int, int), script_run_trigger(int);
+ extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), script_run_trigger(int);
 extern short g_held_item; extern int g_snd_base_world;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the lock object `lock` (+1 flag bit 2 =
    still locked, +2 trigger script, +6 lock type). The click must hit the keyhole area of the texture (three textures
@@ -370,7 +369,6 @@ fail:
 }
 
 #include "world.h"
-extern void snd_sfx_queue(int, int, int, int);
 struct map_object { unsigned char kind; unsigned char position : 2, enabled : 1, rest : 5; signed char script; unsigned char b3, row, col; };
 extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;  extern int g_snd_base_world;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the switch object `sw` (enabled flag,

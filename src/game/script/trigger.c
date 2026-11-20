@@ -166,7 +166,7 @@ struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration 
 extern int mouse_poll_buttons(void);
 #define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
-extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
+extern void missile_launch(int, int, int, int, int);
 extern void gfx_copy_page(int);
 extern void gfx_page_show(int);
 #include "c2rules.h"
