@@ -56,6 +56,10 @@ extern int g_card_sprite_name;
 extern int g_chargen_buttons;
 extern unsigned char g_chargen_made_1;
 extern struct party_member g_chargen_party[4];
+/* starting equipment of a class combination and race (g_start_equipment[combo][race], equipment_data.c) */
+#define START_PACK_SLOTS 10 /* pack slots (inv[0..9]) given by the starting equipment */
+struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS]; };
+extern struct start_equipment g_start_equipment[15][6];
 extern int g_chargen_slot;
 extern int g_chargen_text_fd;
 extern unsigned char g_con_hp_adjust[164];

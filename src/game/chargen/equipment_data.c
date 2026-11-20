@@ -2,13 +2,8 @@
 #include "c1chgen.h"
 #include "codes.h"
 #include "records.h"
-#define START_PACK_SLOTS 10 /* pack slots (inv[0..9]) given by the starting equipment */
-struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS]; };
- extern unsigned char *g_chargen_item_types; extern struct start_equipment g_start_equipment[][6];  
-#define W(a, o) (*(short *)((a) + (o)))
 /* @fragment CODE1:m15d90:2 */
 
-#undef W
 
 /* Starting equipment per class combination (15 rows) and race (6 columns, RACE_* order): item ids for
    head, body armour, main hand, off hand and the pack slots; -1 = empty. Rows of unused combinations are
