@@ -4,7 +4,9 @@
 
 /* Sound block as stored in the resource: 11 header words, the size of the data that follows,
    and two flag bytes (purpose not determined). */
+#pragma pack(1)
 struct snd_block { short hdr_word[11]; int size; char flag_a, flag_b; };
+#pragma pack()
 extern struct snd_block *mem_alloc(int); extern int pf_file_read(void *, int, int);
 
 /* Resource loader for type 5. `res` is the resource entry; the 0x1c-byte header pointed to by the
@@ -16,7 +18,9 @@ struct snd_block *res_load_sound_block(char *res, int fd) { struct snd_block *sr
 #include "c2pf.h"
 /* Resource loader for resource type 5 (a block with a 0x1c-byte header followed by data), and its free routine.
    Entry points: res_load_sound_block, res_free_sound_block. */
+#pragma pack(1)
 struct res_block { short header_words[11]; int size; char tail0, tail1; };
+#pragma pack()
 extern void *mem_alloc(int); extern int pf_file_read(void *, unsigned, int); extern void mem_free(void *);
 
 /* Reads one type-5 resource.  entry points (at +5) to a template header already in memory; the result is a new block

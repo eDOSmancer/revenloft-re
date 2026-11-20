@@ -17,6 +17,7 @@ extern struct find_t g_find_record;
 #include <io.h>
 #include <direct.h>
 #include <ctype.h>
+#include "pf_open.h"
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 extern void FUN_0001da6c(int);
 /* Returns the BIOS timer tick count (doubleword at 0040:006C, 18.2 ticks per second). */
@@ -29,9 +30,8 @@ int pf_boot_ticks(void) { return *(int *)0x46c; }
    pf_file_write / pf_file_seek / pf_file_close, pf_find_first / pf_find_next, pf_chdir and the drive functions.
    The argument order of pf_file_read / write / seek differs from the C library (the handle comes last). */
 
-/* open() mode words of the Watcom library: 0x200 = binary mode, 0x2 = read/write */
 #include "pfcodes.h"
-/* creat() permission word: owner read and write */
+#include "pf_open.h"     /* the open() / creat() modes */
 
 /* Returns the BIOS timer tick count (18.2 Hz, doubleword at 0040:006C) read directly from low memory. */
 int pf_boot_ticks(void) { return *(volatile int *)0x46c; }
@@ -144,32 +144,32 @@ long pf_file_size(const char *path)
 
 /* Opens the file `name` for binary reading. Returns the handle, or -1 on failure. */
 int open(const char *, int, ...);
-int pf_file_open_read(char *name) { return open(name, OPEN_READ_BINARY); }
+int pf_file_open_read(char *name) { return open(name, O_RDONLY | O_BINARY); }
 /* @fragment CODE2:m411e0:8 */
 
 /* Opens an existing file for reading in binary mode; returns the handle or -1. */
 int open(const char *, int, ...);
-int pf_file_open_read(const char *name) { return open(name, OPEN_READ_BINARY); }
+int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY); }
 /* @fragment CODE1:m161c0:10 */
 
 /* Opens the file `name` for binary reading and writing. Returns the handle, or -1 on failure. */
 int open(const char *, int, ...);
-int pf_file_open_rw(char *name) { return open(name, OPEN_RDWR_BINARY); }
+int pf_file_open_rw(char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE2:m411e0:9 */
 
 /* Opens an existing file for reading and writing in binary mode; returns the handle or -1. */
 int open(const char *, int, ...);
-int pf_file_open_rw(const char *name) { return open(name, OPEN_RDWR_BINARY); }
+int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE1:m161c0:11 */
 
 /* Creates (or truncates) the file `name` with read / write permission. Returns the handle, or -1. */
 int creat(const char *, int);
-int pf_file_create(char *name) { return creat(name, CREATE_PERMISSIONS); }
+int pf_file_create(char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE2:m411e0:10 */
 
 /* Creates (or truncates) a file with owner read/write permission; returns the handle or -1. */
 int creat(const char *, int);
-int pf_file_create(const char *name) { return creat(name, CREATE_PERMISSIONS); }
+int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE1:m161c0:12 */
 
 /* Closes the file handle `fd`. */
