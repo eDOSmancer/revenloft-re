@@ -115,7 +115,6 @@ CODE2:view_draw_sky 3.4 shade
 CODE1:chargen_write_chars          3.5  chgen6         # CHARS through chars_fmt_write (res/record_fmt.c)
 CODE2:level_enter                  3.5  lev1           # reads through the section readers of res/level_fmt.c
 CODE2:level_save_work              3.5  lev1           # writes through the level writer of res/level_fmt.c
-CODE2:level_write_checked          3.5  lev1           # body unchanged: its address is now passed to the level writer, gate b counts it as data ahead of level_save_work
 CODE2:party_load_chars             3.5  ldr1           # CHARS through chars_fmt_read (res/record_fmt.c)
 CODE2:res_load_game_data           3.5  ldr1           # unchanged text; m26810 is one fragment and its code follows the file's text (README "include/")
 CODE2:save_read                    3.5  svgame1        # through struct save_image / save_fmt_read; its body lies in the extent of save_update_fixture_flag
@@ -155,3 +154,29 @@ CODE2:mouse_get_clamped            3.12 clock1         # the end of a held click
 CODE1:sys_poll_quit                3.12 sys1,sys2,kbdev  # the Esc action through the application's g_sys_esc_hook (chargen_finish_and_exit)
 CODE2:view_collect_fixtures        3.12 vfix,curs2     # the screen-box predicate through g_view_scene_ops.fixture_has_box (was fixture_type_is_clickable, expanded in line by -oe)
 CODE2:view_render_frame            3.12 hud2,rstep1,view1  # the game's parts of the frame here: level_animate_wall_textures first, hud_draw_view_frame after the sprite pass
+CODE2:game_init                    3.13 main1          # registers the engine's services with the platform and res first (sys_register_hooks)
+CODE2:LAB_00042620                 3.13 cast,view1     # the hit routines ask the door state / wall object facing through view_scene_door_state / view_scene_object_facing
+CODE1:main                         3.13 chars1         # registers the engine's services with the platform and res first (sys_register_hooks)
+CODE2:res_load_game_data           3.13 ldr1           # the sound resource types through res_host_* (the engine registers the snd_* setters)
+irq_divide_handler                 3.13 irq            # text mode through pf_host_set_mode (gfx_set_mode registered)
+irq_keyboard_handler               3.13 irq,irqint,kbdev  # the key byte through pf_host_key (kbd_on_key registered)
+irq_timer_handler                  3.13 irq,irqint     # the tick through pf_host_tick (clock_on_tick registered)
+kbd_clear_held                     3.13 mlib1,kbdev    # pf_host_sync (input_drain registered)
+kbd_restore_last_key               3.13 mlib1,kbdev    # pf_host_sync (input_drain registered)
+kbd_take_space                     3.13 irq,kbdev      # pf_host_sync (input_drain registered)
+mem_fatal_error                    3.13 mem1           # text mode and exit through pf_host_set_mode / pf_host_exit (gfx_set_mode, sys_exit registered)
+mem_free                           3.13 mem1           # warning and fatal error through pf_host_warn / pf_host_fatal (ui_msgbox, sys_fatal registered)
+mouse_event_callback               3.13 mhand1,mhand2  # the event through pf_host_mouse (mouse_on_event registered); platform by docs/refactor/reclass.csv
+mouse_reset                        3.13 mouse3         # the no-mouse exit's sound shutdown through pf_host_sfx_shutdown / pf_host_music_shutdown
+pf_key_get                         3.13 kbd2,kbdev     # pf_host_poll / pf_host_sync (sys_poll_quit, input_drain registered)
+pf_key_is_down                     3.13 irq            # pf_host_sync (input_drain registered)
+pf_key_peek                        3.13 irq,kbdev      # pf_host_poll / pf_host_sync (sys_poll_quit, input_drain registered)
+pf_key_pending                     3.13 kbd2,kbdev     # pf_host_poll / pf_host_sync (sys_poll_quit, input_drain registered)
+pf_shift_state                     3.13 irq            # pf_host_sync (input_drain registered)
+res_font_load                      3.13 strm,sprdat    # the quit key switch through res_host_quit_* (the sys_quit_* registered)
+res_load                           3.13 res2           # fatal errors through pf_host_fatal, use stamps and sound blocks through res_host_* (sys_fatal, clock_ticks, snd_*_read_block registered)
+res_open_files                     3.13 res2           # fatal error through pf_host_fatal (sys_fatal registered)
+res_read_entry                     3.13 res2           # fatal error through pf_host_fatal (sys_fatal registered)
+res_read_info                      3.13 res2           # fatal error through pf_host_fatal (sys_fatal registered)
+res_release                        3.13 res2           # sound blocks freed through res_host_music_free / res_host_sfx_free (snd_*_free_block registered)
+res_sprite_load                    3.13 strm,sprdat    # fatal errors through pf_host_fatal (sys_fatal registered)

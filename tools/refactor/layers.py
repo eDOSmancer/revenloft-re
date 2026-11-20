@@ -2,6 +2,7 @@
 """Layer matrix: who calls whom and who refers to whose data, by layer, in the modular build as it is linked.
 
 usage: tools/refactor/layers.py [--edges] [--data] [--prog CODE1|CODE2] [--build DIR] [--check]
+       tools/refactor/layers.py --exit-checks [--report] [--prog P] [--build DIR]   the other two exit checks of phase 3
        tools/refactor/layers.py --inventory [--edges]       the phase-0 inventory (docs/refactor/{modules,calls}.csv)
 
 The graph comes from the object files of the modular link (DIR/<PROG>/link, default build/modular; `make` builds
@@ -20,8 +21,11 @@ engine 2; game, app 3.  An UPWARD reference goes from a lower rank to a higher o
 
 Prints per program the call matrix (distinct caller -> callee pairs between source files), the upward calls, and with
 --data the upward non-call references.  --check exits with 1 if an upward call is left (the exit check of phase 3).
+--exit-checks: the other two exit checks of phase 3 (docs/REFACTOR.md 6.4) - every #include of a platform header
+under src/game (game_platform_includes) and every call of a draw function by a function of the resource layer
+(res_draw_calls, on the graph above); exit 1 if any is left, unless --report (print only: `make layers`).
 """
-import csv, os, sys, struct, collections
+import csv, os, re, sys, struct, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = os.path.join(ROOT, 'docs', 'refactor')
 RANK = {'clib': 0, 'platform': 0, 'thirdparty': 0, 'core': 0, 'resource': 1, 'engine': 2, 'game': 3, 'app': 3}
@@ -61,6 +65,7 @@ def idx(d, o): return (((d[o] & 0x7f) << 8) | d[o + 1], o + 2) if d[o] & 0x80 el
 class Obj:
     """one object file: segments (name, class), public / local symbols, external names, references"""
     def __init__(self, path):
+        self.name = os.path.splitext(os.path.basename(path))[0].lower()
         b = open(path, 'rb').read(); ln = ['']; self.segs = [None]; self.ext = [None]; self.syms = []   # (seg, off, name, public)
         self.refs = []       # (seg, off, self-relative, ('ext', name) | ('seg', segidx, offset))
         self.data = collections.defaultdict(bytearray); self.fixed = collections.defaultdict(set)
@@ -138,6 +143,31 @@ class Obj:
         for o, n in self.sorted.get(si, ()):
             if o == off: return n
         return None
+    def name_local_routines(self, source):
+        """an assembler object knows only its public symbols, so the code of a local routine counted as part of the
+        public symbol in front of it (step 3.13: the scaled sprite drawer's helpers of a45680 behind math_abs).  Every
+        target of a near call (E8 rel32, with or without a fixup) inside a code segment that is not a symbol start is
+        the start of a routine of its own, named after the local label of the source at that place: the assembler
+        sources name their labels after the original address (L_<address>), and the object of a module is named
+        a<address> (its offset 0); a target whose label is not in the source is not taken (bytes that only look like a
+        call).  Code ahead of the first symbol that no call reaches is LAB_<address> (the name gate b gives it)"""
+        labels = set(re.findall(r'^(L_[0-9a-f]{8}):', source, re.M))
+        try: base = int(self.name[1:], 16) if re.match(r'^a[0-9a-f]{5}$', self.name) else None
+        except ValueError: base = None
+        if base is None: return
+        for si, buf in self.data.items():
+            if not self.is_code(si): continue
+            starts = {o for o, n in self.sorted.get(si, ())}; tg = set(); fx = self.fixed[si]
+            for i in range(len(buf) - 4):
+                if buf[i] == 0xe8 and not any(k in fx for k in range(i, i + 5)): tg.add(i + 5 + int.from_bytes(buf[i + 1:i + 5], 'little', signed=True))
+            for rsi, off, rel, tgt in self.refs:
+                if rsi == si and rel and tgt[0] == 'seg' and tgt[1] == si and off > 0 and buf[off - 1] == 0xe8: tg.add(tgt[2])
+            for t in sorted(tg - starts):
+                n = 'L_%08x' % (base + t)
+                if 0 <= t < len(buf) and n in labels: self.syms.append((si, t, n, False)); self.sorted[si].append((t, n)); starts.add(t)
+            if 0 not in starts and buf:                                        # code ahead of the first symbol: gate b's name
+                self.syms.append((si, 0, 'LAB_%08x' % base, False)); self.sorted[si].append((0, 'LAB_%08x' % base))
+            self.sorted[si].sort()
     def local_calls(self):
         """calls / jumps inside a code segment that need no fixup: E8 / E9 rel32 onto a symbol start of the segment,
         on bytes no fixup covers (read from the code bytes)"""
@@ -178,6 +208,9 @@ def graph(prog, build):
     for l in open(os.path.join(lk, 'LINK.LNK')):
         if l.lower().startswith('file '):
             f = l.split(None, 1)[1].strip(); objs[os.path.splitext(f)[0].lower()] = Obj(os.path.join(lk, f))
+    for m, o in objs.items():                                                         # local routines of assembler objects
+        if files.get(m, '').endswith('.asm') and os.path.exists(os.path.join(ROOT, files[m])):
+            o.name_local_routines(open(os.path.join(ROOT, files[m]), encoding='latin1').read())
     defs = {}                                                                         # public name -> object
     for m, o in objs.items():
         for s, off, n, pub in o.syms:
@@ -190,7 +223,8 @@ def graph(prog, build):
         members.setdefault(obj, []).append((old, off, z))
     def key(m, n):
         k = n if defs.get(n, (None,))[0] == m else '%s:%s' % (m, n)
-        if k not in F: F[k] = files.get(m, 'clib'); L[k] = recl.get(n, file_layer(files.get(m)))
+        if k not in F:                                                                # (IMPL=c: the assembler version NAME_asm counts as NAME)
+            F[k] = files.get(m, 'clib'); L[k] = recl.get(n, recl.get(n[:-4]) if n.endswith('_asm') and n[:-4] in recl else file_layer(files.get(m)))
         return k
     edges = set()
     for m, o in objs.items():
@@ -271,8 +305,53 @@ def report(prog, build):
     return nu
 
 
+# ---- the other two exit checks of phase 3 (docs/REFACTOR.md 6.4: game includes no platform header; res calls no draw
+# function) ---------------------------------------------------------------------------------------------------------
+PLATFORM_HEADERS = r'pf_\w+\.h|c[12]pf\.h|i86\.h|dos\.h|conio\.h|direct\.h|bios\.h|graph\.h|dpmi\.h|io\.h|fcntl\.h|sys/\w+\.h'
+
+def game_platform_includes():
+    """(file, line number, header) for every #include of a platform header in a file under src/game: the platform
+    interface (include/pf_*.h), the per-program declaration headers of the platform wrappers (c1pf.h / c2pf.h), and
+    the DOS / Watcom headers of the hardware and the extender (i86.h, dos.h, conio.h, direct.h, bios.h, graph.h,
+    io.h, fcntl.h, sys/*.h); farproc.h is not one since step 3.13 (it forwards to bssalign.h, no DOS construct)"""
+    out = []; rx = re.compile(r'^\s*#\s*include\s*[<"](%s)[>"]' % PLATFORM_HEADERS)
+    for d, _, fs in sorted(os.walk(os.path.join(ROOT, 'src', 'game'))):
+        for f in sorted(fs):
+            if not f.endswith(('.c', '.h', '.asm')): continue
+            for k, l in enumerate(open(os.path.join(d, f), encoding='latin1'), 1):
+                m = rx.match(l)
+                if m: out.append((os.path.relpath(os.path.join(d, f), ROOT), k, m.group(1)))
+    return out
+
+NOT_DRAW = {'gfx_sprite_data_size': 'the byte size of the pixel data of n sprites (vga_modex.asm): arithmetic, no video access'}
+
+def is_draw(f, n):
+    """a draw function: one of the drawing code (src/engine/gfx, the mode-X module src/platform/dos/vga_modex.*) or
+    named as one (gfx_*, pf_video_*, vga_*: the draw wrappers wherever their fragment lies), except NOT_DRAW"""
+    if n in NOT_DRAW: return False
+    return f.startswith('src/engine/gfx/') or f.startswith('src/platform/dos/vga_modex') or re.match(r'(gfx|pf_video|vga)_', n) is not None
+
+def res_draw_calls(prog, build):
+    edges, L, F, ren, recl = graph(prog, build)
+    return sorted((show(s, ren), show(d, ren)) for k, s, d in edges
+                  if k == 'call' and L[s] == 'resource' and is_draw(F[d], ren.get(d.rpartition(':')[2], d.rpartition(':')[2])))
+
+def exit_checks(build, progs, strict):
+    inc = game_platform_includes(); n = len(inc)
+    print('game includes no platform header: %d includes in %d files%s' % (n, len({f for f, k, h in inc}), '' if n else ' - OK'))
+    for f, k, h in inc: print('    %s:%d  %s' % (f, k, h))
+    for p in progs:
+        rd = res_draw_calls(p, build); n += len(rd)
+        print('%s: res calls no draw function: %d calls%s' % (p, len(rd), '' if rd else ' - OK'))
+        for s, d in rd: print('    %s -> %s' % (s, d))
+    return 1 if n and strict else 0
+
+
 if __name__ == '__main__':
     if '--inventory' in sys.argv: inventory(); sys.exit(0)
+    if '--exit-checks' in sys.argv:
+        a = sys.argv[1:]; build = a[a.index('--build') + 1] if '--build' in a else os.path.join(ROOT, 'build', 'modular')
+        sys.exit(exit_checks(build, [a[a.index('--prog') + 1]] if '--prog' in a else ['CODE1', 'CODE2'], '--report' not in a))
     a = sys.argv[1:]
     build = a[a.index('--build') + 1] if '--build' in a else os.path.join(ROOT, 'build', 'modular')
     progs = [a[a.index('--prog') + 1]] if '--prog' in a else ['CODE1', 'CODE2']

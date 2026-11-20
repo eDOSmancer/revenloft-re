@@ -1,0 +1,4 @@
+# hooks3e CODE.1: expected output of a modular-only test, written from the modular build (CODE.1 564e38ad748b, CODE.2 01826a00cfa6); driver 0b5732fadf26
+default exit(3):
+the program ended through the C library's exit
+PASSED

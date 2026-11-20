@@ -33,6 +33,9 @@ for prog in I.PROGS:
             for name, line, nl, body, b0, b1 in funs: bodies[(prog, name)] = ('c', body)
         elif kind == 'asm' and mod != 'xib':
             for name, line, nl, body in I.asmfile(os.path.join(I.ROOT, 'src', prog, mod + '.asm'))[0]: bodies[(prog, name)] = ('asm', body)
+# functions that name others only to take their addresses (step 3.13: sys_register_hooks, src/engine/core/hostreg.c, hands
+# the handlers' logic halves to the platform): only what they call (a name followed by its argument list) counts
+ADDRESS_ONLY = {'sys_register_hooks'}
 def phase3_functions(prog, known, G):
     """functions made in phase 3 (from step 3.2a: the logic halves of the handlers): the C functions of the @modular
     regions of prog whose names the inventory (the original modules' fragments) does not have, read with the original
@@ -68,8 +71,25 @@ def phase3_functions(prog, known, G):
                 if o: objs[o] = (o,)
             recs.append(dict(prog=prog, module='phase3:' + f, kind='c', name=name, calls=[], globs=globs, objs=objs, body=body))
     new = {r['name'] for r in recs}
-    for r in recs: r['calls'] = sorted(t for t in set(re.findall(r'\b\w+\b', r['body'])) if (re.match(r'_?FUN_[0-9a-f]{8}$', t) or t in new) and t != r['name'])
+    for r in recs: r['calls'] = sorted(t for t in set(re.findall(r'\b\w+\b' if r['name'] not in ADDRESS_ONLY else r'\b(\w+)\s*\(', r['body'])) if (re.match(r'_?FUN_[0-9a-f]{8}$', t) or t in new) and t != r['name'])
     return recs, new
+
+def hosted(prog):
+    """[(caller, registered function)]: a call through a hook table counted as a call of what is registered there -
+    the platform's host table (pfhost.c's pf_host_X forwards to host_table.member, hostreg.c sets pf.member =
+    function) and REGISTERED (original names where the symbol database has one)"""
+    disp = dict((m.group(2), m.group(1)) for m in re.finditer(r'\b(pf_host_\w+)\([^)]*\)\s*\{[^}]*\bhost_table\.(\w+)\(',
+                open(os.path.join(I.ROOT, 'src', 'platform', 'dos', 'pfhost.c')).read()))
+    reg = dict(re.findall(r'\bpf\.(\w+)\s*=\s*(?:\((?:[^()]|\([^)]*\))*\)\s*)?(\w+)\s*;', open(os.path.join(I.ROOT, 'src', 'engine', 'core', 'hostreg.c')).read()))
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(I.ROOT, 'names', prog + '.csv'), newline=''))}
+    out = [(disp[m], orig.get(f, f)) for m, f in reg.items() if m in disp]
+    # the hooks of the engine that the application registers (steps 3.3, 3.12, 3.9z): the engine clock's tick hook
+    # (clock_set_tick_hook in CODE.2 game_init / CODE.1 main), the pointer's game hooks (pointer_register,
+    # src/game/ui/pointer.c: held_click_ended in mouse_on_event, target_at in cursor_show)
+    for caller, fn in REGISTERED[prog]: out.append((orig.get(caller, caller), orig.get(fn, fn)))
+    return out
+REGISTERED = {'CODE1': [('clock_on_tick', 'app_tick_hook')],
+              'CODE2': [('clock_on_tick', 'clock_tick_hook'), ('mouse_on_event', 'move_reset_limits'), ('cursor_show', 'view_target_at_cursor')]}
 
 for prog in I.PROGS:
     fs = {r['name']: r for r in allF if r['prog'] == prog}
@@ -79,6 +99,11 @@ for prog in I.PROGS:
         if r['module'].startswith('phase3:'): continue
         extra = p3names & set(re.findall(r'\b\w+\b', bodies.get((prog, n), ('c', ''))[1]))
         if extra: r['calls'] = sorted(set(r['calls']) | extra)
+    # step 3.13: the platform's shells reach the engine through the host table (src/platform/dos/pfhost.c): a call of a
+    # dispatcher pf_host_X is a call of the function the engine registers for it (src/engine/core/hostreg.c); the same
+    # for the engine's hooks that the application registers (REGISTERED)
+    for disp, fn in hosted(prog):
+        if disp in fs and fn in fs and fn not in fs[disp]['calls']: fs[disp]['calls'] = sorted(set(fs[disp]['calls']) | {fn})
     if p3: print('%s: phase 3 functions (@modular regions): %s' % (prog, ' '.join(sorted(p3names))))
     def closure(roots, cut=()):
         seen = set(roots); todo = list(roots)

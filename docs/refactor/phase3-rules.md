@@ -123,6 +123,11 @@ the functions that use it.
     make test CONFIG=reference     all ok (it only has to be rerun when tests changed; the coverage gate reads it)
     make coverage-gate             every function that differs from the reference or is on the allow-list is the
                                    `covers:` target of a test that passed on the reference: OK
+    make layers                    no upward call between the layers (tools/refactor/layers.py --check on the
+                                   objects of the modular build: 0 in both programs; since step 3.13); a function
+                                   whose body lies in a file of the wrong layer counts in the layer that
+                                   docs/refactor/reclass.csv gives it (one line with the reason; it moves in phase
+                                   4); the two other exit checks of phase 3 are printed, not yet required
 
 A test that is ok on the reference and DIFF on the modular build means the change altered behaviour: fix the change,
 never the expected file. `make exact` is a diagnostic only from the first allow-list entry on (its SHA-1 cannot

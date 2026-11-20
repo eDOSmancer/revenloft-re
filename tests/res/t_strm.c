@@ -69,12 +69,25 @@ void lzss_unpack(void) { int i; unpack_calls++; for (i = 0; i < unpack_n; i++) l
 static void newfile(unsigned long seed, long len, long pos) { long k; t_seed(seed); for (k = 0; k < (long)sizeof vfile; k++) vfile[k] = (unsigned char)t_rand_n(256); flen = len; fpos = pos; rl = 0; rlog[0] = 0; }
 static void reset_arena(void) { abump = 0; nfree = 0; sln = 0; slog[0] = 0; npoll = nmerge = nquit = 0; }
 
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform and res (as */
+#include "res_host.h"                      /* sys_register_hooks does) */
+static void register_host(void)
+{
+    struct pf_host_ops h; struct res_host_ops r;
+    memset(&h, 0, sizeof h); h.fatal = (void (*)(char *))sys_fatal; pf_set_host_ops(&h);
+    memset(&r, 0, sizeof r); r.quit_enabled = sys_quit_enabled; r.quit_disable = sys_quit_disable; r.quit_enable = sys_quit_enable; res_set_host_ops(&r);
+}
+#endif
 int main(void)
 {
     static const long poss[] = { 0, 5, 0x3ff, 0x400, 0x401, 1000, 1023, 2048 + 100 };
     static unsigned char dst[3000]; static unsigned char hdr[64];
     int i, j, k, n; unsigned long crc; unsigned left0;
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    register_host();
+#endif
 
     /* stream_begin at several file positions */
     for (i = 0; i < 8; i++) {

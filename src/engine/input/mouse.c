@@ -1,5 +1,6 @@
 /* @modular CODE1 */
 extern void mouse_on_event(int event, int buttons, int row, int col, short *extra);   /* the logic half, below */
+extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_y;
 extern short g_cursor_drawn_x;
@@ -39,10 +40,11 @@ extern void gfx_get_clip(int *);
 /* C entry of the INT 33h callback (step 3.2a: the driver half): called by the assembler stub mouse_callback_stub
    (private stack, VGA state saved) with the event mask, the button state, y (the driver's horizontal coordinate,
    0..0x27e) and x (the driver's vertical coordinate) and the position words of the SWIFT device; passes the event on
-   to mouse_on_event with the position in screen coordinates (row = x, col = y / 2). */
+   to mouse_on_event with the position in screen coordinates (row = x, col = y / 2), through the platform's host table
+   (pf_host_mouse, step 3.13: this is the platform's half; docs/refactor/reclass.csv). */
 void mouse_event_callback(int event, int buttons, int y, int x, short *swift_pos)
 {
-    mouse_on_event(event, buttons, x, y >> 1, swift_pos);
+    pf_host_mouse(event, buttons, x, y >> 1, swift_pos);
 }
 /* @modular CODE1 */
 
@@ -81,6 +83,7 @@ void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
 }
 /* @modular CODE2 */
 extern void mouse_on_event(int event, int buttons, int row, int col, short *extra);   /* the logic half, below */
+extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
 #include "farproc.h"
 #include "c2clock.h"
 #include "c2eng.h"
@@ -109,7 +112,8 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 /* Callback of the mouse driver (INT 33h function 0Ch), called for every mouse event with the event mask,
    the button state and the driver position (driver_x is halved to the 0..319 range; the game's "row" is the
    driver's y, 0..399).  Step 3.2a: this is the C entry of the driver half (behind the stub mouse_callback_stub); it
-   passes the event on in screen coordinates to mouse_on_event, which does the rest described here.  On a SWIFT /
+   passes the event on in screen coordinates to mouse_on_event (through the platform's host table, pf_host_mouse,
+   since step 3.13: the platform's half, docs/refactor/reclass.csv), which does the rest described here.  On a SWIFT /
    Cyberman device the position is computed from the device record `swift` instead and its three axes are turned
    into cursor key presses (scan codes 0x47..0x51).  Releasing all buttons ends a held movement-panel or view-border
    click.  In pointer mode a right button press in the lower part of the screen (row > 0x113) is held back for the
@@ -127,7 +131,7 @@ extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_spee
 #pragma aux mouse_event_callback modify exact [eax gs];
 void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_y, short *swift)
 {
-    mouse_on_event(event_mask, buttons, driver_y, driver_x >> 1, swift);
+    pf_host_mouse(event_mask, buttons, driver_y, driver_x >> 1, swift);
 }
 /* @modular CODE2 */
 /* step 3.12: the end of a held click is the game's business too (src/game/ui/pointer.c: move_reset_limits) */

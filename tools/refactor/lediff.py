@@ -282,7 +282,9 @@ class Build:
         for src, tgt in self.rel.items():
             if not (tgt < self.code_end and src < self.code_end): continue
             S = self.sym(tgt)[0]; F = self.sym(src)[0]
-            if F != S and S in nxt and nxt[S][1] == F: self.cut[S] = min(self.cut.get(S, tgt), tgt)
+            # (not a reference to the start of S itself: that is the function's address, taken by the next function -
+            # irq_install sets the divide-error vector to irq_divide_handler right behind it; step 3.13)
+            if F != S and S in nxt and nxt[S][1] == F and tgt != self.byname[S]: self.cut[S] = min(self.cut.get(S, tgt), tgt)
         self.state_errors = []
         for obj, (a, m, mem) in self.states.items():                   # the members cover the object: offsets and sizes add up
             e = self.extent(mem[-1][0])[1]; pos = 0
@@ -555,6 +557,9 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     newdata = [n for n in extra if B.byname[n] >= B.code_end]
     if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
     ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and (res['layout'] or not require_layout)
+    notneeded = [n for k in detail.values() if isinstance(k, dict) for n in k.get('allowed_equivalent', ())]
+    print('    allow-list:     %s' % ('every entry of this program differs' if not notneeded else
+          'NOT NEEDED (equivalent, remove the line unless its step still changes it): ' + ' '.join(label(n) for n in notneeded)))
     print('gate b: %s' % ('PASS' if ok else 'FAIL'))
     return fa == fb, same_obj and same_pages and same_set, ok, detail
 

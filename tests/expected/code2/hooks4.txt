@@ -1,0 +1,9 @@
+# hooks4 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 564e38ad748b, CODE.2 01826a00cfa6); driver 9b498c6bd17b
+unregistered: no door in any cell (of 2341)  2341
+unregistered: no faced wall object in any cell (of 2341) 2341
+registered: door_state(5)                    12293
+registered: object_facing(6)                 65522
+registered: door_state(16383)                28671
+registered: calls door(5) face(6) door(16383)
+registered: the order of the calls           0
+PASSED

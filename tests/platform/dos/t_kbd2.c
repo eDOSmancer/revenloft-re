@@ -11,11 +11,17 @@ extern int pf_key_pending(void), pf_key_get(void);
 extern volatile unsigned char g_kbd_key;
 static int polls, set_at, set_val;
 void sys_poll_quit(void) { polls++; if (polls == set_at) g_kbd_key = (unsigned char)set_val; }
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the quit poll registered with the platform (as sys_register_hooks does) */
+#endif
 
 int main(void)
 {
     int k, r; unsigned long crc = 0; char row[200];
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.poll = sys_poll_quit; pf_set_host_ops(&h); }
+#endif
     for (k = 0; k < 6; k++) {
         static const int vals[] = { 0, 1, 0x1c, 0x39, 0x7f, 0xff };
         g_kbd_key = (unsigned char)vals[k]; polls = 0; set_at = 0; r = pf_key_pending();

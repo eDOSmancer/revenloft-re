@@ -1,6 +1,7 @@
 /* @modular CODE1 */
 extern void clock_set_tick_hook(void (*)(void)), app_tick_hook(void);   /* the engine clock: src/engine/core/engtick.c */
 extern void chargen_register_esc(void);   /* step 3.9z: src/game/chargen/esc_hook.c */
+extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c */
 #include "records.h"
 extern int g_face_res_base;
 extern int g_cursor_res_base;
@@ -141,6 +142,7 @@ void main(int argc, char **argv)
         pf_dos_print("Bad command or file name\n");
         exit(1);
     }
+    sys_register_hooks();                   /* step 3.13: the engine's services for the platform and res (src/engine/core/hostreg.c) */
     chargen_register_esc();                 /* step 3.9z: the Esc action of the engine's quit poll */
     clock_set_tick_hook(app_tick_hook);     /* before chargen_init -> sys_init installs the timer interrupt */
     chargen_init();

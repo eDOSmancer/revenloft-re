@@ -1,6 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
+#include "bssalign.h"
 extern int g_ui_saved_panel_right;
 extern int g_ui_saved_panel_left;
 /* @fragment CODE2:m186c4:2 */

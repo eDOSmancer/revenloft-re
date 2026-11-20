@@ -1,6 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
+#include "bssalign.h"
 #include "records.h"
 /* @fragment CODE2:m2c0c0:2 */
 #include "codes.h"

@@ -86,7 +86,7 @@ static void hit_x(void)
     }
     off = s_cast_cell_index << 1;
     mark_cell();
-    if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)level_cell_object_facing((int)s_cast_cell_index) & 0xffffUL;
+    if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)view_scene_object_facing((int)s_cast_cell_index) & 0xffffUL;
     column_fill(h, p, kind, tex, ext, 394, 266);
 }
 
@@ -108,7 +108,7 @@ static void hit_y(void)
     }
     off = s_cast_cell_index << 1;
     mark_cell();
-    if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)level_cell_object_facing((int)s_cast_cell_index) & 0xffffUL;
+    if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)view_scene_object_facing((int)s_cast_cell_index) & 0xffffUL;
     column_fill(h, p, kind, tex, ext, 138, 10);
 }
 
@@ -131,7 +131,7 @@ static int door_meets(u32 h)
 {
     u32 f;
     if (s_cast_cell_index != s_door_cache_cell) {
-        s_door_edge_lo = (u32)(long)(short)level_door_open_state((int)s_cast_cell_index);
+        s_door_edge_lo = (u32)(long)(short)view_scene_door_state((int)s_cast_cell_index);
         s_door_edge_hi = 0UL - s_door_edge_lo;      /* x loop: 0xffffffff - lo + 1, y loop: neg lo */
         s_door_cache_cell = s_cast_cell_index;
     }

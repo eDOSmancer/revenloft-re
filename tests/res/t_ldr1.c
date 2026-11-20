@@ -71,6 +71,9 @@ void *mem_alloc(int n)
 void snd_sfx_set_res_type(int a) { LOGF(" sfx_type(%d)", a); }
 void snd_music_set_res_type(int a) { LOGF(" music_type(%d)", a); }
 void snd_music_set_alt_offset(int a) { LOGF(" music_alt(%d)", a); }
+#ifdef TEST_MODULAR
+#include "res_host.h"                      /* step 3.13: the sound type setters registered with res (as sys_register_hooks does) */
+#endif
 int advance_thac0(int k) { LOGF(" thac0(%d)", k); return 0x30 + k; }
 void spellbook_init_paladin(int k, int lv) { LOGF(" paladin(%d,%d)", k, lv); }
 void spellbook_init_cleric(int k, int lv) { LOGF(" cleric(%d,%d)", k, lv); }
@@ -134,6 +137,10 @@ static void clear_loader(void)
 int main(void)
 {
     int bad = 0, i, j, k, v, r; unsigned long before, after, crc; t_span ex[NALL + 2];
+#ifdef TEST_MODULAR
+    { struct res_host_ops h; memset(&h, 0, sizeof h); h.sfx_set_res_type = snd_sfx_set_res_type; h.music_set_res_type = snd_music_set_res_type;
+      h.music_set_alt_offset = snd_music_set_alt_offset; res_set_host_ops(&h); }
+#endif
     t_check("m26810.data", t_region("m26810.data", &dlo, &dhi), 1);
     blo = bhi = dlo;     /* the module has no bss of its own */
     memcpy(ex, all_loader, sizeof all_loader);

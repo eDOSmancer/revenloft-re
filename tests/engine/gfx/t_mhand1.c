@@ -6,6 +6,11 @@
    device query mouse_is_swift a fake.  Not a twin of CODE.2's FUN_00029d18 (t_mhand2.c). */
 #include <stdio.h>
 #include "t.h"
+#ifdef TEST_MODULAR
+#include "pf_host.h"   /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+extern void mouse_on_event(int, int, int, int, short *);
+#include <string.h>
+#endif
 /* covers: mouse_event_callback cursor_hide cursor_show */
 extern void mouse_event_callback(int ev, int shape, int y, int x, short *pos);
 extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
@@ -27,6 +32,9 @@ static void ev(const char *name, int e, int shape, int cx, int dx, short *pos)
 int main(void)
 {
     static short dev[2] = { -0x1fc0, 0x1f80 };
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_mouse = mouse_on_event; pf_set_host_ops(&h); }
+#endif
     t_stub_counting = 1;
     g_cursor_draw_depth = 0; ev("cursor hidden", 1, 1, 200, 100, dev);
     t_check("hidden: position not taken", g_cursor.x, 0);

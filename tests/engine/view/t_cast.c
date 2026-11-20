@@ -281,9 +281,18 @@ static void cast_case(const char *id, int x, int y, int f, int pick)
 }
 
 #define C(v) ((v) * 0x10000 + 0x8000)       /* the centre of a cell */
+#ifdef TEST_MODULAR
+/* step 3.13: the hit routines ask the game for the door state and the wall object facing through the engine's scene
+   hooks (src/engine/view/scenehk.c), which the game registers at start-up (scene_ops_register): the fakes below */
+struct view_scene_ops { unsigned char *(*cell_object)(int, int); int (*fixture_has_box)(int); unsigned short (*door_state)(int); unsigned short (*object_facing)(int); };
+extern void view_set_scene_ops(const struct view_scene_ops *);
+#endif
 int main(void)
 {
     int f, k, m; char w[200];
+#ifdef TEST_MODULAR
+    { struct view_scene_ops v; v.cell_object = 0; v.fixture_has_box = 0; v.door_state = level_door_open_state; v.object_facing = level_cell_object_facing; view_set_scene_ops(&v); }
+#endif
     tables(); tile_build(); world();
     vga_mode(0x13);
 

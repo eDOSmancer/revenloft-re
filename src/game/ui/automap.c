@@ -1,6 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
+#include "bssalign.h"
 extern short g_automap_width;
 extern short g_automap_height;
 extern int g_automap_border_seed;
@@ -928,7 +928,6 @@ void automap_delete_note_mode(void)
 }
 /* @modular CODE2 */
 #undef text_width_n
-#include <i86.h>
 int pf_printer_ready(void);
 /* @fragment CODE2:m106c0:4 */
 

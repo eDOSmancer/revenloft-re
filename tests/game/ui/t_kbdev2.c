@@ -138,9 +138,16 @@ static const struct ev pause2[] = { { 'M', 2, 0x48 }, { 'M', 2, 0x19 }, { 'P', 3
 static const struct ev quit[] = { { 'R', 1, 0x38 }, { 'R', 1, 0x10 }, { 'R', 2, 0x90 }, { 'M', 4, 0x10 }, { 'P', 4, 0x90 }, { 'W', 4, 0xb8 }, { 'M', 6, 0x10 }, { 'R', 5, 0x90 } };
 static const struct ev space[] = { { 'R', 1, 0x39 }, { 'R', 1, 0xb9 }, { 'M', 3, 0x39 }, { 'P', 2, 0xb9 }, { 'W', 3, 0x39 }, { 'H', 3, 0xb9 }, { 'P', 5, 0x39 }, { 'W', 5, 0xb9 } };
 
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+extern void kbd_on_key(int), input_drain(void);
+#endif
 int main(void)
 {
     static char cfg[256]; int mask;
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h); }
+#endif
     t_stub_counting = 1; g_cfg = cfg; g_msg_game_paused = "PAUSED"; g_fmt_time_of_day = "TIME %d-%d";
     mask = hw_pic_get(); hw_pic_mask(mask | 3);
     RUN("tap 8 inside one iteration", tap_up, 4);

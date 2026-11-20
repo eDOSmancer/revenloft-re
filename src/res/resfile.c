@@ -27,6 +27,11 @@ extern int g_frame_mark_tick;
 #include "records.h"
 extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
 extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
+/* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
+   blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the
+   sound system's block loaders and freers */
+extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
+extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count; extern struct res_group *g_res_groups;
@@ -58,6 +63,11 @@ extern int *res_get(int a, int b);
 extern void sys_fatal(char *msg);
 extern void sys_fatal(char *msg);
 extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
+/* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
+   blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the
+   sound system's block loaders and freers */
+extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
+extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #define pf_ticks ((int (*)(void))pf_ticks)
 #undef pf_ticks
 char *str_int_to_dec(int value);
@@ -72,7 +82,7 @@ void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
    install path) and the install path string. A missing file is fatal.
    STANDIN: path_len is volatile, only to reproduce the original code generation. */
 void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char g_res_path_flags[], g_res_install_path[];
-void res_read_info(void) { int handle, k; volatile short path_len; handle = pf_file_open_read("INFO.DAT"); if (handle == -1) sys_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(g_res_path_flags, RES_FILE_COUNT, handle); memset(g_res_install_path, 0, RES_INSTALL_PATH_SIZE); for (k = 0; k < RES_FILE_COUNT; k++) g_res_path_flags[k] -= 0x30; pf_file_read((void *)&path_len, 2, handle); pf_file_read(g_res_install_path, path_len, handle); pf_file_close(handle); }
+void res_read_info(void) { int handle, k; volatile short path_len; handle = pf_file_open_read("INFO.DAT"); if (handle == -1) pf_host_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(g_res_path_flags, RES_FILE_COUNT, handle); memset(g_res_install_path, 0, RES_INSTALL_PATH_SIZE); for (k = 0; k < RES_FILE_COUNT; k++) g_res_path_flags[k] -= 0x30; pf_file_read((void *)&path_len, 2, handle); pf_file_read(g_res_install_path, path_len, handle); pf_file_close(handle); }
 /* @fragment CODE2:m3e340:33 */
 
 extern void sys_fatal(char *msg);
@@ -85,7 +95,7 @@ void res_read_info(void)
 {
     int k; short path_len;
     int handle = pf_file_open_read("INFO.DAT");
-    if (handle == -1) sys_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE");
+    if (handle == -1) pf_host_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE");
     pf_file_read(g_res_path_flags, 13, handle);
     memset(g_res_install_path, 0, 0x50);
     for (k = 0; k < 13; k++) g_res_path_flags[k] -= 0x30;
@@ -138,7 +148,7 @@ void res_open_files(char *base, int group_count)
             strcat(path, base);
         } else strcpy(path, base);
         strcat(path, str_int_to_dec(k));
-        if ((GROUPS[k].fh = pf_file_open_read(path)) == -1) sys_fatal("Unable to open resource file");
+        if ((GROUPS[k].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
         pf_file_read(&GROUPS[k].count, 4, GROUPS[k].fh);
         GROUPS[k].loaded_count = 0;
         GROUPS[k].entries = mem_alloc(GROUPS[k].count * RES_ENTRY_SIZE);
@@ -171,7 +181,7 @@ void res_open_files(char *name, int group_count)
             strcat(path, name);
         } else strcpy(path, name);
         strcat(path, str_int_to_dec(i));
-        if ((g_res_groups[i].fh = pf_file_open_read(path)) == -1) sys_fatal("Unable to open resource file");
+        if ((g_res_groups[i].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
         pf_file_read(&g_res_groups[i].count, 4, g_res_groups[i].fh);
         g_res_groups[i].loaded_count = 0;
         entry_off = 0;
@@ -329,7 +339,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
         strcat(buf, str_int_to_dec(index));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(group));
-        sys_fatal(buf);
+        pf_host_fatal(buf);
     }
 }
 /* @fragment CODE2:m3e340:49 */
@@ -350,7 +360,7 @@ void res_read_entry(struct RES *res, int index, int fd, int group)
         strcat(buf, str_int_to_dec(index));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(group));
-        sys_fatal(buf);
+        pf_host_fatal(buf);
     }
 }
 /* @fragment CODE1:m184d0:46 CODE2:m3e340:50 */
@@ -393,7 +403,6 @@ extern void res_read_entry(struct RES *r, int pos, int fh, int n);
 extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_groups ((struct GRP *)g_res_groups)
-#define clock_ticks ((unsigned (*)(void))clock_ticks)
 /* @fragment CODE1:m184d0:50 CODE2:m3e340:54 */
 #pragma pack(1)
 /* @fragment CODE1:m184d0:51 */
@@ -419,7 +428,7 @@ void res_load(int index, int group)
         strcat(buf, str_int_to_dec(index));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(group));
-        sys_fatal(buf);
+        pf_host_fatal(buf);
     }
     if (!LOAD_ENTRY(group, index).state) {
         if (((void (*)(int, int))g_res_load_hook)) ((void (*)(int, int))g_res_load_hook)(index, group);
@@ -427,12 +436,12 @@ void res_load(int index, int group)
         switch (header.type) {
         case RES_TYPE_SPRITE_SET: LOAD_ENTRY(group, index).data = res_sprite_load(&header, LOAD_GROUP(group).fh); break;
         case RES_TYPE_FONT: LOAD_ENTRY(group, index).data = res_font_load(&header, LOAD_GROUP(group).fh); break;
-        case RES_TYPE_MUSIC: LOAD_ENTRY(group, index).data = snd_music_read_block(&header, LOAD_GROUP(group).fh); break;
-        case RES_TYPE_SFX: LOAD_ENTRY(group, index).data = snd_sfx_read_block(&header, LOAD_GROUP(group).fh); break;
+        case RES_TYPE_MUSIC: LOAD_ENTRY(group, index).data = res_host_music_load(&header, LOAD_GROUP(group).fh); break;
+        case RES_TYPE_SFX: LOAD_ENTRY(group, index).data = res_host_sfx_load(&header, LOAD_GROUP(group).fh); break;
         case RES_TYPE_SOUND: LOAD_ENTRY(group, index).data = res_load_sound_block(&header, LOAD_GROUP(group).fh); break;
         case RES_TYPE_BLOB6: LOAD_ENTRY(group, index).data = res_load_packed_blob(&header, LOAD_GROUP(group).fh); break;
         case RES_TYPE_BLOB7: LOAD_ENTRY(group, index).data = res_load_packed_blob_t7(&header, LOAD_GROUP(group).fh); break;
-        default: sys_fatal("Unknown resource type");
+        default: pf_host_fatal("Unknown resource type");
         }
         LOAD_ENTRY(group, index).state = 1;
         LOAD_ENTRY(group, index).type = header.type;
@@ -440,7 +449,7 @@ void res_load(int index, int group)
         if (header.data) mem_free(header.data);
         LOAD_GROUP(group).loaded_count++;
     }
-    LOAD_ENTRY(group, index).last_used = clock_ticks() >> RES_STAMP_SHIFT;
+    LOAD_ENTRY(group, index).last_used = res_host_ticks() >> RES_STAMP_SHIFT;
 }
 /* @fragment CODE2:m3e340:57 */
 struct GRP { int fh, loaded_count, count; struct REC *entries; };
@@ -463,7 +472,7 @@ void res_load(int idx, int grp)
         strcat(buf, str_int_to_dec(idx));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(grp));
-        sys_fatal(buf);
+        pf_host_fatal(buf);
     }
     if (!g_res_groups[grp].entries[idx].state) {
         if (g_res_load_hook) g_res_load_hook(idx, grp);
@@ -471,12 +480,12 @@ void res_load(int idx, int grp)
         switch (g_res_header.type) {
         case 1: g_res_groups[grp].entries[idx].data = res_sprite_load(&g_res_header, g_res_groups[grp].fh); break;
         case 2: g_res_groups[grp].entries[idx].data = res_font_load(&g_res_header, g_res_groups[grp].fh); break;
-        case 3: g_res_groups[grp].entries[idx].data = snd_music_read_block(&g_res_header, g_res_groups[grp].fh); break;
-        case 4: g_res_groups[grp].entries[idx].data = snd_sfx_read_block(&g_res_header, g_res_groups[grp].fh); break;
+        case 3: g_res_groups[grp].entries[idx].data = res_host_music_load(&g_res_header, g_res_groups[grp].fh); break;
+        case 4: g_res_groups[grp].entries[idx].data = res_host_sfx_load(&g_res_header, g_res_groups[grp].fh); break;
         case 5: g_res_groups[grp].entries[idx].data = res_load_sound_block(&g_res_header, g_res_groups[grp].fh); break;
         case 6: g_res_groups[grp].entries[idx].data = res_load_packed_blob(&g_res_header, g_res_groups[grp].fh); break;
         case 7: g_res_groups[grp].entries[idx].data = g_res_load_packed_blob_alt(&g_res_header, g_res_groups[grp].fh); break;
-        default: sys_fatal("Unknown resource type");
+        default: pf_host_fatal("Unknown resource type");
         }
         g_res_groups[grp].entries[idx].state = 1;
         g_res_groups[grp].entries[idx].type = g_res_header.type;
@@ -484,7 +493,7 @@ void res_load(int idx, int grp)
         if (g_res_header.data) mem_free(g_res_header.data);
         g_res_groups[grp].loaded_count++;
     }
-    g_res_groups[grp].entries[idx].last_used = clock_ticks() >> 5;
+    g_res_groups[grp].entries[idx].last_used = res_host_ticks() >> 5;
 }
 /* @fragment CODE1:m184d0:54 */
 
@@ -493,7 +502,6 @@ void res_load(int idx, int grp)
 /* @fragment CODE2:m3e340:58 */
 
 #undef g_res_groups
-#undef clock_ticks
 /* @fragment CODE1:m184d0:55 CODE2:m3e340:59 */
 #pragma pack()
 /* @fragment CODE1:m184d0:56 */
@@ -520,8 +528,8 @@ void res_release(int index, int group)
     switch (REL_ENTRY(group, index).type) {
     case RES_TYPE_SPRITE_SET: if (REL_ENTRY(group, index).state == 1) res_sprite_free(data); break;
     case RES_TYPE_FONT: res_font_free(data); break;
-    case RES_TYPE_MUSIC: snd_music_free_block(data); break;
-    case RES_TYPE_SFX: snd_sfx_free_block(data); break;
+    case RES_TYPE_MUSIC: res_host_music_free((void *)data); break;
+    case RES_TYPE_SFX: res_host_sfx_free((void *)data); break;
     case RES_TYPE_SOUND: res_free_sound_block(data); break;
     case RES_TYPE_BLOB6: if (REL_ENTRY(group, index).state == 1) res_free_packed_blob_t6(data); break;
     case RES_TYPE_BLOB7: if (REL_ENTRY(group, index).state == 1) res_free_packed_blob(data); break;
@@ -549,8 +557,8 @@ void res_release(int index, int group)
     switch (g_res_groups[group].entries[index].type) {
     case 1: if (g_res_groups[group].entries[index].state == 1) res_sprite_free(data); break;
     case 2: res_font_free(data); break;
-    case 3: snd_music_free_block(data); break;
-    case 4: snd_sfx_free_block(data); break;
+    case 3: res_host_music_free((void *)data); break;
+    case 4: res_host_sfx_free((void *)data); break;
     case 5: res_free_sound_block(data); break;
     case 6: if (g_res_groups[group].entries[index].state == 1) res_free_packed_blob(data); break;
     case 7: if (g_res_groups[group].entries[index].state == 1) g_res_free_packed_blob_alt(data); break;

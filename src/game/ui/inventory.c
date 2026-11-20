@@ -1,6 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
+#include "bssalign.h"
 extern struct doll_hotspot *g_doll_hotspots;
 /* @fragment CODE2:m1eee0:2 */
 #include "codes.h"

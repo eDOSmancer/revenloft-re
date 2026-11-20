@@ -1,6 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
+#include "bssalign.h"
 #include "c2amap.h"
 #include "c2combat.h"
 #include "c2eng.h"

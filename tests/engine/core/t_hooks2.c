@@ -12,7 +12,8 @@
 #include "t.h"
 struct cine_story_ops { int (*may_play)(int scene); void (*closed)(int scene); int (*effect)(int scene, int group); void (*redraw)(void); };
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
-struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type); };
+struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type);
+                        unsigned short (*door_state)(int cell); unsigned short (*object_facing)(int cell); };   /* the last two: step 3.13 (hooks4) */
 extern struct cine_story_ops g_cine_story_ops; extern struct pointer_game_ops g_pointer_game_ops; extern struct view_scene_ops g_view_scene_ops;
 extern void cine_set_story_ops(const struct cine_story_ops *), pointer_set_game_ops(const struct pointer_game_ops *), view_set_scene_ops(const struct view_scene_ops *);
 static char lg[200]; static unsigned char rec[10];
@@ -45,7 +46,7 @@ int main(void)
     { struct cine_story_ops c; struct pointer_game_ops p; struct view_scene_ops v;
       c.may_play = f_may; c.closed = f_closed; c.effect = f_effect; c.redraw = f_redraw; cine_set_story_ops(&c);
       p.target_at = f_target; p.held_click_ended = f_held; pointer_set_game_ops(&p);
-      v.cell_object = f_cell; v.fixture_has_box = f_box; view_set_scene_ops(&v);
+      v.cell_object = f_cell; v.fixture_has_box = f_box; v.door_state = 0; v.object_facing = 0; view_set_scene_ops(&v);
       memset(&c, 0, sizeof c); memset(&p, 0, sizeof p); memset(&v, 0, sizeof v); }
     lg[0] = 0;
     t_check("registered: may_play(7)", g_cine_story_ops.may_play(7), 0);

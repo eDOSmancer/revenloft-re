@@ -109,6 +109,7 @@ extern unsigned char s_plane_row_table[];          /* 128 x 6 bytes */
 extern void view_cast(void);
 extern void view_draw_walls(void);
 extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut, int depth);
+extern unsigned short view_scene_door_state(int cell), view_scene_object_facing(int cell);   /* step 3.13: src/engine/view/scenehk.c */
 extern unsigned char g_doors_moving[];
 extern unsigned char g_pad_0005bf34[];
 extern int g_party_x, g_party_y;

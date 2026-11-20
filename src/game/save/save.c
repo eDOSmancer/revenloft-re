@@ -1,6 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
+#include "bssalign.h"
 extern void clock_ticks_set(int);     /* the engine clock: src/engine/core/engclock.c */
 extern char g_fcb_wildcard[48];
 extern void *g_ui_saved_strips[10];
@@ -438,7 +438,6 @@ void save_delete_dir_files(void)
    file is read completely into memory, the destination file is replaced and written.  Returns 1 when a file
    cannot be read or written, 0 when done or when the source directory is empty. */
 #include <string.h>
-#include <dos.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
 #define pf_file_write ((int (*)(void *, int, int))pf_file_write) /* STANDIN: retypes pf_file_write; exists only to reproduce the original code generation */
 
@@ -570,7 +569,6 @@ void save_quick_save(void)
    SAVE00 or the work directory does not exist, and a fatal error when the copy runs out of space), then loads
    the game with save_read.
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
-#include <direct.h>
 #include <string.h>
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);

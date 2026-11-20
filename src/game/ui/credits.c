@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 extern void *g_credits_lines[17];
 /* @fragment CODE2:m1ea90:2 */
 #include "c2eng.h"
