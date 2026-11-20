@@ -183,3 +183,4 @@ hooks3    1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/
 hooks3e   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=e modular-only
 hooks3f   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=f modular-only
 hooks4    2     engine/view/t_hooks4.c   link=src/engine/view/scenehk.c modular-only
+svc       1,2   engine/core/t_svc.c      link=engine/core/svcchk.c newlink=src/res/filesvc.c,src/engine/input/inputsvc.c,src/engine/gfx/gfxsvc.c,src/engine/core/syssvc.c,src/engine/core/engclock.c modular-only

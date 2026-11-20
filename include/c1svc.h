@@ -1,0 +1,20 @@
+/* c1svc.h: the engine and resource services the game of CODE.1 calls instead of the platform (docs/REFACTOR.md 6.4,
+   step 3.14): pass-throughs of the platform functions that c1pf.h declares with one type (link/modular/callmap.txt;
+   src/res/filesvc.c, src/engine/input/inputsvc.c, src/engine/gfx/gfxsvc.c, src/engine/core/syssvc.c; the raw tick
+   count is the engine clock's clock_ticks), declared with the types c1pf.h gives those.  The game files include this
+   header where they included c1pf.h; the pass-throughs of the functions the game declares with several types are
+   declared in the files, as the platform functions were. */
+#ifndef _C1SVC_H
+#define _C1SVC_H
+extern void res_file_close(int);
+extern int res_file_create(char*);
+extern void res_file_delete(char*);
+extern int res_file_open_read(char*);
+extern int res_file_open_rw(char*);
+extern int eng_key_peek(void);
+extern unsigned clock_ticks(void);
+extern void gfx_copy_page(int);
+extern void gfx_copy_rect(int,int,int,int,int,int,int);
+extern void gfx_draw_line(int,int,int,int,int);
+extern void gfx_fill_rect(int,int,int,int,int);
+#endif

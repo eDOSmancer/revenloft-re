@@ -156,6 +156,7 @@ c    savefmt  src/res/save_fmt.c                           -3s -ox -oe -ot -w0
 c    levfmt   src/res/level_fmt.c                          -3s -ox -oe -ot -w0
 c    reclaim  src/res/reclaim.c                            -3s -ox -oe -ot -w0
 c    reshost  src/res/reshost.c                            -3s -ox -oe -ot -w0
+c    resfsvc  src/res/filesvc.c                            -3s -ox -s -w0
 cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
@@ -183,6 +184,9 @@ c    cinehook src/engine/cine/cinehook.c                   -3s -ox -oe -ot -w0
 c    ptrhook  src/engine/input/ptrhook.c                   -3s -ox -oe -ot -w0
 c    scenehk  src/engine/view/scenehk.c                    -3s -ox -oe -ot -w0
 c    hostreg  src/engine/core/hostreg.c                    -3s -ox -oe -ot -w0
+c    inpsvc   src/engine/input/inputsvc.c                  -3s -ox -s -w0
+c    gfxsvc   src/engine/gfx/gfxsvc.c                      -3s -ox -s -w0
+c    syssvc   src/engine/core/syssvc.c                     -3s -ox -s -w0
 asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s
