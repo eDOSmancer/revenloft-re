@@ -47,3 +47,7 @@ hooks3    1,2
 hooks3e   1,2
 hooks3f   1,2
 hooks4    2
+script    2
+trig2     2
+mfix      2
+svc       1,2

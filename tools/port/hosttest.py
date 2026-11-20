@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Host build of the unit tests (docs/REFACTOR.md 6.6, phase 5, first rung; report docs/refactor/port-probe.md).
 
-usage: tools/port/hosttest.py [--m64] [--pie] [--all] [-v] [TEST ...]       (`make host-test`: the tests of tests/host.txt)
+usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--all] [-v] [TEST ...]       (`make host-test`: the tests of tests/host.txt)
   (default)  every test of tests/host.txt: NAME PROGS per line (PROGS 1, 2 or 1,2; a subset of the manifest's)
   TEST ...   only these (names of tests/manifest.txt; all their programs)
   --all      every unit test of tests/manifest.txt that is not `slow` (the probe: which build, which run, which match)
   --m64      x86-64 instead of i386 (gcc -m64);  --pie  position-independent executables (default: -no-pie)
   --long32   (with --m64) the test-side files (driver, its C files, t.c) with `long` as int (compat.h PORT_LONG32):
              the framework's CRCs and the drivers' generators assume a 32-bit long; the game's code keeps the host's
+  --gaps     16 filler bytes (0xa5) between two data stubs that do not touch in the program's map: a test whose output
+             depends on the stub behind an object it reads or writes past (the set of linked objects decides which
+             stub that is) differs; the same expected files
   -v         the differing lines, the compiler's first errors
 
 Each test is built as tools/refactor/testrun.py builds it for the modular configuration with the C references
@@ -63,8 +66,8 @@ def nm(path):
     return d, u
 
 class Host:
-    def __init__(self, m64=False, pie=False, verbose=False, long32=False):
-        self.long32 = long32
+    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False):
+        self.long32 = long32; self.gaps = gaps
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
         self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch); self.cfg = T.config(); self.inc = {}
     def headers(self, prog):
@@ -73,6 +76,8 @@ class Host:
         T.copy_headers(prog, d)
         shutil.copy(os.path.join(T.TESTS, 't.h'), os.path.join(d, 't.h'))
         for f in os.listdir(os.path.join(T.TESTS, 'include')): shutil.copy(os.path.join(T.TESTS, 'include', f), os.path.join(d, f))
+        if os.path.exists(os.path.join(d, 'STATE.H')):         # step 3.10: tests/state.h (copy_headers writes it as DOS sees it)
+            os.replace(os.path.join(d, 'STATE.H'), os.path.join(d, 'state.h'))
         self.inc[prog] = d; return d
     def cflags(self, prog, game, signed=False):
         f = [self.m, '-std=gnu89', '-fpermissive', '-w', '-O1', '-g', '-fwrapv', '-fno-strict-aliasing', '-fno-common',
@@ -101,7 +106,7 @@ class Host:
             txt = T.original_names(src, open(os.path.join(T.TESTS, src), errors='replace').read(), prog, t.twin)
             if tr: txt = tr(txt)
             open(os.path.join(d, dst), 'w').write(txt); return txt
-        srcs = [copy(t.source, 'TEST.c')]; units = [('TEST.c', False, False)]
+        srcs = [copy(t.source, 'TEST.c')]; units = [('TEST.c', False, False)]; ref_srcs = list(srcs)
         shutil.copy(os.path.join(T.TESTS, 't.c'), os.path.join(d, 't.c')); units.append(('t.c', False, False))
         modobjs = []; asm = []
         for item in t.link + t.newlink:
@@ -113,8 +118,10 @@ class Host:
                 return None, ['asm fixture %s (WASM syntax: no host build)' % item]
             else:
                 srcs.append(copy(item, 'tc_' + base + '.c')); units.append(('tc_' + base + '.c', False, False))
+                if item in t.link: ref_srcs.append(srcs[-1])
         # phase 3 objects that define what the linked game objects import (testrun.prepare does the same)
         p3 = [(o, T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]) for o, f in T.phase3_objects(prog)]
+        p3 = [(o, pub) for o, pub in p3 if not pub & set(T.state_objects(prog))]   # the state objects: generated (below)
         own = set().union(*(T.defined_in_source(x) for x in srcs))
         while True:
             pub_, ext_ = set(), set()
@@ -157,6 +164,11 @@ class Host:
         want = dos + [n for n in want if n not in set(dos)]
         mi = T.mapinfo(prog); refmap = T.mapinfo(prog, T.reference.map_path(prog)); init = set(str(t.opt.get('init', '')).split(','))
         code, data = [], []
+        # step 3.10: the state objects this test needs, generated with a label per member under the original global's
+        # name (testrun.state_asm): what the game objects import or the test-side files name
+        smap = T.state_map(prog); toks = set(re.findall(r'[A-Za-z_]\w*', ''.join(srcs)))
+        states = sorted(o for o in T.state_objects(prog) if o in dos or any(m in toks for m, (oo, off, z) in smap.items() if oo == o))
+        have |= set(states) | {m for m, (oo, off, z) in smap.items() if oo in states}
         libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
         os.makedirs(os.path.join(ROOT, 'build', 'test', P), exist_ok=True)
         lib = T.libpublics(prog, self.cfg, libs)            # the Watcom C library's names: the host C library / dosshim.c has them
@@ -179,19 +191,70 @@ class Host:
             f.write('/* generated by tools/port/hosttest.py */\nextern void test_unexpected(int);\n')
             for k, n in enumerate(code): f.write('void %s(void) { test_unexpected(%d); }\n' % (n, k))
             f.write('const int t_stub_count = %d;\nint t_stub_hits[%d];\nconst char *const t_stub_name[] = { %s0 };\n' % (len(code), len(code) + 1, ''.join('"%s", ' % n for n in code)))
-            reg = T.regions(prog); back = {v: k for k, v in mods.items()} if tr else {}; ent = []
+            reg = T.regions(prog); back = {v: k for k, v in mods.items()} if tr else {}; ent = {}
+            # the regions and the views of tests/t.c as testrun.prepare makes them for the modular configuration (step 3.10):
+            # a region whose objects do not lie in the DOS object as in the reference is the reference's sequence of its
+            # objects, each read where it is; with state objects the stub region is the reference's stub list
+            views = []; known = set(have) | {x[0] for x in data} | {n for o in pubs for n in pubs[o]}
             for o, m in modobjs:
                 for seg, (lo, hi, z) in sorted(reg.get(m, {}).items()):
-                    if lo in pubs[o] and hi in pubs[o]:
+                    robj = T.region_objects(prog).get(m, {}).get(seg, [])
+                    if robj and all(n in known for n, z_ in robj) and not T.same_layout(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'), robj):
+                        k = len(views); views.append(('&t_viewkey[%d]' % (2 * k), '&t_viewkey[%d]' % (2 * k + 1), robj))
+                        for nm_ in {m, back.get(m, m)}: ent[nm_, seg] = '{ "%s.%s", &t_viewkey[%d], &t_viewkey[%d] }' % (nm_, seg, 2 * k, 2 * k + 1)
+                    elif lo in pubs[o] and hi in pubs[o]:
                         f.write('extern unsigned char %s, %s;\n' % (lo, hi) if lo != hi else 'extern unsigned char %s;\n' % lo)
-                        for nm_ in {m, back.get(m, m)}: ent.append('{ "%s.%s", &%s, &%s + %d }' % (nm_, seg, lo, hi, z))
+                        for nm_ in {m, back.get(m, m)}: ent.setdefault((nm_, seg), '{ "%s.%s", &%s, &%s + %d }' % (nm_, seg, lo, hi, z))
+            if states and 'stubs' in t.opt:
+                if t.modonly:
+                    rs = [n for n in dict.fromkeys(dos) if n not in have or n in states]
+                    rs = [x for n in rs for x in ([n] if n not in states else T.state_refs(prog, [os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ') for o, mm in modobjs], n))]
+                else: rs = T.ref_stubs(t, prog, self.cfg, libs, set(), ref_srcs)
+                rs = sorted(rs, key=lambda n: mi.get(n, (2, 1 << 30, 0))[1]); late = []
+                for n in rs:                          # a stub of the reference that nothing defines here: a stub here as well
+                    if n not in known and n not in lib:
+                        s_, o_, z_ = mi.get(n, (2, 0, 4))
+                        if s_ != 1: late.append((n, z_, T.image_bytes(prog, self.cfg, s_, o_, z_) if (n in init or '*' in init) and n in refmap else None))
+                data += late
+                segs = [(n, mi.get(n, (2, 0, 4))[2]) for n in rs if mi.get(n, (2, 0, 4))[0] != 1 and n not in lib]
+                tot = sum(z for n, z in segs)
+                if tot > 0xffff:                      # the reference's 16-bit PUBDEF offset of t_stubdata_hi (testrun.prepare)
+                    cut = tot & 0xffff; out = []
+                    for n, z in segs:
+                        if cut <= 0: break
+                        out.append((n, min(z, cut))); cut -= z
+                    segs = out
+                views.append(('t_stubdata_lo', 't_stubdata_hi', segs))
+            ent = list(ent.values())
+            for lo_, hi_, vo in views:
+                for n, z in vo:
+                    if n: f.write('extern unsigned char %s;\n' % n)
+            f.write('extern unsigned char t_stubdata_lo[], t_stubdata_hi[];\nunsigned char t_viewkey[%d];\n' % (2 * len(views) + 2))
+            f.write('struct t_viewseg { const unsigned char *p; unsigned n; };\nstruct t_viewdef { const unsigned char *lo, *hi; const struct t_viewseg *seg; };\n')
+            for k, (lo_, hi_, vo) in enumerate(views):
+                f.write('static const struct t_viewseg t_vs%d[] = { %s{ 0, 0 } };\n' % (k, ''.join('{ %s, %d }, ' % ('&' + n if n else '0', z) for n, z in vo if z)))
+            f.write('const struct t_viewdef t_views[] = { %s{ 0, 0, 0 } };\n' % ''.join('{ %s, %s, t_vs%d }, ' % (lo_, hi_, k) for k, (lo_, hi_, vo) in enumerate(views)))
             f.write('struct t_regdef { const char *name; unsigned char *lo, *hi; };\nconst struct t_regdef t_regions[] = { %s };\n' % ''.join(e + ', ' for e in ent + ['{ 0, 0, 0 }'])[:-2])
         with open(os.path.join(d, 'STUBDATA.s'), 'w') as f:
             f.write('# generated by tools/port/hosttest.py: data stubs in the program\'s address order, the map\'s sizes\n.data\n.balign 16\n.globl t_stubdata_lo\nt_stubdata_lo:\n')
+            end = None
             for n, z, b in sorted(data, key=lambda x: mi.get(x[0], (2, 1 << 30, 0))[1]):
                 b = b if b is not None else bytes(z)
+                # --gaps: a filler between two stubs that do not touch in the program (the bytes there belong to objects
+                # the test does not link): a test that reads or writes past a stub into its neighbour in the stub list
+                # (an artefact of the stub set) changes its output; stubs that touch in the program stay together
+                if self.gaps and n in mi and end is not None and mi[n][1] != end: f.write('    .fill 16,1,0xa5\n')
+                end = mi[n][1] + z if n in mi else None
                 f.write('.globl %s\n%s:\n' % (n, n) + ''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)))
-            f.write('.globl t_stubdata_hi\nt_stubdata_hi:\n.section .note.GNU-stack,"",@progbits\n')
+            f.write('.globl t_stubdata_hi\nt_stubdata_hi:\n')
+            # step 3.10: the state objects (testrun.state_asm): one block each, a label per member, zero bytes or the
+            # reference image's for the members named in init=
+            for o in states:
+                f.write('.balign 16\n.globl %s\n%s:\n' % (o, o))
+                for off, z, m in sorted((off, z, m) for m, (oo, off, z) in smap.items() if oo == o):
+                    b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if (m in init or '*' in init) and m in refmap else None
+                    f.write('.globl %s\n%s:\n' % (m, m) + (''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)) if b else '    .zero %d\n' % z))
+            f.write('.section .note.GNU-stack,"",@progbits\n')
         open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
         ok &= self.cc([self.m, '-w', '-O1'] + ([] if self.pie else ['-fno-pie']), os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
         ok &= self.cc([self.m], os.path.join(d, 'STUBDATA.s'), os.path.join(d, 'STUBDATA.o'), log)
@@ -226,7 +289,7 @@ def load_list():
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
-    h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags)
+    h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags)
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
     T.reference.require()
@@ -261,7 +324,7 @@ def main():
             if st != 'ok': bad += 1
             line = '%-10s %-8s %s%s' % (st, name, prog, ('  ' + '; '.join(notes if h.verbose or st != 'ok' else [])) if notes and (h.verbose or st != 'ok') else '')
             print(line); lines.append(line); sys.stdout.flush()
-    summ = 'host tests (%s, gcc %s%s%s) in %.0f s: %s' % (h.arch, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
+    summ = 'host tests (%s, gcc %s%s%s%s) in %.0f s: %s' % (h.arch, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
     print('\n' + summ)
     os.makedirs(h.root, exist_ok=True); open(os.path.join(h.root, 'summary.txt'), 'w').write('\n'.join(lines + ['', summ]) + '\n')
     return 1 if bad else 0
