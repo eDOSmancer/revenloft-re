@@ -61,7 +61,6 @@ extern int g_party_x, g_party_y;
 #include <string.h>
 #include "records.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_time_of_day, g_spellpanel_member;
 extern unsigned char g_spellpanel_open;
@@ -70,7 +69,7 @@ extern unsigned char g_spellpanel_open;
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];

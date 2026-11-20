@@ -305,7 +305,6 @@ struct sprite_set { short size, count, width; unsigned char height_div8, flags; 
    into a temporary buffer and handed to the program's store hook (g_res_sprite_ops.store: the engine converts it to
    the planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the
    quit key there). Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips). */
-extern void res_sprite_merge_strips(struct sprite_set *);
 extern int gfx_sprite_data_size(int, int, int, int, int);
 struct sprite_set *res_sprite_load(char *res, int fd)
 {
@@ -350,7 +349,7 @@ struct sprite_set *res_sprite_load(char *res, int fd)
         break;
     }
     mem_free(sprite_buf);
-    if (header->merge_strips) res_sprite_merge_strips(set);
+    if (header->merge_strips) res_sprite_merge_strips((unsigned char *)set);
     return set;
 }
 /* @fragment CODE2:m3f960:19 */
@@ -411,7 +410,7 @@ struct sprite_set *res_sprite_load(char *res, int fd)
         break;
     }
     mem_free(sprite_buf);
-    if (header->merge_strips) res_sprite_merge_strips(set);
+    if (header->merge_strips) res_sprite_merge_strips((unsigned char *)set);
     return set;
 }
 /* @fragment CODE1:m172d0:21 */

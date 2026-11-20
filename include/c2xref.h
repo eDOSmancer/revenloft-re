@@ -11,7 +11,6 @@
 
 /* src/res/x86/lzss.asm (CODE.1 a1db80, CODE.2 a476f0) */
 extern void lzss_unpack(void);
-extern void res_sprite_merge_strips(unsigned char *spr);
 extern unsigned short stream_get_byte(void);
 extern void lzss_put_byte(int value);
 extern unsigned char g_lzss_done;

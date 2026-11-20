@@ -64,4 +64,5 @@ extern unsigned char g_res_install_path[80];
 extern void res_sprite_free(void *);
 extern void res_font_free(int *);
 extern void lzss_unpack_start(int, int, int, int, unsigned char);
+extern void res_sprite_merge_strips(unsigned char *);
 #endif

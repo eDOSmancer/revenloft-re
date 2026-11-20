@@ -23,6 +23,7 @@
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2res.h"
 #include "keys.h"
 #include "spells.h"
 #define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
@@ -283,7 +284,6 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 int rng_next(void);
 extern int eng_key_get(void);
 extern void hud_msg_post(char *);
-extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_time_of_day, g_spellpanel_member;
 extern unsigned char g_spellpanel_open;

@@ -1,6 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern struct LSP *g_spellbook_rows[6];
 extern unsigned char g_ui_colour_map[256];
@@ -223,7 +224,6 @@ int abs(int);
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-extern void res_string_get(char *, int);
 extern char g_text_buf[];
 /* @fragment CODE2:m13a78:5 */
 
@@ -271,7 +271,7 @@ extern void *memset(void *, int, unsigned);
 extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void pal_load(unsigned char *, int, char *, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];

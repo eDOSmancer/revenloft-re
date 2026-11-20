@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern struct doll_hotspot *g_doll_hotspots;
 /* @fragment CODE2:m1eee0:2 */
@@ -399,7 +400,7 @@ void inventory_draw_title_bar(char *text)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_long_to_dec(int);
+extern void gfx_put_block(int, int, int, int, int); extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
@@ -611,7 +612,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #define party_bytes ((unsigned char *)&g->party)
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
-extern void res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
+extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
 extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
 extern char *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -1060,7 +1061,6 @@ int container_put_item(int member, int slot, int item, int identified)
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
 
-extern void res_string_get(char *, int);
 extern unsigned clock_ticks(void);
 extern char g_text_buf[];
 extern unsigned char g_mage_max_spells_by_int[];
@@ -1519,7 +1519,6 @@ void party_swap_members(int member)
 #undef party_bytes
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
 
@@ -1567,7 +1566,6 @@ void inventory_show_effects(int member)
 #undef party_records
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
 
@@ -1611,7 +1609,6 @@ void inventory_show_load(int member)
 
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
 

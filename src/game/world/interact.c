@@ -796,7 +796,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
 }
 
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern void gfx_draw_picture(int, int, unsigned char *), res_string_get(unsigned char *, int);
+ extern void gfx_draw_picture(int, int, unsigned char *);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void hud_draw_view_frame(void), gfx_page_show(int), gfx_page_show_with_item(int, int, int);
 
 extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;

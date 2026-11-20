@@ -14,7 +14,6 @@ void *memcpy(void *, const void *, unsigned);
 #pragma pack(1)
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 #pragma pack()
-extern void res_sprite_merge_strips(struct sprite_set *);
 extern int gfx_sprite_data_size(int, int, int, int, int);
 struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack()

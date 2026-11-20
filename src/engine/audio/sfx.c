@@ -32,7 +32,7 @@ extern struct ail_driver_info *ail_describe_driver(int);
    setup program). Allocates the 0x61e68-byte DOS-memory sample buffer. On success sets g_snd_sfx_ready; on any
    failure everything is released again and the effects stay disabled. */
 #include "snd.h"
-extern int ail_lx_load(void *, int, int), ail_register_driver(int), ail_detect_device(int, int, int, int, int);
+extern int ail_detect_device(int, int, int, int, int);
 extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern int *ail_describe_driver(int);
 #pragma aux ail_lx_load modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:2 CODE2:m37d20:2 */
@@ -100,7 +100,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
 void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 {
-    int fd, driver_code; void *file_image;
+    int fd; void *driver_code; void *file_image;
     if (g_snd_sfx_ready == 0) {
         g_snd_sfx_buf = pf_dosmem_alloc(0x61e68, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel);
         if (g_snd_sfx_buf != 0) {

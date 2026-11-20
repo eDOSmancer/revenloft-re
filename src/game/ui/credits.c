@@ -8,6 +8,7 @@ extern void *g_credits_lines[17];
 #include "c2gfx.h"
 #include "c2svc.h"
 #include "c2snd.h"
+#include "c2res.h"
 /* End-game credits: a scrolling list of centred text lines over the credits backdrop.
    Entry point: credits_run (never returns; it ends the program). */
 #define CREDITS_LINE_SIZE 0x50  /* bytes per line buffer; 17 lines are visible */
@@ -32,7 +33,6 @@ void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) eng_mem_free(g_c
    buffer (resource string 0x371 + line number). */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void res_string_get(void *, int);
 extern char *g_credits_lines[17];
 void credits_scroll_in_line(int line_no)
 {

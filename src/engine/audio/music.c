@@ -76,8 +76,7 @@ struct SNDCFG { char pad[0x32]; short mode; };
 
 struct DRVINFO { int min_api_version, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *ail_lx_load(void *, int, int);
-extern int ail_register_driver(void *), ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
+extern int ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
 /* @fragment CODE1:m1b060:8 CODE2:m38210:8 */
 extern struct DRVINFO *ail_describe_driver(int);
 /* @fragment CODE1:m1b060:9 */

@@ -153,7 +153,6 @@ extern void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
 /* One answer slot: string id of the answer text (ANSWER_EMPTY: unused) and the script position that runs when it is chosen. */
 struct dialogue_answer { unsigned short text_id, script_pc; };
-extern void res_string_get(void *, int); 
 extern int g_dialogue_answer_count, g_dialogue_text_base; extern struct dialogue_answer g_dialogue_answers[4]; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];
 void dialogue_load_answers(void)
 {

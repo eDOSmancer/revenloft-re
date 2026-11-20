@@ -460,7 +460,7 @@ void automap_draw_notes(int first_col, int first_row)
    are skipped): backdrop, all cell tiles (floors and walls), then the objects on the cells, the player notes
    if they are switched on, and, when with_title is set, the level title and the frame. */
 #include "world.h"
-extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
+extern void text_draw_centred(int, int, int, unsigned char *, int);
  extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
 void automap_redraw_window(int col0, int row0, int cols, int rows, int with_title)
 {
@@ -1181,7 +1181,7 @@ void automap_save_file(int level)
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
- extern void *eng_mem_alloc(int); extern void res_string_get(unsigned char *, int), eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
+ extern void *eng_mem_alloc(int); extern void eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
 extern int g_level; extern char g_automap_notes[], g_level_work_path[]; extern unsigned char g_automap_title[]; extern short g_automap_saved_fixture_count;
 int automap_load_level(int level)
 {

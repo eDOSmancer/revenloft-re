@@ -24,8 +24,8 @@ extern void res_read_info(void);
 extern void res_release(int,int);
 extern void res_release_all(void);
 extern void res_reload_ui_font(void);
-extern void res_set_load_hook(void(*c)(int,int));
-extern void res_sprite_merge_strips(void*);
+extern void res_set_load_hook(void(*hook)(int,int));
+extern void res_sprite_merge_strips(unsigned char*);
 extern void res_stamp_loaded(unsigned);
 extern void res_unlock(int,int);
 extern void res_unlock_all_but_font(void);
@@ -85,4 +85,5 @@ extern void res_font_free(void **);
 extern void res_free_packed_blob(void *);
 extern void res_free_sound_block(void *);
 extern void res_lock(int, int);
+extern void res_string_get(unsigned char *, int);
 #endif

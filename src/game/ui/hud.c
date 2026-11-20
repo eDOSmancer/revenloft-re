@@ -82,7 +82,6 @@ void hud_msg_expire(void)
 /* @modular CODE2 */
 #undef clock_ticks
 int rng_next(void);
-void res_string_get(unsigned char *buf, int string_no);
 /* @fragment CODE2:m2c0c0:7 */
 
 int rng_next(void);
@@ -124,7 +123,6 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
     pagestack_pop();
 }
 
-extern void res_string_get(unsigned char *buf, int n);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
