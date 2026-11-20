@@ -11,7 +11,8 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 | `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
 | `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, `MAGE_SPELL` / `PRIEST_SPELL`), game clock, record sizes and byte offsets of the item / monster type records, monster flags, item / monster / fixture type numbers, container kinds, class combinations, map cell bits, angles, screen ids, draw list, sound; included by the files that use them, not by `records.h` |
 | `keys.h` | both | character codes (`KEY_*`), scan codes (`SCAN_*`), shift bits, `g_sys_flags` bits, `sys_wait_ticks` flags, mouse button bits |
-| `pfcodes.h` | both | `open()` / `creat()` modes, palette and video constants, cursor sizes |
+| `pfcodes.h` | both | palette and video constants, cursor sizes |
+| `pf_open.h` | both | the C library headers of the `open()` / `creat()` mode names (`O_RDONLY`, `O_RDWR`, `O_BINARY` - 0 where the library has none -, `S_IRUSR`, `S_IWUSR`); platform/dos/file.c and thirdparty/ail/lx.c only |
 | `rescodes.h` | both | resource groups and entries, resource types, sprite set and font block layout |
 | `spells.h` | CODE.2 | spell numbers (`SPELL_*`), spell items, spell name strings |
 | `story.h` | CODE.2 | trigger script and dialogue opcodes, step results, cut scene numbers, the named quest flags |

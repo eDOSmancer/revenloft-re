@@ -1,11 +1,7 @@
-/* Platform-level constants of both programs: file open modes, palette, video and cursor sizes.  Values only. */
+/* Platform-level constants of both programs: palette, video and cursor sizes.  Values only (the open() / creat()
+   modes are the C library's names: pf_open.h). */
 #ifndef _PFCODES_H
 #define _PFCODES_H
-
-/* open() / creat() modes (Watcom fcntl values) */
-#define OPEN_READ_BINARY         0x200  /* O_RDONLY | O_BINARY */
-#define OPEN_RDWR_BINARY         0x202  /* O_RDWR | O_BINARY */
-#define CREATE_PERMISSIONS       0x180  /* S_IREAD | S_IWRITE */
 
 /* video */
 #define PALETTE_BYTES            0x300  /* 256 entries of 6-bit R, G, B */
