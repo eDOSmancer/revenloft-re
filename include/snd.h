@@ -1,5 +1,7 @@
 /* Sound / music driver interface (the routines at 0x45f88-0x469c0 are assembler and clobber EBX;
    callers therefore save EBX around them). */
+#ifndef _SND_H
+#define _SND_H
 extern int  ail_digital_playback_status(int);          /* status of a playing sample/sequence */
 extern void ail_stop_digital_playback(int);
 extern void ail_start_sequence(int, int);
@@ -40,3 +42,4 @@ extern void ail_install_timbre(int, int, int, int);
 #pragma aux ail_timbre_request modify [eax ebx ecx edx];
 #pragma aux ail_install_timbre modify [eax ebx ecx edx];
 extern char *snd_music_find_timbre(unsigned short, unsigned short); extern void *g_snd_state_buf[];
+#endif

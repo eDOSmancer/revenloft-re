@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "farproc.h"
 #include "records.h"
+struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 extern short g_view_group_fixture[10];
 extern short g_view_group_dir[10];
 extern struct DE g_view_draw_list[800];
@@ -30,7 +31,6 @@ extern short g_view_sprite_base[4];
 #include "codes.h"
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
-struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; 

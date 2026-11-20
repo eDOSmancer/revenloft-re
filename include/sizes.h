@@ -1,6 +1,8 @@
 /* Record sizes, checked at compile time (check.h).  Included at the end of one module per program (CODE.2 m2c0c0,
    CODE.1 m10010 and m164b0), not by the record headers themselves: every declaration a module sees can change the
    code of res_load_game_data (m26810, compiler heap; README "Caveats"), and an extern array is one. */
+#ifndef _SIZES_H
+#define _SIZES_H
 #include "check.h"
 #ifdef _RECORDS_H
 SIZE_CHECK(spell_cell, 1);
@@ -24,4 +26,5 @@ SIZE_CHECK(automap_notes, 8);
 #endif
 #ifdef _VMODE_H
 SIZE_CHECK(video_mode, 0x35);
+#endif
 #endif
