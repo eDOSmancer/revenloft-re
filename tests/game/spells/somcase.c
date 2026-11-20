@@ -33,7 +33,7 @@ void som_case(void)
         g_click_boxes[b * 4 + 2] = (short)(g_click_boxes[b * 4] + 40 + (int)t_rand_n(30)); g_click_boxes[b * 4 + 3] = (short)(g_click_boxes[b * 4 + 1] + 30);
     }
     if (t_rand_n(3)) { som_spell = (int)t_rand_n(26); som_duration = (int)t_rand_n(6); } else { som_spell = SP[t_rand_n(5)]; som_duration = 0; }
-    som_mask = MK[t_rand_n(5)]; som_anim = (int)t_rand_n(8); som_sound = t_rand_n(3) ? (int)t_rand_n(20) : -1; som_caster = (int)t_rand_n(4); som_unit = 1 + (int)t_rand_n(0x438);
+    som_mask = MK[t_rand_n(5)]; som_anim = (int)t_rand_n(5);   /* the callers pass 0..4 (g_spell_fx_anims has 6 entries) */ som_sound = t_rand_n(3) ? (int)t_rand_n(20) : -1; som_caster = (int)t_rand_n(4); som_unit = 1 + (int)t_rand_n(0x438);
     som_clock = (int)t_rand_n(100000); som_dice = 1 + (int)t_rand_n(8); som_level = (int)t_rand_n(20);
     som_nclicks = 1 + (int)t_rand_n(4);
     for (q = 0; q < som_nclicks; q++) {

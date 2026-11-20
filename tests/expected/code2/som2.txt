@@ -1,4 +1,4 @@
-# som2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 54de2a7fa1ab, CODE.2 11b97fc93ff2); driver bd2ea09da72b
+# som2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 9b653e9545d5, CODE.2 6c28fcacd568); driver bd2ea09da72b
 som.0 spell=5 mask=200000 clicks=2 -> 0 state=0d5cb7e4
 som.1 spell=100 mask=200000 clicks=3 -> 0 state=14e5b9ee
 som.2 spell=104 mask=800 clicks=1 -> 0 state=2c91be36
