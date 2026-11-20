@@ -5,7 +5,6 @@ extern unsigned char g_draw_page[4];
 extern int g_cursor_res_base;
 extern void *g_title_sprite;
 extern int g_sfx_base;
-extern void *g_chargen_item_types;
 extern int g_stat_selected;
 extern int g_item_type_count;
 extern int g_hp_max;
@@ -13,11 +12,7 @@ extern int g_hp_min;
 extern struct party_member g_chargen_party[4];
 extern unsigned char g_palette[768];
 extern unsigned char g_card_edge_colour[256];
-extern unsigned char g_fade_tables[1024];
-extern unsigned char g_grey_tables[1280];
 extern unsigned char g_text_colour_map_hi[248];
-extern char g_text_colour_map[8];
-extern char g_chargen_text_buf[1024];
 #include "codes.h"
 #include "c1chgen.h"
 #include "c1color.h"
@@ -164,7 +159,6 @@ void chargen_draw_card_label(int x, int y, int width, int field_width, char *tex
     }
 }
 
-struct card_pos_entry { int x, y; }; extern struct card_pos_entry g_card_pos[]; 
 /* Returns the hit code of screen position (x, y): 1 + the index of the card (cards 0..5, or 6..8 on the review screen) that
    contains it, HIT_BACK for the card at the foot of the sheet column, HIT_ACCEPT for the accept card (class and portrait
    screens only) or HIT_NONE.  When cards overlap the later test wins. */
@@ -213,7 +207,6 @@ int chargen_wait_choice(void)
 #define g_chargen_party_sex (*(unsigned char (*)[])((char *)&g_chargen_party + 19)) /* STANDIN: view, g_chargen_party + 0x13 */
 #define g_chargen_party_race (*(unsigned char (*)[])((char *)&g_chargen_party + 20)) /* STANDIN: view, g_chargen_party + 0x14 */
 #define g_chargen_party_align ((unsigned char *)((char *)&g_chargen_party + 26)) /* STANDIN: view, g_chargen_party + 0x1a */
-extern unsigned char g_chargen_made[], g_fade_tables[];
 #define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
 #define g_chargen_party_face (*(signed char (*)[])((char *)&g_chargen_party + 18)) /* STANDIN: view, g_chargen_party + 0x12 */
 
@@ -240,12 +233,6 @@ void chargen_draw_sheet_panel(int step)
 }
 
 #undef SLOT_OFFSET
-struct card_slot { int old_sprite, next_sprite; };
-extern struct card_pos_entry g_card_pos[];
-extern struct card_slot g_card_state[];
-extern int g_card_sprites[];
-extern unsigned char g_grey_tables[], g_fade_tables[];
-extern char g_chargen_text_buf[];
 /* Draws the nine cards of the current screen (the sprite each card is to show next, g_card_state[].next_sprite; -1: no card)
    and the captions of the two cards at the foot of the sheet column.  On the first screen sprite 1 is a character card
    (g_card_sprites[card]); card 7 shows the name or stat sprite; a portrait id is drawn as a frame plus the face. */
@@ -280,9 +267,7 @@ void *memset(void *, int, unsigned);
 
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
 #define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
-extern unsigned char g_grey_tables[], g_fade_tables[];
 
-extern char g_chargen_text_buf[];
 struct card_pos_view { int x, y; };
 
 struct sprite_view { int sprite, pad; };
@@ -409,9 +394,7 @@ void chargen_flip_cards(int lo, int hi)
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *eng_mem_alloc(int);
 extern void gfx_sprite_mirror(int, void *), eng_mem_free(void *);
-extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
-extern char g_chargen_msg[];
 
 #pragma pack(1)
 struct sprite_header { char pad[4]; unsigned short width; unsigned char height; };
@@ -485,8 +468,6 @@ void chargen_deal_cards(int sheet_step)
 #undef g_card_pos
 #undef DRAW_PAGE_INT
 char *strcpy(char *, const char *);
-extern struct card_slot g_card_state[];
-extern char g_chargen_msg[];
 
 /* Sets up a creation screen: the sprite of each of the cards 0..8 (CARD_BLANK / -1: none), the text indexes of the two
    captions at the foot of the sheet column (entries 9 and 10 of g_card_state), and the message bar text (-1: none;
@@ -520,7 +501,6 @@ void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, in
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *eng_mem_alloc(int);
 extern void eng_mem_free(void *);
-extern unsigned char g_fade_tables[], g_grey_tables[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
 /* Ends a creation screen.  The cards other than `picked` fade out through g_fade_tables and back to their empty
@@ -603,11 +583,9 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
 
 
 #define g_chargen_party1_sex (*(unsigned char *)((char *)&g_chargen_party + 603)) /* STANDIN: view, g_chargen_party + 0x25b */
-extern unsigned char g_fade_tables[];
 #define g_chargen_party1_face (*(signed char *)((char *)&g_chargen_party + 602)) /* STANDIN: view, g_chargen_party + 0x25a */
 
 #define g_chargen_party1_name ((char *)((char *)&g_chargen_party + 584)) /* STANDIN: view, g_chargen_party + MEMBER_SIZE */
-extern char g_chargen_text_buf[];
 
 /* Builds the two cards of the member selection screen as sprites (g_member_card_0 / g_member_card_1, drawn in the top left
    corner and grabbed, the screen under them saved and put back): text 0 ("empty") for a member not made yet, else the
@@ -654,7 +632,7 @@ void chargen_build_member_cards(void)
 #undef gfx_draw_image
 extern int chargen_wait_choice(void);
 #define PARTY_STATUS ((short *)((char *)&g_chargen_party_flags)) /* STANDIN: the first bytes of the object */
-extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
+extern int g_chargen_slot; 
 /* Screen for a member who is already made: shows the sheet with two buttons (cards 2 and 3 with sprites 0x2f and 0x30).
    Button 3 keeps the character; button 4 deletes it (the slot is marked empty, MEMBER_GONE, and the member selection
    screen asks for a new one).  Then the member cards are rebuilt and flipped back. */
@@ -696,7 +674,7 @@ extern int chargen_wait_choice(void);
 
 #define g_chargen_party_runtime0 ((int *)((char *)&g_chargen_party_inv_tail + 169)) /* STANDIN: view, g_chargen_party_inv_tail + 0xa9 */
 #define g_chargen_party_runtime1 ((int *)((char *)&g_chargen_party_inv_tail + 173)) /* STANDIN: view, g_chargen_party_inv_tail + 0xad */
-extern int g_chargen_slot; extern unsigned char g_chargen_made[], g_chargen_made_1;  extern void *g_member_card_0, *g_member_card_1;
+extern int g_chargen_slot; extern unsigned char g_chargen_made_1;  extern void *g_member_card_0, *g_member_card_1;
 /* First screen: the two cards of the members to create (hit codes 3 and 4 = member slot 0 and 1).  A member who is already
    made is reviewed (chargen_review_member); an empty slot is started: the screen advances to the sex screen and the run-time
    part of the record (the hand cooldowns and the first two words after them) is cleared.  The bottom card (hit 0)
@@ -875,7 +853,6 @@ void chargen_order_classes(void)
 void *memset(void *, int, unsigned);
 
 #define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
-extern signed char g_race_class_allowed[], g_race_class2_allowed[];
 #define CUR_RACE g_chargen_party[g_chargen_slot].race
 #define CUR_CLASS0 g_chargen_party[g_chargen_slot].cls[0]
 #define CUR_CLASS1 g_chargen_party[g_chargen_slot].cls[1]
@@ -952,8 +929,6 @@ int chargen_allowed_classes(int *allowed, int slot)
 #undef CUR_CLASS0
 #undef CUR_CLASS1
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern struct card_pos_entry g_card_pos[];
-extern struct card_slot g_card_state[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
 extern void eng_mem_free(void *);
@@ -1144,7 +1119,6 @@ void chargen_step_alignment(void)
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 struct card_pos_hit_view { int x, y; };
 extern int g_chargen_slot, g_face_res_base; extern short g_cursor_drawn_x, g_cursor_drawn_y;
-extern unsigned char g_chargen_made[], g_grey_tables[];   
 
 
 /* Portrait screen: six portraits of the member's sex per page, three pages (PORTRAITS_OFFERED); the portrait the other
@@ -1308,7 +1282,7 @@ void chargen_enter_name(void)
 #undef PARTY_CHARS
 extern int chargen_wait_choice(void);
  
-extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
+extern int g_chargen_slot; 
 /* "Keep this character?" dialog (cards 2 and 3 with sprites 0x2f and 0x30, text 0x2d).  Button 3 keeps the character:
    the name is asked for (chargen_enter_name), the member is marked made and its status cleared.  Button 4 discards it: the
    member is marked not made and gone (MEMBER_GONE).  The screen step is zeroed while waiting so that the hit test uses
@@ -1348,7 +1322,7 @@ void chargen_keep_or_delete(void)
 #define g_chargen_party_level2 (*(char (*)[])((char *)&g_chargen_party + 36)) /* STANDIN: view, g_chargen_party + 0x24 */
 
 #define g_chargen_party_level0 ((unsigned short *)((char *)&g_chargen_party + 32)) /* STANDIN: view, g_chargen_party + 0x20 */
-extern int g_chargen_slot;   extern unsigned short g_class_xp_table[];
+extern int g_chargen_slot; 
 #define SLOT_OFFSET (g_chargen_slot * MEMBER_SIZE)
 /* Gives the current member STARTING_XP experience points, shared equally between its one to three classes, and sets the
    level of each class to the number of thresholds of g_class_xp_table (thousands of points, 20 per class) the share has
@@ -1369,7 +1343,7 @@ void chargen_set_start_levels(void)
 #undef CLASS2_BYTES
 #undef SLOT_OFFSET
 #define g_chargen_party_age ((char *)((char *)&g_chargen_party + 24)) /* STANDIN: view, g_chargen_party + 0x18 */
- extern int g_chargen_slot; extern unsigned char g_age_base[], g_age_dice_count[], g_age_dice_sides[]; 
+ extern int g_chargen_slot; 
 /* Rolls the starting age of the current member: age = base + dice, from the 3-byte record of the race in the age tables
    (g_age_base, g_age_dice_count, g_age_dice_sides are interleaved: base age, number of dice, sides). */
 void chargen_roll_age(void)
@@ -1412,8 +1386,6 @@ void chargen_roll_abilities(void)
 
 #define g_chargen_party_ac_base ((unsigned char *)((char *)&g_chargen_party + 27)) /* STANDIN: view, g_chargen_party + 0x1b */
 
-extern unsigned char g_race_ability_min_max[], g_race_ability_max[], g_class_ability_min[];
-extern signed char g_race_ability_adjust[], g_class_hit_die[];
 #define g_chargen_party_maxhp ((short *)((char *)&g_chargen_party + 30)) /* STANDIN: view, g_chargen_party + 0x1e */
 
 void chargen_apply_limits(void)
@@ -1490,7 +1462,6 @@ void chargen_apply_limits(void)
 #define CLASS2_BYTES ((signed char *)g_chargen_party_class2)
 #define LEVEL0_BYTES ((short *)g_chargen_party_level0)
 
-extern signed char g_class_hit_die[];
 
 /* Rolls the hit points of the current member: for every class one die of the class hit die per level
    (g_class_hit_die), averaged over the classes, plus the constitution bonus of CON_HP_TABLE (row 0 for fighter, paladin,
@@ -1535,10 +1506,8 @@ void chargen_roll_character(void)
 int sprintf(char *, const char *, ...);
 char *strcpy(char *, const char *), *strcat(char *, const char *);
 
-extern char g_chargen_text_buf[], g_text_colour_map[];
 #define g_text_colour_map_hi (*(unsigned char *)((char *)&g_text_colour_map_hi)) /* STANDIN: the first bytes of the object */
 
-extern signed char g_dex_ac_adjust[];
 #define g_chargen_party_level1 ((char *)((char *)&g_chargen_party + 34)) /* STANDIN: view, g_chargen_party + 0x22 */
 
 #define SHORT_AT(a) (*(short *)(a + SLOT_OFFSET))
@@ -1715,7 +1684,6 @@ extern int chargen_wait_choice(void);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern int g_stat_selected; extern char *g_msg_click_accept;
- extern char g_chargen_msg[];
 extern unsigned clock_ticks(void); void rng_seed(unsigned); extern void gfx_fill_rect(int, int, int, int, int);
 
 
@@ -1937,7 +1905,7 @@ void chargen_title_animation(void)
 /* Runs character creation: the title animation, then the screens one after the other (g_step_table[g_chargen_step]) until
    g_chargen_slot is -1 (the member selection screen was left).  Returns CHARGEN_EXIT_PLAY when both members were
    made, else 0.  After the last screen (CHARGEN_STEP_DONE) the step starts again at the member selection. */
-extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_chargen_made_1;
+extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_chargen_made_1;
 int chargen_main_loop(void)
 {
     g_chargen_step = 0;
@@ -1995,7 +1963,7 @@ void chargen_init_text_map(void)
 }
 
 #undef g_text_colour_map
-extern void gfx_set_colour_map(unsigned char *); extern unsigned char g_palette[], g_grey_tables[];
+extern void gfx_set_colour_map(unsigned char *); extern unsigned char g_palette[];
 /* Builds g_grey_tables, five 256-byte remap tables, and installs them as the colour map of the scaled blits.  Table 0 maps
    every palette colour to the grey of the ramp (the first GREY_RAMP_COUNT palette entries) that matches its luminance
    (30% red + 59% green + 11% blue); table k (1..4) lightens that grey by k/4 of the way to white. */
@@ -2057,7 +2025,7 @@ void chargen_load_init(void)
 
 #define res_file_read ((int (*)(void *, int, int))res_file_read)
 /* Reads the item type table from OBJECTS.DAT (a count, then ITEM_TYPE_SIZE bytes per type) into g_chargen_item_types. */
-extern int res_file_open_read(char *); extern void *eng_mem_alloc(int); extern void res_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
+extern int res_file_open_read(char *); extern void *eng_mem_alloc(int); extern void res_file_close(int);  extern int g_item_type_count; 
 void chargen_load_item_types(void)
 {
     int fd = res_file_open_read("OBJECTS.DAT");

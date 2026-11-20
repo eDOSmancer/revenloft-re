@@ -49,7 +49,6 @@ int chargen_class_combo(int member)
    and race (g_start_equipment[combo][race]): head, body, both hands and the first START_PACK_SLOTS pack slots.
    If both members have the same combination and race, the second member's containers are removed from the
    pack again (so the pair does not start with duplicate sacks). */
-extern unsigned char *g_chargen_item_types;      /* the item type records of OBJECTS.DAT (ITEM_TYPE_SIZE bytes each; chargen.c) */
 
 void chargen_assign_start_equipment(void)
 {

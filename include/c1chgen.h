@@ -80,4 +80,32 @@ extern int g_sfx_base;
 extern int g_stat_selected;
 extern unsigned char g_text_colour_map_hi[248];
 extern void*g_title_sprite;
+/* 4.T3b: the tables and buffers of the character generator (defined in main_data.c; g_chargen_msg in cursor_data.c) */
+struct card_pos_entry { int x, y; };                /* screen position of a card (g_card_pos) */
+struct card_slot { int old_sprite, next_sprite; };  /* the sprite a card shows and the one it is to show next */
+extern unsigned char g_age_base[1];          /* g_age_base, g_age_dice_count, g_age_dice_sides: one table, 3 bytes per race */
+extern unsigned char g_age_dice_count[1];
+extern unsigned char g_age_dice_sides[15];
+extern struct card_pos_entry g_card_pos[15];
+extern int g_card_sprites[1];                /* the member cards (read as void * through views) */
+extern struct card_slot g_card_state[12];
+extern unsigned char *g_chargen_item_types;  /* the item type records of OBJECTS.DAT (ITEM_TYPE_SIZE bytes each) */
+extern unsigned char g_chargen_made[1];
+extern char g_chargen_msg[56];
+extern char g_chargen_text_buf[1024];
+extern unsigned char g_class_ability_min[90];
+extern signed char g_class_hit_die[9];
+extern unsigned short g_class_xp_table[120];
+extern signed char g_dex_ac_adjust[20];
+extern unsigned char g_fade_tables[1024];
+extern unsigned char g_flyer_flip[12];
+extern unsigned char g_flyer_frames[12];
+extern unsigned char g_grey_tables[1280];
+extern signed char g_race_ability_adjust[36];
+extern unsigned char g_race_ability_max[71];
+extern unsigned char g_race_ability_min_max[1];
+extern signed char g_race_class2_allowed[216];
+extern signed char g_race_class_allowed[36];
+extern void (*g_step_table[8])(void);
+extern char g_text_colour_map[8];
 #endif
