@@ -216,7 +216,6 @@ void *memset(void *, int, unsigned);
 extern void pf_file_read(void *, unsigned, int), gfx_set_palette(unsigned char *);
 
 extern void snd_sfx_queue(int, int, int, int), res_string_get(void *, int);
-extern int g_snd_base_ui;
 extern unsigned char g_palette_backup[], g_text_buf[];
 void cine_run_command(void)
 {

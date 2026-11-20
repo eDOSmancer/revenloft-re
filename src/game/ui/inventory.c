@@ -770,7 +770,6 @@ void inventory_draw_open_container(int member, int part)
 
 extern void gfx_sprite_mirror(int, unsigned char *);
 
-extern int g_res_base_item_icons[];
 
 struct panel_y_view { int value; };
 #define g_panel_y (((struct panel_y_view *)((char *)&g_desc_bar_save + 4))->value) /* STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node */ /* STANDIN: g_res_base_item_icons declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none */

@@ -237,7 +237,7 @@ void gfx_wipe_random_rows(void)
     eng_mem_free(strips);
 }
 
-extern int g_res_base_hud, g_snd_base_ui;
+extern int g_res_base_hud;
 extern void gfx_page_show_back(void);
 
 extern void cursor_show(void), sys_wait_ticks(unsigned, int), game_exit(int); extern int mouse_poll_buttons(void);

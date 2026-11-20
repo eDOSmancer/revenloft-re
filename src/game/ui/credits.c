@@ -8,6 +8,7 @@ extern void *g_credits_lines[17];
 #include "c2gfx.h"
 #include "c2svc.h"
 #include "c2snd.h"
+#include "c2world.h"
 /* End-game credits: a scrolling list of centred text lines over the credits backdrop.
    Entry point: credits_run (never returns; it ends the program). */
 #define CREDITS_LINE_SIZE 0x50  /* bytes per line buffer; 17 lines are visible */
@@ -73,7 +74,7 @@ void credits_draw_lines(int scroll, int draw)
 #include "snd.h"
 extern void gfx_copy_page(int), pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 
-extern int g_draw_page, g_res_base_hud, g_snd_base_ui; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
+extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
 void credits_run(void)
 {
     int scroll, k;

@@ -1,5 +1,6 @@
 /* @fragment CODE2:m26810:1 */
 #include "c2state.h"
+#include "c2world.h"
 /* Loading of the static game data tables and start-up of a new party: monster types (NPCS.DAT), item types
    (OBJECTS.DAT), the tables read from the INIT file (fixture, missile and sky types and the base resource numbers of
    every resource family), the initial state of a new party, and loading of CHARS.  Entry points: res_load_game_data,
@@ -197,7 +198,8 @@ void party_load_chars(void)
 extern int pf_file_open_read(const char *); extern void pf_file_close(int);
 extern void res_load_monster_types(void), res_load_item_types(void), res_load_fixture_types(int), res_load_missile_types(int), res_load_sky_sets(int);
 extern void res_host_sfx_set_res_type(int), res_host_music_set_res_type(int), res_host_music_set_alt_offset(int);   /* step 3.13: include/res_host.h */
-extern int g_res_base_hud, g_res_base_item_icons, g_res_base_portraits, g_res_base_textures, g_snd_base_ui, g_snd_base_monster, g_snd_base_world;
+extern int g_res_base_hud, g_res_base_portraits, g_res_base_textures, g_snd_base_monster, g_snd_base_world;
+#define g_res_base_item_icons (g_res_base_item_icons[0])
 extern int g_snd_base_combat, g_snd_base_script, g_res_base_view_pics, g_res_base_dialogue, g_snd_base_dialogue;
 extern short g_view_sprite_base[], g_dialogue_script_base;
 

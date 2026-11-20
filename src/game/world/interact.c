@@ -3,7 +3,6 @@
 #include "bssalign.h"
 #include "records.h"
 extern char *g_res_base_hud;
-extern char *g_snd_base_ui;
 extern int g_snd_base_world;
 extern struct level_header g_level_header;
 extern int g_ray_column_base;
@@ -34,6 +33,7 @@ extern struct placed_object g_fixtures[450];
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
+#define g_snd_base_ui (*(char **)&g_snd_base_ui) /* STANDIN: view, the module reads the sound base as a char * */
 extern unsigned char g_party_y[4];
 extern unsigned char g_party_x[4];
 /* Interaction with the first-person view. Main entry points: interact_click (the click handler of the 3D view and the
@@ -855,7 +855,7 @@ extern void snd_sfx_is_playing(void), sys_wait_ticks(unsigned, int);
 
 
 
-extern char *g_snd_base_ui, *g_res_base_hud;
+extern char *g_res_base_hud;
 void story_gather_relics_scene(void)
 {
     int i;

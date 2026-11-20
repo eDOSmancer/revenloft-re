@@ -14,7 +14,7 @@ int g_fixture_type_count;
 char *g_res_base_hud;
 int g_res_base_item_icons[1];
 int g_snd_base_combat;
-char *g_snd_base_ui;
+int g_snd_base_ui;
 int g_res_base_dialogue;
 int g_snd_base_script;
 char *g_shade_table;
@@ -102,7 +102,7 @@ struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned s
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
 extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
-extern char *g_snd_base_ui, *g_res_base_hud;
+extern char *g_res_base_hud;
 #include <string.h>
 #include "world.h"
 #define g_text_buf ((char *)g_text_buf)

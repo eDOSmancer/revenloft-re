@@ -17,7 +17,7 @@ char *strcpy(char *, const char *);
 extern char *g_credits_lines[17];
 extern char *g_credits_lines[17]; extern unsigned char g_credits_underline[];
 #include "snd.h"
-extern int g_draw_page, g_res_base_hud, g_snd_base_ui; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
+extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
 /* @fragment CODE2:m1ea90:3 */
 
 /* Per credits line (192 lines): 1 = draw an underline below it (headings). */

@@ -93,4 +93,7 @@ struct click_box { short x0, y0, x1, y1; };   /* a click box of interact_click i
 extern struct click_box g_click_boxes[22];
 struct inventory_messages { char *inventory_full; char *you_pick_up; };   /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
 extern struct inventory_messages g_msg_inventory_full;
+/* 4.T3a: the first resource / sound numbers of the loaded tables (res_init_read_entry) */
+extern int g_res_base_item_icons[1];   /* STANDIN: an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (inventory.c) */
+extern int g_snd_base_ui;
 #endif
