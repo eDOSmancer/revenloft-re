@@ -206,7 +206,10 @@ def single(prog):
             out[nm] = ty
     return out, inv
 
-HEADER_TAGS = {m for h in ('records.h', 'world.h') for m in re.findall(r'struct\s+(\w+)\s*\{', open(os.path.join(ROOT, 'include', h)).read())}
+# the record types of the shared headers: records.h, world.h and (phase 4, lane 4.T2a) the area headers <prefix><area>.h,
+# where a type lane puts a record type that only its area uses (docs/refactor/phase4-rules.md section 4)
+HEADER_TAGS = {m for h in ['records.h', 'world.h'] + sorted(f for f in os.listdir(os.path.join(ROOT, 'include')) if re.match(r'c[12]\w+\.h$', f))
+               for m in re.findall(r'struct\s+(\w+)\s*\{', open(os.path.join(ROOT, 'include', h)).read())}
 
 def decl_text(ty, nm):
     return 'extern ' + ty + ';'

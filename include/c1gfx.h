@@ -41,4 +41,6 @@ extern void pal_rotate(unsigned char*,int,int,int);
 extern int g_clip_rec_depth;
 extern int g_dos_error_code;
 extern unsigned char g_pad_00032409[3];
+/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern unsigned char g_pal_work[768];
 #endif

@@ -47,12 +47,11 @@ void pal_apply_brightness(unsigned char *pal)
 /* Fades palette entries first..last of `pal` from their real colours to the colour (r, g, b) in eight
    steps, displaying each step through the working palette (reverse of pal_fade_in). `pal` itself stays
    untouched. Calls sys_quit_disable() afterwards. */
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char g_pal_work[];
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); 
 void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int step; unsigned char target[3]; target[0] = r; target[1] = g; target[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (step = 7; step >= 0; step--) { pal_blend_toward(g_pal_work, first, last, step, 3, target); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_disable(); }
 /* @fragment CODE2:m42150:2 */
 
 #include <string.h>
-extern unsigned char g_pal_work[];
 extern void gfx_set_palette(unsigned char *);
 /* Fades palette entries from..last (inclusive) of pal towards the colour (r, g, b) in eight steps, showing each step
    on screen (g_pal_work is the displayed copy: blend multiplier 7/8 down to 0/8 of the original, the entries being
@@ -84,7 +83,7 @@ void pal_fade_out(unsigned char *pal, int from, int last_entry, unsigned char r,
 /* Fades palette entries first..last of `pal` from the colour (r, g, b) up to their real colours in eight
    steps, displaying each step through the working palette. `pal` itself stays untouched.
    Calls sys_quit_enable() afterwards. */
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); extern unsigned char g_pal_work[];
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); 
 void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int step; unsigned char target[3]; target[0] = r; target[1] = g; target[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (step = 1; step <= 8; step++) { pal_blend_toward(g_pal_work, first, last, step, 3, target); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_enable(); }
 /* @fragment CODE2:m42150:3 */
 
@@ -128,7 +127,7 @@ void pal_copy(char *dst, int dst_index, char *src, int src_index, int count)
 
 /* Sets `count` palette entries starting at index `first` to the colour (r, g, b). */
 void *memcpy(void *, const void *, unsigned);
-extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char g_pal_work[];
+extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); 
 void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int count)
 {
     unsigned char colour[3]; int k;

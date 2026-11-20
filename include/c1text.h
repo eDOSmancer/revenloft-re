@@ -16,4 +16,5 @@ extern int g_text_col;
 extern int g_stream_fd;
 extern int g_text_colour;
 extern int g_text_row;
+/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
 #endif

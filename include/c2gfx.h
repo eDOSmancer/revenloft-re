@@ -59,4 +59,6 @@ extern unsigned char g_pad_5ef4f[4];
 extern unsigned char g_pad_5ef65[3];
 extern unsigned char g_pad_5ef71[3];
 extern unsigned char g_pad_5efd8[8];
+/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern unsigned char g_pal_work[768];
 #endif

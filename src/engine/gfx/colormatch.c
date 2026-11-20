@@ -1,9 +1,5 @@
 /* @modular CODE1 */
-#pragma pack(1)
-struct KD { unsigned char grb[3]; short palette_index; short left, right; };
-#pragma pack()
-extern struct KD g_colormatch_tree[258];
-extern short g_colormatch_stack[512];
+#include "c1color.h"
 /* @fragment CODE1:m15880:2 */
 #include "c1color.h"
 /* Nearest-colour search over the 256-colour palette with a 3-dimensional k-d tree.
@@ -13,7 +9,6 @@ extern short g_colormatch_stack[512];
    Main entry points: colormatch_build (once per palette), colormatch_nearest (query). */
 #define COLORMATCH_NIL 0x101 /* link value of "no child" (= node 257, the nil node) */
 #define COLORMATCH_DIST_MAX 0x2e83 /* 3 * 63 * 63: largest squared distance of two palette colours */
-extern struct KD g_colormatch_tree[];
 /* Inserts the colour `colour` (components in grb order, with its palette index) as node `node` into the
    tree: walks down from the root, going right when the component on the current axis is >= the node's,
    else left, and links the new node at the end of the path. */
@@ -26,7 +21,6 @@ void colormatch_insert(struct KD colour, short node) { short parent = 0, cur = g
 short colormatch_find_grey(unsigned char *pal) { short best, t, best_dist, g, r, b, dist, k; best = 0; best_dist = 0x200; for (k = 0; k < 0x300; k += 3) { r = pal[k]; g = pal[k + 1]; b = pal[k + 2]; t = (r - 0x1f) * (r - 0x1f); dist = t + (g - 0x1f) * (g - 0x1f) + (b - 0x1f) * (b - 0x1f); if (dist < best_dist) { best_dist = dist; best = k / 3; } } return best; }
 
 /* ---- from build/var/mod/parts/p15a34.c */
-extern void colormatch_insert(struct KD colour, short node);
 /* STANDIN: the original calls colormatch_insert with a differently typed argument record (struct PE, same 9 bytes as struct KD); this cast only reproduces that call code */
 #define colormatch_insert ((void (*)(struct PE, int))colormatch_insert)
 #pragma pack(1)
@@ -77,8 +71,6 @@ void colormatch_build(unsigned char *pal)
 #pragma pack()
 #pragma pack(1)
 #pragma pack()
-extern struct KD g_colormatch_tree[];
-extern short g_colormatch_stack[];
 
 /* Returns the palette index of the colour nearest to (r, g, b) (squared Euclidean distance), or -1 if
    the tree has not been built. Only nodes inside the window of +-`range` around the colour on every axis

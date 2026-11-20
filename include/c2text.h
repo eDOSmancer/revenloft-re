@@ -13,4 +13,5 @@ extern int g_text_col;
 extern int g_text_colour;
 extern unsigned char*g_text_font;
 extern int g_text_row;
+/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
 #endif

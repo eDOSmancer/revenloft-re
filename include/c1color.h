@@ -8,4 +8,12 @@ extern short colormatch_find_grey(unsigned char*);
 extern short g_colormatch_ready;
 extern short g_colormatch_sp;
 extern short g_colormatch_visited;
+/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+#pragma pack(1)
+/* a node of the k-d tree over the palette (colormatch.c): the colour in green, red, blue order, its palette index, the links (0x101: none) */
+struct KD { unsigned char grb[3]; short palette_index; short left, right; };
+#pragma pack()
+extern struct KD g_colormatch_tree[258];
+extern short g_colormatch_stack[512];
+extern void colormatch_insert(struct KD,short);
 #endif
