@@ -82,7 +82,7 @@ extern void res_file_delete(char *), sys_fatal(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 
 
-extern char g_fixtures[2], *g_level_trigger_scripts;
+extern char g_fixtures[2];
 #include "lev_fmt.h"
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
@@ -92,7 +92,7 @@ void level_write_checked(void *data, int length, int file)
 
 extern void res_file_delete(char *), sys_fatal(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
-extern char g_fixtures[2], *g_level_trigger_scripts;
+extern char g_fixtures[2];
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
    order: the level header, the map rows, for every map column the wall objects (count word + 10-byte entries),

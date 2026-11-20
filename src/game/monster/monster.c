@@ -532,7 +532,6 @@ struct world_monster { int row, col; int flags; unsigned short cell, type; short
 #pragma pack()
 /* struct monster_type_view: defined above */
 extern struct monster_type_view *g_monster_types;
-extern unsigned char *g_missile_types;
 extern struct world_monster g_fixtures[], g_missiles[];
 
 

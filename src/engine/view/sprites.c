@@ -414,7 +414,7 @@ int view_collect_floor_items(int count)
 }
 
 extern struct MO g_missiles[];
-extern int g_missile_count; extern unsigned char *g_missile_types;
+extern int g_missile_count;
 /* Adds the visible missiles (spell projectiles) to the draw list from entry count on; returns the new count (capped at 400).
    Missile types 0, 3, 4 and 7 (flames) flicker: while showing the frame at image base + 4 they randomly switch to the
    frames at image base + 8 and + 9. */

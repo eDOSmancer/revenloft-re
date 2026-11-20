@@ -43,7 +43,7 @@ struct placed_object g_missiles[150];
 int g_ray_aux_y;
 int g_ray_aux_x;
 struct placed_object g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
-void *g_missile_types;
+unsigned char *g_missile_types;
 char *g_monster_types;
 int g_msgline_saved_rect;
 int g_unused_72228;   /* no code references it */

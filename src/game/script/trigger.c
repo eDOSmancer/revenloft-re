@@ -160,7 +160,7 @@ int story_irmgarde_breaks_wall(void)
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 union POS { int v; struct { unsigned short f; short i; } s; };   /* 16.16 map position: i = cell index, f = fraction (0x8000 = centre of the cell) */
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
-extern unsigned char *g_level_trigger_scripts, g_text_buf[];  extern short g_held_item; extern unsigned char g_held_item_flag;
+extern unsigned char g_text_buf[];  extern short g_held_item; extern unsigned char g_held_item_flag;
 extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
 extern void gfx_copy_page(int), res_string_get(unsigned char *, int);

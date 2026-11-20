@@ -22,8 +22,8 @@
 #define MEMBER_POSSESSED 0x0100          /* status bit: possessed by Strahd (as codes.h) */
 #endif
 #include "world.h"
-extern char g_fixtures[2], *g_level_trigger_scripts;
-extern char g_fixtures[2], *g_level_trigger_scripts;
+extern char g_fixtures[2];
+extern char g_fixtures[2];
 #include "world.h"
 #define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
 #pragma pack(1)

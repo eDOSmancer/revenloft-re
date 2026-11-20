@@ -29,7 +29,7 @@ void res_load_monster_types(void)
    (g_fixture_types).  res_load_missile_types does the same for the missile types. */
 #include "world.h"
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
-extern int g_fixture_type_count, g_missile_type_count; extern void *g_missile_types;
+extern int g_fixture_type_count, g_missile_type_count;
 void res_load_fixture_types(int fd)
 {
     pf_file_read(&g_fixture_type_count, 2, fd);
