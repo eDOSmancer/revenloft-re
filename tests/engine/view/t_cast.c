@@ -159,6 +159,7 @@ static void tile_build(void)
 
 /* ---- fakes */
 static unsigned char texbuf[24][2 + 64 * 128]; static int texid[24], ntex, resn; static unsigned long rescrc;
+static int dark;                                    /* textures of dark texels (0 .. 15): the shade borrows (step 4.C1) */
 /* res_get returns with ecx = 0: view_draw_walls keeps the ecx a call left (the thunk of the column scaler saves it on
    the stack) and the direct scaler L_000438c8 reads that stack slot as its start position when the strip is not
    clipped at the top (an uninitialised local of the original); with the fake's own ecx the walls of some cases
@@ -179,6 +180,7 @@ static void *res_get_(int id, int kind)
     if (ntex == 24) { t_line("too many textures"); return texbuf[0]; }
     texid[ntex] = id;
     for (c = 0; c < 64; c++) for (r = 0; r < 128; r++) texbuf[ntex][2 + c * 128 + r] = (unsigned char)(0x10 + ((c * 37) ^ (r * 11) ^ (id * 5)) % 0xe0);
+    if (dark) for (c = 0; c < 64; c++) for (r = 0; r < 128; r++) texbuf[ntex][2 + c * 128 + r] = (unsigned char)(((c * 37) ^ (r * 11) ^ (id * 5)) & 0x0f);
     return texbuf[ntex++];
 }
 static int door_state[W * H], obj_face[W * H], ndoor, nobj;
@@ -368,6 +370,11 @@ int main(void)
       t_line("cache.doors columns kept=%d inview n=%d", c0 == t_crc(0, g_view_columns, sizeof g_view_columns), count(0x40));
       for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2]; }
 
+    /* step 4.C1, for the C column scaler: texels darker than the shade, so that sub eax, ecx of the scaler code borrows
+       from the byte stored on even rows into the one stored on odd rows (ah) */
+    ntex = 0; dark = 1;
+    cast_case("dark.f270", C(7), C(5), 270, 0); cast_case("dark.f45", C(7), C(5), 45, 0); cast_case("dark.near.f180", C(7), 0x17000, 180, 0);
+    ntex = 0; dark = 0;
     vga_mode(3);
     t_check("property failures", bad, 0);
     return t_done();
