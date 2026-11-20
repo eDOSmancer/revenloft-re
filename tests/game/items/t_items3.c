@@ -38,7 +38,10 @@ extern void item_shoot_bow(int i), item_fire_sling(int i, int b, int slot), stor
 extern void spell_cast_from_scroll(char *sp, int who, int slot), story_dig_with_pick(void), item_potion_heal(int i, int b, short n);
 
 extern struct party_member g_party[4];
-extern int g_draw_page, g_level, g_party_x, g_party_y, g_snd_base_world, g_cursor_shapes_enabled, g_res_base_hud, g_pending_story_event;
+extern int g_draw_page, g_level, g_party_x, g_party_y, g_snd_base_world, g_res_base_hud, g_pending_story_event;
+int g_cursor_shapes_enabled;   /* a short in the game (m29c80, g_menu_request behind it) that ui_magnifier_run writes as an int (B210): defined here
+   with the 4 bytes written (as a 2-byte data stub its upper half landed in whatever stub followed: g_world_active, or another stub when the
+   set of linked objects changed - step 3.14) */
 extern short g_mouse, g_mouse_col, g_mouse_buttons, g_held_item;
 extern unsigned char g_held_item_flag, g_portrait_dirty[8], g_palette[769], g_status_tint_5[512];
 extern char g_text_buf[177];

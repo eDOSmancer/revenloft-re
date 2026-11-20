@@ -157,6 +157,11 @@ in the manifest run alone); `CACHE=0` bypasses the tool cache build/cache.
                                    platform-layer function, no resource-layer function calls a draw function - 0 in
                                    both programs; then reported only: the engine's DOS headers, DOS services of the C
                                    library and platform functions without a pf_ name (--engine)
+    make host-test                 must not get worse: every unit test of tests/host.txt (the committed list is the
+                                   reference) builds natively with gcc -m32 and is ok against the same expected files
+                                   (tools/port/hosttest.py, docs/refactor/port-probe.md; needs make IMPL=c and make
+                                   reference). A test that drops out is fixed, not removed from the list; a test that
+                                   newly passes may be added
 
 A test that is ok on the reference and DIFF on the modular build means the change altered behaviour: fix the change,
 never the expected file. `make exact` is a diagnostic only from the first allow-list entry on (its SHA-1 cannot

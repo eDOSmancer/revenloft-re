@@ -93,6 +93,17 @@ sintab / packed loaders, the step 3.11 rule files (target.c, damage.c, mirror.c,
 references lzss.c and scaleblt.c. Not among them: trigops.c (trig2: incomplete array `struct CELL` in trigger.c),
 vmath.c / sprscale.c (vmath, vsprite, move2: `scaler_call`), floor.c (the driver writes to 0xa0000).
 
+Update, tree of `refactor` at afebcbb (after steps 3.10 - 3.14): step 3.10's state objects had left `make host-test` at 0
+(53 link errors `undefined: t_views`, 3 tests without `state.h`). hosttest.py now generates what testrun.py generates for
+the modular configuration: the state objects with a label per member under the original name (in STUBDATA.s), the views
+of tests/t.c (`t_views`, `t_viewkey`, the region and stub-region views by testrun's rules), `state.h` in the include
+directory, and it leaves the state objects' definition files out of the phase 3 objects it adds. `--all`: **61 ok**,
+15 DIFF, 17 FAIL, 69 BUILD-FAIL, 24 SKIP; the 56 of the list pass again, and 5 more are now in tests/host.txt: script,
+trig2, mfix (CODE.2; mfix's long read now lands in the state object), svc (1,2). `make host-test`: 61 ok in about 50 s,
+twice the same. `--gaps` (new): 16 filler bytes between two data stubs that do not touch in the program; on the list it
+changes only init (its line that prints the stub generator's packing, by design) - and it caught items3 before its fix
+(B210).
+
 Why the others do not pass:
 
 | verdict | units | cause |
