@@ -13,6 +13,7 @@ extern int g_automap_origin_row;
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2items.h"
+#include "c2level.h"
 #include "c2mon.h"
 #include "c2svc.h"
 #include "c2spell.h"
@@ -1164,7 +1165,7 @@ void automap_save_file(int level)
 #define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
  extern void *eng_mem_alloc(int); extern void res_string_get(unsigned char *, int), eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
-extern int g_level; extern char g_level_work_path[]; extern short g_automap_saved_fixture_count;
+extern int g_level; extern short g_automap_saved_fixture_count;
 int automap_load_level(int level)
 {
     int file, offset_or_length, hundreds, hundreds_char;

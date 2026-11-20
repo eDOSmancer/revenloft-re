@@ -604,7 +604,6 @@ void party_elf_vision(void)
 #define CELL T14_CELL
 struct CELL { unsigned short lo : 10, b10 : 1, b11 : 1, rest : 4; };
 #define cell_view ((struct CELL *)(*(struct CELL (*)[])&g->level_map))
-extern short g_cell_ring1[];
  
 extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* Called when the party enters cell cell: if a neighbouring cell holds a hidden door, the first member able to act

@@ -59,7 +59,6 @@ struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char 
 #undef HP
 #undef MAXHP
 #include "world.h"
- extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 /* Finds the 10-byte wall object record of map cell (col,row) in the per-column object list, then in the door
    list; 0 when none. */
 unsigned char *level_find_cell_object(int col, int row)
@@ -82,7 +81,6 @@ unsigned char *level_find_cell_object(int col, int row)
 }
 
 #include "world.h"
- extern unsigned char *g_level_col_doors[];
 /* Returns the open state of the door at map cell pos shifted left 12 bits (0x8000 when no door), 0 outside the
    map. */
 unsigned short level_door_open_state(int pos)
@@ -104,7 +102,6 @@ unsigned short level_door_open_state(int pos)
 }
 
 #include "world.h"
- extern unsigned char *g_level_col_wall_objects[];
 /* Returns the low two bits of byte 1 of the wall object record of cell pos, 0 if none. */
 unsigned short level_cell_object_facing(int pos)
 {

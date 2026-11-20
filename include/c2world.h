@@ -84,4 +84,8 @@ extern int g_view_scale;
 extern int g_view_sin;
 extern int g_view_spin;
 extern unsigned char g_world_active;
+/* 4.T3a: multi-type symbols of the world, one declaration each (docs/refactor/phase4-lanes.md) */
+extern short g_cell_ring1[16];
+extern short g_door_sound_table[68];
+extern short g_lock_wall_types[24];
 #endif

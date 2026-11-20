@@ -7,7 +7,6 @@ extern short g_view_group_fixture[10];
 extern short g_view_group_dir[10];
 extern struct DE g_view_draw_list[800];
 extern short g_cell_ring2[16];
-extern short g_cell_ring1[16];
 extern short g_view_sprite_base[4];
 /* @fragment CODE2:m3ac80:2 */
 #include "c2eng.h"
@@ -123,7 +122,7 @@ int view_target_at_cursor(int x, int y)
 }
 
 #include "records.h"
- extern short g_cell_ring1[16], g_cell_ring2[16];
+ extern short g_cell_ring2[16];
 /* Adds the light of a source of strength strength (1..3) on map cell source_cell to the shade of the screen columns whose
    wall cell is that cell (full strength) or in the ring of 8 touching cells (strength - 1; strength 3 also lights
    the second ring of 16 cells by 1).  Runs over all 256 column records. */

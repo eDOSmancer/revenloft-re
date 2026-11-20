@@ -29,7 +29,7 @@ extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern str
 extern short g_view_sprite_base[4];
 extern unsigned char g_ui_screen; extern unsigned short g_view_draw_count[];
 #include "records.h"
- extern short g_cell_ring1[16], g_cell_ring2[16];
+ extern short g_cell_ring2[16];
 extern short g_view_group_dir[10], g_view_group_fixture[10], g_view_sprite_base[4]; extern int g_sintab_param3, g_party_facing;
 #pragma pack(1)
 struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };

@@ -45,7 +45,6 @@
 /* Fill the two neighbour offset tables for the current map width: g_cell_ring1 holds the 8 cell index
    offsets of the surrounding cells at distance 1 (west, east, north, south, then the diagonals), g_cell_ring2 the
    16 offsets at distance 2.  The map is stored row by row, so a row step is the map width. */
-extern short g_cell_ring1[8];
 void level_init_neighbour_offsets(void)
 {
     int map_width, map_width2;
@@ -80,10 +79,8 @@ void level_init_neighbour_offsets(void)
 #include "world.h"
 extern void res_file_delete(char *), sys_fatal(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
-extern char g_level_work_path[];
 
 
-extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 extern char g_fixtures[2], *g_level_trigger_scripts;
 #include "lev_fmt.h"
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
@@ -94,8 +91,6 @@ void level_write_checked(void *data, int length, int file)
 
 extern void res_file_delete(char *), sys_fatal(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
-extern char g_level_work_path[];
-extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 extern char g_fixtures[2], *g_level_trigger_scripts;
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
@@ -284,11 +279,9 @@ void level_set_monster_presence(void)
 #pragma pack(1)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
 #pragma pack()
-extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char g_level_work_path[], *g_msg_no_levels_dat;
-extern unsigned char g_level_env_table[], g_level_env_light[], g_level_env_param3[];
+extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern short g_view_group_fixture[];
-extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];  
 extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int), sys_fatal(char *);
 
 

@@ -15,4 +15,11 @@ extern unsigned char g_level_save_inhibit;
 extern char*g_msg_no_levels_dat;
 extern char*g_msg_no_work_space;
 extern char*g_msg_work_open_error;
+/* 4.T3a: multi-type symbols of the level, one declaration each (docs/refactor/phase4-lanes.md) */
+extern unsigned char*g_level_col_doors[130];
+extern unsigned char*g_level_col_wall_objects[128];
+extern unsigned char g_level_env_light[1];
+extern unsigned char g_level_env_param3[98];
+extern unsigned char g_level_env_table[1];
+extern char g_level_work_path[16];
 #endif

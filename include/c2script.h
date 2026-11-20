@@ -46,4 +46,7 @@ extern int g_dialogue_voice_base;
 extern char*g_drop_member_prompt;
 extern int g_timed_script_mark;
 extern int g_timed_script_phase;
+/* 4.T3a: multi-type symbols of the dialogue scripts, one declaration each (docs/refactor/phase4-lanes.md) */
+extern int g_dialogue_member_greyed[4];
+extern char g_dialogue_text_remap[27];
 #endif

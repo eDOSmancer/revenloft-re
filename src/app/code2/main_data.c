@@ -57,11 +57,8 @@ extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsig
 #undef g_text_buf
 extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
 #include "world.h"
- extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 #include "world.h"
- extern unsigned char *g_level_col_doors[];
 #include "world.h"
- extern unsigned char *g_level_col_wall_objects[];
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"

@@ -81,10 +81,10 @@ extern unsigned char g_party_x[4];
 extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern char *g_msg_stepping_on, *g_msg_stepping_off;
 #include <stdlib.h>
 #include "world.h"
-extern short g_door_sound_table[];  extern int g_snd_base_world;
+extern int g_snd_base_world;
 #include "world.h"
 #include "dice.h"
-extern short g_held_item, g_lock_wall_types[]; extern int g_pending_story_event, g_snd_base_world;
+extern short g_held_item; extern int g_pending_story_event, g_snd_base_world;
 #include "world.h"
 extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;  extern int g_snd_base_world;
 #include "world.h"

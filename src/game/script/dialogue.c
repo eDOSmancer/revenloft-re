@@ -172,7 +172,7 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
    is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
-extern int g_draw_page, g_res_base_dialogue; extern struct dialogue_answer g_dialogue_answers[4]; extern char g_dialogue_text_remap[]; extern unsigned char g_dialogue_answer_text[1024];
+extern int g_draw_page, g_res_base_dialogue; extern struct dialogue_answer g_dialogue_answers[4]; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_draw_answers(int sel, int all)
 {
     int k;
@@ -455,7 +455,7 @@ extern int party_find_npc(const char *name);
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 
 extern void gfx_page_show_back(void), gfx_page_show(int);
-extern char *g_drop_member_prompt; extern int g_dialogue_member_greyed[], g_dialogue_id, g_draw_page, g_handover_ident_bits;
+extern char *g_drop_member_prompt; extern int g_dialogue_id, g_draw_page, g_handover_ident_bits;
 #include "records.h"
 #define party_bytes ((char *)&g->party)
 extern struct mouse_state g_mouse; extern short g_handover_items[22];
@@ -968,7 +968,6 @@ void dialogue_speak_answer(int answer)
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 #define party_records ((struct party_member *)&g->party)
-extern int g_dialogue_member_greyed[];
 extern unsigned char g_status_tint_0_2[];
 #define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)   /* STANDIN: view of the tint tables as an array of 256-byte colour remaps */
 void dialogue_draw_party_panel(void)
@@ -1132,7 +1131,6 @@ void dialogue_play(void)
 
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
-extern int g_dialogue_member_greyed[];
 extern unsigned char g_status_tint_0_2[];
 
 #undef g_status_tint_0_2

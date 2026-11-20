@@ -150,7 +150,7 @@ void interact_toggle_step_mode(void)
 extern void snd_sfx_queue(int, int, int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
-extern short g_door_sound_table[];  extern int g_snd_base_world;
+extern int g_snd_base_world;
 /* Plays the sound of door object `door` (10-byte object: +4 row, +5 column, +6 animation phase, +7 animation step).
    The sound depends on the wall texture type of the door's cell (g_door_sound_table, default DOOR_SOUND_DEFAULT) and
    its volume falls off with the distance to the party: 8 of 64 per cell (the larger of the row and column
@@ -179,7 +179,7 @@ void door_play_sound(unsigned char *door)
 }
 
 #include "world.h"
-extern unsigned char g_doors_moving;  extern unsigned char *g_level_col_doors[];
+extern unsigned char g_doors_moving;
 /* Per-tick door animation. g_level_col_doors[col] lists the 10-byte door objects of map column col (the list ends
    with a zero kind byte). Every door with a pending step (+7) advances its phase (+6) by it; reaching phase 0 (closed)
    or 8 (open) ends the motion and decrements g_doors_moving. When no door moves any more, every door that is not
@@ -298,7 +298,7 @@ void party_find_thief(int *out_member, int *out_level)
 extern int interact_lock_key_pickable(int lock_type); /* module prototype */
 #include "dice.h"
  extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), snd_sfx_queue(int, int, int, int), script_run_trigger(int);
-extern short g_held_item, g_lock_wall_types[]; extern int g_pending_story_event, g_snd_base_world;
+extern short g_held_item; extern int g_pending_story_event, g_snd_base_world;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the lock object `lock` (+1 flag bit 2 =
    still locked, +2 trigger script, +6 lock type). The click must hit the keyhole area of the texture (three textures
    have their own area, the others in g_lock_wall_types share one). With thieves' tools in hand the lock is picked

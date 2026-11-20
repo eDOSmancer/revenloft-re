@@ -58,7 +58,7 @@ extern void gfx_page_show(int);
 #include "world.h"
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
-extern int g_level; extern char g_level_work_path[]; extern short g_automap_saved_fixture_count;
+extern int g_level; extern short g_automap_saved_fixture_count;
 #undef g_automap_cells
 #include "world.h"
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
