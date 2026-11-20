@@ -73,7 +73,7 @@ void cine_unpack_rle_frame(int page)
 {
     unsigned char *s = g_cine_buf + g_cine_pos, *d, v; long n; unsigned long c; int row = 0;
     do {
-        n = 0; d = g_text_buf;
+        n = 0; d = (unsigned char *)g_text_buf;
         do {
             c = *s++; g_cine_pos++;
             if (!(c & 0x80)) {
@@ -85,7 +85,7 @@ void cine_unpack_rle_frame(int page)
                 do *d++ = v; while (--c);
             }
         } while (n < 0x140);
-        gfx_put_linear_row(g_text_buf, row, 0, 0x50, page);
+        gfx_put_linear_row((unsigned char *)g_text_buf, row, 0, 0x50, page);
         row++;
     } while (row != 0x190);
 }

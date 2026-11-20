@@ -4,10 +4,9 @@
 #include "c1snd.h"
 #pragma aux lx_load modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned short g_snd_sfx_buf_sel;
-extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern char g_snd_sfx_enabled; extern void *g_snd_sfx_buf;
+extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern void *g_snd_sfx_buf;
 extern int g_snd_sfx_ready;
-extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned char g_snd_sfx_enabled;
-struct sfx_queue_entry { int sound, unk_04, priority; }; extern struct sfx_queue_entry g_snd_sfx_queue[];
+extern int g_snd_sfx_ready, g_snd_sfx_driver;
 /* @fragment CODE1:m1c2d0:17 */
 
 int g_snd_sfx_ready = 0;

@@ -59,7 +59,7 @@ extern char g_save_name_edit[80];
 #undef PRIEST_CELLS
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
    and released; the page then shows the game screen again (with the held item). */
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 void ui_msg_box_wait(char *line1, char *line2)
 {
@@ -93,7 +93,6 @@ extern int g_party_x, g_party_y;
 #include "records.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
-extern char g_text_buf[];
 void rest_party(void);
 #undef g_portrait_dirty
 #include "chars.h"
@@ -102,15 +101,12 @@ void rest_party(void);
 #undef CB
 #undef CW
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern int g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern unsigned char g_palette[], g_cursor_shapes[];
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 #define text_set_colour ((void (*)(int))text_set_colour) /* STANDIN: retypes text_set_colour for the calls below; exists only to reproduce the original code generation */
 #define pal_fade_out ((void (*)(unsigned char *, int, int, int, int, int))pal_fade_out) /* STANDIN: retypes pal_fade_out; exists only to reproduce the original code generation */
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern unsigned char g_palette[], g_cursor_shapes[];
 #undef text_set_colour
 #undef pal_fade_out
 struct LBOX2 { int x, y; }; /* STANDIN: second spelling of struct LBOX, exists only to reproduce the original code generation */
@@ -129,7 +125,7 @@ struct LSP2 { signed char id, cnt; }; /* STANDIN: second spelling of struct LSP 
 /* Called while the mouse is at the screen edge on a spell screen: once (flag g_spellbook_palette_bright), loads the
    full-brightness palette palette_res, redraws the background picture picture_res and shows it. */
 extern void gfx_page_show(int);
-extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
+extern unsigned char g_spellbook_palette_bright; extern int g_draw_page;
 void spellbook_palette_peek(int picture_res, int palette_res)
 {
     if (g_spellbook_palette_bright == 0) {
@@ -152,7 +148,7 @@ void spellbook_palette_peek(int picture_res, int palette_res)
 /* Counterpart of spellbook_palette_peek: when the full-brightness palette is showing, reloads palette palette_res
    darkened to 6/8 for the entries 0-0xeb (the spell screen is normally shown dimmed), shows it and redraws the
    page with the held item. */
-extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; extern short g_held_item; extern int g_draw_page;
+extern unsigned char g_spellbook_palette_bright, g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 
 void spellbook_palette_dim(int palette_res)
 {
@@ -195,7 +191,7 @@ int spellbook_screen_mage(void);
 /* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file; shows an error
    message box (g_options_save_failed) when the file cannot be reopened for writing. */
 extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
-extern void ui_msgbox(char *, int); extern void res_file_write(void *, unsigned, int);
+ extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
@@ -213,7 +209,7 @@ void options_save(void)
    g_cfg[0x6c]; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
    when the file does not exist (the defaults stay). */
 extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
+extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
 void options_load(void)
 {
     int file = res_file_open_read(g_game_opt_name);
@@ -334,7 +330,7 @@ extern void gfx_page_show(int), gfx_page_show_back(void);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
 
-extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
+extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
 /* Drags the palette intensity slider (value 0..14, from (y - 0x90) / 10) while the mouse button is held: each change
    is stored in g_opt_palette_intensity and g_cfg[0x6c], the handle is redrawn and the palette reloaded and installed. */
 void options_drag_palette(void)
@@ -593,7 +589,7 @@ void ui_msg_panel(int text)
    the screen as ui screen 3 and inhibits level saving while it runs. */
 
 
-extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
+extern short g_mouse, g_mouse_col, g_menu_request; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
 extern char *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 void game_menu(void)
 {

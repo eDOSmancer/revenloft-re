@@ -38,7 +38,7 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 #undef clock_ticks
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
+extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
 #undef M000718e0_iO
 #include "chars.h"
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */

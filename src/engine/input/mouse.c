@@ -235,7 +235,7 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 void mouse_init_cursor(void)
 {
     int i, j; char *status; void *shapes; short pos_x, pos_y;
@@ -270,7 +270,7 @@ void mouse_init_cursor(void)
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 
 /* With a mouse present: hide the cursor if it is shown, then reset the mouse driver. */
 void mouse_refresh_cursor(void)

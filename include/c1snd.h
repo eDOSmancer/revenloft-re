@@ -6,7 +6,7 @@
 extern void snd_music_fade_out(int);
 extern void snd_music_fade_to_song(int,int);
 extern char*snd_music_find_timbre(unsigned short,unsigned short);
-extern void snd_music_free_block(int);
+extern void snd_music_free_block(void*);
 extern int snd_music_get_group(void);
 extern int snd_music_get_song(void);
 extern int snd_music_get_tempo(void);
@@ -31,7 +31,7 @@ extern void snd_music_switch(int,int);
 extern int snd_music_volume_scaled(void);
 extern void snd_music_wait_fade(void);
 extern void snd_sfx_flush_queue(void);
-extern void snd_sfx_free_block(int);
+extern void snd_sfx_free_block(void*);
 extern int snd_sfx_is_playing(void);
 extern void snd_sfx_play(int);
 extern void snd_sfx_queue(int,int,int,int);
@@ -72,4 +72,19 @@ extern int g_snd_timbre_cache_seg;
 extern unsigned short g_snd_timbre_cache_sel;
 extern int g_snd_timbre_cache_size;
 extern unsigned char g_snd_timbres_loaded;
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+/* One slot of the two-slot effect queue: the sound resource (SFX_NONE = empty), an argument of snd_sfx_queue
+   of unknown purpose, and the priority (a smaller number wins). */
+struct sfx_queue_entry { int sound, unk_04, priority; };
+extern struct sfx_queue_entry g_snd_sfx_queue[2];
+extern char g_snd_sfx_enabled;
+extern int g_snd_song_handle[8];
+extern unsigned char g_snd_song_loaded[8];
+extern void*g_snd_state_buf[8];
+extern int g_snd_state_buf_seg[8];
+extern unsigned short g_snd_state_buf_sel[8];
+extern void snd_music_init(char*,int,int,int,int);
+extern void snd_sfx_init(char*,int,int,int,int);
+extern void*snd_music_read_block(void*,int);
+extern void*snd_sfx_read_block(void*,int);
 #endif

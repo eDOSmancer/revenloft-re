@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 extern int g_frame_mark_tick;
 #include "c1ail.h"
 #include "c1app.h"
@@ -25,7 +24,7 @@ extern int g_frame_mark_tick;
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
 /* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
    blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the
@@ -59,8 +58,6 @@ extern unsigned g_frame_mark_tick;
 #include "rescodes.h"
 #define res_get ((int (*)(int, int))res_get)
 #undef res_get
-extern void sys_fatal(char *msg);
-extern void sys_fatal(char *msg);
 extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
 /* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
    blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the
@@ -83,7 +80,6 @@ void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); exter
 void res_read_info(void) { int handle, k; volatile short path_len; handle = pf_file_open_read("INFO.DAT"); if (handle == -1) pf_host_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(g_res_path_flags, RES_FILE_COUNT, handle); memset(g_res_install_path, 0, RES_INSTALL_PATH_SIZE); for (k = 0; k < RES_FILE_COUNT; k++) g_res_path_flags[k] -= 0x30; pf_file_read((void *)&path_len, 2, handle); pf_file_read(g_res_install_path, path_len, handle); pf_file_close(handle); }
 /* @fragment CODE2:m3e340:33 */
 
-extern void sys_fatal(char *msg);
 void *memset(void *, int, unsigned);
 extern void pf_file_close(int);
 /* Reads INFO.DAT (written by the installer): 13 flag characters ('0' / '1': whether resource file n is on the
@@ -110,7 +106,6 @@ char *strcat(char *, const char *);
 /* @fragment CODE2:m3e340:34 */
 
 
-extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 /* @fragment CODE1:m184d0:31 CODE2:m3e340:35 */
@@ -298,7 +293,6 @@ int res_loaded_count(void)
 
 #undef g_res_groups
 
-extern void sys_fatal(char *msg);
 #include <string.h>
 /* @fragment CODE1:m184d0:40 CODE2:m3e340:44 */
 #pragma pack(1)
@@ -388,7 +382,6 @@ int res_group_count(int group) { return *(int *)(g_res_groups + group * RES_GROU
 #undef g_res_groups
 
 extern void res_read_entry(struct RES *r, int pos, int fh, int n);
-extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_groups ((struct GRP *)g_res_groups)
 /* @fragment CODE1:m184d0:50 CODE2:m3e340:54 */
@@ -407,7 +400,7 @@ struct group_load { int fh, loaded_count, count; struct entry_load *entries; };
 
 extern void res_read_entry(struct res_header *, int, int, int);
 
-extern void *res_sprite_load(struct res_header *, int), *res_font_load(struct res_header *, int), *snd_music_read_block(struct res_header *, int), *snd_sfx_read_block(struct res_header *, int), *res_load_sound_block(struct res_header *, int), *res_load_packed_blob(struct res_header *, int), *res_load_packed_blob_t7(struct res_header *, int);
+extern void *res_sprite_load(struct res_header *, int), *res_font_load(struct res_header *, int), *res_load_sound_block(struct res_header *, int), *res_load_packed_blob(struct res_header *, int), *res_load_packed_blob_t7(struct res_header *, int);
 void res_load(int index, int group)
 {
     char buf[80]; struct res_header header;
@@ -444,7 +437,7 @@ struct GRP { int fh, loaded_count, count; struct REC *entries; };
  extern void (*g_res_load_hook)(int, int); extern struct RES g_res_header;
 
  
-extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *g_res_load_packed_blob_alt(struct RES *, int);
+extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *g_res_load_packed_blob_alt(struct RES *, int);
 #pragma aux g_res_load_packed_blob_alt "res_load_packed_blob";
 /* Makes resource idx of group grp resident (no-op when it is): calls the load hook, reads the entry, builds the object
    by type (1 sprite set, 2 font, 3 music block, 4 sound-effect block, 5 sound block, 6 / 7 packed blob), records
@@ -529,7 +522,7 @@ void res_release(int index, int group)
 /* @fragment CODE2:m3e340:62 */
 struct S { int fh, loaded_count, count; struct E *entries; };
 
-extern void snd_music_free_block(int), snd_sfx_free_block(int), g_res_free_packed_blob_alt(int);
+extern void g_res_free_packed_blob_alt(int);
 #pragma aux g_res_free_packed_blob_alt "res_free_packed_blob";
 /* Releases resource a of group b: unless it is locked or not resident, frees what it holds according to its type
    (types 1, 6 and 7 only when the state is 1), clears the entry and counts it out of the group.

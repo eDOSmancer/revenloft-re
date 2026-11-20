@@ -4,10 +4,11 @@
    hud_clear_hand, hud_set_hand_cooldown and item_potion_heal (use.c), which keep the hand button drawing, the page
    copy, the sound and the messages.  Made in phase 3: no original, no row in the symbol database. */
 #include "records.h"
+#include "c2eng.h"
 #include "c2rules.h"
 #include "c2hud.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-extern void party_set_slot_identified(int, int, int); extern int clock_game_ticks(void);
+extern void party_set_slot_identified(int, int, int);
 
 /* Empties hand slot `hand` of member `who`: the inventory entry becomes -1 and its identified flag is cleared. */
 void member_hand_clear(int who, int hand)

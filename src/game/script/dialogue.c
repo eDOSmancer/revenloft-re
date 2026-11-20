@@ -9,6 +9,7 @@ int g_piece_count;
 unsigned char g_dialogue_script[4096];
 unsigned char g_dialogue_answer_text[1024];
 /* BSS end */
+#include "c2cine.h"
 #include "c2state.h"
 #include "codes.h"
 #include "c2eng.h"
@@ -147,7 +148,7 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
 
 /* dialogue_load_answers: expand the text of each used answer slot into g_dialogue_answer_text (one ANSWER_TEXT_SIZE
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
-extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];
+extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_load_answers(void)
 {
     int k; unsigned char *text;
@@ -267,7 +268,7 @@ void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample)
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)   /* STANDIN: cast view of the prototype (unsigned char *) that reproduces the original call code */
 extern int mouse_poll_buttons(void); extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_dialogue_script_word_m1 ((unsigned short *)((char *)&g_dialogue_script - 2)) /* STANDIN: view, g_dialogue_script - 2 (element -1 of the table: the code indexes from 1) */
-extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id;  extern unsigned char g_text_buf[], g_opt_sound;
+extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id; extern unsigned char g_opt_sound;
 void dialogue_say_line(void)
 {
     int next_pc, text, sample; unsigned short voice, reply;
@@ -740,8 +741,7 @@ extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, 
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
 
 extern void gfx_page_show(int);
-extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
-extern void cine_play(int);
+extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int);
 extern int quest_flag_test(int); extern unsigned clock_ticks(void);
 #define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 #define SCRIPT script_words
@@ -922,7 +922,7 @@ void dialogue_goto_script(int pc) { g_dialogue_pc = pc; while (!script_step()); 
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
 int rng_next(void); void *memset(void *, int, unsigned);
-extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
 #define party_records ((struct party_member *)&g->party)
@@ -959,7 +959,6 @@ void dialogue_speak_answer(int answer)
 #include "records.h"
 
 #define party_records ((struct party_member *)&g->party)
-extern unsigned char g_status_tint_0_2[];
 #define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)   /* STANDIN: view of the tint tables as an array of 256-byte colour remaps */
 void dialogue_draw_party_panel(void)
 {
@@ -1120,7 +1119,6 @@ void dialogue_play(void)
 }
 
 
-extern unsigned char g_status_tint_0_2[];
 
 #undef g_status_tint_0_2
 #undef party_records

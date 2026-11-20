@@ -108,7 +108,7 @@ static void dispatch(unsigned long ev, unsigned long btn, unsigned long cx, unsi
 static void dispatch(unsigned long ev, unsigned long btn, unsigned long cx, unsigned long dx, unsigned long si)
 {
     save_vga();
-    mouse_event_callback((int)ev, (int)btn, (int)cx, (int)dx, (int)((si & 0xffffUL) << 4));
+    mouse_event_callback((int)ev, (int)btn, (int)cx, (int)dx, (short *)((si & 0xffffUL) << 4));
     restore_vga();
 }
 

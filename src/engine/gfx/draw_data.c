@@ -23,8 +23,6 @@ unsigned char g_pad_00032409[3] = { 0x72, 0x63, 0x65 };   /* STANDIN: filler byt
 #include "c2gfx.h"
 #include "c2pf.h"
 #include "c2res.h"
-extern unsigned char g_gfx_rows[2];
-extern unsigned char g_gfx_split_row[2];
 extern unsigned char g_last_clip_row[2];
 #define g_gfx_rows (*(short *)g_gfx_rows)
 #define g_gfx_cols (*(short *)g_gfx_cols)

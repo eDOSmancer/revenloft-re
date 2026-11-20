@@ -46,8 +46,8 @@ int rng_next(void);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
+extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
 /* @fragment CODE2:m2c0c0:8 */
 
 #undef M000718e0_iO
@@ -134,7 +134,6 @@ int party_find_by_condition(int condition)
 #undef SETF
 #undef RND
 #include "chars.h"
-extern unsigned clock_game_ticks(void);
 #define g_member0_runtime (*(unsigned *)((char *)&g->party + 267)) /* STANDIN: view, g_party + 0x10b */
 #define g_member0_ready_time (*(unsigned *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
@@ -156,7 +155,6 @@ void party_expire_hand_timers(void)
     }
 }
 /* @modular CODE2 */
-extern unsigned clock_game_ticks(void);
 extern int clock_ticks(void);
 /* @fragment CODE2:m2c0c0:12 */
 

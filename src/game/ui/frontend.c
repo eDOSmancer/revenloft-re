@@ -3,6 +3,7 @@
 extern int g_saved_opt_sound;
 extern int g_saved_opt_music;
 /* @fragment CODE2:m28d90:2 */
+#include "c2cine.h"
 #include "c2eng.h"
 #include "c2front.h"
 #include "c2game.h"
@@ -45,8 +46,8 @@ int rng_next(void);
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
-extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
-extern int g_res_base_hud; extern char g_text_buf[];
+extern struct front_config *g_cfg; extern int g_draw_page;
+extern int g_res_base_hud;
 extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); 
 
 extern void gfx_blit(int, int, int, void *);
@@ -171,7 +172,6 @@ void front_draw_title_screen(void)
    moved to other palette indices) and remap the cursor shapes with it, so the cursor uses the title palette. */
 extern void gfx_sprite_remap(int, unsigned char *, void *);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
-extern unsigned char g_cursor_shapes[];
 void front_recolour_cursor(void)
 {
     int colour;
@@ -216,8 +216,8 @@ void cursor_reload_shapes(void)
    restarts the other program), 3 quits to DOS.  Returns once a game was loaded. */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 
-extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void);
-extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
+extern int mouse_poll_buttons(void), save_screen_load(void);
+extern unsigned char g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
 {
@@ -306,9 +306,9 @@ void front_title_menu(void)
 /* Play the 82-frame title animation: each frame is a full-screen image from resources 0x7e + n, shown for
    18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
-extern void sys_wait_ticks(unsigned, int), gfx_copy_page(int);
+extern void gfx_copy_page(int);
 extern unsigned clock_ticks(void); extern int eng_key_peek(void);
-extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
+extern int g_draw_page, g_res_base_hud;
 int front_play_title_animation(void)
 {
     int frame, skipped; unsigned frame_end; unsigned char *image;
@@ -347,10 +347,7 @@ int front_play_title_animation(void)
    config flag at +0x72 is set, play the opening cinematic, the music and the three title cards with timed
    waits (Esc skips the rest of the sequence), and the title logo animation; finally run the title menu. */
 void *memset(void *, int, unsigned);
-extern void sys_wait_ticks(unsigned, int);
-extern int cine_play(int);
 extern unsigned clock_ticks(void);
-extern unsigned char g_palette[];
 extern int g_res_base_hud;
 
 

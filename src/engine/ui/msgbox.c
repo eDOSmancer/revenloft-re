@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 #include "c1ail.h"
 #include "c1app.h"
 #include "c1chgen.h"
@@ -26,9 +25,8 @@ extern unsigned char g_pagestack[10];
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
-int sys_wait_ticks(int ticks, int flags);
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count;
@@ -77,7 +75,7 @@ extern unsigned char *g_cfg;
 /* Selects the UI font (resource `font_index` of group 0, locked while in use; the previous one is unlocked), the game
    title shown in the quit prompt and the colour of message boxes. */
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
-void ui_set_msgbox_style(int title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = title; g_msgbox_colour = colour; }
+void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = (int)title; g_msgbox_colour = colour; }
 /* @modular CODE2 */
 #include "farproc.h"
 #include "c2ail.h"
@@ -90,14 +88,8 @@ void ui_set_msgbox_style(int title, int font_index, unsigned char colour) { if (
 #include "c2text.h"
 #include "keys.h"
 #include "rescodes.h"
-extern void sys_fatal(char *msg);
-extern void sys_fatal(char *msg);
 extern int pf_key_pending(void); 
-int sys_wait_ticks(unsigned ticks, int flags);
-extern int sys_wait_ticks(unsigned t, int flags);
-extern void sys_fatal(char *msg);
 extern void pf_file_close(int);
-extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
@@ -118,7 +110,6 @@ extern int g_res_group_count; extern struct RF *g_res_groups;
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
-extern void sys_fatal(char *msg);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
@@ -128,7 +119,6 @@ extern void pf_file_seek_entry(int, int);
 #undef g_res_groups
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
-extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_groups ((struct GRP *)g_res_groups)
 #pragma pack(1)
@@ -169,11 +159,12 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #include <stdlib.h>
 #define res_open_files ((void (*)(int, int))res_open_files)
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
-extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+#define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern char *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 #define SW(o) (*(short *)(config + (o)))
-extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
@@ -199,7 +190,7 @@ void ui_set_msgbox_style(char *title, int font_index, char colour)
 }
 /* @modular CODE1 */
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
-extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
+ extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE1:m184d0:76 */
 
 /* Message box: saves the top strip of the screen (MSGBOX_ROWS rows), draws msg centred in a shaded band in the UI
@@ -255,21 +246,19 @@ int ui_msgbox(char *msg, int mode)
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
-extern int ui_msgbox(char *msg, int mode);
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void app_exit_hook(void); void exit(int);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
-extern int ui_msgbox(char *msg, int mode);
  extern void gfx_set_mode(int), app_exit_hook(void); void exit(int);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE2:m3e340:80 */
 
-extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 extern int text_get_row(void), text_get_col(void);
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
+extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
+#define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 /* Message box: saves the top strip of the screen (g_gfx_msgbox_rows rows), draws msg centred in a shaded band in the UI
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or
    T.  Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed box).  Without graphics

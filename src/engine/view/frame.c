@@ -38,8 +38,8 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 #include "chars.h"
 extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
+extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 #include "records.h"
 #include "chars.h"
@@ -66,7 +66,7 @@ void level_apply_view_cells(void);
 #define res_get ((void *(*)(int, int))res_get)
 
 
-  extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
+  extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
 /* Step and render (step 3.6 of docs/REFACTOR.md 6.4): draws one 3D frame and runs the world step at the point of the
    frame where the original ran it, between the scene (rays, walls, sky / ceiling, floor, decals) and the sprite pass.
    Before the step the game applies the cells the cast crossed to its map (bits 6 and 10, step 3.7): the original's

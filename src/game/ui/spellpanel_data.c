@@ -20,11 +20,11 @@ char g_spell_list[33];
 #include "chars.h"
 #include "world.h"
 #include "chars.h"
- extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
+  extern int g_res_base_hud, g_palette_set;
 extern int g_res_base_hud;
 #define g_spellpanel_busy_until ((int *)&g_spellpanel_busy_until) /* STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array */
 #define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095]; extern char g_spell_list[33];
+extern unsigned char g_spell_list_tail[6095]; extern char g_spell_list[33];
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 #define g_spell_list ((struct spell_line_view (*)[SPELLPANEL_LINES])g_spell_list)
 struct spell_line_view { char name[0x1e]; unsigned char level, slot, member, kind; };

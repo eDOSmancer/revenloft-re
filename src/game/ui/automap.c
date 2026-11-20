@@ -804,7 +804,7 @@ void automap_redraw_page(int with_title)
 
 
 
-extern void pagestack_push(unsigned char), gfx_copy_page(unsigned char);
+extern void gfx_copy_page(unsigned char);
 
 
 extern short g_mouse, g_mouse_col;
@@ -1225,7 +1225,7 @@ int automap_load_level(int level)
    the party for the live level, else -4/-4), show/hide notes, print to the printer (live level only), save to
    a file (live level only), and leave the automap.  A button is drawn pressed while its action runs. */
 #include "world.h"
-extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
+extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes;
 extern int g_res_base_hud;
 extern void gfx_page_show(int);
 
@@ -1389,8 +1389,8 @@ void automap_scroll(void)
    Also fills g_text_buf with the identity table 0..255. */
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern void gfx_page_show_back(void), gfx_page_show_with_item(int, short, unsigned char);
-extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
+extern void gfx_page_show_back(void);
+extern unsigned char g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
 void automap_screen(int unused)
 {
     int i;

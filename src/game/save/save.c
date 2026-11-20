@@ -44,7 +44,7 @@ extern char g_save_name_edit[80];
 #pragma pack()
 #undef PARTY_MEMBERS
 #pragma pack()
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 extern int g_party_x, g_party_y;
@@ -65,27 +65,23 @@ extern int g_party_x, g_party_y;
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern int eng_key_get(void);
-extern char g_text_buf[];
 #undef PARTY_MEMBERS
 #undef g_portrait_dirty
 #include "chars.h"
 extern void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern int g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern unsigned char g_palette[], g_cursor_shapes[];
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern unsigned char g_palette[], g_cursor_shapes[];
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
 #undef g_priest_spells_per_level
 extern void gfx_page_show(int);
-extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
+extern unsigned char g_spellbook_palette_bright; extern int g_draw_page;
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item) /* STANDIN: retypes gfx_page_show_with_item; exists only to reproduce the original code generation */
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
-extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; extern short g_held_item; extern int g_draw_page;
+extern unsigned char g_spellbook_palette_bright, g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 #undef gfx_page_show_with_item
 #undef gfx_set_palette
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
@@ -100,10 +96,10 @@ extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 extern int party_wears_ring(int, int); extern unsigned char g_spell_slots_l3;
 extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
-extern void ui_msgbox(char *, int); extern void res_file_write(void *, unsigned, int);
+ extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
+extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
 extern char *g_res_base_hud;
 #include "world.h"
@@ -118,7 +114,7 @@ extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *)
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
 extern void gfx_page_show(int), gfx_page_show_back(void);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
-extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
+extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
 #undef gfx_set_palette
 #undef gfx_draw_res
 #include "world.h"
@@ -522,7 +518,6 @@ int save_edit_slot_name(char *text, int slot)
    when the directory or the copy fails, a "no space" panel when SAVE.DAT cannot be written.
    NOTE (original behaviour): on the two failure returns g_save_dir_template[6] keeps its terminating 0 (the
    template is not restored to SAVEnn\SAVE.DAT). */
-extern void sys_fatal(char *);
 extern unsigned char g_level_save_inhibit; 
 
 void save_quick_save(void)
@@ -550,7 +545,7 @@ void save_quick_save(void)
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
 #include <string.h>
 extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
-extern void sys_fatal(char *); extern int save_read(void);
+extern int save_read(void);
 void save_quick_load(void)
 {
     g_save_dir_template[4] = '0';
@@ -581,7 +576,6 @@ void save_quick_load(void)
    directory into it.  Returns 0 on success (or when the name edit is cancelled), 1 on a write or directory
    error, 2 when the right mouse button is pressed.
    NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
-extern void sys_fatal(char *);
 
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char *g_dos_dir_error; extern char *g_res_base_hud;
 int save_screen_save(void)
@@ -637,7 +631,6 @@ int save_screen_save(void)
    Returns save_read's result on success, 1 when the work directory is missing, 2 when the right mouse button is
    pressed.
    NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
-extern void sys_fatal(char *);
 
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
 int save_screen_load(void)

@@ -198,7 +198,7 @@ void spellbook_init_paladin(int member, int paladin_level)
 }
 /* @modular CODE2 */
 #undef PRIEST_CELLS
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 #include "world.h"
@@ -218,7 +218,6 @@ int abs(int);
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-extern char g_text_buf[];
 /* @fragment CODE2:m13a78:5 */
 
 #undef PARTY_MEMBERS
@@ -261,12 +260,10 @@ int spell_caster_slot(int kind, int member)
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern int g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: view, the priest and mage spell counts (g_mage_spells_per_level follows) as one 2-D table [kind][level] */
-extern unsigned char g_palette[], g_cursor_shapes[];
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int kind, int selected, int picture_res, int palette_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     unsigned char black[3] = { 0, 0, 0 };
@@ -352,7 +349,6 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
    normal UI colours), makes the colour map the identity again and resets the text colour. */
 void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern unsigned char g_palette[], g_cursor_shapes[];
 void spellbook_leave_palette(void)
 {
     int k;
@@ -438,14 +434,14 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
 #undef g_priest_spells_per_level
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
 extern void gfx_page_show(int);
-extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
+extern unsigned char g_spellbook_palette_bright; extern int g_draw_page;
 void spellbook_palette_peek(int picture_res, int palette_res);
 #undef pal_load
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item) /* STANDIN: retypes gfx_page_show_with_item; exists only to reproduce the original code generation */
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
 #define pal_blend_toward ((void (*)(unsigned char *, int, int, int, int, unsigned char *))pal_blend_toward) /* STANDIN: retypes pal_blend_toward; exists only to reproduce the original code generation */
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
-extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; extern short g_held_item; extern int g_draw_page;
+extern unsigned char g_spellbook_palette_bright, g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 void spellbook_palette_dim(int palette_res);
 /* @fragment CODE2:m13a78:7 */
 

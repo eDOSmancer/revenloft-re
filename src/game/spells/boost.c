@@ -6,10 +6,11 @@
    phase 3: no original, no row in the symbol database. */
 #include "records.h"
 #include "codes.h"
+#include "c2eng.h"
 #include "c2rules.h"
 #include "c2hud.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-extern int party_class_level(int, int), clock_game_ticks(void), member_add_strength(int, int);
+extern int party_class_level(int, int), member_add_strength(int, int);
 #define EFFECT_STRENGTH  0x1000     /* effect bit 12 */
 #define EFFECT_DEXTERITY 0x2000     /* effect bit 13 */
 

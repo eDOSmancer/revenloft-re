@@ -31,11 +31,11 @@ extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_spee
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *eng_mouse_read_status(void);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *eng_mouse_read_status(void);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 #include "records.h"
 #define eng_mouse_read_status ((short *(*)(void))eng_mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
 extern short g_cursor[2];
@@ -47,42 +47,39 @@ extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_c
 #include "records.h"
 extern short g_cursor[2];
 #include "world.h"
-extern unsigned char g_cursor_item_image[];  
 extern unsigned char g_ui_screen; extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 #include "records.h"
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 #include "world.h"
 #include "records.h"
-extern void pagestack_push(int);
-extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
+ extern unsigned char g_mouse[2];
 extern void gfx_copy_page(int);
 extern short g_cursor[2];
 #include "world.h"
 #include "records.h"
-extern void pagestack_push(int);
-extern unsigned char g_cursor_item_image[], g_cursor_save_under[][CURSOR_SAVE_SIZE]; extern unsigned char g_mouse[2];
+ extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 #include "records.h"
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_cursor_save_under[][CURSOR_SAVE_SIZE];
+extern short g_cursor_busy;
 #include "records.h"
 #define gfx_copy_page ((void (*)(unsigned char))gfx_copy_page)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
 #define pagestack_push ((void (*)(unsigned char))pagestack_push)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][CURSOR_SAVE_SIZE];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][CURSOR_SAVE_SIZE];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
-extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
+extern short g_view_zone_active;
 /* @fragment CODE2:m29c80:10 */
 
 #undef gfx_copy_page
@@ -96,8 +93,6 @@ void mouse_begin_view_click(void) { g_view_zone_active = 1; }
    it sets the intent and the speed limit of the movement axes, scaled by the distance from the view edge, and
    remembers the zone (g_view_zone_active = 3 + index) so the pointer is kept inside it.  The intent requested by the
    keyboard handler is applied (input_drain, step 3.2b) right before the click writes it. */
-struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };
-extern struct click_zone g_move_panel_zones[7], g_view_click_zones[8];
 
 
 extern void input_drain(void);

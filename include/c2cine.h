@@ -35,4 +35,10 @@ extern int g_cine_scene;
 extern int g_cine_seq_next;
 extern unsigned char g_cine_timed;
 extern int g_cine_timed_delay;
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern int cine_play(int);
+/* Picture sequence state: running flag and number of frames left in it.  As two members of one structure (not two
+   plain globals) they are not register candidates, which the original code generation of cine_step_sequence needs. */
+struct cine_sequence { int active, frames_left; };
+extern struct cine_sequence g_cine_seq;
 #endif

@@ -28,7 +28,7 @@
 #pragma pack(1)
 struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
- extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
+ extern char *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 #undef PARTY_BASE
 #pragma pack()
 #include "dice.h"
@@ -106,7 +106,6 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
 #undef PARTY_BASE
 #define MISSILES_VIEW ((struct missile_record *)g_missiles)
 void *memmove(void *, const void *, unsigned);
-extern void sys_fatal(const char *);
 extern char *g_missile_unload_error; extern int g_missile_count;
 struct missile_record { char bytes[OBJECT_RECORD_SIZE]; };
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */

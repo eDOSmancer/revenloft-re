@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern unsigned char g_pagestack[10];
 extern int g_frame_mark_tick;
 /* @fragment CODE1:m184d0:4 */
 #include "c1ail.h"
@@ -96,15 +95,13 @@ int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
 int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
 /* @modular CODE1 */
 #include "records.h"
-extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 /* @fragment CODE1:m184d0:19 */
 
 /* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */
 extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
 void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
 /* @modular CODE2 */
-extern void sys_fatal(char *msg);
-extern void sys_fatal(char *msg);
 /* @fragment CODE2:m3e340:21 */
 
 extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
@@ -168,7 +165,6 @@ extern int g_res_group_count;
 /* @fragment CODE2:m3e340:23 */
 
 #undef clock_ticks
-extern int sys_wait_ticks(unsigned t, int flags);
 void sound(unsigned); void nosound(void); 
 /* @fragment CODE1:m184d0:22 CODE2:m3e340:24 */
 /* Sounds the PC speaker at 0x416 Hz for 6 ticks. */
@@ -242,17 +238,14 @@ int atoi(const char *);
 
 extern int _argc; extern char **_argv;
 extern unsigned char *g_cfg;
-extern void snd_sfx_init(void *, int, int, int, int), snd_music_init(void *, int, int, int, int);
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     g_dos_error_code = errcode;
     return 0;
 }
 /* @modular CODE2 */
-extern void sys_fatal(char *msg);
 void *memset(void *, int, unsigned);
 extern void pf_file_close(int);
-extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
@@ -274,7 +267,6 @@ void res_close_files(void);
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
-extern void sys_fatal(char *msg);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
@@ -284,7 +276,6 @@ extern void pf_file_seek_entry(int, int);
 #undef g_res_groups
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
-extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_groups ((struct GRP *)g_res_groups)
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
@@ -327,9 +318,9 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #include <conio.h>
 #include <string.h>
 #include <stdlib.h>
-#define res_open_files ((void (*)(int, int))res_open_files)
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
-extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+#define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern char *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
@@ -350,9 +341,8 @@ int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned
    res_name is not 0.
    Configuration words used: +0 .. +6 music io / irq / dma / drq, +8 music device code, +0x0a .. +0x10 sound-effect
    io / irq / dma / drq, +0x14 sound-effect driver present, +0x16 music driver file name, +0x24 sound-effect driver
-   file name; bytes +0x64 / +0x66 are set after sound.cfg was read.
-   STANDIN: res_name is declared int (it is a file name pointer) and passed as is. */
-void sys_init(int res_name, int res_count)
+   file name; bytes +0x64 / +0x66 are set after sound.cfg was read. */
+void sys_init(char *res_name, int res_count)
 {
     int fd;
     short *words;
@@ -378,7 +368,7 @@ void sys_init(int res_name, int res_count)
     g_mouse_state = mouse_reset();
     words = (short *)g_cfg;
     if (words[4] != CONFIG_NO_DEVICE) {
-        if (words[10]) snd_sfx_init(words + 0x12, words[5], words[6], words[7], words[8]);
+        if (words[10]) snd_sfx_init((char *)(words + 0x12), words[5], words[6], words[7], words[8]);
         snd_music_init((char *)words + 0x16, words[0], words[1], words[2], words[3]);
     }
     mouse_set_range_x(0, MOUSE_X_MAX);
@@ -387,7 +377,7 @@ void sys_init(int res_name, int res_count)
 }
 /* @fragment CODE2:m3e340:74 */
 
-extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 
@@ -396,7 +386,7 @@ extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int
    command line, else an empty 0x100-byte block; the sound configuration is read from sound.cfg when the launcher
    gave none), resets the mouse (range 0 .. 0x27e by 0 .. 0xc7), initialises the music and sound-effect drivers unless
    the device code at +8 is 0x71 (none), and opens the resource files res_name0.. (res_count of them) when res_name is not 0. */
-void sys_init(int res_name, int res_count)
+void sys_init(char *res_name, int res_count)
 {
     char *config; int handle;
     g_gfx_unknown_182 = 0x182;
@@ -438,7 +428,6 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (((int)g_res_groups)) res_close_files(); irq_restore(); }
 /* @modular CODE2 */
-#undef res_open_files
 #undef pf_file_read
 #undef SW
 #pragma pack(1)
@@ -476,7 +465,6 @@ void sys_exit(int code)
 }
 /* @fragment CODE2:m3e340:77 */
 
-extern int ui_msgbox(char *msg, int mode);
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
 
@@ -508,11 +496,10 @@ void sys_shutdown(int quit)
    (a key 'T' after the box also prints it in text mode), else restores text mode, shuts the devices down, prints msg in
    DOS text; then exits with code 1.
    STANDIN: the goto skips the text-mode print, as in the original. */
-extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
+ extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 void sys_fatal(char *msg) { int key; if (g_ui_font_index != -1 && !(g_sys_flags & SYS_QUIT_DISABLED)) { key = ui_msgbox(msg, 0); sys_shutdown(0); if (key != 0x54) goto out; } else sys_shutdown(0); pf_dos_print(msg); out: sys_exit(1); }
 /* @fragment CODE2:m3e340:79 */
 
-extern int ui_msgbox(char *msg, int mode);
  extern void gfx_set_mode(int), app_exit_hook(void); void exit(int);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* Fatal error: shows msg in the game's own message box when the UI font is available and the quit key is enabled, else
@@ -534,17 +521,15 @@ void sys_fatal(char *msg)
     exit(1);
 }
 /* @modular CODE2 */
-extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 extern int text_get_row(void), text_get_col(void);
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
-int ui_msgbox(char *msg, int mode);
+extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
+#define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 /* @fragment CODE2:m3e340:81 */
 
 #undef gfx_set_draw_page
 /* @modular CODE1 */
 extern void pf_dos_print(char *);
-int ui_msgbox(char *msg, int mode);
 /* @fragment CODE1:m184d0:77 CODE2:m3e340:82 */
 
 /* Disables the quit key (bit 7 of g_sys_flags). */
@@ -570,7 +555,7 @@ int sys_quit_enabled(void) { return (g_sys_flags & SYS_QUIT_DISABLED) == 0; }
    right before each test of g_sys_flags and before it is cleared after the prompt. */
 #include <string.h>
 
-extern void sys_idle(void), sys_shutdown(int); extern int ui_msgbox(char *, int);
+extern void sys_idle(void), sys_shutdown(int);
 extern void input_drain(void);
 extern void (*g_sys_esc_hook)(int code);   /* step 3.12: the application's Esc action (src/game/chargen/esc_hook.c) */
 void sys_poll_quit(void)
@@ -601,7 +586,6 @@ void sys_poll_quit(void)
 void sys_request_quit(void) { g_sys_flags |= SYS_FLAG_QUIT; sys_poll_quit(); }
 /* @fragment CODE2:m3e340:85 */
 
-extern int ui_msgbox(char *msg, int mode);
 extern void app_exit_hook(void); void exit(int);
 
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;

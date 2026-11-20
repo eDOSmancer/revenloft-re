@@ -85,4 +85,8 @@ extern void gfx_get_block(void*,int,int,int,int);
 extern void gfx_put_block(void*,int,int,int,int);
 extern void gfx_set_palette(unsigned char*);
 extern void*gfx_grab_sprite(int,int,int,int,int);
+/* 4.T2b: one declaration each (the type of the definition: unaligned 2-byte objects, read as shorts through views) */
+extern unsigned char g_gfx_rows[2];
+extern unsigned char g_gfx_split_row[2];
+extern unsigned char g_gfx_unknown_182[2];
 #endif

@@ -100,13 +100,13 @@ struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned s
 #include "world.h"
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
-extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
+extern unsigned char g_ui_screen, g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
 extern char *g_res_base_hud;
 #include <string.h>
 #include "world.h"
 #define g_text_buf ((char *)g_text_buf)
 extern unsigned short g_view_draw_list;
-extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_list;
 #undef g_text_buf
 #include "world.h"
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;

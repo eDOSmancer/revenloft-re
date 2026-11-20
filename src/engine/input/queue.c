@@ -54,8 +54,9 @@ void input_drain(void)
     if (f & Q_SPACE) g_kbd_space_flag = 1;
 }
 /* @modular CODE2 */
+#include "c2eng.h"
 extern volatile unsigned char g_kbd_space_flag;
-extern short g_move_intent_a, g_move_intent_b, g_pause_requested;
+extern short g_move_intent_a, g_move_intent_b;
 static volatile unsigned char q_move;           /* the pending movement intent: 0 none, else 1 + kind * 2 + (sense > 0) */
 
 /* P (CODE.2's hot key): request the pause screen. */

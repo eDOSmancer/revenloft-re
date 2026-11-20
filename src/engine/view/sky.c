@@ -2,8 +2,6 @@
 #include "c2state.h"
 #include "c2pf.h"
 #include "farproc.h"
-extern struct SKY **g_sky_sets;
-extern short g_sky_tile_base[10];
 /* @fragment CODE2:m414b0:2 */
 #include "c2clock.h"
 #include "c2gfx.h"
@@ -17,8 +15,7 @@ extern short g_sky_tile_base[10];
    Entry points: view_draw_sky, shade_set_ambient, shade_set_boost, sky_hourly_update. */
 #include "codes.h"
 #include "world.h"
-struct SKY { short id, ang, w, y; };
-extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;
+  extern int g_party_facing; extern unsigned char g_shade_level;
 
 extern void rng_seed(unsigned); extern unsigned rng_next(void);
 /* Draws the outdoor sky for sky set sky_set into the top band of the 3D window (rows 4 .. 0x83): first the cloud band, 32
@@ -114,7 +111,7 @@ void shade_build_indoor(int light_level)
     g_view_far_shade = 0x808;
 }
 
-extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short g_light_level_scale[];
+extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level;
 extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
 /* Builds the distance shading table for light level light_level (0..10, higher is darker) and extra darkness dark (0..8, e.g.
    from a light spell's boost or the party's light): for each distance step the dithered pair of shade indices, with the
@@ -243,7 +240,6 @@ void shade_set_boost(int boost)
 
 extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 
-extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
 extern int light_party_boost(void); extern void rng_seed(unsigned), shade_build_table(int, int);
 /* Hourly update of the sky: wraps the hour in the high word of the game time (0xffff becomes 23, then mod 24) and,
    when the hour changed and the level has a sky, sets the first sky object: by day (light level below 10) the sun

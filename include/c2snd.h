@@ -78,4 +78,14 @@ extern int g_snd_timbre_cache_seg;
 extern unsigned short g_snd_timbre_cache_sel;
 extern int g_snd_timbre_cache_size;
 extern unsigned char g_snd_timbres_loaded;
+/* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+extern int g_snd_song_handle[8];
+extern void*g_snd_state_buf[8];
+extern int g_snd_state_buf_seg[8];
+extern unsigned short g_snd_state_buf_sel[8];
+extern void*snd_music_read_block(void*,int);
+extern void*snd_sfx_read_block(void*,int);
+extern void snd_music_free_block(void*);
+extern void snd_sfx_free_block(void*);
+extern int snd_sfx_is_playing(void);
 #endif

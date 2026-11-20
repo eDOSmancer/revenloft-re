@@ -16,6 +16,7 @@
 #include "c2spbook.h"
 #include "c2spell.h"
 #include "c2story.h"
+#include "c2view.h"
 #include "c2world.h"
 #include "codes.h"
 
@@ -240,7 +241,7 @@ void gfx_wipe_random_rows(void)
 extern int g_res_base_hud;
 extern void gfx_page_show_back(void);
 
-extern void cursor_show(void), sys_wait_ticks(unsigned, int), game_exit(int); extern int mouse_poll_buttons(void);
+extern void cursor_show(void), game_exit(int); extern int mouse_poll_buttons(void);
 /* The party has fallen: renders the last view, then plays the nine-step death animation (pictures g_res_base_hud + 0x5d + frame,
    frames 0 1 0 1 0 2 3 4 5, 18 ticks per step, music 0x11 at the start); at step 6 the next frame is shown at once with a
    sound and the random-strip wipe. Waits for a mouse click and leaves the game with exit code 0xc. */
@@ -292,7 +293,7 @@ void party_check_all_down(void)
 
 #define PARTY_BYTES ((char *)&g->party)
 
-extern int clock_game_ticks(void), party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
+extern int party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
 extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp; extern char g_irmgarde[];
@@ -360,7 +361,6 @@ int combat_saving_throw_spell(int member, int modifier)
 int rng_next(void);
 int sprintf(char *, const char *, ...);
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
-extern char g_text_buf[];
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
 #define LEVEL_OF(member, class_slot) (*(short *)(PARTY_BYTES + 0x20 + (class_slot) * 2 + (member) * MEMBER_SIZE))
@@ -534,7 +534,7 @@ struct draw_list_entry { unsigned short x, z, a, id, hidden, key; char pad[10]; 
 extern char g_view_draw_list[];
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 #define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
-extern int g_draw_page; extern unsigned short g_view_draw_count[]; extern char g_view_draw_list[];   
+extern int g_draw_page; extern char g_view_draw_list[];
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
    draw list: entries are tried from the highest draw order down; a live monster (flags without 2) that is visible, flagged 0x10 and
@@ -596,7 +596,7 @@ void advance_gain_level_hp(int member, int class_slot, int new_level);
 #define THAC0_BASE ((unsigned char *)&g_member0_thac0)
 int sprintf(char *, const char *, ...);
 extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-extern char g_text_buf[], *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
+extern char *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
 
 #define BYTES_U16(a, o) (*(unsigned short *)((a) + (o)))
 #define BYTES_S16(a, o) (*(short *)((a) + (o)))
@@ -876,12 +876,11 @@ struct item_view { unsigned char pad_00[0x31]; signed char sub; unsigned char pa
 #pragma pack()
 /* the monster instance record as this function reads it */
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
-  extern char *g_monster_types, g_text_buf[];
+  extern char *g_monster_types;
 extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
 extern int g_snd_base_world;
-extern int clock_game_ticks(void);
 extern void snd_sfx_queue(int, int, int, int);
 /* Party member `member` attacks with the weapon `weapon` (item number, -1 bare-handed) held in hand `hand`; `target` is the monster
    index, or -1 to pick one (combat_pick_target). The attack breaks Invisibility; in a level without sky (a dungeon) members of

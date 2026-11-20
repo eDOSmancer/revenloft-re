@@ -59,7 +59,7 @@ void spell_item_expire(int member, int effect)
 #pragma pack(1)
 struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
- extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
+ extern char *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count;
 extern void member_add_strength(int, int);
 /* Timed effect bit `effect` (EFFECT_* bit number) of party member `member` ends: toggles the bit off, posts "<name>'s <effect>
@@ -129,7 +129,7 @@ void spell_effect_expire(int member, unsigned effect)
 #pragma pack()
 #include "dice.h"
 #define PARTY_BASE ((char *)&g->party)
-extern int clock_game_ticks(void), member_base_strength(int); extern void member_add_strength(int, int);
+extern int member_base_strength(int); extern void member_add_strength(int, int);
 #define g_member0_item_effects (*(int *)((char *)&g->party + 450)) /* STANDIN: view, g_party + 0x1c2 */
  extern int g_member0_item_timer0, g_member0_timer_1ee, g_member0_effect_timer0; 
 #define CH(sym, k) (*(int *)((char *)&sym + (k) * MEMBER_SIZE))
@@ -243,7 +243,7 @@ int spell_pick_direction(int mode)
 extern int view_sprite_screen_box(void *, int);
 extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
-extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_list;
 #define BTN(page, off) ((char *)&g_view_draw_list + (page) * DRAW_LIST_PAGE_BYTES + (off))
 /* Finds the hostile monster drawn under the point (x, y) of the view: walks the previous frame's draw list from the last drawn entry
    backwards and returns the monster index of the first visible hostile whose screen box contains the point, or -1. */
@@ -266,7 +266,7 @@ int spell_monster_at_point(int x, int y)
 extern void gfx_page_show_back(void);
 
 #define g_draw_list0_kind (*(short *)((char *)&g_view_draw_list + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list */
-extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct mouse_pos_view { short x, y, buttons; };
+extern int g_draw_page; struct mouse_pos_view { short x, y, buttons; };
 
 /* Lets the player pick a visible monster with the mouse (the UI half of the monster picker; the rules are
    spell_view_has_monster and spell_monster_at_click, step 3.11). Gives up with -1 at once when the previous frame's draw
@@ -420,7 +420,6 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
 #undef PARTY_BASE
 #pragma pack(1)
 #pragma pack()
-extern void sys_wait_ticks(unsigned, int);
 extern int g_res_base_hud, g_draw_page;
 /* Plays the spell effect animation `anim_index` (g_spell_fx_anims: image, position, frame sequence) over the portrait of party member
    `who`, or over every member still alive when `all_members` is set; one frame per three ticks. Animation 5 is drawn twice, the second copy
@@ -473,7 +472,6 @@ int sprintf(char *, const char *, ...);
 struct party_heal_view { char name[0x10]; unsigned short status; char pad_12[2]; unsigned char race; char pad_15[7]; short hp, hp_max, level[3]; char pad_26[0x10]; unsigned char con_rolled, con_cur; char pad_38[0xfa]; unsigned int effects; char rest[MEMBER_SIZE - 0x136]; };
 #pragma pack()
 
-extern char g_text_buf[];
 
 #define FL1(p) (((unsigned char *)&PARTY_BASE[p].status)[1])
 #pragma aux dice_roll modify [ebx ecx edx];
@@ -582,7 +580,6 @@ int spell_apply_cure(int spell, int target, int caster)
 #include "dice.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int clock_game_ticks(void);
 
 
 
@@ -683,7 +680,7 @@ void ui_restore_side_panels(void)
     hud_draw_party_panels(1);
 }
 
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 #define g_member0_timer21 (*(int *)((char *)&g->party + 394)) /* STANDIN: view, g_party + 0x18a */
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #include "c2rules.h"
@@ -749,7 +746,7 @@ void spell_invisibility(int caster)
 
 #undef snd_sfx_queue
 #define member_add_strength ((int (*)(int, int))member_add_strength)
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 #define g_member0_effects_byte1 (*(int *)((char *)&g->party + 307)) /* STANDIN: view, g_party + 0x133 */
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
@@ -793,7 +790,7 @@ int spell_strength_boost(int member)
 #undef member_add_strength
 #undef CH
 #undef CH8
-extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int);
 extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH8(sym, member) (*((unsigned char *)&sym + (member) * MEMBER_SIZE))
@@ -1249,7 +1246,6 @@ extern unsigned char g_world_active, g_portrait_dirty_2, g_portrait_dirty_3, g_s
 #define g_monster_types ((char *)g_monster_types)
 #define missile_launch ((void (*)(int, int, int, int, int))missile_launch)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int clock_game_ticks(void);
 #undef MONSTERS_VIEW
 #undef PARTY_BASE
 #undef g_monster_types

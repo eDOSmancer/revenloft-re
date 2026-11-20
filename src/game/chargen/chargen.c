@@ -10,7 +10,6 @@ extern int g_item_type_count;
 extern int g_hp_max;
 extern int g_hp_min;
 extern struct party_member g_chargen_party[4];
-extern unsigned char g_palette[768];
 extern unsigned char g_card_edge_colour[256];
 extern unsigned char g_text_colour_map_hi[248];
 #include "codes.h"
@@ -1829,8 +1828,7 @@ void chargen_draw_title_sign(int pos, int vel)
 
 extern void gfx_sprite_mirror(int, void *), gfx_draw_res(int, int, int, int, int);
 
- extern unsigned char g_palette[]; extern void *g_title_sprite; extern int g_sfx_base;
-extern void sys_wait_ticks(int, int);
+  extern void *g_title_sprite; extern int g_sfx_base;
 extern void snd_sfx_play(int), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
 /* The title animation: the pictures and the title sprite are drawn on both pages; then two passes of 35 frames each, two
    timer ticks per frame, with the swinging sign (chargen_bounce_step): 10 frames of the logo (five sprites of
@@ -1905,7 +1903,7 @@ void chargen_title_animation(void)
 /* Runs character creation: the title animation, then the screens one after the other (g_step_table[g_chargen_step]) until
    g_chargen_slot is -1 (the member selection screen was left).  Returns CHARGEN_EXIT_PLAY when both members were
    made, else 0.  After the last screen (CHARGEN_STEP_DONE) the step starts again at the member selection. */
-extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_chargen_made_1;
+extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern int g_chargen_slot; extern unsigned char g_chargen_made_1;
 int chargen_main_loop(void)
 {
     g_chargen_step = 0;
@@ -1928,7 +1926,7 @@ reset:
 
 #undef g_chargen_made
 #define g_fade_tables ((unsigned char (*)[0x100])g_fade_tables)
-extern void colormatch_build(unsigned char *); extern unsigned char g_palette[];
+extern void colormatch_build(unsigned char *);
 /* Builds g_fade_tables, five 256-byte remap tables for the card fades: after the colour matching tables (colormatch_build)
    are made, table `level` maps every palette colour to the palette colour nearest to it lightened by level/4 of the way
    to white (level 0 is the identity). */
@@ -1963,7 +1961,7 @@ void chargen_init_text_map(void)
 }
 
 #undef g_text_colour_map
-extern void gfx_set_colour_map(unsigned char *); extern unsigned char g_palette[];
+extern void gfx_set_colour_map(unsigned char *); 
 /* Builds g_grey_tables, five 256-byte remap tables, and installs them as the colour map of the scaled blits.  Table 0 maps
    every palette colour to the grey of the ramp (the first GREY_RAMP_COUNT palette entries) that matches its luminance
    (30% red + 59% green + 11% blue); table k (1..4) lightens that grey by k/4 of the way to white. */
@@ -2040,7 +2038,7 @@ void chargen_load_item_types(void)
 #undef res_file_read
 #define HAND_COOLDOWN_BYTES ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
-void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);  extern unsigned char g_palette[]; 
+void *memset(void *, int, unsigned); extern void gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
 /* Initialises the program: system and resources ("RES"), message box style, item types and INIT / T files, graphics mode 3,
    the palette from COLORS (shown black first), the colour tables, the cursor and the page state; the four character
    records are filled with -1 and marked gone (MEMBER_GONE) and their run-time words cleared. */

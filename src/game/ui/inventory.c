@@ -218,7 +218,6 @@ int party_wears_ring(int member, int item)
    magic item (non-zero enchantment or non-zero magic field) is drawn through the magic tint palette. */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
-extern unsigned char g_status_tint_5[];
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
     if (g_detect_magic_count) {
@@ -395,7 +394,7 @@ void inventory_draw_title_bar(char *text)
 #pragma pack(1)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
-  extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern char *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
@@ -538,7 +537,7 @@ void inventory_draw_ac_badge(int member)
 #define party_bytes ((char *)&g->party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
 
-extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
+extern int g_panel_y, g_res_base_portraits;
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 #define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 #define MEMBER_U16(m, o) (*(unsigned short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -581,7 +580,7 @@ void inventory_draw_portrait_box(int member)
 #undef MEMBER_U16
 #undef MEMBER_I32
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 /* inventory_show_item_cursor: Make an item the mouse cursor image (on the current draw page, then flip the page).
    Picking up a mage scroll (items 0xa7 .. 0xc9) raises story event 0x3a. */
 void inventory_show_item_cursor(unsigned item, unsigned identified)
@@ -604,7 +603,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #include <stdio.h>
 #include <string.h>
 #define party_bytes ((unsigned char *)&g->party)
-extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
+ extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
 extern char *str_long_to_dec(int); 
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -956,12 +955,11 @@ void inventory_redraw_member(int member)
     if (member == g_panel_selected) gfx_draw_frame(0, member * 80, 0x190, 0x50, 0x1a);
 }
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern void gfx_page_show_with_item(int, short, unsigned char);
 extern void *eng_mem_alloc(int);
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)
@@ -1052,7 +1050,6 @@ int container_put_item(int member, int slot, int item, int identified)
 #define party_records ((struct party_member *)&g->party)
 
 extern unsigned clock_ticks(void);
-extern char g_text_buf[];
 
 /* member_scribe_scroll: A mage member reads a spell scroll (items 0xa7 .. 0xc9, one per mage spell of levels 1 - 6)
    onto the spell book. The level and the index in the level come from the scroll number. The scroll is refused
@@ -1098,7 +1095,7 @@ int member_scribe_scroll(int member, int scroll)
 
 #undef party_records
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
+ extern int g_draw_page;
 
 #include "world.h"
 #include "records.h"
@@ -1164,7 +1161,6 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
 }
 
 #undef party_records
-extern void gfx_page_show_with_item(int, short, unsigned char);
 
 #include "records.h"
 
@@ -1505,7 +1501,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
-extern char g_text_buf[]; extern int g_res_base_hud;
+ extern int g_res_base_hud;
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
  extern struct cursor_state g_cursor;
@@ -1552,7 +1548,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
-extern char g_text_buf[];
 /* inventory_show_load: Show the load screen of a member (clicked on the encumbrance icon): "Max:" the heaviest load
    it can carry (party_max_carry), "Current:" the weight it carries and the name of the encumbrance band (strings
    0x268 + band), in an overlay on the panel until the next click; then the panel is redrawn. */
@@ -1593,7 +1588,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
-extern char g_text_buf[]; extern int g_res_base_hud;
+ extern int g_res_base_hud;
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
  extern struct cursor_state g_cursor;

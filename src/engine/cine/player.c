@@ -38,10 +38,6 @@ extern struct cine_story_ops g_cine_story_ops;
 #undef FIXTURE_TYPE
 #undef FIXTURE_COL
 #undef FIXTURE_ROW
-/* Picture sequence state: running flag and number of frames left in it.  As two members of one structure (not two
-   plain globals) they are not register candidates, which the original code generation of cine_step_sequence needs. */
-struct cine_sequence { int active, frames_left; };
-extern struct cine_sequence g_cine_seq;
 
 /* Size of the chunk buffer g_cine_buf: one 320 x 400 picture of one byte per pixel. */
 #define CINE_BUF_SIZE       0x1f400
@@ -55,7 +51,6 @@ extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 int cine_stream_pos(void) { return pf_file_seek(0, 1, g_cine_handle) - CINE_BUF_SIZE + g_cine_pos; }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -63,7 +58,6 @@ extern int g_cine_handle, g_cine_pos;
 
 unsigned char cine_read_u8(void) { int i = g_cine_pos++; return g_cine_buf[i]; }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -71,7 +65,6 @@ extern int g_cine_handle, g_cine_pos;
 
 unsigned short cine_read_u16(void) { unsigned short *ptr = (unsigned short *)(g_cine_buf + g_cine_pos); g_cine_pos += 2; return *ptr; }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -79,7 +72,6 @@ extern int g_cine_handle, g_cine_pos;
 
 int cine_read_u32(void) { int *ptr = (int *)(g_cine_buf + g_cine_pos); g_cine_pos += 4; return *ptr; }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -89,14 +81,13 @@ extern int g_cine_handle, g_cine_pos;
    The compiler expands cine_read_bytes into cine_read_palette, and cine_read_palette into cine_run_command (case 0),
    but only one level deep: the nested call stays a call. */
 void *memmove(void *, const void *, unsigned);
-extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
+extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
 void cine_read_bytes(void *dst, int count) { memmove(dst, g_cine_buf + g_cine_pos, count); g_cine_pos += count; }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
-extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
+extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
 
 void cine_read_palette(void)
 {
@@ -104,7 +95,6 @@ void cine_read_palette(void)
     g_cine_palette_dirty = 1;
 }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -112,7 +102,7 @@ extern int g_cine_handle, g_cine_pos;
    chunk buffer and put each row to the current draw page.  A control byte below 0x80 is followed by that many plus one
    literal bytes, a byte above 0x80 by one byte repeated 0x101 minus the control byte times; 0x80 itself is skipped. */
 void *memmove(void *, const void *, unsigned); extern void gfx_put_linear_row(unsigned char *, int, int, int, int);
-extern unsigned char *g_cine_buf, g_text_buf[]; extern int g_cine_pos, g_draw_page;
+extern unsigned char *g_cine_buf; extern int g_cine_pos, g_draw_page;
 void cine_decode_rle_frame(void)
 {
     int row, filled, count; unsigned char ctrl, *dst, value;
@@ -141,7 +131,6 @@ void cine_decode_rle_frame(void)
     }
 }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -169,7 +158,6 @@ void cine_draw_delta_picture(int page)
     }
 }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -203,7 +191,6 @@ void cine_step_sequence(void)
     }
 }
 
-extern struct cine_sequence g_cine_seq;
 extern int g_cine_handle, g_cine_pos;
 
 
@@ -215,7 +202,6 @@ void *memset(void *, int, unsigned);
 
 
 extern void snd_sfx_queue(int, int, int, int);
-extern unsigned char g_palette_backup[], g_text_buf[];
 void cine_run_command(void)
 {
     int data_len; unsigned short cmd; short word1, param, word0; short *words;
@@ -281,8 +267,8 @@ void cine_run_command(void)
    Returns 1 if the player aborted with Esc, else 0.
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
 extern void clock_ticks(void);
-extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
-extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
+extern void pf_video_copy_page(int);
+extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 int cine_play_frames(void)
 {
     unsigned short frame_count, cmd_count, frame, cmd_index; int aborted;
@@ -327,8 +313,7 @@ int cine_play_frames(void)
    file is missing: reload the standard palette and abort the program with "<path>...Cannot Find". */
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
-extern char *g_cannot_find; extern unsigned char g_palette[];
-extern void sys_fatal(char *);
+extern char *g_cannot_find;
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;
@@ -357,7 +342,6 @@ int cine_open_file(int scene)
    allocates the chunk buffer.  The scene actually played is stored back in *scene_io. */
 extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void);
 #define g_member0_flags ((char *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 (status word of member 0) */
-extern struct cine_sequence g_cine_seq;
 void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, int *out_volume)
 {
     int volume, group, song, tempo, mode, n, k, fd;
@@ -425,7 +409,6 @@ extern short g_party_x;
 extern short g_party_y;
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 extern short g_party_x, g_party_y;
-extern unsigned char g_palette[];
 void cine_end(int scene, int group, int song, int tempo, int volume)
 {
     mem_free(g_cine_buf);

@@ -224,7 +224,6 @@ int pal_open_file(char *file_name) { int fd = pf_file_open_read(file_name); if (
 /* @fragment CODE2:m42150:9 */
 
 /* Opens the palette file name for reading and returns the handle; a failure is a fatal error. */
-extern void sys_fatal(const char *);
 
 int pal_open_file(const char *name)
 {

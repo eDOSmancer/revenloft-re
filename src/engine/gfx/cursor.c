@@ -50,14 +50,14 @@ void cursor_flip_page(int page) { sys_poll_quit(); if (g_cursor.on) { g_cursor_b
 /* Like cursor_flip_page, but also copies the whole page `page` to the other page (page ^ 1) afterwards
    so that both hold the same picture, with the cursor save-under buffer copied along. */
 #define g_cursor_save_under (g_cursor_save.buf)
-void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pagestack_push(int), pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
 void cursor_flip_page_copy(int page) { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); pagestack_push(page); pf_video_copy_page(page ^ 1); g_cursor_save.pg = page ^ 1; memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE); cursor_hide(); pagestack_pop(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
 
 #undef gfx_set_show_page
 /* STANDIN: calls gfx_set_show_page through an unsigned char parameter type, as the original code does */
 #define gfx_set_show_page ((void (*)(unsigned char))gfx_set_show_page)
 /* Like cursor_flip_page_copy, but copies only the rectangle (x, y, w, h) of page `page` to the other page. */
-void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pagestack_push(int), pf_video_copy_rect(int, int, int, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+void *memmove(void *, const void *, unsigned); extern void sys_poll_quit(void), pf_video_copy_rect(int, int, int, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
 void cursor_flip_page_copy_rect(int page, int x, int y, int w, int h) { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); pagestack_push(page); pf_video_copy_rect(page ^ 1, x, y, x, y, w, h); g_cursor_save.pg = page ^ 1; memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE); cursor_hide(); pagestack_pop(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
 
 #undef gfx_set_show_page
@@ -70,7 +70,7 @@ void cursor_copy_rect(int page, int x, int y, int w, int h) { int old_page; if (
 
 /* Before a transition: copies the shown page to the other page and carries the cursor save-under buffer
    along, so both pages hold the same picture; the draw depth goes up by one. Does nothing without a mouse. */
-void *memmove(void *, const void *, unsigned); extern void pagestack_push(int), pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+void *memmove(void *, const void *, unsigned); extern void pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
 void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cursor_save.pg; g_cursor_busy = 1; pagestack_push(g_vmode_show_page); pf_video_copy_page(g_vmode_show_page ^ 1); g_cursor_save.pg = g_vmode_show_page ^ 1; memmove(g_cursor_save_under[g_cursor_save.pg], g_cursor_save_under[old_page], CURSOR_SAVE_SIZE); cursor_hide(); pagestack_pop(); g_cursor_save.pg = old_page; g_cursor_busy = 0; g_cursor_draw_depth++; } }
 /* @modular CODE2 */
 #include "farproc.h"
@@ -104,11 +104,11 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 #include "records.h"
 #define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
 extern short g_cursor[2];
@@ -125,7 +125,6 @@ extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
-extern unsigned char g_cursor_item_image[];  
 void cursor_set_held_item(short item, unsigned char identified)
 {
     void *image;
@@ -179,9 +178,8 @@ void gfx_page_show(int page)
 #include "world.h"
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
-extern void pagestack_push(int);
 
-extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
+ extern unsigned char g_mouse[2];
 extern void pf_video_copy_page(int);
 extern short g_cursor[2];
 void gfx_page_show_with_item(int page, short item, unsigned char identified)
@@ -229,9 +227,8 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
 #include "world.h"
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
-extern void pagestack_push(int);
 
-extern unsigned char g_cursor_item_image[], g_cursor_save_under[][CURSOR_SAVE_SIZE]; extern unsigned char g_mouse[2];
+ extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 void gfx_page_copy_region_with_item(int page, short item, unsigned char identified, int x, int y, int w, int h)
 {
@@ -280,7 +277,7 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
 
-extern short g_cursor_busy; extern unsigned char g_cursor_save_under[][CURSOR_SAVE_SIZE];
+extern short g_cursor_busy;
 void gfx_page_copy_region(int page, int x, int y, int w, int h)
 {
     int cursor_x, cursor_y, saved_page;
@@ -315,7 +312,7 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
 
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][CURSOR_SAVE_SIZE];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 void gfx_page_show_back(void)
 {
     int saved_page;
@@ -341,14 +338,14 @@ void gfx_page_show_back(void)
 
 /* Decrements the draw depth; when it reaches zero, puts the saved background back under the cursor on
    the cursor's page (erases the cursor). Does nothing without a mouse. */
-extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
+extern void pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y;
 void cursor_hide(void) { if (g_cursor.on && !--g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); gfx_put_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); pagestack_pop(); } }
 /* @fragment CODE2:m29c80:8 */
 
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][CURSOR_SAVE_SIZE];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 
 /* Undo one cursor_show; when the count reaches zero the saved background is put back over the cursor. */
 void cursor_hide(void)
@@ -363,7 +360,7 @@ void cursor_hide(void)
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 
 /* cursor_hide for a cursor that is at position (cursor_x, cursor_y) instead of the one in g_mouse. */
 void cursor_hide_at(int cursor_x, int cursor_y)
@@ -379,17 +376,16 @@ void cursor_hide_at(int cursor_x, int cursor_y)
 /* At draw depth zero, reads the pointer state into the last-drawn position, saves the background under
    the cursor and draws the cursor image on the cursor's page; always increments the depth.
    Does nothing without a mouse. */
-extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
+extern void pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 void cursor_show(void) { if (g_cursor.on) { if (!g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); cursor_get_state(&g_cursor_drawn_x, &g_cursor_drawn_y, &g_cursor_drawn_buttons); gfx_get_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); gfx_draw_image_clipped(0, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor.img); pagestack_pop(); } g_cursor_draw_depth++; } }
 /* @fragment CODE2:m29c80:9 */
 
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
+extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 
-extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
-extern short g_cursor_shapes_enabled;
+extern short g_view_zone_active;
 /* step 3.12: what the pointer is over is the game's answer (src/game/ui/pointer.c) */
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
 extern struct pointer_game_ops g_pointer_game_ops;

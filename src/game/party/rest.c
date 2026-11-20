@@ -280,7 +280,6 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
 extern int eng_key_get(void);
-extern char g_text_buf[];
 void rest_party(void)
 {
     int spell_number;

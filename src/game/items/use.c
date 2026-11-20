@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "farproc.h"
 #include "c2amap.h"
+#include "c2cine.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -18,6 +19,7 @@
 #include "c2spell.h"
 #include "c2story.h"
 #include "c2text.h"
+#include "c2view.h"
 #include "c2world.h"
 #include "codes.h"
 /* Item use and equipment rules of the game (CODE.2).
@@ -43,7 +45,6 @@
 #define g_member0_flags (&g->party[0].status)
 #define g_member1_flags (&g->party[1].status)
 
-extern void cine_play(int);
 
 /* Ends the game (the five-item ending): redraws the view one last time, flushes the sound queue, plays cinematic 10
    and leaves to screen 0xc. */
@@ -329,7 +330,7 @@ void hud_clear_hand(int who, int hand)
 
 #undef member_hands
 #include "chars.h"
-extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int clock_game_ticks(void);
+extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_member0_runtime (*(int *)((char *)&g->party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
 
 /* Draws hand button `hand` of party member `member` in state `button_state` (tint, 0 normal, -1 empty) and, when
@@ -372,9 +373,8 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern void gfx_page_show_back(void);
 extern void gfx_page_show(int);
-extern int g_cursor_shapes_enabled, g_res_base_hud;
+extern int g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
-extern unsigned char g_palette[];
 void ui_magnifier_run(void)
 {
     int *column_sprites, k;
@@ -387,7 +387,7 @@ void ui_magnifier_run(void)
     warmup = 2;
     page_used[1] = 0;
     page_used[0] = 0;
-    g_cursor_shapes_enabled = 0;
+    *(int *)&g_cursor_shapes_enabled = 0;   /* B350: an int store into the short flag; it also clears g_menu_request behind it */
     mouse_x = g_mouse;
     mouse_y = g_mouse_col;
     while (g_mouse_buttons == 0) {
@@ -418,7 +418,7 @@ void ui_magnifier_run(void)
         }
         sys_poll_quit();
     }
-    g_cursor_shapes_enabled = 1;
+    *(int *)&g_cursor_shapes_enabled = 1;   /* B350 */
     if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
     if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
     for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free((void *)column_sprites[i]);
@@ -431,7 +431,7 @@ void ui_magnifier_run(void)
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
 extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); 
-extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
+ extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {
     int pic_height; int saved_song; int text_x; unsigned char *image; int pic_y; int pic_x; int saved_group; int pic_cols; int text_y; int text_width;
@@ -478,8 +478,8 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 
-extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
-extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
+extern void gfx_page_show(int);
+extern int g_draw_page; extern unsigned char g_held_item_flag; extern short g_held_item;
 
 /* Shows a document (letter, scroll, map) full screen: picture `picture` (resource picture + 0xc, type 9) with caption
    string `caption` (1-based, 0 = none; 6 and 3 get four text lines) inside the text box offset by text_dx, text_dy;
@@ -568,7 +568,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
 #define party_rec ((struct party_member *)&g->party)
- extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; 
+ extern int g_draw_page; extern struct draw_entry g_view_draw_list[][400];
 
 void item_fire_sling(int member, int sling_item, int slot)
 {
@@ -925,7 +925,7 @@ extern void party_attack(int, int, int, int);
 
 extern void missile_launch(int, int, int, int, int);
 
-extern int clock_game_ticks(void), member_add_strength(int, int);
+extern int member_add_strength(int, int);
 #define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 
 extern int g_party_x, g_party_y;

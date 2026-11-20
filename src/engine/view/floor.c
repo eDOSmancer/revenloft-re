@@ -139,7 +139,7 @@ static void quad_span(void)
     }
     v = (long)((unsigned long)v << 6);
     s_quad_span_dv = (long)((unsigned long)s_quad_span_dv << 6);
-    tex = g_quad_texture;
+    tex = (unsigned char *)g_quad_texture;
     idx = (long)(((unsigned long)v & 0xffc00000UL) + (unsigned long)u) >> 16;   /* sar */
     d = (vbyte *)(((unsigned long)s_quad_col >> 2) + (unsigned long)(top * 0x50) + (unsigned long)g_view_page_base);
     outpw(0x3c4, (unsigned short)((unsigned char)(1 << (s_quad_col & 3)) << 8 | 2));
@@ -156,8 +156,9 @@ static void quad_span(void)
     } while (--cnt);
 }
 
-void view_draw_decal_quad(int *corners)
+void view_draw_decal_quad(struct screen_point *quad)
 {
+    int *corners = (int *)quad;                       /* the four corners as (column, row) words */
     long mincol = 0x7fffffffL, maxcol = -0x7fffffffL, minrow = 0x7fffffffL, maxrow = -0x7fffffffL, c, r;
     unsigned long n; int i;
     for (i = 0; i < 8; i++) s_quad_vertices[i] = corners[i];
@@ -278,7 +279,7 @@ void view_draw_textured_plane(void)
     e = s_plane_row_table;
     m = g_plane_row_count;
     if (m >= 0x50) m = 0x50;
-    sp = g_view_row_shade + 0x7f * g_plane_direction;
+    sp = (unsigned char *)g_view_row_shade + 0x7f * g_plane_direction;
     n = (unsigned long)m;
     do {                                              /* the first 0x50 rows: full detail */
         plane_row(e, *sp, col, row, 1);

@@ -5,6 +5,7 @@
    original, no row in the symbol database. */
 #include "codes.h"
 #include "c2rules.h"
+#include "c2view.h"
 #define CLICK_AREA_X0       4           /* mouse area of the 3D view: x 4 .. 0x103, y 0x20 .. 0x11f (as in cast.c) */
 #define CLICK_AREA_X1       0x104
 #define CLICK_AREA_Y0       0x20
@@ -12,7 +13,7 @@
 #define CLICK_AREA_MID_Y    0xa0
 #define IN_VIEW(x, y) ((x) >= CLICK_AREA_X0 && (x) < CLICK_AREA_X1 && (y) >= CLICK_AREA_Y0 && (y) < CLICK_AREA_Y1)
 extern int g_party_facing, g_draw_page;
-extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern unsigned short g_view_draw_list;
 extern int spell_monster_at_point(int, int);
 
 /* The direction a click at (click_x, click_y) gives: -1 when the click is outside the view (the picker waits for the

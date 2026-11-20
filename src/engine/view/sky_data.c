@@ -12,14 +12,12 @@ short g_sky_tile_base[10];
 #include "c2world.h"
 #include "codes.h"
 #include "world.h"
-struct SKY { short id, ang, w, y; };
-extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;
+  extern int g_party_facing; extern unsigned char g_shade_level;
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern unsigned short g_view_far_shade;
-extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short g_light_level_scale[];
+extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level;
 extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
 extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern unsigned short g_view_far_shade;
 extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
-extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
 /* @fragment CODE2:m414b0:3 */
 
 int g_sky_night_picture = -1;

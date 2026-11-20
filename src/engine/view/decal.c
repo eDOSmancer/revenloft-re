@@ -23,12 +23,10 @@ extern unsigned char g_decal_near_valid[32];
 #define DECAL_CEILING_LAST_ROW   0x83
 #define DECAL_WINDOW_RADIUS      0xf     /* cells either side of the party that are scanned */
 
-struct screen_point { int x, y; };
 /* the marker record as decal_draw_square sees it: pic = texture number, back = 1 for the ceiling face */
 struct decal_marker { unsigned char unk_00; unsigned char unk_bits0 : 5, back : 1, unk_bits6 : 2; unsigned char unk_02[7]; unsigned char pic; };
 extern int g_sintab_tile_count, g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
 
-extern void view_draw_decal_quad(struct screen_point *);
 
 /* Draws one decal.  corner_rows[0..3] are the screen rows and corner_dists[0..3] the projected distances (1/8 steps,
    0 = not visible) of the four corners of a map cell, in the order near-left, near-right, far-right, far-left.  The
@@ -75,7 +73,6 @@ struct cell_marker { unsigned char kind; unsigned char unk_bits0 : 3, unk_bit3 :
 extern struct SD g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
 extern int g_party_x, g_party_y; 
 extern void *memset(void *, int, unsigned), *memmove(void *, const void *, unsigned);
-extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
 /* step 3.12: the cell records are the game's (src/game/level/scene_ops.c: level_find_cell_object) */
 struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type); };
 extern struct view_scene_ops g_view_scene_ops;
@@ -148,7 +145,7 @@ void decal_draw_all(void)
                         corner_dists[2] = g_decal_far_corner[k + 1].d;
                         corner_rows[3] = g_decal_far_corner[k].y;
                         corner_dists[3] = g_decal_far_corner[k].d;
-                        decal_draw_square(corner_rows, corner_dists, marker);
+                        decal_draw_square(corner_rows, corner_dists, (struct decal_marker *)marker);   /* the same cell record, seen as a decal */
                     }
                 } else in_run = 0;
             } else in_run = 0;

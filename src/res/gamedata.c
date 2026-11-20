@@ -67,8 +67,8 @@ void res_load_missile_types(int fd)
 
 /* Reads the sky sets from the open file h: a 16-bit set count, then per set a tile base (16 bits, g_sky_tile_base), an object
    count and that many 8-byte sky object records (g_sky_sets[k], used by view_draw_sky). */
+extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets;   /* STANDIN: c2view.h's types, declared here (the header ahead of res_load_game_data changes its code) */
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
-extern unsigned short g_sky_tile_base[]; extern void **g_sky_sets;
 void res_load_sky_sets(int fd)
 {
     short set_count; int k, object_count;
@@ -201,7 +201,7 @@ extern void res_host_sfx_set_res_type(int), res_host_music_set_res_type(int), re
 extern int g_res_base_hud, g_res_base_portraits, g_res_base_textures, g_snd_base_monster, g_snd_base_world;
 #define g_res_base_item_icons (g_res_base_item_icons[0])
 extern int g_snd_base_combat, g_snd_base_script, g_res_base_view_pics, g_res_base_dialogue, g_snd_base_dialogue;
-extern short g_view_sprite_base[], g_dialogue_script_base;
+extern short g_view_sprite_base[4], g_dialogue_script_base;   /* STANDIN: declared here, not by c2view.h (the header ahead of res_load_game_data changes its register choice) */
 
 /* Loads the static game data: monster and item types, then opens INIT and reads the base resource numbers of every
    resource family (HUD, item icons, portraits, the four sprite image bases, textures, the sound groups, view pictures,

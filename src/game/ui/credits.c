@@ -69,9 +69,9 @@ void credits_draw_lines(int scroll, int draw)
    then scrolls the text (counter wraps at 0xc00) until a mouse click or key press. Fades music and screen out,
    clears both pages and exits the game. */
 #include "snd.h"
-extern void gfx_copy_page(int), sys_wait_ticks(unsigned, int);
+extern void gfx_copy_page(int);
 
-extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; 
+extern int g_draw_page, g_res_base_hud; 
 void credits_run(void)
 {
     int scroll, k;
