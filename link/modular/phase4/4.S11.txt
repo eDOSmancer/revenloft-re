@@ -7,3 +7,11 @@ CODE2:advance_max_hp                  4.S11  comb     # class / level / con view
 CODE2:advance_drain_level_hp          4.S11  comb     # hp / maxhp views -> member access
 CODE2:advance_drain_level             4.S11  comb     # byte views -> member access; g_xp_table_head[c][l] -> g_xp_table[c][l - 1]
 CODE2:advance_gain_level_hp           4.S11  comb     # class / con / hp views -> member access
+CODE2:move_hits_monster               4.S11  view2    # g_monster_types one type (struct monster_type *): radius member; copy chain removed
+CODE2:move_point_in_hostile           4.S11  view2    # the same (monster_table view -> g->monsters)
+CODE2:move_cell_has_exit_gate         4.S11  view2    # struct SO view of g_fixtures -> struct placed_object, cell = position >> 16
+CODE2:story_finale_enter              4.S11  story    # position half-word views -> one 16.16 store; member status view -> member access
+CODE2:story_mirror_flight             4.S11  story    # position half-word views -> one 16.16 store
+CODE2:story_mirror_touch              4.S11  story    # position views, member status view -> member access
+CODE2:party_teleport                  4.S11  mfix     # g_monster_types radius member; position halves -> 16.16 store; own loop variable for the respawn slots
+CODE2:rest_blocked                    4.S11  view     # monster / map / position views -> struct monster, struct map_cell, >> 16

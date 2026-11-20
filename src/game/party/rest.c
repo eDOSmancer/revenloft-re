@@ -85,45 +85,30 @@ int rest_area_enclosed(void)
    living hostile monster stands in a cell that is in view, or within 14 cells of the party in both axes on a cell
    that has been seen.  The party cell is the high word of the 16.16 party position. */
 #include "world.h"
-int abs(int);
-#pragma intrinsic(abs)
+#include <stdlib.h>
 
-#define g_map_cell_seen_byte (*(unsigned short *)((char *)&g->level_map + 1)) /* STANDIN: view of the second byte of the map word (bit 2 = seen), exists only to reproduce the original code generation */
-#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of the monster flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
-#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_row (*(short *)((char *)&g->monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_col (*(short *)((char *)&g->monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
-extern int g_rest_enclosed; extern int g_party_x, g_party_y;   
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_ROW(i) (*(short *)((char *)&g_monster0_row + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_COL(i) (*(short *)((char *)&g_monster0_col + (i) * OBJECT_RECORD_SIZE))
+extern int g_rest_enclosed;
 int rest_blocked(void)
 {
     int monster;
+    struct monster *m;
     g_rest_enclosed = 0;
-    if (g_level == 0x1d && ((short *)&g_party_x)[1] > 0x41) return 1;
-    if (g_level == 0xb && ((short *)&g_party_x)[1] >= 4 && ((short *)&g_party_x)[1] <= 7 && ((short *)&g_party_y)[1] >= 7 && ((short *)&g_party_y)[1] <= 0xb) return 0;
+    if (g_level == 0x1d && g_party_x >> 16 > 0x41) return 1;
+    if (g_level == 0xb && g_party_x >> 16 >= 4 && g_party_x >> 16 <= 7 && g_party_y >> 16 >= 7 && g_party_y >> 16 <= 0xb) return 0;
     if (rest_area_enclosed()) {
         g_rest_enclosed = 1;
         return 0;
     }
     for (monster = 0; monster < g_level_header.n_monsters; monster++) {
-        if (MONSTER_FLAGS(monster) & MONSTER_ABSENT_0B) continue;
-        if (!mon_type_is_hostile(MONSTER_TYPE(monster))) continue;
-        if (*(int *)((char *)&g->level_map + MONSTER_CELL(monster) * 2) & CELL_IN_VIEW) return 1;
-        if (abs(MONSTER_ROW(monster) - ((short *)&g_party_y)[1]) < 0xf && abs(MONSTER_COL(monster) - ((short *)&g_party_x)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + MONSTER_CELL(monster) * 2) & CELL_SEEN_BYTE1)) return 1;
+        m = &g->monsters[monster];
+        if (m->absent) continue;
+        if (!mon_type_is_hostile(m->type)) continue;
+        if (MAPC[m->cell].in_view) return 1;
+        if (abs((m->row >> 16) - (g_party_y >> 16)) < 0xf && abs((m->col >> 16) - (g_party_x >> 16)) < 0xf && MAPC[m->cell].seen) return 1;
     }
     return 0;
 }
 
-#undef MONSTER_FLAGS
-#undef MONSTER_TYPE
-#undef MONSTER_CELL
-#undef MONSTER_ROW
-#undef MONSTER_COL
 /* monster record (0x16 bytes) as used by this module: row and column positions (16.16), the flag byte at +11 (bit 1 = dead,
    bits 4-5 = state), cell index, type, timer and hit points */
 #pragma pack(1)
