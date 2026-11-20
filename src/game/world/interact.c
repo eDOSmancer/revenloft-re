@@ -369,7 +369,6 @@ fail:
 }
 
 #include "world.h"
-struct map_object { unsigned char kind; unsigned char position : 2, enabled : 1, rest : 5; signed char script; unsigned char b3, row, col; };
 extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;  extern int g_snd_base_world;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the switch object `sw` (enabled flag,
    current position, trigger script). g_switch_hit_table has one 6-byte entry per switch texture (texture id, then the
@@ -377,7 +376,7 @@ extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, 
    rectangle flips the switch position, plays the switch sound for the wall type of the object's cell
    (g_switch_sound_table, default SWITCH_SOUND_DEFAULT) and runs the object's trigger script. Returns 1 when the
    click hit the switch. */
-int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct map_object *sw)
+int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct cell_object *sw)
 {
     int k; int table_off; int j; int sound; int wall_type; int entry_off; unsigned entry_tex;
     if (!sw->enabled) goto fail;
@@ -1150,7 +1149,7 @@ void interact_click(int x, int y, int fl)
                     if (object != 0 && tex_col >= 0) {
                         switch (*object) {
                         case MAP_OBJECT_DOOR: if (door_try_toggle(cell_col, cell_row, object)) walk_click = 0; break;
-                        case MAP_OBJECT_SWITCH: if (interact_click_switch(tex_row, tex_col, wall_tex, object)) walk_click = 0; break;
+                        case MAP_OBJECT_SWITCH: if (interact_click_switch(tex_row, tex_col, wall_tex, (struct cell_object *)object)) walk_click = 0; break;
                         case MAP_OBJECT_LOCK: if (interact_click_lock(tex_row, tex_col, wall_tex, object)) walk_click = 0; break;
                         case MAP_OBJECT_PICTURE: ui_show_picture(object[9]); break;
                         default: miss = 1; break;

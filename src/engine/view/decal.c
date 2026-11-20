@@ -23,8 +23,6 @@ extern unsigned char g_decal_near_valid[32];
 #define DECAL_CEILING_LAST_ROW   0x83
 #define DECAL_WINDOW_RADIUS      0xf     /* cells either side of the party that are scanned */
 
-/* the marker record as decal_draw_square sees it: pic = texture number, back = 1 for the ceiling face */
-struct decal_marker { unsigned char unk_00; unsigned char unk_bits0 : 5, back : 1, unk_bits6 : 2; unsigned char unk_02[7]; unsigned char pic; };
 extern int g_sintab_tile_count, g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
 
 
@@ -34,7 +32,7 @@ extern int g_sintab_tile_count, g_res_base_textures, g_quad_clip_row_min, g_quad
    quad follow from them.  If any corner has no distance nothing is drawn.  A marker with back = 0 is drawn as a
    floor quad (if the floors option is on), otherwise as a ceiling quad (if the ceiling option is on); the second
    point array is the mirrored polygon used for the ceiling.  Note: corner_dists is modified (divided by 8). */
-void decal_draw_square(int *corner_rows, int *corner_dists, struct decal_marker *marker)
+void decal_draw_square(int *corner_rows, int *corner_dists, struct cell_object *marker)
 {
     struct screen_point floor_quad[4], ceiling_quad[4]; int i, half_width, centre;
     for (i = 0; i < 4; i++) {
@@ -69,7 +67,6 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct decal_marker 
 }
 
 union fixed_16_16 { int whole; struct { unsigned short frac; short integer; } part; };
-struct cell_marker { unsigned char kind; unsigned char unk_bits0 : 3, unk_bit3 : 1, deco : 1, unk_bits5 : 3; };
 extern struct SD g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
 extern int g_party_x, g_party_y; 
 extern void *memset(void *, int, unsigned), *memmove(void *, const void *, unsigned);
@@ -86,7 +83,7 @@ extern struct view_scene_ops g_view_scene_ops;
    Reads only; draws into the back page. */
 void decal_draw_all(void)
 {
-    int corner_rows[4], corner_dists[4], x_first, y_first, cell_x, cell_y, k, y_end; union fixed_16_16 proj_a, proj_b; int x_end; struct cell_marker *marker; char in_run;
+    int corner_rows[4], corner_dists[4], x_first, y_first, cell_x, cell_y, k, y_end; union fixed_16_16 proj_a, proj_b; int x_end; struct cell_object *marker; char in_run;
     memset(g_decal_near_corner, 0, 0x80);
     memset(g_decal_far_corner, 0, 0x80);
     memset(g_decal_near_valid, 0, 0x20);
@@ -103,11 +100,11 @@ void decal_draw_all(void)
     for (cell_x = x_first; cell_x < x_end; cell_x++) {
         in_run = 0;
         for (cell_y = y_first, k = 0; cell_y < y_end; cell_y++, k++) {
-            marker = (struct cell_marker *)g_view_scene_ops.cell_object(cell_x, cell_y);
+            marker = (struct cell_object *)g_view_scene_ops.cell_object(cell_x, cell_y);
             if (marker) {
                 if (marker->deco) {
                     if (marker->kind == 3) {
-                        if (!marker->unk_bit3) continue;
+                        if (!marker->bit3) continue;
                     }
                     if (!in_run) {
                         in_run = 1;
@@ -145,7 +142,7 @@ void decal_draw_all(void)
                         corner_dists[2] = g_decal_far_corner[k + 1].d;
                         corner_rows[3] = g_decal_far_corner[k].y;
                         corner_dists[3] = g_decal_far_corner[k].d;
-                        decal_draw_square(corner_rows, corner_dists, (struct decal_marker *)marker);   /* the same cell record, seen as a decal */
+                        decal_draw_square(corner_rows, corner_dists, marker);
                     }
                 } else in_run = 0;
             } else in_run = 0;

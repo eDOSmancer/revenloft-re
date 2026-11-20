@@ -24,6 +24,21 @@ struct level_header {
     short fog_range;                /* +0x29a view distance before the Distancing option (g_view_fog_limit) */
     unsigned char music, unk_29d[0x2a4 - 0x29d];    /* +0x29c level music */
 };
+/* 4.T4: a cell object - a door, switch, lock, picture or decal of a map cell (LEVEL_CELL_OBJECT_BYTES; the level
+   file's column lists, level_find_cell_object) */
+struct cell_object {
+    unsigned char kind;                 /* +0 1 door, 2 switch, 4 lock, 10 picture (interact.c MAP_OBJECT_*); 3 (decals) */
+    unsigned char position : 2,         /* +1 bits 0-1: the switch's wall side */
+                  enabled : 1,          /*      bit 2: a switch / door that reacts */
+                  bit3 : 1,             /*      bit 3: a decal of kind 3 is drawn only with it set */
+                  deco : 1,             /*      bit 4: a decal (floor / ceiling picture) */
+                  back : 1,             /*      bit 5: the decal is on the ceiling */
+                  bit6 : 1, bit7 : 1;
+    signed char script;                 /* +2 trigger script a switch runs */
+    unsigned char unk_3, row, col;      /* +3; +4 / +5 the map cell a switch acts on */
+    unsigned char unk_6[3];             /* +6 (a lock's key item: cast.c) */
+    unsigned char pic;                  /* +9 the decal's texture */
+};
 #pragma pack()
 extern struct level_header g_level_header;
 

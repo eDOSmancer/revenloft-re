@@ -64,6 +64,8 @@ OFFSET_CHECK(res_entry, data, 5);
 #endif
 #ifdef _WORLD_H
 SIZE_CHECK(level_header, 0x2a4);
+SIZE_CHECK(cell_object, 10);
+OFFSET_CHECK(cell_object, pic, 9);
 SIZE_CHECK(automap_notes, 8);
 OFFSET_CHECK(level_header, width, 1);
 OFFSET_CHECK(level_header, wall_height, 9);
