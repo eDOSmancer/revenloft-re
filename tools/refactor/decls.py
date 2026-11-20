@@ -65,6 +65,7 @@ def ident(decl):
 def norm_params(p):
     p = p.strip()
     if p in ('', 'void', '...'): return p
+    p = re.sub(r'\(\s*\*\s*[A-Za-z_]\w*\s*\)(?=\s*\()', '(*)', p)   # a function-pointer parameter's name: (*hook)(void) -> (*)(void)
     toks = re.findall(r'[A-Za-z_]\w*|\.\.\.|\S', p)
     words = [t for t in toks if re.match(r'[A-Za-z_]', t)]
     # drop a parameter name: the last identifier that is not a type word, when a type precedes it
@@ -165,9 +166,19 @@ def statements(text):
 def program_sources(prog):
     """the program's C modules (as `module:<module>`: the translation unit the exact build puts together from its
     fragments, docs/REFACTOR.md 6.3 - the @modular copies of declarations do not count twice) and its area headers
-    (a declaration moved into a header still counts)"""
-    return (['module:' + m for k, m, a in names.order(prog) if k == 'c'] +
+    (a declaration moved into a header still counts), and the files made in phase 3 (phase3_files)"""
+    return (['module:' + m for k, m, a in names.order(prog) if k == 'c'] + phase3_files(prog) +
             sorted('include/' + f for f in os.listdir(os.path.join(ROOT, 'include')) if re.match(PREFIX[prog] + r'\w+\.h$', f)))
+
+def phase3_files(prog):
+    """the C files of the modular build that are no fragment of an original module (made in phase 3: hostreg.c, the
+    services, the format readers): link/modular/<PROG>/order.txt, the c lines whose source has no @fragment marker"""
+    out = []
+    for l in open(os.path.join(ROOT, 'link', 'modular', prog, 'order.txt')):
+        w = l.split('#')[0].split()
+        if len(w) >= 3 and w[0] == 'c' and os.path.exists(os.path.join(ROOT, w[2])):
+            if '@fragment' not in open(os.path.join(ROOT, w[2]), errors='replace').read(): out.append(w[2])
+    return sorted(set(out))
 
 def source_text(prog, f):
     if f.startswith('module:'): return ''.join(t for g, t in names.pieces(prog, f[7:]))
