@@ -196,7 +196,7 @@ void missile_remove(int index);
   extern unsigned char *g_monster_types;
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
-extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(void *, unsigned char *, int, int, int);
+extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(struct monster *, unsigned char *, int, int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 #undef PARTY_BASE
 #include "world.h"
@@ -988,7 +988,7 @@ void spell_death_spell(int who)
                             if (kills_left <= 0) return;
                             if (!((struct monster_type_death_view *)(g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE))->nokill) {
                                 kills_left--;
-                                combat_damage_monster(&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE, mon, MONSTERS_VIEW[mon].hp + 1, 0);
+                                combat_damage_monster((struct monster *)&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE, mon, MONSTERS_VIEW[mon].hp + 1, 0);
                             }
                         }
                     }
@@ -1077,11 +1077,11 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
                         if (kind == 0xb) {
                             if (MONSTERS_VIEW[mon].type == 8 && MONSTERS_VIEW[mon].hp <= 10) {
                                 MONSTERS_VIEW[mon].hp -= 2;
-                                combat_damage_monster(&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE, mon, 0, 0);
+                                combat_damage_monster((struct monster *)&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE, mon, 0, 0);
                             }
                         } else {
                             mon_type = g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE;
-                            if (!(*(int *)(mon_type + 0x31) & immunity_mask)) combat_damage_monster(&MONSTERS_VIEW[mon], mon_type, mon, damage, 0);
+                            if (!(*(int *)(mon_type + 0x31) & immunity_mask)) combat_damage_monster((struct monster *)&MONSTERS_VIEW[mon], mon_type, mon, damage, 0);
                         }
                     }
                 }

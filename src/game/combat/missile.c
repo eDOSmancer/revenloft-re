@@ -126,7 +126,7 @@ struct thrown_hit_view { int row, col; short unk_8, unk_a; unsigned short cell, 
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 
-extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(void *, unsigned char *, int, int, int);
+extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(struct monster *, unsigned char *, int, int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 /* Checks a missile or thrown object `missile` against the live monsters whose box (the radius of their type around their position)
    contains its position. With `is_spell` set it is a spell or arrow: for types 0..6 a monster whose immunity bits cover the kind of

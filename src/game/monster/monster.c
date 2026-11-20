@@ -92,8 +92,9 @@ union fixed16 { int value; struct { short frac, cell; } part; };
 struct wander_monster { int row, col; int pad[3]; unsigned short unused_0 : 6, frame : 3, unused_9 : 5, top : 2; };
 #pragma pack()
 int rng_next(void); extern short move_can_stand_at(int, int, int);
-void mon_wander_next_target(struct wander_monster *monster, int monster_index)
+void mon_wander_next_target(struct monster *monster_rec, int monster_index)
 {
+#define monster ((struct wander_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     union fixed16 pos2, pos;
     monster->frame = (monster->frame + 1) % 6;
     if (monster->frame == 0) {
@@ -108,8 +109,9 @@ void mon_wander_next_target(struct wander_monster *monster, int monster_index)
         monster->col = pos2.value;
     }
 }
+#undef monster
 
-extern void mon_wander_next_target(struct wander_monster *m, int b);
+extern void mon_wander_next_target(struct monster *m, int b);
 /* Think routine of monster type 8 (the stalker): turn towards the party, then choose the mode: while in mode 3
    it wanders (mon_wander_next_target) and does not move; each frame there is a 5% chance of entering that mode;
    when next to the party (within 1 cell in both axes) it starts an attack (attack phase 1) and 9% of the time
@@ -126,8 +128,9 @@ extern int g_party_x, g_party_y;
 
 
 
-void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
+void mon_think_type8_stalker(struct monster *monster_rec, int monster_index)
 {
+#define monster ((struct stalker_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int to_party_col, to_party_row, cells_col, cells_row, diff;
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
     to_party_col = g_party_x;
@@ -140,7 +143,7 @@ void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
     monster->heading = mon_pick_heading(to_party_col, to_party_row, monster->heading, 0);
     monster->move_pending = 1;
     if (monster->top == 3) {
-        mon_wander_next_target(monster, monster_index);
+        mon_wander_next_target(monster_rec, monster_index);
         monster->move_pending = 0;
     } else if ((int)((unsigned)(rng_next() * 100) >> 15) > 0x5f) {
         monster->top = 3;
@@ -159,6 +162,7 @@ void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
         monster->attack_hi = 0;
     }
 }
+#undef monster
 
 int rng_next(void);
 int abs(int);
@@ -176,8 +180,9 @@ struct monster_types_view { struct monster_type_view *monster_types; };
 /* STANDIN: the monster-type table pointer g_monster_types read as the member of a record view of itself: -1 memory node (the original: a view of the quest flags 0x30 bytes ahead of it, which are a member of g_game since step 3.10); the module declares g_monster_types as a scalar pointer */
 /* Think routine of monster type 15 (a static monster): 2.5% of the frames it starts an attack (attack phase 1),
    otherwise it only advances its animation frame. */
-void mon_think_type15_static(struct static_monster *monster)
+void mon_think_type15_static(struct monster *monster_rec)
 {
+#define monster ((struct static_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     if ((int)((unsigned)(rng_next() * 1000) >> 15) >= 0x3cf) {
         monster->attack_phase = 1;
         return;
@@ -185,6 +190,7 @@ void mon_think_type15_static(struct static_monster *monster)
     monster->attack_phase = 0;
     monster->frame = (monster->frame + 1) % g_monster_types[monster->type].frames;
 }
+#undef monster
 
 /* Compute the position one step (STEP_LENGTH on the longer axis, the other scaled) from the monster towards the
    party and store it in *out_col / *out_row (the monster's own position when it stands on the party's cell).
@@ -193,8 +199,9 @@ int abs(int);
 #pragma intrinsic(abs)
 struct position_monster { int row, col; };
 extern int g_party_x, g_party_y;   /* party position x, y (16.16); the cells are their high words */
-void mon_step_toward_party(int *out_col, int *out_row, struct position_monster *monster)
+void mon_step_toward_party(int *out_col, int *out_row, struct monster *monster_rec)
 {
+#define monster ((struct position_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int col_diff, row_diff;
     col_diff = ((short *)&g_party_x)[1] - ((short *)monster)[3];
     row_diff = ((short *)&g_party_y)[1] - ((short *)monster)[1];
@@ -221,6 +228,7 @@ void mon_step_toward_party(int *out_col, int *out_row, struct position_monster *
     *out_col = monster->col + col_diff;
     *out_row = monster->row + row_diff;
 }
+#undef monster
 
 /* Move an "ambient" monster one step along its heading.  A sleeping one (move_pending 0) wakes when it is in view
    and the party is within 4 cells (types 0x4c and 0x4b play a sound as they wake).  An awake one steps STEP_LENGTH
@@ -244,8 +252,9 @@ struct party_pos_view { unsigned short frac; short cell; };
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
 #define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
 /* the map width g_level_map_width read as the level-record member (world.h): no memory node */
-void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char *monster_index)
+void mon_move_ambient(struct monster *monster_rec, char *monster_type, char *monster_index)
 {
+#define monster ((struct ambient_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int speed, angle, cells_col, cells_row, can_move; union fixed16 new_row, new_col, step_col, step_row; short row_offset;
     if (!monster->move_pending) {
         if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) {
@@ -287,6 +296,7 @@ void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char 
         }
     } else monster->gone = 1;
 }
+#undef monster
 
 #undef move_can_stand_at
 #undef PARTY_X
@@ -320,7 +330,7 @@ int mon_cannot_see_party(int type_id)
 
 #undef MEMBER_STATUS_OF
 #undef MEMBER_EFFECTS_OF
-extern void mon_think_type8_stalker(struct stalker_monster *m, int b);
+extern void mon_think_type8_stalker(struct monster *m, int b);
 extern struct monster_type_view *g_monster_types; 
 
 #pragma pack(1)
@@ -347,8 +357,9 @@ union party_pos { int value; struct { unsigned short frac; short cell; } part; }
    turns one step per frame (g_monster_turn_step) and stops moving; one that faces it moves on.  A non-zero top counter
    makes it keep walking and count down.  Type 9 turns at once.  The random generator is reseeded from the clock on entry
    and exit. */
-void mon_think(struct thinking_monster *monster, char *monster_index, int choice)
+void mon_think(struct monster *monster_rec, char *monster_index, int choice)
 {
+#define monster ((struct thinking_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int drow, dcol, want;
     int tt; /* STANDIN: copy-through temp for dy */
     if (monster->type == 8) {
@@ -356,7 +367,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         return;
     }
     if (monster->type == 0xf) {
-        if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) mon_think_type15_static((struct static_monster *)monster);
+        if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) mon_think_type15_static(monster_rec);
         return;
     }
     if (monster->flags & MONSTER_ERRATIC) {
@@ -439,11 +450,12 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
     }
     rng_seed_from_ticks((unsigned short)clock_boot_ticks());
 }
+#undef monster
 
 #undef mon_think_type8_stalker
 #undef PARTY_X
 #undef PARTY_Y
-extern void mon_think(struct thinking_monster *monster, char *monster_index, int choice);
+extern void mon_think(struct monster *monster, char *monster_index, int choice);
 /* Move monster `monster` (type record `monster_type`) until its move_pending flag clears: first let it think
    (mon_think), then take a step along the heading at the speed of its current frame (stepping movement mode only
    every other frame); a step into a blocked cell makes a type-8 monster switch to mode 3, other monsters think again
@@ -458,18 +470,19 @@ struct moving_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag
 extern void move_step_vector(int *, int *, int, int); 
 #define g_level_map_width (*(short *)((char *)&g_level_header + 1)) /* STANDIN: view, g_level_header + 0x1 */
 
-void mon_move(struct moving_monster *monster, char *monster_type, char *monster_index)
+void mon_move(struct monster *monster_rec, char *monster_type, char *monster_index)
 {
+#define monster ((struct moving_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int tries, angle, speed; union fixed16 new_row, new_col, step_col, step_row; short row_offset;
     { int d; d = g_party_x; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list, in place of the node the map width had as a global of its own (it is a view of the level record) */
     tries = 0;
     if (monster->held) {
-        if (((short *)monster)[9] == 0) mon_think(monster, monster_index, 1);
+        if (((short *)monster)[9] == 0) mon_think(monster_rec, monster_index, 1);
         else {
             ((short *)monster)[9]--;
             monster->move_pending = 1;
         }
-    } else mon_think(monster, monster_index, tries);
+    } else mon_think(monster_rec, monster_index, tries);
     while (monster->move_pending) {
         if (((unsigned short *)monster)[7] == 9) {
             if (((short *)monster)[3] != 0x18 || ((short *)monster)[1] != 7)
@@ -503,7 +516,7 @@ void mon_move(struct moving_monster *monster, char *monster_type, char *monster_
             } else if (tries < 3) {
                 tries++;
                 monster->top = 0;
-                mon_think(monster, monster_index, tries);
+                mon_think(monster_rec, monster_index, tries);
                 continue;
             } else {
                 *((unsigned char *)monster + 8) &= 0xef;
@@ -512,10 +525,11 @@ void mon_move(struct moving_monster *monster, char *monster_type, char *monster_
         monster->move_pending = 0;
     }
 }
+#undef monster
 
 #undef move_can_stand_at
-extern void mon_move_ambient(struct ambient_monster *m, char *mon, char *z);
-extern void mon_move(struct moving_monster *m, char *mon, char *z);
+extern void mon_move_ambient(struct monster *m, char *mon, char *z);
+extern void mon_move(struct monster *m, char *mon, char *z);
 /* Advance the world by one game frame.  Monsters (while the world is active): each one that is present counts its
    timer down; when it reaches 0 the monster either attacks (attack phase 1, combat_monster_attack), recovers from an
    attack, or moves (mon_move / mon_move_ambient, or just animates) and then waits for the type's delay (x3 when
@@ -538,7 +552,7 @@ extern struct monster_type_view *g_monster_types;
 
 
 
-extern void combat_monster_attack(struct world_monster *, struct monster_type_view *, int);
+extern void combat_monster_attack(struct monster *, unsigned char *, int);
 extern void missile_step(struct placed_object *, int), missile_hit_party(struct placed_object *, int);
 extern int thrown_item_step(struct placed_object *, int), missile_hit_monsters(struct placed_object *, int);
 
@@ -557,7 +571,7 @@ void world_step(void)
                 switch (obj->attack_phase) {
                 case 1:
                     obj->attack_phase = 2;
-                    combat_monster_attack(obj, type, i);
+                    combat_monster_attack((struct monster *)obj, (unsigned char *)type, i);
                     obj->timer = type->wait;
                     if (obj->flags & MONSTER_SLOW) obj->timer *= 3;
                     break;

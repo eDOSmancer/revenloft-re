@@ -394,7 +394,7 @@ int combat_member_untargetable(int member, unsigned char *monster_type)
 
 #undef EFFECTS_OF
 
-extern void combat_damage_monster(struct monster_damage_view *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
+extern void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
 #include <stdlib.h>
 #include "records.h"
 #define PARTY_RECORDS ((struct party_member *)&g->party)
@@ -420,8 +420,9 @@ extern int g_snd_base_world, g_snd_base_monster;
    (+0x39 bit 1). A target holding effect bit 0x4000 (a ward that is spent when it triggers) is spared the undead, level drain and
    strength drain attacks of those monsters: the monster takes 2d6 instead and the effect ends. Damage is applied (Vladislav is never
    brought below 10 hit points) and the party-down check follows. A miss posts a message and plays the miss sound. */
-void combat_monster_attack(struct monster_att_view *monster, unsigned char *monster_type, int monster_index)
+void combat_monster_attack(struct monster *monster_rec, unsigned char *monster_type, int monster_index)
 {
+#define monster ((struct monster_att_view *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int angle, damage, k, first_target, target, panel, dy, dx, retaliate, is_vladislav;
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - four zero-savings -oa memory nodes in the pass-1 conflict list, where the original has the four flag words of the expanded party_check_all_down (members of the record table are no nodes; docs/BSS.md) */
     if (monster->type == 0xf) {
@@ -510,7 +511,7 @@ void combat_monster_attack(struct monster_att_view *monster, unsigned char *mons
         }
         if (!is_vladislav || PARTY_RECORDS[target].hp - damage > 10) combat_damage_member(target, damage);
         if (retaliate) {
-            combat_damage_monster((struct monster_att_view *)monster, monster_type, monster_index, dice_roll(2, 6, 0, 0), 0);
+            combat_damage_monster(monster_rec, monster_type, monster_index, dice_roll(2, 6, 0, 0), 0);
             PARTY_RECORDS[target].effect_timer[14] = 0;
             PARTY_RECORDS[target].effects &= ~0x4000;
         }
@@ -523,6 +524,7 @@ void combat_monster_attack(struct monster_att_view *monster, unsigned char *mons
     hud_msg_post(g_text_buf);
     snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
 }
+#undef monster
 
 #undef PARTY_RECORDS
 #undef g_spellpanel_open
@@ -663,8 +665,9 @@ struct monster_pos_view { short row_frac, row, col_frac, col; int ai_bytes; shor
 extern void quest_flag_set(int);   
 /* The Living Wall monster (type 0x21) dies: sets quest flag 0xb0 and clears the six wall bits of the map cell it faces (direction
    = the monster's facing turned by half a circle, 0..7 clockwise from north), opening the passage. */
-void level_open_wall_by_monster(struct monster_pos_view *monster)
+void level_open_wall_by_monster(struct monster *monster_rec)
 {
+#define monster ((struct monster_pos_view *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int facing, col, dir, row;
     row = monster->row;
     col = monster->col;
@@ -684,6 +687,7 @@ void level_open_wall_by_monster(struct monster_pos_view *monster)
     }
     *(unsigned char *)&g->level_map[g_level_header.width * row + col] &= 0xc0;
 }
+#undef monster
 
 #include "world.h"
 
@@ -776,8 +780,9 @@ extern char *g_monster_types;
    0x43; type 8 sets flag 0x51, drops an item, runs scripts 0x1f..0x21 and changes the music. Then the death sound plays,
    the monster is marked done unless it respawns elsewhere (up to three types of the level header), and the type's
    experience (+0x23) is awarded to the party. */
-void combat_damage_monster(struct monster_damage_view *monster, unsigned char *monster_type, int monster_index, int damage, int mode)
+void combat_damage_monster(struct monster *monster_rec, unsigned char *monster_type, int monster_index, int damage, int mode)
 {
+#define monster ((struct monster_damage_view *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int k;
     char *type_rec;
     if (!mode) {
@@ -808,7 +813,7 @@ void combat_damage_monster(struct monster_damage_view *monster, unsigned char *m
             dialogue_start_encounter(1);
             return;
         }
-    } else if (monster->type == 0x21) level_open_wall_by_monster(monster);
+    } else if (monster->type == 0x21) level_open_wall_by_monster(monster_rec);
     else if (monster->type == 0x12) quest_flag_set(0x20);
     else if (monster->type == 9) {
         floor_item_drop(0x6e, 0x88, 0, monster->col, monster->row, 1, 0);
@@ -838,6 +843,7 @@ void combat_damage_monster(struct monster_damage_view *monster, unsigned char *m
 alive:
     snd_sfx_queue(*(unsigned short *)(monster_type + 0x41) + g_snd_base_monster, 0xff, 0, 1);
 }
+#undef monster
 
 #define EFFECTS_OF(k) (g->party[k].effects)
 /* Attacking breaks Invisibility on the whole party (effect bit 0x20, portraits refreshed), and breaks the attacking member's
@@ -857,7 +863,7 @@ void party_break_invisibility(int member)
 
 #undef EFFECTS_OF
 
-extern void combat_damage_monster(struct monster_damage_view *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
+extern void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
 #include <stdio.h>
 #include "world.h"
 #define MONSTERS_AS_HP ((struct monster_hp_view *)(*(struct monster_view (*)[])&g->monsters))
@@ -953,7 +959,7 @@ int party_attack(int member, int hand, unsigned weapon, int target)
                     damage *= 3;
                 }
             } else damage = combat_apply_resistance(damage, mon_type, weapon);
-            combat_damage_monster(mon, mon_type, target_mon, damage, 0);
+            combat_damage_monster((struct monster *)mon, mon_type, target_mon, damage, 0);
             if (0x7f == weapon) TEMP_HP_BASE[member * 0x92] = damage;
             goto timing;
         }
