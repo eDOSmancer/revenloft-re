@@ -21,7 +21,6 @@
 /* Draws the outline of a w x h rectangle with its top-left corner at (x, y) in colour col (two vertical, two horizontal lines). */
 #include "records.h"
 
-extern void gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 void gfx_draw_frame(int x, int y, int w, int h, unsigned char col) { gfx_vline(x, y, h, col); if (w > 2) gfx_hline(x + 1, y, w - 2, col); if (w > 1) gfx_vline(x + w - 1, y, h, col); if (w > 2 && h > 1) gfx_hline(x + 1, y + h - 1, w - 2, col); }
 /* @modular CODE2 */
 #include "farproc.h"

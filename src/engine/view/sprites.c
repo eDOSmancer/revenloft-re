@@ -467,7 +467,6 @@ struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigne
 #define g_floor_item0_state ((struct IT5 *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
  extern char *g_res_base_hud; extern short g_detect_undead_count, g_detect_enemies_count;
 extern void *memset(void *, int, unsigned);
-extern void gfx_get_clip(int *), gfx_draw_res_clip(int, int, int, int, int);
 
 /* Builds and draws the sprite part of the 3D view for the current page: clears the draw list, collects monsters,
    fixtures, floor items and missiles, draws the walls (view_draw_walls), then draws the entries farthest first

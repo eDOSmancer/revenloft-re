@@ -279,7 +279,7 @@ void chargen_draw_cards(void)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
-extern void gfx_set_draw_page(int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void gfx_draw_sprite_scaled(int, int, int, int, int, void *, int, int), cursor_flip_page(int);
 extern void *res_get(int, int);
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
@@ -412,7 +412,7 @@ void chargen_flip_cards(int lo, int hi)
 #undef IS_FACE_SPRITE
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void gfx_set_draw_page(int), cursor_flip_page(int);
+extern void cursor_flip_page(int);
 extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_sprite_mirror(int, void *), eng_mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
@@ -525,7 +525,7 @@ void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, in
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void gfx_set_draw_page(int), gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
+extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
 extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), eng_mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 
@@ -607,7 +607,7 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
 #define PARTY0_FACE (*(signed char *)&g_chargen_party_face)
 #define PARTY0_SEX (*(unsigned char *)&g_chargen_party_sex)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void res_sprite_free(void *), gfx_set_draw_page(int);
+extern void res_sprite_free(void *);
 
 #define g_chargen_party1_sex (*(unsigned char *)((char *)&g_chargen_party + 603)) /* STANDIN: view, g_chargen_party + 0x25b */
 extern unsigned char g_fade_tables[];
@@ -660,7 +660,6 @@ void chargen_build_member_cards(void)
 #undef PARTY0_SEX
 #undef gfx_draw_image
 extern int chargen_wait_choice(void);
-extern void gfx_set_draw_page(int);
 #define PARTY_STATUS ((short *)((char *)&g_chargen_party_flags)) /* STANDIN: the first bytes of the object */
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
 /* Screen for a member who is already made: shows the sheet with two buttons (cards 2 and 3 with sprites 0x2f and 0x30).
@@ -756,7 +755,6 @@ extern int chargen_wait_choice(void);
 struct res_sprite { short size, n, w; unsigned char hb, flag; unsigned char data[1]; }; /* unused */
 #pragma pack()
 
-extern void gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 
 /* Sex screen: cards 2 and 3 (hit codes 3 and 4) are male and female (sprites RES_SEX_ICON + sex); the pick is stored in
    the record and the screen advances.  The bottom card steps back to the member selection. */
@@ -966,7 +964,7 @@ extern struct card_pos_entry g_card_pos[];
 extern struct card_slot g_card_state[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), eng_mem_free(void *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), eng_mem_free(void *);
 extern void *eng_mem_alloc(int), *res_get(int, int);
 /* Moves the card `card` (its sprite is shown, the empty card background is left behind) in nine equal steps from its
    place to (target_x, target_y), double buffered: the screen under the sprite is saved per page and put back. */
@@ -1013,7 +1011,6 @@ extern int chargen_wait_choice(void);
 #define CLASS0_BYTES ((unsigned char *)g_chargen_party_class0)
 struct card_slot_view { int old_sprite, next_sprite; };
 
-extern void gfx_set_draw_page(int);
 /* Class screen for up to three classes (multi-class characters).  For each class slot the six class cards are offered
    (chargen_allowed_classes; a class that is not allowed is a blank card), the pick is stored in the record and its card slides
    to the sheet.  Back (hit 0) at the first slot leaves the screen one step back, at a later slot it clears the picks and
@@ -1238,7 +1235,7 @@ void chargen_step_portrait(void)
 #undef gfx_set_draw_page
 #define PARTY_CHARS ((char *)g_chargen_party)
 void *memset(void *, int, unsigned);
-extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), gfx_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int);
+extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int);
 extern int eng_key_get(void);
 
 /* Lets the player type the name of the current member into the name field at (x, 0x88): up to `max_chars` characters
@@ -1295,7 +1292,7 @@ void chargen_edit_name(int x, int max_chars) {
 #undef PARTY_CHARS
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define PARTY_CHARS ((char *)g_chargen_party)
-extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
+extern void gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
 /* Name screen (card 7 is the name field): edits the name of the current member, then keeps the result as the sprite of
    card 7 (g_card_sprite_name, replacing the old one) so the member cards show it. */
 void chargen_enter_name(void)
@@ -1635,7 +1632,7 @@ extern int chargen_wait_choice(void);
 #define CLASS0_BYTES ((unsigned char *)g_chargen_party_class0)
 #define MAXHP_BYTES ((char *)g_chargen_party_maxhp)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void gfx_set_draw_page(int), res_sprite_free(void *);
+extern void res_sprite_free(void *);
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
 #define SLOT_OFFSET (g_chargen_slot * MEMBER_SIZE)
@@ -1851,7 +1848,7 @@ void chargen_bounce_step(int *pos, int *vel)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 /* chargen_draw_title_sign and chargen_title_animation form one module: the initialiser image of the frame table of
    chargen_title_animation lies between them in the code, as in the original. */
-extern void *res_get(int, int); extern void gfx_sprite_mirror(int, void *), gfx_draw_res_clip(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_sprite_mirror(int, void *), gfx_draw_res(int, int, int, int, int);
 /* Draws the swinging sign of the title screen at vertical position `pos` (moving by `vel`): sprite 0x3c, mirrored while it
    moves up; at the turning points (0x16 and -2) sprite 0x3d is drawn at the position it had before the turn.  The fixed
    part (sprite 0x3b) is drawn on top. */
@@ -1872,11 +1869,10 @@ void chargen_draw_title_sign(int pos, int vel)
     gfx_draw_res(0, 0xe5, 0, 0x3b, 7);
 }
 
-extern void *res_get(int, int); extern void gfx_sprite_mirror(int, void *), gfx_draw_res_clip(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_sprite_mirror(int, void *), gfx_draw_res(int, int, int, int, int);
 
  extern unsigned char g_palette[]; extern void *g_title_sprite; extern int g_sfx_base;
-extern void gfx_set_show_page(unsigned char);
-extern void sys_wait_ticks(int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
+extern void sys_wait_ticks(int, int);
 extern void snd_sfx_play(int), res_sprite_free(void *), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
 /* The title animation: the pictures and the title sprite are drawn on both pages; then two passes of 35 frames each, two
    timer ticks per frame, with the swinging sign (chargen_bounce_step): 10 frames of the logo (five sprites of
@@ -2086,7 +2082,7 @@ void chargen_load_item_types(void)
 #undef res_file_read
 #define HAND_COOLDOWN_BYTES ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
-void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
+void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);  extern unsigned char g_palette[]; 
 /* Initialises the program: system and resources ("RES"), message box style, item types and INIT / T files, graphics mode 3,
    the palette from COLORS (shown black first), the colour tables, the cursor and the page state; the four character
    records are filled with -1 and marked gone (MEMBER_GONE) and their run-time words cleared. */

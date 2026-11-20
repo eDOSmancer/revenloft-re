@@ -328,7 +328,7 @@ void hud_clear_hand(int who, int hand)
 
 #undef member_hands
 #include "chars.h"
-extern void gfx_set_draw_page(unsigned char), hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int clock_game_ticks(void);
+extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int clock_game_ticks(void);
 #define g_member0_runtime (*(int *)((char *)&g->party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
 
 /* Draws hand button `hand` of party member `member` in state `button_state` (tint, 0 normal, -1 empty) and, when
@@ -342,7 +342,7 @@ void hud_set_hand_cooldown(int member, int hand, int button_state, int duration)
     member_hand_cooldown(member, hand, duration);
 }
 
-extern void gfx_set_draw_page(unsigned char); extern int gfx_grab_sprite(int, int, int, int, int);
+extern int gfx_grab_sprite(int, int, int, int, int);
 
 /* Computes the screen rectangle of the magnifier lens (0x55 x 0xa0 pixels around the mouse position, clipped to the
    screen, top aligned to 4 rows and height to 8 rows), grabs the picture behind it into a sprite and returns the
@@ -371,9 +371,8 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
-extern void gfx_get_clip(int *), gfx_draw_image_clipped(int, int, int, int);
-extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int);
-extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void gfx_draw_image_clipped(int, int, int, int);
+extern void gfx_page_show(int);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_cursor_shapes_enabled, g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
@@ -433,7 +432,7 @@ void ui_magnifier_run(void)
    text_dy), music `music` faded in; a second page shows the picture remapped with a tint, then ui_magnifier_run lets
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
-extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_set_draw_page(unsigned char), gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), gfx_remap_picture(unsigned char *, unsigned char *), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), gfx_remap_picture(unsigned char *, unsigned char *), res_release(int, int), view_redraw_screen(void), ui_click_flush(void);
 extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {

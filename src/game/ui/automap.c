@@ -392,7 +392,7 @@ void automap_draw_overlay_frame(void)
 
 /* Clears the automap window (clip rectangle 6,4 - 0x189,0xef) of the current draw page with the tiled backdrop
    picture, then restores the full-screen clip. */
-extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
+extern void gfx_set_clip(int, int, int, int);
 extern int g_res_base_hud;
 void automap_draw_backdrop(void)
 {
@@ -569,7 +569,7 @@ extern unsigned short level_door_open_state(int);
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_draw_res(int, int, int, int, int);
 extern int clock_ticks(void);
 extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
@@ -802,7 +802,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
    page and flips the draw page.  with_title is passed on to automap_redraw_window. */
 #include "world.h"
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
 void automap_redraw_page(int with_title)
 {

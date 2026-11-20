@@ -91,7 +91,7 @@ unsigned short rng_seed_from_ticks(unsigned short seed)
 /* Set video mode `mode` (0xff restores the text mode): records the mode, colour count (256) and whether the mode
    is planar (unchained), clears the split row, selects page 0 for drawing and showing and opens the full-screen
    clip window. */
-extern void vga_restore_text_mode(void), pf_video_set_split_row(int), gfx_set_draw_page(int), gfx_set_show_page(int), gfx_set_clip(int, int, int, int); extern unsigned char pf_video_set_mode(int, unsigned char *);
+extern void vga_restore_text_mode(void), pf_video_set_split_row(int), gfx_set_clip(int, int, int, int); extern unsigned char pf_video_set_mode(int, unsigned char *);
 void gfx_set_mode(int mode)
 {
     unsigned char mode_flags;
@@ -169,7 +169,7 @@ void gfx_hline(int row, int col, int length, unsigned char colour) { if (length)
 
 /* Load all 256 palette entries (0x300 bytes of 6-bit RGB) from `palette`. */
 extern void pf_video_set_palette(void *, int, int);
-void gfx_set_palette(void *palette) { pf_video_set_palette(palette, 0, PALETTE_BYTES); }
+void gfx_set_palette(unsigned char *palette) { pf_video_set_palette(palette, 0, PALETTE_BYTES); }
 /* @fragment CODE2:m390d0:6 */
 
 /* Load all 256 palette entries (0x300 bytes of 6-bit RGB) from `palette`. */

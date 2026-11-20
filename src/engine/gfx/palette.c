@@ -127,7 +127,7 @@ void pal_copy(char *dst, int dst_index, char *src, int src_index, int count)
 
 /* Sets `count` palette entries starting at index `first` to the colour (r, g, b). */
 void *memcpy(void *, const void *, unsigned);
-extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); 
+extern void sys_quit_disable(void); 
 void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int count)
 {
     unsigned char colour[3]; int k;
@@ -241,14 +241,11 @@ extern int pal_open_file(char *); extern void pf_file_seek(int, int, int), pf_fi
 void pal_load_colours(unsigned char *dst, int first, int block, char *file_name, int count) { int fd = pal_open_file(file_name); pf_file_seek(block * 0x300 + 1, 1, fd); pf_file_read(dst + first * 3, count * 3, fd); pal_apply_brightness(dst); pf_file_close(fd); }
 /* @fragment CODE2:m42150:10 */
 
-/* STANDIN: pal_load takes the file name as an int; the macro casts pal_open_file to a function taking an int so the
-   call passes the argument without a conversion, as the original code does. */
-#define pal_open_file ((int (*)(int))pal_open_file)
 /* Reads count palette entries of palette number palette_index from the palette file name (the COLORS file: a 1-byte
    header, then 768 bytes per palette) into buf starting at entry buf_index, applies the brightness setting to the
    buffer (pal_apply_brightness(buf): the whole palette from the start of buf) and closes the file. */
  extern void pf_file_seek(int, int, int); extern int pf_file_read(void *, unsigned, int);  extern void pf_file_close(int);
-void pal_load(char *buf, int buf_index, int palette_index, int name, int count)
+void pal_load(unsigned char *buf, int buf_index, int palette_index, char *name, int count)
 {
     int handle = pal_open_file(name);
     pf_file_seek(palette_index * 768 + 1, 1, handle);

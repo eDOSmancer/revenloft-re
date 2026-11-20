@@ -82,7 +82,7 @@ struct panel_y_view { int value; };
 #undef g_panel_y
 #define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
-extern void *res_get(int, int); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page, g_pending_story_event;
 #undef g_open_container
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
@@ -129,7 +129,7 @@ extern struct doll_hotspot *g_doll_hotspots; extern int g_member_sheet_mode[]; e
 #pragma pack()
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void);
 extern int g_draw_page; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
 extern int g_member_sheet_mode[];
 extern short g_mouse_col;
@@ -156,7 +156,7 @@ extern char g_text_buf[]; extern int g_res_base_hud;
 extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
 extern struct doll_hotspot *g_doll_hotspots; extern void *g_desc_bar_save;
 #undef g_open_container
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
+extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int g_party_x, g_party_y;
 /* @fragment CODE2:m1eee0:3 */

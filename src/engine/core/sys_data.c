@@ -32,7 +32,7 @@ unsigned g_frame_mark_tick;
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
@@ -87,7 +87,7 @@ extern void mouse_reset(void), snd_music_shutdown(void), snd_sfx_shutdown(void),
 void sys_shutdown(int quit);
 extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 void sys_fatal(char *msg);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 #include <string.h>
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);

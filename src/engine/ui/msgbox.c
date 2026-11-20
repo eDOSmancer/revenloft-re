@@ -27,7 +27,7 @@ extern unsigned char g_pagestack[10];
 #include <stdlib.h>
 int mouse_present(void);
 #include "records.h"
-extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
 extern void sys_poll_quit(void); extern int pf_key_pending(void), pf_key_get(void), mouse_present(void); extern short *mouse_read_status(void);
 int sys_wait_ticks(int ticks, int flags);
 #include <i86.h>
@@ -220,7 +220,7 @@ extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int 
    T. Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed
    box). Without graphics (video mode 0xff) prints msg in text mode and returns 0. */
 extern int pf_key_get(void);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
 extern void *mem_alloc(int);
 
 int ui_msgbox(char *msg, int mode)

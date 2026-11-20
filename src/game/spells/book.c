@@ -267,8 +267,6 @@ struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
-extern void pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void pal_load(unsigned char *, int, char *, char *, int);
 extern void res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
@@ -328,7 +326,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
         list_x = h0; list_y = spell; list_y = level; /* STANDIN: dead stores (list_x and list_y are reloaded at the loop top) that steer the temporary ordering; exists only to reproduce the original code generation */
     }
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-    pal_load(g_palette, 0, (char *)palette_res, "COLORS.", 0x100);
+    pal_load(g_palette, 0, palette_res, "COLORS.", 0x100);
     pal_blend_toward(g_palette, 0, 0xec, 6, 3, black);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     g_ui_colour_map[8] = 0xf0;

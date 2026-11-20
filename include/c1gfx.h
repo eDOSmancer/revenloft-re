@@ -43,4 +43,12 @@ extern int g_dos_error_code;
 extern unsigned char g_pad_00032409[3];
 /* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
 extern unsigned char g_pal_work[768];
+extern void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char);
+extern void gfx_set_palette(unsigned char*);
+extern void gfx_hline(int,int,int,unsigned char);
+extern void gfx_vline(int,int,int,unsigned char);
+extern void gfx_set_draw_page(unsigned char);
+extern void gfx_set_show_page(unsigned char);
+extern int gfx_draw_res_clip(int,int,int,int,int);
+extern void gfx_get_clip(void*);
 #endif

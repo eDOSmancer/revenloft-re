@@ -111,8 +111,6 @@ void rest_party(void);
 #undef CW
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
-extern void pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void pal_load(unsigned char *, int, char *, char *, int);
 extern void res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
@@ -383,7 +381,7 @@ void options_drag_palette(void)
    limit = 0x80 - ((0x80 - fog_range) * distancing + 0x40) / 128. */
 #include "world.h"
 #define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
 void options_drag_distancing(void)
 {
@@ -614,7 +612,6 @@ void ui_msg_panel(int text)
    the saved strip is restored.  Does nothing but clear g_menu_request when the mouse is not in the strip.  Marks
    the screen as ui screen 3 and inhibits level saving while it runs. */
 extern void gfx_draw_image(int, int, int, void *);
-extern void pal_fade_in(unsigned char *, int, int, int, int, int);
 
 
 extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
@@ -687,7 +684,7 @@ void game_menu(void)
                 gfx_set_draw_page(g_draw_page);
                 res_sprite_free(menu_strip);
                 menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
-                pal_load(g_palette, 0, (char *)g_palette_set, "COLORS", 0x100);
+                pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
                 redraw = 1;
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }
@@ -704,7 +701,7 @@ void game_menu(void)
                 gfx_set_draw_page(g_draw_page);
                 res_sprite_free(menu_strip);
                 menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
-                pal_load(g_palette, 0, (char *)g_palette_set, "COLORS", 0x100);
+                pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
                 redraw = 1;
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }

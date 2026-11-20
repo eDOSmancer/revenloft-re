@@ -38,25 +38,25 @@ char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 void hud_msg_draw(void);
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
 #undef pf_ticks
 int rng_next(void);
 extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
 int rng_next(void);
-extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
+extern void pagestack_push(int);
 extern int g_res_base_hud;
 #include "chars.h"
 void *memset(void *, int, unsigned);
-extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
+extern void *mem_alloc(int); extern void gfx_page_show_back(void), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
@@ -176,7 +176,7 @@ void *memset(void *, int, unsigned);
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 extern void res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -185,7 +185,7 @@ extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, 
 /* @fragment CODE2:m2c0c0:24 */
 
 extern void res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -216,7 +216,7 @@ void script_run_timed_triggers(void)
 }
 
 extern void res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -232,7 +232,7 @@ void view_set_palette_set(int m)
 }
 
 extern void res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
@@ -487,7 +487,7 @@ void game_main_loop(void)
 
 #undef g_text_buf
 #undef sys_wait_ticks
-extern void pagestack_push(int); extern void gfx_set_draw_page(unsigned char); extern void pf_video_fill_rect(int, int, int, int, int); extern void pagestack_pop(void);
+extern void pagestack_push(int); extern void pf_video_fill_rect(int, int, int, int, int); extern void pagestack_pop(void);
 extern short g_gfx_rows;
 /* Fills both display pages with colour 0. */
 void gfx_clear_both_pages(void)
@@ -539,7 +539,7 @@ void sys_check_disk_space(void)
 #define res_load ((void (*)(char *, int))res_load)
 void *memset(void *, int, unsigned);
 extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
-extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
+extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void);
 extern void res_lock(char *, int);
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;

@@ -24,7 +24,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define clock_ticks ((int (*)(void))clock_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #undef clock_ticks
 #include "records.h"

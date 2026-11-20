@@ -131,7 +131,7 @@ extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_
 #undef gfx_draw_res
 #include "world.h"
 #define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
 #undef gfx_blit
 #include "world.h"

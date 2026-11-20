@@ -331,7 +331,7 @@ int cine_play_frames(void)
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
 extern char g_res_install_path[], *g_cannot_find; extern unsigned char g_palette[];
-extern int pf_file_open_read(char *); extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
+extern int pf_file_open_read(char *); extern void gfx_set_palette(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;
@@ -421,7 +421,6 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
    started its own music). */
 void *memset(void *, int, unsigned);
 extern void gfx_set_palette(unsigned char *);
-extern void pal_load(unsigned char *, int, int, char *, int);
 
 
 

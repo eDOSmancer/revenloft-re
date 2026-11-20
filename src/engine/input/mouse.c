@@ -35,7 +35,6 @@ extern struct CSAVE g_cursor_clip_save;
 struct MCUR { short buttons, y, x, on; char img[522]; };   /* button state, pointer position, mouse present, cursor image */
 extern struct MCUR g_cursor;
 
-extern void gfx_get_clip(int *);
 
 /* C entry of the INT 33h callback (step 3.2a: the driver half): called by the assembler stub mouse_callback_stub
    (private stack, VGA state saved) with the event mask, the button state, y (the driver's horizontal coordinate,
@@ -125,7 +124,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #pragma aux mouse_event_callback modify exact [eax gs];

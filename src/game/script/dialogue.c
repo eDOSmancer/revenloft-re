@@ -169,7 +169,7 @@ void dialogue_load_answers(void)
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
-   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
+   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
 extern int g_draw_page, g_res_base_dialogue; extern struct dialogue_answer g_dialogue_answers[4]; extern char g_dialogue_text_remap[]; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_draw_answers(int sel, int all)
 {
@@ -271,7 +271,7 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
    by a scripted reply sample. */
 #include "snd.h"
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)   /* STANDIN: cast view of the prototype (unsigned char *) that reproduces the original call code */
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_dialogue_script_word_m1 ((unsigned short *)((char *)&g_dialogue_script - 2)) /* STANDIN: view, g_dialogue_script - 2 (element -1 of the table: the code indexes from 1) */
 extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id;  extern unsigned char g_text_buf[], g_opt_sound;
 void dialogue_say_line(void)
@@ -928,7 +928,7 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
 int rng_next(void); void *memset(void *, int, unsigned);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
 #define party_records ((struct party_member *)&g->party)

@@ -872,7 +872,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 /* inventory_open_container_anim: Open the container window of the member's off hand: record the open container
    (kind, type and item in g_open_container), preload the four lid frames and play them (state 0..3), refreshing the
    window region of the panel after each. */
-extern void *res_get(int, int); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page, g_pending_story_event;
 void inventory_open_container_anim(int member, int kind, int type, int item)
 {
@@ -1435,7 +1435,7 @@ int inventory_click_doll(int member, int x, int y, int click)
 #define party_bytes ((unsigned char *)&g->party)
 void *memmove(void *, const void *, unsigned);
 struct owned_record { unsigned short unk_lo : 11, owner : 3, unk_hi : 2; char unk_02[0x14]; };
-extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void);
 
 extern void *eng_mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
@@ -1718,7 +1718,7 @@ done:
 #undef party_bytes
 /* debug_pick_item: Debug item picker: while no mouse button is pressed the mouse position selects an item number
    (clamped to the item count) and its description is shown; the left button puts that item into the hand. */
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
+extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
 void debug_pick_item(void)
 {

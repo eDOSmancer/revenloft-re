@@ -48,7 +48,7 @@ int cursor_poll_buttons(void) { short *status; sys_poll_quit(); if (g_cursor.on)
    page is `page` and the draw depth 1 afterwards. Does nothing but the quit check without a mouse.
    STANDIN: old-style (K&R) definition; the callers push an int and the body reads the byte, a prototype
    with unsigned char would make them narrow it. */
-extern void sys_poll_quit(void), gfx_set_show_page(int); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+extern void sys_poll_quit(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
 void cursor_flip_page(page) unsigned char page; { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); g_cursor_save.pg = page ^ 1; cursor_hide(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
 
 /* STANDIN: calls gfx_set_show_page through an unsigned char parameter type, as the original code does */
@@ -100,7 +100,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #undef pf_ticks
 #include <i86.h>

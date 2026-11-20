@@ -2,10 +2,10 @@
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); 
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); 
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), sys_quit_disable(void); 
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), sys_quit_enable(void); 
 void pal_copy(unsigned char *dst, int dst_first, unsigned char *src, int src_first, int count);
-extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); 
+extern void sys_quit_disable(void); 
 /* @fragment CODE1:m1be70:11 */
 
 /* Working copy of the palette used by the fades. */

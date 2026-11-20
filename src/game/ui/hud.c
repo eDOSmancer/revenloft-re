@@ -43,7 +43,7 @@ void hud_msg_post(const char *text)
     g_msg_pending = 1;
 }
 
-extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 /* Draws the pending message into the message strip below the view and copies it to the other page. */
 void hud_msg_draw(void)
@@ -58,14 +58,14 @@ void hud_msg_draw(void)
 }
 
 #define clock_ticks ((unsigned (*)(void))clock_ticks)
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 void hud_msg_expire(void);
 /* Draws a pending message, then clears an expired one. */
 void hud_msg_update(void) { hud_msg_draw(); hud_msg_expire(); }
 
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 
@@ -86,7 +86,7 @@ void res_string_get(unsigned char *buf, int string_no);
 /* @fragment CODE2:m2c0c0:7 */
 
 int rng_next(void);
-extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
+extern void pagestack_push(int);
 extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
    rounded to 32 x 16 units on page win. */
@@ -128,7 +128,7 @@ extern void res_string_get(unsigned char *buf, int n);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
+extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
