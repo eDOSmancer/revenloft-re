@@ -30,10 +30,8 @@
 #include "c2world.h"
 extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #include <stdlib.h>
-extern unsigned g_pending_story_event;
 #define g_quest_flags ((unsigned *)g->quest_flags)
 #undef g_quest_flags
-extern unsigned g_pending_story_event;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
@@ -47,7 +45,6 @@ extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern v
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 #include "records.h"
-extern unsigned g_pending_story_event;
 #include "chars.h"
   extern unsigned char g_portrait_dirty[];
 extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
@@ -55,7 +52,7 @@ extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsig
 #define g_text_buf ((char *)g_text_buf)
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -64,7 +61,6 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #include "world.h"
-extern unsigned g_time_of_day; extern unsigned g_level;
 #include "world.h"
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
 #include "chars.h"
@@ -95,22 +91,22 @@ char *strcpy(char *, const char *);
 extern void gfx_page_show(int);
 extern short g_pause_requested;
 extern short g_move_vel[], g_move_accel[], g_move_decel[];
-extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing; extern unsigned g_pending_story_event;
-extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; 
+extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
+extern char *g_fmt_time_of_day; 
 #undef g_text_buf
 #undef sys_wait_ticks
 extern char *g_cfg; extern int g_res_base_hud;
-extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
+extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 extern void *g_sintab_block_a, *g_sintab_block_b;
 #include "world.h"
 struct party_pos_view { unsigned short frac; short cell; };
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
 #define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
-extern int g_party_facing; extern unsigned g_pending_story_event;
+extern int g_party_facing;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int g_party_facing; extern unsigned g_pending_story_event;
+extern int g_party_facing;
 /* @fragment CODE2:m2c0c0:25 */
 
 #undef PARTY_X
@@ -143,7 +139,7 @@ int g_view_overlay_mode = 0;
 unsigned char g_pad_0005bf34[4] = { 0, 0, 0, 0 };   /* no name in the sources */
 unsigned char g_world_active = 1;
 unsigned char g_pad_0005bf39[11] = { 0x3b, 0xd, 0xa, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
-unsigned g_pending_story_event = 0;
+int g_pending_story_event = 0;
 int g_frame_strip_left = 0;
 int g_frame_strip_right = 0;
 int g_clock_hour_mark = 0;
@@ -205,7 +201,7 @@ unsigned char g_sintab_block_a_part[100] = {
     0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0,
     0, 0, 1, 3
 };   /* only other modules name it: bytes */
-unsigned g_level = 0xffffffff;
+int g_level = -1;
 int g_sintab_param7 = 0;   /* type from another module's declaration */
 int g_sintab_param3 = 0;   /* type from another module's declaration */
 int g_sintab_param2 = 0;   /* type from another module's declaration */

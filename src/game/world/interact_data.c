@@ -84,7 +84,7 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern cha
 extern int g_snd_base_world;
 #include "world.h"
 #include "dice.h"
-extern short g_held_item; extern int g_pending_story_event, g_snd_base_world;
+extern short g_held_item; extern int g_snd_base_world;
 #include "world.h"
 extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;  extern int g_snd_base_world;
 #include "world.h"
@@ -97,7 +97,7 @@ extern unsigned char g_spellpanel_open[];
 #include "world.h"
 #include "world.h"
 struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned short low_bits : 10, identified : 1, rest : 5; };
- extern short g_held_item; extern int g_pending_story_event;
+ extern short g_held_item;
 #include "world.h"
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
@@ -107,7 +107,7 @@ extern char *g_snd_base_ui, *g_res_base_hud;
 #include "world.h"
 #define g_text_buf ((char *)g_text_buf)
 extern unsigned short g_view_draw_list;
-extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
 #undef g_text_buf
 #include "world.h"
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;

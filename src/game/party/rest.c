@@ -95,7 +95,7 @@ int abs(int);
 #define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
 #define g_monster0_row (*(short *)((char *)&g->monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
 #define g_monster0_col (*(short *)((char *)&g->monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
-extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;   
+extern int g_rest_enclosed; extern int g_party_x, g_party_y;   
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
@@ -285,7 +285,7 @@ extern int eng_key_get(void);
 extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
-extern int g_time_of_day, g_spellpanel_member;
+extern int g_spellpanel_member;
 extern unsigned char g_spellpanel_open;
 void rest_party(void)
 {

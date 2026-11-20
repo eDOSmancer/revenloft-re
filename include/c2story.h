@@ -26,4 +26,6 @@ extern void story_use_rod_of_rebirth(void);
 extern void story_use_special_scroll(int,int,int);
 extern void story_use_tome_of_evil(void);
 extern void story_vladislav_leaves(void);
+/* 4.T3a: multi-type symbols of the story, one declaration each (docs/refactor/phase4-lanes.md) */
+extern int g_pending_story_event;   /* the story event story_event_dispatch runs next (0: none) */
 #endif

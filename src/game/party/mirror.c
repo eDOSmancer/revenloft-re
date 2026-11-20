@@ -2,10 +2,10 @@
 /* The mirror rule (docs/REFACTOR.md 6.4 step 3.11): what touching a wall texture slot does.  story_mirror_touch
    (move.c) keeps the flight, the level change, the renders, pictures and page presents, the damage of the members and
    the turn of the party.  Made in phase 3: no original, no row in the symbol database. */
+#include "c2level.h"
 #include "c2story.h"
 #include "world.h"
 #include "c2rules.h"
-extern int g_level;
 #define IS_MIRROR(slot) (g_level_header.wall_tex0[slot] >= 0x242 && g_level_header.wall_tex0[slot] <= 0x247)
 
 /* The kind of wall texture slot slot for the party touching it: MIRROR_NONE unless it is one of the mirror textures

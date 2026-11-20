@@ -18,7 +18,7 @@ extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short g_light_level_scale[];
 extern short *g_shade_table; extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
 extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
-extern unsigned g_time_of_day; extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
+extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
 /* @fragment CODE2:m414b0:3 */
 

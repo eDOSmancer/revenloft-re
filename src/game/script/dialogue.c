@@ -1159,7 +1159,6 @@ struct dialogue_timer_view { int script, period, due; };
 struct dialogue_answer_view2 { short text_id, script_pc; };
 
 extern unsigned char g_ui_screen;
-extern int g_pending_story_event;
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 

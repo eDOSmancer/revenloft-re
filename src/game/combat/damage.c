@@ -4,13 +4,14 @@
    the game clock read, dispel magic on death, the Irmgarde lookup and the game over sequence.  Made in phase 3: no
    original, no row in the symbol database. */
 #include "c2rules.h"
+#include "c2story.h"
 #define MEMBER_SIZE      0x248
 #define MEMBER_DOWN_MASK 0xd040     /* gone, dead, paralysed or state 0x40 */
 #define REC(m) ((char *)&g->party + (m) * MEMBER_SIZE)
 #define I32(m, off) (*(int *)(REC(m) + (off)))
 #define I16(m, off) (*(short *)(REC(m) + (off)))
 #define U16(m, off) (*(unsigned short *)(REC(m) + (off)))
- extern unsigned char g_portrait_dirty[], g_spellpanel_open; extern int g_spellpanel_member[], g_pending_story_event;
+ extern unsigned char g_portrait_dirty[], g_spellpanel_open; extern int g_spellpanel_member[];
 extern int quest_flag_test(int);
 
 /* Member `member` takes `dmg` points at game clock `now`: records the damage and the tick until which the member shows

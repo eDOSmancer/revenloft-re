@@ -31,7 +31,6 @@
    quest_flag_test (with or without a named result), and each set as SETF or quest_flag_set; the choice per site
    is a STANDIN that only reproduces the original code generation (see the STANDIN comments there). */
 #include <stdlib.h>
-extern unsigned g_pending_story_event;
 
 extern int party_has_item(int), party_find_npc(char *);
 /* Sets quest flag i (bit i of the 256-bit set). */
@@ -49,7 +48,6 @@ void quest_flag_clear(int i) { g->quest_flags[i / 32] &= ~(1 << (i % 32)); }
 void quest_flag_toggle(int i) { g_quest_flags[i / 32] ^= 1 << (i % 32); }
 
 #undef g_quest_flags
-extern unsigned g_pending_story_event;
 
 extern int party_has_item(int), party_find_npc(char *);
 
@@ -103,7 +101,6 @@ void story_party_remark(int once_flag, int cond1, int line1, int cond2, int line
     if (once_flag != -1) g->quest_flags[once_flag / 32] |= 1 << once_flag % 32;
 }
 
-extern unsigned g_pending_story_event;
 
 extern int party_has_item(int), party_find_npc(char *);
 

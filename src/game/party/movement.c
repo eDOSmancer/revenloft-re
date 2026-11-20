@@ -73,7 +73,7 @@ struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char 
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #undef M000718e0_iO
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -89,7 +89,6 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #undef clock_game_ticks
 #undef res_get
 #include "world.h"
-extern unsigned g_time_of_day; extern unsigned g_level;
 #include "world.h"
 #define res_get ((void *(*)(int, int))res_get)
 #undef res_get

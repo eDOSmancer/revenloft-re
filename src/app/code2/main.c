@@ -30,10 +30,8 @@ extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c 
 #include "c2world.h"
 extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #include <stdlib.h>
-extern unsigned g_pending_story_event;
 #define g_quest_flags ((unsigned *)g->quest_flags)
 #undef g_quest_flags
-extern unsigned g_pending_story_event;
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_ticks(void);
@@ -62,7 +60,6 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include "chars.h"
 int rng_next(void);
 #include "records.h"
-extern unsigned g_pending_story_event;
 void story_event_dispatch(void);
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
@@ -77,7 +74,7 @@ void hud_expire_spell_panels(void);
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #undef pf_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
 void clock_advance_time(void);
 #include "world.h"
 #include "world.h"
@@ -102,7 +99,6 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 
 int rng_next(void);
 extern void snd_sfx_queue(int, int, int, int);
-extern unsigned g_time_of_day; extern unsigned g_level;
 /* Chooses a random song variant for the current level (night variants between 21:00 and 4:00) and starts it. */
 void snd_start_area_music(void)
 {
@@ -334,8 +330,8 @@ extern void gfx_page_show(int);
 
 extern short g_pause_requested;
 extern short g_move_vel[], g_move_accel[], g_move_decel[];
-extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing; extern unsigned g_pending_story_event;
-extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; 
+extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
+extern char *g_fmt_time_of_day; 
 
 /* The main loop: reads movement keys and mouse, updates velocities, moves, renders, flips pages, handles story
    events, menu, messages, clock.  Step 3.2b: the requests of the keyboard handler (pause, movement intent) are
@@ -542,7 +538,7 @@ extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
 extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
 extern void res_lock(char *, int);
 extern char *g_cfg; extern int g_res_base_hud;
-extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
+extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 /* Starts the game: opens resources, sets video mode, loads options, game data, party (or runs intro and
    title), palette, music and mouse, then enters the start level. */
 void game_init(int arg)
@@ -598,7 +594,7 @@ struct party_pos_view { unsigned short frac; short cell; };
 /* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
 #define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
-extern int g_party_facing; extern unsigned g_pending_story_event;
+extern int g_party_facing;
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode
    unless code is 10 or 12. */
 void game_exit(int code)
@@ -617,7 +613,7 @@ extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern voi
 extern void *g_sintab_block_a, *g_sintab_block_b;
 
 
-extern int g_party_facing; extern unsigned g_pending_story_event;
+extern int g_party_facing;
 
 /* Program entry (CODE.2).  Clears the view and ray-caster state and the first four quest flag words, puts the party
    at the centre of cell (start_x, start_y) facing start_facing in level start_level, and starts the game.  The

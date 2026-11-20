@@ -14,6 +14,7 @@ int g_automap_origin_row;
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2items.h"
+#include "c2level.h"
 #include "c2mon.h"
 #include "c2svc.h"
 #include "c2spell.h"
@@ -58,17 +59,17 @@ extern void gfx_page_show(int);
 #include "world.h"
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
-extern int g_level; extern short g_automap_saved_fixture_count;
+extern short g_automap_saved_fixture_count;
 #undef g_automap_cells
 #include "world.h"
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
-extern int g_level, g_res_base_hud;
+extern int g_res_base_hud;
 extern void gfx_page_show(int);
 #include "world.h"
 extern void gfx_page_show(int);
 extern unsigned char g_automap_scroll_cmd; extern int g_draw_page; 
 #include "world.h"
-extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
+extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
 /* @fragment CODE2:m106c0:5 */
 
 /* Initialised data of the module: the map class bytes, the notes buffer, the button rectangles, the legend

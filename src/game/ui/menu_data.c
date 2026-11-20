@@ -51,7 +51,7 @@ extern int g_party_x, g_party_y;
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
-extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;   
+extern int g_rest_enclosed; extern int g_party_x, g_party_y;   
 extern int g_party_x, g_party_y;
 #pragma pack(1)
 #pragma pack()
@@ -63,7 +63,7 @@ extern int g_party_x, g_party_y;
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
-extern int g_time_of_day, g_spellpanel_member;
+extern int g_spellpanel_member;
 extern unsigned char g_spellpanel_open;
 #undef g_portrait_dirty
 #include "chars.h"
@@ -145,7 +145,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
 #pragma pack(1)
 #pragma pack()
 extern char g_dir_work[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
-extern int g_level, g_party_x, g_party_y, g_time_of_day;
+extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
 extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned clock_ticks(void);
 #undef g_spellpanel_member
@@ -154,7 +154,7 @@ extern int res_file_create(char *), res_file_open_rw(char *); extern void res_fi
 extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
 extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
-extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
+extern int g_party_x, g_party_y, g_member_sheet_mode;
 extern short g_detect_magic_count;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
@@ -183,7 +183,7 @@ extern char g_save_name_edit[80]; extern int g_draw_page;
 extern void text_draw_at(int, int, char *, int);
 #undef g_ui_saved_strips
 #undef gfx_blit
-extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
+extern unsigned char g_level_save_inhibit; extern char g_save_dir_template[], g_dir_work[];
 #include <string.h>
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */

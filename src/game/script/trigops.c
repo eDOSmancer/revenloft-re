@@ -13,7 +13,6 @@
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
 #include "c2rules.h"
- extern int g_pending_story_event;
 extern int door_try_toggle(int, int, struct OBJ *);
 
 /* Performs the state part of trigger operation op (5 bytes: opcode, row, column, argument, second argument) on the

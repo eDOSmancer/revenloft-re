@@ -133,7 +133,7 @@ int move_cell_has_exit_gate(int col, int row)
 extern int party_find_npc(char *);
 
 #define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-extern int g_party_facing, g_pending_story_event;  extern unsigned char g_portrait_dirty[];
+extern int g_party_facing;  extern unsigned char g_portrait_dirty[];
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
 #define MEMBER_STATUS(i) (*(unsigned short *)((char *)g_member0_flags + (i) * MEMBER_SIZE))
@@ -197,7 +197,7 @@ struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned c
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
 
-extern unsigned char *g_fixture_types; extern int g_level;
+extern unsigned char *g_fixture_types;
 #define fixture_table ((struct SO *)g_fixtures)
 #define monster_table ((struct O *)g->monsters)
 #define g_monster_types (*(struct MT **)&g_monster_types)
@@ -320,7 +320,6 @@ void story_mirror_flight(void)
 
 #pragma aux dice_roll modify [eax ebx ecx edx];
 
- extern int g_level, g_pending_story_event;
 
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
@@ -395,7 +394,7 @@ void story_vladislav_leaves(void)
 
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
- extern unsigned char g_portrait_dirty[]; extern int g_pending_story_event;
+ extern unsigned char g_portrait_dirty[];
 /* Irmgarde leaves the party (story event 0x49) unless she is dead or gone already: drops her pack, clears her record
    and quest flag 9; then checks whether anyone is left standing. */
 void story_irmgarde_leaves(void)
@@ -425,7 +424,7 @@ void move_stub_empty(void)
 #define O T11_O
 #define monster_table ((struct monster *)g->monsters)
 
-extern unsigned g_party_x, g_party_y; extern int g_party_facing, g_level;
+extern unsigned g_party_x, g_party_y; extern int g_party_facing;
 extern int mon_respawn_random_cell(int);
 extern void snd_sfx_queue(int, int, int, int);
 /* Teleports the party: from the cell (column from_col, row from_row) of the current level to column to_col, row

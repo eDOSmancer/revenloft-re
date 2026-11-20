@@ -7,6 +7,7 @@
 #include "c2gfx.h"
 #include "c2hud.h"
 #include "c2items.h"
+#include "c2level.h"
 #include "c2mon.h"
 #include "c2party.h"
 #include "c2svc.h"
@@ -294,7 +295,7 @@ void party_check_all_down(void)
 extern int clock_game_ticks(void), party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
-extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_pending_story_event, g_spellpanel_member[];   extern unsigned char g_spellpanel_open; extern char g_irmgarde[];
+extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_spellpanel_member[];   extern unsigned char g_spellpanel_open; extern char g_irmgarde[];
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH16(sym, member) (*(short *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CHU16(sym, member) (*(unsigned short *)((char *)&sym + (member) * MEMBER_SIZE))
@@ -769,7 +770,7 @@ struct monster_damage_view { int row, col; short w8; unsigned short lo : 9, done
 #pragma pack()
 
 extern void snd_sfx_queue(int, int, int, int);
-extern int g_level, g_pending_story_event, g_snd_base_world, g_snd_base_monster;
+extern int g_snd_base_world, g_snd_base_monster;
 
 extern char *g_monster_types;
 

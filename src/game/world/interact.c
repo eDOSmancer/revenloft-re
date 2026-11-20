@@ -14,6 +14,7 @@ extern struct placed_object g_fixtures[450];
 /* @fragment CODE2:m307e8:2 */
 #include "codes.h"
 #include "c2amap.h"
+#include "c2clock.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -297,7 +298,7 @@ void party_find_thief(int *out_member, int *out_level)
 extern int interact_lock_key_pickable(int lock_type); /* module prototype */
 #include "dice.h"
  extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), snd_sfx_queue(int, int, int, int), script_run_trigger(int);
-extern short g_held_item; extern int g_pending_story_event, g_snd_base_world;
+extern short g_held_item; extern int g_snd_base_world;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the lock object `lock` (+1 flag bit 2 =
    still locked, +2 trigger script, +6 lock type). The click must hit the keyhole area of the texture (three textures
    have their own area, the others in g_lock_wall_types share one). With thieves' tools in hand the lock is picked
@@ -586,7 +587,7 @@ void hud_click_hand(int member, int hand, int flags)
 struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned short low_bits : 10, identified : 1, rest : 5; };
 void *memmove(void *, const void *, unsigned);
 extern void cursor_set_held_item(short, unsigned char); extern int party_has_item(short), item_is_elven_chain(int), quest_flag_test(int);
- extern short g_held_item; extern int g_pending_story_event;
+ extern short g_held_item;
 /* Picks up floor item `index`: it becomes the held item (with its identified flag), is cut out of the floor item
    list, and picking up certain items raises a story event (g_pending_story_event): the pieces 0x61..0x64 with item
    0x35 in the party (0xf), 0x49 (0x25), 0x9e (0x36), 0x5f (0x37), 0x8b (0x38), elven chain mail other than 0x5f
@@ -618,7 +619,6 @@ extern void move_step_vector(int, int, int, int);
 void *memset(void *, int, unsigned);
 
 extern void cine_play(int);
-extern int g_level;
 struct floor_item_view { unsigned short row_frac; short row; unsigned short col_frac; short col; unsigned char p8[6]; unsigned short type; unsigned char p10[6]; };
 
 /* The seed puzzle: on level 16, until quest flag QUEST_SEED_PUZZLE_SOLVED is set, checks whether the four marker
@@ -853,7 +853,6 @@ extern void snd_sfx_is_playing(void), sys_wait_ticks(unsigned, int);
 
 
 
-extern unsigned g_time_of_day;
 
 
 extern char *g_snd_base_ui, *g_res_base_hud;
@@ -1021,7 +1020,7 @@ extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 #define g_floor_item0_type (*(unsigned short *)((char *)&g->floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], g_view_draw_list;
+extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
 
 extern int party_has_item(short);
 

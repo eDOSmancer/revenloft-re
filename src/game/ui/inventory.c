@@ -586,7 +586,7 @@ void inventory_draw_portrait_box(int member)
 #undef MEMBER_U16
 #undef MEMBER_I32
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
 /* inventory_show_item_cursor: Make an item the mouse cursor image (on the current draw page, then flip the page).
    Picking up a mage scroll (items 0xa7 .. 0xc9) raises story event 0x3a. */
 void inventory_show_item_cursor(unsigned item, unsigned identified)
@@ -596,7 +596,7 @@ void inventory_show_item_cursor(unsigned item, unsigned identified)
     g_draw_page ^= 1;
 }
 
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 /* inventory_show_item_cursor_rect: Like inventory_show_item_cursor, but only the rectangle (x, y, w, h) of the page is
    refreshed; raises story event 0x3a for a mage scroll in the same way. */
 void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, int y, int w, int h)
@@ -867,13 +867,13 @@ void inventory_draw_paper_doll(int member)
 #define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_open_container0_st
 #define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 /* inventory_open_container_anim: Open the container window of the member's off hand: record the open container
    (kind, type and item in g_open_container), preload the four lid frames and play them (state 0..3), refreshing the
    window region of the panel after each. */
 extern void *res_get(int, int); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
-extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page, g_pending_story_event;
+extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 void inventory_open_container_anim(int member, int kind, int type, int item)
 {
     int frame, state;
@@ -892,9 +892,9 @@ void inventory_open_container_anim(int member, int kind, int type, int item)
 #undef g_open_container
 #undef g_open_container0_st
 #define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern int g_draw_page, g_pending_story_event; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "records.h"
 #define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_open_container0_st
@@ -965,14 +965,14 @@ void inventory_redraw_member(int member)
     if (member == g_panel_selected) gfx_draw_frame(0, member * 80, 0x190, 0x50, 0x1a);
 }
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
 
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
 extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
 extern void *eng_mem_alloc(int);
-extern int g_draw_page, g_panel_y, g_pending_story_event; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
+extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)
 {
     int member;
@@ -1109,7 +1109,7 @@ int member_scribe_scroll(int member, int scroll)
 
 #undef party_records
 
-extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
 
 #include "world.h"
 #include "records.h"
@@ -1176,7 +1176,6 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
 
 #undef party_records
 extern void gfx_page_show_with_item(int, short, unsigned char);
-extern int g_pending_story_event;
 
 #include "records.h"
 
@@ -1517,7 +1516,7 @@ void party_swap_members(int member)
 
 #undef g_open_container
 #undef party_bytes
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
@@ -1566,7 +1565,7 @@ void inventory_show_effects(int member)
 }
 
 #undef party_records
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
@@ -1611,7 +1610,7 @@ void inventory_show_load(int member)
     ui_click_flush();
 }
 
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);

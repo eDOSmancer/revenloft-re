@@ -197,7 +197,7 @@ void party_poison_disease_tick(int tick)
 #undef g_text_buf
 #undef M000718e0_iO
 #undef clock_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
+extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned char g_portrait_dirty[];  
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -212,7 +212,6 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #undef res_get
 #include "world.h"
 int rng_next(void);
-extern unsigned g_time_of_day; extern unsigned g_level;
 int rng_next(void);
 #include "world.h"
 #define res_get ((void *(*)(int, int))res_get)

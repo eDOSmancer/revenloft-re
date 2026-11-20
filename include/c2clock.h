@@ -11,4 +11,6 @@ extern unsigned char g_clock_state_depth;
 extern unsigned char g_clock_state_stack[16];
 extern int g_effect_tick_phase;
 extern int g_game_clock;
+/* 4.T3a: multi-type symbols of the clock, one declaration each (docs/refactor/phase4-lanes.md) */
+extern unsigned g_time_of_day;
 #endif

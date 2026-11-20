@@ -133,7 +133,6 @@ void story_possess_member(void)
 #include "world.h"
 extern int quest_flag_test(int), party_find_npc(char *); extern void quest_flag_set(int);
 #define g_map_cell_54 (*(unsigned short *)((char *)&g->level_map + 108)) /* STANDIN: view of map cell (column 54, row 0), exists only to reproduce the original code generation */
- extern int g_pending_story_event;
 
 /* Story event "Irmgarde breaks the wall": if the wall has not been broken yet and Irmgarde is in the party,
    alive and not paralysed, clears the wall decoration of the map cell at column 54, row 18, sets the quest
@@ -162,7 +161,6 @@ struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1,
 union POS { int v; struct { unsigned short f; short i; } s; };   /* 16.16 map position: i = cell index, f = fraction (0x8000 = centre of the cell) */
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
 extern unsigned char *g_level_trigger_scripts, g_text_buf[];  extern short g_held_item; extern unsigned char g_held_item_flag;
-extern int g_pending_story_event;
 extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
 extern void gfx_copy_page(int), res_string_get(unsigned char *, int);

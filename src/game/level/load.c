@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "farproc.h"
 #include "c2amap.h"
+#include "c2clock.h"
 #include "c2eng.h"
 #include "c2game.h"
 #include "c2hud.h"
@@ -152,7 +153,6 @@ void level_save_work(int level_no)
 int rng_next(void);
 extern int quest_flag_test(int); extern void hud_party_say(int, int);
 #define g_member0_flags (*(unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
- extern int g_level;
 #define MEMBER_FLAGS_AT(o) (*(unsigned short *)((char *)&g_member0_flags + (o)))
 void story_possessed_speaks(void)
 {
@@ -182,7 +182,7 @@ void story_possessed_speaks(void)
 #pragma pack(1)
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
 #pragma pack()
-  extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
+extern unsigned char *g_monster_types;
 
 #pragma aux dice_roll modify [ebx ecx edx];
 /* Run the daily possession check, then decide for every monster of the level whether it is present: the
@@ -279,7 +279,7 @@ void level_set_monster_presence(void)
 #pragma pack(1)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
 #pragma pack()
-extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
+extern int g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern short g_view_group_fixture[];
 extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int), sys_fatal(char *);

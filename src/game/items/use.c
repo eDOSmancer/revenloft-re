@@ -8,6 +8,7 @@
 #include "c2gfx.h"
 #include "c2hud.h"
 #include "c2items.h"
+#include "c2level.h"
 #include "c2party.h"
 #include "c2svc.h"
 #include "c2res.h"
@@ -686,7 +687,6 @@ void story_use_rod_of_rebirth(void)
 #include "world.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
 #define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of g_monsters + 0xc that only reproduces the original addressing */
-  extern int g_pending_story_event;
 #define MONSTER_TYPE(off) (*(unsigned short *)((char *)&g_monster0_type + (off)))
 #define MONSTER_CELL(off) (*(unsigned short *)((char *)&g_monster0_cell + (off)))
 #define MONSTER_FLAGS(off) (*(int *)((char *)&g_monster_flags + (off)))
@@ -727,7 +727,6 @@ void story_use_tome_of_evil(void)
    matched, story event 0x15 is queued. */
 #include "world.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
-  extern int g_pending_story_event;
 #define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
@@ -842,7 +841,7 @@ void spell_cast_from_scroll(char *spell, int member, int hand)
 extern int quest_flag_test(int); extern void floor_item_drop(int, int, int, int, int, int, int); extern void quest_flag_set(int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of g_party_x + 0x2 that only reproduces the original addressing */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of g_party_y + 0x2 that only reproduces the original addressing */
-extern int g_level, g_party_x, g_party_y;
+extern int g_party_x, g_party_y;
 void story_dig_with_pick(void)
 {
     if (quest_flag_test(0x40) == 0 && g_level == 0xb && g_party_col >= 2 && g_party_col <= 4 && g_party_row >= 0x77 && g_party_row <= 0x79) {
@@ -934,7 +933,7 @@ extern void missile_launch(int, int, int, int, int), hud_msg_post(char *);
 
 extern int party_has_item(int), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
 
-extern int g_pending_story_event, g_party_x, g_party_y;
+extern int g_party_x, g_party_y;
 extern unsigned char g_portrait_dirty[];
 extern signed char g_item_charges[];
 

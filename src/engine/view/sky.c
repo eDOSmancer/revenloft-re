@@ -4,6 +4,7 @@
 extern struct SKY **g_sky_sets;
 extern short g_sky_tile_base[10];
 /* @fragment CODE2:m414b0:2 */
+#include "c2clock.h"
 #include "c2gfx.h"
 #include "c2party.h"
 #include "c2res.h"
@@ -239,7 +240,7 @@ void shade_set_boost(int boost)
     shade_build_table(g_ambient_level, light_party_boost() + g_light_boost);
 }
 
-extern unsigned g_time_of_day; extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
+extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 
 extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
 extern int pf_ticks(void), light_party_boost(void); extern void rng_seed(unsigned), shade_build_table(int, int);
