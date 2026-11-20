@@ -108,7 +108,7 @@ def case_ids(t, prog):
     import testrun
     p = testrun.expected_path(t, prog)
     if not os.path.exists(p): return set()
-    return {l.split()[0] for l in testrun.body(open(p).read()) if l.split() and l not in ('PASSED', 'FAILED')}
+    return {l.split()[0].split('=')[0] for l in testrun.body(open(p).read()) if l.split() and l not in ('PASSED', 'FAILED')}   # `case.crc=1234` names the case `case.crc`
 
 def names_case(tok, ids):
     tok = tok.strip('.,;:()[]`\'"')
