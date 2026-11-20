@@ -1061,7 +1061,6 @@ int container_put_item(int member, int slot, int item, int identified)
 
 extern unsigned clock_ticks(void);
 extern char g_text_buf[];
-extern unsigned char g_mage_max_spells_by_int[];
 
 /* member_scribe_scroll: A mage member reads a spell scroll (items 0xa7 .. 0xc9, one per mage spell of levels 1 - 6)
    onto the spell book. The level and the index in the level come from the scroll number. The scroll is refused

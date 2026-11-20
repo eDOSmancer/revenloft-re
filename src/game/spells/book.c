@@ -3,7 +3,6 @@
 #include "c2lib.h"
 #include "c2res.h"
 #include "bssalign.h"
-extern struct LSP *g_spellbook_rows[6];
 extern unsigned char g_ui_colour_map[256];
 /* @fragment CODE2:m13a78:2 */
 #include "codes.h"
@@ -67,7 +66,6 @@ extern unsigned char g_ui_colour_map[256];
    (the macro below indexes them as member * MEMBER_SIZE + spell_level * 10 + spell). */
 #include "chars.h"
 #define g_member0_mage_spells ((struct spell_cell *)((char *)&g->party + 106)) /* STANDIN: view of the mage spell cells at member 0 (party + 0x6a), exists only to reproduce the original code generation */
-extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_mage_slots(int member, int class_level)
 {
     int left_sum; int spell; int memorised_sum; int spell_level;
@@ -97,7 +95,6 @@ void spellbook_fit_mage_slots(int member, int class_level)
    NOTE (original behaviour): the loop bound is the mage spell count per level (g_mage_spells_per_level),
    not the priest one. */
 #define g_member0_priest_spells ((struct spell_cell *)((char *)&g->party + 186)) /* STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation */
-extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_priest_slots(int member, int class_level)
 {
     int left_sum; int spell; int memorised_sum; int spell_level;
@@ -141,7 +138,6 @@ void spellbook_fit_priest_slots(int member, int class_level)
    marks them unknown when it has none.  `class_level` is 1-based. */
 #pragma pack(1)
 #pragma pack()
- extern unsigned char g_cleric_slots[]; extern int g_priest_spells_per_level[8];
 void spellbook_init_cleric(int member, int class_level)
 {
     int spell_level, spell;
@@ -174,7 +170,6 @@ void spellbook_init_cleric(int member, int class_level)
 /* Initialises the priest spell book of paladin member `member` for paladin level `paladin_level` (1-based): enables
    Lay on Hands (cell [0][7], spell number PRIEST_SPELL(1, 7)) and from level 4 on cell [0][8]; for each spell level
    the cells become available (0/0) when the paladin table has slots there, or unknown when it has none. */
- extern unsigned char g_paladin_slots[]; extern int g_priest_spells_per_level[];
 void spellbook_init_paladin(int member, int paladin_level)
 {
     int spell_level, spell;
@@ -264,16 +259,13 @@ int spell_caster_slot(int kind, int member)
    and palette_res the palette, which is faded in.  name_base is the string resource number of the first spell
    name.  The visible columns are remembered in g_spellbook_rows (spell index and memorised count per column) for
    spellbook_adjust_count.  Ends by showing the page and fading the palette in. */
-struct LBOX { int x, y; };
-struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
-extern struct LSP *g_spellbook_rows[6];
-extern struct LBOX g_spellbook_list_pos[];
-extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
+extern int g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
+#define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: view, the priest and mage spell counts (g_mage_spells_per_level follows) as one 2-D table [kind][level] */
 extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int kind, int selected, int picture_res, int palette_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
@@ -512,7 +504,6 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, int
    priests (mode 0; not for paladins; only at spell levels where the cleric table has slots), or, for mages (mode 1),
    clears the spell levels from the highest one the member's intelligence allows upwards. */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 void spellbook_slots_for_level(int mode, int member, int table_row, unsigned char *slot_table)
 {
     int k;
@@ -536,14 +527,13 @@ extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 
 /* The priest spell memorisation screen: runs spellbook_menu for the first member who can cast priest spells
    (class_row first holds that member's caster slot, then the row of the slot table = class level - 1), then for
    whichever member's button is clicked next, until "done" (4).  The slot table is the paladin one for a paladin
    and the cleric one otherwise; the book is the priest spell book (+0xba of the member record).  Returns 1 if the
    screen was shown, 0 if no member casts priest spells. */
-extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *g_res_base_hud;
+extern char *g_res_base_hud;
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
 int spellbook_screen_priest(void)
@@ -566,7 +556,7 @@ extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 
  extern short g_mouse, g_mouse_col;
 
-extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
+extern int party_wears_ring(int, int); extern unsigned char g_spell_slots_l3;
 /* The mage spell memorisation screen, like spellbook_screen_priest but for mage casters (slot table g_mage_slots,
    mage spell book at +0x6a of the member record).  A member wearing the ring ITEM_RING_SPELL_SLOTS gets the level 3
    slots doubled (g_spell_slots_l3).  Returns 1 if the screen was shown, 0 if no member casts mage spells. */

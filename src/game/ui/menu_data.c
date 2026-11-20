@@ -37,13 +37,9 @@ char g_save_name_edit[80];
 #include "keys.h"
 #include "spells.h"
 #include "chars.h"
-extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
-extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 #pragma pack(1)
 #pragma pack()
- extern unsigned char g_cleric_slots[]; extern int g_priest_spells_per_level[8];
 #pragma pack()
- extern unsigned char g_paladin_slots[]; extern int g_priest_spells_per_level[];
 extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
@@ -65,14 +61,10 @@ extern char g_text_buf[];
 extern int g_spellpanel_member;
 #undef g_portrait_dirty
 #include "chars.h"
-struct LBOX { int x, y; };
-struct LSP { signed char id, cnt; };
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
-extern struct LSP *g_spellbook_rows[6];
-extern struct LBOX g_spellbook_list_pos[];
-extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
+extern int g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
 extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
@@ -96,23 +88,21 @@ extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; 
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
 #undef g_spellbook_rows
-extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 #include "chars.h"
 #define g_spellbook_rows ((void **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
-extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
-extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *g_res_base_hud;
+extern char *g_res_base_hud;
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
  extern short g_mouse, g_mouse_col;
-extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
+extern int party_wears_ring(int, int); extern unsigned char g_spell_slots_l3;
 #undef g_spellbook_rows
 extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
-extern char *g_option_labels[]; extern char *g_res_base_hud;
+extern char *g_res_base_hud;
 #include "world.h"
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res) /* STANDIN: retypes gfx_draw_res; exists only to reproduce the original code generation */
@@ -140,7 +130,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
 #define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: views the spell panel members as an int array; exists only to reproduce the original code generation */
 #pragma pack(1)
 #pragma pack()
-extern char g_dir_work[], g_save_slot_names[], g_npc_member_templates[];
+extern char g_npc_member_templates[];
 #define g_missiles (*(char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
 extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
@@ -149,7 +139,7 @@ extern int res_file_create(char *), res_file_open_rw(char *); extern void res_fi
 #pragma pack()
 #include "records.h"
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
-extern char g_dir_work[], g_npc_member_templates[];
+extern char g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_member_sheet_mode;
 extern short g_detect_magic_count;
@@ -159,7 +149,6 @@ extern int res_file_open_read(char *); extern long res_file_seek(long, int, int)
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int);
-extern char g_save_slot_names[], g_save_dir_template[];
 #undef g_ui_saved_strips
 #undef res_file_read
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
@@ -179,14 +168,14 @@ extern void *eng_mem_alloc(int); extern void res_file_close(int), res_file_delet
 extern char g_save_name_edit[80]; extern int g_draw_page;
 #undef g_ui_saved_strips
 #undef gfx_blit
-extern unsigned char g_level_save_inhibit; extern char g_save_dir_template[], g_dir_work[];
+extern unsigned char g_level_save_inhibit; 
 #include <string.h>
-extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;
+extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char *g_dos_dir_error; extern char *g_res_base_hud;
 #undef g_ui_saved_strips
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
+extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
 #undef g_ui_saved_strips
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page) /* STANDIN: retypes gfx_set_draw_page; exists only to reproduce the original code generation */
 extern void gfx_page_show(int), gfx_page_show_back(void);
@@ -196,7 +185,7 @@ extern short g_mouse, g_mouse_col;
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
 extern void gfx_page_show(int);
 extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
-extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
+extern char *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 /* @fragment CODE2:m13a78:11 */
 
 /* Initialised data of the module: message and prompt strings, option labels, the game menu entries, the spell slot
@@ -286,7 +275,7 @@ unsigned char g_paladin_slots[160] = {
     3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3
 };
 struct LBOX g_spellbook_list_pos[6] = { 0xf, 8, 0xf, 0x6e, 0xf, 0xd4, 0xe1, 8, 0xe1, 0x6e, 0xe1, 0xd4 };
-int g_priest_spells_per_level[1][8] = { 7, 6, 5, 4, 4, 2 };
+int g_priest_spells_per_level[8] = { 7, 6, 5, 4, 4, 2 };
 int g_mage_spells_per_level[8] = { 7, 6, 10, 4, 2, 6 };
 unsigned char g_spellbook_palette_bright = 0;
 char g_save_slot_names[551] = "QUICKSAVE";

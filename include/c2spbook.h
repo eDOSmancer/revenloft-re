@@ -35,4 +35,18 @@ extern unsigned char g_spell_slots_tail[5];
 extern unsigned char g_spellbook_palette_bright;
 extern unsigned g_spellpanel_busy_until_1;
 extern int g_spellpanel_member_1;
+/* 4.T3b: the spell slot tables and the spell book screens (menu_data.c) */
+struct LBOX { int x, y; };                /* the position of a spell list of the book */
+struct LSP { signed char id, cnt; };      /* a row of a spell list: the spell index in the book, the memorised count */
+extern unsigned char g_cleric_slots[160];
+extern unsigned char g_mage_max_level_by_int[20];
+extern unsigned char g_mage_max_spells_by_int[13];
+extern unsigned char g_mage_slots[160];
+extern int g_mage_spells_per_level[8];
+extern unsigned char g_paladin_slots[160];
+extern unsigned char g_priest_bonus_by_wis[168];
+extern int g_priest_spells_per_level[8];  /* the spells of a priest level (g_mage_spells_per_level follows: read as one table [kind][level]) */
+extern unsigned char g_spell_slots[2];    /* with g_spell_slots_l3 and g_spell_slots_tail: the 8 slot counts of a member */
+extern struct LBOX g_spellbook_list_pos[6];
+extern struct LSP *g_spellbook_rows[6];
 #endif

@@ -42,4 +42,7 @@ extern char*g_rest_learned_fmt;
 extern char*g_rest_minutes_fmt;
 extern char*g_rest_poisoned_prompt;
 extern char*g_rest_too_many_monsters;
+/* 4.T3b: the labels of the game menu and the options screen (menu_data.c) */
+extern char *g_menu_entries[8];
+extern char *g_option_labels[10];
 #endif

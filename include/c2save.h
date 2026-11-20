@@ -30,4 +30,8 @@ extern char g_save_name_edit[80];
 extern char*g_save_no_space;
 extern char g_save_path[160];
 extern char*g_save_slot_empty;
+/* 4.T3b: the save slot names and the paths of the saved games (menu_data.c; g_dir_work: main_data.c) */
+extern char g_dir_work[5];
+extern char g_save_dir_template[16];
+extern char g_save_slot_names[551];
 #endif
