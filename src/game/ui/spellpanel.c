@@ -53,13 +53,14 @@ int party_class_level(int class_id, int member)
 #pragma pack(1)
 struct missile_view { int row, col, dir; short cell; short pad; int pad2; unsigned short unk_bit0 : 1, state : 2, rest : 13; };
 #pragma pack()
-extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct missile_view *, int), missile_play_sound(struct missile_view *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct missile_view *, int);
+extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct placed_object *, int), missile_play_sound(struct placed_object *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct placed_object *, int);
 
 /* Move missile `missile` one step (0xc000 = 0.75 cell) along its direction and update its map cell. When the new
    position cannot be stood on (wall, obstacle) the missile ends: with `hits_party` set it first hurts the party,
    then it hits the monsters there (state 1 = used up when it hit nothing or `hits_party`), and its impact sound
    plays. */
-void missile_step(struct missile_view *missile, int hits_party)
+#define missile ((struct missile_view *)missile_rec)   /* STANDIN: the missile (struct placed_object) through this function's view of the record */
+void missile_step(struct placed_object *missile_rec, int hits_party)
 {
     int d_row, d_col; short row_offset;
     move_step_vector(&d_col, &d_row, 0xc000, missile->dir);
@@ -68,12 +69,13 @@ void missile_step(struct missile_view *missile, int hits_party)
     missile->col += d_col;
     missile->cell = row_offset + ((short *)missile)[3];
     if (move_can_stand_at(missile->row, missile->col, 0x190) == 0) {
-        if (hits_party) missile_hit_party(missile, 1);
-        missile->state = missile_hit_monsters(missile, 1) == 0;
+        if (hits_party) missile_hit_party((struct placed_object *)missile, 1);
+        missile->state = missile_hit_monsters((struct placed_object *)missile, 1) == 0;
         if (hits_party) missile->state = 1;
-        missile_play_sound(missile);
+        missile_play_sound((struct placed_object *)missile);
     }
 }
+#undef missile
 
 #include "chars.h"
 #define g_member0_flags (g->party[0].status)
@@ -341,7 +343,8 @@ struct cell_wall_view { unsigned short wall : 6, rest : 10; };
    around (direction + 180, new range from the item weight and the thrower's strength, flying again) and, when its
    return flight ends, is given back to the thrower (member_give_item). Returns 1 when the item is finished (it hit,
    exploded or was returned), otherwise 0. `from_world_step` is 0 for the first step made by thrown_item_launch. */
-int thrown_item_step(struct thrown_view *item, int from_world_step)
+#define item ((struct thrown_view *)item_rec)   /* STANDIN: the thrown floor item (struct placed_object) through this function's view of the record */
+int thrown_item_step(struct placed_object *item_rec, int from_world_step)
 {
     int d_row, d_col, result, hit, facing;
     short row_offset;
@@ -402,11 +405,12 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
     }
     return result;
 }
+#undef item
 
 #undef CURRENT_STRENGTH
 #undef missile_hit_monsters
 #undef missile_hit_party
-extern int thrown_item_step(struct thrown_view *item, int from_world_step); /* module prototype */
+extern int thrown_item_step(struct placed_object *item, int from_world_step); /* module prototype */
 
 #include "world.h"
 #define CURRENT_STRENGTH ((unsigned char *)&g_member0_str)
@@ -458,7 +462,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
         entry->state.face = (entry->state.face + 4) & 7;
     do {
         if (!move_point_near_party(entry->row, entry->col)) break;
-        if (thrown_item_step((struct thrown_view *)entry, 0) == 1) {
+        if (thrown_item_step((struct placed_object *)entry, 0) == 1) {
             g_level_header.n_floor_items--;
             break;
         }

@@ -539,8 +539,8 @@ extern struct monster_type_view *g_monster_types;
 
 
 extern void combat_monster_attack(struct world_monster *, struct monster_type_view *, int);
-extern void missile_step(struct world_monster *, int), missile_hit_party(struct world_monster *, int);
-extern int thrown_item_step(struct world_monster *, int), missile_hit_monsters(struct world_monster *, int);
+extern void missile_step(struct placed_object *, int), missile_hit_party(struct placed_object *, int);
+extern int thrown_item_step(struct placed_object *, int), missile_hit_monsters(struct placed_object *, int);
 
 void world_step(void)
 {
@@ -588,7 +588,7 @@ void world_step(void)
     }
     for (i = 0; i < g_level_header.n_floor_items; i++) {
         obj = &(*(struct world_monster (*)[])&g->floor_items)[i];
-        if (obj->thrown && thrown_item_step(obj, 1)) {
+        if (obj->thrown && thrown_item_step((struct placed_object *)obj, 1)) {
             memmove(&(*(struct world_monster (*)[])&g->floor_items)[i], &(*(struct world_monster (*)[])&g->floor_items)[i + 1], (g_level_header.n_floor_items - 1 - i) * OBJECT_RECORD_SIZE);
             i--;
             g_level_header.n_floor_items--;
@@ -599,7 +599,7 @@ void world_step(void)
         missile_type = g_missile_types + obj->type * OBJECT_TYPE_SIZE;
         if (obj->type < 8) {
             if (g_world_active) {
-                missile_step(obj, 1);
+                missile_step((struct placed_object *)obj, 1);
                 if (obj->attack_phase) {
                     missile_remove(i);
                     i--;
@@ -609,8 +609,8 @@ void world_step(void)
             if (g_world_active) {
                 if (!move_can_stand_at(obj->row, obj->col, NO_MONSTER)) {
                     if (obj->type != 8 || (obj->type == 8 && obj->frame == 0)) {
-                        missile_hit_party(obj, 1);
-                        missile_hit_monsters(obj, 1);
+                        missile_hit_party((struct placed_object *)obj, 1);
+                        missile_hit_monsters((struct placed_object *)obj, 1);
                     }
                 }
                 if (obj->type == 8) {

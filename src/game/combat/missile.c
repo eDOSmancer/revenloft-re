@@ -51,7 +51,7 @@ struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char 
 #pragma pack()
 #define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
-extern void missile_step(struct missile_view *, int);
+extern void missile_step(struct placed_object *, int);
 #define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`
@@ -84,7 +84,7 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
         missile->face = 8 - dir / 0x2d;
         if (type != 8) {
             while (move_point_near_party(missile->row, missile->col)) {
-                missile_step(missile, 0);
+                missile_step((struct placed_object *)missile, 0);
                 if (missile->st) break;
             }
         }
@@ -138,7 +138,8 @@ extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void co
    is immune (immunity bits 3) and ends its flight; other throwable items with damage dice do theirs, and item 0x58 slays undead
    outright (ending the flight). Monster types 0x22 and up are skipped except 0x50.
    Returns 0 as soon as any monster box was overlapped (even when nothing was damaged), else 1. */
-int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
+#define missile ((struct thrown_hit_view *)missile_rec)   /* STANDIN: the missile or thrown item (struct placed_object) through this function's view of the record */
+int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
 {
     int affected; int amount; int row_lo; struct monster_type *mon_type; int col_hi; struct item_type *item; int row_hi; int mon_type_id; int level_mult; int result; const struct missile_dice *dice; int col_lo; int i; int caster;
     result = 1;
@@ -200,6 +201,7 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
     }
     return result;
 }
+#undef missile
 
 #undef PARTY_BASE
 
@@ -223,7 +225,8 @@ extern int party_wears_ring(int, int), combat_saving_throw_spell(int, int); exte
    die has two sides less, the saving throw gets +2 and the multiplier is always applied. A successful saving throw
    (combat_saving_throw_spell) halves the damage. A thrown object (`is_spell` clear) hits every such member for its damage dice (1d2
    when it has none) and ends its flight; items 0x57 and 0x59 end their flight at once without hurting anybody. */
-void missile_hit_party(struct missile_party_view *missile, int is_spell)
+#define missile ((struct missile_party_view *)missile_rec)   /* STANDIN: the missile or thrown item (struct placed_object) through this function's view of the record */
+void missile_hit_party(struct placed_object *missile_rec, int is_spell)
 {
     const struct missile_dice *dice; struct party_member *pm; int kind_or_owner, level_mult, member, damage, save_bonus;
     unsigned x_lo, x_hi, y_hi, y_lo;
@@ -278,6 +281,7 @@ void missile_hit_party(struct missile_party_view *missile, int is_spell)
         }
     }
 }
+#undef missile
 
 #undef PARTY_BASE
 #undef PARTY_X_UNSIGNED
@@ -289,7 +293,8 @@ int abs(int);
 /* Queues the sound of a missile by its type (type 0 sound 0x1c, 1 0x37, 4 0x1e, 6 0x39 above the combat sound base; the other types are
    silent), except for a missile of owner 4 or higher (a monster or trap) in a map cell the party cannot see and 10 or more cells away on
    either axis. */
-void missile_play_sound(struct missile_view *missile)
+#define missile ((struct missile_view *)missile_rec)   /* STANDIN: the missile (struct placed_object) through this function's view of the record */
+void missile_play_sound(struct placed_object *missile_rec)
 {
     int dy, dx, sound;
 
@@ -305,3 +310,4 @@ void missile_play_sound(struct missile_view *missile)
     if (missile->owner >= 4 && !(*(struct map_cell_view (*)[])&g->level_map)[missile->cell].seen && (dy >= 10 || dx >= 10)) return;
     if (sound != -1) snd_sfx_queue((char *)(g_snd_base_combat + sound), 0xff, 1, 1);
 }
+#undef missile

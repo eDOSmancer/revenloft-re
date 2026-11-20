@@ -48,7 +48,7 @@ struct missile_view { int row, col, dir; unsigned short cell, type; short timer,
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
 #pragma pack()
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
-extern void missile_step(struct missile_view *, int);
+extern void missile_step(struct placed_object *, int);
 #define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col);
 #undef PARTY_BASE
