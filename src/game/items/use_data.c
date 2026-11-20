@@ -43,7 +43,7 @@ extern char *g_snd_base_world;
 extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int);
 #include "records.h"
 #define party_rec ((struct party_member *)&g->party)
- extern int g_draw_page; extern struct draw_entry g_view_draw_list[][400];
+ extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
 #undef party_rec
 #include "world.h"
 #include "world.h"

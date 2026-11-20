@@ -531,10 +531,10 @@ void combat_monster_attack(struct monster *monster_rec, unsigned char *monster_t
 
 /* one entry of the view draw list (0x16 bytes) as read here */
 struct draw_list_entry { unsigned short x, z, a, id, hidden, key; char pad[10]; };
-extern char g_view_draw_list[];
+extern struct draw_entry g_view_draw_list[2][400];
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 #define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
-extern int g_draw_page; extern char g_view_draw_list[];
+extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
 #define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
    draw list: entries are tried from the highest draw order down; a live monster (flags without 2) that is visible, flagged 0x10 and
@@ -546,7 +546,7 @@ int combat_find_target_on_side(int side)
         for (entry = 0, offset = 0; entry < g_view_draw_count[g_draw_page ^ 1]; offset += 0x16, entry++) {
             if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * 0x2260 + offset) == order) break;
         }
-        draw_rec = g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry * DRAW_ENTRY_SIZE;
+        draw_rec = (char *)g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry * DRAW_ENTRY_SIZE;
         if (*(short *)(draw_rec + 8)) continue;
         if (MONSTER_FLAGS(*(unsigned short *)(draw_rec + 6)) & 2) continue;
         if (side == 0 && *(unsigned short *)draw_rec > 0x80) continue;

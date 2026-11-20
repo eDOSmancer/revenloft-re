@@ -5,7 +5,7 @@ struct DE { short column; unsigned short dist; unsigned short image; short idx, 
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 short g_view_group_fixture[10];
 short g_view_group_dir[10];
-struct DE g_view_draw_list[800];
+struct draw_entry g_view_draw_list[2][400];
 short g_cell_ring2[16];
 short g_cell_ring1[16];
 short g_view_sprite_base[4];
@@ -26,7 +26,7 @@ short g_view_sprite_base[4];
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 #pragma pack()
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
-extern struct DE g_view_draw_list[800]; extern void *g_monster_types;
+extern struct draw_entry g_view_draw_list[2][400]; extern void *g_monster_types;
 #define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
 extern unsigned char g_ui_screen;
 #include "records.h"

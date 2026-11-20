@@ -68,8 +68,8 @@ int abs(int);
 #pragma intrinsic(abs)
 extern void hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
 extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
-extern unsigned short g_view_draw_list;
-extern int g_draw_page; extern unsigned short g_view_draw_list;
+extern struct draw_entry g_view_draw_list[2][400];
+extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
 extern void gfx_page_show_back(void);
 extern int g_draw_page; struct mouse_pos_view { short x, y, buttons; };
 #include "chars.h"

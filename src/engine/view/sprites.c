@@ -5,7 +5,7 @@
 #include "records.h"
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 extern short g_view_group_dir[10];
-extern struct DE g_view_draw_list[800];
+extern struct draw_entry g_view_draw_list[2][400];
 extern short g_cell_ring2[16];
 /* @fragment CODE2:m3ac80:2 */
 #include "c2eng.h"
@@ -34,10 +34,10 @@ extern short g_cell_ring2[16];
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 #pragma pack()
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
-extern struct DE g_view_draw_list[800]; extern void *g_monster_types;
+extern struct draw_entry g_view_draw_list[2][400]; extern void *g_monster_types;
 #define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
-extern void view_sprite_screen_box(void *, int);
+extern int view_sprite_screen_box(struct draw_entry *, int);
 int rng_next(void);
 #define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base) */
 
@@ -322,7 +322,7 @@ int view_collect_monsters(int count)
                     entry->kind = 0;
                     entry->idx = i;
                     entry->dist += DIST_DRAWN;
-                    view_sprite_screen_box(entry, 0x28);
+                    view_sprite_screen_box((struct draw_entry *)entry, 0x28);
                     entry->box_y0 += 0x20;
                     entry->box_y1 += 0x20;
                     entry->dist -= DIST_DRAWN;
@@ -357,7 +357,7 @@ int view_collect_fixtures(int count)
             if (entry->dist != 0 && entry->dist > g_view_fog_limit) {
                 if (g_view_scene_ops.fixture_has_box(fixture->type)) {
                     entry->dist += DIST_DRAWN;
-                    view_sprite_screen_box(entry, 0x28);
+                    view_sprite_screen_box((struct draw_entry *)entry, 0x28);
                     entry->box_y0 += 0x20;
                     entry->box_y1 += 0x20;
                     entry->dist -= DIST_DRAWN;
@@ -402,7 +402,7 @@ int view_collect_floor_items(int count)
                 entry->kind = 2;
                 entry->idx = i;
                 entry->dist += DIST_DRAWN;
-                view_sprite_screen_box(entry, 0x28);
+                view_sprite_screen_box((struct draw_entry *)entry, 0x28);
                 entry->box_y0 += 0x20;
                 entry->box_y1 += 0x20;
                 entry->dist -= DIST_DRAWN;

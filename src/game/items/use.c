@@ -569,7 +569,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
 #define party_rec ((struct party_member *)&g->party)
- extern int g_draw_page; extern struct draw_entry g_view_draw_list[][400];
+ extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
 
 void item_fire_sling(int member, int sling_item, int slot)
 {

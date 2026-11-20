@@ -240,10 +240,10 @@ int spell_pick_direction(int mode)
     return bearing;
 }
 
-extern int view_sprite_screen_box(void *, int);
-extern unsigned short g_view_draw_list;
+extern int view_sprite_screen_box(struct draw_entry *, int);
+extern struct draw_entry g_view_draw_list[2][400];
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
-extern int g_draw_page; extern unsigned short g_view_draw_list;
+extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
 #define BTN(page, off) ((char *)&g_view_draw_list + (page) * DRAW_LIST_PAGE_BYTES + (off))
 /* Finds the hostile monster drawn under the point (x, y) of the view: walks the previous frame's draw list from the last drawn entry
    backwards and returns the monster index of the first visible hostile whose screen box contains the point, or -1. */
@@ -255,7 +255,7 @@ int spell_monster_at_point(int x, int y)
             if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry * DRAW_ENTRY_SIZE) == order) break;
         }
         ent = BTN(g_draw_page ^ 1, entry * DRAW_ENTRY_SIZE);
-        if (*(unsigned short *)(ent + 8) == 0 && mon_type_is_hostile(g->monsters[*(unsigned short *)(ent + 6)].type) && view_sprite_screen_box(ent, 0)
+        if (*(unsigned short *)(ent + 8) == 0 && mon_type_is_hostile(g->monsters[*(unsigned short *)(ent + 6)].type) && view_sprite_screen_box((struct draw_entry *)ent, 0)
             && x >= *(unsigned short *)(ent + 0xe) && x < *(unsigned short *)(ent + 0x10) && y >= *(unsigned short *)(ent + 0x12) && y < *(unsigned short *)(ent + 0x14))
             return *(unsigned short *)(ent + 6);
     }

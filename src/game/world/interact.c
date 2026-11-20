@@ -750,8 +750,9 @@ struct sprite_entry { unsigned short col, dist, sprite; short index, kind, order
    drawn and the function returns 0, otherwise 1. The sprite resource header gives width, left and right offset, top
    and bottom of the image at scale 128; each is scaled and rounded, the box is centred on the entry's column and
    clipped at 0x104. */
-int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
+int view_sprite_screen_box(struct draw_entry *entry_rec, int min_scale)
 {
+#define entry ((struct sprite_entry *)entry_rec)   /* STANDIN: the draw list entry (struct draw_entry) through this function's view of it */
     int top_off, half_w, quarter, tt, sprite, scale, height, level, width, base, result, left_off, col; /* STANDIN: declaration order (tt placed for the register allocator's rough / slot sort) */
     short *header;
     level = (entry->dist - 32000) >> 3;
@@ -786,6 +787,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
     } else result = 0;
     return result;
 }
+#undef entry
 
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void hud_draw_view_frame(void), gfx_page_show(int);
@@ -1003,17 +1005,17 @@ void story_gather_relics_scene(void)
 #undef snd_sfx_queue
 extern int interact_talk_npc(int monster, int sprite_kind); /* module prototype */
 extern int interact_greet_npc(int monster, int sprite_kind); /* module prototype */
-extern int view_sprite_screen_box(struct sprite_entry *entry, int min_scale); /* module prototype */
+extern int view_sprite_screen_box(struct draw_entry *entry, int min_scale); /* module prototype */
 #include <string.h>
 #include "world.h"
 #define g_text_buf ((char *)g_text_buf)
 #define CLICK_MIN_SCALE         0x1e    /* sprites smaller than this scale level cannot be clicked */
 #define ATTACK_MIN_SCALE        0x39    /* monsters farther than this scale level cannot be attacked by a click */
-extern unsigned short g_view_draw_list;
+extern struct draw_entry g_view_draw_list[2][400];
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 #define g_floor_item0_type (*(unsigned short *)((char *)&g->floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-extern int g_draw_page; extern unsigned short g_view_draw_list;
+extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
 
 
 #define ENTRY_WORD(entry, offset) (*(unsigned short *)((entry) + (offset)))
@@ -1034,7 +1036,7 @@ int interact_click_sprites(int x, int y, int fl)
         entry = (char *)&g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + k * OBJECT_RECORD_SIZE;
         if (ENTRY_WORD(entry, 8) == SPRITE_KIND_MISSILE) continue;
         if (ENTRY_WORD(entry, 8) == SPRITE_KIND_FIXTURE && !fixture_type_is_clickable(*(unsigned short *)((char *)&g_fixture0_type + ENTRY_WORD(entry, 6) * OBJECT_RECORD_SIZE))) continue;
-        if (!view_sprite_screen_box(entry, CLICK_MIN_SCALE)) continue;
+        if (!view_sprite_screen_box((struct draw_entry *)entry, CLICK_MIN_SCALE)) continue;
         index = ENTRY_WORD(entry, 6);
         kind = ENTRY_WORD(entry, 8);
         if (ENTRY_WORD(entry, 0xe) > x || ENTRY_WORD(entry, 0x10) < x || ENTRY_WORD(entry, 0x12) > y || ENTRY_WORD(entry, 0x14) < y) continue;
