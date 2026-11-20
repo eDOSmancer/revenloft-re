@@ -29,7 +29,7 @@ char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 /* @fragment CODE2:m2c0c0:6 */
 
-extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
+extern int g_text_fd;
 /* Reads string n from the open text file t into buf: offset table at n*4+4, 16-bit length, bytes stored XOR
    0xdc. */
 void res_string_get(unsigned char *buf, int string_no)

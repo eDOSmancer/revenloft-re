@@ -17,7 +17,7 @@ extern void pf_ticks_set(int);
 /* @modular CODE1 */
 extern unsigned pf_ticks(void);
 /* @modular CODE2 */
-extern int pf_ticks(void);
+#include "c2pf.h"
 /* @modular CODE1 CODE2 */
 
 /* The raw tick count (18.2 Hz). */

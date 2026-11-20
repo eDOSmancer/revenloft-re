@@ -53,15 +53,15 @@ unsigned char *g_text_font;
 #include "c1text.h"
 #include "vmode.h"
 #include "rescodes.h"
-extern int pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int g_stream_fd, g_stream_left; extern unsigned char g_stream_buf[], *g_stream_ptr;
-extern void sys_poll_quit(void); extern volatile unsigned char g_lzss_sprite_mode; extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
-void *memset(void *, int, unsigned); extern unsigned char g_rle_left, g_rle_run[], g_rle_run_tail[], *g_rle_ptr;
+extern int g_stream_fd, g_stream_left; extern unsigned char *g_stream_ptr;
+extern void sys_poll_quit(void); extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
+void *memset(void *, int, unsigned); extern unsigned char g_rle_left, *g_rle_ptr;
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
 #include "records.h"
 #include <i86.h>
-extern unsigned char *res_get(int, int); extern unsigned char *g_text_font;
+extern unsigned char *g_text_font;
 /* @fragment CODE1:m172d0:43 */
 
 /* Module data: the stream buffer and its state, the run-length run buffer, the stream file handle and the text colour. */
@@ -74,25 +74,24 @@ unsigned char g_stream_buf[1024] = { 0 };
 #include "c2res.h"
 #include "c2text.h"
 #include "rescodes.h"
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
-extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
-extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
+extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 #include <string.h>
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr, g_stream_buf[];
-extern unsigned char g_rle_run[];
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern void sys_fatal(const char *);
-extern void *mem_alloc(int); 
+
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern struct sprite_image *mem_alloc(int);
+
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 #undef gfx_get_block
 #include <string.h>

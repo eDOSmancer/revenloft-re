@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern int g_ui_saved_panel_right;
 extern int g_ui_saved_panel_left;
@@ -60,7 +61,7 @@ struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36
 #pragma pack()
  extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; extern unsigned char g_portrait_dirty; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
-extern void res_string_get(char *, int), hud_msg_post(char *), member_add_strength(int, int);
+extern void hud_msg_post(char *), member_add_strength(int, int);
 /* Timed effect bit `effect` (EFFECT_* bit number) of party member `member` ends: toggles the bit off, posts "<name>'s <effect>
    wears off.", clears its timer and undoes what it did: Light effects (1, 10) restore the lighting boost; 6 lowers the counter at
    +0x1f2; 11 clears the second absorption pool; 12 and 13 take back the strength and dexterity boosts; 17, 18, 20 and 25 lower

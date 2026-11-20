@@ -31,6 +31,7 @@ extern char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2res.h"
 #include "keys.h"
 #include "spells.h"
 #define SAVE_NAME_SIZE      0x32       /* bytes of a save slot name; first block of SAVE.DAT */
@@ -69,7 +70,6 @@ extern int g_party_x, g_party_y;
 int rng_next(void);
 extern int eng_key_get(void);
 extern void hud_msg_post(char *);
-extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_time_of_day, g_spellpanel_member;
 extern unsigned char g_spellpanel_open;
@@ -77,8 +77,8 @@ extern unsigned char g_spellpanel_open;
 #undef g_portrait_dirty
 #include "chars.h"
 extern void *memset(void *, int, unsigned);
-extern void res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
+extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
 extern unsigned char g_palette[], g_cursor_shapes[];
@@ -137,7 +137,6 @@ extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limi
 #undef gfx_blit
 #include "world.h"
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
-extern void res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern int g_draw_page; extern void *g_ui_saved_strips[10];
 /* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is

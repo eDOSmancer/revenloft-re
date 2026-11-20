@@ -23,40 +23,37 @@ int g_cine_timed_delay;
 struct cine_sequence { int active, frames_left; };
 extern struct cine_sequence g_cine_seq;
 #define CINE_BUF_SIZE       0x1f400
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern unsigned char *g_cine_buf, g_text_buf[]; extern int g_cine_pos, g_draw_page;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
- extern int pf_file_seek(int, int, int);
+extern int g_cine_handle, g_cine_pos;
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
-extern void pf_file_read(void *, unsigned, int);
+extern int g_cine_handle, g_cine_pos;
 extern unsigned char g_palette_backup[], g_text_buf[];
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *) that reproduces the original argument types */
-extern void pf_file_read(void *, unsigned, int), pf_ticks(void);
 extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 #undef g_text_buf
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
-extern char g_res_install_path[], *g_cannot_find; extern unsigned char g_palette[];
-extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_seek(int, int, int);
+extern char *g_cannot_find; extern unsigned char g_palette[];
+extern void sys_fatal(char *);
 #undef g_text_buf
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)   /* STANDIN: cast view of the seek function (int result) that reproduces the original call code */
 extern struct cine_sequence g_cine_seq;

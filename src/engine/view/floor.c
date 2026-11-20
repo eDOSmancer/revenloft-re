@@ -14,6 +14,7 @@
    from the assembler (docs/refactor/cref.csv). */
 #include <conio.h>
 #include "c2xref.h"
+#include "c2res.h"
 
 typedef volatile unsigned char vbyte;
 

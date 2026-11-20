@@ -28,7 +28,7 @@ struct screen_point { int x, y; };
 struct decal_marker { unsigned char unk_00; unsigned char unk_bits0 : 5, back : 1, unk_bits6 : 2; unsigned char unk_02[7]; unsigned char pic; };
 extern int g_sintab_tile_count, g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
 
-extern char *res_get(int, int); extern void view_draw_decal_quad(struct screen_point *);
+extern void view_draw_decal_quad(struct screen_point *);
 
 /* Draws one decal.  corner_rows[0..3] are the screen rows and corner_dists[0..3] the projected distances (1/8 steps,
    0 = not visible) of the four corners of a map cell, in the order near-left, near-right, far-right, far-left.  The

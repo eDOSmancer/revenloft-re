@@ -1,5 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern struct LSP *g_spellbook_rows[6];
 extern unsigned char g_ui_colour_map[256];
@@ -222,7 +224,6 @@ int abs(int);
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-extern void res_string_get(char *, int);
 extern char g_text_buf[];
 /* @fragment CODE2:m13a78:5 */
 
@@ -267,8 +268,8 @@ struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
-extern void res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
+extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
@@ -403,7 +404,7 @@ struct LSP2 { signed char id, cnt; }; /* STANDIN: second spelling of struct LSP 
 #define g_spellbook_list_pos ((struct LBOX2 *)g_spellbook_list_pos) /* STANDIN: retypes the list positions; exists only to reproduce the original code generation */
 #define g_spellbook_rows ((struct LSP2 **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
-extern void gfx_set_clip(int, int, int, int); extern int res_get(int, int);
+extern void gfx_set_clip(int, int, int, int);
 void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     int column; int visible_column; int used_points; int cell_base; int level; int delta;

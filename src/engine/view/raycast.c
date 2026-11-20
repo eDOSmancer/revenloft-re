@@ -18,6 +18,7 @@
    Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
 #include <conio.h>
 #include "c2xref.h"
+#include "c2res.h"
 
 typedef volatile unsigned char vbyte;
 typedef unsigned long u32;
@@ -156,7 +157,7 @@ static void cast_rays(void)
 next_col:
     SCR(8)++;
     if ((u32)g_sintab_param1 <= (u32)SCR(8)) return;
-    a = g_sintab_table_400[SCR(8)] + SCR(0x20);
+    a = ((int *)g_sintab_table_400)[SCR(8)] + SCR(0x20);
     t = g_sintab_block_b;
     s_hit_see_through = 0;
     s_cast_unused_a = 0;
@@ -278,8 +279,8 @@ void view_cast(void)
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
     SCR(0x20) = (long)((u32)g_party_facing * 10UL);
-    g_view_sin = (int)g_sintab_block_a[g_party_facing];
-    g_view_cos = (int)g_sintab_block_a[g_party_facing + 0x5a];
+    g_view_sin = (int)((long *)g_sintab_block_a)[g_party_facing];
+    g_view_cos = (int)((long *)g_sintab_block_a)[g_party_facing + 0x5a];
     d = fixed_mul_trig(g_view_scale, g_view_cos);
     g_ray_origin_y = (int)((u32)g_party_y - (u32)d);
     SCR(0x18) = (long)((u32)g_ray_origin_y & 0xffffUL);

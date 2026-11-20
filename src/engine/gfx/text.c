@@ -50,11 +50,10 @@ char *str_shift_chars(char *str, char k)
 
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
    Also makes that font current (g_text_font). */
-extern unsigned char *res_get(int, int);
+
 int text_width(signed char *s, int font) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s) { width += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; } return width; }
 /* @fragment CODE2:m3f960:27 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
@@ -73,7 +72,6 @@ int text_width(signed char *s, int font)
 int text_width_n(signed char *s, int font, int n) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s && n) { width += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; n--; } return width; }
 /* @fragment CODE2:m3f960:28 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -92,7 +90,6 @@ int text_width_n(signed char *s, int font, int n)
 int text_char_width(signed char c, int font) { unsigned char *font_data = res_get(font, 0); g_text_font = font_data; return font_data[c + FONT_WIDTHS_OFFSET]; }
 /* @fragment CODE2:m3f960:29 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -108,7 +105,6 @@ int text_char_width(char c, int font)
 int text_font_height(int font) { g_text_font = res_get(font, 0); return (*(unsigned short **)g_text_font)[2]; }
 /* @fragment CODE2:m3f960:30 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -126,7 +122,6 @@ extern void gfx_draw_image(int, int, int, int);
 void text_draw_char(int c, int font) { g_text_font = res_get(font, 0); if (g_text_colour) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour); else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(int *)g_text_font); g_text_col += *(g_text_font + FONT_WIDTHS_OFFSET + (signed char)c); }
 /* @fragment CODE2:m3f960:31 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -146,7 +141,6 @@ void text_draw_char(int c, int font)
 void text_draw_string(signed char *s, int font) { g_text_font = res_get(font, 0); if (s) while (*s) { if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour); else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font); g_text_col += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; } }
 /* @fragment CODE2:m3f960:32 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -177,7 +171,6 @@ void text_draw_string_n(signed char *s, int font, int max_chars)
 }
 /* @fragment CODE2:m3f960:33 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -194,7 +187,6 @@ void text_draw_string_n(signed char *s, int font, int max_chars)
     }
 }
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:35 CODE2:m3f960:34 */
@@ -208,7 +200,6 @@ void text_set_pos(int row, int col) { g_text_row = row; g_text_col = col; }
 void text_draw_centred(int row, int left, int span_width, char *s, int font) { if (s) { g_text_font = res_get(font, 0); g_text_row = row; g_text_col = left + ((span_width - text_width(s, font)) >> 1); text_draw_string(s, font); } }
 /* @fragment CODE2:m3f960:35 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -225,7 +216,6 @@ void text_draw_centred(int row, int left, int span_width, signed char *s, int fo
     }
 }
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:37 CODE2:m3f960:36 */
@@ -234,7 +224,6 @@ extern int g_text_col, g_text_row, g_text_colour;
 int text_get_row(void) { return g_text_row; }
 /* @fragment CODE2:m3f960:37 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:38 CODE2:m3f960:38 */
@@ -243,7 +232,6 @@ extern int g_text_col, g_text_row, g_text_colour;
 int text_get_col(void) { return g_text_col; }
 /* @fragment CODE2:m3f960:39 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:39 CODE2:m3f960:40 */
@@ -256,7 +244,6 @@ void text_set_colour(unsigned char *colour) { g_text_colour = (int)colour; }
 void text_draw_right(int row, int right_col, signed char *s, int font) { if (s) { text_set_pos(row, right_col - text_width(s, font)); text_draw_string(s, font); } }
 /* @fragment CODE2:m3f960:41 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -272,7 +259,6 @@ void text_draw_right(int row, int right_col, signed char *s, int font)
 void text_draw_at(int row, int col, signed char *s, int font) { text_set_pos(row, col); text_draw_string(s, font); }
 /* @fragment CODE2:m3f960:42 */
 
-extern unsigned char *res_get(int, int);
 extern void gfx_draw_image_remap(int, int, int, int, int);
 extern int g_text_col, g_text_row, g_text_colour;
 
@@ -303,8 +289,8 @@ void text_draw_clipped(int row, int col, unsigned char *s, int font, int room)
 }
 /* @fragment CODE2:m3f960:43 */
 
-extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern int g_text_row, g_text_col, g_text_colour;
+extern void gfx_draw_image_remap(int, int, int, int, int);
+extern int g_text_row, g_text_col, g_text_colour; 
 /* Draws the string s at row y, column x in font f, stopping before the first glyph that would not fit in the
    remaining width w pixels. */
 void text_draw_clipped(int y, int x, unsigned char *s, int font, int room)

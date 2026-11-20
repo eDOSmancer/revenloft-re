@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern char g_cwd[89];
 extern struct find_t g_find_record;
 /* @fragment CODE1:m161c0:2 */
 #include "c1eng.h"
@@ -70,8 +69,8 @@ void pf_dos_print(signed char *s)
 }
 /* @fragment CODE1:m161c0:4 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns 1 if the file `path` (a string address) can be accessed with `mode` (C library access()), else 0. */
 int pf_file_exists(int path, unsigned short mode) { return access((char *)path, mode) == 0; }
 /* @fragment CODE2:m411e0:3 */
@@ -82,8 +81,7 @@ int pf_file_exists(const char *path, unsigned short mode) { return access(path, 
 /* @fragment CODE1:m161c0:5 */
 
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern struct find_t g_find_record;
-extern void pf_video_blit_shaded(int, int, int, int, int);
+extern unsigned char g_kbd_space_flag; extern struct find_t g_find_record;
 /* Starts a directory search for the pattern `pattern` (a string address) with the DOS attribute mask
    `attrib` (_dos_findfirst). Returns the name of the first match (in g_find_record), or 0 if none. */
 char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((char *)pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
@@ -100,9 +98,7 @@ char *pf_find_first(char *path, unsigned short attr)
 }
 /* @fragment CODE1:m161c0:6 */
 
-extern short *g_mouse_state;
-extern void pf_video_set_palette(int, int, int);
-extern unsigned short **res_get(int, int);
+extern short *g_mouse_state; 
 struct SR { short size, n, w; unsigned char h, f; };
 /* Continues the directory search started by pf_find_first. Returns the next name, or 0 at the end. */
 char *pf_find_next(void) { if (_dos_findnext(&g_find_record)) return 0; return g_find_record.name; }
@@ -214,7 +210,6 @@ long pf_file_seek(long offset, int whence, int fd) { return lseek(fd, offset, wh
 
 /* Positions the file `fd` at entry `index` of an offset table: the file starts with a count word, followed
    by one 4-byte offset per entry; the offset at 4 + index * 4 is read and the file is moved to it. */
-extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int);
 void pf_file_seek_entry(int index, int fd) { volatile int offset; pf_file_seek(index * 4 + 4, 0, fd); pf_file_read((void *)&offset, 4, fd); pf_file_seek(offset, 0, fd); }
 /* @fragment CODE2:m411e0:16 */
 
@@ -240,8 +235,8 @@ int unlink(const char *);
 void pf_file_delete(const char *name) { unlink(name); }
 /* @fragment CODE1:m161c0:19 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Selects the current drive `drive` (1 = A:) through DOS and returns the number of drives (as reported
    by _dos_setdrive). */
 int pf_drive_set(int drive) { int drives; _dos_setdrive(drive, (unsigned *)&drives); return drives; }
@@ -251,8 +246,8 @@ int pf_drive_set(int drive) { int drives; _dos_setdrive(drive, (unsigned *)&driv
 int pf_drive_set(int drive) { int drive_count; _dos_setdrive(drive, (unsigned *)&drive_count); return drive_count; }
 /* @fragment CODE1:m161c0:20 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the current drive (1 = A:). */
 int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return drive; }
 /* @fragment CODE2:m411e0:19 */
@@ -260,13 +255,12 @@ int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return dr
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
-extern char g_cwd_saved[];
 /* Returns the current drive (1 = A:). */
 unsigned pf_drive_get(void) { unsigned drive; _dos_getdrive(&drive); return drive; }
 /* @fragment CODE1:m161c0:21 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Re-selects the current drive; the DOS call has the side effect of establishing the number of drives
    (the result is dropped; no caller uses it). */
 void pf_drive_count(void) { pf_drive_set(pf_drive_get()); }
@@ -276,8 +270,8 @@ void pf_drive_count(void) { pf_drive_set(pf_drive_get()); }
 unsigned pf_drive_count(void) { unsigned drive_count, drive; _dos_getdrive(&drive); _dos_setdrive(drive, &drive_count); return drive_count; }
 /* @fragment CODE1:m161c0:22 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Saves the current directory of the current drive in g_cwd (at most 0x50 characters). */
 void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 /* @fragment CODE2:m411e0:21 */
@@ -287,8 +281,8 @@ void pf_cwd_save(void) { getcwd(g_cwd_saved, 0x50); }
 /* @fragment CODE1:m161c0:23 */
 
 extern int g_clip_rec_depth;
-extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(signed char *);
+extern void FUN_0001da18(void), FUN_0001da1a(void);
+extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int);
 
 /* Changes to the drive and directory `path` ("X:dir" or just "dir"). If a drive letter is given and
    cannot be selected returns -1; if the directory change fails the previous drive is selected again.
@@ -322,8 +316,8 @@ int pf_chdir(signed char *path)
 }
 /* @fragment CODE1:m161c0:24 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Creates the directory `path` (a string address). */
 void pf_dir_make(int path) { mkdir((char *)path); }
 /* @fragment CODE2:m411e0:23 */

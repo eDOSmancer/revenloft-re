@@ -90,13 +90,14 @@ extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"
+#include "c2res.h"
 #include "rescodes.h"
 #define SWIFT_THRESHOLD 1000            /* axis deflection that counts as a key press */
 #define MOVE_PANEL_ROW0 0x124           /* the movement panel (compass): rows 0x124..0x187, columns 0x7e..0xc3 */
 #define MOVE_PANEL_ROW1 0x187
 #define MOVE_PANEL_COL0 0x7e
 #define MOVE_PANEL_COL1 0xc3
-extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
+extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 /* @fragment CODE2:m29c80:3 */
 
@@ -233,7 +234,7 @@ void mouse_install_handler(int event_mask)
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 void mouse_init_cursor(void)
 {
@@ -243,7 +244,7 @@ void mouse_init_cursor(void)
         mouse_set_range_y(0, 0x18f);
         mouse_set_range_x(0, 0x27e);
         mouse_set_pos(0xc8, 0xa0);
-        status = mouse_read_status();
+        status = (char *)mouse_read_status();
         MOUSE_REC.on = 0;
         g_mouse_cb_buttons = 0;
         MOUSE_REC.buttons = 0;
@@ -268,10 +269,9 @@ void mouse_init_cursor(void)
 
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 
-extern void mouse_reset(void);
 /* With a mouse present: hide the cursor if it is shown, then reset the mouse driver. */
 void mouse_refresh_cursor(void)
 {
@@ -331,7 +331,6 @@ void mouse_toggle_capture(void)
 extern short g_cursor[2];
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
- extern void *res_get(int, int);
 /* @fragment CODE2:m29c80:6 */
 
 /* Return the pointer position and button state of the last mouse callback in *out_x, *out_y and *out_buttons.

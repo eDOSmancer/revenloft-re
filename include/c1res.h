@@ -54,4 +54,17 @@ extern unsigned char g_rle_left;
 extern unsigned char*g_rle_ptr;
 extern int g_stream_left;
 extern unsigned char*g_stream_ptr;
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern volatile unsigned char g_lzss_sprite_mode;
+extern unsigned char g_rle_run[1];
+extern unsigned char g_rle_run_tail[131];
+extern unsigned char g_stream_buf[1024];
+extern unsigned char g_res_path_flags[13];
+extern unsigned char g_res_install_path[80];
+extern void res_sprite_free(void *);
+extern void res_font_free(int *);
+extern void lzss_unpack_start(int, int, int, int, unsigned char);
+extern void res_sprite_merge_strips(unsigned char *);
+extern struct res_group *g_res_groups;
+extern void *res_get(int, int);
 #endif

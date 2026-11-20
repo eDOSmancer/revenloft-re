@@ -13,6 +13,7 @@
    the helpers share it there.  The compilers have no 64-bit integer type: the 32 x 32-bit product of the top cut is
    written out. */
 #include "c2xref.h"
+#include "c2res.h"
 
 /* runs the line code at code: esi = source column, edi = screen address, ecx = shade word (two bytes subtracted
    alternately); the assembler's wrapper (L_000469c0) keeps ecx, esi and edi itself.  The C column scaler of

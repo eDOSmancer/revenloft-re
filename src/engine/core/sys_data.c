@@ -36,35 +36,32 @@ extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagesta
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void sys_idle(void);
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char g_res_path_flags[], g_res_install_path[];
+void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
-extern int pf_file_read(void *, unsigned, int);
-extern unsigned char g_res_path_flags[];
-extern char g_res_install_path[];
 #pragma pack()
 extern void res_unlock(int, int), res_release(int, int); extern int g_res_group_count;
 void res_release_all(void);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
 #include <i86.h>
 #include <string.h>
 #pragma pack(1)
 struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
-extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
+extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 void res_read_entry(struct res_header *res, int index, int fd, int group);
 #pragma pack()
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group);
 #pragma pack()
 #pragma pack(1)
@@ -81,13 +78,12 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 #include <dos.h>
 void *memset(void *, int, unsigned);
 extern unsigned char *g_cfg;
-extern int pf_file_read(void *, unsigned, int), mouse_reset(void);
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
-extern void mouse_reset(void), snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
 extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 void sys_fatal(char *msg);
-extern void mem_free(void *), pf_dos_print(char *);
+extern void pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 #include <string.h>
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
@@ -111,17 +107,16 @@ short *g_mouse_state = 0;
 #include "c2text.h"
 #include "keys.h"
 #include "rescodes.h"
-extern unsigned pf_ticks(void); extern unsigned g_frame_mark_tick;
+extern unsigned g_frame_mark_tick;
 #define pf_ticks ((int (*)(void))pf_ticks)
 #undef pf_ticks
- extern unsigned char g_res_path_flags[13], g_res_install_path[];
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
 struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
 #pragma pack()
 struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; extern unsigned char g_res_path_flags[]; 
+extern struct RF *g_res_groups; extern int g_res_group_count; 
 #undef g_res_install_path
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)

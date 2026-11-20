@@ -16,11 +16,9 @@ char *g_snd_cfg;
 #include "codes.h"
 #include <string.h>
 #include <stdio.h>
-extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
+extern int pf_file_open_read(char *);
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
-extern int pf_file_size(char *);
 #pragma aux lx_load modify [eax ebx ecx edx];
 extern int g_snd_state_buf_seg[];
 extern unsigned short g_snd_state_buf_sel[];
@@ -29,7 +27,7 @@ extern struct SNDCFG *g_cfg, *g_snd_cfg;
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
 #define g_snd_timbre_bank (*(signed char **)&g_snd_timbre_bank)
 #undef g_snd_timbre_bank
-extern int *mem_alloc(int); extern int g_snd_music_ready;
+extern int g_snd_music_ready;
 #define g_cfg (*(char **)&g_cfg)
 #define g_snd_cfg (*(char **)&g_snd_cfg)
 #undef g_cfg
@@ -42,13 +40,12 @@ extern int ail_register_sequence(int, int, int, int, int); extern unsigned short
 extern int g_snd_song_handle[];
 extern unsigned char g_snd_song_loaded[];
 extern struct SNDCFG *g_cfg;
-extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[];
 extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_song_handle[], g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
 extern int g_snd_song_handle[];
 #define g_cfg (*(char **)&g_cfg)
-void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
 #undef g_cfg
 /* @modular CODE2 */
 #include "c2ail.h"

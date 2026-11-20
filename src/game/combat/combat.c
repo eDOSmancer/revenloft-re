@@ -299,6 +299,7 @@ extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_p
 #define CH16(sym, member) (*(short *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CHU16(sym, member) (*(unsigned short *)((char *)&sym + (member) * MEMBER_SIZE))
 #include "c2rules.h"
+#include "c2lib.h"
 /* Party member `member` takes `dmg` points of damage (the UI half; the rules are combat_member_absorb_damage,
    combat_member_died and combat_party_all_down, step 3.11): the damage is absorbed and the hit points reduced at the
    game clock's time; a member who dies has its magic effects dispelled, an open spell panel of that member is closed,
@@ -717,7 +718,6 @@ struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned sho
 extern int g_party_x, g_party_y;
 
 extern unsigned clock_ticks(void);
-extern unsigned short rng_seed_from_ticks(unsigned short);
 
 /* Moves monster `monster` that has just died to a random free cell of the level (it respawns there with a fresh
    monster type's hit dice and AI bytes). Tries up to three random cells; a cell is accepted when it is not seen by the party,

@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2pf.h"
 #include "farproc.h"
 extern struct SKY **g_sky_sets;
 extern short g_sky_tile_base[10];
@@ -18,7 +19,7 @@ extern short g_sky_tile_base[10];
 struct SKY { short id, ang, w, y; };
 extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;
 
-extern void rng_seed(unsigned); extern unsigned rng_next(void); extern int pf_ticks(void);
+extern void rng_seed(unsigned); extern unsigned rng_next(void);
 /* Draws the outdoor sky for sky set sky_set into the top band of the 3D window (rows 4 .. 0x83): first the cloud band, 32
    random tiles from the set's tile base (the tile row depends on the shade level: darker tile rows at levels 9 and
    10, the random sequence seeded from the party facing so it does not flicker), then the sky objects (sun / moon,
@@ -242,7 +243,7 @@ void shade_set_boost(int boost)
 extern unsigned g_time_of_day; extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 
 extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
-extern int pf_ticks(void), light_party_boost(void); extern void rng_seed(unsigned), shade_build_table(int, int);
+extern int light_party_boost(void); extern void rng_seed(unsigned), shade_build_table(int, int);
 /* Hourly update of the sky: wraps the hour in the high word of the game time (0xffff becomes 23, then mod 24) and,
    when the hour changed and the level has a sky, sets the first sky object: by day (light level below 10) the sun
    (picture 0x18), at night the next of eight pictures (cycled each night; the random generator is reseeded from

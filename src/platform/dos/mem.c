@@ -34,7 +34,7 @@
 /* Allocates `size` bytes of DOS (conventional) memory through DPMI 0100h. On success returns the linear
    address, stores the real-mode address (segment:0, as a far pointer value) in *seg and the protected-mode
    selector in *sel; returns 0 on failure. */
-int pf_dosmem_alloc(int size, int *seg, short *sel) { union REGS in; volatile union REGS out; in.x.eax = 0x100; in.x.ebx = (size + 0x10) / 16; int386(0x31, &in, (union REGS *)&out); if (out.x.cflag & 1) return 0; *sel = out.x.edx; *seg = out.x.eax << 16; return out.x.eax << 4; }
+void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel) { union REGS in; volatile union REGS out; in.x.eax = 0x100; in.x.ebx = (size + 0x10) / 16; int386(0x31, &in, (union REGS *)&out); if (out.x.cflag & 1) return 0; *sel = out.x.edx; *seg = out.x.eax << 16; return (void *)(out.x.eax << 4); }
 /* @fragment CODE2:m40d80:4 */
 
 /* heap block header (bytes before the pointer handed out) */
@@ -47,7 +47,7 @@ int pf_dosmem_alloc(int size, int *seg, short *sel) { union REGS in; volatile un
 /* Allocates size bytes of DOS (conventional) memory (DPMI 0100h, in paragraphs, rounded up with one spare).  Stores
    the block's selector in *sel and the real-mode segment in the high word of *seg; returns the linear address of the
    block, or 0 on failure. */
-int pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
+void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
 {
     union REGS request, reply;
     request.x.ebx = (size + 16) / 16;
@@ -56,7 +56,7 @@ int pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
     if (reply.x.cflag & 1) return 0;
     *sel = reply.w.dx;
     *seg = reply.x.eax << 16;
-    return reply.x.eax << 4;
+    return (void *)(reply.x.eax << 4);
 }
 /* @fragment CODE1:m16f10:4 */
 
@@ -86,7 +86,7 @@ int pf_dosmem_free_seg(unsigned short segment) { return _dos_freemem(segment); }
 /* @fragment CODE1:m16f10:6 */
 
 struct res_group { int file, loaded_count, entry_count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;
 extern int lib_int386(int, union REGS *, union REGS *);
@@ -106,9 +106,9 @@ int pf_selector_base(int sel)
 /* @fragment CODE1:m16f10:7 */
 
 extern int g_clip_rec_depth;
-extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
-extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
+extern void FUN_0001da18(void), FUN_0001da1a(void);
+extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int);
+extern char *pf_selector_base(unsigned short);
 /* Allocates `size` bytes of DOS memory (_dos_allocmem; 0 if size does not fit 64K paragraphs or on
    failure). Returns the linear address; the block starts with a 6-byte header: the selector (word) and
    a zero int. */
@@ -209,7 +209,7 @@ int pf_dosmem_largest(void)
 }
 /* @fragment CODE1:m16f10:11 */
 
-extern unsigned char *res_get(int, int); extern void pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern void sys_idle(void);
 extern int lib_int386(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
 /* Returns the largest free block of extended memory in bytes (DPMI 0500h, first word of the
    free-memory information record). */
@@ -237,13 +237,12 @@ extern void pf_host_set_mode(int), pf_host_exit(int), pf_host_fatal(char *), pf_
 
 /* Out-of-memory abort: restores the text mode, prints "Terminal Error: Trouble in memory management.",
    resets the mouse, restores the interrupt vectors and exits with code 10. Does not return. */
-extern void mouse_reset(void);
 void mem_fatal_error(void) { pf_host_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); pf_host_exit(10); }
 /* @fragment CODE2:m40d80:13 */
 
 /* Fatal heap error: restores text mode, prints "Terminal Error: Trouble in memory management.", resets the mouse
    driver, restores the interrupt vectors and exits with code 10. */
-extern void gfx_set_mode(int); extern void pf_dos_print(const char *); extern void mouse_reset(void); extern void irq_restore(void); extern void sys_exit(int);
+extern void gfx_set_mode(int); extern void irq_restore(void); extern void sys_exit(int);
 
 void mem_fatal_error(void)
 {
@@ -255,7 +254,7 @@ void mem_fatal_error(void)
 }
 /* @fragment CODE1:m16f10:13 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[]; 
+extern unsigned char g_kbd_shift, g_kbd_space_flag; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the size of the largest free heap block (C runtime _memmax). */
 int mem_max_block(void) { return _memmax(); }
@@ -306,7 +305,7 @@ void *mem_alloc(int size)
    NOTE (original behaviour): the NULL test looks at ptr - 10, so it can never trigger for ptr == 0
    (the header address is then non-zero). */
 extern void ui_msgbox(char *, int), FUN_0001db4b(void *);
-void mem_free(int ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
+void mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
 /* @fragment CODE2:m40d80:16 */
 
 /* Frees a block from mem_alloc, checking the header magic word: a double free ("Attempt to free dealloc ptr.") or a

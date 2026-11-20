@@ -17,7 +17,7 @@ unsigned char g_clock_state_stack[16];
 #include "keys.h"
 #include "pfcodes.h"
 #include "rescodes.h"
-extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
+extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
@@ -30,11 +30,11 @@ extern union REGS g_dos_regs_in, g_dos_regs_out; extern struct SREGS g_dos_sregs
 #include "records.h"
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 #include "records.h"
 #define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
@@ -47,7 +47,6 @@ extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_c
 #include "records.h"
 extern short g_cursor[2];
 #include "world.h"
- extern void *res_get(int, int);
 extern unsigned char g_cursor_item_image[];  
 extern unsigned char g_ui_screen; extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 #include "records.h"
@@ -55,12 +54,10 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 #include "world.h"
 #include "records.h"
-extern void *res_get(int, int);
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 #include "world.h"
 #include "records.h"
-extern void *res_get(int, int);
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][CURSOR_SAVE_SIZE]; extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 #include "records.h"

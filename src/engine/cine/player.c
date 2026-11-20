@@ -23,6 +23,7 @@ extern unsigned char g_fixtures[];
    extern unsigned char g_fixtures[];
 #include "keys.h"
 #include "pfcodes.h"
+#include "c2res.h"
 #include "story.h"
 #define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
 #define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
@@ -52,11 +53,11 @@ extern struct cine_sequence g_cine_seq;
 #define MUSIC_SCENE_OWN        (-2)     /* scene started its own music (group value of cine_end) */
 
 /* cine_stream_pos: file position of the stream read cursor (file position now, minus the chunk buffer, plus the cursor). */
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 int cine_stream_pos(void) { return pf_file_seek(0, 1, g_cine_handle) - CINE_BUF_SIZE + g_cine_pos; }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_read_u8: next byte of the chunk buffer. */
@@ -64,7 +65,7 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 unsigned char cine_read_u8(void) { int i = g_cine_pos++; return g_cine_buf[i]; }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_read_u16, cine_read_u32: next 16-bit / 32-bit little-endian value of the chunk buffer. */
@@ -72,7 +73,7 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 unsigned short cine_read_u16(void) { unsigned short *ptr = (unsigned short *)(g_cine_buf + g_cine_pos); g_cine_pos += 2; return *ptr; }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 
@@ -80,7 +81,7 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 int cine_read_u32(void) { int *ptr = (int *)(g_cine_buf + g_cine_pos); g_cine_pos += 4; return *ptr; }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_read_bytes: copy count bytes from the chunk buffer to dst and advance the cursor.
@@ -93,7 +94,7 @@ extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; exte
 void cine_read_bytes(void *dst, int count) { memmove(dst, g_cine_buf + g_cine_pos, count); g_cine_pos += count; }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 extern unsigned char *g_cine_buf, g_palette_backup[], g_cine_palette_dirty; extern int g_cine_pos;
@@ -105,7 +106,7 @@ void cine_read_palette(void)
 }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_decode_rle_frame: decode a full picture (PICTURE_ROWS rows of PICTURE_WIDTH pixels, run-length coded) from the
@@ -142,7 +143,7 @@ void cine_decode_rle_frame(void)
 }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_draw_delta_picture: draw a sparse picture (the changes against the previous one) from the chunk buffer onto the
@@ -170,14 +171,13 @@ void cine_draw_delta_picture(int page)
 }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_step_sequence: advance the picture sequence of the scene by one frame per call.  The first call reads the frame
    count and the file offset of the sequence data from the chunk, draws the first delta picture, remembers where the
    command stream goes on and jumps to the sequence data; each later call skips the 6-byte frame header, draws the next
    delta picture and, after the last frame, returns to the saved command stream position. */
- extern int pf_file_seek(int, int, int);
 
 void cine_step_sequence(void)
 {
@@ -205,7 +205,7 @@ void cine_step_sequence(void)
 }
 
 extern struct cine_sequence g_cine_seq;
-extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
+extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_run_command: read one command (type word, length, data) of the scene file into the chunk buffer and run it.
@@ -213,9 +213,9 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
    4 picture sequence step, 8 planar picture copy, 5 start music (group, song), 6 sound effect, 9 voice, 7 caption text
    (index 0 = clear the caption band).  Types 3 and 8 make the frame use the "timed" delay. */
 void *memset(void *, int, unsigned);
-extern void pf_file_read(void *, unsigned, int);
 
-extern void snd_sfx_queue(int, int, int, int), res_string_get(void *, int);
+
+extern void snd_sfx_queue(int, int, int, int);
 extern int g_snd_base_ui;
 extern unsigned char g_palette_backup[], g_text_buf[];
 void cine_run_command(void)
@@ -282,7 +282,7 @@ void cine_run_command(void)
    scene if a delta / planar picture was drawn, else the frame delay from the file header) and poll for Esc.
    Returns 1 if the player aborted with Esc, else 0.
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
-extern void pf_file_read(void *, unsigned, int), clock_ticks(void);
+extern void clock_ticks(void);
 extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 int cine_play_frames(void)
@@ -329,8 +329,8 @@ int cine_play_frames(void)
    file is missing: reload the standard palette and abort the program with "<path>...Cannot Find". */
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
-extern char g_res_install_path[], *g_cannot_find; extern unsigned char g_palette[];
-extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_seek(int, int, int);
+extern char *g_cannot_find; extern unsigned char g_palette[];
+extern void sys_fatal(char *);
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;
@@ -357,7 +357,7 @@ int cine_open_file(int scene)
    The scene variant is chosen here: scene 2 becomes 2..5 by the number of members still in the party, scene 10
    becomes 11 if no living non-guest member remains.  Opens the scene file, resets the stream and sequence state and
    allocates the chunk buffer.  The scene actually played is stored back in *scene_io. */
-extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
+extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void);
 #define g_member0_flags ((char *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 (status word of member 0) */
 extern struct cine_sequence g_cine_seq;
 void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, int *out_volume)

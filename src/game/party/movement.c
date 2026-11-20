@@ -77,7 +77,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern int res_get(int, int);
+
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
@@ -132,7 +132,6 @@ void move_clear_velocity(void) { memset(g_move_vel, 0, 0xc); }
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 /* Module 0002f820..0002fb80: move_reset_limits, script_run_timed_triggers (switch; its jump table sits between the two), view_set_palette_set (early return jumps to script_run_timed_triggers's ret; the tail call to view_redraw_screen falls through), view_redraw_screen. The palette-colour calls of view_redraw_screen go through the helper macros Q1/Q2: their argument p is the stack temporary the original stores and reloads */
-extern void res_sprite_free(int);
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;

@@ -41,14 +41,14 @@ extern unsigned char g_automap_cells[];
 extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 extern void gfx_set_clip(int, int, int, int);
 extern int g_res_base_hud;
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int);
+extern void gfx_set_clip(int, int, int, int); 
 extern char g_automap_notes[];
 #include "world.h"
  extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
 #include "world.h"
 extern unsigned char g_automap_cells[];
 extern unsigned char g_automap_cells[];
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_draw_res(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int);
 extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
 extern unsigned char g_automap_cells[];
@@ -59,7 +59,7 @@ extern unsigned char g_automap_cells[];
 #include "world.h"
 extern char g_automap_notes[];
 #include "world.h"
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
+extern void gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
 #include "world.h"
 #define text_width_n ((int (*)(short *, int, int))text_width_n)

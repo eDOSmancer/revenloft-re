@@ -224,7 +224,7 @@ int pal_open_file(char *file_name) { int fd = pf_file_open_read(file_name); if (
 /* @fragment CODE2:m42150:9 */
 
 /* Opens the palette file name for reading and returns the handle; a failure is a fatal error. */
-extern int pf_file_open_read(const char *); extern void sys_fatal(const char *);
+extern void sys_fatal(const char *);
 
 int pal_open_file(const char *name)
 {
@@ -236,14 +236,14 @@ int pal_open_file(const char *name)
 
 /* Loads `count` palette entries of block `block` of the palette file `file_name` (blocks of 0x300 bytes
    after one leading byte) to dst[first], applies the configured brightness to dst and closes the file. */
-extern int pal_open_file(char *); extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int), pal_apply_brightness(unsigned char *), pf_file_close(int);
+extern int pal_open_file(char *); extern void pal_apply_brightness(unsigned char *), pf_file_close(int);
 void pal_load_colours(unsigned char *dst, int first, int block, char *file_name, int count) { int fd = pal_open_file(file_name); pf_file_seek(block * 0x300 + 1, 1, fd); pf_file_read(dst + first * 3, count * 3, fd); pal_apply_brightness(dst); pf_file_close(fd); }
 /* @fragment CODE2:m42150:10 */
 
 /* Reads count palette entries of palette number palette_index from the palette file name (the COLORS file: a 1-byte
    header, then 768 bytes per palette) into buf starting at entry buf_index, applies the brightness setting to the
    buffer (pal_apply_brightness(buf): the whole palette from the start of buf) and closes the file. */
- extern void pf_file_seek(int, int, int); extern int pf_file_read(void *, unsigned, int);  extern void pf_file_close(int);
+  extern void pf_file_close(int);
 void pal_load(unsigned char *buf, int buf_index, int palette_index, char *name, int count)
 {
     int handle = pal_open_file(name);

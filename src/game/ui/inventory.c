@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern struct doll_hotspot *g_doll_hotspots;
 /* @fragment CODE2:m1eee0:2 */
@@ -400,7 +401,7 @@ void inventory_draw_title_bar(char *text)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
@@ -531,7 +532,7 @@ int party_encumbrance_level(int member)
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred) /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_ac_badge: Draw the armour class badge of a member panel: the encumbrance icon (frame = band 0..4),
    the badge frame and the armour class number. */
- extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
+ extern void gfx_draw_res(int, int, int, int, int);  
 void inventory_draw_ac_badge(int member)
 {
     gfx_draw_res(party_encumbrance_level(member), 0x10, g_panel_y + 0x44, 0x11, 2);
@@ -611,8 +612,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #define party_bytes ((unsigned char *)&g->party)
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
-extern void res_string_get(char *, int);
-extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int);
+extern char *str_long_to_dec(int); 
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 struct member_bytes { char bytes[MEMBER_SIZE]; };
 #define MEMBER_U8_SIZEOF(m, o) (*(unsigned char *)(party_bytes + (m) * sizeof(struct member_bytes) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its member * MEMBER_SIZE with the hit point section */
@@ -670,7 +670,7 @@ void inventory_draw_character_sheet(int member)
     }
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x1b] = 0x45;
-    gfx_remap_picture(g_text_buf, (unsigned char *)*res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)*(int *)res_get(1, 0));
     record_offset = member * sizeof(struct member_bytes); score_offset = record_offset; record_copy = record_offset; /* STANDIN: record_copy and score_offset both copies of record_offset (score_offset first) give record offset and stepped offset equal savings 404, so score_offset is allocated first (esi) and record_offset coalesces with record_copy (edi) as in the original */
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && party_bytes[record_copy + 0x33] == 0x12 && party_bytes[record_copy + 0x3f]) sprintf(g_text_buf, "%02d/%02d", party_bytes[score_offset + 0x33], party_bytes[record_copy + 0x3f] % 100);
@@ -680,7 +680,7 @@ void inventory_draw_character_sheet(int member)
     }
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x45] = 0x1b;
-    gfx_remap_picture(g_text_buf, (unsigned char *)*res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)*(int *)res_get(1, 0));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && MEMBER_U8_SIZEOF(member, 0x3e)) sprintf(g_text_buf, "%02d/%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2), MEMBER_U8_SIZEOF(member, 0x3e) % 100);
         else sprintf(g_text_buf, "%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2));
@@ -871,7 +871,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 /* inventory_open_container_anim: Open the container window of the member's off hand: record the open container
    (kind, type and item in g_open_container), preload the four lid frames and play them (state 0..3), refreshing the
    window region of the panel after each. */
-extern void *res_get(int, int); extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page, g_pending_story_event;
 void inventory_open_container_anim(int member, int kind, int type, int item)
 {
@@ -1059,7 +1059,6 @@ int container_put_item(int member, int slot, int item, int identified)
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
 
-extern void res_string_get(char *, int);
 extern unsigned clock_ticks(void);
 extern char g_text_buf[];
 extern unsigned char g_mage_max_spells_by_int[];
@@ -1518,9 +1517,8 @@ void party_swap_members(int member)
 #undef party_bytes
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-extern void res_string_get(char *, int);
 
-extern char *str_int_to_dec(int);
+
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
@@ -1565,9 +1563,8 @@ void inventory_show_effects(int member)
 #undef party_records
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-extern void res_string_get(char *, int);
 
-extern char *str_int_to_dec(int);
+
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
@@ -1608,9 +1605,8 @@ void inventory_show_load(int member)
 
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-extern void res_string_get(char *, int);
 
-extern char *str_int_to_dec(int);
+
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;

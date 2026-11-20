@@ -2,6 +2,7 @@
 #include "c1ail.h"
 #include "c1pf.h"
 #include "c1snd.h"
+#include "c1res.h"
 /* Digital sound effects of the title / character creation program, played through the AIL sound library:
    driver start-up and shutdown, playing and stopping a sample, reading sample blocks from resource files and
    a two-slot priority queue of pending effects. Main entry points: snd_sfx_init, snd_sfx_play,
@@ -13,10 +14,7 @@
 #define AIL_TYPE_DIGITAL 2 /* ail_describe_driver()->type of a digital sound driver */
 #define AIL_DIGITAL_PLAYING 2 /* ail_digital_playback_status() while a sample plays */
 struct ail_driver_info { int unk_00, type; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
-extern int pf_file_size(char *), pf_file_read(void *, int, int);
 extern struct ail_driver_info *ail_describe_driver(int);
-extern void pf_dosmem_free(int), mem_free(void *);
 
 
 
@@ -26,6 +24,7 @@ extern void pf_dosmem_free(int), mem_free(void *);
 #include "c2ail.h"
 #include "c2pf.h"
 #include "c2snd.h"
+#include "c2res.h"
 /* Digital sound effects (Miles AIL/32 digital driver): driver loading, playing one VOC sample at a time from a
    resource, and a two-slot request queue that keeps the sample with the better (lower) priority.
    Entry points: snd_sfx_init, snd_sfx_shutdown, snd_sfx_play, snd_sfx_stop, snd_sfx_queue, snd_sfx_flush_queue. */
@@ -35,8 +34,8 @@ extern void pf_dosmem_free(int), mem_free(void *);
    setup program). Allocates the 0x61e68-byte DOS-memory sample buffer. On success sets g_snd_sfx_ready; on any
    failure everything is released again and the effects stay disabled. */
 #include "snd.h"
-extern int pf_dosmem_alloc(void *, void *, void *), pf_file_open_read(char *), pf_file_size(char *), ail_lx_load(void *, int, int), ail_register_driver(int), ail_detect_device(int, int, int, int, int); extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern int *ail_describe_driver(int);
+extern int ail_detect_device(int, int, int, int, int);
+extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern int *ail_describe_driver(int);
 #pragma aux ail_lx_load modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:2 CODE2:m37d20:2 */
 #pragma aux ail_startup modify [eax ebx ecx edx];
@@ -103,7 +102,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
 void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 {
-    int fd, driver_code; void *file_image;
+    int fd; void *driver_code; void *file_image;
     if (g_snd_sfx_ready == 0) {
         g_snd_sfx_buf = pf_dosmem_alloc(0x61e68, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel);
         if (g_snd_sfx_buf != 0) {
@@ -152,7 +151,6 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 
 /* Shuts the sound effects down if they are running: stops the sample, releases the driver handle,
    frees the DOS sample buffer and clears g_snd_sfx_ready. */
-extern void pf_dosmem_free(int);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned short g_snd_sfx_buf_sel;
 void snd_sfx_shutdown(void) { if (g_snd_sfx_ready) { snd_sfx_stop(); ail_release_driver_handle(g_snd_sfx_driver); pf_dosmem_free(g_snd_sfx_buf_sel); g_snd_sfx_ready = 0; } }
@@ -182,7 +180,7 @@ void snd_sfx_shutdown(void)
    data) if effects are running and enabled: stops the current sample, copies the data into the DOS sample
    buffer, formats it as a VOC file for the driver, registers the buffer and starts the playback. */
 void *memcpy(void *, const void *, unsigned);
-extern int *res_get(int, int); extern void snd_sfx_stop(void);
+extern void snd_sfx_stop(void);
 
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
@@ -254,11 +252,10 @@ void snd_sfx_stop(void)
 /* Reads a sound block from the file `fd`: a size word, then that many bytes of data. Allocates size + 4
    bytes, stores the size in the first word and the data behind it. Returns the block, or 0 when the
    effects are not running (nothing is read then). `res` (the resource entry) is unused. */
-extern int pf_file_read(void *, int, int); extern int *mem_alloc(int); extern int g_snd_sfx_ready;
+extern int g_snd_sfx_ready;
 int *snd_sfx_read_block(int res, int fd) { volatile int size; int *block; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
 /* @fragment CODE2:m37d20:8 */
 
-extern void *mem_alloc(int);
 
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer
    (length stored in the first 4 bytes of the buffer). Returns 0 when sound is not ready. The first parameter is

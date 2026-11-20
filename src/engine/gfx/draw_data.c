@@ -22,6 +22,7 @@ unsigned char g_pad_00032409[3] = { 0x72, 0x63, 0x65 };   /* STANDIN: filler byt
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
+#include "c2res.h"
 extern unsigned char g_gfx_rows[2];
 extern unsigned char g_gfx_split_row[2];
 extern unsigned char g_last_clip_row[2];
@@ -43,7 +44,7 @@ extern unsigned char g_last_clip_row[2];
 #define g_clip_row0 ((unsigned char *)&g_clip_rect)
 void *memcpy(void *, const void *, unsigned);
 #pragma intrinsic(memcpy)
-extern unsigned char *res_get(int, int); extern void sys_idle(void);
+extern void sys_idle(void);
 #undef g_clip_row0
 #define g_clip_row0 g_clip_rect
 #define res_get ((int (*)(int, int))res_get)

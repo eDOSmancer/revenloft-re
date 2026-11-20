@@ -75,7 +75,6 @@ int dice_roll(int count, int sides, int per_die_bonus, int bonus)
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_ticks(void);
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
 /* @fragment CODE2:m2c0c0:5 */
 

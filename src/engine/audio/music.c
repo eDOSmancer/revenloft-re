@@ -5,6 +5,7 @@ extern struct SNDCFG *g_snd_cfg;
 #include "c1eng.h"
 #include "c1pf.h"
 #include "c1snd.h"
+#include "c1res.h"
 /* Music playback (Miles AIL/32 XMIDI sequencer; the CODE.1 copy of the module that CODE.2 has too): driver loading,
    song groups, per-song sequence slots, volume, tempo, fades. A "group" is one resource holding the XMIDI
    sequences of a scene; it is copied into g_snd_seq_buf and its songs (0..7) are registered on demand as sequence
@@ -28,6 +29,7 @@ extern char *g_snd_cfg;
 #include "c2ail.h"
 #include "c2pf.h"
 #include "c2snd.h"
+#include "c2res.h"
 /* Music playback (Miles AIL/32 XMIDI sequencer): driver loading, song groups, per-song sequence slots, volume,
    tempo, fades. A "group" is one resource holding the XMIDI sequences of a scene; it is copied into g_snd_seq_buf
    and its songs (0..7) are registered on demand as sequence slots with their own state buffer.
@@ -42,11 +44,9 @@ extern char *g_snd_cfg;
 #include <string.h>
 /* @fragment CODE1:m1b060:4 CODE2:m38210:4 */
 #include <stdio.h>
-extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
 /* @fragment CODE1:m1b060:5 */
-extern void pf_file_read(void *, int, int);
 /* @fragment CODE2:m38210:5 */
-extern void sys_fatal(char *), pf_file_close(int); extern int pf_file_read(void *, unsigned, int);
+extern void sys_fatal(char *), pf_file_close(int);
 /* @fragment CODE1:m1b060:6 CODE2:m38210:6 */
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_timbres(void)
@@ -72,20 +72,16 @@ void snd_music_load_timbres(void)
 struct DRVINFO { int min_api_version, type; };
 /* The sound configuration record (from SOUND.CFG); only the music device word at +0x32 is used here. */
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
-extern int pf_file_size(char *);
 /* @fragment CODE2:m38210:7 */
 
 /* The sound library entry points are cdecl (ebx not preserved); that decides the register layout. */
 
 struct DRVINFO { int min_api_version, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *ail_lx_load(void *, int, int);
-extern int pf_file_open_read(char *), pf_file_size(char *), ail_register_driver(void *), ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
+extern int ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
 /* @fragment CODE1:m1b060:8 CODE2:m38210:8 */
 extern struct DRVINFO *ail_describe_driver(int);
 /* @fragment CODE1:m1b060:9 */
-extern void pf_dosmem_free(int), mem_free(void *);
 #pragma aux lx_load modify [eax ebx ecx edx];
 #pragma aux ail_startup modify [eax ebx ecx edx];
 #pragma aux ail_register_driver modify [eax ebx ecx edx];
@@ -97,7 +93,7 @@ extern void pf_dosmem_free(int), mem_free(void *);
 #pragma aux ail_default_timbre_cache_size modify [eax ebx ecx edx];
 #pragma aux ail_define_timbre_cache modify [eax ebx ecx edx];
 /* @fragment CODE2:m38210:9 */
-extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
+extern void pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
 /* @fragment CODE1:m1b060:10 CODE2:m38210:10 */
 extern int g_snd_state_buf_seg[];
 extern unsigned short g_snd_state_buf_sel[];
@@ -262,7 +258,6 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 
 #undef pf_file_read
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
-extern void pf_dosmem_free(int), mem_free(void *);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
 void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
@@ -318,11 +313,10 @@ char *snd_music_find_timbre(unsigned short bank, unsigned short patch)
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer (length
    kept in its first 4 bytes). Returns 0 when music is not ready. The first parameter is unused.
    STANDIN: `length` is volatile, only to reproduce the original code generation. */
-extern int *mem_alloc(int); extern int g_snd_music_ready;
+extern int g_snd_music_ready;
 int *snd_music_read_block(int unused, int fd) { volatile int length; int *block; if (g_snd_music_ready) { pf_file_read((void *)&length, 4, fd); block = mem_alloc(length + 4); *block = length; pf_file_read(block + 1, length, fd); return block; } return 0; }
 /* @fragment CODE2:m38210:14 */
 
-extern void *mem_alloc(int);
 
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer (length
    kept in its first 4 bytes). Returns 0 when music is not ready. Same as snd_sfx_read_block; the first parameter is
@@ -425,7 +419,6 @@ extern unsigned char g_snd_song_loaded[];
 extern struct SNDCFG *g_cfg;
 
 
-extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 /* Give the sequence handle of song slot `k` back to the driver. */
 void snd_music_release_song(int k)
@@ -760,7 +753,7 @@ void snd_music_fade_to_song(int k, int fade_time)
 /* STANDIN: the configuration pointer is viewed as char * so that the device word is read at byte offset 0x32. */
 #define g_cfg (*(char **)&g_cfg)
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
-void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
 void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 /* @fragment CODE2:m38210:31 */
 
