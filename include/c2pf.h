@@ -134,4 +134,6 @@ extern long pf_file_seek(long, int, int);
 extern long pf_file_size(const char *);
 extern int pf_key_get(void);
 extern int pf_ticks(void);
+extern void *pf_dosmem_alloc(int, int *, unsigned short *);
+extern short *mouse_read_status(void);
 #endif

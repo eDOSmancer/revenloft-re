@@ -31,6 +31,7 @@ extern char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2res.h"
 #include "keys.h"
 #include "spells.h"
 #define SAVE_NAME_SIZE      0x32       /* bytes of a save slot name; first block of SAVE.DAT */
@@ -142,7 +143,6 @@ extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limi
 #undef gfx_blit
 #include "world.h"
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
-extern void res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern int g_draw_page; extern void *g_ui_saved_strips[10];
 /* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is

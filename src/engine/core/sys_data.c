@@ -48,7 +48,7 @@ void res_release_all(void);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
 #include <i86.h>
 #include <string.h>
@@ -61,7 +61,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group);
 #pragma pack()
 #pragma pack(1)
@@ -83,7 +83,7 @@ extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int),
 void sys_shutdown(int quit);
 extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 void sys_fatal(char *msg);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 #include <string.h>
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);

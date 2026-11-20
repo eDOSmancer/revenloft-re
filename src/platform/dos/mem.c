@@ -34,7 +34,7 @@
 /* Allocates `size` bytes of DOS (conventional) memory through DPMI 0100h. On success returns the linear
    address, stores the real-mode address (segment:0, as a far pointer value) in *seg and the protected-mode
    selector in *sel; returns 0 on failure. */
-int pf_dosmem_alloc(int size, int *seg, short *sel) { union REGS in; volatile union REGS out; in.x.eax = 0x100; in.x.ebx = (size + 0x10) / 16; int386(0x31, &in, (union REGS *)&out); if (out.x.cflag & 1) return 0; *sel = out.x.edx; *seg = out.x.eax << 16; return out.x.eax << 4; }
+void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel) { union REGS in; volatile union REGS out; in.x.eax = 0x100; in.x.ebx = (size + 0x10) / 16; int386(0x31, &in, (union REGS *)&out); if (out.x.cflag & 1) return 0; *sel = out.x.edx; *seg = out.x.eax << 16; return (void *)(out.x.eax << 4); }
 /* @fragment CODE2:m40d80:4 */
 
 /* heap block header (bytes before the pointer handed out) */
@@ -47,7 +47,7 @@ int pf_dosmem_alloc(int size, int *seg, short *sel) { union REGS in; volatile un
 /* Allocates size bytes of DOS (conventional) memory (DPMI 0100h, in paragraphs, rounded up with one spare).  Stores
    the block's selector in *sel and the real-mode segment in the high word of *seg; returns the linear address of the
    block, or 0 on failure. */
-int pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
+void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
 {
     union REGS request, reply;
     request.x.ebx = (size + 16) / 16;
@@ -56,7 +56,7 @@ int pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
     if (reply.x.cflag & 1) return 0;
     *sel = reply.w.dx;
     *seg = reply.x.eax << 16;
-    return reply.x.eax << 4;
+    return (void *)(reply.x.eax << 4);
 }
 /* @fragment CODE1:m16f10:4 */
 
@@ -306,7 +306,7 @@ void *mem_alloc(int size)
    NOTE (original behaviour): the NULL test looks at ptr - 10, so it can never trigger for ptr == 0
    (the header address is then non-zero). */
 extern void ui_msgbox(char *, int), FUN_0001db4b(void *);
-void mem_free(int ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
+void mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
 /* @fragment CODE2:m40d80:16 */
 
 /* Frees a block from mem_alloc, checking the header magic word: a double free ("Attempt to free dealloc ptr.") or a

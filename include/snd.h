@@ -16,6 +16,7 @@ extern void FUN_000463dd(int);
 extern void FUN_00045fb4(int);
 extern void ail_release_driver_handle(int);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
+extern int pf_dosmem_free(int);
 #pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
 #pragma aux ail_stop_digital_playback modify [eax ebx ecx edx];
 #pragma aux ail_start_sequence modify [eax ebx ecx edx];

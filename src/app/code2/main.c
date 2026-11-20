@@ -174,7 +174,6 @@ void move_clamp_axis(int i);
 void *memset(void *, int, unsigned); 
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -183,7 +182,6 @@ extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, 
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -214,7 +212,6 @@ void script_run_timed_triggers(void)
     }
 }
 
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -230,7 +227,6 @@ void view_set_palette_set(int m)
     view_redraw_screen();
 }
 
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -247,9 +243,9 @@ void view_redraw_screen(void)
     Q2(g_res_base_hud + 2);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
-            res_sprite_free(g_frame_strip_left);
-            res_sprite_free(g_frame_strip_right);
-            res_sprite_free(g_msgline_saved_rect);
+            res_sprite_free((void *)g_frame_strip_left);
+            res_sprite_free((void *)g_frame_strip_right);
+            res_sprite_free((void *)g_msgline_saved_rect);
         }
         g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
         g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
@@ -539,7 +535,6 @@ void sys_check_disk_space(void)
 void *memset(void *, int, unsigned);
 extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
 extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
-extern void res_lock(char *, int);
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
 /* Starts the game: opens resources, sets video mode, loads options, game data, party (or runs intro and
@@ -574,7 +569,7 @@ void game_init(int arg)
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
     res_load((char *)g_res_base_hud + 0x2c, 0);
-    res_lock((char *)g_res_base_hud + 0x2c, 0);
+    res_lock(g_res_base_hud + 0x2c, 0);
     g_time_of_day = 0xe0000;
     if (r) {
         mouse_init_cursor();

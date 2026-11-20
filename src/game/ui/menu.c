@@ -27,6 +27,7 @@ extern char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2res.h"
 #include "keys.h"
 #include "spells.h"
 #define OPT_CLICK_SPEED     0          /* option rows of the options screen (slider 0..9) */
@@ -418,7 +419,6 @@ void options_drag_distancing(void)
 #include "world.h"
 
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
-extern void res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 
 extern int g_draw_page; extern void *g_ui_saved_strips[10];

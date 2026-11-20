@@ -80,4 +80,9 @@ extern unsigned char g_res_install_path[80];
 extern unsigned char g_res_path_flags[13];
 extern unsigned char g_rle_run[132];
 extern unsigned char g_stream_buf[1024];
+extern void res_sprite_free(void *);
+extern void res_font_free(void **);
+extern void res_free_packed_blob(void *);
+extern void res_free_sound_block(void *);
+extern void res_lock(int, int);
 #endif

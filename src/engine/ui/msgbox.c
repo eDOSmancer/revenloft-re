@@ -42,7 +42,7 @@ void res_release_all(void);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
 #include <i86.h>
 #include <string.h>
@@ -55,7 +55,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group);
 #pragma pack()
 #pragma pack(1)
@@ -92,7 +92,7 @@ void ui_set_msgbox_style(int title, int font_index, unsigned char colour) { if (
 #include "rescodes.h"
 extern void sys_fatal(char *msg);
 extern void sys_fatal(char *msg);
-extern int pf_key_pending(void); extern short *mouse_read_status(void); 
+extern int pf_key_pending(void); 
 int sys_wait_ticks(unsigned ticks, int flags);
 extern int sys_wait_ticks(unsigned t, int flags);
 extern void sys_fatal(char *msg);
@@ -207,7 +207,7 @@ extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int 
    T. Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed
    box). Without graphics (video mode 0xff) prints msg in text mode and returns 0. */
 extern int text_width(char *, int);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
 
 int ui_msgbox(char *msg, int mode)
 {

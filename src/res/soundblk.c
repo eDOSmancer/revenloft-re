@@ -16,6 +16,7 @@ struct snd_block *res_load_sound_block(char *res, int fd) { struct snd_block *sr
 /* @fragment CODE2:m474e0:1 */
 #include "farproc.h"
 #include "c2pf.h"
+#include "c2res.h"
 /* Resource loader for resource type 5 (a block with a 0x1c-byte header followed by data), and its free routine.
    Entry points: res_load_sound_block, res_free_sound_block. */
 #pragma pack(1)
@@ -40,8 +41,7 @@ struct res_block *res_load_sound_block(char *entry, int fd)
 /* @fragment CODE1:m1e0d0:2 */
 
 /* Free routine for type 5: releases the block. */
-extern void mem_free(int);
-void res_free_sound_block(int block) { mem_free(block); }
+void res_free_sound_block(int block) { mem_free((void *)block); }
 /* @fragment CODE2:m474e0:2 */
 
 /* Releases a block made by res_load_sound_block. */

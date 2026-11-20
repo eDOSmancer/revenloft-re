@@ -7,8 +7,8 @@
 /* Loader for type 6. Reads a 16-bit unpacked length n from file `fd`, allocates n + 2 bytes,
    stores n in the first word and unpacks the LZSS stream from the file behind it.
    `res` (the resource entry) is unused. Returns the block. */
-extern void stream_set_file(int), stream_begin(void), lzss_unpack_start(int, int, void *, int, int);
-unsigned short *res_load_packed_blob(int res, int fd) { volatile unsigned short len; unsigned short *blk; pf_file_read((void *)&len, 2, fd); blk = mem_alloc(len + 2); *blk = len; stream_set_file(fd); stream_begin(); lzss_unpack_start(0, 0, blk + 1, len, 0); return blk; }
+extern void stream_set_file(int), stream_begin(void);
+unsigned short *res_load_packed_blob(int res, int fd) { volatile unsigned short len; unsigned short *blk; pf_file_read((void *)&len, 2, fd); blk = mem_alloc(len + 2); *blk = len; stream_set_file(fd); stream_begin(); lzss_unpack_start(0, 0, (int)(blk + 1), len, 0); return blk; }
 /* @fragment CODE2:m47590:1 */
 #include "farproc.h"
 #include "c2pf.h"
@@ -34,16 +34,14 @@ unsigned short *res_load_packed_blob(int unused, int fd)
 /* @fragment CODE1:m1e190:2 */
 
 /* Free routine for type 6. */
-extern void mem_free(int);
-void res_free_packed_blob_t6(int block) { mem_free(block); }
+void res_free_packed_blob_t6(int block) { mem_free((void *)block); }
 
 /* Loader for type 7: same code as the type 6 loader. */
-extern void stream_set_file(int), stream_begin(void), lzss_unpack_start(int, int, void *, int, int);
-unsigned short *res_load_packed_blob_t7(int res, int fd) { volatile unsigned short len; unsigned short *blk; pf_file_read((void *)&len, 2, fd); blk = mem_alloc(len + 2); *blk = len; stream_set_file(fd); stream_begin(); lzss_unpack_start(0, 0, blk + 1, len, 0); return blk; }
+extern void stream_set_file(int), stream_begin(void);
+unsigned short *res_load_packed_blob_t7(int res, int fd) { volatile unsigned short len; unsigned short *blk; pf_file_read((void *)&len, 2, fd); blk = mem_alloc(len + 2); *blk = len; stream_set_file(fd); stream_begin(); lzss_unpack_start(0, 0, (int)(blk + 1), len, 0); return blk; }
 
 /* Generic free routine for types 6 and 7. */
-extern void mem_free(int);
-void res_free_packed_blob(int block) { mem_free(block); }
+void res_free_packed_blob(int block) { mem_free((void *)block); }
 /* @fragment CODE2:m47590:2 */
 
 /* Releases a blob made by res_load_packed_blob. */

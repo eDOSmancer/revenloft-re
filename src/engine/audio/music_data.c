@@ -19,7 +19,6 @@ char *g_snd_cfg;
 extern int pf_file_open_read(char *);
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *lx_load(void *, int, int);
 #pragma aux lx_load modify [eax ebx ecx edx];
 extern int g_snd_state_buf_seg[];
 extern unsigned short g_snd_state_buf_sel[];

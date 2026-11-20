@@ -369,7 +369,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
-extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
+extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int);
 extern void gfx_get_clip(int *), gfx_draw_image_clipped(int, int, int, int);
 extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int);
 extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
@@ -398,7 +398,7 @@ void ui_magnifier_run(void)
         lens_x = mouse_x;
         if (warmup == 0) {
             gfx_draw_image(0, saved_x[g_draw_page], saved_y[g_draw_page], saved_sprite[g_draw_page]);
-            res_sprite_free(saved_sprite[g_draw_page]);
+            res_sprite_free((void *)saved_sprite[g_draw_page]);
         } else warmup--;
         saved_sprite[g_draw_page] = ui_magnifier_save_rect(lens_x, lens_y, &saved_x[g_draw_page], &saved_y[g_draw_page], &saved_w[g_draw_page], &saved_h[g_draw_page]);
         page_used[g_draw_page] = 1;
@@ -421,9 +421,9 @@ void ui_magnifier_run(void)
         sys_poll_quit();
     }
     g_cursor_shapes_enabled = 1;
-    if (page_used[0]) res_sprite_free(saved_sprite[0]);
-    if (page_used[1]) res_sprite_free(saved_sprite[1]);
-    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(column_sprites[i]);
+    if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
+    if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
+    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free((void *)column_sprites[i]);
     eng_mem_free(column_sprites);
 }
 

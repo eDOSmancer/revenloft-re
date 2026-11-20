@@ -132,7 +132,6 @@ void move_clear_velocity(void) { memset(g_move_vel, 0, 0xc); }
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 /* Module 0002f820..0002fb80: move_reset_limits, script_run_timed_triggers (switch; its jump table sits between the two), view_set_palette_set (early return jumps to script_run_timed_triggers's ret; the tail call to view_redraw_screen falls through), view_redraw_screen. The palette-colour calls of view_redraw_screen go through the helper macros Q1/Q2: their argument p is the stack temporary the original stores and reloads */
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;

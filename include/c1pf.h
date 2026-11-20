@@ -106,4 +106,6 @@ extern int pf_key_get(void);
 extern short *mouse_reset(void);
 extern void *mem_alloc(int);
 extern int mouse_present(void);
+extern void mem_free(void *);
+extern void *pf_dosmem_alloc(int, int *, unsigned short *);
 #endif

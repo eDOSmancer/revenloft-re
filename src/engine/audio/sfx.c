@@ -13,9 +13,7 @@
 #define AIL_TYPE_DIGITAL 2 /* ail_describe_driver()->type of a digital sound driver */
 #define AIL_DIGITAL_PLAYING 2 /* ail_digital_playback_status() while a sample plays */
 struct ail_driver_info { int unk_00, type; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *lx_load(void *, int, int);
 extern struct ail_driver_info *ail_describe_driver(int);
-extern void mem_free(void *);
 
 
 
@@ -34,7 +32,7 @@ extern void mem_free(void *);
    setup program). Allocates the 0x61e68-byte DOS-memory sample buffer. On success sets g_snd_sfx_ready; on any
    failure everything is released again and the effects stay disabled. */
 #include "snd.h"
-extern int pf_dosmem_alloc(void *, void *, void *), ail_lx_load(void *, int, int), ail_register_driver(int), ail_detect_device(int, int, int, int, int);
+extern int ail_lx_load(void *, int, int), ail_register_driver(int), ail_detect_device(int, int, int, int, int);
 extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern int *ail_describe_driver(int);
 #pragma aux ail_lx_load modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:2 CODE2:m37d20:2 */

@@ -70,19 +70,17 @@ void snd_music_load_timbres(void)
 struct DRVINFO { int min_api_version, type; };
 /* The sound configuration record (from SOUND.CFG); only the music device word at +0x32 is used here. */
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *lx_load(void *, int, int);
 /* @fragment CODE2:m38210:7 */
 
 /* The sound library entry points are cdecl (ebx not preserved); that decides the register layout. */
 
 struct DRVINFO { int min_api_version, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *pf_dosmem_alloc(int, int *, unsigned short *), *ail_lx_load(void *, int, int);
+extern void *ail_lx_load(void *, int, int);
 extern int ail_register_driver(void *), ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
 /* @fragment CODE1:m1b060:8 CODE2:m38210:8 */
 extern struct DRVINFO *ail_describe_driver(int);
 /* @fragment CODE1:m1b060:9 */
-extern void mem_free(void *);
 #pragma aux lx_load modify [eax ebx ecx edx];
 #pragma aux ail_startup modify [eax ebx ecx edx];
 #pragma aux ail_register_driver modify [eax ebx ecx edx];
@@ -259,7 +257,6 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 
 #undef pf_file_read
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
-extern void mem_free(void *);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
 void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }

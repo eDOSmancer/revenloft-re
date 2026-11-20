@@ -242,7 +242,7 @@ void res_stamp_loaded(unsigned stamp)
 
 #pragma pack()
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void) { int group; res_release_all(); for (group = 0; group < g_res_group_count; group++) { if (*(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE)) { pf_file_close(*(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE)); *(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE) = 0; *(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_COUNT_OFFSET) = 0; } if (*(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET)) { mem_free(*(void **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET)); *(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) = 0; } } mem_free(((char *)g_res_groups)); g_res_groups = 0; }
 /* @fragment CODE2:m3e340:41 */
 
@@ -406,7 +406,7 @@ struct group_load { int fh, loaded_count, count; struct entry_load *entries; };
 #define LOAD_GROUP(g) (((struct group_load *)g_res_groups)[g])
 #define LOAD_ENTRY(g, i) (LOAD_GROUP(g).entries[i])
 
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 
 extern void *res_sprite_load(struct res_header *, int), *res_font_load(struct res_header *, int), *snd_music_read_block(struct res_header *, int), *snd_sfx_read_block(struct res_header *, int), *res_load_sound_block(struct res_header *, int), *res_load_packed_blob(struct res_header *, int), *res_load_packed_blob_t7(struct res_header *, int);
 void res_load(int index, int group)
@@ -508,15 +508,14 @@ struct E { unsigned short type : 4, locked : 1, unk_bits5 : 11; unsigned char st
 struct group_release { int fh, loaded_count, count; struct entry_release *entries; };
 #define REL_ENTRY(g, i) (((struct group_release *)g_res_groups)[g].entries[i])
 
-extern void res_sprite_free(int), res_font_free(int);
 void res_release(int index, int group)
 {
     int data;
     if (REL_ENTRY(group, index).locked || !REL_ENTRY(group, index).state) return;
     data = REL_ENTRY(group, index).data;
     switch (REL_ENTRY(group, index).type) {
-    case RES_TYPE_SPRITE_SET: if (REL_ENTRY(group, index).state == 1) res_sprite_free(data); break;
-    case RES_TYPE_FONT: res_font_free(data); break;
+    case RES_TYPE_SPRITE_SET: if (REL_ENTRY(group, index).state == 1) res_sprite_free((void *)data); break;
+    case RES_TYPE_FONT: res_font_free((int *)data); break;
     case RES_TYPE_MUSIC: res_host_music_free((void *)data); break;
     case RES_TYPE_SFX: res_host_sfx_free((void *)data); break;
     case RES_TYPE_SOUND: res_free_sound_block(data); break;
@@ -531,7 +530,7 @@ void res_release(int index, int group)
 /* @fragment CODE2:m3e340:62 */
 struct S { int fh, loaded_count, count; struct E *entries; };
 
-extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob(int), g_res_free_packed_blob_alt(int);
+extern void snd_music_free_block(int), snd_sfx_free_block(int), g_res_free_packed_blob_alt(int);
 #pragma aux g_res_free_packed_blob_alt "res_free_packed_blob";
 /* Releases resource a of group b: unless it is locked or not resident, frees what it holds according to its type
    (types 1, 6 and 7 only when the state is 1), clears the entry and counts it out of the group.
@@ -544,12 +543,12 @@ void res_release(int index, int group)
     int data;
     data = g_res_groups[group].entries[index].data;
     switch (g_res_groups[group].entries[index].type) {
-    case 1: if (g_res_groups[group].entries[index].state == 1) res_sprite_free(data); break;
-    case 2: res_font_free(data); break;
+    case 1: if (g_res_groups[group].entries[index].state == 1) res_sprite_free((void *)data); break;
+    case 2: res_font_free((void **)data); break;
     case 3: res_host_music_free((void *)data); break;
     case 4: res_host_sfx_free((void *)data); break;
-    case 5: res_free_sound_block(data); break;
-    case 6: if (g_res_groups[group].entries[index].state == 1) res_free_packed_blob(data); break;
+    case 5: res_free_sound_block((void *)data); break;
+    case 6: if (g_res_groups[group].entries[index].state == 1) res_free_packed_blob((void *)data); break;
     case 7: if (g_res_groups[group].entries[index].state == 1) g_res_free_packed_blob_alt(data); break;
     }
     }

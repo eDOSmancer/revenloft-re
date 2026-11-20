@@ -30,4 +30,6 @@ extern void ail_stop_sequence(int,int);
 extern unsigned short ail_timbre_request(int,int);
 extern int lx_image_size(char*,int);
 extern int lx_read(int,int,int,void*,int);
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern void *lx_load(char *, int, char *);
 #endif

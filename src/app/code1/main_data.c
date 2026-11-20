@@ -94,7 +94,7 @@ char *g_err_open_text = "Error opening T";
 /* @modular CODE1 */
 extern volatile int g_chargen_step; /* STANDIN: volatile module-wide for chargen_step_select_member's inc dword ptr; the other increments are written prefix (a volatile postfix reloads the value), the decrements go through a plain view at g_chargen_slot + 4 (a volatile decrement is add -1, not dec) */
 extern int g_chargen_text_fd;
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), mem_free(void *);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 struct card_pos_entry { int x, y; }; extern struct card_pos_entry g_card_pos[]; 
 extern int cursor_poll_buttons(void), pf_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 extern unsigned char g_chargen_made[], g_fade_tables[];
@@ -129,7 +129,7 @@ struct sprite_view { int sprite, pad; };
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *res_get(int, int);
 extern void gfx_set_draw_page(int), cursor_flip_page(int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_mirror_sprite(int, void *), mem_free(void *);
+extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_mirror_sprite(int, void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 #undef g_card_pos
 extern struct card_slot g_card_state[];
@@ -140,7 +140,7 @@ extern void *res_get(int, int);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *res_get(int, int);
 extern void gfx_set_draw_page(int), gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 #undef g_card_pos
 #undef g_card_sprites
@@ -148,14 +148,13 @@ extern unsigned char g_fade_tables[], g_grey_tables[];
 #undef gfx_draw_image
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void res_sprite_free(void *), gfx_set_draw_page(int);
+extern void gfx_set_draw_page(int);
 extern unsigned char g_fade_tables[];
 extern char g_chargen_text_buf[];
 #undef g_chargen_made
 #undef gfx_draw_image
 extern void gfx_set_draw_page(int);
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
-extern void res_sprite_free(void *); 
 extern int g_chargen_slot; extern unsigned char g_chargen_made[], g_chargen_made_1;  extern void *g_member_card_0, *g_member_card_1;
 void chargen_step_select_member(void);
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
@@ -171,7 +170,7 @@ extern signed char g_race_class_allowed[], g_race_class2_allowed[];
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern struct card_pos_entry g_card_pos[];
 extern struct card_slot g_card_state[];
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int);
 extern void *res_get(int, int);
 #undef gfx_draw_image
 #define g_card_state ((struct card_slot_view *)g_card_state)
@@ -192,7 +191,7 @@ void chargen_step_portrait(void);
 void *memset(void *, int, unsigned);
 extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
-extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *), text_draw_centred(int, int, int, char *, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
+extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
 #undef g_card_sprite_name
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
 extern int g_chargen_slot;   extern unsigned short g_class_xp_table[];
@@ -207,7 +206,7 @@ extern signed char g_dex_ac_adjust[];
 #define g_card_sprites (*(void **)&g_card_sprites)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void gfx_set_draw_page(int), res_sprite_free(void *);
+extern void gfx_set_draw_page(int);
 #undef g_card_sprites
 #undef g_card_sprite_name
 #undef gfx_draw_image
@@ -217,7 +216,6 @@ extern void gfx_set_draw_page(int), res_sprite_free(void *);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern int g_stat_selected; extern char *g_msg_click_accept;
 extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
-extern void res_sprite_free(void *);
 extern void cursor_flip_page(int);
 void chargen_step_review(void);
 #undef g_card_sprites
@@ -229,7 +227,7 @@ void chargen_step_review(void);
 extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_draw_res_clip(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
 extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_draw_res_clip(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
  extern unsigned char g_palette[]; extern void *g_title_sprite; extern int g_sfx_base;
-extern void snd_sfx_play(int), res_sprite_free(void *), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
+extern void snd_sfx_play(int), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
 #undef gfx_set_draw_page
 #undef gfx_draw_image
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)

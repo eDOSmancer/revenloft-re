@@ -124,7 +124,7 @@ int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int
 /* @fragment CODE2:m3e340:22 */
 
 #define clock_ticks ((int (*)(void))clock_ticks)
-extern int pf_key_pending(void); extern short *mouse_read_status(void); 
+extern int pf_key_pending(void); 
 
 /* Waits until ticks ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
    asked for by flags (1 key, 2 mouse button; 4 return at once): returns the key code, 0x1f8 + button bits (after waiting for the
@@ -205,7 +205,7 @@ void res_release_all(void);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
 #include <i86.h>
 #include <string.h>
@@ -218,7 +218,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group);
 #pragma pack()
 #pragma pack(1)
@@ -545,7 +545,7 @@ int ui_msgbox(char *msg, int mode);
 #undef gfx_set_draw_page
 /* @modular CODE1 */
 extern int text_width(char *, int);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE1:m184d0:77 CODE2:m3e340:82 */
 

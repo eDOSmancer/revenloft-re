@@ -48,9 +48,8 @@ extern struct RMI g_dpmi_rm_regs;
 extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
 extern int mouse_present(void); extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
 extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row; extern int mouse_present(void);
-short *mouse_read_status(void);
-extern int mouse_present(void); extern short *mouse_read_status(void); extern void sys_idle(void);
-extern int mouse_present(void), pf_key_pending(void); extern short *mouse_read_status(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
+extern int mouse_present(void); extern void sys_idle(void);
+extern int mouse_present(void), pf_key_pending(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
 /* @fragment CODE2:m43aa0:18 */
 
 unsigned char *g_mouse_rm_buf = 0;
