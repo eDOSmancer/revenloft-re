@@ -387,7 +387,7 @@ void ui_magnifier_run(void)
     warmup = 2;
     page_used[1] = 0;
     page_used[0] = 0;
-    *(int *)&g_cursor_shapes_enabled = 0;   /* B350: an int store into the short flag; it also clears g_menu_request behind it */
+    *(int *)&g_cursor_shapes_enabled = 0;   /* B210: an int store into the short flag; it also clears g_menu_request behind it */
     mouse_x = g_mouse;
     mouse_y = g_mouse_col;
     while (g_mouse_buttons == 0) {
@@ -418,7 +418,7 @@ void ui_magnifier_run(void)
         }
         sys_poll_quit();
     }
-    *(int *)&g_cursor_shapes_enabled = 1;   /* B350 */
+    *(int *)&g_cursor_shapes_enabled = 1;   /* B210 */
     if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
     if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
     for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free((void *)column_sprites[i]);
