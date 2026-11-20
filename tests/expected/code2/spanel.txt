@@ -1,4 +1,4 @@
-# spanel CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver af52e9b7303b
+# spanel CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 06721305603a
 region m32e40.data                           1
 party_class_level sweep crc=6fc97ab9 sum=45848
 party_class_level first match wins: cls 1 -> 4, cls 2 -> 5, cls 3 -> 1

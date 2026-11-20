@@ -18,11 +18,12 @@
 extern void story_finale_enter(void), story_vladislav_leaves(void), story_irmgarde_leaves(void), party_elf_vision(void), party_spot_secret_door(int c), story_mirror_flight(void);
 extern int story_mirror_touch(int k);
 extern int g_party_prev_col, g_party_prev_row;
-unsigned char g_party[0x920]; unsigned char g_portrait_dirty[4];
+#include "state.h"
+T_STATEDEF unsigned char g_party[0x920]; unsigned char g_portrait_dirty[4];
 int g_pending_story_event, g_party_facing, g_level, g_view_overlay_mode, g_draw_page, g_res_base_view_pics;
 unsigned g_party_x, g_party_y;
 struct level_header g_level_header;
-unsigned short g_level_map[2048]; short g_cell_ring1[16];
+T_STATEDEF unsigned short g_level_map[2048]; short g_cell_ring1[16];
 
 static char lg[8000]; static int ln;
 static unsigned char qf[256]; static int npc_idx[3];

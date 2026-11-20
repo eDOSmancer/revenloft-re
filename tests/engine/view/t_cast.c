@@ -72,7 +72,8 @@ static void cast(void) { view_cast(); }
 /* ---- fixtures: everything a42620 and the three a45680 helpers read */
 #define W 16
 #define H 12
-unsigned short g_level_map[128 * 128];
+#include "state.h"
+T_STATEDEF unsigned short g_level_map[128 * 128];
 unsigned char g_level_header[0x2a4];
 int g_party_x, g_party_y, g_party_facing;
 unsigned char g_doors_moving[4];               /* a byte object; the caster compares a dword */
@@ -82,11 +83,11 @@ int g_ray_x, g_ray_y, g_ray_origin_x, g_ray_origin_y, g_ray_aux_x, g_ray_aux_y, 
 int g_ray_max_depth, g_ray_column_base;
 unsigned char g_pad_0005bf34[4];
 unsigned char g_view_scratch_c6f4[60];
-int g_view_columns[256 * 7];
+T_STATEDEF int g_view_columns[256 * 7];
 int g_sintab_param1, g_sintab_param3, g_sintab_param5, g_sintab_param7, g_sintab_tile_count, g_sintab_shade_max;
 int g_sintab_table_400[256];
-int g_view_scale_table[256];
-unsigned char *g_tile_data_ptr[256];
+T_STATEDEF int g_view_scale_table[256];
+T_STATEDEF unsigned char *g_tile_data_ptr[256];
 int *g_sintab_block_a, *g_sintab_block_b;
 unsigned short *g_shade_table;
 extern unsigned char g_sintab_block_a_part[100]; /* tests/fix/planemask.asm: +4.. the plane mask tables, and the bytes behind them */

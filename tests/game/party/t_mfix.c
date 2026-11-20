@@ -16,11 +16,15 @@
 /* covers: move_fixture_blocks party_teleport */
 extern int move_fixture_blocks(unsigned y, unsigned x, int who);
 extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev);
+#include "state.h"
 struct level_header g_level_header;
-unsigned char g_fixtures[8 * 22], g_monsters[6 * 22], g_monster_types_data[4 * 0x45], g_fixture_types_data[0xb0 * 7];
+unsigned char g_fixtures[8 * 22];
+T_STATEDEF unsigned char g_monsters[6 * 22];
+unsigned char g_monster_types_data[4 * 0x45], g_fixture_types_data[0xb0 * 7];
 unsigned char *g_fixture_types, *g_monster_types;
 unsigned g_party_x, g_party_y; int g_party_facing, g_level, g_pending_story_event;
-unsigned char g_party[0x920], g_portrait_dirty[4];
+T_STATEDEF unsigned char g_party[0x920];
+unsigned char g_portrait_dirty[4];
 
 static char lg[3000]; static int ln; static int newlevel; static int respawn_script[8], respawn_n, respawn_i; static unsigned char qf[256];
 void view_set_facing(int a) { ln += sprintf(lg + ln, "FACE%d;", a); }

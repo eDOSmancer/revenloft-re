@@ -31,6 +31,13 @@ options:
   (they would cut the extent of the data object ahead of them); a reference into a renamed routine's extent other
   than its entry (a local helper behind it) is compared as one into the original name, an entry into NAME_asm
   remains a difference (a caller that would still run the assembler version)
+  --statemap FILE      the state objects of step 3.10 (link/modular/statemap.txt: `[CODE1:|CODE2:]OLD OBJECT OFFSET SIZE`,
+                       names new or original): in B the global OLD of A is the member of OBJECT at OFFSET.  B's symbol
+                       OBJECT is replaced by one symbol per member, named OLD, at OBJECT + OFFSET (the members cover
+                       OBJECT without a gap; a map whose sizes do not add up to OBJECT's extent is an error): a relocation
+                       into a member is compared as OLD + the offset inside the member, a member's bytes / size as OLD's.
+                       So a function whose bytes are the same and whose relocations agree after the map is equivalent, and
+                       a member is compared with the original object as any data object is (same size; initial contents)
   --list               list every difference, not only the first ones
 
 Verdicts:
@@ -204,11 +211,35 @@ def impl_file(mp):
             elif len(w) >= 3: rep |= set(w[2:])
     return rep, exp
 
+def read_statemap(path, prog=None):
+    """{old original name: (object, offset, size)} of a state map (link/modular/statemap.txt) for prog"""
+    out = {}
+    if not path or not os.path.exists(path): return out
+    n2o = {}
+    if prog:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(root, 'names', prog + '.csv'), newline=''))}
+    for k, l in enumerate(open(path), 1):
+        l = l.split('#')[0].split()
+        if not l: continue
+        m = re.match(r'(?:(CODE[12]):)?([A-Za-z_]\w*)$', l[0])
+        if len(l) != 4 or not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]OLD OBJECT OFFSET SIZE`' % (path, k))
+        if m.group(1) and prog and m.group(1) != prog: continue
+        out[n2o.get(m.group(2), m.group(2))] = (l[1], int(l[2], 0), int(l[3], 0))
+    return out
+
 class Build:
-    def __init__(self, exe, mp, names=None):
+    def __init__(self, exe, mp, names=None, statemap=None):
         self.le = LE(exe); self.mem, self.rel = self.le.memory(); objs = self.le.objs; ren = names or {}
         self.replaced, hide = impl_file(mp)
         self.syms = [(objs[s - 1][1] + o, ren.get(n, n), m) for s, o, n, m in readmap(mp) if n not in hide]
+        self.states = {}                                  # state object -> (address, [(member old name, offset, size)])
+        if statemap:                                      # step 3.10: a state object stands for its members (--statemap)
+            at = {n: (a, m) for a, n, m in self.syms}
+            for old, (obj, off, size) in sorted(statemap.items(), key=lambda x: (x[1][0], x[1][1])):
+                if obj in at: self.states.setdefault(obj, (at[obj][0], at[obj][1], []))[2].append((old, off, size))
+            for obj, (a, m, mem) in self.states.items():
+                self.syms = [x for x in self.syms if x[1] != obj] + [(a + off, old, m) for old, off, size in mem]
         self.segs = mapsegments(mp); start = {n: objs[o - 1][1] + off for n, (o, off, size) in self.segs.items()}
         have = {a for a, _, _ in self.syms}
         self.syms += [(a, ren.get(n, n), m) for a, n, m in local_symbols(os.path.dirname(mp), objs, start) if a not in have]
@@ -252,6 +283,13 @@ class Build:
             if not (tgt < self.code_end and src < self.code_end): continue
             S = self.sym(tgt)[0]; F = self.sym(src)[0]
             if F != S and S in nxt and nxt[S][1] == F: self.cut[S] = min(self.cut.get(S, tgt), tgt)
+        self.state_errors = []
+        for obj, (a, m, mem) in self.states.items():                   # the members cover the object: offsets and sizes add up
+            e = self.extent(mem[-1][0])[1]; pos = 0
+            for old, off, size in mem:
+                if off != pos: self.state_errors.append('%s: member %s at +0x%x, expected +0x%x' % (obj, old, off, pos))
+                pos = off + size
+            if a + pos != e: self.state_errors.append('%s: the members end at +0x%x, the object at +0x%x' % (obj, pos, e - a))
         ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
         self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
     def incode(self, addr, end):
@@ -270,6 +308,19 @@ class Build:
         if off and n.endswith('_asm') and n[:-4] in self.replaced: n = n[:-4]   # IMPL=c: code behind a renamed routine (local
         return (n, off)                                                          # helpers in its extent) is where it was
 
+    def ahead(self, addr, members=False):
+        """(next symbol, negative distance) for a data address at most the next symbol's own size ahead of it (an address
+        the compiler computes ahead of a table, `tbl[k - 1]` with k from 1: it lies in whatever object precedes the
+        table), else None; members: only if the next symbol is a member of a state object (--statemap).  With
+        --statemap, a relocation whose targets in A and B are the same distance ahead of the same member is
+        equivalent: the state object moved the member away from what preceded the original object"""
+        if addr < self.code_end: return None
+        k = bisect.bisect_right(self.addrs, addr)
+        if k >= len(self.addrs) or self.addrs[k] <= addr: return None
+        n = self.syms[k][1]
+        if members and not any(n == old for o, (a, m, mem) in self.states.items() for old, off, z in mem): return None
+        a0, a1 = self.extent(n)
+        return (n, addr - a0) if a0 - addr <= a1 - a0 else None
     def bytes(self, a, n):
         for base, m in self.mem:
             if base <= a < base + len(m): return bytes(m[a - base:a - base + n])
@@ -357,6 +408,7 @@ def compare_symbol(A, B, name):
             if ra is None or rb is None: return 'relocation at +0x%x on one side only' % i
             sa = A.target(ra, name); sb = B.target(rb, name)
             if len(sa) == 4 and len(sb) == 4 and (sa[:3] == sb[:3] or sa[3] is not None and sa[3] == sb[3]): sa = sb   # data in the code
+            if sa != sb and B.states and A.ahead(ra) is not None and A.ahead(ra) == B.ahead(rb): sa = sb   # tbl - k (3.10)
             if sa != sb and not (sa[0] == name and sb[0] == name and ra - a0 == rb - b0): return 'relocation at +0x%x: %s -> %s' % (i, show(sa), show(sb))
             i += 4; continue
         if x[i] != y[i]:
@@ -429,10 +481,10 @@ def read_allow(path, prog=None):
         elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
     return out
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=()):
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
-    A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b); la, lb = A.le, B.le
+    A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b, statemap); la, lb = A.le, B.le
     if B.replaced:
         print('    IMPL=c: %d routines replaced by C references (allowed to differ in this configuration): %s' % (len(B.replaced), ' '.join(sorted(B.replaced))))
         allow = set(allow) | B.replaced
@@ -496,9 +548,13 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
         if da is None or da != db: bad_adj.append('%s -> %s (%s): %s in A, %s in B' % (label(f), label(g), d, da, db))
     res['adjacent'] = not bad_adj
     if adjacent: print('    adjacent:       %s  (%d pairs the original reads across at run time%s)' % ('KEPT' if not bad_adj else 'BROKEN', len(adjacent), '' if not bad_adj else ': ' + '; '.join(bad_adj[:cut])))
+    res['statemap'] = not B.state_errors
+    if B.states or statemap:
+        print('    state objects:  %s  (%s)' % ('MAPPED' if not B.state_errors else 'BROKEN', '; '.join('%s: %d members, %d bytes' % (o, len(mem), sum(z for _, _, z in mem)) for o, (a, m, mem) in sorted(B.states.items())) or 'none in B'))
+        for e in B.state_errors: print('      ' + e)
     newdata = [n for n in extra if B.byname[n] >= B.code_end]
     if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
-    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and (res['layout'] or not require_layout)
+    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and (res['layout'] or not require_layout)
     print('gate b: %s' % ('PASS' if ok else 'FAIL'))
     return fa == fb, same_obj and same_pages and same_set, ok, detail
 
@@ -526,7 +582,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]; opts = {}; args = []
     while argv:
         x = argv.pop(0)
-        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent'):
+        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap'):
             if not argv: print(__doc__); sys.exit(2)
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
@@ -541,5 +597,5 @@ if __name__ == '__main__':
         if not os.path.exists(p): print('%s: no such file' % p); sys.exit(2)
     r = main(*args, verbose='--list' in opts, names_a=load_names(opts.get('--names-a')), names_b=load_names(opts.get('--names-b')),
              allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts,
-             adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')))
+             adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')), statemap=read_statemap(opts.get('--statemap'), opts.get('--prog')))
     sys.exit(0 if r[2] else 1)

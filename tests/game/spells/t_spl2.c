@@ -577,6 +577,9 @@ int main(void)
     /* ---- spell_ray_fan: fan of rays from (px, py): effect records in the missile table, monsters hit (mask, kind 8 / 0 / 9 / 0xb), animation, removal */
     {
         int nrec = 0, nhit = 0, nret = 0; static const int KD[] = { 8, 0, 9, 0xb, 3 }; cc = 0; reg0 = REG(); t_seed(37);
+        memset((char *)g_view_columns + sizeof g_view_columns - 16, 0, 16);   /* a ray that leaves the map at the top reads the cells ahead
+            of it (B204): here the column records' tail (the stub ahead of the map stub), in the modular build's g_game the
+            sintab table the original has there; zero in both (step 3.10) */
         for (n = 0; n < 700; n++) {
             int a0 = (int)t_rand_n(720) - 360, a1 = a0 + (int)t_rand_n(3) * 30, range = (int)t_rand_n(7), dmg = (int)t_rand_n(30), mask = (int)t_rand(), mark = (int)t_rand_n(2), kind = KD[t_rand_n(5)], snd = (int)t_rand_n(60), e, px, py, sv;
             world_fixture(); memset(g_monsters, 0, sizeof g_monsters); memset(g_missiles, 0, sizeof g_missiles); g_missile_count = (int)t_rand_n(3); g_party_facing = (int)t_rand_n(360);

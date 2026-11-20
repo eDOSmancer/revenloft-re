@@ -28,7 +28,9 @@ char *g_shade_table;
 signed char g_view_row_shade[256], g_view_row_shade_rev[256], g_view_row_shade_rev_mid[512];
 unsigned short g_view_far_shade;
 int g_sintab_tile_count, g_sintab_shade_max, g_party_facing;
-unsigned char g_party[0x920], g_level_header[0x2a4];
+#include "state.h"
+T_STATEDEF unsigned char g_party[0x920];
+unsigned char g_level_header[0x2a4];
 unsigned g_time_of_day;
 static short tbl[2048];
 

@@ -24,7 +24,7 @@ extern int g_party_facing, g_msg_expire_tick, g_clock_hour_mark, g_game_clock, g
 extern unsigned g_time_of_day;
 extern short g_move_vel[6], g_move_limit[6];
 extern char g_msg_text[2048];
-extern unsigned char g_detect_magic_count, g_move_intent_b;        /* first and last data stub (one contiguous block) */
+extern unsigned char t_stubdata_lo[], t_stubdata_hi[];             /* all data stubs (were named by the first and last one, g_detect_magic_count and g_move_intent_b: the same bytes; the stub region is described as the reference has it in the modular configuration, step 3.10) */
 
 static int tick; static int mlog[8][4]; static int mn;
 int pf_ticks(void) { return tick; }
@@ -33,7 +33,7 @@ void snd_sfx_queue(int a, int b, int c, int d) { if (mn < 8) { mlog[mn][0] = a; 
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static unsigned long snap(const t_span *ex, int n)
 {
-    return t_crc_except(dlo, dhi, ex, n) ^ t_crc_except(blo, bhi, ex, n) ^ t_crc_except(&g_detect_magic_count, &g_move_intent_b + 2, ex, n);
+    return t_crc_except(dlo, dhi, ex, n) ^ t_crc_except(blo, bhi, ex, n) ^ t_crc_except(t_stubdata_lo, t_stubdata_hi, ex, n);
 }
 
 int main(void)

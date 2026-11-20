@@ -55,7 +55,10 @@ extern int g_sintab_tile_count, g_sintab_shade_max, g_sintab_param1, g_sintab_pa
 extern unsigned char *g_tile_data_ptr[256];
 extern unsigned short *g_shade_table;
 extern unsigned char g_gfx_draw_page, g_opt_sprite_dither;
-extern unsigned char g_view_columns[7168];
+#include "state.h"
+T_STATEDEF unsigned char g_view_columns[300 * 0x1c];   /* the 300 columns of the view: the table has 256 records, the routine reads
+   on into what follows it - the floor items in the original (B203); defined here (reference) / the member of g_game with
+   the members behind it (modular), so that the columns past 255 are not some other data stub (step 3.10) */
 
 #define NTILE 141                          /* tiles 0 .. 140 (g_tile_data_ptr[k > 140] -> tile 140) */
 static unsigned char arena[460000L], pic[8192];

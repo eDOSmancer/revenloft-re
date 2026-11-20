@@ -124,8 +124,9 @@ int main(void)
             if (k == 10) { g_party[2].cls[0] = CLASS_PALADIN; g_party[2].status = MEMBER_PARALYSED; g_party[3].status = MEMBER_DEAD; }
             break;
         }
-        poison(k % 2 ? -1 : 0);
-        fk_reset(); before = snap(ex, 12); rest_party(); after = snap(ex, 12); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
+        fk_reset(); before = snap(ex, 12);
+        poison(k % 2 ? -1 : 0);              /* behind snap(): its frames would leave their own values in the slot (step 3.10) */
+        rest_party(); after = snap(ex, 12); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
         hps(t2); sprintf(s, "rest.%d", k); rep(s);
         t_line("  clock=%d tod=%x keys=%d script used %d of %d text=[%s] hp%s status %x %x %x %x spellopen=%d,%d party crc=%08lx", g_game_clock, g_time_of_day, kcalls, pos, nscript, g_text_buf, t2,
                g_party[0].status, g_party[1].status, g_party[2].status, g_party[3].status, g_spellpanel_open, g_spellpanel_open_1, t_crc(0, g_party, sizeof g_party));
