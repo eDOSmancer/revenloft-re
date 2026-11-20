@@ -24,4 +24,9 @@ extern int g_save_death_table;
 extern unsigned char g_save_death_table_rest[548];
 extern int g_save_spell_table;
 extern unsigned char g_save_spell_table_rest[548];
+/* 4.0: the dice of a missile type (spells, arrows, traps): count d sides + add, multiplied by the caster's mage level
+   when mult is set (missile_hit_monsters, missile_hit_party; g_missile_dice in cast_data.c) */
+#define MISSILE_TYPES 9
+struct missile_dice { unsigned char count, sides, add, mult; };
+extern struct missile_dice g_missile_dice[MISSILE_TYPES];
 #endif

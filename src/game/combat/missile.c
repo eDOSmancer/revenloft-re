@@ -117,7 +117,7 @@ void missile_remove(int index)
 #undef MISSILES_VIEW
 #include "world.h"
 struct thrown_hit_view { int row, col; short unk_8, unk_a; unsigned short cell, type; short timer, unk_12; unsigned short lo : 11, owner : 3, st : 2; };
-  extern unsigned char *g_monster_types, g_missile_dice[];
+  extern unsigned char *g_monster_types;
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 
@@ -135,10 +135,10 @@ extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void co
    Returns 0 as soon as any monster box was overlapped (even when nothing was damaged), else 1. */
 int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
 {
-    int affected; int amount; int row_lo; struct monster_type *mon_type; int col_hi; struct item_type *item; int row_hi; int mon_type_id; int level_mult; int result; unsigned char *dice; int col_lo; int i; int caster;
+    int affected; int amount; int row_lo; struct monster_type *mon_type; int col_hi; struct item_type *item; int row_hi; int mon_type_id; int level_mult; int result; const struct missile_dice *dice; int col_lo; int i; int caster;
     result = 1;
     if (is_spell) {
-        dice = g_missile_dice + missile->type * 4;
+        dice = &g_missile_dice[missile->type];
         caster = missile->owner;
         if (caster == 4) level_mult = 3;
         else {
@@ -170,8 +170,8 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
             case 5: case 6: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 1) affected = 0; break;
             }
             if (affected) {
-                amount = dice_roll(dice[0], dice[1], dice[2], 0);
-                if (dice[3]) amount *= level_mult;
+                amount = dice_roll(dice->count, dice->sides, dice->add, 0);
+                if (dice->mult) amount *= level_mult;
                 combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, amount, 0);
             }
             result = 0;
@@ -200,15 +200,12 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
 
 #include "world.h"
 struct missile_party_view { unsigned row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 3, hit : 1, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
-struct missile_dice { unsigned char count, sides, add, mult; };
 
 #include "dice.h"
-#define g_missile_dice ((struct missile_dice *)g_missile_dice)
 #define PARTY_BASE ((char *)&g->party)
 #define PARTY_X_UNSIGNED ((unsigned )g_party_x)
 #define PARTY_Y_UNSIGNED ((unsigned )g_party_y)
 extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
-#undef g_missile_dice
 #undef PARTY_BASE
 
 #define PARTY_BASE ((struct party_member *)&g->party)
@@ -221,13 +218,13 @@ extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_thr
    when it has none) and ends its flight; items 0x57 and 0x59 end their flight at once without hurting anybody. */
 void missile_hit_party(struct missile_party_view *missile, int is_spell)
 {
-    unsigned char *dice; struct party_member *pm; int kind_or_owner, level_mult, member, damage, save_bonus;
+    const struct missile_dice *dice; struct party_member *pm; int kind_or_owner, level_mult, member, damage, save_bonus;
     unsigned x_lo, x_hi, y_hi, y_lo;
     x_lo = x_hi = PARTY_X_UNSIGNED;
     y_lo = y_hi = PARTY_Y_UNSIGNED;
     if (is_spell) {
         kind_or_owner = missile->type;
-        dice = g_missile_dice + kind_or_owner * 4;
+        dice = &g_missile_dice[kind_or_owner];
         kind_or_owner = missile->owner;
         if (kind_or_owner == 4) level_mult = 3;
         else if (kind_or_owner == 7) level_mult = 5;
@@ -251,16 +248,16 @@ void missile_hit_party(struct missile_party_view *missile, int is_spell)
         if (party_find_npc("VLADISLAV") == member) continue;
         if (is_spell) {
             save_bonus = 0;
-            damage = dice_roll(dice[0], dice[1], dice[2], 0);
-            if (dice[3]) damage = level_mult * damage;
+            damage = dice_roll(dice->count, dice->sides, dice->add, 0);
+            if (dice->mult) damage = level_mult * damage;
             if (missile->type == 0) {
                 if (party_wears_ring(member, 0x44) || (pm->effects & EFFECT_FIRE_RESIST)) {
-                    damage = level_mult * dice_roll(dice[0], dice[1] - 2, dice[2], 0);
+                    damage = level_mult * dice_roll(dice->count, dice->sides - 2, dice->add, 0);
                     save_bonus = 2;
                 } else save_bonus = 0;
             } else if (missile->type == 1) {
                 if (pm->inv[SLOT_HAND0] == 0x67 || pm->inv[SLOT_HAND1] == 0x67) {
-                    damage = level_mult * dice_roll(dice[0], dice[1] - 2, dice[2], 0);
+                    damage = level_mult * dice_roll(dice->count, dice->sides - 2, dice->add, 0);
                     save_bonus = 2;
                 } else save_bonus = 0;
             }
@@ -275,7 +272,6 @@ void missile_hit_party(struct missile_party_view *missile, int is_spell)
     }
 }
 
-#undef g_missile_dice
 #undef PARTY_BASE
 #undef PARTY_X_UNSIGNED
 #undef PARTY_Y_UNSIGNED

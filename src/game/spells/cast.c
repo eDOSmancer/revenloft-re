@@ -190,25 +190,21 @@ struct missile_record { char bytes[OBJECT_RECORD_SIZE]; };
 void missile_remove(int index);
 #undef MISSILES_VIEW
 #include "world.h"
-  extern unsigned char *g_monster_types, g_missile_dice[];
+  extern unsigned char *g_monster_types;
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(void *, unsigned char *, int, int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 #undef PARTY_BASE
 #include "world.h"
-struct missile_dice { unsigned char count, sides, add, mult; };
 struct party_cast_view { char pad_0[0x10]; unsigned short st; char pad_12[3]; signed char cls[3]; char pad_18[8]; short lvl[3]; char pad_26[0x16]; short mem[0x7c]; };
 #include "dice.h"
-#define g_missile_dice ((struct missile_dice *)g_missile_dice)
 #define PARTY_BASE ((char *)&g->party)
 #define CH(i) ((struct party_cast_view *)(PARTY_BASE + (i) * MEMBER_SIZE))
-#undef g_missile_dice
 #undef PARTY_BASE
 #define g_member0_effects_hi (*(int *)((char *)&g->party + 308)) /* STANDIN: view, g_party + 0x134 */
 #define g_member0_flags (*(unsigned short (*)[])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #define PARTY_BASE ((struct party_member *)&g->party)
-#undef g_missile_dice
 #undef PARTY_BASE
 #undef CH
 int abs(int);

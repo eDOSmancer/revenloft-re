@@ -53,19 +53,15 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
 #undef PARTY_BASE
 extern char *g_missile_unload_error; extern int g_missile_count;
 #include "world.h"
-  extern unsigned char *g_monster_types, g_missile_dice[];
+  extern unsigned char *g_monster_types;
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 #undef PARTY_BASE
 #include "world.h"
-struct missile_dice { unsigned char count, sides, add, mult; };
 #include "dice.h"
-#define g_missile_dice ((struct missile_dice *)g_missile_dice)
 #define PARTY_BASE ((char *)&g->party)
-#undef g_missile_dice
 #undef PARTY_BASE
 #define PARTY_BASE ((struct party_member *)&g->party)
-#undef g_missile_dice
 #undef PARTY_BASE
 int abs(int);
 #pragma intrinsic(abs)
@@ -199,7 +195,7 @@ char *g_member_not_resurrectable = "%s cannot be resurrected.";
 char *g_no_resurrect_elf = "you cannot resurrect an elf.";
 char *g_cast_pick_member = "cast spell on which character?";
 char *g_member_still_alive = "%s is still alive.";
-unsigned char g_missile_dice[36] = { 1, 6, 0, 1, 1, 6, 0, 1, 2, 4, 0, 0, 1, 4, 1, 1, 4, 6, 0, 0, 1, 4, 0, 1, 1, 4, 0, 1, 1, 4, 0, 1, 1, 2 };
+struct missile_dice g_missile_dice[MISSILE_TYPES] = { { 1, 6, 0, 1 }, { 1, 6, 0, 1 }, { 2, 4, 0, 0 }, { 1, 4, 1, 1 }, { 4, 6, 0, 0 }, { 1, 4, 0, 1 }, { 1, 4, 0, 1 }, { 1, 4, 0, 1 }, { 1, 2, 0, 0 } };
 struct spell_fx_anim g_spell_fx_anims[6] = {
     0x42, 0x138, 4, 0xf, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 1, 5, 0, 0, 0, 0, 0,
     0x43, 0x138, 4, 0x11, 0, 1, 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4, 2, 1, 0, 0, 0, 0,
