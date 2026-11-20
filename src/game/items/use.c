@@ -370,7 +370,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
-extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
+extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int);
 extern void gfx_get_clip(int *), gfx_draw_image_clipped(int, int, int, int);
 extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int);
 extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
@@ -399,7 +399,7 @@ void ui_magnifier_run(void)
         lens_x = mouse_x;
         if (warmup == 0) {
             gfx_draw_image(0, saved_x[g_draw_page], saved_y[g_draw_page], saved_sprite[g_draw_page]);
-            res_sprite_free(saved_sprite[g_draw_page]);
+            res_sprite_free((void *)saved_sprite[g_draw_page]);
         } else warmup--;
         saved_sprite[g_draw_page] = ui_magnifier_save_rect(lens_x, lens_y, &saved_x[g_draw_page], &saved_y[g_draw_page], &saved_w[g_draw_page], &saved_h[g_draw_page]);
         page_used[g_draw_page] = 1;
@@ -422,9 +422,9 @@ void ui_magnifier_run(void)
         sys_poll_quit();
     }
     g_cursor_shapes_enabled = 1;
-    if (page_used[0]) res_sprite_free(saved_sprite[0]);
-    if (page_used[1]) res_sprite_free(saved_sprite[1]);
-    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(column_sprites[i]);
+    if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
+    if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
+    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free((void *)column_sprites[i]);
     eng_mem_free(column_sprites);
 }
 
@@ -433,7 +433,7 @@ void ui_magnifier_run(void)
    text_dy), music `music` faded in; a second page shows the picture remapped with a tint, then ui_magnifier_run lets
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
-extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_set_draw_page(unsigned char), gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), gfx_remap_picture(unsigned char *, unsigned char *), text_set_colour(unsigned char *), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_set_draw_page(unsigned char), gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), gfx_remap_picture(unsigned char *, unsigned char *), text_set_colour(unsigned char *), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {

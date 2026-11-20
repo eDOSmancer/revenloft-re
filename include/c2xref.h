@@ -11,7 +11,6 @@
 
 /* src/res/x86/lzss.asm (CODE.1 a1db80, CODE.2 a476f0) */
 extern void lzss_unpack(void);
-extern void res_sprite_merge_strips(unsigned char *spr);
 extern unsigned short stream_get_byte(void);
 extern void lzss_put_byte(int value);
 extern unsigned char g_lzss_done;
@@ -40,7 +39,6 @@ extern unsigned char g_gfx_draw_page;
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
 extern void gfx_set_clip(int row0, int col0, int row1, int col1);
-extern int *res_get(int id, int sub);
 extern void gfx_draw_image_clipped(int a, int row, int col, int *image);
 
 
@@ -90,7 +88,6 @@ extern void view_draw_decal_quad(int *corners);
 extern void view_build_plane_table(void);
 extern void view_draw_textured_plane(void);
 extern unsigned char *g_quad_texture, *g_view_side_image;
-extern long *g_sintab_block_a;
 extern int g_quad_clip_row_min, g_quad_clip_row_max, g_view_subcell_row, g_view_subcell_col;
 extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
 extern unsigned char g_view_row_shade[];           /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
@@ -116,9 +113,7 @@ extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_
 extern int g_see_illusions_count;
 extern unsigned short *g_shade_table;   /* c2world.h */
 extern unsigned char g_sintab_block_a_part[];
-extern long *g_sintab_block_b;
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
-extern int g_sintab_table_400[];
 extern unsigned long g_view_cast_cells[];
 extern unsigned short g_view_far_shade;
 extern int g_view_scale;

@@ -16,4 +16,7 @@ extern void ail_start_digital_playback(int);
 extern void ail_start_sequence(int,int);
 extern void ail_startup(void);
 extern void ail_stop_sequence(int,int);
+/* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
+extern void *ail_lx_load(void *, int, int);
+extern int ail_register_driver(void *);
 #endif

@@ -34,7 +34,6 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #undef g_quest_flags
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
@@ -48,13 +47,13 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
 #undef pf_ticks
 int rng_next(void);
-extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
+extern int g_text_fd;
 int rng_next(void);
 extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 #include "chars.h"
 void *memset(void *, int, unsigned);
-extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
+extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
@@ -79,7 +78,7 @@ void clock_advance_time(void);
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 void hud_draw_view_frame(void);
 /* @fragment CODE2:m2c0c0:16 */
@@ -171,7 +170,6 @@ void move_clamp_axis(int i);
 void *memset(void *, int, unsigned); 
 #undef g_move_vel
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -180,7 +178,6 @@ extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_palette[], g_ui_s
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -211,7 +208,6 @@ void script_run_timed_triggers(void)
     }
 }
 
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -227,7 +223,6 @@ void view_set_palette_set(int m)
     view_redraw_screen();
 }
 
-extern void res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
@@ -244,9 +239,9 @@ void view_redraw_screen(void)
     Q2(g_res_base_hud + 2);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
-            res_sprite_free(g_frame_strip_left);
-            res_sprite_free(g_frame_strip_right);
-            res_sprite_free(g_msgline_saved_rect);
+            res_sprite_free((void *)g_frame_strip_left);
+            res_sprite_free((void *)g_frame_strip_right);
+            res_sprite_free((void *)g_msgline_saved_rect);
         }
         g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
         g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
@@ -289,7 +284,7 @@ void view_redraw_screen(void)
 #undef Q2
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
+extern void clock_state_push(int), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
 extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused; extern short g_pause_requested;
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
@@ -497,7 +492,7 @@ void gfx_clear_both_pages(void)
 }
 
 #include "pf_file.h"
-extern void exit(int), pf_dos_print(char *), pf_key_get(void);
+extern void exit(int);
 
 /* At start-up checks the free disk space (pf_disk_free) and prints a warning (or exits when under 2 MB) through DOS. */
 void sys_check_disk_space(void)
@@ -535,8 +530,7 @@ void sys_check_disk_space(void)
 #define res_load ((void (*)(char *, int))res_load)
 void *memset(void *, int, unsigned);
 extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
-extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
-extern void res_lock(char *, int);
+extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 /* Starts the game: opens resources, sets video mode, loads options, game data, party (or runs intro and
@@ -571,7 +565,7 @@ void game_init(int arg)
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
     res_load((char *)g_res_base_hud + 0x2c, 0);
-    res_lock((char *)g_res_base_hud + 0x2c, 0);
+    res_lock(g_res_base_hud + 0x2c, 0);
     g_time_of_day = 0xe0000;
     if (r) {
         mouse_init_cursor();
@@ -586,7 +580,6 @@ void game_init(int arg)
 char *getenv(const char *); int atoi(const char *); void exit(int);
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
-extern void *g_sintab_block_a, *g_sintab_block_b;
 
 
 #include "world.h"
@@ -610,7 +603,6 @@ void game_exit(int code)
 
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
-extern void *g_sintab_block_a, *g_sintab_block_b;
 
 
 extern int g_party_facing;

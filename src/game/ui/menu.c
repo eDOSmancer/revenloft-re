@@ -27,6 +27,7 @@ extern char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2res.h"
 #include "keys.h"
 #include "spells.h"
 #define OPT_CLICK_SPEED     0          /* option rows of the options screen (slider 0..9) */
@@ -98,7 +99,6 @@ extern int g_party_x, g_party_y;
 #include "records.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
-extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_spellpanel_member;
 void rest_party(void);
@@ -113,8 +113,8 @@ struct LSP { signed char id, cnt; };
 extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void pal_load(unsigned char *, int, char *, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
-extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
+extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
@@ -417,7 +417,6 @@ void options_drag_distancing(void)
 #include "world.h"
 
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
-extern void res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 
 extern int g_draw_page; extern void *g_ui_saved_strips[10];

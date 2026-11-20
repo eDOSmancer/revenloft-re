@@ -201,7 +201,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
 #define M000718e0_iO ((char *)&g->party)

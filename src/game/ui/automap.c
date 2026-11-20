@@ -1,5 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern short g_automap_width;
 extern short g_automap_height;
@@ -410,7 +412,7 @@ void automap_draw_backdrop(void)
    runs downwards, one character per its font height; a carriage return starts a new column 12 pixels to the
    right at the note's own top. */
 struct NOTE_HEADER { short x, y, len; };
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
+extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
 void automap_draw_notes(int first_col, int first_row)
 {
     int left, top, right, bottom, x, y, text_height, k, column_top, column_x; char *p, *font; unsigned char *c; struct NOTE_HEADER *q;
@@ -455,7 +457,7 @@ void automap_draw_notes(int first_col, int first_row)
    are skipped): backdrop, all cell tiles (floors and walls), then the objects on the cells, the player notes
    if they are switched on, and, when with_title is set, the level title and the frame. */
 #include "world.h"
-extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
+extern void text_draw_centred(int, int, int, unsigned char *, int);
  extern unsigned char g_automap_show_notes; extern int g_automap_level;
 void automap_redraw_window(int col0, int row0, int cols, int rows, int with_title)
 {
@@ -564,7 +566,7 @@ extern unsigned short level_door_open_state(int);
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int clock_ticks(void);
 extern int g_res_base_hud;
 void automap_draw_screen_frame(void)
@@ -791,7 +793,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
    page and flips the draw page.  with_title is passed on to automap_redraw_window. */
 #include "world.h"
 int rng_next(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
 void automap_redraw_page(int with_title)
 {
@@ -815,7 +817,6 @@ void automap_redraw_page(int with_title)
 
 extern void pagestack_push(unsigned char), gfx_copy_page(unsigned char);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern void res_sprite_free(void *);
 
 extern short g_mouse, g_mouse_col;
 
@@ -1164,7 +1165,7 @@ void automap_save_file(int level)
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
- extern void *eng_mem_alloc(int); extern void res_string_get(unsigned char *, int), eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
+ extern void *eng_mem_alloc(int); extern void eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
 extern short g_automap_saved_fixture_count;
 int automap_load_level(int level)
 {

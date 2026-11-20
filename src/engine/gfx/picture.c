@@ -146,7 +146,6 @@ void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_pi
 
 #undef gfx_draw_picture_part
 extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
-extern int *res_get(int a, int b);
 #define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
 #define res_get ((int (*)(int, int))res_get)
  

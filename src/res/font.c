@@ -14,12 +14,10 @@ void *memcpy(void *, const void *, unsigned);
 #pragma pack(1)
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 #pragma pack()
-extern void mem_free(void *), res_sprite_merge_strips(struct sprite_set *);
-extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int);
+extern int gfx_sprite_data_size(int, int, int, int, int);
 struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack()
-void res_sprite_free(int set);
-extern void sys_fatal(char *), gfx_get_block(unsigned char *, int, int, int, int); extern void *mem_alloc(int);
+extern void sys_fatal(char *), gfx_get_block(unsigned char *, int, int, int, int);
 #include "records.h"
 /* @fragment CODE1:m172d0:25 */
 
@@ -60,7 +58,7 @@ unsigned char *res_font_load(char *hdr, int fd)
 #include "rescodes.h"
 #include <string.h>
 extern void sys_fatal(const char *);
-extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int); 
+extern int gfx_sprite_data_size(int, int, int, int, int); 
 #pragma pack(1)
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 #pragma pack()
@@ -70,7 +68,7 @@ extern struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern int gfx_sprite_data_size(int, int, int, int, int); extern struct sprite_image *mem_alloc(int);
+extern void gfx_get_block(void *, int, int, int, int); extern int gfx_sprite_data_size(int, int, int, int, int);
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 /* @fragment CODE2:m3f960:24 */
 
@@ -110,7 +108,7 @@ int *res_font_load(struct res_entry *res, int fd)
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself.
    STANDIN: the block pointer is copied to a second local before it is read, to reproduce the original code generation. */
-void res_font_free(int *font) { int *copy = font; res_sprite_free(*copy); mem_free(font); }
+void res_font_free(int *font) { int *copy = font; res_sprite_free((void *)*copy); mem_free(font); }
 /* @fragment CODE2:m3f960:25 */
 
 #undef mem_alloc

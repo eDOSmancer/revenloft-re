@@ -34,7 +34,7 @@ extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
 extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 char *str_int_to_dec(int value);
 char *str_long_to_dec(int value);
 /* @fragment CODE1:m184d0:26 */
@@ -57,7 +57,6 @@ extern unsigned g_frame_mark_tick;
 #include "c2text.h"
 #include "keys.h"
 #include "rescodes.h"
-extern int *res_get(int a, int b);
 #define res_get ((int (*)(int, int))res_get)
 #undef res_get
 extern void sys_fatal(char *msg);
@@ -70,7 +69,6 @@ extern void pf_host_fatal(char *); extern unsigned res_host_ticks(void);
 extern void *res_host_music_load(void *, int), *res_host_sfx_load(void *, int); extern void res_host_music_free(void *), res_host_sfx_free(void *);
 #define pf_ticks ((int (*)(void))pf_ticks)
 #undef pf_ticks
-char *str_int_to_dec(int value);
 char *str_long_to_dec(int value);
 /* @fragment CODE2:m3e340:30 */
 
@@ -81,14 +79,13 @@ void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
 /* Reads INFO.DAT (written by the installer): 13 flag characters ('0' / '1': whether resource file n is on the
    install path) and the install path string. A missing file is fatal.
    STANDIN: path_len is volatile, only to reproduce the original code generation. */
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char g_res_path_flags[], g_res_install_path[];
+void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 void res_read_info(void) { int handle, k; volatile short path_len; handle = pf_file_open_read("INFO.DAT"); if (handle == -1) pf_host_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(g_res_path_flags, RES_FILE_COUNT, handle); memset(g_res_install_path, 0, RES_INSTALL_PATH_SIZE); for (k = 0; k < RES_FILE_COUNT; k++) g_res_path_flags[k] -= 0x30; pf_file_read((void *)&path_len, 2, handle); pf_file_read(g_res_install_path, path_len, handle); pf_file_close(handle); }
 /* @fragment CODE2:m3e340:33 */
 
 extern void sys_fatal(char *msg);
 void *memset(void *, int, unsigned);
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
- extern unsigned char g_res_path_flags[13], g_res_install_path[];
+extern void pf_file_close(int);
 /* Reads INFO.DAT (written by the installer): 13 flag characters ('0' / '1': whether resource file n is on the
    install path) and the install path string.  A missing file is fatal. */
 void res_read_info(void)
@@ -112,7 +109,6 @@ char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
 /* @fragment CODE2:m3e340:34 */
 
-extern char *str_int_to_dec(int a);
 
 extern void sys_fatal(char *msg);
 #include <string.h>
@@ -129,11 +125,7 @@ struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; u
 struct group_open { int fh; int loaded_count; int count; struct entry_open *entries; };
 #define GROUPS ((struct group_open *)g_res_groups)
 
-extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int);
 
-extern unsigned char g_res_path_flags[];
-extern char g_res_install_path[];
 void res_open_files(char *base, int group_count)
 {
     char path[RES_INSTALL_PATH_SIZE];
@@ -163,8 +155,7 @@ void res_open_files(char *base, int group_count)
 }
 /* @fragment CODE2:m3e340:38 */
 struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; extern unsigned char g_res_path_flags[]; 
- extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
+extern struct RF *g_res_groups; extern int g_res_group_count; 
 /* Opens the group_count resource files name0 .. name(group_count-1) (the install path is put in front for those flagged in
    g_res_path_flags), reads each file's entry count and allocates its entry table of 9-byte entries, all marked "not read
    yet" (type 15, state 0, unlocked).  Reads INFO.DAT first.  An unopenable file is fatal. */
@@ -250,7 +241,7 @@ void res_stamp_loaded(unsigned stamp)
 
 #pragma pack()
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void) { int group; res_release_all(); for (group = 0; group < g_res_group_count; group++) { if (*(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE)) { pf_file_close(*(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE)); *(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE) = 0; *(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_COUNT_OFFSET) = 0; } if (*(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET)) { mem_free(*(void **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET)); *(int *)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) = 0; } } mem_free(((char *)g_res_groups)); g_res_groups = 0; }
 /* @fragment CODE2:m3e340:41 */
 
@@ -306,7 +297,6 @@ int res_loaded_count(void)
 /* @fragment CODE2:m3e340:43 */
 
 #undef g_res_groups
-extern char *str_int_to_dec(int a);
 
 extern void sys_fatal(char *msg);
 #include <string.h>
@@ -319,11 +309,10 @@ struct RES { unsigned short magic; unsigned char type; short len; char *data; };
 /* @fragment CODE1:m184d0:42 CODE2:m3e340:46 */
 #pragma pack()
 /* @fragment CODE1:m184d0:43 */
-extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
+extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 /* @fragment CODE2:m3e340:47 */
-extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
+extern void pf_file_seek_entry(int, int);
 /* @fragment CODE1:m184d0:44 CODE2:m3e340:48 */
-extern char *mem_alloc(int);
 /* @fragment CODE1:m184d0:45 */
 void res_read_entry(struct res_header *res, int index, int fd, int group)
 {
@@ -397,7 +386,6 @@ int res_group_count(int group) { return *(int *)(g_res_groups + group * RES_GROU
 /* @fragment CODE2:m3e340:53 */
 
 #undef g_res_groups
-extern char *str_int_to_dec(int a);
 
 extern void res_read_entry(struct RES *r, int pos, int fh, int n);
 extern void sys_fatal(char *msg);
@@ -417,7 +405,7 @@ struct group_load { int fh, loaded_count, count; struct entry_load *entries; };
 #define LOAD_GROUP(g) (((struct group_load *)g_res_groups)[g])
 #define LOAD_ENTRY(g, i) (LOAD_GROUP(g).entries[i])
 
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 
 extern void *res_sprite_load(struct res_header *, int), *res_font_load(struct res_header *, int), *snd_music_read_block(struct res_header *, int), *snd_sfx_read_block(struct res_header *, int), *res_load_sound_block(struct res_header *, int), *res_load_packed_blob(struct res_header *, int), *res_load_packed_blob_t7(struct res_header *, int);
 void res_load(int index, int group)
@@ -519,15 +507,14 @@ struct E { unsigned short type : 4, locked : 1, unk_bits5 : 11; unsigned char st
 struct group_release { int fh, loaded_count, count; struct entry_release *entries; };
 #define REL_ENTRY(g, i) (((struct group_release *)g_res_groups)[g].entries[i])
 
-extern void res_sprite_free(int), res_font_free(int);
 void res_release(int index, int group)
 {
     int data;
     if (REL_ENTRY(group, index).locked || !REL_ENTRY(group, index).state) return;
     data = REL_ENTRY(group, index).data;
     switch (REL_ENTRY(group, index).type) {
-    case RES_TYPE_SPRITE_SET: if (REL_ENTRY(group, index).state == 1) res_sprite_free(data); break;
-    case RES_TYPE_FONT: res_font_free(data); break;
+    case RES_TYPE_SPRITE_SET: if (REL_ENTRY(group, index).state == 1) res_sprite_free((void *)data); break;
+    case RES_TYPE_FONT: res_font_free((int *)data); break;
     case RES_TYPE_MUSIC: res_host_music_free((void *)data); break;
     case RES_TYPE_SFX: res_host_sfx_free((void *)data); break;
     case RES_TYPE_SOUND: res_free_sound_block(data); break;
@@ -542,7 +529,7 @@ void res_release(int index, int group)
 /* @fragment CODE2:m3e340:62 */
 struct S { int fh, loaded_count, count; struct E *entries; };
 
-extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob(int), g_res_free_packed_blob_alt(int);
+extern void snd_music_free_block(int), snd_sfx_free_block(int), g_res_free_packed_blob_alt(int);
 #pragma aux g_res_free_packed_blob_alt "res_free_packed_blob";
 /* Releases resource a of group b: unless it is locked or not resident, frees what it holds according to its type
    (types 1, 6 and 7 only when the state is 1), clears the entry and counts it out of the group.
@@ -555,12 +542,12 @@ void res_release(int index, int group)
     int data;
     data = g_res_groups[group].entries[index].data;
     switch (g_res_groups[group].entries[index].type) {
-    case 1: if (g_res_groups[group].entries[index].state == 1) res_sprite_free(data); break;
-    case 2: res_font_free(data); break;
+    case 1: if (g_res_groups[group].entries[index].state == 1) res_sprite_free((void *)data); break;
+    case 2: res_font_free((void **)data); break;
     case 3: res_host_music_free((void *)data); break;
     case 4: res_host_sfx_free((void *)data); break;
-    case 5: res_free_sound_block(data); break;
-    case 6: if (g_res_groups[group].entries[index].state == 1) res_free_packed_blob(data); break;
+    case 5: res_free_sound_block((void *)data); break;
+    case 6: if (g_res_groups[group].entries[index].state == 1) res_free_packed_blob((void *)data); break;
     case 7: if (g_res_groups[group].entries[index].state == 1) g_res_free_packed_blob_alt(data); break;
     }
     }
@@ -713,18 +700,18 @@ void res_reload_ui_font(void)
 /* @fragment CODE1:m184d0:68 */
 
 /* Returns the data of resource `index` of group `group`, loading it first if needed; 0 if its state is not 1. */
-int res_get(int index, int group) { res_load(index, group); if ((*(unsigned char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET))[index * RES_ENTRY_SIZE + RES_ENTRY_STATE_OFFSET] == 1) return *(int *)(*(char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) + index * RES_ENTRY_SIZE + RES_ENTRY_DATA_OFFSET); return 0; }
+void *res_get(int index, int group) { res_load(index, group); if ((*(unsigned char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET))[index * RES_ENTRY_SIZE + RES_ENTRY_STATE_OFFSET] == 1) return *(void **)(*(char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) + index * RES_ENTRY_SIZE + RES_ENTRY_DATA_OFFSET); return 0; }
 /* @fragment CODE2:m3e340:72 */
 
 #undef g_res_groups
 
 #define g_res_groups ((char *)g_res_groups)
  
-int *res_get(int a, int b)
+void *res_get(int a, int b)
 {
     unsigned char *p;
     res_load(a, b);
     p = *(unsigned char **)(g_res_groups + b * RES_GROUP_SIZE + 12) + a * RES_ENTRY_SIZE;
-    if (p[2] == 1) return *(int **)(p + 5);
+    if (p[2] == 1) return *(void **)(p + 5);
     return 0;
 }

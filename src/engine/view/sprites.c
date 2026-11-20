@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2pf.h"
 #include "farproc.h"
 #include "records.h"
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
@@ -255,7 +256,7 @@ struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char
 #pragma pack()
 #define g_monster_types (*(struct TY **)&g_monster_types)
 extern short g_view_sprite_base[4];
-int rng_next(void); void rng_seed(unsigned); extern unsigned pf_ticks(void);
+int rng_next(void); void rng_seed(unsigned);
 /* Adds the visible monsters (alive, on a seen cell, nearer than the fog limit) to the draw list of the page being drawn,
    from entry count on, and returns the new count (capped at 400).  The image number is the type's image base plus
    the frame for the state (attack states use the rows after the walking frames; state 3 picks a random frame, seeded

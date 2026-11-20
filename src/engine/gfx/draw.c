@@ -28,6 +28,7 @@
 #define g_vmode_last_rect_w (g_vmode.last_w)   /* rows, */
 #define g_vmode_last_rect_h (g_vmode.last_h)   /* columns */
 #include "pfcodes.h"
+#include "c1lib.h"
 #define SPLIT_ROW_NONE 0xff    /* no split screen */
 #define CLIP_RECT_BYTES 0x10   /* the four ints of the clip window */
 
@@ -48,6 +49,8 @@ unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(un
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
+#include "c2lib.h"
+#include "c2res.h"
 /* Graphics front end over the platform video routines: video mode, draw / show page, palette, lines, screen blocks,
    clipping window and clipped sprite drawing. Coordinates are (row, column): the row axis is the screen's
    g_gfx_rows axis (200 lines, 400 in the double-height mode), the column axis the 320 pixel axis; the clip window
@@ -91,7 +94,7 @@ unsigned short rng_seed_from_ticks(unsigned short seed)
 /* Set video mode `mode` (0xff restores the text mode): records the mode, colour count (256) and whether the mode
    is planar (unchained), clears the split row, selects page 0 for drawing and showing and opens the full-screen
    clip window. */
-extern void vga_restore_text_mode(void), pf_video_set_split_row(int), gfx_set_draw_page(int), gfx_set_show_page(int), gfx_set_clip(int, int, int, int); extern unsigned char pf_video_set_mode(int, unsigned char *);
+extern void vga_restore_text_mode(void), pf_video_set_split_row(int), gfx_set_draw_page(int), gfx_set_show_page(int), gfx_set_clip(int, int, int, int);
 void gfx_set_mode(int mode)
 {
     unsigned char mode_flags;
@@ -124,7 +127,7 @@ void gfx_set_mode(int mode)
         g_gfx_mode = 0xff;
         return;
     }
-    mode_flags = pf_video_set_mode(mode, &g_gfx_mode);
+    mode_flags = pf_video_set_mode((unsigned char)mode, &g_gfx_mode);
     g_gfx_colours = 0x100;
     g_gfx_planar = (mode_flags & 4) != 0;
     if (g_gfx_split_row < 0xff) pf_video_set_split_row(0xff);
@@ -168,12 +171,11 @@ void gfx_hline(int row, int col, int length, unsigned char colour) { if (length)
 /* @fragment CODE1:m164b0:6 */
 
 /* Load all 256 palette entries (0x300 bytes of 6-bit RGB) from `palette`. */
-extern void pf_video_set_palette(void *, int, int);
 void gfx_set_palette(void *palette) { pf_video_set_palette(palette, 0, PALETTE_BYTES); }
 /* @fragment CODE2:m390d0:6 */
 
 /* Load all 256 palette entries (0x300 bytes of 6-bit RGB) from `palette`. */
-void gfx_set_palette(int palette) { pf_video_set_palette(palette, 0, 0x300); }
+void gfx_set_palette(int palette) { pf_video_set_palette((unsigned char *)palette, 0, 0x300); }
 /* @fragment CODE1:m164b0:7 */
 
 /* Load `count` palette entries (3 bytes each) from `palette` starting at colour `first`. */
@@ -181,7 +183,7 @@ void gfx_set_palette_range(int first, int count, int palette) { pf_video_set_pal
 /* @fragment CODE2:m390d0:7 */
 
 /* Load `count` palette entries (3 bytes each) from `palette` starting at colour `first`. */
-void gfx_set_palette_range(int first, int count, int palette) { pf_video_set_palette(palette, first, count * 2 + count); }
+void gfx_set_palette_range(int first, int count, int palette) { pf_video_set_palette((unsigned char *)palette, first, count * 2 + count); }
 /* @fragment CODE1:m164b0:8 */
 
 /* Scroll the screen contents by `offset` rows (variant a). */
@@ -223,11 +225,10 @@ void gfx_get_block(int buffer, int row, int col, int rows, int cols)
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_vmode_rows) rows = g_vmode_rows - row;
     if (col + cols > g_vmode_cols) cols = g_vmode_cols - col;
-    if (rows > 0 && cols > 0) pf_video_read_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols > 0) pf_video_read_rect((unsigned char *)buffer, row, col, rows, cols);
 }
 /* @fragment CODE2:m390d0:12 */
 
-extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
 /* Copy the screen rectangle at (row, col) of `rows` x `cols` pixels, clipped to the screen, into `buffer`. */
 void gfx_get_block(int buffer, int row, int col, int rows, int cols)
@@ -236,7 +237,7 @@ void gfx_get_block(int buffer, int row, int col, int rows, int cols)
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_gfx_rows) rows = g_gfx_rows - row;
     if (col + cols > g_gfx_cols) cols = g_gfx_cols - col;
-    if (rows > 0 && cols > 0) pf_video_read_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols > 0) pf_video_read_rect((unsigned char *)buffer, row, col, rows, cols);
 }
 /* @fragment CODE1:m164b0:13 */
 
@@ -249,11 +250,10 @@ void gfx_put_block(int buffer, int row, int col, int rows, int cols)
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_vmode_rows) rows = g_vmode_rows - row;
     if (col + cols > g_vmode_cols) cols = g_vmode_cols - col;
-    if (rows > 0 && cols >= 0) pf_video_write_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols >= 0) pf_video_write_rect((unsigned char *)buffer, row, col, rows, cols);
 }
 /* @fragment CODE2:m390d0:13 */
 
-extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
 /* Copy `buffer` back to the screen rectangle at (row, col) of `rows` x `cols` pixels, clipped to the screen (the
    inverse of gfx_get_block). */
@@ -263,7 +263,7 @@ void gfx_put_block(int buffer, int row, int col, int rows, int cols)
     if (col < 0) { cols += col; col = 0; }
     if (row + rows > g_gfx_rows) rows = g_gfx_rows - row;
     if (col + cols > g_gfx_cols) cols = g_gfx_cols - col;
-    if (rows > 0 && cols >= 0) pf_video_write_rect(buffer, row, col, rows, cols);
+    if (rows > 0 && cols >= 0) pf_video_write_rect((unsigned char *)buffer, row, col, rows, cols);
 }
 /* @fragment CODE1:m164b0:14 */
 
@@ -271,45 +271,40 @@ void gfx_put_block(int buffer, int row, int col, int rows, int cols)
 void gfx_draw_image(int sprite_no, int row, int col, int img) { if (img) { pf_video_blit(sprite_no, row, col, (void *)img); sys_idle(); } }
 /* @fragment CODE2:m390d0:14 */
 
-extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
-extern void pf_video_blit(int, int, int, int);
 /* Draw sprite number `sprite_no` of picture `img` at (row, col) on the draw page; nothing when `img` is 0. */
 void gfx_draw_image(int sprite_no, int row, int col, int img)
 {
     if (!img) return;
-    pf_video_blit(sprite_no, row, col, img);
+    pf_video_blit(sprite_no, row, col, (unsigned char *)img);
     sys_idle();
 }
 /* @fragment CODE1:m164b0:15 */
 
 /* Like gfx_draw_image, but draws the sprite shaded by `shade` palette steps (see pf_video_blit_shaded). */
-extern void pf_video_blit_shaded(int, int, int, unsigned char *, int);
 void gfx_draw_image_mono(int sprite_no, int row, int col, int img, unsigned char shade) { if (img) { pf_video_blit_shaded(sprite_no, row, col, (unsigned char *)img, shade); sys_idle(); } }
 /* @fragment CODE2:m390d0:15 */
 
-extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
 /* Like gfx_draw_image, but draws the sprite shaded by `shade` palette steps (see pf_video_blit_shaded). */
 void gfx_draw_image_mono(int sprite_no, int row, int col, int img, unsigned char shade)
 {
     if (!img) return;
-    pf_video_blit_shaded(sprite_no, row, col, img, shade);
+    pf_video_blit_shaded(sprite_no, row, col, (unsigned char *)img, shade);
     sys_idle();
 }
 /* @fragment CODE1:m164b0:16 */
 
 /* Like gfx_draw_image, but every colour goes through the colour remap table `remap`. */
-void gfx_draw_image_remap(int sprite_no, int row, int col, int img, int remap) { if (img) { pf_video_blit_remap(sprite_no, row, col, (void *)img, remap); sys_idle(); } }
+void gfx_draw_image_remap(int sprite_no, int row, int col, int img, int remap) { if (img) { pf_video_blit_remap(sprite_no, row, col, (void *)img, (unsigned char *)remap); sys_idle(); } }
 /* @fragment CODE2:m390d0:16 */
 
-extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
 /* Like gfx_draw_image, but every colour goes through the colour remap table `remap`. */
 void gfx_draw_image_remap(int sprite_no, int row, int col, int img, int remap)
 {
     if (!img) return;
-    pf_video_blit_remap(sprite_no, row, col, img, remap);
+    pf_video_blit_remap(sprite_no, row, col, (unsigned char *)img, (unsigned char *)remap);
     sys_idle();
 }
 /* @fragment CODE1:m164b0:17 */
@@ -317,7 +312,6 @@ void gfx_draw_image_remap(int sprite_no, int row, int col, int img, int remap)
 /* Clip sprite `img` (header: +4 rows as a 16-bit word, +6 columns / 8) placed at (row, col) against the clip window.
    Fills the clip record `clip`, remembers the visible rectangle in g_vmode_last_rect*, and draws: returns 2 when
    drawn unclipped, 1 when drawn clipped, 0 when nothing is visible (also for a null image). */
-extern void pf_video_blit_clip(int, int, int, struct CLIP_INFO *, struct IMAGE_HEADER *);
 
 int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *img, struct CLIP_INFO *clip)
 {
@@ -357,11 +351,11 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *im
     g_vmode_last_rect_w = clip->rows;
     g_vmode_last_rect_h = clip->cols;
     if (img->rows == clip->rows && img->cols_div8 * 8 == clip->cols) {
-        pf_video_blit(sprite_no, row, col, img);
+        pf_video_blit(sprite_no, row, col, (unsigned char *)img);
         return 2;
     }
     if (clip->rows > 0 && clip->cols > 0) {
-        pf_video_blit_clip(sprite_no, row, col, clip, img);
+        pf_video_blit_clip(sprite_no, row, col, (int *)clip, (unsigned char *)img);
         return 1;
     }
     return 0;
@@ -429,7 +423,6 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, unsigned char *img, int
 
 /* Like gfx_draw_image_clip, but the sprite is drawn shaded by `shade` palette steps; `clip` receives the clip
    record. Returns 2 = unclipped, 1 = clipped, 0 = nothing drawn. */
-extern void pf_video_blit_shaded_clip(int, int, int, struct CLIP_INFO *, unsigned char *, int);
 
 int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img, unsigned char shade, struct CLIP_INFO *clip)
 {
@@ -473,7 +466,7 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
             return 2;
         }
         if (clip->rows > 0 && clip->cols > 0) {
-            pf_video_blit_shaded_clip(sprite_no, row, col, clip, img, shade);
+            pf_video_blit_shaded_clip(sprite_no, row, col, (int *)clip, img, shade);
             return 1;
         }
     }
@@ -487,7 +480,6 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
 /* Clip record filled by the clipped draw functions: data offsets to skip at the start and at the end of the
    sprite, visible rows, columns skipped at the start and at the end, visible columns. */
 struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end, cols; };
-extern void pf_video_blit_shaded_clip(int, int, int, struct CLIP_INFO *, unsigned char *, unsigned char);
 
 /* Like gfx_draw_image_clip, but the sprite is drawn shaded by `shade` palette steps; `clip` receives the clip
    record. Returns 2 = unclipped, 1 = clipped, 0 = nothing drawn. */
@@ -536,7 +528,7 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
             return 2;
         }
         if (clip->rows > 0 && clip->cols > 0) {
-            pf_video_blit_shaded_clip(sprite_no, row, col, clip, img, shade);
+            pf_video_blit_shaded_clip(sprite_no, row, col, (int *)clip, img, shade);
             return 1;
         }
     }
@@ -586,11 +578,10 @@ void gfx_get_clip(void *dst) { memcpy(dst, g_clip_row0, 16); }
 
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
    resource is not loaded. */
-extern void *res_get(int, int);
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit(sprite_no, row, col, img); sys_idle(); } }
 /* @fragment CODE2:m390d0:21 */
 
-extern unsigned char *res_get(int, int); extern void sys_idle(void);
+extern void sys_idle(void);
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
    resource is not loaded. */
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group)
@@ -639,7 +630,7 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
 /* Draw all sprites of the picture resource (res_id, res_group) stacked at (row, col), clipped (gfx_draw_picture_clip);
    one clip record of the nesting stack is reserved meanwhile (interrupts masked while the counter changes).
    Nothing when the resource is not loaded. */
-extern unsigned char *res_get(int, int); extern void gfx_draw_picture_clip(int, int, unsigned char *);
+extern void gfx_draw_picture_clip(int, int, unsigned char *);
 void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { pf_irq_disable(); g_clip_rec_depth++; pf_irq_enable(); gfx_draw_picture_clip(row, col, picture); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); } }
 /* @fragment CODE2:m390d0:23 */
 
@@ -741,8 +732,7 @@ int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsign
 /* @fragment CODE1:m164b0:28 */
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
-extern void *res_get(int, int);
-void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, int remap) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit_remap(sprite_no, row, col, img, remap); sys_idle(); } }
+void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, int remap) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit_remap(sprite_no, row, col, img, (unsigned char *)remap); sys_idle(); } }
 /* @fragment CODE2:m390d0:28 */
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */

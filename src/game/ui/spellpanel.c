@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2res.h"
 #include "bssalign.h"
 extern unsigned char g_spell_list_tail[6095];
 extern char g_spell_list[33];
@@ -140,7 +141,6 @@ void spellpanel_draw(int panel, int copy_to_screen)
 
 #define g_spell_list ((struct spell_line_view (*)[SPELLPANEL_LINES])g_spell_list)
 
-extern void res_string_get(char *, int);
 extern int g_spellpanel_count[];
 #define g_member0_race ((unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
 
@@ -223,7 +223,7 @@ void spellpanel_toggle(int member)
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
 extern char g_text_buf[];
 extern int spell_cast(int, int), clock_game_ticks(void);
-extern void res_string_get(char *, int), hud_msg_post(char *);
+extern void hud_msg_post(char *);
 
 /* Handle a mouse click (row, col) in spell panel `panel`. A click in the strip along the left edge of the panel
    scrolls the list up (row up to 0x15f) or down by six lines; a click on a level tab changes the spell level

@@ -118,13 +118,13 @@ void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
    Polls the quit key meanwhile.
    NOTE (original behaviour): WAIT_RETURN is cleared before the loop, so the "return at once" result 0x1f0 is never produced.
    STANDIN: the frame mark is an int that is read and cleared through unsigned views, as in the original. */
-extern void sys_poll_quit(void); extern int pf_key_pending(void), pf_key_get(void), mouse_present(void); extern short *mouse_read_status(void);
+extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 
 int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; if (((unsigned)g_frame_mark_tick)) deadline = ((unsigned)g_frame_mark_tick) + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { (*(unsigned *)&g_frame_mark_tick) = 0; return pf_key_get(); } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; (*(unsigned *)&g_frame_mark_tick) = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { (*(unsigned *)&g_frame_mark_tick) = 0; return 0x1f0; } } while (clock_ticks() < deadline); (*(unsigned *)&g_frame_mark_tick) = 0; return 0; }
 /* @fragment CODE2:m3e340:22 */
 
 #define clock_ticks ((int (*)(void))clock_ticks)
-extern int pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); 
+extern int pf_key_pending(void); 
 
 /* Waits until ticks ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
    asked for by flags (1 key, 2 mouse button; 4 return at once): returns the key code, 0x1f8 + button bits (after waiting for the
@@ -164,7 +164,7 @@ int sys_wait_ticks(unsigned ticks, int flags)
 
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 /* @fragment CODE2:m3e340:23 */
 
 #undef clock_ticks
@@ -193,15 +193,11 @@ void sys_idle(void) { if (((void (*)(void))g_sys_idle_hook)) (*((void (*)(void))
 /* Calls the idle hook if one is installed. */
 void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 /* @modular CODE1 */
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char g_res_path_flags[], g_res_install_path[];
+void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
 #pragma pack(1)
 #pragma pack()
-extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int);
-extern unsigned char g_res_path_flags[];
-extern char g_res_install_path[];
 void res_open_files(char *base, int group_count);
 #pragma pack()
 extern void res_unlock(int, int), res_release(int, int); extern int g_res_group_count;
@@ -209,21 +205,20 @@ void res_release_all(void);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
 #include <i86.h>
 #include <string.h>
 #pragma pack(1)
 struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
-extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
-extern char *mem_alloc(int);
+extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 void res_read_entry(struct res_header *res, int index, int fd, int group);
 #pragma pack()
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group);
 #pragma pack()
 #pragma pack(1)
@@ -247,9 +242,7 @@ int atoi(const char *);
 
 extern int _argc; extern char **_argv;
 extern unsigned char *g_cfg;
-extern void rng_seed_from_ticks(int), snd_sfx_init(void *, int, int, int, int), snd_music_init(void *, int, int, int, int);
-extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int), mouse_reset(void);
+extern void snd_sfx_init(void *, int, int, int, int), snd_music_init(void *, int, int, int, int);
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     g_dos_error_code = errcode;
@@ -258,8 +251,7 @@ int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned
 /* @modular CODE2 */
 extern void sys_fatal(char *msg);
 void *memset(void *, int, unsigned);
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
- extern unsigned char g_res_path_flags[13], g_res_install_path[];
+extern void pf_file_close(int);
 extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
@@ -267,8 +259,7 @@ extern void sys_fatal(char *msg);
 struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
 #pragma pack()
 struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; extern unsigned char g_res_path_flags[]; 
- extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
+extern struct RF *g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
 #undef g_res_install_path
 #pragma pack()
@@ -287,8 +278,7 @@ extern void sys_fatal(char *msg);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
-extern char *mem_alloc(int);
+extern void pf_file_seek_entry(int, int);
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
@@ -341,8 +331,7 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
-extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
+extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
 /* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code and ignores the error (returns 0). */
@@ -400,8 +389,7 @@ void sys_init(int res_name, int res_count)
 
 extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
-extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
+extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
    seeds the random generator, finds the configuration block (a block passed by the launcher as a decimal address on the
@@ -447,7 +435,7 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
    0x71), closes the resource files and restores the interrupts. */
-extern void mouse_reset(void), snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (((int)g_res_groups)) res_close_files(); irq_restore(); }
 /* @modular CODE2 */
 #undef res_open_files
@@ -461,7 +449,7 @@ extern int g_ui_font_index; extern char *g_game_title; extern struct RF *g_res_g
 #pragma pack()
 
 #include "snd.h"
-extern short *mouse_reset(void); extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is 0x71), closes the resource files and restores the interrupts. */
 void sys_shutdown_devices(void)
@@ -525,7 +513,7 @@ void sys_fatal(char *msg) { int key; if (g_ui_font_index != -1 && !(g_sys_flags 
 /* @fragment CODE2:m3e340:79 */
 
 extern int ui_msgbox(char *msg, int mode);
- extern void gfx_set_mode(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
+ extern void gfx_set_mode(int), app_exit_hook(void); void exit(int);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* Fatal error: shows msg in the game's own message box when the UI font is available and the quit key is enabled, else
    restores text mode, shuts the devices down, prints msg in DOS text and exits with code 1 (after the box a key 'T' also prints it). */
@@ -548,17 +536,16 @@ void sys_fatal(char *msg)
 /* @modular CODE2 */
 extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
-extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void); extern void *mem_alloc(int);
+extern void gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
+extern int text_get_row(void), text_get_col(void), text_width(char *, int);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE2:m3e340:81 */
 
 #undef gfx_set_draw_page
 /* @modular CODE1 */
-extern int text_width(char *, int), pf_key_get(void);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
-extern void *mem_alloc(int);
+extern int text_width(char *, int);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE1:m184d0:77 CODE2:m3e340:82 */
 

@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 extern unsigned char g_monster_dir_rank[1216];
 /* @fragment CODE2:m2af90:2 */
@@ -335,7 +336,7 @@ union party_pos { int value; struct { unsigned short frac; short cell; } part; }
 /* the map size as level-record members (world.h), no memory node */
 extern short g_monster_turn_step[];
 
-extern void rng_seed_from_ticks(int), snd_sfx_queue(int, int, int, int);
+extern void snd_sfx_queue(int, int, int, int);
 /* The monster's decision for this frame: choose a heading and a mode.  `choice` is the rank of the heading wanted
    (0 = best, higher after a blocked step; 1 for held monsters) and monster_index the monster's own index.
    Types 8 and 15 have their own routines.  Erratic monsters (MONSTER_ERRATIC) just pick a random heading.  Otherwise

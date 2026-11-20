@@ -112,9 +112,9 @@ extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 
 /* Sound configuration block (SOUND.CFG, see g_cfg); only these two device words are used here. */
 extern struct snd_config { char unk_00[8]; short unk_08; char unk_0a[0xa]; short unk_14; } *g_cfg;
-extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dosmem_free(int), pf_dos_print(char *);
+extern void pf_dos_print(char *);
 extern int mouse_query_swift(void); extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
-extern int mouse_present(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void), pf_key_get(void); extern int pf_key_pending(void);
+extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void); extern int pf_key_pending(void);
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xf8 0xff 0xff 0xff 0x89 0x9d 0xf4 0xff 0xff 0xff modify [eax ebx];
 void ms_setpos(void);
@@ -167,7 +167,6 @@ short *mouse_reset(void)
 extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
 
 extern struct cfg_block { char unk_00[8]; short unk_08; char unk_0a[0xa]; short unk_14; } *g_cfg;
-extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dos_print(char *);
 
 
 void ms_reset(void);
@@ -299,7 +298,7 @@ void mouse_wait_release(void)
 /* @fragment CODE2:m43aa0:16 */
 
 /* Waits until all mouse buttons are up (polls the status, idling between polls); returns at once without a mouse. */
-extern int mouse_present(void); extern short *mouse_read_status(void); extern void sys_idle(void);
+extern int mouse_present(void); extern void sys_idle(void);
 void mouse_wait_release(void)
 {
     short *buttons;
@@ -330,7 +329,7 @@ void mouse_wait_click_or_key(void)
 /* Waits for a click or a key.  With a mouse: first waits until the buttons are released, then until a key is
    pending or a button goes down; a key is then accepted (held-key state cleared, last key restored for the reader),
    a click is consumed by waiting for the release.  Without a mouse: just waits for and reads a key. */
-extern int mouse_present(void), pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
+extern int mouse_present(void), pf_key_pending(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
 void mouse_wait_click_or_key(void)
 {
     short *buttons;

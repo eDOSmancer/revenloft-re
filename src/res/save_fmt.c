@@ -5,13 +5,12 @@
    each block with its own read call and kept going after a short one).  Made in phase 3: no original, no row in the
    symbol database. */
 #include "save_fmt.h"
+#include "c2pf.h"
 
 struct save_image save_fmt_image;       /* the game's image (save_write, save_read); here, behind the game's objects, so
                                            that it does not move their data in a test program */
 
-extern int pf_file_read(void *, unsigned, int);
 extern int pf_file_write(void *, unsigned, int);
-extern long pf_file_seek(long, int, int);
 
 /* a block as bytes: encode (writing, and before reading: the present value) or decode (after reading) */
 static unsigned block_code(struct save_image *img, int block, int k, unsigned char *p, int decode)

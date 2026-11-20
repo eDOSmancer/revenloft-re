@@ -8,8 +8,10 @@
    unpack every packed resource (docs/refactor/cref.csv). */
 /* @modular CODE1 */
 #include "c1xref.h"
+#include "c1res.h"
 /* @modular CODE2 */
 #include "c2xref.h"
+#include "c2res.h"
 /* @modular CODE1 CODE2 */
 
 /* lzss_unpack: 4096-byte ring, bytes 0..0xfed filled with 0xfe (0xfee..0xfff keep what the last run or the strip merge
@@ -29,7 +31,7 @@ void lzss_unpack(void)
         if (flags & 1) {
             if (g_lzss_done == 1) return;
             c = (unsigned short)(stream_get_byte() & 0xff);
-            lzss_put_byte(c);
+            lzss_put_byte((unsigned char)c);
             s_lzss_ring[r] = (unsigned char)c; r = (unsigned short)((r + 1) & 0xfff);
         } else {
             if (g_lzss_done == 1) return;
@@ -40,7 +42,7 @@ void lzss_unpack(void)
             len = (unsigned short)((c & 0xf) + 2);
             for (k = 0; (short)k <= (short)len; k++) {
                 c = s_lzss_ring[(pos + k) & 0xfff];
-                lzss_put_byte(c);
+                lzss_put_byte((unsigned char)c);
                 s_lzss_ring[r] = (unsigned char)c; r = (unsigned short)((r + 1) & 0xfff);
             }
         }

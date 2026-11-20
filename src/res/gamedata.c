@@ -42,7 +42,7 @@ void res_load_fixture_types(int fd)
 /* Loads OBJECTS.DAT: a 32-bit count, then count item type records of 0x41 bytes (g_item_types).
    NOTE (original behaviour): the file is closed only when the count is not zero. */
 #include "world.h"
-extern int pf_file_open_read(char *); extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int); extern void pf_file_close(int);
+extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int); extern void pf_file_close(int);
  extern int g_item_type_count;
 void res_load_item_types(void)
 {
@@ -88,7 +88,7 @@ void res_load_sky_sets(int fd)
 
 /* Returns the 16-bit entry number k of the table at the start of the open INIT file f (the base resource numbers).
    The handle parameter is reused to receive the value. */
-extern void pf_file_seek(int, int, int);
+extern long pf_file_seek(long, int, int);
 int res_init_read_entry(int index, int fd)
 {
     int value;

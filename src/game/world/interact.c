@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 #include "records.h"
 extern char *g_res_base_hud;
@@ -749,7 +750,6 @@ int interact_greet_npc(int monster, int sprite_kind)
 }
 
 struct sprite_entry { unsigned short col, dist, sprite; short index, kind, order, unk_c, top, bottom, left, right; };
-extern short *res_get(int, int);
 /* Scales the sprite of draw list entry `entry` and stores its screen box in the entry (top, bottom, left, right).
    The scale level is derived from the stored distance (dist - 0x7d00, in eighths); sprites below min_scale are not
    drawn and the function returns 0, otherwise 1. The sprite resource header gives width, left and right offset, top
@@ -764,7 +764,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
     col = entry->col;
     if (level >= min_scale) {
         result = 1;
-        header = res_get(sprite, 3) + 1;
+        header = (short *)res_get(sprite, 3) + 1;
         half_w = header[0] / 2;
         tt = header[2] - header[1]; /* STANDIN: width copied through the named temp tt: an in-block node of the header block (EDX for the half_w product) */
         width = tt;
@@ -793,7 +793,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
 }
 
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern void gfx_draw_picture(int, int, unsigned char *), res_string_get(unsigned char *, int);
+ extern void gfx_draw_picture(int, int, unsigned char *);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void hud_draw_view_frame(void), gfx_page_show(int), gfx_page_show_with_item(int, int, int);
 
 extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
@@ -1025,7 +1025,6 @@ extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_l
 extern int party_has_item(short);
 
 extern void hud_msg_post(char *);
-extern char *str_int_to_dec(int);
 #define ENTRY_WORD(entry, offset) (*(unsigned short *)((entry) + (offset)))
 /* Mouse click at (x, y) with button flags fl (bit 0 = main button) on the 3D view. The draw list of the page that is
    on screen is scanned from the front (highest draw order) to the back for the first sprite whose box contains the

@@ -1,5 +1,6 @@
 /* @fragment CODE1:m1e0d0:1 */
 #include "c1res.h"
+#include "c1pf.h"
 /* Resource type 5 (sound block): loader and free routine. */
 
 /* Sound block as stored in the resource: 11 header words, the size of the data that follows,
@@ -7,7 +8,6 @@
 #pragma pack(1)
 struct snd_block { short hdr_word[11]; int size; char flag_a, flag_b; };
 #pragma pack()
-extern struct snd_block *mem_alloc(int); extern int pf_file_read(void *, int, int);
 
 /* Resource loader for type 5. `res` is the resource entry; the 0x1c-byte header pointed to by the
    word at offset 5 is copied into a new block of 0x1b + size bytes, and the data (size - 1 bytes)
@@ -16,12 +16,13 @@ struct snd_block *res_load_sound_block(char *res, int fd) { struct snd_block *sr
 /* @fragment CODE2:m474e0:1 */
 #include "farproc.h"
 #include "c2pf.h"
+#include "c2res.h"
 /* Resource loader for resource type 5 (a block with a 0x1c-byte header followed by data), and its free routine.
    Entry points: res_load_sound_block, res_free_sound_block. */
 #pragma pack(1)
 struct res_block { short header_words[11]; int size; char tail0, tail1; };
 #pragma pack()
-extern void *mem_alloc(int); extern int pf_file_read(void *, unsigned, int); extern void mem_free(void *);
+extern void mem_free(void *);
 
 /* Reads one type-5 resource.  entry points (at +5) to a template header already in memory; the result is a new block
    of 0x1b + size bytes that starts with a copy of that 0x1c-byte header, with the data read from file handle fd right
@@ -40,8 +41,7 @@ struct res_block *res_load_sound_block(char *entry, int fd)
 /* @fragment CODE1:m1e0d0:2 */
 
 /* Free routine for type 5: releases the block. */
-extern void mem_free(int);
-void res_free_sound_block(int block) { mem_free(block); }
+void res_free_sound_block(int block) { mem_free((void *)block); }
 /* @fragment CODE2:m474e0:2 */
 
 /* Releases a block made by res_load_sound_block. */

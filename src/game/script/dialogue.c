@@ -27,6 +27,7 @@ unsigned char g_dialogue_answer_text[1024];
 #include "c2story.h"
 #include "c2text.h"
 #include "c2world.h"
+#include "c2lib.h"
 
 #define DIALOGUE_ANSWER_SLOTS   4
 #define ANSWER_TEXT_SIZE        0x100   /* bytes of one expanded answer text */
@@ -149,7 +150,6 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
 extern void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n);
 /* dialogue_load_answers: expand the text of each used answer slot into g_dialogue_answer_text (one ANSWER_TEXT_SIZE
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
-extern void res_string_get(void *, int); 
 extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];
 void dialogue_load_answers(void)
 {
@@ -168,7 +168,7 @@ void dialogue_load_answers(void)
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
-   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
+   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int);
 extern int g_draw_page, g_res_base_dialogue; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_draw_answers(int sel, int all)
 {

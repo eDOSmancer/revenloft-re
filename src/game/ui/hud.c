@@ -25,6 +25,7 @@
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2lib.h"
 #define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #include <stdlib.h>
 /* @fragment CODE2:m2c0c0:4 */
@@ -81,7 +82,6 @@ void hud_msg_expire(void)
 /* @modular CODE2 */
 #undef clock_ticks
 int rng_next(void);
-void res_string_get(unsigned char *buf, int string_no);
 /* @fragment CODE2:m2c0c0:7 */
 
 int rng_next(void);
@@ -123,7 +123,6 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
     pagestack_pop();
 }
 
-extern void res_string_get(unsigned char *buf, int n);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
@@ -208,7 +207,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 /* @fragment CODE2:m2c0c0:15 */
 
-extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
+extern void gfx_draw_image(int, int, int, int);
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
@@ -218,7 +217,7 @@ void hud_draw_view_frame(void)
     gfx_draw_image(0, 0, 0x20, g_frame_strip_left);
     gfx_draw_image(0, 0x104, 0x20, g_frame_strip_right);
     for (k = 0; k < 12; k++)
-        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
+        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], (int)res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
 }
 /* @modular CODE2 */
 extern void gfx_page_show(int); extern int g_draw_page;
@@ -229,7 +228,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void gfx_sprite_mirror(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
-extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
+extern int member_hand_usable(int, int); 
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
 /* Draws the hand button h of member i (item picture or bare-hand glyph) tinted by state, with selection frame
@@ -293,7 +292,6 @@ int party_status_icon(int i);
 extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 
 
-extern char *str_int_to_dec(int);
 extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
 extern int g_res_base_hud, g_spellpanel_member[];
 

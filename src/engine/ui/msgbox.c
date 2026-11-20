@@ -25,43 +25,37 @@ extern unsigned char g_pagestack[10];
 #define SCREEN_COLS_HALF 0xa0
 #include <i86.h>
 #include <stdlib.h>
-int mouse_present(void);
 #include "records.h"
 extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
-extern void sys_poll_quit(void); extern int pf_key_pending(void), pf_key_get(void), mouse_present(void); extern short *mouse_read_status(void);
+extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 int sys_wait_ticks(int ticks, int flags);
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
-extern int g_res_group_count; extern struct res_group *g_res_groups;
+extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char g_res_path_flags[], g_res_install_path[];
+void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
-extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int);
-extern unsigned char g_res_path_flags[];
-extern char g_res_install_path[];
 #pragma pack()
 extern void res_unlock(int, int), res_release(int, int); extern int g_res_group_count;
 void res_release_all(void);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
-extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int g_res_group_count;
+extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
 #include <i86.h>
 #include <string.h>
 #pragma pack(1)
 struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
 #pragma pack()
-extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
-extern char *mem_alloc(int);
+extern void pf_file_seek_entry(int, int), sys_fatal(char *);
 void res_read_entry(struct res_header *res, int index, int fd, int group);
 #pragma pack()
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void res_read_entry(struct res_header *, int, int, int), mem_free(void *);
+extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group);
 #pragma pack()
 #pragma pack(1)
@@ -78,8 +72,6 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 #include <dos.h>
 void *memset(void *, int, unsigned);
 extern unsigned char *g_cfg;
-extern void *mem_alloc(int);
-extern int pf_file_read(void *, unsigned, int), mouse_reset(void);
 /* @fragment CODE1:m184d0:71 */
 
 /* Selects the UI font (resource `font_index` of group 0, locked while in use; the previous one is unlocked), the game
@@ -100,12 +92,11 @@ void ui_set_msgbox_style(int title, int font_index, unsigned char colour) { if (
 #include "rescodes.h"
 extern void sys_fatal(char *msg);
 extern void sys_fatal(char *msg);
-extern int pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); 
+extern int pf_key_pending(void); 
 int sys_wait_ticks(unsigned ticks, int flags);
 extern int sys_wait_ticks(unsigned t, int flags);
 extern void sys_fatal(char *msg);
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
- extern unsigned char g_res_path_flags[13], g_res_install_path[];
+extern void pf_file_close(int);
 extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_install_path ((char *)g_res_install_path)
@@ -113,8 +104,7 @@ extern void sys_fatal(char *msg);
 struct RE { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; int data; };
 #pragma pack()
 struct RF { int fh, loaded_count, count; struct RE *entries; };
-extern struct RF *g_res_groups; extern int g_res_group_count; extern unsigned char g_res_path_flags[]; 
- extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
+extern struct RF *g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
 #undef g_res_install_path
 #pragma pack()
@@ -132,8 +122,7 @@ extern void sys_fatal(char *msg);
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
-extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
-extern char *mem_alloc(int);
+extern void pf_file_seek_entry(int, int);
 #pragma pack()
 #define g_res_groups ((char *)g_res_groups)
 #undef g_res_groups
@@ -182,13 +171,11 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
-extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
+extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 #define SW(o) (*(short *)(config + (o)))
 extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
-extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
+extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
 
 #undef res_open_files
@@ -211,7 +198,7 @@ void ui_set_msgbox_style(char *title, int font_index, char colour)
     g_msgbox_colour = colour;
 }
 /* @modular CODE1 */
-extern void mouse_reset(void), snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
 extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE1:m184d0:76 */
 
@@ -219,9 +206,8 @@ extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int 
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or
    T. Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed
    box). Without graphics (video mode 0xff) prints msg in text mode and returns 0. */
-extern int text_width(char *, int), pf_key_get(void);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
-extern void *mem_alloc(int);
+extern int text_width(char *, int);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
 
 int ui_msgbox(char *msg, int mode)
 {
@@ -268,7 +254,7 @@ int ui_msgbox(char *msg, int mode)
 /* @modular CODE2 */
 #pragma pack()
 #include "snd.h"
-extern short *mouse_reset(void); extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
 extern int ui_msgbox(char *msg, int mode);
 #include <string.h>
@@ -277,14 +263,14 @@ extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_qu
 extern void app_exit_hook(void); void exit(int);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern int ui_msgbox(char *msg, int mode);
- extern void gfx_set_mode(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
+ extern void gfx_set_mode(int), app_exit_hook(void); void exit(int);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE2:m3e340:80 */
 
 extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
-extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void); extern void *mem_alloc(int);
+extern void gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
+extern int text_get_row(void), text_get_col(void), text_width(char *, int);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 /* Message box: saves the top strip of the screen (g_gfx_msgbox_rows rows), draws msg centred in a shaded band in the UI
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or
