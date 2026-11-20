@@ -183,7 +183,7 @@ struct missile_view { int row, col, dir; unsigned short cell, type; short timer,
 struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
 #pragma pack()
-extern struct missile_view g_missiles[];  
+#define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
 void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col);

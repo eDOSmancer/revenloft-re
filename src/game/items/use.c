@@ -645,10 +645,9 @@ void *memmove(void *, const void *, unsigned);
 
 #define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of g_monsters + 0xb that only reproduces the original addressing */
 #define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of g_monsters + 0xe that only reproduces the original addressing */
-extern unsigned char g_fixtures[];
+#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of g_fixtures + 0xe that only reproduces the original addressing */
 #define g_fixture0_cell (*(unsigned short *)((char *)&g_fixtures + 12)) /* STANDIN: view of g_fixtures + 0xc that only reproduces the original addressing */
-  extern unsigned char g_fixtures[];
 #define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
 #define FIXTURE_CELL(i) (*(unsigned short *)((char *)&g_fixture0_cell + (i) * OBJECT_RECORD_SIZE))
 #define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))

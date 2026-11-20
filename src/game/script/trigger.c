@@ -28,7 +28,7 @@
 #include "world.h"
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation */
 #define g_fixture0_state (*(unsigned short *)((char *)&g_fixtures + 20)) /* STANDIN: view of the state field of fixture 0, exists only to reproduce the original code generation */
-extern unsigned char g_fixtures[];
+#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
 #define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation */
 #define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation */
 

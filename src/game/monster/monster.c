@@ -6,6 +6,7 @@ extern unsigned char g_monster_dir_rank[1216];
 /* @fragment CODE2:m2af90:2 */
 #include "codes.h"
 #include "c2eng.h"
+#include "c2level.h"
 #include "c2menu.h"
 #include "c2mon.h"
 #include "c2party.h"
@@ -533,7 +534,8 @@ struct world_monster { int row, col; int flags; unsigned short cell, type; short
 #pragma pack()
 /* struct monster_type_view: defined above */
 extern struct monster_type_view *g_monster_types;
-extern struct world_monster g_fixtures[], g_missiles[];
+#define g_missiles (*(struct world_monster (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct world_monster */
+#define g_fixtures (*(struct world_monster (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct world_monster */
 
 
 

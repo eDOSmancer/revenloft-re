@@ -17,10 +17,9 @@ extern int g_cine_timed_delay;
 #include "codes.h"
 void *memmove(void *, const void *, unsigned);
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-extern unsigned char g_fixtures[];
+#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
 #define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view, g_fixtures + 0x2 */
 #define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view, g_fixtures + 0x6 */
-   extern unsigned char g_fixtures[];
 #include "keys.h"
 #include "pfcodes.h"
 #include "c2res.h"

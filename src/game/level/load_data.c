@@ -22,8 +22,7 @@
 #define MEMBER_POSSESSED 0x0100          /* status bit: possessed by Strahd (as codes.h) */
 #endif
 #include "world.h"
-extern char g_fixtures[2];
-extern char g_fixtures[2];
+#define g_fixtures (*(char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
 #include "world.h"
 #define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
 #pragma pack(1)

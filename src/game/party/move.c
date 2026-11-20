@@ -115,7 +115,7 @@ int move_point_near_party(unsigned row, unsigned col)
 }
 
 struct SO { short xf, x, yf, y; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short unk_14; };
-extern struct SO g_fixtures[]; 
+#define g_fixtures (*(struct SO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct SO */
 /* True if a fixture of type 0xad (the exit gate) stands on the cell with column col and row row. */
 int move_cell_has_exit_gate(int col, int row)
 {

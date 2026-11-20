@@ -1084,9 +1084,8 @@ void dialogue_answer_menu(void)
 void *memmove(void *, const void *, unsigned);
 
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-extern char g_fixtures[];
+#define g_fixtures (*(char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
 #define g_fixture0_col_frac ((char *)((char *)&g_fixtures + 4)) /* STANDIN: view, g_fixtures + 0x4 (column of fixture 0) */
- extern char g_fixtures[]; 
 void story_dissolve_fixture_4e(void)
 {
     int k;

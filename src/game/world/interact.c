@@ -9,7 +9,6 @@ extern int g_ray_column_base;
 extern int g_view_param_a;
 extern unsigned char g_party_y[4];
 extern unsigned char g_party_x[4];
-extern struct placed_object g_fixtures[450];
 /* @fragment CODE2:m307e8:2 */
 #include "codes.h"
 #include "c2amap.h"

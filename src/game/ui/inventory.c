@@ -10,6 +10,7 @@ extern struct doll_hotspot *g_doll_hotspots;
 #include "c2gfx.h"
 #include "c2inv.h"
 #include "c2items.h"
+#include "c2level.h"
 #include "c2lib.h"
 #include "c2party.h"
 #include "c2svc.h"
@@ -1439,7 +1440,7 @@ extern void *eng_mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
 extern int g_member_sheet_mode[];
 extern short g_mouse_col;
-extern unsigned char g_missiles[];
+#define g_missiles (*(unsigned char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
 #define g_missile0_state ((struct owned_record *)((char *)&g_missiles + 20)) /* STANDIN: view, g_missiles + 0x14 */
 #define g_floor_item0_state ((struct owned_record *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
 

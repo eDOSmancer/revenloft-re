@@ -60,7 +60,7 @@ void automap_centre_on_party(void)
 }
 
 #include "world.h"
-extern unsigned short g_fixtures;
+#define g_fixtures (*(unsigned short *)&g_fixtures) /* STANDIN: view, the module reads the first word of fixture 0 */
 #define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation */
 #define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation */
 extern volatile unsigned char g_automap_live; extern short g_automap_saved_fixture_count; extern char *g_automap_saved_fixtures;
@@ -321,7 +321,6 @@ void automap_draw_facing_marker(int x, int y)
 
 #define g_monster0_col_frac (*(unsigned short *)((char *)&g->monsters + 4)) /* STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation */
 #define g_fixture0_col_frac (*(unsigned short *)((char *)&g_fixtures + 4)) /* STANDIN: view of the column fraction of fixture 0, exists only to reproduce the original code generation */
-extern unsigned short g_fixtures;
 #define RECORD_USHORT(rec0, i) (*(unsigned short *)((char *)&rec0 + (i) * OBJECT_RECORD_SIZE))
 #define SAVED_FIXTURE_USHORT(off, i) (*(unsigned short *)(g_automap_saved_fixtures + (i) * OBJECT_RECORD_SIZE + (off)))
 

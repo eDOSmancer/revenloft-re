@@ -29,4 +29,8 @@ extern struct wall_tex_swap g_wall_tex_swap[10];
 extern int g_level;
 extern unsigned char*level_find_cell_object(int,int);   /* the interaction object (door, switch, ...) of a map cell, 0 when none */
 extern unsigned short level_door_open_state(int);
+/* 4.T3a: the object tables of the level (struct placed_object: records.h; saved with the level).  Declared here, not in c2world.h:
+   res_load_game_data (gamedata.c, which includes c2world.h) changes its code with every further declaration it sees. */
+extern struct placed_object g_fixtures[450];   /* doors and fixtures */
+extern struct placed_object g_missiles[150];   /* missiles and spell effects (B200: spell_ray_fan writes behind it) */
 #endif

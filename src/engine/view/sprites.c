@@ -12,6 +12,7 @@ extern short g_view_sprite_base[4];
 /* @fragment CODE2:m3ac80:2 */
 #include "c2eng.h"
 #include "c2gfx.h"
+#include "c2level.h"
 #include "c2mon.h"
 #include "c2res.h"
 #include "c2spell.h"
@@ -35,7 +36,8 @@ extern short g_view_sprite_base[4];
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 #pragma pack()
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
-extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; 
+extern struct DE g_view_draw_list[800]; extern void *g_monster_types;
+#define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 extern void view_project_point(int, int, void *, unsigned short *), view_sprite_screen_box(void *, int);
 int rng_next(void);
@@ -414,7 +416,7 @@ int view_collect_floor_items(int count)
     return count;
 }
 
-extern struct MO g_missiles[];
+#define g_missiles (*(struct MO (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct MO */
 extern int g_missile_count;
 /* Adds the visible missiles (spell projectiles) to the draw list from entry count on; returns the new count (capped at 400).
    Missile types 0, 3, 4 and 7 (flames) flicker: while showing the frame at image base + 4 they randomly switch to the
