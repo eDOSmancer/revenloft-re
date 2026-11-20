@@ -22,30 +22,22 @@
 #include "world.h"
 #include "records.h"
 #include "codes.h"
-void *memmove(void *, const void *, unsigned);
+#include <string.h>
 
 /* level_remove_story_door: story edit after scene 7: the fixture (door) of type 0x3c at row 31, column 13 is deleted
-   from the fixture list (the later records move up, the count drops by one).  The count is a member of the level
-   header; as a plain global -oa would cache it in a register, which the original does not. */
-#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
-#define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view, g_fixtures + 0x2 */
-#define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view, g_fixtures + 0x6 */
+   from the fixture list (the later records move up, the count drops by one). */
 #include "keys.h"
 #include "pfcodes.h"
 #include "story.h"
 #define STORY_DOOR_TYPE     0x3c
 #define STORY_DOOR_ROW      0x1f
 #define STORY_DOOR_COL      0xd
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
 void level_remove_story_door(void)
 {
     int i;
     for (i = 0; i < g_level_header.n_fixtures; i++) {
-        if (FIXTURE_ROW(i) == STORY_DOOR_ROW && FIXTURE_COL(i) == STORY_DOOR_COL && FIXTURE_TYPE(i) == STORY_DOOR_TYPE) {
-            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (g_level_header.n_fixtures - i - 1) * OBJECT_RECORD_SIZE);
+        if ((g_fixtures[i].row >> 16) == STORY_DOOR_ROW && (g_fixtures[i].col >> 16) == STORY_DOOR_COL && g_fixtures[i].type == STORY_DOOR_TYPE) {
+            memmove(&g_fixtures[i], &g_fixtures[i + 1], (g_level_header.n_fixtures - i - 1) * sizeof g_fixtures[0]);
             g_level_header.n_fixtures--;
             return;
         }
