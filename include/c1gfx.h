@@ -23,8 +23,6 @@ extern void gfx_set_clip(int,int,int,int);
 extern void gfx_set_colour_map(unsigned char*);
 extern void gfx_set_mode(int);
 extern void gfx_set_palette_range(int,int,int);
-extern int gfx_sprite_data_size(int,int,int,int,int);
-extern void gfx_sprite_store_chunky(int,int,unsigned char*,void*,int);
 extern void pal_apply_brightness(unsigned char*);
 extern void pal_blackout(void);
 extern void pal_blend_toward(unsigned char*,int,int,int,int,unsigned char*);
@@ -52,4 +50,14 @@ extern void gfx_blit_scaled_x_mapped_keyed(int,int,unsigned char*,int,int);
 extern void gfx_blit_scaled_xy_mapped(int,int,int,int,unsigned char*,int,int);
 extern void gfx_blit_scaled_xy_keyed(int,int,int,int,unsigned char*,int,int);
 extern void gfx_draw_sprite_scaled(int,int,int,int,int,unsigned char*,int,int);
+extern unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
+extern void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
+extern void gfx_mirror_sprite(unsigned,unsigned char*);
+extern void gfx_flip_sprite(unsigned,unsigned char*);
+extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
+/* the start of a picture (sprite set) header: total size, number of images (picture.c) */
+struct picture_header { short size; unsigned short count; };
+extern void gfx_remap_picture(unsigned char*,struct picture_header*);
+extern void gfx_mirror_picture(struct picture_header*);
+extern void gfx_flip_picture(struct picture_header*);
 #endif

@@ -295,7 +295,7 @@ extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; exter
 
 extern void sys_fatal(const char *);
 
-extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int); 
+extern void *mem_alloc(int); 
 /* @modular CODE1 CODE2 */
 extern void pf_host_fatal(char *);   /* step 3.13: res_sprite_load's fatal errors go to the platform (include/pf_host.h) */
 /* @fragment CODE1:m172d0:19 CODE2:m3f960:18 */
@@ -315,7 +315,7 @@ struct sprite_set { short size, count, width; unsigned char height_div8, flags; 
    the planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the
    quit key there). Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips). */
 extern void mem_free(void *), res_sprite_merge_strips(struct sprite_set *);
-extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int);
+extern void *mem_alloc(int);
 struct sprite_set *res_sprite_load(char *res, int fd)
 {
     int data_size; unsigned char *sprite_buf; struct sprite_file_header *header; struct sprite_set *set; int i; int k; int sprite_bytes;
@@ -464,7 +464,7 @@ struct sprite_header *gfx_grab_sprite(int x, int y, int w, int h, int key) { uns
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern int gfx_sprite_data_size(int, int, int, int, int); extern struct sprite_image *mem_alloc(int);
+extern void gfx_get_block(void *, int, int, int, int); extern struct sprite_image *mem_alloc(int);
 /* Grabs the w x h pixel rectangle at (x, y) of the screen into a new sprite buffer and returns it.  The header is
    size, count (always 1), width, height / 8, key flag (bit 7 of flags); the pixels follow, preceded by the key
    colour byte when key != 0xff.  y must be a multiple of 4 and h a multiple of 8, else a fatal error. */

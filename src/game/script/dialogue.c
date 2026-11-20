@@ -745,7 +745,7 @@ struct dialogue_answer_view { short text_id, script_pc; };
  extern struct TM g_dialogue_timers[5]; extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
 
-extern void gfx_mirror_picture(int), gfx_page_show(int);
+extern void gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
 extern void cine_play(int);
 extern int party_has_item(int), quest_flag_test(int); extern unsigned clock_ticks(void);
@@ -849,9 +849,9 @@ int script_step(void)
     case OP_DRAW_PICTURE_MIRROR:
         gfx_set_draw_page(g_draw_page);
         tmp = res_get(g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
-        gfx_mirror_picture(tmp);
+        gfx_mirror_picture((char *)tmp);
         gfx_draw_resource_picture(SCRIPT[SCRIPT_PC + 1], SCRIPT[SCRIPT_PC + 2], g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
-        gfx_mirror_picture(tmp);
+        gfx_mirror_picture((char *)tmp);
         SCRIPT_PC += 3;
         break;
     case OP_DRAW_PICTURE_RANDOM:

@@ -65,7 +65,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 #include <string.h>
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 extern void res_string_get(char *, int);
-extern void gfx_remap_picture(char *, int);
 extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int);
 #include "world.h"
 #include "records.h"

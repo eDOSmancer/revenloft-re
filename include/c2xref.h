@@ -59,16 +59,13 @@ extern void pf_video_copy_rect(int dst, int srow, int scol, int drow, int dcol, 
 extern void pf_video_set_split_row(int row);
 extern void pf_video_read_rect(unsigned char *buf, int row, int col, int rows, int cols);
 extern void pf_video_write_rect(unsigned char *buf, int row, int col, int rows, int cols);
-extern unsigned gfx_sprite_data_size(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e);
-extern void gfx_sprite_store_chunky(unsigned blk, unsigned w, unsigned char *src, unsigned char *img, unsigned key);
-extern void gfx_mirror_sprite(unsigned blk, unsigned char *img);
-extern void gfx_flip_sprite(unsigned blk, unsigned char *img);
+/* gfx_sprite_data_size, gfx_sprite_store_chunky, gfx_mirror_sprite, gfx_flip_sprite, gfx_remap_sprite: declared in
+   c2gfx.h (lane 4.T2a: one declaration; the types of the C references below) */
 extern void pf_video_blit(int n, int row, int col, unsigned char *pic);
 extern void pf_video_blit_shaded(int n, int row, int col, unsigned char *pic, int shade);
 extern void pf_video_blit_remap(int n, int row, int col, unsigned char *pic, unsigned char *table);
 extern void pf_video_blit_clip(int n, int row, int col, int *clip, unsigned char *pic);
 extern void pf_video_blit_shaded_clip(int n, int row, int col, int *clip, unsigned char *pic, int shade);
-extern void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic);
 extern unsigned char g_vga_state;                  /* the raster op byte; the state block follows it */
 extern void pf_video_set_text_mode(void);
 extern void pf_video_put_pixel(int row, int col, int colour);

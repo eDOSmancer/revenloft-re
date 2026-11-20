@@ -15,7 +15,6 @@ extern void gfx_draw_res_mono_clipped(int,int,int,int,int,unsigned char);
 extern void gfx_draw_res_strips(int,int,int,int);
 extern void gfx_draw_resource_picture(int,int,int,int);
 extern void gfx_flip_picture(unsigned short*);
-extern void gfx_flip_sprite(int,unsigned short*);
 extern void gfx_hline(int,int,int,unsigned char);
 extern void gfx_put_linear_row(unsigned char*,int,int,int,int);
 extern void gfx_scroll_cols(int);
@@ -27,8 +26,6 @@ extern void gfx_set_draw_page(unsigned char);
 extern void gfx_set_mode(int);
 extern void gfx_set_palette_range(int,int,int);
 extern void gfx_set_show_page(unsigned char);
-extern int gfx_sprite_data_size(int,int,int,int,int);
-extern void gfx_sprite_store_chunky(int,int,unsigned char*,int,int);
 extern void gfx_vline(int,int,int,unsigned char);
 extern void pal_apply_brightness(unsigned char*);
 extern void pal_blackout(void);
@@ -66,4 +63,11 @@ extern void pal_fade_out(unsigned char*,int,int,unsigned char,unsigned char,unsi
 extern void pal_load(unsigned char*,int,int,char*,int);
 extern int gfx_draw_res_clip(int,int,int,int,int);
 extern void gfx_get_clip(void*);
+extern unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
+extern void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
+extern void gfx_mirror_sprite(unsigned,unsigned char*);
+extern void gfx_flip_sprite(unsigned,unsigned char*);
+extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
+extern void gfx_remap_picture(unsigned char*,unsigned char*);
+extern void gfx_mirror_picture(char*);
 #endif

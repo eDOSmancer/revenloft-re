@@ -432,7 +432,7 @@ void ui_magnifier_run(void)
    text_dy), music `music` faded in; a second page shows the picture remapped with a tint, then ui_magnifier_run lets
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
-extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), gfx_remap_picture(unsigned char *, unsigned char *), res_release(int, int), view_redraw_screen(void), ui_click_flush(void);
+extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void);
 extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {

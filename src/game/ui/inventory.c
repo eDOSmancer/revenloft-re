@@ -612,7 +612,6 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
 extern void res_string_get(char *, int);
-extern void gfx_remap_picture(char *, int);
 extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int);
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 struct member_bytes { char bytes[MEMBER_SIZE]; };
@@ -671,7 +670,7 @@ void inventory_draw_character_sheet(int member)
     }
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x1b] = 0x45;
-    gfx_remap_picture(g_text_buf, *res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)*res_get(1, 0));
     record_offset = member * sizeof(struct member_bytes); score_offset = record_offset; record_copy = record_offset; /* STANDIN: record_copy and score_offset both copies of record_offset (score_offset first) give record offset and stepped offset equal savings 404, so score_offset is allocated first (esi) and record_offset coalesces with record_copy (edi) as in the original */
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && party_bytes[record_copy + 0x33] == 0x12 && party_bytes[record_copy + 0x3f]) sprintf(g_text_buf, "%02d/%02d", party_bytes[score_offset + 0x33], party_bytes[record_copy + 0x3f] % 100);
@@ -681,7 +680,7 @@ void inventory_draw_character_sheet(int member)
     }
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x45] = 0x1b;
-    gfx_remap_picture(g_text_buf, *res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)*res_get(1, 0));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && MEMBER_U8_SIZEOF(member, 0x3e)) sprintf(g_text_buf, "%02d/%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2), MEMBER_U8_SIZEOF(member, 0x3e) % 100);
         else sprintf(g_text_buf, "%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2));

@@ -42,7 +42,7 @@ extern unsigned char g_grey_tables[], g_fade_tables[];
 #undef gfx_draw_image
 extern void *mem_alloc(int), *res_get(int, int);
 extern void cursor_flip_page(int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_mirror_sprite(int, void *), mem_free(void *);
+extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), mem_free(void *);
 extern void *res_get(int, int);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *mem_alloc(int), *res_get(int, int);
@@ -95,8 +95,8 @@ extern void cursor_flip_page(int);
 #undef gfx_draw_image
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_draw_res(int, int, int, int, int);
-extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_draw_res(int, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_draw_res(int, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_draw_res(int, int, int, int, int);
  extern unsigned char g_palette[]; extern void *g_title_sprite; extern int g_sfx_base;
 extern void sys_wait_ticks(int, int);
 extern void snd_sfx_play(int), res_sprite_free(void *), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
