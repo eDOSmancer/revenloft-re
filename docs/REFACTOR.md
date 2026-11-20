@@ -2452,7 +2452,12 @@ extended by two members.
   unchanged).  The 3.5 allow-list line of `level_write_checked` is removed (equivalent since the lediff fix); lediff
   prints per program an `allow-list:` line naming every entry that is not needed.  The header part of the exit check
   above and the work list were done here.
-- *Gates* (refactor-int, at the merge commit and the commit after it).  GATES_INT
+- *Gates* (refactor-int, after the merge, game data).  Gate b PASS in both programs (CODE.1 331 equivalent, 41
+  allowed; CODE.2 671 equivalent, 121 allowed; every allow-list entry differs; allow-list 160 entries), also with
+  PERTURB=1, IMPL=c and IMPL=c PERTURB=1; both programs byte-identical to the merge commit after the header changes;
+  `make layers` 0 upward calls (IMPL=c too); names-check OK; tests modular 203 ok, PERTURB=1 203 ok, IMPL=c 203 ok,
+  IMPL=c PERTURB=1 203 ok, reference 177 ok (26 modular-only skipped), `make test-slow` 4 ok (modular and
+  reference); `make cref` 79 / 79; coverage gate OK (162 changed).
 - *Gates* (branch refactor-s313, before the merge).  Gate b PASS in both programs (CODE.1 332 equivalent, 40 allowed to differ; CODE.2 684 equivalent, 108
   allowed; allow-list 147 entries, +26; FUN_000271d0 reported as not needed, see Tools), also with PERTURB=1, IMPL=c and
   IMPL=c PERTURB=1; `make layers` 0 upward calls (IMPL=c too); names-check OK; tests: modular 185 ok, PERTURB=1 185
