@@ -211,32 +211,32 @@ int spellbook_screen_mage(void);
 #undef CW
 /* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file; shows an error
    message box (g_options_save_failed) when the file cannot be reopened for writing. */
-extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
-extern void ui_msgbox(char *, int); extern void pf_file_write(void *, unsigned, int);
+extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
+extern void ui_msgbox(char *, int); extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
     int file;
-    pf_file_delete(g_game_opt_name);
-    pf_file_close(pf_file_create(g_game_opt_name));
-    file = pf_file_open_rw(g_game_opt_name);
+    res_file_delete(g_game_opt_name);
+    res_file_close(res_file_create(g_game_opt_name));
+    file = res_file_open_rw(g_game_opt_name);
     if (file == -1) { ui_msgbox(g_options_save_failed, 0x36); return; }
-    pf_file_write(&g_opt_double_click_speed, 0xe, file);
-    pf_file_close(file);
+    res_file_write(&g_opt_double_click_speed, 0xe, file);
+    res_file_close(file);
 }
 
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
 /* Reads the 14 option bytes from GAME.OPT (if the file exists) and applies them: the palette intensity (copied to
    g_cfg[0x6c]; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
    when the file does not exist (the defaults stay). */
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
+extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 void options_load(void)
 {
-    int file = pf_file_open_read(g_game_opt_name);
+    int file = res_file_open_read(g_game_opt_name);
     if (file != -1) {
-        pf_file_read(&g_opt_double_click_speed, 0xe, file);
-        pf_file_close(file);
+        res_file_read(&g_opt_double_click_speed, 0xe, file);
+        res_file_close(file);
         g_cfg[0x6c] = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
@@ -464,15 +464,15 @@ void options_screen(void)
 /* @modular CODE2 */
 #include <string.h>
 #define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: views the spell panel members as an int array; exists only to reproduce the original code generation */
-#define pf_file_write ((int (*)(void *, int, int))pf_file_write) /* STANDIN: retypes pf_file_write; exists only to reproduce the original code generation */
+#define res_file_write ((int (*)(void *, int, int))res_file_write) /* STANDIN: retypes res_file_write; exists only to reproduce the original code generation */
 #pragma pack(1)
 #pragma pack()
 extern char g_dir_work[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
-extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
+extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned pf_ticks(void);
 #undef g_spellpanel_member
-#undef pf_file_write
+#undef res_file_write
 #pragma pack()
 #include "records.h"
 extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
@@ -480,17 +480,17 @@ extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
 extern short g_detect_magic_count;
-extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
+extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite) /* STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation */
-#define pf_file_read ((void (*)(char *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
+#define res_file_read ((void (*)(char *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern char g_save_slot_names[], g_save_dir_template[];
 #undef g_ui_saved_strips
 #undef gfx_grab_sprite
-#undef pf_file_read
+#undef res_file_read
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 #undef g_ui_saved_strips
@@ -502,12 +502,12 @@ extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_stri
 #undef gfx_grab_sprite
 #include <string.h>
 #include <string.h>
-#define pf_file_read ((void (*)(void *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
-#define pf_file_write ((int (*)(void *, int, int))pf_file_write) /* STANDIN: retypes pf_file_write; exists only to reproduce the original code generation */
-extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
-extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
-#undef pf_file_read
-#undef pf_file_write
+#define res_file_read ((void (*)(void *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
+#define res_file_write ((int (*)(void *, int, int))res_file_write) /* STANDIN: retypes res_file_write; exists only to reproduce the original code generation */
+extern int res_file_size(char *), res_file_open_read(char *), res_file_create(char *), res_file_open_rw(char *);
+extern void *mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), mem_free(void *);
+#undef res_file_read
+#undef res_file_write
 #include <string.h>
 #include <ctype.h>
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
@@ -520,7 +520,7 @@ extern void text_draw_at(int, int, char *, int);
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
 #undef ui_msg_panel
 #include <string.h>
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;

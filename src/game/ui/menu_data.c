@@ -110,9 +110,9 @@ extern void *mem_alloc(int); extern void mem_free(void *);
  extern short g_mouse, g_mouse_col;
 extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
 #undef g_spellbook_rows
-extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
+extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
+extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 extern void text_draw_at(int, int, char *, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
@@ -147,7 +147,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
 extern char g_dir_work[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
-extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
+extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned pf_ticks(void);
 #undef g_spellpanel_member
 #pragma pack()
 #include "records.h"
@@ -156,25 +156,25 @@ extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
 extern short g_detect_magic_count;
-extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
+extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define pf_file_read ((void (*)(char *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
+#define res_file_read ((void (*)(char *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern char g_save_slot_names[], g_save_dir_template[];
 #undef g_ui_saved_strips
-#undef pf_file_read
+#undef res_file_read
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #undef g_ui_saved_strips
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
 #include <string.h>
 #include <string.h>
-#define pf_file_read ((void (*)(void *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
-extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
-extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
-#undef pf_file_read
+#define res_file_read ((void (*)(void *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
+extern int res_file_size(char *), res_file_open_read(char *), res_file_create(char *), res_file_open_rw(char *);
+extern void *mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), mem_free(void *);
+#undef res_file_read
 #include <string.h>
 #include <ctype.h>
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
@@ -185,7 +185,7 @@ extern void text_draw_at(int, int, char *, int);
 #undef pf_video_blit
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
 #include <string.h>
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;
 #undef g_ui_saved_strips

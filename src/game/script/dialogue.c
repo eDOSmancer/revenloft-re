@@ -49,16 +49,16 @@ extern unsigned char g_container_types;
 #define g_container_type0_slots_p (*(short * *)((char *)&g_container_types + 0x5))
 /* dialogue_load_script: load dialogue script `script` of the dialogue resource file: a word count followed by that many
    words, into g_dialogue_script; the program counter is set to 0. */
-extern int res_group_file(int); extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
+extern int res_group_file(int); extern void res_file_seek_entry(int, int); extern int res_file_read(void *, unsigned, int);
 extern int g_res_base_dialogue, g_dialogue_script_base, g_dialogue_pc; extern unsigned char g_dialogue_script[4096];
 void dialogue_load_script(int script)
 {
     int word_count, handle;
     handle = res_group_file(9);
     word_count = 0;
-    pf_file_seek_entry(g_res_base_dialogue + script + g_dialogue_script_base, handle);
-    pf_file_read(&word_count, 2, handle);
-    pf_file_read(g_dialogue_script, word_count * 2, handle);
+    res_file_seek_entry(g_res_base_dialogue + script + g_dialogue_script_base, handle);
+    res_file_read(&word_count, 2, handle);
+    res_file_read(g_dialogue_script, word_count * 2, handle);
     g_dialogue_pc = 0;
 }
 

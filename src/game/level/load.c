@@ -78,8 +78,8 @@ void level_init_neighbour_offsets(void)
 }
 
 #include "world.h"
-extern void pf_file_delete(char *), sys_fatal(char *);
-extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int);
+extern void res_file_delete(char *), sys_fatal(char *);
+extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 extern unsigned char g_automap_cells[], g_automap_notes[];
 extern char g_level_work_path[];
 
@@ -90,11 +90,11 @@ extern char g_fixtures[2], *g_level_trigger_scripts;
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
 {
-    if (pf_file_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
+    if (res_file_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
 }
 
-extern void pf_file_delete(char *), sys_fatal(char *);
-extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int);
+extern void res_file_delete(char *), sys_fatal(char *);
+extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 extern unsigned char g_automap_cells[], g_automap_notes[];
 extern char g_level_work_path[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
@@ -117,9 +117,9 @@ void level_save_work(int level_no)
     g_level_work_digit_hundreds = level_no / 100 + '0';
     g_level_work_digit_units = level_no % 10 + '0';
     g_level_work_digit_tens = (level_no - level_no / 100 * 100) / 10 + '0';
-    pf_file_delete(g_level_work_path);
-    pf_file_close(pf_file_create(g_level_work_path));
-    file = pf_file_open_rw(g_level_work_path);
+    res_file_delete(g_level_work_path);
+    res_file_close(res_file_create(g_level_work_path));
+    file = res_file_open_rw(g_level_work_path);
     if (file == -1) sys_fatal(g_msg_work_open_error);
     level_fmt_begin(&writer, file, level_write_checked);
     level_fmt_put_header(&writer, &g_level_header);
@@ -147,7 +147,7 @@ void level_save_work(int level_no)
     count = automap_notes_size();
     level_fmt_put_notes(&writer, g_automap_notes, count);
     level_fmt_end(&writer);
-    pf_file_close(file);
+    res_file_close(file);
 }
 
 /* Daily check, run from level_set_monster_presence: every living member that is possessed by Strahd (and
@@ -287,10 +287,10 @@ extern unsigned char g_level_env_table[], g_level_env_light[], g_level_env_param
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1, g_automap_cells[], g_automap_notes[];
 extern short g_view_group_fixture[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];  
-extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *);
+extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int), sys_fatal(char *);
 
 
-extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
+extern int res_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
 void level_enter(int level_no)
 {
     int fixture_group; short count; unsigned char *door_scratch; int saved_world_active; int old_level; int file; int k; char levels_file_name[11] = "levels.dat"; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; int from_levels_dat; unsigned char *cursor; int door_count; int out_off;
@@ -305,12 +305,12 @@ void level_enter(int level_no)
     g_level_work_path[10] = level_no % 10 + '0';
     g_level_work_path[9] = (level_no - level_no / 100 * 100) / 10 + '0';
     g_world_active = 0;
-    file = pf_file_open_read(g_level_work_path);
+    file = res_file_open_read(g_level_work_path);
     if (file != -1) {
         from_levels_dat = 0;
         level_fmt_seek_work(file);
     } else {
-        file = pf_file_open_read(levels_file_name);
+        file = res_file_open_read(levels_file_name);
         if (file == -1) sys_fatal(g_msg_no_levels_dat);
         level_fmt_seek_pristine(file, level_no);
         from_levels_dat = 1;
@@ -455,7 +455,7 @@ void level_enter(int level_no)
     level_fmt_get_notes_length(file, &k);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     if (k < 0x7ff) level_fmt_get_notes(file, g_automap_notes, k);
-    pf_file_close(file);
+    res_file_close(file);
     if (g_level_header.sky_set == 0xff) {
         shade_set_ambient(g_level_env_light[level_no * 3]);
         shade_set_boost(g_level_env_param3[level_no * 3]);

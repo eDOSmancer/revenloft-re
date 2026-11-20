@@ -91,16 +91,16 @@ int dice_roll(int count, int sides, int per_die_bonus, int bonus);
 
 /* Loads text number `text_index` of the file T into `buf` as a NUL terminated string.  The file has a 4-byte header, then one
    4-byte offset per text; a text is a 16-bit length followed by the bytes, each xor-ed with CHARGEN_TEXT_XOR. */
-extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int g_chargen_text_fd;
+extern void res_file_seek(int, int, int), res_file_read(void *, int, int); extern int g_chargen_text_fd;
 void chargen_text_load(char *buf, int text_index)
 {
     int offset;
     unsigned short length;
-    pf_file_seek(text_index * 4 + 4, 0, g_chargen_text_fd);
-    pf_file_read((void *)&offset, 4, g_chargen_text_fd);
-    pf_file_seek(offset, 0, g_chargen_text_fd);
-    pf_file_read((void *)&length, 2, g_chargen_text_fd);
-    pf_file_read(buf, length, g_chargen_text_fd);
+    res_file_seek(text_index * 4 + 4, 0, g_chargen_text_fd);
+    res_file_read((void *)&offset, 4, g_chargen_text_fd);
+    res_file_seek(offset, 0, g_chargen_text_fd);
+    res_file_read((void *)&length, 2, g_chargen_text_fd);
+    res_file_read(buf, length, g_chargen_text_fd);
     buf[length] = 0;
     while (length) {
         buf[length - 1] ^= CHARGEN_TEXT_XOR;
@@ -2039,48 +2039,48 @@ void chargen_build_grey_tables(void)
 }
 
 /* Reads the 16-bit entry number `index` of the open table file `f` and returns it. */
-extern void pf_file_seek(int, int, int); extern void pf_file_read(void *, int, int);
+extern void res_file_seek(int, int, int); extern void res_file_read(void *, int, int);
 int res_init_read_entry(int index, int f)
 {
-    pf_file_seek(index * 2, 0, f);
-    pf_file_read((void *)&f, 2, f); /* STANDIN: the entry is read over the file parameter itself */
+    res_file_seek(index * 2, 0, f);
+    res_file_read((void *)&f, 2, f); /* STANDIN: the entry is read over the file parameter itself */
     return f;
 }
 
 /* Loads the resource bases from the file INIT (entries 0, 2 and 0xb: g_cursor_res_base, g_face_res_base, g_sfx_base), opens the
    text file T (g_chargen_text_fd) and selects the resource types of music (5) and sound effects (6).  Missing files are
    fatal. */
-extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *g_err_open_init, *g_err_open_text; extern int g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_text_fd;
+extern int res_file_open_read(char *); extern void sys_fatal(char *), res_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *g_err_open_init, *g_err_open_text; extern int g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_text_fd;
 void chargen_load_init(void)
 {
-    int fd = pf_file_open_read("INIT");
+    int fd = res_file_open_read("INIT");
     if (fd == -1) sys_fatal(g_err_open_init);
     g_cursor_res_base = res_init_read_entry(0, fd);
     g_face_res_base = res_init_read_entry(2, fd);
     g_sfx_base = res_init_read_entry(0xb, fd);
-    pf_file_close(fd);
-    fd = pf_file_open_read("T");
+    res_file_close(fd);
+    fd = res_file_open_read("T");
     if (fd == -1) sys_fatal(g_err_open_text);
     snd_music_set_res_type(5);
     snd_sfx_set_res_type(6);
     g_chargen_text_fd = fd;
 }
 
-#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
+#define res_file_read ((int (*)(void *, int, int))res_file_read)
 /* Reads the item type table from OBJECTS.DAT (a count, then ITEM_TYPE_SIZE bytes per type) into g_chargen_item_types. */
-extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
+extern int res_file_open_read(char *); extern void *mem_alloc(int); extern void res_file_close(int);  extern int g_item_type_count; extern void *g_chargen_item_types;
 void chargen_load_item_types(void)
 {
-    int fd = pf_file_open_read("OBJECTS.DAT");
-    pf_file_read(&g_item_type_count, 4, fd);
+    int fd = res_file_open_read("OBJECTS.DAT");
+    res_file_read(&g_item_type_count, 4, fd);
     if (g_item_type_count) {
         g_chargen_item_types = mem_alloc(g_item_type_count * ITEM_TYPE_SIZE);
-        pf_file_read(g_chargen_item_types, g_item_type_count * ITEM_TYPE_SIZE, fd);
-        pf_file_close(fd);
+        res_file_read(g_chargen_item_types, g_item_type_count * ITEM_TYPE_SIZE, fd);
+        res_file_close(fd);
     }
 }
 
-#undef pf_file_read
+#undef res_file_read
 #define HAND_COOLDOWN_BYTES ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
@@ -2119,7 +2119,7 @@ void chargen_init(void)
 #undef gfx_set_show_page
 #define CLASS0_BYTES ((unsigned char *)g_chargen_party_class0)
 #define CLASS1_BYTES ((unsigned char *)g_chargen_party_class1)
-void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
+void *memset(void *, int, unsigned); extern void res_file_delete(char *), res_file_close(int), res_file_write(void *, int, int); extern int res_file_create(char *), res_file_open_rw(char *);  
 #include "res_fmt.h"
 /* Finishes the two new members and writes the file CHARS (the four records of g_chargen_party, 0x920 bytes, through
    res/record_fmt.c): the run-time
@@ -2137,11 +2137,11 @@ void chargen_write_chars(void)
         if (CLASS0_BYTES[member * MEMBER_SIZE] == CLASS_CLERIC || CLASS1_BYTES[member * MEMBER_SIZE] == CLASS_CLERIC || g_chargen_party[member].cls[2] == CLASS_CLERIC) g_chargen_party[member].caster |= CASTER_PRIEST;
         if (CLASS0_BYTES[member * MEMBER_SIZE] == CLASS_MAGE || CLASS1_BYTES[member * MEMBER_SIZE] == CLASS_MAGE || g_chargen_party[member].cls[2] == CLASS_MAGE) g_chargen_party[member].caster |= CASTER_MAGE;
     }
-    pf_file_delete("CHARS");
-    pf_file_close(pf_file_create("CHARS"));
-    fd = pf_file_open_rw("CHARS");
+    res_file_delete("CHARS");
+    res_file_close(res_file_create("CHARS"));
+    fd = res_file_open_rw("CHARS");
     chars_fmt_write(fd, g_chargen_party);
-    pf_file_close(fd);
+    res_file_close(fd);
 }
 
 #undef CLASS0_BYTES
@@ -2159,7 +2159,7 @@ void chargen_finish_and_exit(int exit_code)
     snd_music_fade_out(0x9c4);
     snd_music_wait_fade();
     if (exit_code != CHARGEN_EXIT_PLAY_KEEP) {
-        pf_file_close(g_chargen_text_fd);
+        res_file_close(g_chargen_text_fd);
         cursor_shutdown();
         sys_shutdown_devices();
     } else exit_code = CHARGEN_EXIT_PLAY;

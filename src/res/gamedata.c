@@ -182,14 +182,14 @@ void party_init_new(void)
 
 /* Reads the character file CHARS (the four member records, 0x920 bytes; res/record_fmt.c) into the party and
    initialises it (party_init_new). */
-extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void party_init_new(void);
+extern int res_file_open_read(const char *); extern int res_file_read(void *, unsigned, int); extern void res_file_close(int); extern void party_init_new(void);
 #include "res_fmt.h"
 
 void party_load_chars(void)
 {
-    int handle = pf_file_open_read("CHARS");
+    int handle = res_file_open_read("CHARS");
     chars_fmt_read(handle, (struct party_member *)party_bytes);
-    pf_file_close(handle);
+    res_file_close(handle);
     party_init_new();
 }
 

@@ -109,10 +109,10 @@ extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; exter
 extern void *mem_alloc(int); extern void mem_free(void *);
  extern short g_mouse, g_mouse_col;
 extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
-extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
-extern void ui_msgbox(char *, int); extern void pf_file_write(void *, unsigned, int);
+extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
+extern void ui_msgbox(char *, int); extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
+extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 extern void text_draw_at(int, int, char *, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
@@ -198,16 +198,16 @@ static void save_image_collect(struct save_image *img)
 extern char g_dir_work[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
-extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned clock_ticks(void);
+extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned clock_ticks(void);
 int save_write(int slot)
 {
     int file;
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
-    pf_file_delete(g_save_path);
-    pf_file_close(pf_file_create(g_save_path));
-    file = pf_file_open_rw(g_save_path);
+    res_file_delete(g_save_path);
+    res_file_close(res_file_create(g_save_path));
+    file = res_file_open_rw(g_save_path);
     if (file == -1) return 1;
     if (slot == -1) strcpy(g_save_path, "TEMP");
     else strcpy(g_save_path, g_save_slot_names + slot * SAVE_NAME_SIZE);
@@ -217,11 +217,11 @@ int save_write(int slot)
         save_image_collect(&save_fmt_image);    /* again: the tick advances the game clock (the clock hook), which the
                                                    original wrote after the tick */
         if (save_fmt_write(file, &save_fmt_image, SAVE_TICKS, SAVE_END) == 0) {
-            pf_file_close(file);
+            res_file_close(file);
             return 0;
         }
     }
-    pf_file_close(file);
+    res_file_close(file);
     return 1;
 }
 
@@ -259,7 +259,7 @@ extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
 extern short g_detect_magic_count;
-extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
+extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 
 void *memmove(void *, const void *, unsigned);
 int save_read(void)
@@ -270,7 +270,7 @@ int save_read(void)
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
-    file = pf_file_open_read(g_save_path);
+    file = res_file_open_read(g_save_path);
     if (file == -1) return 1;
     save_image_collect(img);
     save_fmt_read(file, img, SAVE_NAME, SAVE_DETECT_UNDEAD);
@@ -319,7 +319,7 @@ int save_read(void)
     for (t = 0; t < SAVE_TEMPLATE_COUNT; t++) if (img->got_template[t] == MEMBER_SIZE) memmove(g_npc_member_templates + MEMBER_SIZE * t, &img->npc_templates[t], MEMBER_SIZE);
     if (img->got_open == SAVE_OPEN_BYTES) memmove(g_open_container, img->open_container, SAVE_OPEN_BYTES);
     mem_free(buffer);
-    pf_file_close(file);
+    res_file_close(file);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
@@ -342,14 +342,14 @@ int save_read(void)
 
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite) /* STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation */
-#define pf_file_read ((void (*)(char *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
+#define res_file_read ((void (*)(char *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
 /* Reads the name of each of the ten save slots (the first SAVE_NAME_SIZE bytes of SAVEnn\SAVE.DAT with nn = 01..10,
    or "EMPTY" when the file does not exist) into g_save_slot_names (entry nn; entry 0 is the quick save name), grabs
    the screen strip under each name (g_ui_saved_strips) and draws the ten slot buttons (every second frame of the
    button picture resource button_res) with the names. */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
+extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern char g_save_slot_names[], g_save_dir_template[];
 void save_list_slots(int button_res)
 {
@@ -359,12 +359,12 @@ void save_list_slots(int button_res)
         save_number = slot + 1;
         g_save_dir_template[4] = save_number / 10 + '0';
         g_save_dir_template[5] = save_number % 10 + '0';
-        file = pf_file_open_read(g_save_dir_template);
+        file = res_file_open_read(g_save_dir_template);
         if (file == -1) {
             strcpy(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, g_save_slot_empty);
         } else {
-            pf_file_read(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, SAVE_NAME_SIZE, file);
-            pf_file_close(file);
+            res_file_read(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, SAVE_NAME_SIZE, file);
+            res_file_close(file);
         }
         g_ui_saved_strips[slot] = gfx_grab_sprite(slot * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
         gfx_draw_res(slot * 2, slot * 0x25 + 0x15, 0x14, button_res, 0);
@@ -375,7 +375,7 @@ void save_list_slots(int button_res)
 
 #undef g_ui_saved_strips
 #undef gfx_grab_sprite
-#undef pf_file_read
+#undef res_file_read
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 /* Frees the ten saved screen strips of the slot list. */
@@ -422,66 +422,66 @@ void save_draw_slot_screen(int button_res)
 
 #undef gfx_grab_sprite
 /* Deletes all files of the current directory: builds the wildcard request "???????????" on drive 0 (= current) and
-   hands it to pf_file_delete_fcb.  STANDIN: the request is built here, not in the platform, because its literal
+   hands it to res_file_delete_fcb.  STANDIN: the request is built here, not in the platform, because its literal
    belongs to this object's constants (moving it shifts the data layout of the program). */
 #include <string.h>
-#include "pf_file.h"
+#include "res_svc.h"
 
 void save_delete_dir_files(void)
 {
     g_fcb_wildcard[0] = 0;
     strncpy(g_fcb_wildcard + 1, "???????????", 11);
-    pf_file_delete_fcb(g_fcb_wildcard);
+    res_file_delete_fcb(g_fcb_wildcard);
 }
 
 /* Copies every file of directory src into directory dst (the work directory <-> a save slot directory): each
    file is read completely into memory, the destination file is replaced and written.  Returns 1 when a file
    cannot be read or written, 0 when done or when the source directory is empty. */
 #include <string.h>
-#define pf_file_read ((void (*)(void *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
-#define pf_file_write ((int (*)(void *, int, int))pf_file_write) /* STANDIN: retypes pf_file_write; exists only to reproduce the original code generation */
+#define res_file_read ((void (*)(void *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
+#define res_file_write ((int (*)(void *, int, int))res_file_write) /* STANDIN: retypes res_file_write; exists only to reproduce the original code generation */
 
-extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
-extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
+extern int res_file_size(char *), res_file_open_read(char *), res_file_create(char *), res_file_open_rw(char *);
+extern void *mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), mem_free(void *);
 int save_copy_dir(char *src, char *dst)
 {
-    struct pf_find found; int size, file; void *buffer;
+    struct res_find found; int size, file; void *buffer;
     strcpy(g_copy_dir_mask, src);
     strcat(g_copy_dir_mask, "\\*.*");
-    if (!pf_find_open(g_copy_dir_mask, &found)) return 0;
+    if (!res_find_open(g_copy_dir_mask, &found)) return 0;
     do {
         strcpy(g_copy_src_path, src);
         strcat(g_copy_src_path, "\\");
         strcat(g_copy_src_path, found.name);
-        size = pf_file_size(g_copy_src_path);
-        file = pf_file_open_read(g_copy_src_path);
+        size = res_file_size(g_copy_src_path);
+        file = res_file_open_read(g_copy_src_path);
         if (file == -1) return 1;
         buffer = mem_alloc(size);
-        pf_file_read(buffer, size, file);
-        pf_file_close(file);
+        res_file_read(buffer, size, file);
+        res_file_close(file);
         strcpy(g_copy_dst_path, dst);
         strcat(g_copy_dst_path, "\\");
         strcat(g_copy_dst_path, found.name);
-        pf_file_delete(g_copy_dst_path);
-        pf_file_close(pf_file_create(g_copy_dst_path));
-        file = pf_file_open_rw(g_copy_dst_path);
+        res_file_delete(g_copy_dst_path);
+        res_file_close(res_file_create(g_copy_dst_path));
+        file = res_file_open_rw(g_copy_dst_path);
         if (file == -1) {
             mem_free(buffer);
             return 1;
         }
-        if (pf_file_write(buffer, size, file) != size) {
+        if (res_file_write(buffer, size, file) != size) {
             mem_free(buffer);
-            pf_file_close(file);
+            res_file_close(file);
             return 1;
         }
-        pf_file_close(file);
+        res_file_close(file);
         mem_free(buffer);
-    } while (pf_find_more(&found));
+    } while (res_find_more(&found));
     return 0;
 }
 
-#undef pf_file_read
-#undef pf_file_write
+#undef res_file_read
+#undef res_file_write
 /* Line editor for the name of save slot `slot` (0-9), shown in the slot's name strip with a '|' cursor: starts from
    `text`; the first typed key (anything but Backspace, Enter, Escape) first clears the old name; letters, digits,
    spaces and punctuation append while the name is shorter than SAVE_NAME_MAX_CHARS and narrower than 210 pixels;
@@ -555,10 +555,10 @@ void save_quick_save(void)
         g_save_dir_template[4] = '0';
         g_save_dir_template[5] = '0';
         g_save_dir_template[6] = 0;
-        pf_dir_make(g_save_dir_template);
-        if (pf_dir_change(g_save_dir_template)) { hud_msg_post(g_quick_save_failed); return; }
+        res_dir_make(g_save_dir_template);
+        if (res_dir_change(g_save_dir_template)) { hud_msg_post(g_quick_save_failed); return; }
         save_delete_dir_files();
-        if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
+        if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
         if (save_copy_dir(g_dir_work, g_save_dir_template) == 1) { hud_msg_post(g_quick_save_failed); return; }
         g_save_dir_template[6] = '\\';
     } else ui_msg_panel(g_quick_save_no_space);
@@ -570,24 +570,24 @@ void save_quick_save(void)
    the game with save_read.
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
 #include <string.h>
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);
 void save_quick_load(void)
 {
     g_save_dir_template[4] = '0';
     g_save_dir_template[5] = '0';
     g_save_dir_template[6] = 0;
-    if (pf_dir_change(g_save_dir_template)) {
+    if (res_dir_change(g_save_dir_template)) {
         hud_msg_post(g_quick_restore_failed);
         return;
     }
-    if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
-    if (pf_dir_change(g_dir_work)) {
+    if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
+    if (res_dir_change(g_dir_work)) {
         hud_msg_post(g_quick_restore_failed);
         return;
     }
     save_delete_dir_files();
-    if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
+    if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
     if (save_copy_dir(g_save_dir_template, g_dir_work) == 1) sys_fatal(g_restore_no_space);
     g_save_dir_template[6] = '\\';
     save_read();
@@ -630,10 +630,10 @@ int save_screen_save(void)
                 g_save_dir_template[4] = slot_number / 10 + '0';
                 g_save_dir_template[5] = slot_number % 10 + '0';
                 g_save_dir_template[6] = 0;
-                pf_dir_make(g_save_dir_template);
-                if (pf_dir_change(g_save_dir_template) == 0) {
+                res_dir_make(g_save_dir_template);
+                if (res_dir_change(g_save_dir_template) == 0) {
                     save_delete_dir_files();
-                    if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
+                    if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
                     result = save_copy_dir(g_dir_work, g_save_dir_template);
                     g_save_dir_template[6] = '\\';
                 } else {
@@ -683,9 +683,9 @@ int save_screen_load(void)
         g_save_dir_template[4] = slot_number / 10 + '0';
         g_save_dir_template[5] = slot_number % 10 + '0';
         g_save_dir_template[6] = 0;
-        if (pf_dir_change(g_dir_work) != 0) break;
+        if (res_dir_change(g_dir_work) != 0) break;
         save_delete_dir_files();
-        if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
+        if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
         result = save_copy_dir(g_save_dir_template, g_dir_work);
         g_save_dir_template[6] = '\\';
         if (result != 1) {
