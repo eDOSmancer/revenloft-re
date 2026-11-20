@@ -160,7 +160,7 @@ and the function's text at that commit is its text at tag phase3. `--strict` als
 
 ## 8. Gates
 
-Per commit that changes code: `make gates-quick J=6` (the build with gate b and b4 + the tests the change reaches),
+Per commit that changes code: `make gates-quick J=6` (the build with gate b and b4, names-check, the tests the change reaches),
 `make phase4-check`, `make warn`. Per lane (its last commit): `make gates J=6` - the list of phase3-rules section 4
 plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
 
@@ -172,6 +172,27 @@ plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
     make host-test     not worse: every unit of tests/host.txt ok natively (gcc -m32); a test that newly passes may be
                        added to tests/host.txt (one line)
     make phase4-status the remaining work per class and layer, the lists, b4 counts, host tests, syntax passes
+    make names-check   fragments check, names check, and names verify (tools/names.py verify phase0-base --allow
+                       link/modular/allow.txt), which in phase 4 compares as follows (lane 4.X0).  The code tokens of
+                       each module's translation unit, back-translated to the original names, are compared with tag
+                       phase0-base (or the last commit certified by SHA-1), with every `#pragma pack` line and every
+                       `#include` line left out on both sides.  A module that holds a symbol of allow.txt or of a phase 4
+                       list (link/modular/phase4/*.txt), or whose globals are state members, is reported only.  A module
+                       whose tokens differ passes, reported as "tokens differ; gate b4: every symbol equivalent", when
+                       the last gate b4 run (build/gates/b4.json, written by `make` / `make check-b4`) is newer than every
+                       file of the module and found every function, data object and uninitialised object of the module
+                       (names/<PROG>.csv, column module) equivalent to the phase 3 build; otherwise it fails.  So a
+                       code-neutral edit (a declaration moved, a pack pair, a constant by its library name) needs `make`
+                       before `make names-check`: run them in that order (make gates and gates-quick do).
+    make exact         is not a gate and no longer builds: since phase 3 fragments use names declared in @modular
+                       regions (the exact configuration's M10010.C: app_tick_hook, declared in src/app/code1/main.c's
+                       @modular part, already at tag phase3).  The exact build of record is the reference (`make
+                       reference`, tag phase2); `Code-tokens: certified by SHA-1` commits (names verify) need `make
+                       exact` and are therefore not available in phase 4 - gate b4 replaces them.
+
+Logs: every log and output file of your runs goes under build/ of your own worktree (make gates writes build/gates/),
+never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each
+other's files there.
 
 The slow interrupt tests (irqauto, irqhw) can fail under load: `make gates` reruns a failing one twice more alone and
 reports a pass in a rerun as "flaky under load (n of 3)" (PASS), a DIFF in all three as a failure (phase3-rules

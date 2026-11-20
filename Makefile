@@ -11,6 +11,7 @@
 #   make check-b    gate b again without building          make clean    remove build/ (the reference too)
 #   make exact      the working tree's exact configuration (fragments put together, original link order) and its
 #                   SHA-1: a diagnostic; a mismatch fails only while the allow-list is empty (README.md)
+#                   (it no longer builds since phase 3: fragments use names of @modular regions; docs/refactor/phase4-rules.md 8)
 #   make fragments  rewrite the fragment lists link/exact/<PROG>/*.lst from the markers in the sources
 #   make IMPL=c     (also code1 / code2 / check-b / test IMPL=c) the configuration with the C references of assembler
 #                   routines (the `cref` lines of link/modular/<PROG>/order.txt; IMPL=c:OBJ,... only these) in
@@ -19,7 +20,7 @@
 #                   passed its tests (docs/refactor/cref.csv)
 #   make gates     every gate of docs/refactor/phase3-rules.md section 4 in order, stopping at the first failure, one
 #                  summary table (tools/refactor/gates.py; needs GAMEDIR / GAMEISO);  make gates-quick [SINCE=commit]
-#                  the product build + gate b + the tests the files changed since SINCE (default HEAD) reach
+#                  the product build + gate b (and b4) + names-check + the tests the files changed since SINCE (default HEAD) reach
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
@@ -72,7 +73,9 @@ fragments:
 #   make names-check   the fragment markers and lists agree; the symbol database names/*.csv is consistent and
 #                      covers the sources; the sources translated back to the original names have the code of tag
 #                      phase0-base (or of the last commit that certified a change), except the modules that hold a
-#                      symbol of the allow-list (tools/names.py verify --allow)
+#                      symbol of the allow-list (tools/names.py verify --allow); phase 4: nor the modules with a symbol of
+#                      a phase 4 list, and a module that gate b4 (build/gates/b4.json, newer than its files) finds equivalent
+#                      may differ in tokens; #pragma pack and #include lines are not compared (docs/refactor/phase4-rules.md 8)
 names-check:
 	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check

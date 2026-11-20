@@ -3,7 +3,7 @@
 
 usage: tools/refactor/gates.py [-j N] [--from GATE] [--list]      the full list, in order, stopping at the first failure
        tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
-                                                                   and the tests affected by the files changed since
+                                                                   (and b4), names-check and the tests affected by the files changed since
                                                                    commit SINCE (default HEAD: the uncommitted changes)
 Every gate is the `make` target that section 4 names, run as a separate process (make -j1 ..., with J=N for the
 targets that take it); its output goes to the terminal and to build/gates/<gate>.log.  At the end one table: gate,
@@ -199,6 +199,9 @@ def main():
     if '--quick' in a:
         i = a.index('--quick'); since = a[i + 1] if i + 1 < len(a) else 'HEAD'
         rc, c, dt, log = run('build', ['all'], jobs, GATES[0][3]); rows.append(('build', 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # names-check too: in phase 4 it reads gate b4's fresh verdicts
+            g = next(x for x in GATES if x[0] == 'names-check')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)
             print('changed since %s: %d files; tests affected: %d%s' % (since, len(ch), len(ts), (' (%s)' % note) if note else ''))

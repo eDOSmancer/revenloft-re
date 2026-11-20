@@ -1292,7 +1292,22 @@ def main():
     if args:
         unknown = set(args) - {t.name for t in tests}
         if unknown: raise SystemExit('unknown test(s): ' + ' '.join(sorted(unknown)))
-        tests = [t for t in tests if t.name in args]
+        sel = [t for t in tests if t.name in args]
+        # an integration test that takes a file of another test's run directory (setup=build/test/<PROG>/run/<NAME>/...)
+        # that is not there yet (a fresh worktree: cine1 needs chars1's CHARS) brings that test along; run_jobs waits for
+        # it, the serial order runs it first (CODE.1 before CODE.2, then manifest order)
+        while True:
+            have = {t.name for t in sel}; more = []
+            for t in sel:
+                for e in (str(t.opt['setup']).split(',') if t.opt.get('setup') not in (None, True) else []):
+                    m = re.match(r'build/test/(CODE[12])/run/([^/]+)/', e.split('>')[0])
+                    if m and not os.path.exists(os.path.join(ROOT, e.split('>')[0])):
+                        p = next((x for x in tests if x.name.upper() == m.group(2).upper()), None)
+                        if p is not None and p.name not in have and p not in more:
+                            print('%s needs %s (its setup file %s is missing): %s is run as well' % (t.name, p.name, e.split('>')[0], p.name)); more.append(p)
+            if not more: break
+            sel += more
+        tests = [t for t in tests if t in sel]
     elif '--all' not in flags: tests = [t for t in tests if t.slow == ('--slow' in flags)]
     if goldens and CONFIG == 'modular':
         bad = [t.name for t in tests if not t.modonly]

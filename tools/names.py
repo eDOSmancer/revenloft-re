@@ -35,7 +35,7 @@ Which program a file belongs to: the fragments listed for its modules (link/exac
 src/<PROG>/<module>.c|.asm); a header in include/ belongs to every program one of whose C files includes it
 (directly or through another header) - names in a shared header are looked up in the databases of all of them.
 """
-import sys, os, re, csv, subprocess
+import sys, os, re, csv, subprocess, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fragments as fragmod
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -418,6 +418,20 @@ def module_at(rev, prog, module, kind):
 SVC_HEADERS = {'"c1svc.h"': '"c1pf.h"', '"c2svc.h"': '"c2pf.h"', '"res_svc.h"': '"pf_file.h"'}
 SVC_INCLUDE = re.compile(r'(#\s*include\s*)("c1svc\.h"|"c2svc\.h"|"res_svc\.h")')
 
+NOT_COMPARED = re.compile(r'^[ \t]*#[ \t]*(?:pragma[ \t]+pack\b|include\b)[^\n]*$', re.M)
+
+def b4_proves(what, paths, b4, b4time):
+    """phase 4: does gate b4 prove the module `PROG MODULE` (its tokens differ from the base)?  Yes when the last b4 run
+    (build/gates/b4.json, tools/refactor/phase3ref.py) is newer than every file of the module and found every function,
+    data object and uninitialised object of the module (names/<PROG>.csv, column module) equivalent to the phase 3
+    build: the same bytes are a stronger proof than the same tokens.  No b4 verdicts, a stale run or a symbol of the
+    module that b4 did not find equivalent: no (the module is compared by its tokens, as before)"""
+    w = what.split()
+    if len(w) != 2 or w[0] not in b4: return False
+    bad_m, all_m = b4[w[0]]
+    if w[1] in bad_m or w[1] not in all_m: return False
+    return all(not os.path.exists(os.path.join(ROOT, f)) or os.path.getmtime(os.path.join(ROOT, f)) <= b4time for f in paths)
+
 def verify(rev, allow_file=None):
     """the back-translated code tokens of every module's translation unit (and of every header) equal those at rev, or
     at the last commit that changed them with both SHA-1 values OK (see certified())"""
@@ -425,11 +439,25 @@ def verify(rev, allow_file=None):
         print('names verify: no revision %s - skipped' % rev); return True
     tr = {p: translator(p) for p in PROGS}; bad = []; n = 0; info = []
     skip = set()                                         # (prog, module) holding an allow-listed symbol
+    skip4 = set(); b4 = {}; b4time = 0                   # phase 4 (docs/refactor/phase4-rules.md section 8)
     if allow_file:
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff
         for p in PROGS:
             al = lediff.read_allow(allow_file, p)
             skip |= {(p, r['module']) for r in load(p) if r['original'] in al}
+        lists = os.path.join(ROOT, 'link', 'modular', 'phase4')
+        if os.path.isdir(lists):                         # a module holding a symbol of a phase 4 list: reported only
+            for p in PROGS:
+                al = lediff.read_allow(lists, p)
+                skip4 |= {(p, r['module']) for r in load(p) if r['original'] in al}
+        bj = os.path.join(ROOT, 'build', 'gates', 'b4.json')   # gate b4's verdicts per symbol (tools/refactor/phase3ref.py)
+        try:
+            j = json.load(open(bj)); b4time = os.path.getmtime(bj)
+            for p in PROGS:
+                if isinstance(j.get(p, {}).get('nonequivalent'), list):
+                    bad_m = {r['module'] for r in load(p) if r['original'] in set(j[p]['nonequivalent'])}
+                    b4[p] = (bad_m, {r['module'] for r in load(p)})
+        except (OSError, ValueError): pass
     # step 3.14: a call of a pass-through E of link/modular/callmap.txt counts as the call of the platform function P it
     # stands for (gate b verifies from the linked code that E is a pure pass-through to P and maps the calls the same way),
     # and an include of a header of SVC_HEADERS as the include of the platform header it replaces
@@ -451,6 +479,7 @@ def verify(rev, allow_file=None):
             units.append((f, [f], tuple(sorted(ps)), lambda f=f: read(os.path.join(ROOT, f)), lambda r, f=f: _show(r, f), lang_of(f)))
     for what, paths, ps, cur, at, lang in units:
         if not what.startswith('include/') and tuple(what.split()) in skip: info.append(what + ' (holds an allow-listed symbol)'); continue
+        if not what.startswith('include/') and tuple(what.split()) in skip4: info.append(what + ' (holds a phase 4 symbol)'); continue
         base = certified(*paths) or rev
         o = at(base)
         if o is None:
@@ -467,13 +496,16 @@ def verify(rev, allow_file=None):
             info.append(what + ' (state struct, gate b)'); continue
         if what.startswith('include/') and ps: t = tr[ps[0]](what, t)
         if base != rev and ps: o = tr[ps[0]](what if what.startswith('include/') else 'src/x.' + lang, o)
+        if allow_file and lang == 'c':                   # phase 4: #pragma pack and #include lines are not compared
+            t, o = NOT_COMPARED.sub('', t), NOT_COMPARED.sub('', o)
         if list(tokens(t, lang, ('code', 'string'))) != list(tokens(o, lang, ('code', 'string'))):
             if allow_file and what.startswith('include/'): info.append(what + ' (header changed)')
+            elif allow_file and b4_proves(what, paths, b4, b4time): info.append(what + ' (tokens differ; gate b4: every symbol equivalent)')
             else: bad.append(what)
     for b in bad[:20]: print('  differs from %s: %s' % (rev, b))
     if info: print('  not compared / reported only: ' + ', '.join(info[:20]) + (' ... %d more' % (len(info) - 20) if len(info) > 20 else ''))
     print('names verify: %s (%d modules and headers back-translated, %d differ from %s outside comments%s)' % ('OK' if not bad else 'FAILED', n, len(bad), rev,
-          '; %d skipped or reported only (allow-list)' % len(info) if info else ''))
+          '; %d skipped or reported only (allow-list, phase 4 lists, gate b4)' % len(info) if info else ''))
     return not bad
 
 # ---- seed -----------------------------------------------------------------------------------------------------------

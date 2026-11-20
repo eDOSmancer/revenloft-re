@@ -32,9 +32,11 @@ docs/refactor/phase4-work.csv, one row per (prog, file, function, class), sorted
             packing         a struct defined outside a `#pragma pack(1)` region whose layout differs between byte
                             packing and natural alignment (a member off its alignment, or a size that is no multiple of
                             the largest member alignment; char 1, short 2, int / long / pointer / enum / float 4, double
-                            8, typedefs and struct tags of the sources resolved); a struct with a member of unknown
+                            8, typedefs, struct tags, #define numbers and enumeration constants of the sources
+                            resolved: array bounds such as LEVEL_SECTIONS); a struct with a member of unknown
                             type counts too (the summary says how many); function = the tag (or the typedef name)
-            open-flags      the numeric Watcom open() / creat() constants of include/pfcodes.h and every use of them
+            open-flags      the numeric Watcom open() / creat() constants of include/pfcodes.h and every use of them, while
+                            one of them is defined as a number (none once they stand for the C library's names, pf_open.h)
             inline-pragma   `#pragma aux NAME = ...` (inline machine code or assembler); function = NAME
             absolute-address  0xa0000 / 0x46c / 0x4006c literals (DOS real-mode addresses; any leading 0s, U/L suffix)
                             and the segment 0xa000) << 4, in C files and headers (not the assembler files); a
@@ -319,11 +321,21 @@ def inventory():
         for m in re.finditer(r'\btypedef\s+((?:unsigned|signed|short|long|char|int)(?:\s+(?:unsigned|signed|short|long|char|int))*)\s+(\w+)\s*;', s.code):
             t = m.group(1).split(); types[m.group(2)] = BASE['char'] if 'char' in t else BASE['short'] if 'short' in t else (4, 4)
     macros = {m.group(1): m.group(2) for s in srcs.values() for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+\(?(0x[0-9a-fA-F]+|\d+)\)?[ \t]*$', s.code, re.M)}
+    for s in srcs.values():                                 # enumeration constants (array bounds such as LEVEL_SECTIONS)
+        for m in re.finditer(r'\benum\s*\w*\s*\{([^{}]*)\}', s.code):
+            v = 0
+            for item in m.group(1).split(','):
+                im = re.match(r'\s*([A-Za-z_]\w*)\s*(?:=\s*(0x[0-9a-fA-F]+|-?\d+)\s*)?$', item)
+                if not im: break
+                if im.group(2): v = int(im.group(2), 0)
+                macros.setdefault(im.group(1), str(v)); v += 1
     for _ in range(3):                                      # struct sizes, nested tags resolved over a few passes
         for f, s in sorted(srcs.items()):
             for o, tag, body in struct_defs(s.code):
                 r = layout_of(body, types, tags, macros)
                 if r != 'unknown': tags.setdefault(tag, (r[1][0], r[1][1]))
+    numeric_open = any(re.search(r'^[ \t]*#[ \t]*define[ \t]+(?:OPEN_READ_BINARY|OPEN_RDWR_BINARY|CREATE_PERMISSIONS)[ \t]+\(?[ \t]*(?:0x[0-9a-fA-F]+|\d+)[ \t]*\)?[ \t]*$', x.code, re.M)
+                       for x in srcs.values())
     for f, s in sorted(srcs.items()):
         c = s.code
         for m in RX['name-view'].finditer(c):
@@ -338,8 +350,9 @@ def inventory():
         for m in RX['libc-decl'].finditer(c):
             st = c.rfind("\n", 0, m.start(1)) + 1
             if not c[st:m.start(1)].lstrip().startswith("#"): add(f, m.start(1), "libc-decl")
-        for m in re.finditer(r'\b(OPEN_READ_BINARY|OPEN_RDWR_BINARY|CREATE_PERMISSIONS)\b', c):
-            add(f, m.start(), 'open-flags', m.group(1) if f == 'include/pfcodes.h' else None)
+        if numeric_open:                                     # only while the modes are Watcom's numbers (lane 4.T0: the
+            for m in re.finditer(r'\b(OPEN_READ_BINARY|OPEN_RDWR_BINARY|CREATE_PERMISSIONS)\b', c):   # library's names, pf_open.h)
+                add(f, m.start(), 'open-flags', m.group(1) if f in ('include/pfcodes.h', 'include/pf_open.h') else None)
         packed = pack_regions(c)
         for o, tag, body in struct_defs(c):
             if any(a <= o < b for a, b in packed): pk['packed'] += 1; continue
@@ -468,7 +481,7 @@ def status(probe):
     if os.path.exists(b4):
         try:
             j = json.load(open(b4))
-            print('  build/gates/b4.json: ' + '; '.join('%s %s' % (k, ', '.join('%s %s' % kv for kv in v.items()) if isinstance(v, dict) else v) for k, v in j.items()))
+            print('  build/gates/b4.json: ' + '; '.join('%s %s' % (k, ', '.join('%s %s' % kv for kv in v.items() if not isinstance(kv[1], list)) if isinstance(v, dict) else v) for k, v in j.items()))
         except (ValueError, AttributeError) as e: print('  build/gates/b4.json: unreadable (%s)' % e)
     print('  phase-4 entries per lane (STEP): ' + (', '.join('%s %d' % kv for kv in sorted(collections.Counter(s for p, n, s in p4).items())) or 'none'))
     hl = [l.split('#')[0].split() for l in open(os.path.join(ROOT, 'tests', 'host.txt'))]; hl = [w for w in hl if w]

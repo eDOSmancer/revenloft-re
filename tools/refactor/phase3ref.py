@@ -111,6 +111,10 @@ def b4(progs=('CODE1', 'CODE2'), verbose=False):
         out[P] = dict(result='PASS' if good else 'FAIL', listed=len(allow), equivalent=fn.get('equivalent', None) if isinstance(fn, dict) else None,
                       different=len(fn['different']), allowed_different=len(fn['allowed_different']), allowed_equivalent=len(fn['allowed_equivalent']),
                       missing=len(fn['missing']))
+        # per symbol (original names): every function, data object or uninitialised object that is not equivalent, also
+        # the allowed ones - tools/names.py verify treats a module none of whose symbols is here as proven by b4
+        out[P]['nonequivalent'] = sorted({n for k in ('functions', 'data objects', 'uninitialised') for n in
+                                          [x[0] for x in r[3][k]['different'] + r[3][k]['allowed_different']] + list(r[3][k]['missing'])})
         for l in txt.splitlines():                       # the count line of the functions: "(N symbols of the game's objects equivalent, ...)"
             if l.startswith('b   functions:'):
                 import re
