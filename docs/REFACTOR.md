@@ -2683,6 +2683,58 @@ the effect but not always the order; those functions are listed and reviewed by 
 
 After this tag the exact build is no longer needed: no new golden is taken from original code.
 
+**Status: 4.0 (branch `refactor-p40`; the procedure is `docs/refactor/phase4-rules.md`, the partition
+`docs/refactor/phase4-lanes.md`).**  Rules, tools, the lane partition and a pilot.
+- *What replaces gate b.*  The modular build of tag `phase3` is a second reference (`make phase3ref`,
+  tools/refactor/phase3ref.py; build/ref3/src, its build/ref a link to ours): gate **b4** (part of `make` in the
+  default configuration) is gate b with that build as A and the phase 4 lists `link/modular/phase4/<lane>.txt` (one
+  file per lane, allow.txt's line format, STEP 4.0 / 4.<lane>) as the allow-list; gate b against the reference keeps
+  running with allow.txt plus those lists.  At the start b4 guarded CODE.1 466 and CODE.2 991 functions (the phase 2
+  reference sees 334 / 681 of them unchanged: b4 also guards the 149 functions changed and the ones made in phase
+  3).  Goldens of functions made in phase 3 come from that build (`make test|goldens CONFIG=phase3 T=...`: the
+  working tree's tests run by the export's own runner).
+- *Tested and reviewed before changed.*  `make mutate-branches F= T=` (testrun.py --mutate-branches): one mutant per
+  conditional jump of F, its condition inverted in the OMF object (capstone decodes the function's bytes); each must
+  be killed.  The branch review block in the test's own file (rules section 3) names a case of the expected file for
+  every `if` / `case` / loop / `?:` of F's text at tag phase3; `make phase4-check` (= coverage.py --since phase3,
+  tools/refactor/phase4check.py) checks counts, case ids, the mutation record and survivors, that a test passed on
+  the reference (or the phase 3 build) with its current files, and from git that the block was committed before the
+  list entry while F still had its phase 3 text.
+- *Inventory and status.*  `make phase4-work` writes docs/refactor/phase4-work.csv (prog, file, layer, function,
+  class, count, tests, review, lane; 2880 rows), merging standins.py's classes with the port-probe blockers
+  (multitype, name-view, cross-object, incomplete-array, packing, open-flags, inline-pragma, absolute-address,
+  ptr-int, libc-decl, dos-construct); `make phase4-status` the remaining marks per class and layer, the lists, b4
+  counts, host tests and syntax passes.  Counted at the start: 760 STANDIN marks (911 lines with the word), 455
+  multi-type symbols in 2323 declaration items (decls.py's rule on today's sources; docs/refactor/multitype.csv,
+  411, is older), 260 + 535 views, 70 cross-object accesses, 197 pointer / int casts, 86 structs that depend on -zp1.
+- *Warnings gate.*  `make warn` (tools/refactor/warn.py): every C file compiled once more with its program's original
+  compiler at -wx -zs under DOSBox-X and with OW2 / gcc -m32 through tools/port/probe.py (new option --csv);
+  docs/refactor/warn-baseline.csv (596 units: wcc 196 units, 240 warnings; OW2 89 errors in 43 units; gcc32-rec 85
+  errors, 166 warnings); a file may not get worse; WRITE=1 only lowers the baseline (integration branch).  gates.py
+  runs `phase4-check`, `warn` and `host-test` after the phase 3 gates.
+- *Lanes.*  41 lanes in seven waves (types first, then 21 concurrent stand-in lanes by module, moves, services,
+  state, rule / UI splits, renames and the layout stand-ins, the exit check); docs/refactor/phase4-lanes.csv assigns
+  every row of the work list to a lane.
+- *Pilot.*  CODE.1 `src/game/chargen/equipment.c` (2 functions: views of the class slots, a register-tie
+  initialiser, a duplicated record type; chosen: small, three classes, one original defect on an uninitialised
+  value, a thorough unit test chgen1) and CODE.2 `src/game/combat/missile.c` (3 of its 5 functions: a dead read, a
+  reused temporary, high-word views, a copy chain, member views through a byte offset; certified only by spl2, a
+  heavy seeded class 3 test - the hard case).  Shared record type: `struct start_equipment` (equipment.c,
+  equipment_data.c) -> c1chgen.h.  Multi-type symbol: `g_missile_dice` (declared `unsigned char []` in three files,
+  defined `unsigned char [36]`, viewed as `struct missile_dice` through a macro in three) -> `struct missile_dice
+  g_missile_dice[MISSILE_TYPES]` in c2combat.h, all users switched.  Results: 5 functions on the 4.0
+  list (the data object stayed equivalent); branch reviews 23 / 6 / 6 / 29 / 26 conditional jumps, all killed; 4 cases added (chgen1 triple.*); code
+  444 -> 228, 276 -> 220, 176 -> 184, 892 -> 888, 760 -> 744 bytes; behaviour risk seen: none on the tests' inputs;
+  two pins of original defects on uninitialised values (B220, B221: kept unassigned, not probed).  Time: about 40
+  minutes of work per module plus the mutation runs (2.6 s per jump with chgen1, 21 - 38 s per jump with spl2: 25
+  minutes for missile.c's three functions).  Problems found in the rules and fixed: a `key=value` first token is
+  the case id; editing a test while its mutation run goes on stales the record (the record is now keyed without the
+  review blocks, and the rules say: do not edit the test during the run); slow tests in gates-quick can DIFF under
+  load (irqhw; ok alone).
+- *Not done here.*  The lanes themselves; the map cell record (7 files with local bit-field structs) was sized for
+  4.T4 instead of piloted; `make mutate-branches` runs the mutants of one function in one session, one after the
+  other (a parallel version would cut the heavy tests' cost by J).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build

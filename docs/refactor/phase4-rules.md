@@ -1,0 +1,196 @@
+# Phase 4 rules: how a lane changes a function (docs/REFACTOR.md 6.5)
+
+For the agents of the phase 4 lanes (docs/refactor/phase4-lanes.md). Each lane works in its own worktree and branch;
+this file is the procedure, and it is binding as docs/refactor/phase3-rules.md was for phase 3 (its sections 0, 5, 6,
+7 and 8 still hold where this file does not say otherwise). What changes against phase 3: a function may now leave
+byte equivalence. Its certificate is its tests (gate c', with the integration runs d' as the net), and the tests must
+have been shown to decide the function's branches before it was changed.
+
+Two references:
+
+- the **reference** = the exact build of tag `phase2` (`make reference`, build/ref/src/build): every golden of
+  anything that existed at tag phase2 comes from it, as in phase 3;
+- the **phase 3 build** = the modular build of tag `phase3` (`make phase3ref`, build/ref3/src/build/modular;
+  tools/refactor/phase3ref.py): the goldens of functions made in phase 3 (they have no reference) come from it
+  (`CONFIG=phase3`), and it is the base of gate **b4**.
+
+## 0. Set-up (once per worktree)
+
+As phase3-rules section 0, then:
+
+- `make reference` (75 s), `make` - which now also builds the phase 3 build (`make phase3ref`, about 2 minutes the
+  first time: the export's modular build; a no-op afterwards) and runs gate b4.
+- `make goldens` with the game data (`. env.sh`: GAMEDIR / GAMEISO), then `git checkout -- tests/expected` (the
+  header lines of some committed expected files are stale; their bodies are not), then the data goldens of the
+  modular-only tests: `python3 tools/refactor/testrun.py --goldens --config=modular fmt2`.
+- `make test CONFIG=reference` once (build/test/results-reference.json; `make phase4-check` reads it).
+- Everything green (`make gates J=6`) before you change anything; if not, stop and report.
+
+## 1. Unit of work
+
+A **function** (its body, signature or its callers' view of it), or a **symbol** (a multi-type symbol made one
+declaration, a data object retyped) or a **record type** (per-function views of one record replaced by one shared
+type) together with **all** its users. A lane owns a file set (docs/refactor/phase4-lanes.md); a symbol or record
+type lane owns the declarations of its symbols in every file, and nothing else in those files.
+
+## 2. Before a change: tested and reviewed, committed first
+
+For every function F the change will make differ from the phase 3 build (gate b4 tells you; `make check-b4`):
+
+1. **Tests.** `grep -rn 'covers:.*\bF\b' tests/` (new or original name): at least one test in tests/manifest.txt
+   declares F. None: write one (phase3-rules section 1, steps 2-3; docs/REFACTOR.md 5.5 "Choosing inputs").
+2. **Green before.** `make test CONFIG=reference T="test ..."` says ok - for a function made in phase 3 (no row in
+   names/*.csv, not in the reference) `make test CONFIG=phase3 T="test ..."` instead, its test marked `modular-only`.
+3. **Branch review**, written into the test's own file (the driver, a test-side part file of its `link=`, or the
+   script of an integration test), one block per function, format in section 3. Read F's text **at tag phase3**
+   (build/ref3/src, the version you start from) and give every `if`, every `case` / `default` label, every loop
+   (`for`, `while`, `do`) and every `?:` one line that names the case(s) of the test that take it - and, for an `if`
+   and a loop exit, the case that does not. A short-circuit `&&` / `||` gets one operand per case on its `if` line.
+   A branch no case takes is listed `unreached:` with the reason (inputs outside the function's domain, the caller
+   never passes them - say which caller; an error exit that ends the program; a defect path pinned elsewhere).
+4. **Mutation evidence.** `make mutate-branches F=F T="test" CONFIG=reference` (or `CONFIG=modular` for a phase 3
+   function: the phase 3 build's objects are not linked by the runner; the modular build is the same code until your
+   change): every conditional jump of F's machine code inverted in turn, the test run against each mutant. Record
+   the result line in the block (`mutate-branches: K of N killed`). Every surviving site (`+0x2a jne ...`) is named in
+   the block with its reason: an equivalent mutant (the two arms do the same, a bound that cannot be reached), or an
+   unreached branch - or the test gets a case (step 5). The runner records the run in
+   build/test/mutate-branches.json, keyed by the test's files without the review blocks (writing the block afterwards
+   keeps the record valid; any other edit of the test's files during or after the run stales it - do not edit them
+   while a run goes on); `make phase4-check` compares.
+5. **Missing cases first.** A branch without a case and without a valid `unreached:` reason gets a case: extend the
+   test, take its golden from the reference (`make goldens T=test`) - or from the phase 3 build (`make goldens
+   CONFIG=phase3 T=test`, modular-only tests only) - and check that only lines were **added** to the expected file
+   (`git diff tests/expected`): a changed existing line is a finding, not a golden. Rerun step 2 and step 4.
+6. **Commit the test first**: driver / part file with the review block, manifest line, expected files - its own
+   commit, before any change of F. `make phase4-check` verifies this order from git (section 6).
+
+Cases in a seeded loop are summarised in one CRC line (`mhitmon.crc=...`); such a line may be named for a branch when
+the mutation of that branch is killed (step 4) and a counter of the line shows that the branch was taken (`hit=270`).
+
+## 3. The branch review block
+
+    /* branch-review: NAME [CODE1|CODE2] (STEP)
+     *   source: <file> at phase3; case ids of tests/expected/<prog>/<test>.txt
+     *   if#1    <condition as written>: taken CASE ...; not taken CASE ...
+     *   case#1  <label>: CASE
+     *   loop#1  <loop>: exit at the bound CASE; early exit CASE
+     *   cond#1  <?:>: CASE / CASE
+     *   none:   straight-line code                      (a function without any branch)
+     *   unreached: <branch> - <reason>                  (also allowed at the end of an if / case line)
+     *   mutate-branches: K of N killed (CONFIG=...); survivors: +0x.. <insn> (<reason>)
+     *   cases added: <case ids> (STEP)                  (optional)
+     */
+
+A CASE is the first token of a line of the test's expected file; `prefix*` names every case with that prefix. The
+block's lines are counted by kind: at least as many `if#`, `case#`, `loop#` and `cond#` lines as the function has at
+tag phase3 (tools/refactor/phase4check.py counts them in its text, comments and literals masked).
+
+## 4. The change classes and their proof
+
+A change is behaviour-preserving if, on every input the tests give it, F produces the same **outputs** (return value,
+out parameters), leaves the same **state** (every object the test hashes: its own write set and "nothing else
+changed"), and makes the same **calls in the same order with the same arguments** to the services the tests log
+(rng, sound, drawing, files, the clock, messages, the other game functions a test fakes). That is what an `ok` of the
+same expected file means; a test that does not log a service F calls does not certify a change of the order of
+those calls - log it first (step 5).
+
+| class (inventory: tools/refactor/phase4work.py) | what the change is | proof |
+|---|---|---|
+| expression forms, temporaries (`standin-tie`, `standin-copy`, `standin-other`) | the copy chains, reused locals, block-local temporaries, `volatile`, `goto` written for register choices, rewritten as one would write them | the function's tests (section 2) |
+| views (`standin-view`, `name-view`) | `(*(T *)((char *)&X + k))` and macros naming an original symbol inside another object become member / element access of X's declared type | the tests of every function using the view; the view macro is deleted with its last user |
+| dead reads (`standin-dead`) | deleted | the tests (the read has no effect by construction; a `volatile` read of a device register is NOT a dead read: section 5) |
+| casts (`standin-cast`, `ptr-int`) | retyping casts, K&R / byte-argument prototypes, pointers carried in `int` become typed pointers or handles; a record field that holds a pointer in a file format stays an integer of its size (the format, docs/REFACTOR.md 3.5) | the tests; `make warn` must not get worse |
+| multi-type symbols (`multitype`) | every declaration of the symbol in the files removed except one in its area header (include/c<n><area>.h or the area's own header), with one type; the definition uses it | gate b4 for users whose code does not change (most do not: same type, same code); the tests for those that do; data: the object's bytes stay equal (gate b4 data compare) |
+| record types (`standin-struct`, per-function view structs) | one `struct` in include/records.h / world.h (file formats) or the area header, members named once; every user switched in the same lane | as multi-type: b4 for unchanged code, the tests for the rest |
+| moves (docs/refactor/reclass.csv) | a function body moved to the file of its layer (a new file: `@modular` marker, an order.txt line; `make layers` 0) | gate b4: a moved function that stays equivalent needs no list entry; one that changes (first-of-file effect, other declarations) is listed with its tests |
+| pass-throughs -> services (link/modular/callmap.txt) | the pass-through E replaced by a real service (a res reader per file kind, the save-slot directory service, input events, the drawing primitives that clip) | the tests of every caller of E plus the integration runs that reach it; the callmap line goes with E |
+| state structs and scalars | globals become members (`g->x`, CODE.1's struct, view_state); include/c<n>state.h and link/modular/statemap.txt | every user of the group on the list with its tests (as step 3.10); save / level round trips |
+| rule / UI splits | as step 3.11: the rule function returns a result, the UI moves to game/ui | the integration test that reaches it, then unit tests of the rule function (phase 3 chain: golden from the integration golden, commit says which) |
+| renames to pf_* | names/*.csv and tools/names.py apply new; a function made in phase 3 gets a names row only if it never had one | gate b4 (a rename alone changes no code) |
+| alignment, BSS fitting, farproc.h, xib.asm, db / org lines (`standin-align`) | deleted once the data layout no longer has to be the original's | the whole suite (make gates: PERTURB=1 and IMPL=c included); data objects may move (gate b compares by symbol) |
+
+Not allowed in phase 4: a change of behaviour (phase 6), a new feature, a reformat of code you do not change, a
+change of a test's expected file except added lines for new cases (step 5).
+
+## 5. Device code: timing and order
+
+Class 4 functions (docs/refactor/testability.csv: `device`, `handler`, `callback`) and everything that touches ports,
+video memory, the DPMI host, interrupt vectors or the interrupt flag: a test reads the result back from the emulated
+device and shows the effect, not always the order of the accesses. For these:
+
+- a `volatile`, a read before a write, a pair of port accesses, a `cli` / `sti` bracket or an access to an object of
+  docs/refactor/isr_shared.csv is **kept** as it is unless the review says why the order cannot matter; the block gets
+  a line `device:` listing each such access and what keeps it (unchanged / why it may change);
+- the hardware-fired tests (`make test-slow`) run once more in the lane's last commit;
+- these functions are listed in phase4-lanes.md (lane 4.D) and reviewed by hand by the integrator before merge.
+
+## 6. Original defects
+
+They are not fixed (docs/refactor/original-bugs.md; phase 6). A rewrite keeps the behaviour, defect included. Where
+the behaviour depends on memory layout or on uninitialised memory - which natural C cannot keep (an unassigned result
+is the caller's register in the original, an index past an object reads the neighbour that the link happened to put
+there) - the defect is **pinned**: the rewrite keeps the same construct where that is natural C (the variable stays
+unassigned on that path, the index stays unchecked), the test does not probe it (the review lists it `unreached:` with
+the defect id), and original-bugs.md gets an entry (new ids from B220 on; one entry per defect, column `test` names
+the test). Where the defect is observable on the tests' inputs and depends on layout (B098, B149, B161-B163,
+link/modular/adjacent.txt), the layout it reads is kept explicit: the object pair stays in adjacent.txt, or the read
+becomes an explicit read of the object it reaches (a member, `list[count - 1]`), with the same value, and the entry
+says so.
+
+## 7. The phase 4 lists and gate b4 (what replaces gate b)
+
+Every function or data object that differs from the phase 3 build after your change gets **one line** in your lane's
+list `link/modular/phase4/<lane>.txt` (create it with a two-line header comment; a lane edits only its own file):
+
+    [CODE1:|CODE2:]NAME  4.<lane>  TEST[,TEST...]   # what changed
+
+NAME as in allow.txt (new or original name), STEP the lane id (4.0, 4.T1, 4.S12, ...), the tests of section 2. The
+line goes into the commit that changes NAME; never into the test commit. Gate b4 (`make`, `make check-b4`) compares
+build/modular with the phase 3 build: every function, data object, uninitialised object and constant not on a phase 4
+list must be equivalent (gate b with the phase 3 build as A); a listed symbol may differ or be missing. Gate b against
+the reference (phase3-rules section 4) keeps running with the union of allow.txt and the phase 4 lists. So the byte
+gate keeps guarding everything no lane has touched, and its equivalent count (`make phase4-status`) goes down as
+phase 4 proceeds. A function made in phase 4 (new) is not listed. An entry that is still equivalent is reported by
+lediff ("on the allow-list but equivalent"): remove it.
+
+`make phase4-check` (= `coverage.py --since phase3`, tools/refactor/phase4check.py) checks, for every entry: the tests
+exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
+review block is complete (counts, case ids, mutation record and survivors); the block was committed before the entry
+and the function's text at that commit is its text at tag phase3. `--strict` also fails a missing mutation record.
+
+## 8. Gates
+
+Per commit that changes code: `make gates-quick J=6` (the build with gate b and b4 + the tests the change reaches),
+`make phase4-check`, `make warn`. Per lane (its last commit): `make gates J=6` - the list of phase3-rules section 4
+plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
+
+    make warn          every C file of the modular build compiled once more for diagnostics: the original compilers at
+                       -wx (-zs, under DOSBox-X) and Open Watcom 2 / gcc -m32 through tools/port/probe.py; per file,
+                       program and compiler the errors and warnings must not exceed docs/refactor/warn-baseline.csv
+                       (the counts of tag phase3; a new file must be clean).  Lanes do not write the baseline: WRITE=1
+                       lowers it on the integration branch after a merge (a ratchet; counts are only ever lowered)
+    make host-test     not worse: every unit of tests/host.txt ok natively (gcc -m32); a test that newly passes may be
+                       added to tests/host.txt (one line)
+    make phase4-status the remaining work per class and layer, the lists, b4 counts, host tests, syntax passes
+
+The slow interrupt tests (irqauto, irqhw) can fail under load: rerun `make test-slow` alone before believing a red.
+
+## 9. Merge hygiene (many lanes at once)
+
+- One lane per file set (phase4-lanes.md); a file of another lane is touched only for a declaration line of the
+  lane's own symbol (T lanes) - say so in the report.
+- Lists: only your own `link/modular/phase4/<lane>.txt`; tests/manifest.txt, tests/host.txt, names/*.csv,
+  link/modular/*/order.txt, original-bugs.md: single added lines, at the end of their section (original-bugs.md: ask
+  the integrator for an id range, default B220 + 10 x lane number).
+- No reformatting, no reordering of anything you do not change; fragment markers stay (tools/fragments.py check).
+- Headers: a T lane adds its declarations as one block per area, under a comment line naming the lane.
+- docs/refactor/warn-baseline.csv, docs/refactor/phase4-work.csv, docs/refactor/standins.csv are regenerated by the
+  integrator after a merge, not by lanes.
+- Each lane's report: commits, functions changed per program with their tests, b4 counts, phase4-check, warn, gates.
+
+## 10. Times (this machine, J=6)
+
+`make mutate-branches` costs one test run per conditional jump: 2.6 s per jump for a small unit test (chgen1: 23 jumps
+in 60 s), 21 - 38 s per jump for a heavy seeded test (spl2: 61 jumps of three functions in 25 minutes) - start it in
+the background for the next function while reviewing this one; `make phase4-check` 2 s; `make warn` about 10 s;
+`make phase4-status` 2 s (`PROBE=1` 6 s); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).

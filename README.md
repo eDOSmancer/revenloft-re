@@ -136,6 +136,16 @@ reference` first) or `CONFIG=exact` (`make exact` first); `T="name ..."` selects
                      (default HEAD) reach: their own files, the sources they link, the functions of their `covers:`
                      lines, the headers these include
 
+Phase 4 (docs/refactor/phase4-rules.md; lanes docs/refactor/phase4-lanes.md):
+
+    make phase3ref   the second reference: tag phase3's modular build (build/ref3/src); `make` then also runs gate b4
+                     (everything not on a phase 4 list link/modular/phase4/*.txt equivalent to it)
+    make test CONFIG=phase3 T=...   tests against the phase 3 build (functions made in phase 3); make goldens CONFIG=phase3
+    make mutate-branches F=FUNC T=...   every conditional jump of FUNC inverted in turn: the branch review evidence
+    make phase4-check  every phase 4 list entry: tests passed before, branch review complete and committed first
+    make warn        warnings of every C file (original compilers -wx, OW2, gcc) not above docs/refactor/warn-baseline.csv
+    make phase4-work / phase4-status   the work list docs/refactor/phase4-work.csv and what remains
+
 Speed: `J=N` (default 6) runs up to N DOSBox-X processes at once (`make test`, `make`, `make goldens`, `make gates`;
 `testrun.py -j N`, `tools/build.py -j N`). The unit tests of a program are split into groups, each built and run in
 its own DOSBox-X with its own work directory (`build/test/<PROG>/jobs/<k>/`; the tests' directories are moved there

@@ -709,6 +709,7 @@ CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_load,open-flags,1,lx1,,4.T0
 CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_load,ptr-int,4,lx1,,4.S18
 CODE1,src/thirdparty/ail/lx.c,thirdparty,mem_alloc,multitype,1,mem1,,4.T1
 CODE2,include/c2ail.h,include,(file scope),dos-construct,2,,,4.H
+CODE2,include/c2combat.h,include,g_missile_dice,multitype,1,,,4.T3c
 CODE2,include/c2eng.h,include,g_view_scratch_c6f4,multitype,1,,,4.T2b
 CODE2,include/c2eng.h,include,g_view_side_image,multitype,1,,,4.T2b
 CODE2,include/c2eng.h,include,sys_set_idle_hook,multitype,1,mres,,4.T2b
@@ -1361,23 +1362,21 @@ CODE2,src/game/combat/combat_data.c,game,g_str_dmg_adj,multitype,1,,,4.T3c
 CODE2,src/game/combat/combat_data.c,game,g_str_hit_adj,multitype,1,,,4.T3c
 CODE2,src/game/combat/combat_data.c,game,monster_view,packing,1,,,4.T0
 CODE2,src/game/combat/missile.c,game,"(file scope, before missile_launch)",standin-cast,1,spl2,,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_play_sound)",libc-decl,1,spl2,,4.S9
+CODE2,src/game/combat/missile.c,game,"(file scope, before missile_play_sound)",libc-decl,1,spl2,ok,4.S9
 CODE2,src/game/combat/missile.c,game,"(file scope, before missile_remove)",libc-decl,1,spl2,,4.S9
 CODE2,src/game/combat/missile.c,game,combat_damage_monster,multitype,1,comb2,,4.T3c
-CODE2,src/game/combat/missile.c,game,g_missile_dice,multitype,1,,,4.T3c
-CODE2,src/game/combat/missile.c,game,g_missile_dice,name-view,1,,,4.S9
 CODE2,src/game/combat/missile.c,game,g_missiles,multitype,1,,,4.T3a
 CODE2,src/game/combat/missile.c,game,g_monster_types,multitype,1,,,4.T3a
 CODE2,src/game/combat/missile.c,game,g_party_x,multitype,1,,,4.T3a
 CODE2,src/game/combat/missile.c,game,g_party_y,multitype,1,,,4.T3a
 CODE2,src/game/combat/missile.c,game,g_portrait_dirty,multitype,1,,,4.T3b
 CODE2,src/game/combat/missile.c,game,missile_caster_view,packing,1,,,4.T0
-CODE2,src/game/combat/missile.c,game,missile_hit_monsters,multitype,1,spl2,,4.T3c
-CODE2,src/game/combat/missile.c,game,missile_hit_party,multitype,1,spl2,,4.T3c
+CODE2,src/game/combat/missile.c,game,missile_hit_monsters,multitype,1,spl2,ok,4.T3c
+CODE2,src/game/combat/missile.c,game,missile_hit_party,multitype,1,spl2,ok,4.T3c
 CODE2,src/game/combat/missile.c,game,missile_launch,multitype,1,spl2,,4.T3c
 CODE2,src/game/combat/missile.c,game,missile_launch,ptr-int,1,spl2,,4.S9
 CODE2,src/game/combat/missile.c,game,missile_party_view,packing,1,,,4.T0
-CODE2,src/game/combat/missile.c,game,missile_play_sound,multitype,1,spl2,,4.T3c
+CODE2,src/game/combat/missile.c,game,missile_play_sound,multitype,1,spl2,ok,4.T3c
 CODE2,src/game/combat/missile.c,game,missile_step,multitype,1,spanel,,4.T3c
 CODE2,src/game/combat/missile.c,game,missile_view,packing,1,,,4.T0
 CODE2,src/game/combat/missile.c,game,party_find_npc,multitype,1,dlg1,,4.T3c
@@ -1541,8 +1540,8 @@ CODE2,src/game/monster/monster.c,game,g_party_row,name-view,1,,,4.S10
 CODE2,src/game/monster/monster.c,game,g_party_x,multitype,2,,,4.T3a
 CODE2,src/game/monster/monster.c,game,g_party_y,multitype,2,,,4.T3a
 CODE2,src/game/monster/monster.c,game,g_snd_base_monster,multitype,1,,,4.T3a
-CODE2,src/game/monster/monster.c,game,missile_hit_monsters,multitype,1,spl2,,4.T3c
-CODE2,src/game/monster/monster.c,game,missile_hit_party,multitype,1,spl2,,4.T3c
+CODE2,src/game/monster/monster.c,game,missile_hit_monsters,multitype,1,spl2,ok,4.T3c
+CODE2,src/game/monster/monster.c,game,missile_hit_party,multitype,1,spl2,ok,4.T3c
 CODE2,src/game/monster/monster.c,game,missile_step,multitype,1,spanel,,4.T3c
 CODE2,src/game/monster/monster.c,game,mon_move,multitype,2,mon1,,4.T3c
 CODE2,src/game/monster/monster.c,game,mon_move,standin-view,1,mon1,,4.S10
@@ -1936,7 +1935,6 @@ CODE2,src/game/spells/cast.c,game,g_member0_inv_hand0,name-view,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_member0_inv_hand1,name-view,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_member0_item_effects,name-view,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_member0_timer21,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_missile_dice,name-view,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_monster0_cell,name-view,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_monster0_col_frac,name-view,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_monster0_type,name-view,1,,,4.S3
@@ -2003,7 +2001,6 @@ CODE2,src/game/spells/cast_data.c,game,(file scope),libc-decl,1,,,4.S3
 CODE2,src/game/spells/cast_data.c,game,(file scope),standin-align,1,,,4.A1
 CODE2,src/game/spells/cast_data.c,game,fan_monster_view,packing,1,,,4.T0
 CODE2,src/game/spells/cast_data.c,game,g_missile_dice,multitype,1,,,4.T3c
-CODE2,src/game/spells/cast_data.c,game,g_missile_dice,name-view,1,,,4.S3
 CODE2,src/game/spells/cast_data.c,game,g_monster_types,name-view,4,,,4.S3
 CODE2,src/game/spells/cast_data.c,game,g_spell_fx_anims,multitype,1,,,4.T3b
 CODE2,src/game/spells/cast_data.c,game,g_spell_item_ids,multitype,1,,,4.T3b
@@ -2445,10 +2442,10 @@ CODE2,src/game/ui/spellpanel.c,game,g_status_tint_3,multitype,1,,,4.T2b
 CODE2,src/game/ui/spellpanel.c,game,g_text_buf,multitype,1,,,4.T2b
 CODE2,src/game/ui/spellpanel.c,game,gfx_draw_res_remap,multitype,1,gfx,,4.T2a
 CODE2,src/game/ui/spellpanel.c,game,hud_msg_post,multitype,1,misc2c time1,,4.T3b
-CODE2,src/game/ui/spellpanel.c,game,missile_hit_monsters,multitype,1,spl2,,4.T3c
-CODE2,src/game/ui/spellpanel.c,game,missile_hit_party,multitype,1,spl2,,4.T3c
+CODE2,src/game/ui/spellpanel.c,game,missile_hit_monsters,multitype,1,spl2,ok,4.T3c
+CODE2,src/game/ui/spellpanel.c,game,missile_hit_party,multitype,1,spl2,ok,4.T3c
 CODE2,src/game/ui/spellpanel.c,game,missile_launch,multitype,1,spl2,,4.T3c
-CODE2,src/game/ui/spellpanel.c,game,missile_play_sound,multitype,1,spl2,,4.T3c
+CODE2,src/game/ui/spellpanel.c,game,missile_play_sound,multitype,1,spl2,ok,4.T3c
 CODE2,src/game/ui/spellpanel.c,game,missile_step,multitype,1,spanel,,4.T3c
 CODE2,src/game/ui/spellpanel.c,game,missile_view,packing,1,,,4.T0
 CODE2,src/game/ui/spellpanel.c,game,move_step_vector,multitype,2,view2,,4.T3c

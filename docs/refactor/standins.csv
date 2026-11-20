@@ -153,10 +153,6 @@ src/game/chargen/chargen.c,chargen_step_review,1767,view,"STANDIN: g_chargen_ste
 src/game/chargen/chargen.c,chargen_draw_title_sign,1857,copy chain,STANDIN: copy of the parameter
 src/game/chargen/chargen.c,chargen_main_loop,1959,alignment,STANDIN: the loop is written with gotos (the original's jump layout)
 src/game/chargen/chargen.c,res_init_read_entry,2046,other,STANDIN: the entry is read over the file parameter itself
-src/game/chargen/equipment.c,"(file scope, before chargen_class_combo)",13,view,"STANDIN: view, g_chargen_party + 0x15"
-src/game/chargen/equipment.c,"(file scope, before chargen_class_combo)",14,view,"STANDIN: view, g_chargen_party + 0x16"
-src/game/chargen/equipment.c,"(file scope, before chargen_class_combo)",15,view,"STANDIN: view, g_chargen_party + 0x17"
-src/game/chargen/equipment.c,"(file scope, before chargen_assign_start_equipment)",66,dead read,STANDIN: `race = 0` initialiser at the declaration and the order of the locals only reproduce the original register allocation
 src/game/clock/clock.c,"(file scope, before clock_advance_time)",68,view,"STANDIN: view, g_party + 0xc1"
 src/game/clock/clock.c,"(file scope, before clock_advance_time)",69,view,"STANDIN: view, g_party + 0x1c"
 src/game/clock/clock.c,"(file scope, before clock_advance_time)",70,view,"STANDIN: view, g_party + 0x1e"
@@ -186,14 +182,7 @@ src/game/combat/combat.c,party_attack,899,copy chain,"STANDIN: copy out and back
 src/game/combat/combat.c,party_attack,917,copy chain,"STANDIN: copy out and back, +savings on str_dmg_adj"
 src/game/combat/combat.c,party_attack,939,copy chain,STANDIN: sound base through a named local (rough-sort entry moved)
 src/game/combat/combat.c,party_attack,946,copy chain,STANDIN: copy through a named temp (+1 in-block node)
-src/game/combat/missile.c,"(file scope, before missile_launch)",52,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
-src/game/combat/missile.c,missile_hit_monsters,190,copy chain,"STANDIN: copy out and back, +savings on the roll web damage so the missile->type reload wins the 802 tie (EAX/EDX as in the original)"
-src/game/combat/missile.c,"(file scope, before missile_hit_party)",218,view,"STANDIN: view, g_party + 0x134"
-src/game/combat/missile.c,"(file scope, before missile_hit_party)",219,view,"STANDIN: view, g_party + 0x10"
-src/game/combat/missile.c,"(file scope, before missile_play_sound)",291,view,"STANDIN: view, g_party_x + 0x2"
-src/game/combat/missile.c,missile_play_sound,299,dead read,STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints
-src/game/combat/missile.c,missile_play_sound,301,register tie,"STANDIN: one reused difference local delta for both abs() arguments: one conflict node fewer (21 -> 20), decides the savings-6 / dx operand ties"
-src/game/combat/missile.c,missile_play_sound,303,other,STANDIN: second use of the reused difference local delta (see above)
+src/game/combat/missile.c,"(file scope, before missile_launch)",50,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
 src/game/items/use.c,item_thief_may_wield,118,copy chain,STANDIN: the callee results are kept in a local before the tests (original code generation)
 src/game/items/use.c,member_can_use_item,176,other,"STANDIN: jump into the final ""ok = 0"" block of the scroll rules (original control flow)"
 src/game/items/use.c,"(file scope, before member_hand_can_attack)",200,view,STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing
@@ -412,62 +401,62 @@ src/game/spells/cast.c,"(file scope, before spell_item_expire)",43,view,"STANDIN
 src/game/spells/cast.c,"(file scope, before spell_item_expire)",44,view,"STANDIN: view, g_party + 0x5e"
 src/game/spells/cast.c,"(file scope, before spell_effect_expire)",61,other,"STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its "
 src/game/spells/cast.c,"(file scope, before party_expire_effects)",132,view,"STANDIN: view, g_party + 0x1c2"
-src/game/spells/cast.c,"(file scope, before spell_monster_at_point)",246,alignment,"STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list"
-src/game/spells/cast.c,"(file scope, before g_draw_list0_kind)",269,alignment,"STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list"
-src/game/spells/cast.c,spell_conjure_hand_item,344,register tie,"STANDIN: box_y0 / box_y1 name the two redraw x values (tail allocation order); hand1_ok declared after ident1 and ahead of hand / hand0_ok (ids: the hand1 / hand1_ok rough-sort tie at 11 goes to hand1_ok, hand0 stays first in the first-pass"
-src/game/spells/cast.c,spell_conjure_hand_item,356,copy chain,"STANDIN: copy out and back: +4 savings for hand0_ok (ties hand, sorted ahead), no code"
-src/game/spells/cast.c,spell_conjure_hand_item,358,copy chain,"STANDIN: copy out and back: hand1_ok rough savings 9 -> 11 (ties hand1 in the last RoughSortTemps; real 18 -> 22 ties hand0 / hand1, no code change)"
-src/game/spells/cast.c,spell_conjure_hand_item,361,register tie,STANDIN: the test split around the block (the two hand0_ok = 0 blocks merge after allocation)
-src/game/spells/cast.c,spell_conjure_hand_item,363,register tie,STANDIN: block locals for the class test
-src/game/spells/cast.c,spell_conjure_hand_item,364,register tie,STANDIN: offset named so the pointer load starts after item
-src/game/spells/cast.c,spell_conjure_hand_item,365,copy chain,"STANDIN: copy out and back: pointer load savings 8 -> 12, allocated before the sum (EAX)"
-src/game/spells/cast.c,spell_conjure_hand_item,366,other,STANDIN: ITEMS[hand0].cls through p / o
-src/game/spells/cast.c,"(file scope, before spell_play_fx)",425,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
-src/game/spells/cast.c,"(file scope, before spell_apply_cure)",478,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
-src/game/spells/cast.c,"(file scope, before spell_cast_on_member)",589,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
-src/game/spells/cast.c,"(file scope, before spell_party_buff)",692,view,"STANDIN: view, g_party + 0x18a"
-src/game/spells/cast.c,"(file scope, before spell_strength_boost)",758,view,"STANDIN: view, g_party + 0x133"
-src/game/spells/cast.c,"(file scope, before spell_dispel_magic)",902,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
-src/game/spells/cast.c,"(file scope, before spell_death_spell)",962,view,"STANDIN: view, g_party_y + 0x2"
-src/game/spells/cast.c,spell_death_spell,970,dead read,STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints
-src/game/spells/cast.c,spell_ray_fan,1018,register tie,"STANDIN: ray step as two scalars dx = d[1], dy = d[0]; the declaration order fixes the stack slot order"
-src/game/spells/cast.c,spell_ray_fan,1022,register tie,STANDIN: exit test as angle break (block order: do-loop zero in EDI)
-src/game/spells/cast.c,spell_ray_fan,1023,register tie,STANDIN: block-scoped (late ids: slot order)
-src/game/spells/cast.c,spell_ray_fan,1024,copy chain,STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register
+src/game/spells/cast.c,"(file scope, before spell_monster_at_point)",242,alignment,"STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list"
+src/game/spells/cast.c,"(file scope, before g_draw_list0_kind)",265,alignment,"STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list"
+src/game/spells/cast.c,spell_conjure_hand_item,340,register tie,"STANDIN: box_y0 / box_y1 name the two redraw x values (tail allocation order); hand1_ok declared after ident1 and ahead of hand / hand0_ok (ids: the hand1 / hand1_ok rough-sort tie at 11 goes to hand1_ok, hand0 stays first in the first-pass"
+src/game/spells/cast.c,spell_conjure_hand_item,352,copy chain,"STANDIN: copy out and back: +4 savings for hand0_ok (ties hand, sorted ahead), no code"
+src/game/spells/cast.c,spell_conjure_hand_item,354,copy chain,"STANDIN: copy out and back: hand1_ok rough savings 9 -> 11 (ties hand1 in the last RoughSortTemps; real 18 -> 22 ties hand0 / hand1, no code change)"
+src/game/spells/cast.c,spell_conjure_hand_item,357,register tie,STANDIN: the test split around the block (the two hand0_ok = 0 blocks merge after allocation)
+src/game/spells/cast.c,spell_conjure_hand_item,359,register tie,STANDIN: block locals for the class test
+src/game/spells/cast.c,spell_conjure_hand_item,360,register tie,STANDIN: offset named so the pointer load starts after item
+src/game/spells/cast.c,spell_conjure_hand_item,361,copy chain,"STANDIN: copy out and back: pointer load savings 8 -> 12, allocated before the sum (EAX)"
+src/game/spells/cast.c,spell_conjure_hand_item,362,other,STANDIN: ITEMS[hand0].cls through p / o
+src/game/spells/cast.c,"(file scope, before spell_play_fx)",421,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/game/spells/cast.c,"(file scope, before spell_apply_cure)",474,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/game/spells/cast.c,"(file scope, before spell_cast_on_member)",585,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/game/spells/cast.c,"(file scope, before spell_party_buff)",688,view,"STANDIN: view, g_party + 0x18a"
+src/game/spells/cast.c,"(file scope, before spell_strength_boost)",754,view,"STANDIN: view, g_party + 0x133"
+src/game/spells/cast.c,"(file scope, before spell_dispel_magic)",898,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/game/spells/cast.c,"(file scope, before spell_death_spell)",958,view,"STANDIN: view, g_party_y + 0x2"
+src/game/spells/cast.c,spell_death_spell,966,dead read,STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints
+src/game/spells/cast.c,spell_ray_fan,1014,register tie,"STANDIN: ray step as two scalars dx = d[1], dy = d[0]; the declaration order fixes the stack slot order"
+src/game/spells/cast.c,spell_ray_fan,1018,register tie,STANDIN: exit test as angle break (block order: do-loop zero in EDI)
+src/game/spells/cast.c,spell_ray_fan,1019,register tie,STANDIN: block-scoped (late ids: slot order)
+src/game/spells/cast.c,spell_ray_fan,1020,copy chain,STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register
+src/game/spells/cast.c,spell_ray_fan,1037,copy chain,STANDIN: copy out and back (frame slot order)
+src/game/spells/cast.c,spell_ray_fan,1039,copy chain,STANDIN: copy out and back (frame slot order)
+src/game/spells/cast.c,spell_ray_fan,1040,copy chain,STANDIN: copy out and back (frame slot order)
 src/game/spells/cast.c,spell_ray_fan,1041,copy chain,STANDIN: copy out and back (frame slot order)
-src/game/spells/cast.c,spell_ray_fan,1043,copy chain,STANDIN: copy out and back (frame slot order)
-src/game/spells/cast.c,spell_ray_fan,1044,copy chain,STANDIN: copy out and back (frame slot order)
-src/game/spells/cast.c,spell_ray_fan,1045,copy chain,STANDIN: copy out and back (frame slot order)
-src/game/spells/cast.c,spell_ray_fan,1085,register tie,STANDIN: closes the break-form angle-loop
-src/game/spells/cast.c,"(file scope, before spell_flame_strike)",1119,view,"STANDIN: view, g_monsters + 0xc"
-src/game/spells/cast.c,"(file scope, before spell_flame_strike)",1120,view,"STANDIN: view, g_monsters + 0xe"
-src/game/spells/cast.c,"(file scope, before spell_flame_strike)",1121,view,"STANDIN: view, g_monsters + 0x4"
-src/game/spells/cast.c,"(file scope, before spell_cast)",1246,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
-src/game/spells/cast.c,"(file scope, before spell_cast)",1260,view,"STANDIN: the portrait flags g_portrait_dirty[] addressed through the neighbouring array g_click_boxes, so that this function takes no address of g_portrait_dirty: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory n"
-src/game/spells/cast.c,spell_cast,1276,register tie,"STANDIN: level named in the argument (adds a conflict node in case 1: decides the ties between the ten-hour constant, the 0x45 monster record size and MEMBER_SIZE temporaries)"
-src/game/spells/cast.c,spell_cast,1307,copy chain,"STANDIN: the product copied to a local for the sum (sum in a fresh register, lea edx,[eax+edi])"
-src/game/spells/cast.c,spell_cast,1309,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1318,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1326,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1331,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1366,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1367,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1368,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1369,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1377,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1434,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
-src/game/spells/cast.c,spell_cast,1446,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
-src/game/spells/cast.c,spell_cast,1458,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
-src/game/spells/cast.c,spell_cast,1470,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
-src/game/spells/cast.c,spell_cast,1482,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
-src/game/spells/cast.c,spell_cast,1487,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1535,copy chain,STANDIN: sound number built in a local
-src/game/spells/cast.c,spell_cast,1536,register tie,STANDIN: (with the line above) lifts the sum temp's savings; flips the case-0x18 type*0x45 / base tie
-src/game/spells/cast.c,spell_cast,1549,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1566,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1567,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1568,view,STANDIN: PF view
-src/game/spells/cast.c,spell_cast,1569,view,STANDIN: PF view
+src/game/spells/cast.c,spell_ray_fan,1081,register tie,STANDIN: closes the break-form angle-loop
+src/game/spells/cast.c,"(file scope, before spell_flame_strike)",1115,view,"STANDIN: view, g_monsters + 0xc"
+src/game/spells/cast.c,"(file scope, before spell_flame_strike)",1116,view,"STANDIN: view, g_monsters + 0xe"
+src/game/spells/cast.c,"(file scope, before spell_flame_strike)",1117,view,"STANDIN: view, g_monsters + 0x4"
+src/game/spells/cast.c,"(file scope, before spell_cast)",1242,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/game/spells/cast.c,"(file scope, before spell_cast)",1256,view,"STANDIN: the portrait flags g_portrait_dirty[] addressed through the neighbouring array g_click_boxes, so that this function takes no address of g_portrait_dirty: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory n"
+src/game/spells/cast.c,spell_cast,1272,register tie,"STANDIN: level named in the argument (adds a conflict node in case 1: decides the ties between the ten-hour constant, the 0x45 monster record size and MEMBER_SIZE temporaries)"
+src/game/spells/cast.c,spell_cast,1303,copy chain,"STANDIN: the product copied to a local for the sum (sum in a fresh register, lea edx,[eax+edi])"
+src/game/spells/cast.c,spell_cast,1305,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1314,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1322,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1327,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1362,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1363,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1364,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1365,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1373,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1430,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/game/spells/cast.c,spell_cast,1442,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/game/spells/cast.c,spell_cast,1454,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/game/spells/cast.c,spell_cast,1466,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/game/spells/cast.c,spell_cast,1478,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/game/spells/cast.c,spell_cast,1483,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1531,copy chain,STANDIN: sound number built in a local
+src/game/spells/cast.c,spell_cast,1532,register tie,STANDIN: (with the line above) lifts the sum temp's savings; flips the case-0x18 type*0x45 / base tie
+src/game/spells/cast.c,spell_cast,1545,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1562,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1563,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1564,view,STANDIN: PF view
+src/game/spells/cast.c,spell_cast,1565,view,STANDIN: PF view
 src/game/spells/cast_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/story/cine_end.c,"(file scope, before level_remove_story_door)",30,view,"STANDIN: view, g_fixtures + 0xe"
 src/game/story/cine_end.c,"(file scope, before level_remove_story_door)",32,view,"STANDIN: view, g_fixtures + 0x2"
