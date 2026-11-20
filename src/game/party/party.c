@@ -31,16 +31,16 @@
 #undef g_quest_flags
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_ticks(void);
+extern int clock_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
+#define clock_ticks ((unsigned (*)(void))clock_ticks)
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-#undef pf_ticks
+#undef clock_ticks
 int rng_next(void);
 int rng_next(void);
 #include "chars.h"

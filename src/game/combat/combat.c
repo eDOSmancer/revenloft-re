@@ -402,7 +402,7 @@ extern void combat_damage_monster(struct monster_damage_view *monster, unsigned 
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 /* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */
 struct monster_att_view { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
-extern unsigned pf_ticks(void);
+extern unsigned clock_ticks(void);
 
 extern void missile_launch(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
 extern char *g_monster_types;
@@ -444,7 +444,7 @@ void combat_monster_attack(struct monster_att_view *monster, unsigned char *mons
     if (abs(dy) > 0x15000) return;
     k = g_party_facing / 45 + monster->dir; /* STANDIN: index built in k */
     target = g_monster_target_by_dir[k & 7];
-    rng_seed(pf_ticks());
+    rng_seed(clock_ticks());
     switch (target) {
     case 5: case 7: target = (unsigned)rng_next() * 2 >> 15; break;
     case 4: case 6: target = ((unsigned)rng_next() * 2 >> 15) + 1; break;
@@ -710,7 +710,7 @@ struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned sho
 #define MAP_CELLS ((struct map_cell *)g->level_map)
 extern int g_party_x, g_party_y;
 
-extern unsigned pf_ticks(void);
+extern unsigned clock_ticks(void);
 extern unsigned short rng_seed_from_ticks(unsigned short);
 
 /* Moves monster `monster` that has just died to a random free cell of the level (it respawns there with a fresh
@@ -723,7 +723,7 @@ int mon_respawn_random_cell(int monster)
 {
     int k, cell, row, col, tries;
 
-    rng_seed_from_ticks(pf_ticks());
+    rng_seed_from_ticks(clock_ticks());
     for (tries = 0; tries < RESPAWN_TRIES; tries++) {
         col = ((unsigned)(rng_next() * (g_level_header.width - 2)) >> 15) + 1;
         row = ((unsigned)(rng_next() * (g_level_header.height - 2)) >> 15) + 1;

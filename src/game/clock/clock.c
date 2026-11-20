@@ -29,13 +29,13 @@
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_ticks(void);
+extern int clock_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
+#define clock_ticks ((unsigned (*)(void))clock_ticks)
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-#undef pf_ticks
+#undef clock_ticks
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
@@ -50,7 +50,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
 #define M000718e0_iO ((struct CHR *)&g->party)
-#define pf_ticks ((int (*)(void))pf_ticks)
+#define clock_ticks ((int (*)(void))clock_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 void party_poison_disease_tick(int tick);
@@ -58,7 +58,7 @@ void party_poison_disease_tick(int tick);
 
 #undef g_text_buf
 #undef M000718e0_iO
-#undef pf_ticks
+#undef clock_ticks
 
 /* Sets the game clock and the hour mark to t. */
 void clock_set(int ticks) { g_game_clock = ticks; g_clock_hour_mark = ticks; }

@@ -43,14 +43,14 @@ extern struct title_menu_item g_title_menu_items[4];
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void); extern void *res_get(int, int);
 extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
-extern unsigned pf_ticks(void); extern int eng_key_peek(void); extern unsigned char *res_get(int, int);
+extern unsigned clock_ticks(void); extern int eng_key_peek(void); extern unsigned char *res_get(int, int);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 #define g_cfg ((unsigned char *)g_cfg)                          /* STANDIN: byte view of the config pointer */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
 void *memset(void *, int, unsigned);
 extern int cine_play(int);
-extern unsigned pf_ticks(void);
+extern unsigned clock_ticks(void);
 extern unsigned char g_palette[];
 extern int g_res_base_hud;
 /* @fragment CODE2:m28d90:3 */

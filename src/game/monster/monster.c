@@ -352,7 +352,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         monster->count = (unsigned)(rng_next() * 25) >> 15;
         return;
     }
-    rng_seed_from_ticks((unsigned short)pf_boot_ticks());
+    rng_seed_from_ticks((unsigned short)clock_boot_ticks());
     if (mon_cannot_see_party(monster->type)) {
         dcol = g_level_header.width;
         dcol *= rng_next();
@@ -424,7 +424,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
             }
         } else if (monster->flags & MONSTER_WAITING) monster->move_pending = 0;
     }
-    rng_seed_from_ticks((unsigned short)pf_boot_ticks());
+    rng_seed_from_ticks((unsigned short)clock_boot_ticks());
 }
 
 #undef mon_think_type8_stalker

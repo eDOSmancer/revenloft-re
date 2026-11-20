@@ -1725,7 +1725,7 @@ extern int chargen_wait_choice(void);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern int g_stat_selected; extern char *g_msg_click_accept;
  extern char g_chargen_msg[];
-extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void gfx_fill_rect(int, int, int, int, int);
+extern unsigned clock_ticks(void); void rng_seed(unsigned); extern void gfx_fill_rect(int, int, int, int, int);
 extern void res_sprite_free(void *);
 extern void cursor_flip_page(int);
 
@@ -1736,7 +1736,7 @@ extern void cursor_flip_page(int);
 void chargen_step_review(void)
 {
     int result; void *saved; int choice;
-    rng_seed(pf_ticks());
+    rng_seed(clock_ticks());
     chargen_roll_character();
     g_stat_selected = -1;
     gfx_set_draw_page(DRAW_PAGE_INT);

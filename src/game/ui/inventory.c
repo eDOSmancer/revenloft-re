@@ -398,7 +398,7 @@ void inventory_draw_title_bar(char *text)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
- extern unsigned pf_ticks(void);
+ extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
     int max_damage; int min_damage; unsigned short weight; char unused_text[4]; unsigned char *dice; /* STANDIN: max_damage declared before min_damage - the declaration order flips the item-pointer load / sum tie under -oa */
@@ -460,7 +460,7 @@ void inventory_describe_item(int item, int identified)
     }
     rng_seed(item);
     inventory_draw_title_bar(g_text_buf);
-    rng_seed(pf_ticks());
+    rng_seed(clock_ticks());
 }
 
 #undef g_container_types

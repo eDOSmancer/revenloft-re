@@ -196,12 +196,12 @@ void hud_expire_spell_panels(void)
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
 #define M000718e0_iO ((struct CHR *)&g->party)
-#define pf_ticks ((int (*)(void))pf_ticks)
+#define clock_ticks ((int (*)(void))clock_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 #undef g_text_buf
 #undef M000718e0_iO
-#undef pf_ticks
+#undef clock_ticks
 extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
 #include "world.h"
 #include "world.h"

@@ -47,7 +47,7 @@ struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
-extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void gfx_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
@@ -56,7 +56,7 @@ void front_manual_word_check(void)
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
     if (g_cfg->asked == 1) return;
     g_cfg->asked = 1;
-    rng_seed_from_ticks(pf_boot_ticks());
+    rng_seed_from_ticks(clock_boot_ticks());
     cursor_hide();
     gfx_clear_both_pages();
     cursor_show();

@@ -570,7 +570,7 @@ extern unsigned short level_door_open_state(int);
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rng_next(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
-extern int pf_ticks(void);
+extern int clock_ticks(void);
 extern unsigned char g_automap_legend_tiles[];
 extern int g_res_base_hud;
 extern char g_automap_text_buf[];
@@ -582,7 +582,7 @@ void automap_draw_screen_frame(void)
         gfx_draw_res(0, 0, y, g_res_base_hud + 0x3e, 0);
         gfx_draw_res(0, 0xc8, y, g_res_base_hud + 0x3e, 0);
     }
-    g_automap_floor_seed = pf_ticks();
+    g_automap_floor_seed = clock_ticks();
     rng_seed_from_ticks(g_automap_floor_seed);
     for (y = 0xf0; y < 0x140; y += 8)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
@@ -593,7 +593,7 @@ void automap_draw_screen_frame(void)
         text_draw_at(x, 0xff, g_automap_text_buf, 1);
         x += 10;
     }
-    g_automap_border_seed = pf_ticks();
+    g_automap_border_seed = clock_ticks();
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0x138; y += 8) {
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
