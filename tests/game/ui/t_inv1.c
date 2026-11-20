@@ -37,7 +37,8 @@ extern unsigned long fk_crc; extern unsigned char fk_alloc[];
 
 #define NITEMS 200
 #define ITSZ 0x41
-static unsigned char itemtab[NITEMS * ITSZ];
+static unsigned char itemtab[0x150 * ITSZ];   /* NITEMS synthetic items, the rest zero: the real container contents name item ids up
+   to 0x14f (container weights read their records; past a 200-item table they read whatever lies behind it - step 3.10) */
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static t_span ex[16]; static int nex, bad;
 #define EX(ptr, len) do { ex[nex].p = (ptr); ex[nex].n = (len); nex++; } while (0)

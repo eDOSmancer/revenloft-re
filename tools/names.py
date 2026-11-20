@@ -444,9 +444,10 @@ def verify(rev, allow_file=None):
             if allow_file and what.startswith('include/'): info.append(what + ' (new header, phase 3)'); continue   # no original to compare with (3.1, 3.9a)
             bad.append(what + ' (not in %s)' % base[:12]); continue
         t = cur(); n += 1
-        if allow_file and not what.startswith('include/') and re.search(r'#include "c[12]state\.h"', t):
-            # step 3.10: the module reaches globals through a state object (g->member instead of the global, declarations
-            # removed): its tokens differ by design; gate b with link/modular/statemap.txt is the check of its code
+        if allow_file and not what.startswith('include/') and any(os.path.exists(os.path.join(ROOT, f)) and re.search(r'#include "c[12]state\.h"|; state member g_', read(os.path.join(ROOT, f))) for f in paths[2:]):
+            # step 3.10: the module reaches globals through a state object (a file of it includes c2state.h, or names a
+            # member as `g_name equ g_game+...  ; state member`): g->member instead of the global, declarations removed - its
+            # tokens differ by design; gate b with link/modular/statemap.txt is the check of its code
             info.append(what + ' (state struct, gate b)'); continue
         if what.startswith('include/') and ps: t = tr[ps[0]](what, t)
         if base != rev and ps: o = tr[ps[0]](what if what.startswith('include/') else 'src/x.' + lang, o)
