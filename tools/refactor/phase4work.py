@@ -171,8 +171,7 @@ def multitype_rows(srcs):
         for nm in sorted(inv):
             if nm not in d: continue
             tys = inv[nm]; one = next(iter(tys)) if len(tys) == 1 else None
-            filetype = one is not None and d[nm]['kind'] in ('func', 'asm', 'data', 'bss', 'label') and (
-                any(t in decls.TYPEDEFS for t in re.findall(r'\w+', one)) or
+            filetype = one is not None and d[nm]['kind'] in ('func', 'asm', 'data', 'bss', 'label') and (   # decls.py multitype's rule
                 any(t not in decls.HEADER_TAGS for t in re.findall(r'\b(?:struct|union|enum)\s+(\w+)', one)))
             if not (len(tys) > 1 or nm in sk or filetype): continue
             for ty, items in sorted(tys.items()):

@@ -270,8 +270,9 @@ def cmd_multitype():
             if nm not in d: continue
             tys = inv[nm]
             one = next(iter(tys)) if len(tys) == 1 else None
+            # a type of the C library (FILE, size_t, ...) or of farproc.h is a header's type: a multi-type symbol is
+            # one with several types or a record type of a file's own (lane 4.T4; `gen` still leaves the typedefs out)
             filetype = one is not None and d[nm]['kind'] in ('func', 'asm', 'data', 'bss', 'label') and (
-                any(t in TYPEDEFS for t in re.findall(r'\w+', one)) or
                 any(t not in HEADER_TAGS for t in re.findall(r'\b(?:struct|union|enum)\s+(\w+)', one)))
             if len(tys) > 1 or nm in sk or filetype:
                 for ty, where in sorted(tys.items()):
