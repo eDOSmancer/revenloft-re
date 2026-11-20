@@ -1,4 +1,4 @@
-# comb2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ffa36f2d17a5
+# comb2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver f3024ff0ea06
 region m1c704.data known                     1
 attackroll.r10.f0.t0 r=1 d(1,20,0,0)=10 ac(2)=0
 attackroll.r10.f0.t1 r=0 d(1,20,0,0)=10 ac(2)=0
@@ -95,5 +95,19 @@ pattack.s319 who=2 hand=1 wpn=131 tgt=3 r=1 ready=2328 last=9 enc(2)=0 d(1,20,0,
 pattack.s348 who=1 hand=0 wpn=57 tgt=2 r=0 ready=11 last=13 enc(1)=2 d(1,20,0,0)=19 msg[HeroB swings at LIIBLIJMCMPIKHAHHJAJLONFCNC and misses.] sfxq(109,255,1,1) cool(1,0,0,27)
 pattack.s377 who=2 hand=0 wpn=-1 tgt=5 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(2,0,0,18)
 pattack.e5f0 crc=122a8e16 hit=472 miss_msg=352 picked=873 weapon7e_86=1030 staff4a=329 sfx109=1328 silent=0
+nosky.s0 type=11 dir=2 facing=45 status=8000,4000,0000,0000 sfxq(109,255,0,1)
+nosky.s1 type=8 dir=1 facing=0 status=0000,0000,1000,0000 npc(VLADISLAV)=-1 d(1,20,0,0)=2 ac(0)=10 d(7,6,2,0)=2 clock=3005 sfxq(203,255,0,1)
+nosky.s2 type=4 dir=0 facing=225 status=0000,4000,4000,4000 npc(VLADISLAV)=-1 d(1,20,0,0)=8 ac(0)=1 expire(0,6) msg[OJOGGNAIBMGDCLKANKFHOGJIPHG swings and misses.] sfxq(109,255,0,1)
+nosky.s3 type=20 dir=0 facing=0 status=4000,d040,0400,0000 npc(VLADISLAV)=-1 d(1,20,0,0)=1 msg[AGNJLOBCPGDKIICAKHJOGDAKKKK swings and misses.] sfxq(109,255,0,1)
+nosky.s4 type=11 dir=0 facing=135 status=0000,0000,0000,0000 npc(VLADISLAV)=-1 d(1,20,0,0)=14 ac(0)=0 d(2,5,4,0)=7 clock=3020 sfxq(203,255,0,1)
+nosky.s5 type=11 dir=1 facing=315 status=0000,d040,0000,0000 sfxq(109,255,0,1)
+nosky.d550 crc=e68ff176 nobody=133 rear=146 hit_sfx=342
+dmon2.s0 type=9 hp=-7 rec=3836108a host(9)=0 drop(6e,88,0,512,256,1,0) drop(78,87,0,512,256,1,0) drop(82,e9,0,512,256,1,0) drop(8c,74,0,512,256,1,0) sfxq(104,255,0,1) seed(145) seed(145) slot(0,0)=-1 msg[ gains a level.] d(1,10,0,0)=3 slot(0,0)=-1 msg[ gains a level.] d(1,10,0,0)=2 slot(0,1)=-1 msg[ gains a level.] d(1,4,0,0)=5 slot(0,2)=-1 msg[ gains a level.] d(1,8,0,0)=2 slot(0,2)=-1 msg[ gains a level.] d(1,6,0,0)=3 slot(0,3)=-1 msg[ gains a level.] d(1,4,0,0)=6 slot(0,3)=-1 msg[ gains a level.] d(1,8,0,0)=3
+dmon2.s1 type=9 hp=-8 rec=bb38bdae host(9)=1 drop(6e,88,0,512,256,1,0) drop(78,87,0,512,256,1,0) drop(82,e9,0,512,256,1,0) drop(8c,74,0,512,256,1,0) sfxq(104,255,0,1) seed(145)
+dmon2.s2 type=30 hp=4 rec=25a10d42 host(30)=0 sfxq(102,255,0,1) seed(145) d(7,6,0,0)=4
+dmon2.s3 type=8 hp=-1 rec=eb2d8040 host(8)=1 qs(51) drop(80,74,0,512,256,1,0) trig(1f) trig(20) trig(21) mfade(2500) mwait mplayfade(1,1,2500) sfxq(100,255,0,1) seed(145)
+dmon2.s4 type=5 hp=3 rec=2d38f393 host(5)=1 sfxq(104,255,0,1) seed(145) seed(145) d(4,6,0,0)=3
+dmon2.s5 type=8 hp=6 rec=8d6a5a16 host(8)=1 qs(51) drop(80,74,0,512,256,1,0) trig(1f) trig(20) trig(21) mfade(2500) mwait mplayfade(1,1,2500) sfxq(100,255,0,1) seed(145) seed(145) d(2,6,0,0)=6
+dmon2.e1c4 crc=388c31b9 respawned=106 type8_dead=114
 property failures                            0
 PASSED
