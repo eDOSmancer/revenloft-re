@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Build CODE.1 and CODE.2 from the sources with the original Watcom tools and compare their SHA-1 with expected.sha1.
 
-usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular] [--impl c[:OBJ,...]] [--perturb N]
+usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular] [--impl c[:OBJ,...]] [--perturb N] [-j N]
+
+  -j N     (`make J=N`) up to N compiles at once (each still in its own fresh DOSBox-X, in the same work directory,
+           with the same command line as one after the other; default 1).  The objects are those of a serial build.
+  CACHE=0  (environment) do not use the object cache build/cache/product (tools/cache.py): by default a compile or
+           assembly whose source text, options, headers (all of include/, as the stamps) and tool files are those of
+           an earlier compile in any configuration (modular, PERTURB, IMPL=c, exact) takes that compile's object.
 
 Two configurations over the same sources (README.md "Two build configurations"; tools/fragments.py):
   exact    (default) every original module put together from its fragments, linked in the original order
@@ -38,7 +44,8 @@ Configuration: build.cfg, each entry overridable by an environment variable of t
 import sys, os, re, csv, hashlib, shutil, struct, configparser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import dos, omflib, names, fragments
+import dos, omflib, names, fragments, cache
+JOBS = 1                          # -j N: compiles at once (precompile)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import objdiff
 
@@ -171,12 +178,23 @@ def compile_c(cfg, prog, name, flags, work, text, inc_key):
     for f in (obj, obj + '.stamp'):
         if os.path.exists(f): os.remove(f)
     open(os.path.join(work, N + '.C'), 'wb').write(text)
+    key = hashlib.sha1(('cc\0%s\0%s\0' % (h.hexdigest(), cache.fingerprint(watcom))).encode()).hexdigest()   # the stamp + the tool's files
+    if cache.enabled() and cache.fetch('product', key, work, [N + '.OBJ', N + '.LOG']):
+        open(obj + '.stamp', 'w').write(h.hexdigest()); return obj
     dos.run(watcom, work, ['wcc386 %s -i=D:\\INC %s.C > %s.LOG' % (flags, N, N)], name=N, timeout=120)
     if not os.path.exists(obj):
         log = os.path.join(work, N + '.LOG')
         raise SystemExit('%s: compile failed\n%s' % (name, open(log, errors='replace').read() if os.path.exists(log) else '(no output)'))
     open(obj + '.stamp', 'w').write(h.hexdigest())
+    if cache.enabled(): cache.store('product', key, work, [N + '.OBJ', N + '.LOG'])
     return obj
+
+def precompile(cfg, prog, todo, work, inc_key):
+    """-j N: compile_c for every (name, flags, text) of todo, N at a time (the build's loop then finds them stamped)"""
+    if JOBS <= 1 or len(todo) < 2: return
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(JOBS) as ex:
+        for f in [ex.submit(compile_c, cfg, prog, n, a, work, t, inc_key) for n, a, t in todo]: f.result()
 
 def assemble(cfg, prog, files, work):
     """wasm <options> NAME.ASM for every (name, options, text), all in one DOSBox-X run"""
@@ -187,13 +205,17 @@ def assemble(cfg, prog, files, work):
         if stamp_ok(obj, key): continue
         for f in (obj, obj + '.stamp'):
             if os.path.exists(f): os.remove(f)
-        open(os.path.join(work, N + '.ASM'), 'wb').write(text); todo.append((name, N, obj, key, opts))
+        open(os.path.join(work, N + '.ASM'), 'wb').write(text)
+        ck = hashlib.sha1(('asm\0%s\0%s\0%s\0' % (key, N, cache.fingerprint(watcom))).encode()).hexdigest()
+        if cache.enabled() and cache.fetch('product', ck, work, [N + '.OBJ', N + '.LOG']): open(obj + '.stamp', 'w').write(key); continue
+        todo.append((name, N, obj, key, opts))
     if todo:
         dos.run(watcom, work, ['wasm %s %s.ASM > %s.LOG' % (opts, N, N) for _, N, _, _, opts in todo], name='WASM', timeout=300)
     for name, N, obj, key, opts in todo:
         log = open(os.path.join(work, N + '.LOG'), errors='replace').read() if os.path.exists(os.path.join(work, N + '.LOG')) else '(no output)'
         if not os.path.exists(obj) or ' 0 errors' not in log: raise SystemExit('%s.asm: assembly failed\n%s' % (name, log[-2000:]))
         open(obj + '.stamp', 'w').write(key)
+        if cache.enabled(): cache.store('product', hashlib.sha1(('asm\0%s\0%s\0%s\0' % (key, N, cache.fingerprint(watcom))).encode()).hexdigest(), work, [N + '.OBJ', N + '.LOG'])
 
 def libpath(cfg, prog, lib):
     if lib in cfg: return cfg[lib]
@@ -236,6 +258,7 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
                   if k != 'cref' or (impl is not None and (not impl or o in impl))]       # cref: only in the IMPL=c configuration
         text = lambda kind, obj, what: tr(what, fragments.modular_text(d, what)).encode('latin-1')
     files = []; objects = []; crefs = {}
+    precompile(cfg, prog, [(n, a, text(k, n, w)) for k, n, w, a in pieces if k == 'cref'], cc, inc.digest())
     for kind, name, what, arg in pieces:                       # the C references first: their names decide the assembler texts
         if kind == 'cref': crefs[name] = omf_names(compile_c(cfg, prog, name, arg, cc, text(kind, name, what), inc.digest()))
     asm = []; impl_lines = []
@@ -247,6 +270,7 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
             impl_lines += ['%s %s %s' % (c, o, ' '.join(v)) for c, v in sorted(ren.items())] + (['- %s exported %s' % (o, ' '.join(exp))] if exp else [])
         asm.append((o, a, t))
     assemble(cfg, prog, asm, cc)
+    precompile(cfg, prog, [(n, a, text(k, n, w)) for k, n, w, a in pieces if k == 'c'], cc, inc.digest())
     if impl is not None:
         open(os.path.join(lk, 'IMPL.TXT'), 'w').write('# IMPL=c (tools/build.py --impl): C reference object, assembler object, the routines it replaces there '
                                                       '(renamed NAME_asm in the assembler object); "-" lines: local data labels made public\n' + '\n'.join(impl_lines) + '\n')
@@ -307,6 +331,7 @@ def allow_entries():
 
 if __name__ == '__main__':
     args = sys.argv[1:]; conf = 'exact'; impl = ''; perturb = None
+    if '-j' in args: i = args.index('-j'); JOBS = int(args[i + 1] or 1); del args[i:i + 2]
     if '--perturb' in args: i = args.index('--perturb'); perturb = args[i + 1] or None; del args[i:i + 2]
     if '--config' in args: i = args.index('--config'); conf = args[i + 1]; del args[i:i + 2]
     if '--impl' in args: i = args.index('--impl'); impl = args[i + 1]; del args[i:i + 2]

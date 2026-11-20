@@ -15,7 +15,8 @@ expected test value comes from the reference, and every function that is not on 
 - `make` (modular build + gate b, both programs) and `make test CONFIG=reference` once, so that
   `build/test/results-reference.json` exists. All of it must be green before you change anything; if it is not,
   stop and report.
-- Only one DOSBox-X job at a time per worktree (builds and test runs share `build/`).
+- Only one test run (`make test`, `make gates`, ...) or build at a time per worktree (they share `build/`); inside
+  it `J=N` runs up to N DOSBox-X processes at once, each in its own directory.
 
 ## 1. Before the change: a test that names the function and is green on the reference
 
@@ -84,6 +85,18 @@ the function. A data object that changes or moves goes on the list the same way;
 the functions that use it.
 
 ## 4. The gates (all must pass before a commit that changes code)
+
+`make gates [J=N]` runs all of them in this order, with the game data set (GAMEDIR / GAMEISO), stops at the first
+failure and prints one table (gate, result, counts, seconds; logs in build/gates/): `make`, `make PERTURB=1`,
+`make IMPL=c`, `make IMPL=c PERTURB=1` (each a build with gate b), `make names-check`, `make layers`, `make test`,
+`make test CONFIG=reference`, `make coverage-gate`, `make test PERTURB=1`, `make test IMPL=c`, `make cref`,
+`make test IMPL=c PERTURB=1`, `make test-slow` (`tools/refactor/gates.py --list`; `--from GATE` resumes).
+About 12 minutes with J=6 (one after the other, J=1: about 90). `make gates-quick [SINCE=commit]` is the
+per-commit subset while working: `make` (build + gate b) and the tests the files changed since SINCE (default HEAD)
+reach (their own files, the sources they link, the functions of their `covers:` lines, the headers these include;
+a change under tools/, names/, link/ or of the framework: all tests); the last commit of a step runs `make gates`.
+The verdicts of `J=N` are those of J=1 (the runner gives every DOSBox-X its own directory; tests marked `serial`
+in the manifest run alone); `CACHE=0` bypasses the tool cache build/cache.
 
     make                           modular build + gate b against the reference, both programs: PASS; every
                                    difference is on the allow-list, nothing missing; data compared by symbol, not by
@@ -167,14 +180,19 @@ match; it reports the mismatch and does not fail).
 - Never `pgrep -f` / `pkill -f`; stop only processes you started, by PID.
 - No open-ended waits: any single wait at most 8 minutes, then look at the output.
 - No deletes with globs, no `rm -rf`, no `find -delete`, no deletes after a `cd`; `make clean` removes `build/`.
-- One DOSBox-X job at a time per worktree; do not touch other worktrees or the main checkout.
+- One test run (`make test` / `make gates`) or build at a time per worktree; do not touch other worktrees or the
+  main checkout.
 - If the permission system refuses an action, do not work around it: report it.
 
 ## 7. Times (with game data, this machine)
 
-`make reference` from scratch about 3 minutes; `make` from scratch about 2 minutes, a few seconds when nothing
-changed apart from gate b (about 10 s per program); `make test` about 450 s per configuration (unit tests about
-20 s per program, the integration runs the rest; `T=...` for one test).
+`make reference` from scratch about 75 s; `make` from scratch about 35 s with J=6 (160 s with J=1), the PERTURB / IMPL=c
+builds then about 5 s each (their objects come from the cache), a few seconds when nothing changed apart from gate
+b; `make test` about 120 s per configuration with J=6 (about 100 s with J=8, 900 s with J=1: unit tests about 400 s,
+integration runs the rest; the longest chain is chars1 then cine1, about 85 s); `make goldens` about 170 s;
+`make gates` about 12 minutes (90 with J=1); `T=...` for one test.  The slow tests (irqauto, irqhw) depend on the
+load of the whole machine (irqauto loses keys with every core busy): they run alone, but jobs of other worktrees
+can still disturb them - rerun `make test-slow` once before you look for a cause.
 
 ## 8. C references of assembler routines (step 3.9 and the steps that reuse it)
 

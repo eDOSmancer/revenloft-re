@@ -25,6 +25,18 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
 Every run records its verdicts in build/test/results-<config>.json (coverage.py --gate reads the reference's).
   TEST ...    only these tests (names of the manifest)
   -v          print the differing lines
+  -j N        (`make test J=N`) N jobs at once (default: JOBS below; -j 1 = one after the other, in manifest order, as
+              before): the unit tests of a program are split into groups, each built and run in its own DOSBox-X with
+              its own work directory build/test/<PROG>/jobs/<k>/ (the tests' directories are moved there for the run
+              and back afterwards), the integration tests run side by side (each has its own directories already; a
+              test that takes files of another's run directory - setup=build/test/... - starts after it); a test
+              marked `serial` (and every `slow` one) runs alone, when nothing else runs.  Verdicts, results json and
+              expected files are those of the serial run; only the order of the progress lines differs.  Python work
+              is done under one lock (dos.hold), so only the DOSBox-X runs overlap.
+  CACHE=0     (environment) do not use the tool cache build/cache/ (tools/cache.py): by default a compile, assembly or
+              link of a build session whose inputs (sources, every header it may include, options, the tool's files)
+              are those of an earlier run is not run again, its outputs are copied from the cache; a session with
+              nothing left to run is not started
   --mutate    a mutant that hangs is killed after 3 x its test's normal run time + 5 s (the normal times are measured in a first
               run of the unmutated tests; the runner polls once a second) and counts as "killed (hang)", instead of waiting for the
               session limit (20 s + the tests' timeout= values)
@@ -60,7 +72,8 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
               data            reads the game's files: GAMEDIR (build.cfg [tests] or environment) is mounted read-only
                               as G: and the test gets `G:\\` as its last argument; skipped when GAMEDIR is empty; the
                               expected file is kept under tests/expected-local/ (ignored by git)
-              slow            run by `make test-slow` only;  verdict  compare only the PASSED / FAILED line (output
+              slow            run by `make test-slow` only (and alone: as `serial`);  serial  (with a reason in a comment) run alone, when no
+                              other job runs (a test whose result depends on the load of the machine);  verdict  compare only the PASSED / FAILED line (output
                               that depends on real time; t_measure() makes that unnecessary: its output says only "within lo..hi",
               the measured value goes to MEASURE.LOG, which the runner prints and never compares);  timeout=S  seconds this test may take (default 30)
 Every test executable is linked with the program's own linker and C library (CODE.1: 9.5b with the patch libraries
@@ -70,10 +83,10 @@ Professional loader (build.cfg LOADER) and run under it.  All tests of a program
 DOSBox-X session and run in a second one; a test that hangs is reported and the rest run in a new session.
 Every test also links tests/t.c and the generated STUBS.C, which holds the stub table (names for failure messages)
 and the data regions of the linked modules for t_region() (from docs/refactor/globals.csv)."""
-import sys, os, re, csv, shutil, struct, time, hashlib, json
+import sys, os, re, csv, shutil, struct, time, hashlib, json, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build, dos, omflib, objdiff, twins, reference
+import build, dos, omflib, objdiff, twins, reference, cache
 
 TESTS = os.path.join(ROOT, 'tests')
 PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
@@ -82,6 +95,8 @@ CONFIG = os.environ.get('CONFIG', 'modular') or 'modular'     # the build config
 IMPL = None                                                   # --impl=c: the modular configuration with the C references
 CONFIGS = ('modular', 'reference', 'exact')
 PERTURB = None                                                # --perturb=N: the layout-independence gate (perturb_files below)
+JOBS = 6                                                      # -j N: DOSBox-X runs at once (run_jobs below)
+HOST = threading.Lock()                                       # held by a job except while its DOSBox-X runs (dos.hold)
 
 def perturb_files(d, variant):
     """write PERTA.C and PERTB.C (tools/build.py perturb_sources) into d; returns ['PERTA', 'PERTB']"""
@@ -313,6 +328,7 @@ class Test:
         self.link = [x for x in str(self.opt.get('link', '')).split(',') if x]
         self.newlink = [x for x in str(self.opt.get('newlink', '')).split(',') if x]
         self.slow = 'slow' in self.opt; self.data = 'data' in self.opt; self.verdict = 'verdict' in self.opt
+        self.serial = self.slow or 'serial' in self.opt
         self.modonly = 'modular-only' in self.opt
         self.timeout = int(self.opt.get('timeout', 30))
         self.program = self.source == 'program'
@@ -751,24 +767,34 @@ def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None):
     for the first).  The times (seconds from the start, 1 s resolution) at which the done files were seen are left in Session.times."""
     pre = []
     if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> MOUNT%s.LOG' % (l, os.path.abspath(p), o, l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
-    tag = 'R%05d' % (os.getpid() % 100000); bat = os.path.join(root, tag + '.BAT'); mark = os.path.join(root, tag + '.END')
+    tag = 'R%05d%s' % (os.getpid() % 100000, _wid()); bat = os.path.join(root, tag + '.BAT'); mark = os.path.join(root, tag + '.END')
+    drives = {'C': cfg[build.PROGRAMS[prog]['cc']], 'D': root}; drives.update({l.upper(): p for l, p, o in mounts})
+    cmds, pending = cache.filter_batch(cmds, drives, {'C': drives['C'], **({'E': drives['E']} if 'E' in drives else {})}, 'test', ('D', root))
+    if not watch and not cache.busy(cmds):               # every tool run came from the cache: no DOSBox-X needed
+        s = Session(0.0, True); s.times = []; s.hung = False; return s
     with open(bat, 'w') as f: f.write('\r\n'.join(['@echo off'] + cmds + ['echo end> D:\\%s.END' % tag]) + '\r\n')
     if os.path.exists(mark): os.remove(mark)
-    t0 = time.time(); st = {'k': 0, 'last': t0, 'hung': False}; times = []
+    st = {'k': 0, 'last': time.time(), 't0': time.time(), 'hung': False, 'up': False}; times = []
     def stop():
+        if not st['up']: st['up'] = True; st['t0'] = st['last'] = dos.started() or st['t0']   # from the DOSBox-X start (-j: after its wait for a place)
         while watch and st['k'] < len(watch) and os.path.exists(watch[st['k']][0]):
-            m = time.time(); times.append(m - t0); st['last'] = m; st['k'] += 1      # seen by the poll (the done files' own mtimes are too coarse)
+            m = time.time(); times.append(m - st['t0']); st['last'] = m; st['k'] += 1      # seen by the poll (the done files' own mtimes are too coarse)
         if watch and st['k'] < len(watch) and time.time() - st['last'] > watch[st['k']][1] + (10 if st['k'] == 0 else 0): st['hung'] = True; return True
         return False
-    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call D:\\%s.BAT' % tag], name='T%d' % os.getpid(), timeout=timeout, stop=stop if watch else None)
+    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call D:\\%s.BAT' % tag], name='T%d%s' % (os.getpid(), _wid()), timeout=timeout, stop=stop if watch else None)
     finally:
         ended = os.path.exists(mark)
+        if ended and pending: cache.store_pending('test', pending)    # only what a session that reached its end wrote
         if watch: stop()
         for f in (bat, mark) + tuple(w[0] for w in watch or ()):
             if os.path.exists(f): os.remove(f)
-    s = Session(time.time() - t0, ended); s.times = times; s.hung = st['hung']
+    s = Session(time.time() - (dos.started() or st['t0']), ended); s.times = times; s.hung = st['hung']
     if not ended and not s.hung and s.dt < timeout - 1: print('  %s: the DOSBox-X session ended after %.1f s without reaching the end of its batch (did not start, or a program exited DOSBox-X)' % (prog, s.dt))
     return s
+
+def _wid():
+    """'' in the main thread, else the job thread's letter (run_jobs): file names of a session stay apart"""
+    return getattr(threading.current_thread(), 'wid', '').upper()     # DOS writes the names in capitals
 
 def result(root, t):
     p = os.path.join(root, t.name.upper(), 'RESULT.TXT')
@@ -787,15 +813,31 @@ def copy_headers(prog, dst):
     st = os.path.join(TESTS, 'state.h')                  # step 3.10: the state accessors, translated like the drivers
     if os.path.exists(st): nm.write(os.path.join(dst, 'STATE.H'), original_names('state.h', nm.read(st), prog))
 
-def run_unit(tests, prog, cfg, verbose, budgets=None, times=None):
+def run_unit(tests, prog, cfg, verbose, budgets=None, times=None, work=None):
     """build all tests of one program in one session, run them in another; returns {name: (text or None, problems)}
     times: a dict that receives the measured run time of each test (name -> seconds; from the done files the batch writes);
-    budgets: {name: seconds} a test may take (mutation runs): a longer one is a hang, the session is killed and the rest runs anew"""
-    root = os.path.join(ROOT, 'build', 'test', PDIR[prog]); os.makedirs(os.path.join(root, 'INC'), exist_ok=True)
+    budgets: {name: seconds} a test may take (mutation runs): a longer one is a hang, the session is killed and the rest runs anew
+    work: a job's own directory (run_jobs): the sessions run there (D:), the tests' directories build/test/<PROG>/<NAME>
+    are moved into it for the run and back at the end, so that every file is where a run without -j leaves it"""
+    home = os.path.join(ROOT, 'build', 'test', PDIR[prog]); root = work or home
+    os.makedirs(os.path.join(root, 'INC'), exist_ok=True)
     copy_headers(prog, os.path.join(root, 'INC'))
     shutil.copy(os.path.join(TESTS, 't.h'), os.path.join(root, 'INC', 'T.H'))
     for f in os.listdir(os.path.join(TESTS, 'include')) if os.path.isdir(os.path.join(TESTS, 'include')) else []:
         shutil.copy(os.path.join(TESTS, 'include', f), os.path.join(root, 'INC', f.upper()))
+    if work:
+        for t in tests:
+            a, b = os.path.join(home, t.name.upper()), os.path.join(root, t.name.upper())
+            if os.path.isdir(b): shutil.rmtree(b)            # left by a run that was interrupted
+            if os.path.isdir(a): os.rename(a, b)
+    try: return _run_unit(tests, prog, cfg, verbose, budgets, times, root, home)
+    finally:
+        if work:
+            for t in tests:
+                a, b = os.path.join(home, t.name.upper()), os.path.join(root, t.name.upper())
+                if os.path.isdir(b): os.rename(b, a)
+
+def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
     cmds = []
     for t in tests: cmds += prepare(t, prog, cfg, root, libs)
@@ -826,7 +868,7 @@ def run_unit(tests, prog, cfg, verbose, budgets=None, times=None):
             txt = result(root, t)
             ml = os.path.join(root, t.name.upper(), 'MEASURE.LOG')     # measured values (t_measure): shown, never compared
             if os.path.exists(ml):
-                print('    %s %s measured (%s):' % (prog, t.name, os.path.relpath(ml, ROOT)))
+                print('    %s %s measured (%s):' % (prog, t.name, os.path.relpath(os.path.join(home, t.name.upper(), 'MEASURE.LOG'), ROOT)))
                 for l in open(ml, errors='replace'): print('      ' + l.rstrip())
             if finished(txt): out[t.name] = (txt, [])
             elif ss.ended or (dt < limit - 1 and not ss.hung): out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
@@ -835,6 +877,100 @@ def run_unit(tests, prog, cfg, verbose, budgets=None, times=None):
                 rest = todo[k + 1:]; break
         todo = rest
     return out
+
+# ---------------------------------------------------------------- -j: jobs side by side
+HINTS = os.path.join(ROOT, 'build', 'test', 'times.json')     # run times of the last runs: the order of the jobs only
+
+def load_hints():
+    try: return json.load(open(HINTS))
+    except (OSError, ValueError): return {}
+
+def save_hints(h, tm):
+    for k, v in tm.items():
+        if isinstance(k, tuple): h['%s %s' % (k[1], k[0])] = round(v, 1)
+    try: os.makedirs(os.path.dirname(HINTS), exist_ok=True); json.dump(h, open(HINTS, 'w'), indent=0, sort_keys=True)
+    except OSError: pass
+
+class Job:
+    def __init__(self, kind, prog, tests, serial, est):
+        self.kind, self.prog, self.tests, self.serial, self.est = kind, prog, tests, serial, est
+        self.deps = []; self.after = []; self.state = 'wait'
+
+def run_jobs(plan, cfg, verbose, hints, tm):
+    """-j N: the jobs of plan [(prog, unit tests, integration tests)] with at most JOBS DOSBox-X processes at once
+    (dos.SLOTS).  A program's unit tests not marked serial are split into groups (about 30 s of run time each by the
+    hints, at most 4 x JOBS), each a job with its own directory build/test/<PROG>/jobs/<k>; every integration test is
+    a job; a serial test is a job that starts when nothing else runs, and nothing starts beside it.  A job that needs
+    another's run directory (setup=build/test/<PROG>/run/<NAME>/...) waits for it.  Python runs under HOST (dos.hold):
+    only the DOSBox-X runs overlap.  Returns {(name, prog): (text, problems)} as the serial run."""
+    import relink
+    dos.SLOTS = threading.Semaphore(JOBS)
+    est = lambda t, prog: hints.get('%s %s' % (prog, t.name), (30.0 * int(t.opt.get('runs', 1))) if t.program else min(t.timeout, 60) / 10.0)
+    jobs = []; byname = {}
+    for prog, unit, integ in plan:
+        par = [t for t in unit if not t.serial]
+        if par:
+            tot = sum(est(t, prog) + 1.0 for t in par); k = max(1, min(4 * JOBS, len(par), int(tot / 30.0 + 0.999)))
+            groups = [[] for _ in range(k)]; load = [0.0] * k
+            for t in sorted(par, key=lambda t: -est(t, prog)):           # longest first into the least loaded group
+                i = load.index(min(load)); groups[i].append(t); load[i] += est(t, prog) + 1.0
+            for g, w in zip(groups, load):
+                g.sort(key=par.index); jobs.append(Job('unit', prog, g, False, w))
+        for t in unit:
+            if t.serial: jobs.append(Job('unit', prog, [t], True, est(t, prog)))
+        for t in integ:
+            j = Job('prog', prog, [t], t.serial, est(t, prog)); jobs.append(j); byname[t.name.upper(), PDIR[prog]] = j
+    for j in jobs:
+        if j.kind != 'prog': continue
+        for e in relink.lst(j.tests[0], 'setup'):
+            m = re.match(r'build/test/(CODE[12])/run/([^/]+)/', e.split('>')[0])
+            if m and (m.group(2).upper(), m.group(1)) in byname and byname[m.group(2).upper(), m.group(1)] is not j:
+                d = byname[m.group(2).upper(), m.group(1)]; j.deps.append(d); d.after.append(j)
+    def rank(j, seen=()):                                # the longest chain of work that starts with j
+        if not hasattr(j, 'rank'): j.rank = j.est + max([rank(a) for a in j.after] or [0.0])
+        return j.rank
+    for k, j in enumerate(jobs): j.wid = chr(ord('a') + k % 26) + ('' if k < 26 else str(k // 26)); j.dir = os.path.join(ROOT, 'build', 'test', PDIR[j.prog], 'jobs', str(k))
+    res = {}; cond = threading.Condition(); st = {'running': 0, 'serial': False, 'err': None}
+    def ready(j): return j.state == 'wait' and all(d.state == 'done' for d in j.deps)
+    def pick():
+        if st['serial'] or st['err']: return None
+        r = [j for j in jobs if ready(j)]
+        par = [j for j in r if not j.serial]
+        if par: return max(par, key=rank)
+        ser = [j for j in r if j.serial]
+        return ser[0] if ser and st['running'] == 0 else None
+    def do(j):
+        if j.kind == 'unit':
+            os.makedirs(j.dir, exist_ok=True)
+            t_ = {}
+            for n, v in run_unit(j.tests, j.prog, cfg, verbose, times=t_, work=j.dir).items(): res[n, j.prog] = v
+            for n, v in t_.items(): tm[n, j.prog] = v
+        else:
+            t = j.tests[0]; t1 = time.time(); res[t.name, j.prog] = relink.run_test(t, j.prog, cfg); tm[t.name, j.prog] = time.time() - t1
+    def worker():
+        while True:
+            with cond:
+                while True:
+                    if st['err'] or all(j.state != 'wait' for j in jobs): return
+                    j = pick()
+                    if j: break
+                    cond.wait()
+                j.state = 'run'; st['running'] += 1; st['serial'] = j.serial
+            threading.current_thread().wid = j.wid
+            try:
+                with dos.hold(HOST): do(j)
+            except BaseException as e:
+                with cond: st['err'] = st['err'] or e
+            with cond:
+                j.state = 'done'; st['running'] -= 1
+                if j.serial: st['serial'] = False
+                cond.notify_all()
+    ts = [threading.Thread(target=worker, daemon=True) for _ in range(JOBS)]
+    for x in ts: x.start()
+    for x in ts: x.join()
+    dos.SLOTS = None
+    if st['err']: raise st['err']
+    return res
 
 # ---------------------------------------------------------------- goldens
 def expected_path(t, prog):
@@ -864,7 +1000,7 @@ def files_key(t):
     if t.opt.get('backend') == 'fake':                  # the fake platform backend, compiled from the working tree
         d = os.path.join(ROOT, 'src', 'platform', 'fake')
         for f in sorted(os.listdir(d)): h.update(f.encode() + b'\0' + open(os.path.join(d, f), 'rb').read())
-    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str)).encode())
+    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str) if kv[0] != 'serial').encode())   # (serial: when, not what)
     return h.hexdigest()
 
 def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s%s%s.json' % (config, '-c' if IMPL and config == 'modular' else '', '-perturb%s' % PERTURB if PERTURB else ''))
@@ -886,7 +1022,13 @@ def record(verdicts, tests):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     goldens = '--goldens' in flags; verbose = '-v' in flags
-    global CONFIG, IMPL, PERTURB
+    global CONFIG, IMPL, PERTURB, JOBS
+    for k, a in enumerate(sys.argv[1:]):
+        if a.startswith(('-j', '--jobs=')):
+            v = a.split('=', 1)[1] if a.startswith('--jobs=') else a[2:] or (sys.argv[k + 2] if k + 2 < len(sys.argv) else '')
+            if not v.isdigit() or int(v) < 1: raise SystemExit('-j N: N a number of jobs (1 or more)')
+            JOBS = int(v)
+            if a == '-j': args.remove(v)
     CONFIG = next((a.split('=', 1)[1] for a in flags if a.startswith('--config=')), CONFIG)
     PERTURB = next((a.split('=', 1)[1] for a in flags if a.startswith('--perturb=')), None) or None
     if PERTURB and goldens: raise SystemExit('--perturb: a check against the expected files, no goldens from it')
@@ -915,7 +1057,7 @@ def main():
     reference.require()                                  # data stub sizes and contents, goldens: the reference's
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(bdir(p), 'link', 'CODE.MAP')): raise SystemExit('%s missing: run %s first' % (os.path.relpath(bdir(p), ROOT), MAKE[CONFIG]))
-    t0 = time.time(); res = {}; skipped = []; modskip = []
+    t0 = time.time(); res = {}; skipped = []; modskip = []; plan = []
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
         mine = [t for t in tests if prog in t.progs]
@@ -924,11 +1066,20 @@ def main():
         for t in mine:
             if t.data and not cfg['GAMEDIR']: skipped.append((t, prog))
         mine = [t for t in mine if not (t.data and not cfg['GAMEDIR'])]
-        unit = [t for t in mine if not t.program]
-        if unit:
-            for n, v in run_unit(unit, prog, cfg, verbose).items(): res[n, prog] = v
-        for t in [t for t in mine if t.program]:
-            import relink; t.want_cover = '--cover' in flags; res[t.name, prog] = relink.run_test(t, prog, cfg)
+        for t in mine: t.want_cover = '--cover' in flags
+        plan.append((prog, [t for t in mine if not t.program], [t for t in mine if t.program]))
+    hints = load_hints(); tm = {}
+    if JOBS <= 1:                                        # one after the other, in manifest order
+        for prog, unit, integ in plan:
+            if unit:
+                t_ = {}
+                for n, v in run_unit(unit, prog, cfg, verbose, times=t_).items(): res[n, prog] = v
+                tm.update({(n, prog): v for n, v in t_.items()})
+            for t in integ:
+                import relink; t1 = time.time(); res[t.name, prog] = relink.run_test(t, prog, cfg); tm[t.name, prog] = time.time() - t1
+    else: res = run_jobs(plan, cfg, verbose, hints, tm)
+    save_hints(hints, tm)
+    if cache.enabled() and sum(cache.stats().values()): print('tool cache (build/cache, CACHE=0 to bypass): %(hit)d runs taken from it, %(miss)d run, %(skip)d not cacheable' % cache.stats())
     print()
     bad = 0; counts = {}; verdicts = {}
     for t in tests:

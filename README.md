@@ -129,6 +129,24 @@ reference` first) or `CONFIG=exact` (`make exact` first); `T="name ..."` selects
                      one trap each), recording which functions ran; then the coverage report
     make mutate      break it once: every function a unit test declares (`covers:`) is made RET in turn and the
                      test rerun - it must fail; plus a check that every expected file's comparison is not vacuous
+    make gates       every gate of docs/refactor/phase3-rules.md section 4 in order (builds with gate b, names-check,
+                     layers, the tests in all configurations, coverage gate, cref, test-slow), stopping at the first
+                     failure, one summary table; needs GAMEDIR / GAMEISO (tools/refactor/gates.py)
+    make gates-quick [SINCE=commit]  the product build + gate b + only the tests the files changed since SINCE
+                     (default HEAD) reach: their own files, the sources they link, the functions of their `covers:`
+                     lines, the headers these include
+
+Speed: `J=N` (default 6) runs up to N DOSBox-X processes at once (`make test`, `make`, `make goldens`, `make gates`;
+`testrun.py -j N`, `tools/build.py -j N`). The unit tests of a program are split into groups, each built and run in
+its own DOSBox-X with its own work directory (`build/test/<PROG>/jobs/<k>/`; the tests' directories are moved there
+and back), the integration tests run side by side and their repeated runs (`runs=2`) too, each in its own run
+directory; a test that reads another's run directory (`setup=build/test/...`) waits for it; a test marked `serial`
+(and every `slow` one) runs alone. Verdicts, results json and expected files are those of `J=1`, the run one after
+the other. A compile, assembly or link whose inputs (source, every header it may include, options, the tool's own
+files) are those of an earlier run is taken from the content-addressed cache `build/cache/` (`tools/cache.py`;
+`CACHE=0` bypasses it); a build session with nothing left to run is not started. The runs themselves are never
+cached. DOSBox-X runs without a window (SDL dummy drivers) and without its quit dialog (`quit warning = false`; the
+time limit is its own `-time-limit`), see `tools/dos.py`.
 
 - `tests/t.h`, `tests/t.c`: the framework (C89): one line per case, last line PASSED / FAILED, CRC-32, a seeded
   generator, state dumps, `V(code1, code2)` for twin tests, `covers:` lines.
@@ -156,7 +174,8 @@ reference` first) or `CONFIG=exact` (`make exact` first); `T="name ..."` selects
   value goes to `MEASURE.LOG`.
 - `tools/refactor/testexe.py` builds and runs one ad-hoc test while you write it.
 
-About 20 s for the unit tests of both programs; with the integration runs about 5 minutes (`cine1` alone 110 s).
+With `J=1`: about 15 minutes per configuration (unit tests about 400 s, integration runs the rest, `cine1` alone
+110 s); with `J=6` about 2 minutes (the longest chain is `chars1` - the characters - then `cine1`).
 <!-- end of tests section -->
 
 ## The loader

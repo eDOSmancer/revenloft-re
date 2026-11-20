@@ -17,8 +17,16 @@
 #                   build/modular-c; gate b allows the replaced routines there only (docs/refactor/phase3-rules.md,
 #                   "C references of assembler routines"); `make cref` lists which routines have a C reference that
 #                   passed its tests (docs/refactor/cref.csv)
+#   make gates     every gate of docs/refactor/phase3-rules.md section 4 in order, stopping at the first failure, one
+#                  summary table (tools/refactor/gates.py; needs GAMEDIR / GAMEISO);  make gates-quick [SINCE=commit]
+#                  the product build + gate b + the tests the files changed since SINCE (default HEAD) reach
+#   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
+#   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
 PYTHON ?= python3
+J ?= 6
+SINCE ?= HEAD
+export CACHE
 ALLOW ?= link/modular/allow.txt
 REFBUILD = build/ref/src/build
 IMPL ?=
@@ -27,15 +35,15 @@ MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --prog
 all: reference
-	$(PYTHON) tools/build.py all --config modular $(IMPLOPT)
+	$(PYTHON) tools/build.py all --config modular $(IMPLOPT) -j $(J)
 	$(GATE_B) CODE1
 	$(GATE_B) CODE2
 modular: all
 code1: reference
-	$(PYTHON) tools/build.py CODE.1 --config modular $(IMPLOPT)
+	$(PYTHON) tools/build.py CODE.1 --config modular $(IMPLOPT) -j $(J)
 	$(GATE_B) CODE1
 code2: reference
-	$(PYTHON) tools/build.py CODE.2 --config modular $(IMPLOPT)
+	$(PYTHON) tools/build.py CODE.2 --config modular $(IMPLOPT) -j $(J)
 	$(GATE_B) CODE2
 check-b:
 	$(GATE_B) CODE1
@@ -82,7 +90,8 @@ layers:
 #   make test PERTURB=1  the layout-independence gate: the same tests and expected files with perturbation objects
 #                        (initialised and uninitialised data, a constant, code) linked first and in the middle of every
 #                        test program and relinked game (PERTURB=2: other sizes); verdicts in results-<config>-perturbN.json
-#   make test-slow       the hardware-timed tests only
+#   make test-slow       the hardware-timed tests only (one at a time, whatever J says)
+#   make test J=N        N DOSBox-X runs at once (default 6; J=1 the serial run); same verdicts and results json
 #   make goldens         rewrite the expected files from the reference (CONFIG is ignored)
 #   make coverage        which functions the tests certify (tools/refactor/coverage.py)
 #   make coverage-gate   every function that differs from the reference or is on the allow-list is the declared
@@ -90,22 +99,24 @@ layers:
 CONFIG ?= modular
 T ?=
 test:
-	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
 test-slow:
-	$(PYTHON) tools/refactor/testrun.py --slow --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(T)
 goldens:
-	$(PYTHON) tools/refactor/testrun.py --goldens --all --config=reference $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --all --config=reference $(T)
 coverage:
 	$(PYTHON) tools/refactor/coverage.py
 coverage-gate:
 	$(PYTHON) tools/refactor/coverage.py --since phase2
 coverage-run:
-	$(PYTHON) tools/refactor/testrun.py --cover --config=$(CONFIG)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --cover --config=$(CONFIG)
 	$(PYTHON) tools/refactor/coverage.py
 mutate:
 	$(PYTHON) tools/refactor/testrun.py --mutate --config=$(CONFIG) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
+gates: ; $(PYTHON) tools/refactor/gates.py -j $(J)
+gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
 host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)
-.PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate cref
+.PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate cref gates gates-quick
 # --- end of tests ---------------------------------------------------------------------------------------------

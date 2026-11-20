@@ -23,7 +23,9 @@ Options (besides those of tools/refactor/testrun.py):
   same=A=B,...    the property that files A and B of the run directory are identical (A=B@X: from byte X (hex) on)
   cmp=A=B,...     the same comparison, reported but not a property (a known difference is characterised)
   report=F,...    text files of the run directory copied into the result (FAKE.LOG always)
-  runs=N          run N times (fresh copy each time) and require identical results: the determinism proof
+  runs=N          run N times (fresh copy each time) and require identical results: the determinism proof; with
+                  testrun.py -j the runs go side by side, run k < N-1 in build/test/<PROG>/run/<NAME>.<k> (removed
+                  afterwards), the last one in run/<NAME>, where other tests' setup= find its files (not for `serial`)
 With testrun.py --perturb=N (`make test PERTURB=N`, the layout-independence gate) two perturbation objects
 (tools/build.py perturb_sources) are linked into the relinked program: one ahead of the game's first object, one in the
 data spine (tools/build.py perturb_positions); the result must not change.
@@ -176,8 +178,12 @@ def covered(prog, d, run):
     back = {o: n for n, (s, o) in relink_map(d).items() if s == 1}
     return sorted(back.get(int(x, 16), '?%s' % x) for x in open(p).read().split())
 
-def prepare_run(t, prog, cfg, d, k):
-    run = os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper())
+def run_dir(t, prog, k=None):
+    """build/test/<PROG>/run/<NAME> (k: the directory of a run that goes beside the last one, NAME.k)"""
+    return os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper() + ('.%d' % k if k is not None else ''))
+
+def prepare_run(t, prog, cfg, d, k, run=None):
+    run = run or run_dir(t, prog)
     if os.path.exists(run): shutil.rmtree(run)
     shutil.copytree(cfg['GAMEDIR'], run)
     for f in ('RELINK.EXE', 'LAUNCH.COM'): shutil.copy(os.path.join(d, f), os.path.join(run, f))
@@ -219,12 +225,12 @@ def trim(prog, cfg, t):
         if os.path.isfile(p) and os.path.isfile(os.path.join(cfg['GAMEDIR'], f)) and f.upper() not in ('CHARS',) and \
            os.path.getsize(p) == os.path.getsize(os.path.join(cfg['GAMEDIR'], f)) and os.path.getsize(p) > 4096: os.remove(p)
 
-def one_run(t, prog, cfg, d, k, cover=False):
+def one_run(t, prog, cfg, d, k, cover=False, run=None):
     t.cover = cover
-    run = prepare_run(t, prog, cfg, d, k)
+    run = prepare_run(t, prog, cfg, d, k, run)
     cmds = ['LAUNCH RELINK.EXE%s > OUT.TXT' % (' T' if 'freeze' in t.opt else '')]
     pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS'] + ['imgmount e "%s" -t iso > MOUNTE.LOG' % os.path.abspath(cfg['GAMEISO'])] if cfg['GAMEISO'] else []
-    t0 = time.time(); dos.run(cfg[build.PROGRAMS[prog]['cc']], run, pre + cmds, name='RUN', timeout=t.timeout); dt = time.time() - t0
+    t0 = time.time(); dos.run(cfg[build.PROGRAMS[prog]['cc']], run, pre + cmds, name='RUN', timeout=t.timeout); dt = time.time() - (dos.started() or t0)
     out = []; ok = True
     txt = open(os.path.join(run, 'OUT.TXT'), errors='replace').read() if os.path.exists(os.path.join(run, 'OUT.TXT')) else ''
     m = re.search(r'exit=([0-9a-f]{2})', txt); code = m.group(1) if m else None
@@ -274,9 +280,13 @@ def run_test(t, prog, cfg):
     d, notes = build_program(t, prog, cfg)
     if not d: return None, notes
     print('  %s %s: relinked (%s)' % (prog, t.name, notes[0]))
-    results = []; ok = True; times = []
-    for k in range(int(t.opt.get('runs', 1))):
-        out, o, dt = one_run(t, prog, cfg, d, k); results.append(out); ok &= o; times.append(dt)
+    results = []; ok = True; times = []; n = int(t.opt.get('runs', 1))
+    if n > 1 and testrun.JOBS > 1 and not t.serial:          # -j: the runs side by side, each in a directory of its own
+        rs = dos.parallel([(lambda k=k: one_run(t, prog, cfg, d, k, run=None if k == n - 1 else run_dir(t, prog, k))) for k in range(n)])
+        for k in range(n - 1):
+            if os.path.isdir(run_dir(t, prog, k)): shutil.rmtree(run_dir(t, prog, k))
+    else: rs = [one_run(t, prog, cfg, d, k) for k in range(n)]
+    for out, o, dt in rs: results.append(out); ok &= o; times.append(dt)
     print('  %s %s: %d run(s), %s s' % (prog, t.name, len(results), ', '.join('%.1f' % x for x in times)))
     text = results[0]
     if len(results) > 1:

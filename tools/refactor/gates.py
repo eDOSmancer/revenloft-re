@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""All gates in one run (`make gates`, `make gates-quick`; docs/refactor/phase3-rules.md section 4).
+
+usage: tools/refactor/gates.py [-j N] [--from GATE] [--list]      the full list, in order, stopping at the first failure
+       tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
+                                                                   and the tests affected by the files changed since
+                                                                   commit SINCE (default HEAD: the uncommitted changes)
+Every gate is the `make` target that section 4 names, run as a separate process (make -j1 ..., with J=N for the
+targets that take it); its output goes to the terminal and to build/gates/<gate>.log.  At the end one table: gate,
+result, the counts the gate printed, seconds.  The test gates need the game data (GAMEDIR and GAMEISO, build.cfg
+[tests] or the environment): without them nothing is run.  --from GATE starts at that gate (after a fix).
+
+The tests affected (--quick): a test is run when one of its own files changed (driver, test-side link files, fakes,
+script, fixtures, its expected file, its manifest line), when a file it links changed (link= / newlink= items: the
+source files of the objects tools/refactor/testrun.py links for it, in both programs for a twin test), when a
+`covers:` line names a function defined in a changed file, or when a header changed that one of these files may
+include (#include lines, transitively through include/ and tests/).  An integration test links the whole relinked
+game: it is run when its own files changed (script, fakes, launcher, the fake backend) or any source file of its
+program (a change of src/core/dice.c alters world1, levels1, combat1, ... although no `covers:` line names it).  A change of the runner, the framework (tests/t.c, t.h), the names database, the
+link order or anything under tools/ runs all tests.  The quick subset is a check while working: the gates of
+section 4 (make gates) decide."""
+import sys, os, re, subprocess, time, json
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+LOGS = os.path.join(ROOT, 'build', 'gates')
+
+# (name, make arguments, needs game data, the line(s) that carry its counts)
+GATES = [
+    ('build',           ['all'],                                     False, r'^gate b: |^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('build PERTURB=1', ['all', 'PERTURB=1'],                        False, r'^gate b: '),
+    ('build IMPL=c',    ['all', 'IMPL=c'],                           False, r'^gate b: '),
+    ('build IMPL=c PERTURB=1', ['all', 'IMPL=c', 'PERTURB=1'],       False, r'^gate b: '),
+    ('names-check',     ['names-check'],                             False, r'^(fragments check|names verify): '),
+    ('layers',          ['layers'],                                  False, r'^layers: '),
+    ('test',            ['test'],                                    True,  r'^tests \('),
+    ('test reference',  ['test', 'CONFIG=reference'],                True,  r'^tests \('),
+    ('coverage-gate',   ['coverage-gate'],                           False, r'^coverage gate '),
+    ('test PERTURB=1',  ['test', 'PERTURB=1'],                       True,  r'^tests \('),
+    ('test IMPL=c',     ['test', 'IMPL=c'],                          True,  r'^tests \('),
+    ('cref',            ['cref'],                                    False, r'^C references: '),
+    ('test IMPL=c PERTURB=1', ['test', 'IMPL=c', 'PERTURB=1'],       True,  r'^tests \('),
+    ('test-slow',       ['test-slow'],                               True,  r'^tests \('),
+]
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens'}
+
+def game_data():
+    import testrun
+    cfg = testrun.config()
+    return bool(cfg['GAMEDIR'] and cfg['GAMEISO'] and os.path.isdir(cfg['GAMEDIR']) and os.path.isfile(cfg['GAMEISO']))
+
+def run(name, margs, jobs, rx, extra=()):
+    os.makedirs(LOGS, exist_ok=True)
+    log = os.path.join(LOGS, re.sub(r'[^A-Za-z0-9=._-]+', '_', name) + '.log')
+    env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MAKELEVEL', 'MFLAGS')}
+    cmd = ['make', '-j1', '--no-print-directory'] + margs + (['J=%d' % jobs] if margs[0] in JOBS_TARGETS else []) + list(extra)
+    print('==== %s: %s' % (name, ' '.join(cmd)), flush=True)
+    t0 = time.time(); keep = []
+    with open(log, 'w') as f:
+        p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+        for line in p.stdout:
+            sys.stdout.write(line); f.write(line)
+            if re.search(rx, line.rstrip()): keep.append(line.strip())
+        rc = p.wait()
+    dt = time.time() - t0
+    counts = summarize(name, keep)
+    return rc, counts, dt, os.path.relpath(log, ROOT)
+
+def summarize(name, lines):
+    if name.startswith('build'):
+        g = [l for l in lines if l.startswith('gate b:')]
+        return 'gate b: ' + ' '.join(x.split(':', 1)[1].strip() for x in g) if g else ''
+    if name.startswith('test'):
+        return '; '.join(re.sub(r'^tests \(([^)]*)\) in \d+ s: ', '', l) for l in lines[-1:])
+    if name == 'layers': return ', '.join(re.sub(r'^layers: ', '', l) for l in lines)
+    return '; '.join(re.sub(r' \(.*', '', l) if name == 'names-check' else l for l in lines[-3:])
+
+def table(rows):
+    w = max([len(r[0]) for r in rows] + [4])
+    print('\n%-*s  %-6s  %7s  %s' % (w, 'gate', 'result', 'seconds', 'counts'))
+    for n, r, c, dt in rows: print('%-*s  %-6s  %7.0f  %s' % (w, n, r, dt, c))
+    print('%-*s  %-6s  %7.0f' % (w, 'total', 'PASS' if all(r[1] in ('PASS', 'skip') for r in rows) else 'FAIL', sum(r[3] for r in rows)))
+
+# ------------------------------------------------------------------ --quick: the tests the changes reach
+def changed_files(since):
+    r = subprocess.run(['git', 'diff', '--name-only', since, '--'], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode: raise SystemExit('git diff %s failed: %s' % (since, r.stderr.strip()))
+    u = subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=ROOT, capture_output=True, text=True)
+    return sorted(set(r.stdout.split()) | set(u.stdout.split()))
+
+def header_users(changed_h, files):
+    """the files of `files` (repository-relative) that may include a changed header (transitively; by file name)"""
+    inc = {}
+    def incs(f):
+        if f not in inc:
+            try: t = open(os.path.join(ROOT, f), errors='replace').read()
+            except OSError: t = ''
+            inc[f] = {os.path.basename(m).lower() for m in re.findall(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', t, re.M)}
+        return inc[f]
+    hdrs = {}
+    for d in ('include', 'tests', 'src'):
+        for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
+            for x in fn:
+                if x.lower().endswith('.h'): hdrs.setdefault(x.lower(), []).append(os.path.relpath(os.path.join(dp, x), ROOT))
+    bad = {os.path.basename(h).lower() for h in changed_h}
+    reach = {}
+    def hits(f, depth=0):
+        if f in reach: return reach[f]
+        reach[f] = False
+        r = False
+        for n in incs(f):
+            if n in bad or (depth < 30 and any(hits(h, depth + 1) for h in hdrs.get(n, []))): r = True; break
+        reach[f] = r
+        return r
+    return {f for f in files if hits(f)}
+
+_nm = {}
+def nm(prog, o):
+    import testrun
+    if (prog, o) not in _nm: _nm[prog, o] = testrun.names(os.path.join(testrun.bdir(prog), 'cc', o.upper() + '.OBJ'))
+    return _nm[prog, o]
+
+def affected(since):
+    import testrun, relink, coverage, names
+    ch = changed_files(since); tests = testrun.manifest()
+    if not ch: return [], ch, 'no files changed since %s' % since
+    everything = [f for f in ch if f.startswith(('tools/', 'names/', 'link/')) or f in ('tests/t.c', 'tests/t.h', 'Makefile', 'build.cfg')
+                  or f.startswith('tests/include/') or f.startswith('tests/launch/')]
+    if everything: return [t.name for t in tests], ch, 'all tests: %s changed' % ', '.join(everything[:4])
+    old = subprocess.run(['git', 'show', '%s:tests/manifest.txt' % since], cwd=ROOT, capture_output=True, text=True).stdout
+    oldl = {l.split()[0]: ' '.join(l.split()) for l in old.splitlines() if l.split() and not l.startswith('#')}
+    newl = {l.split()[0]: ' '.join(l.split()) for l in open(os.path.join(ROOT, 'tests', 'manifest.txt')).read().splitlines() if l.split() and not l.startswith('#')}
+    chs = set(ch); headers = [f for f in ch if f.endswith('.h')]
+    srcs = {f for f in ch if f.startswith('src/')}
+    if headers:                                          # a changed header changes the objects of the sources that include it
+        allsrc = [os.path.relpath(os.path.join(dp, x), ROOT) for dp, dn, fn in os.walk(os.path.join(ROOT, 'src')) for x in fn if x.endswith(('.c', '.asm', '.h'))]
+        srcs |= header_users(headers, allsrc)
+    testrun.CONFIG = 'modular'
+    defs = {}                                            # function / object name -> defining file, per program
+    out = []
+    for t in tests:
+        why = None
+        if newl.get(t.name) != oldl.get(t.name): why = 'manifest line'
+        own = [] if t.program else ['tests/' + t.source]
+        for k in ('link', 'newlink', 'fakes', 'script'):
+            v = t.opt.get(k)
+            if v not in (None, True): own += ['tests/' + x for x in str(v).split(',') if x and not x.startswith('src/') and x.endswith(('.c', '.asm', '.h', '.txt'))]
+        own += [os.path.relpath(testrun.expected_path(t, p), ROOT) for p in t.progs]
+        if not why and chs & set(own): why = 'own files'
+        linked = set()
+        if t.program:
+            import fragments                             # the relinked game: every source file of the program
+            linked |= {f for f in srcs if f.startswith('src/platform/fake/') or any(testrun.PDIR[p] in fragments.file_progs(f) for p in t.progs if os.path.exists(os.path.join(ROOT, f)))}
+            linked |= {x for x in relink.lst(t, 'fakes') if x.startswith('src/')}
+        else:
+            for prog in t.progs:
+                objs = testrun._objects_txt(prog); src = {o: s for o, k, s in objs}; mine = set()
+                for item in t.link + t.newlink:
+                    if item.startswith('src/') or not item.endswith(('.c', '.asm')):
+                        try: mine |= {o for o, m in testrun.link_objects(item, prog)}
+                        except SystemExit: linked |= {item} if item.startswith('src/') else set()
+                # as testrun.prepare: a phase 3 object that defines what the linked objects import comes along; the generator
+                p3 = {o: nm(prog, o)[0] for o, f in testrun.phase3_objects(prog)}
+                while True:
+                    pub = set().union(*[nm(prog, o)[0] for o in mine]) if mine else set(); ext = set().union(*[set(nm(prog, o)[1]) for o in mine]) if mine else set()
+                    add = {o for o, p in p3.items() if o not in mine and p & (ext - pub)}
+                    if not add: break
+                    mine |= add
+                linked |= {f for o in mine for f in src.get(o, [])} | {'src/core/rng.c'}
+        if not why and srcs & linked: why = 'links ' + sorted(srcs & linked)[0]
+        if not why and srcs:
+            for prog in t.progs:
+                P = testrun.PDIR[prog]
+                if P not in defs: defs[P] = {}
+                for n in coverage.targets(t, P, {r['original'] for r in names.load(P)}):
+                    if n not in defs[P]: defs[P][n] = testrun._defining_file(prog, n)
+                    if defs[P][n] in srcs: why = 'covers %s (%s)' % (n, defs[P][n]); break
+                if why: break
+        if not why and headers and header_users(headers, [f for f in own + sorted(linked) if f.endswith(('.c', '.asm', '.h'))]): why = 'includes a changed header'
+        if why: out.append((t.name, why))
+    return out, ch, None
+
+def main():
+    a = sys.argv[1:]; jobs = None
+    if '-j' in a: i = a.index('-j'); jobs = int(a[i + 1]); del a[i:i + 2]
+    import testrun
+    jobs = jobs or testrun.JOBS
+    if '--list' in a:
+        for n, m, d, rx in GATES: print('%-24s make %s' % (n, ' '.join(m)))
+        return 0
+    rows = []; t0 = time.time()
+    if '--quick' in a:
+        i = a.index('--quick'); since = a[i + 1] if i + 1 < len(a) else 'HEAD'
+        rc, c, dt, log = run('build', ['all'], jobs, GATES[0][3]); rows.append(('build', 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:
+            t1 = time.time(); ts, ch, note = affected(since)
+            print('changed since %s: %d files; tests affected: %d%s' % (since, len(ch), len(ts), (' (%s)' % note) if note else ''))
+            for x in ts:
+                if isinstance(x, tuple): print('  %-8s %s' % x)
+            names_ = [x[0] if isinstance(x, tuple) else x for x in ts]
+            if names_:
+                if not game_data(): print('the test gates need GAMEDIR and GAMEISO (build.cfg [tests] or the environment)'); rows.append(('test (affected)', 'FAIL', 'no game data', 0.0))
+                else:
+                    rc, c, dt, log = run('test (affected)', ['test'], jobs, r'^tests \(', ['T=' + ' '.join(names_)])
+                    rows.append(('test (%d affected)' % len(names_), 'PASS' if rc == 0 else 'FAIL', c, time.time() - t1))
+            else: rows.append(('test (affected)', 'skip', 'none affected', time.time() - t1))
+        table(rows); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
+    start = None
+    if '--from' in a:
+        i = a.index('--from'); start = a[i + 1]
+        if start not in [g[0] for g in GATES]: raise SystemExit('--from: one of %s' % ', '.join(repr(g[0]) for g in GATES))
+    if any(d for n, m, d, rx in GATES) and not game_data():
+        raise SystemExit('make gates: the test gates need the game data - set GAMEDIR and GAMEISO (build.cfg [tests] or the environment)')
+    go = start is None; failed = False
+    for n, margs, data, rx in GATES:
+        go = go or n == start
+        if not go: continue
+        rc, c, dt, log = run(n, margs, jobs, rx)
+        rows.append((n, 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc: print('\n%s FAILED (exit %d); log: %s' % (n, rc, log)); failed = True; break
+    table(rows)
+    return 1 if failed else 0
+
+if __name__ == '__main__': sys.exit(main())
