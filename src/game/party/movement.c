@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 #include "records.h"
 extern struct party_member g_party[4];
 extern char g_msg_text[2048];

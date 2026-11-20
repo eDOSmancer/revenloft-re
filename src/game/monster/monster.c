@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 extern unsigned char g_monster_dir_rank[1216];
 /* @fragment CODE2:m2af90:2 */
 #include "codes.h"

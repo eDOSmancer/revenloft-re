@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 extern struct LSP *g_spellbook_rows[6];
 extern void *g_ui_saved_strips[10];
 extern char g_save_path[160];
@@ -503,7 +503,6 @@ extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_stri
 #undef gfx_grab_sprite
 #include <string.h>
 #include <string.h>
-#include <dos.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read) /* STANDIN: retypes pf_file_read; exists only to reproduce the original code generation */
 #define pf_file_write ((int (*)(void *, int, int))pf_file_write) /* STANDIN: retypes pf_file_write; exists only to reproduce the original code generation */
 extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
@@ -521,7 +520,6 @@ extern void text_draw_at(int, int, char *, int);
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
 #undef ui_msg_panel
-#include <direct.h>
 #include <string.h>
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */

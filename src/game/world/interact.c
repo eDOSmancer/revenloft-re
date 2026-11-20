@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 #include "records.h"
 extern char *g_res_base_hud;
 extern char *g_snd_base_ui;

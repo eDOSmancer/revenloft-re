@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 extern int g_saved_opt_sound;
 extern int g_saved_opt_music;
 /* @fragment CODE2:m28d90:2 */

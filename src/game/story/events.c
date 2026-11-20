@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 #include "records.h"
 extern int g_quest_flags[8];
 extern struct party_member g_party[4];

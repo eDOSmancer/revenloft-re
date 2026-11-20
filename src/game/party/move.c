@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 #include "records.h"
 extern int g_party_cell_saved;
 extern int g_party_prev_col;

@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 extern struct LSP *g_spellbook_rows[6];
 extern unsigned char g_ui_colour_map[256];
 /* @fragment CODE2:m13a78:2 */

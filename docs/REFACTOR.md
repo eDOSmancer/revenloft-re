@@ -2413,12 +2413,33 @@ extended by two members.
 - *The other exit checks.*  "res calls no draw function" (layers.py `--exit-checks`: calls by a resource-layer
   function of a function of src/engine/gfx, the mode-X module or a gfx_ / pf_video_ / vga_ name; gfx_sprite_data_size is
   arithmetic and excepted): 0 in both programs after the reclassification of the two screen grabbers.  "game includes no
-  platform header": 91 includes in 42 files of src/game - farproc.h 41 (the STANDIN far-pointer typedef that gives
-  every CODE.2 module its _BSS alignment), c2pf.h 38 / c1pf.h 1 (the per-program declarations of the platform
-  wrappers the game still calls: layers.py counts 137 / 35 game -> platform call pairs - file, key, mouse, ticks),
-  i86.h, dos.h, direct.h 3 each (save, menu, automap, movepanel), pf_input.h, pf_file.h 1 each.  Not fixed: it needs
-  the game's direct platform calls behind engine / res interfaces (function bodies under src/game, step 3.11's area
-  meanwhile) and the removal of the includes from the game files; none of it is an upward call.
+  platform header": 91 includes in 42 files of src/game before; after the merge with 3.11 (refactor-int) the header-only
+  part is done.  farproc.h (41 files): its far function pointer typedef (a STANDIN; no code names FARPROC) only gave
+  each file a paragraph-aligned _BSS; `include/bssalign.h` does the same with a double typedef.  The 26 game files
+  whose include lies in a `@modular` region include bssalign.h; the 15 whose include line is part of a fragment keep
+  it (names verify compares the fragments' tokens with phase0-base), and farproc.h itself now holds the double typedef
+  under bssalign.h's guard, so it is no platform header any more (also for the engine, app and core files that include
+  it).  The unneeded <dos.h>, <direct.h>, <i86.h> are gone from save.c, menu.c, menu_data.c, automap.c,
+  automap_data.c, movepanel.c (9 includes; nothing of them was used since step 3.1).  Both programs link byte-identical
+  to the build before (same SHA-1; a nested include from farproc.h to bssalign.h did not: it changed the garbage in the
+  string padding of CONST that WCC386 leaves from recycled buffers, in music.c and frontend_data.c).  Left: 41 includes in 39 files - c2pf.h 38 / c1pf.h 1 (the declarations of the platform
+  functions the game calls), pf_file.h (save.c: the save-slot directory calls), pf_input.h (movepanel.c:
+  pf_mouse_get_motion).  They go when the game no longer calls the platform: the work list, game call sites by family
+  (layers.py's graph of the modular objects, refactor-int after the merge; sites / distinct callers):
+
+  | family | CODE.2 | CODE.1 | platform functions called | engine / res function to call instead |
+  |---|---|---|---|---|
+  | file | 88 / 21 | 20 / 6 | pf_file_open_read, _open_rw, _create, _delete, _close, _read, _write, _seek, _seek_entry, _size; pf_dir_change, pf_dir_make, pf_find_open / _more, pf_file_delete_fcb | partly: the record codecs exist (res/save_fmt.c, level_fmt.c, record_fmt.c `chars_fmt_*`) but save_write / save_read, level_enter / level_save_work / level_write_checked, party_load_chars, chargen_write_chars still open, create, close and delete the files themselves; dialogue_load_script reads the resource file directly (res_load / res_get exist); options_load / _save, automap_load_level / _save_file / _print, chargen_load_init / _load_item_types / _text_load, res_init_read_entry: none (a res reader / writer per file); the save-slot directory (save_copy_dir, save_quick_*, save_screen_*, save_list_slots, save_delete_dir_files): none (4.3 pf_dir_* behind a res or engine save-slot service) |
+  | keyboard | 22 / 13 | 4 / 2 | pf_key_peek, pf_key_get | waits: sys_wait_ticks(n, WAIT_KEY) exists; a key read or peek: none (an engine input event / key function, 4.4 `eng_next_event`) |
+  | mouse | 2 / 1 | 0 | mouse_read_status, pf_mouse_get_motion (mouse_poll_move_input) | buttons: mouse_poll_buttons (engine) exists; motion: none |
+  | video | 41 / 25 | 17 / 7 | pf_video_fill_rect, _blit, _copy_page, _copy_rect, _draw_line; gfx_mirror_sprite, gfx_remap_sprite (mode-X module) | page / rectangle copies: gfx_page_copy_region, gfx_page_show exist; axis-parallel lines: gfx_hline / gfx_vline; resource images: gfx_draw_image*; rectangle fill, free line, raw blit, sprite mirror / remap: none (engine/gfx wrappers to make; gfx_mirror_picture / gfx_remap_picture cover pictures only) |
+  | sound | 0 | 0 | - | - |
+  | time | 8 / 6 | 1 / 1 | pf_ticks (the rng seeds of 3.4), pf_boot_ticks | pf_ticks: clock_ticks (engine clock) exists; boot ticks: none (a seed source in core/rng or the engine clock) |
+  | memory | 45 / 17 | 17 / 5 | mem_alloc, mem_free | none (the platform's checked heap; an engine / core allocator interface, or buffers in the state structs of 3.10) |
+  | system | 1 / 1 | 0 | pf_printer_ready (automap_print) | none (the automap printing has no engine service) |
+
+  207 sites in 69 functions in CODE.2, 59 in 17 in CODE.1 (the 137 / 35 distinct caller -> callee pairs of the matrix);
+  none of it is an upward call.
 - *Data references* (`layers.py --data`, not part of the step): CODE.1 core -> engine 2 / 1, platform -> engine 10 /
   8 (before 7 / 7: the reclassified mouse queries read g_mouse_state), platform -> resource 1 / 1, resource -> engine
   70 / 24, engine -> app 1 / 1; CODE.2 core -> engine 2 / 1, platform -> engine 13 / 11 (before 8 / 8), platform ->
@@ -2426,7 +2447,13 @@ extended by two members.
   resource -> app 17 / 17 (20 / 18), resource -> engine 92 / 27, resource -> game 25 / 25, engine -> app 112 / 39
   (76 / 33), engine -> game 91 / 33 (55 / 25) - references / symbols; the changes are the reclassifications and the
   local routines of the assembler objects now attributed (raycast.asm, ail.asm).
-- *Gates.*  Gate b PASS in both programs (CODE.1 332 equivalent, 40 allowed to differ; CODE.2 684 equivalent, 108
+- *After the merge with 3.11 (refactor-int).*  No conflict; 3.11's rule files add no upward call (`make layers`: 0),
+  and none of its 18 new tests runs a function that now calls a host table (no registration needed; expected files
+  unchanged).  The 3.5 allow-list line of `level_write_checked` is removed (equivalent since the lediff fix); lediff
+  prints per program an `allow-list:` line naming every entry that is not needed.  The header part of the exit check
+  above and the work list were done here.
+- *Gates* (refactor-int, at the merge commit and the commit after it).  GATES_INT
+- *Gates* (branch refactor-s313, before the merge).  Gate b PASS in both programs (CODE.1 332 equivalent, 40 allowed to differ; CODE.2 684 equivalent, 108
   allowed; allow-list 147 entries, +26; FUN_000271d0 reported as not needed, see Tools), also with PERTURB=1, IMPL=c and
   IMPL=c PERTURB=1; `make layers` 0 upward calls (IMPL=c too); names-check OK; tests: modular 185 ok, PERTURB=1 185
   ok, IMPL=c 185 ok, IMPL=c PERTURB=1 185 ok, reference 168 ok (17 modular-only skipped), `make test-slow` 4 ok on

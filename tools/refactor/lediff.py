@@ -501,6 +501,9 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     newdata = [n for n in extra if B.byname[n] >= B.code_end]
     if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
     ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and (res['layout'] or not require_layout)
+    notneeded = [n for k in detail.values() if isinstance(k, dict) for n in k.get('allowed_equivalent', ())]
+    print('    allow-list:     %s' % ('every entry of this program differs' if not notneeded else
+          'NOT NEEDED (equivalent, remove the line unless its step still changes it): ' + ' '.join(label(n) for n in notneeded)))
     print('gate b: %s' % ('PASS' if ok else 'FAIL'))
     return fa == fb, same_obj and same_pages and same_set, ok, detail
 

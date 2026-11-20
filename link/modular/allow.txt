@@ -115,7 +115,6 @@ CODE2:view_draw_sky 3.4 shade
 CODE1:chargen_write_chars          3.5  chgen6         # CHARS through chars_fmt_write (res/record_fmt.c)
 CODE2:level_enter                  3.5  lev1           # reads through the section readers of res/level_fmt.c
 CODE2:level_save_work              3.5  lev1           # writes through the level writer of res/level_fmt.c
-CODE2:level_write_checked          3.5  lev1           # body unchanged: its address is now passed to the level writer, gate b counts it as data ahead of level_save_work
 CODE2:party_load_chars             3.5  ldr1           # CHARS through chars_fmt_read (res/record_fmt.c)
 CODE2:res_load_game_data           3.5  ldr1           # unchanged text; m26810 is one fragment and its code follows the file's text (README "include/")
 CODE2:save_read                    3.5  svgame1        # through struct save_image / save_fmt_read; its body lies in the extent of save_update_fixture_flag

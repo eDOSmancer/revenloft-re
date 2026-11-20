@@ -290,13 +290,13 @@ def report(prog, build):
 
 # ---- the other two exit checks of phase 3 (docs/REFACTOR.md 6.4: game includes no platform header; res calls no draw
 # function) ---------------------------------------------------------------------------------------------------------
-PLATFORM_HEADERS = r'pf_\w+\.h|c[12]pf\.h|farproc\.h|i86\.h|dos\.h|conio\.h|direct\.h|bios\.h|graph\.h|dpmi\.h|io\.h|fcntl\.h|sys/\w+\.h'
+PLATFORM_HEADERS = r'pf_\w+\.h|c[12]pf\.h|i86\.h|dos\.h|conio\.h|direct\.h|bios\.h|graph\.h|dpmi\.h|io\.h|fcntl\.h|sys/\w+\.h'
 
 def game_platform_includes():
     """(file, line number, header) for every #include of a platform header in a file under src/game: the platform
     interface (include/pf_*.h), the per-program declaration headers of the platform wrappers (c1pf.h / c2pf.h), and
     the DOS / Watcom headers of the hardware and the extender (i86.h, dos.h, conio.h, direct.h, bios.h, graph.h,
-    io.h, fcntl.h, sys/*.h) and of far pointers (farproc.h)"""
+    io.h, fcntl.h, sys/*.h); farproc.h is not one since step 3.13 (it forwards to bssalign.h, no DOS construct)"""
     out = []; rx = re.compile(r'^\s*#\s*include\s*[<"](%s)[>"]' % PLATFORM_HEADERS)
     for d, _, fs in sorted(os.walk(os.path.join(ROOT, 'src', 'game'))):
         for f in sorted(fs):

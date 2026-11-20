@@ -65,7 +65,6 @@ extern int g_res_base_hud;
 #define text_width_n ((int (*)(short *, int, int))text_width_n)
 extern void gfx_page_show(int);
 #undef text_width_n
-#include <i86.h>
 #include <stdio.h>
 extern unsigned char g_crlf[];
 extern char g_automap_notes[];

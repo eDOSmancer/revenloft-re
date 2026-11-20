@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 /* @fragment CODE2:m231dc:2 */
 #include "c2cine.h"
 #include "c2eng.h"

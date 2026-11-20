@@ -1,5 +1,5 @@
 /* @modular CODE2 */
-#include "farproc.h"
+#include "bssalign.h"
 #include "codes.h"
 #include "keys.h"
 #include "c2combat.h"
