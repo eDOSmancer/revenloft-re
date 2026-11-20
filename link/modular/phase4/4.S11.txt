@@ -1,0 +1,9 @@
+# Phase 4 list of lane 4.S11 (party rules and clock: src/game/party/*, src/game/clock/*; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:party_expire_hand_timers        4.S11  party2   # timer views -> struct party_member hand_cooldown / hand_ready
+CODE2:party_poison_disease_tick       4.S11  story1   # struct CHR view -> struct party_member (slow bit = effects bit 16)
+CODE2:clock_advance_time              4.S11  story1   # member views + member_off -> struct party_member pointer; paladin cell as two bit-fields
+CODE2:advance_max_hp                  4.S11  comb     # class / level / con views -> member access
+CODE2:advance_drain_level_hp          4.S11  comb     # hp / maxhp views -> member access
+CODE2:advance_drain_level             4.S11  comb     # byte views -> member access; g_xp_table_head[c][l] -> g_xp_table[c][l - 1]
+CODE2:advance_gain_level_hp           4.S11  comb     # class / con / hp views -> member access
