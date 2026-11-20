@@ -308,6 +308,7 @@ int member_hand_usable(int who, int hand)
 #undef party_rec
 #define member_hands ((char *)&g_member0_inv_hand0)
 
+#include "c2rules.h"
 /* Empties hand slot `hand` of party member `who`: inventory entry set to -1, identified flag cleared, the hand button
    redrawn empty and copied to the screen. */
 void hud_clear_hand(int who, int hand)
@@ -315,8 +316,7 @@ void hud_clear_hand(int who, int hand)
     int hand_off, button_x;
     hand_off = hand * 0x21;
     button_x = hand_off + 4 + who % 2 * 0x35 + who / 2 * 0xd3;
-    *(short *)(member_hands + who * MEMBER_SIZE + hand * 2) = -1;
-    party_set_slot_identified(who, hand + 0xe, 0);
+    member_hand_clear(who, hand);
     gfx_set_draw_page(g_draw_page);
     hud_draw_hand_button(who, hand, -1);
     gfx_page_copy_region(g_draw_page, 0x113, button_x, 0x7d, 0x35);
@@ -335,7 +335,7 @@ void hud_set_hand_cooldown(int member, int hand, int button_state, int duration)
     gfx_set_draw_page(g_draw_page);
     hud_draw_hand_button(member, hand, button_state);
     gfx_page_copy_region(g_draw_page, 0x114, button_x, 0x20, 0x10);
-    if (duration) ((int *)((char *)&g_member0_runtime + member * MEMBER_SIZE))[hand] = duration + clock_game_ticks();
+    member_hand_cooldown(member, hand, duration);
 }
 
 extern void gfx_set_draw_page(unsigned char); extern int gfx_grab_sprite(int, int, int, int, int);
@@ -888,7 +888,7 @@ extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; ex
 #define MEMBER_SHORT(member, off) (*(short *)(CHAR_REC(member) + (off)))
 void item_potion_heal(int member, int hand, short amount)
 {
-    if (MEMBER_SHORT(member, 0x1c) == MEMBER_SHORT(member, 0x1e)) {
+    if (!member_needs_healing(member)) {
         sprintf(g_text_buf, g_fmt_no_healing_needed, CHAR_REC(member));
         hud_msg_post(g_text_buf);
         return;
@@ -896,8 +896,7 @@ void item_potion_heal(int member, int hand, short amount)
     snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
     sprintf(g_text_buf, g_fmt_feels_better, CHAR_REC(member));
     hud_msg_post(g_text_buf);
-    MEMBER_SHORT(member, 0x1c) += amount;
-    if (MEMBER_SHORT(member, 0x1c) > MEMBER_SHORT(member, 0x1e)) MEMBER_SHORT(member, 0x1c) = MEMBER_SHORT(member, 0x1e);
+    member_heal(member, amount);
     hud_clear_hand(member, hand);
     g_portrait_dirty[member] = 1;
     hud_set_hand_cooldown(member, hand, 0, 10);

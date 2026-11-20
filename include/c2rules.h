@@ -38,5 +38,10 @@ int spell_member_at_click(int click_x, int click_y);                /* member 0.
 int spell_member_targetable(int spell_or_effect, int target);       /* may the member receive it? */
 void spell_member_effect_apply(int effect_mask, int spell_or_effect, int duration, int caster, int tick_unit, int target);
 void spell_member_cast_end(int spell_or_effect, int target);        /* effect 0 (Armour): its absorption */
+/* src/game/items/hands.c: the hand slots and the healing potion (hud_clear_hand, hud_set_hand_cooldown, item_potion_heal) */
+void member_hand_clear(int who, int hand);                          /* slot -1, identified flag cleared */
+void member_hand_cooldown(int member, int hand, int duration);      /* unusable for `duration` ticks (0: nothing) */
+int member_needs_healing(int member);
+void member_heal(int member, int amount);                           /* capped at the maximum */
 
 #endif

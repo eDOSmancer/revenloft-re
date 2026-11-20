@@ -133,6 +133,9 @@ CODE2:game_init                  3.9z main1             # registers the game's h
 CODE1:main                       3.9z chars1            # registers the Esc action with the engine (chargen_register_esc) before the tick hook
 CODE1:chargen_edit_attributes      3.11 chgen6,sted1   # UI half: cards, cursor, stat panel drawing, waits; the rules are chargen_stat_line_at / chargen_stat_adjust
 CODE2:combat_damage_member         3.11 comb2,cdm1     # UI half: clock read, dispel magic, the Irmgarde lookup, game over; the rules are combat_member_absorb_damage / combat_member_died / combat_party_all_down
+CODE2:hud_clear_hand               3.11 items2,hnd1    # UI half: hand button and page copy; the slot is member_hand_clear
+CODE2:hud_set_hand_cooldown        3.11 items2,hnd1    # UI half: hand button and page copy; the timer is member_hand_cooldown
+CODE2:item_potion_heal             3.11 items2,hnd1    # UI half: sound and messages; the rules are member_needs_healing / member_heal
 CODE2:script_run_trigger           3.11 script,trig1   # UI half: missile, sound, music, text page and mouse wait, story dialogue, cinematic; the state part is script_trigger_op
 CODE2:spell_cast_on_member         3.11 spl2,som1      # UI half: panels, prompt, mouse wait, sound, animation, cures; the rules are spell_member_at_click / _targetable / _effect_apply / _cast_end
 CODE2:spell_dexterity_boost        3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_dexterity_boost_apply
