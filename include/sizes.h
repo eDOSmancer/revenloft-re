@@ -55,6 +55,7 @@ SIZE_CHECK(res_entry, 9);
 SIZE_CHECK(res_group, 16);
 SIZE_CHECK(sprite_set, 8);
 SIZE_CHECK(sintab_masks, 100);
+SIZE_CHECK(decal_corner, 4);
 OFFSET_CHECK(sintab_masks, run_mask_mid, 0x24);
 OFFSET_CHECK(sintab_masks, run_mask_last, 0x44);
 OFFSET_CHECK(res_header, len, 3);

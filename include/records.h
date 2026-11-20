@@ -198,6 +198,10 @@ struct game_config {
     char unk_73[0x8d];
 };
 
+/* 4.T4: one projected cell corner of the decal pass (g_decal_near_corner / g_decal_far_corner, 32 each, CODE.2):
+   screen row y and projected distance d (0: behind the viewer) */
+struct decal_corner { short y; unsigned short d; };
+
 /* 4.T4: the view's run masks at g_sintab_block_a_part (100 bytes, CODE.2): the pointer to the cosine table that
    sintab_load sets (a quarter turn into the SINTAB sine table g_sintab_block_a) and the VGA plane masks of a wall /
    sprite run by its first column & 3 and length (first, middle, last byte of the run; view_draw_walls, the scaler) */
