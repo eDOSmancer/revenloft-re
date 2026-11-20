@@ -710,7 +710,6 @@ int mon_type18_has_company(void)
 #pragma intrinsic(abs)
 /* 16.16 fixed point position */
 union fixed16 { int v; struct { unsigned short frac; short whole; } part; };
-struct map_cell { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
 struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, absent : 1, fb2 : 6; };
 #pragma pack(1)
 struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned short cell, type; short timer, hp; unsigned short b0 : 1, b1 : 2, b3 : 3, b6 : 3, rest : 7; };
@@ -735,7 +734,7 @@ int mon_respawn_random_cell(int monster)
         col = ((unsigned)(rng_next() * (g_level_header.width - 2)) >> 15) + 1;
         row = ((unsigned)(rng_next() * (g_level_header.height - 2)) >> 15) + 1;
         cell = col + g_level_header.width * row;
-        if (MAP_CELLS[cell].seen) continue;
+        if (MAP_CELLS[cell].in_view) continue;
         if (MAP_CELLS[cell].wall) continue;
         if (abs(col - ((short *)&g_party_x)[1]) < RESPAWN_MIN_DISTANCE) continue;
         if (abs(row - ((short *)&g_party_y)[1]) < RESPAWN_MIN_DISTANCE) continue;

@@ -45,8 +45,7 @@ extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page;
 #include "world.h"
 /* 16.16 map position: i = cell index, f = fraction inside the cell */
 union FX { int v; struct { unsigned short f; short i; } s; };
-struct CELL { unsigned short wall : 6, in_view : 1, door : 1, rest : 8; };
-#define MAPC ((struct CELL *)&g->level_map)
+#define MAPC ((struct map_cell *)&g->level_map)
 extern int g_party_x, g_party_y;
 extern void move_step_vector(int *, int *, int, int);
 

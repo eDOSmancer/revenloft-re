@@ -471,7 +471,6 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
 #undef monster_table
 #undef O
 #define O T12_O
-struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass : 1, rest : 3; };
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #pragma pack(1)
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
@@ -508,7 +507,7 @@ short move_can_stand_at(int row, int col, int who)
                 last = cell;
                 marker = level_find_cell_object(i, j);
             }
-            if ((*(struct CELL (*)[])&g->level_map)[cell].door) {
+            if ((*(struct map_cell (*)[])&g->level_map)[cell].door) {
                 door = level_door_open_state(cell);
                 if (door) {
                     if (marker && marker->kind != 8) {
@@ -531,10 +530,10 @@ short move_can_stand_at(int row, int col, int who)
                     }
                 }
             }
-            if ((*(struct CELL (*)[])&g->level_map)[cell].lo) {
-                if (!(*(struct CELL (*)[])&g->level_map)[cell].mark) {
-                    if (!(*(struct CELL (*)[])&g->level_map)[cell].pass) {
-                        if (who == MOVER_PARTY && story_mirror_touch((*(struct CELL (*)[])&g->level_map)[cell].lo)) return 1;
+            if ((*(struct map_cell (*)[])&g->level_map)[cell].wall) {
+                if (!(*(struct map_cell (*)[])&g->level_map)[cell].mark) {
+                    if (!(*(struct map_cell (*)[])&g->level_map)[cell].pass) {
+                        if (who == MOVER_PARTY && story_mirror_touch((*(struct map_cell (*)[])&g->level_map)[cell].wall)) return 1;
                         blocked = 1;
                     } else {
                         if (marker) {
@@ -596,9 +595,7 @@ void party_elf_vision(void)
     }
 }
 
-#define CELL T14_CELL
-struct CELL { unsigned short lo : 10, b10 : 1, b11 : 1, rest : 4; };
-#define cell_view ((struct CELL *)(*(struct CELL (*)[])&g->level_map))
+#define cell_view ((struct map_cell *)(*(struct map_cell (*)[])&g->level_map))
  
 extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* Called when the party enters cell cell: if a neighbouring cell holds a hidden door, the first member able to act
@@ -607,8 +604,8 @@ void party_spot_secret_door(int cell)
 {
     int i; int j;
     for (i = 0; i < 8; i++) {
-        if (cell_view[g_cell_ring1[i] + cell].b11) {
-            if (!cell_view[g_cell_ring1[i] + (cell + g_cell_ring1[i])].b10) {
+        if (cell_view[g_cell_ring1[i] + cell].mark) {
+            if (!cell_view[g_cell_ring1[i] + (cell + g_cell_ring1[i])].seen) {
                 for (j = 0; j < 4; j++) {
                     if (*(unsigned short *)((char *)g_member0_flags + j * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
                     if (g_member0_race[j * MEMBER_SIZE] == RACE_ELF) {
@@ -631,10 +628,8 @@ void party_spot_secret_door(int cell)
 
 #undef CELL
 #undef cell_view
-#define CELL T15_CELL
 #define MK T15_MK
-struct CELL { unsigned short lo : 6, mid : 5, mark : 1, rest : 4; };
-#define cell_view ((struct CELL *)(*(struct CELL (*)[])&g->level_map))
+#define cell_view ((struct map_cell *)(*(struct map_cell (*)[])&g->level_map))
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
@@ -674,7 +669,7 @@ void party_move(int d_row, int d_col)
         cell = g_level_header.width * g_party_last_row + g_party_last_col;
         party_spot_secret_door(cell);
         if (cell_view[cell].mark) {
-            cell_view[cell].lo = g_party_cell_saved;
+            cell_view[cell].wall = g_party_cell_saved;
             snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
         }
         if (g_party_last_row != -1 && !g_party_teleported) {
@@ -697,8 +692,8 @@ void party_move(int d_row, int d_col)
         cell = g_level_header.width * g_party_last_row + g_party_last_col;
         if (cell_view[cell].mark) {
             snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
-            g_party_cell_saved = cell_view[cell].lo;
-            cell_view[cell].lo = 0;
+            g_party_cell_saved = cell_view[cell].wall;
+            cell_view[cell].wall = 0;
         }
         marker = level_find_cell_object(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1]);
         if (marker) {

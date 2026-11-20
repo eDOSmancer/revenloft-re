@@ -24,6 +24,17 @@ struct level_header {
     short fog_range;                /* +0x29a view distance before the Distancing option (g_view_fog_limit) */
     unsigned char music, unk_29d[0x2a4 - 0x29d];    /* +0x29c level music */
 };
+/* 4.T4: a map cell (g_level_map: one 16-bit word per square, the level file's map rows) */
+struct map_cell {
+    unsigned short wall : 6,            /* bits 0-5: wall / decoration number (0 open) */
+                   in_view : 1,         /* bit 6: in the current view (CELL_IN_VIEW; the ray caster sets it) */
+                   door : 1,            /* bit 7: a door */
+                   bits_8_9 : 2,
+                   seen : 1,            /* bit 10: seen once (automap) */
+                   mark : 1,            /* bit 11: marked (automap; a secret door the party may spot) */
+                   pass : 1,            /* bit 12 */
+                   rest : 3;
+};
 /* 4.T4: a cell object - a door, switch, lock, picture or decal of a map cell (LEVEL_CELL_OBJECT_BYTES; the level
    file's column lists, level_find_cell_object) */
 struct cell_object {

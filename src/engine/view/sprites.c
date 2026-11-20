@@ -33,7 +33,6 @@ extern short g_cell_ring2[16];
 #pragma pack(1)
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
 #pragma pack()
-struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
 extern struct draw_entry g_view_draw_list[2][400]; extern void *g_monster_types;
 #define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
@@ -270,7 +269,7 @@ int view_collect_monsters(int count)
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         monster = (struct OC *)g->monsters + i;
         mtype = g_monster_types + monster->type;
-        if ((*(struct CELL (*)[])&g->level_map)[monster->cell].seen) {
+        if ((*(struct map_cell (*)[])&g->level_map)[monster->cell].in_view) {
             if (monster->absent) continue;
             entry->image = mtype->image_base;
             if (monster->type == 8) {
@@ -345,7 +344,7 @@ int view_collect_fixtures(int count)
     for (i = 0; i < g_level_header.n_fixtures; i++) {
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         fixture = g_fixtures + i;
-        if ((*(struct CELL (*)[])&g->level_map)[fixture->cell].seen) {
+        if ((*(struct map_cell (*)[])&g->level_map)[fixture->cell].in_view) {
             entry->image = g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 4] * fixture->frame;
             entry->image += *(unsigned short *)(g_fixture_types + fixture->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
@@ -386,7 +385,7 @@ int view_collect_floor_items(int count)
     for (i = 0; i < g_level_header.n_floor_items; i++) {
         entry = (struct DEI *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         floor_item = (*(struct MOI (*)[])&g->floor_items) + i;
-        if ((*(struct CELL (*)[])&g->level_map)[floor_item->cell].seen) {
+        if ((*(struct map_cell (*)[])&g->level_map)[floor_item->cell].in_view) {
             entry->image = ((unsigned char *)g_item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2a] * floor_item->frame;
             entry->image += *(short *)(((unsigned char *)g_item_types) + floor_item->item * ITEM_TYPE_SIZE + 0x28);
             entry->unk_0c = 0;
@@ -423,7 +422,7 @@ int view_collect_missiles(int count)
     for (i = 0; i < g_missile_count; i++) {
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         missile = g_missiles + i;
-        if ((*(struct CELL (*)[])&g->level_map)[missile->cell].seen) {
+        if ((*(struct map_cell (*)[])&g->level_map)[missile->cell].in_view) {
             entry->image = g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4] * missile->frame;
             entry->image += *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;

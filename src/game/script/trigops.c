@@ -13,7 +13,6 @@
 /* cell object (door or similar) as returned by level_find_cell_object, as in trigger.c: kind 1 = door, kind 6 = a
    switchable object; "open" is the open bit */
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
-struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
 #include "c2rules.h"
 #define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 
@@ -45,7 +44,7 @@ int script_trigger_op(unsigned char *op, struct OBJ *obj)
         else obj->f0 ^= 1;
         break;
     case TRIG_SET_DECORATION:
-        (*(struct CELL (*)[])&g->level_map)[op[2] * g_level_header.width + op[3]].deco = op[4];
+        (*(struct map_cell (*)[])&g->level_map)[op[2] * g_level_header.width + op[3]].wall = op[4];
         break;
     case TRIG_STORY:
         if (op[4] != STORY_IRMGARDE_WALL) return TRIG_STORY;

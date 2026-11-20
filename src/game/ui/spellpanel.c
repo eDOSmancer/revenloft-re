@@ -333,8 +333,6 @@ struct thrown_view { int row, col, dir; short cell; unsigned short type; short p
 #pragma pack()
 extern void move_step_vector(int *, int *, int, int), missile_launch(int, int, int, int, int);
 
-/* Wall bits of a map cell. */
-struct cell_wall_view { unsigned short wall : 6, rest : 10; };
 /* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
    cannot be stood on: (from a world step only) the item hurts the party unless it is a returning weapon; if it is
    flying it hits the monsters there (breaking the thrower's invisibility; the item stops); a wall stops it just in
@@ -365,7 +363,7 @@ int thrown_item_step(struct placed_object *item_rec, int from_world_step)
                     item->busy = 0;
                 }
             }
-            if ((*(struct cell_wall_view (*)[])&g->level_map)[(unsigned short)item->cell].wall) {
+            if ((*(struct map_cell (*)[])&g->level_map)[(unsigned short)item->cell].wall) {
                 item->row -= d_row;
                 row_offset = ((short *)item)[1] * g_level_header.width;
                 item->col -= d_col;

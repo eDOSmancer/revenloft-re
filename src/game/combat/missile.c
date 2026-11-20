@@ -46,7 +46,6 @@ struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36
 union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
 #pragma pack(1)
 struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
-struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
 #pragma pack()
 #define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
@@ -76,7 +75,7 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
         if (type == 8) missile->unk_12 = ((unsigned)rng_next() * 10 >> 15) + 0x14;
         g_missile_count++;
         missile->st = 0;
-        if ((caster >= 0 && caster < 4) || (*(struct map_cell_view (*)[])&g->level_map)[missile->cell].seen || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
+        if ((caster >= 0 && caster < 4) || (*(struct map_cell (*)[])&g->level_map)[missile->cell].in_view || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
             snd_sfx_queue((char *)(g_snd_base_combat + sfx_by_type[type]), 0xff, 0, 1);
         dir += 0x16;
         if (dir >= DEG_360) dir -= DEG_360;
@@ -307,7 +306,7 @@ void missile_play_sound(struct placed_object *missile_rec)
     case 4: sound = 0x1e; break;
     case 6: sound = 0x39; break;
     }
-    if (missile->owner >= 4 && !(*(struct map_cell_view (*)[])&g->level_map)[missile->cell].seen && (dy >= 10 || dx >= 10)) return;
+    if (missile->owner >= 4 && !(*(struct map_cell (*)[])&g->level_map)[missile->cell].in_view && (dy >= 10 || dx >= 10)) return;
     if (sound != -1) snd_sfx_queue((char *)(g_snd_base_combat + sound), 0xff, 1, 1);
 }
 #undef missile

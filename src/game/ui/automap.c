@@ -488,7 +488,6 @@ void automap_redraw_window(int col0, int row0, int cols, int rows, int with_titl
 #define MAP_CELLS ((struct map_cell *)&g->level_map)
 #define res_string_get ((void (*)(char *, int))res_string_get)
 /* the map word of a cell as bit fields: wall type, in view (bit 6), door (bit 7), seen (bit 10), mark (bit 11) */
-struct map_cell { unsigned short wall : 6, in_view : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 
 
 #define level_find_cell_object ((int (*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */

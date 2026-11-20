@@ -178,7 +178,6 @@ void party_expire_effects(void)
 union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
 #pragma pack(1)
 struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
-struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
 #pragma pack()
 #define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
@@ -1003,10 +1002,9 @@ void spell_death_spell(int who)
 struct fan_missile_view { union fixed16 row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short b0 : 1, st : 2, face : 3, frame : 3, rest : 7; };
 struct fan_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
-struct fan_map_cell_view { unsigned short lo : 6, seen : 1, door : 1, rest : 8; };
 #define MISSILES_VIEW ((struct fan_missile_view *)g_missiles)
 #define MONSTERS_VIEW ((struct fan_monster_view *)g->monsters)
-#define MAP_CELLS_VIEW ((struct fan_map_cell_view *)(*(struct map_cell_view (*)[])&g->level_map))
+#define MAP_CELLS_VIEW ((struct map_cell *)(*(struct map_cell (*)[])&g->level_map))
 extern int g_snd_base_world;
 #define level_door_open_state ((short (*)(int))level_door_open_state) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 /* Fires rays for the damage spells: one ray per degree from `angle_first` to `angle_last` (relative to the party facing), each
@@ -1054,7 +1052,7 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
             cell_index = pos_y.parts.whole * g_level_header.width + pos_x.parts.whole;
             if (MAP_CELLS_VIEW[cell_index].door) {
                 if (level_door_open_state(cell_index)) blocked = 1;
-            } else if (MAP_CELLS_VIEW[cell_index].lo) blocked = 1;
+            } else if (MAP_CELLS_VIEW[cell_index].wall) blocked = 1;
             if (blocked) break;
             if (mark_cells) {
                 for (rec = 0; rec < g_missile_count; rec++)
@@ -1206,7 +1204,7 @@ void spell_turn_undead(int caster, int is_paladin)
     else turn_level = party_class_level(caster, 3);
     turn_budget = dice_roll(2, 6, 0, 0);
     for (mon = 0; mon < g_level_header.n_monsters; mon++) {
-        if (!(*(struct map_cell_view (*)[])&g->level_map)[MONSTERS_VIEW[mon].cell].seen) continue;
+        if (!(*(struct map_cell (*)[])&g->level_map)[MONSTERS_VIEW[mon].cell].in_view) continue;
         if (!(g_monster_types[MONSTERS_VIEW[mon].type].flags & MTYPE_UNDEAD)) continue;
         dx = g_party_x - MONSTERS_VIEW[mon].col;
         dy = g_party_y - MONSTERS_VIEW[mon].row;

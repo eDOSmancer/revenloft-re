@@ -1146,7 +1146,6 @@ void dialogue_draw_screen_frame(void)
 #define g_dialogue_text_remap ((unsigned char *)g_dialogue_text_remap)   /* STANDIN: view of the remap table as bytes */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: cast view of the prototype (int page) that reproduces the original call code */
 /* a level map cell: the low 6 bits are the wall */
-struct level_cell { unsigned short wall : 6, other : 10; };
 /* the timer table with element -1 as origin (script position, period, due tick) */
 struct dialogue_timer_view { int script, period, due; };
 struct dialogue_answer_view2 { short text_id, script_pc; };
@@ -1197,7 +1196,7 @@ void dialogue_start_encounter(int encounter)
     gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (encounter == 0x1f && quest_flag_test(0x3f)) (*(struct level_cell (*)[])&g->level_map)[g_level_header.width * 0x71 + 0x49].wall = 0;
+    if (encounter == 0x1f && quest_flag_test(0x3f)) (*(struct map_cell (*)[])&g->level_map)[g_level_header.width * 0x71 + 0x49].wall = 0;
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
         g_party_col = 0x3c;
         g_party_row = 4;

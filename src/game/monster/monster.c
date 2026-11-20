@@ -244,7 +244,6 @@ struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, fla
 #pragma pack()
 extern void move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
-struct map_cell_bits { unsigned short wall : 6, in_view : 1, door : 1, bits_8_9 : 2, seen : 1, mark : 1, rest : 4; };
 #include "world.h"
 #define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)   /* STANDIN: prototype cast, reproduces the original call code */
 struct party_pos_view { unsigned short frac; short cell; };
@@ -257,7 +256,7 @@ void mon_move_ambient(struct monster *monster_rec, char *monster_type, char *mon
 #define monster ((struct ambient_monster *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int speed, angle, cells_col, cells_row, can_move; union fixed16 new_row, new_col, step_col, step_row; short row_offset;
     if (!monster->move_pending) {
-        if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) {
+        if ((*(struct map_cell (*)[])&g->level_map)[monster->cell].in_view) {
             cells_col = abs(((short *)monster)[3] - PARTY_X.cell);
             cells_row = abs(((short *)monster)[1] - PARTY_Y.cell);
             if (cells_col <= 4 && cells_row <= 4) {
@@ -336,7 +335,6 @@ extern struct monster_type_view *g_monster_types;
 #pragma pack(1)
 struct thinking_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 #pragma pack()
-/* struct map_cell_bits: defined above */
 struct snd_base_view { int value; };
 extern struct snd_base_view g_snd_base_monster; /* STANDIN: record view, -1 memory node */
 #include "world.h"
@@ -367,7 +365,7 @@ void mon_think(struct monster *monster_rec, char *monster_index, int choice)
         return;
     }
     if (monster->type == 0xf) {
-        if ((*(struct map_cell_bits (*)[])&g->level_map)[monster->cell].in_view) mon_think_type15_static(monster_rec);
+        if ((*(struct map_cell (*)[])&g->level_map)[monster->cell].in_view) mon_think_type15_static(monster_rec);
         return;
     }
     if (monster->flags & MONSTER_ERRATIC) {
