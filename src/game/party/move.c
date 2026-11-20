@@ -191,9 +191,11 @@ void story_finale_enter(void)
 #undef MEMBER_STATUS
 #define O T5_O
 #define SO T5_SO
+#pragma pack(1)
 struct SO { int a, b; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
 struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned char rest[0x45 - 0x3a]; };
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#pragma pack()
 
 extern unsigned char *g_fixture_types; extern int g_level;
 #define fixture_table ((struct SO *)g_fixtures)
@@ -475,7 +477,9 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
 #define O T12_O
 struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass : 1, rest : 3; };
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
+#pragma pack(1)
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#pragma pack()
 struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; unsigned char rest[0xb]; };
 #define monster_table ((struct O *)g->monsters)
 #define g_monster_types (*(struct TY **)&g_monster_types)

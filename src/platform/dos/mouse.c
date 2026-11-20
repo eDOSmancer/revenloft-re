@@ -73,14 +73,18 @@ void pf_rm_int33(void *rm_regs)
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *);
 extern unsigned char *g_mouse_rm_buf;
 /* @fragment CODE1:m1cef0:8 */
+#pragma pack(1)
 struct RMI { int edi, esi, ebp, reserved, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
+#pragma pack()
 /* @fragment CODE2:m43aa0:8 */
 
 /* Asks the mouse driver for its "swift" extension (int 33h function 53C1h with es:dx pointing at the DOS buffer
    g_mouse_rm_buf, whose real-mode segment is the high word of g_mouse_rm_seg): returns true when the driver answers
    with ax = 1.  The driver then stores a value in the first byte of that buffer (see mouse_reset). */
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
+#pragma pack(1)
 struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
+#pragma pack()
 /* @fragment CODE1:m1cef0:9 CODE2:m43aa0:9 */
 extern struct RMI g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:10 */

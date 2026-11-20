@@ -24,7 +24,9 @@ enum level_section { LEVEL_SEC_HEADER, LEVEL_SEC_COLUMNS, LEVEL_SEC_MONSTERS, LE
                      LEVEL_SEC_TRIGGERS, LEVEL_SEC_AUTOMAP, LEVEL_SECTIONS };
 
 /* a monster, fixture or floor item of LEVELS.DAT: type, the column and row as cell and fraction, the facing */
+#pragma pack(1)        /* byte packing, as -zp1 (lane 4.T0) */
 struct level_file_record { short type, col_cell, col_frac, row_cell, row_frac; unsigned char facing; };
+#pragma pack()
 
 extern void level_fmt_header_encode(const struct level_header *h, unsigned char *out);    /* LEVEL_HEADER_BYTES */
 extern void level_fmt_header_decode(const unsigned char *in, struct level_header *h);

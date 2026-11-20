@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1CHGEN_H
 #define _C1CHGEN_H
+#include "records.h"     /* struct party_member (g_chargen_party) */
 extern void chargen_allowed_alignments(int*);
 extern int chargen_allowed_classes(int*,int);
 extern void chargen_apply_limits(void);

@@ -401,7 +401,9 @@ extern void combat_damage_monster(struct monster_damage_view *monster, unsigned 
 #define PARTY_RECORDS ((struct party_member *)&g->party)
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 /* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */
+#pragma pack(1)
 struct monster_att_view { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
+#pragma pack()
 extern unsigned clock_ticks(void);
 
 extern void missile_launch(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
@@ -657,7 +659,9 @@ void party_award_xp(int xp)
 
 #include "world.h"
 /* the monster record as this function reads it: position high halves at +2 / +6 */
+#pragma pack(1)
 struct monster_pos_view { short row_frac, row, col_frac, col; int ai_bytes; short cell; unsigned short type; short timer; short hp; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
+#pragma pack()
 extern void quest_flag_set(int);   
 /* The Living Wall monster (type 0x21) dies: sets quest flag 0xb0 and clears the six wall bits of the map cell it faces (direction
    = the monster's facing turned by half a circle, 0..7 clockwise from north), opening the passage. */
@@ -706,7 +710,9 @@ int mon_type18_has_company(void)
 union fixed16 { int v; struct { unsigned short frac; short whole; } part; };
 struct map_cell { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
 struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, absent : 1, fb2 : 6; };
+#pragma pack(1)
 struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned short cell, type; short timer, hp; unsigned short b0 : 1, b1 : 2, b3 : 3, b6 : 3, rest : 7; };
+#pragma pack()
 #define MAP_CELLS ((struct map_cell *)g->level_map)
 extern int g_party_x, g_party_y;
 
@@ -758,7 +764,9 @@ extern void level_open_wall_by_monster(struct monster_pos_view *monster);
 extern int mon_respawn_random_cell(int i);
 #include "world.h"
 /* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */
+#pragma pack(1)
 struct monster_damage_view { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, mid : 11, st : 2; };
+#pragma pack()
 
 extern void snd_sfx_queue(int, int, int, int);
 extern int g_level, g_pending_story_event, g_snd_base_world, g_snd_base_monster;
@@ -866,7 +874,9 @@ extern void combat_damage_monster(struct monster_damage_view *monster, unsigned 
 #define TEMP_HP_BASE ((int *)&g_member0_temp_hp)
 #define EFFECTS_BASE ((int *)&g_member0_effects)
 /* the item type record (struct item_type) as this function reads it */
+#pragma pack(1)
 struct item_view { unsigned char pad_00[0x31]; signed char sub; unsigned char pad_32[3]; unsigned short grip : 2, speed : 4, pad_bits : 10; unsigned char ac_bonus, dmg_dice, dmg_sides, dmg_add, pad_3b[6]; };
+#pragma pack()
 /* the monster instance record as this function reads it */
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
   extern char *g_monster_types, g_text_buf[];

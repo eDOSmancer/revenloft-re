@@ -85,7 +85,9 @@ int mon_pick_heading(int col_delta, int row_delta, int heading, int choice)
    spot of a fixed area (rows 0x2d..0x3a, columns 0x42..0x4d, random fractions) and clear its top counter.
    monster_index is passed to move_can_stand_at to ignore the monster itself. */
 union fixed16 { int value; struct { short frac, cell; } part; };
+#pragma pack(1)
 struct wander_monster { int row, col; int pad[3]; unsigned short unused_0 : 6, frame : 3, unused_9 : 5, top : 2; };
+#pragma pack()
 int rng_next(void); extern short move_can_stand_at(int, int, int);
 void mon_wander_next_target(struct wander_monster *monster, int monster_index)
 {
@@ -112,7 +114,9 @@ extern void mon_wander_next_target(struct wander_monster *m, int b);
 int rng_next(void);
 int abs(int);
 #pragma intrinsic(abs)
+#pragma pack(1)
 struct stalker_monster { int row, col; unsigned char byte_8, byte_9, byte_a, byte_b; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
+#pragma pack()
 extern int g_party_x, g_party_y;
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
@@ -157,9 +161,13 @@ int rng_next(void);
 int abs(int);
 #pragma intrinsic(abs)
 /* the monster record as mon_think_type15_static sees it */
+#pragma pack(1)
 struct static_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short unused_0 : 1, attack_phase : 2, heading : 3, frame : 3, unused_9 : 5, top : 2; }; /* struct stalker_monster under its own tag: mon_think_type15_static is a part of its own in the module merge */
+#pragma pack()
 /* the monster type record (NPCS.DAT): frames = animation frames, wait = ticks between actions, snd = sound id */
+#pragma pack(1)
 struct monster_type_view { char unk_0[0x19]; unsigned char frames; char unk_1a[0xb]; short wait; char unk_27[0x16]; unsigned short snd; char unk_end[6]; };
+#pragma pack()
 extern struct monster_type_view *g_monster_types; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
 struct monster_types_view { struct monster_type_view *monster_types; };
 /* STANDIN: the monster-type table pointer g_monster_types read as the member of a record view of itself: -1 memory node (the original: a view of the quest flags 0x30 bytes ahead of it, which are a member of g_game since step 3.10); the module declares g_monster_types as a scalar pointer */
@@ -220,7 +228,9 @@ void mon_step_toward_party(int *out_col, int *out_row, struct position_monster *
 int abs(int);
 #pragma intrinsic(abs)
 /* struct FIX: defined above */
+#pragma pack(1)
 struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 1, gone : 1, flag_b2 : 6; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
+#pragma pack()
 extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct map_cell_bits { unsigned short wall : 6, in_view : 1, door : 1, bits_8_9 : 2, seen : 1, mark : 1, rest : 4; };
@@ -310,7 +320,9 @@ int mon_cannot_see_party(int type_id)
 extern void mon_think_type8_stalker(struct stalker_monster *m, int b);
 extern struct monster_type_view *g_monster_types; 
 
+#pragma pack(1)
 struct thinking_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, unused_9 : 5, top : 2; };
+#pragma pack()
 /* struct map_cell_bits: defined above */
 struct snd_base_view { int value; };
 extern struct snd_base_view g_snd_base_monster; /* STANDIN: record view, -1 memory node */
@@ -439,7 +451,9 @@ extern void mon_think(struct thinking_monster *monster, char *monster_index, int
 #include "world.h"
 #define move_can_stand_at ((short (*)(int, int, char *))move_can_stand_at)   /* STANDIN: prototype cast, reproduces the original call code */
 /* struct FIX: defined above */
+#pragma pack(1)
 struct moving_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 6, held : 1, flag_b7 : 1; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
+#pragma pack()
 extern void move_step_vector(int *, int *, int, int); 
 #define g_level_map_width (*(short *)((char *)&g_level_header + 1)) /* STANDIN: view, g_level_header + 0x1 */
 
@@ -513,7 +527,9 @@ extern void mon_move(struct moving_monster *m, char *mon, char *z);
 #define mon_move_ambient ((void (*)(struct world_monster *, struct monster_type_view *, int))mon_move_ambient)   /* STANDIN: prototype cast, reproduces the original call code */
 #define mon_move ((void (*)(struct world_monster *, struct monster_type_view *, int))mon_move)   /* STANDIN: prototype cast, reproduces the original call code */
 void *memmove(void *, const void *, unsigned);
+#pragma pack(1)
 struct world_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, thrown : 1, unused_10 : 4, top : 2; };
+#pragma pack()
 /* struct monster_type_view: defined above */
 extern struct monster_type_view *g_monster_types;
 extern unsigned char *g_missile_types;

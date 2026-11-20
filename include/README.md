@@ -11,11 +11,12 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 | `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
 | `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, `MAGE_SPELL` / `PRIEST_SPELL`), game clock, record sizes and byte offsets of the item / monster type records, monster flags, item / monster / fixture type numbers, container kinds, class combinations, map cell bits, angles, screen ids, draw list, sound; included by the files that use them, not by `records.h` |
 | `keys.h` | both | character codes (`KEY_*`), scan codes (`SCAN_*`), shift bits, `g_sys_flags` bits, `sys_wait_ticks` flags, mouse button bits |
-| `pfcodes.h` | both | `open()` / `creat()` modes, palette and video constants, cursor sizes |
+| `pfcodes.h` | both | palette and video constants, cursor sizes; includes `pf_open.h` |
+| `pf_open.h` | both | the `open()` / `creat()` modes `OPEN_READ_BINARY`, `OPEN_RDWR_BINARY`, `CREATE_PERMISSIONS` by the C library's names (`O_RDONLY | O_BINARY`, ...: Watcom's values under Watcom for DOS without its headers, the host library's elsewhere, `O_BINARY` 0 where it has none); included by `pfcodes.h`, used by platform/dos/file.c and thirdparty/ail/lx.c |
 | `rescodes.h` | both | resource groups and entries, resource types, sprite set and font block layout |
 | `spells.h` | CODE.2 | spell numbers (`SPELL_*`), spell items, spell name strings |
 | `story.h` | CODE.2 | trigger script and dialogue opcodes, step results, cut scene numbers, the named quest flags |
-| `check.h`, `sizes.h` | both | `SIZE_CHECK`, the record size checks; `sizes.h` is included at the end of m2c0c0 (CODE.2), m10010 and m164b0 (CODE.1) only |
+| `check.h`, `sizes.h` | both | `SIZE_CHECK` / `OFFSET_CHECK`, the record size and member offset checks (the records are byte-packed by explicit `#pragma pack(1)` / `pack()` pairs, the form Watcom 9.5b / 10.0a accept: no push / pop, no `#include` inside a pair); `sizes.h` is included at the end of m2c0c0 (CODE.2), m10010 and m164b0 (CODE.1) only |
 | `dice.h` | CODE.2 | the dice roll (`FUN_0002c328`, still under its original name: test drivers include this header) |
 | `snd.h` | CODE.2 | the sound / music driver interface (AIL thunks, the sound globals) |
 | `farproc.h` | CODE.2 | the far function pointer typedef (decides the paragraph alignment of `_BSS`, docs/BSS.md) |

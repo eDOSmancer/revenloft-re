@@ -52,3 +52,5 @@ trig2     2
 mfix      2
 svc       1,2
 vmath     2
+vcol      2
+vfix      2

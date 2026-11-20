@@ -710,7 +710,9 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
 
 #undef FLOOR_ITEMS_BYTES
 #undef move_step_vector
+#pragma pack(1)
 struct monster_flags_rec { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
+#pragma pack()
 #define g_monster_flags (*(struct monster_flags_rec (*)[])((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 
 extern int mon_type_is_talk_target(int); extern void dialogue_start_encounter(int);

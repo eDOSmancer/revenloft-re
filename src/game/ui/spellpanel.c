@@ -45,7 +45,9 @@ int party_class_level(int class_id, int member)
 
 #include "world.h"
 /* Missile record seen through its fields: 16.16 row and column, direction in degrees, map cell, state bits. */
+#pragma pack(1)
 struct missile_view { int row, col, dir; short cell; short pad; int pad2; unsigned short unk_bit0 : 1, state : 2, rest : 13; };
+#pragma pack()
 extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct missile_view *, int), missile_play_sound(struct missile_view *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct missile_view *, int);
 
 /* Move missile `missile` one step (0xc000 = 0.75 cell) along its direction and update its map cell. When the new
@@ -324,7 +326,9 @@ void member_give_item(int item, int identified, int member)
 /* Floor item record seen through its fields (a flying thrown item): 16.16 row and column, direction in degrees,
    map cell, item id, remaining range in steps, and the state bits: facing sprite (face), flying (busy), identified
    (side), thrower (owner), return state (st). */
+#pragma pack(1)
 struct thrown_view { int row, col, dir; short cell; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
+#pragma pack()
 extern void move_step_vector(int *, int *, int, int), missile_launch(int, int, int, int, int);
 
 /* Wall bits of a map cell. */
@@ -414,7 +418,9 @@ extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(
 struct floor_item_state { unsigned short lo : 3, face : 3, mid : 3, flying : 1, identified : 1, owner : 3, state : 2; };
 /* Floor item record as seen by the throwing code: 16.16 row and column, direction, map cell, item id, depth, range in
    steps, state bits. */
+#pragma pack(1)
 struct floor_item_view { int row, col, dir; short cell, item, z, range; struct floor_item_state state; };
+#pragma pack()
 /* Throw `item` (identified flag `identified`) from the 16.16 position (row, col) in direction `angle` (degrees)
    by party member `thrower` (-1: nobody): appends a flying floor item to the list (dropping the oldest when the list
    is full), gives it a range (30 minus the item weight rounded down to tens, halved, scaled by the thrower's

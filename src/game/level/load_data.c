@@ -29,7 +29,9 @@ extern char g_fixtures[2], *g_level_trigger_scripts;
  extern int g_level;
 #include "world.h"
 #define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
+#pragma pack(1)
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
+#pragma pack()
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
 #undef monster_table
 #include <string.h>
@@ -42,7 +44,9 @@ struct monster_view { int row; int col; int flags; unsigned short cell, type; sh
 #define fixture_table ((struct level_entity *)g_fixtures)
 #pragma pack(1)
 #pragma pack()
+#pragma pack(1)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
+#pragma pack()
 extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char g_level_work_path[], *g_msg_no_levels_dat;
 extern unsigned char g_level_env_table[], g_level_env_light[], g_level_env_param3[];
 /* @fragment CODE2:m270ac:2 */
