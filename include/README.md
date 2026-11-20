@@ -5,8 +5,8 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 
 | header | program | what |
 |---|---|---|
-| `records.h` | both | record layouts of the game tables: `party_member` (+ `spell_cell`), `item_type`, `monster_type`, `container_type`, `open_container`, `monster`, `placed_object`, `view_column`, `draw_entry`, `spellpanel_line`, `cursor_state`, `mouse_state`, `clip_rect` |
-| `world.h` | CODE.2 | `struct level_header` and the shared declarations of the level state (item / fixture type pointers, automap size and origin, saved automap notes) |
+| `records.h` | both | record layouts of the game tables: `party_member` (+ `spell_cell`), `item_type`, `monster_type`, `container_type`, `open_container`, `monster`, `placed_object`, `view_column`, `draw_entry`, `spellpanel_line`, `cursor_state`, `mouse_state`, `clip_rect`, `dialogue_timer`; lane 4.T4: `game_config` (the configuration block g_cfg), `res_header` / `res_entry` / `res_group` / `sprite_set` (resource files and the cache), `sintab_masks`, `decal_corner` |
+| `world.h` | CODE.2 | `struct level_header`, `struct map_cell` (a word of g_level_map), `struct cell_object` (a door / switch / decal of a cell; lane 4.T4) and the shared declarations of the level state (item / fixture type pointers, automap size and origin, saved automap notes) |
 | `pf_dos.h` | both | record types of the DOS backend's own data (`struct dpmi_rm_regs`, the DPMI real-mode register block of `g_dpmi_rm_regs`); types only, included by the backend files that use them |
 | `vmode.h` | CODE.1 | `struct video_mode` (`g_vmode`, packed) |
 | `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
