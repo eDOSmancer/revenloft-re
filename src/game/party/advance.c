@@ -43,7 +43,6 @@ extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp; ext
 
 #define CLASS_BASE ((signed char *)&g_member0_class0)
 #define LEVEL_BASE ((short *)&g_member0_level)
-extern signed char g_class_hit_die[], g_con_hp_bonus[];
 #define g_member0_con ((unsigned char *)((char *)&g->party + 55)) /* STANDIN: view, g_party + 0x37 */
 
 /* Largest hit point total member `member` can have: for every class slot (up to 3) the sum over its levels of the class hit die
@@ -81,7 +80,6 @@ int advance_max_hp(int member)
 #define HP_BASE ((short *)&g_member0_hp)
 
 #pragma aux dice_roll modify [ebx ecx edx];
-extern signed char g_class_hit_die[], g_con_hp_bonus[];
 #define g_member0_maxhp ((short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
 
 /* Level drain, hit point part: member `member` loses the hit points of the level `old_level` it just lost in class `class_code`
@@ -121,7 +119,7 @@ struct status_hi { unsigned char possessed_held : 2, ailments : 3, state_2000 : 
 extern struct status_hi g_party0_state_hi[];
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
-extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
+#define g_xp_table_head ((unsigned short (*)[20])g_xp_table_head) /* STANDIN: view, the experience table read from 2 bytes before g_xp_table (level 1 is element 1 of a row) */
 #define LEVEL_OF(member, class_slot) (*(short *)(PARTY_BYTES + 0x20 + (class_slot) * 2 + (member) * MEMBER_SIZE))
 #define LEVEL0 (*(short *)(PARTY_BYTES + 0x20 + member * MEMBER_SIZE))
 #define LEVEL1 (*(short *)(PARTY_BYTES + 0x22 + member * MEMBER_SIZE))
@@ -220,7 +218,6 @@ int advance_thac0(int member)
 #pragma aux dice_roll modify [ebx ecx edx];
 #define g_member0_class1 ((signed char *)((char *)&g->party + 22)) /* STANDIN: view, g_party + 0x16 */
 #define g_member0_class2 ((signed char *)((char *)&g->party + 23)) /* STANDIN: view, g_party + 0x17 */
-extern signed char g_class_hit_die[], g_con_hp_bonus[];
 
 /* Hit points for a level gained by member `member` in class slot `class_slot` (new level `new_level`): rolls the class hit die (at
    least 1) and adds the constitution bonus, or takes the fixed gain at high levels (+3 fighters, paladins, rangers after level 9;

@@ -71,4 +71,13 @@ extern int g_party_teleported;
 extern unsigned char g_thac0_table;
 extern unsigned char g_thac0_table_div0;
 extern unsigned char g_thac0_table_rest[9];
+/* 4.T3c: the tables of advancement and the party functions other areas call (combat_data.c, inventory_data.c,
+   monster_data.c; definitions: inventory.c member_add_strength, dialogue.c party_find_npc) */
+extern signed char g_class_hit_die[6];
+extern signed char g_con_hp_bonus[39];         /* B149: save_write / save_read reach its first byte from g_item_charges */
+extern unsigned short g_xp_table[6][20];
+extern unsigned char g_xp_table_head[2];       /* read as the 2 bytes ahead of g_xp_table (level 1 = element 1 of a row) */
+extern unsigned char g_npc_member_templates[5840];   /* the NPC companions, 10 struct party_member records */
+extern int member_add_strength(int,int);
+extern int party_find_npc(const char*);
 #endif

@@ -11,4 +11,7 @@ extern int mon_type_is_bystander(int);
 extern int mon_type_is_hostile(int);
 extern int mon_type_is_talk_target(int);
 extern unsigned char g_monster_dir_rank[1216];
+/* 4.T3c: the monster turn table and the respawn of a monster (monster_data.c, combat.c) */
+extern short g_monster_turn_step[8];
+extern int mon_respawn_random_cell(int);
 #endif

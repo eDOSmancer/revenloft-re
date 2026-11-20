@@ -336,7 +336,6 @@ union party_pos { int value; struct { unsigned short frac; short cell; } part; }
 #define PARTY_X (*(union party_pos *)((char *)&g_level_header - 0x48))
 #define PARTY_Y (*(union party_pos *)((char *)&g_level_header - 0x44))
 /* the map size as level-record members (world.h), no memory node */
-extern short g_monster_turn_step[];
 
 /* The monster's decision for this frame: choose a heading and a mode.  `choice` is the rank of the heading wanted
    (0 = best, higher after a blocked step; 1 for held monsters) and monster_index the monster's own index.

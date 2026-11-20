@@ -61,7 +61,6 @@ void party_select_next_hand(void)
 #undef PARTY_HANDS
 
 #include "chars.h"
-extern signed char g_str_hit_adj[];
 /* To-hit adjustment from the member's current strength (AD&D 2e strength table 1): the table value g_str_hit_adj[strength],
    or for a strength of 18 with an exceptional percentile +1 (01-50), +2 (51-99), +3 (00 = 100). */
 int party_strength_hit_bonus(int member)
@@ -293,7 +292,7 @@ void party_check_all_down(void)
 
 #define PARTY_BYTES ((char *)&g->party)
 
-extern int party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
+extern int quest_flag_test(int); extern void spell_dispel_magic(int);
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
 extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp; extern char g_irmgarde[];
@@ -362,7 +361,7 @@ int rng_next(void);
 int sprintf(char *, const char *, ...);
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
-extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
+#define g_xp_table_head ((unsigned short (*)[20])g_xp_table_head) /* STANDIN: view, the experience table read from 2 bytes before g_xp_table (level 1 is element 1 of a row) */
 #define LEVEL_OF(member, class_slot) (*(short *)(PARTY_BYTES + 0x20 + (class_slot) * 2 + (member) * MEMBER_SIZE))
 #define LEVEL0 (*(short *)(PARTY_BYTES + 0x20 + member * MEMBER_SIZE))
 #define LEVEL1 (*(short *)(PARTY_BYTES + 0x22 + member * MEMBER_SIZE))
@@ -406,10 +405,9 @@ struct monster_att_view { int row, col; short w8; unsigned short lo : 9, done : 
 #pragma pack()
 extern unsigned clock_ticks(void);
 
-extern void missile_launch(int, int, int, int, int), member_add_strength(int, int);
+extern void missile_launch(int, int, int, int, int);
 extern char *g_monster_types;
 extern int g_snd_base_world, g_snd_base_monster;
-extern unsigned char g_monster_target_by_dir[];
 /* A monster (instance `monster`, type record `monster_type`, table index `monster_index`) attacks the party. Type 0xf kills every
    member that fails a saving throw; type 8 in state 2 shoots a missile instead (angle from its facing). Otherwise the
    monster must be within 0x15000 (16.16 units, about 1.3 cells) of the party on both axes; the target member is taken from the
@@ -596,7 +594,7 @@ void advance_gain_level_hp(int member, int class_slot, int new_level);
 #define THAC0_BASE ((unsigned char *)&g_member0_thac0)
 int sprintf(char *, const char *, ...);
 extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-extern char *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
+extern char *g_fmt_gains_level; 
 
 #define BYTES_U16(a, o) (*(unsigned short *)((a) + (o)))
 #define BYTES_S16(a, o) (*(short *)((a) + (o)))
@@ -759,7 +757,6 @@ int mon_respawn_random_cell(int monster)
 
 #undef MAP_CELLS
 
-extern int mon_respawn_random_cell(int i);
 #include "world.h"
 /* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */
 #pragma pack(1)
@@ -876,7 +873,6 @@ struct item_view { unsigned char pad_00[0x31]; signed char sub; unsigned char pa
 /* the monster instance record as this function reads it */
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
   extern char *g_monster_types;
-extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
 extern int g_snd_base_world;

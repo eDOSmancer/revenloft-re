@@ -20,7 +20,6 @@
 #include "spells.h"
 #include "chars.h"
 #include "chars.h"
-extern signed char g_str_hit_adj[];
 #include "chars.h"
 #include "dice.h"
 #include "world.h"
@@ -36,19 +35,15 @@ extern signed char g_str_hit_adj[];
 #include "dice.h"
 #include "chars.h"
 #include "dice.h"
-extern signed char g_class_hit_die[], g_con_hp_bonus[];
-extern signed char g_class_hit_die[], g_con_hp_bonus[];
 #define PARTY_BYTES ((char *)&g->party)
-extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
+#define g_xp_table_head ((unsigned short (*)[20])g_xp_table_head) /* STANDIN: view, the experience table read from 2 bytes before g_xp_table (level 1 is element 1 of a row) */
 #undef PARTY_BYTES
 #include <stdlib.h>
 #include "records.h"
 extern char *g_monster_types;
-extern unsigned char g_monster_target_by_dir[];
 #include "chars.h"
-extern signed char g_class_hit_die[], g_con_hp_bonus[];
 #define PARTY_BYTES ((char *)&g->party)
-extern char *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
+extern char *g_fmt_gains_level; 
 #undef PARTY_BYTES
 #include "world.h"
 #include "world.h"
@@ -72,7 +67,6 @@ extern char *g_monster_types;
 #define EFFECTS_BASE ((int *)&g_member0_effects)
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
   extern char *g_monster_types;
-extern signed char g_str_dmg_adj[];
 /* @fragment CODE2:m1c704:6 */
 
 #undef MONSTERS_AS_HP

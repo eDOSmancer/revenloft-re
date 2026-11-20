@@ -131,7 +131,6 @@ int move_cell_has_exit_gate(int col, int row)
     }
 }
 
-extern int party_find_npc(char *);
 
 #define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 extern int g_party_facing; 
@@ -373,7 +372,7 @@ int story_mirror_touch(int slot)
 #undef party_col_fx
 #undef party_row_fx
 void *memset(void *, int, unsigned);
-extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
+extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 /* Vladislav leaves the party for good (when he is in it): he says his farewell line (string 0x2fb), drops his pack,
    his record is cleared and marked gone, quest flag 0xc cleared; then checks whether anyone is left standing. */
 void story_vladislav_leaves(void)
@@ -394,7 +393,7 @@ void story_vladislav_leaves(void)
 }
 
 void *memset(void *, int, unsigned);
-extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
+extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 /* Irmgarde leaves the party (story event 0x49) unless she is dead or gone already: drops her pack, clears her record
    and quest flag 9; then checks whether anyone is left standing. */
 void story_irmgarde_leaves(void)
@@ -425,7 +424,6 @@ void move_stub_empty(void)
 #define monster_table ((struct monster *)g->monsters)
 
 extern unsigned g_party_x, g_party_y; extern int g_party_facing;
-extern int mon_respawn_random_cell(int);
 /* Teleports the party: from the cell (column from_col, row from_row) of the current level to column to_col, row
    to_row of level new_level, turning by turns * 45 degrees; monsters of the arrival area standing within twice
    their radius of the party are moved away (random cell) when their type is one of the three listed in the level

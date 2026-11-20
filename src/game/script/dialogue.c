@@ -324,7 +324,6 @@ extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spe
 #include "records.h"
 #define script_words ((unsigned short *)g_dialogue_script)
 #define party_records ((struct party_member *)&g->party)
-extern struct party_member g_npc_member_templates[];
 void party_load_npc_template(int who)
 {
     int template = script_words[g_dialogue_pc++];
@@ -436,7 +435,6 @@ void party_drop_pack(int slot)
 }
 
 #undef MEMBER_ITEM
-extern int party_find_npc(const char *name);
 /* dialogue_choose_member_to_drop: the party is full and an NPC wants to join: show the party panel with the members that
    cannot be replaced greyed out and let the player click one.  Only NPC companions (MEMBER_GUEST) and dead members can be
    chosen; possessed members cannot, nor IRMGARDE in dialogue 0x1c.  The chosen member's items and identified bits are
@@ -1134,7 +1132,6 @@ void dialogue_draw_screen_frame(void)
     dialogue_draw_party_panel();
 }
 
-extern int party_find_npc(const char *name);
 /* dialogue_start_encounter: run dialogue `encounter`: remember and fade out the music (except for dialogue 0x1c), reset the
    dialogue state (flags, bases, timers, text remap, answers), switch to the dialogue screen, load the script and play it
    (dialogue_play).  Afterwards apply the story consequences of some dialogues (0x1f: open a wall of the level map; 0x14:

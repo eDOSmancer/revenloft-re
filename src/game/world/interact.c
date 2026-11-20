@@ -82,7 +82,7 @@ void mon_grid_step_vector(int monster, int turn, int out_row, int out_col)
 #include "world.h"
 #define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
 
-extern int mon_type_is_hostile(int); extern short move_can_stand_at(int, int, int); extern void mon_respawn_random_cell(int);
+extern int mon_type_is_hostile(int); extern short move_can_stand_at(int, int, int); 
 #define MON_FLAGS(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xb))
 #define MON_TYPE(mon) (*(unsigned short *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xe))
 #define MON_ROW(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE))

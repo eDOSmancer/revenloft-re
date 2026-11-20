@@ -130,7 +130,6 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
    copied into the image (save_write; save_read first, so that what a short read leaves is the game's present value,
    as when the original read into the objects themselves) and back (save_read, block by block). */
 #include "save_fmt.h"
-extern char g_npc_member_templates[];
 #define g_missiles (*(char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
 extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_held_item;
@@ -177,7 +176,6 @@ static void save_image_collect(struct save_image *img)
 #pragma pack(1)
 /* local G: struct container_type */
 #pragma pack()
-extern char g_npc_member_templates[];
 extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_held_item; extern unsigned char g_held_item_flag; 
 extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned clock_ticks(void);
@@ -235,7 +233,6 @@ void save_update_fixture_flag(void)
    Returns 1 when the file cannot be opened, else 0. */
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
-extern char g_npc_member_templates[];
 extern int g_party_x, g_party_y;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 

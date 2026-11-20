@@ -37,7 +37,6 @@ struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, fla
 void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char *monster_index);
 #include "chars.h"
 #include "world.h"
-extern short g_monster_turn_step[];
 #include "world.h"
 #pragma pack(1)
 struct moving_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 6, held : 1, flag_b7 : 1; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };

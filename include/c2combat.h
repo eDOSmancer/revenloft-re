@@ -29,4 +29,9 @@ extern unsigned char g_save_spell_table_rest[548];
 #define MISSILE_TYPES 9
 struct missile_dice { unsigned char count, sides, add, mult; };
 extern struct missile_dice g_missile_dice[MISSILE_TYPES];
+/* 4.T3c: the combat tables and the party attack (combat_data.c, combat.c) */
+extern unsigned char g_monster_target_by_dir[10];
+extern signed char g_str_dmg_adj[51];
+extern signed char g_str_hit_adj[25];
+extern int party_attack(int,int,unsigned,int);
 #endif

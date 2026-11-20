@@ -603,7 +603,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #include <stdio.h>
 #include <string.h>
 #define party_bytes ((unsigned char *)&g->party)
- extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
+ extern int g_panel_y; extern unsigned char g_desc_msg_active; 
 
 extern char *str_long_to_dec(int); 
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))

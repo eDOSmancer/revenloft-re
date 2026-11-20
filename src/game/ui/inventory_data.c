@@ -57,7 +57,7 @@ extern int g_panel_y, g_res_base_portraits;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 #include <stdio.h>
 #include <string.h>
- extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
+ extern int g_panel_y; extern unsigned char g_desc_msg_active; 
 extern char *str_long_to_dec(int); 
 #include "world.h"
 #include "records.h"

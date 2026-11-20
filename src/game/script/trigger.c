@@ -7,6 +7,7 @@
 #include "c2hud.h"
 #include "c2items.h"
 #include "c2level.h"
+#include "c2party.h"
 #include "c2script.h"
 #include "c2snd.h"
 #include "c2story.h"
@@ -133,7 +134,7 @@ void story_possess_member(void)
 #undef PARTY_BASE
 #include "chars.h"
 #include "world.h"
-extern int quest_flag_test(int), party_find_npc(char *); extern void quest_flag_set(int);
+extern int quest_flag_test(int); extern void quest_flag_set(int);
 #define g_map_cell_54 (*(unsigned short *)((char *)&g->level_map + 108)) /* STANDIN: view of map cell (column 54, row 0), exists only to reproduce the original code generation */
 
 /* Story event "Irmgarde breaks the wall": if the wall has not been broken yet and Irmgarde is in the party,

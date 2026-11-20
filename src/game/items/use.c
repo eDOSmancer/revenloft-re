@@ -922,11 +922,9 @@ void item_potion_heal(int member, int hand, short amount)
 
 int rng_next(void);
 
-extern void party_attack(int, int, int, int);
 
 extern void missile_launch(int, int, int, int, int);
 
-extern int member_add_strength(int, int);
 #define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 
 extern int g_party_x, g_party_y;

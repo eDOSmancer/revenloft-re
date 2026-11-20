@@ -212,7 +212,7 @@ struct missile_party_view { unsigned row, col; int dir; unsigned short cell, typ
 #define PARTY_BASE ((char *)&g->party)
 #define PARTY_X_UNSIGNED ((unsigned )g_party_x)
 #define PARTY_Y_UNSIGNED ((unsigned )g_party_y)
-extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
+extern int party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
 #undef PARTY_BASE
 
 #define PARTY_BASE ((struct party_member *)&g->party)

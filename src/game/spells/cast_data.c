@@ -33,12 +33,11 @@ struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36
 #pragma pack()
  extern char *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count;
-extern void member_add_strength(int, int);
 #undef PARTY_BASE
 #pragma pack()
 #include "dice.h"
 #define PARTY_BASE ((char *)&g->party)
-extern int member_base_strength(int); extern void member_add_strength(int, int);
+extern int member_base_strength(int); 
 #undef PARTY_BASE
 #include <stdlib.h>
 #include "world.h"

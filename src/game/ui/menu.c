@@ -441,7 +441,6 @@ void options_screen(void)
 #define res_file_write ((int (*)(void *, int, int))res_file_write) /* STANDIN: retypes res_file_write; exists only to reproduce the original code generation */
 #pragma pack(1)
 #pragma pack()
-extern char g_npc_member_templates[];
 #define g_missiles (*(char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
 extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_held_item; extern unsigned char g_held_item_flag; 
@@ -451,7 +450,6 @@ extern int res_file_create(char *), res_file_open_rw(char *); extern void res_fi
 #undef res_file_write
 #pragma pack()
 #include "records.h"
-extern char g_npc_member_templates[];
 extern int g_party_x, g_party_y;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
