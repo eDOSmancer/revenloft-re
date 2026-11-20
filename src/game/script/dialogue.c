@@ -1,5 +1,7 @@
 /* @fragment CODE2:m23f70:1 */
 #include "farproc.h"
+/* one dialogue timer: script position (-1 unused), period and due tick in raw ticks */
+struct TM { int script, period, due; };
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 short g_handover_items[22];
 int g_handover_ident_bits;
@@ -741,8 +743,6 @@ int party_has_all_item_pieces(void)
 #define res_get ((int (*)(int, int))res_get)   /* STANDIN: cast view of the resource getter (int result) that reproduces the original code */
 /* the answer slots seen as signed shorts: text id, script position */
 struct dialogue_answer_view { short text_id, script_pc; };
-/* one dialogue timer: script position (-1 unused), period and due tick in raw ticks */
-struct TM { int script, period, due; };
 
  extern struct TM g_dialogue_timers[5]; extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;

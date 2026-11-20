@@ -10,9 +10,10 @@
    g_ray_*, g_view_sin / cos, g_view_columns, g_ray_max_depth, g_pad_0005bf34, g_view_cast_cells) are written with
    the same values.  Widths follow the assembler: 16-bit compares and adds where it has them, signed / unsigned
    compares as its jumps, the cell index taken back from the doubled byte offset (bit 31 lost) as its shr does.
-   Like the assembler, view_draw_walls draws through the column scaler code of SINTAB (called with esi = source
-   strip, edi = destination, ecx = shade word; it may change every register but esp / ebp) and, for the pass-1
-   partial strip, patches a ret (0xc3) into that code and restores the byte; the direct scaler for tall columns is C.
+   Like the assembler, view_draw_walls draws through the column scaler code of SINTAB (esi = source strip, edi =
+   destination, ecx = shade word), which the C column scaler of colscale.h reads instead of executing (step 4.C1),
+   and, for the pass-1 partial strip, patches a ret (0xc3) into that code and restores the byte; the direct scaler
+   for tall columns is C.
    The planes are selected through outpw(0x3C4, mask << 8 | 2) in the order of the assembler's out instructions.
    Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
 #include <conio.h>
@@ -29,11 +30,9 @@ typedef unsigned long u32;
 #define HIU(v)      ((u32)(v) >> 16)                                         /* the high word, unsigned */
 #define SETHI(v, w) ((v) = (int)(((u32)(v) & 0xffffUL) | (((u32)(w) & 0xffffUL) << 16)))  /* mov word [v + 2] */
 
-/* the column scaler code of SINTAB: called with the routine address in eax, esi = source strip, edi = destination,
-   ecx = shade word (call eax; the code ends in ret); it changes eax and may change the other registers, which the
-   assembler's thunk L_00042620 saves (esi, edi, ecx) or does not rely on (ebx, edx) */
-void scaler_call(u32 code, u32 src, u32 dst, u32 shade);
-#pragma aux scaler_call = 0xff 0xd0 parm [eax] [esi] [edi] [ecx] modify [eax ebx ecx edx esi edi];
+/* the column scaler code of SINTAB at code, run on esi = source strip, edi = destination, ecx = shade word (the
+   assembler's thunk L_00042620 saves esi, edi and ecx around the call eax): colscale.h */
+#include "colscale.h"
 
 /* ---- the ray caster */
 
@@ -396,13 +395,13 @@ static void draw_run(u32 *slot)
         *slot = t1c;                                /* the edi the lookup and the thunk push */
         l20 = run_lookup(t1c, (long)l2c) + t1c;
         plane_mask(g_sintab_block_a_part[sel + 4]);
-        scaler_call(l20, (u32)g_ray_column_base, l24, sh);
+        column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24);
         l24++;
         m = g_sintab_block_a_part[sel + 0x24];
-        if (m) { plane_mask(m); scaler_call(l20, (u32)g_ray_column_base, l24, sh); }
+        if (m) { plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
         l24++;
         m = g_sintab_block_a_part[sel + 0x44];
-        if (m) { plane_mask(m); scaler_call(l20, (u32)g_ray_column_base, l24, sh); }
+        if (m) { plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
         off = *(unsigned short *)(t1c + (u32)(((long)(signed char)g_level_header[9] + 1) * 2));
         *(unsigned char *)(t1c + off) = save;
         return;
@@ -418,15 +417,15 @@ static void draw_run(u32 *slot)
         if (m) { plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
         return;
     }
-    scaler_call(tile, (u32)g_ray_column_base, dst, sh);
+    column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
     dst++;
     m = g_sintab_block_a_part[sel + 0x24];
-    if (m) { plane_mask(m); scaler_call(tile, (u32)g_ray_column_base, dst, sh); }
+    if (m) { plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst); }
     dst++;
     m = g_sintab_block_a_part[sel + 0x44];
     if (!m) return;
     plane_mask(m);
-    scaler_call(tile, (u32)g_ray_column_base, dst, sh);
+    column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
 }
 
 /* two passes over the column records: pass 1 the see-through records (+0xc == 1) with their first texture (+4), pass

@@ -186,7 +186,9 @@ void story_possessed_speaks(void)
 #include "world.h"
 #define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
 /* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT_0B in byte 3 */
+#pragma pack(1)
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
+#pragma pack()
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
 
 #pragma aux dice_roll modify [ebx ecx edx];
@@ -281,7 +283,9 @@ void level_set_monster_presence(void)
 /* a record of levels.dat: struct level_file_record (lev_fmt.h) */
 /* the 22-byte live record of a monster, fixture or floor item (struct placed_object in records.h, with the
    position as four halves: fraction and cell of the row, then of the column) */
+#pragma pack(1)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
+#pragma pack()
 extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char g_level_work_path[], *g_msg_no_levels_dat;
 extern unsigned char g_level_env_table[], g_level_env_light[], g_level_env_param3[];
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1, g_automap_cells[], g_automap_notes[];

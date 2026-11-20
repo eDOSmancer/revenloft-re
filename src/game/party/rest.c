@@ -127,8 +127,10 @@ int rest_blocked(void)
 #undef MONSTER_COL
 /* monster record (0x16 bytes) as used by this module: row and column positions (16.16), the flag byte at +11 (bit 1 = dead,
    bits 4-5 = state), cell index, type, timer and hit points */
+#pragma pack(1)
 struct monster_rec { union FX y, x; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, state : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
+#pragma pack()
 extern int g_party_x, g_party_y;
 
 

@@ -147,6 +147,7 @@ c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -
 c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
 c    pfhost   src/platform/dos/pfhost.c                    -3s -ox -oe -ot -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
+cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
 c    sprite   src/res/sprite.c                             -3s -ox -oe -oa -ot -w0

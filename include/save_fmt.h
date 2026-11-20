@@ -26,6 +26,7 @@ enum save_block {
     SAVE_AMBIENT, SAVE_LIGHT_BOOST, SAVE_CHARGES, SAVE_TEMPLATES, SAVE_OPEN_CONTAINER, SAVE_END
 };
 
+#pragma pack(1)        /* byte packing, as -zp1 (lane 4.T0) */
 struct save_image {
     unsigned char name[SAVE_NAME_BYTES];        /* written; skipped on reading */
     unsigned char quest_flags[SAVE_QUEST_BYTES];
@@ -58,6 +59,7 @@ struct save_image {
     int got_charges, got_template[SAVE_TEMPLATE_COUNT], got_open;
     unsigned char *charges_buffer, *template_buffer;
 };
+#pragma pack()
 
 extern struct save_image save_fmt_image;    /* the one image the game uses */
 

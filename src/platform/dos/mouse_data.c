@@ -41,7 +41,9 @@ unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g
 #include <stdlib.h>
 void pf_rm_int33(void *rm_regs);
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
+#pragma pack(1)
 struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
+#pragma pack()
 extern struct RMI g_dpmi_rm_regs;
 extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
 extern int mouse_present(void); extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
@@ -56,5 +58,7 @@ unsigned g_mouse_rm_seg = 0;
 unsigned short g_mouse_rm_sel = 0;
 unsigned char g_mouse_pad_fd1a[6] = { 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
 /* @modular CODE1 */
+#pragma pack(1)
 struct RMI { int edi, esi, ebp, reserved, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
+#pragma pack()
 extern struct RMI g_dpmi_rm_regs;

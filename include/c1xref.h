@@ -64,4 +64,14 @@ extern unsigned long s_vga_row_bytes, s_vga_unused_45, s_vga_page_base, s_vga_pa
 extern unsigned long s_vga_line_x2, s_vga_line_dx, s_vga_line_dy, s_vga_blit_flag, s_vga_blit_a, s_vga_blit_b;
 extern unsigned long s_vga_blit_c, s_vga_blit_mode, s_vga_blit_d, s_vga_blit_planes;
 
+/* step 4.C1: the mouse driver callback of src/platform/dos/mouse_cb.asm (CODE.1 a16060); its C reference
+   src/platform/dos/mouse_cb.c declares mouse_callback_stub itself (a far callback, every register kept); the game's
+   handler it calls */
+extern void mouse_event_callback(int event, int buttons, int x, int y, int seg_linear);
+extern unsigned char s_mouse_cb_busy, s_mouse_cb_saved_map_mask, s_mouse_cb_saved_seq_index, s_mouse_cb_saved_gc_mode,
+    s_mouse_cb_saved_gc_index, s_mouse_cb_saved_read_map;
+extern unsigned char s_mouse_cb_stack[], s_mouse_cb_stack_top[];  /* 4177 bytes and the top of the private stack */
+extern unsigned short s_mouse_cb_saved_ss;
+extern unsigned long s_mouse_cb_saved_esp;
+
 #endif

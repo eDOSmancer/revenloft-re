@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "farproc.h"
 #include "records.h"
+struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 extern short g_view_group_fixture[10];
 extern short g_view_group_dir[10];
 extern struct DE g_view_draw_list[800];
@@ -30,8 +31,9 @@ extern short g_view_sprite_base[4];
 #include "codes.h"
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
-struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
+#pragma pack(1)
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
+#pragma pack()
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; 
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
@@ -88,7 +90,9 @@ int mon_type_is_bystander(int type)
 extern unsigned char g_ui_screen; extern unsigned short g_view_draw_count[];
 
 struct DE2 { short column; unsigned short dist; unsigned short image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
+#pragma pack(1)
 struct SO2 { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#pragma pack()
 /* Tells what the mouse cursor at screen position (x, y) points at in the 3D view, using the draw list of the page
    shown (the one not being drawn): 2 = something to click or talk to (talk target / bystander monster, clickable
    fixture), 1 = a hostile monster, 0 = nothing (also while a full-screen UI is open).  Hostile monsters that are
@@ -177,7 +181,9 @@ int mon_nearest_hostile_dist(void)
     }
 }
 
+#pragma pack(1)
 struct OB { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, unk_bits6 : 10; };
+#pragma pack()
 struct DE3 { unsigned short column, dist, image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 extern short g_view_group_dir[10], g_view_group_fixture[10], g_view_sprite_base[4]; extern int g_sintab_param3, g_party_facing;
 /* Chooses the animation frame of the sprite of entry (kind kind, source record obj, type type) for the angle the
@@ -242,7 +248,9 @@ void view_pick_sprite_frame(void *object_ptr, void *entry_ptr, int kind, int typ
 #undef obj
 #undef entry
 
+#pragma pack(1)
 struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char unk_b0 : 1, absent : 1, big : 1, has_frame_table : 1, unk_b4 : 4; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2; };
+#pragma pack()
 #pragma pack(1)
 struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };
 #pragma pack()
@@ -368,7 +376,9 @@ int view_collect_fixtures(int count)
 }
 
 struct DEI { short column; unsigned short dist; short image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
+#pragma pack(1)
 struct MOI { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, item; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
+#pragma pack()
  
 /* Adds the visible items lying on the floor to the draw list from entry count on; returns the new count (capped at 400).
    Image number from the item type (image base at +0x28, direction frames at +0x2a, light at +0x2b). */
@@ -449,7 +459,9 @@ int view_label_row(int d)
 }
 
 struct DE5 { unsigned short column, dist, image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
+#pragma pack(1)
 struct O5 { int row, col; unsigned char f80 : 3, glow : 1, f84 : 4; unsigned char unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#pragma pack()
 struct IT5 { unsigned char f0; unsigned char b0 : 1, big : 1, b2 : 6; unsigned char rest[0x14]; };
 struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigned char rest[0x13]; };
 #define g_floor_item0_state ((struct IT5 *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */

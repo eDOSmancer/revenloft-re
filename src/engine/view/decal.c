@@ -1,6 +1,8 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "farproc.h"
+/* one projected cell corner: screen row and distance (0 = behind the viewer) */
+struct SD { short y; unsigned short d; };
 extern struct SD g_decal_far_corner[32];
 extern struct SD g_decal_near_corner[32];
 extern unsigned char g_decal_far_valid[32];
@@ -69,8 +71,6 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct decal_marker 
 }
 
 union fixed_16_16 { int whole; struct { unsigned short frac; short integer; } part; };
-/* one projected cell corner: screen row and distance (0 = behind the viewer) */
-struct SD { short y; unsigned short d; };
 struct cell_marker { unsigned char kind; unsigned char unk_bits0 : 3, unk_bit3 : 1, deco : 1, unk_bits5 : 3; };
 extern struct SD g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
 extern int g_party_x, g_party_y; 

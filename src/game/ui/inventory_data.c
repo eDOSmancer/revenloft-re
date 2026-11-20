@@ -20,6 +20,7 @@ struct doll_hotspot *g_doll_hotspots;
 #include "spells.h"
 #pragma pack(1)
 #pragma pack()
+#include "records.h"
 extern struct container_type g_container_types[];
 extern unsigned short g_encumbrance_limits[][5];
 #include "world.h"

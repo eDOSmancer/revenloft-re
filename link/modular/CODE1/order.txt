@@ -124,6 +124,7 @@ c    mouse2   src/platform/dos/mouse.c                     -3s -s -of+ -ot -d1+ 
 c    pfsvc    src/platform/dos/services.c                  -3s -s -of+ -ot -d1+ -ol -w0
 c    pfhost   src/platform/dos/pfhost.c                    -3s -s -of+ -ot -d1+ -ol -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
+cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s
 c    font     src/res/font.c                               -3s -s -of+ -ot -d1+ -ol -w0
 c    resfile  src/res/resfile.c                            -3s -s -of+ -ot -d1+ -ol -w0
 c    sprite   src/res/sprite.c                             -3s -s -of+ -ot -d1+ -ol -w0

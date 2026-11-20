@@ -138,7 +138,9 @@ int item_mage_may_wield(unsigned item)
 #define party_view ((struct member_view *)&g->party)
 
 struct item_grip_bits { unsigned short grip : 2, rest : 14; };
+#pragma pack(1)
 struct item_view { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip : 2, rest : 14; unsigned char enchantment, unk_38[6], unk_3e[3]; };
+#pragma pack()
 struct member_view { char name[0x10]; unsigned short status; char unk_12[3]; signed char cls[3]; char unk_18[8]; short level[3]; char unk_26[0x222]; };
 
 #define MEMBER_CLASS(member, n) party_view[member].cls[n]
