@@ -21,8 +21,8 @@
  *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound view.s2 (0); early return view.s3 (1)
  *   if#4    absent (flag bit at +0xb): skipped view.crc (a fifth of the monsters); present view.s3
  *   if#5    not hostile: skipped view.crc; hostile view.s3
- *   if#6    the monster's cell in view: refused / not in view view.crc (in-view bits set at random; view.s3 view.s18 refuse by
- *           if#6 or if#7, the mutations of both killed)
+ *   if#6    the monster's cell in view: refused view.s3 / not in view view.s18 (in-view bits set at random in view.crc; refused by
+ *           the in-view test or the distance test, the mutations of both killed)
  *   if#7    within 14 rows && within 14 columns && cell seen (three operands): refused / each operand fails view.crc (mutations of
  *           all three killed); view.s18 (area 0xb allowed by if#2, the others refused)
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
