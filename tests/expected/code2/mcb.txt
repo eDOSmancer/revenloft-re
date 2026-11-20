@@ -1,4 +1,4 @@
-# mcb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver af70b12267fb
+# mcb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a01470b980e3
 handler calls                                1
 argument 1 = EAX (event mask)                305397762
 argument 2 = EBX (buttons)                   327681
@@ -19,4 +19,11 @@ EBP preserved                                1432778632
 second event: handler calls                  2
 second event: buttons                        2
 calls into other stubs                       0
+sequencer index put back                     4
+map mask put back                            3
+graphics controller index put back           6
+graphics mode put back                       16
+read map put back                            2
+handler ran with IF=1 (DF=0)
+flags after the return (IF, DF)              0
 PASSED
