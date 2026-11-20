@@ -95,6 +95,226 @@
    - story_gather_relics_scene: facing >= 270 with column > 0x17 snaps straight to 90; facing < 90 with column <= 0x17
      snaps to 275; the time loop has no wrap of its own (relies on sky_hourly_update's % 24).
    covers: interact_click_lock interact_click_switch hud_click_member hud_click_hand floor_item_drop interact_talk_npc interact_greet_npc view_sprite_screen_box ui_show_picture fixture_show_picture story_gather_relics_scene interact_click_sprites interact_wall_hit_far interact_click ui_click_push ui_click_flush ui_click_dispatch */
+/* branch-review: hud_click_member CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (member k=.. as in the table mc)
+ *   if#1    spell panel member / 2 open: taken member (k=0, 1: panel 0; k=2, 3: panel 1); not taken member (k=4: member 2, only panel 0 open)
+ *   if#2    flags & 8: taken member (k=5..24); not taken member (k=25..28)
+ *   if#3    held == -1: taken member (k=5); not taken member (k=6)
+ *   if#4    held class ARROW: taken member (k=6..12); not taken member (k=13: bullet)
+ *   if#5    quiver item != -1: taken member (k=7); not taken member (k=6: no quiver -> pack)
+ *   loop#1  quiver slots: early exit member (k=7: slot 0; k=8: 1; k=9: 2); exit at the bound member (k=10, 11: full)
+ *   if#6    quiver slot == -1: taken member (k=7); not taken member (k=8: slot 0 filled)
+ *   if#7    held class BULLET: taken member (k=13..20); not taken member (k=21: sword)
+ *   if#8    hand 0 item != -1: taken member (k=13); not taken member (k=15)
+ *   if#9    hand 0 a container && its kind 3: both member (k=13: pouch); container of another kind member (k=16: bag); no container member (k=17: sword)
+ *   if#10   hand_item == -1 (try hand 1): taken member (k=15, 16, 17); not taken member (k=13)
+ *   if#11   hand 1 item != -1: taken member (k=15); not taken member (k=18)
+ *   if#12   hand 1 a container && kind 3: both member (k=15, 16); no container member (k=17: shield)
+ *   if#13   a pouch found: taken member (k=13, 15); not taken member (k=17, 18, 20)
+ *   loop#2  pouch slots: early exit member (k=13: slot 0; k=14: slot 1); exit at the bound member (k=19: full)
+ *   if#14   pouch slot == -1: taken member (k=13); not taken member (k=14: slot 0 filled)
+ *   if#15   needs_pack_slot: taken member (k=6, 10, 17, 21); not taken member (k=7, 13)
+ *   loop#3  pack slots 0..11: early exit member (k=6: slot 0; k=10, 21: 5; k=22: 11); exit at the bound member (k=11, 23: full)
+ *   if#16   pack slot == -1: taken member (k=6); not taken member (k=10: slots 0..4 used)
+ *   if#17   k == PACK_SLOTS: taken member (k=11, 23: "NOT ENOUGH SPACE"); not taken member (k=6)
+ *   if#18   flags & 1: taken member (k=25, 26, 27); not taken member (k=28: flags 0)
+ *   if#19   member not gone: taken member (k=25, 27: inventory_loop); not taken member (k=26: status 0x8000)
+ *   mutate-branches: 25 of 25 killed (CONFIG=reference)
+ */
+/* branch-review: hud_click_hand CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (hand k=.. as in the table hc)
+ *   if#1    member gone: taken hand (k=0: flags 8; k=1: flags 1); not taken hand (k=2)
+ *   if#2    flags & 8: taken hand (k=2..19); not taken hand (k=20..24)
+ *   if#3    0x7e <= hand item <= 0x86: below hand (k=2: 0x7d swapped); low end hand (k=3: 0x7e); high end hand (k=4: 0x86); above hand (k=5: 0x87 swapped); empty hand (-1, unsigned) hand (k=6)
+ *   if#4    held class helm / armour / cloak / amulet / gloves / ring: hand (k=6: helm; k=7: armour; k=8: cloak; k=9: amulet; k=10: gloves; k=11: ring); none hand (k=12: shield; k=17: guard class 0); guard record class 4 hand (k=18)
+ *   if#5    hand == 1: taken hand (k=13, 14, 15, 16); not taken hand (k=12)
+ *   if#6    open container record of the member != -1: taken hand (k=13, 15: cleared); not taken hand (k=14, 16)
+ *   if#7    held class CONTAINER: taken hand (k=14: pouch, k=15: bag: record filled); not taken hand (k=13, 16)
+ *   if#8    flags & 1: taken hand (k=20..23); not taken hand (k=24: flags 0)
+ *   if#9    can act && member_hand_usable: both hand (k=23: item_use_hand); cannot act hand (k=20: 0x40; k=21: 0x1000); not usable hand (k=22)
+ *   unreached: the class of item record -1 with nothing held is read (B140): pinned by the guard record, not a branch
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ */
+/* branch-review: floor_item_drop CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (drop k=.. as in the table dc)
+ *   if#1    thrown: taken drop (k=1..8); not taken drop (k=0, 9, 13)
+ *   if#2    angle < 0: taken drop (k=3: 307; k=4; k=6: 248; k=7); not taken drop (k=1: 90)
+ *   if#3    angle >= 360: taken drop (k=5: 412 -> 52); not taken drop (k=1)
+ *   if#4    stepping mode: taken drop (k=8, 9, 11: centred); not taken drop (k=1)
+ *   if#5    move_can_stand_at == 0: taken drop (k=10, 11: back to the origin); not taken drop (k=1)
+ *   if#6    count == FLOOR_ITEM_MAX: taken drop (k=12: oldest dropped, written at 299, count 301 - B144); not taken drop (k=13: 299)
+ *   if#7    redraw: taken drop (k=1: cursor_set_held_item(-1,0)); not taken drop (k=0, 3)
+ *   if#8    item_type == ITEM_PUZZLE_MARKER: taken drop (k=14: not solved; k=15: solved); not taken drop (k=0)
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
+/* branch-review: interact_talk_npc CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   if#1    kind == 0 && talk target: both talk (type=52 kind=0, type=43 kind=0); kind != 0 talk (type=52 kind=1); not a target talk (type=48 kind=0)
+ *   if#2    type == 0x52: taken talk (type=52 kind=0: encounter 0x25); not taken talk (type=43 kind=0: 0x21; type=10: -18)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: interact_greet_npc CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   if#1    kind == 0 && bystander: both greet (type=48 kind=0); kind != 0 greet (type=48 kind=1); not a bystander greet (type=52 kind=0)
+ *   case#1  0x48: greet (type=48 kind=0: remark 0x34)
+ *   case#2  0x49: greet (type=49 kind=0: 0x33)
+ *   case#3  0x4a: greet (type=4a kind=0: 0x31)
+ *   case#4  0x4d: greet (type=4d kind=0: 0x32)
+ *   case#5  0x4f: greet (type=4f kind=0: 0x35); no label greet (type=4b kind=0: a bystander outside the switch returns 0, B142)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: view_sprite_screen_box CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   if#1    level >= min_scale: taken box (h=0 min=0 dist=32000; h=0 min=1e dist=32248) box.sweep; not taken box (h=0 min=1e dist=31992 .. 32120: box untouched)
+ *   if#2    scale == 0: taken box (h=0 min=0 dist=32000: level 0 -> scale 4); not taken box (h=0 min=0 dist=32008)
+ *   if#3    height + top > 0x104: taken box (h=1, 2, 4 min=0 dist=33016: bottom 260); not taken box (h=0 min=0 dist=33016: bottom 219)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: ui_show_picture CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   if#1    x < 0: taken picture (id=3: 400 wide; id=5: 300 wide); not taken picture (id=1)
+ *   if#2    y < 0: taken picture (id=3; id=6: 480 high); not taken picture (id=1)
+ *   if#3    picture_id == 4: taken picture (id=4: caption 0x36f); not taken picture (id=1)
+ *   if#4    width 0x100 && height 0x100: both picture (id=2: view frame); width only picture (id=0: 256 x 128); neither picture (id=1)
+ *   loop#1  while buttons: none picture (script=0: mouse(0) at once); held picture (script=1, 3: mouse(1) first)
+ *   loop#2  while no button && no key: ends on a key picture (script=0: key(1)); ends on a button picture (script=3: mouse(1)); waits picture (script=2: mouse(0) key(0) then mouse(1))
+ *   loop#3  while button || key: ends picture (script=0: mouse(0) key(0)); button held picture (script=3); key held picture (script=1)
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: story_gather_relics_scene CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (scene k=.. as in the table sc; the
+ *           paths are in the call logs: view_render_frame logs facing, column and row of every frame)
+ *   if#1    column > 0x17: taken scene (k=0..5, 12, 13); not taken scene (k=6..11, 14..16)
+ *   loop#1  for (;;) turn to 90: break scene (k=0 at once; k=1..5, 12 after turning)
+ *   if#2    facing == 90: taken scene (k=0, 13); not taken scene (k=1: 87)
+ *   if#3    85 <= facing <= 95: snap scene (k=1: 87); below scene (k=4: 40); above scene (k=2: 200)
+ *   if#4    90 < facing < 270: taken scene (k=2: 200 down by 10); below scene (k=4: 40); at or above 270 scene (k=3: 300; k=12: 270)
+ *   if#5    facing < 90 (inside 90 < f < 270): unreached: dead test, the enclosing condition excludes it
+ *   if#6    facing > 80: snap to 90 scene (k=5: 82; k=3: 300 and k=12: 270 snap straight to 90); not taken scene (k=4: 40 up by 10)
+ *   if#7    facing >= 360 after += 10: unreached: dead, the facing was <= 80
+ *   loop#2  while column != 0x17: steps down scene (k=0: from 0x20; k=2: one step from 0x18)
+ *   loop#3  for (;;) turn to 270: break scene (k=6, 16 at once; k=7..11, 14, 15 after turning)
+ *   if#8    facing == 270: taken scene (k=6, 16); not taken scene (k=7: 265)
+ *   if#9    265 <= facing <= 275: snap scene (k=7: 265; k=11: 266; k=14: 273; k=15: 272); below scene (k=10: 100); above scene (k=9: 300)
+ *   if#10   facing > 270 || facing < 90: above scene (k=9: 300); below 90 scene (k=8: 0); neither scene (k=10: 100 up by 10)
+ *   if#11   facing < 270 (inside): taken scene (k=8: 0 -> 275, then snapped); not taken scene (k=9: down by 10)
+ *   if#12   facing < 0 after -= 10: unreached: dead, the facing was > 270
+ *   if#13   facing > 265 (inside 90 <= f <= 264): unreached: dead taken arm (the snap range took it); not taken scene (k=10)
+ *   loop#4  while column != 0x17: no step scene (k=6, 11: column 0x17); steps up scene (k=7..10, 14..16)
+ *   if#14   row > 7: taken scene (k=0..5, 12..14, 16); not taken scene (k=6..11, 15)
+ *   loop#5  for (;;) turn to 180: break scene (k=0: up from 90; k=14, 16: down from 270)
+ *   if#15   facing == 180: taken scene (k=0, after the turn); not taken scene (k=0: 90 at entry)
+ *   if#16   175 <= facing <= 185: unreached: taken - the phase starts at 90 or 270 and steps by 10 to 180 exactly; not taken scene (k=0)
+ *   if#17   facing > 180: taken scene (k=14, 16: from 270); not taken scene (k=0: from 90)
+ *   if#18   facing < 180 (inside facing > 180): unreached: dead test
+ *   if#19   facing > 170: unreached: taken - 171..179 is never reached from 90 by steps of 10; not taken scene (k=0)
+ *   loop#6  while row != 7: steps down scene (k=0: from 0x10; k=13: one step from 8)
+ *   loop#7  for (;;) turn to 0: break scene (k=6..11, 15, all from 270)
+ *   if#20   facing == 0: taken scene (k=6, after the turn); not taken scene (k=6: 270 at entry)
+ *   if#21   5 <= facing <= 355: taken scene (k=6: 270 .. 10); unreached: not taken - below 5 / above 355 is never reached (steps of 10 from 270)
+ *   if#22   facing > 0: taken scene (k=6); unreached: not taken - impossible inside 5..355
+ *   if#23   facing < 10: unreached: dead, 10 steps to 0 exactly
+ *   if#24   facing > 345: unreached: dead arm (facing <= 0)
+ *   if#25   facing >= 360: unreached: dead arm
+ *   loop#8  while row != 7: no step scene (k=6, 7: row 7); steps up scene (k=8..11, 15)
+ *   loop#9  for (;;) turn to 213: break scene (all, after the turn)
+ *   if#26   facing == 213: taken scene (all, after the turn); not taken scene (k=0: 180 at entry)
+ *   if#27   facing < 210 || facing > 220: below scene (k=0: 180); above scene (k=6: 350 down from 0); unreached: neither - 210..220 at the top of the loop is only 213 (the break)
+ *   if#28   180 <= facing < 213: taken scene (k=0: 180, 190, 200); not taken scene (k=6: 0)
+ *   if#29   facing < 210 after += 10: taken scene (k=0: 190, 200: next frame); not taken scene (k=0: 210, snapped to 213)
+ *   if#30   facing < 0 after -= 10: taken scene (k=6: 0 -> 350); not taken scene (k=6: 340)
+ *   if#31   facing > 220: taken scene (k=6: 350 .. 230: next frame); not taken scene (k=6: 220, snapped to 213)
+ *   loop#10 while hour != 2: no iteration scene (k=0: hour 2); iterations scene (k=2: from 0; k=3: from 5 through 23 / 0; k=9: 1; k=15: 23)
+ *   loop#11 for i < 0x16: exit at the bound scene (all: 22 frames)
+ *   if#32   !snd_sfx_is_playing: not taken scene (all); unreached: taken - the address of a function is never null (B082)
+ *   if#33   i == 0x14: taken scene (all: level_enter at frame 20); not taken scene (all: the other 21 frames)
+ *   mutate-branches: see below (CONFIG=reference); survivors: +0x26a jle (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x27f jl (if#25: the same dead arm)
+ */
+/* branch-review: interact_click_sprites CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   loop#1  rank from count - 1 down to 0: exit at the bound sprites.empty sprites.floor (nobutton: all ranks passed); returned early sprites.floor (front=idx3)
+ *   loop#2  k < count (find the entry of the rank): early exit sprites.floor (front=idx3); exit at the bound sprites.ordergap (rank 1 has no entry: entry `count`, B141)
+ *   if#1    order == rank: taken sprites.floor (front=idx3); not taken sprites.skip (entry 0 has order 0, rank 3)
+ *   if#2    kind == MISSILE: taken sprites.skip; not taken sprites.floor
+ *   if#3    kind == FIXTURE && not clickable: both sprites.skip (fixture 0x77); fixture clickable sprites.fixture (type=10); not a fixture sprites.floor
+ *   if#4    !view_sprite_screen_box: taken sprites.toosmall; not taken sprites.minscale
+ *   if#5    outside the box: top > x sprites.edge (x=63); bottom < x sprites.edge (x=177); left > y sprites.edge (y=43) sprites.leftedge; right < y sprites.edge (y=157); inside sprites.edge (x=64, 176, y=44, 156)
+ *   if#6    kind == FLOOR_ITEM && main button: both sprites.floor (front=idx3); no button sprites.floor (nobutton); not a floor item sprites.monster (type=44 fl=1)
+ *   if#7    identified && enchanted: both sprites.floor (front=idx3: " +3") sprites.floor3 (" +123"); unidentified sprites.floor (unident); not enchanted sprites.floor (plain ident)
+ *   if#8    the relic set: 0x87 completes sprites.relic (item=87 has=3); 0x88 sprites.relic (item=88 has=3); 0x74 sprites.relic (item=74 has=3); 0xe9 sprites.relic (item=e9 has=3); one missing sprites.relic (item=87 has=2); no relic sprites.floor
+ *   if#9    !quest 0x8f && 0x61 <= item <= 0x62 && has 0x35: all sprites.piece (item=61 q8f=0; item=62 q8f=0); flag set sprites.piece (q8f=1); item 0x63 sprites.piece (item=63); below sprites.floor (0x12); no item 0x35 sprites.piece0 (event stays 0: floor_item_take's own 0xf needs 0x35 too)
+ *   if#10   kind == MONSTER: taken sprites.monster; not taken sprites.fixture
+ *   if#11   talk target && main button: both sprites.monster (type=44 fl=1); no button sprites.monster (type=44 fl=2); not a target sprites.monster (type=45)
+ *   if#12   bystander && main button: both sprites.monster (type=45 fl=1: 0 returned; type=48 fl=1); no button sprites.monster (type=48 fl=0); not sprites.monster (type=46)
+ *   if#13   !hostile: taken sprites.monster (type=46, type=48 fl=0: behind it the floor item); not taken sprites.monster (type=41)
+ *   if#14   absent: taken sprites.monster (absent=1); not taken sprites.monster (absent=0)
+ *   if#15   scale level < ATTACK_MIN_SCALE: taken sprites.monster (level=56); not taken sprites.monster (level=57)
+ *   if#16   main button && usable && can attack: all sprites.monster (level=57: item_use_hand); not usable sprites.monster (usable=0); cannot attack sprites.monster (attack=0); no button sprites.monster (type=43 fl=2)
+ *   if#17   kind == FIXTURE: taken sprites.fixture (type=52: picture); not taken sprites.skip (kind 4 passed over)
+ *   mutate-branches: see below (CONFIG=reference)
+ *   cases added: sprites.floor3 (the inline copy of the enchantment text: 3 digits decide its two loop jumps), sprites.piece0 (4.S7)
+ */
+/* branch-review: interact_wall_hit_far CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   loop#1  k < 0x80: early return wallfar (size=2d v=2: row 0) wallfar.sweep; exit at the bound wallfar.sweep (found < cases: clicks below the wall, row not written)
+ *   if#1    click_v < the lower edge of row k: taken wallfar (row found); not taken wallfar.sweep (the rows above the click)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: interact_click CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   loop#1  box scan until x0 == -1: early exit click.box click.view; exit at the terminator click.none
+ *   if#1    inside box i: x >= x0 && x <= x1 && y >= y0 && y <= y1: inside click.box; x < x0 click.none (0,0); x > x1, y outside click.none (0x190,0x150) click.box (other boxes before the hit)
+ *   case#1  0 (the 3D view): click.view
+ *   if#2    fl & 2: taken click.view (other-button); not taken click.view (no wall)
+ *   if#3    held != -1 && x > 0xbc: both click.view (held x>bc); x = 0xbc click.view (held x=bc); nothing held click.view (no wall)
+ *   if#4    !interact_click_sprites: taken click.view (no wall); not taken click.view (sprite)
+ *   if#5    wall size >= 0x2d: taken click.view (far, near); not taken click.view (wall 0x2c)
+ *   if#6    wall size >= tile count: taken click.view (far); not taken click.view (near)
+ *   if#7    object && tex_col >= 0: both click.view (far door ok); no object click.view (far no object; near k=2); tex_col < 0 click.view (near k=1)
+ *   case#2  MAP_OBJECT_DOOR: click.view (far door ok / blocked)
+ *   if#8    door_try_toggle: taken click.view (far door ok); not taken click.view (far door blocked: walks)
+ *   case#3  MAP_OBJECT_SWITCH: click.view (far switch / switch miss)
+ *   if#9    interact_click_switch: taken click.view (far switch); not taken click.view (far switch miss)
+ *   case#4  MAP_OBJECT_LOCK: click.view (far lock / lock miss)
+ *   if#10   interact_click_lock: taken click.view (far lock); not taken click.view (far lock miss)
+ *   case#5  MAP_OBJECT_PICTURE: click.view (far picture)
+ *   case#6  default (other object kind): click.view (far kind 3)
+ *   if#11   miss && held != -1: both click.view (far kind 3; wall 0x2c; held x=bc); miss without item click.view (far no object); no miss click.view (near k=3: switch with item held)
+ *   if#12   walk_click: taken click.view (no wall; other-button; held x>bc; far picture); not taken click.view (sprite; far door ok)
+ *   case#23 17: click.box (17)
+ *   if#13   left panel open: taken click.box (17 panels=1); not taken click.box (17 panels=0)
+ *   case#24 18: click.box (18)
+ *   if#14   right panel open: taken click.box (18 panels=1); not taken click.box (18 panels=0)
+ *   case#25 19: click.box (19: on; 19 step on->off)
+ *   case#26 20: click.box (20: walk)
+ *   case#7  1 (hand 0 of member 0): click.box (1)
+ *   case#8  5 (hand 0 of member 1): click.box (5)
+ *   case#9  9 (hand 0 of member 2): click.box (9)
+ *   case#10 13 (hand 0 of member 3): click.box (13)
+ *   case#11 2 (spell panel toggle 0): click.box (2)
+ *   case#12 6: click.box (6)
+ *   case#13 10: click.box (10)
+ *   case#14 14: click.box (14)
+ *   case#15 3 (hand 1 of member 0): click.box (3)
+ *   case#16 7: click.box (7)
+ *   case#17 11: click.box (11)
+ *   case#18 15: click.box (15)
+ *   case#19 4 (member panel 0, flags 9: nothing held): click.box (4)
+ *   case#20 8 (member panel 1: inventory_loop): click.box (8)
+ *   case#21 12: click.box (12)
+ *   case#22 16: click.box (16)
+ *   unreached: a far wall test that finds no texture row leaves tex_row unassigned (B143) - not probed, kept unassigned
+ *   mutate-branches: see below (CONFIG=reference)
+ */
+/* branch-review: ui_click_dispatch CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
+ *   loop#1  do ... while (more): one pass dispatch (s=5, 6: empty ring, one poll); several dispatch (s=0: three clicks, then empty); a click queued by a handler dispatch (s=4)
+ *   if#1    tail != head: taken dispatch (s=0); not taken dispatch (s=5)
+ *   case#1  UI_SCREEN_VIEW: dispatch (s=3: interact_click on boxes 4 and 20)
+ *   case#2  UI_SCREEN_INVENTORY: dispatch (s=0, 4)
+ *   case#3  UI_SCREEN_AUTOMAP: dispatch (s=1); no label dispatch (s=2: screen 2, consumed without a handler)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -694,6 +914,13 @@ static void t_sprites(void)
     for (k = 0; k < 6; k++) {
         sprites_reset(); g_view_draw_count[0] = 1; add_entry(0, 0, 100, D64, 0, 1, 2, 0); g_floor_items[1].type = (unsigned short)(k < 2 ? 0x61 : k < 4 ? 0x62 : 0x63);
         quest[0x8f] = k & 1; has_items[0] = 0x35; n_has = 1; sprintf(id, "sprites.piece item=%x q8f=%d", g_floor_items[1].type, k & 1); sprites_case(id, 100, 100, 1);
+    }
+    /* 4.S7: a three-digit enchantment (the inline copy of str_int_to_dec's text); the pieces without item 0x35 in the party */
+    sprites_reset(); g_view_draw_count[0] = 1; add_entry(0, 0, 100, D64, 0, 0, 2, 0); g_floor_items[0].type = 0x5a; *(unsigned short *)((char *)&g_floor_items[0] + 0x14) = 0x400; ITEM(0x5a)[0x37] = 123;
+    sprites_case("sprites.floor3 enchant=123 ident", 100, 100, 1); ITEM(0x5a)[0x37] = 0;
+    for (k = 0; k < 2; k++) {
+        sprites_reset(); g_view_draw_count[0] = 1; add_entry(0, 0, 100, D64, 0, 1, 2, 0); g_floor_items[1].type = (unsigned short)(0x61 + k); n_has = 0;
+        sprintf(id, "sprites.piece0 item=%x has35=0", 0x61 + k); sprites_case(id, 100, 100, 1);
     }
     /* monsters: type 0x44 talk target, 0x45 / 0x48 bystander (0x48 greeted), 0x40..0x43 hostile, 0x46 neither */
     { static const int mt[][6] = { /* type, fl, absent, level, usable, attack */

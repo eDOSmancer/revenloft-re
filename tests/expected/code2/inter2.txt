@@ -1,4 +1,4 @@
-# inter2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 2277dd54e25d
+# inter2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 606f77dcff37
 region m307e8.data                           1
 sizeof party_member                          584
 sizeof ctype                                 10
@@ -750,6 +750,12 @@ sprites.piece item=63 q8f=0 -> 1 held=99,0 n=3 event=f msg="You pick up ITEM 63"
    log calls=6: res_get(0,3) cursor_set_held_item(99,0) party_has_item(53,1) item_is_elven_chain(99) hud_msg_post("You pick up ITEM 63") quest_flag_test(143,0)
 sprites.piece item=63 q8f=1 -> 1 held=99,0 n=3 event=f msg="You pick up ITEM 63"
    log calls=6: res_get(0,3) cursor_set_held_item(99,0) party_has_item(53,1) item_is_elven_chain(99) hud_msg_post("You pick up ITEM 63") quest_flag_test(143,1)
+sprites.floor3 enchant=123 ident -> 1 held=90,1 n=3 event=0 msg="You pick up ITEM 5A +123"
+   log calls=6: res_get(0,3) cursor_set_held_item(90,1) item_is_elven_chain(90) str_int_to_dec(123) hud_msg_post("You pick up ITEM 5A +123") quest_flag_test(143,0)
+sprites.piece0 item=61 has35=0 -> 1 held=97,0 n=3 event=0 msg="You pick up PIECE A"
+   log calls=7: res_get(0,3) cursor_set_held_item(97,0) party_has_item(53,0) item_is_elven_chain(97) hud_msg_post("You pick up PIECE A") quest_flag_test(143,0) party_has_item(53,0)
+sprites.piece0 item=62 has35=0 -> 1 held=98,0 n=3 event=0 msg="You pick up PIECE B"
+   log calls=7: res_get(0,3) cursor_set_held_item(98,0) party_has_item(53,0) item_is_elven_chain(98) hud_msg_post("You pick up PIECE B") quest_flag_test(143,0) party_has_item(53,0)
 sprites.monster type=44 fl=1 absent=0 level=64 usable=1 attack=1 hand=0 -> 1 held=-1,0 n=4 event=0 msg=""
    log calls=4: res_get(0,3) mon_type_is_talk_target(68,1) mon_type_is_talk_target(68,1) dialogue_start_encounter(34)
 sprites.monster type=44 fl=2 absent=0 level=64 usable=1 attack=1 hand=1 -> 0 held=-1,0 n=4 event=0 msg=""
