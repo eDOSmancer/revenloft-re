@@ -51,6 +51,29 @@ def dosbox():
     if not exe: raise SystemExit('dosbox-x not found (set DOSBOX)')
     return exe
 
+def _boost():
+    """the preexec function of run(boost=True): best effort, no privileges needed.  A new session is a new scheduler
+    autogroup (kernel.sched_autogroup_enabled), which shares the CPU with the other autogroups - the shells of other
+    worktrees - as one; its nice and the process's own are set to the lowest value RLIMIT_NICE allows (20 - limit,
+    at most -10) when that is below the present one.  Anything refused is left as it was.  The limit is read here, in the
+    parent: the child (forked from a threaded process) only makes system calls"""
+    import resource
+    try: lo = max(-10, 20 - resource.getrlimit(resource.RLIMIT_NICE)[0])
+    except (OSError, ValueError): lo = None
+    cur = os.getpriority(os.PRIO_PROCESS, 0)
+    def child():
+        try: os.setsid()
+        except OSError: pass
+        if lo is None or lo >= cur: return
+        try: os.setpriority(os.PRIO_PROCESS, 0, lo)
+        except OSError: pass
+        try:
+            fd = os.open('/proc/self/autogroup', os.O_WRONLY)
+            try: os.write(fd, str(lo).encode())
+            finally: os.close(fd)
+        except OSError: pass
+    return child
+
 _tl = threading.local()
 SLOTS = None                 # a threading.Semaphore: at most that many DOSBox-X processes at once (testrun.py -j)
 
@@ -86,9 +109,12 @@ def parallel(fns):
     if err: raise err[0]
     return res
 
-def run(watcom, work, commands, name='RUN', timeout=120, env=(), stop=None):
+def run(watcom, work, commands, name='RUN', timeout=120, env=(), stop=None, boost=False):
     """commands: DOS command lines, run in `work` (D:\\).  The configuration file is written to `work` and removed.
-    stop: optional callable polled once a second; when it returns true the DOSBox-X process is terminated (a hang watchdog)."""
+    stop: optional callable polled once a second; when it returns true the DOSBox-X process is terminated (a hang watchdog).
+    boost: the hardware-timed tests (testrun.py, `slow`): the process gets the best scheduling an unprivileged user may
+    give it (_boost: a session and so an autogroup of its own, nice as low as RLIMIT_NICE allows), so that jobs of
+    other worktrees on the machine take less of its real time."""
     conf = os.path.join(work, 'dosbox-%s.conf' % name)
     with open(conf, 'w') as f:
         f.write(CONF % dict(watcom=os.path.abspath(watcom), work=os.path.abspath(work),
@@ -99,7 +125,8 @@ def run(watcom, work, commands, name='RUN', timeout=120, env=(), stop=None):
     if SLOTS: SLOTS.acquire()
     try:
         cmd = [dosbox(), '-conf', conf, '-fastlaunch', '-time-limit', str(int(timeout))]
-        pr = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e)
+        pr = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e,
+                              **(dict(preexec_fn=_boost()) if boost else {}))
         t0 = _tl.started = time.time()
         while True:
             try: pr.wait(1); break

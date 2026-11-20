@@ -129,6 +129,7 @@ reference` first) or `CONFIG=exact` (`make exact` first); `T="name ..."` selects
                      one trap each), recording which functions ran; then the coverage report
     make mutate      break it once: every function a unit test declares (`covers:`) is made RET in turn and the
                      test rerun - it must fail; plus a check that every expected file's comparison is not vacuous
+                     (J=N: N mutants at once, the verdicts of J=1; also `make mutate-branches`)
     make gates       every gate of docs/refactor/phase3-rules.md section 4 in order (builds with gate b, names-check,
                      layers, the tests in all configurations, coverage gate, cref, test-slow), stopping at the first
                      failure, one summary table; needs GAMEDIR / GAMEISO (tools/refactor/gates.py)

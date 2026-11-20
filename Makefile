@@ -99,7 +99,8 @@ layers:
 #                        T="name ..." runs only these tests of the manifest (all targets of this block take it)
 #   make test PERTURB=1  the layout-independence gate: the same tests and expected files with perturbation objects
 #                        (initialised and uninitialised data, a constant, code) linked first and in the middle of every
-#                        test program and relinked game (PERTURB=2: other sizes); verdicts in results-<config>-perturbN.json
+#                        test program and relinked game (PERTURB=2: other sizes), and 16 bytes of 0xa5 between two data
+#                        stubs that do not touch in the program's map (manifest `span=`, `stubpack`); verdicts in results-<config>-perturbN.json
 #   make test-slow       the hardware-timed tests only (one at a time, whatever J says)
 #   make test J=N        N DOSBox-X runs at once (default 6; J=1 the serial run); same verdicts and results json
 #   make goldens         rewrite the expected files from the reference (CONFIG is ignored)
@@ -138,11 +139,12 @@ coverage-run:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --cover --config=$(CONFIG)
 	$(PYTHON) tools/refactor/coverage.py
 mutate:
-	$(PYTHON) tools/refactor/testrun.py --mutate --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate --config=$(CONFIG) $(T)
 #   make mutate-branches F=FUNC T="name ..." [CONFIG=reference]   every conditional jump of FUNC inverted in turn in the
-#                        tests' link (phase 4 branch review, docs/refactor/phase4-rules.md); survivors are listed
+#                        tests' link (phase 4 branch review, docs/refactor/phase4-rules.md); survivors are listed;
+#                        J=N (also make mutate): N mutants built and run at once, the verdicts of J=1
 mutate-branches:
-	$(PYTHON) tools/refactor/testrun.py --mutate-branches=$(F) --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J)

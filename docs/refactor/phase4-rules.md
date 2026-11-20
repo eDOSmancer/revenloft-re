@@ -173,7 +173,21 @@ plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
                        added to tests/host.txt (one line)
     make phase4-status the remaining work per class and layer, the lists, b4 counts, host tests, syntax passes
 
-The slow interrupt tests (irqauto, irqhw) can fail under load: rerun `make test-slow` alone before believing a red.
+The slow interrupt tests (irqauto, irqhw) can fail under load: `make gates` reruns a failing one twice more alone and
+reports a pass in a rerun as "flaky under load (n of 3)" (PASS), a DIFF in all three as a failure (phase3-rules
+section 7); outside the gates rerun `make test-slow` alone before believing a red.  `make gates` ends with the summary
+lines of `make phase4-status` (remaining marks per class, the lists, b4 counts, branch reviews): quote them in the
+lane report.
+
+`make test PERTURB=1` (and IMPL=c PERTURB=1) also puts 16 bytes of 0xa5 between two data stubs of a unit test that do
+not touch in the program's map (as `hosttest.py --gaps`): a test that reads or writes past a stub into the next one of
+the stub list (B202-B204, B210) differs there.  The fix is in the test, with the defect registered: define the object at the size the code uses,
+pin the neighbour with a tests/fix fixture, or - when the function reads or writes across objects that lie together
+in the program - `span=A:B` in the manifest, which lays the map range from A to the end of B out in the stub region as
+in the program (the stubs at their distances, zero filler between; it stays inside the region t_crc_stubdata covers,
+which a fixture would leave).  `stubpack` exempts a test that measures the packing itself (init).  The expected file
+is then regenerated from the reference and the changed lines explained in the commit; `make mutate T=...` must kill
+as many mutants as before.
 
 ## 9. Merge hygiene (many lanes at once)
 
@@ -191,6 +205,10 @@ The slow interrupt tests (irqauto, irqhw) can fail under load: rerun `make test-
 ## 10. Times (this machine, J=6)
 
 `make mutate-branches` costs one test run per conditional jump: 2.6 s per jump for a small unit test (chgen1: 23 jumps
-in 60 s), 21 - 38 s per jump for a heavy seeded test (spl2: 61 jumps of three functions in 25 minutes) - start it in
-the background for the next function while reviewing this one; `make phase4-check` 2 s; `make warn` about 10 s;
+in 60 s), 21 - 38 s per jump for a heavy seeded test (spl2: 61 jumps of three functions in 25 minutes) - with J=N
+(tools 4.X0) N mutants are built and run at once, the verdicts those of J=1 (a mutant that hung beside the others
+is run once more, alone, with twice its time limit before it counts as killed by it): with J=4 chgen1's 23 jumps of
+chargen_class_combo in 11 s (J=1: 71 s), spl2's 61 jumps in about 16 minutes; a hang
+costs three times its limit on the longest path, so a function with few jumps and one hang gains nothing
+(missile_play_sound, 6 jumps: 282 s) - start it in the background for the next function while reviewing this one; `make phase4-check` 2 s; `make warn` about 10 s;
 `make phase4-status` 2 s (`PROBE=1` 6 s); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).

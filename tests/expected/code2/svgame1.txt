@@ -1,12 +1,12 @@
 # svgame1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0a6a6dcad1b3
 region m13a78.data known                     1
 region m13a78.bss known                      1
-write.0 calls=304 crc=6fd7d26a head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:7e691152] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
-  returned 0 writes=148 size=8638 file crc=5413f144
-write.1 calls=304 crc=bd6967f2 head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:5a3e795f] pf_file_write(1,32,5)[32:82e3d465] pf_file_write(1,4,5)[4:042f80c0] pf_file_write(1,4,5)[4:b2d5ebba] p
-  returned 0 writes=148 size=8660 file crc=5c759934
-write.2 calls=304 crc=aca6fca3 head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:9660c576] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
-  returned 0 writes=148 size=8638 file crc=6002728f
+write.0 calls=304 crc=d75e3c4d head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:7e691152] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
+  returned 0 writes=148 size=8638 file crc=d7bd0894
+write.1 calls=304 crc=05e089d5 head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:5a3e795f] pf_file_write(1,32,5)[32:82e3d465] pf_file_write(1,4,5)[4:042f80c0] pf_file_write(1,4,5)[4:b2d5ebba] p
+  returned 0 writes=148 size=8660 file crc=dfdb60e4
+write.2 calls=304 crc=142f1284 head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:9660c576] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
+  returned 0 writes=148 size=8638 file crc=e3ac8b5f
 write.noopen returned 1 calls=6
 write.fail crc=9b67d04f (failing write: result/calls) 1:1/9 9:1/25 17:1/42 25:1/58 33:1/74 41:1/90 49:1/106 57:1/122 65:1/138 73:1/154 81:1/170 89:1/186 97:1/202 105:1/218 113:1/234 121:1/250 129:1/266 137:1/282 145:1/298 146:1/300 147:1/302 148:1/304 149:0/304
 read.0 calls=326 crc=39a5e805 head: pf_file_open_read(1)[WORK\SAVE.DAT] pf_file_seek(50,0,5) pf_file_read(1,32,5)[32:32] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] view_set_facing(0) pf_file_read(1,2,5)[2:2] pf_file_re
