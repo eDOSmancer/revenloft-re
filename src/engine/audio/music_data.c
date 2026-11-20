@@ -1,11 +1,11 @@
 /* @fragment CODE1:m1b060:1 */
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 int g_pad_00038a1c[3];   /* no code references it */
-struct SNDCFG *g_snd_cfg;
+struct game_config *g_snd_cfg;
 /* @fragment CODE2:m38210:1 */
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-char *g_snd_cfg;
+struct game_config *g_snd_cfg;
 /* @fragment CODE1:m1b060:2 CODE2:m38210:2 */
 /* BSS end */
 /* @modular CODE1 */
@@ -18,29 +18,22 @@ char *g_snd_cfg;
 #include <stdio.h>
 extern int pf_file_open_read(char *);
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
-struct SNDCFG { char pad[0x32]; short mode; };
 #pragma aux lx_load modify [eax ebx ecx edx];
-extern struct SNDCFG *g_cfg, *g_snd_cfg;
+extern struct game_config *g_cfg, *g_snd_cfg;
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
 #define g_snd_timbre_bank (*(signed char **)&g_snd_timbre_bank)
 #undef g_snd_timbre_bank
 extern int g_snd_music_ready;
-#define g_cfg (*(char **)&g_cfg)
-#define g_snd_cfg (*(char **)&g_snd_cfg)
-#undef g_cfg
-#undef g_snd_cfg
 #define g_snd_seq_buf (*(int *)&g_snd_seq_buf)
 #define g_snd_state_buf ((int *)g_snd_state_buf)
 extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int g_snd_music_ready, g_snd_music_driver; extern unsigned char g_snd_timbres_loaded;
 #undef g_snd_seq_buf
 #undef g_snd_state_buf
-extern struct SNDCFG *g_cfg;
+extern struct game_config *g_cfg;
 void *memmove(void *, const void *, unsigned);
 extern int g_snd_music_ready, g_snd_music_driver;
 extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
-#define g_cfg (*(char **)&g_cfg)
 void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
-#undef g_cfg
 /* @modular CODE2 */
 #include "c2ail.h"
 #include "c2pf.h"

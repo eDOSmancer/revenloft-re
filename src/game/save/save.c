@@ -99,7 +99,7 @@ extern void res_file_delete(char *); extern int res_file_create(char *); extern 
  extern void res_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
+extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
 extern char *g_res_base_hud;
 #include "world.h"
@@ -114,7 +114,7 @@ extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *)
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
 extern void gfx_page_show(int), gfx_page_show_back(void);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
-extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
+extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
 #undef gfx_set_palette
 #undef gfx_draw_res
 #include "world.h"

@@ -107,7 +107,8 @@ extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
    the slots those bytes write: they must keep their declaration order. */
 
 /* Sound configuration block (SOUND.CFG, see g_cfg); only these two device words are used here. */
-extern struct snd_config { char unk_00[8]; short unk_08; char unk_0a[0xa]; short unk_14; } *g_cfg;
+#include "records.h"
+extern struct game_config *g_cfg;
 extern void pf_dos_print(char *);
 extern int mouse_query_swift(void); extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
 extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void); extern int pf_key_pending(void);
@@ -130,7 +131,7 @@ void ms_yrange(void);
    Returns the address of the mouse record (g_mouse_present). */
 short *mouse_reset(void)
 {
-    volatile int ax, bx; struct snd_config *cfg;
+    volatile int ax, bx; struct game_config *cfg;
     ms_reset();
     g_mouse_present = ax;
     g_mouse_button_count = bx;
@@ -144,8 +145,8 @@ short *mouse_reset(void)
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
         cfg = g_cfg;
         ax = g_snd_music_ready | g_snd_sfx_ready;
-        if (cfg->unk_08 != 0x71) {
-            if (cfg->unk_14) pf_host_sfx_shutdown();
+        if (cfg->device != 0x71) {
+            if (cfg->sfx_present) pf_host_sfx_shutdown();
             pf_host_music_shutdown();
             if (ax) ail_shutdown(0);
         }
@@ -162,7 +163,8 @@ short *mouse_reset(void)
 
 extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
 
-extern struct cfg_block { char unk_00[8]; short unk_08; char unk_0a[0xa]; short unk_14; } *g_cfg;
+#include "records.h"
+extern struct game_config *g_cfg;
 
 
 void ms_reset(void);
@@ -188,12 +190,12 @@ short *mouse_reset(void)
             if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
-        struct cfg_block *config;
+        struct game_config *config;
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
         config = g_cfg;
         installed = g_snd_music_ready | g_snd_sfx_ready;
-        if (config->unk_08 != 0x71) {
-            if (config->unk_14) pf_host_sfx_shutdown();
+        if (config->device != 0x71) {
+            if (config->sfx_present) pf_host_sfx_shutdown();
             pf_host_music_shutdown();
             if (installed) ail_shutdown(0);
         }

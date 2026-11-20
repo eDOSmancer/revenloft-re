@@ -45,8 +45,8 @@ extern int g_saved_opt_music;
 int rng_next(void);
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
-struct front_config { char unknown_0[0x72]; unsigned char asked; };
-extern struct front_config *g_cfg; extern int g_draw_page;
+#include "records.h"
+extern struct game_config *g_cfg; extern int g_draw_page;
 extern int g_res_base_hud;
 extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); 
 
@@ -54,8 +54,8 @@ extern void gfx_blit(int, int, int, void *);
 void front_manual_word_check(void)
 {
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
-    if (g_cfg->asked == 1) return;
-    g_cfg->asked = 1;
+    if (g_cfg->intro_done == 1) return;
+    g_cfg->intro_done = 1;
     rng_seed_from_ticks(clock_boot_ticks());
     cursor_hide();
     gfx_clear_both_pages();
@@ -340,7 +340,6 @@ int front_play_title_animation(void)
 }
 
 #undef gfx_blit
-#define g_cfg ((unsigned char *)g_cfg)                          /* STANDIN: byte view of the config pointer */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
 /* Start-up sequence: remember the sound and music options (forcing both on for the intro), then, unless the
@@ -360,7 +359,7 @@ void front_intro_and_title(void)
     g_saved_opt_sound = g_opt_sound;
     g_opt_music = 1;
     g_opt_sound = 1;
-    if (!g_cfg[0x72]) {
+    if (!g_cfg->intro_done) {
         memset(g_palette, 0, PALETTE_BYTES);
         gfx_set_palette(g_palette);
         pal_load(g_palette, 0, 0, "COLORS", 0x100);

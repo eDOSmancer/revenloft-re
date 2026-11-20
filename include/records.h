@@ -175,6 +175,29 @@ struct clip_rect { short x, y, w, h; };
    tick in raw ticks */
 struct dialogue_timer { int script, period, due; };
 
+/* 4.T4: the configuration block at g_cfg (CONFIG_SIZE bytes, both programs: CODE.1 allocates it and passes its address
+   to CODE.2 on the command line).  The first SOUND_CFG_SIZE (0x3b) bytes are the setup program's SOUND.CFG, read once
+   (loaded); sys_init hands the ports and driver names to the sound drivers. */
+struct game_config {
+    short music_port[4];                /* +0x00 io address, irq, dma, drq of the music card (snd_music_init) */
+    short device;                       /* +0x08 CONFIG_NO_DEVICE: no sound hardware */
+    short sfx_port[4];                  /* +0x0a io address, irq, dma, drq of the digital card (snd_sfx_init) */
+    short unk_12;                       /* +0x12 */
+    short sfx_present;                  /* +0x14 non-zero: a digital driver is configured */
+    char music_driver[0xe];             /* +0x16 file name of the music driver */
+    char sfx_driver[0xe];               /* +0x24 file name of the digital driver */
+    short mode;                         /* +0x32 music device kind (3: volume at 90%; 3 and 4: the alternative songs) */
+    char unk_34[0x30];                  /* +0x34 (SOUND.CFG ends at +0x3b) */
+    unsigned char loaded;               /* +0x64 SOUND.CFG has been read */
+    unsigned char unk_65;
+    unsigned char flag_66;              /* +0x66 set with loaded */
+    char unk_67[5];
+    unsigned char brightness;           /* +0x6c palette intensity (options screen; pal_apply_brightness) */
+    char unk_6d[5];
+    unsigned char intro_done;           /* +0x72 the front end's manual check / intro has run (CODE.2 then skips the disk check) */
+    char unk_73[0x8d];
+};
+
 /* 4.T4: resource files.  A resource of a RESn file starts with 5 bytes - magic RES_MAGIC, type RES_TYPE_* (rescodes.h)
    and the data length; res_read_entry reads them into a struct res_header and the data into a new buffer (data, 0 when
    empty), and res_load hands the header to the loader of the type (res_sprite_load, res_font_load, ...) */

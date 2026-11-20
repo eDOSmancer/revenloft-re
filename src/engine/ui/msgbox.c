@@ -67,7 +67,7 @@ extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
 #include <dos.h>
 void *memset(void *, int, unsigned);
-extern unsigned char *g_cfg;
+extern struct game_config *g_cfg;
 /* @fragment CODE1:m184d0:71 */
 
 /* Selects the UI font (resource `font_index` of group 0, locked while in use; the previous one is unlocked), the game
@@ -158,11 +158,11 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 #define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 #define SW(o) (*(short *)(config + (o)))
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
 
@@ -186,7 +186,7 @@ void ui_set_msgbox_style(char *title, int font_index, char colour)
     g_msgbox_colour = colour;
 }
 /* @modular CODE1 */
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern struct game_config *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE1:m184d0:76 */
 
@@ -242,7 +242,7 @@ int ui_msgbox(char *msg, int mode)
 #pragma pack()
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern char *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern struct game_config *g_cfg;
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;

@@ -93,7 +93,7 @@ extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw
 extern char *g_fmt_time_of_day; 
 #undef g_text_buf
 #undef sys_wait_ticks
-extern char *g_cfg; extern int g_res_base_hud;
+extern struct game_config *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 #include "world.h"

@@ -22,8 +22,8 @@ int g_saved_opt_music;
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
-struct front_config { char unknown_0[0x72]; unsigned char asked; };
-extern struct front_config *g_cfg; extern int g_draw_page;
+#include "records.h"
+extern struct game_config *g_cfg; extern int g_draw_page;
 extern int g_res_base_hud;
 int abs(int);
 #pragma intrinsic(abs)
@@ -40,7 +40,6 @@ extern unsigned char g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 extern unsigned clock_ticks(void); extern int eng_key_peek(void);
 extern int g_draw_page, g_res_base_hud;
-#define g_cfg ((unsigned char *)g_cfg)                          /* STANDIN: byte view of the config pointer */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
 void *memset(void *, int, unsigned);
@@ -48,7 +47,6 @@ extern unsigned clock_ticks(void);
 extern int g_res_base_hud;
 /* @fragment CODE2:m28d90:3 */
 
-#undef g_cfg
 #undef gfx_set_draw_page
 #undef gfx_set_show_page
 

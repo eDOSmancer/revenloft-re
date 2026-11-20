@@ -42,7 +42,14 @@ OFFSET_CHECK(placed_object, cell, 0xc);
 OFFSET_CHECK(draw_entry, unk_c, 0xc);
 OFFSET_CHECK(cursor_state, held_identified, 6);
 OFFSET_CHECK(mouse_state, page, 8);
-/* 4.T4: the resource records */
+/* 4.T4: the configuration block and the resource records */
+SIZE_CHECK(game_config, 0x100);
+OFFSET_CHECK(game_config, device, 8);
+OFFSET_CHECK(game_config, sfx_present, 0x14);
+OFFSET_CHECK(game_config, mode, 0x32);
+OFFSET_CHECK(game_config, loaded, 0x64);
+OFFSET_CHECK(game_config, brightness, 0x6c);
+OFFSET_CHECK(game_config, intro_done, 0x72);
 SIZE_CHECK(res_header, 9);
 SIZE_CHECK(res_entry, 9);
 SIZE_CHECK(res_group, 16);

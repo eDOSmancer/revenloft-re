@@ -43,7 +43,7 @@ extern unsigned char g_pad_5ee6a[2];
 extern unsigned char g_pad_5ee89[3];
 extern unsigned char g_pad_5ee9a[2];
 extern unsigned char g_pad_5eef6[2];
-extern char*g_snd_cfg;
+extern struct game_config *g_snd_cfg;   /* 4.T4: the configuration block (records.h) */
 extern int g_snd_cur_group;
 extern int g_snd_cur_handle;
 extern int g_snd_cur_song;

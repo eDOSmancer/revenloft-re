@@ -1,5 +1,5 @@
 /* @modular CODE1 */
-extern struct SNDCFG *g_snd_cfg;
+extern struct game_config *g_snd_cfg;
 /* @fragment CODE1:m1b060:3 */
 #include "c1ail.h"
 #include "c1eng.h"
@@ -24,7 +24,7 @@ extern struct SNDCFG *g_snd_cfg;
 #include <string.h>
 /* @modular CODE2 */
 #include "farproc.h"
-extern char *g_snd_cfg;
+extern struct game_config *g_snd_cfg;
 /* @fragment CODE2:m38210:3 */
 #include "c2ail.h"
 #include "c2eng.h"
@@ -71,14 +71,13 @@ void snd_music_load_timbres(void)
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* Driver info as returned by ail_describe_driver. */
 struct DRVINFO { int min_api_version, type; };
-/* The sound configuration record (from SOUND.CFG); only the music device word at +0x32 is used here. */
-struct SNDCFG { char pad[0x32]; short mode; };
+#include "records.h"   /* struct game_config: the configuration record (SOUND.CFG and the program switches) */
 /* @fragment CODE2:m38210:7 */
 
 /* The sound library entry points are cdecl (ebx not preserved); that decides the register layout. */
 
 struct DRVINFO { int min_api_version, type; };
-struct SNDCFG { char pad[0x32]; short mode; };
+#include "records.h"
 extern int ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
 /* @fragment CODE1:m1b060:8 CODE2:m38210:8 */
 extern struct DRVINFO *ail_describe_driver(int);
@@ -97,7 +96,7 @@ extern struct DRVINFO *ail_describe_driver(int);
 extern void pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
 /* @fragment CODE1:m1b060:10 CODE2:m38210:10 */
 /* @fragment CODE1:m1b060:11 */
-extern struct SNDCFG *g_cfg, *g_snd_cfg;
+extern struct game_config *g_cfg, *g_snd_cfg;
 /* Load the music driver file `name`, initialise the sound card (io_addr, irq, dma, drq from the setup program),
    allocate the DOS-memory sequence buffer, one state buffer per song slot and the timbre cache, and load SAMPLE.AD
    when the configured device needs a timbre bank (device not 0 and not 3). Sets g_snd_music_ready on success; on
@@ -170,7 +169,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
     g_snd_music_ready = 1;
 }
 /* @fragment CODE2:m38210:11 */
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 #pragma aux (cdecl) ail_lx_load;
 #pragma aux (cdecl) ail_startup;
 #pragma aux (cdecl) ail_shutdown;
@@ -249,7 +248,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
         ail_define_timbre_cache_decl(g_snd_music_driver, g_snd_timbre_cache, g_snd_timbre_cache_size);
     }
     g_snd_cfg = g_cfg;
-    if (((struct SNDCFG *)g_snd_cfg)->mode && ((struct SNDCFG *)g_snd_cfg)->mode != 3) snd_music_load_timbres();
+    if (g_snd_cfg->mode && g_snd_cfg->mode != 3) snd_music_load_timbres();
     g_snd_music_ready = 1;
 }
 /* @fragment CODE1:m1b060:12 */
@@ -342,12 +341,9 @@ void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_fre
 void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_free(block); }
 /* @fragment CODE1:m1b060:16 */
 
-/* STANDIN: the configuration pointers are viewed as char * so that the device word is read at byte offset 0x32. */
-#define g_cfg (*(char **)&g_cfg)
-#define g_snd_cfg (*(char **)&g_snd_cfg)
 /* Music volume as sent to the driver: the user volume (0..100), scaled to 90% (rounded) when the configured music
    device (config word +0x32) is 3. */
-int snd_music_volume_scaled(void) { int volume; g_snd_cfg = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) volume = (g_snd_music_volume * 0x5a + 0x32) / 100; else volume = g_snd_music_volume; return volume; }
+int snd_music_volume_scaled(void) { int volume; g_snd_cfg = g_cfg; if (g_cfg->mode == 3) volume = (g_snd_music_volume * 0x5a + 0x32) / 100; else volume = g_snd_music_volume; return volume; }
 /* @fragment CODE2:m38210:16 */
 
 /* Music volume as sent to the driver: the user volume (0..100), scaled to 90% (rounded) when the configured music
@@ -356,13 +352,11 @@ int snd_music_volume_scaled(void) { int volume; g_snd_cfg = g_cfg; if (*(short *
 int snd_music_volume_scaled(void)
 {
     g_snd_cfg = g_cfg;
-    if (*(short *)(g_cfg + 0x32) == 3) return (g_snd_music_volume * 0x5a + 0x32) / 100;
+    if (g_cfg->mode == 3) return (g_snd_music_volume * 0x5a + 0x32) / 100;
     return g_snd_music_volume;
 }
 /* @fragment CODE1:m1b060:17 */
 
-#undef g_cfg
-#undef g_snd_cfg
 /* STANDIN: the sequence buffer and the state buffer table are viewed as int / int[] so that they pass as ints, as in the original. */
 #define g_snd_seq_buf (*(int *)&g_snd_seq_buf)
 #define g_snd_state_buf ((int *)g_snd_state_buf)
@@ -409,7 +403,7 @@ void snd_music_load_song(int k)
 
 
 
-extern struct SNDCFG *g_cfg;
+extern struct game_config *g_cfg;
 
 
 void *memmove(void *, const void *, unsigned);
@@ -512,7 +506,7 @@ void snd_music_start(int k)
     g_snd_cur_handle = g_snd_song_handle[k];
     if (g_snd_cur_handle == -1 || k == -1) return;
     g_snd_cfg = g_cfg;
-    if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+    if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
@@ -547,7 +541,7 @@ void snd_music_start_fade_in(int k, int fade_time)
     ail_start_sequence(g_snd_music_driver, g_snd_cur_handle);
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
     g_snd_cfg = g_cfg;
-    if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+    if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, fade_time);
 }
@@ -596,14 +590,14 @@ void snd_music_switch(int k, int fade_time)
         return;
     }
     g_snd_cfg = g_cfg;
-    if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+    if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     ail_resume_sequence(g_snd_music_driver, g_snd_cur_handle);
     if (fade_time) {
         ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
         g_snd_cfg = g_cfg;
-        if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+        if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
         else vol = g_snd_music_volume;
         ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, fade_time);
         return;
@@ -643,7 +637,7 @@ void snd_music_play(int group, int song)
         snd_music_stop();
         snd_music_release_all();
         if (g_snd_cur_group != group) {
-            if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
+            if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
             else res_data = res_get(group, g_snd_music_res_type);
             memmove(g_snd_seq_buf, res_data + 1, *res_data);
             g_snd_cur_group = group;
@@ -740,11 +734,9 @@ void snd_music_fade_to_song(int k, int fade_time)
 }
 /* @fragment CODE1:m1b060:31 */
 
-/* STANDIN: the configuration pointer is viewed as char * so that the device word is read at byte offset 0x32. */
-#define g_cfg (*(char **)&g_cfg)
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
 void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
-void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
+void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 /* @fragment CODE2:m38210:31 */
 
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
@@ -755,7 +747,7 @@ void snd_music_play_fade(int group, int song, int fade_time)
         snd_music_stop();
         snd_music_release_all();
         if (g_snd_cur_group != group) {
-            if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
+            if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
             else res_data = res_get(group, g_snd_music_res_type);
             memmove(g_snd_seq_buf, res_data + 1, *res_data);
             g_snd_cur_group = group;
@@ -765,7 +757,6 @@ void snd_music_play_fade(int group, int song, int fade_time)
 }
 /* @fragment CODE1:m1b060:32 */
 
-#undef g_cfg
 /* Wait until the fade-out of the current song has finished (volume 0), then stop it. */
 extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
@@ -818,7 +809,7 @@ void snd_music_set_volume(int volume)
     g_snd_music_volume = volume;
     if (g_snd_music_ready && g_snd_cur_song != -1 && ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle) == 0x64) {
         g_snd_cfg = g_cfg;
-        if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+        if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
         else vol = g_snd_music_volume;
         ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     }

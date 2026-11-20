@@ -516,7 +516,7 @@ void sys_check_disk_space(void)
 #define res_load ((void (*)(char *, int))res_load)
 void *memset(void *, int, unsigned);
 extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void);
-extern char *g_cfg; extern int g_res_base_hud;
+extern struct game_config *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 /* Starts the game: opens resources, sets video mode, loads options, game data, party (or runs intro and
    title), palette, music and mouse, then enters the start level. */
@@ -527,7 +527,7 @@ void game_init(int arg)
     cine_story_register(); pointer_register(); scene_ops_register();   /* step 3.9z: the game's hooks into the engine */
     clock_set_tick_hook(clock_tick_hook);   /* before sys_init installs the timer interrupt: every tick runs the hook */
     sys_init("RES", 0xb);
-    if (!g_cfg[0x72]) sys_check_disk_space();
+    if (!g_cfg->intro_done) sys_check_disk_space();
     ui_set_msgbox_style("Ravenloft", 1, 0x3c);
     gfx_set_mode(3);
     memset(g_palette, 0, 0x300);

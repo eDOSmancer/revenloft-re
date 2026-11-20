@@ -75,9 +75,9 @@ extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
 #include <dos.h>
 void *memset(void *, int, unsigned);
-extern unsigned char *g_cfg;
+extern struct game_config *g_cfg;
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern struct game_config *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 extern void pf_dos_print(char *);
@@ -174,15 +174,15 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #include <stdlib.h>
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 #define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 #pragma pack(1)
 #pragma pack()
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 #pragma pack()
 #include "snd.h"
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern char *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern struct game_config *g_cfg;
 #include <string.h>
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
@@ -195,9 +195,9 @@ extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_qu
 
 short *g_mouse_state = 0;
 /* @fragment CODE1:m184d0:82 */
-unsigned char *g_cfg = 0;
+struct game_config *g_cfg = 0;
 /* @fragment CODE2:m3e340:87 */
-char *g_cfg = 0;
+struct game_config *g_cfg = 0;
 /* @fragment CODE1:m184d0:83 CODE2:m3e340:88 */
 unsigned char g_res_path_flags[13] = { 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1 };
 unsigned char g_res_install_path[80] = { 0 };

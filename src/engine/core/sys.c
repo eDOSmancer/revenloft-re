@@ -235,7 +235,7 @@ void *memset(void *, int, unsigned);
 int atoi(const char *);
 
 extern int _argc; extern char **_argv;
-extern unsigned char *g_cfg;
+extern struct game_config *g_cfg;
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     g_dos_error_code = errcode;
@@ -318,7 +318,7 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 #define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
@@ -354,13 +354,13 @@ void sys_init(char *res_name, int res_count)
     if (_argc != 2) {
         g_cfg = mem_alloc(CONFIG_SIZE);
         memset(g_cfg, 0, CONFIG_SIZE);
-    } else g_cfg = (unsigned char *)atoi(_argv[1]);
-    if (!g_cfg[CONFIG_LOADED_FLAG]) {
+    } else g_cfg = (struct game_config *)atoi(_argv[1]);
+    if (!g_cfg->loaded) {
         fd = pf_file_open_read("sound.cfg");
         pf_file_read(g_cfg, SOUND_CFG_SIZE, fd);
         pf_file_close(fd);
-        g_cfg[CONFIG_LOADED_FLAG] = 1;
-        g_cfg[CONFIG_FLAG_66] = 1;
+        g_cfg->loaded = 1;
+        g_cfg->flag_66 = 1;
     }
     g_mouse_state = mouse_reset();
     words = (short *)g_cfg;
@@ -375,7 +375,7 @@ void sys_init(char *res_name, int res_count)
 /* @fragment CODE2:m3e340:74 */
 
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern char *g_cfg;
+extern struct game_config *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
@@ -397,16 +397,16 @@ void sys_init(char *res_name, int res_count)
     if (_argc != 2) {
         g_cfg = mem_alloc(0x100);
         memset(g_cfg, 0, 0x100);
-    } else g_cfg = (char *)atoi(_argv[1]);
-    if (!g_cfg[0x64]) {
+    } else g_cfg = (struct game_config *)atoi(_argv[1]);
+    if (!g_cfg->loaded) {
         handle = pf_file_open_read("sound.cfg");
         pf_file_read(g_cfg, 0x3b, handle);
         pf_file_close(handle);
-        g_cfg[0x64] = 1;
-        g_cfg[0x66] = 1;
+        g_cfg->loaded = 1;
+        g_cfg->flag_66 = 1;
     }
     g_mouse_state = mouse_reset();
-    config = g_cfg;
+    config = (char *)g_cfg;
     if (SW(8) != 0x71) {
         if (SW(8) == 0x79) pf_mixer_write(SW(0xa), 0x83, 0xb);
         if (SW(0x14)) snd_sfx_init(config + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
@@ -422,8 +422,8 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
    0x71), closes the resource files and restores the interrupts. */
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
-void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (((int)g_res_groups)) res_close_files(); irq_restore(); }
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern struct game_config *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (((int)g_res_groups)) res_close_files(); irq_restore(); }
 /* @modular CODE2 */
 #undef pf_file_read
 #undef SW
@@ -436,13 +436,13 @@ extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *
 
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern char *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern struct game_config *g_cfg;
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is 0x71), closes the resource files and restores the interrupts. */
 void sys_shutdown_devices(void)
 {
     int sound_active; char *config;
     mouse_reset();
-    config = g_cfg;
+    config = (char *)g_cfg;
     sound_active = g_snd_music_ready | g_snd_sfx_ready;
     if (*(short *)(config + 8) != 0x71) {
         snd_music_shutdown();

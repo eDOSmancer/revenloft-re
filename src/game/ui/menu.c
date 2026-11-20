@@ -206,17 +206,17 @@ void options_save(void)
 
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
 /* Reads the 14 option bytes from GAME.OPT (if the file exists) and applies them: the palette intensity (copied to
-   g_cfg[0x6c]; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
+   g_cfg->brightness; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
    when the file does not exist (the defaults stay). */
 extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
+extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
 void options_load(void)
 {
     int file = res_file_open_read(g_game_opt_name);
     if (file != -1) {
         res_file_read(&g_opt_double_click_speed, 0xe, file);
         res_file_close(file);
-        g_cfg[0x6c] = g_opt_palette_intensity;
+        g_cfg->brightness = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
         snd_sfx_set_enabled(g_opt_sound);
@@ -330,9 +330,9 @@ extern void gfx_page_show(int), gfx_page_show_back(void);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
 
-extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern char *g_cfg;
+extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
 /* Drags the palette intensity slider (value 0..14, from (y - 0x90) / 10) while the mouse button is held: each change
-   is stored in g_opt_palette_intensity and g_cfg[0x6c], the handle is redrawn and the palette reloaded and installed. */
+   is stored in g_opt_palette_intensity and g_cfg->brightness, the handle is redrawn and the palette reloaded and installed. */
 void options_drag_palette(void)
 {
     int value;
@@ -346,7 +346,7 @@ void options_drag_palette(void)
         gfx_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
         gfx_draw_res(1, 0xff, value * 10 + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
-        g_cfg[0x6c] = g_opt_palette_intensity;
+        g_cfg->brightness = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
     }
