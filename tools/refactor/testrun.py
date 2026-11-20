@@ -409,12 +409,15 @@ def prepare(t, prog, cfg, root, libs):
         # code that phase 3 moved out of a linked function into a file of its own (the logic half of a handler) goes
         # with it: a phase 3 object that defines a symbol the linked game objects import is linked as well (the
         # manifest names only what the reference has, so it cannot name such a file)
+        # (not for what the driver or its fakes define themselves: step 3.13's host tables are filled by the driver with
+        # its own fakes of the engine functions, which must not bring the engine's objects along)
         p3 = [(o, names(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'))[0]) for o, f in phase3_objects(prog)]
+        own = set().union(*(defined_in_source(x) for x in srcs))
         while True:
             pub_, ext_ = set(), set()
             for o, m in modobjs:
                 a, b = names(os.path.join(d, o.upper() + '.OBJ')); pub_ |= a; ext_ |= set(b)
-            add = [o for o, pub in p3 if o.upper() + '.OBJ' not in files and pub & (ext_ - pub_)]
+            add = [o for o, pub in p3 if o.upper() + '.OBJ' not in files and pub & (ext_ - pub_ - own)]
             if not add: break
             for o in add:
                 shutil.copy(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'), os.path.join(d, o.upper() + '.OBJ'))

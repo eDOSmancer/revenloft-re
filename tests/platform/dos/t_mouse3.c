@@ -45,6 +45,9 @@ int pf_dosmem_free(int sel) { lg("dosmem_free", 1, sel); return 0; }
 void pf_dos_print(char *s) { lg_s("dos_print", s); }
 void snd_sfx_shutdown(void) { lg("sfx_shutdown", 0); }
 void snd_music_shutdown(void) { lg("music_shutdown", 0); }
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+#endif
 #ifdef TEST_CODE1
 void FUN_0001e6ea(int a) { lg("ail_shutdown", 1, a); }               /* CODE.1: ail_shutdown (twins.csv has no pair for it) */
 #else
@@ -104,6 +107,9 @@ int main(int argc, char **argv)
     int mode = argc > 1 ? argv[1][1] - '0' : 0;
     struct RMI r; union REGS in, out; static struct cfg_s cfg; int k, n; short *p;
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.sfx_shutdown = snd_sfx_shutdown; h.music_shutdown = snd_music_shutdown; pf_set_host_ops(&h); }
+#endif
     if (!dpmi_alloc(16, &blk_seg, &blk_sel) || !dpmi_alloc(8, &buf_seg, &buf_sel)) { t_line("no DOS memory"); return t_done(); }
     blk = (unsigned char *)(blk_seg << 4); fake_buf = (unsigned char *)(buf_seg << 4); fake_seg = buf_seg;
     memset(blk, 0, 256); memcpy(blk + 0x10, code, sizeof code);

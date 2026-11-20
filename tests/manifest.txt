@@ -12,16 +12,16 @@ lzss      1,2   res/x86/t_lzss.c     link=src/res/x86/lzss.asm
 pal       1,2   engine/gfx/t_pal.c      link=src/engine/gfx/palette.c stubs
 sndq      1,2   engine/audio/t_sndq.c     link=src/engine/audio/sfx.c,src/engine/audio/music.c stubs
 # interrupt level (docs/REFACTOR.md, 5.8)
-irq       1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm
-irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=int
+irq       1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm newlink=src/engine/core/engtick.c,src/engine/input/hwevent.c,src/engine/input/queue.c
+irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm newlink=src/engine/core/engtick.c,src/engine/input/hwevent.c,src/engine/input/queue.c args=int
 mcb       1,2   engine/gfx/x86/t_mcb.c      link=fix/fire_mcb.asm,src/engine/gfx/x86/misc.asm,src/platform/dos/mouse_cb.asm stubs
-irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
-irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=hw slow timeout=40
-onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c modular-only
+irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm newlink=src/engine/core/engtick.c,src/engine/input/hwevent.c,src/engine/input/queue.c args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
+irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm newlink=src/engine/core/engtick.c,src/engine/input/hwevent.c,src/engine/input/queue.c args=hw slow timeout=40
+onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c,src/engine/core/engtick.c modular-only
 onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
 onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs modular-only
-kbdev     1,2   engine/core/t_kbdev.c     link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/core/sys.c newlink=src/game/chargen/esc_hook.c stubs timeout=60
-kbdev2    2     game/ui/t_kbdev2.c        link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
+kbdev     1,2   engine/core/t_kbdev.c     link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/core/sys.c newlink=src/game/chargen/esc_hook.c,src/engine/input/hwevent.c,src/engine/input/queue.c stubs timeout=60
+kbdev2    2     game/ui/t_kbdev2.c        link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/engine/input/hwevent.c,src/engine/input/queue.c stubs timeout=60
 swift2    2     engine/input/t_swift2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,fix/adj_irq.asm,src/platform/dos/irq.c stubs
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
 chars1    1     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c1.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
@@ -179,3 +179,7 @@ decal     2     engine/view/t_decal.c  link=src/engine/view/decal.c newlink=src/
 fmw       2     game/ui/t_fmw.c        link=src/game/ui/frontend.c stubs
 hooks2    2     engine/core/t_hooks2.c   link=src/engine/cine/cinehook.c,src/engine/input/ptrhook.c,src/engine/view/scenehk.c modular-only
 hooks1    1     engine/core/t_hooks1.c   link=src/engine/core/sysesc.c stubs modular-only
+hooks3    1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c modular-only
+hooks3e   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=e modular-only
+hooks3f   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=f modular-only
+hooks4    2     engine/view/t_hooks4.c   link=src/engine/view/scenehk.c modular-only

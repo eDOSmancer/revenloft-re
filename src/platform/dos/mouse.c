@@ -95,6 +95,10 @@ int mouse_query_swift(void)
     pf_rm_int33(&g_dpmi_rm_regs);
     return g_dpmi_rm_regs.eax == 1;
 }
+/* @modular CODE1 CODE2 */
+/* step 3.13: the no-mouse exit of mouse_reset shuts the sound down through the platform's host table
+   (include/pf_host.h; the engine registers snd_sfx_shutdown, snd_music_shutdown) */
+extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 /* @fragment CODE1:m1cef0:11 */
 
 /* STANDIN: the driver calls below are inline machine code (#pragma aux); the moves between the driver's
@@ -141,8 +145,8 @@ short *mouse_reset(void)
         cfg = g_cfg;
         ax = g_snd_music_ready | g_snd_sfx_ready;
         if (cfg->unk_08 != 0x71) {
-            if (cfg->unk_14) snd_sfx_shutdown();
-            snd_music_shutdown();
+            if (cfg->unk_14) pf_host_sfx_shutdown();
+            pf_host_music_shutdown();
             if (ax) ail_shutdown(0);
         }
         irq_restore();
@@ -190,8 +194,8 @@ short *mouse_reset(void)
         config = g_cfg;
         installed = g_snd_music_ready | g_snd_sfx_ready;
         if (config->unk_08 != 0x71) {
-            if (config->unk_14) snd_sfx_shutdown();
-            snd_music_shutdown();
+            if (config->unk_14) pf_host_sfx_shutdown();
+            pf_host_music_shutdown();
             if (installed) ail_shutdown(0);
         }
         irq_restore();

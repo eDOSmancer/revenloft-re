@@ -106,11 +106,22 @@ static const struct ev esc1[] = { { 'I', 1, 0x01 }, { 'I', 2, 0x81 }, { 'I', 3, 
 static const struct ev latch1[] = { { 'I', 1, 0x48 }, { 'I', 2, 0x39 }, { 'I', 3, 0xb9 }, { 'I', 4, 0x50 } };
 
 extern void chargen_register_esc(void);   /* step 3.9z (modular build only) */
+#ifdef TEST_MODULAR
+#include "pf_host.h"
+extern void kbd_on_key(int), input_drain(void);
+static void register_host(void)   /* step 3.13: what sys_register_hooks gives the platform (the key byte, the readers' poll and sync) */
+{
+    struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h);
+}
+#endif
 int main(void)
 {
     int mask, k;
 #if defined(TEST_MODULAR) && defined(TEST_CODE1)
     chargen_register_esc();   /* step 3.9z: CODE.1 registers its Esc action with the engine at start-up (the reference has it built in) */
+#endif
+#ifdef TEST_MODULAR
+    register_host();          /* step 3.13: the engine registers its services with the platform at start-up (the reference calls them by name) */
 #endif
     t_stub_counting = 1; g_game_title = "RAVENLOFT";
     sys_set_idle_hook(idle_hook);

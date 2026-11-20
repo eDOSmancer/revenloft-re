@@ -145,6 +145,7 @@ c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0
 c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
 c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
 c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
+c    pfhost   src/platform/dos/pfhost.c                    -3s -ox -oe -ot -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
@@ -154,6 +155,7 @@ c    recfmt   src/res/record_fmt.c                         -3s -ox -oe -ot -w0
 c    savefmt  src/res/save_fmt.c                           -3s -ox -oe -ot -w0
 c    levfmt   src/res/level_fmt.c                          -3s -ox -oe -ot -w0
 c    reclaim  src/res/reclaim.c                            -3s -ox -oe -ot -w0
+c    reshost  src/res/reshost.c                            -3s -ox -oe -ot -w0
 cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
@@ -180,6 +182,7 @@ c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
 c    cinehook src/engine/cine/cinehook.c                   -3s -ox -oe -ot -w0
 c    ptrhook  src/engine/input/ptrhook.c                   -3s -ox -oe -ot -w0
 c    scenehk  src/engine/view/scenehk.c                    -3s -ox -oe -ot -w0
+c    hostreg  src/engine/core/hostreg.c                    -3s -ox -oe -ot -w0
 asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s

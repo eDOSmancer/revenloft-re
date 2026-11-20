@@ -61,6 +61,16 @@ names-check:
 	$(PYTHON) tools/names.py verify phase0-base --allow $(ALLOW)
 .PHONY: names-check
 
+# ---- layers (docs/REFACTOR.md 4.1, the exit of phase 3; tools/refactor/layers.py) ----------------------------------
+#   make layers        no upward call between the layers in the objects of the modular build (MODDIR; `make` first):
+#                      layers.py --check, a gate of docs/refactor/phase3-rules.md section 4; then the two other exit
+#                      checks of phase 3 reported (game includes no platform header, res calls no draw function:
+#                      layers.py --exit-checks --report; not yet gates)
+layers:
+	$(PYTHON) tools/refactor/layers.py --check --build $(MODDIR)
+	$(PYTHON) tools/refactor/layers.py --exit-checks --report --build $(MODDIR)
+.PHONY: layers
+
 # --- tests (docs/REFACTOR.md 5.5-5.8; tests/manifest.txt; tools/refactor/testrun.py) -------------------------
 #   make test            build and run the tests of tests/manifest.txt (not the slow ones) against the objects of
 #                        CONFIG (modular, the default: the product; reference: the build of tag phase2 - where goldens

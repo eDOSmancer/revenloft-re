@@ -251,7 +251,9 @@ class Build:
         for src, tgt in self.rel.items():
             if not (tgt < self.code_end and src < self.code_end): continue
             S = self.sym(tgt)[0]; F = self.sym(src)[0]
-            if F != S and S in nxt and nxt[S][1] == F: self.cut[S] = min(self.cut.get(S, tgt), tgt)
+            # (not a reference to the start of S itself: that is the function's address, taken by the next function -
+            # irq_install sets the divide-error vector to irq_divide_handler right behind it; step 3.13)
+            if F != S and S in nxt and nxt[S][1] == F and tgt != self.byname[S]: self.cut[S] = min(self.cut.get(S, tgt), tgt)
         ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
         self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
     def incode(self, addr, end):

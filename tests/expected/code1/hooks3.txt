@@ -1,0 +1,16 @@
+# hooks3 CODE.1: expected output of a modular-only test, written from the modular build (CODE.1 564e38ad748b, CODE.2 01826a00cfa6); driver 0b5732fadf26
+unregistered: the tick is counted            12
+unregistered: key, mouse, poll, sync, mode, warning, sound shutdown return 12
+unregistered: res use stamps from pf_ticks   4321
+unregistered: no music block                 1
+unregistered: no sound-effect block          1
+unregistered: the quit key counts as disabled 0
+unregistered: frees, quit switch, sound types return 1
+partial: calls key(10) qen =1 =4321, g_ticks 13
+partial: key registered, tick still counted, quit registered, ticks still pf_ticks 1
+registered: calls tick key(1e) mouse(1,2,3,4,9) poll sync mode(ff) warn(w,5) sfx music ticks =77 mload(7) =1 sload(8) =1 mfree(1) sfree(0) qen =1 qdis qena st(6) mt(5) alt(3) exit(4) fatal(m)
+registered: the order of the calls and their arguments 1
+registered: g_ticks not counted by the table 13
+engine: calls E.tick E.key(1e) E.mouse(1,2,3,4) E.poll E.drain E.mode(ff) E.msgbox(w,5) E.sfxoff E.musicoff E.ticks =99 E.mread(7) =1 E.sread(8) =0 E.mfree(1) E.sfree(0) E.qen =1 E.qdis E.qena st(6) mt(5) alt(3) E.exit(4) E.fatal(m)
+engine: every call reaches the engine function the lower layer called by name before 1
+PASSED

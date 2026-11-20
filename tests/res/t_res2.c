@@ -65,6 +65,17 @@ void snd_music_free_block(void *p) { ln += sprintf(lg + ln, "f3(%ld);", (long)p)
 void snd_sfx_free_block(void *p) { ln += sprintf(lg + ln, "f4(%ld);", (long)p); }
 void res_free_sound_block(void *p) { ln += sprintf(lg + ln, "f5(%ld);", (long)p); }
 void res_free_packed_blob(void *p) { ln += sprintf(lg + ln, "f6(%ld);", (long)p); }
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform and res (as */
+#include "res_host.h"                      /* sys_register_hooks does); the use stamps keep res's default clock, pf_ticks */
+static void register_host(void)
+{
+    struct pf_host_ops h; struct res_host_ops r;
+    memset(&h, 0, sizeof h); h.fatal = (void (*)(char *))sys_fatal; pf_set_host_ops(&h);
+    memset(&r, 0, sizeof r); r.music_load = snd_music_read_block; r.sfx_load = snd_sfx_read_block; r.music_free = snd_music_free_block; r.sfx_free = snd_sfx_free_block;
+    res_set_host_ops(&r);
+}
+#endif
 #ifdef TEST_CODE1
 /* CODE.1 has separate copies for type 6 and 7 (twins.csv: only1); the same logging */
 void *FUN_0001e208(void *r, int fd) { return ldr(6, r, fd); }
@@ -110,6 +121,9 @@ int main(void)
 {
     char d[800]; int i, j, k, g, r; unsigned long crc;
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    register_host();
+#endif
 
     /* res_read_info: INFO.DAT = 13 ASCII digits, a length word, the install path */
     for (k = 0; k < 3; k++) {

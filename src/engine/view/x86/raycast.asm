@@ -11,6 +11,9 @@
 ; left in the bit set g_view_cast_cells (castcell.asm; view_cast clears the bits of all map cells first); the game
 ; sets bit 6 "in view" and bit 10 "seen" of those cells in its map from it (step 3.7 of docs/REFACTOR.md 6.4: the
 ; original wrote both bits into g_level_map here; level_apply_view_cells, src/game/level/viewmark.c).
+; The door state and the wall object facing of a cell are asked of the game through the engine's scene hooks
+; (view_scene_door_state / view_scene_object_facing, src/engine/view/scenehk.c; step 3.13: the original called
+; level_door_open_state / level_cell_object_facing by name).
 ; Ray positions are 32-bit fixed point with 16 fractional bits (the high word is the map cell); the facing is in
 ; degrees (0..359) and the sine table g_sintab_block_a has one entry per degree.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
@@ -20,8 +23,8 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn level_door_open_state:near
-extrn level_cell_object_facing:near
+extrn view_scene_door_state:near
+extrn view_scene_object_facing:near
 extrn res_get:near
 extrn fixed_mul_trig:near
 extrn fixed_mul_frac:near
@@ -687,7 +690,7 @@ L_00042de6:
     push ebx
     push ecx
     push dword ptr [s_cast_cell_index]
-    call level_door_open_state
+    call view_scene_door_state
     add esp, 4
     db 066h, 08bh, 0d8h    ; mov bx, ax (WASM encodes it differently)
     movsx eax, bx
@@ -735,7 +738,7 @@ L_00042e9d:
     push ebx
     push ecx
     push dword ptr [s_cast_cell_index]
-    call level_door_open_state
+    call view_scene_door_state
     add esp, 4
     db 066h, 08bh, 0d8h    ; mov bx, ax (WASM encodes it differently)
     movsx eax, bx
@@ -857,7 +860,7 @@ L_00043049:
     push ebx
     push ecx
     push dword ptr [s_cast_cell_index]
-    call level_cell_object_facing
+    call view_scene_object_facing
     add esp, 4
     pop ecx
     pop ebx
@@ -973,7 +976,7 @@ L_000431da:
     push ebx
     push ecx
     push dword ptr [s_cast_cell_index]
-    call level_cell_object_facing
+    call view_scene_object_facing
     add esp, 4
     pop ecx
     pop ebx

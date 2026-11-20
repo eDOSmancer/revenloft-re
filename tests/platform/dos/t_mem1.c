@@ -87,6 +87,14 @@ void irq_restore(void) { lg("irq_restore", 0); }
 void sys_exit(int c) { lg("sys_exit", 1, c); }
 void ui_msgbox(char *s, void *x) { lg_s("ui_msgbox", s); }
 void sys_fatal(char *s) { lg_s("sys_fatal", s); }
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+static void register_host(void)
+{
+    struct pf_host_ops h; memset(&h, 0, sizeof h); h.set_mode = gfx_set_mode; h.exit = sys_exit; h.fatal = sys_fatal;
+    h.warn = (void (*)(char *, int))ui_msgbox; pf_set_host_ops(&h);
+}
+#endif
 
 static void reset(void)
 {
@@ -99,6 +107,9 @@ int main(void)
 {
     int i, r, seg; unsigned short sel; static const int sizes[] = { 0, 1, 15, 16, 17, 0x1000, 0x7fff0 }; char *p;
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    register_host();
+#endif
     t_line("mem1 start");                  /* the first output makes stdio ask malloc (the fake) for its buffer: do that before the cases */
     /* pf_dosmem_alloc: sizes x (success, failure) */
     for (i = 0; i < 7; i++) for (r = 0; r < 2; r++) {

@@ -9,6 +9,10 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+#ifdef TEST_MODULAR
+#include "pf_host.h"   /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+extern void mouse_on_event(int, int, int, int, short *), input_drain(void);
+#endif
 /* covers: mouse_event_callback kbd_held_add kbd_held_remove pf_key_is_down */
 #pragma aux mouse_event_callback modify exact [eax gs];
 extern void mouse_event_callback(int ev, int btn, int x, int y, short *p);
@@ -36,6 +40,9 @@ static void ev(const char *name, int e, short y, short x, short z)
 
 int main(void)
 {
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_mouse = mouse_on_event; h.sync = input_drain; pf_set_host_ops(&h); }
+#endif
     t_stub_counting = 1;
     MOUSEV.on = 0; g_mouse_pointer_mode = 0; g_ui_screen = 1; g_kbd_held_count = 0; g_kbd_key = 0; g_kbd_last_move_key = 0;
     g_move_intent_a = -1; g_move_intent_b = 0;

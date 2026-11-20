@@ -195,7 +195,7 @@ void party_load_chars(void)
 
 extern int pf_file_open_read(const char *); extern void pf_file_close(int);
 extern void res_load_monster_types(void), res_load_item_types(void), res_load_fixture_types(int), res_load_missile_types(int), res_load_sky_sets(int);
-extern void snd_sfx_set_res_type(int), snd_music_set_res_type(int), snd_music_set_alt_offset(int);
+extern void res_host_sfx_set_res_type(int), res_host_music_set_res_type(int), res_host_music_set_alt_offset(int);   /* step 3.13: include/res_host.h */
 extern int g_res_base_hud, g_res_base_item_icons, g_res_base_portraits, g_res_base_textures, g_snd_base_ui, g_snd_base_monster, g_snd_base_world;
 extern int g_snd_base_combat, g_snd_base_script, g_res_base_view_pics, g_res_base_dialogue, g_snd_base_dialogue;
 extern short g_view_sprite_base[], g_dialogue_script_base;
@@ -203,7 +203,8 @@ extern short g_view_sprite_base[], g_dialogue_script_base;
 /* Loads the static game data: monster and item types, then opens INIT and reads the base resource numbers of every
    resource family (HUD, item icons, portraits, the four sprite image bases, textures, the sound groups, view pictures,
    dialogue pictures and sounds, the dialogue script base), the fixture, missile and sky tables; then tells the sound
-   system the resource types of its groups (effects 6, music 5) and the alternate music offset (entry 8). */
+   system the resource types of its groups (effects 6, music 5) and the alternate music offset (entry 8), through the
+   resource layer's host table (include/res_host.h, step 3.13). */
 void res_load_game_data(void)
 {
     int fd, alt_music_offset;
@@ -252,9 +253,9 @@ void res_load_game_data(void)
     res_load_missile_types(fd);
     res_load_sky_sets(fd);
     pf_file_close(fd);
-    snd_sfx_set_res_type(6);
-    snd_music_set_res_type(5);
-    snd_music_set_alt_offset(alt_music_offset);
+    res_host_sfx_set_res_type(6);
+    res_host_music_set_res_type(5);
+    res_host_music_set_alt_offset(alt_music_offset);
 }
 
 signed char g_newparty_mage_clear_spells[5][4] = { 0, 5, 6, 4, 0, 1, 2, -1, 2, 7, 4, -1, 0, 3, -1, -1, 1, -1, -1, -1 };

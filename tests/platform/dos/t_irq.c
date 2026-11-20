@@ -38,6 +38,8 @@ unsigned char g_sys_flags;                 /* quit request bits */
 static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }     /* the game's per-tick routine */
 #ifdef TEST_MODULAR
 extern void clock_set_tick_hook(void (*)(void));   /* step 3.3: the hook is registered with the engine clock (as game_init does) */
+#include "pf_host.h"                                /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+extern void clock_on_tick(void), kbd_on_key(int), input_drain(void);
 #endif
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }     /* idle poll of the key readers */
 static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */
@@ -68,6 +70,10 @@ int main(int argc, char **argv)
     long t0, b0, n, r18; int k, mask, v, last, seq[40], ns = 0, mode;
 
     mode = argc > 1 ? argv[1][0] : 0;
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_tick = clock_on_tick; h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain;
+      h.set_mode = gfx_set_mode; pf_set_host_ops(&h); }
+#endif
     if (mode == 'a') {                       /* keys from outside (AUTOTYPE): log every change of the key byte */
         irq_install(); t0 = bios(); last = 0;
         while (bios() - t0 < 73 && ns < 40) { v = g_kbd_key; if (v != last) { if (v) seq[ns++] = v; last = v; } if (v) { _disable(); g_kbd_key = 0; _enable(); last = 0; } }

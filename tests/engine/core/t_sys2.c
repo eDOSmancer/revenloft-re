@@ -16,6 +16,9 @@
 #include <string.h>
 #include <setjmp.h>
 #include "t.h"
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's fatal error registered with the platform (as sys_register_hooks does) */
+#endif
 /* covers: ui_msgbox sys_poll_quit sys_request_quit sys_shutdown_devices sys_shutdown sys_exit sys_fatal sys_init */
 extern int ui_msgbox(char *msg, int mode);
 extern void sys_poll_quit(void), sys_request_quit(void), sys_shutdown_devices(void), sys_shutdown(int), sys_exit(int), sys_fatal(char *), sys_init(int a, int b), sys_set_idle_hook(void (*)(void));
@@ -119,6 +122,9 @@ int main(void)
 {
     static unsigned char cfg[0x100];
     int md, ds, ft, mg, mo, sp, i, k, fl, bz, hk, tl, an, ex; unsigned long crc, c2;
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.fatal = (void (*)(char *))sys_fatal; pf_set_host_ops(&h); }
+#endif
 #if defined(TEST_MODULAR) && defined(TEST_CODE1)
     chargen_register_esc();   /* step 3.9z: CODE.1 registers its Esc action with the engine at start-up (the reference has it built in) */
 #endif

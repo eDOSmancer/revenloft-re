@@ -55,11 +55,24 @@ static unsigned long set_crc(unsigned char *s)
     return t_crc(0, s, n);
 }
 
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform and res (as */
+#include "res_host.h"                      /* sys_register_hooks does) */
+static void register_host(void)
+{
+    struct pf_host_ops h; struct res_host_ops r;
+    memset(&h, 0, sizeof h); h.fatal = (void (*)(char *))sys_fatal; pf_set_host_ops(&h);
+    memset(&r, 0, sizeof r); r.quit_enabled = sys_quit_enabled; r.quit_disable = sys_quit_disable; r.quit_enable = sys_quit_enable; res_set_host_ops(&r);
+}
+#endif
 int main(int argc, char **argv)
 {
     char path[80]; int g, fd, k; long count, off; struct rec r; unsigned char raw[5]; int nsets = 0, nfonts = 0, nother = 0;
     const char *dir = argc > 1 ? argv[argc - 1] : "";
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    register_host();
+#endif
     for (g = 0; g < 16; g++) {
         sprintf(path, "%sRES%d", dir, g);
         fd = open(path, O_RDONLY | O_BINARY);
