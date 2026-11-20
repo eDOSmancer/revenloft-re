@@ -3,10 +3,6 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1GFX_H
 #define _C1GFX_H
-extern void gfx_blit_scaled_x_keyed(int,int,int,int,int);
-extern void gfx_blit_scaled_x_mapped_keyed(int,int,int,int,int);
-extern void gfx_blit_scaled_xy_mapped(int,int,int,int,int,int,int);
-extern void gfx_blit_scaled_xy_keyed(int,int,int,int,int,int,int);
 extern void gfx_draw_frame(int,int,int,int,unsigned char);
 extern void gfx_draw_image(int,int,int,int);
 extern void gfx_draw_image_mono(int,int,int,int,unsigned char);
@@ -51,4 +47,9 @@ extern void gfx_set_draw_page(unsigned char);
 extern void gfx_set_show_page(unsigned char);
 extern int gfx_draw_res_clip(int,int,int,int,int);
 extern void gfx_get_clip(void*);
+extern void gfx_blit_scaled_x_keyed(int,int,unsigned char*,int,int);
+extern void gfx_blit_scaled_x_mapped_keyed(int,int,unsigned char*,int,int);
+extern void gfx_blit_scaled_xy_mapped(int,int,int,int,unsigned char*,int,int);
+extern void gfx_blit_scaled_xy_keyed(int,int,int,int,unsigned char*,int,int);
+extern void gfx_draw_sprite_scaled(int,int,int,int,int,unsigned char*,int,int);
 #endif

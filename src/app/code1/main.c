@@ -36,7 +36,7 @@ extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void gfx_draw_sprite_scaled(int, int, int, int, int, void *, int, int), cursor_flip_page(int);
+extern void cursor_flip_page(int);
 extern void *res_get(int, int);
 extern unsigned char g_grey_tables[], g_fade_tables[];
 #undef gfx_draw_image

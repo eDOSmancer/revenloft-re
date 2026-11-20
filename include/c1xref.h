@@ -18,10 +18,7 @@ extern unsigned char g_lzss_done;
 extern unsigned char s_lzss_ring[];                /* 8212 bytes: the ring (4096) and the strip merge's table */
 
 /* src/engine/gfx/x86/scale.asm (CODE.1 a1c7a0) */
-extern void gfx_blit_scaled_x_mapped_keyed(int num, int den, unsigned char *spr, int row, int col);
-extern void gfx_blit_scaled_x_keyed(int num, int den, unsigned char *spr, int row, int col);
-extern void gfx_blit_scaled_xy_keyed(int num_x, int den_x, int num_y, int den_y, unsigned char *spr, int row, int col);
-extern void gfx_blit_scaled_xy_mapped(int num_x, int den_x, int num_y, int den_y, unsigned char *spr, int row, int col);
+/* the four scaled blitters (gfx_blit_scaled_*): declared in c1gfx.h (lane 4.T2a: one declaration) */
 extern void gfx_set_colour_map(unsigned char *table);
 extern unsigned char s_blit_colour_map[];          /* 256 bytes */
 /* register call of src/platform/dos/vga_modex.asm (CODE.1 a19ca0): edx = row, ecx = column; ebx = the byte address

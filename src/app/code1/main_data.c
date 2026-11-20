@@ -114,7 +114,7 @@ extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void gfx_draw_sprite_scaled(int, int, int, int, int, void *, int, int), cursor_flip_page(int);
+extern void cursor_flip_page(int);
 extern void *res_get(int, int);
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
 #define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
