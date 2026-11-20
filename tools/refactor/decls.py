@@ -182,6 +182,7 @@ def phase3_files(prog):
 
 def source_text(prog, f):
     if f.startswith('module:'): return ''.join(t for g, t in names.pieces(prog, f[7:]))
+    if f.startswith('src/'): return names.text_of(prog, f)     # a file made in phase 3: the program's regions only (lane 4.T4)
     return names.read(os.path.join(ROOT, f))
 
 def db(prog):
@@ -195,12 +196,38 @@ def skip():
         if len(l) >= 2: out.setdefault(l[0], set()).add(l[1])
     return out
 
+def passthrough_decls(prog):
+    """{file: {P}}: the platform functions P that a file made in phase 3 declares for its pass-throughs E (the pairs
+    `E P` of link/modular/callmap.txt whose E the file defines).  Such a file declares P with the stack's view (every
+    argument one dword, the result in EAX: src/res/filesvc.c, src/engine/gfx/gfxsvc.c, src/engine/input/mousesvc.c,
+    the clock_ticks pair of src/engine/core/engclock.c) on purpose and includes no header, so that the compiler
+    re-pushes the argument words as they are; gate b (lediff.py --callmap) verifies from the linked code that each E
+    is a pure pass-through.  These declarations are no second type of P: the inventory leaves them out (lane 4.T4)."""
+    pairs = {}
+    for l in open(os.path.join(ROOT, 'link', 'modular', 'callmap.txt')):
+        w = l.split('#')[0].split()
+        if len(w) < 2: continue
+        e = w[0]
+        if ':' in e:
+            p, e = e.split(':', 1)
+            if p != prog: continue
+        pairs[e] = w[1]
+    out = {}
+    for f in phase3_files(prog):
+        defs = {nm for ln, kind, static, nm, ty, txt in statements(source_text(prog, f)) if kind == 'fdef'}
+        ps = {pairs[e] for e in defs if e in pairs}
+        if ps: out[f] = ps
+    return out
+
 def inventory(prog):
-    """{symbol: {type: [(file, line, kind)]}} over the program's sources (static symbols left out)"""
+    """{symbol: {type: [(file, line, kind)]}} over the program's sources (static symbols left out; the platform
+    declarations of the pass-through files, passthrough_decls, left out)"""
     inv = collections.defaultdict(lambda: collections.defaultdict(list)); statics = set()
+    pt = passthrough_decls(prog)
     for f in program_sources(prog):
         for ln, kind, static, nm, ty, txt in statements(source_text(prog, f)):
             if static: statics.add((f, nm)); continue
+            if kind == 'decl' and nm in pt.get(f, ()): continue
             inv[nm][ty].append((f, ln, kind))
     for f, nm in statics: inv.pop(nm, None)
     return inv
@@ -220,8 +247,11 @@ def single(prog):
 # the record types of the shared headers: records.h, world.h and (phase 4, lane 4.T2a) every other header of include/ (the
 # area headers <prefix><area>.h, where a type lane puts a record type that only its area uses, docs/refactor/phase4-rules.md
 # section 4, and the area's own headers such as vmode.h)
+# (lane 4.T4: union and enum tags too) and the record types of the C library headers the platform headers include
+# (<i86.h>: union REGS, struct SREGS; <dos.h>: struct find_t)
+LIB_TAGS = {'REGS', 'SREGS', 'find_t'}
 HEADER_TAGS = {m for h in ['records.h', 'world.h'] + sorted(f for f in os.listdir(os.path.join(ROOT, 'include')) if f.endswith('.h') and f not in ('records.h', 'world.h'))
-               for m in re.findall(r'struct\s+(\w+)\s*\{', open(os.path.join(ROOT, 'include', h)).read())}
+               for m in re.findall(r'(?:struct|union|enum)\s+(\w+)\s*\{', open(os.path.join(ROOT, 'include', h)).read())} | LIB_TAGS
 
 def decl_text(ty, nm):
     return 'extern ' + ty + ';'
