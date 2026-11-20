@@ -1,6 +1,7 @@
 /* @modular CODE2 */
 extern void clock_set_tick_hook(void (*)(void)), clock_tick_hook(void);   /* the engine clock: src/engine/core/engtick.c */
 extern void cine_story_register(void), pointer_register(void), scene_ops_register(void);   /* step 3.9z: src/game/story/cine_story.c, src/game/ui/pointer.c, src/game/level/scene_ops.c */
+extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c */
 #include "farproc.h"
 #include "records.h"
 extern int g_quest_flags[8];
@@ -553,6 +554,7 @@ extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_dra
 void game_init(int arg)
 {
     int r;
+    sys_register_hooks();   /* step 3.13: the engine's services for the platform and res (src/engine/core/hostreg.c) */
     cine_story_register(); pointer_register(); scene_ops_register();   /* step 3.9z: the game's hooks into the engine */
     clock_set_tick_hook(clock_tick_hook);   /* before sys_init installs the timer interrupt: every tick runs the hook */
     sys_init("RES", 0xb);

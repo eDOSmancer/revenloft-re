@@ -230,12 +230,16 @@ unsigned pf_dpmi_free_bytes(void)
     int386x(0x31, &regs, &regs, &sregs);
     return info[0];
 }
+/* @modular CODE1 CODE2 */
+/* step 3.13: the fatal paths ask for the text mode, the exit, the fatal message and the warning through the
+   platform's host table (include/pf_host.h; the engine registers gfx_set_mode, sys_exit, sys_fatal, ui_msgbox) */
+extern void pf_host_set_mode(int), pf_host_exit(int), pf_host_fatal(char *), pf_host_warn(char *, int);
 /* @fragment CODE1:m16f10:12 */
 
 /* Out-of-memory abort: restores the text mode, prints "Terminal Error: Trouble in memory management.",
    resets the mouse, restores the interrupt vectors and exits with code 10. Does not return. */
 extern void mouse_reset(void);
-void mem_fatal_error(void) { gfx_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
+void mem_fatal_error(void) { pf_host_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); pf_host_exit(10); }
 /* @fragment CODE2:m40d80:13 */
 
 /* Fatal heap error: restores text mode, prints "Terminal Error: Trouble in memory management.", resets the mouse
@@ -244,11 +248,11 @@ extern void gfx_set_mode(int); extern void pf_dos_print(const char *); extern vo
 
 void mem_fatal_error(void)
 {
-    gfx_set_mode(0xff);
+    pf_host_set_mode(0xff);
     pf_dos_print("Terminal Error: Trouble in memory management.\n\r");
     mouse_reset();
     irq_restore();
-    sys_exit(10);
+    pf_host_exit(10);
 }
 /* @fragment CODE1:m16f10:13 */
 
@@ -303,7 +307,7 @@ void *mem_alloc(int size)
    NOTE (original behaviour): the NULL test looks at ptr - 10, so it can never trigger for ptr == 0
    (the header address is then non-zero). */
 extern void ui_msgbox(char *, int), FUN_0001db4b(void *);
-void mem_free(int ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) sys_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
+void mem_free(int ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
 /* @fragment CODE2:m40d80:16 */
 
 /* Frees a block from mem_alloc, checking the header magic word: a double free ("Attempt to free dealloc ptr.") or a
@@ -315,9 +319,9 @@ extern void ui_msgbox(char *, char *), sys_fatal(char *);
 void mem_free(void *block)
 {
     char *header = (char *)block - MEM_HEADER_SIZE;
-    if (header == 0) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", header); return; }
-    if (*(int *)(header + MEM_MAGIC_OFFSET) == MEM_MAGIC_FREED) { sys_fatal("Attempt to free dealloc ptr."); return; }
-    if (*(int *)(header + MEM_MAGIC_OFFSET) != MEM_MAGIC_ALLOCATED) { sys_fatal("Attempt to free unalloc ptr."); return; }
+    if (header == 0) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", (int)header); return; }
+    if (*(int *)(header + MEM_MAGIC_OFFSET) == MEM_MAGIC_FREED) { pf_host_fatal("Attempt to free dealloc ptr."); return; }
+    if (*(int *)(header + MEM_MAGIC_OFFSET) != MEM_MAGIC_ALLOCATED) { pf_host_fatal("Attempt to free unalloc ptr."); return; }
     *(int *)(header + MEM_MAGIC_OFFSET) = MEM_MAGIC_FREED;
     free(header);
 }

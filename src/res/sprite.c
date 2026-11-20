@@ -296,6 +296,8 @@ extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; exter
 extern void sys_fatal(const char *);
 
 extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int); 
+/* @modular CODE1 CODE2 */
+extern void pf_host_fatal(char *);   /* step 3.13: res_sprite_load's fatal errors go to the platform (include/pf_host.h) */
 /* @fragment CODE1:m172d0:19 CODE2:m3f960:18 */
 
 #pragma pack(1)
@@ -319,7 +321,7 @@ struct sprite_set *res_sprite_load(char *res, int fd)
     int data_size; unsigned char *sprite_buf; struct sprite_file_header *header; struct sprite_set *set; int i; int k; int sprite_bytes;
     g_stream_fd = fd;
     header = *(struct sprite_file_header **)(res + RES_ENTRY_DATA_OFFSET);
-    if (header->count == 0) sys_fatal("Sprite file has no sprites in it");
+    if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
     set = mem_alloc(data_size + SPRITE_SET_HEADER_SIZE);
     set->size = data_size / header->count;
@@ -329,7 +331,7 @@ struct sprite_set *res_sprite_load(char *res, int fd)
     set->flags = (header->key_colour != SPRITE_KEY_NONE) << 7;
     sprite_bytes = header->width * header->height_div8 * 8;
     sprite_buf = mem_alloc(sprite_bytes);
-    if (!sprite_buf) sys_fatal("Sprites in file too large to load");
+    if (!sprite_buf) pf_host_fatal("Sprites in file too large to load");
     stream_begin();
     switch (header->compression) {
     case COMPRESSION_RAW:
@@ -347,13 +349,13 @@ struct sprite_set *res_sprite_load(char *res, int fd)
         }
         break;
     case COMPRESSION_LZW:
-        sys_fatal("Can't read LZW, not active");
+        pf_host_fatal("Can't read LZW, not active");
         break;
     case COMPRESSION_LZSS:
         lzss_unpack_start((int)set, (int)header, (int)sprite_buf, sprite_bytes, 1);
         break;
     default:
-        sys_fatal("Unknown compression in sprite file");
+        pf_host_fatal("Unknown compression in sprite file");
         break;
     }
     mem_free(sprite_buf);
@@ -375,7 +377,7 @@ struct sprite_set *res_sprite_load(char *res, int fd)
     struct sprite_file_header *header; struct sprite_set *set; int i; struct sprite_set *unused_set; int sprite_bytes; unsigned char *sprite_buf; int k; int data_size, j, pixel_count; unsigned char *out; int sprite_mode;
     header = *(struct sprite_file_header **)(res + 5);
     g_stream_fd = fd;
-    if (header->count == 0) sys_fatal("Sprite file has no sprites in it");
+    if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
     set = mem_alloc(data_size + 8);
     set->size = data_size / header->count;
@@ -385,7 +387,7 @@ struct sprite_set *res_sprite_load(char *res, int fd)
     set->flags = (header->key_colour != 0xff) << 7;
     sprite_bytes = header->width * header->height_div8 * 8;
     sprite_buf = mem_alloc(sprite_bytes);
-    if (!sprite_buf) sys_fatal("Sprites in file too large to load");
+    if (!sprite_buf) pf_host_fatal("Sprites in file too large to load");
     stream_begin();
     switch (header->compression) {
     case 0:
@@ -407,14 +409,14 @@ struct sprite_set *res_sprite_load(char *res, int fd)
         }
         break;
     case 2:
-        sys_fatal("Can't read LZW, not active");
+        pf_host_fatal("Can't read LZW, not active");
         break;
     case 3:
         sprite_mode = 1;
         lzss_unpack_start((int)set, (int)header, (int)sprite_buf, sprite_bytes, sprite_mode);
         break;
     default:
-        sys_fatal("Unknown compression in sprite file");
+        pf_host_fatal("Unknown compression in sprite file");
         break;
     }
     mem_free(sprite_buf);

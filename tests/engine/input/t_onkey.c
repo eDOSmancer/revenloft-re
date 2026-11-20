@@ -26,6 +26,10 @@ static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }
 extern void clock_set_tick_hook(void (*)(void));   /* step 3.3: the engine clock runs the registered hook */
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }
 void gfx_set_mode(int m) { m = m; }  int mouse_reset(void) { return 0; }
+#include <string.h>
+#include "pf_host.h"                        /* step 3.13: the key readers' poll and sync registered with the platform (as
+                                               sys_register_hooks does): the quit poll fake above and the queue's drain */
+extern void input_drain(void);
 
 static void key(int sc)                     /* the byte, then a key read: from step 3.2b kbd_on_key posts its requests (axis, sense,
                                                pause, quit bits, Space latch) and the main side's key readers apply them (as in t_irq.c) */
@@ -36,6 +40,7 @@ static void key(int sc)                     /* the byte, then a key read: from s
 int main(void)
 {
     int k, t0;
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h); }
 
     printf("-- clock_on_tick called directly\n");
     clock_set_tick_hook(clock_tick_hook);
