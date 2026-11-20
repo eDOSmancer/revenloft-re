@@ -21,9 +21,10 @@ engine 2; game, app 3.  An UPWARD reference goes from a lower rank to a higher o
 
 Prints per program the call matrix (distinct caller -> callee pairs between source files), the upward calls, and with
 --data the upward non-call references.  --check exits with 1 if an upward call is left (the exit check of phase 3).
---exit-checks: the other two exit checks of phase 3 (docs/REFACTOR.md 6.4) - every #include of a platform header
-under src/game (game_platform_includes) and every call of a draw function by a function of the resource layer
-(res_draw_calls, on the graph above); exit 1 if any is left, unless --report (print only: `make layers`).
+--exit-checks: the other exit checks of phase 3 (docs/REFACTOR.md 6.4) - every #include of a platform header
+under src/game (game_platform_includes), every call by a game-layer function of a platform-layer function
+(game_platform_calls, step 3.14) and every call of a draw function by a function of the resource layer
+(res_draw_calls, on the graph above); exit 1 if any is left, unless --report (print only).
 """
 import csv, os, re, sys, struct, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -336,10 +337,57 @@ def res_draw_calls(prog, build):
     return sorted((show(s, ren), show(d, ren)) for k, s, d in edges
                   if k == 'call' and L[s] == 'resource' and is_draw(F[d], ren.get(d.rpartition(':')[2], d.rpartition(':')[2])))
 
+def game_platform_calls(prog, build):
+    """(caller, callee) for every call by a function of the game layer (not app: main wires the layers) of a function of the
+    platform layer (by file or reclass.csv), sorted; and the C library functions the game layer calls, for the report
+    (the C library is not the platform interface of 4.3: string, memory and formatting functions)"""
+    edges, L, F, ren, recl = graph(prog, build)
+    pf = sorted({(show(s, ren), show(d, ren)) for k, s, d in edges if k == 'call' and L[s] == 'game' and L[d] == 'platform'})
+    lib = sorted({show(d, ren) for k, s, d in edges if k == 'call' and L[s] == 'game' and L[d] == 'clib'})
+    return pf, lib
+
+DOS_LIB = r'(int386x?|intdosx?|intr|segread|_dos_\w+|_bios_\w+|inp[wd]?|outp[wd]?|_disable|_enable|_harderr\w*|_chain_intr|open|read|write|close|lseek|creat|unlink|access|mkdir|chdir|getcwd|_getdrive|_chdrive|sound|nosound|delay|getenv|fopen|fclose|fread|fwrite|fputc|fflush)$'
+
+def engine_platform_report(prog, build):
+    """the check one level down (reported only, step 3.14): the engine reaches the machine only through the platform
+    interface of step 3.1 - (a) #include of a DOS / Watcom system header by a file under src/engine, (b) calls by
+    engine-layer functions of C library functions that are DOS or BIOS services (DOS_LIB), (c) calls by engine-layer
+    functions of platform functions that do not carry a pf_ name (the wrappers of the present code: irq_*, kbd_*,
+    mouse_*, mem_*, gfx_* of the mode-X module; include/pf_*.h lists them as present wrappers)"""
+    rx = re.compile(r'^\s*#\s*include\s*[<"](i86\.h|dos\.h|conio\.h|direct\.h|bios\.h|graph\.h|dpmi\.h|io\.h|fcntl\.h|sys/\w+\.h)[>"]')
+    inc = []
+    for d, _, fs in sorted(os.walk(os.path.join(ROOT, 'src', 'engine'))):
+        for f in sorted(fs):
+            if f.endswith(('.c', '.h')):
+                for k, l in enumerate(open(os.path.join(d, f), encoding='latin1'), 1):
+                    m = rx.match(l)
+                    if m: inc.append((os.path.relpath(os.path.join(d, f), ROOT), k, m.group(1)))
+    edges, L, F, ren, recl = graph(prog, build)
+    lib = sorted({(show(s, ren), show(d, ren)) for k, s, d in edges if k == 'call' and L[s] == 'engine' and L[d] == 'clib' and re.match(DOS_LIB, show(d, ren).lstrip('_') if show(d, ren).startswith('__') else show(d, ren))})
+    old = sorted({(show(s, ren), show(d, ren)) for k, s, d in edges if k == 'call' and L[s] == 'engine' and L[d] == 'platform' and not show(d, ren).startswith('pf_')})
+    new = sorted({(show(s, ren), show(d, ren)) for k, s, d in edges if k == 'call' and L[s] == 'engine' and L[d] == 'platform' and show(d, ren).startswith('pf_')})
+    return inc, lib, old, new
+
 def exit_checks(build, progs, strict):
     inc = game_platform_includes(); n = len(inc)
     print('game includes no platform header: %d includes in %d files%s' % (n, len({f for f, k, h in inc}), '' if n else ' - OK'))
     for f, k, h in inc: print('    %s:%d  %s' % (f, k, h))
+    for p in progs:
+        gc, lib = game_platform_calls(p, build); n += len(gc)
+        print('%s: game calls no platform function: %d calls (distinct caller -> callee) by %d functions%s' % (p, len(gc), len({s for s, d in gc}), '' if gc else ' - OK'))
+        for s, d in gc: print('    %s -> %s' % (s, d))
+        print('    (C library functions the game calls, not counted: %s)' % (' '.join(lib) or 'none'))
+    if '--engine' in sys.argv:                                                   # one level down: reported only
+        for p in progs:
+            inc, lib, old, new = engine_platform_report(p, build)
+            if p == progs[0]:
+                print('engine includes no DOS header (reported only): %d includes in %d files' % (len(inc), len({f for f, k, h in inc})))
+                for f, k, h in inc: print('    %s:%d  %s' % (f, k, h))
+            print('%s: engine calls the platform only through pf_ functions (reported only): %d calls of pf_ functions; '
+                  '%d of DOS / BIOS services of the C library by %d functions; %d of platform functions with old names (%d names) by %d functions'
+                  % (p, len(new), len(lib), len({s for s, d in lib}), len(old), len({d for s, d in old}), len({s for s, d in old})))
+            for s, d in lib: print('    library: %s -> %s' % (s, d))
+            for s, d in old: print('    old name: %s -> %s' % (s, d))
     for p in progs:
         rd = res_draw_calls(p, build); n += len(rd)
         print('%s: res calls no draw function: %d calls%s' % (p, len(rd), '' if rd else ' - OK'))

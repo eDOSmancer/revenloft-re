@@ -414,6 +414,10 @@ def module_at(rev, prog, module, kind):
         out += [r.text for r in rs if r.kind == 'fragment' and (prog, module, int(l[1])) in r.tags]
     return ''.join(out)
 
+# step 3.14: the headers that declare the pass-throughs for the game, and the platform headers whose include they replace
+SVC_HEADERS = {'"c1svc.h"': '"c1pf.h"', '"c2svc.h"': '"c2pf.h"', '"res_svc.h"': '"pf_file.h"'}
+SVC_INCLUDE = re.compile(r'(#\s*include\s*)("c1svc\.h"|"c2svc\.h"|"res_svc\.h")')
+
 def verify(rev, allow_file=None):
     """the back-translated code tokens of every module's translation unit (and of every header) equal those at rev, or
     at the last commit that changed them with both SHA-1 values OK (see certified())"""
@@ -426,6 +430,15 @@ def verify(rev, allow_file=None):
         for p in PROGS:
             al = lediff.read_allow(allow_file, p)
             skip |= {(p, r['module']) for r in load(p) if r['original'] in al}
+    # step 3.14: a call of a pass-through E of link/modular/callmap.txt counts as the call of the platform function P it
+    # stands for (gate b verifies from the linked code that E is a pure pass-through to P and maps the calls the same way),
+    # and an include of a header of SVC_HEADERS as the include of the platform header it replaces
+    callmap = {}; callmap_rx = {}
+    if allow_file:
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff
+        for p in PROGS:
+            callmap[p] = lediff.read_callmap(os.path.join(ROOT, 'link', 'modular', 'callmap.txt'), p)
+            if callmap[p]: callmap_rx[p] = re.compile(r'\b(%s)\b' % '|'.join(sorted(callmap[p], key=len, reverse=True)))
     units = []
     for prog in PROGS:
         for kind, m, a, fr in modules(prog):
@@ -444,6 +457,9 @@ def verify(rev, allow_file=None):
             if allow_file and what.startswith('include/'): info.append(what + ' (new header, phase 3)'); continue   # no original to compare with (3.1, 3.9a)
             bad.append(what + ' (not in %s)' % base[:12]); continue
         t = cur(); n += 1
+        if allow_file and callmap.get(ps[0] if ps else None):
+            t = callmap_rx[ps[0]].sub(lambda m: callmap[ps[0]][m.group(0)], t)
+            if not what.startswith('include/'): t = SVC_INCLUDE.sub(lambda m: m.group(1) + SVC_HEADERS[m.group(2)], t)
         if allow_file and not what.startswith('include/') and any(os.path.exists(os.path.join(ROOT, f)) and re.search(r'#include "c[12]state\.h"|; state member g_', read(os.path.join(ROOT, f))) for f in paths[2:]):
             # step 3.10: the module reaches globals through a state object (a file of it includes c2state.h, or names a
             # member as `g_name equ g_game+...  ; state member`): g->member instead of the global, declarations removed - its

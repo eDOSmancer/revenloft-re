@@ -104,7 +104,19 @@ the functions that use it.
                                    the map is equivalent (no allow-list line); a relocation computed ahead of a member
                                    (`tbl[k - 1]`, at most the member's size ahead of it) is equivalent when A and B
                                    point the same distance ahead of the same member; the members must cover the
-                                   object without a gap (`state objects: MAPPED`, else gate b fails)
+                                   object without a gap (`state objects: MAPPED`, else gate b fails).  The call map
+                                   (step 3.14): link/modular/callmap.txt (`[CODE1:|CODE2:]E P`) says that the engine /
+                                   res function E is a pass-through of the platform function P.  Gate b first
+                                   verifies every entry from B's linked code: E's bytes, alignment filler aside, are
+                                   exactly `jmp P`, or k times `push dword [esp+4k]`, `call P`, `add esp,4k`, `ret`
+                                   (k > 0 stack arguments, -3s) - E hands P the caller's argument words unchanged and
+                                   returns what P returns; any other entry is `call map: BROKEN` and gate b fails.  Then
+                                   a direct call or jump (rel32) to E in a function of B counts as one to P: a function
+                                   whose bytes are identical and whose only change is that a call's target moved from
+                                   P to its pass-through E is equivalent (no allow-list line); an address of E taken
+                                   as data is still compared as E.  names verify reads an identifier E as P, and an
+                                   include of the service headers c<n>svc.h / res_svc.h as one of c<n>pf.h / pf_file.h
+                                   (`call map: VERIFIED`)
     make PERTURB=1                 the product linked with two perturbation objects (data, BSS, a constant, code; one
                                    ahead of the game's objects, one in the data spine; build/modular-p1) and gate b on
                                    it: PASS - the gate does not rest on where the linker put things
@@ -127,7 +139,11 @@ the functions that use it.
                                    objects of the modular build: 0 in both programs; since step 3.13); a function
                                    whose body lies in a file of the wrong layer counts in the layer that
                                    docs/refactor/reclass.csv gives it (one line with the reason; it moves in phase
-                                   4); the two other exit checks of phase 3 are printed, not yet required
+                                   4); since step 3.14 also the other exit checks (layers.py --exit-checks): no file
+                                   under src/game includes a platform header, no game-layer function calls a
+                                   platform-layer function, no resource-layer function calls a draw function - 0 in
+                                   both programs; then reported only: the engine's DOS headers, DOS services of the C
+                                   library and platform functions without a pf_ name (--engine)
 
 A test that is ok on the reference and DIFF on the modular build means the change altered behaviour: fix the change,
 never the expected file. `make exact` is a diagnostic only from the first allow-list entry on (its SHA-1 cannot

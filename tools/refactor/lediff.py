@@ -38,6 +38,17 @@ options:
                        into a member is compared as OLD + the offset inside the member, a member's bytes / size as OLD's.
                        So a function whose bytes are the same and whose relocations agree after the map is equivalent, and
                        a member is compared with the original object as any data object is (same size; initial contents)
+  --callmap FILE       the platform pass-throughs of step 3.14 (link/modular/callmap.txt: `[CODE1:|CODE2:]E P`, names
+                       new or original): in B the function E of the engine or res layer stands for the platform function
+                       P of A.  The gate first verifies each entry from B's linked code: E must be a pure pass-through
+                       to P - its bytes (alignment filler trimmed) are `jmp P`, or, for a function of k > 0 stack
+                       arguments (-3s), k times `push dword [esp+4k]`, `call P`, `add esp,4k`, `ret` - nothing else, so
+                       E hands P the caller's arguments unchanged, returns P's result in the registers P leaves and
+                       touches no other register or memory; an entry that fails is an error (`call map: BROKEN`, gate
+                       b fails).  Then a call or jmp (rel32) of a function of B to E counts as one to P, so a function
+                       whose only change is that a call's target moved from P to its pass-through E is equivalent (no
+                       allow-list line).  Only direct calls and jumps are mapped: an address of E taken as data is
+                       still compared as E
   --list               list every difference, not only the first ones
 
 Verdicts:
@@ -211,6 +222,51 @@ def impl_file(mp):
             elif len(w) >= 3: rep |= set(w[2:])
     return rep, exp
 
+CALLMAP_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*$')
+
+def read_callmap(path, prog=None):
+    """{E: P} of a call map (link/modular/callmap.txt, `[CODE1:|CODE2:]E P`) for prog, original names (a name without a
+    row in names/<PROG>.csv - a function made in phase 3 - as written)"""
+    out = {}
+    if not path or not os.path.exists(path): return out
+    n2o = {}
+    if prog:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(root, 'names', prog + '.csv'), newline=''))}
+    for k, l in enumerate(open(path), 1):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        m = CALLMAP_LINE.match(l)
+        if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]E P`: %r' % (path, k, l))
+        if m.group(1) and prog and m.group(1) != prog: continue
+        out[n2o.get(m.group(2), m.group(2))] = n2o.get(m.group(3), m.group(3))
+    return out
+
+def filler(b):
+    """the bytes are alignment filler only (FILL sequences)"""
+    while b:
+        f = next((f for f in FILL if b.startswith(f)), None)
+        if f is None: return False
+        b = b[len(f):]
+    return True
+
+def passthrough(B, e, p):
+    """None if the function e of build B is a pure pass-through to p (--callmap), else the reason"""
+    if e not in B.byname: return 'no symbol %s in B' % e
+    if p not in B.byname: return 'no symbol %s in B' % p
+    a0, a1 = B.extent(e); x = B.bytes(a0, a1 - a0)
+    def target(at): return B.sym(a0 + at + 4 + struct.unpack_from('<i', x, at)[0])
+    if len(x) >= 5 and x[0] == 0xe9:
+        if not filler(x[5:]): return 'more than `jmp %s`' % p
+        return None if target(1) == (p, 0) and a0 + 1 not in B.rel else 'jmp to %s+%x, not %s' % (*target(1), p)
+    k = 0
+    while x[4 * k:4 * k + 3] == b'\xff\x74\x24': k += 1
+    want = b'\xff\x74\x24' + bytes([4 * k]); n = 4 * k
+    if not 0 < k < 32 or any(x[4 * i:4 * i + 4] != want for i in range(k)): return 'not `jmp %s` nor k x `push dword [esp+4k]`' % p
+    if len(x) < n + 9 or x[n] != 0xe8 or x[n + 5:n + 9] != b'\x83\xc4' + bytes([4 * k]) + b'\xc3' or not filler(x[n + 9:]):
+        return 'not push x %d, call, add esp,%d, ret' % (k, 4 * k)
+    return None if target(n + 1) == (p, 0) and a0 + n + 1 not in B.rel else 'call to %s+%x, not %s' % (*target(n + 1), p)
+
 def read_statemap(path, prog=None):
     """{old original name: (object, offset, size)} of a state map (link/modular/statemap.txt) for prog"""
     out = {}
@@ -285,6 +341,7 @@ class Build:
             # (not a reference to the start of S itself: that is the function's address, taken by the next function -
             # irq_install sets the divide-error vector to irq_divide_handler right behind it; step 3.13)
             if F != S and S in nxt and nxt[S][1] == F and tgt != self.byname[S]: self.cut[S] = min(self.cut.get(S, tgt), tgt)
+        self.alias = {}                                   # step 3.14: (E, 0) -> (P, 0) of the verified call map
         self.state_errors = []
         for obj, (a, m, mem) in self.states.items():                   # the members cover the object: offsets and sizes add up
             e = self.extent(mem[-1][0])[1]; pos = 0
@@ -420,7 +477,7 @@ def compare_symbol(A, B, name):
                 if j + 4 > min(len(x), len(y)) or j < 1: continue     # (n may have cut the tail of a displacement as filler)
                 if not (x[j - 1] in (0xe8, 0xe9) or (j >= 2 and x[j - 2] == 0x0f and 0x80 <= x[j - 1] <= 0x8f)) or x[j - 1] != y[j - 1]: continue
                 ta = a0 + j + 4 + struct.unpack_from('<i', x, j)[0]; tb = b0 + j + 4 + struct.unpack_from('<i', y, j)[0]
-                if A.sym(ta) == B.sym(tb): ok = True; i = j + 4; break
+                if A.sym(ta) == B.alias.get(B.sym(tb), B.sym(tb)) and (x[j - 1] in (0xe8, 0xe9) or B.sym(tb) == A.sym(ta)): ok = True; i = j + 4; break
             if not ok:
                 j = i                                                    # rel8 jump into a neighbouring function
                 if j >= 1 and (x[j - 1] == 0xeb or 0x70 <= x[j - 1] <= 0x7f) and x[j - 1] == y[j - 1]:
@@ -483,10 +540,15 @@ def read_allow(path, prog=None):
         elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
     return out
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None):
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
     A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b, statemap); la, lb = A.le, B.le
+    callmap_errors = []
+    for e, p in sorted((callmap or {}).items()):                 # step 3.14: verify the pass-throughs first
+        r = passthrough(B, e, p)
+        if r: callmap_errors.append('%s -> %s: %s' % (e, label(p), r))
+        else: B.alias[(e, 0)] = (p, 0)
     if B.replaced:
         print('    IMPL=c: %d routines replaced by C references (allowed to differ in this configuration): %s' % (len(B.replaced), ' '.join(sorted(B.replaced))))
         allow = set(allow) | B.replaced
@@ -554,9 +616,13 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     if B.states or statemap:
         print('    state objects:  %s  (%s)' % ('MAPPED' if not B.state_errors else 'BROKEN', '; '.join('%s: %d members, %d bytes' % (o, len(mem), sum(z for _, _, z in mem)) for o, (a, m, mem) in sorted(B.states.items())) or 'none in B'))
         for e in B.state_errors: print('      ' + e)
+    res['callmap'] = not callmap_errors
+    if callmap:
+        print('    call map:       %s  (%d pass-throughs to platform functions verified%s)' % ('VERIFIED' if not callmap_errors else 'BROKEN', len(B.alias), '' if not callmap_errors else ', %d not' % len(callmap_errors)))
+        for e in callmap_errors: print('      ' + e)
     newdata = [n for n in extra if B.byname[n] >= B.code_end]
     if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
-    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and (res['layout'] or not require_layout)
+    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and res['callmap'] and (res['layout'] or not require_layout)
     notneeded = [n for k in detail.values() if isinstance(k, dict) for n in k.get('allowed_equivalent', ())]
     print('    allow-list:     %s' % ('every entry of this program differs' if not notneeded else
           'NOT NEEDED (equivalent, remove the line unless its step still changes it): ' + ' '.join(label(n) for n in notneeded)))
@@ -587,7 +653,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]; opts = {}; args = []
     while argv:
         x = argv.pop(0)
-        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap'):
+        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--callmap'):
             if not argv: print(__doc__); sys.exit(2)
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
@@ -602,5 +668,6 @@ if __name__ == '__main__':
         if not os.path.exists(p): print('%s: no such file' % p); sys.exit(2)
     r = main(*args, verbose='--list' in opts, names_a=load_names(opts.get('--names-a')), names_b=load_names(opts.get('--names-b')),
              allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts,
-             adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')), statemap=read_statemap(opts.get('--statemap'), opts.get('--prog')))
+             adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')), statemap=read_statemap(opts.get('--statemap'), opts.get('--prog')),
+             callmap=read_callmap(opts.get('--callmap'), opts.get('--prog')))
     sys.exit(0 if r[2] else 1)
