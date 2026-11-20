@@ -90,7 +90,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 #include "world.h"
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #undef clock_game_ticks
 #undef res_get
 #include "world.h"

@@ -230,7 +230,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void gfx_sprite_mirror(int, unsigned char *);
 extern int member_hand_usable(int, int); 
- extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
 /* Draws the hand button h of member i (item picture or bare-hand glyph) tinted by state, with selection frame
    and the cooldown counter. */

@@ -1,0 +1,3 @@
+# Phase 4 list of lane 4.T3b (multi-type symbols of chargen / app / spells / items / ui; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:inventory_draw_item_icon        4.T3b  inv1     # g_detect_magic_count one declaration (scalar): read as the scalar, not as element 0 of an array view

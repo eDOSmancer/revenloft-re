@@ -539,7 +539,6 @@ extern void snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, in
 extern char *g_snd_base_world;
 #pragma pack(1)
 #pragma pack()
-extern struct container_type g_container_types[];
 void item_shoot_bow(int member)
 {
     int container_type, k, quiver;
@@ -926,10 +925,11 @@ extern void party_attack(int, int, int, int);
 
 extern void missile_launch(int, int, int, int, int);
 
-extern int party_has_item(int), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
+extern int clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
+#define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 
 extern int g_party_x, g_party_y;
-extern signed char g_item_charges[];
+#define g_item_charges ((signed char *)g_item_charges) /* STANDIN: view, the module reads the charges as signed bytes */
 
 
 void item_use_hand(int member, int hand, int target)

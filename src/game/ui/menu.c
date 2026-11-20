@@ -448,16 +448,15 @@ void options_screen(void)
 extern char g_npc_member_templates[];
 #define g_missiles (*(char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
 extern int g_party_x, g_party_y;
-extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
+extern short g_detect_undead_count, g_detect_enemies_count, g_held_item; extern unsigned char g_held_item_flag; 
+#define g_open_container ((unsigned char *)g_open_container) /* STANDIN: view, the module reads the open containers as bytes */
 extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned clock_ticks(void);
 #undef g_spellpanel_member
 #undef res_file_write
 #pragma pack()
 #include "records.h"
 extern char g_npc_member_templates[];
-extern unsigned char g_item_charges[], g_open_container[]; 
-extern int g_party_x, g_party_y, g_member_sheet_mode;
-extern short g_detect_magic_count;
+extern int g_party_x, g_party_y;
 extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite) /* STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation */

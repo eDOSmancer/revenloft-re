@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2ITEMS_H
 #define _C2ITEMS_H
+#include "records.h"     /* struct container_type, struct open_container */
 extern int container_accepts_kind(unsigned,int);
 extern int container_put_item(int,int,int,int);
 extern void container_set_slot_identified(int,int,int);
@@ -50,4 +51,13 @@ extern int g_piece_count;
 extern char*g_scribe_not_understood;
 extern char*g_spell_already_known;
 extern char*g_spell_scribed;
+/* 4.T3b: the container and charge tables, the item tables of the inventory rules (inventory_data.c; g_item_charges:
+   combat_data.c) */
+extern struct container_type g_container_types[62];
+extern short g_detect_magic_count;               /* the detect magic effect: item icons drawn tinted while not 0 */
+extern signed char g_dex_adj_and_slot_store[896]; /* indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
+extern unsigned short g_encumbrance_limits[22][5];  /* B162: party_max_carry / party_encumbrance_level read rows past it */
+extern unsigned char g_item_charges[14];         /* B149: save_write / save_read copy 15 bytes */
+extern struct open_container g_open_container[4];
+extern int party_has_item(short);
 #endif

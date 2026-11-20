@@ -46,7 +46,7 @@ unsigned char g_dialogue_answer_text[1024];
    the index of the next word.  Instructions are an opcode word followed by operands (OP_* below); script_step returns
    STEP_CONTINUE after an ordinary instruction and a stop code (STEP_RETURN, STEP_MENU, STEP_END) otherwise.  The four
    answer slots g_dialogue_answers hold, per answer, the text id and the script position to continue at. */
-extern unsigned char g_container_types;
+#define g_container_types (*(unsigned char *)&g_container_types) /* STANDIN: view, the module reads the first byte of the container types */
 /* view of the member "slot list pointer" (+5) of the first record of g_container_types */
 #define g_container_type0_slots_p (*(short * *)((char *)&g_container_types + 0x5))
 /* dialogue_load_script: load dialogue script `script` of the dialogue resource file: a word count followed by that many
@@ -686,7 +686,7 @@ void dialogue_draw_frame_corners(void)
 /* item_count_in_container: add to g_piece_count the number of times item type `item` is `container` itself or is found in it,
    looking recursively into the containers inside it (the container type gives the slot list). */
 #include "world.h"
-extern int g_piece_count;   extern unsigned char g_container_types;
+extern int g_piece_count; 
 void item_count_in_container(short container, short item)
 {
     int k, kind, off; short *slot;
@@ -742,7 +742,8 @@ extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern 
 extern void gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
 extern void cine_play(int);
-extern int party_has_item(int), quest_flag_test(int); extern unsigned clock_ticks(void);
+extern int quest_flag_test(int); extern unsigned clock_ticks(void);
+#define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 #define SCRIPT script_words
 #define SCRIPT_PC g_dialogue_pc
 #define RND(n) ((unsigned)((n) * rng_next()) >> 15)

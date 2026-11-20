@@ -33,7 +33,7 @@ extern short g_spell_item_ids[];
 struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
  extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
-extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
+extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count;
 extern void member_add_strength(int, int);
 #undef PARTY_BASE
 #pragma pack()
@@ -164,7 +164,7 @@ struct mark_monster_view { int row, col; int flags; unsigned short cell, type; s
 #undef MONSTERS_VIEW
 extern void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col);
 extern int g_party_x, g_party_y;
-extern unsigned char g_world_active, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern short g_detect_undead_count, g_detect_magic_count;
+extern unsigned char g_world_active, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern short g_detect_undead_count;
 #include "dice.h"
 #define g_monster_types ((char *)g_monster_types)
 #define missile_launch ((void (*)(int, int, int, int, int))missile_launch)

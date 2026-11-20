@@ -877,7 +877,7 @@ struct item_view { unsigned char pad_00[0x31]; signed char sub; unsigned char pa
 /* the monster instance record as this function reads it */
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
   extern char *g_monster_types, g_text_buf[];
-extern unsigned char g_item_charges[]; extern signed char g_str_dmg_adj[];
+extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
 extern int g_snd_base_world;

@@ -23,21 +23,16 @@ struct doll_hotspot *g_doll_hotspots;
 #pragma pack(1)
 #pragma pack()
 #include "records.h"
-extern struct container_type g_container_types[];
-extern unsigned short g_encumbrance_limits[][5];
 #include "world.h"
 #include "chars.h"
 #include "world.h"
 #include "world.h"
 #include "world.h"
- extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
-extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
+extern unsigned char g_status_tint_5[];
 #include "world.h"
-  extern struct container_type g_container_types[];
 #include "world.h"
-  extern struct container_type g_container_types[];
 #include "chars.h"
 #include "chars.h"
 #include "world.h"
@@ -48,12 +43,11 @@ extern void gfx_draw_res(int, int, int, int, int);
 #include <stdlib.h>
 #include "world.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-  extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
 #undef g_container_types
 #pragma pack()
 #include "world.h"
-  extern unsigned short g_encumbrance_limits[][5];
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred) /* STANDIN: cast view that reproduces the original declaration of the object */
  extern void gfx_draw_res(int, int, int, int, int);  
 #undef text_draw_centred
@@ -69,7 +63,6 @@ extern char *str_long_to_dec(int);
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern struct open_container g_open_container[];
 #undef g_container_types
 #include "world.h"
 #define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
@@ -91,7 +84,7 @@ extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_it
 #undef g_open_container
 #include "world.h"
 #include "chars.h"
-extern int g_member_sheet_mode[];
+#define g_member_sheet_mode ((int *)&g_member_sheet_mode) /* STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array */
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
@@ -108,47 +101,41 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_dra
 #include "records.h"
 extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
-extern int g_member_sheet_mode[];
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern struct open_container g_open_container[];
-extern int g_member_sheet_mode[];
 #undef g_container_types
- extern int g_member_sheet_mode[];
 #include "chars.h"
 #include "chars.h"
 #include "world.h"
 #pragma pack(1)
 #pragma pack()
-struct doll_hotspot { int slot, mask, x0, y0, x1, y1; };
-extern struct doll_hotspot *g_doll_hotspots; extern int g_member_sheet_mode[]; extern short g_held_item;
+extern short g_held_item;
 #pragma pack()
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void);
 extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern int g_member_sheet_mode[];
 extern short g_mouse_col;
 #undef g_open_container
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
+extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
+extern int g_panel_y; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern char g_text_buf[];
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
+extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 #define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
-extern struct doll_hotspot *g_doll_hotspots; extern void *g_desc_bar_save;
+extern int g_panel_y; 
+extern void *g_desc_bar_save;
 #undef g_open_container
 extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
@@ -164,7 +151,7 @@ char *g_spell_already_known = "that spell is already in your spell book.";
 unsigned g_desc_msg_until = 0;
 unsigned char g_desc_msg_active = 0;
 unsigned char g_pad_00056dad[1] = { 0x2c };   /* STANDIN: one filler byte before the next name (alignment in the original: compiler buffer contents) */
-short g_detect_magic_count[1] = { 0 };
+short g_detect_magic_count = 0;
 /* Paper-doll hot spots, 10 records of struct doll_hotspot (ints: equipment slot, click mask, x0, y0, x1, y1) per race size. */
 char g_doll_hotspots_medium[240] = {
     0x11, 0, 0, 0, 1, 0, 0, 0, -0x80, 0, 0, 0, 0x1e, 0, 0, 0,
@@ -201,7 +188,8 @@ char g_doll_hotspots_small[240] = {
     -0x80, 0, 0, 0, 0x35, 0, 0, 0, 0x23, 1, 0, 0, 0x4c
 };
 /* Per member: 1 when the panel shows the character sheet, 0 for the pack grid (the four ints are one array). */
-int g_member_sheet_mode[1] = { 0 };
+#undef g_member_sheet_mode
+int g_member_sheet_mode = 0;
 int g_member_sheet_mode_1 = 0;   /* type from another module's declaration */
 int g_member_sheet_mode_2 = 0;   /* type from another module's declaration */
 int g_member_sheet_mode_3 = 0;   /* type from another module's declaration */

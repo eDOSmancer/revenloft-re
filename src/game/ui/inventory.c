@@ -2,7 +2,6 @@
 #include "c2state.h"
 #include "c2res.h"
 #include "bssalign.h"
-extern struct doll_hotspot *g_doll_hotspots;
 /* @fragment CODE2:m1eee0:2 */
 #include "codes.h"
 #include "c2amap.h"
@@ -48,8 +47,6 @@ extern struct doll_hotspot *g_doll_hotspots;
 #define g_container_type0_idflags (*(unsigned char *)((char *)g_container_types + 0x9)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #pragma pack(1)
 #pragma pack()
-extern struct container_type g_container_types[];
-extern unsigned short g_encumbrance_limits[][5];
 #define g_encumbrance_limit_max0 (*(unsigned short *)((char *)g_encumbrance_limits + 0x8)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define g_open_container0_type ((unsigned char *)((char *)g_open_container + 0x1)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define g_open_container0_st_signed ((signed char *)((char *)g_open_container + 0x2)) /* STANDIN: cast view that reproduces the original declaration of the object */
@@ -112,7 +109,6 @@ int item_armour_ac_value(int item)
 #include "world.h"
 #define party_bytes ((char *)&g->party)
 
- extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
 #define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 
 /* party_armour_class: Armour class of a member (AD&D 2nd edition: descending, lower is better): the base value of the
@@ -222,10 +218,10 @@ int party_wears_ring(int member, int item)
    magic item (non-zero enchantment or non-zero magic field) is drawn through the magic tint palette. */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
-extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
+extern unsigned char g_status_tint_5[];
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
-    if (g_detect_magic_count[0]) { /* STANDIN: element 0 of the array view */
+    if (g_detect_magic_count) {
         unsigned char *record = ((unsigned char *)g_item_types) + item * ITEM_TYPE_SIZE;
         if (record[ITEM_OFS_ENCHANT] || *(short *)(record + ITEM_OFS_UNK_32)) { gfx_draw_res_remap(0, x, y, sprite, 1, g_status_tint_5); return; }
     }
@@ -243,7 +239,6 @@ int party_race_is_medium(int member)
 /* item_container_holds: 1 when the container item is the searched item or contains it, looking through nested
    containers (recursive); 0 otherwise. */
 #include "world.h"
-  extern struct container_type g_container_types[];
 int item_container_holds(short container, short item)
 {
     int k, type; short *slots; char *record;
@@ -262,7 +257,6 @@ int item_container_holds(short container, short item)
 /* item_container_remove: Remove the item from inside the container item (recursive through nested containers): the
    slot becomes -1 and its identified flag is cleared. Returns 1 when the item was found and removed. */
 #include "world.h"
-  extern struct container_type g_container_types[];
 
 int item_container_remove(short container, short item)
 {
@@ -401,7 +395,7 @@ void inventory_draw_title_bar(char *text)
 #pragma pack(1)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
-  extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
@@ -511,7 +505,6 @@ int party_max_carry(int member)
    first column of the strength row of g_encumbrance_limits whose limit the carried weight does not exceed; 4 when
    all are exceeded. The row comes from the current strength (an 18 is refined by the exceptional strength
    percentile, same bands as party_max_carry). */
-  extern unsigned short g_encumbrance_limits[][5];
 int party_encumbrance_level(int member)
 {
     int strength, percentile, weight, band;
@@ -731,7 +724,6 @@ void inventory_draw_character_sheet(int member)
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 
-extern struct open_container g_open_container[];
 
 /* inventory_draw_open_container: Draw the open container window of a member: part 1 and 2 are the two frames of the
    lid (also used by the opening animation), part 3 is the open box with its slots - the slots are laid out in
@@ -952,7 +944,7 @@ void inventory_draw_pack_grid(int member)
    member (g_panel_selected, while members are swapped) gets a frame. */
 #include "chars.h"
 extern void gfx_draw_resource_picture(int, int, int, int); extern void gfx_draw_frame(int, int, int, int, unsigned char);
-extern int g_member_sheet_mode[];
+#define g_member_sheet_mode ((int *)&g_member_sheet_mode) /* STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array */
 void inventory_redraw_member(int member)
 {
     if (*(unsigned short *)(CHAR_REC(member) + 0x10) & MEMBER_GONE) gfx_draw_resource_picture(0, g_panel_y, 2, 2);
@@ -1176,7 +1168,6 @@ extern void gfx_page_show_with_item(int, short, unsigned char);
 
 #include "records.h"
 
-extern int g_member_sheet_mode[];
 extern struct cursor_state g_cursor;
 /* inventory_toggle_sheet: Switch a member panel between the pack grid and the character sheet. With the right
    button (CLICK_RIGHT) all four panels are set to the opposite of this member's mode. Redraws, describes the held
@@ -1206,9 +1197,7 @@ void inventory_toggle_sheet(int member, int mode)
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 
-extern struct open_container g_open_container[];
 extern struct cursor_state g_cursor;
-extern int g_member_sheet_mode[];
 
 /* inventory_mode_no_right_click: Returns 1 when the right button is not part of the mode; same expression as the test in
    inventory_panel_click. NOTE: never called; it stays here because it is part of the original module. */
@@ -1282,7 +1271,6 @@ int inventory_click_container(int member, int x, int y, int mode)
 /* inventory_click_pack_grid: Click on the pack grid of a member at (x, y): compute the slot (columns of 0x22 along
    x from 0x129, rows of 0x12 along y from 5) and exchange it with the hand through inventory_swap_hand_slot. Returns
    1, or 0 when the right button was used or the panel shows the character sheet. */
- extern int g_member_sheet_mode[];
 int inventory_click_pack_grid(int member, int x, int y, int mode)
 {
     int slot;
@@ -1360,8 +1348,7 @@ int item_is_thief_armour(int item)
 #pragma pack(1)
 struct item_head { char unk_00[0x2f]; unsigned char cls, weight; signed char sub; char unk_32[3]; unsigned char unk_35; char unk_36[0xb]; };
 #pragma pack()
-struct doll_hotspot { int slot, mask, x0, y0, x1, y1; };
-extern struct doll_hotspot *g_doll_hotspots; extern int g_member_sheet_mode[]; extern short g_held_item;
+extern short g_held_item;
  
 #define g_member0_class1 (*(signed char (*)[])((char *)&g->party + 22)) /* STANDIN: view, g_party + 0x16 */
  
@@ -1435,7 +1422,6 @@ extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *),
 
 extern void *eng_mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern int g_member_sheet_mode[];
 extern short g_mouse_col;
 #define g_missiles (*(unsigned char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
 #define g_missile0_state ((struct owned_record *)((char *)&g_missiles + 20)) /* STANDIN: view, g_missiles + 0x14 */
@@ -1517,7 +1503,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 
 
-extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
+extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
@@ -1563,7 +1549,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 
 
-extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
+extern int g_panel_y; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
 extern char g_text_buf[];
@@ -1605,7 +1591,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 
 
-extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
+extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
@@ -1649,8 +1635,8 @@ void inventory_show_ailments(int member)
 #define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define party_bytes ((char *)&g->party)
 
-extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
-extern struct doll_hotspot *g_doll_hotspots; extern void *g_desc_bar_save;
+extern int g_panel_y; 
+extern void *g_desc_bar_save;
 /* mode_has_no_right_button: local helper of inventory_panel_click: true when the right button is not part of the click mode. */
 static int mode_has_no_right_button(int mode)
 {

@@ -73,7 +73,7 @@ extern char *g_monster_types;
 #define EFFECTS_BASE ((int *)&g_member0_effects)
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
   extern char *g_monster_types, g_text_buf[];
-extern unsigned char g_item_charges[]; extern signed char g_str_dmg_adj[];
+extern signed char g_str_dmg_adj[];
 /* @fragment CODE2:m1c704:6 */
 
 #undef MONSTERS_AS_HP

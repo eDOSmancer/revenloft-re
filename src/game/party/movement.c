@@ -84,7 +84,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
- extern short g_detect_magic_count; extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern int g_res_base_hud; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #undef M000718e0_iO
 #undef clock_game_ticks
 #undef res_get

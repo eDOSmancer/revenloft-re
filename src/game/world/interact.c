@@ -419,7 +419,7 @@ extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_h
 struct container_type_view { unsigned char slot_count, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
-extern struct container_type_view g_container_types[];
+#define g_container_types ((struct container_type_view *)g_container_types) /* STANDIN: view, the module reads the container types as its own record */
 struct member_flag_bits { unsigned short x : 15, busy : 1; };
 #define g_member0_quiver ((char *)((char *)&g->party + 102)) /* STANDIN: view, g_party + 0x66 */
 #define g_member0_inv_hand0 ((char *)((char *)&g->party + 92)) /* STANDIN: view, g_party + 0x5c */
@@ -518,7 +518,7 @@ extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_h
 #define MEMBER0_FLAGS ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(short, int))cursor_set_held_item)
 #define ITEM_TABLE (((struct item_table_ref *)((char *)&g_level_header - 0x40))->p) /* STANDIN: the item-table pointer read through the level header record (see hud_click_member) */
-extern signed char g_open_container[];
+#define g_open_container ((signed char *)g_open_container) /* STANDIN: view, the module reads the open containers as signed bytes */
 
 #define MEMBER_FLAG_WORD(member) (*(unsigned short *)(MEMBER0_FLAGS + (member) * MEMBER_SIZE))
 #define HAND_ITEM(member, hand) (*(short *)(g_member0_inv_hand0 + (member) * MEMBER_SIZE + (hand) * 2))
@@ -582,7 +582,7 @@ void hud_click_hand(int member, int hand, int flags)
 #include "world.h"
 struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned short low_bits : 10, identified : 1, rest : 5; };
 void *memmove(void *, const void *, unsigned);
-extern void cursor_set_held_item(short, unsigned char); extern int party_has_item(short), item_is_elven_chain(int), quest_flag_test(int);
+extern void cursor_set_held_item(short, unsigned char); extern int item_is_elven_chain(int), quest_flag_test(int);
  extern short g_held_item;
 /* Picks up floor item `index`: it becomes the held item (with its identified flag), is cut out of the floor item
    list, and picking up certain items raises a story event (g_pending_story_event): the pieces 0x61..0x64 with item
@@ -1016,7 +1016,6 @@ extern unsigned short g_view_draw_list;
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
 
-extern int party_has_item(short);
 
 #define ENTRY_WORD(entry, offset) (*(unsigned short *)((entry) + (offset)))
 /* Mouse click at (x, y) with button flags fl (bit 0 = main button) on the 3D view. The draw list of the page that is

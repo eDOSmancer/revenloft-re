@@ -32,7 +32,8 @@
    is a STANDIN that only reproduces the original code generation (see the STANDIN comments there). */
 #include <stdlib.h>
 
-extern int party_has_item(int), party_find_npc(char *);
+extern int party_find_npc(char *);
+#define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 /* Sets quest flag i (bit i of the 256-bit set). */
 void quest_flag_set(int i) { g->quest_flags[i / 32] |= 1 << (i % 32); }
 
@@ -49,7 +50,7 @@ void quest_flag_toggle(int i) { g_quest_flags[i / 32] ^= 1 << (i % 32); }
 
 #undef g_quest_flags
 
-extern int party_has_item(int), party_find_npc(char *);
+extern int party_find_npc(char *);
 
 /* Returns 1 if quest flag i is set, else 0. */
 int quest_flag_test(int i) { return (g->quest_flags[i / 32] & (1 << (i % 32))) >> (i % 32); }
@@ -102,7 +103,7 @@ void story_party_remark(int once_flag, int cond1, int line1, int cond2, int line
 }
 
 
-extern int party_has_item(int), party_find_npc(char *);
+extern int party_find_npc(char *);
 
 
 #define FLAG(n) ((g->quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
