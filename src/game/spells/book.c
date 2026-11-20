@@ -270,9 +270,9 @@ extern void *memset(void *, int, unsigned);
 extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void pal_load(unsigned char *, int, char *, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_remap_sprite(int, unsigned char *, unsigned char *);
+extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
-#pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
+#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
@@ -351,7 +351,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
     g_ui_colour_map[0x59] = 0xed;
     g_ui_colour_map[0xd] = 0xee;
     g_ui_colour_map[0xc] = 0xef;
-    gfx_remap_sprite(0, g_ui_colour_map, g_cursor_shapes);
+    gfx_sprite_remap(0, g_ui_colour_map, g_cursor_shapes);
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
@@ -362,7 +362,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
    spellbook_draw_list for the cursor shapes (the special entries 0xf0-0xff and 0xed-0xef are mapped back to the
    normal UI colours), makes the colour map the identity again and resets the text colour. */
 void *memset(void *, int, unsigned);
-extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
+extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[];
 void spellbook_leave_palette(void)
 {
@@ -389,7 +389,7 @@ void spellbook_leave_palette(void)
     g_ui_colour_map[0xed] = 0x59;
     g_ui_colour_map[0xee] = 0xd;
     g_ui_colour_map[0xef] = 0xc;
-    gfx_remap_sprite(0, g_ui_colour_map, g_cursor_shapes);
+    gfx_sprite_remap(0, g_ui_colour_map, g_cursor_shapes);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     text_set_colour(0);
 }

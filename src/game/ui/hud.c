@@ -228,7 +228,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
-extern void gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_sprite_mirror(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
@@ -238,7 +238,7 @@ void hud_draw_hand_button(int i, int h, int st)
 {
     int y, it, off;
     y = h * 0x21 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
-    pf_video_fill_rect(0x114, y, 0x20, 0x10, 0);
+    gfx_fill_rect(0x114, y, 0x20, 0x10, 0);
     if (st == -1) {
         st = 2;
         if (*(int *)CH(i, 0x10b + h * 4) || (*(unsigned short *)CH(i, 0x10) & 0xf240)) st = 0;
@@ -251,15 +251,15 @@ void hud_draw_hand_button(int i, int h, int st)
     if (!member_hand_usable(i, h)) st = 0;
     it = *(short *)CH(i, 0x5c + h * 2);
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + it * ITEM_TYPE_SIZE + ITEM_OFS_ICON), 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(*(short *)(((char *)g_item_types) + it * ITEM_TYPE_SIZE + ITEM_OFS_ICON), 1));
         off = it * 0x41;
         gfx_draw_res_remap(0, 0x114, y, *(short *)(((char *)g_item_types) + off + 0x2d), 1, g_status_tint_0_2 + st * 0x100);
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + off + 0x2d), 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(*(short *)(((char *)g_item_types) + off + 0x2d), 1));
     } else {
         off = (g_hand_glyph_mask[*(unsigned char *)CH(i, 0x13)] & 1 << *(signed char *)CH(i, 0x12)) != 0;
-        if (h == 1) gfx_mirror_sprite(off, res_get(g_res_base_hud + 0x2d, 0));
+        if (h == 1) gfx_sprite_mirror(off, res_get(g_res_base_hud + 0x2d, 0));
         gfx_draw_res_remap(off, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
-        if (h == 1) gfx_mirror_sprite(off, res_get(g_res_base_hud + 0x2d, 0));
+        if (h == 1) gfx_sprite_mirror(off, res_get(g_res_base_hud + 0x2d, 0));
     }
     if (g_active_hand / 2 == i && g_active_hand % 2 == h) gfx_draw_frame(0x114, y, 0x20, 0x10, 0x43);
     if (*(int *)CH(i, 0x19e + h * 4)) {
@@ -330,11 +330,11 @@ void hud_draw_party_panels(int flip)
                 if (RW(0x10) < 0x4000) {
                     pct = (party_effective_hp(k) * 0x50 + (RS(0x1e) >> 1)) / RS(0x1e);
                     yy = y + 0x30;
-                    if (pct > 0x50) pf_video_fill_rect(0x138, yy, 0x50, 4, 0x1b);
+                    if (pct > 0x50) gfx_fill_rect(0x138, yy, 0x50, 4, 0x1b);
                     else {
                         x = 0x50 - pct + 0x138;
-                        if (pct > 0x14) pf_video_fill_rect(x, yy, pct, 4, 0x43);
-                        else pf_video_fill_rect(x, yy, pct, 4, 0x57);
+                        if (pct > 0x14) gfx_fill_rect(x, yy, pct, 4, 0x43);
+                        else gfx_fill_rect(x, yy, pct, 4, 0x57);
                     }
                 }
                 if (RI(0x132)) gfx_draw_frame(0x138, y + 4, 0x50, 0x30, 0x43);

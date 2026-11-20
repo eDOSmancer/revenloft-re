@@ -78,14 +78,14 @@ extern unsigned char g_spellpanel_open;
 #include "chars.h"
 extern void *memset(void *, int, unsigned);
 extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_remap_sprite(int, unsigned char *, unsigned char *);
+extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
-#pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
+#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
 extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void *memset(void *, int, unsigned);
-extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
+extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[];
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
 #undef g_priest_spells_per_level
@@ -127,7 +127,7 @@ extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max;
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
-extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
@@ -136,10 +136,10 @@ extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_
 #undef gfx_set_palette
 #undef gfx_draw_res
 #include "world.h"
-#define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit) /* STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation */
+#define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
-#undef pf_video_blit
+#undef gfx_blit
 #include "world.h"
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
 extern void res_sprite_free(void *);
@@ -490,7 +490,7 @@ int save_copy_dir(char *src, char *dst)
 #include <string.h>
 #include <ctype.h>
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit) /* STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation */
+#define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
 #define eng_key_get ((int (*)(void))eng_key_get) /* STANDIN: retypes eng_key_get; exists only to reproduce the original code generation */
 extern char g_save_name_edit[80]; extern int g_draw_page;
 extern void text_draw_at(int, int, char *, int);
@@ -506,7 +506,7 @@ int save_edit_slot_name(char *text, int slot)
     key = 0;
     while (key != KEY_ENTER) {
         if (redraw) {
-            pf_video_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
+            gfx_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
             text_draw_at(strip_x, 0x64, g_save_name_edit, 1);
             text_draw_char(0x7c, 1);
             gfx_page_copy_region(g_draw_page, strip_x, 0x64, 0xa, 0xd8);
@@ -535,7 +535,7 @@ int save_edit_slot_name(char *text, int slot)
 }
 
 #undef g_ui_saved_strips
-#undef pf_video_blit
+#undef gfx_blit
 #undef eng_key_get
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
 /* Quick save (slot 0, directory SAVE00): saves the current level into the work directory, writes SAVE.DAT with

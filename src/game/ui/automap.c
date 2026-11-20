@@ -306,7 +306,7 @@ void automap_draw_facing_marker(int x, int y)
     py.h.lo = 0; px.h.hi = x;
     px.h.lo = 0; py.h.hi = y;
     for (k = 0; k < 8; k++) { px.v += dx; py.v += dy; }
-    if (px.h.hi >= 0 && py.h.hi >= 0 && px.h.hi <= 0x18f) pf_video_draw_line(x, y, px.h.hi, py.h.hi, 0xff);
+    if (px.h.hi >= 0 && py.h.hi >= 0 && px.h.hi <= 0x18f) gfx_draw_line(x, y, px.h.hi, py.h.hi, 0xff);
 }
 
 #include "world.h"
@@ -710,7 +710,7 @@ extern char g_automap_notes[];
 
 
 extern int eng_key_get(void);
-extern void pf_video_blit(int, int, int, void *);
+extern void gfx_blit(int, int, int, void *);
 
 /* Lets the player type a new note at screen position (screen_x, screen_y).  max_lines is the number of text
    lines that fit, saved_image the screen area that is restored before each redraw.
@@ -747,7 +747,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
             copy_height = max_lines * 12;
             do {
                 if (redraw) {
-                    pf_video_blit(0, screen_x, blit_y, saved_image);
+                    gfx_blit(0, screen_x, blit_y, saved_image);
                     text_set_pos(screen_x, screen_y);
                     gfx_print_counted(text, 1, note->len);
                     text_draw_char(0x7c, 1);
@@ -789,7 +789,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
             note->len = 0;
             note->x = note->y = note->len;
         }
-        pf_video_blit(0, screen_x, screen_y & ~7, saved_image);
+        gfx_blit(0, screen_x, screen_y & ~7, saved_image);
         text_set_pos(screen_x, screen_y);
         gfx_print_counted(text, 1, note->len);
         gfx_page_copy_region(g_draw_page, screen_x, screen_y, max_lines * 12, 0x140 - screen_y);
@@ -823,7 +823,7 @@ void automap_redraw_page(int with_title)
 
 
 
-extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char);
+extern void pagestack_push(unsigned char), gfx_copy_page(unsigned char);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void res_sprite_free(void *);
 
@@ -850,7 +850,7 @@ void automap_note_mode(void)
         if (g_mouse >= 8 && g_mouse <= 0x188 && g_mouse_col >= 4 && g_mouse_col <= 0xce) {
             cursor_hide();
             pagestack_push(g_gfx_show_page);
-            pf_video_copy_page(g_gfx_show_page ^ 1);
+            gfx_copy_page(g_gfx_show_page ^ 1);
             max_lines = 0x188 - g_mouse;
             max_lines /= 12;
             if (max_lines == 0) {

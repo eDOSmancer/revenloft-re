@@ -47,7 +47,7 @@ void credits_scroll_in_line(int line_no)
    at y = 82 - scroll mod 16 + 16 * index, and lines flagged in g_credits_underline get a 1 px underline
    (colour 0x1b) 12 px below the text. */
 /* STANDIN: y is computed from the line index in each iteration (with a start value set before the loop); this keeps y + 12 from becoming a separate induction variable. */
-extern void credits_scroll_in_line(int), text_draw_at(int, int, char *, int), pf_video_draw_line(int, int, int, int, int); extern int text_width(char *, int);
+extern void credits_scroll_in_line(int), text_draw_at(int, int, char *, int), gfx_draw_line(int, int, int, int, int); extern int text_width(char *, int);
 extern char *g_credits_lines[17]; extern unsigned char g_credits_underline[];
 void credits_draw_lines(int scroll, int draw)
 {
@@ -61,7 +61,7 @@ void credits_draw_lines(int scroll, int draw)
             xl = 0xa0 - w;
             y = 0x52 - scroll % 16 + k * 16;
             text_draw_at(y, xl, g_credits_lines[k], 5);
-            if (g_credits_underline[line % 0xc0]) { yb = y + 12; pf_video_draw_line(yb, xl, yb, w + 0xa0, 0x1b); }
+            if (g_credits_underline[line % 0xc0]) { yb = y + 12; gfx_draw_line(yb, xl, yb, w + 0xa0, 0x1b); }
             line++;
         }
     }
@@ -71,7 +71,7 @@ void credits_draw_lines(int scroll, int draw)
    then scrolls the text (counter wraps at 0xc00) until a mouse click or key press. Fades music and screen out,
    clears both pages and exits the game. */
 #include "snd.h"
-extern void pf_video_copy_page(int), pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void gfx_copy_page(int), pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 
 extern int g_draw_page, g_res_base_hud, g_snd_base_ui; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
 void credits_run(void)
@@ -80,8 +80,8 @@ void credits_run(void)
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
     gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
-    pf_video_fill_rect(0xec, 0x53, 0xa0, 0x78, 0);
-    pf_video_copy_page(g_draw_page ^ 1);
+    gfx_fill_rect(0xec, 0x53, 0xa0, 0x78, 0);
+    gfx_copy_page(g_draw_page ^ 1);
     g_draw_page ^= 1;
     pal_load(g_palette, 0, 0xd, "COLORS", 0x100);
     pal_fill(g_palette, 0x90, 0, 0, 0, 0x6f);
@@ -90,7 +90,7 @@ void credits_run(void)
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
     gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
-    pf_video_copy_page(g_draw_page ^ 1);
+    gfx_copy_page(g_draw_page ^ 1);
     g_draw_page ^= 1;
     snd_sfx_play(g_snd_base_ui + 0x11);
     pal_fade_in(g_palette, 0x90, 0xff, 0, 0, 0);
@@ -103,7 +103,7 @@ void credits_run(void)
         gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
         credits_draw_lines(scroll, 1);
         scroll++;
-        pf_video_copy_rect(g_draw_page ^ 1, 0x52, 0, 0x52, 0, 0xec, 0x140);
+        gfx_copy_rect(g_draw_page ^ 1, 0x52, 0, 0x52, 0, 0xec, 0x140);
         scroll %= 0xc00;
         credits_draw_lines(scroll, 0);
         scroll++;

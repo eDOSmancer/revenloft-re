@@ -58,7 +58,7 @@ extern unsigned char g_mouse[2];
 extern void pagestack_push(int);
 extern void *res_get(int, int);
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
-extern void pf_video_copy_page(int);
+extern void gfx_copy_page(int);
 extern short g_cursor[2];
 #include "world.h"
 #include "records.h"
@@ -71,7 +71,7 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_cursor_save_under[][CURSOR_SAVE_SIZE];
 #include "records.h"
-#define pf_video_copy_page ((void (*)(unsigned char))pf_video_copy_page)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
+#define gfx_copy_page ((void (*)(unsigned char))gfx_copy_page)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
 #define pagestack_push ((void (*)(unsigned char))pagestack_push)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
@@ -88,7 +88,7 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
 /* @fragment CODE2:m29c80:10 */
 
-#undef pf_video_copy_page
+#undef gfx_copy_page
 #undef pagestack_push
 /* A click started on the border of the 3D view: set the view-zone flag (refined by mouse_click_move). */
 

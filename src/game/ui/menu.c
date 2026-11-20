@@ -114,9 +114,9 @@ struct LSP { signed char id, cnt; };
 extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void pal_load(unsigned char *, int, char *, char *, int);
 extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_remap_sprite(int, unsigned char *, unsigned char *);
+extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
-#pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
+#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
@@ -124,7 +124,7 @@ extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 #define text_set_colour ((void (*)(int))text_set_colour) /* STANDIN: retypes text_set_colour for the calls below; exists only to reproduce the original code generation */
 #define pal_fade_out ((void (*)(unsigned char *, int, int, int, int, int))pal_fade_out) /* STANDIN: retypes pal_fade_out; exists only to reproduce the original code generation */
-extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
+extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[];
 #undef text_set_colour
 #undef pal_fade_out
@@ -329,7 +329,7 @@ extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char 
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
-extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
 /* Drags the double-click speed slider while the mouse button is held: the value 0..9 follows the mouse position
    (y - 0x90) / 10; each change is stored in g_opt_double_click_speed and the handle redrawn over the saved strip. */
@@ -344,7 +344,7 @@ void options_drag_click_speed(void)
         g_opt_double_click_speed = value;
         value *= 10;
         gfx_set_draw_page(g_draw_page);
-        pf_video_blit(0, 0xf, 0x78, g_ui_saved_strips[OPT_CLICK_SPEED]);
+        gfx_blit(0, 0xf, 0x78, g_ui_saved_strips[OPT_CLICK_SPEED]);
         gfx_draw_res(1, 0xf, value + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
@@ -368,7 +368,7 @@ void options_drag_palette(void)
         if (value == g_opt_palette_intensity) continue;
         g_opt_palette_intensity = value;
         gfx_set_draw_page(g_draw_page);
-        pf_video_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
+        gfx_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
         gfx_draw_res(1, 0xff, value * 10 + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
         g_cfg[0x6c] = g_opt_palette_intensity;
@@ -384,7 +384,7 @@ void options_drag_palette(void)
    g_view_fog_limit from the level header's fog range and the chosen value:
    limit = 0x80 - ((0x80 - fog_range) * distancing + 0x40) / 128. */
 #include "world.h"
-#define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit) /* STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation */
+#define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
 void options_drag_distancing(void)
@@ -398,7 +398,7 @@ void options_drag_distancing(void)
         if (value != g_opt_distancing) {
             g_opt_distancing = value;
             gfx_set_draw_page(g_draw_page);
-            pf_video_blit(0, 0xa5, 0x78, g_ui_saved_strips[OPT_DISTANCING]);
+            gfx_blit(0, 0xa5, 0x78, g_ui_saved_strips[OPT_DISTANCING]);
             gfx_draw_res(1, 0xa5, value + 0x78, (int)g_res_base_hud + 0x40, 0);
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
@@ -408,7 +408,7 @@ void options_drag_distancing(void)
     g_view_fog_limit = value;
 }
 
-#undef pf_video_blit
+#undef gfx_blit
 /* The options screen: draws it, then repeatedly waits for a mouse click and handles the option column under the
    mouse (click speed, distancing and palette intensity are dragged sliders; the others are toggled when the
    click lies in the check box part, y < 0xa8; sound and music apply at once and switching the music on restarts
@@ -511,11 +511,11 @@ extern void *mem_alloc(int); extern void res_file_close(int), res_file_delete(ch
 #include <string.h>
 #include <ctype.h>
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit) /* STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation */
+#define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
 extern char g_save_name_edit[80]; extern int g_draw_page;
 extern void text_draw_at(int, int, char *, int);
 #undef g_ui_saved_strips
-#undef pf_video_blit
+#undef gfx_blit
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
 #undef ui_msg_panel

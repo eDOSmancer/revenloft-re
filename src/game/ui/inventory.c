@@ -568,9 +568,9 @@ void inventory_draw_portrait_box(int member)
         hp_max = MEMBER_S16(member, 0x1e);
         bar_len = (hp * 0x50 + (hp_max >> 1)) / hp_max;
         bar_x = g_panel_y + 0x2f;
-        if (bar_len > 0x50) pf_video_fill_rect(0x10, bar_x, 0x50, 4, 0x1b);
-        else if (bar_len > 0x14) pf_video_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x43);
-        else pf_video_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x57);
+        if (bar_len > 0x50) gfx_fill_rect(0x10, bar_x, 0x50, 4, 0x1b);
+        else if (bar_len > 0x14) gfx_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x43);
+        else gfx_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x57);
     }
     inventory_draw_ac_badge(member);
     if (MEMBER_I32(member, 0x132)) gfx_draw_res(0, 0x2a, g_panel_y + 0x44, 0x13, 2);
@@ -752,7 +752,7 @@ void inventory_draw_open_container(int member, int part)
         gfx_draw_resource_picture(0xce, g_panel_y, kind, 2);
         slots = g_container_types[type].slots;
         for (k = 0; k < g_container_types[type].capacity; k++) {
-            pf_video_fill_rect(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, 0x20, 0x10, 0);
+            gfx_fill_rect(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, 0x20, 0x10, 0);
             if (slots[k] != -1)
                 inventory_draw_item_icon(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, ITEMS[slots[k]].icon, slots[k]);
         }
@@ -766,7 +766,7 @@ void inventory_draw_open_container(int member, int part)
 #define party_bytes ((char *)&g->party)
 #define res_get ((unsigned char *(*)(int, int))res_get) /* STANDIN: cast view that reproduces the original declaration of the object */
 
-extern void gfx_mirror_sprite(int, unsigned char *);
+extern void gfx_sprite_mirror(int, unsigned char *);
 
 extern int g_res_base_item_icons[];
 
@@ -810,17 +810,17 @@ void inventory_draw_paper_doll(int member)
         sprite_data = res_get(sprite, 1);
         glove_x = small_race * 0x12 + 0x72;
         inventory_draw_item_icon(glove_x, g_panel_y, sprite, glove_item);
-        gfx_mirror_sprite(0, sprite_data);
+        gfx_sprite_mirror(0, sprite_data);
         inventory_draw_item_icon(glove_x, 0x50 - sprite_data[6] * 8 + g_panel_y, sprite, glove_item);
-        gfx_mirror_sprite(0, sprite_data);
+        gfx_sprite_mirror(0, sprite_data);
     }
     if (DOLL_S16(0x58) >= 0) {
-        pf_video_fill_rect(0xf8, g_panel_y + 3, 0x20, 0x10, 0);
+        gfx_fill_rect(0xf8, g_panel_y + 3, 0x20, 0x10, 0);
         { int ring; ring = DOLL_S16(0x58); /* STANDIN: block-local id */
         inventory_draw_item_icon(0xf8, g_panel_y + 3, ITEM_ICON(ring), ring); }
     }
     if (DOLL_S16(0x5a) >= 0) {
-        pf_video_fill_rect(0xf8, g_panel_y + 0x3d, 0x20, 0x10, 0);
+        gfx_fill_rect(0xf8, g_panel_y + 0x3d, 0x20, 0x10, 0);
         item = DOLL_S16(0x5a);
         inventory_draw_item_icon(0xf8, g_panel_y + 0x3d, ITEM_ICON(item), item);
     }
@@ -847,9 +847,9 @@ void inventory_draw_paper_doll(int member)
                 icon = ITEM_ICON(item) + g_res_base_item_icons[0]; sprite = icon; /* STANDIN: sprite through a block-local */
             }
             sprite_data = res_get(sprite, 1);
-            gfx_mirror_sprite(0, sprite_data);
+            gfx_sprite_mirror(0, sprite_data);
             { int off_x; off_x = small_race * 0x12 + 0x72; inventory_draw_item_icon(off_x, 0x4f - sprite_data[6] * 8 + g_panel_y, sprite, item); } /* STANDIN: named x */
-            gfx_mirror_sprite(0, sprite_data);
+            gfx_sprite_mirror(0, sprite_data);
         }
     }
 }
@@ -1158,7 +1158,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
         if (slot < PACK_SLOTS) {
             x = slot / 4 * 0x22 + 0x129;
             y = g_panel_y + 5 + slot % 4 * 0x12;
-            pf_video_fill_rect(x, y, 0x20, 0x10, 0);
+            gfx_fill_rect(x, y, 0x20, 0x10, 0);
             if (held_item != -1) inventory_draw_item_icon(x, y, ITEMS[held_item].icon, party_records[member].inv[slot]);
         } else inventory_draw_paper_doll(member);
         inventory_draw_ac_badge(member);

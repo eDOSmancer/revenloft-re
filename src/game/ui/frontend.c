@@ -50,7 +50,7 @@ extern int g_res_base_hud; extern char g_text_buf[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
 void front_manual_word_check(void)
 {
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
@@ -62,7 +62,7 @@ void front_manual_word_check(void)
     cursor_show();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    pf_video_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    gfx_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + RES_PANEL_TILES, 0);
     for (y = 0; y < SCREEN_HEIGHT; y += 8) {
@@ -94,7 +94,7 @@ void front_manual_word_check(void)
                     palette_loaded = 1;
                 }
                 gfx_set_draw_page(g_draw_page);
-                pf_video_blit(0, 0xa0, 0, panel_sprite);
+                gfx_blit(0, 0xa0, 0, panel_sprite);
                 text_draw_centred(0xaa, 0, 0x140, g_text_buf, 1);
                 text_draw_centred(0xbe, 0, 0x140, typed, 1);
                 text_draw_char(0x7c, 1);
@@ -171,8 +171,8 @@ void front_draw_title_screen(void)
 #define g_text_buf ((unsigned char *)g_text_buf)   /* STANDIN: byte view of the text buffer; reproduces the original access code */
 /* Build a 256-entry colour map in the text buffer (identity, except a few entries of the cursor's colours that are
    moved to other palette indices) and remap the cursor shapes with it, so the cursor uses the title palette. */
-extern void gfx_remap_sprite(int, unsigned char *, void *);
-#pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
+extern void gfx_sprite_remap(int, unsigned char *, void *);
+#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern unsigned char g_cursor_shapes[];
 void front_recolour_cursor(void)
 {
@@ -197,7 +197,7 @@ void front_recolour_cursor(void)
     g_text_buf[0x57] = 0x45;
     g_text_buf[0x54] = 0x42;
     g_text_buf[0x59] = 0x53;
-    gfx_remap_sprite(0, g_text_buf, g_cursor_shapes);
+    gfx_sprite_remap(0, g_text_buf, g_cursor_shapes);
 }
 
 #undef g_text_buf
@@ -308,11 +308,11 @@ void front_title_menu(void)
     }
 }
 
-#define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)   /* STANDIN: prototype cast, reproduces the original call code */
+#define gfx_blit ((void (*)(int, int, int, unsigned char *))gfx_blit)   /* STANDIN: prototype cast, reproduces the original call code */
 /* Play the 82-frame title animation: each frame is a full-screen image from resources 0x7e + n, shown for
    18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
-extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
+extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), gfx_copy_page(int);
 extern unsigned clock_ticks(void); extern int eng_key_peek(void); extern unsigned char *res_get(int, int);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
@@ -326,14 +326,14 @@ int front_play_title_animation(void)
         frame_end = clock_ticks() + 0x12;
         image = res_get(g_res_base_hud + RES_TITLE_ANIMATION + frame, 0);
         if (frame == 0) {
-            pf_video_blit(0, 0, 0, image);
+            gfx_blit(0, 0, 0, image);
             sys_wait_ticks(0x12, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
         } else {
             image[8] = 0xff;
-            pf_video_blit(0, 0, 0, image);
+            gfx_blit(0, 0, 0, image);
         }
-        pf_video_copy_page(g_draw_page ^ 1);
+        gfx_copy_page(g_draw_page ^ 1);
         while (frame_end > clock_ticks()) {
             if (eng_key_peek() == KEY_ESCAPE) {
                 skipped = 1;
@@ -345,7 +345,7 @@ int front_play_title_animation(void)
     return skipped;
 }
 
-#undef pf_video_blit
+#undef gfx_blit
 #define g_cfg ((unsigned char *)g_cfg)                          /* STANDIN: byte view of the config pointer */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */

@@ -984,12 +984,12 @@ void dialogue_draw_party_panel(void)
         y = k * 0x50 + 0xd + (k >= 2);
         gfx_draw_res_remap(0, 0x136, y, portrait, 1, (unsigned char *)g_status_tint_0_2[tint]);
         if (party_records[k].status & MEMBER_DEAD) continue;
-        pf_video_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
+        gfx_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
         bar_len = ((party_records[k].hp_max >> 1) + party_effective_hp(k) * 0x50) / party_records[k].hp_max;
         y += 0x31;
-        if (bar_len > 0x50) pf_video_fill_rect(0x136, y, 0x50, 4, 0x1b);
-        else if (bar_len > 0x14) pf_video_fill_rect(0x50 - bar_len + 0x136, y, bar_len, 4, 0x43);
-        else pf_video_fill_rect(0x50 - bar_len + 0x136, y, bar_len, 4, 0x57);
+        if (bar_len > 0x50) gfx_fill_rect(0x136, y, 0x50, 4, 0x1b);
+        else if (bar_len > 0x14) gfx_fill_rect(0x50 - bar_len + 0x136, y, bar_len, 4, 0x43);
+        else gfx_fill_rect(0x50 - bar_len + 0x136, y, bar_len, 4, 0x57);
     }
     gfx_draw_res(0, 0x136, 0x8e, g_res_base_dialogue + 6, 9);
     for (k = 0; k < PARTY_SIZE; k++) {
