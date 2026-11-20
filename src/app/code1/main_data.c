@@ -114,7 +114,6 @@ extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void cursor_flip_page(int);
 extern void *res_get(int, int);
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
 #define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
@@ -129,7 +128,6 @@ struct sprite_view { int sprite, pad; };
 #undef gfx_draw_image
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *mem_alloc(int), *res_get(int, int);
-extern void cursor_flip_page(int);
 extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 #undef g_card_pos
@@ -140,7 +138,7 @@ extern void *res_get(int, int);
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *mem_alloc(int), *res_get(int, int);
-extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
+extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 #undef g_card_pos
@@ -171,7 +169,7 @@ extern signed char g_race_class_allowed[], g_race_class2_allowed[];
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern struct card_pos_entry g_card_pos[];
 extern struct card_slot g_card_state[];
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
 extern void *mem_alloc(int), *res_get(int, int);
 #undef gfx_draw_image
 #define g_card_state ((struct card_slot_view *)g_card_state)
@@ -189,9 +187,9 @@ void chargen_step_portrait(void);
 #undef g_card_state
 #undef gfx_set_draw_page
 void *memset(void *, int, unsigned);
-extern unsigned pf_ticks(void); extern void text_set_pos(int, int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int);
+extern unsigned pf_ticks(void); extern void text_set_pos(int, int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int);
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
-extern void gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
+extern void gfx_draw_res(int, int, int, int, int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
 #undef g_card_sprite_name
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
 extern int g_chargen_slot;   extern unsigned short g_class_xp_table[];
@@ -217,7 +215,6 @@ extern void res_sprite_free(void *);
 extern int g_stat_selected; extern char *g_msg_click_accept;
 extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
 extern void res_sprite_free(void *);
-extern void cursor_flip_page(int);
 void chargen_step_review(void);
 #undef g_card_sprites
 #undef g_card_sprite_name
@@ -232,10 +229,10 @@ extern void snd_sfx_play(int), res_sprite_free(void *), res_release(int, int); e
 #undef gfx_set_draw_page
 #undef gfx_draw_image
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
-extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_cursor_save, g_chargen_made_1;
+extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_chargen_made_1;
 #undef g_chargen_made
 #define g_fade_tables ((unsigned char (*)[0x100])g_fade_tables)
-extern void colormatch_build(unsigned char *); extern unsigned char colormatch_nearest(unsigned char, unsigned char, unsigned char, int); extern unsigned char g_palette[];
+extern void colormatch_build(unsigned char *); extern unsigned char g_palette[];
 #undef g_fade_tables
 #define g_text_colour_map ((unsigned char *)g_text_colour_map)
 #undef g_text_colour_map

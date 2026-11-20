@@ -1,10 +1,8 @@
 /* @modular CODE1 */
-extern struct MSAVE { unsigned char pg; unsigned char buf[2][0x400]; } g_cursor_save;
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_buttons;
 extern short g_cursor_drawn_y;
 extern short g_cursor_drawn_x;
-extern struct MCUR g_cursor;
 #include "c1chgen.h"
 #include "c1cursor.h"
 #include "c1eng.h"
@@ -15,22 +13,18 @@ extern struct MCUR g_cursor;
 #include "pfcodes.h"
 #include "vmode.h"
 #define g_vmode_show_page (g_vmode.show_page)
-struct MCUR { short buttons, y, x, on; char img[522]; };   /* button state, pointer position, mouse present, cursor image */
-extern struct MCUR g_cursor;
 #include <i86.h>
 void mouse_install_handler(int event_mask);
 /* @fragment CODE1:m150c0:4 */
 
 /* Stores the current pointer position and button state (as last set by the mouse handler) in *out_x,
    *out_y and *out_buttons. */
-extern struct MCUR g_cursor;
 void cursor_get_state(short *out_x, short *out_y, short *out_buttons) { *out_x = g_cursor.x; *out_y = g_cursor.y; *out_buttons = g_cursor.buttons; }
 
 /* Initialises the pointer when a mouse is present: sets the driver ranges (vertical 0..CURSOR_MAX_X,
    horizontal 0..0x27e), centres the pointer, takes its position from the status record, resets the draw
    state, copies the cursor image (resource base + 0x2f) into g_cursor, sets the full-screen clip and
    installs the event handler for all events (mask 0xffff). g_cursor.on records whether a mouse exists. */
-extern struct MCUR g_cursor;
 void *memmove(void *, const void *, unsigned); extern short mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
 void cursor_init(void) { short *status; void *image; if (g_cursor.on = mouse_present()) { mouse_set_range_y(0, CURSOR_MAX_X); mouse_set_range_x(0, 0x27e); mouse_set_pos(0xc8, 0xa0); status = mouse_read_status(); g_cursor_drawn_x = g_cursor.x = status[3]; g_cursor_drawn_y = g_cursor.y = status[2]; g_cursor_draw_depth = 0; g_cursor.buttons = 0; g_cursor_drawn_buttons = 0; g_cursor_save.pg = g_vmode_show_page; image = res_get(g_cursor_res_base + 0x2f, 0); memmove(g_cursor.img, image, CURSOR_IMAGE_SIZE); gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y); mouse_install_handler(0xffff); } }
 
@@ -46,10 +40,9 @@ int cursor_poll_buttons(void) { short *status; sys_poll_quit(); if (g_cursor.on)
 /* Makes video page `page` the shown page with the cursor on it: draws the cursor on `page`, selects it as
    the shown page, then erases the cursor from the other page (restoring its saved background); the cursor
    page is `page` and the draw depth 1 afterwards. Does nothing but the quit check without a mouse.
-   STANDIN: old-style (K&R) definition; the callers push an int and the body reads the byte, a prototype
-   with unsigned char would make them narrow it. */
+   The callers pass an int; the cursor page is its low byte. */
 extern void sys_poll_quit(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
-void cursor_flip_page(page) unsigned char page; { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); g_cursor_save.pg = page ^ 1; cursor_hide(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
+void cursor_flip_page(int page) { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); g_cursor_save.pg = (unsigned char)page ^ 1; cursor_hide(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
 
 /* STANDIN: calls gfx_set_show_page through an unsigned char parameter type, as the original code does */
 #define gfx_set_show_page ((void (*)(unsigned char))gfx_set_show_page)

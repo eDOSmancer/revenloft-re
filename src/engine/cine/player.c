@@ -284,7 +284,6 @@ void cine_run_command(void)
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
 extern void pf_file_read(void *, unsigned, int), clock_ticks(void);
 extern void pf_video_copy_page(int), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 int cine_play_frames(void)
 {

@@ -195,7 +195,7 @@ extern void gfx_page_show(int), gfx_page_show_back(void);
 extern short g_mouse, g_mouse_col;
 #undef gfx_set_draw_page
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
-extern void gfx_draw_text_wrapped(int, int, int, int, int, int, int); extern void gfx_page_show(int);
+extern void gfx_page_show(int);
 extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
 extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 /* @fragment CODE2:m13a78:11 */

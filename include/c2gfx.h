@@ -70,4 +70,5 @@ extern void gfx_flip_sprite(unsigned,unsigned char*);
 extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
 extern void gfx_remap_picture(unsigned char*,unsigned char*);
 extern void gfx_mirror_picture(char*);
+extern int gfx_draw_text_wrapped(int,int,int,int,int,char*,int);
 #endif

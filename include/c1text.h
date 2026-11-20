@@ -23,4 +23,5 @@ extern void text_draw_string(signed char*,int);
 extern void text_draw_at(int,int,signed char*,int);
 extern void text_draw_right(int,int,signed char*,int);
 extern void text_set_colour(unsigned char*);
+extern unsigned char*g_text_font;
 #endif

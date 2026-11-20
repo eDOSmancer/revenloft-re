@@ -166,7 +166,6 @@ void dialogue_load_answers(void)
     }
 }
 
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
    is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
@@ -264,7 +263,6 @@ int dialogue_select_variant(void)
 extern void snd_sfx_set_res_type(int); extern void snd_sfx_play(int);
 void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample); snd_sfx_set_res_type(6); }
 
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_say_line: script op 2: the next script word is the voice sample number, then select the text variant for the
    speaker (dialogue_select_variant), draw it in the speech box and wait for a click.  With sound on, the voice sample is
    played and the wait ends with the click or the sample; in dialogue 9 sample 2 and in dialogue 0x17 sample 0 are followed
@@ -443,7 +441,6 @@ void party_drop_pack(int slot)
 }
 
 #undef MEMBER_ITEM
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 extern int party_find_npc(const char *name);
 /* dialogue_choose_member_to_drop: the party is full and an NPC wants to join: show the party panel with the members that
    cannot be replaced greyed out and let the player click one.  Only NPC companions (MEMBER_GUEST) and dead members can be
@@ -922,7 +919,6 @@ void dialogue_call_script(int pc)
 
 void dialogue_goto_script(int pc) { g_dialogue_pc = pc; while (!script_step()); }
 
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_speak_answer: the player chose answer `answer`: pick a random member able to speak (not gone, dead, paralysed
    or in state 0x40; the choice cycles through the party from a random start), show the party panel with the others greyed
    out, print the speaker's name and the answer text in the speech box and make that member the speaker

@@ -591,13 +591,13 @@ int ui_confirm_dialogue(char *msg)
 /* Shows the message text `text` (a string pointer passed as int) in a small stone-framed panel, wrapped to the
    panel width, and flips the pages.  Used for the save / load failure messages. */
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
-extern void gfx_draw_text_wrapped(int, int, int, int, int, int, int); extern void gfx_page_show(int);
+extern void gfx_page_show(int);
 
 void ui_msg_panel(int text)
 {
     gfx_page_show_back();
     ui_draw_stone_frame(g_draw_page, 0xf, 0x40, 0x32, 0xc0);
-    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, text, 1);
+    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, (char *)text, 1);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 }

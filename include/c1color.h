@@ -16,4 +16,5 @@ struct KD { unsigned char grb[3]; short palette_index; short left, right; };
 extern struct KD g_colormatch_tree[258];
 extern short g_colormatch_stack[512];
 extern void colormatch_insert(struct KD,short);
+extern short colormatch_nearest(unsigned char,unsigned char,unsigned char,short);
 #endif

@@ -166,7 +166,7 @@ extern int g_pending_story_event;
 extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
 extern void gfx_copy_page(int), res_string_get(unsigned char *, int);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "c2rules.h"
 /* Runs trigger script script_id of the current level (-1 = none).  Each operation has a row, a column and
    arguments (see the header of this file); its state part (open / close / toggle the door or object at the cell, set

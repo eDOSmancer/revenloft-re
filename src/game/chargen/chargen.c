@@ -280,7 +280,6 @@ void chargen_draw_cards(void)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void cursor_flip_page(int);
 extern void *res_get(int, int);
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
 #define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
@@ -412,7 +411,6 @@ void chargen_flip_cards(int lo, int hi)
 #undef IS_FACE_SPRITE
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void cursor_flip_page(int);
 extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_sprite_mirror(int, void *), eng_mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
@@ -525,7 +523,7 @@ void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, in
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
+extern void gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), eng_mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
 
@@ -786,7 +784,7 @@ void chargen_step_sex(void)
 extern int chargen_wait_choice(void);
 #define gfx_draw_image_remap ((void (*)(int, int, int, int, int))gfx_draw_image_remap)
 struct member_bytes { char b[MEMBER_SIZE]; }; /* unused */
-extern unsigned char *g_text_font; extern int g_text_colour, g_text_col, g_text_row, g_chargen_slot; 
+extern int g_text_colour, g_text_col, g_text_row, g_chargen_slot; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image(int, int, int, int);
  
 /* Race screen: the six race cards (sprites 0..5 = race codes); the pick is stored in the record (card k is race k - 1)
@@ -964,7 +962,7 @@ extern struct card_pos_entry g_card_pos[];
 extern struct card_slot g_card_state[];
 
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
-extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), eng_mem_free(void *);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), eng_mem_free(void *);
 extern void *eng_mem_alloc(int), *res_get(int, int);
 /* Moves the card `card` (its sprite is shown, the empty card background is left behind) in nine equal steps from its
    place to (target_x, target_y), double buffered: the screen under the sprite is saved per page and put back. */
@@ -1235,7 +1233,7 @@ void chargen_step_portrait(void)
 #undef gfx_set_draw_page
 #define PARTY_CHARS ((char *)g_chargen_party)
 void *memset(void *, int, unsigned);
-extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int);
+extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int);
 extern int eng_key_get(void);
 
 /* Lets the player type the name of the current member into the name field at (x, 0x88): up to `max_chars` characters
@@ -1292,7 +1290,7 @@ void chargen_edit_name(int x, int max_chars) {
 #undef PARTY_CHARS
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define PARTY_CHARS ((char *)g_chargen_party)
-extern void gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
+extern void gfx_draw_res(int, int, int, int, int), res_sprite_free(void *); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
 /* Name screen (card 7 is the name field): edits the name of the current member, then keeps the result as the sprite of
    card 7 (g_card_sprite_name, replacing the old one) so the member cards show it. */
 void chargen_enter_name(void)
@@ -1727,7 +1725,6 @@ extern int g_stat_selected; extern char *g_msg_click_accept;
  extern char g_chargen_msg[];
 extern unsigned clock_ticks(void); void rng_seed(unsigned); extern void gfx_fill_rect(int, int, int, int, int);
 extern void res_sprite_free(void *);
-extern void cursor_flip_page(int);
 
 /* Review screen of a freshly rolled member: the stats are rolled (chargen_roll_character, seeded from the timer) and shown on
    card 7 (g_card_sprite_name; the previous roll is kept in g_card_sprites).  Back (0) steps back to the portrait
@@ -1947,13 +1944,13 @@ void chargen_title_animation(void)
 /* Runs character creation: the title animation, then the screens one after the other (g_step_table[g_chargen_step]) until
    g_chargen_slot is -1 (the member selection screen was left).  Returns CHARGEN_EXIT_PLAY when both members were
    made, else 0.  After the last screen (CHARGEN_STEP_DONE) the step starts again at the member selection. */
-extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_cursor_save, g_chargen_made_1;
+extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_chargen_made_1;
 int chargen_main_loop(void)
 {
     g_chargen_step = 0;
     pal_load_colours(g_palette, 0, 8, "COLORS", 0x100);
     chargen_title_animation();
-    g_cursor_save = g_draw_page ^ 1;
+    g_cursor_save.pg = g_draw_page ^ 1;
     cursor_show();
     /* STANDIN: the loop is written with gotos (the original's jump layout) */
 top:
@@ -1970,7 +1967,7 @@ reset:
 
 #undef g_chargen_made
 #define g_fade_tables ((unsigned char (*)[0x100])g_fade_tables)
-extern void colormatch_build(unsigned char *); extern unsigned char colormatch_nearest(unsigned char, unsigned char, unsigned char, int); extern unsigned char g_palette[];
+extern void colormatch_build(unsigned char *); extern unsigned char g_palette[];
 /* Builds g_fade_tables, five 256-byte remap tables for the card fades: after the colour matching tables (colormatch_build)
    are made, table `level` maps every palette colour to the palette colour nearest to it lightened by level/4 of the way
    to white (level 0 is the identity). */

@@ -1,7 +1,6 @@
 /* @modular CODE1 */
 extern int g_text_row;
 extern int g_text_col;
-extern unsigned char *g_text_font;
 #include "c1chgen.h"
 #include "c1eng.h"
 #include "c1gfx.h"
@@ -23,7 +22,6 @@ char *str_shift_chars(char *s, char k) { char *start; start = s; if (s) while (*
 /* @modular CODE2 */
 extern int g_text_row;
 extern int g_text_col;
-extern unsigned char *g_text_font;
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2lib.h"
@@ -52,13 +50,13 @@ char *str_shift_chars(char *str, char k)
 
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
    Also makes that font current (g_text_font). */
-extern unsigned char *res_get(int, int); extern unsigned char *g_text_font;
+extern unsigned char *res_get(int, int);
 int text_width(signed char *s, int font) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s) { width += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; } return width; }
 /* @fragment CODE2:m3f960:27 */
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
    Also makes that font current (g_text_font).  Expanded inline into the centre and right-align routines. */
 int text_width(signed char *s, int font)
@@ -77,7 +75,7 @@ int text_width_n(signed char *s, int font, int n) { int width; g_text_font = res
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Like text_width, but only the first n characters count. */
 int text_width_n(signed char *s, int font, int n)
@@ -96,7 +94,7 @@ int text_char_width(signed char c, int font) { unsigned char *font_data = res_ge
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Returns the width in pixels of character c in font number font. */
 int text_char_width(char c, int font)
@@ -112,7 +110,7 @@ int text_font_height(int font) { g_text_font = res_get(font, 0); return (*(unsig
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Returns the glyph height of the font (the 16-bit value at offset 4 of its sprite set). */
 int text_font_height(int font)
@@ -130,7 +128,7 @@ void text_draw_char(int c, int font) { g_text_font = res_get(font, 0); if (g_tex
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Draws character c at the text position (g_text_row, g_text_col) in font number font, remapped to colour
    g_text_colour when that is nonzero, and advances the column by the glyph width. */
@@ -150,7 +148,7 @@ void text_draw_string(signed char *s, int font) { g_text_font = res_get(font, 0)
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Draws the string s at the text position (g_text_row, g_text_col) in the current text colour; the position advances along the string. */
 void text_draw_string(signed char *s, int font)
@@ -181,7 +179,7 @@ void text_draw_string_n(signed char *s, int font, int max_chars)
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Draws at most n characters of the string s (like text_draw_string). */
 void text_draw_string_n(signed char *s, int font, int max_chars)
@@ -198,7 +196,7 @@ void text_draw_string_n(signed char *s, int font, int max_chars)
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:35 CODE2:m3f960:34 */
 
 /* Sets the text position (row, column in pixels). */
@@ -212,7 +210,7 @@ void text_draw_centred(int row, int left, int span_width, char *s, int font) { i
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Draws the string s in font number font on row, centred in the span of width pixels that starts at column left. */
 void text_draw_centred(int row, int left, int span_width, signed char *s, int font)
@@ -229,7 +227,7 @@ void text_draw_centred(int row, int left, int span_width, signed char *s, int fo
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:37 CODE2:m3f960:36 */
 
 /* Returns the text row. */
@@ -238,7 +236,7 @@ int text_get_row(void) { return g_text_row; }
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:38 CODE2:m3f960:38 */
 
 /* Returns the text column (where the next glyph goes). */
@@ -247,7 +245,7 @@ int text_get_col(void) { return g_text_col; }
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 /* @fragment CODE1:m172d0:39 CODE2:m3f960:40 */
 
 /* Sets the text colour: the remap table the glyphs are drawn through (0 = draw the glyphs unchanged). */
@@ -260,7 +258,7 @@ void text_draw_right(int row, int right_col, signed char *s, int font) { if (s) 
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Draws the string s so that it ends at column right_col (right-aligned) on row. */
 void text_draw_right(int row, int right_col, signed char *s, int font)
@@ -276,7 +274,7 @@ void text_draw_at(int row, int col, signed char *s, int font) { text_set_pos(row
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern int g_text_col, g_text_row, g_text_colour;
 
 /* Draws the string s at (row, col). */
 void text_draw_at(int row, int col, signed char *s, int font)
@@ -306,7 +304,7 @@ void text_draw_clipped(int row, int col, unsigned char *s, int font, int room)
 /* @fragment CODE2:m3f960:43 */
 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
-extern int g_text_row, g_text_col, g_text_colour; extern unsigned char *g_text_font;
+extern int g_text_row, g_text_col, g_text_colour;
 /* Draws the string s at row y, column x in font f, stopping before the first glyph that would not fit in the
    remaining width w pixels. */
 void text_draw_clipped(int y, int x, unsigned char *s, int font, int room)
