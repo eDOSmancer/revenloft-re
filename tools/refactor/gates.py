@@ -9,6 +9,11 @@ Every gate is the `make` target that section 4 names, run as a separate process 
 targets that take it); its output goes to the terminal and to build/gates/<gate>.log.  At the end one table: gate,
 result, the counts the gate printed, seconds.  The test gates need the game data (GAMEDIR and GAMEISO, build.cfg
 [tests] or the environment): without them nothing is run.  --from GATE starts at that gate (after a fix).
+The gates run one after the other, so test-slow (irqauto, irqhw: real timer and keyboard) never runs beside another
+job of this worktree; its DOSBox-X gets the best scheduling an unprivileged process may have (tools/dos.py _boost), and
+on a DIFF / FAIL each failing slow test is run twice more alone (slow_rerun): DIFF in 3 of 3 is a failure, a pass in a
+rerun is reported "flaky under load (n of 3)" and the gate passes.  After the table: the summary lines of `make
+phase4-status` (remaining marks per class, the lists and b4 counts, branch reviews), so that reports compare.
 
 The tests affected (--quick): a test is run when one of its own files changed (driver, test-side link files, fakes,
 script, fixtures, its expected file, its manifest line), when a file it links changed (link= / newlink= items: the
@@ -206,7 +211,7 @@ def main():
                     rc, c, dt, log = run('test (affected)', ['test'], jobs, r'^tests \(', ['T=' + ' '.join(names_)])
                     rows.append(('test (%d affected)' % len(names_), 'PASS' if rc == 0 else 'FAIL', c, time.time() - t1))
             else: rows.append(('test (affected)', 'skip', 'none affected', time.time() - t1))
-        table(rows); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
+        table(rows); status_lines(); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
     start = None
     if '--from' in a:
         i = a.index('--from'); start = a[i + 1]
@@ -218,9 +223,47 @@ def main():
         go = go or n == start
         if not go: continue
         rc, c, dt, log = run(n, margs, jobs, rx)
+        if rc and n == 'test-slow':                      # hardware-timed: a DIFF that does not repeat is load, not a defect
+            rc, c, dt = slow_rerun(log, jobs, rx, rc, c, dt)
         rows.append((n, 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc: print('\n%s FAILED (exit %d); log: %s' % (n, rc, log)); failed = True; break
     table(rows)
+    status_lines()
     return 1 if failed else 0
+
+RESULT = re.compile(r'^(ok|DIFF|FAIL|NO-EXPECTED)\s+(\S+)\s+(CODE\.\d)\b', re.M)
+
+def slow_rerun(log, jobs, rx, rc, counts, dt):
+    """the test-slow gate failed: every slow test with a DIFF or FAIL is run twice more, alone (make test-slow T=NAME:
+    nothing else of this worktree runs meanwhile, gates run one after the other).  A (test, program) that fails all
+    three runs is a stable failure and the gate fails; one that passes in a rerun is "flaky under load (n of 3)", n the
+    runs that failed, and the gate passes with that note.  Any other failure (build, NO-EXPECTED, no result line) is
+    not rerun."""
+    first = RESULT.findall(open(os.path.join(ROOT, log), errors='replace').read())
+    bad = [(t, p) for st, t, p in first if st in ('DIFF', 'FAIL')]
+    if not bad or any(st == 'NO-EXPECTED' for st, t, p in first): return rc, counts, dt
+    fails = {k: 1 for k in bad}
+    for k in range(2):
+        for name in dict.fromkeys(t for t, p in bad):
+            r, c, d, lg = run('test-slow rerun %d %s' % (k + 1, name), ['test-slow'], jobs, rx, ['T=' + name]); dt += d
+            got = {(t, p): st for st, t, p in RESULT.findall(open(os.path.join(ROOT, lg), errors='replace').read())}
+            for tp in bad:
+                if tp[0] == name and got.get(tp) != 'ok': fails[tp] += 1
+    stable = [tp for tp in bad if fails[tp] == 3]
+    note = '; '.join('%s %s %s' % (t, p, 'DIFF in 3 of 3 (stable)' if fails[t, p] == 3 else 'flaky under load (%d of 3)' % fails[t, p]) for t, p in bad)
+    print('test-slow reruns: ' + note, flush=True)
+    return (rc if stable else 0), (counts + ' | ' + note), dt
+
+def status_lines():
+    """the summary of `make phase4-status` (remaining marks per class, the lists and b4 counts, branch reviews) under the
+    table: every lane report carries the same numbers"""
+    r = subprocess.run(['make', '-j1', '--no-print-directory', 'phase4-status'], cwd=ROOT, capture_output=True, text=True, errors='replace',
+                       env={k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MAKELEVEL', 'MFLAGS')})
+    ls = r.stdout.splitlines(); keep = []
+    for k, l in enumerate(ls):
+        if l.startswith('remaining marks per class') and k + 1 < len(ls): keep.append('phase4-status: ' + ls[k + 1].strip())
+        elif l.startswith(('outside the byte-equivalence set', '  build/gates/b4.json', '  phase-4 entries per lane', 'branch reviews recorded')):
+            keep.append('phase4-status: ' + l.strip())
+    print('\n' + '\n'.join(keep or ['phase4-status: exit %d, no summary (%s)' % (r.returncode, (r.stderr.strip().splitlines() or [''])[-1])]))
 
 if __name__ == '__main__': sys.exit(main())

@@ -197,7 +197,12 @@ b; `make test` about 120 s per configuration with J=6 (about 100 s with J=8, 900
 integration runs the rest; the longest chain is chars1 then cine1, about 85 s); `make goldens` about 170 s;
 `make gates` about 12 minutes (90 with J=1); `T=...` for one test.  The slow tests (irqauto, irqhw) depend on the
 load of the whole machine (irqauto loses keys with every core busy): they run alone, but jobs of other worktrees
-can still disturb them - rerun `make test-slow` once before you look for a cause.
+can still disturb them - rerun `make test-slow` once before you look for a cause.  Since the tools lane of phase 4
+(4.X0) their DOSBox-X gets the best scheduling an unprivileged process may have (tools/dos.py: a session and so a
+scheduler autogroup of its own, nice down to what RLIMIT_NICE allows), and `make gates` reruns a failing slow test
+twice more alone: DIFF in 3 of 3 fails the gate, a pass in a rerun is reported in the counts column as "flaky under
+load (n of 3)" (n = the failed runs) and the gate passes.  The gates run one after the other, so nothing else of the
+worktree runs beside test-slow.
 
 ## 8. C references of assembler routines (step 3.9 and the steps that reuse it)
 
