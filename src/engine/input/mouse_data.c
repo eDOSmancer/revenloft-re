@@ -21,7 +21,9 @@ extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
-extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
+extern unsigned char g_last_clip_row[2];
+#define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: the last clip rectangle (struct clip_rect: x, y, w, h) over g_last_clip_row and the three objects behind it */
+extern unsigned char g_mouse[2]; 
 extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #undef pf_ticks
@@ -31,11 +33,11 @@ extern union REGS g_dos_regs_in, g_dos_regs_out; extern struct SREGS g_dos_sregs
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 #include "records.h"
 #define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
 extern short g_cursor[2];
@@ -102,7 +104,7 @@ unsigned char g_mouse_buttons[2] = { 0 };
 unsigned char g_cursor_shown_count[2] = { 0, 0 };
 unsigned char g_cursor_page = 0;
 unsigned char g_cursor_save_under[2][0x400] = { 0 };
-unsigned char g_click_queue[122] = { 0 };
+struct click_ring g_click_queue = { 0 };
 short g_mouse_cb_row = 0;
 short g_mouse_cb_col = 0;
 short g_mouse_cb_buttons = 0;

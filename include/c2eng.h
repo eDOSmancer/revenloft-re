@@ -154,4 +154,12 @@ struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };   /* a mouse zo
 extern struct click_zone g_move_panel_zones[7];
 extern struct click_zone g_view_click_zones[8];
 extern char g_text_buf[177];
+/* 4.T4: the click event ring at g_click_queue (122 bytes): ui_click_push queues (x, y, flags) of a click, ui_click_dispatch
+   hands the queued events to the screen's handler */
+#define CLICK_RING_SIZE 20
+#pragma pack(1)
+struct click_event { short x, y, flags; };
+struct click_ring { unsigned char tail, head; struct click_event q[CLICK_RING_SIZE]; };
+#pragma pack()
+extern struct click_ring g_click_queue;
 #endif

@@ -413,7 +413,9 @@ struct item_table_ref { unsigned char *p; };
 #include "records.h"
 #define MEMBER0_FLAGS ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(int, unsigned char))cursor_set_held_item)
-extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes) */
+extern short g_cursor[2];
+#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: the cursor record (struct cursor_state: enabled, sprite, held item, identified) over g_cursor and the objects behind it */
+ /* STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes) */
 #pragma pack(1)
 struct container_type_view { unsigned char slot_count, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
@@ -511,7 +513,7 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
 #define g_member0_ready_time ((char *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 
 #include "records.h"
-extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes) */
+ /* STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes) */
 
 #include "world.h"
 #define MEMBER0_FLAGS ((char *)&g_member0_flags)
@@ -1179,9 +1181,6 @@ void interact_click(int x, int y, int fl)
 extern void interact_click(int x, int y, int fl); /* module prototype */
 /* The click event ring: ui_click_push queues (x, y, flags) of a click, ui_click_flush discards the queue and
    ui_click_dispatch hands the queued events to the handler of the current screen. */
-#define CLICK_RING_SIZE 20
-struct click_event { short x, y, flags; };
-struct click_ring { unsigned char tail, head; struct click_event q[CLICK_RING_SIZE]; };
 extern unsigned char g_ui_screen; extern struct click_ring g_click_queue;
 #define ring_next(index) (((index) + 1) % CLICK_RING_SIZE) /* a macro, not a static function: in this one-file module the compiler would emit a static out of line; 10.0a C has no __inline */
 /* Queues a click (x, y, flags) while the 3D view, the inventory or the automap is on screen; dropped when the ring

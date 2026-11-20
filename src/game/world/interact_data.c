@@ -110,9 +110,6 @@ extern int g_draw_page; extern unsigned short g_view_draw_list;
 #undef g_text_buf
 #include "world.h"
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
-#define CLICK_RING_SIZE 20
-struct click_event { short x, y, flags; };
-struct click_ring { unsigned char tail, head; struct click_event q[CLICK_RING_SIZE]; };
 extern unsigned char g_ui_screen; extern struct click_ring g_click_queue;
 #define ring_next(index) (((index) + 1) % CLICK_RING_SIZE) /* a macro, not a static function: in this one-file module the compiler would emit a static out of line; 10.0a C has no __inline */
 extern unsigned char g_ui_screen; extern struct click_ring g_click_queue;

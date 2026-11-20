@@ -446,7 +446,9 @@ extern void gfx_page_show_back(void), gfx_page_show(int);
 extern char *g_drop_member_prompt; extern int g_dialogue_id, g_draw_page, g_handover_ident_bits;
 #include "records.h"
 #define party_bytes ((char *)&g->party)
-extern struct mouse_state g_mouse; extern short g_handover_items[22];
+extern unsigned char g_mouse[2];
+#define g_mouse (*(struct mouse_state *)g_mouse)   /* STANDIN: the mouse record at g_mouse (x, y, buttons; its members are objects of their own, at odd addresses) */
+extern short g_handover_items[22];
 #define MEMBER_STATUS(k) (*(unsigned short *)(party_bytes + (k) * MEMBER_SIZE + 0x10))
 int dialogue_choose_member_to_drop(void)
 {
@@ -924,7 +926,9 @@ extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, i
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
 #define party_records ((struct party_member *)&g->party)
- extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  extern struct cursor_state g_cursor;
+extern short g_cursor[2];
+#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: the cursor record (struct cursor_state: enabled, sprite, held item, identified) over g_cursor and the objects behind it */
+ extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  
 void dialogue_speak_answer(int answer)
 {
     int roll, k, speaker;

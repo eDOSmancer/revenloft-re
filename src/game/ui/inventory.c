@@ -889,7 +889,9 @@ extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_it
 #define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_open_container0_st
 #define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern struct cursor_state g_cursor;
+extern short g_cursor[2];
+#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: the cursor record (struct cursor_state: enabled, sprite, held item, identified) over g_cursor and the objects behind it */
+
 /* inventory_close_container_anim: Close the open container window of a member: play the lid frames backwards
    (state 3 .. 0), refreshing the window region after each, then mark the slot closed (all three bytes 0xff). */
 void inventory_close_container_anim(int member)
@@ -1101,7 +1103,7 @@ int member_scribe_scroll(int member, int scroll)
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
 
-extern struct cursor_state g_cursor;
+
 
 /* inventory_swap_hand_slot: Exchange the item in the hand (the cursor) with an inventory slot of a member, or - when
    the click came with `mode` and the slot holds a container - put the held item into that container. Special cases:
@@ -1164,7 +1166,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
 
 #include "records.h"
 
-extern struct cursor_state g_cursor;
+
 /* inventory_toggle_sheet: Switch a member panel between the pack grid and the character sheet. With the right
    button (CLICK_RIGHT) all four panels are set to the opposite of this member's mode. Redraws, describes the held
    item again and refreshes the cursor. */
@@ -1193,7 +1195,7 @@ void inventory_toggle_sheet(int member, int mode)
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 
-extern struct cursor_state g_cursor;
+
 
 /* inventory_mode_no_right_click: Returns 1 when the right button is not part of the mode; same expression as the test in
    inventory_panel_click. NOTE: never called; it stays here because it is part of the original module. */
@@ -1500,11 +1502,11 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
-extern struct cursor_state g_cursor;
+
  extern int g_res_base_hud;
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
- extern struct cursor_state g_cursor;
+ 
 /* inventory_show_effects: Show the list of the spell effects active on a member (clicked on the effects icon): an
    icon and the name (string 0x24c + effect bit number) per set bit of the effect mask, up to 14 lines, in an
    overlay on the panel until the next click; then the panel is redrawn. Does nothing when no effect is active. */
@@ -1547,7 +1549,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 #include "records.h"
-extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
+ /* struct cursor_state from records.h as in the module's other files */
 /* inventory_show_load: Show the load screen of a member (clicked on the encumbrance icon): "Max:" the heaviest load
    it can carry (party_max_carry), "Current:" the weight it carries and the name of the encumbrance band (strings
    0x268 + band), in an overlay on the panel until the next click; then the panel is redrawn. */
@@ -1587,11 +1589,11 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
-extern struct cursor_state g_cursor;
+
  extern int g_res_base_hud;
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
- extern struct cursor_state g_cursor;
+ 
 /* inventory_show_ailments: Show the ailments of a member (clicked on the ailment icon): an icon and the name (string
    0x28d + k) for each of possessed, held, diseased, poisoned and paralysed (status bits 0x100 .. 0x1000), in an
    overlay on the panel until the next click; then the panel is redrawn. Does nothing without an ailment. */
