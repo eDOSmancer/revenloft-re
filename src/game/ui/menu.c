@@ -101,7 +101,6 @@ int rng_next(void);
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_spellpanel_member;
-extern unsigned char g_spellpanel_open;
 void rest_party(void);
 #undef g_portrait_dirty
 #include "chars.h"
@@ -475,7 +474,7 @@ extern int res_file_create(char *), res_file_open_rw(char *); extern void res_fi
 #undef res_file_write
 #pragma pack()
 #include "records.h"
-extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
+extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_member_sheet_mode;
@@ -520,7 +519,7 @@ extern void text_draw_at(int, int, char *, int);
 extern unsigned char g_level_save_inhibit; extern char g_save_dir_template[], g_dir_work[];
 #undef ui_msg_panel
 #include <string.h>
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 #define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
 #define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;

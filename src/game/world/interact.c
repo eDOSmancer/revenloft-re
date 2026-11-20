@@ -422,7 +422,7 @@ extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_h
 struct container_type_view { unsigned char slot_count, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
 extern void hud_msg_post(char *);
-extern unsigned char g_spellpanel_open[];
+#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 extern struct container_type_view g_container_types[];
 struct member_flag_bits { unsigned short x : 15, busy : 1; };
 #define g_member0_quiver ((char *)((char *)&g->party + 102)) /* STANDIN: view, g_party + 0x66 */
@@ -1120,7 +1120,7 @@ extern int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, st
 extern int interact_click_sprites(int x, int y, int fl); /* module prototype */
 extern void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row); /* module prototype */
 
-extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
+extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
 
 
 

@@ -533,7 +533,8 @@ void party_receive_handed_items(int member)
    showed the replaced member. */
 #include "chars.h"
 
- extern unsigned char g_spellpanel_open[], g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[];
+ extern unsigned char g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[];
+#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 void party_npc_join(void)
 {
     int slot, off, replaced, half;

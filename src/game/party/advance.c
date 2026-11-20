@@ -32,7 +32,7 @@ int rng_next(void);
 #define g_member0_flags (g->party[0].status)
 #define PARTY_BYTES ((char *)&g->party)
 #define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
-extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_spellpanel_member[];   extern unsigned char g_spellpanel_open; extern char g_irmgarde[];
+extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_spellpanel_member[]; extern char g_irmgarde[];
 #undef PARTY_BYTES
 #include "chars.h"
 #include "dice.h"

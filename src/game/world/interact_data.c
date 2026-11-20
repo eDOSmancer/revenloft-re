@@ -91,7 +91,6 @@ extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, 
 #include "records.h"
 #pragma pack(1)
 #pragma pack()
-extern unsigned char g_spellpanel_open[];
 #pragma pack()
 #include "records.h"
 #include "world.h"
@@ -110,7 +109,7 @@ extern unsigned short g_view_draw_list;
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
 #undef g_text_buf
 #include "world.h"
-extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
+extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
 #define CLICK_RING_SIZE 20
 struct click_event { short x, y, flags; };
 struct click_ring { unsigned char tail, head; struct click_event q[CLICK_RING_SIZE]; };
@@ -127,7 +126,7 @@ char *g_msg_stepping_on = "Stepping Mode On";
 char *g_msg_stepping_off = "Stepping Mode Off";
 struct inventory_messages g_msg_inventory_full = { "NOT ENOUGH SPACE IN INVENTORY.", "You pick up " };
 unsigned char g_ui_screen = 0;
-unsigned char g_spellpanel_open[1] = { 0 };
+unsigned char g_spellpanel_open = 0;
 unsigned char g_spellpanel_open_1 = 0;
 unsigned char g_pad_5d683[1] = { 0x6e };   /* STANDIN: alignment filler: bytes between two names of the original image (the compiler's buffer contents) */
 /* Click boxes (x0, y0, x1, y1) in game screen coordinates; the index is the case number of interact_click; ends with -1. */

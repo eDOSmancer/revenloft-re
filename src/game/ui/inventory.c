@@ -1436,7 +1436,7 @@ struct owned_record { unsigned short unk_lo : 11, owner : 3, unk_hi : 2; char un
 extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
 
 extern void *eng_mem_alloc(int);
-extern int g_draw_page; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
+extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
 extern int g_member_sheet_mode[];
 extern short g_mouse_col;
 extern unsigned char g_missiles[];

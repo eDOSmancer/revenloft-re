@@ -73,7 +73,6 @@ extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_spellpanel_member;
-extern unsigned char g_spellpanel_open;
 #undef PARTY_MEMBERS
 #undef g_portrait_dirty
 #include "chars.h"
@@ -255,7 +254,7 @@ void save_update_fixture_flag(void)
    Returns 1 when the file cannot be opened, else 0. */
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
-extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
+extern unsigned char g_portrait_dirty, g_portrait_dirty_1;
 extern char g_dir_work[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
 extern int g_party_x, g_party_y, g_member_sheet_mode;
@@ -571,7 +570,7 @@ void save_quick_save(void)
    the game with save_read.
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
 #include <string.h>
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);
 void save_quick_load(void)
 {

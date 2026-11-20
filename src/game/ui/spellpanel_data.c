@@ -21,19 +21,19 @@ char g_spell_list[33];
 #include "chars.h"
  extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
-extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095], g_spellpanel_open[]; extern char g_spell_list[33];
+extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095]; extern char g_spell_list[33];
+#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 #define g_spell_list ((struct spell_line_view (*)[SPELLPANEL_LINES])g_spell_list)
 extern int g_spellpanel_count[];
 struct spell_line_view { char name[0x1e]; unsigned char level, slot, member, kind; };
 #undef g_spell_list
 #include "chars.h"
-extern unsigned char g_spellpanel_open[], g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[], g_spellpanel_busy_until[];
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[], g_spellpanel_busy_until[];
 #include <string.h>
 #include <stdio.h>
 #include "records.h"
 #define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
-extern unsigned char g_spellpanel_open[];
 #undef g_spell_list
 #include "chars.h"
 #include "world.h"

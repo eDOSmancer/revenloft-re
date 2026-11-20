@@ -286,7 +286,6 @@ extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
 extern char g_text_buf[];
 extern int g_spellpanel_member;
-extern unsigned char g_spellpanel_open;
 void rest_party(void)
 {
     int spell_number;

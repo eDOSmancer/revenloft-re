@@ -100,7 +100,8 @@ extern void text_set_colour(unsigned char *), text_draw_at(int, int, char *, int
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
 #define g_member0_spell_level ((unsigned char *)((char *)&g->party + 303)) /* STANDIN: view, g_party + 0x12f */
 #define g_member0_spell_top ((unsigned char *)((char *)&g->party + 304)) /* STANDIN: view, g_party + 0x130 */
-extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095], g_spellpanel_open[]; extern char g_spell_list[33];
+extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095]; extern char g_spell_list[33];
+#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 /* Draw spell panel `panel` (0: members 0 and 1, left; 1: members 2 and 3, right): the caster icons of the two
    members of the pair (the panel's member highlighted), the panel picture with the level tab marker, and up to
    six spell names from the member's scroll position (mage spells in tint 3, all names greyed while the panel is
@@ -192,7 +193,7 @@ void spellpanel_build_list(int member, int level)
 #undef g_spell_list
 #include "chars.h"
 
-extern unsigned char g_spellpanel_open[], g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[], g_spellpanel_busy_until[];
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[], g_spellpanel_busy_until[];
 /* Open or close the spell panel of party member `member`: closing when the panel already shows this member (the
    portraits are redrawn), otherwise opening it with the spell list of the level the member last viewed. Only for
    living members who can cast spells. */
@@ -220,7 +221,6 @@ void spellpanel_toggle(int member)
 #define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
-extern unsigned char g_spellpanel_open[];
 extern char g_text_buf[];
 extern int spell_cast(int, int), clock_game_ticks(void);
 extern void res_string_get(char *, int), hud_msg_post(char *);
