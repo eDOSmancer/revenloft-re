@@ -43,10 +43,9 @@ extern int g_saved_opt_music;
 #include <ctype.h>
 int rng_next(void);
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
-struct manual_question { int page; char *heading, *ordinal, *answer; };
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
-extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
+extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
 extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); 
 
@@ -128,9 +127,8 @@ void front_manual_word_check(void)
    (distance * step / 14, rounded) with dir = +-1 on the axis it moves along. */
 int abs(int);
 #pragma intrinsic(abs)
-struct title_point { int x, y; };
 
-extern struct title_point g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, g_res_base_hud;
+extern int g_draw_page, g_res_base_hud;
 void front_animate_title_logo(void)
 {
     int step, logo, distance_x, distance_y, offset_x, offset_y;
@@ -154,7 +152,7 @@ void front_animate_title_logo(void)
 /* Draw the finished title screen on the draw page (background, the four logo pieces at their end positions and
    the version text) and show it. */
 extern void gfx_page_show_back(void);
-extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
+extern int g_draw_page, g_res_base_hud; 
 void front_draw_title_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
@@ -217,8 +215,6 @@ void cursor_reload_shapes(void)
    sound options saved by front_intro_and_title), 2 leaves for character creation (exit code 10, the launcher
    restarts the other program), 3 quits to DOS.  Returns once a game was loaded. */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-struct title_menu_item { int x, y, right_edge; };
-extern struct title_menu_item g_title_menu_items[4];
 
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void);
 extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;

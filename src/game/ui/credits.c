@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "bssalign.h"
-extern void *g_credits_lines[17];
 /* @fragment CODE2:m1ea90:2 */
 #include "c2eng.h"
 #include "c2front.h"
@@ -17,7 +16,6 @@ extern void *g_credits_lines[17];
 
 /* Allocates and clears the 17 line buffers. */
 extern void *eng_mem_alloc(int); void *memset(void *, int, unsigned);
-extern void *g_credits_lines[17];
 void credits_alloc_lines(void)
 {
     int i;
@@ -28,14 +26,13 @@ void credits_alloc_lines(void)
 }
 
 /* Frees the 17 line buffers (credits_run frees them inline instead; this helper is not called). */
-extern void eng_mem_free(void *); extern void *g_credits_lines[17];
+extern void eng_mem_free(void *); 
 void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) eng_mem_free(g_credits_lines[k]); }
 
 /* Scrolls the line buffers up by one and loads the text of credits line (line_no mod 192) into the last
    buffer (resource string 0x371 + line number). */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern char *g_credits_lines[17];
 void credits_scroll_in_line(int line_no)
 {
     int k;
@@ -50,7 +47,6 @@ void credits_scroll_in_line(int line_no)
    (colour 0x1b) 12 px below the text. */
 /* STANDIN: y is computed from the line index in each iteration (with a start value set before the loop); this keeps y + 12 from becoming a separate induction variable. */
 extern void credits_scroll_in_line(int), gfx_draw_line(int, int, int, int, int);
-extern char *g_credits_lines[17]; extern unsigned char g_credits_underline[];
 void credits_draw_lines(int scroll, int draw)
 {
     int k, line, y, w, xl, yb;
@@ -75,7 +71,7 @@ void credits_draw_lines(int scroll, int draw)
 #include "snd.h"
 extern void gfx_copy_page(int), sys_wait_ticks(unsigned, int);
 
-extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
+extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; 
 void credits_run(void)
 {
     int scroll, k;
