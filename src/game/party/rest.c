@@ -49,7 +49,6 @@ struct CELL { unsigned short wall : 6, in_view : 1, door : 1, rest : 8; };
 #define MAPC ((struct CELL *)&g->level_map)
 extern int g_party_x, g_party_y;
 extern void move_step_vector(int *, int *, int, int);
-extern unsigned short level_door_open_state(int);
 
 
 /* Is the party in an enclosed space?  Casts a ray from the party position for each of the 360 directions (step

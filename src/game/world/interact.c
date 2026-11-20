@@ -1111,9 +1111,7 @@ void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex,
 }
 
 extern void interact_toggle_step_mode(void); /* module prototype */
-extern int door_try_toggle(int x, int y, unsigned char *door); /* module prototype */
 extern int interact_click_lock(int tex_row, int tex_col, int wall_tex, unsigned char *lock); /* module prototype */
-extern int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct map_object *sw); /* module prototype */
 extern int interact_click_sprites(int x, int y, int fl); /* module prototype */
 extern void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row); /* module prototype */
 
@@ -1122,7 +1120,6 @@ extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_op
 
 
 
-extern unsigned char *level_find_cell_object(int, int);
 
 
 

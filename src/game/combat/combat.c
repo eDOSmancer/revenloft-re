@@ -761,7 +761,6 @@ int mon_respawn_random_cell(int monster)
 
 #undef MAP_CELLS
 
-extern void level_open_wall_by_monster(struct monster_pos_view *monster);
 extern int mon_respawn_random_cell(int i);
 #include "world.h"
 /* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */

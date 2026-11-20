@@ -101,4 +101,5 @@ extern unsigned char g_spellpanel_open;
 /* 4.T3a: the shade table, one word (a pair of shades) per distance step (res_sintab_load reads it, the sky code rebuilds it) */
 extern unsigned short *g_shade_table;
 extern unsigned char *g_missile_types;   /* the missile type records, 7 bytes each (res_load_missile_types) */
+extern int door_try_toggle(int,int,unsigned char*);
 #endif

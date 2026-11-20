@@ -492,8 +492,7 @@ void automap_redraw_window(int col0, int row0, int cols, int rows, int with_titl
 struct map_cell { unsigned short wall : 6, in_view : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 
 
-extern int level_find_cell_object(int, int);
-extern unsigned short level_door_open_state(int);
+#define level_find_cell_object ((int (*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define MAP_COLS g_automap_width
 #define MAP_ROWS g_automap_height
 #define OPEN_FLOOR(c) (MAP_CELLS[c].seen && !MAP_CELLS[c].wall)
@@ -554,8 +553,6 @@ void automap_build_cells(void)
 
 
 
-extern int level_find_cell_object(int, int);
-extern unsigned short level_door_open_state(int);
 
 #define AUTOMAP_LEGEND_ICONS        13      /* legend icons along the bottom, one string each */
 #define AUTOMAP_LEGEND_STRING_BASE  0xe2    /* resource string of the first legend label */
@@ -617,8 +614,6 @@ void automap_draw_screen_frame(void)
 
 
 
-extern int level_find_cell_object(int, int);
-extern unsigned short level_door_open_state(int);
 
 /* The player notes at g_automap_notes are a chain of variable-length records: 3 shorts (x, y, length) followed
    by length text bytes; a record of length 0 ends the chain.
@@ -635,8 +630,6 @@ char *automap_notes_tail(void)
 
 
 
-extern int level_find_cell_object(int, int);
-extern unsigned short level_door_open_state(int);
 
 /* Size in bytes of the chain of notes without its terminating record. */
 int automap_notes_size(void)
@@ -649,8 +642,6 @@ int automap_notes_size(void)
 
 
 
-extern int level_find_cell_object(int, int);
-extern unsigned short level_door_open_state(int);
 
 extern int text_get_row(void), text_get_col(void); extern void text_set_pos(int, int), text_draw_char(int, int);
 /* Prints at most count characters of text at the text cursor in colour, stopping at the terminating zero
@@ -1031,7 +1022,6 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
     eng_mem_free(line);
 }
 
-extern void automap_print_note_list(FILE *fp, FILE *out, int tofile); /* module prototype */
 /* Prints the automap as text, either to the printer stream fp (tofile clear) or to the DOS file out (tofile set).
    The map is printed rotated: every map column becomes one text line of one character per map row.  Per
    column three lines are built: lines[1] the cell glyphs (walls chosen with automap_pick_wall_tile, glyph
@@ -1132,7 +1122,6 @@ void automap_print(FILE *fp, FILE *out, int tofile)
 #undef FIXTURE_TYPES
 #undef MAP_COLS
 #undef MAP_ROWS
-extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype */
 #define automap_print ((void (*)(int, int, int))automap_print)
 /* Saves the automap of level `level` as a text file AUTOMAPS\AUTOnnn.MAP (an existing file is replaced) by
    running automap_print with the file as output; beeps when the file cannot be opened.

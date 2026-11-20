@@ -483,9 +483,8 @@ struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; 
 #define monster_table ((struct O *)g->monsters)
 #define g_monster_types (*(struct TY **)&g_monster_types)
 
-extern struct MK *level_find_cell_object(int, int);
-extern unsigned short level_door_open_state(int);
-extern void door_try_toggle(int, int, struct MK *);
+#define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
+#define door_try_toggle ((void (*)(int, int, struct MK *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 
 /* Can the mover who stand at (row, col) (16.16)?  MOVER_PARTY, MOVER_PROBE (no side effects), a monster index or
    MOVER_MISSILE.  Scans the cells under a box of half-size 0x5800 around the point for walls, doors (monsters that can

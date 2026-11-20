@@ -53,7 +53,7 @@ extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 #include "chars.h"
 void *memset(void *, int, unsigned);
-extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
+extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"

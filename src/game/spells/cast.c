@@ -13,6 +13,7 @@ extern int g_ui_saved_panel_left;
 #include "c2gfx.h"
 #include "c2hud.h"
 #include "c2items.h"
+#include "c2level.h"
 #include "c2menu.h"
 #include "c2mon.h"
 #include "c2party.h"
@@ -842,7 +843,6 @@ int spell_dexterity_boost(int member)
 #undef CH8
 #include "world.h"
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
- extern unsigned char *level_find_cell_object(int, int);
 #include "records.h"
 
 /* Wizard Lock: plays a sound, then sets the lock bit (DOOR_LOCKED) of the door object (type 1) in the map cell seen in view column `column`.
@@ -864,7 +864,8 @@ void spell_lock_door(int column)
 #define level_find_cell_object ((struct cell_object_view *(*)(int, int))level_find_cell_object)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 struct cell_object_view { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char trigger; unsigned char pad_3, pad_4, pad_5, key; };
-extern void script_run_trigger(int), hud_party_say(int, int);  extern int door_try_toggle(int, int, struct cell_object_view *), interact_lock_key_pickable(int), party_random_able_member(void);
+extern void script_run_trigger(int), hud_party_say(int, int);  extern int interact_lock_key_pickable(int), party_random_able_member(void);
+#define door_try_toggle ((int (*)(int, int, struct cell_object_view *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 
 /* Knock on the cell seen in view column `column`: a locked door (object type 1) is unlocked; an unlocked door that has a key number
    is toggled through door_try_toggle (with its open flag forced on during the call); a chest-like object (type 4) whose key is pickable
@@ -1009,7 +1010,7 @@ struct fan_map_cell_view { unsigned short lo : 6, seen : 1, door : 1, rest : 8; 
 #define MONSTERS_VIEW ((struct fan_monster_view *)g->monsters)
 #define MAP_CELLS_VIEW ((struct fan_map_cell_view *)(*(struct map_cell_view (*)[])&g->level_map))
 extern int g_snd_base_world;
-extern short level_door_open_state(int);
+#define level_door_open_state ((short (*)(int))level_door_open_state) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 /* Fires rays for the damage spells: one ray per degree from `angle_first` to `angle_last` (relative to the party facing), each
    starting at (origin_x, origin_y) (16.16 positions, first leaving the party's own area) and marching in steps of 0xa000 for up to `range`
    steps, stopping at a wall or a closed door. Every cell a ray enters gets a temporary record of type `kind` in g_missiles (with

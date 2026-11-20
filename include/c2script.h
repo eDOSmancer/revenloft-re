@@ -57,4 +57,5 @@ extern struct dialogue_answer g_dialogue_answers[4];
 extern struct dialogue_timer g_dialogue_timers[5];
 extern struct named_npc g_named_npc_table[10];
 extern unsigned char *g_level_trigger_scripts;   /* the trigger scripts of the level (TRIGGER_SCRIPTS_SIZE bytes, from the level file) */
+extern void dialogue_expand_alternatives(unsigned char*,unsigned char*,int);
 #endif

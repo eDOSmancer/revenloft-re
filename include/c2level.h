@@ -27,4 +27,6 @@ struct wall_tex_swap { unsigned short from, to; };   /* level_swap_wall_textures
 extern struct wall_tex_swap g_wall_tex_swap[10];
 /* 4.T3a: the current level number (-1 before the first level_enter) */
 extern int g_level;
+extern unsigned char*level_find_cell_object(int,int);   /* the interaction object (door, switch, ...) of a map cell, 0 when none */
+extern unsigned short level_door_open_state(int);
 #endif

@@ -12,9 +12,9 @@
    The table is the engine's (src/engine/view/scenehk.c); game_init registers these hooks first thing
    (scene_ops_register; step 3.9z - in 3.12 the table was defined here, a stand-in in the code segment).  Made in
    phase 3. */
-extern unsigned char *level_find_cell_object(int col, int row);
+#include "c2level.h"
 extern int fixture_type_is_clickable(int type);
-extern unsigned short level_door_open_state(int pos), level_cell_object_facing(int pos);
+extern unsigned short level_cell_object_facing(int pos);
 struct view_scene_ops {
     unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type);
     unsigned short (*door_state)(int cell); unsigned short (*object_facing)(int cell);

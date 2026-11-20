@@ -147,7 +147,6 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
     }
 }
 
-extern void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n);
 /* dialogue_load_answers: expand the text of each used answer slot into g_dialogue_answer_text (one ANSWER_TEXT_SIZE
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
 extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];

@@ -228,7 +228,6 @@ int save_write(int slot)
 /* Recomputes g_view_spin after a game is loaded: 1 when the party stands on a cell object of kind 6 whose flag
    word has bit 2 set and whose byte at +6 is non-zero (the meaning of this object kind is not established; it
    sets the view spin flag), else 0. */
-extern unsigned char *level_find_cell_object(int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of the party column (high half of the x position), exists only to reproduce the original code generation */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of the party row (high half of the y position), exists only to reproduce the original code generation */
 

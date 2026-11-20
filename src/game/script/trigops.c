@@ -4,8 +4,10 @@
    script_run_trigger (trigger.c) keeps the loop, the cell object lookup per operation and what is done for the
    player: the missile launch (it renders), the sound effect and the music, the text page with its mouse wait, the
    story events with their dialogue and the cinematics.  Made in phase 3: no original, no row in the symbol database. */
+#include "c2level.h"
 #include "c2script.h"
 #include "c2story.h"
+#include "c2world.h"
 #include "world.h"
 #include "story.h"
 /* cell object (door or similar) as returned by level_find_cell_object, as in trigger.c: kind 1 = door, kind 6 = a
@@ -13,7 +15,7 @@
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
 #include "c2rules.h"
-extern int door_try_toggle(int, int, struct OBJ *);
+#define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 
 /* Performs the state part of trigger operation op (5 bytes: opcode, row, column, argument, second argument) on the
    cell object obj found at its cell (0: none): open / close / toggle the door or object (a cell without an object:
