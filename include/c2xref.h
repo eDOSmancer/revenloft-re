@@ -104,7 +104,7 @@ extern void view_draw_walls(void);
 extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut, int depth);
 extern unsigned short view_scene_door_state(int cell), view_scene_object_facing(int cell);   /* step 3.13: src/engine/view/scenehk.c */
 extern unsigned char g_doors_moving;   /* c2level.h; the cast reads it as a dword (B330) */
-extern unsigned char g_pad_0005bf34[];
+extern unsigned char g_pad_0005bf34[4];
 extern int g_party_x, g_party_y;
 extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_b, g_ray_step_c, g_ray_max_depth, g_ray_column_base;
 extern int g_see_illusions_count;

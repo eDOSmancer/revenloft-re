@@ -220,7 +220,6 @@ void rest_count_unlearned(int member, int *priest_pending, int *mage_pending)
    the timer *timer_slot is armed once, if it is still 0, to rest minute `minute` + 0xf0: from then on the caster's
    spells count as used and are relearned after that minute.  Returns 1 when the timer was armed, else 0 (also at once
    for a cell marked SPELL_NOT_KNOWN or without casts left). */
-extern void spell_apply_cure(int, int, int);
 #define g_member0_flags (g->party[0].status)
 int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int *timer_slot, int *hurt_count, int minute)
 {

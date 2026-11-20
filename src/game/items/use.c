@@ -798,7 +798,7 @@ void story_use_golden_dust(int member, int hand)
 struct scroll_member_view { char name[0x5c]; short hand_item[0xf6]; };
  extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; 
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); extern int spell_cast(char *, int);
+extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); 
 void spell_cast_from_scroll(char *spell, int member, int hand)
 {
     int saved_identified; char *member_name; char *spell_name; int saved_item; int result;
@@ -806,7 +806,7 @@ void spell_cast_from_scroll(char *spell, int member, int hand)
     saved_identified = party_slot_identified(member, hand + 0xe);
     party_view[member].hand_item[hand] = -1;
     party_set_slot_identified(member, hand + 0xe, 0);
-    result = spell_cast(spell, member);
+    result = spell_cast((unsigned)spell, member);   /* the scroll's spell number, carried in a char * */
     spell_name = spell + 0x42;
     member_name = party_view[member].name;
     if (result == 1) {
@@ -925,7 +925,7 @@ extern void party_attack(int, int, int, int);
 
 extern void missile_launch(int, int, int, int, int);
 
-extern int clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
+extern int clock_game_ticks(void), member_add_strength(int, int);
 #define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
 
 extern int g_party_x, g_party_y;

@@ -44,7 +44,6 @@ extern int g_ui_saved_panel_left;
 /* spell numbers (see MAGE_SPELL / PRIEST_SPELL in codes.h) of the spells this module handles by number */
 #define g_member0_inv_hand0 (*(short *)((char *)&g->party + 92)) /* STANDIN: view, g_party + 0x5c */
 #define g_member0_inv_hand1 (*(short *)((char *)&g->party + 94)) /* STANDIN: view, g_party + 0x5e */
-extern short g_spell_item_ids[];
 
 /* The timed spell item effect `effect` (0..8, see g_spell_item_ids) of party member `member` has run out: takes the matching item
    out of whichever hand holds it (hud_clear_hand). */
@@ -420,10 +419,9 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
 
 #undef PARTY_BASE
 #pragma pack(1)
-struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };
 #pragma pack()
 extern void sys_wait_ticks(unsigned, int);
-extern struct spell_fx_anim g_spell_fx_anims[];  extern int g_res_base_hud, g_draw_page;
+extern int g_res_base_hud, g_draw_page;
 /* Plays the spell effect animation `anim_index` (g_spell_fx_anims: image, position, frame sequence) over the portrait of party member
    `who`, or over every member still alive when `all_members` is set; one frame per three ticks. Animation 5 is drawn twice, the second copy
    0x21 lower. */
@@ -581,7 +579,6 @@ int spell_apply_cure(int spell, int target, int caster)
 
 #undef PARTY_BASE
 #undef FL1
-extern int spell_apply_cure(int spell, int m, int c); /*-*/
 #include "dice.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
@@ -1166,7 +1163,7 @@ void spell_flame_strike(int monster)
 #define combat_damage_monster ((void (*)(char *, char *, int, int, int))combat_damage_monster)
 void *memset(void *, int, unsigned);
 
-  extern int g_party_y, g_party_x; extern signed char g_turn_undead_table[];
+  extern int g_party_y, g_party_x; 
 #define EI(k, o) (*(int *)(MONSTERS_VIEW + (k) + (o)))
 #define EU(k, o) (*(unsigned short *)(MONSTERS_VIEW + (k) + (o)))
 #undef MONSTERS_VIEW

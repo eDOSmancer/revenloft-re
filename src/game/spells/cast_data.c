@@ -25,7 +25,6 @@ int g_ui_saved_panel_left;
 #include "c2world.h"
 #include "chars.h"
 #include "spells.h"
-extern short g_spell_item_ids[];
 #include <string.h>
 #include <stdio.h>
 #define PARTY_BASE ((struct member_effects_view *)&g->party)
@@ -78,9 +77,8 @@ extern int g_party_x, g_party_y;
 #define PARTY_BASE ((struct party_member *)&g->party)
 #undef PARTY_BASE
 #pragma pack(1)
-struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };
 #pragma pack()
-extern struct spell_fx_anim g_spell_fx_anims[];  extern int g_res_base_hud, g_draw_page;
+extern int g_res_base_hud, g_draw_page;
 #define PARTY_BASE ((struct party_heal_view *)&g->party)
 #pragma pack(1)
 struct party_heal_view { char name[0x10]; unsigned short status; char pad_12[2]; unsigned char race; char pad_15[7]; short hp, hp_max, level[3]; char pad_26[0x10]; unsigned char con_rolled, con_cur; char pad_38[0xfa]; unsigned int effects; char rest[MEMBER_SIZE - 0x136]; };
@@ -143,7 +141,7 @@ struct fan_monster_view { int row, col; int flags; unsigned short cell, type; sh
 #define MONSTERS_VIEW ((char *)g->monsters)
 #define PARTY_BASE ((char *)&g->party)
 #define g_monster_types ((char *)g_monster_types)
-  extern int g_party_y, g_party_x; extern signed char g_turn_undead_table[];
+  extern int g_party_y, g_party_x; 
 #undef MONSTERS_VIEW
 #undef PARTY_BASE
 #undef g_monster_types

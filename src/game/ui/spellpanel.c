@@ -14,6 +14,7 @@ extern char g_spell_list[33];
 #include "c2items.h"
 #include "c2party.h"
 #include "c2spbook.h"
+#include "c2spell.h"
 #include "c2text.h"
 #include "c2world.h"
 /* Party spell panel, class levels, giving items to members and thrown items.
@@ -223,7 +224,7 @@ void spellpanel_toggle(int member)
 #define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 
 extern char g_text_buf[];
-extern int spell_cast(int, int), clock_game_ticks(void);
+extern int clock_game_ticks(void);
 
 /* Handle a mouse click (row, col) in spell panel `panel`. A click in the strip along the left edge of the panel
    scrolls the list up (row up to 0x15f) or down by six lines; a click on a level tab changes the spell level

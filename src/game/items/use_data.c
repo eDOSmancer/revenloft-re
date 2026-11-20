@@ -54,7 +54,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #define g_text_buf ((char *)g_text_buf)
  extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; 
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); extern int spell_cast(char *, int);
+extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); 
 #undef g_text_buf
 #include "chars.h"
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int);
