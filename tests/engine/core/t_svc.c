@@ -1,5 +1,5 @@
 /* Unit test, CODE.1 and CODE.2, modular-only (docs/REFACTOR.md 6.4 step 3.14): the pass-throughs the game calls
-   instead of the platform (src/res/filesvc.c, src/engine/input/inputsvc.c, src/engine/gfx/gfxsvc.c,
+   instead of the platform (src/res/filesvc.c, slotsvc.c, src/engine/input/inputsvc.c, mousesvc.c, src/engine/gfx/gfxsvc.c,
    src/engine/core/syssvc.c, and the engine clock's clock_ticks, src/engine/core/engclock.c).  Each platform function
    is faked here: it records its arguments and returns a value of its own; each pass-through must reach its function
    once, with the caller's arguments unchanged (all 32 bits of every argument word, char and short ones included),

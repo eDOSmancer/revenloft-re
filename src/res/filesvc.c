@@ -26,15 +26,9 @@ int res_file_seek(int pos, int whence, int fd) { return pf_file_seek(pos, whence
 /* @modular CODE2 */
 extern int pf_file_write(void *buf, int count, int fd), pf_file_size(void *name);
 extern void pf_file_seek_entry(int index, int fd);
-extern int pf_dir_make(void *path), pf_dir_change(void *path);
-extern int pf_find_open(void *pattern, void *find), pf_find_more(void *find);
-extern void pf_file_delete_fcb(void *request);
+extern int pf_dir_make(void *path);
 
 int res_file_write(void *buf, int count, int fd) { return pf_file_write(buf, count, fd); }
 int res_file_size(void *name) { return pf_file_size(name); }
 void res_file_seek_entry(int index, int fd) { pf_file_seek_entry(index, fd); }
 int res_dir_make(void *path) { return pf_dir_make(path); }
-int res_dir_change(void *path) { return pf_dir_change(path); }
-int res_find_open(void *pattern, void *find) { return pf_find_open(pattern, find); }
-int res_find_more(void *find) { return pf_find_more(find); }
-void res_file_delete_fcb(void *request) { pf_file_delete_fcb(request); }
