@@ -1,956 +1,183 @@
 program,symbol,why,type,declared at
-CODE1,FUN_0001d9a6,types,int FUN_0001d9a6(char*),module:m16f10:42
-CODE1,FUN_0001d9a6,types,int FUN_0001d9a6(signed char*),module:m161c0:132
-CODE1,ail_describe_driver,types,struct DRVINFO*ail_describe_driver(int),module:m1b060:53
-CODE1,ail_describe_driver,types,struct ail_driver_info*ail_describe_driver(int),module:m1c2d0:17
-CODE1,colormatch_insert,file type,"void colormatch_insert(struct KD,short)",module:m15880:20 module:m15880:29
-CODE1,colormatch_nearest,types,"short colormatch_nearest(unsigned char,unsigned char,unsigned char,short)",module:m15880:87
-CODE1,colormatch_nearest,types,"unsigned char colormatch_nearest(unsigned char,unsigned char,unsigned char,int)",module:m10010:2010
-CODE1,cursor_flip_page,types,void cursor_flip_page(int),module:m10010:1001 module:m10010:1273 module:m10010:1330 module:m10010:1766 module:m10010:319 module:m10010:451 module:m10010:562
-CODE1,cursor_flip_page,types,void cursor_flip_page(page)unsigned char page,module:m150c0:85
-CODE1,g_age_base,types,unsigned char g_age_base[1],module:m10010:2307
-CODE1,g_age_base,types,unsigned char g_age_base[],module:m10010:1416
-CODE1,g_age_dice_count,types,unsigned char g_age_dice_count[1],module:m10010:2308
-CODE1,g_age_dice_count,types,unsigned char g_age_dice_count[],module:m10010:1416
-CODE1,g_age_dice_sides,types,unsigned char g_age_dice_sides[15],module:m10010:2309
-CODE1,g_age_dice_sides,types,unsigned char g_age_dice_sides[],module:m10010:1416
-CODE1,g_card_pos,types,struct card_pos_entry g_card_pos[15],module:m10010:2317
-CODE1,g_card_pos,types,struct card_pos_entry g_card_pos[],module:m10010:203 module:m10010:281 module:m10010:997
-CODE1,g_card_sprites,types,int g_card_sprites[1],module:m10010:2336
-CODE1,g_card_sprites,types,int g_card_sprites[],module:m10010:283
-CODE1,g_card_state,types,struct card_slot g_card_state[12],module:m10010:2335
-CODE1,g_card_state,types,struct card_slot g_card_state[],module:m10010:282 module:m10010:527 module:m10010:998
-CODE1,g_cfg,types,char*g_cfg,module:m184d0:466
-CODE1,g_cfg,types,struct SNDCFG*g_cfg,module:m1b060:202 module:m1b060:68
-CODE1,g_cfg,types,unsigned char*g_cfg,module:m184d0:405 module:m184d0:588 module:m1be70:12
-CODE1,g_chargen_item_types,types,unsigned char*g_chargen_item_types,module:m15d90:51
-CODE1,g_chargen_item_types,types,void*g_chargen_item_types,module:m10010:2107 module:m10010:8
-CODE1,g_chargen_made,types,unsigned char g_chargen_made[1],module:m10010:2235
-CODE1,g_chargen_made,types,unsigned char g_chargen_made[],module:m10010:1190 module:m10010:1355 module:m10010:252 module:m10010:699 module:m10010:742
-CODE1,g_chargen_msg,types,char g_chargen_msg[56],module:m150c0:12
-CODE1,g_chargen_msg,types,char g_chargen_msg[],module:m10010:1763 module:m10010:455 module:m10010:528
-CODE1,g_chargen_text_buf,types,char g_chargen_text_buf[1024],module:m10010:20
-CODE1,g_chargen_text_buf,types,char g_chargen_text_buf[],module:m10010:1583 module:m10010:285 module:m10010:325 module:m10010:651
-CODE1,g_class_ability_min,types,unsigned char g_class_ability_min[90],module:m10010:2298
-CODE1,g_class_ability_min,types,unsigned char g_class_ability_min[],module:m10010:1459
-CODE1,g_class_hit_die,types,signed char g_class_hit_die[9],module:m10010:2313
-CODE1,g_class_hit_die,types,signed char g_class_hit_die[],module:m10010:1460 module:m10010:1537
-CODE1,g_class_xp_table,types,unsigned short g_class_xp_table[120],module:m10010:2248
-CODE1,g_class_xp_table,types,unsigned short g_class_xp_table[],module:m10010:1395
-CODE1,g_clip_rec_stack,types,struct S24 g_clip_rec_stack[4],module:m164b0:294
-CODE1,g_clip_rec_stack,types,struct S24 g_clip_rec_stack[],module:m164b0:257
-CODE1,g_clip_rec_stack,types,struct gfx_row_rec g_clip_rec_stack[],module:m161c0:130 module:m16f10:40 module:m19be0:4
-CODE1,g_colormatch_stack,types,short g_colormatch_stack[512],module:m15880:3
-CODE1,g_colormatch_stack,types,short g_colormatch_stack[],module:m15880:81
-CODE1,g_colormatch_tree,types,struct KD g_colormatch_tree[258],module:m15880:2
-CODE1,g_colormatch_tree,types,struct KD g_colormatch_tree[],module:m15880:16 module:m15880:80
-CODE1,g_cursor,file type,struct MCUR g_cursor,module:m150c0:37 module:m150c0:59 module:m150c0:66 module:m150c0:7
-CODE1,g_cursor_clip_save,file type,struct CSAVE g_cursor_clip_save,module:m150c0:11 module:m150c0:35
-CODE1,g_cursor_save,types,struct MSAVE {...} g_cursor_save,module:m150c0:2
-CODE1,g_cursor_save,types,unsigned char g_cursor_save,module:m10010:1987
-CODE1,g_cwd,types,char g_cwd[89],module:m161c0:2
-CODE1,g_cwd,types,char g_cwd[],module:m161c0:107 module:m161c0:113 module:m161c0:118 module:m161c0:124 module:m161c0:141 module:m161c0:41 module:m16f10:86 module:m17f50:82 module:m17f50:88
-CODE1,g_dex_ac_adjust,types,signed char g_dex_ac_adjust[20],module:m10010:2311
-CODE1,g_dex_ac_adjust,types,signed char g_dex_ac_adjust[],module:m10010:1586
-CODE1,g_dpmi_rm_regs,file type,struct RMI g_dpmi_rm_regs,module:m1cef0:43 module:m1cef0:9
-CODE1,g_fade_tables,types,unsigned char g_fade_tables[1024],module:m10010:16
-CODE1,g_fade_tables,types,unsigned char g_fade_tables[],module:m10010:252 module:m10010:284 module:m10010:323 module:m10010:564 module:m10010:647
-CODE1,g_find_record,types,char g_find_record[],module:m17f50:104 module:m17f50:114
-CODE1,g_find_record,types,struct find_t g_find_record,module:m161c0:3 module:m161c0:47
-CODE1,g_flyer_flip,types,unsigned char g_flyer_flip[12],module:m10010:2342
-CODE1,g_flyer_flip,types,unsigned char g_flyer_flip[],module:m10010:453
-CODE1,g_flyer_frames,types,unsigned char g_flyer_frames[12],module:m10010:2341
-CODE1,g_flyer_frames,types,unsigned char g_flyer_frames[],module:m10010:453
-CODE1,g_grey_tables,types,unsigned char g_grey_tables[1280],module:m10010:17
-CODE1,g_grey_tables,types,unsigned char g_grey_tables[],module:m10010:1190 module:m10010:2045 module:m10010:284 module:m10010:323 module:m10010:564
-CODE1,g_kbd_code_table,types,int g_kbd_code_table[89],module:m17f50:179
-CODE1,g_kbd_code_table,types,int g_kbd_code_table[],module:m17f50:100 module:m17f50:124
-CODE1,g_kbd_held_count,types,unsigned char g_kbd_held_count,module:m161c0:47
-CODE1,g_kbd_held_count,types,volatile unsigned char g_kbd_held_count,module:m17f50:174 module:m17f50:40 module:m17f50:45
-CODE1,g_kbd_held_keys,types,volatile unsigned char g_kbd_held_keys[24],module:m17f50:2
-CODE1,g_kbd_held_keys,types,volatile unsigned char g_kbd_held_keys[],module:m17f50:40 module:m17f50:45
-CODE1,g_kbd_key,types,unsigned char g_kbd_key,module:m161c0:47
-CODE1,g_kbd_key,types,volatile unsigned char g_kbd_key,module:m17f50:167 module:m17f50:40 module:m17f50:45
-CODE1,g_kbd_last_move_key,types,unsigned char g_kbd_last_move_key,module:m161c0:47
-CODE1,g_kbd_last_move_key,types,volatile unsigned char g_kbd_last_move_key,module:m17f50:166 module:m17f50:40 module:m17f50:45
-CODE1,g_lzss_sprite_mode,types,volatile unsigned char g_lzss_sprite_mode,module:m172d0:2 module:m172d0:66
-CODE1,g_lzss_sprite_mode,types,volatile unsigned char g_lzss_sprite_mode[],module:m17f50:40
-CODE1,g_mouse_regs_in,file type,union REGS g_mouse_regs_in,module:m150c0:9
-CODE1,g_mouse_regs_out,file type,union REGS g_mouse_regs_out,module:m150c0:10
-CODE1,g_mouse_sregs,file type,struct SREGS g_mouse_sregs,module:m150c0:8
-CODE1,g_pagestack,types,unsigned char g_pagestack[10],module:m184d0:3
-CODE1,g_pagestack,types,unsigned char g_pagestack[],module:m184d0:114
-CODE1,g_pal_work,types,unsigned char g_pal_work[768],module:m1be70:80
-CODE1,g_pal_work,types,unsigned char g_pal_work[],module:m1be70:18 module:m1be70:24 module:m1be70:33
-CODE1,g_palette,types,unsigned char g_palette[768],module:m10010:14
-CODE1,g_palette,types,unsigned char g_palette[],module:m10010:1910 module:m10010:1987 module:m10010:2010 module:m10010:2045 module:m10010:2122
-CODE1,g_race_ability_adjust,types,signed char g_race_ability_adjust[36],module:m10010:2269
-CODE1,g_race_ability_adjust,types,signed char g_race_ability_adjust[],module:m10010:1460
-CODE1,g_race_ability_max,types,unsigned char g_race_ability_max[71],module:m10010:2261
-CODE1,g_race_ability_max,types,unsigned char g_race_ability_max[],module:m10010:1459
-CODE1,g_race_ability_min_max,types,unsigned char g_race_ability_min_max[1],module:m10010:2260
-CODE1,g_race_ability_min_max,types,unsigned char g_race_ability_min_max[],module:m10010:1459
-CODE1,g_race_class2_allowed,types,signed char g_race_class2_allowed[216],module:m10010:2281
-CODE1,g_race_class2_allowed,types,signed char g_race_class2_allowed[],module:m10010:920
-CODE1,g_race_class_allowed,types,signed char g_race_class_allowed[36],module:m10010:2275
-CODE1,g_race_class_allowed,types,signed char g_race_class_allowed[],module:m10010:920
-CODE1,g_res_groups,types,char*g_res_groups,module:m161c0:107 module:m161c0:113 module:m161c0:118 module:m161c0:124 module:m161c0:141 module:m161c0:41 module:m17f50:82 module:m17f50:88
-CODE1,g_res_groups,types,struct res_group*g_res_groups,module:m10010:2213 module:m16f10:32 module:m184d0:136 module:m184d0:595
-CODE1,g_res_install_path,types,char g_res_install_path[],module:m184d0:182
-CODE1,g_res_install_path,types,unsigned char g_res_install_path[80],module:m184d0:590
-CODE1,g_res_install_path,types,unsigned char g_res_install_path[],module:m184d0:164
-CODE1,g_res_path_flags,types,unsigned char g_res_path_flags[13],module:m184d0:589
-CODE1,g_res_path_flags,types,unsigned char g_res_path_flags[],module:m184d0:164 module:m184d0:181
-CODE1,g_rle_run,types,unsigned char g_rle_run[1],module:m172d0:297
-CODE1,g_rle_run,types,unsigned char g_rle_run[],module:m172d0:83
-CODE1,g_rle_run_tail,types,unsigned char g_rle_run_tail[131],module:m172d0:298
-CODE1,g_rle_run_tail,types,unsigned char g_rle_run_tail[],module:m172d0:83
-CODE1,g_snd_cfg,file type,struct SNDCFG*g_snd_cfg,module:m1b060:3 module:m1b060:68
-CODE1,g_snd_sfx_enabled,types,char g_snd_sfx_enabled,module:m1c2d0:202 module:m1c2d0:96
-CODE1,g_snd_sfx_enabled,types,unsigned char g_snd_sfx_enabled,module:m1c2d0:129
-CODE1,g_snd_sfx_queue,types,struct sfx_queue_entry g_snd_sfx_queue[2],module:m1c2d0:196
-CODE1,g_snd_sfx_queue,types,struct sfx_queue_entry g_snd_sfx_queue[],module:m1c2d0:132
-CODE1,g_snd_song_handle,types,int g_snd_song_handle[8],module:m1b060:404
-CODE1,g_snd_song_handle,types,int g_snd_song_handle[],module:m1b060:185 module:m1b060:199 module:m1b060:218 module:m1b060:249 module:m1b060:298
-CODE1,g_snd_song_loaded,types,unsigned char g_snd_song_loaded[8],module:m1b060:405
-CODE1,g_snd_song_loaded,types,unsigned char g_snd_song_loaded[],module:m1b060:185 module:m1b060:200 module:m1b060:218
-CODE1,g_snd_state_buf,types,void*g_snd_state_buf[8],module:m1b060:396
-CODE1,g_snd_state_buf,types,void*g_snd_state_buf[],module:m1b060:67
-CODE1,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[8],module:m1b060:397
-CODE1,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[],module:m1b060:65
-CODE1,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[8],module:m1b060:398
-CODE1,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[],module:m1b060:145 module:m1b060:66
-CODE1,g_start_equipment,file type,struct start_equipment g_start_equipment[15][6],c1chgen.h:62 module:m15d90:79
-CODE1,g_step_table,types,void(*g_step_table[8])(void),module:m10010:2315
-CODE1,g_step_table,types,void(*g_step_table[])(void),module:m10010:1987
-CODE1,g_stream_buf,types,unsigned char g_stream_buf[1024],module:m172d0:291
-CODE1,g_stream_buf,types,unsigned char g_stream_buf[],module:m172d0:52
-CODE1,g_text_colour_map,types,char g_text_colour_map[8],module:m10010:19
-CODE1,g_text_colour_map,types,char g_text_colour_map[],module:m10010:1583
-CODE1,g_text_font,types,unsigned char*g_text_font,module:m10010:823 module:m172d0:19 module:m172d0:215
-CODE1,g_text_font,types,unsigned short**g_text_font,module:m161c0:53
-CODE1,g_vmode,file type,struct video_mode g_vmode,module:m164b0:292
-CODE1,gfx_blit_scaled_x_keyed,types,"void gfx_blit_scaled_x_keyed(int,int,int,int,int)",c1gfx.h:6
-CODE1,gfx_blit_scaled_x_keyed,types,"void gfx_blit_scaled_x_keyed(int,int,unsigned char*,int,int)",c1xref.h:22
-CODE1,gfx_blit_scaled_x_mapped_keyed,types,"void gfx_blit_scaled_x_mapped_keyed(int,int,int,int,int)",c1gfx.h:7
-CODE1,gfx_blit_scaled_x_mapped_keyed,types,"void gfx_blit_scaled_x_mapped_keyed(int,int,unsigned char*,int,int)",c1xref.h:21
-CODE1,gfx_blit_scaled_xy_keyed,types,"void gfx_blit_scaled_xy_keyed(int,int,int,int,int,int,int)",c1gfx.h:9
-CODE1,gfx_blit_scaled_xy_keyed,types,"void gfx_blit_scaled_xy_keyed(int,int,int,int,unsigned char*,int,int)",c1xref.h:23
-CODE1,gfx_blit_scaled_xy_mapped,types,"void gfx_blit_scaled_xy_mapped(int,int,int,int,int,int,int)",c1gfx.h:8
-CODE1,gfx_blit_scaled_xy_mapped,types,"void gfx_blit_scaled_xy_mapped(int,int,int,int,unsigned char*,int,int)",c1xref.h:24
-CODE1,gfx_draw_image_clip,file type,"int gfx_draw_image_clip(int,int,int,struct IMAGE_HEADER*,struct CLIP_INFO*)",module:m164b0:137
-CODE1,gfx_draw_image_clipped,types,"int gfx_draw_image_clipped(int,int,int,int)",module:m164b0:271
-CODE1,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,unsigned short*)",module:m184d0:84
-CODE1,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,void*)",module:m10010:452 module:m150c0:123
-CODE1,gfx_draw_image_mono_clip,types,"int gfx_draw_image_mono_clip(int,int,int,int,int,struct gfx_row_rec*)",module:m19be0:6
-CODE1,gfx_draw_image_mono_clip,types,"int gfx_draw_image_mono_clip(int,int,int,unsigned char*,int,struct gfx_row_rec*)",module:m161c0:132 module:m16f10:42
-CODE1,gfx_draw_image_mono_clip,types,"int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*)",module:m164b0:189
-CODE1,gfx_draw_image_remap,types,"void gfx_draw_image_remap(int,int,int,int,int)",module:m164b0:130 module:m172d0:229
-CODE1,gfx_draw_image_remap,types,"void gfx_draw_image_remap(int,int,int,void*,void*)",module:m10010:562
-CODE1,gfx_draw_picture_clip,types,"void gfx_draw_picture_clip(int,int,int)",module:m184d0:96
-CODE1,gfx_draw_picture_clip,types,"void gfx_draw_picture_clip(int,int,unsigned char*)",module:m164b0:265
-CODE1,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,int)",module:m161c0:54
-CODE1,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,unsigned short*)",module:m184d0:99
-CODE1,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,int)",module:m161c0:54
-CODE1,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*)",module:m184d0:85
-CODE1,gfx_draw_res_clip,types,"int gfx_draw_res_clip(int,int,int,int,int)",module:m164b0:258
-CODE1,gfx_draw_res_clip,types,"void gfx_draw_res_clip(int,int,int,int,int)",module:m10010:1887 module:m10010:1908
-CODE1,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,int)",module:m164b0:288
-CODE1,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,unsigned char*)",module:m10010:1192 module:m10010:149 module:m10010:256 module:m10010:286 module:m10010:318 module:m10010:562
-CODE1,gfx_draw_sprite_scaled,types,"void gfx_draw_sprite_scaled(int,int,int,int,int,int,int,int)",module:m19be0:13
-CODE1,gfx_draw_sprite_scaled,types,"void gfx_draw_sprite_scaled(int,int,int,int,int,void*,int,int)",module:m10010:319
-CODE1,gfx_flip_picture,file type,void gfx_flip_picture(struct picture_header*),module:m184d0:111
-CODE1,gfx_flip_sprite,types,"void gfx_flip_sprite(int,struct SB*)",module:m161c0:48 module:m17f50:105 module:m17f50:115
-CODE1,gfx_flip_sprite,types,"void gfx_flip_sprite(int,struct picture_header*)",module:m184d0:78
-CODE1,gfx_flip_sprite,types,"void gfx_flip_sprite(unsigned,unsigned char*)",c1xref.h:53
-CODE1,gfx_get_block,types,"void gfx_get_block(int,int,int,int,int)",module:m164b0:101
-CODE1,gfx_get_block,types,"void gfx_get_block(unsigned char*,int,int,int,int)",module:m150c0:123 module:m172d0:168
-CODE1,gfx_get_block,types,"void gfx_get_block(void*,int,int,int,int)",module:m10010:1001 module:m10010:452 module:m10010:563 module:m184d0:491
-CODE1,gfx_get_clip,types,void gfx_get_clip(int*),module:m150c0:39
-CODE1,gfx_get_clip,types,void gfx_get_clip(void*),module:m164b0:244
-CODE1,gfx_hline,types,"void gfx_hline(int,int,int,int)",module:m10010:791 module:m184d0:73
-CODE1,gfx_hline,types,"void gfx_hline(int,int,int,unsigned char)",module:m164b0:79
-CODE1,gfx_mirror_picture,file type,void gfx_mirror_picture(struct picture_header*),module:m184d0:108
-CODE1,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,struct SB*)",module:m161c0:48 module:m17f50:105 module:m17f50:115
-CODE1,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,struct picture_header*)",module:m184d0:78
-CODE1,gfx_mirror_sprite,types,"void gfx_mirror_sprite(unsigned,unsigned char*)",c1xref.h:52
-CODE1,gfx_put_block,types,"void gfx_put_block(int,int,int,int,int)",module:m164b0:113
-CODE1,gfx_put_block,types,"void gfx_put_block(unsigned char*,int,int,int,int)",module:m150c0:117
-CODE1,gfx_put_block,types,"void gfx_put_block(void*,int,int,int,int)",module:m10010:1001 module:m10010:452 module:m10010:563 module:m184d0:491
-CODE1,gfx_remap_picture,file type,"void gfx_remap_picture(int,struct picture_header*)",module:m184d0:80
-CODE1,gfx_remap_sprite,types,"void gfx_remap_sprite(int,int,struct SB*)",module:m161c0:48 module:m17f50:105 module:m17f50:115
-CODE1,gfx_remap_sprite,types,"void gfx_remap_sprite(int,int,struct picture_header*)",module:m184d0:78
-CODE1,gfx_remap_sprite,types,"void gfx_remap_sprite(int,unsigned char*,unsigned char*)",c1xref.h:59
-CODE1,gfx_set_draw_page,types,void gfx_set_draw_page(int),module:m10010:1001 module:m10010:1048 module:m10010:1273 module:m10010:1330 module:m10010:1671 module:m10010:2122 module:m10010:318 module:m10010:451 module:m10010:562 module:m10010:644 module:m10010:697 module:m164b0:47 module:m184d0:114 module:m184d0:491
-CODE1,gfx_set_draw_page,types,void gfx_set_draw_page(unsigned char),module:m164b0:69
-CODE1,gfx_set_palette,types,void gfx_set_palette(unsigned char*),module:m10010:2122 module:m1be70:18 module:m1be70:24 module:m1be70:33
-CODE1,gfx_set_palette,types,void gfx_set_palette(void*),module:m164b0:83
-CODE1,gfx_set_show_page,types,void gfx_set_show_page(int),module:m150c0:84 module:m164b0:47
-CODE1,gfx_set_show_page,types,void gfx_set_show_page(unsigned char),module:m10010:1911 module:m164b0:72
-CODE1,gfx_sprite_data_size,types,"int gfx_sprite_data_size(int,int,int,int,int)",c1gfx.h:30 module:m172d0:106
-CODE1,gfx_sprite_data_size,types,"unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned)",c1xref.h:50
-CODE1,gfx_sprite_store_chunky,types,"void gfx_sprite_store_chunky(int,int,unsigned char*,void*,int)",c1gfx.h:31
-CODE1,gfx_sprite_store_chunky,types,"void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned)",c1xref.h:51
-CODE1,gfx_vline,types,"void gfx_vline(int,int,int,int)",module:m10010:791 module:m184d0:73
-CODE1,gfx_vline,types,"void gfx_vline(int,int,int,unsigned char)",module:m164b0:75
-CODE1,irq_divide_handler,types,void __interrupt __far irq_divide_handler(),module:m17f50:149
-CODE1,irq_divide_handler,types,void __interrupt __far irq_divide_handler(void),module:m17f50:132
-CODE1,irq_keyboard_handler,types,void __interrupt __far irq_keyboard_handler(),module:m17f50:147
-CODE1,irq_keyboard_handler,types,void __interrupt __far irq_keyboard_handler(void),module:m17f50:60
-CODE1,irq_timer_handler,types,void __interrupt __far irq_timer_handler(),module:m17f50:148
-CODE1,irq_timer_handler,types,void __interrupt __far irq_timer_handler(void),module:m17f50:28
-CODE1,lx_load,types,"void*lx_load(char*,int,char*)",module:m1f750:72
-CODE1,lx_load,types,"void*lx_load(void*,int,int)",module:m1b060:51 module:m1c2d0:15
-CODE1,lzss_put_byte,types,void lzss_put_byte(char),c1res.h:6 module:m172d0:67
-CODE1,lzss_put_byte,types,void lzss_put_byte(int),c1xref.h:16
-CODE1,lzss_unpack_start,types,"void lzss_unpack_start(int,int,int,int,unsigned char)",module:m172d0:73
-CODE1,lzss_unpack_start,types,"void lzss_unpack_start(int,int,void*,int,int)",module:m1e190:16 module:m1e190:8
-CODE1,mem_alloc,types,char*mem_alloc(int),module:m184d0:242
-CODE1,mem_alloc,types,int*mem_alloc(int),module:m1b060:160 module:m1c2d0:121
-CODE1,mem_alloc,types,struct snd_block*mem_alloc(int),module:m1e0d0:7
-CODE1,mem_alloc,types,unsigned short*mem_alloc(int),module:m1e190:16 module:m1e190:8
-CODE1,mem_alloc,types,void*mem_alloc(int),module:m16f10:99 module:m172d0:106 module:m172d0:168 module:m184d0:178 module:m184d0:407 module:m184d0:492 module:m1b060:26 module:m1b060:51 module:m1c2d0:15 module:m1f750:64
-CODE1,mem_free,types,void mem_free(int),module:m16f10:108 module:m1e0d0:15 module:m1e190:12 module:m1e190:20
-CODE1,mem_free,types,void mem_free(void*),module:m172d0:105 module:m184d0:226 module:m184d0:282 module:m184d0:491 module:m1b060:143 module:m1b060:54 module:m1c2d0:18
-CODE1,mouse_present,types,int mouse_present(void),module:m184d0:130 module:m184d0:62 module:m1cef0:55
-CODE1,mouse_present,types,short mouse_present(void),module:m150c0:67
-CODE1,mouse_reset,types,int mouse_reset(void),module:m184d0:408
-CODE1,mouse_reset,types,short*mouse_reset(void),module:m1cef0:73
-CODE1,mouse_reset,types,void mouse_reset(void),module:m150c0:71 module:m16f10:83 module:m17f50:131 module:m184d0:466
-CODE1,pagestack_push,types,void pagestack_push(int),module:m150c0:112 module:m150c0:117 module:m150c0:123 module:m150c0:92 module:m150c0:99
-CODE1,pagestack_push,types,void pagestack_push(unsigned char),module:m184d0:115
-CODE1,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,int,int,int)",module:m10010:1912
-CODE1,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char)",module:m1be70:25
-CODE1,pf_dosmem_alloc,types,"int pf_dosmem_alloc(int,int*,short*)",module:m16f10:21
-CODE1,pf_dosmem_alloc,types,"void*pf_dosmem_alloc(int,int*,unsigned short*)",module:m1b060:51 module:m1c2d0:15 module:m1cef0:53
-CODE1,pf_dosmem_free,types,int pf_dosmem_free(int),module:m16f10:24
-CODE1,pf_dosmem_free,types,void pf_dosmem_free(int),module:m1b060:143 module:m1b060:54 module:m1c2d0:18 module:m1c2d0:82 module:m1cef0:53
-CODE1,pf_drive_set,types,int pf_drive_set(int),module:m161c0:108 module:m161c0:111 module:m161c0:114 module:m161c0:119 module:m161c0:125 module:m161c0:142 module:m161c0:42 module:m17f50:83 module:m17f50:89
-CODE1,pf_drive_set,types,void pf_drive_set(int),module:m161c0:131 module:m16f10:41
-CODE1,pf_file_read,types,"int pf_file_read(void*,int,int)",module:m172d0:52 module:m1c2d0:121 module:m1c2d0:16 module:m1e0d0:7 module:m1e190:16 module:m1e190:8
-CODE1,pf_file_read,types,"int pf_file_read(void*,unsigned,int)",module:m161c0:87 module:m184d0:164 module:m184d0:179 module:m184d0:241 module:m184d0:408
-CODE1,pf_file_read,types,"void pf_file_read(void*,int,int)",module:m161c0:100 module:m1b060:27 module:m1be70:76
-CODE1,pf_file_seek,types,"int pf_file_seek(int,int,int)",module:m161c0:96 module:m172d0:52
-CODE1,pf_file_seek,types,"void pf_file_seek(int,int,int)",module:m161c0:100 module:m1be70:76
-CODE1,pf_file_size,types,int pf_file_size(char*),module:m1b060:26 module:m1b060:52 module:m1c2d0:16
-CODE1,pf_file_size,types,long pf_file_size(char*),module:m161c0:67
-CODE1,pf_key_get,types,int pf_key_get(void),module:m17f50:101 module:m184d0:130 module:m184d0:490
-CODE1,pf_key_get,types,void pf_key_get(void),module:m1cef0:55
-CODE1,pf_video_blit,types,"void pf_video_blit(int,int,int,unsigned char*)",c1xref.h:54
-CODE1,pf_video_blit,types,"void pf_video_blit(int,int,int,void*)",c1pf.h:57
-CODE1,pf_video_blit_clip,types,"void pf_video_blit_clip(int,int,int,int*,unsigned char*)",c1xref.h:57
-CODE1,pf_video_blit_clip,types,"void pf_video_blit_clip(int,int,int,struct CLIP_INFO*,struct IMAGE_HEADER*)",module:m164b0:135
-CODE1,pf_video_blit_remap,types,"void pf_video_blit_remap(int,int,int,unsigned char*,unsigned char*)",c1xref.h:56
-CODE1,pf_video_blit_remap,types,"void pf_video_blit_remap(int,int,int,void*,int)",c1pf.h:58
-CODE1,pf_video_blit_shaded,types,"void pf_video_blit_shaded(int,int,int,int,int)",module:m161c0:48 module:m17f50:105 module:m17f50:115
-CODE1,pf_video_blit_shaded,types,"void pf_video_blit_shaded(int,int,int,unsigned char*,int)",c1xref.h:55 module:m164b0:126 module:m16f10:75
-CODE1,pf_video_blit_shaded_clip,types,"void pf_video_blit_shaded_clip(int,int,int,int*,unsigned char*,int)",c1xref.h:58
-CODE1,pf_video_blit_shaded_clip,types,"void pf_video_blit_shaded_clip(int,int,int,struct CLIP_INFO*,unsigned char*,int)",module:m164b0:187
-CODE1,pf_video_read_rect,types,"void pf_video_read_rect(int,int,int,int,int)",c1pf.h:63
-CODE1,pf_video_read_rect,types,"void pf_video_read_rect(unsigned char*,int,int,int,int)",c1xref.h:48
-CODE1,pf_video_set_mode,types,"int pf_video_set_mode(int,unsigned char*)",c1xref.h:37
-CODE1,pf_video_set_mode,types,"unsigned char pf_video_set_mode(int,unsigned char*)",c1pf.h:67 module:m164b0:47
-CODE1,pf_video_set_palette,types,"void pf_video_set_palette(int,int,int)",module:m161c0:54
-CODE1,pf_video_set_palette,types,"void pf_video_set_palette(unsigned char*,int,int)",c1xref.h:39
-CODE1,pf_video_set_palette,types,"void pf_video_set_palette(void*,int,int)",module:m164b0:82
-CODE1,pf_video_write_rect,types,"void pf_video_write_rect(int,int,int,int,int)",c1pf.h:70
-CODE1,pf_video_write_rect,types,"void pf_video_write_rect(unsigned char*,int,int,int,int)",c1xref.h:49
-CODE1,res_font_free,types,void res_font_free(int),module:m184d0:328
-CODE1,res_font_free,types,void res_font_free(int*),module:m172d0:207
-CODE1,res_font_load,types,"unsigned char*res_font_load(char*,int)",module:m172d0:187
-CODE1,res_font_load,types,"void*res_font_load(struct res_header*,int)",module:m184d0:284
-CODE1,res_get,types,"int res_get(int,int)",module:m184d0:396
-CODE1,res_get,types,"int*res_get(int,int)",module:m1b060:205 module:m1b060:321 module:m1c2d0:91
-CODE1,res_get,types,"unsigned char*res_get(int,int)",module:m10010:824 module:m164b0:265 module:m16f10:43 module:m16f10:75 module:m172d0:215
-CODE1,res_get,types,"unsigned short**res_get(int,int)",module:m161c0:55
-CODE1,res_get,types,"void*res_get(int,int)",module:m10010:1002 module:m10010:1887 module:m10010:1908 module:m10010:320 module:m10010:450 module:m10010:530 module:m10010:561 module:m150c0:67 module:m164b0:248 module:m164b0:287
-CODE1,res_load_packed_blob,types,"unsigned short*res_load_packed_blob(int,int)",module:m1e190:9
-CODE1,res_load_packed_blob,types,"void*res_load_packed_blob(struct res_header*,int)",module:m184d0:284
+CODE1,ail_describe_driver,types,struct DRVINFO*ail_describe_driver(int),module:m1b060:50
+CODE1,ail_describe_driver,types,struct ail_driver_info*ail_describe_driver(int),module:m1c2d0:16
+CODE1,g_cfg,types,char*g_cfg,module:m184d0:451
+CODE1,g_cfg,types,struct SNDCFG*g_cfg,module:m1b060:189 module:m1b060:61
+CODE1,g_cfg,types,unsigned char*g_cfg,module:m184d0:394 module:m184d0:571 module:m1be70:12
+CODE1,g_dpmi_rm_regs,file type,struct RMI g_dpmi_rm_regs,module:m1cef0:45 module:m1cef0:9
+CODE1,g_find_record,file type,struct find_t g_find_record,module:m161c0:3 module:m161c0:48
+CODE1,g_kbd_last_move_key,types,unsigned char g_kbd_last_move_key,hwevent.c:29
+CODE1,g_kbd_last_move_key,types,volatile unsigned char g_kbd_last_move_key,c1pf.h:94 module:m17f50:160
+CODE1,g_kbd_space_flag,types,unsigned char g_kbd_space_flag,c1pf.h:74 module:m161c0:104 module:m161c0:110 module:m161c0:115 module:m161c0:121 module:m161c0:137 module:m161c0:42 module:m161c0:48 module:m16f10:84 module:m17f50:104 module:m17f50:113 module:m17f50:163 module:m17f50:54 module:m17f50:82 module:m17f50:88 queue.c:38
+CODE1,g_kbd_space_flag,types,volatile unsigned char g_kbd_space_flag,queue.c:58
+CODE1,g_mouse_regs_in,file type,union REGS g_mouse_regs_in,module:m150c0:9 services.c:41
+CODE1,g_mouse_regs_out,file type,union REGS g_mouse_regs_out,module:m150c0:10 services.c:41
+CODE1,g_mouse_sregs,file type,struct SREGS g_mouse_sregs,module:m150c0:8 services.c:41
+CODE1,g_res_groups,file type,struct res_group*g_res_groups,c1res.h:68 module:m184d0:578
+CODE1,g_snd_cfg,file type,struct SNDCFG*g_snd_cfg,module:m1b060:3 module:m1b060:61
+CODE1,pf_dir_make,types,int pf_dir_make(void*),filesvc.c:29
+CODE1,pf_dir_make,types,void pf_dir_make(int),c1pf.h:30 module:m161c0:140
+CODE1,pf_file_create,types,int pf_file_create(char*),c1pf.h:40 module:m161c0:77
+CODE1,pf_file_create,types,int pf_file_create(void*),filesvc.c:15
+CODE1,pf_file_delete,types,void pf_file_delete(char*),c1pf.h:41 module:m161c0:102
+CODE1,pf_file_delete,types,void pf_file_delete(void*),filesvc.c:16
+CODE1,pf_file_open_read,types,int pf_file_open_read(char*),c1pf.h:43 module:m161c0:69 module:m184d0:159 module:m1be70:71
+CODE1,pf_file_open_read,types,int pf_file_open_read(void*),filesvc.c:15
+CODE1,pf_file_open_rw,types,int pf_file_open_rw(char*),c1pf.h:44 module:m161c0:73
+CODE1,pf_file_open_rw,types,int pf_file_open_rw(void*),filesvc.c:15
+CODE1,pf_file_read,types,"int pf_file_read(void*,int,int)",filesvc.c:17
+CODE1,pf_file_read,types,"int pf_file_read(void*,unsigned,int)",c1pf.h:97 module:m161c0:85 record_fmt.c:8
+CODE1,pf_file_size,types,int pf_file_size(void*),filesvc.c:27
+CODE1,pf_file_size,types,long pf_file_size(char*),c1pf.h:99 module:m161c0:65
+CODE1,pf_file_write,types,"int pf_file_write(void*,int,int)",filesvc.c:27
+CODE1,pf_file_write,types,"int pf_file_write(void*,unsigned,int)",module:m161c0:89 record_fmt.c:9
+CODE1,pf_video_blit,types,"void pf_video_blit(int,int,int,unsigned char*)",c1pf.h:106 c1xref.h:47
+CODE1,pf_video_blit,types,"void pf_video_blit(int,int,int,void*)",gfxsvc.c:26
+CODE1,res_font_load,types,"unsigned char*res_font_load(char*,int)",module:m172d0:188
+CODE1,res_font_load,types,"void*res_font_load(struct res_header*,int)",module:m184d0:274
+CODE1,res_load_packed_blob,types,"unsigned short*res_load_packed_blob(int,int)",module:m1e190:10
+CODE1,res_load_packed_blob,types,"void*res_load_packed_blob(struct res_header*,int)",module:m184d0:274
 CODE1,res_load_packed_blob_t7,types,"unsigned short*res_load_packed_blob_t7(int,int)",module:m1e190:17
-CODE1,res_load_packed_blob_t7,types,"void*res_load_packed_blob_t7(struct res_header*,int)",module:m184d0:284
-CODE1,res_load_sound_block,file type,"void*res_load_sound_block(struct res_header*,int)",module:m184d0:284
-CODE1,res_read_entry,file type,"void res_read_entry(struct res_header*,int,int,int)",module:m184d0:243 module:m184d0:282
-CODE1,res_sprite_free,types,void res_sprite_free(int),module:m172d0:156 module:m184d0:328
-CODE1,res_sprite_free,types,void res_sprite_free(void*),module:m10010:1330 module:m10010:1671 module:m10010:1765 module:m10010:1913 module:m10010:644 module:m10010:737
-CODE1,res_sprite_load,file type,"void*res_sprite_load(struct res_header*,int)",module:m184d0:284
-CODE1,res_sprite_merge_strips,types,void res_sprite_merge_strips(struct sprite_set*),module:m172d0:105
-CODE1,res_sprite_merge_strips,types,void res_sprite_merge_strips(unsigned char*),c1xref.h:14
-CODE1,rng_seed_from_ticks,types,unsigned short rng_seed_from_ticks(unsigned short),module:m164b0:42
-CODE1,rng_seed_from_ticks,types,void rng_seed_from_ticks(int),module:m184d0:406
-CODE1,snd_music_init,types,"void snd_music_init(char*,int,int,int,int)",module:m1b060:75
-CODE1,snd_music_init,types,"void snd_music_init(void*,int,int,int,int)",module:m184d0:406
-CODE1,snd_music_read_block,types,"int*snd_music_read_block(int,int)",module:m1b060:161
-CODE1,snd_music_read_block,types,"void*snd_music_read_block(struct res_header*,int)",module:m184d0:284
-CODE1,snd_sfx_init,types,"void snd_sfx_init(char*,int,int,int,int)",module:m1c2d0:35
-CODE1,snd_sfx_init,types,"void snd_sfx_init(void*,int,int,int,int)",module:m184d0:406
-CODE1,snd_sfx_read_block,types,"int*snd_sfx_read_block(int,int)",module:m1c2d0:122
-CODE1,snd_sfx_read_block,types,"void*snd_sfx_read_block(struct res_header*,int)",module:m184d0:284
-CODE1,sprite_set_size,file type,short sprite_set_size(struct sprite_set_view*),module:m172d0:161
-CODE1,sys_init,types,"void sys_init(int,int)",module:m184d0:425
-CODE1,sys_init,types,"void sys_init(void*,int)",module:m10010:2122
-CODE1,sys_wait_ticks,types,"int sys_wait_ticks(int,int)",module:m184d0:132
-CODE1,sys_wait_ticks,types,"void sys_wait_ticks(int,int)",module:m10010:1912 module:m10010:2214 module:m16f10:33
-CODE1,text_char_width,types,"int text_char_width(int,int)",module:m10010:1274
-CODE1,text_char_width,types,"int text_char_width(signed char,int)",module:m172d0:222
-CODE1,text_draw_at,types,"void text_draw_at(int,int,char*,int)",module:m10010:1578
-CODE1,text_draw_at,types,"void text_draw_at(int,int,int,int)",module:m172d0:270
-CODE1,text_draw_right,types,"void text_draw_right(int,int,char*,int)",module:m10010:1578
-CODE1,text_draw_right,types,"void text_draw_right(int,int,int,int)",module:m172d0:267
-CODE1,text_draw_string,types,"void text_draw_string(char*,int)",module:m172d0:254 module:m184d0:491
-CODE1,text_draw_string,types,"void text_draw_string(signed char*,int)",module:m172d0:234
-CODE1,text_set_colour,types,void text_set_colour(int),module:m172d0:264
-CODE1,text_set_colour,types,void text_set_colour(void*),module:m10010:1578
-CODE1,text_width,types,"int text_width(char*,int)",module:m10010:1274 module:m172d0:254 module:m184d0:490
-CODE1,text_width,types,"int text_width(signed char*,int)",module:m172d0:216
-CODE1,ui_msgbox,types,"int ui_msgbox(char*,int)",module:m184d0:483 module:m184d0:494 module:m184d0:553
-CODE1,ui_msgbox,types,"void ui_msgbox(char*,int)",module:m16f10:107
-CODE1,ui_set_msgbox_style,types,"void ui_set_msgbox_style(char*,int,int)",module:m10010:2122
-CODE1,ui_set_msgbox_style,types,"void ui_set_msgbox_style(int,int,unsigned char)",module:m184d0:462
-CODE2,ail_describe_driver,types,int*ail_describe_driver(int),module:m37d20:15
+CODE1,res_load_packed_blob_t7,types,"void*res_load_packed_blob_t7(struct res_header*,int)",module:m184d0:274
+CODE1,res_load_sound_block,file type,"void*res_load_sound_block(struct res_header*,int)",module:m184d0:274
+CODE1,res_read_entry,file type,"void res_read_entry(struct res_header*,int,int,int)",module:m184d0:233 module:m184d0:272
+CODE1,res_sprite_load,file type,"void*res_sprite_load(struct res_header*,int)",module:m184d0:274
+CODE1,sprite_set_size,file type,short sprite_set_size(struct sprite_set_view*),module:m172d0:160
+CODE2,ail_describe_driver,types,int*ail_describe_driver(int),module:m37d20:16
 CODE2,ail_describe_driver,types,struct DRVINFO*ail_describe_driver(int),module:m38210:46
-CODE2,ail_lx_load,types,"int ail_lx_load(void*,int,int)",module:m37d20:14
-CODE2,ail_lx_load,types,"void*ail_lx_load(void*,int,int)",module:m38210:44
-CODE2,ail_register_driver,types,int ail_register_driver(int),module:m37d20:14
-CODE2,ail_register_driver,types,int ail_register_driver(void*),module:m38210:45
-CODE2,automap_print,file type,"void automap_print(FILE*,FILE*,int)",module:m106c0:1077 module:m106c0:1156
-CODE2,automap_print_note_list,file type,"void automap_print_note_list(FILE*,FILE*,int)",module:m106c0:1054 module:m106c0:982
-CODE2,cine_play,types,int cine_play(int),module:m10010:163 module:m231dc:488 module:m28d90:223 module:m28d90:357
-CODE2,cine_play,types,void cine_play(int),module:m23f70:751 module:m307e8:658 module:m33df0:43
-CODE2,clock_game_ticks,types,int clock_game_ticks(void),module:m186c4:1017 module:m186c4:131 module:m186c4:1468 module:m186c4:804 module:m186c4:907 module:m186c4:973 module:m1c704:1033 module:m1c704:293 module:m29c80:50 module:m32e40:222 module:m33df0:327 module:m33df0:932
-CODE2,clock_game_ticks,types,unsigned clock_game_ticks(void),module:m2c0c0:707 module:m2c0c0:729
-CODE2,combat_damage_monster,types,"void combat_damage_monster(struct monster_damage_view*,unsigned char*,int,int,int)",module:m1c704:1015 module:m1c704:508 module:m1c704:933
-CODE2,combat_damage_monster,types,"void combat_damage_monster(void*,unsigned char*,int,int,int)",module:m186c4:257
-CODE2,combat_monster_attack,types,"void combat_monster_attack(struct monster_att_view*,unsigned char*,int)",module:m1c704:533
-CODE2,combat_monster_attack,types,"void combat_monster_attack(struct world_monster*,struct monster_type_view*,int)",module:m2af90:530
-CODE2,decal_draw_square,types,"void decal_draw_square(int*,int*,struct decal_marker*)",module:m44bb0:36
-CODE2,decal_draw_square,types,"void decal_draw_square(int*,int*,void*)",module:m44bb0:77
-CODE2,dialogue_expand_alternatives,types,"void dialogue_expand_alternatives(unsigned char*,char*,int)",module:m2c0c0:196
-CODE2,dialogue_expand_alternatives,types,"void dialogue_expand_alternatives(unsigned char*,unsigned char*,int)",module:m23f70:124 module:m23f70:147
-CODE2,door_try_toggle,types,"int door_try_toggle(int,int,struct OBJ*)",module:m10010:163
-CODE2,door_try_toggle,types,"int door_try_toggle(int,int,struct cell_object_view*)",module:m186c4:1081
-CODE2,door_try_toggle,types,"int door_try_toggle(int,int,unsigned char*)",module:m307e8:1154 module:m307e8:266
-CODE2,door_try_toggle,types,"void door_try_toggle(int,int,struct MK*)",module:m3c800:484
-CODE2,g_automap_buttons,types,struct automap_button g_automap_buttons[4],module:m106c0:1483
-CODE2,g_automap_buttons,types,struct automap_button g_automap_buttons[],module:m106c0:1264
-CODE2,g_automap_cells,types,unsigned char g_automap_cells[16384],module:m106c0:1480
-CODE2,g_automap_cells,types,unsigned char g_automap_cells[],module:m106c0:1073 module:m106c0:1431 module:m106c0:218 module:m106c0:275 module:m106c0:318 module:m106c0:495 module:m106c0:558 module:m106c0:624 module:m106c0:644 module:m106c0:659 module:m270ac:286 module:m270ac:82 module:m270ac:97
-CODE2,g_automap_file_name,types,char g_automap_file_name[22],module:m106c0:1497
-CODE2,g_automap_file_name,types,char g_automap_file_name[],module:m106c0:1163
-CODE2,g_automap_legend_tiles,types,unsigned char g_automap_legend_tiles[13],module:m106c0:1495
-CODE2,g_automap_legend_tiles,types,unsigned char g_automap_legend_tiles[],module:m106c0:573
-CODE2,g_automap_notes,types,char g_automap_notes[2048],module:m106c0:1481
-CODE2,g_automap_notes,types,char g_automap_notes[],module:m106c0:1191 module:m106c0:1431 module:m106c0:415 module:m106c0:633 module:m106c0:708 module:m106c0:975
-CODE2,g_automap_notes,types,unsigned char g_automap_notes[],module:m270ac:286 module:m270ac:82 module:m270ac:97
-CODE2,g_automap_print_glyphs_low,types,unsigned char g_automap_print_glyphs_low[31],module:m106c0:1503
-CODE2,g_automap_print_glyphs_low,types,unsigned char g_automap_print_glyphs_low[],module:m106c0:1073
-CODE2,g_automap_text_buf,types,char g_automap_text_buf[],module:m106c0:575
-CODE2,g_automap_text_buf,types,unsigned char g_automap_text_buf[1790],module:m1eee0:1951
-CODE2,g_automap_title,types,unsigned char g_automap_title[52],module:m106c0:1510
-CODE2,g_automap_title,types,unsigned char g_automap_title[],module:m106c0:1191 module:m106c0:461
-CODE2,g_automap_wall_tiles,types,unsigned g_automap_wall_tiles[8],module:m106c0:1501
-CODE2,g_automap_wall_tiles,types,unsigned g_automap_wall_tiles[],module:m106c0:218
-CODE2,g_cell_ring1,types,short g_cell_ring1[16],module:m3ac80:121 module:m3ac80:8
-CODE2,g_cell_ring1,types,short g_cell_ring1[8],module:m270ac:47
-CODE2,g_cell_ring1,types,short g_cell_ring1[],module:m3c800:602
-CODE2,g_cfg,types,char*g_cfg,module:m13a78:1140 module:m13a78:1265 module:m2c0c0:1585 module:m38210:51 module:m3e340:590 module:m3e340:603 module:m3e340:670 module:m3e340:834 module:m42150:12
-CODE2,g_cfg,types,struct front_config*g_cfg,module:m28d90:48
-CODE2,g_cine_seq,file type,struct cine_sequence g_cine_seq,module:m231dc:101 module:m231dc:114 module:m231dc:126 module:m231dc:163 module:m231dc:191 module:m231dc:226 module:m231dc:382 module:m231dc:510 module:m231dc:63 module:m231dc:77 module:m231dc:85 module:m231dc:93
-CODE2,g_class_hit_die,types,signed char g_class_hit_die[6],module:m1c704:1153
-CODE2,g_class_hit_die,types,signed char g_class_hit_die[],module:m1c704:346 module:m1c704:384 module:m1c704:712
-CODE2,g_cleric_slots,types,unsigned char g_cleric_slots[160],module:m13a78:2189
-CODE2,g_cleric_slots,types,unsigned char g_cleric_slots[],module:m13a78:104 module:m13a78:1042 module:m13a78:1066 module:m13a78:1073 module:m13a78:148
-CODE2,g_click_boxes,types,char g_click_boxes[],module:m186c4:808
-CODE2,g_click_boxes,types,struct click_box g_click_boxes[22],module:m307e8:1303
-CODE2,g_click_boxes,types,struct click_box g_click_boxes[],module:m307e8:1160
-CODE2,g_click_queue,types,struct click_ring g_click_queue,module:m307e8:1239 module:m307e8:1255 module:m307e8:1260
-CODE2,g_click_queue,types,unsigned char g_click_queue[122],module:m29c80:665
-CODE2,g_clip_rec_stack,types,struct S24 g_clip_rec_stack[4],module:m390d0:462
-CODE2,g_clip_rec_stack,types,struct S24 g_clip_rec_stack[],module:m390d0:329 module:m390d0:357 module:m390d0:366 module:m390d0:384
-CODE2,g_con_hp_bonus,types,signed char g_con_hp_bonus[39],module:m1c704:1147
-CODE2,g_con_hp_bonus,types,signed char g_con_hp_bonus[],module:m1c704:346 module:m1c704:384 module:m1c704:712
-CODE2,g_container_types,types,struct container_type g_container_types[62],module:m1eee0:1882
-CODE2,g_container_types,types,struct container_type g_container_types[],module:m13a78:1386 module:m1eee0:242 module:m1eee0:261 module:m1eee0:47 module:m33df0:542
-CODE2,g_container_types,types,struct container_type_view g_container_types[],module:m307e8:462
-CODE2,g_container_types,types,unsigned char g_container_types,module:m23f70:46 module:m23f70:694
-CODE2,g_credits_lines,types,char*g_credits_lines[17],module:m1ea90:36 module:m1ea90:51
-CODE2,g_credits_lines,types,void*g_credits_lines[17],module:m1ea90:17 module:m1ea90:28 module:m1ea90:3 module:m1ea90:76
-CODE2,g_credits_underline,types,unsigned char g_credits_underline[192],module:m1ea90:123
-CODE2,g_credits_underline,types,unsigned char g_credits_underline[],module:m1ea90:51
-CODE2,g_crlf,types,unsigned char g_crlf[2],module:m106c0:1482
-CODE2,g_crlf,types,unsigned char g_crlf[],module:m106c0:1073 module:m106c0:974
-CODE2,g_cursor,types,short g_cursor[2],module:m29c80:110 module:m29c80:146 module:m29c80:165 module:m29c80:211 module:m29c80:278 module:m29c80:314 module:m29c80:364 module:m29c80:408 module:m29c80:443 module:m29c80:470 module:m29c80:486 module:m29c80:501 module:m29c80:601 module:m29c80:649
-CODE2,g_cursor,types,struct cursor_state g_cursor,module:m1eee0:1115 module:m1eee0:1181 module:m1eee0:1211 module:m1eee0:1525 module:m1eee0:1529 module:m1eee0:1575 module:m1eee0:1619 module:m1eee0:1623 module:m1eee0:899 module:m23f70:936 module:m307e8:456 module:m307e8:556
-CODE2,g_cursor_item_image,types,unsigned char g_cursor_item_image[522],module:m29c80:652
-CODE2,g_cursor_item_image,types,unsigned char g_cursor_item_image[],module:m29c80:215 module:m29c80:312 module:m29c80:363 module:m29c80:506
-CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,module:m307e8:1262
-CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],module:m29c80:654
+CODE2,automap_print,file type,"void automap_print(FILE*,FILE*,int)",module:m106c0:1051
+CODE2,automap_print_note_list,file type,"void automap_print_note_list(FILE*,FILE*,int)",module:m106c0:958
+CODE2,combat_damage_monster,types,"void combat_damage_monster(struct monster_damage_view*,unsigned char*,int,int,int)",module:m1c704:1013 module:m1c704:505 module:m1c704:932
+CODE2,combat_damage_monster,types,"void combat_damage_monster(void*,unsigned char*,int,int,int)",module:m186c4:260
+CODE2,combat_monster_attack,types,"void combat_monster_attack(struct monster_att_view*,unsigned char*,int)",module:m1c704:531
+CODE2,combat_monster_attack,types,"void combat_monster_attack(struct world_monster*,struct monster_type_view*,int)",module:m2af90:546
+CODE2,decal_draw_square,file type,"void decal_draw_square(int*,int*,struct decal_marker*)",module:m44bb0:35
+CODE2,g_cfg,types,char*g_cfg,module:m13a78:1119 module:m13a78:1240 module:m2c0c0:1551 module:m38210:48 module:m3e340:566 module:m3e340:578 module:m3e340:644 module:m3e340:804 module:m42150:12
+CODE2,g_cfg,types,struct front_config*g_cfg,module:m28d90:49
+CODE2,g_click_queue,types,struct click_ring g_click_queue,module:m307e8:1223 module:m307e8:1239 module:m307e8:1244
+CODE2,g_click_queue,types,unsigned char g_click_queue[122],module:m29c80:653
+CODE2,g_cursor,types,short g_cursor[2],module:m29c80:110 module:m29c80:146 module:m29c80:164 module:m29c80:210 module:m29c80:275 module:m29c80:309 module:m29c80:357 module:m29c80:401 module:m29c80:436 module:m29c80:463 module:m29c80:478 module:m29c80:493 module:m29c80:589 module:m29c80:637
+CODE2,g_cursor,types,struct cursor_state g_cursor,module:m1eee0:1103 module:m1eee0:1166 module:m1eee0:1195 module:m1eee0:1502 module:m1eee0:1506 module:m1eee0:1549 module:m1eee0:1589 module:m1eee0:1593 module:m1eee0:891 module:m23f70:926 module:m307e8:454 module:m307e8:552
+CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,module:m307e8:1246
+CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],module:m29c80:642
 CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[],module:m29c80:114 module:m29c80:149
-CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,module:m307e8:1262
-CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],module:m29c80:655
-CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,module:m307e8:1262
-CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],module:m29c80:656
-CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,module:m307e8:1262
-CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],module:m29c80:657
-CODE2,g_cursor_save_under,types,unsigned char g_cursor_save_under[2][0x400],module:m29c80:664
-CODE2,g_cursor_save_under,types,unsigned char g_cursor_save_under[][0x400],module:m29c80:312 module:m29c80:489 module:m29c80:504
-CODE2,g_cursor_save_under,types,unsigned char g_cursor_save_under[][CURSOR_SAVE_SIZE],module:m29c80:363 module:m29c80:412 module:m29c80:447 module:m29c80:473
-CODE2,g_cursor_shapes,types,unsigned char g_cursor_shapes[5652],module:m29c80:653
-CODE2,g_cursor_shapes,types,unsigned char g_cursor_shapes[],module:m13a78:773 module:m13a78:860 module:m28d90:176 module:m28d90:226 module:m29c80:114 module:m29c80:149 module:m29c80:506
-CODE2,g_cursor_shapes_enabled,types,int g_cursor_shapes_enabled,module:m33df0:374
-CODE2,g_cursor_shapes_enabled,types,short g_cursor_shapes_enabled,module:m29c80:508 module:m29c80:672
-CODE2,g_cwd_saved,types,char g_cwd_saved[81],module:m40d80:3
-CODE2,g_cwd_saved,types,char g_cwd_saved[],module:m40700:245 module:m411e0:112
-CODE2,g_decal_far_corner,file type,struct SD g_decal_far_corner[32],module:m44bb0:3 module:m44bb0:74
-CODE2,g_decal_near_corner,file type,struct SD g_decal_near_corner[32],module:m44bb0:4 module:m44bb0:74
-CODE2,g_detect_magic_count,types,short g_detect_magic_count,module:m13a78:1386 module:m13a78:1447 module:m186c4:1462 module:m186c4:62 module:m2c0c0:922
-CODE2,g_detect_magic_count,types,short g_detect_magic_count[1],module:m1eee0:1779
-CODE2,g_detect_magic_count,types,short g_detect_magic_count[],module:m1eee0:221
-CODE2,g_dex_adj_and_slot_store,types,signed char g_dex_adj_and_slot_store[896],module:m1eee0:1823
-CODE2,g_dex_adj_and_slot_store,types,signed char g_dex_adj_and_slot_store[],module:m1eee0:111
-CODE2,g_dialogue_answers,file type,struct dialogue_answer g_dialogue_answers[4],module:m23f70:1256 module:m23f70:153 module:m23f70:172 module:m23f70:602 module:m23f70:626
-CODE2,g_dialogue_member_greyed,types,int g_dialogue_member_greyed[4],module:m23f70:1252
-CODE2,g_dialogue_member_greyed,types,int g_dialogue_member_greyed[],module:m23f70:1134 module:m23f70:455 module:m23f70:970
-CODE2,g_dialogue_script_base,types,int g_dialogue_script_base,module:m23f70:1253 module:m23f70:52
-CODE2,g_dialogue_script_base,types,short g_dialogue_script_base,module:m26810:201
-CODE2,g_dialogue_text_remap,types,char g_dialogue_text_remap[27],module:m23f70:1263
-CODE2,g_dialogue_text_remap,types,char g_dialogue_text_remap[],module:m23f70:172
-CODE2,g_dialogue_timers,file type,struct TM g_dialogue_timers[5],module:m23f70:5 module:m23f70:746
-CODE2,g_dir_work,types,char g_dir_work[],module:m13a78:1384 module:m13a78:1444 module:m13a78:1733 module:m13a78:1759 module:m13a78:1793 module:m13a78:1849
-CODE2,g_dir_work,types,unsigned char g_dir_work[5],module:m2c0c0:1768
-CODE2,g_doll_hotspots,file type,struct doll_hotspot*g_doll_hotspots,module:m1eee0:1365 module:m1eee0:1663 module:m1eee0:3
-CODE2,g_doll_hotspots_medium,types,char g_doll_hotspots_medium[240],module:m1eee0:1781
-CODE2,g_doll_hotspots_medium,types,char g_doll_hotspots_medium[],module:m1eee0:1662
-CODE2,g_doll_hotspots_small,types,char g_doll_hotspots_small[240],module:m1eee0:1798
-CODE2,g_doll_hotspots_small,types,char g_doll_hotspots_small[],module:m1eee0:1662
-CODE2,g_door_sound_table,types,short g_door_sound_table[68],module:m307e8:1335
-CODE2,g_door_sound_table,types,short g_door_sound_table[],module:m307e8:189
-CODE2,g_doors_moving,types,unsigned char g_doors_moving,c2level.h:13 module:m2c0c0:1826 module:m307e8:218
-CODE2,g_doors_moving,types,unsigned char g_doors_moving[],c2xref.h:113
-CODE2,g_dos_find_buf,types,struct find_t g_dos_find_buf,module:m411e0:35
+CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,module:m307e8:1246
+CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],module:m29c80:643
+CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,module:m307e8:1246
+CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],module:m29c80:644
+CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,module:m307e8:1246
+CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],module:m29c80:645
+CODE2,g_decal_far_corner,file type,struct SD g_decal_far_corner[32],module:m44bb0:4 module:m44bb0:71
+CODE2,g_decal_near_corner,file type,struct SD g_decal_near_corner[32],module:m44bb0:5 module:m44bb0:71
+CODE2,g_dialogue_script_base,types,int g_dialogue_script_base,module:m23f70:1234 module:m23f70:55
+CODE2,g_dialogue_script_base,types,short g_dialogue_script_base,module:m26810:203
+CODE2,g_dos_find_buf,types,struct find_t g_dos_find_buf,module:m411e0:34
 CODE2,g_dos_find_buf,types,unsigned char g_dos_find_buf[43],module:m40d80:4
-CODE2,g_dos_regs_in,file type,union REGS g_dos_regs_in,module:m29c80:708
-CODE2,g_dos_regs_out,file type,union REGS g_dos_regs_out,module:m29c80:709
-CODE2,g_dos_sregs,file type,struct SREGS g_dos_sregs,module:m29c80:706
-CODE2,g_dpmi_rm_regs,file type,struct RMI g_dpmi_rm_regs,module:m43aa0:10 module:m43aa0:43
-CODE2,g_encumbrance_limits,types,unsigned short g_encumbrance_limits[22][5],module:m1eee0:1965
-CODE2,g_encumbrance_limits,types,unsigned short g_encumbrance_limits[][5],module:m1eee0:48 module:m1eee0:508
-CODE2,g_fixtures,types,char g_fixtures[2],module:m270ac:100 module:m270ac:87
-CODE2,g_fixtures,types,char g_fixtures[],module:m23f70:1092 module:m23f70:1094
-CODE2,g_fixtures,types,struct MO g_fixtures[],module:m3ac80:35
-CODE2,g_fixtures,types,struct SO g_fixtures[],module:m3c800:117
-CODE2,g_fixtures,types,struct placed_object g_fixtures[450],module:m307e8:44
-CODE2,g_fixtures,types,struct world_monster g_fixtures[],module:m2af90:526
-CODE2,g_fixtures,types,unsigned char g_fixtures[],module:m10010:29 module:m231dc:32 module:m231dc:35 module:m33df0:644 module:m33df0:647
-CODE2,g_fixtures,types,unsigned short g_fixtures,module:m106c0:323 module:m106c0:59
-CODE2,g_game_version_text,types,char g_game_version_text[12],module:m28d90:466
-CODE2,g_game_version_text,types,char g_game_version_text[],module:m28d90:157
-CODE2,g_gfx_rows,types,short g_gfx_rows,module:m2c0c0:1532
-CODE2,g_gfx_rows,types,unsigned char g_gfx_rows[2],module:m390d0:13 module:m390d0:441
-CODE2,g_gfx_split_row,types,short g_gfx_split_row,module:m3e340:735
-CODE2,g_gfx_split_row,types,unsigned char g_gfx_split_row[2],module:m390d0:15 module:m390d0:445
-CODE2,g_gfx_unknown_182,types,short g_gfx_unknown_182,module:m3e340:589 module:m3e340:602
-CODE2,g_gfx_unknown_182,types,unsigned char g_gfx_unknown_182[2],module:m390d0:450
-CODE2,g_hand_glyph_mask,types,int g_hand_glyph_mask[2],module:m2c0c0:1836
-CODE2,g_hand_glyph_mask,types,int g_hand_glyph_mask[],module:m2c0c0:922
-CODE2,g_hour_darkness,types,short g_hour_darkness[24],module:m414b0:284
-CODE2,g_hour_darkness,types,short g_hour_darkness[],module:m414b0:243
-CODE2,g_hour_sun_angle,types,unsigned short g_hour_sun_angle[25],module:m414b0:290
-CODE2,g_hour_sun_angle,types,unsigned short g_hour_sun_angle[],module:m414b0:243
-CODE2,g_hour_sun_row,types,unsigned short g_hour_sun_row[24],module:m414b0:286
-CODE2,g_hour_sun_row,types,unsigned short g_hour_sun_row[],module:m414b0:243
-CODE2,g_item_charges,types,signed char g_item_charges[],module:m33df0:936
-CODE2,g_item_charges,types,unsigned char g_item_charges[14],module:m1c704:1145
-CODE2,g_item_charges,types,unsigned char g_item_charges[],module:m13a78:1386 module:m13a78:1445 module:m1c704:1029 module:m1eee0:398
-CODE2,g_item_types,file type,struct IT*g_item_types,module:m307e8:38
-CODE2,g_kbd_code_table,types,int g_kbd_code_table[89],module:m40700:261
-CODE2,g_kbd_code_table,types,int g_kbd_code_table[],module:m40700:192
-CODE2,g_kbd_held_keys,types,unsigned char g_kbd_held_keys[12],module:m40700:103 module:m40700:2 module:m40700:47 module:m40700:66
-CODE2,g_kbd_held_keys,types,unsigned char g_kbd_held_keys[],module:m40700:94
+CODE2,g_dos_regs_in,file type,union REGS g_dos_regs_in,module:m29c80:696 services.c:46
+CODE2,g_dos_regs_out,file type,union REGS g_dos_regs_out,module:m29c80:697 services.c:46
+CODE2,g_dos_sregs,file type,struct SREGS g_dos_sregs,module:m29c80:694 services.c:46
+CODE2,g_dpmi_rm_regs,file type,struct RMI g_dpmi_rm_regs,module:m43aa0:10 module:m43aa0:45
+CODE2,g_kbd_space_flag,types,unsigned char g_kbd_space_flag,queue.c:38
+CODE2,g_kbd_space_flag,types,volatile unsigned char g_kbd_space_flag,c2pf.h:82 module:m40700:116 module:m40700:181 module:m40700:249 queue.c:58
 CODE2,g_last_clip_row,types,struct clip_rect g_last_clip_row,module:m29c80:84
-CODE2,g_last_clip_row,types,unsigned char g_last_clip_row[2],module:m390d0:17 module:m390d0:457
-CODE2,g_level,types,int g_level,module:m106c0:1191 module:m106c0:1266 module:m106c0:1431 module:m13a78:1385 module:m13a78:1446 module:m13a78:1733 module:m13a78:283 module:m1c704:920 module:m270ac:161 module:m270ac:189 module:m270ac:284 module:m307e8:659 module:m33df0:842 module:m3c800:197 module:m3c800:320 module:m3c800:425
-CODE2,g_level,types,unsigned g_level,module:m2c0c0:1017 module:m2c0c0:1803
-CODE2,g_level_col_doors,types,unsigned char*g_level_col_doors[130],module:m2c0c0:1820
-CODE2,g_level_col_doors,types,unsigned char*g_level_col_doors[],module:m270ac:288 module:m270ac:86 module:m270ac:99 module:m2c0c0:837 module:m2c0c0:860 module:m307e8:218
-CODE2,g_level_col_wall_objects,types,unsigned char*g_level_col_wall_objects[128],module:m2c0c0:1819
-CODE2,g_level_col_wall_objects,types,unsigned char*g_level_col_wall_objects[],module:m270ac:288 module:m270ac:86 module:m270ac:99 module:m2c0c0:837 module:m2c0c0:882
-CODE2,g_level_env_light,types,unsigned char g_level_env_light[1],module:m270ac:517
-CODE2,g_level_env_light,types,unsigned char g_level_env_light[],module:m270ac:285
-CODE2,g_level_env_param3,types,unsigned char g_level_env_param3[98],module:m270ac:518
-CODE2,g_level_env_param3,types,unsigned char g_level_env_param3[],module:m270ac:285
-CODE2,g_level_env_table,types,unsigned char g_level_env_table[1],module:m270ac:516
-CODE2,g_level_env_table,types,unsigned char g_level_env_table[],module:m270ac:285
-CODE2,g_level_header,types,struct level_header g_level_header,c2world.h:33 module:m307e8:22
-CODE2,g_level_header,types,unsigned char g_level_header[],c2xref.h:86
-CODE2,g_level_trigger_scripts,types,char*g_level_trigger_scripts,module:m270ac:100 module:m270ac:87
-CODE2,g_level_trigger_scripts,types,unsigned char g_level_trigger_scripts[4],module:m2c0c0:1821
-CODE2,g_level_trigger_scripts,types,unsigned char*g_level_trigger_scripts,module:m10010:161
-CODE2,g_level_work_path,types,char g_level_work_path[16],module:m270ac:513
-CODE2,g_level_work_path,types,char g_level_work_path[],module:m106c0:1191 module:m270ac:284 module:m270ac:83 module:m270ac:98
-CODE2,g_light_level_scale,types,short g_light_level_scale[11],module:m414b0:285
-CODE2,g_light_level_scale,types,short g_light_level_scale[],module:m414b0:114
-CODE2,g_lock_wall_types,types,short g_lock_wall_types[24],module:m307e8:1343
-CODE2,g_lock_wall_types,types,short g_lock_wall_types[],module:m307e8:337
-CODE2,g_lzss_sprite_mode,types,unsigned char g_lzss_sprite_mode,module:m3f960:105 module:m3f960:2 module:m3f960:72
-CODE2,g_lzss_sprite_mode,types,unsigned char g_lzss_sprite_mode[],module:m40700:47 module:m40700:66
-CODE2,g_mage_max_level_by_int,types,unsigned char g_mage_max_level_by_int[20],module:m13a78:2159
-CODE2,g_mage_max_level_by_int,types,unsigned char g_mage_max_level_by_int[],module:m13a78:1042 module:m13a78:1066
-CODE2,g_mage_max_spells_by_int,types,unsigned char g_mage_max_spells_by_int[13],module:m13a78:2160
-CODE2,g_mage_max_spells_by_int,types,unsigned char g_mage_max_spells_by_int[],module:m1eee0:1063
-CODE2,g_mage_slots,types,unsigned char g_mage_slots[160],module:m13a78:2177
-CODE2,g_mage_slots,types,unsigned char g_mage_slots[],module:m13a78:1096 module:m13a78:74
-CODE2,g_mage_spells_per_level,types,int g_mage_spells_per_level[8],module:m13a78:2215
-CODE2,g_mage_spells_per_level,types,int g_mage_spells_per_level[],module:m13a78:104 module:m13a78:74
-CODE2,g_manual_quiz,types,struct manual_question g_manual_quiz[51],module:m28d90:467
-CODE2,g_manual_quiz,types,struct manual_question g_manual_quiz[],module:m28d90:48
-CODE2,g_member_sheet_mode,types,int g_member_sheet_mode,module:m13a78:1446
-CODE2,g_member_sheet_mode,types,int g_member_sheet_mode[1],module:m1eee0:1816
-CODE2,g_member_sheet_mode,types,int g_member_sheet_mode[],module:m1eee0:1180 module:m1eee0:1212 module:m1eee0:1286 module:m1eee0:1365 module:m1eee0:1439 module:m1eee0:1524 module:m1eee0:1573 module:m1eee0:1618 module:m1eee0:953
-CODE2,g_menu_entries,types,char*g_menu_entries[8],module:m13a78:2153
-CODE2,g_menu_entries,types,char*g_menu_entries[],module:m13a78:1978
-CODE2,g_missile_dice,file type,struct missile_dice g_missile_dice[MISSILE_TYPES],c2combat.h:31 module:m186c4:1826
-CODE2,g_missile_types,types,unsigned char*g_missile_types,module:m2af90:525 module:m3ac80:407
-CODE2,g_missile_types,types,void*g_missile_types,module:m26810:30 module:m307e8:45
-CODE2,g_missiles,types,char g_missiles[],module:m13a78:1384 module:m13a78:1444
-CODE2,g_missiles,types,struct MO g_missiles[],module:m3ac80:406
-CODE2,g_missiles,types,struct missile_view g_missiles[],module:m186c4:182
-CODE2,g_missiles,types,struct placed_object g_missiles[150],module:m307e8:41
-CODE2,g_missiles,types,struct world_monster g_missiles[],module:m2af90:526
-CODE2,g_missiles,types,unsigned char g_missiles[],module:m1eee0:1441
-CODE2,g_monster_target_by_dir,types,unsigned char g_monster_target_by_dir[10],module:m1c704:1168
-CODE2,g_monster_target_by_dir,types,unsigned char g_monster_target_by_dir[],module:m1c704:520
-CODE2,g_monster_turn_step,types,short g_monster_turn_step[8],module:m2af90:623
-CODE2,g_monster_turn_step,types,short g_monster_turn_step[],module:m2af90:330
-CODE2,g_monster_types,types,char*g_monster_types,module:m106c0:144 module:m1c704:1028 module:m1c704:518 module:m1c704:922 module:m307e8:46
-CODE2,g_monster_types,types,struct monster_type_view*g_monster_types,module:m2af90:169 module:m2af90:294 module:m2af90:317 module:m2af90:524
-CODE2,g_monster_types,types,unsigned char*g_monster_types,module:m186c4:1179 module:m186c4:253 module:m270ac:189 module:m3c800:42
-CODE2,g_monster_types,types,void*g_monster_types,module:m26810:14 module:m3ac80:35
-CODE2,g_mouse,types,short g_mouse,module:m106c0:829 module:m106c0:877 module:m13a78:1003 module:m13a78:1063 module:m13a78:1094 module:m13a78:1329 module:m13a78:1793 module:m13a78:1849 module:m13a78:1900 module:m13a78:1977 module:m186c4:436 module:m28d90:227 module:m33df0:375
-CODE2,g_mouse,types,struct mouse_state g_mouse,module:m23f70:458
-CODE2,g_mouse,types,unsigned char g_mouse[2],module:m29c80:111 module:m29c80:147 module:m29c80:166 module:m29c80:182 module:m29c80:279 module:m29c80:312 module:m29c80:363 module:m29c80:409 module:m29c80:444 module:m29c80:471 module:m29c80:487 module:m29c80:502 module:m29c80:602 module:m29c80:659 module:m29c80:84
-CODE2,g_mouse_buttons,types,short g_mouse_buttons,module:m106c0:1431 module:m13a78:1329 module:m13a78:1793 module:m13a78:1849 module:m33df0:375
-CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],module:m29c80:661
-CODE2,g_mouse_col,types,short g_mouse_col,module:m106c0:829 module:m106c0:877 module:m13a78:1003 module:m13a78:1063 module:m13a78:1094 module:m13a78:1240 module:m13a78:1296 module:m13a78:1329 module:m13a78:1793 module:m13a78:1849 module:m13a78:1900 module:m13a78:1977 module:m186c4:436 module:m1eee0:1440 module:m1eee0:1725 module:m23f70:1035 module:m28d90:227 module:m33df0:375
-CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],module:m29c80:660
-CODE2,g_move_accel,types,short g_move_accel[6],module:m2c0c0:1763
-CODE2,g_move_accel,types,short g_move_accel[],module:m2c0c0:1377
-CODE2,g_move_decel,types,short g_move_decel[6],module:m2c0c0:1765
-CODE2,g_move_decel,types,short g_move_decel[],module:m2c0c0:1377
-CODE2,g_move_panel_zones,file type,struct click_zone g_move_panel_zones[7],module:m29c80:553 module:m29c80:682
-CODE2,g_move_vel,types,short g_move_vel[6],module:m2c0c0:1764
-CODE2,g_move_vel,types,short g_move_vel[],module:m2c0c0:1191 module:m2c0c0:1377
-CODE2,g_msg_inventory_full,file type,struct inventory_messages g_msg_inventory_full,module:m307e8:1297 module:m307e8:469
-CODE2,g_named_npc_table,file type,struct named_npc g_named_npc_table[10],module:m23f70:1270 module:m23f70:385
-CODE2,g_newparty_mage_clear_spells,types,signed char g_newparty_mage_clear_spells[5][4],module:m26810:261
-CODE2,g_newparty_mage_clear_spells,types,signed char g_newparty_mage_clear_spells[][4],module:m26810:106
-CODE2,g_npc_member_templates,types,char g_npc_member_templates[],module:m13a78:1384 module:m13a78:1444
-CODE2,g_npc_member_templates,types,struct party_member g_npc_member_templates[],module:m23f70:331
-CODE2,g_npc_member_templates,types,unsigned char g_npc_member_templates[5840],module:m2af90:624
-CODE2,g_open_container,types,signed char g_open_container[],module:m307e8:562
-CODE2,g_open_container,types,struct open_container g_open_container[4],module:m1eee0:1821
-CODE2,g_open_container,types,struct open_container g_open_container[],module:m186c4:548 module:m1eee0:1210 module:m1eee0:731
-CODE2,g_open_container,types,unsigned char g_open_container[],module:m13a78:1386 module:m13a78:1445
-CODE2,g_option_labels,types,char*g_option_labels[10],module:m13a78:2154
-CODE2,g_option_labels,types,char*g_option_labels[],module:m13a78:1162
-CODE2,g_pad_0005bf34,types,unsigned char g_pad_0005bf34[4],c2game.h:19 module:m2c0c0:1738
-CODE2,g_pad_0005bf34,types,unsigned char g_pad_0005bf34[],c2xref.h:114
-CODE2,g_pal_work,types,unsigned char g_pal_work[768],module:m42150:166
-CODE2,g_pal_work,types,unsigned char g_pal_work[],module:m42150:32
-CODE2,g_paladin_slots,types,unsigned char g_paladin_slots[160],module:m13a78:2201
-CODE2,g_paladin_slots,types,unsigned char g_paladin_slots[],module:m13a78:104 module:m13a78:1073 module:m13a78:181
-CODE2,g_palette,types,unsigned char g_palette[769],module:m2c0c0:1789
-CODE2,g_palette,types,unsigned char g_palette[],module:m13a78:1140 module:m13a78:1265 module:m13a78:773 module:m13a78:860 module:m13a78:950 module:m13a78:973 module:m1ea90:76 module:m231dc:352 module:m231dc:452 module:m28d90:226 module:m28d90:317 module:m28d90:359 module:m28d90:48 module:m2c0c0:1215 module:m2c0c0:1232 module:m2c0c0:1263 module:m2c0c0:1279 module:m2c0c0:1586 module:m33df0:376 module:m33df0:433
-CODE2,g_palette_backup,types,unsigned char g_palette_backup[771],module:m2c0c0:1790
-CODE2,g_palette_backup,types,unsigned char g_palette_backup[],module:m231dc:111 module:m231dc:118 module:m231dc:239 module:m231dc:307
-CODE2,g_party_x,types,int g_party_x,c2xref.h:115 module:m13a78:1385 module:m13a78:1446 module:m13a78:234 module:m13a78:283 module:m13a78:317 module:m186c4:1149 module:m186c4:1384 module:m186c4:1461 module:m186c4:183 module:m186c4:524 module:m1c704:168 module:m1c704:175 module:m1c704:867 module:m1eee0:1748 module:m23f70:433 module:m23f70:513 module:m23f70:564 module:m23f70:595 module:m23f70:747 module:m2af90:122 module:m2af90:190 module:m32e40:297 module:m32e40:465 module:m33df0:842 module:m33df0:934 module:m3ac80:42 module:m44bb0:75
-CODE2,g_party_x,types,short g_party_x,module:m231dc:447 module:m231dc:451
-CODE2,g_party_x,types,unsigned char g_party_x[4],module:m307e8:40 module:m307e8:74
-CODE2,g_party_x,types,unsigned g_party_x,module:m3c800:425 module:m3c800:97
-CODE2,g_party_x,types,unsigned short g_party_x,module:m106c0:49 module:m2c0c0:1076
-CODE2,g_party_y,types,int g_party_y,c2xref.h:115 module:m13a78:1385 module:m13a78:1446 module:m13a78:234 module:m13a78:283 module:m13a78:317 module:m186c4:1149 module:m186c4:1384 module:m186c4:1461 module:m186c4:183 module:m186c4:524 module:m1c704:170 module:m1c704:175 module:m1c704:867 module:m1eee0:1748 module:m23f70:433 module:m23f70:513 module:m23f70:564 module:m23f70:595 module:m23f70:747 module:m2af90:122 module:m2af90:190 module:m32e40:297 module:m32e40:465 module:m33df0:842 module:m33df0:934 module:m3ac80:42 module:m44bb0:75
-CODE2,g_party_y,types,short g_party_y,module:m231dc:449 module:m231dc:451
-CODE2,g_party_y,types,unsigned char g_party_y[4],module:m307e8:39 module:m307e8:73
-CODE2,g_party_y,types,unsigned g_party_y,module:m3c800:425 module:m3c800:97
-CODE2,g_party_y,types,unsigned short g_party_y,module:m106c0:144 module:m106c0:49 module:m2c0c0:1076
-CODE2,g_pause_requested,types,short g_pause_requested,module:m13a78:1977 module:m2af90:3 module:m2c0c0:1338 module:m2c0c0:1376
-CODE2,g_pause_requested,types,volatile short g_pause_requested,module:m40700:118
-CODE2,g_pending_story_event,types,int g_pending_story_event,module:m10010:133 module:m10010:162 module:m13a78:1446 module:m1c704:296 module:m1c704:920 module:m1eee0:1109 module:m1eee0:1176 module:m1eee0:1517 module:m1eee0:1566 module:m1eee0:1611 module:m1eee0:586 module:m1eee0:596 module:m1eee0:867 module:m1eee0:873 module:m1eee0:892 module:m1eee0:894 module:m1eee0:965 module:m1eee0:972 module:m23f70:1168 module:m270ac:284 module:m307e8:1060 module:m307e8:337 module:m307e8:627 module:m33df0:686 module:m33df0:727 module:m33df0:934 module:m3c800:135 module:m3c800:320 module:m3c800:395
-CODE2,g_pending_story_event,types,unsigned g_pending_story_event,module:m2c0c0:1378 module:m2c0c0:1642 module:m2c0c0:1661 module:m2c0c0:1741 module:m2c0c0:343 module:m2c0c0:46 module:m2c0c0:64
-CODE2,g_portrait_dirty,types,unsigned char g_portrait_dirty,module:m10010:80 module:m13a78:1443 module:m13a78:408 module:m186c4:1118 module:m186c4:1462 module:m186c4:183 module:m186c4:61 module:m186c4:641 module:m186c4:694 module:m186c4:805 module:m270ac:286
-CODE2,g_portrait_dirty,types,unsigned char g_portrait_dirty[1],module:m2c0c0:1831
-CODE2,g_portrait_dirty,types,unsigned char g_portrait_dirty[],module:m1c704:33 module:m1c704:427 module:m1c704:996 module:m23f70:538 module:m2c0c0:1124 module:m2c0c0:1215 module:m2c0c0:1232 module:m2c0c0:1263 module:m2c0c0:1279 module:m2c0c0:710 module:m2c0c0:786 module:m32e40:192 module:m32e40:331 module:m33df0:803 module:m33df0:858 module:m33df0:886 module:m33df0:935 module:m3c800:135 module:m3c800:373 module:m3c800:395
-CODE2,g_portrait_dirty_1,types,unsigned char g_portrait_dirty_1,module:m13a78:1443 module:m186c4:1018 module:m186c4:1462 module:m186c4:877 module:m186c4:892 module:m186c4:909 module:m186c4:942 module:m186c4:975 module:m270ac:286 module:m2c0c0:1215 module:m2c0c0:1232 module:m2c0c0:1263 module:m2c0c0:1279 module:m2c0c0:1832
-CODE2,g_portrait_dirty_1,types,unsigned char g_portrait_dirty_1[],module:m23f70:538 module:m32e40:192
-CODE2,g_priest_bonus_by_wis,types,unsigned char g_priest_bonus_by_wis[168],module:m13a78:2161
-CODE2,g_priest_bonus_by_wis,types,unsigned char g_priest_bonus_by_wis[],module:m13a78:1042 module:m13a78:1066
-CODE2,g_priest_spells_per_level,types,int g_priest_spells_per_level[1][8],module:m13a78:2214 module:m13a78:772
-CODE2,g_priest_spells_per_level,types,int g_priest_spells_per_level[8],module:m13a78:148
-CODE2,g_priest_spells_per_level,types,int g_priest_spells_per_level[],module:m13a78:181
-CODE2,g_quad_texture,types,char*g_quad_texture,c2view.h:45 module:m44bb0:26
-CODE2,g_quad_texture,types,unsigned char*g_quad_texture,c2xref.h:93
-CODE2,g_res_base_hud,types,char*g_res_base_hud,module:m13a78:1073 module:m13a78:1162 module:m13a78:1198 module:m13a78:1237 module:m13a78:1262 module:m13a78:1296 module:m13a78:1581 module:m13a78:1793 module:m13a78:1849 module:m13a78:1899 module:m13a78:1978 module:m13a78:772 module:m307e8:13 module:m307e8:895 module:m3ac80:455
-CODE2,g_res_base_hud,types,int g_res_base_hud,c2xref.h:38 module:m106c0:1266 module:m106c0:276 module:m106c0:299 module:m106c0:379 module:m106c0:395 module:m106c0:574 module:m106c0:804 module:m186c4:641 module:m1c704:238 module:m1ea90:76 module:m1eee0:1526 module:m1eee0:1620 module:m26810:199 module:m28d90:133 module:m28d90:157 module:m28d90:206 module:m28d90:227 module:m28d90:317 module:m28d90:360 module:m28d90:49 module:m29c80:114 module:m29c80:149 module:m2c0c0:1125 module:m2c0c0:1214 module:m2c0c0:1231 module:m2c0c0:1262 module:m2c0c0:1278 module:m2c0c0:155 module:m2c0c0:1585 module:m2c0c0:900 module:m2c0c0:922 module:m32e40:73 module:m32e40:97 module:m33df0:374
-CODE2,g_res_base_item_icons,types,int g_res_base_item_icons,module:m26810:199
-CODE2,g_res_base_item_icons,types,int g_res_base_item_icons[1],module:m307e8:14
-CODE2,g_res_base_item_icons,types,int g_res_base_item_icons[],module:m1eee0:770
-CODE2,g_res_groups,file type,struct RF*g_res_groups,module:m3e340:249 module:m3e340:321 module:m3e340:493 module:m3e340:653 module:m3e340:670 module:m3e340:841
-CODE2,g_res_header,file type,struct RES g_res_header,module:m3e340:3 module:m3e340:408
-CODE2,g_res_install_path,types,char g_res_install_path[],module:m231dc:352
-CODE2,g_res_install_path,types,unsigned char g_res_install_path[80],module:m3e340:836
-CODE2,g_res_install_path,types,unsigned char g_res_install_path[],module:m3e340:224
-CODE2,g_res_path_flags,types,unsigned char g_res_path_flags[13],module:m3e340:224 module:m3e340:835
-CODE2,g_res_path_flags,types,unsigned char g_res_path_flags[],module:m3e340:249
-CODE2,g_rle_run,types,unsigned char g_rle_run[132],module:m3f960:565
-CODE2,g_rle_run,types,unsigned char g_rle_run[],module:m3f960:149
-CODE2,g_save_dir_template,types,char g_save_dir_template[16],module:m13a78:2219
-CODE2,g_save_dir_template,types,char g_save_dir_template[],module:m13a78:1539 module:m13a78:1733 module:m13a78:1759 module:m13a78:1793 module:m13a78:1849
-CODE2,g_save_slot_names,types,char g_save_slot_names[551],module:m13a78:2217
-CODE2,g_save_slot_names,types,char g_save_slot_names[],module:m13a78:1384 module:m13a78:1539 module:m13a78:1793
-CODE2,g_shade_table,types,char*g_shade_table,module:m13810:33 module:m307e8:19
-CODE2,g_shade_table,types,short*g_shade_table,module:m414b0:115 module:m414b0:160 module:m414b0:76
-CODE2,g_shade_table,types,unsigned short*g_shade_table,c2xref.h:118
-CODE2,g_sintab_block_a,types,char*g_sintab_block_a,module:m13810:33
-CODE2,g_sintab_block_a,types,int*g_sintab_block_a,module:m3c800:733
-CODE2,g_sintab_block_a,types,long*g_sintab_block_a,c2xref.h:94
-CODE2,g_sintab_block_a,types,void*g_sintab_block_a,module:m2c0c0:1634 module:m2c0c0:1658 module:m2c0c0:1792
+CODE2,g_last_clip_row,types,unsigned char g_last_clip_row[2],module:m390d0:17 module:m390d0:442
+CODE2,g_monster_types,types,char*g_monster_types,module:m106c0:145 module:m1c704:1028 module:m1c704:517 module:m1c704:921 module:m307e8:46
+CODE2,g_monster_types,types,struct monster_type_view*g_monster_types,module:m2af90:179 module:m2af90:306 module:m2af90:329 module:m2af90:540
+CODE2,g_monster_types,types,unsigned char*g_monster_types,module:m186c4:1188 module:m186c4:256 module:m270ac:183 module:m3c800:43
+CODE2,g_monster_types,types,void*g_monster_types,module:m26810:15 module:m3ac80:38
+CODE2,g_mouse,types,short g_mouse,module:m106c0:807 module:m106c0:855 module:m13a78:1043 module:m13a78:1073 module:m13a78:1303 module:m13a78:1756 module:m13a78:1811 module:m13a78:1862 module:m13a78:1936 module:m13a78:984 module:m186c4:441 module:m28d90:221 module:m33df0:376
+CODE2,g_mouse,types,struct mouse_state g_mouse,module:m23f70:448
+CODE2,g_mouse,types,unsigned char g_mouse[2],module:m29c80:111 module:m29c80:147 module:m29c80:165 module:m29c80:181 module:m29c80:276 module:m29c80:307 module:m29c80:356 module:m29c80:402 module:m29c80:437 module:m29c80:464 module:m29c80:479 module:m29c80:494 module:m29c80:590 module:m29c80:647 module:m29c80:84
+CODE2,g_mouse_buttons,types,short g_mouse_buttons,module:m106c0:1400 module:m13a78:1303 module:m13a78:1756 module:m13a78:1811 module:m33df0:376
+CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],module:m29c80:649
+CODE2,g_mouse_col,types,short g_mouse_col,module:m106c0:807 module:m106c0:855 module:m13a78:1043 module:m13a78:1073 module:m13a78:1216 module:m13a78:1271 module:m13a78:1303 module:m13a78:1756 module:m13a78:1811 module:m13a78:1862 module:m13a78:1936 module:m13a78:984 module:m186c4:441 module:m1eee0:1420 module:m1eee0:1695 module:m23f70:1022 module:m28d90:221 module:m33df0:376
+CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],module:m29c80:648
+CODE2,g_party_x,types,int g_party_x,c2xref.h:110 module:m13a78:1358 module:m13a78:1415 module:m13a78:230 module:m13a78:278 module:m13a78:314 module:m186c4:1155 module:m186c4:1397 module:m186c4:1476 module:m186c4:184 module:m186c4:529 module:m1c704:169 module:m1c704:176 module:m1c704:868 module:m1eee0:1718 module:m23f70:425 module:m23f70:503 module:m23f70:557 module:m23f70:588 module:m23f70:738 module:m2af90:128 module:m2af90:200 module:m32e40:298 module:m32e40:469 module:m33df0:839 module:m33df0:929 module:m3ac80:45 module:m44bb0:72
+CODE2,g_party_x,types,short g_party_x,cine_story.c:25 module:m231dc:424 module:m231dc:428
+CODE2,g_party_x,types,unsigned char g_party_x[4],module:m307e8:40 module:m307e8:76
+CODE2,g_party_x,types,unsigned g_party_x,module:m3c800:425 module:m3c800:98
+CODE2,g_party_x,types,unsigned short g_party_x,module:m106c0:50 module:m2c0c0:1060
+CODE2,g_party_y,types,int g_party_y,c2xref.h:110 module:m13a78:1358 module:m13a78:1415 module:m13a78:230 module:m13a78:278 module:m13a78:314 module:m186c4:1155 module:m186c4:1397 module:m186c4:1476 module:m186c4:184 module:m186c4:529 module:m1c704:171 module:m1c704:176 module:m1c704:868 module:m1eee0:1718 module:m23f70:425 module:m23f70:503 module:m23f70:557 module:m23f70:588 module:m23f70:738 module:m2af90:128 module:m2af90:200 module:m32e40:298 module:m32e40:469 module:m33df0:839 module:m33df0:929 module:m3ac80:45 module:m44bb0:72
+CODE2,g_party_y,types,short g_party_y,cine_story.c:27 module:m231dc:426 module:m231dc:428
+CODE2,g_party_y,types,unsigned char g_party_y[4],module:m307e8:39 module:m307e8:75
+CODE2,g_party_y,types,unsigned g_party_y,module:m3c800:425 module:m3c800:98
+CODE2,g_party_y,types,unsigned short g_party_y,module:m106c0:145 module:m106c0:50 module:m2c0c0:1060
+CODE2,g_res_base_hud,types,char*g_res_base_hud,module:m13a78:1052 module:m13a78:1140 module:m13a78:1175 module:m13a78:1213 module:m13a78:1237 module:m13a78:1271 module:m13a78:1548 module:m13a78:1756 module:m13a78:1811 module:m13a78:1861 module:m13a78:1937 module:m13a78:754 module:m307e8:13 module:m307e8:887 module:m3ac80:467
+CODE2,g_res_base_hud,types,int g_res_base_hud,c2xref.h:37 module:m106c0:1236 module:m106c0:275 module:m106c0:298 module:m106c0:376 module:m106c0:392 module:m106c0:564 module:m106c0:783 module:m186c4:645 module:m1c704:239 module:m1ea90:75 module:m1eee0:1503 module:m1eee0:1590 module:m26810:200 module:m28d90:132 module:m28d90:156 module:m28d90:204 module:m28d90:221 module:m28d90:311 module:m28d90:351 module:m28d90:50 module:m29c80:114 module:m29c80:149 module:m2c0c0:1107 module:m2c0c0:1193 module:m2c0c0:1207 module:m2c0c0:1235 module:m2c0c0:1248 module:m2c0c0:151 module:m2c0c0:1551 module:m2c0c0:888 module:m2c0c0:910 module:m32e40:101 module:m32e40:78 module:m33df0:375
+CODE2,g_res_groups,file type,struct RF*g_res_groups,module:m3e340:231 module:m3e340:302 module:m3e340:469 module:m3e340:627 module:m3e340:644 module:m3e340:811
+CODE2,g_res_header,file type,struct RES g_res_header,module:m3e340:3 module:m3e340:384
 CODE2,g_sintab_block_a_part,types,char*g_sintab_block_a_part,module:m13810:33
-CODE2,g_sintab_block_a_part,types,int*g_sintab_block_a_part,module:m3c800:733
-CODE2,g_sintab_block_a_part,types,unsigned char g_sintab_block_a_part[100],module:m2c0c0:1794
-CODE2,g_sintab_block_a_part,types,unsigned char g_sintab_block_a_part[],c2xref.h:119
-CODE2,g_sintab_block_b,types,char*g_sintab_block_b,module:m13810:33
-CODE2,g_sintab_block_b,types,long*g_sintab_block_b,c2xref.h:120
-CODE2,g_sintab_block_b,types,void*g_sintab_block_b,module:m2c0c0:1634 module:m2c0c0:1658 module:m2c0c0:1793
-CODE2,g_sintab_table_400,types,char g_sintab_table_400[],module:m13810:33
-CODE2,g_sintab_table_400,types,int g_sintab_table_400[],c2xref.h:122
-CODE2,g_sintab_table_400,types,unsigned char g_sintab_table_400[1024],module:m2c0c0:1818
-CODE2,g_sky_fill_by_light,types,unsigned char g_sky_fill_by_light[12],module:m2c0c0:1761
-CODE2,g_sky_fill_by_light,types,unsigned char g_sky_fill_by_light[],module:m2c0c0:1076
-CODE2,g_sky_sets,types,struct SKY**g_sky_sets,module:m414b0:18 module:m414b0:3
-CODE2,g_sky_sets,types,void**g_sky_sets,module:m26810:69
-CODE2,g_sky_tile_base,types,short g_sky_tile_base[10],module:m414b0:18 module:m414b0:4
-CODE2,g_sky_tile_base,types,unsigned short g_sky_tile_base[],module:m26810:69
-CODE2,g_snd_base_monster,types,int g_snd_base_monster,module:m1c704:519 module:m1c704:920 module:m26810:199 module:m307e8:20
-CODE2,g_snd_base_monster,types,struct snd_base_view g_snd_base_monster,module:m2af90:322
-CODE2,g_snd_base_ui,types,char*g_snd_base_ui,module:m307e8:16 module:m307e8:895
-CODE2,g_snd_base_ui,types,int g_snd_base_ui,module:m1c704:238 module:m1ea90:76 module:m231dc:238 module:m26810:199
-CODE2,g_snd_base_world,types,char*g_snd_base_world,module:m33df0:539 module:m33df0:886 module:m3c800:646
-CODE2,g_snd_base_world,types,int g_snd_base_world,module:m186c4:1221 module:m1c704:1032 module:m1c704:519 module:m1c704:920 module:m26810:199 module:m307e8:189 module:m307e8:21 module:m307e8:337 module:m307e8:413 module:m32e40:412
-CODE2,g_snd_song_handle,types,int g_snd_song_handle[8],module:m38210:544
-CODE2,g_snd_song_handle,types,int g_snd_song_handle[],module:m38210:264 module:m38210:291 module:m38210:372
-CODE2,g_snd_state_buf,types,void*g_snd_state_buf[8],module:m38210:536
-CODE2,g_snd_state_buf,types,void*g_snd_state_buf[],module:m38210:50
-CODE2,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[8],module:m38210:537
-CODE2,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[],module:m38210:48
-CODE2,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[8],module:m38210:538
-CODE2,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[],module:m38210:49
-CODE2,g_spell_fx_anims,types,struct spell_fx_anim g_spell_fx_anims[6],module:m186c4:1827
-CODE2,g_spell_fx_anims,types,struct spell_fx_anim g_spell_fx_anims[],module:m186c4:641
-CODE2,g_spell_item_ids,types,short g_spell_item_ids[9],module:m186c4:1839
-CODE2,g_spell_item_ids,types,short g_spell_item_ids[],module:m186c4:45
-CODE2,g_spell_slots,types,unsigned char g_spell_slots[2],module:m13a78:2174
-CODE2,g_spell_slots,types,unsigned char g_spell_slots[8],module:m13a78:1042 module:m13a78:1066
-CODE2,g_spell_slots,types,unsigned char g_spell_slots[],module:m13a78:104 module:m13a78:1073 module:m13a78:74
-CODE2,g_spellbook_list_pos,types,struct LBOX g_spellbook_list_pos[6],module:m13a78:2213
-CODE2,g_spellbook_list_pos,types,struct LBOX g_spellbook_list_pos[],module:m13a78:771
-CODE2,g_spellbook_rows,file type,struct LSP*g_spellbook_rows[6],module:m13a78:4 module:m13a78:770
-CODE2,g_spellpanel_busy_until,types,int g_spellpanel_busy_until[1],module:m32e40:483
-CODE2,g_spellpanel_busy_until,types,int g_spellpanel_busy_until[],module:m32e40:192 module:m32e40:219 module:m32e40:97
-CODE2,g_spellpanel_busy_until,types,unsigned g_spellpanel_busy_until,module:m2c0c0:730
-CODE2,g_spellpanel_count,types,int g_spellpanel_count[2],module:m32e40:482
-CODE2,g_spellpanel_count,types,int g_spellpanel_count[],module:m32e40:140 module:m32e40:219 module:m32e40:97
-CODE2,g_spellpanel_member,types,int g_spellpanel_member,module:m13a78:1445 module:m13a78:471
-CODE2,g_spellpanel_member,types,int g_spellpanel_member[1],module:m32e40:480
-CODE2,g_spellpanel_member,types,int g_spellpanel_member[],module:m1c704:296 module:m1c704:425 module:m23f70:538 module:m2c0c0:1125 module:m32e40:192 module:m32e40:219 module:m32e40:97
-CODE2,g_spellpanel_open,types,unsigned char g_spellpanel_open,module:m13a78:1443 module:m13a78:1759 module:m13a78:472 module:m186c4:1018 module:m186c4:1462 module:m186c4:805 module:m186c4:877 module:m186c4:892 module:m186c4:909 module:m186c4:942 module:m186c4:975 module:m1c704:296 module:m1eee0:1438 module:m2c0c0:1215 module:m2c0c0:1232 module:m2c0c0:1263 module:m2c0c0:1279 module:m2c0c0:730
-CODE2,g_spellpanel_open,types,unsigned char g_spellpanel_open[1],module:m307e8:1299
-CODE2,g_spellpanel_open,types,unsigned char g_spellpanel_open[],module:m23f70:538 module:m307e8:1162 module:m307e8:461 module:m32e40:100 module:m32e40:192 module:m32e40:220
-CODE2,g_status_tint_0_2,types,unsigned char g_status_tint_0_2[768],module:m2c0c0:1840
-CODE2,g_status_tint_0_2,types,unsigned char g_status_tint_0_2[],module:m1eee0:543 module:m23f70:1135 module:m23f70:971 module:m2c0c0:1124 module:m2c0c0:922 module:m32e40:100 module:m32e40:73
-CODE2,g_status_tint_3,types,unsigned char g_status_tint_3[256],module:m2c0c0:1890
-CODE2,g_status_tint_3,types,unsigned char g_status_tint_3[],module:m32e40:100
-CODE2,g_status_tint_4,types,unsigned char g_status_tint_4[256],module:m2c0c0:1908
-CODE2,g_status_tint_4,types,unsigned char g_status_tint_4[],module:m106c0:1265
-CODE2,g_status_tint_5,types,unsigned char g_status_tint_5[512],module:m2c0c0:1926
-CODE2,g_status_tint_5,types,unsigned char g_status_tint_5[],module:m1eee0:221 module:m33df0:433
-CODE2,g_str_dmg_adj,types,signed char g_str_dmg_adj[51],module:m1c704:1161
-CODE2,g_str_dmg_adj,types,signed char g_str_dmg_adj[],module:m1c704:1029
-CODE2,g_str_hit_adj,types,signed char g_str_hit_adj[25],module:m1c704:1159
-CODE2,g_str_hit_adj,types,signed char g_str_hit_adj[],module:m1c704:61
-CODE2,g_stream_buf,types,unsigned char g_stream_buf[1024],module:m3f960:559
-CODE2,g_stream_buf,types,unsigned char g_stream_buf[],module:m3f960:121 module:m3f960:182 module:m3f960:196 module:m3f960:38 module:m3f960:49 module:m3f960:61
-CODE2,g_text_buf,types,char g_text_buf[177],module:m1eee0:1946
-CODE2,g_text_buf,types,char g_text_buf[],module:m13a78:470 module:m13a78:774 module:m186c4:61 module:m186c4:692 module:m1c704:1028 module:m1c704:423 module:m1c704:753 module:m1eee0:1062 module:m1eee0:1526 module:m1eee0:1576 module:m1eee0:1620 module:m1eee0:398 module:m1eee0:609 module:m28d90:49 module:m32e40:221
-CODE2,g_text_buf,types,unsigned char g_text_buf[],c2xref.h:37 module:m10010:161 module:m106c0:1431 module:m231dc:134 module:m231dc:239 module:m23f70:153 module:m23f70:275 module:m2c0c0:199 module:m307e8:835 module:m33df0:433 module:m33df0:482
-CODE2,g_time_of_day,types,int g_time_of_day,module:m13a78:1385 module:m13a78:1446 module:m13a78:471
-CODE2,g_time_of_day,types,unsigned g_time_of_day,module:m270ac:189 module:m2c0c0:1017 module:m2c0c0:1379 module:m2c0c0:1586 module:m2c0c0:1825 module:m2c0c0:786 module:m307e8:892 module:m414b0:241
-CODE2,g_title_logo_cur,file type,struct title_point g_title_logo_cur[4],module:m28d90:133 module:m28d90:464
-CODE2,g_title_logo_dir,file type,struct title_point g_title_logo_dir[4],module:m28d90:133 module:m28d90:463
-CODE2,g_title_logo_end,file type,struct title_point g_title_logo_end[4],module:m28d90:133 module:m28d90:462
-CODE2,g_title_logo_start,file type,struct title_point g_title_logo_start[4],module:m28d90:133 module:m28d90:461
-CODE2,g_title_menu_items,file type,struct title_menu_item g_title_menu_items[4],module:m28d90:221 module:m28d90:465
-CODE2,g_turn_undead_table,types,signed char g_turn_undead_table[24],module:m186c4:1835
-CODE2,g_turn_undead_table,types,signed char g_turn_undead_table[],module:m186c4:1384
-CODE2,g_ui_screen,types,unsigned char g_ui_screen,module:m106c0:1431 module:m13a78:1977 module:m23f70:1167 module:m29c80:236 module:m29c80:87 module:m2c0c0:1215 module:m2c0c0:1232 module:m2c0c0:1263 module:m2c0c0:1279 module:m307e8:1239 module:m307e8:1255 module:m307e8:1260 module:m307e8:1298 module:m307e8:835 module:m3ac80:87
-CODE2,g_ui_screen,types,unsigned char g_ui_screen[],module:m1eee0:1748 module:m1eee0:972
-CODE2,g_view_click_zones,file type,struct click_zone g_view_click_zones[8],module:m29c80:553 module:m29c80:691
-CODE2,g_view_draw_count,types,unsigned short g_view_draw_count[2],module:m3ac80:520
-CODE2,g_view_draw_count,types,unsigned short g_view_draw_count[],module:m186c4:463 module:m186c4:486 module:m1c704:645 module:m307e8:1060 module:m33df0:572 module:m3ac80:87
-CODE2,g_view_draw_list,types,char g_view_draw_list[],module:m1c704:642 module:m1c704:645
-CODE2,g_view_draw_list,types,struct DE g_view_draw_list[800],module:m3ac80:35 module:m3ac80:6
-CODE2,g_view_draw_list,types,struct draw_entry g_view_draw_list[][400],module:m33df0:572
-CODE2,g_view_draw_list,types,unsigned short g_view_draw_list,module:m186c4:461 module:m186c4:463 module:m307e8:1056 module:m307e8:1060
-CODE2,g_view_group_fixture,types,short g_view_group_fixture[10],module:m3ac80:181 module:m3ac80:4
-CODE2,g_view_group_fixture,types,short g_view_group_fixture[],module:m270ac:287
-CODE2,g_view_row_shade,types,signed char g_view_row_shade[],c2view.h:55
-CODE2,g_view_row_shade,types,unsigned char g_view_row_shade[],c2xref.h:97
-CODE2,g_view_scratch_c6f4,types,unsigned char g_view_scratch_c6f4[60],c2eng.h:125 module:m2c0c0:1814
-CODE2,g_view_scratch_c6f4,types,unsigned char g_view_scratch_c6f4[],c2xref.h:126
-CODE2,g_view_side_image,types,unsigned char*g_view_side_image,c2xref.h:93
-CODE2,g_view_side_image,types,void*g_view_side_image,c2eng.h:126 module:m2c0c0:1076 module:m2c0c0:1784
-CODE2,g_view_sprite_base,types,short g_view_sprite_base[4],module:m3ac80:181 module:m3ac80:249 module:m3ac80:39 module:m3ac80:9
-CODE2,g_view_sprite_base,types,short g_view_sprite_base[],module:m26810:201
-CODE2,g_wall_tex_swap,file type,struct REPL g_wall_tex_swap[10],module:m2c0c0:1749 module:m2c0c0:970
-CODE2,g_xp_table,types,unsigned short g_xp_table[6][20],module:m1eee0:1954
-CODE2,g_xp_table,types,unsigned short g_xp_table[][20],module:m1c704:426 module:m1c704:753 module:m1eee0:609
-CODE2,g_xp_table_head,types,unsigned char g_xp_table_head[2],module:m1eee0:1952
-CODE2,g_xp_table_head,types,unsigned short g_xp_table_head[][20],module:m1c704:426
-CODE2,gfx_draw_image,types,"void gfx_draw_image(int,int,int,int)",module:m2c0c0:106 module:m2c0c0:84 module:m2c0c0:899 module:m2c0c0:99 module:m33df0:369 module:m390d0:133 module:m3f960:371 module:m3f960:385 module:m3f960:399 module:m3f960:410 module:m3f960:421 module:m3f960:435 module:m3f960:451 module:m3f960:468 module:m3f960:475 module:m3f960:492 module:m3f960:499 module:m3f960:506 module:m3f960:513 module:m3f960:524 module:m3f960:534
-CODE2,gfx_draw_image,types,"void gfx_draw_image(int,int,int,unsigned short*)",module:m3e340:77
-CODE2,gfx_draw_image,types,"void gfx_draw_image(int,int,int,void*)",module:m13a78:1972
-CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,int)",module:m106c0:414 module:m33df0:370 module:m390d0:360
-CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,int*)",c2xref.h:44
-CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,unsigned char*)",module:m29c80:506
-CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,unsigned short*)",module:m3e340:53
-CODE2,gfx_draw_image_mono_clip,file type,"int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*)",module:m390d0:228 module:m390d0:380 module:m390d0:394
-CODE2,gfx_draw_picture,types,"void gfx_draw_picture(int,int,int)",module:m3e340:98
-CODE2,gfx_draw_picture,types,"void gfx_draw_picture(int,int,unsigned char*)",module:m307e8:832 module:m33df0:432 module:m33df0:480
-CODE2,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,int*)",module:m2c0c0:1120
-CODE2,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,unsigned short*)",module:m3e340:101 module:m3e340:70 module:m3e340:79 module:m3e340:93
-CODE2,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,int)",module:m13a78:903
-CODE2,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*)",module:m3e340:56 module:m3e340:69 module:m3e340:92
-CODE2,gfx_draw_res_clip,types,"int gfx_draw_res_clip(int,int,int,int,int)",module:m390d0:332
-CODE2,gfx_draw_res_clip,types,"void gfx_draw_res_clip(int,int,int,int,int)",module:m106c0:394 module:m2c0c0:154 module:m33df0:371 module:m3ac80:457
-CODE2,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,int)",module:m390d0:411
-CODE2,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,unsigned char*)",module:m106c0:1267 module:m23f70:1132 module:m23f70:967 module:m2c0c0:1120 module:m2c0c0:920
-CODE2,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,void*)",module:m1eee0:220 module:m32e40:71
-CODE2,gfx_draw_text_wrapped,types,"int gfx_draw_text_wrapped(int,int,int,int,int,char*,int)",module:m231dc:306 module:m23f70:168 module:m23f70:266 module:m23f70:445 module:m23f70:69 module:m23f70:926 module:m2c0c0:197
-CODE2,gfx_draw_text_wrapped,types,"int gfx_draw_text_wrapped(int,int,int,int,int,unsigned char*,int)",module:m10010:166 module:m307e8:833
-CODE2,gfx_draw_text_wrapped,types,"void gfx_draw_text_wrapped(int,int,int,int,int,int,int)",module:m13a78:1952
-CODE2,gfx_draw_text_wrapped,types,"void gfx_draw_text_wrapped(int,int,int,int,int,unsigned char*,int)",module:m33df0:432
-CODE2,gfx_flip_sprite,types,"void gfx_flip_sprite(int,unsigned short*)",c2gfx.h:18
-CODE2,gfx_flip_sprite,types,"void gfx_flip_sprite(unsigned,unsigned char*)",c2xref.h:65
-CODE2,gfx_get_block,types,"void gfx_get_block(int,int,int,int,int)",module:m390d0:107
-CODE2,gfx_get_block,types,"void gfx_get_block(void*,int,int,int,int)",module:m1eee0:970 module:m29c80:507 module:m3e340:733 module:m3f960:282
-CODE2,gfx_get_clip,types,void gfx_get_clip(int*),module:m33df0:370 module:m3ac80:457
-CODE2,gfx_get_clip,types,void gfx_get_clip(void*),module:m29c80:85 module:m390d0:306
-CODE2,gfx_grab_sprite,types,"int gfx_grab_sprite(int,int,int,int,int)",module:m2c0c0:1213 module:m2c0c0:1230 module:m2c0c0:1261 module:m2c0c0:1277 module:m33df0:341 module:m33df0:373
-CODE2,gfx_grab_sprite,types,"void*gfx_grab_sprite(int,int,int,int,int)",module:m106c0:826 module:m13a78:1197 module:m13a78:1236 module:m13a78:1261 module:m28d90:50
-CODE2,gfx_mirror_picture,types,void gfx_mirror_picture(char*),module:m3e340:115
-CODE2,gfx_mirror_picture,types,void gfx_mirror_picture(int),module:m23f70:749
-CODE2,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,char*)",module:m3e340:113
-CODE2,gfx_mirror_sprite,types,"void gfx_mirror_sprite(unsigned,unsigned char*)",c2xref.h:64
-CODE2,gfx_page_show_with_item,types,"void gfx_page_show_with_item(int,int,int)",module:m307e8:833
-CODE2,gfx_page_show_with_item,types,"void gfx_page_show_with_item(int,short,unsigned char)",module:m10010:166 module:m106c0:1430 module:m13a78:212 module:m13a78:768 module:m1eee0:1109 module:m1eee0:1175 module:m1eee0:586 module:m1eee0:965 module:m1eee0:970 module:m23f70:932 module:m29c80:315 module:m2c0c0:1212 module:m2c0c0:1229 module:m2c0c0:1260 module:m2c0c0:1276 module:m33df0:481
-CODE2,gfx_put_block,types,"void gfx_put_block(int,int,int,int,int)",module:m1eee0:399 module:m390d0:120
-CODE2,gfx_put_block,types,"void gfx_put_block(unsigned char*,int,int,int,int)",module:m29c80:475
-CODE2,gfx_put_block,types,"void gfx_put_block(void*,int,int,int,int)",module:m3e340:733
-CODE2,gfx_remap_picture,types,"void gfx_remap_picture(char*,int)",module:m1eee0:612
-CODE2,gfx_remap_picture,types,"void gfx_remap_picture(int,char*)",module:m3e340:47
-CODE2,gfx_remap_picture,types,"void gfx_remap_picture(unsigned char*,unsigned char*)",module:m33df0:432
-CODE2,gfx_remap_sprite,types,"void gfx_remap_sprite(int,int,char*)",module:m3e340:45
-CODE2,gfx_remap_sprite,types,"void gfx_remap_sprite(int,unsigned char*,unsigned char*)",c2xref.h:71
-CODE2,gfx_set_palette,types,void gfx_set_palette(int),module:m390d0:87
-CODE2,gfx_set_palette,types,void gfx_set_palette(unsigned char*),module:m1ea90:74 module:m231dc:235 module:m231dc:305 module:m231dc:353 module:m231dc:442 module:m28d90:225 module:m28d90:356 module:m2c0c0:1212 module:m2c0c0:1229 module:m2c0c0:1260 module:m2c0c0:1276 module:m2c0c0:1582 module:m42150:33
-CODE2,gfx_set_palette,types,void gfx_set_palette(void*),module:m13a78:1139 module:m13a78:949
-CODE2,gfx_sprite_data_size,types,"int gfx_sprite_data_size(int,int,int,int,int)",c2gfx.h:30 module:m3f960:200 module:m3f960:282
-CODE2,gfx_sprite_data_size,types,"unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned)",c2xref.h:62
-CODE2,gfx_sprite_store_chunky,types,"void gfx_sprite_store_chunky(int,int,unsigned char*,int,int)",c2gfx.h:31
-CODE2,gfx_sprite_store_chunky,types,"void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned)",c2xref.h:63
-CODE2,hud_msg_post,types,void hud_msg_post(char*),module:m13a78:1732 module:m13a78:1760 module:m13a78:468 module:m186c4:435 module:m186c4:483 module:m186c4:63 module:m186c4:689 module:m186c4:800 module:m1c704:1034 module:m1c704:428 module:m1c704:752 module:m307e8:1064 module:m307e8:164 module:m307e8:460 module:m32e40:223 module:m33df0:538 module:m33df0:568 module:m33df0:804 module:m33df0:885 module:m33df0:930
-CODE2,hud_msg_post,types,void hud_msg_post(const char*),module:m2c0c0:77
-CODE2,interact_click_switch,file type,"int interact_click_switch(int,int,unsigned,struct map_object*)",module:m307e8:1156 module:m307e8:420
-CODE2,level_door_open_state,types,short level_door_open_state(int),module:m186c4:1222
-CODE2,level_door_open_state,types,unsigned short level_door_open_state(int),module:m106c0:497 module:m106c0:560 module:m106c0:626 module:m106c0:646 module:m106c0:661 module:m13a78:236 module:m2c0c0:863 module:m3c800:483
-CODE2,level_find_cell_object,types,"int level_find_cell_object(int,int)",module:m106c0:496 module:m106c0:559 module:m106c0:625 module:m106c0:645 module:m106c0:660
-CODE2,level_find_cell_object,types,"struct MK*level_find_cell_object(int,int)",module:m3c800:482
-CODE2,level_find_cell_object,types,"struct OBJ*level_find_cell_object(int,int)",module:m10010:163
-CODE2,level_find_cell_object,types,"unsigned char*level_find_cell_object(int,int)",module:m13a78:1418 module:m186c4:1059 module:m2c0c0:840 module:m307e8:1167
-CODE2,level_open_wall_by_monster,file type,void level_open_wall_by_monster(struct monster_pos_view*),module:m1c704:820 module:m1c704:913
-CODE2,mem_alloc,types,char*mem_alloc(int),module:m3e340:362
-CODE2,mem_alloc,types,struct sprite_image*mem_alloc(int),module:m3f960:282
-CODE2,mem_alloc,types,void*mem_alloc(int),module:m13810:31 module:m231dc:380 module:m26810:13 module:m26810:29 module:m26810:43 module:m26810:68 module:m37d20:129 module:m37d20:14 module:m38210:169 module:m38210:21 module:m38210:44 module:m3e340:250 module:m3e340:592 module:m3e340:605 module:m3e340:734 module:m3f960:200 module:m40d80:162 module:m474e0:6 module:m47590:6
-CODE2,member_add_strength,types,"int member_add_strength(int,int)",module:m1eee0:1305 module:m33df0:932
-CODE2,member_add_strength,types,"void member_add_strength(int,int)",module:m186c4:131 module:m186c4:63 module:m1c704:517
-CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct missile_view*,int)",module:m32e40:48
-CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct thrown_hit_view*,int)",module:m186c4:269
-CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct world_monster*,int)",module:m2af90:532
-CODE2,missile_hit_party,types,"void missile_hit_party(struct missile_party_view*,int)",module:m186c4:352
-CODE2,missile_hit_party,types,"void missile_hit_party(struct missile_view*,int)",module:m32e40:48
-CODE2,missile_hit_party,types,"void missile_hit_party(struct world_monster*,int)",module:m2af90:531
-CODE2,missile_launch,types,"void missile_launch(int,int,int,int,int)",module:m10010:164 module:m1c704:517 module:m32e40:327 module:m33df0:930
-CODE2,missile_launch,types,"void missile_launch(int,int,int,union fixed16,union fixed16)",module:m186c4:1460 module:m186c4:191
-CODE2,missile_play_sound,file type,void missile_play_sound(struct missile_view*),module:m186c4:418 module:m32e40:48
-CODE2,missile_step,types,"void missile_step(struct missile_view*,int)",module:m186c4:184 module:m32e40:54
-CODE2,missile_step,types,"void missile_step(struct world_monster*,int)",module:m2af90:531
-CODE2,mon_move,file type,"void mon_move(struct moving_monster*,char*,char*)",module:m2af90:452 module:m2af90:509
-CODE2,mon_move_ambient,file type,"void mon_move_ambient(struct ambient_monster*,char*,char*)",module:m2af90:240 module:m2af90:508
-CODE2,mon_respawn_random_cell,types,int mon_respawn_random_cell(int),module:m1c704:878 module:m1c704:914 module:m3c800:426
-CODE2,mon_respawn_random_cell,types,void mon_respawn_random_cell(int),module:m307e8:121
-CODE2,mon_step_toward_party,file type,"void mon_step_toward_party(int*,int*,struct position_monster*)",module:m2af90:191
-CODE2,mon_think,file type,"void mon_think(struct thinking_monster*,char*,int)",module:m2af90:343 module:m2af90:439
-CODE2,mon_think_type15_static,file type,void mon_think_type15_static(struct static_monster*),module:m2af90:174
-CODE2,mon_think_type8_stalker,file type,"void mon_think_type8_stalker(struct stalker_monster*,int)",module:m2af90:128 module:m2af90:316
-CODE2,mon_wander_next_target,file type,"void mon_wander_next_target(struct wander_monster*,int)",module:m2af90:113 module:m2af90:96
-CODE2,mouse_read_status,types,char*mouse_read_status(void),module:m29c80:113 module:m29c80:148
-CODE2,mouse_read_status,types,short*mouse_read_status(void),module:m3e340:150 module:m43aa0:117 module:m43aa0:141 module:m43aa0:156
-CODE2,mouse_reset,types,short*mouse_reset(void),module:m3e340:592 module:m3e340:605 module:m3e340:669 module:m43aa0:73
-CODE2,mouse_reset,types,void mouse_reset(void),module:m29c80:151 module:m40700:200 module:m40d80:140
-CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",module:m106c0:298 module:m13a78:235 module:m186c4:1148 module:m2af90:230 module:m2af90:449 module:m32e40:327 module:m32e40:48
-CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",module:m3c800:738
-CODE2,move_step_vector,types,"void move_step_vector(int,int,int,int)",module:m307e8:101 module:m307e8:651
-CODE2,pagestack_push,types,void pagestack_push(int),module:m29c80:309 module:m29c80:360 module:m2c0c0:1531 module:m2c0c0:154
-CODE2,pagestack_push,types,void pagestack_push(unsigned char),module:m106c0:825 module:m3e340:128
-CODE2,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,int,int,int)",module:m13a78:1974 module:m13a78:764
-CODE2,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char)",module:m1ea90:74 module:m28d90:224 module:m28d90:315 module:m28d90:356 module:m28d90:52 module:m33df0:372 module:m33df0:432 module:m42150:65
-CODE2,pal_fade_out,types,"void pal_fade_out(unsigned char*,int,int,int,int,int)",module:m13a78:764
-CODE2,pal_fade_out,types,"void pal_fade_out(unsigned char*,int,int,unsigned char,unsigned char,unsigned char)",module:m1ea90:74 module:m28d90:224 module:m28d90:356 module:m28d90:52 module:m33df0:432 module:m42150:40
-CODE2,pal_load,types,"void pal_load(char*,int,int,int,int)",module:m42150:155
-CODE2,pal_load,types,"void pal_load(unsigned char*,int,char*,char*,int)",module:m13a78:765
-CODE2,pal_load,types,"void pal_load(unsigned char*,int,int,char*,int)",module:m1ea90:74 module:m231dc:353 module:m231dc:443 module:m28d90:224 module:m28d90:356 module:m28d90:52 module:m2c0c0:1212 module:m2c0c0:1229 module:m2c0c0:1260 module:m2c0c0:1276 module:m2c0c0:1583
-CODE2,party_attack,types,"int party_attack(int,int,unsigned,int)",module:m1c704:1048
-CODE2,party_attack,types,"void party_attack(int,int,int,int)",module:m33df0:928
-CODE2,party_find_npc,types,int party_find_npc(char*),module:m10010:131 module:m186c4:341 module:m1c704:293 module:m2c0c0:345 module:m2c0c0:48 module:m2c0c0:66 module:m3c800:132 module:m3c800:372 module:m3c800:394
-CODE2,party_find_npc,types,int party_find_npc(const char*),module:m23f70:1151 module:m23f70:369 module:m23f70:446
-CODE2,party_has_item,types,int party_has_item(int),module:m23f70:752 module:m2c0c0:345 module:m2c0c0:48 module:m2c0c0:66 module:m33df0:932
-CODE2,party_has_item,types,int party_has_item(short),module:m1eee0:289 module:m307e8:1062 module:m307e8:626
-CODE2,pf_dos_print,types,void pf_dos_print(char*),module:m2c0c0:1545 module:m3e340:710 module:m3e340:733 module:m43aa0:61
-CODE2,pf_dos_print,types,void pf_dos_print(const char*),module:m40d80:140
-CODE2,pf_dos_print,types,void pf_dos_print(signed char*),module:m411e0:22
-CODE2,pf_dosmem_alloc,types,"int pf_dosmem_alloc(int,int*,unsigned short*)",module:m40d80:28
-CODE2,pf_dosmem_alloc,types,"int pf_dosmem_alloc(void*,void*,void*)",module:m37d20:14
-CODE2,pf_dosmem_alloc,types,"void*pf_dosmem_alloc(int,int*,unsigned short*)",module:m38210:44 module:m43aa0:61
-CODE2,pf_file_exists,types,"int pf_file_exists(char*,unsigned short)",module:m2c0c0:1583
-CODE2,pf_file_exists,types,"int pf_file_exists(const char*,unsigned short)",module:m411e0:32
-CODE2,pf_file_open_read,types,int pf_file_open_read(char*),module:m13810:31 module:m231dc:353 module:m26810:43 module:m2c0c0:1583 module:m37d20:14 module:m38210:21 module:m38210:45 module:m3e340:223 module:m3e340:250 module:m3e340:592 module:m3e340:605
-CODE2,pf_file_open_read,types,int pf_file_open_read(const char*),module:m26810:13 module:m26810:196 module:m411e0:66 module:m42150:139
-CODE2,pf_file_read,types,"int pf_file_read(void*,unsigned,int)",module:m26810:13 module:m26810:29 module:m26810:43 module:m26810:68 module:m37d20:15 module:m38210:22 module:m38210:47 module:m3e340:223 module:m3e340:250 module:m3e340:361 module:m3f960:122 module:m3f960:181 module:m3f960:195 module:m3f960:37 module:m3f960:48 module:m3f960:60 module:m411e0:83 module:m42150:154 module:m474e0:6 module:m47590:6
-CODE2,pf_file_read,types,"void pf_file_read(void*,unsigned,int)",module:m13810:31 module:m231dc:235 module:m231dc:304 module:m2c0c0:138
-CODE2,pf_file_seek,types,"int pf_file_seek(int,int,int)",module:m231dc:102 module:m231dc:115 module:m231dc:127 module:m231dc:164 module:m231dc:192 module:m231dc:199 module:m231dc:227 module:m231dc:74 module:m231dc:78 module:m231dc:86 module:m231dc:94
-CODE2,pf_file_seek,types,"long pf_file_seek(long,int,int)",module:m3f960:181 module:m3f960:195 module:m3f960:37 module:m3f960:48 module:m3f960:60 module:m411e0:89
-CODE2,pf_file_seek,types,"void pf_file_seek(int,int,int)",module:m231dc:353 module:m26810:89 module:m2c0c0:138 module:m42150:154
-CODE2,pf_file_size,types,int pf_file_size(char*),module:m37d20:14 module:m38210:21 module:m38210:45
-CODE2,pf_file_size,types,long pf_file_size(const char*),module:m411e0:58
-CODE2,pf_key_get,types,int pf_key_get(void),module:m3e340:150 module:m3e340:734 module:m40700:162 module:m43aa0:156
-CODE2,pf_key_get,types,void pf_key_get(void),module:m2c0c0:1337 module:m2c0c0:1545
-CODE2,pf_ticks,types,int pf_ticks(void),module:m40700:26 module:m414b0:20 module:m414b0:244
-CODE2,pf_ticks,types,unsigned pf_ticks(void),module:m3ac80:250
-CODE2,pf_video_blit,types,"void pf_video_blit(int,int,int,int)",module:m390d0:131
-CODE2,pf_video_blit,types,"void pf_video_blit(int,int,int,unsigned char*)",c2xref.h:66
-CODE2,pf_video_blit_remap,types,"void pf_video_blit_remap(int,int,int,int,int)",c2pf.h:60
-CODE2,pf_video_blit_remap,types,"void pf_video_blit_remap(int,int,int,unsigned char*,unsigned char*)",c2xref.h:68
-CODE2,pf_video_blit_shaded,types,"void pf_video_blit_shaded(int,int,int,int,unsigned char)",c2pf.h:61
-CODE2,pf_video_blit_shaded,types,"void pf_video_blit_shaded(int,int,int,unsigned char*,int)",c2xref.h:67
-CODE2,pf_video_blit_shaded_clip,types,"void pf_video_blit_shaded_clip(int,int,int,int*,unsigned char*,int)",c2xref.h:70
-CODE2,pf_video_blit_shaded_clip,types,"void pf_video_blit_shaded_clip(int,int,int,struct CLIP_INFO*,unsigned char*,unsigned char)",module:m390d0:224
-CODE2,pf_video_read_rect,types,"void pf_video_read_rect(int,int,int,int,int)",c2pf.h:66 module:m390d0:104 module:m390d0:116 module:m390d0:129 module:m390d0:140 module:m390d0:150
-CODE2,pf_video_read_rect,types,"void pf_video_read_rect(unsigned char*,int,int,int,int)",c2xref.h:60
-CODE2,pf_video_set_mode,types,"int pf_video_set_mode(int,unsigned char*)",c2xref.h:49
-CODE2,pf_video_set_mode,types,"unsigned char pf_video_set_mode(unsigned char,unsigned char*)",c2pf.h:70
-CODE2,pf_video_set_palette,types,"void pf_video_set_palette(int,int,int)",c2pf.h:71
-CODE2,pf_video_set_palette,types,"void pf_video_set_palette(unsigned char*,int,int)",c2xref.h:51
-CODE2,pf_video_write_rect,types,"void pf_video_write_rect(int,int,int,int,int)",c2pf.h:75 module:m390d0:104 module:m390d0:116 module:m390d0:129 module:m390d0:140 module:m390d0:150
-CODE2,pf_video_write_rect,types,"void pf_video_write_rect(unsigned char*,int,int,int,int)",c2xref.h:61
-CODE2,res_font_free,types,void res_font_free(int),module:m3e340:459
-CODE2,res_font_free,types,void res_font_free(void**),module:m3f960:360
-CODE2,res_font_load,types,"int*res_font_load(struct res_entry*,int)",module:m3f960:338
-CODE2,res_font_load,types,"void*res_font_load(struct RES*,int)",module:m3e340:411
-CODE2,res_free_packed_blob,types,void res_free_packed_blob(int),module:m3e340:459
-CODE2,res_free_packed_blob,types,void res_free_packed_blob(void*),module:m47590:24
-CODE2,res_free_sound_block,types,void res_free_sound_block(int),module:m3e340:459
-CODE2,res_free_sound_block,types,void res_free_sound_block(void*),module:m474e0:24
-CODE2,res_get,types,"char*res_get(int,int)",module:m106c0:414 module:m44bb0:28
-CODE2,res_get,types,"int res_get(int,int)",module:m13a78:903 module:m2c0c0:899
-CODE2,res_get,types,"int*res_get(int,int)",c2xref.h:43 module:m1eee0:613 module:m3e340:102 module:m3e340:572
-CODE2,res_get,types,"short*res_get(int,int)",module:m307e8:788
-CODE2,res_get,types,"unsigned char*res_get(int,int)",module:m28d90:316 module:m390d0:308 module:m3f960:370 module:m3f960:384 module:m3f960:398 module:m3f960:409 module:m3f960:420 module:m3f960:434 module:m3f960:450 module:m3f960:467 module:m3f960:474 module:m3f960:491 module:m3f960:498 module:m3f960:505 module:m3f960:512 module:m3f960:523 module:m3f960:534
-CODE2,res_get,types,"void*res_get(int,int)",module:m1eee0:872 module:m28d90:206 module:m28d90:223 module:m29c80:113 module:m29c80:148 module:m29c80:214 module:m29c80:310 module:m29c80:361
+CODE2,g_sintab_block_a_part,types,int*g_sintab_block_a_part,module:m3c800:731
+CODE2,g_sintab_block_a_part,types,unsigned char g_sintab_block_a_part[100],module:m2c0c0:1758
+CODE2,g_sintab_block_a_part,types,unsigned char g_sintab_block_a_part[],c2xref.h:114
+CODE2,g_snd_base_monster,types,int g_snd_base_monster,module:m1c704:518 module:m1c704:919 module:m26810:200 module:m307e8:20
+CODE2,g_snd_base_monster,types,struct snd_base_view g_snd_base_monster,module:m2af90:336
+CODE2,g_snd_base_world,types,char*g_snd_base_world,module:m33df0:539 module:m33df0:881 module:m3c800:644
+CODE2,g_snd_base_world,types,int g_snd_base_world,module:m186c4:1232 module:m1c704:1031 module:m1c704:518 module:m1c704:919 module:m26810:200 module:m307e8:189 module:m307e8:21 module:m307e8:336 module:m307e8:411 module:m32e40:414
+CODE2,g_ui_screen,types,unsigned char g_ui_screen,module:m106c0:1400 module:m13a78:1936 module:m23f70:1149 module:m29c80:233 module:m29c80:87 module:m2c0c0:1194 module:m2c0c0:1208 module:m2c0c0:1236 module:m2c0c0:1249 module:m307e8:1223 module:m307e8:1239 module:m307e8:1244 module:m307e8:1282 module:m307e8:829 module:m3ac80:90
+CODE2,g_ui_screen,types,unsigned char g_ui_screen[],module:m1eee0:1718 module:m1eee0:963
+CODE2,g_view_draw_list,types,char g_view_draw_list[],module:m1c704:640 module:m1c704:643
+CODE2,g_view_draw_list,types,struct DE g_view_draw_list[800],module:m3ac80:38 module:m3ac80:7
+CODE2,g_view_draw_list,types,struct draw_entry g_view_draw_list[][400],module:m33df0:571
+CODE2,g_view_draw_list,types,unsigned short g_view_draw_list,module:m186c4:466 module:m186c4:468 module:m307e8:1048 module:m307e8:1052 target.c:16
+CODE2,interact_click_switch,file type,"int interact_click_switch(int,int,unsigned,struct map_object*)",module:m307e8:418
+CODE2,level_open_wall_by_monster,file type,void level_open_wall_by_monster(struct monster_pos_view*),module:m1c704:819
+CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct missile_view*,int)",module:m32e40:54
+CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct thrown_hit_view*,int)",module:m186c4:272
+CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct world_monster*,int)",module:m2af90:548
+CODE2,missile_hit_party,types,"void missile_hit_party(struct missile_party_view*,int)",module:m186c4:357
+CODE2,missile_hit_party,types,"void missile_hit_party(struct missile_view*,int)",module:m32e40:54
+CODE2,missile_hit_party,types,"void missile_hit_party(struct world_monster*,int)",module:m2af90:547
+CODE2,missile_launch,types,"void missile_launch(int,int,int,int,int)",module:m10010:169 module:m1c704:516 module:m32e40:330 module:m33df0:925
+CODE2,missile_launch,types,"void missile_launch(int,int,int,union fixed16,union fixed16)",module:m186c4:1475 module:m186c4:193
+CODE2,missile_play_sound,file type,void missile_play_sound(struct missile_view*),module:m186c4:423 module:m32e40:54
+CODE2,missile_step,types,"void missile_step(struct missile_view*,int)",module:m186c4:185 module:m32e40:60
+CODE2,missile_step,types,"void missile_step(struct world_monster*,int)",module:m2af90:547
+CODE2,mon_move,file type,"void mon_move(struct moving_monster*,char*,char*)",module:m2af90:466 module:m2af90:523
+CODE2,mon_move_ambient,file type,"void mon_move_ambient(struct ambient_monster*,char*,char*)",module:m2af90:252 module:m2af90:522
+CODE2,mon_step_toward_party,file type,"void mon_step_toward_party(int*,int*,struct position_monster*)",module:m2af90:201
+CODE2,mon_think,file type,"void mon_think(struct thinking_monster*,char*,int)",module:m2af90:355 module:m2af90:451
+CODE2,mon_think_type15_static,file type,void mon_think_type15_static(struct static_monster*),module:m2af90:184
+CODE2,mon_think_type8_stalker,file type,"void mon_think_type8_stalker(struct stalker_monster*,int)",module:m2af90:134 module:m2af90:328
+CODE2,mon_wander_next_target,file type,"void mon_wander_next_target(struct wander_monster*,int)",module:m2af90:100 module:m2af90:117
+CODE2,mouse_read_status,types,short*mouse_read_status(void),c2pf.h:131 module:m43aa0:118
+CODE2,mouse_read_status,types,void*mouse_read_status(void),mousesvc.c:12
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",module:m106c0:297 module:m13a78:231 module:m186c4:1154 module:m2af90:242 module:m2af90:463 module:m32e40:330 module:m32e40:54
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",module:m3c800:736
+CODE2,move_step_vector,types,"void move_step_vector(int,int,int,int)",module:m307e8:103 module:m307e8:647
+CODE2,pf_dir_make,types,int pf_dir_make(char*),c2pf.h:35 module:m411e0:144
+CODE2,pf_dir_make,types,int pf_dir_make(void*),filesvc.c:29
+CODE2,pf_file_create,types,int pf_file_create(const char*),module:m411e0:73
+CODE2,pf_file_create,types,int pf_file_create(void*),filesvc.c:15
+CODE2,pf_file_delete,types,void pf_file_delete(const char*),module:m411e0:103
+CODE2,pf_file_delete,types,void pf_file_delete(void*),filesvc.c:16
+CODE2,pf_file_open_read,types,int pf_file_open_read(const char*),c2pf.h:124 module:m26810:14 module:m26810:197 module:m26810:44 module:m411e0:65
+CODE2,pf_file_open_read,types,int pf_file_open_read(void*),filesvc.c:15
+CODE2,pf_file_open_rw,types,int pf_file_open_rw(const char*),module:m411e0:69
+CODE2,pf_file_open_rw,types,int pf_file_open_rw(void*),filesvc.c:15
+CODE2,pf_file_read,types,"int pf_file_read(void*,int,int)",filesvc.c:17
+CODE2,pf_file_read,types,"int pf_file_read(void*,unsigned,int)",c2pf.h:125 module:m26810:14 module:m26810:30 module:m26810:44 module:m26810:70 module:m411e0:82 record_fmt.c:8
+CODE2,pf_file_seek,types,"int pf_file_seek(int,int,int)",filesvc.c:17
+CODE2,pf_file_seek,types,"long pf_file_seek(long,int,int)",c2pf.h:126 module:m26810:90 module:m411e0:88
+CODE2,pf_file_size,types,int pf_file_size(void*),filesvc.c:27
+CODE2,pf_file_size,types,long pf_file_size(const char*),c2pf.h:127 module:m411e0:57
+CODE2,pf_file_write,types,"int pf_file_write(const void*,unsigned,int)",module:m411e0:84
+CODE2,pf_file_write,types,"int pf_file_write(void*,int,int)",filesvc.c:27
+CODE2,pf_file_write,types,"int pf_file_write(void*,unsigned,int)",record_fmt.c:9 save_fmt.c:13
+CODE2,pf_ticks,types,int pf_ticks(void),c2pf.h:129 module:m40700:27
+CODE2,pf_ticks,types,unsigned pf_ticks(void),engclock.c:18 reshost.c:11
+CODE2,pf_video_blit,types,"void pf_video_blit(int,int,int,unsigned char*)",c2pf.h:132 c2xref.h:62
+CODE2,pf_video_blit,types,"void pf_video_blit(int,int,int,void*)",gfxsvc.c:26
+CODE2,res_font_load,types,"int*res_font_load(struct res_entry*,int)",module:m3f960:332
+CODE2,res_font_load,types,"void*res_font_load(struct RES*,int)",module:m3e340:387
 CODE2,res_load_packed_blob,types,"unsigned short*res_load_packed_blob(int,int)",module:m47590:11
-CODE2,res_load_packed_blob,types,"void*res_load_packed_blob(struct RES*,int)",module:m3e340:411
-CODE2,res_load_sound_block,file type,"void*res_load_sound_block(struct RES*,int)",module:m3e340:411
-CODE2,res_lock,types,"void res_lock(char*,int)",module:m2c0c0:1584
-CODE2,res_lock,types,"void res_lock(int,int)",module:m3e340:525
-CODE2,res_read_entry,file type,"void res_read_entry(struct RES*,int,int,int)",module:m3e340:366 module:m3e340:399
-CODE2,res_set_load_hook,types,"void res_set_load_hook(void(*c)(int,int))",c2res.h:27
-CODE2,res_set_load_hook,types,"void res_set_load_hook(void(*hook)(int,int))",module:m3e340:213
-CODE2,res_sprite_free,types,void res_sprite_free(int),module:m2c0c0:1211 module:m2c0c0:1228 module:m2c0c0:1259 module:m2c0c0:1275 module:m33df0:369 module:m3e340:459
-CODE2,res_sprite_free,types,void res_sprite_free(void*),module:m106c0:827 module:m13a78:1328 module:m3f960:270
-CODE2,res_sprite_load,types,"struct sprite_set*res_sprite_load(char*,int)",module:m3f960:268
-CODE2,res_sprite_load,types,"void*res_sprite_load(struct RES*,int)",module:m3e340:411
-CODE2,res_sprite_merge_strips,types,void res_sprite_merge_strips(unsigned char*),c2xref.h:14
-CODE2,res_sprite_merge_strips,types,void res_sprite_merge_strips(void*),c2res.h:28
-CODE2,res_string_get,types,"void res_string_get(char*,int)",module:m13a78:469 module:m13a78:767 module:m186c4:63 module:m1eee0:1060 module:m1eee0:1519 module:m1eee0:1568 module:m1eee0:1613 module:m1eee0:399 module:m1eee0:611 module:m32e40:139 module:m32e40:223
-CODE2,res_string_get,types,"void res_string_get(unsigned char*,int)",module:m10010:165 module:m106c0:1190 module:m106c0:460 module:m2c0c0:141 module:m2c0c0:192 module:m307e8:832
-CODE2,res_string_get,types,"void res_string_get(void*,int)",module:m1ea90:35 module:m231dc:237 module:m23f70:152 module:m33df0:432
-CODE2,rng_seed_from_ticks,types,unsigned short rng_seed_from_ticks(unsigned short),module:m106c0:571 module:m106c0:803 module:m1c704:870 module:m28d90:50 module:m390d0:36 module:m3e340:591 module:m3e340:604
-CODE2,rng_seed_from_ticks,types,void rng_seed_from_ticks(int),module:m2af90:332
-CODE2,snd_music_free_block,types,void snd_music_free_block(int),module:m3e340:459
-CODE2,snd_music_free_block,types,void snd_music_free_block(void*),module:m38210:188
-CODE2,snd_music_read_block,types,"void*snd_music_read_block(int,int)",module:m38210:174
-CODE2,snd_music_read_block,types,"void*snd_music_read_block(struct RES*,int)",module:m3e340:411
-CODE2,snd_sfx_free_block,types,void snd_sfx_free_block(int),module:m3e340:459
-CODE2,snd_sfx_free_block,types,void snd_sfx_free_block(void*),module:m37d20:148
-CODE2,snd_sfx_is_playing,types,int snd_sfx_is_playing(void),module:m37d20:183
-CODE2,snd_sfx_is_playing,types,void snd_sfx_is_playing(void),module:m307e8:887
-CODE2,snd_sfx_queue,types,"void snd_sfx_queue(char*,int,int,int)",module:m186c4:1017 module:m186c4:184 module:m186c4:907 module:m186c4:973
-CODE2,snd_sfx_queue,types,"void snd_sfx_queue(int,int,int,int)",module:m10010:164 module:m1c704:1034 module:m1c704:517 module:m1c704:919 module:m231dc:237 module:m2af90:230 module:m2af90:332 module:m2c0c0:1016 module:m307e8:186 module:m307e8:336 module:m307e8:411 module:m32e40:410 module:m37d20:194 module:m3c800:427
-CODE2,snd_sfx_queue,types,"void snd_sfx_queue(void*,int,int,int)",module:m33df0:538 module:m33df0:885
-CODE2,snd_sfx_read_block,types,"void*snd_sfx_read_block(int,int)",module:m37d20:134
-CODE2,snd_sfx_read_block,types,"void*snd_sfx_read_block(struct RES*,int)",module:m3e340:411
-CODE2,spell_apply_cure,types,"int spell_apply_cure(int,int,int)",module:m186c4:706 module:m186c4:799 module:m33df0:932
-CODE2,spell_apply_cure,types,"void spell_apply_cure(int,int,int)",module:m13a78:406
-CODE2,spell_cast,types,"int spell_cast(char*,int)",module:m33df0:804
-CODE2,spell_cast,types,"int spell_cast(int,int)",module:m32e40:222
-CODE2,spell_cast,types,"int spell_cast(unsigned,int)",module:m186c4:1483
-CODE2,str_int_to_dec,types,char*str_int_to_dec(int),module:m13a78:768 module:m1eee0:1523 module:m1eee0:1572 module:m1eee0:1617 module:m1eee0:399 module:m1eee0:613 module:m23f70:171 module:m2c0c0:1123 module:m2c0c0:921 module:m307e8:1065 module:m3e340:197 module:m3e340:240 module:m3e340:354 module:m3e340:397
-CODE2,str_int_to_dec,types,void*str_int_to_dec(int),module:m1eee0:530
-CODE2,sys_fatal,types,void sys_fatal(char*),module:m13a78:1732 module:m13a78:1760 module:m13a78:1791 module:m13a78:1847 module:m231dc:353 module:m270ac:289 module:m270ac:80 module:m270ac:95 module:m38210:22 module:m3e340:124 module:m3e340:135 module:m3e340:221 module:m3e340:242 module:m3e340:356 module:m3e340:400 module:m3e340:714 module:m40d80:181
-CODE2,sys_fatal,types,void sys_fatal(const char*),module:m186c4:239 module:m3f960:198 module:m42150:139
-CODE2,sys_init,types,"void sys_init(char*,int)",module:m2c0c0:1582
-CODE2,sys_init,types,"void sys_init(int,int)",module:m3e340:612
-CODE2,sys_set_idle_hook,types,void sys_set_idle_hook(void(*c)(void)),c2eng.h:51
-CODE2,sys_set_idle_hook,types,void sys_set_idle_hook(void(*hook)(void)),module:m3e340:216
-CODE2,sys_wait_ticks,types,"int sys_wait_ticks(unsigned,int)",module:m23f70:750 module:m3e340:157 module:m3e340:188 module:m3e340:731
-CODE2,sys_wait_ticks,types,"void sys_wait_ticks(unsigned,int)",module:m186c4:640 module:m1c704:241 module:m1ea90:74 module:m231dc:305 module:m28d90:315 module:m28d90:356 module:m2c0c0:197 module:m307e8:887 module:m3c800:267
-CODE2,text_char_width,types,"int text_char_width(char,int)",module:m106c0:690 module:m23f70:116 module:m23f70:68
-CODE2,text_char_width,types,"int text_char_width(int,int)",module:m3f960:403
-CODE2,text_draw_at,types,"void text_draw_at(int,int,char*,int)",module:m106c0:571 module:m13a78:1160 module:m13a78:1196 module:m13a78:1235 module:m13a78:1260 module:m13a78:1538 module:m13a78:1579 module:m13a78:1682 module:m13a78:767 module:m1ea90:50 module:m1eee0:1520 module:m1eee0:1569 module:m1eee0:1614 module:m1eee0:611 module:m23f70:116 module:m23f70:171 module:m23f70:68 module:m28d90:156 module:m32e40:95
-CODE2,text_draw_at,types,"void text_draw_at(int,int,signed char*,int)",module:m3f960:528
-CODE2,text_draw_at,types,"void text_draw_at(int,int,void*,int)",module:m2c0c0:84
-CODE2,text_draw_centred,types,"void text_draw_centred(int,int,int,char*,int)",module:m13a78:1897 module:m13a78:1973 module:m13a78:212 module:m13a78:766 module:m1eee0:1521 module:m1eee0:1570 module:m1eee0:1615 module:m1eee0:366 module:m1eee0:541 module:m1eee0:611 module:m23f70:116 module:m23f70:68 module:m23f70:932 module:m28d90:53 module:m2c0c0:1120 module:m2c0c0:920
-CODE2,text_draw_centred,types,"void text_draw_centred(int,int,int,signed char*,int)",module:m3f960:479
-CODE2,text_draw_centred,types,"void text_draw_centred(int,int,int,unsigned char*,int)",module:m106c0:460
-CODE2,text_draw_clipped,types,"void text_draw_clipped(int,int,char*,int,int)",module:m13a78:767
-CODE2,text_draw_clipped,types,"void text_draw_clipped(int,int,unsigned char*,int,int)",module:m3f960:538
-CODE2,text_draw_right,types,"void text_draw_right(int,int,char*,int)",module:m13a78:1196 module:m13a78:1235 module:m13a78:1260 module:m13a78:1579 module:m1eee0:1520 module:m1eee0:1569 module:m1eee0:1614 module:m1eee0:612
-CODE2,text_draw_right,types,"void text_draw_right(int,int,signed char*,int)",module:m3f960:517
-CODE2,text_draw_string,types,"void text_draw_string(char*,int)",module:m1eee0:612 module:m3e340:733
-CODE2,text_draw_string,types,"void text_draw_string(signed char*,int)",module:m3f960:439
-CODE2,text_set_colour,types,void text_set_colour(char*),module:m1eee0:612
-CODE2,text_set_colour,types,void text_set_colour(int),module:m23f70:171 module:m3f960:510
-CODE2,text_set_colour,types,void text_set_colour(unsigned char*),module:m13a78:764 module:m32e40:95 module:m33df0:432
-CODE2,text_width,types,"int text_width(char*,int)",module:m13a78:1683 module:m1ea90:50 module:m1eee0:366 module:m1eee0:613 module:m3e340:734
-CODE2,text_width,types,"int text_width(signed char*,int)",module:m3f960:375
-CODE2,text_width_n,types,"int text_width_n(char*,int,int)",module:m106c0:414
-CODE2,text_width_n,types,"int text_width_n(signed char*,int,int)",module:m3f960:389
-CODE2,thrown_item_step,types,"int thrown_item_step(struct thrown_view*,int)",module:m32e40:340 module:m32e40:405
-CODE2,thrown_item_step,types,"int thrown_item_step(struct world_monster*,int)",module:m2af90:532
-CODE2,ui_msgbox,types,"int ui_msgbox(char*,int)",module:m3e340:687 module:m3e340:709 module:m3e340:741 module:m3e340:797
-CODE2,ui_msgbox,types,"void ui_msgbox(char*,char*)",module:m40d80:181
-CODE2,ui_msgbox,types,"void ui_msgbox(char*,int)",module:m13a78:1122
-CODE2,view_draw_decal_quad,types,void view_draw_decal_quad(int*),c2xref.h:90
-CODE2,view_draw_decal_quad,types,void view_draw_decal_quad(struct screen_point*),module:m44bb0:28
-CODE2,view_project_point,types,"void view_project_point(int,int,short*,unsigned short*)",c2xref.h:25 module:m44bb0:77
-CODE2,view_project_point,types,"void view_project_point(int,int,void*,unsigned short*)",module:m3ac80:37
-CODE2,view_sprite_screen_box,types,"int view_sprite_screen_box(struct sprite_entry*,int)",module:m307e8:1050 module:m307e8:794
-CODE2,view_sprite_screen_box,types,"int view_sprite_screen_box(void*,int)",module:m186c4:460
-CODE2,view_sprite_screen_box,types,"void view_sprite_screen_box(void*,int)",module:m3ac80:37
+CODE2,res_load_packed_blob,types,"void*res_load_packed_blob(struct RES*,int)",module:m3e340:387
+CODE2,res_load_sound_block,file type,"void*res_load_sound_block(struct RES*,int)",module:m3e340:387
+CODE2,res_read_entry,file type,"void res_read_entry(struct RES*,int,int,int)",module:m3e340:344 module:m3e340:376
+CODE2,res_sprite_load,types,"struct sprite_set*res_sprite_load(char*,int)",module:m3f960:260
+CODE2,res_sprite_load,types,"void*res_sprite_load(struct RES*,int)",module:m3e340:387
+CODE2,thrown_item_step,types,"int thrown_item_step(struct thrown_view*,int)",module:m32e40:342 module:m32e40:407
+CODE2,thrown_item_step,types,"int thrown_item_step(struct world_monster*,int)",module:m2af90:548
+CODE2,view_sprite_screen_box,types,"int view_sprite_screen_box(struct sprite_entry*,int)",module:m307e8:1042 module:m307e8:789
+CODE2,view_sprite_screen_box,types,"int view_sprite_screen_box(void*,int)",module:m186c4:465
+CODE2,view_sprite_screen_box,types,"void view_sprite_screen_box(void*,int)",module:m3ac80:41
