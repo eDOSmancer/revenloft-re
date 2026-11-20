@@ -150,4 +150,8 @@ extern int clock_game_ticks(void);
 extern void gfx_page_show_with_item(int,short,unsigned char);
 extern short g_pause_requested;
 extern short g_cursor_shapes_enabled;
+struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };   /* a mouse zone of the movement panel / around the 3D view */
+extern struct click_zone g_move_panel_zones[7];
+extern struct click_zone g_view_click_zones[8];
+extern char g_text_buf[177];
 #endif

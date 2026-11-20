@@ -99,7 +99,6 @@ extern int g_party_x, g_party_y;
 #include "records.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rng_next(void);
-extern char g_text_buf[];
 extern int g_spellpanel_member;
 void rest_party(void);
 #undef g_portrait_dirty
@@ -115,7 +114,7 @@ extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 #define text_set_colour ((void (*)(int))text_set_colour) /* STANDIN: retypes text_set_colour for the calls below; exists only to reproduce the original code generation */
 #define pal_fade_out ((void (*)(unsigned char *, int, int, int, int, int))pal_fade_out) /* STANDIN: retypes pal_fade_out; exists only to reproduce the original code generation */
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);

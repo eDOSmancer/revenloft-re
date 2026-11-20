@@ -360,7 +360,6 @@ int combat_saving_throw_spell(int member, int modifier)
 int rng_next(void);
 int sprintf(char *, const char *, ...);
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
-extern char g_text_buf[];
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
 extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
@@ -599,7 +598,7 @@ void advance_gain_level_hp(int member, int class_slot, int new_level);
 #define THAC0_BASE ((unsigned char *)&g_member0_thac0)
 int sprintf(char *, const char *, ...);
 extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int), hud_msg_post(char *);
-extern char g_text_buf[], *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
+extern char *g_fmt_gains_level; extern unsigned short g_xp_table[][20];
 
 #define BYTES_U16(a, o) (*(unsigned short *)((a) + (o)))
 #define BYTES_S16(a, o) (*(short *)((a) + (o)))
@@ -880,7 +879,7 @@ struct item_view { unsigned char pad_00[0x31]; signed char sub; unsigned char pa
 #pragma pack()
 /* the monster instance record as this function reads it */
 struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
-  extern char *g_monster_types, g_text_buf[];
+  extern char *g_monster_types;
 extern unsigned char g_item_charges[]; extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */

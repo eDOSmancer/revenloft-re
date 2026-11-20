@@ -148,7 +148,7 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
 
 /* dialogue_load_answers: expand the text of each used answer slot into g_dialogue_answer_text (one ANSWER_TEXT_SIZE
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
-extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_text_buf[], g_dialogue_answer_text[1024];
+extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_load_answers(void)
 {
     int k; unsigned char *text;
@@ -268,7 +268,7 @@ void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample)
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)   /* STANDIN: cast view of the prototype (unsigned char *) that reproduces the original call code */
 extern int mouse_poll_buttons(void); extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_dialogue_script_word_m1 ((unsigned short *)((char *)&g_dialogue_script - 2)) /* STANDIN: view, g_dialogue_script - 2 (element -1 of the table: the code indexes from 1) */
-extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id;  extern unsigned char g_text_buf[], g_opt_sound;
+extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id; extern unsigned char g_opt_sound;
 void dialogue_say_line(void)
 {
     int next_pc, text, sample; unsigned short voice, reply;

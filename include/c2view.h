@@ -66,4 +66,7 @@ extern short g_view_sprite_base[4];
 extern void view_project_point(int,int,short*,unsigned short*);
 struct screen_point { int x, y; };   /* a corner of a decal quadrilateral on the screen (view_draw_decal_quad) */
 extern void view_draw_decal_quad(struct screen_point*);
+struct SKY { short id, ang, w, y; };   /* a sky object of a sky set (view_draw_sky) */
+extern struct SKY**g_sky_sets;
+extern short g_sky_tile_base[10];
 #endif

@@ -93,8 +93,6 @@ void mouse_begin_view_click(void) { g_view_zone_active = 1; }
    it sets the intent and the speed limit of the movement axes, scaled by the distance from the view edge, and
    remembers the zone (g_view_zone_active = 3 + index) so the pointer is kept inside it.  The intent requested by the
    keyboard handler is applied (input_drain, step 3.2b) right before the click writes it. */
-struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };
-extern struct click_zone g_move_panel_zones[7], g_view_click_zones[8];
 
 
 extern void input_drain(void);

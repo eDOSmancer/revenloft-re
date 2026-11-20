@@ -119,7 +119,6 @@ int sprintf(char *, const char *, ...);
 struct status_hi { unsigned char possessed_held : 2, ailments : 3, state_2000 : 1, dead : 1, gone : 1; };
 extern struct status_hi g_party0_state_hi[];
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
-extern char g_text_buf[];
 #define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
 extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];

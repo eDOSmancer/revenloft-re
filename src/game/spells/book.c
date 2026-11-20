@@ -224,7 +224,6 @@ int abs(int);
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-extern char g_text_buf[];
 /* @fragment CODE2:m13a78:5 */
 
 #undef PARTY_MEMBERS
@@ -273,7 +272,7 @@ extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int kind, int selected, int picture_res, int palette_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     unsigned char black[3] = { 0, 0, 0 };

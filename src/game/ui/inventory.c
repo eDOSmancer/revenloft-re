@@ -401,7 +401,7 @@ void inventory_draw_title_bar(char *text)
 #pragma pack(1)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
-  extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern char *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
@@ -611,7 +611,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #include <stdio.h>
 #include <string.h>
 #define party_bytes ((unsigned char *)&g->party)
-extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
+ extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
 extern char *str_long_to_dec(int); 
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -1059,7 +1059,6 @@ int container_put_item(int member, int slot, int item, int identified)
 #define party_records ((struct party_member *)&g->party)
 
 extern unsigned clock_ticks(void);
-extern char g_text_buf[];
 extern unsigned char g_mage_max_spells_by_int[];
 
 /* member_scribe_scroll: A mage member reads a spell scroll (items 0xa7 .. 0xc9, one per mage spell of levels 1 - 6)
@@ -1518,7 +1517,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
-extern char g_text_buf[]; extern int g_res_base_hud;
+ extern int g_res_base_hud;
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
  extern struct cursor_state g_cursor;
@@ -1565,7 +1564,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
-extern char g_text_buf[];
 /* inventory_show_load: Show the load screen of a member (clicked on the encumbrance icon): "Max:" the heaviest load
    it can carry (party_max_carry), "Current:" the weight it carries and the name of the encumbrance band (strings
    0x268 + band), in an overlay on the panel until the next click; then the panel is redrawn. */
@@ -1606,7 +1604,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
-extern char g_text_buf[]; extern int g_res_base_hud;
+ extern int g_res_base_hud;
 #include "records.h"
 #define party_records ((struct party_member *)&g->party)
  extern struct cursor_state g_cursor;

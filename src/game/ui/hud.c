@@ -129,7 +129,7 @@ void *memset(void *, int, unsigned);
 extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
 extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
+extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
    waits for a click. */
 void hud_party_say(int member, int string_no)

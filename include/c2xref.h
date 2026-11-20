@@ -33,7 +33,7 @@ extern void cine_unpack_rle_frame(int page);
 extern void view_draw_compass(void);
 extern unsigned char *g_cine_buf;
 extern int g_cine_pos;
-extern unsigned char g_text_buf[];
+extern char g_text_buf[177];                       /* the type of c2eng.h */
 extern int g_party_facing, g_view_page_base, g_res_base_hud;
 extern unsigned char g_gfx_draw_page;
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */

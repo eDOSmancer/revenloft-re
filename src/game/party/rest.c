@@ -283,7 +283,6 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 int rng_next(void);
 extern int eng_key_get(void);
 extern void hud_msg_post(char *);
-extern char g_text_buf[];
 extern int g_spellpanel_member;
 void rest_party(void)
 {

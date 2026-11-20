@@ -42,7 +42,7 @@ extern int g_text_fd;
 extern int g_res_base_hud;
 #include "chars.h"
 extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
+extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 #include "records.h"
 #include "chars.h"

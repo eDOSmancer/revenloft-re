@@ -1390,7 +1390,7 @@ void automap_scroll(void)
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern void gfx_page_show_back(void);
-extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
+extern unsigned char g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
 void automap_screen(int unused)
 {
     int i;

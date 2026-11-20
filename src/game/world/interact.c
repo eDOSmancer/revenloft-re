@@ -792,7 +792,7 @@ int view_sprite_screen_box(struct sprite_entry *entry, int min_scale)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void hud_draw_view_frame(void), gfx_page_show(int);
 
-extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
+extern unsigned char g_ui_screen, g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
 /* Shows picture resource `picture_id` centred on the screen (picture 4 also gets its caption, string 0x36f; a 256 x
    256 picture gets the view frame), switches the UI to the picture screen meanwhile and waits for a click or key
    (first for the buttons to be released, last for them to be released again). Afterwards the other page is shown

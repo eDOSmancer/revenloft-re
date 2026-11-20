@@ -71,7 +71,6 @@ extern int g_party_x, g_party_y;
 int rng_next(void);
 extern int eng_key_get(void);
 extern void hud_msg_post(char *);
-extern char g_text_buf[];
 extern int g_spellpanel_member;
 #undef PARTY_MEMBERS
 #undef g_portrait_dirty
@@ -80,7 +79,7 @@ extern void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void *memset(void *, int, unsigned);
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */

@@ -431,7 +431,7 @@ void ui_magnifier_run(void)
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
 extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); 
-extern unsigned char g_text_buf[]; extern int g_draw_page;
+ extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {
     int pic_height; int saved_song; int text_x; unsigned char *image; int pic_y; int pic_x; int saved_group; int pic_cols; int text_y; int text_width;
@@ -479,7 +479,7 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
 #define res_get ((unsigned char *(*)(int, int))res_get)
 
 extern void gfx_page_show(int);
-extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
+extern int g_draw_page; extern unsigned char g_held_item_flag; extern short g_held_item;
 
 /* Shows a document (letter, scroll, map) full screen: picture `picture` (resource picture + 0xc, type 9) with caption
    string `caption` (1-based, 0 = none; 6 and 3 get four text lines) inside the text box offset by text_dx, text_dy;

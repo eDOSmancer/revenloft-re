@@ -162,7 +162,7 @@ int story_irmgarde_breaks_wall(void)
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 union POS { int v; struct { unsigned short f; short i; } s; };   /* 16.16 map position: i = cell index, f = fraction (0x8000 = centre of the cell) */
 struct CELL { unsigned short deco : 6, rest : 10; };   /* deco: wall decoration number */
-extern unsigned char g_text_buf[];  extern short g_held_item; extern unsigned char g_held_item_flag;
+  extern short g_held_item; extern unsigned char g_held_item_flag;
 extern int mouse_poll_buttons(void);
 #define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */

@@ -61,7 +61,6 @@ extern int g_party_x, g_party_y;
 #include <string.h>
 #include "records.h"
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-extern char g_text_buf[];
 extern int g_spellpanel_member;
 #undef g_portrait_dirty
 #include "chars.h"
@@ -72,7 +71,7 @@ extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
+extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 struct LBOX2 { int x, y; }; /* STANDIN: second spelling of struct LBOX, exists only to reproduce the original code generation */
 struct LSP2 { signed char id, cnt; }; /* STANDIN: second spelling of struct LSP (id = spell index in the book, cnt = memorised count), exists only to reproduce the original code generation */

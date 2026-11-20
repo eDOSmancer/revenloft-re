@@ -220,7 +220,6 @@ void spellpanel_toggle(int member)
 #define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
-extern char g_text_buf[];
 extern int spell_cast(int, int);
 extern void hud_msg_post(char *);
 

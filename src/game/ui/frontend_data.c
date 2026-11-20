@@ -25,7 +25,7 @@ int g_saved_opt_music;
 struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page;
-extern int g_res_base_hud; extern char g_text_buf[];
+extern int g_res_base_hud;
 int abs(int);
 #pragma intrinsic(abs)
 struct title_point { int x, y; };

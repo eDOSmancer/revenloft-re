@@ -67,8 +67,8 @@ void res_load_missile_types(int fd)
 
 /* Reads the sky sets from the open file h: a 16-bit set count, then per set a tile base (16 bits, g_sky_tile_base), an object
    count and that many 8-byte sky object records (g_sky_sets[k], used by view_draw_sky). */
+extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets;   /* STANDIN: c2view.h's types, declared here (the header ahead of res_load_game_data changes its code) */
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
-extern unsigned short g_sky_tile_base[]; extern void **g_sky_sets;
 void res_load_sky_sets(int fd)
 {
     short set_count; int k, object_count;

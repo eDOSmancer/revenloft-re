@@ -48,7 +48,7 @@ struct manual_question { int page; char *heading, *ordinal, *answer; };
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page;
-extern int g_res_base_hud; extern char g_text_buf[];
+extern int g_res_base_hud;
 extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); 
 
 extern void gfx_blit(int, int, int, void *);

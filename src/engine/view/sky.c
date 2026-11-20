@@ -2,8 +2,6 @@
 #include "c2state.h"
 #include "c2pf.h"
 #include "farproc.h"
-extern struct SKY **g_sky_sets;
-extern short g_sky_tile_base[10];
 /* @fragment CODE2:m414b0:2 */
 #include "c2clock.h"
 #include "c2gfx.h"
@@ -17,8 +15,7 @@ extern short g_sky_tile_base[10];
    Entry points: view_draw_sky, shade_set_ambient, shade_set_boost, sky_hourly_update. */
 #include "codes.h"
 #include "world.h"
-struct SKY { short id, ang, w, y; };
-extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;
+  extern int g_party_facing; extern unsigned char g_shade_level;
 
 extern void rng_seed(unsigned); extern unsigned rng_next(void);
 /* Draws the outdoor sky for sky set sky_set into the top band of the 3D window (rows 4 .. 0x83): first the cloud band, 32

@@ -77,8 +77,6 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
 extern short g_view_zone_active;
-struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };
-extern struct click_zone g_move_panel_zones[7], g_view_click_zones[8];
 #include "records.h"
 #define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
 extern short g_cursor[2];
