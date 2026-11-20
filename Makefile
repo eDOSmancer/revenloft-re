@@ -104,5 +104,6 @@ mutate:
 	$(PYTHON) tools/refactor/testrun.py --mutate --config=$(CONFIG) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
+host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)
 .PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate cref
 # --- end of tests ---------------------------------------------------------------------------------------------

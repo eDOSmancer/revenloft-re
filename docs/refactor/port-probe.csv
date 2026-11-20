@@ -1,0 +1,1324 @@
+file,prog,layer,compiler,result,errors,warnings,first_error_class,first_error,classes
+src/app/code1/exit_hook.c,CODE1,app,ow2-dos-default,ok,0,0,,,
+src/app/code1/exit_hook.c,CODE1,app,ow2-dos,ok,0,0,,,
+src/app/code1/exit_hook.c,CODE1,app,gcc32-raw,ok,0,0,,,
+src/app/code1/exit_hook.c,CODE1,app,gcc32,ok,0,0,,,
+src/app/code1/exit_hook.c,CODE1,app,gcc32-rec,ok,0,0,,,
+src/app/code1/exit_hook.c,CODE1,app,clang32,ok,0,0,,,
+src/app/code1/exit_hook.c,CODE1,app,gcc64,ok,0,0,,,
+src/app/code1/main.c,CODE1,app,ow2-dos-default,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/app/code1/main.c,CODE1,app,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/app/code1/main.c,CODE1,app,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5 multi-type:5
+src/app/code1/main.c,CODE1,app,gcc32,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/app/code1/main.c,CODE1,app,gcc32-rec,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/app/code1/main.c,CODE1,app,clang32,error,5,0,multi-type,conflicting types for 'FUN_000171c8',multi-type:5
+src/app/code1/main.c,CODE1,app,gcc64,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/app/code1/main_data.c,CODE1,app,ow2-dos-default,error,11,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3 size-check:8
+src/app/code1/main_data.c,CODE1,app,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/app/code1/main_data.c,CODE1,app,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5 multi-type:5
+src/app/code1/main_data.c,CODE1,app,gcc32,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/app/code1/main_data.c,CODE1,app,gcc32-rec,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/app/code1/main_data.c,CODE1,app,clang32,error,5,0,multi-type,conflicting types for 'FUN_000171c8',multi-type:5
+src/app/code1/main_data.c,CODE1,app,gcc64,error,6,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5 size-check:1
+src/app/code1/tick_hook.c,CODE1,app,ow2-dos-default,ok,0,0,,,
+src/app/code1/tick_hook.c,CODE1,app,ow2-dos,ok,0,0,,,
+src/app/code1/tick_hook.c,CODE1,app,gcc32-raw,ok,0,0,,,
+src/app/code1/tick_hook.c,CODE1,app,gcc32,ok,0,0,,,
+src/app/code1/tick_hook.c,CODE1,app,gcc32-rec,ok,0,0,,,
+src/app/code1/tick_hook.c,CODE1,app,clang32,ok,0,0,,,
+src/app/code1/tick_hook.c,CODE1,app,gcc64,ok,0,0,,,
+src/app/code2/main.c,CODE2,app,ow2-dos-default,ok,0,0,,,
+src/app/code2/main.c,CODE2,app,ow2-dos,ok,0,0,,,
+src/app/code2/main.c,CODE2,app,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/app/code2/main.c,CODE2,app,gcc32,ok,0,0,,,
+src/app/code2/main.c,CODE2,app,gcc32-rec,ok,0,0,,,
+src/app/code2/main.c,CODE2,app,clang32,ok,0,0,,,
+src/app/code2/main.c,CODE2,app,gcc64,warn,0,2,,,ptr-int-size(w):2
+src/app/code2/main_data.c,CODE2,app,ow2-dos-default,error,9,0,size-check,Dimension cannot be 0 or negative,size-check:9
+src/app/code2/main_data.c,CODE2,app,ow2-dos,ok,0,0,,,
+src/app/code2/main_data.c,CODE2,app,gcc32-raw,error,20,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11 size-check:9
+src/app/code2/main_data.c,CODE2,app,gcc32,ok,0,0,,,
+src/app/code2/main_data.c,CODE2,app,gcc32-rec,ok,0,0,,,
+src/app/code2/main_data.c,CODE2,app,clang32,ok,0,0,,,
+src/app/code2/main_data.c,CODE2,app,gcc64,error,2,0,size-check,size of array ‘size_check_container_type’ is negative,size-check:2
+src/core/dice.c,CODE1,core,ow2-dos-default,ok,0,0,,,
+src/core/dice.c,CODE1,core,ow2-dos,ok,0,0,,,
+src/core/dice.c,CODE1,core,gcc32-raw,error,5,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",far-interrupt:5
+src/core/dice.c,CODE1,core,gcc32,ok,0,0,,,
+src/core/dice.c,CODE1,core,gcc32-rec,ok,0,0,,,
+src/core/dice.c,CODE1,core,clang32,ok,0,0,,,
+src/core/dice.c,CODE1,core,gcc64,ok,0,0,,,
+src/core/dice.c,CODE2,core,ow2-dos-default,ok,0,0,,,
+src/core/dice.c,CODE2,core,ow2-dos,ok,0,0,,,
+src/core/dice.c,CODE2,core,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/core/dice.c,CODE2,core,gcc32,ok,0,0,,,
+src/core/dice.c,CODE2,core,gcc32-rec,ok,0,0,,,
+src/core/dice.c,CODE2,core,clang32,ok,0,0,,,
+src/core/dice.c,CODE2,core,gcc64,ok,0,0,,,
+src/core/rng.c,CODE1,core,ow2-dos-default,ok,0,0,,,
+src/core/rng.c,CODE1,core,ow2-dos,ok,0,0,,,
+src/core/rng.c,CODE1,core,gcc32-raw,ok,0,0,,,
+src/core/rng.c,CODE1,core,gcc32,ok,0,0,,,
+src/core/rng.c,CODE1,core,gcc32-rec,ok,0,0,,,
+src/core/rng.c,CODE1,core,clang32,ok,0,0,,,
+src/core/rng.c,CODE1,core,gcc64,ok,0,0,,,
+src/core/rng.c,CODE2,core,ow2-dos-default,ok,0,0,,,
+src/core/rng.c,CODE2,core,ow2-dos,ok,0,0,,,
+src/core/rng.c,CODE2,core,gcc32-raw,ok,0,0,,,
+src/core/rng.c,CODE2,core,gcc32,ok,0,0,,,
+src/core/rng.c,CODE2,core,gcc32-rec,ok,0,0,,,
+src/core/rng.c,CODE2,core,clang32,ok,0,0,,,
+src/core/rng.c,CODE2,core,gcc64,ok,0,0,,,
+src/core/strconv.c,CODE1,core,ow2-dos-default,ok,0,0,,,
+src/core/strconv.c,CODE1,core,ow2-dos,ok,0,0,,,
+src/core/strconv.c,CODE1,core,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/core/strconv.c,CODE1,core,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/core/strconv.c,CODE1,core,gcc32-rec,ok,0,0,,,
+src/core/strconv.c,CODE1,core,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/core/strconv.c,CODE1,core,gcc64,ok,0,0,,,
+src/core/strconv.c,CODE2,core,ow2-dos-default,ok,0,0,,,
+src/core/strconv.c,CODE2,core,ow2-dos,ok,0,0,,,
+src/core/strconv.c,CODE2,core,gcc32-raw,error,14,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13 incomplete-array:1
+src/core/strconv.c,CODE2,core,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/core/strconv.c,CODE2,core,gcc32-rec,ok,0,0,,,
+src/core/strconv.c,CODE2,core,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/core/strconv.c,CODE2,core,gcc64,ok,0,0,,,
+src/engine/audio/music.c,CODE1,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/music.c,CODE1,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/music.c,CODE1,engine,gcc32-raw,error,8,1,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:7 multi-type:1 ptr-int-conv(w):1
+src/engine/audio/music.c,CODE1,engine,gcc32,error,1,1,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:1 ptr-int-conv(w):1
+src/engine/audio/music.c,CODE1,engine,gcc32-rec,error,1,1,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:1 ptr-int-conv(w):1
+src/engine/audio/music.c,CODE1,engine,clang32,error,1,1,multi-type,conflicting types for 'FUN_000171c8',multi-type:1 ptr-int-conv(w):1
+src/engine/audio/music.c,CODE1,engine,gcc64,error,1,1,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:1 ptr-int-conv(w):1
+src/engine/audio/music.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/audio/music.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/audio/music.c,CODE2,engine,gcc32-raw,error,13,3,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13 ptr-int-conv(w):3
+src/engine/audio/music.c,CODE2,engine,gcc32,warn,0,3,,,ptr-int-conv(w):3
+src/engine/audio/music.c,CODE2,engine,gcc32-rec,warn,0,3,,,ptr-int-conv(w):3
+src/engine/audio/music.c,CODE2,engine,clang32,warn,0,3,,,ptr-int-conv(w):3
+src/engine/audio/music.c,CODE2,engine,gcc64,warn,0,3,,,ptr-int-conv(w):3
+src/engine/audio/music_data.c,CODE1,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/music_data.c,CODE1,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/music_data.c,CODE1,engine,gcc32-raw,error,8,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:7 multi-type:1
+src/engine/audio/music_data.c,CODE1,engine,gcc32,error,1,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:1
+src/engine/audio/music_data.c,CODE1,engine,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:1
+src/engine/audio/music_data.c,CODE1,engine,clang32,error,1,0,multi-type,conflicting types for 'FUN_000171c8',multi-type:1
+src/engine/audio/music_data.c,CODE1,engine,gcc64,error,1,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:1
+src/engine/audio/music_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/audio/music_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/audio/music_data.c,CODE2,engine,gcc32-raw,error,13,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13
+src/engine/audio/music_data.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/audio/music_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/audio/music_data.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/audio/music_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/audio/sfx.c,CODE1,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/sfx.c,CODE1,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/sfx.c,CODE1,engine,gcc32-raw,error,9,2,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:7 implicit-decl(w):2 multi-type:2
+src/engine/audio/sfx.c,CODE1,engine,gcc32,error,2,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:2
+src/engine/audio/sfx.c,CODE1,engine,gcc32-rec,error,2,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:2
+src/engine/audio/sfx.c,CODE1,engine,clang32,error,2,0,multi-type,conflicting types for 'FUN_000171c8',multi-type:2
+src/engine/audio/sfx.c,CODE1,engine,gcc64,error,2,1,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:2 ptr-int-size(w):1
+src/engine/audio/sfx.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/audio/sfx.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/audio/sfx.c,CODE2,engine,gcc32-raw,error,13,4,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13 implicit-decl(w):2 ptr-int-conv(w):2
+src/engine/audio/sfx.c,CODE2,engine,gcc32,warn,0,2,,,ptr-int-conv(w):2
+src/engine/audio/sfx.c,CODE2,engine,gcc32-rec,warn,0,2,,,ptr-int-conv(w):2
+src/engine/audio/sfx.c,CODE2,engine,clang32,warn,0,2,,,ptr-int-conv(w):2
+src/engine/audio/sfx.c,CODE2,engine,gcc64,warn,0,2,,,ptr-int-conv(w):2
+src/engine/audio/sfx_data.c,CODE1,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/sfx_data.c,CODE1,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/engine/audio/sfx_data.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:7 multi-type:2
+src/engine/audio/sfx_data.c,CODE1,engine,gcc32,error,2,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:2
+src/engine/audio/sfx_data.c,CODE1,engine,gcc32-rec,error,2,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:2
+src/engine/audio/sfx_data.c,CODE1,engine,clang32,error,2,0,multi-type,conflicting types for 'FUN_000171c8',multi-type:2
+src/engine/audio/sfx_data.c,CODE1,engine,gcc64,error,2,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘int *(int)’,multi-type:2
+src/engine/audio/sfx_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/audio/sfx_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/audio/sfx_data.c,CODE2,engine,gcc32-raw,error,13,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13
+src/engine/audio/sfx_data.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/audio/sfx_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/audio/sfx_data.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/audio/sfx_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/cine/cinehook.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/cine/player.c,CODE2,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004131c',multi-type:1
+src/engine/cine/player.c,CODE2,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004131c',multi-type:1
+src/engine/cine/player.c,CODE2,engine,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/engine/cine/player.c,CODE2,engine,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/engine/cine/player.c,CODE2,engine,gcc32-rec,error,1,0,multi-type,"conflicting types for ‘FUN_0004131c’; have ‘void(int,  int,  int)’",multi-type:1
+src/engine/cine/player.c,CODE2,engine,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/engine/cine/player.c,CODE2,engine,gcc64,error,1,0,multi-type,"conflicting types for ‘FUN_0004131c’; have ‘void(int,  int,  int)’",multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004131c',multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004131c',multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,gcc32-rec,error,1,0,multi-type,"conflicting types for ‘FUN_0004131c’; have ‘void(int,  int,  int)’",multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/engine/cine/player_data.c,CODE2,engine,gcc64,error,1,0,multi-type,"conflicting types for ‘FUN_0004131c’; have ‘void(int,  int,  int)’",multi-type:1
+src/engine/core/clock.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/clock.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/core/clock.c,CODE2,engine,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/engine/core/clock.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/core/clock.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/clock.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/core/clock.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/core/engclock.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/core/engclock.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/core/engtick.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/core/engtick.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/core/hostreg.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/core/hostreg.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/core/sys.c,CODE1,engine,ow2-dos-default,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/engine/core/sys.c,CODE1,engine,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/engine/core/sys.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/engine/core/sys.c,CODE1,engine,gcc32,error,5,3,incomplete-array,array type has incomplete element type ‘struct party_member’,implicit-decl(w):1 incomplete-array:1 multi-type:4 ptr-int-conv(w):2
+src/engine/core/sys.c,CODE1,engine,gcc32-rec,error,4,3,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,implicit-decl(w):1 multi-type:4 ptr-int-conv(w):2
+src/engine/core/sys.c,CODE1,engine,clang32,error,5,3,incomplete-array,array has incomplete element type 'struct party_member',implicit-decl(w):1 incomplete-array:1 multi-type:4 ptr-int-conv(w):2
+src/engine/core/sys.c,CODE1,engine,gcc64,error,4,8,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,implicit-decl(w):1 multi-type:4 ptr-int-conv(w):2 ptr-int-size(w):5
+src/engine/core/sys.c,CODE2,engine,ow2-dos-default,error,2,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:2
+src/engine/core/sys.c,CODE2,engine,ow2-dos,error,2,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:2
+src/engine/core/sys.c,CODE2,engine,gcc32-raw,error,16,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:13 incomplete-array:1 multi-type:1
+src/engine/core/sys.c,CODE2,engine,gcc32,error,2,1,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:1 multi-type:1
+src/engine/core/sys.c,CODE2,engine,gcc32-rec,error,1,1,multi-type,conflicting types for ‘FUN_0004104c’; have ‘char *(int)’,implicit-decl(w):1 multi-type:1
+src/engine/core/sys.c,CODE2,engine,clang32,error,2,1,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:1 multi-type:1
+src/engine/core/sys.c,CODE2,engine,gcc64,error,1,1,multi-type,conflicting types for ‘FUN_0004104c’; have ‘char *(int)’,implicit-decl(w):1 multi-type:1
+src/engine/core/sys_data.c,CODE1,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0001cf98',multi-type:1
+src/engine/core/sys_data.c,CODE1,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0001cf98',multi-type:1
+src/engine/core/sys_data.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/engine/core/sys_data.c,CODE1,engine,gcc32,error,4,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1 multi-type:3
+src/engine/core/sys_data.c,CODE1,engine,gcc32-rec,error,3,0,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,multi-type:3
+src/engine/core/sys_data.c,CODE1,engine,clang32,error,4,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1 multi-type:3
+src/engine/core/sys_data.c,CODE1,engine,gcc64,error,3,0,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,multi-type:3
+src/engine/core/sys_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/sys_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/core/sys_data.c,CODE2,engine,gcc32-raw,error,15,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:13 incomplete-array:1
+src/engine/core/sys_data.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/core/sys_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/sys_data.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/core/sys_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/core/sysesc.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/colormatch.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/colormatch.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/colormatch.c,CODE1,engine,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch.c,CODE1,engine,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct KD',incomplete-array:1
+src/engine/gfx/colormatch.c,CODE1,engine,gcc64,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch_data.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/colormatch_data.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/colormatch_data.c,CODE1,engine,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch_data.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch_data.c,CODE1,engine,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/colormatch_data.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct KD',incomplete-array:1
+src/engine/gfx/colormatch_data.c,CODE1,engine,gcc64,error,1,0,incomplete-array,array type has incomplete element type ‘struct KD’,incomplete-array:1
+src/engine/gfx/cursor.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE1,engine,gcc32-raw,error,7,0,incomplete-array,array type has incomplete element type ‘struct party_member’,dos-header:1 far-interrupt:5 incomplete-array:1
+src/engine/gfx/cursor.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/engine/gfx/cursor.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/engine/gfx/cursor.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE2,engine,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:11 incomplete-array:1
+src/engine/gfx/cursor.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/gfx/cursor.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/cursor.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/gfx/cursor.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/gfx/cursor_data.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/cursor_data.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/cursor_data.c,CODE1,engine,gcc32-raw,error,7,0,incomplete-array,array type has incomplete element type ‘struct party_member’,dos-header:1 far-interrupt:5 incomplete-array:1
+src/engine/gfx/cursor_data.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/engine/gfx/cursor_data.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/cursor_data.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/engine/gfx/cursor_data.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/draw.c,CODE1,engine,ow2-dos-default,error,4,0,multi-type,Type of parameter 1 does not agree with previous definition,multi-type:4
+src/engine/gfx/draw.c,CODE1,engine,ow2-dos,error,4,0,multi-type,Type of parameter 1 does not agree with previous definition,multi-type:4
+src/engine/gfx/draw.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5 multi-type:3
+src/engine/gfx/draw.c,CODE1,engine,gcc32,error,3,0,multi-type,conflicting types for ‘FUN_00016588’; have ‘void(unsigned char)’,multi-type:3
+src/engine/gfx/draw.c,CODE1,engine,gcc32-rec,error,3,0,multi-type,conflicting types for ‘FUN_00016588’; have ‘void(unsigned char)’,multi-type:3
+src/engine/gfx/draw.c,CODE1,engine,clang32,error,3,0,multi-type,conflicting types for 'FUN_00016588',multi-type:3
+src/engine/gfx/draw.c,CODE1,engine,gcc64,error,3,4,multi-type,conflicting types for ‘FUN_00016588’; have ‘void(unsigned char)’,multi-type:3 ptr-int-size(w):4
+src/engine/gfx/draw.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/draw.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/draw.c,CODE2,engine,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/engine/gfx/draw.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/gfx/draw.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/draw.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/gfx/draw.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE1,engine,gcc32-raw,error,6,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5
+src/engine/gfx/draw_data.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE1,engine,gcc64,error,1,0,size-check,size of array ‘size_check_container_type’ is negative,size-check:1
+src/engine/gfx/draw_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE2,engine,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/engine/gfx/draw_data.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/gfx/draw_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/draw_data.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/gfx/draw_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/gfx/misc.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/misc.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/misc.c,CODE2,engine,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/engine/gfx/misc.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/gfx/misc.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/misc.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/gfx/misc.c,CODE2,engine,gcc64,warn,0,1,,,ptr-int-size(w):1
+src/engine/gfx/palette.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/palette.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/palette.c,CODE1,engine,gcc32-raw,error,5,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",far-interrupt:5
+src/engine/gfx/palette.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/gfx/palette.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/palette.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/gfx/palette.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/palette.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/palette.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/palette.c,CODE2,engine,gcc32-raw,error,12,1,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 ptr-int-conv(w):1
+src/engine/gfx/palette.c,CODE2,engine,gcc32,error,1,1,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 ptr-int-conv(w):1
+src/engine/gfx/palette.c,CODE2,engine,gcc32-rec,warn,0,1,,,ptr-int-conv(w):1
+src/engine/gfx/palette.c,CODE2,engine,clang32,error,1,1,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 ptr-int-conv(w):1
+src/engine/gfx/palette.c,CODE2,engine,gcc64,warn,0,2,,,ptr-int-conv(w):1 ptr-int-size(w):1
+src/engine/gfx/palette_data.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE1,engine,gcc32-raw,error,5,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",far-interrupt:5
+src/engine/gfx/palette_data.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE2,engine,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/engine/gfx/palette_data.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/gfx/palette_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/palette_data.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/gfx/palette_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/gfx/picture.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/picture.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/picture.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/engine/gfx/picture.c,CODE1,engine,gcc32,error,1,4,incomplete-array,array type has incomplete element type ‘struct party_member’,implicit-decl(w):1 incomplete-array:1 ptr-int-conv(w):3
+src/engine/gfx/picture.c,CODE1,engine,gcc32-rec,warn,0,4,,,implicit-decl(w):1 ptr-int-conv(w):3
+src/engine/gfx/picture.c,CODE1,engine,clang32,error,1,4,incomplete-array,array has incomplete element type 'struct party_member',implicit-decl(w):1 incomplete-array:1 ptr-int-conv(w):3
+src/engine/gfx/picture.c,CODE1,engine,gcc64,warn,0,5,,,implicit-decl(w):1 ptr-int-conv(w):3 ptr-int-size(w):1
+src/engine/gfx/picture.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/picture.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/picture.c,CODE2,engine,gcc32-raw,error,14,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13 incomplete-array:1
+src/engine/gfx/picture.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/gfx/picture.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/picture.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/gfx/picture.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/gfx/scale.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/scaleblt.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/scaleblt.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/scaleblt.c,CODE1,engine,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/engine/gfx/scaleblt.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/gfx/scaleblt.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/scaleblt.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/gfx/scaleblt.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/gfx/sprops.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/gfx/text.c,CODE1,engine,ow2-dos-default,error,2,0,multi-type,Type of parameter 1 does not agree with previous definition,multi-type:2
+src/engine/gfx/text.c,CODE1,engine,ow2-dos,error,2,0,multi-type,Type of parameter 1 does not agree with previous definition,multi-type:2
+src/engine/gfx/text.c,CODE1,engine,gcc32-raw,error,7,0,incomplete-array,array type has incomplete element type ‘struct party_member’,dos-header:1 far-interrupt:5 incomplete-array:1
+src/engine/gfx/text.c,CODE1,engine,gcc32,error,3,3,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1 multi-type:2 ptr-int-conv(w):3
+src/engine/gfx/text.c,CODE1,engine,gcc32-rec,error,2,3,multi-type,"conflicting types for ‘FUN_00017ab4’; have ‘int(char *, int)’",multi-type:2 ptr-int-conv(w):3
+src/engine/gfx/text.c,CODE1,engine,clang32,error,3,3,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1 multi-type:2 ptr-int-conv(w):3
+src/engine/gfx/text.c,CODE1,engine,gcc64,error,2,3,multi-type,"conflicting types for ‘FUN_00017ab4’; have ‘int(char *, int)’",multi-type:2 ptr-int-conv(w):3
+src/engine/gfx/text.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/text.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/text.c,CODE2,engine,gcc32-raw,error,12,2,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 implicit-decl(w):1 incomplete-array:1 multi-type(w):1
+src/engine/gfx/text.c,CODE2,engine,gcc32,error,1,2,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:1 multi-type(w):1
+src/engine/gfx/text.c,CODE2,engine,gcc32-rec,warn,0,2,,,implicit-decl(w):1 multi-type(w):1
+src/engine/gfx/text.c,CODE2,engine,clang32,error,2,1,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:1 multi-type:1
+src/engine/gfx/text.c,CODE2,engine,gcc64,warn,0,2,,,implicit-decl(w):1 multi-type(w):1
+src/engine/gfx/text_data.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/gfx/text_data.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/gfx/text_data.c,CODE1,engine,gcc32-raw,error,7,0,incomplete-array,array type has incomplete element type ‘struct party_member’,dos-header:1 far-interrupt:5 incomplete-array:1
+src/engine/gfx/text_data.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/engine/gfx/text_data.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/gfx/text_data.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/engine/gfx/text_data.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/gfx/text_data.c,CODE2,engine,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/engine/gfx/text_data.c,CODE2,engine,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/engine/gfx/text_data.c,CODE2,engine,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/engine/gfx/text_data.c,CODE2,engine,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/engine/gfx/text_data.c,CODE2,engine,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘struct sprite_image *(int)’,multi-type:1
+src/engine/gfx/text_data.c,CODE2,engine,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/engine/gfx/text_data.c,CODE2,engine,gcc64,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘struct sprite_image *(int)’,multi-type:1
+src/engine/input/hwevent.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/hwevent.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/input/hwevent.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/input/hwevent.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/input/hwevent.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/hwevent.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/input/hwevent.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/input/hwevent.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/input/mouse.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/mouse.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/input/mouse.c,CODE1,engine,gcc32-raw,error,6,0,incomplete-array,array type has incomplete element type ‘struct party_member’,far-interrupt:5 incomplete-array:1
+src/engine/input/mouse.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/engine/input/mouse.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/mouse.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/engine/input/mouse.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/input/mouse.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/mouse.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/input/mouse.c,CODE2,engine,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/engine/input/mouse.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/input/mouse.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/mouse.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/input/mouse.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/input/mouse_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/mouse_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/input/mouse_data.c,CODE2,engine,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:11 incomplete-array:1
+src/engine/input/mouse_data.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/input/mouse_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/mouse_data.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/input/mouse_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/input/ptrhook.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,gcc32-raw,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,gcc32,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,clang32,ok,0,0,,,
+src/engine/input/queue.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/input/queue.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/ui/msgbox.c,CODE1,engine,ow2-dos-default,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/engine/ui/msgbox.c,CODE1,engine,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/engine/ui/msgbox.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/engine/ui/msgbox.c,CODE1,engine,gcc32,error,5,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1 multi-type:4
+src/engine/ui/msgbox.c,CODE1,engine,gcc32-rec,error,4,0,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,multi-type:4
+src/engine/ui/msgbox.c,CODE1,engine,clang32,error,5,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1 multi-type:4
+src/engine/ui/msgbox.c,CODE1,engine,gcc64,error,4,0,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,multi-type:4
+src/engine/ui/msgbox.c,CODE2,engine,ow2-dos-default,error,2,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:2
+src/engine/ui/msgbox.c,CODE2,engine,ow2-dos,error,2,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:2
+src/engine/ui/msgbox.c,CODE2,engine,gcc32-raw,error,16,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:13 incomplete-array:1 multi-type:1
+src/engine/ui/msgbox.c,CODE2,engine,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/engine/ui/msgbox.c,CODE2,engine,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘char *(int)’,multi-type:1
+src/engine/ui/msgbox.c,CODE2,engine,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/engine/ui/msgbox.c,CODE2,engine,gcc64,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘char *(int)’,multi-type:1
+src/engine/ui/pagestack.c,CODE1,engine,ow2-dos-default,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE1,engine,ow2-dos,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE1,engine,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/engine/ui/pagestack.c,CODE1,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/engine/ui/pagestack.c,CODE1,engine,gcc32-rec,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE1,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/engine/ui/pagestack.c,CODE1,engine,gcc64,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE2,engine,gcc32-raw,error,14,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13 incomplete-array:1
+src/engine/ui/pagestack.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/engine/ui/pagestack.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/ui/pagestack.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/engine/ui/pagestack.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/decal.c,CODE2,engine,ow2-dos-default,error,2,0,multi-type,Type of parameter 3 does not agree with previous definition,multi-type:1 ptr-type:1
+src/engine/view/decal.c,CODE2,engine,ow2-dos,error,2,0,multi-type,Type of parameter 3 does not agree with previous definition,multi-type:1 ptr-type:1
+src/engine/view/decal.c,CODE2,engine,gcc32-raw,error,3,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2 multi-type:1
+src/engine/view/decal.c,CODE2,engine,gcc32,error,3,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2 multi-type:1
+src/engine/view/decal.c,CODE2,engine,gcc32-rec,error,3,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2 multi-type:1
+src/engine/view/decal.c,CODE2,engine,clang32,error,3,1,incomplete-array,array has incomplete element type 'struct SD',incomplete-array:2 multi-type:1 ptr-type(w):1
+src/engine/view/decal.c,CODE2,engine,gcc64,error,3,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2 multi-type:1
+src/engine/view/decal_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/decal_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/decal_data.c,CODE2,engine,gcc32-raw,error,2,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2
+src/engine/view/decal_data.c,CODE2,engine,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2
+src/engine/view/decal_data.c,CODE2,engine,gcc32-rec,error,2,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2
+src/engine/view/decal_data.c,CODE2,engine,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct SD',incomplete-array:2
+src/engine/view/decal_data.c,CODE2,engine,gcc64,error,2,0,incomplete-array,array type has incomplete element type ‘struct SD’,incomplete-array:2
+src/engine/view/floor.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/floor.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/floor.c,CODE2,engine,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/engine/view/floor.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/floor.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/floor.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/floor.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/frame.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/frame.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/frame.c,CODE2,engine,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/engine/view/frame.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/frame.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/frame.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/frame.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/raycast.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/raycast.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/raycast.c,CODE2,engine,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/engine/view/raycast.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/raycast.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/raycast.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/raycast.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/scenehk.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/sky.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/sky_data.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/sprites.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/sprites.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/sprites.c,CODE2,engine,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprites.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprites.c,CODE2,engine,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprites.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct DE',incomplete-array:1
+src/engine/view/sprites.c,CODE2,engine,gcc64,error,1,1,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1 ptr-int-size(w):1
+src/engine/view/sprites_data.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/sprites_data.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/sprites_data.c,CODE2,engine,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprites_data.c,CODE2,engine,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprites_data.c,CODE2,engine,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprites_data.c,CODE2,engine,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct DE',incomplete-array:1
+src/engine/view/sprites_data.c,CODE2,engine,gcc64,error,1,0,incomplete-array,array type has incomplete element type ‘struct DE’,incomplete-array:1
+src/engine/view/sprscale.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/sprscale.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/sprscale.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/view/sprscale.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/sprscale.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/sprscale.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/sprscale.c,CODE2,engine,gcc64,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,ow2-dos-default,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,ow2-dos,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,gcc32-raw,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,gcc32,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,gcc32-rec,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,clang32,ok,0,0,,,
+src/engine/view/vmath.c,CODE2,engine,gcc64,ok,0,0,,,
+src/game/chargen/chargen.c,CODE1,game,ow2-dos-default,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/game/chargen/chargen.c,CODE1,game,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:3
+src/game/chargen/chargen.c,CODE1,game,gcc32-raw,error,10,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",far-interrupt:5 multi-type:5
+src/game/chargen/chargen.c,CODE1,game,gcc32,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/game/chargen/chargen.c,CODE1,game,gcc32-rec,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/game/chargen/chargen.c,CODE1,game,clang32,error,5,0,multi-type,conflicting types for 'FUN_000171c8',multi-type:5
+src/game/chargen/chargen.c,CODE1,game,gcc64,error,5,0,multi-type,conflicting types for ‘FUN_000171c8’; have ‘void *(int)’,multi-type:5
+src/game/chargen/equipment.c,CODE1,game,ow2-dos-default,ok,0,0,,,
+src/game/chargen/equipment.c,CODE1,game,ow2-dos,ok,0,0,,,
+src/game/chargen/equipment.c,CODE1,game,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/game/chargen/equipment.c,CODE1,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/game/chargen/equipment.c,CODE1,game,gcc32-rec,ok,0,0,,,
+src/game/chargen/equipment.c,CODE1,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/game/chargen/equipment.c,CODE1,game,gcc64,ok,0,0,,,
+src/game/chargen/equipment_data.c,CODE1,game,ow2-dos-default,ok,0,0,,,
+src/game/chargen/equipment_data.c,CODE1,game,ow2-dos,ok,0,0,,,
+src/game/chargen/equipment_data.c,CODE1,game,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/game/chargen/equipment_data.c,CODE1,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/game/chargen/equipment_data.c,CODE1,game,gcc32-rec,ok,0,0,,,
+src/game/chargen/equipment_data.c,CODE1,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/game/chargen/equipment_data.c,CODE1,game,gcc64,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,ow2-dos-default,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,ow2-dos,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,gcc32-raw,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,gcc32,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,gcc32-rec,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,clang32,ok,0,0,,,
+src/game/chargen/esc_hook.c,CODE1,game,gcc64,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,ow2-dos-default,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,ow2-dos,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,gcc32-raw,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,gcc32,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,gcc32-rec,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,clang32,ok,0,0,,,
+src/game/chargen/statedit.c,CODE1,game,gcc64,ok,0,0,,,
+src/game/clock/clock.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/clock/clock.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/clock/clock.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/clock/clock.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/clock/clock.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/clock/clock.c,CODE2,game,clang32,ok,0,0,,,
+src/game/clock/clock.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/combat/combat.c,CODE2,game,ow2-dos-default,error,5,0,ptr-type,"Parameter 3, pointer type mismatch",ptr-type:5
+src/game/combat/combat.c,CODE2,game,ow2-dos,error,5,0,ptr-type,"Parameter 3, pointer type mismatch",ptr-type:5
+src/game/combat/combat.c,CODE2,game,gcc32-raw,error,15,6,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 implicit-decl(w):1 incomplete-array:2 multi-type:2 ptr-type(w):5
+src/game/combat/combat.c,CODE2,game,gcc32,error,4,6,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:2 multi-type:2 ptr-type(w):5
+src/game/combat/combat.c,CODE2,game,gcc32-rec,error,3,6,incomplete-array,array type has incomplete element type ‘struct monster_view’,implicit-decl(w):1 incomplete-array:1 multi-type:2 ptr-type(w):5
+src/game/combat/combat.c,CODE2,game,clang32,error,4,6,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:2 multi-type:2 ptr-type(w):5
+src/game/combat/combat.c,CODE2,game,gcc64,error,3,6,incomplete-array,array type has incomplete element type ‘struct monster_view’,implicit-decl(w):1 incomplete-array:1 multi-type:2 ptr-type(w):5
+src/game/combat/combat_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/combat/combat_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/combat/combat_data.c,CODE2,game,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:2
+src/game/combat/combat_data.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2
+src/game/combat/combat_data.c,CODE2,game,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct monster_view’,incomplete-array:1
+src/game/combat/combat_data.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:2
+src/game/combat/combat_data.c,CODE2,game,gcc64,error,1,0,incomplete-array,array type has incomplete element type ‘struct monster_view’,incomplete-array:1
+src/game/combat/damage.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/combat/damage.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/combat/damage.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/combat/damage.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/combat/damage.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/combat/damage.c,CODE2,game,clang32,ok,0,0,,,
+src/game/combat/damage.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/combat/missile.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/combat/missile.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/combat/missile.c,CODE2,game,gcc32-raw,error,12,1,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 implicit-decl(w):1 incomplete-array:1
+src/game/combat/missile.c,CODE2,game,gcc32,error,1,1,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:1
+src/game/combat/missile.c,CODE2,game,gcc32-rec,warn,0,1,,,implicit-decl(w):1
+src/game/combat/missile.c,CODE2,game,clang32,error,1,1,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:1
+src/game/combat/missile.c,CODE2,game,gcc64,warn,0,2,,,implicit-decl(w):1 ptr-int-size(w):1
+src/game/items/hands.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/items/hands.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/items/hands.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/items/hands.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/items/hands.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/items/hands.c,CODE2,game,clang32,ok,0,0,,,
+src/game/items/hands.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/items/use.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/items/use.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/items/use.c,CODE2,game,gcc32-raw,error,12,61,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 ptr-int-conv(w):61
+src/game/items/use.c,CODE2,game,gcc32,error,1,61,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 ptr-int-conv(w):61
+src/game/items/use.c,CODE2,game,gcc32-rec,warn,0,61,,,ptr-int-conv(w):61
+src/game/items/use.c,CODE2,game,clang32,error,1,61,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 ptr-int-conv(w):61
+src/game/items/use.c,CODE2,game,gcc64,warn,0,63,,,ptr-int-conv(w):61 ptr-int-size(w):2
+src/game/items/use_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/items/use_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/items/use_data.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/items/use_data.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/items/use_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/items/use_data.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/items/use_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/level/load.c,CODE2,game,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004131c',multi-type:1
+src/game/level/load.c,CODE2,game,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004131c',multi-type:1
+src/game/level/load.c,CODE2,game,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/game/level/load.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/game/level/load.c,CODE2,game,gcc32-rec,error,1,0,multi-type,"conflicting types for ‘FUN_0004131c’; have ‘void(int,  int,  int)’",multi-type:1
+src/game/level/load.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/game/level/load.c,CODE2,game,gcc64,error,1,0,multi-type,"conflicting types for ‘FUN_0004131c’; have ‘void(int,  int,  int)’",multi-type:1
+src/game/level/load_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/level/load_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/level/load_data.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/level/load_data.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/level/load_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/level/load_data.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/level/load_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/level/rules.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/level/rules.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/level/rules.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/level/rules.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/level/rules.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/level/rules.c,CODE2,game,clang32,ok,0,0,,,
+src/game/level/rules.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,clang32,ok,0,0,,,
+src/game/level/scene_ops.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,clang32,ok,0,0,,,
+src/game/level/viewmark.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/monster/monster.c,CODE2,game,ow2-dos-default,error,4,0,ptr-type,"Parameter 1, pointer type mismatch",ptr-type:4
+src/game/monster/monster.c,CODE2,game,ow2-dos,error,4,0,ptr-type,"Parameter 1, pointer type mismatch",ptr-type:4
+src/game/monster/monster.c,CODE2,game,gcc32-raw,error,12,5,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 implicit-decl(w):1 incomplete-array:1 ptr-type(w):4
+src/game/monster/monster.c,CODE2,game,gcc32,error,1,5,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:1 ptr-type(w):4
+src/game/monster/monster.c,CODE2,game,gcc32-rec,warn,0,5,,,implicit-decl(w):1 ptr-type(w):4
+src/game/monster/monster.c,CODE2,game,clang32,error,1,5,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:1 ptr-type(w):4
+src/game/monster/monster.c,CODE2,game,gcc64,warn,0,5,,,implicit-decl(w):1 ptr-type(w):4
+src/game/monster/monster_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/monster/monster_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/monster/monster_data.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/monster/monster_data.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/monster/monster_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/monster/monster_data.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/monster/monster_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/advance.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/advance.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/advance.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/party/advance.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/party/advance.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/party/advance.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/party/advance.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,clang32,ok,0,0,,,
+src/game/party/mirror.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/move.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/move.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/move.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/party/move.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/party/move.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/party/move.c,CODE2,game,clang32,ok,0,0,,,
+src/game/party/move.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/move_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/move_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/move_data.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/party/move_data.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/party/move_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/party/move_data.c,CODE2,game,clang32,ok,0,0,,,
+src/game/party/move_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/movement.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/movement.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/movement.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/party/movement.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/party/movement.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/party/movement.c,CODE2,game,clang32,ok,0,0,,,
+src/game/party/movement.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/party.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/party.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/party.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/party/party.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/party/party.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/party/party.c,CODE2,game,clang32,ok,0,0,,,
+src/game/party/party.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/party/rest.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/party/rest.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/party/rest.c,CODE2,game,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:2
+src/game/party/rest.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2
+src/game/party/rest.c,CODE2,game,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct monster_rec’,incomplete-array:1
+src/game/party/rest.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:2
+src/game/party/rest.c,CODE2,game,gcc64,error,1,0,incomplete-array,array type has incomplete element type ‘struct monster_rec’,incomplete-array:1
+src/game/save/save.c,CODE2,game,ow2-dos-default,error,2,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:2
+src/game/save/save.c,CODE2,game,ow2-dos,error,2,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:2
+src/game/save/save.c,CODE2,game,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/game/save/save.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/game/save/save.c,CODE2,game,gcc32-rec,error,1,0,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:1
+src/game/save/save.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/game/save/save.c,CODE2,game,gcc64,error,1,13,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:1 ptr-int-size(w):13
+src/game/script/dialogue.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/script/dialogue.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/script/dialogue.c,CODE2,game,gcc32-raw,error,13,2,incomplete-array,array type has incomplete element type ‘struct TM’,far-interrupt:11 implicit-decl(w):2 incomplete-array:2
+src/game/script/dialogue.c,CODE2,game,gcc32,error,2,2,incomplete-array,array type has incomplete element type ‘struct TM’,implicit-decl(w):2 incomplete-array:2
+src/game/script/dialogue.c,CODE2,game,gcc32-rec,error,1,2,incomplete-array,array type has incomplete element type ‘struct TM’,implicit-decl(w):2 incomplete-array:1
+src/game/script/dialogue.c,CODE2,game,clang32,error,2,2,incomplete-array,array has incomplete element type 'struct TM',implicit-decl(w):2 incomplete-array:2
+src/game/script/dialogue.c,CODE2,game,gcc64,error,1,5,incomplete-array,array type has incomplete element type ‘struct TM’,implicit-decl(w):2 incomplete-array:1 ptr-int-size(w):3
+src/game/script/trigger.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/script/trigger.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/script/trigger.c,CODE2,game,gcc32-raw,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2
+src/game/script/trigger.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2
+src/game/script/trigger.c,CODE2,game,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct CELL’,incomplete-array:1
+src/game/script/trigger.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:2
+src/game/script/trigger.c,CODE2,game,gcc64,error,1,0,incomplete-array,array type has incomplete element type ‘struct CELL’,incomplete-array:1
+src/game/script/trigops.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/script/trigops.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/script/trigops.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/script/trigops.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/script/trigops.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/script/trigops.c,CODE2,game,clang32,ok,0,0,,,
+src/game/script/trigops.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/spells/book.c,CODE2,game,ow2-dos-default,error,2,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:2
+src/game/spells/book.c,CODE2,game,ow2-dos,error,2,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:2
+src/game/spells/book.c,CODE2,game,gcc32-raw,error,15,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:3
+src/game/spells/book.c,CODE2,game,gcc32,error,4,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:3
+src/game/spells/book.c,CODE2,game,gcc32-rec,error,1,0,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:1
+src/game/spells/book.c,CODE2,game,clang32,error,5,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:3 other:1
+src/game/spells/book.c,CODE2,game,gcc64,error,1,10,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:1 ptr-int-size(w):10
+src/game/spells/boost.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/spells/boost.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/spells/boost.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/spells/boost.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/spells/boost.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/spells/boost.c,CODE2,game,clang32,ok,0,0,,,
+src/game/spells/boost.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/spells/cast.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/spells/cast.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/spells/cast.c,CODE2,game,gcc32-raw,error,12,1,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 implicit-decl(w):1 incomplete-array:1
+src/game/spells/cast.c,CODE2,game,gcc32,error,1,1,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:1
+src/game/spells/cast.c,CODE2,game,gcc32-rec,warn,0,1,,,implicit-decl(w):1
+src/game/spells/cast.c,CODE2,game,clang32,error,1,1,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:1
+src/game/spells/cast.c,CODE2,game,gcc64,warn,0,12,,,implicit-decl(w):1 ptr-int-size(w):11
+src/game/spells/cast_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/spells/cast_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/spells/cast_data.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/spells/cast_data.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/spells/cast_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/spells/cast_data.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/spells/cast_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,clang32,ok,0,0,,,
+src/game/spells/memtgt.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,clang32,ok,0,0,,,
+src/game/spells/target.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/story/cine_end.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/story/cine_end.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/story/cine_end.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/story/cine_end.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/story/cine_end.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/story/cine_end.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/story/cine_end.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/story/cine_story.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/story/cine_story.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/story/cine_story.c,CODE2,game,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/story/cine_story.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/story/cine_story.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/story/cine_story.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/story/cine_story.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/story/events.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/story/events.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/story/events.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/story/events.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/story/events.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/story/events.c,CODE2,game,clang32,ok,0,0,,,
+src/game/story/events.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/ui/automap.c,CODE2,game,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/game/ui/automap.c,CODE2,game,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/game/ui/automap.c,CODE2,game,gcc32-raw,error,14,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1 syntax:1
+src/game/ui/automap.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/game/ui/automap.c,CODE2,game,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘void *(int)’,multi-type:1
+src/game/ui/automap.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/game/ui/automap.c,CODE2,game,gcc64,error,1,6,multi-type,conflicting types for ‘FUN_0004104c’; have ‘void *(int)’,multi-type:1 ptr-int-size(w):6
+src/game/ui/automap_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/ui/automap_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/ui/automap_data.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/ui/automap_data.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/ui/automap_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/ui/automap_data.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/ui/automap_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/ui/credits.c,CODE2,game,ow2-dos-default,error,4,0,multi-type,Type does not agree with previous definition of 'B00062bb0_hD',multi-type:4
+src/game/ui/credits.c,CODE2,game,ow2-dos,error,4,0,multi-type,Type does not agree with previous definition of 'B00062bb0_hD',multi-type:4
+src/game/ui/credits.c,CODE2,game,gcc32-raw,error,14,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:2
+src/game/ui/credits.c,CODE2,game,gcc32,error,3,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:2
+src/game/ui/credits.c,CODE2,game,gcc32-rec,error,2,0,multi-type,conflicting types for ‘B00062bb0_hD’; have ‘char *[17]’,multi-type:2
+src/game/ui/credits.c,CODE2,game,clang32,error,3,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:2
+src/game/ui/credits.c,CODE2,game,gcc64,error,2,0,multi-type,conflicting types for ‘B00062bb0_hD’; have ‘char *[17]’,multi-type:2
+src/game/ui/credits_data.c,CODE2,game,ow2-dos-default,error,2,0,multi-type,Type does not agree with previous definition of 'B00062bb0_hD',multi-type:2
+src/game/ui/credits_data.c,CODE2,game,ow2-dos,error,2,0,multi-type,Type does not agree with previous definition of 'B00062bb0_hD',multi-type:2
+src/game/ui/credits_data.c,CODE2,game,gcc32-raw,error,14,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:2
+src/game/ui/credits_data.c,CODE2,game,gcc32,error,3,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:2
+src/game/ui/credits_data.c,CODE2,game,gcc32-rec,error,2,0,multi-type,conflicting types for ‘B00062bb0_hD’; have ‘char *[17]’,multi-type:2
+src/game/ui/credits_data.c,CODE2,game,clang32,error,3,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:2
+src/game/ui/credits_data.c,CODE2,game,gcc64,error,2,0,multi-type,conflicting types for ‘B00062bb0_hD’; have ‘char *[17]’,multi-type:2
+src/game/ui/frontend.c,CODE2,game,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0003f29c',multi-type:1
+src/game/ui/frontend.c,CODE2,game,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0003f29c',multi-type:1
+src/game/ui/frontend.c,CODE2,game,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/game/ui/frontend.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/game/ui/frontend.c,CODE2,game,gcc32-rec,error,1,0,multi-type,"conflicting types for ‘FUN_0003f29c’; have ‘unsigned char *(int,  int)’",multi-type:1
+src/game/ui/frontend.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/game/ui/frontend.c,CODE2,game,gcc64,error,1,0,multi-type,"conflicting types for ‘FUN_0003f29c’; have ‘unsigned char *(int,  int)’",multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0003f29c',multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0003f29c',multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,gcc32-rec,error,1,0,multi-type,"conflicting types for ‘FUN_0003f29c’; have ‘unsigned char *(int,  int)’",multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/game/ui/frontend_data.c,CODE2,game,gcc64,error,1,0,multi-type,"conflicting types for ‘FUN_0003f29c’; have ‘unsigned char *(int,  int)’",multi-type:1
+src/game/ui/hud.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/ui/hud.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/ui/hud.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/ui/hud.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/ui/hud.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/ui/hud.c,CODE2,game,clang32,ok,0,0,,,
+src/game/ui/hud.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/ui/inventory.c,CODE2,game,ow2-dos-default,error,3,0,multi-type,Inconsistent return type for function 'FUN_0003e6f0',multi-type:3
+src/game/ui/inventory.c,CODE2,game,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_0003e6f0',multi-type:3
+src/game/ui/inventory.c,CODE2,game,gcc32-raw,error,15,1,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 implicit-decl(w):1 incomplete-array:2 multi-type:2
+src/game/ui/inventory.c,CODE2,game,gcc32,error,4,1,incomplete-array,array type has incomplete element type ‘struct view_column’,implicit-decl(w):1 incomplete-array:2 multi-type:2
+src/game/ui/inventory.c,CODE2,game,gcc32-rec,error,2,1,multi-type,conflicting types for ‘FUN_0003e6f0’; have ‘void *(int)’,implicit-decl(w):1 multi-type:2
+src/game/ui/inventory.c,CODE2,game,clang32,error,4,1,incomplete-array,array has incomplete element type 'struct view_column',implicit-decl(w):1 incomplete-array:2 multi-type:2
+src/game/ui/inventory.c,CODE2,game,gcc64,error,2,2,multi-type,conflicting types for ‘FUN_0003e6f0’; have ‘void *(int)’,implicit-decl(w):1 multi-type:2 ptr-int-size(w):1
+src/game/ui/inventory_data.c,CODE2,game,ow2-dos-default,error,3,0,multi-type,Inconsistent return type for function 'FUN_0003e6f0',multi-type:3
+src/game/ui/inventory_data.c,CODE2,game,ow2-dos,error,3,0,multi-type,Inconsistent return type for function 'FUN_0003e6f0',multi-type:3
+src/game/ui/inventory_data.c,CODE2,game,gcc32-raw,error,15,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:2 multi-type:2
+src/game/ui/inventory_data.c,CODE2,game,gcc32,error,4,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2 multi-type:2
+src/game/ui/inventory_data.c,CODE2,game,gcc32-rec,error,2,62,multi-type,conflicting types for ‘FUN_0003e6f0’; have ‘void *(int)’,multi-type:2 ptr-type(w):62
+src/game/ui/inventory_data.c,CODE2,game,clang32,error,4,62,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:2 multi-type:2 ptr-type(w):62
+src/game/ui/inventory_data.c,CODE2,game,gcc64,error,2,62,multi-type,conflicting types for ‘FUN_0003e6f0’; have ‘void *(int)’,multi-type:2 ptr-type(w):62
+src/game/ui/menu.c,CODE2,game,ow2-dos-default,error,2,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:2
+src/game/ui/menu.c,CODE2,game,ow2-dos,error,2,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:2
+src/game/ui/menu.c,CODE2,game,gcc32-raw,error,13,1,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1 ptr-int-conv(w):1
+src/game/ui/menu.c,CODE2,game,gcc32,error,2,1,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1 ptr-int-conv(w):1
+src/game/ui/menu.c,CODE2,game,gcc32-rec,error,1,1,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:1 ptr-int-conv(w):1
+src/game/ui/menu.c,CODE2,game,clang32,error,2,1,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1 ptr-int-conv(w):1
+src/game/ui/menu.c,CODE2,game,gcc64,error,1,34,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:1 ptr-int-conv(w):1 ptr-int-size(w):33
+src/game/ui/menu_data.c,CODE2,game,ow2-dos-default,error,3,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:3
+src/game/ui/menu_data.c,CODE2,game,ow2-dos,error,3,0,multi-type,Type does not agree with previous definition of 'DAT_00056420',multi-type:3
+src/game/ui/menu_data.c,CODE2,game,gcc32-raw,error,15,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:3
+src/game/ui/menu_data.c,CODE2,game,gcc32,error,4,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:3
+src/game/ui/menu_data.c,CODE2,game,gcc32-rec,error,3,0,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:3
+src/game/ui/menu_data.c,CODE2,game,clang32,error,4,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:3
+src/game/ui/menu_data.c,CODE2,game,gcc64,error,3,0,multi-type,conflicting types for ‘DAT_00056420’; have ‘int[1][8]’,multi-type:3
+src/game/ui/movepanel.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/ui/movepanel.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/ui/movepanel.c,CODE2,game,gcc32-raw,error,12,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1
+src/game/ui/movepanel.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/ui/movepanel.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/ui/movepanel.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/ui/movepanel.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,gcc32-raw,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,clang32,ok,0,0,,,
+src/game/ui/pointer.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/ui/spellpanel.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/ui/spellpanel.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/ui/spellpanel.c,CODE2,game,gcc32-raw,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2
+src/game/ui/spellpanel.c,CODE2,game,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:2
+src/game/ui/spellpanel.c,CODE2,game,gcc32-rec,error,1,0,incomplete-array,array type has incomplete element type ‘struct floor_item_view’,incomplete-array:1
+src/game/ui/spellpanel.c,CODE2,game,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:2
+src/game/ui/spellpanel.c,CODE2,game,gcc64,error,1,2,incomplete-array,array type has incomplete element type ‘struct floor_item_view’,incomplete-array:1 ptr-int-size(w):2
+src/game/ui/spellpanel_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/ui/spellpanel_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/ui/spellpanel_data.c,CODE2,game,gcc32-raw,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/ui/spellpanel_data.c,CODE2,game,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/game/ui/spellpanel_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/ui/spellpanel_data.c,CODE2,game,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/game/ui/spellpanel_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/game/world/interact.c,CODE2,game,ow2-dos-default,error,2,0,ptr-type,"Parameter 1, pointer type mismatch",ptr-type:2
+src/game/world/interact.c,CODE2,game,ow2-dos,error,2,0,ptr-type,"Parameter 1, pointer type mismatch",ptr-type:2
+src/game/world/interact.c,CODE2,game,gcc32-raw,error,11,3,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11 implicit-decl(w):1 ptr-type(w):2
+src/game/world/interact.c,CODE2,game,gcc32,warn,0,3,,,implicit-decl(w):1 ptr-type(w):2
+src/game/world/interact.c,CODE2,game,gcc32-rec,warn,0,3,,,implicit-decl(w):1 ptr-type(w):2
+src/game/world/interact.c,CODE2,game,clang32,warn,0,3,,,implicit-decl(w):1 ptr-type(w):2
+src/game/world/interact.c,CODE2,game,gcc64,warn,0,6,,,implicit-decl(w):1 ptr-int-size(w):3 ptr-type(w):2
+src/game/world/interact_data.c,CODE2,game,ow2-dos-default,ok,0,0,,,
+src/game/world/interact_data.c,CODE2,game,ow2-dos,ok,0,0,,,
+src/game/world/interact_data.c,CODE2,game,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/game/world/interact_data.c,CODE2,game,gcc32,ok,0,0,,,
+src/game/world/interact_data.c,CODE2,game,gcc32-rec,ok,0,0,,,
+src/game/world/interact_data.c,CODE2,game,clang32,ok,0,0,,,
+src/game/world/interact_data.c,CODE2,game,gcc64,ok,0,0,,,
+src/platform/dos/file.c,CODE1,platform/dos,ow2-dos-default,error,5,0,multi-type,Type of parameter 2 does not agree with previous definition,multi-type:5
+src/platform/dos/file.c,CODE1,platform/dos,ow2-dos,error,5,0,multi-type,Type of parameter 2 does not agree with previous definition,multi-type:5
+src/platform/dos/file.c,CODE1,platform/dos,gcc32-raw,error,6,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5
+src/platform/dos/file.c,CODE1,platform/dos,gcc32,error,3,0,multi-type,"conflicting types for ‘FUN_0001633c’; have ‘void(int,  int,  int)’",multi-type:3
+src/platform/dos/file.c,CODE1,platform/dos,gcc32-rec,error,3,0,multi-type,"conflicting types for ‘FUN_0001633c’; have ‘void(int,  int,  int)’",multi-type:3
+src/platform/dos/file.c,CODE1,platform/dos,clang32,error,3,0,multi-type,conflicting types for 'FUN_0001633c',multi-type:3
+src/platform/dos/file.c,CODE1,platform/dos,gcc64,error,3,2,multi-type,"conflicting types for ‘FUN_0001633c’; have ‘void(int,  int,  int)’",multi-type:3 ptr-int-size(w):2
+src/platform/dos/file.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/file.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/file.c,CODE2,platform/dos,gcc32-raw,error,12,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",dos-header:1 far-interrupt:11
+src/platform/dos/file.c,CODE2,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/file.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/file.c,CODE2,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/file.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/file_data.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/file_data.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/file_data.c,CODE1,platform/dos,gcc32-raw,error,6,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5
+src/platform/dos/file_data.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/file_data.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/file_data.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/file_data.c,CODE1,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/irq.c,CODE1,platform/dos,ow2-dos-default,error,3,0,multi-type,Type of parameter 2 does not agree with previous definition,multi-type:3
+src/platform/dos/irq.c,CODE1,platform/dos,ow2-dos,error,3,0,multi-type,Type of parameter 2 does not agree with previous definition,multi-type:3
+src/platform/dos/irq.c,CODE1,platform/dos,gcc32-raw,error,8,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:7
+src/platform/dos/irq.c,CODE1,platform/dos,gcc32,error,3,0,multi-type,"conflicting types for ‘FUN_0001a5c8’; have ‘void(int,  struct T13_SB *)’",multi-type:3
+src/platform/dos/irq.c,CODE1,platform/dos,gcc32-rec,error,3,0,multi-type,"conflicting types for ‘FUN_0001a5c8’; have ‘void(int,  struct T13_SB *)’",multi-type:3
+src/platform/dos/irq.c,CODE1,platform/dos,clang32,error,3,0,multi-type,conflicting types for 'FUN_0001a5c8',multi-type:3
+src/platform/dos/irq.c,CODE1,platform/dos,gcc64,error,3,0,multi-type,"conflicting types for ‘FUN_0001a5c8’; have ‘void(int,  struct T13_SB *)’",multi-type:3
+src/platform/dos/irq.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/irq.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/irq.c,CODE2,platform/dos,gcc32-raw,error,15,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:13 incomplete-array:1
+src/platform/dos/irq.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/irq.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/irq.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/irq.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE1,platform/dos,gcc32-raw,error,6,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘FUN_00016104’",dos-header:1 far-interrupt:5
+src/platform/dos/irq_data.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE1,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE2,platform/dos,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:11 incomplete-array:1
+src/platform/dos/irq_data.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/irq_data.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/irq_data.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/irq_data.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/mem.c,CODE1,platform/dos,ow2-dos-default,error,1,0,dos-api,"Parameter 2, pointer type mismatch",dos-api:1
+src/platform/dos/mem.c,CODE1,platform/dos,ow2-dos,error,1,0,dos-api,"Parameter 2, pointer type mismatch",dos-api:1
+src/platform/dos/mem.c,CODE1,platform/dos,gcc32-raw,error,7,0,incomplete-array,array type has incomplete element type ‘struct party_member’,dos-header:1 far-interrupt:5 incomplete-array:1
+src/platform/dos/mem.c,CODE1,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1
+src/platform/dos/mem.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mem.c,CODE1,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1
+src/platform/dos/mem.c,CODE1,platform/dos,gcc64,warn,0,2,,,ptr-int-size(w):2
+src/platform/dos/mem.c,CODE2,platform/dos,ow2-dos-default,error,1,0,dos-api,"Parameter 2, pointer type mismatch",dos-api:1
+src/platform/dos/mem.c,CODE2,platform/dos,ow2-dos,error,1,0,dos-api,"Parameter 2, pointer type mismatch",dos-api:1
+src/platform/dos/mem.c,CODE2,platform/dos,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:11 incomplete-array:1
+src/platform/dos/mem.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/mem.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mem.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/mem.c,CODE2,platform/dos,gcc64,warn,0,4,,,ptr-int-size(w):4
+src/platform/dos/mem_data.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/mem_data.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/mem_data.c,CODE2,platform/dos,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:11 incomplete-array:1
+src/platform/dos/mem_data.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/mem_data.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mem_data.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/mem_data.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/mouse.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/mouse.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/mouse.c,CODE1,platform/dos,gcc32-raw,error,8,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7
+src/platform/dos/mouse.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/mouse.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mouse.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/mouse.c,CODE1,platform/dos,gcc64,warn,0,1,,,ptr-int-size(w):1
+src/platform/dos/mouse.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/mouse.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/mouse.c,CODE2,platform/dos,gcc32-raw,error,15,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:13 incomplete-array:1
+src/platform/dos/mouse.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/mouse.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mouse.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/mouse.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE1,platform/dos,gcc32-raw,error,8,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7
+src/platform/dos/mouse_data.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE1,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE2,platform/dos,gcc32-raw,error,15,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:13 incomplete-array:1
+src/platform/dos/mouse_data.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/mouse_data.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/mouse_data.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/mouse_data.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,gcc32-raw,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE1,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,gcc32-raw,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/pfhost.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/printer.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/printer.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/printer.c,CODE2,platform/dos,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,dos-header:1 far-interrupt:11 incomplete-array:1
+src/platform/dos/printer.c,CODE2,platform/dos,gcc32,error,1,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1
+src/platform/dos/printer.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/printer.c,CODE2,platform/dos,clang32,error,1,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1
+src/platform/dos/printer.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/services.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/services.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/services.c,CODE1,platform/dos,gcc32-raw,error,1,0,dos-header,dos.h: No such file or directory,dos-header:1
+src/platform/dos/services.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/services.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/services.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/services.c,CODE1,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/services.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/services.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/services.c,CODE2,platform/dos,gcc32-raw,error,1,0,dos-header,dos.h: No such file or directory,dos-header:1
+src/platform/dos/services.c,CODE2,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/services.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/services.c,CODE2,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/services.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE1,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE1,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE1,platform/dos,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/platform/dos/vga_modex.c,CODE1,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE1,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE1,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE1,platform/dos,gcc64,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE2,platform/dos,ow2-dos-default,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE2,platform/dos,ow2-dos,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE2,platform/dos,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/platform/dos/vga_modex.c,CODE2,platform/dos,gcc32,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE2,platform/dos,gcc32-rec,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE2,platform/dos,clang32,ok,0,0,,,
+src/platform/dos/vga_modex.c,CODE2,platform/dos,gcc64,ok,0,0,,,
+src/platform/fake/irq_c1.c,CODE1,platform/fake,ow2-dos-default,ok,0,0,,,
+src/platform/fake/irq_c1.c,CODE1,platform/fake,ow2-dos,ok,0,0,,,
+src/platform/fake/irq_c1.c,CODE1,platform/fake,gcc32-raw,error,6,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:6
+src/platform/fake/irq_c1.c,CODE1,platform/fake,gcc32,ok,0,0,,,
+src/platform/fake/irq_c1.c,CODE1,platform/fake,gcc32-rec,ok,0,0,,,
+src/platform/fake/irq_c1.c,CODE1,platform/fake,clang32,ok,0,0,,,
+src/platform/fake/irq_c1.c,CODE1,platform/fake,gcc64,ok,0,0,,,
+src/platform/fake/irq_c2.c,CODE2,platform/fake,ow2-dos-default,ok,0,0,,,
+src/platform/fake/irq_c2.c,CODE2,platform/fake,ow2-dos,ok,0,0,,,
+src/platform/fake/irq_c2.c,CODE2,platform/fake,gcc32-raw,error,1,0,dos-header,conio.h: No such file or directory,dos-header:1
+src/platform/fake/irq_c2.c,CODE2,platform/fake,gcc32,ok,0,0,,,
+src/platform/fake/irq_c2.c,CODE2,platform/fake,gcc32-rec,ok,0,0,,,
+src/platform/fake/irq_c2.c,CODE2,platform/fake,clang32,ok,0,0,,,
+src/platform/fake/irq_c2.c,CODE2,platform/fake,gcc64,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,ow2-dos-default,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,ow2-dos,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,gcc32-raw,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,gcc32,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,gcc32-rec,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,clang32,ok,0,0,,,
+src/platform/fake/mouse_c1.c,CODE1,platform/fake,gcc64,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,ow2-dos-default,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,ow2-dos,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,gcc32-raw,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,gcc32,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,gcc32-rec,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,clang32,ok,0,0,,,
+src/platform/fake/mouse_c2.c,CODE2,platform/fake,gcc64,ok,0,0,,,
+src/res/font.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/font.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/font.c,CODE1,res,gcc32-raw,error,6,1,incomplete-array,array type has incomplete element type ‘struct party_member’,far-interrupt:5 incomplete-array:1 ptr-int-conv(w):1
+src/res/font.c,CODE1,res,gcc32,error,1,1,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1 ptr-int-conv(w):1
+src/res/font.c,CODE1,res,gcc32-rec,warn,0,1,,,ptr-int-conv(w):1
+src/res/font.c,CODE1,res,clang32,error,1,1,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1 ptr-int-conv(w):1
+src/res/font.c,CODE1,res,gcc64,warn,0,1,,,ptr-int-conv(w):1
+src/res/font.c,CODE2,res,ow2-dos-default,error,2,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1 ptr-type:1
+src/res/font.c,CODE2,res,ow2-dos,error,2,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1 ptr-type:1
+src/res/font.c,CODE2,res,gcc32-raw,error,13,2,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1 ptr-int-conv(w):1 ptr-type(w):1
+src/res/font.c,CODE2,res,gcc32,error,2,2,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1 ptr-int-conv(w):1 ptr-type(w):1
+src/res/font.c,CODE2,res,gcc32-rec,error,1,2,multi-type,conflicting types for ‘FUN_0004104c’; have ‘struct sprite_image *(int)’,multi-type:1 ptr-int-conv(w):1 ptr-type(w):1
+src/res/font.c,CODE2,res,clang32,error,2,2,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1 ptr-int-conv(w):1 ptr-type(w):1
+src/res/font.c,CODE2,res,gcc64,error,1,2,multi-type,conflicting types for ‘FUN_0004104c’; have ‘struct sprite_image *(int)’,multi-type:1 ptr-int-conv(w):1 ptr-type(w):1
+src/res/gamedata.c,CODE2,res,ow2-dos-default,error,2,0,multi-type,Type of parameter 1 does not agree with previous definition,multi-type:2
+src/res/gamedata.c,CODE2,res,ow2-dos,error,2,0,multi-type,Type of parameter 1 does not agree with previous definition,multi-type:2
+src/res/gamedata.c,CODE2,res,gcc32-raw,error,1,0,multi-type,conflicting types for ‘FUN_000412a0’; have ‘int(char *)’,multi-type:1
+src/res/gamedata.c,CODE2,res,gcc32,error,1,0,multi-type,conflicting types for ‘FUN_000412a0’; have ‘int(char *)’,multi-type:1
+src/res/gamedata.c,CODE2,res,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_000412a0’; have ‘int(char *)’,multi-type:1
+src/res/gamedata.c,CODE2,res,clang32,error,1,0,multi-type,conflicting types for 'FUN_000412a0',multi-type:1
+src/res/gamedata.c,CODE2,res,gcc64,error,1,0,multi-type,conflicting types for ‘FUN_000412a0’; have ‘int(char *)’,multi-type:1
+src/res/level_fmt.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/level_fmt.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/level_fmt.c,CODE2,res,gcc32-raw,ok,0,0,,,
+src/res/level_fmt.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/level_fmt.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/level_fmt.c,CODE2,res,clang32,ok,0,0,,,
+src/res/level_fmt.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/lzss.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/lzss.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/lzss.c,CODE1,res,gcc32-raw,ok,0,0,,,
+src/res/lzss.c,CODE1,res,gcc32,ok,0,0,,,
+src/res/lzss.c,CODE1,res,gcc32-rec,ok,0,0,,,
+src/res/lzss.c,CODE1,res,clang32,ok,0,0,,,
+src/res/lzss.c,CODE1,res,gcc64,ok,0,0,,,
+src/res/lzss.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/lzss.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/lzss.c,CODE2,res,gcc32-raw,ok,0,0,,,
+src/res/lzss.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/lzss.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/lzss.c,CODE2,res,clang32,ok,0,0,,,
+src/res/lzss.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/packed.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/packed.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/packed.c,CODE1,res,gcc32-raw,ok,0,0,,,
+src/res/packed.c,CODE1,res,gcc32,ok,0,0,,,
+src/res/packed.c,CODE1,res,gcc32-rec,ok,0,0,,,
+src/res/packed.c,CODE1,res,clang32,ok,0,0,,,
+src/res/packed.c,CODE1,res,gcc64,ok,0,0,,,
+src/res/packed.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/packed.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/packed.c,CODE2,res,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/res/packed.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/packed.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/packed.c,CODE2,res,clang32,ok,0,0,,,
+src/res/packed.c,CODE2,res,gcc64,warn,0,1,,,ptr-int-size(w):1
+src/res/reclaim.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/reclaim.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/reclaim.c,CODE1,res,gcc32-raw,ok,0,0,,,
+src/res/reclaim.c,CODE1,res,gcc32,ok,0,0,,,
+src/res/reclaim.c,CODE1,res,gcc32-rec,ok,0,0,,,
+src/res/reclaim.c,CODE1,res,clang32,ok,0,0,,,
+src/res/reclaim.c,CODE1,res,gcc64,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,gcc32-raw,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,clang32,ok,0,0,,,
+src/res/reclaim.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,gcc32-raw,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,gcc32,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,gcc32-rec,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,clang32,ok,0,0,,,
+src/res/record_fmt.c,CODE1,res,gcc64,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,gcc32-raw,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,clang32,ok,0,0,,,
+src/res/record_fmt.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/resfile.c,CODE1,res,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/res/resfile.c,CODE1,res,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_000171c8',multi-type:1
+src/res/resfile.c,CODE1,res,gcc32-raw,error,9,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",dos-header:1 far-interrupt:7 incomplete-array:1
+src/res/resfile.c,CODE1,res,gcc32,error,3,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1 multi-type:2
+src/res/resfile.c,CODE1,res,gcc32-rec,error,2,0,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,multi-type:2
+src/res/resfile.c,CODE1,res,clang32,error,3,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1 multi-type:2
+src/res/resfile.c,CODE1,res,gcc64,error,2,4,multi-type,conflicting types for ‘DAT_00032ab1’; have ‘char[]’,multi-type:2 ptr-int-size(w):4
+src/res/resfile.c,CODE2,res,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/res/resfile.c,CODE2,res,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/res/resfile.c,CODE2,res,gcc32-raw,error,15,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:13 incomplete-array:1 multi-type:1
+src/res/resfile.c,CODE2,res,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/res/resfile.c,CODE2,res,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘char *(int)’,multi-type:1
+src/res/resfile.c,CODE2,res,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/res/resfile.c,CODE2,res,gcc64,error,1,2,multi-type,conflicting types for ‘FUN_0004104c’; have ‘char *(int)’,multi-type:1 ptr-int-size(w):2
+src/res/reshost.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/reshost.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/reshost.c,CODE1,res,gcc32-raw,ok,0,0,,,
+src/res/reshost.c,CODE1,res,gcc32,ok,0,0,,,
+src/res/reshost.c,CODE1,res,gcc32-rec,ok,0,0,,,
+src/res/reshost.c,CODE1,res,clang32,ok,0,0,,,
+src/res/reshost.c,CODE1,res,gcc64,ok,0,0,,,
+src/res/reshost.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/reshost.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/reshost.c,CODE2,res,gcc32-raw,ok,0,0,,,
+src/res/reshost.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/reshost.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/reshost.c,CODE2,res,clang32,ok,0,0,,,
+src/res/reshost.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,gcc32-raw,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,clang32,ok,0,0,,,
+src/res/save_fmt.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/sintab.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/sintab.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/sintab.c,CODE2,res,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/res/sintab.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/sintab.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/sintab.c,CODE2,res,clang32,ok,0,0,,,
+src/res/sintab.c,CODE2,res,gcc64,warn,0,1,,,ptr-int-size(w):1
+src/res/soundblk.c,CODE1,res,ow2-dos-default,ok,0,0,,,
+src/res/soundblk.c,CODE1,res,ow2-dos,ok,0,0,,,
+src/res/soundblk.c,CODE1,res,gcc32-raw,ok,0,0,,,
+src/res/soundblk.c,CODE1,res,gcc32,ok,0,0,,,
+src/res/soundblk.c,CODE1,res,gcc32-rec,ok,0,0,,,
+src/res/soundblk.c,CODE1,res,clang32,ok,0,0,,,
+src/res/soundblk.c,CODE1,res,gcc64,ok,0,0,,,
+src/res/soundblk.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/soundblk.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/soundblk.c,CODE2,res,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/res/soundblk.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/soundblk.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/soundblk.c,CODE2,res,clang32,ok,0,0,,,
+src/res/soundblk.c,CODE2,res,gcc64,ok,0,0,,,
+src/res/sprite.c,CODE1,res,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_00017868',multi-type:1
+src/res/sprite.c,CODE1,res,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_00017868',multi-type:1
+src/res/sprite.c,CODE1,res,gcc32-raw,error,7,0,incomplete-array,array type has incomplete element type ‘struct party_member’,far-interrupt:5 incomplete-array:1 multi-type:1
+src/res/sprite.c,CODE1,res,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct party_member’,incomplete-array:1 multi-type:1
+src/res/sprite.c,CODE1,res,gcc32-rec,error,1,0,multi-type,"conflicting types for ‘FUN_00017868’; have ‘struct sprite_header *(int,  int,  int,  int,  int)’",multi-type:1
+src/res/sprite.c,CODE1,res,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct party_member',incomplete-array:1 multi-type:1
+src/res/sprite.c,CODE1,res,gcc64,error,1,8,multi-type,"conflicting types for ‘FUN_00017868’; have ‘struct sprite_header *(int,  int,  int,  int,  int)’",multi-type:1 ptr-int-size(w):8
+src/res/sprite.c,CODE2,res,ow2-dos-default,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/res/sprite.c,CODE2,res,ow2-dos,error,1,0,multi-type,Inconsistent return type for function 'FUN_0004104c',multi-type:1
+src/res/sprite.c,CODE2,res,gcc32-raw,error,13,0,incomplete-array,array type has incomplete element type ‘struct view_column’,far-interrupt:11 incomplete-array:1 multi-type:1
+src/res/sprite.c,CODE2,res,gcc32,error,2,0,incomplete-array,array type has incomplete element type ‘struct view_column’,incomplete-array:1 multi-type:1
+src/res/sprite.c,CODE2,res,gcc32-rec,error,1,0,multi-type,conflicting types for ‘FUN_0004104c’; have ‘struct sprite_image *(int)’,multi-type:1
+src/res/sprite.c,CODE2,res,clang32,error,2,0,incomplete-array,array has incomplete element type 'struct view_column',incomplete-array:1 multi-type:1
+src/res/sprite.c,CODE2,res,gcc64,error,1,7,multi-type,conflicting types for ‘FUN_0004104c’; have ‘struct sprite_image *(int)’,multi-type:1 ptr-int-size(w):7
+src/res/strings.c,CODE2,res,ow2-dos-default,ok,0,0,,,
+src/res/strings.c,CODE2,res,ow2-dos,ok,0,0,,,
+src/res/strings.c,CODE2,res,gcc32-raw,error,11,0,far-interrupt,"expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘__far’",far-interrupt:11
+src/res/strings.c,CODE2,res,gcc32,ok,0,0,,,
+src/res/strings.c,CODE2,res,gcc32-rec,ok,0,0,,,
+src/res/strings.c,CODE2,res,clang32,ok,0,0,,,
+src/res/strings.c,CODE2,res,gcc64,ok,0,0,,,
+src/thirdparty/ail/lx.c,CODE1,thirdparty,ow2-dos-default,ok,0,0,,,
+src/thirdparty/ail/lx.c,CODE1,thirdparty,ow2-dos,ok,0,0,,,
+src/thirdparty/ail/lx.c,CODE1,thirdparty,gcc32-raw,error,2,0,far-interrupt,"expected ‘;’, ‘,’ or ‘)’ before ‘*’ token",far-interrupt:2
+src/thirdparty/ail/lx.c,CODE1,thirdparty,gcc32,ok,0,0,,,
+src/thirdparty/ail/lx.c,CODE1,thirdparty,gcc32-rec,ok,0,0,,,
+src/thirdparty/ail/lx.c,CODE1,thirdparty,clang32,ok,0,0,,,
+src/thirdparty/ail/lx.c,CODE1,thirdparty,gcc64,warn,0,6,,,ptr-int-size(w):6
