@@ -1,7 +1,4 @@
 /* @modular CODE1 */
-#pragma pack(1)
-struct KD { unsigned char grb[3]; short palette_index; short left, right; };
-#pragma pack()
 extern struct KD g_colormatch_tree[258];
 extern short g_colormatch_stack[512];
 /* @fragment CODE1:m15880:2 */
@@ -13,6 +10,9 @@ extern short g_colormatch_stack[512];
    Main entry points: colormatch_build (once per palette), colormatch_nearest (query). */
 #define COLORMATCH_NIL 0x101 /* link value of "no child" (= node 257, the nil node) */
 #define COLORMATCH_DIST_MAX 0x2e83 /* 3 * 63 * 63: largest squared distance of two palette colours */
+#pragma pack(1)
+struct KD { unsigned char grb[3]; short palette_index; short left, right; };
+#pragma pack()
 extern struct KD g_colormatch_tree[];
 /* Inserts the colour `colour` (components in grb order, with its palette index) as node `node` into the
    tree: walks down from the root, going right when the component on the current axis is >= the node's,

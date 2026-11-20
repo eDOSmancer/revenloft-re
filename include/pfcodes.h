@@ -1,7 +1,8 @@
-/* Platform-level constants of both programs: palette, video and cursor sizes.  Values only (the open() / creat()
-   modes are the C library's names: pf_open.h). */
+/* Platform-level constants of both programs: palette, video and cursor sizes.  Values only; the open() / creat()
+   modes (OPEN_READ_BINARY, OPEN_RDWR_BINARY, CREATE_PERMISSIONS) by the C library's names in pf_open.h. */
 #ifndef _PFCODES_H
 #define _PFCODES_H
+#include "pf_open.h"
 
 /* video */
 #define PALETTE_BYTES            0x300  /* 256 entries of 6-bit R, G, B */
