@@ -37,7 +37,6 @@ int rng_next(void);
 extern int g_res_base_hud;
 extern unsigned char g_ui_screen;
 extern struct game_config *g_cfg;
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* @fragment CODE2:m2c0c0:16 */
 
 extern void gfx_page_show(int); extern int g_draw_page;
@@ -99,8 +98,6 @@ void snd_update_ambient(void)
     if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3e6) snd_start_area_music();
 }
 /* @modular CODE2 */
-#define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
-#define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
 /* Every 180 game ticks runs trigger script 0x31 and, on a cycle of five, scripts 0x30..0x2d in turn. */
@@ -140,10 +137,10 @@ void view_set_palette_set(int m)
 void view_redraw_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    Q1(0, g_res_base_hud + 1);
-    Q1(0xc8, g_res_base_hud + 2);
-    Q2(g_res_base_hud + 1);
-    Q2(g_res_base_hud + 2);
+    gfx_draw_resource_picture(0, 0, g_res_base_hud + 1 + g_palette_set * 3, 0);      /* the frame halves of the palette set */
+    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 2 + g_palette_set * 3, 0);
+    res_release(g_res_base_hud + 1 + g_palette_set * 3, 0);
+    res_release(g_res_base_hud + 2 + g_palette_set * 3, 0);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
             res_sprite_free((void *)g_frame_strip_left);
@@ -154,7 +151,7 @@ void view_redraw_screen(void)
         g_frame_strip_right = (int)gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
         g_msgline_saved_rect = (int)gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
-    g_portrait_dirty[0] = 1;
+    g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
@@ -186,8 +183,6 @@ void view_redraw_screen(void)
     g_frame_recapture = 0;
 }
 
-#undef Q1
-#undef Q2
 extern int clock_ticks(void);
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
