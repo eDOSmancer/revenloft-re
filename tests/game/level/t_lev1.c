@@ -16,6 +16,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: story_possessed_speaks CODE2 (4.S13)
+ *   source: src/game/level/load.c at phase3; case ids of tests/expected/code2/lev1.txt (possessed: levels 0..0x20 x flag 0x37
+ *           x six member patterns 0x8000 0x100 0x140 0 0x8100 0x1100; the "all patterns" CRC lines have every level with each)
+ *   loop#1  members 0..3: exit at the bound possessed (every call); no early exit (continue only skips the speech)
+ *   if#1    !(status & GONE) && (status & POSSESSED): both operands possessed (level=0: status 0140 x 4); GONE set possessed
+ *           (8100, 8000 untouched); not possessed possessed (0000 / 1100 without 0x100: level=21 flag37=1 member 3)
+ *   if#2    quest flag 0x37: set possessed (flag37=1); clear possessed (flag37=0)
+ *   if#3    flag 0x37 safe-level chain (9 operands): possessed (flag37=1 say calls per level: 0 at each listed level
+ *           6 7 8 10 11 15 18 20 21; the others speak: level=0, 5; flag37=1 all patterns crc)
+ *   if#4    the other chain (10 operands): possessed (flag37=0 level=5: no say; levels 5 8 10 11 12 15 18 20 21 24 stop
+ *           it, the others speak: level=0; flag37=0 all patterns crc)
+ *   mutate-branches: 23 of 23 killed (CONFIG=reference)
+ */
 /* covers: level_init_neighbour_offsets level_write_checked level_save_work story_possessed_speaks level_set_monster_presence level_enter */
 extern void level_init_neighbour_offsets(void), level_write_checked(void *, int, int), level_save_work(int), story_possessed_speaks(void), level_set_monster_presence(void), level_enter(int);
 extern unsigned char g_level_header[676];
