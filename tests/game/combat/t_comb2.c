@@ -46,9 +46,9 @@
  *   if#22   the saving throw failed (type 8): str(-1) mattack.d550 (strength=58); saved mattack.d550
  *   if#23   ward (other types): retaliation mattack.d550; no ward mattack.d550
  *   if#24   the saving throw failed (other types): str(-1) mattack.d550; saved mattack.d550
- *   if#25   paralysis flag (+0x39 bit 0x20, operand 1), type 0x11 against an elf (operands 2, 3), item 0x86 in hand 0 / 1
- *           (operands 4, 5), ring 0x45 (operand 6), the saving throw (operand 7): paralysed mattack.d550 (ring=80 calls);
- *           spared at each operand mattack.d550
+ *   if#25   paralysed mattack.d550 (ring=80 calls); spared at each operand mattack.d550 - paralysis flag (+0x39 bit 0x20,
+ *           operand 1), type 0x11 against an elf (operands 2, 3), item 0x86 in hand 0 / 1 (operands 4, 5), ring 0x45
+ *           (operand 6), the saving throw (operand 7)
  *   if#26   the target's spell panel open (operand 1) for the target (operand 2): closed mattack.d550; not mattack.d550
  *   if#27   poison flag and a failed saving throw: poisoned mattack.d550; not mattack.s3
  *   if#28   disease flag, not a paladin, a failed saving throw: diseased mattack.d550; not mattack.s3
@@ -88,8 +88,8 @@
 /* branch-review: party_attack CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1800 seeded cases, CRC pattack.e5f0)
  *   if#1    target -1: picked (combat_pick_target) pattack.s0; given pattack.s1
- *   if#2    no sky (operand 1), a target (operand 2), rear member (operand 3), bare hands or not two-handed (operands 4, 5):
- *           out of reach pattack.e5f0 (sfx109 without a roll); reachable pattack.s1
+ *   if#2    out of reach pattack.e5f0 (sfx109 without a roll); reachable pattack.s1 - no sky (operand 1), a target
+ *           (operand 2), rear member (operand 3), bare hands or not two-handed (operands 4, 5)
  *   if#3    a target: roll pattack.s1; none (miss sound) pattack.s0
  *   if#4    hit: damage pattack.s4; miss (message) pattack.s1
  *   if#5    strength 18 (operand 1) of a paladin, thief, fighter or ranger (operands 2..5): percentile steps pattack.e5f0
@@ -115,7 +115,7 @@
  *   if#15   monster type 0x17 or 0x1f (two operands): pattack.e5f0 (2d8+6); other types pattack.s87
  *   if#16   result == 0x14: never (B057: the result is 0 or 1); else 2d8+6 pattack.e5f0
  *           unreached: the true arm - B057
- *   if#17   a charge left: unreached (B057, only inside the true arm of if#16)
+ *   if#17   a charge left - unreached: B057, it is tested only inside the true arm of if#16
  *   if#18   0x14 == result (operand 1) and a charge (operand 2): not pattack.s87
  *           unreached: the true arm - B057
  *   if#19   item 0x7f: temporary hit points pattack.e5f0; other items pattack.s4
