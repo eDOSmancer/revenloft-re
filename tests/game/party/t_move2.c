@@ -92,7 +92,7 @@
  *   if#13   forward > 0: speed 0x64 at facing + 180 mot.fwd80; zero mot.idle
  *   if#14   facing + 180 >= 360: wraps mot.fwd80_200; not mot.fwd80 (equivalent, below)
  *   mutate-branches: 11 of 14 killed (CONFIG=reference); survivors: +0x103 jl, +0x110 jge, +0x1b1 jl: the angle wraps of if#10,
- *           if#11 and if#14 are equivalent mutants - the angle only goes to party_move_dir -> move_step_vector, which wraps
+ *           the 11th and the 14th if are equivalent mutants - the angle only goes to party_move_dir -> move_step_vector, which wraps
  *           once by 360 itself: with the angle in -360 .. 719 (the facing after its own single wrap, plus or minus 90 / 180,
  *           for turns of up to 360 degrees per frame) one wrap here or there gives the same step vector
  */
