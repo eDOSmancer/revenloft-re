@@ -228,7 +228,7 @@
  *   loop#11 for i < 0x16: exit at the bound scene (all: 22 frames)
  *   if#32   !snd_sfx_is_playing: not taken scene (all); unreached: taken - the address of a function is never null (B082)
  *   if#33   i == 0x14: taken scene (all: level_enter at frame 20); not taken scene (all: the other 21 frames)
- *   mutate-branches: see below (CONFIG=reference); survivors: +0x26a jle (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x27f jl (if#25: the same dead arm)
+ *   mutate-branches: 45 of 47 killed (CONFIG=reference); survivors: +0x26a jle (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x27f jl (if#25: the same dead arm)
  */
 /* branch-review: interact_click_sprites CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
@@ -251,7 +251,7 @@
  *   if#15   scale level < ATTACK_MIN_SCALE: taken sprites.monster (level=56); not taken sprites.monster (level=57)
  *   if#16   main button && usable && can attack: all sprites.monster (level=57: item_use_hand); not usable sprites.monster (usable=0); cannot attack sprites.monster (attack=0); no button sprites.monster (type=43 fl=2)
  *   if#17   kind == FIXTURE: taken sprites.fixture (type=52: picture); not taken sprites.skip (kind 4 passed over)
- *   mutate-branches: see below (CONFIG=reference)
+ *   mutate-branches: 56 of 56 killed (CONFIG=reference)
  *   cases added: sprites.floor3 (the inline copy of the enchantment text: 3 digits decide its two loop jumps), sprites.piece0 (4.S7)
  */
 /* branch-review: interact_wall_hit_far CODE2 (4.S7)
@@ -304,7 +304,7 @@
  *   case#21 12: click.box (12)
  *   case#22 16: click.box (16)
  *   unreached: a far wall test that finds no texture row leaves tex_row unassigned (B143) - not probed, kept unassigned
- *   mutate-branches: see below (CONFIG=reference)
+ *   mutate-branches: 23 of 23 killed (CONFIG=reference)
  */
 /* branch-review: ui_click_dispatch CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
