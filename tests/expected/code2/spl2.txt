@@ -1,4 +1,4 @@
-# spl2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 867972371c20
+# spl2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 96ba9be0077e
 region m186c4.data known                     1
 stubs: portrait 1 2 3, panel 1, mouse 2
 itemexp.k2 h0=0 h1=0 clearhand(1,0) clearhand(1,1)
@@ -284,5 +284,11 @@ cast.5e who=1 -> 0 world=1 len=12  push(0) pop
 cast.5f who=0 -> 0 world=1 len=12  push(0) pop
 cast.99 who=2 -> 1 world=1 len=12  push(0) pop
 cast.crc=2cb6dcca neg=53 turn=12
+mlaunch.near0 dcol=0 count=1 unvis(4) sfxq(354,255,0,1) near=0
+mlaunch.near1 dcol=9 count=1 unvis(4) sfxq(354,255,0,1) near=0
+mlaunch.near2 dcol=10 count=1 unvis(4) near=0
+mlaunch.near3 dcol=-9 count=1 unvis(4) sfxq(354,255,0,1) near=0
+mlaunch.near4 dcol=-10 count=1 unvis(4) near=0
+mlaunch.near5 dcol=65536 count=1 unvis(4) near=0
 property failures                            0
 PASSED

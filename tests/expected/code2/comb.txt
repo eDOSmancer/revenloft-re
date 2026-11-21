@@ -1,4 +1,4 @@
-# comb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 448bee53aa15
+# comb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a01e3ee27d9d
 sizeof(struct PC)                            584
 sizeof(struct ITEM)                          65
 sizeof(struct LEV)                           676
@@ -152,4 +152,8 @@ clearfx.s2 who=1 f132=490,980,a40,990 dirty=0101 t9=2,2,4,2
 clearfx.s3 who=2 f132=640,c10,150,700 dirty=1011 t9=2,1,0,3
 clearfx.e578 crc=370e16f9
 e578 touched only the effect bits, timer 9 and the dirty flags 0
+share.top0 lvl=20,19/20,19/20/20 xp=900100 thac0=0,8 dc(0,0) msg[ gains a level.] d(1,10,0,0) dc(0,1) msg[ gains a level.] d(1,10,0,0) dc(0,2) msg[ gains a level.] d(1,10,0,0) dc(0,3) msg[ gains a level.] d(1,8,0,0)
+share.top1 lvl=20,20/20,20/20/20 xp=901050 thac0=0,14 dc(0,0) ea4(0,20) msg[ gains a level.] d(1,10,0,0) dc(0,0) ea4(0,20) msg[ gains a level.] d(1,10,0,0) dc(0,1) de4(1,20) msg[ gains a level.] d(1,10,0,0) dc(0,1) de4(1,20) msg[ gains a level.] d(1,8,0,0) dc(0,2) de4(2,20) msg[ gains a level.] d(1,8,0,0) dc(0,2) de4(2,20) msg[ gains a level.] d(1,4,0,0) dc(0,3) de4(3,20) msg[ gains a level.] d(1,4,0,0) dc(0,3) de4(3,20) msg[ gains a level.] d(1,6,0,0)
+share.top2 lvl=20,19/20,19/20/20 xp=902100 thac0=0,10 dc(0,0) de4(0,20) msg[ gains a level.] d(1,10,0,0) dc(0,1) de4(1,20) msg[ gains a level.] d(1,8,0,0) dc(0,2) de4(2,20) msg[ gains a level.] d(1,4,0,0) dc(0,3) de4(3,20) msg[ gains a level.] d(1,6,0,0)
+share.top3 lvl=20,20/20,20/20/20 xp=903050 thac0=8,0
 PASSED
