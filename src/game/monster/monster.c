@@ -42,7 +42,6 @@ int mon_pick_heading(int col_delta, int row_delta, int heading, int choice)
     memset(g_monster_dir_rank, 0, 8);
     drow = row_delta >> 16;
     dcol = col_delta >> 16;
-    { int copy; copy = dcol; dcol = copy; } /* STANDIN: copy out and back, dx +4 savings: dx sorts ahead of dy / sx at 58 and takes EBX (original dy ECX, dx EBX, sx ESI) */
     sign_row = drow < 0 ? -1 : drow > 0;
     sign_col = dcol < 0 ? -1 : dcol > 0;
     if (dcol == 0) {

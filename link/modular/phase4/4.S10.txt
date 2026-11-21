@@ -2,3 +2,4 @@
 # section 7).  One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.
 CODE2:story_event_dispatch            4.S10  story1   # FLAG / SETF macros and the named test results -> quest_flag_test / quest_flag_set; party_has_item cast view removed
 CODE2:level_remove_story_door         4.S10  cine     # byte views of the fixture table -> g_fixtures[i] members (cells as >> 16)
+CODE2:mon_pick_heading                4.S10  mon1     # the copy-out-and-back of dcol removed

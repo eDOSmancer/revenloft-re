@@ -18,42 +18,7 @@ unsigned char g_monster_dir_rank[1216];
 #include "c2party.h"
 #include "c2svc.h"
 #include "c2world.h"
-#include <stdlib.h>
-int abs(int);
-#pragma intrinsic(abs)
-int abs(int);
-#pragma intrinsic(abs)
-#pragma pack(1)
-struct monster_type_view { char unk_0[0x19]; unsigned char frames; char unk_1a[0xb]; short wait; char unk_27[0x16]; unsigned short snd; char unk_end[6]; };
-#pragma pack()
-int abs(int);
-#pragma intrinsic(abs)
-int abs(int);
-#pragma intrinsic(abs)
-#pragma pack(1)
-struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 1, gone : 1, flag_b2 : 6; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
-#pragma pack()
-#include "world.h"
-void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char *monster_index);
-#include "chars.h"
-#include "world.h"
-#include "world.h"
-#pragma pack(1)
-struct moving_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 6, held : 1, flag_b7 : 1; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
-#pragma pack()
-void mon_move(struct moving_monster *monster, char *monster_type, char *monster_index);
-extern void mon_move_ambient(struct ambient_monster *m, char *mon, char *z);
-extern void mon_move(struct moving_monster *m, char *mon, char *z);
-#include "world.h"
-#define mon_move_ambient ((void (*)(struct world_monster *, struct monster_type_view *, int))mon_move_ambient)   /* STANDIN: prototype cast, reproduces the original call code */
-#define mon_move ((void (*)(struct world_monster *, struct monster_type_view *, int))mon_move)   /* STANDIN: prototype cast, reproduces the original call code */
-#pragma pack(1)
-struct world_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, thrown : 1, unused_10 : 4, top : 2; };
-#pragma pack()
 /* @fragment CODE2:m2af90:3 */
-
-#undef mon_move_ambient
-#undef mon_move
 
 /* Module data: the heading turn table and the NPC companion templates (5 x 0x490 bytes: name, class, ability scores, hit points ...) */
 short g_monster_turn_step[8] = { 0, 7, 7, 7, 1, 1, 1, 1 };
