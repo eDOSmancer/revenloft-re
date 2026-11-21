@@ -93,6 +93,72 @@
  *   if#7    class slot 1 used: taken / not taken gainhp.dc7c
  *   if#8    class slot 2 used: taken (a third) / not taken (a half) gainhp.dc7c
  *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+/* branch-review: combat_find_target_on_side CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC farthest.dacc)
+ *   loop#1  orders from the highest down: exit at the bound (nothing found, -1) farthest.empty view.s0; early exit (a monster
+ *           returned) farthest.dacc (found=332)
+ *   loop#2  entry with this draw order: early exit (found) farthest.dacc; exit at the bound
+ *           unreached: the draw orders are a permutation of 0..count-1 (view_draw_sprites numbers the entries; the driver
+ *           shuffles 0..count-1 likewise), so every order is found
+ *   if#1    entry's order == order: break farthest.dacc; next entry farthest.dacc (the orders are shuffled)
+ *   if#2    kind != 0 (not a monster): skipped / monster farthest.dacc (a fifth of the entries flagged)
+ *   if#3    monster absent (flag 2): skipped / present farthest.dacc (a third of the monsters absent)
+ *   if#4    side 0 and column > 0x80: skipped farthest.dacc; side 1 or left column farthest.dacc
+ *   if#5    side 1 and column <= 0x80: skipped farthest.dacc; side 0 or right column farthest.dacc
+ *   if#6    depth (distance - 0x7d00) >> 3 below 0x3b: skipped / far enough farthest.dacc (distances below 0x7d00 and
+ *           near 0x7d00 + 0x1d8 in the fixture)
+ *   if#7    flag 0x10 (AI bit 0): returned farthest.dacc (found=332); not flagged: next order farthest.dacc
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: combat_pick_target CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC farthest.db94)
+ *   if#1    member bit 0 clear (left column): left side first view.s0 (db94(256)); right column view.s1 (db94(1))
+ *   if#2    left side found nothing: right side farthest.db94; found farthest.db94 (found=564)
+ *   if#3    member bit 0 set (the else branch): taken view.s1 view.s3
+ *           unreached: its false arm - the same bit was tested clear by if#1 (the STANDIN redundant test, removed)
+ *   if#4    right side found nothing: left side farthest.db94; found farthest.db94
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: party_award_xp CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (300 seeded cases, CRC share.dda4)
+ *   loop#1  members counted 0..3: exit at the bound share.s0; no early exit
+ *   if#1    member can act: counted share.s0; cannot act (status from FLS in a quarter of the members) share.dda4
+ *           unreached: no member can act (division by zero, B058) - the driver keeps one member active
+ *   if#2    member share 0 (xp below half the count): set to 1 share.dda4 (xp 0..29 in a quarter of the cases); else share.s1
+ *   loop#2  members 0..3: exit at the bound share.s0; no early exit
+ *   if#3    member cannot act: skipped share.dda4; acts share.s0
+ *   if#4    class slot 1 used: two classes share.s0; not share.dda4 (cls[1] -1 in half the members)
+ *   if#5    class slot 2 used: three classes share.dda4; not share.s0
+ *   loop#3  class slots: exit at the class count share.s0; no early exit
+ *   if#6    class share 0: set to 1 share.dda4 (member share 1 over three classes); else share.s1
+ *   loop#4  level search: early exit at the first threshold above the experience share.s0; exit at the bound (level 20)
+ *           share.top0 share.top1
+ *   if#7    threshold above the experience (thousands): break share.s0; next level share.s0
+ *   if#8    level changed: gain share.s0 (msg[ gains a level.]); unchanged share.top3 (members at 20 already)
+ *   if#9    caster slot >= 0: spell book share.s0 (de4 / ea4); none share.s2 (no de4 / ea4)
+ *   if#10   class slot 0 paladin: ea4 share.s1; other de4 share.s0
+ *   if#11   level above the level of best_slot: best_slot updated share.dda4 (dead computation, B058)
+ *   mutate-branches: 15 of 16 killed (CONFIG=reference); survivors: +0x201 jle (equivalent: the jump of if#11 - best_slot
+ *           is never read, B058; the rewrite drops the computation)
+ *   cases added: share.top0 .. share.top3 (4.S9)
+ */
+/* branch-review: level_open_wall_by_monster CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (the eight facings)
+ *   case#1  dir 0: row + 1 breakwall.face4
+ *   case#2  dir 1: row + 1, col - 1 breakwall.face3
+ *   case#3  dir 2: col - 1 breakwall.face2
+ *   case#4  dir 3: row - 1, col - 1 breakwall.face1
+ *   case#5  dir 4: row - 1 breakwall.face0
+ *   case#6  dir 5: row - 1, col + 1 breakwall.face7
+ *   case#7  dir 6: col + 1 breakwall.face6
+ *   case#8  dir 7: row + 1, col + 1 breakwall.face5
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: mon_type18_has_company CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (400 seeded cases, CRC count.e0bc)
+ *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound count.e0bc; no early exit (no break)
+ *   if#1    not absent (operand 1) and type 0x18 (operand 2): counted count.e0bc (true=275); absent / other type count.e0bc
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -513,6 +579,23 @@ int main(void)
         }
         t_line("clearfx.e578 crc=%08lx", cc);
         t_check("e578 touched only the effect bits, timer 9 and the dirty flags", ex, 0);
+    }
+
+    /* ---- party_award_xp at the top of the experience table (4.S9): the class experience is above every threshold of
+       its row, so the level search ends at its bound (level 20); members already at 20 gain nothing */
+    {
+        int who; fixture(23);
+        for (n = 0; n < 4; n++) {
+            for (who = 0; who < 4; who++) {
+                struct party_member *p = &g_party[who];
+                p->status = 0; p->cls[0] = (signed char)((who + n) % 6); p->cls[1] = (signed char)(n & 1 ? (who + 2) % 6 : -1); p->cls[2] = -1;
+                for (k = 0; k < 3; k++) { p->xp[k] = 900000 + n * 1000; p->level[k] = (short)(n == 3 ? 20 : 19); }
+            }
+            dval = 3; r150 = n - 1; tick_(); memset(g_text_buf, 0x22, sizeof g_text_buf);
+            party_award_xp(400);
+            t_line("share.top%d lvl=%d,%d/%d,%d/%d/%d xp=%d thac0=%d,%d%s", n, g_party[0].level[0], g_party[0].level[1], g_party[1].level[0], g_party[1].level[1],
+                   g_party[2].level[0], g_party[3].level[0], g_party[0].xp[0], g_party[0].thac0, g_party[3].thac0, flog);
+        }
     }
     return t_done();
 }

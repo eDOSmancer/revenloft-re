@@ -19,62 +19,12 @@
 #include "codes.h"
 #include "spells.h"
 #include "chars.h"
-#include "chars.h"
-#include "chars.h"
 #include "dice.h"
 #include "world.h"
-#define g_member0_effects (*(int *)((char *)&g->party + 306)) /* STANDIN: view, g_party + 0x132 */
-#include "world.h"
-#include "chars.h"
-#include "dice.h"
-#include "world.h"
-#define PARTY_BYTES ((char *)&g->party)
-#define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
-#undef PARTY_BYTES
-#include "chars.h"
-#include "dice.h"
-#include "chars.h"
-#include "dice.h"
-#define PARTY_BYTES ((char *)&g->party)
-#define g_xp_table_head ((unsigned short (*)[20])g_xp_table_head) /* STANDIN: view, the experience table read from 2 bytes before g_xp_table (level 1 is element 1 of a row) */
-#undef PARTY_BYTES
 #include <stdlib.h>
 #include "records.h"
-extern char *g_monster_types;
-#include "chars.h"
-#define PARTY_BYTES ((char *)&g->party)
-extern char *g_fmt_gains_level; 
-#undef PARTY_BYTES
-#include "world.h"
-#include "world.h"
-#include "world.h"
-#include "dice.h"
-#pragma intrinsic(abs)
-union fixed16 { int v; struct { unsigned short frac; short whole; } part; };
-struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, absent : 1, fb2 : 6; };
-#pragma pack(1)
-struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned short cell, type; short timer, hp; unsigned short b0 : 1, b1 : 2, b3 : 3, b6 : 3, rest : 7; };
-#pragma pack()
-#include "world.h"
-extern char *g_monster_types;
 #include <stdio.h>
-#include "world.h"
-#define MONSTERS_AS_HP ((struct monster_hp_view *)(*(struct monster_view (*)[])&g->monsters))
-#define PARTY_BYTES ((char *)&g->party)
-#define STRENGTH_BASE ((unsigned char *)&g_member0_str)
-#define STR_PCT_BASE ((unsigned char *)&g_member0_str_pct)
-#define TEMP_HP_BASE ((int *)&g_member0_temp_hp)
-#define EFFECTS_BASE ((int *)&g_member0_effects)
-struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
-  extern char *g_monster_types;
 /* @fragment CODE2:m1c704:6 */
-
-#undef MONSTERS_AS_HP
-#undef PARTY_BYTES
-#undef STRENGTH_BASE
-#undef STR_PCT_BASE
-#undef TEMP_HP_BASE
-#undef EFFECTS_BASE
 
 /* Data of these modules: message formats, charge counts and the rule tables (hit points, THAC0, strength, saving throws). */
 char *g_fmt_loses_level = "%s loses a level.";

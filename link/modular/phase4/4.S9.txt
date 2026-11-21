@@ -1,0 +1,12 @@
+# Phase 4 list of lane 4.S9 (combat and missiles: src/game/combat/*; docs/refactor/phase4-rules.md section 7).  One symbol per
+# line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:party_drop_pack_inline         4.S9  drop    # floor item / party position views -> g->floor_items[0..1] members, >> 16
+CODE2:combat_find_target_on_side     4.S9  comb    # draw list and monster flag views -> struct draw_entry / struct monster
+CODE2:combat_pick_target             4.S9  comb    # redundant second test of the bit removed
+CODE2:party_award_xp                 4.S9  comb    # member byte views -> struct party_member; dead best_slot computation (B058) dropped
+CODE2:level_open_wall_by_monster     4.S9  comb    # monster view -> struct monster (>> 16, face); map byte view -> map_cell.wall
+CODE2:mon_type18_has_company         4.S9  comb    # monster flag view -> struct monster absent / type
+CODE2:combat_monster_attack          4.S9  comb2   # monster view -> struct monster; dead reads and copy chains removed
+CODE2:combat_damage_monster          4.S9  comb2   # monster view -> struct monster; goto and duplicated arms folded
+CODE2:party_attack                   4.S9  comb2   # item / monster / member views -> records; copy chains, tie and goto removed
+CODE2:missile_launch                 4.S9  spl2    # missile view -> struct placed_object; row / col int (multi-type); caster view
