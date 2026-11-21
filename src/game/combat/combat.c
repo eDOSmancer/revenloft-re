@@ -29,9 +29,6 @@
 #include "spells.h"
 
 #include "chars.h"
-#define PARTY_HANDS ((struct member_hands *)&g->party)
-/* the head of a party record as far as this function needs it (the hands are inv[SLOT_HAND0], inv[SLOT_HAND1]) */
-struct member_hands { char name[0x10]; unsigned short status; char pad_12[0x4a]; short hand_item[2]; char pad_rest[MEMBER_SIZE - 0x60]; };
 
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* Selects the next ready hand: steps g_active_hand (0..7 = member * 2 + hand) forward, wrapping, to the next hand of a
@@ -45,9 +42,9 @@ void party_select_next_hand(void)
         hand_no = g_active_hand;
         member = hand_no / 2;
         side = hand_no % 2;
-        if (PARTY_HANDS[member].status < MEMBER_STATE_2000) {
+        if (g->party[member].status < MEMBER_STATE_2000) {
             if (member_hand_usable(member, side)) {
-                item = PARTY_HANDS[member].hand_item[side];
+                item = g->party[member].inv[SLOT_HAND0 + side];
                 if (item == -1) break;
                 if (item_is_weapon(item)) break;
                 if (item_is_throwable(item)) break;
@@ -57,8 +54,6 @@ void party_select_next_hand(void)
     g_portrait_dirty[g_active_hand / 2] = 1;
     g_portrait_dirty[start_hand / 2] = 1;
 }
-
-#undef PARTY_HANDS
 
 #include "chars.h"
 /* To-hit adjustment from the member's current strength (AD&D 2e strength table 1): the table value g_str_hit_adj[strength],
@@ -76,9 +71,6 @@ int party_strength_hit_bonus(int member)
 #include "chars.h"
 #include "dice.h"
 #include "world.h"
-
-#define g_member0_effects (*(int *)((char *)&g->party + 306)) /* STANDIN: view, g_party + 0x132 */
-#define g_member0_thac0 (*(unsigned char *)((char *)&g->party + 266)) /* STANDIN: view, g_party + 0x10a */
 
 /* Does party member `member` hit the monster (instance `monster`, type record `monster_type`) with the weapon `item`
    (-1 bare-handed)? Rolls 1d20 plus the roll bonus (Bless, effect bit 11, +3 for the item in inventory slot 20) and
@@ -164,41 +156,28 @@ int combat_monster_attack_roll(int member, unsigned char *monster_type, char *mo
 }
 
 #include "world.h"
-#define PARTY_RECORDS ((struct party_member *)&g->party)
-void *memmove(void *, const void *, unsigned);
-struct floor_item_state { unsigned short lo : 3, d3 : 3, mid : 3, rest : 7; };
-extern int g_party_x;
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
-extern int g_party_y;
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
-#define g_floor_item0_col_frac (*(int *)((char *)&g->floor_items + 4)) /* STANDIN: view, g_floor_items + 0x4 */
-#define g_floor_item0_type (*(short *)((char *)&g->floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
-#define g_floor_item0_cell (*(short *)((char *)&g->floor_items + 12)) /* STANDIN: view, g_floor_items + 0xc */
- extern int g_party_y, g_party_x;
-#define g_floor_item1 ((char *)((char *)&g->floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
-#define g_floor_item0_state (*(struct floor_item_state *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
+#include <string.h>
+extern int g_party_x, g_party_y;
 /* Drops everything member `who` carries (all 21 inventory slots) onto the floor at the party's position: each item is
    pushed onto the front of the floor-item list (the list is shifted by one record; at most 100 are kept).
-   NOTE (original behaviour): the shift is done before the count is checked, so a full list (100) is moved one record
+   NOTE (original behaviour, B059): the shift is done before the count is checked, so a full list (100) is moved one record
    past its end. */
 void party_drop_pack_inline(int who)
 {
     int slot; short cell;
     for (slot = 0; slot < INV_SLOTS; slot++) {
-        if (PARTY_RECORDS[who].inv[slot] == -1) continue;
-        memmove(g_floor_item1, ((int *)&g->floor_items), g_level_header.n_floor_items * OBJECT_RECORD_SIZE);
-        cell = (short)(g_party_row * g_level_header.width);
-        g_floor_item0_type = PARTY_RECORDS[who].inv[slot];
-        (*(int *)&g->floor_items) = g_party_y;
-        g_floor_item0_state.d3 = 0;
-        g_floor_item0_state.mid = 0;
-        g_floor_item0_col_frac = g_party_x;
-        g_floor_item0_cell = cell + g_party_col;
+        if (g->party[who].inv[slot] == -1) continue;
+        memmove(&g->floor_items[1], &g->floor_items[0], g_level_header.n_floor_items * OBJECT_RECORD_SIZE);
+        cell = (short)((g_party_y >> 16) * g_level_header.width);
+        g->floor_items[0].type = g->party[who].inv[slot];
+        g->floor_items[0].row = g_party_y;
+        g->floor_items[0].face = 0;
+        g->floor_items[0].frame = 0;
+        g->floor_items[0].col = g_party_x;
+        g->floor_items[0].cell = cell + (g_party_x >> 16);
         if (g_level_header.n_floor_items < 100) g_level_header.n_floor_items++;
     }
 }
-
-#undef PARTY_RECORDS
 
 int rng_next(void);
 extern void *eng_mem_alloc(int); extern void gfx_copy_rect(int, int, int, int, int, int, int), eng_mem_free(void *);
@@ -278,11 +257,6 @@ void game_over_sequence(void)
     game_exit(0xc);
 }
 
-#define g_member0_flags (g->party[0].status)
-#define g_member1_flags (g->party[1].status)
-#define g_member2_flags (g->party[2].status)
-#define g_member3_flags (g->party[3].status)
-
 /* Starts the game over sequence when every member is out of action: gone, dead, paralysed or in state 0x40. */
 #define MEMBER_DOWN_MASK 0xd040
 void party_check_all_down(void)
@@ -290,16 +264,7 @@ void party_check_all_down(void)
     if ((g->party[0].status & MEMBER_DOWN_MASK) && (g->party[1].status & MEMBER_DOWN_MASK) && (g->party[2].status & MEMBER_DOWN_MASK) && (g->party[3].status & MEMBER_DOWN_MASK)) game_over_sequence();
 }
 
-#define PARTY_BYTES ((char *)&g->party)
-
-extern int quest_flag_test(int); extern void spell_dispel_magic(int);
-#define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
-#define g_member0_temp_hp (*(int *)((char *)&g->party + 275)) /* STANDIN: view, g_party + 0x113 */
-extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp; extern char g_irmgarde[];
 #define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-#define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
-#define CH16(sym, member) (*(short *)((char *)&sym + (member) * MEMBER_SIZE))
-#define CHU16(sym, member) (*(unsigned short *)((char *)&sym + (member) * MEMBER_SIZE))
 #include "c2rules.h"
 #include "c2lib.h"
 /* Party member `member` takes `dmg` points of damage (the UI half; the rules are combat_member_absorb_damage,
@@ -315,11 +280,6 @@ void combat_damage_member(int member, int dmg)
     }
     if (combat_party_all_down()) game_over_sequence();
 }
-
-#undef PARTY_BYTES
-#undef CH
-#undef CH16
-#undef CHU16
 
 #include "chars.h"
 #include "dice.h"
@@ -345,47 +305,16 @@ int combat_saving_throw_spell(int member, int modifier)
     return dice_roll(1, 0x14, 0, 0) >= target;
 }
 /* @modular CODE2 */
-#define CLASS_BASE ((signed char *)&g_member0_class0)
-#define LEVEL_BASE ((short *)&g_member0_level)
-#undef CLASS_BASE
-#undef LEVEL_BASE
-#define HP_BASE ((short *)&g_member0_hp)
 #pragma aux dice_roll modify [ebx ecx edx];
-#undef HP_BASE
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define PARTY_BYTES ((char *)&g->party)
-#define STATUS_BASE ((char *)&g_member0_flags)
-#define HP_BASE ((char *)&g_member0_hp)
-#define LEVEL_BASE ((char *)&g_member0_level)
-int rng_next(void);
-int sprintf(char *, const char *, ...);
-#define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
-#define g_member0_xp ((int *)((char *)&g->party + 38)) /* STANDIN: view, g_party + 0x26 */
-#define g_xp_table_head ((unsigned short (*)[20])g_xp_table_head) /* STANDIN: view, the experience table read from 2 bytes before g_xp_table (level 1 is element 1 of a row) */
-#define LEVEL_OF(member, class_slot) (*(short *)(PARTY_BYTES + 0x20 + (class_slot) * 2 + (member) * MEMBER_SIZE))
-#define LEVEL0 (*(short *)(PARTY_BYTES + 0x20 + member * MEMBER_SIZE))
-#define LEVEL1 (*(short *)(PARTY_BYTES + 0x22 + member * MEMBER_SIZE))
-#define LEVEL2 (*(short *)(PARTY_BYTES + 0x24 + member * MEMBER_SIZE))
-void advance_drain_level(int member);
+#include <stdio.h>
 /* @fragment CODE2:m1c704:3 */
-
-#undef g_spellpanel_open
-#undef PARTY_BYTES
-#undef STATUS_BASE
-#undef HP_BASE
-#undef LEVEL_BASE
-#undef PARTY_S8
-#undef LEVEL_OF
-#undef LEVEL0
-#undef LEVEL1
-#undef LEVEL2
 
 #define EFFECTS_OF(k) (g->party[k].effects)
 /* Can the monster of type `monster_type` not attack party member `member`? True when the member is dead or gone, is
    Invisible, or is protected by Invisibility to Undead against an undead monster whose byte at +0x1d (hit dice) is 4 or less. */
 int combat_member_untargetable(int member, unsigned char *monster_type)
 {
-    int status = *(unsigned short *)((char *)&g_member0_flags + member * MEMBER_SIZE);
+    int status = g->party[member].status;
     if (status >= MEMBER_DEAD) return 1;
     if (EFFECTS_OF(member) & EFFECT_INVISIBLE) return 1;
     if ((EFFECTS_OF(member) & EFFECT_INVIS_UNDEAD) && monster_type[0x1d] <= 4 && (*(int *)(monster_type + 0x3a) & MTYPE_UNDEAD)) return 1;
@@ -397,16 +326,11 @@ int combat_member_untargetable(int member, unsigned char *monster_type)
 extern void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
 #include <stdlib.h>
 #include "records.h"
-#define PARTY_RECORDS ((struct party_member *)&g->party)
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-/* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */
-#pragma pack(1)
-struct monster_att_view { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
-#pragma pack()
 extern unsigned clock_ticks(void);
 
 extern void missile_launch(int, int, int, int, int);
-extern char *g_monster_types;
+extern struct monster_type *g_monster_types;
 extern int g_snd_base_world, g_snd_base_monster;
 /* A monster (instance `monster`, type record `monster_type`, table index `monster_index`) attacks the party. Type 0xf kills every
    member that fails a saving throw; type 8 in state 2 shoots a missile instead (angle from its facing). Otherwise the
@@ -420,21 +344,19 @@ extern int g_snd_base_world, g_snd_base_monster;
    (+0x39 bit 1). A target holding effect bit 0x4000 (a ward that is spent when it triggers) is spared the undead, level drain and
    strength drain attacks of those monsters: the monster takes 2d6 instead and the effect ends. Damage is applied (Vladislav is never
    brought below 10 hit points) and the party-down check follows. A miss posts a message and plays the miss sound. */
-void combat_monster_attack(struct monster *monster_rec, unsigned char *monster_type, int monster_index)
+void combat_monster_attack(struct monster *monster, unsigned char *monster_type, int monster_index)
 {
-#define monster ((struct monster_att_view *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int angle, damage, k, first_target, target, panel, dy, dx, retaliate, is_vladislav;
-    { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - four zero-savings -oa memory nodes in the pass-1 conflict list, where the original has the four flag words of the expanded party_check_all_down (members of the record table are no nodes; docs/BSS.md) */
+    struct party_member *pm;
     if (monster->type == 0xf) {
         for (k = 0; k < 4; k++)
-            if (PARTY_RECORDS[k].status < MEMBER_DEAD && !combat_saving_throw(k))
-                combat_damage_member(k, PARTY_RECORDS[k].hp + PARTY_RECORDS[k].absorb_extra + PARTY_RECORDS[k].temp_hp);
+            if (g->party[k].status < MEMBER_DEAD && !combat_saving_throw(k))
+                combat_damage_member(k, g->party[k].hp + g->party[k].absorb_extra + g->party[k].temp_hp);
         snd_sfx_queue(*(unsigned short *)(monster_type + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
         return;
     }
-    if (monster->type == 8 && monster->st == 2) {
-        angle = (8 - monster->dir) * 45;
-        { int cq; cq = angle; angle = cq; } /* STANDIN: copy out and back, +savings on angle (rough-sort order) so the frame slots come out is_vladislav [esp+8] / retaliate [esp+4] as in the original */
+    if (monster->type == 8 && monster->top == 2) {
+        angle = (8 - monster->face) * 45;
         if (angle >= 360) angle -= 360;
         missile_launch(0, angle, -1, monster->row, monster->col);
         return;
@@ -443,8 +365,7 @@ void combat_monster_attack(struct monster *monster_rec, unsigned char *monster_t
     dy = g_party_y - monster->row;
     if (abs(dx) > 0x15000) return;
     if (abs(dy) > 0x15000) return;
-    k = g_party_facing / 45 + monster->dir; /* STANDIN: index built in k */
-    target = g_monster_target_by_dir[k & 7];
+    target = g_monster_target_by_dir[(g_party_facing / 45 + monster->face) & 7];
     rng_seed(clock_ticks());
     switch (target) {
     case 5: case 7: target = (unsigned)rng_next() * 2 >> 15; break;
@@ -460,7 +381,7 @@ void combat_monster_attack(struct monster *monster_rec, unsigned char *monster_t
             }
         }
     } else {
-        if (g_member0_flags >= 0x4000 && g_member1_flags >= 0x4000 && target < 2) target += 2;
+        if (g->party[0].status >= 0x4000 && g->party[1].status >= 0x4000 && target < 2) target += 2;
         if (combat_member_untargetable(target, monster_type)) {
             k = target ^ 1;
             if (combat_member_untargetable(k, monster_type)) {
@@ -471,93 +392,84 @@ void combat_monster_attack(struct monster *monster_rec, unsigned char *monster_t
         }
     }
     is_vladislav = party_find_npc("VLADISLAV") == target;
-    if (combat_monster_attack_roll(target, monster_type, monster)) {
-        damage = dice_roll(monster_type[0x1e], monster_type[0x1f], monster_type[0x20], 0);
-        retaliate = 0;
-        if ((*(int *)(monster_type + 0x3a) & MTYPE_UNDEAD) && (PARTY_RECORDS[target].effects & 0x4000)) retaliate = 1;
-        if (!is_vladislav) {
-            if (*(int *)(monster_type + 0x3a) & 2) {
-                if (PARTY_RECORDS[target].effects & 0x4000) retaliate = 1;
-                else if (!combat_saving_throw(target)) advance_drain_level(target);
-            }
-            if (*(int *)(monster_type + 0x3a) & 4) {
-                if (monster->type == 8) {
-                    if (monster->st == 1) {
-                        if (PARTY_RECORDS[target].effects & 0x4000) retaliate = 1;
-                        else if (!combat_saving_throw(target)) {
-                            member_add_strength(target, -1);
-                            PARTY_RECORDS[target].str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
-                        }
-                    }
-                } else if (PARTY_RECORDS[target].effects & 0x4000) retaliate = 1;
-                else if (!combat_saving_throw(target)) {
-                    member_add_strength(target, -1);
-                    PARTY_RECORDS[target].str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
-                }
-            }
-            if ((*(int *)(monster_type + 0x39) & 0x20) && (monster->type != 0x11 || PARTY_RECORDS[target].race != RACE_ELF)
-                && PARTY_RECORDS[target].inv[SLOT_HAND0] != 0x86 && PARTY_RECORDS[target].inv[SLOT_HAND1] != 0x86
-                && !party_wears_ring(target, 0x45) && !combat_saving_throw(target)) {
-                PARTY_RECORDS[target].status |= MEMBER_PARALYSED;
-                panel = target / 2;
-                if (g_spellpanel_open[panel] && target == g_spellpanel_member[panel]) {
-                    g_portrait_dirty[panel * 2] = 1;
-                    g_spellpanel_open[panel] = 0;
-                    g_portrait_dirty[panel * 2 + 1] = 1;
-                }
-            }
-            if ((*(int *)(monster_type + 0x39) & 1) && !combat_saving_throw(target)) PARTY_RECORDS[target].status |= MEMBER_POISONED;
-            if ((*(int *)(monster_type + 0x3a) & 0x10) && PARTY_RECORDS[target].cls[0] != CLASS_PALADIN && !combat_saving_throw(target)) PARTY_RECORDS[target].status |= MEMBER_DISEASED;
-        }
-        if (!is_vladislav || PARTY_RECORDS[target].hp - damage > 10) combat_damage_member(target, damage);
-        if (retaliate) {
-            combat_damage_monster(monster_rec, monster_type, monster_index, dice_roll(2, 6, 0, 0), 0);
-            PARTY_RECORDS[target].effect_timer[14] = 0;
-            PARTY_RECORDS[target].effects &= ~0x4000;
-        }
-        g_portrait_dirty[target] = 1;
-        snd_sfx_queue(*(unsigned short *)(monster_type + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
-        party_check_all_down();
+    if (!combat_monster_attack_roll(target, monster_type, (char *)monster)) {
+        sprintf(g_text_buf, g_fmt_monster_misses, g_monster_types[monster->type].name);
+        hud_msg_post(g_text_buf);
+        snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
         return;
     }
-    sprintf(g_text_buf, g_fmt_monster_misses, monster->type * MONSTER_TYPE_SIZE + g_monster_types);
-    hud_msg_post(g_text_buf);
-    snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
+    pm = &g->party[target];
+    damage = dice_roll(monster_type[0x1e], monster_type[0x1f], monster_type[0x20], 0);
+    retaliate = 0;
+    if ((*(int *)(monster_type + 0x3a) & MTYPE_UNDEAD) && (pm->effects & 0x4000)) retaliate = 1;
+    if (!is_vladislav) {
+        if (*(int *)(monster_type + 0x3a) & 2) {
+            if (pm->effects & 0x4000) retaliate = 1;
+            else if (!combat_saving_throw(target)) advance_drain_level(target);
+        }
+        if (*(int *)(monster_type + 0x3a) & 4) {
+            if (monster->type == 8) {
+                if (monster->top == 1) {
+                    if (pm->effects & 0x4000) retaliate = 1;
+                    else if (!combat_saving_throw(target)) {
+                        member_add_strength(target, -1);
+                        pm->str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
+                    }
+                }
+            } else if (pm->effects & 0x4000) retaliate = 1;
+            else if (!combat_saving_throw(target)) {
+                member_add_strength(target, -1);
+                pm->str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
+            }
+        }
+        if ((*(int *)(monster_type + 0x39) & 0x20) && (monster->type != 0x11 || pm->race != RACE_ELF)
+            && pm->inv[SLOT_HAND0] != 0x86 && pm->inv[SLOT_HAND1] != 0x86
+            && !party_wears_ring(target, 0x45) && !combat_saving_throw(target)) {
+            pm->status |= MEMBER_PARALYSED;
+            panel = target / 2;
+            if (g_spellpanel_open[panel] && target == g_spellpanel_member[panel]) {
+                g_portrait_dirty[panel * 2] = 1;
+                g_spellpanel_open[panel] = 0;
+                g_portrait_dirty[panel * 2 + 1] = 1;
+            }
+        }
+        if ((*(int *)(monster_type + 0x39) & 1) && !combat_saving_throw(target)) pm->status |= MEMBER_POISONED;
+        if ((*(int *)(monster_type + 0x3a) & 0x10) && pm->cls[0] != CLASS_PALADIN && !combat_saving_throw(target)) pm->status |= MEMBER_DISEASED;
+    }
+    if (!is_vladislav || pm->hp - damage > 10) combat_damage_member(target, damage);
+    if (retaliate) {
+        combat_damage_monster(monster, monster_type, monster_index, dice_roll(2, 6, 0, 0), 0);
+        pm->effect_timer[14] = 0;
+        pm->effects &= ~0x4000;
+    }
+    g_portrait_dirty[target] = 1;
+    snd_sfx_queue(*(unsigned short *)(monster_type + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
+    party_check_all_down();
 }
-#undef monster
 
-#undef PARTY_RECORDS
 #undef g_spellpanel_open
 
-/* one entry of the view draw list (0x16 bytes) as read here */
-struct draw_list_entry { unsigned short x, z, a, id, hidden, key; char pad[10]; };
-extern struct draw_entry g_view_draw_list[2][400];
-#define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
-#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
-   draw list: entries are tried from the highest draw order down; a live monster (flags without 2) that is visible, flagged 0x10 and
+   draw list: entries are tried from the highest draw order down; a live monster (not absent) that is visible, in AI mode bit 0 and
    (screen column on the chosen side, depth within range) is returned as its monster index. Returns -1 when there is none. */
 int combat_find_target_on_side(int side)
 {
-    int order, entry, offset; char *draw_rec;
+    int order, entry; const struct draw_entry *list, *drawn;
+    list = g_view_draw_list[g_draw_page ^ 1];
     for (order = g_view_draw_count[g_draw_page ^ 1] - 1; order >= 0; order--) {
-        for (entry = 0, offset = 0; entry < g_view_draw_count[g_draw_page ^ 1]; offset += 0x16, entry++) {
-            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * 0x2260 + offset) == order) break;
-        }
-        draw_rec = (char *)g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry * DRAW_ENTRY_SIZE;
-        if (*(short *)(draw_rec + 8)) continue;
-        if (MONSTER_FLAGS(*(unsigned short *)(draw_rec + 6)) & 2) continue;
-        if (side == 0 && *(unsigned short *)draw_rec > 0x80) continue;
-        if (side == 1 && *(unsigned short *)draw_rec <= 0x80) continue;
-        if ((*(unsigned short *)(draw_rec + 2) - 0x7d00) >> 3 < 0x3b) continue;
-        if (MONSTER_FLAGS(*(unsigned short *)(draw_rec + 6)) & 0x10) return *(unsigned short *)(draw_rec + 6);
+        for (entry = 0; entry < g_view_draw_count[g_draw_page ^ 1]; entry++)
+            if (list[entry].order == order) break;
+        drawn = &list[entry];
+        if (drawn->kind) continue;
+        if (g->monsters[drawn->index].absent) continue;
+        if (side == 0 && drawn->col > 0x80) continue;
+        if (side == 1 && drawn->col <= 0x80) continue;
+        if ((drawn->distance - 0x7d00) >> 3 < 0x3b) continue;
+        if (g->monsters[drawn->index].ai & 1) return drawn->index;
     }
     return -1;
 }
-
-#undef MONSTER_FLAGS
 
 /* Chooses a monster for party member `member` to attack: members of the left column (even index) look at the left side of the
    view first and then the right, members of the right column the other way round (see combat_find_target_on_side). Returns the
@@ -567,113 +479,70 @@ int combat_pick_target(unsigned member)
     int r;
     if (!(member & 1)) {
         r = combat_find_target_on_side(0); if (r == -1) r = combat_find_target_on_side(1);
-    } else if ((member & 1) == 1) { /* STANDIN: redundant second test of the same bit (always true here); with the result variable it keeps eax busy so the bit goes to edx */
-        r = combat_find_target_on_side(member & 1); if (r == -1) r = combat_find_target_on_side(0);
+    } else {
+        r = combat_find_target_on_side(1); if (r == -1) r = combat_find_target_on_side(0);
     }
     return r;
 }
 /* @modular CODE2 */
 #include "chars.h"
-int advance_thac0(int member);
-#define CLASS_BASE ((signed char *)&g_member0_class0)
-#define HP_BASE ((short *)&g_member0_hp)
 #pragma aux dice_roll modify [ebx ecx edx];
-#define g_member0_class1 ((signed char *)((char *)&g->party + 22)) /* STANDIN: view, g_party + 0x16 */
-#define g_member0_class2 ((signed char *)((char *)&g->party + 23)) /* STANDIN: view, g_party + 0x17 */
-void advance_gain_level_hp(int member, int class_slot, int new_level);
 /* @fragment CODE2:m1c704:5 */
 
-#undef CLASS_BASE
-#undef HP_BASE
-
-#define PARTY_BYTES ((char *)&g->party)
-#define STATUS_BASE ((char *)&g_member0_flags)
-#define CLASS_BASE ((char *)&g_member0_class0)
-#define CLASS1_BASE ((char *)g_member0_class1)
-#define CLASS2_BASE ((char *)g_member0_class2)
-#define LEVEL_BASE ((char *)&g_member0_level)
-#define XP_BASE ((char *)g_member0_xp)
-#define THAC0_BASE ((unsigned char *)&g_member0_thac0)
-int sprintf(char *, const char *, ...);
 extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
 extern char *g_fmt_gains_level; 
 
-#define BYTES_U16(a, o) (*(unsigned short *)((a) + (o)))
-#define BYTES_S16(a, o) (*(short *)((a) + (o)))
-#define BYTES_U32(a, o) (*(unsigned *)((a) + (o)))
-#define BYTES_S8(a, o) (*(signed char *)((a) + (o)))
 /* Awards `xp` experience points to the party: the amount is divided among the members who can act (rounded), and each member's
    share among its classes (rounded, at least 1 per class). The class level is the first row of g_xp_table whose threshold (in
    thousands) is above the class experience; on a level gain the spell book is initialised for paladin and cleric classes,
    the message is posted and the hit points of the level are added (advance_gain_level_hp). Finally the member's THAC0 is
    recalculated.
-   NOTE (original behaviour): best_slot is never reset between members and its value is not used. */
+   NOTE (original behaviour, B058): divides by zero when no member can act; the original also tracks the class slot of the
+   highest level (never reset between members) without using it - that dead computation is left out here. */
 void party_award_xp(int xp)
 {
-    int class_count; int best_slot; int k; int member_share; int class_share; int class_slot; int count; int member;
+    int class_count, k, member_share, class_share, class_slot, count, member, new_level;
+    struct party_member *pm;
     count = 0;
-    for (k = 0; k < 4; k++) if (!(BYTES_U16(STATUS_BASE, k * MEMBER_SIZE) & MEMBER_CANNOT_ACT)) count++;
+    for (k = 0; k < 4; k++) if (!(g->party[k].status & MEMBER_CANNOT_ACT)) count++;
     member_share = ((count >> 1) + xp) / count;
     if (!member_share) member_share = 1;
-    best_slot = 0;
     for (member = 0; member < 4; member++) {
-        if (BYTES_U16(STATUS_BASE, member * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
+        pm = &g->party[member];
+        if (pm->status & MEMBER_CANNOT_ACT) continue;
         class_count = 1;
-        if (BYTES_S8(CLASS1_BASE, member * MEMBER_SIZE) != CLASS_NONE) class_count = 2;
-        if (BYTES_S8(CLASS2_BASE, member * MEMBER_SIZE) != CLASS_NONE) class_count++;
-        for (class_slot = 0; class_slot < class_count; class_slot++) { int new_level;
+        if (pm->cls[1] != CLASS_NONE) class_count = 2;
+        if (pm->cls[2] != CLASS_NONE) class_count++;
+        for (class_slot = 0; class_slot < class_count; class_slot++) {
             class_share = ((class_count >> 1) + member_share) / class_count;
-            count = class_share;
-            if (!count) count = 1;
-            BYTES_U32(XP_BASE, member * MEMBER_SIZE + class_slot * 4) += count;
+            if (!class_share) class_share = 1;
+            pm->xp[class_slot] += class_share;
             for (new_level = 0; new_level < 20; new_level++)
-                if (g_xp_table[BYTES_S8(CLASS_BASE, member * MEMBER_SIZE + class_slot)][new_level] > BYTES_U32(XP_BASE, member * MEMBER_SIZE + class_slot * 4) / 1000) break;
-            if (BYTES_S16(LEVEL_BASE, member * MEMBER_SIZE + class_slot * 2) != new_level) {
-                BYTES_S16(LEVEL_BASE, member * MEMBER_SIZE + class_slot * 2) = new_level;
+                if (g_xp_table[pm->cls[class_slot]][new_level] > (unsigned)pm->xp[class_slot] / 1000) break;
+            if (pm->level[class_slot] != new_level) {
+                pm->level[class_slot] = new_level;
                 if (spell_caster_slot(0, member) >= 0) {
-                    if (BYTES_S8(CLASS_BASE, member * MEMBER_SIZE) == CLASS_PALADIN) spellbook_init_paladin(member, new_level);
+                    if (pm->cls[0] == CLASS_PALADIN) spellbook_init_paladin(member, new_level);
                     else spellbook_init_cleric(member, new_level);
                 }
-                sprintf(g_text_buf, g_fmt_gains_level, PARTY_BYTES + member * MEMBER_SIZE);
+                sprintf(g_text_buf, g_fmt_gains_level, pm->name);
                 hud_msg_post(g_text_buf);
                 advance_gain_level_hp(member, class_slot, new_level);
             }
-            if (BYTES_S16(LEVEL_BASE, member * MEMBER_SIZE + class_slot * 2) > BYTES_S16(LEVEL_BASE, best_slot * 2 + member * MEMBER_SIZE)) best_slot = class_slot;
         }
-        THAC0_BASE[member * MEMBER_SIZE] = advance_thac0(member);
+        pm->thac0 = advance_thac0(member);
     }
 }
 
-#undef PARTY_BYTES
-#undef STATUS_BASE
-#undef CLASS_BASE
-#undef CLASS1_BASE
-#undef CLASS2_BASE
-#undef LEVEL_BASE
-#undef XP_BASE
-#undef THAC0_BASE
-#undef BYTES_U16
-#undef BYTES_S16
-#undef BYTES_U32
-#undef BYTES_S8
-
 #include "world.h"
-/* the monster record as this function reads it: position high halves at +2 / +6 */
-#pragma pack(1)
-struct monster_pos_view { short row_frac, row, col_frac, col; int ai_bytes; short cell; unsigned short type; short timer; short hp; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
-#pragma pack()
-extern void quest_flag_set(int);   
 /* The Living Wall monster (type 0x21) dies: sets quest flag 0xb0 and clears the six wall bits of the map cell it faces (direction
    = the monster's facing turned by half a circle, 0..7 clockwise from north), opening the passage. */
-void level_open_wall_by_monster(struct monster *monster_rec)
+void level_open_wall_by_monster(struct monster *monster)
 {
-#define monster ((struct monster_pos_view *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
-    int facing, col, dir, row;
-    row = monster->row;
-    col = monster->col;
-    facing = monster->face;
-    dir = 8 - facing;
-    dir = (dir + 4) % 8;
+    int col, dir, row;
+    row = monster->row >> 16;
+    col = monster->col >> 16;
+    dir = (8 - monster->face + 4) % 8;
     quest_flag_set(0xb0);
     switch (dir) {
     case 0: row++; break;
@@ -685,25 +554,19 @@ void level_open_wall_by_monster(struct monster *monster_rec)
     case 6: col++; break;
     case 7: row++; col++; break;
     }
-    *(unsigned char *)&g->level_map[g_level_header.width * row + col] &= 0xc0;
+    ((struct map_cell *)g->level_map)[g_level_header.width * row + col].wall = 0;
 }
-#undef monster
 
 #include "world.h"
 
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE + 3))
-/* True when more than the one live monster of type 0x18 (not flagged 2) is on the level, i.e. the monster is not the last of its kind. */
+/* True when more than the one live monster of type 0x18 (not absent) is on the level, i.e. the monster is not the last of its kind. */
 int mon_type18_has_company(void)
 {
-    int i = 0, count = 0;
-    for (; i < g_level_header.n_monsters; i++)
-        if (!(MONSTER_FLAGS(i) & 2) && MONSTER_TYPE(i) == 0x18) count++;
+    int i, count = 0;
+    for (i = 0; i < g_level_header.n_monsters; i++)
+        if (!g->monsters[i].absent && g->monsters[i].type == 0x18) count++;
     return count != 1;
 }
-
-#undef MONSTER_FLAGS
-#undef MONSTER_TYPE
 
 #include "world.h"
 #include "dice.h"
@@ -715,9 +578,6 @@ struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, absent : 1,
 struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned short cell, type; short timer, hp; unsigned short b0 : 1, b1 : 2, b3 : 3, b6 : 3, rest : 7; };
 #pragma pack()
 #define MAP_CELLS ((struct map_cell *)g->level_map)
-extern int g_party_x, g_party_y;
-
-extern unsigned clock_ticks(void);
 
 /* Moves monster `monster` that has just died to a random free cell of the level (it respawns there with a fresh
    monster type's hit dice and AI bytes). Tries up to three random cells; a cell is accepted when it is not seen by the party,
@@ -751,7 +611,7 @@ int mon_respawn_random_cell(int monster)
         (*(struct monster_view (*)[])&g->monsters)[monster].hp = dice_roll(((unsigned char *)g_monster_types)[(*(struct monster_view (*)[])&g->monsters)[monster].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 6, 0, 0);
         (*(struct monster_view (*)[])&g->monsters)[monster].b1 = 0;
         (*(struct monster_view (*)[])&g->monsters)[monster].b6 = 0;
-        (*(struct monster_view (*)[])&g->monsters)[monster].ai = *(struct monster_ai *)(g_monster_types + (*(struct monster_view (*)[])&g->monsters)[monster].type * MONSTER_TYPE_SIZE + 0x35);
+        (*(struct monster_view (*)[])&g->monsters)[monster].ai = *(struct monster_ai *)((unsigned char *)g_monster_types + (*(struct monster_view (*)[])&g->monsters)[monster].type * MONSTER_TYPE_SIZE + 0x35);
         (*(struct monster_view (*)[])&g->monsters)[monster].timer = 0;
         return 1;
     }
@@ -761,14 +621,6 @@ int mon_respawn_random_cell(int monster)
 #undef MAP_CELLS
 
 #include "world.h"
-/* the monster instance (record of 0x16 bytes at g_monsters) as this function reads it */
-#pragma pack(1)
-struct monster_damage_view { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, mid : 11, st : 2; };
-#pragma pack()
-
-extern int g_snd_base_world, g_snd_base_monster;
-
-extern char *g_monster_types;
 
 /* Applies `damage` to the monster (instance `monster`, type record `monster_type`, table index `monster_index`), mode 0 from the
    party's attack: sets the hit-reaction timer (2 / 1) and the flee state when the type has byte +0x1c; reduces hit points
@@ -779,28 +631,25 @@ extern char *g_monster_types;
    0x43; type 8 sets flag 0x51, drops an item, runs scripts 0x1f..0x21 and changes the music. Then the death sound plays,
    the monster is marked done unless it respawns elsewhere (up to three types of the level header), and the type's
    experience (+0x23) is awarded to the party. */
-void combat_damage_monster(struct monster *monster_rec, unsigned char *monster_type, int monster_index, int damage, int mode)
+void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode)
 {
-#define monster ((struct monster_damage_view *)monster_rec)   /* STANDIN: the monster (struct monster) through this function's view of the record */
     int k;
-    char *type_rec;
-    if (!mode) {
-        if (monster_type[0x1c]) monster->fl = 3;
-        monster->timer = 2;
-    } else {
-        if (monster_type[0x1c]) monster->fl = 3;
-        monster->timer = 1;
-    }
+    unsigned char *type_rec;
+    if (monster_type[0x1c]) monster->state = 3;
+    monster->timer = mode ? 1 : 2;
     if (monster->type != 0xf) {
         if (monster->type == 8) {
-            if (monster->st != 3 && monster->hp > 10) {
+            if (monster->top != 3 && monster->hp > 10) {
                 monster->hp -= damage;
                 if (monster->hp <= 0) monster->hp = 10;
             }
         } else monster->hp -= damage;
     }
     if (mon_type_is_hostile(monster->type)) monster->ai = 1;
-    if (monster->hp > 0) goto alive;
+    if (monster->hp > 0) {
+        snd_sfx_queue(*(unsigned short *)(monster_type + 0x41) + g_snd_base_monster, 0xff, 0, 1);
+        return;
+    }
     if (monster->type == 0x18) {
         if (!quest_flag_test(0x3b) && g_level == 0x19 && !mon_type18_has_company()) {
             monster->hp = dice_roll(1, 3, 0, 0);
@@ -812,7 +661,7 @@ void combat_damage_monster(struct monster *monster_rec, unsigned char *monster_t
             dialogue_start_encounter(1);
             return;
         }
-    } else if (monster->type == 0x21) level_open_wall_by_monster(monster_rec);
+    } else if (monster->type == 0x21) level_open_wall_by_monster(monster);
     else if (monster->type == 0x12) quest_flag_set(0x20);
     else if (monster->type == 9) {
         floor_item_drop(0x6e, 0x88, 0, monster->col, monster->row, 1, 0);
@@ -831,18 +680,14 @@ void combat_damage_monster(struct monster *monster_rec, unsigned char *monster_t
         snd_music_wait_fade();
         snd_music_play_fade(g_level_header.music, 1, 0x9c4);
     }
-    type_rec = g_monster_types; type_rec += monster->type * MONSTER_TYPE_SIZE;
+    type_rec = (unsigned char *)&g_monster_types[monster->type];
     if (*(short *)(type_rec + 0x43)) snd_sfx_queue(*(unsigned short *)(type_rec + 0x43) + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
         if (monster->type == g_level_header.respawn_types[k] && mon_respawn_random_cell(monster_index)) break;
-    if (k == 3) monster->done = 1;
+    if (k == 3) monster->absent = 1;
     party_award_xp(*(unsigned short *)(monster_type + 0x23));
-    return;
-alive:
-    snd_sfx_queue(*(unsigned short *)(monster_type + 0x41) + g_snd_base_monster, 0xff, 0, 1);
 }
-#undef monster
 
 #define EFFECTS_OF(k) (g->party[k].effects)
 /* Attacking breaks Invisibility on the whole party (effect bit 0x20, portraits refreshed), and breaks the attacking member's
@@ -862,25 +707,7 @@ void party_break_invisibility(int member)
 
 #undef EFFECTS_OF
 
-extern void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
-#include <stdio.h>
 #include "world.h"
-#define MONSTERS_AS_HP ((struct monster_hp_view *)(*(struct monster_view (*)[])&g->monsters))
-#define PARTY_BYTES ((char *)&g->party)
-#define STRENGTH_BASE ((unsigned char *)&g_member0_str)
-#define STR_PCT_BASE ((unsigned char *)&g_member0_str_pct)
-#define TEMP_HP_BASE ((int *)&g_member0_temp_hp)
-#define EFFECTS_BASE ((int *)&g_member0_effects)
-/* the item type record (struct item_type) as this function reads it */
-#pragma pack(1)
-struct item_view { unsigned char pad_00[0x31]; signed char sub; unsigned char pad_32[3]; unsigned short grip : 2, speed : 4, pad_bits : 10; unsigned char ac_bonus, dmg_dice, dmg_sides, dmg_add, pad_3b[6]; };
-#pragma pack()
-/* the monster instance record as this function reads it */
-struct monster_hp_view { char pad_00[0xe]; unsigned short type; short timer, hp; char pad_14[2]; };
-  extern char *g_monster_types;
-#define g_member0_ready_time ((int *)((char *)&g->party + 414)) /* STANDIN: view, g_party + 0x19e */
-#define g_member0_last_damage ((int *)((char *)&g->party + 426)) /* STANDIN: view, g_party + 0x1aa */
-extern int g_snd_base_world;
 /* Party member `member` attacks with the weapon `weapon` (item number, -1 bare-handed) held in hand `hand`; `target` is the monster
    index, or -1 to pick one (combat_pick_target). The attack breaks Invisibility; in a level without sky (a dungeon) members of
    the rear row (index bit 1) can only reach a monster with a two-handed weapon. Rolls to hit (combat_member_attack_roll) and
@@ -891,36 +718,33 @@ extern int g_snd_base_world;
    (combat_apply_resistance) and the damage dealt (combat_damage_monster). A miss posts a message. The hand's recovery time is
    the weapon speed times 9 ticks (18 for bare hands and spell items), halved under Haste or Speed, and is set on the
    hand cooldown display; on a hit the hand's ready time and last damage are stored in the member record. Returns the hit result.
-   NOTE (original behaviour): the tests against a natural 20 for item 0x4a compare the result of combat_member_attack_roll (0 or 1)
+   NOTE (original behaviour, B057): the tests against a natural 20 for item 0x4a compare the result of combat_member_attack_roll (0 or 1)
    with 0x14, so its special effects (kill with a charge, triple damage) can never trigger; against monster types 0x17 and 0x1f
    it always deals 2d8+6. */
 int party_attack(int member, int hand, unsigned weapon, int target)
 {
-    int hit; int bonus; int snd_base; int plain_str_adj; int str_dmg_adj; int str_pct; int target_mon; int sfx; struct monster_hp_view *mon; int strength; int damage; char *mon_type; int recovery; int hp_copy; /* STANDIN: declaration order (rough-sort ids) */
-    { int cq; cq = hand; hand = cq; } /* STANDIN: copy out and back, +savings on hand */
+    int hit, damage, recovery, strength, str_pct, str_dmg_adj, target_mon, sfx;
+    struct party_member *pm; struct monster *mon; unsigned char *mon_type;
+    pm = &g->party[member];
     if (target == -1) target_mon = combat_pick_target(member);
     else target_mon = target;
     party_break_invisibility(member);
-    { int cq; cq = target_mon; target_mon = cq; } /* STANDIN: copy out and back, +savings on target_mon */
-    if (g_level_header.sky_set == SKY_NONE && target_mon != -1 && (member & 2) && (weapon == -1 || ((struct item_view *)g_item_types)[weapon].grip != ITEM_GRIP_TWO_HANDED)) target_mon = -1;
+    if (g_level_header.sky_set == SKY_NONE && target_mon != -1 && (member & 2) && (weapon == -1 || ITEMS[weapon].grip != ITEM_GRIP_TWO_HANDED)) target_mon = -1;
     hit = 0;
     if (target_mon != -1) {
-        mon = &MONSTERS_AS_HP[target_mon];
+        mon = &g->monsters[target_mon];
         sfx = -1;
-        mon_type = g_monster_types + mon->type * MONSTER_TYPE_SIZE;
-        hit = combat_member_attack_roll(member, mon, mon_type, weapon, 1);
+        mon_type = (unsigned char *)&g_monster_types[mon->type];
+        hit = combat_member_attack_roll(member, (char *)mon, (char *)mon_type, weapon, 1);
         if (hit) {
-            strength = STRENGTH_BASE[member * MEMBER_SIZE];
-            str_pct = STR_PCT_BASE[member * MEMBER_SIZE];
-            if (STRENGTH_EXCEPTIONAL == strength && (member_has_class(member, CLASS_PALADIN) || member_has_class(member, CLASS_THIEF) || member_has_class(member, CLASS_FIGHTER) || member_has_class(member, CLASS_RANGER))) plain_str_adj = 0;
-            else plain_str_adj = 1;
-            if (plain_str_adj) str_dmg_adj = g_str_dmg_adj[strength];
-            else if (0x4b >= str_pct) str_dmg_adj = 3;
-            else if (str_pct <= 0x5a) str_dmg_adj = 4;
-            else if (str_pct <= 0x63) str_dmg_adj = 5;
-            else str_dmg_adj = 6;
-            { int cq; cq = str_dmg_adj; str_dmg_adj = cq; } /* STANDIN: copy out and back, +savings on str_dmg_adj */
-            bonus = 0;
+            strength = pm->ability[ABIL_STR][1];
+            str_pct = pm->ability[ABIL_STR_PCT][1];
+            if (strength == STRENGTH_EXCEPTIONAL && (member_has_class(member, CLASS_PALADIN) || member_has_class(member, CLASS_THIEF) || member_has_class(member, CLASS_FIGHTER) || member_has_class(member, CLASS_RANGER))) {
+                if (str_pct <= 0x4b) str_dmg_adj = 3;
+                else if (str_pct <= 0x5a) str_dmg_adj = 4;
+                else if (str_pct <= 0x63) str_dmg_adj = 5;
+                else str_dmg_adj = 6;
+            } else str_dmg_adj = g_str_dmg_adj[strength];
             if (weapon == -1) damage = dice_roll(1, 2, 0, 0);
             else if (weapon >= ITEM_SPELL_FIRST && weapon <= ITEM_SPELL_LAST) {
                 switch (weapon) {
@@ -939,40 +763,35 @@ int party_attack(int member, int hand, unsigned weapon, int target)
                 case 0x86: damage = dice_roll(1, 10, 0, 0); break;
                 case 0x7f: damage = dice_roll(party_class_level(4, member) / 2 + 1, 6, 0, 0); break;
                 }
-            } else damage = dice_roll(((struct item_view *)g_item_types)[weapon].dmg_dice, ((struct item_view *)g_item_types)[weapon].dmg_sides, bonus + ((struct item_view *)g_item_types)[weapon].dmg_add, str_dmg_adj);
-            if (sfx != -1) {
-                snd_base = g_snd_base_combat; /* STANDIN: sound base through a named local (rough-sort entry moved) */
-                snd_sfx_queue(snd_base + sfx, 0xff, 0, 0);
-            }
+            } else damage = dice_roll(ITEMS[weapon].dmg_dice, ITEMS[weapon].dmg_sides, ITEMS[weapon].dmg_add, str_dmg_adj);
+            if (sfx != -1) snd_sfx_queue(g_snd_base_combat + sfx, 0xff, 0, 0);
             if (weapon == 0x4a) {
                 if (mon->type == 0x17 || mon->type == 0x1f) {
                     if (hit == 0x14) {
-                        if (g_item_charges[((struct item_view *)g_item_types)[weapon].sub]) {
-                            hp_copy = mon->hp; /* STANDIN: copy through a named temp (+1 in-block node) */
-                            damage = hp_copy;
-                            g_item_charges[((struct item_view *)g_item_types)[weapon].sub]--;
+                        if (g_item_charges[ITEMS[weapon].sub]) {
+                            damage = mon->hp;
+                            g_item_charges[ITEMS[weapon].sub]--;
                         }
                     } else damage = dice_roll(2, 8, 6, 0);
-                } else if (0x14 == hit && g_item_charges[((struct item_view *)g_item_types)[weapon].sub]) {
-                    g_item_charges[((struct item_view *)g_item_types)[weapon].sub]--;
+                } else if (hit == 0x14 && g_item_charges[ITEMS[weapon].sub]) {
+                    g_item_charges[ITEMS[weapon].sub]--;
                     damage *= 3;
                 }
-            } else damage = combat_apply_resistance(damage, mon_type, weapon);
-            combat_damage_monster((struct monster *)mon, mon_type, target_mon, damage, 0);
-            if (0x7f == weapon) TEMP_HP_BASE[member * 0x92] = damage;
-            goto timing;
+            } else damage = combat_apply_resistance(damage, (char *)mon_type, weapon);
+            combat_damage_monster(mon, mon_type, target_mon, damage, 0);
+            if (weapon == 0x7f) pm->temp_hp = damage;
+        } else {
+            sprintf(g_text_buf, g_fmt_member_misses, pm->name, g_monster_types[mon->type].name);
+            hud_msg_post(g_text_buf);
         }
-        sprintf(g_text_buf, g_fmt_member_misses, PARTY_BYTES + member * MEMBER_SIZE, mon->type * MONSTER_TYPE_SIZE + g_monster_types);
-        hud_msg_post(g_text_buf);
     }
-    snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
-timing:
-    if (weapon == -1 || (ITEM_SPELL_FIRST <= weapon && weapon <= ITEM_SPELL_LAST)) recovery = 0x12;
-    else recovery = ((struct item_view *)g_item_types)[weapon].speed * 9;
-    if ((EFFECT_HASTE | EFFECT_SPEED) & EFFECTS_BASE[member * 0x92]) recovery /= 2;
+    if (!hit) snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
+    if (weapon == -1 || (weapon >= ITEM_SPELL_FIRST && weapon <= ITEM_SPELL_LAST)) recovery = 0x12;
+    else recovery = ITEMS[weapon].speed * 9;
+    if (pm->effects & (EFFECT_HASTE | EFFECT_SPEED)) recovery /= 2;
     if (hit) {
-        *(int *)((char *)g_member0_ready_time + hand * 4 + member * MEMBER_SIZE) = clock_game_ticks() + recovery / 2;
-        *(int *)((char *)g_member0_last_damage + hand * 4 + member * MEMBER_SIZE) = damage;
+        pm->hand_ready[hand] = clock_game_ticks() + recovery / 2;
+        pm->last_damage[hand] = damage;
     }
     hud_set_hand_cooldown(member, hand, 0, recovery);
     return hit;
