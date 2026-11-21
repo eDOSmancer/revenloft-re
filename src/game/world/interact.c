@@ -262,7 +262,7 @@ void party_find_thief(int *out_member, int *out_level)
 extern int interact_lock_key_pickable(int lock_type); /* module prototype */
 #include "dice.h"
  extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), script_run_trigger(int);
-extern short g_held_item; extern int g_snd_base_world;
+extern short g_held_item;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the lock object `lock` (+1 flag bit 2 =
    still locked, +2 trigger script, +6 lock type). The click must hit the keyhole area of the texture (three textures
    have their own area, the others in g_lock_wall_types share one). With thieves' tools in hand the lock is picked
@@ -336,7 +336,7 @@ fail:
 }
 
 #include "world.h"
-extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;  extern int g_snd_base_world;
+extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the switch object `sw` (enabled flag,
    current position, trigger script). g_switch_hit_table has one 6-byte entry per switch texture (texture id, then the
    hit rectangle); the texture may be the entry's id or id + 1 (the two switch positions). A click inside the
