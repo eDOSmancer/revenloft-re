@@ -47,9 +47,9 @@
  *   loop#5  members 0..3 (the healing prompt): exit at the bound rest.2 (no caster); early exit (break) rest.7
  *   if#14   alive: rest.7; dead rest.10 (member 3)
  *   if#15   priest caster (spell_caster_slot >= 0): rest.7; not rest.2
- *   if#16   one of the four healing cells (eight operands, B035: the second operand of each pair re-reads cell [0][1]): asked
- *           rest.7 ([0][1]) rest.14 ([3][0]) rest.17 ([4][0]) rest.18 ([5][0]) rest.19 ([0][1] = 2); not asked rest.15 (all
- *           known but [0][1] empty) rest.16 (none known)
+ *   if#16   one of the four healing cells: asked rest.7 ([0][1]) rest.14 ([3][0]) rest.17 ([4][0]) rest.18 ([5][0]) rest.19;
+ *           not asked rest.15 (all known but [0][1] empty) rest.16 (none known); eight operands, B035: the second operand of
+ *           each pair re-reads cell [0][1]
  *   if#17   paladin (member_has_class): asked rest.25 (member 2); not rest.2
  *   loop#6  do .. while no Esc: ends by Esc rest.2; ends by break rest.1 (nothing to recover)
  *   if#18   nothing to recover (three operands): break rest.1 rest.24; hurt rest.2; mage pending rest.21; priest pending rest.22
