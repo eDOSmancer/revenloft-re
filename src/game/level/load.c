@@ -22,10 +22,6 @@
    A level exists in two forms: the pristine copy in levels.dat and, once the party has been there, the
    saved copy work\levNNN.dat.  The file starts with 0x1d bytes (a flag byte and the seven section offsets
    at offset 1), then the level header, the map and the object lists. */
-/* The three digits of the level number inside the work file name. */
-#define g_level_work_digit_hundreds (*(char *)((char *)g_level_work_path + 0x8))
-#define g_level_work_digit_tens (*(char *)((char *)g_level_work_path + 0x9))
-#define g_level_work_digit_units (*(char *)((char *)g_level_work_path + 0xa))
 #include "world.h"
 /* sizes of the level file records */
 #define LEVEL_FILE_HEADER_OFFSET 0x1d    /* where the level header starts in a level file */
@@ -81,17 +77,12 @@ void level_init_neighbour_offsets(void)
 extern void res_file_delete(char *);
 extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 
-
-#define g_fixtures (*(char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
 #include "lev_fmt.h"
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
 {
     if (res_file_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
 }
-
-extern void res_file_delete(char *);
-extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
    order: the level header, the map rows, for every map column the wall objects (count word + 10-byte entries),
@@ -107,9 +98,9 @@ void level_save_work(int level_no)
 {
     int file, col, count; struct level_writer writer;
     if (level_no == -1 || g_level_save_inhibit) return;
-    g_level_work_digit_hundreds = level_no / 100 + '0';
-    g_level_work_digit_units = level_no % 10 + '0';
-    g_level_work_digit_tens = (level_no - level_no / 100 * 100) / 10 + '0';
+    g_level_work_path[8] = level_no / 100 + '0';      /* the three digits of the level number in the file name */
+    g_level_work_path[10] = level_no % 10 + '0';
+    g_level_work_path[9] = (level_no - level_no / 100 * 100) / 10 + '0';
     res_file_delete(g_level_work_path);
     res_file_close(res_file_create(g_level_work_path));
     file = res_file_open_rw(g_level_work_path);
@@ -130,10 +121,10 @@ void level_save_work(int level_no)
             while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
         level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
     }
-    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)(*(char (*)[])&g->monsters), g_level_header.n_monsters, 0);
-    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, (struct placed_object *)g_fixtures, g_level_header.n_fixtures, 1);
-    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, (struct placed_object *)(*(char (*)[])&g->floor_items), g_level_header.n_floor_items, 0);
-    level_fmt_put_scripts(&writer, (unsigned char *)g_level_trigger_scripts);
+    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g->monsters, g_level_header.n_monsters, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, g_fixtures, g_level_header.n_fixtures, 1);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, g->floor_items, g_level_header.n_floor_items, 0);
+    level_fmt_put_scripts(&writer, g_level_trigger_scripts);
     level_fmt_put_automap_size(&writer, g_level_header.width, g_level_header.height);
     automap_build_cells();
     level_fmt_put_automap_cells(&writer, g_automap_cells, g_level_header.width * g_level_header.height);
@@ -146,37 +137,32 @@ void level_save_work(int level_no)
 /* Daily check, run from level_set_monster_presence: every living member that is possessed by Strahd (and
    not gone) loses the 0x40 status bit and, unless the party is in one of the listed safe levels (the list
    depends on quest flag 0x37), the possessed member speaks: a random one of four lines (message 0x15f + n,
-   voice 0x32 + n) is said through hud_party_say and the 0x40 bit is set again.
-   STANDIN: "{ r = 0; goto roll; }" in the first branch keeps the original je/jmp pair; a bare goto would be
-   folded into the test. */
+   voice 0x32 + n) is said through hud_party_say and the 0x40 bit is set again. */
 int rng_next(void);
-extern int quest_flag_test(int); extern void hud_party_say(int, int);
-#define g_member0_flags (*(unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-#define MEMBER_FLAGS_AT(o) (*(unsigned short *)((char *)&g_member0_flags + (o)))
 void story_possessed_speaks(void)
 {
-    int member, member_off, voice;
-    for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_RECORD_SIZE) {
-        if (!(MEMBER_FLAGS_AT(member_off) & MEMBER_GONE) && (MEMBER_FLAGS_AT(member_off) & MEMBER_POSSESSED)) {
-            MEMBER_FLAGS_AT(member_off) &= 0xffbf;
-            if (quest_flag_test(0x37)) {
-                if (g_level != 0x15 && g_level != 0x14 && g_level != 10 && g_level != 0xb && g_level != 6 && g_level != 7 && g_level != 0x12 && g_level != 8 && g_level != 0xf) { voice = 0; goto roll; }
-            } else {
-                if (g_level != 0x15 && g_level != 0x14 && g_level != 10 && g_level != 0xb && g_level != 0xc && g_level != 0x18 && g_level != 5 && g_level != 0x12 && g_level != 8 && g_level != 0xf) goto roll;
+    int member, voice, safe;
+    struct party_member *m;
+    for (member = 0; member < 4; member++) {
+        m = &g->party[member];
+        if (!(m->status & MEMBER_GONE) && (m->status & MEMBER_POSSESSED)) {
+            m->status &= ~MEMBER_STATE_0040;
+            if (quest_flag_test(0x37))
+                safe = g_level == 0x15 || g_level == 0x14 || g_level == 10 || g_level == 0xb || g_level == 6 || g_level == 7 || g_level == 0x12 || g_level == 8 || g_level == 0xf;
+            else
+                safe = g_level == 0x15 || g_level == 0x14 || g_level == 10 || g_level == 0xb || g_level == 0xc || g_level == 0x18 || g_level == 5 || g_level == 0x12 || g_level == 8 || g_level == 0xf;
+            if (!safe) {
+                voice = (unsigned)(rng_next() * 4) >> 15;
+                g_speech_voice = voice + 0x32;
+                hud_party_say(member, voice + 0x15f);
+                m->status |= MEMBER_STATE_0040;
             }
-            continue;
-        roll:
-            voice = (unsigned)(rng_next() * 4) >> 15;
-            g_speech_voice = voice + 0x32;
-            hud_party_say(member, voice + 0x15f);
-            MEMBER_FLAGS_AT(member_off) |= MEMBER_STATE_0040;
         }
     }
 }
 
-#undef MEMBER_FLAGS_AT
 #include "world.h"
-#define monster_table ((struct monster_view *)(*(char (*)[])&g->monsters))
+#define monster_table ((struct monster_view *)g->monsters)
 /* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT_0B in byte 3 */
 #pragma pack(1)
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
@@ -266,11 +252,9 @@ void level_set_monster_presence(void)
    belong to arriving in certain levels are applied. */
 #include <string.h>
 #include "world.h"
-#define g_level_trigger_scripts (*(unsigned char **)&g_level_trigger_scripts)
-#define monster_table ((struct level_entity *)(*(char (*)[])&g->monsters))
-#define floor_item_table ((struct level_entity *)(*(char (*)[])&g->floor_items))
+#define monster_table ((struct level_entity *)g->monsters)
+#define floor_item_table ((struct level_entity *)g->floor_items)
 #define level_map_words ((short *)g->level_map)
-#define g_monster_types (*(char **)&g_monster_types)
 #define fixture_table ((struct level_entity *)g_fixtures)
 /* a record of levels.dat: struct level_file_record (lev_fmt.h) */
 /* the 22-byte live record of a monster, fixture or floor item (struct placed_object in records.h, with the

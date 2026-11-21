@@ -25,37 +25,8 @@
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-#include <stdlib.h>
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern void gfx_page_copy_region(int, int, int, int, int);
- extern void gfx_page_copy_region(int, int, int, int, int);
- extern void gfx_page_copy_region(int, int, int, int, int);
-#include "chars.h"
-#define M000718e0_iO ((char *)&g->party)
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
-#undef M000718e0_iO
-#include "chars.h"
-#define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
-#include "records.h"
-#define M000718e0_iO ((struct party_member *)&g->party)
-#undef M000718e0_iO
-#include "chars.h"
-#include <string.h>
-#define M000718e0_iO ((struct CHR *)&g->party)
-struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
-#undef M000718e0_iO
-#define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
-#define g_member0_maxhp (*(short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
-#define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
-#define HP(o) (*(short *)((char *)&g_member0_hp + (o)))
-#define MAXHP(o) (*(short *)((char *)&g_member0_maxhp + (o)))
 /* @fragment CODE2:m2c0c0:14 */
 
-#undef CH16
-#undef HP
-#undef MAXHP
 #include "world.h"
 /* Finds the 10-byte wall object record of map cell (col,row) in the per-column object list, then in the door
    list; 0 when none. */
@@ -117,17 +88,8 @@ unsigned short level_cell_object_facing(int pos)
 }
 /* @modular CODE2 */
 
-#include "world.h"
-#define M000718e0_iO ((char *)&g->party)
-#define clock_game_ticks ((int (*)(void))clock_game_ticks)
-#define res_get ((unsigned char *(*)(int, int))res_get)
-#define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
 /* @fragment CODE2:m2c0c0:18 */
 
-#undef M000718e0_iO
-#undef clock_game_ticks
-#undef res_get
-#undef CH
 /* level_animate_wall_textures: swap the level's wall textures through the replacement table, then step the animated ones */
 #include "world.h"
 /* Per frame, replaces wall texture ids through the swap table and cycles the animated wall textures
