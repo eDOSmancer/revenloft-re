@@ -696,8 +696,6 @@ void move_step_vector(int *col_step, int *row_step, union FX dist, int ang)
     }
 }
 
-#define FX T17_FX
-union FX { int v; struct { short f, i; } s; };
 extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 /* Moves the party by dist in direction ang (degrees) with the step vector of move_step_vector. */
 void party_move_dir(int ang, int dist)
@@ -714,7 +712,7 @@ extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forw
    backward being faster) or sidesteps (g_move_strafe: facing +- 90 degrees at the strafe speed). */
 void party_motion_update(void)
 {
-    int dist; union FX speed, amount; int ang, turn, back_ang;
+    int dist, ang, turn, back_ang;
     g_turn_accum += g_move_turn;
     turn = g_turn_accum / 20;
     g_turn_accum -= turn * 20;
@@ -732,23 +730,18 @@ void party_motion_update(void)
     ang = g_party_facing;
     if (g_move_strafe) {
         g_move_forward = math_abs(g_move_strafe);
-        if (g_move_strafe < 0) ang += -DEG_90;
+        if (g_move_strafe < 0) ang -= DEG_90;
         else ang += DEG_90;
-        if (ang >= DEG_360) ang += -DEG_360;
+        if (ang >= DEG_360) ang -= DEG_360;
         if (ang < 0) ang += DEG_360;
     }
     if (g_move_forward < 0) {
-        speed.s.i = 0; speed.s.f = 0x96;
-        amount.s.i = 0; amount.s.f = g_move_forward; amount.s.f = -amount.s.f; amount.v = amount.s.f;
-        dist = speed.v * amount.v;
+        dist = 0x96 * (short)-g_move_forward;     /* the low 16 bits of the speed only: -0x10000 does not move */
         party_move_dir(ang, dist);
     } else if (g_move_forward > 0) {
-        back_ang = ang;
-        back_ang += DEG_180;
-        if (back_ang >= DEG_360) back_ang += -DEG_360;
-        speed.s.i = 0; speed.s.f = 0x64;
-        amount.v = g_move_forward;
-        dist = speed.v * amount.v;
+        back_ang = ang + DEG_180;
+        if (back_ang >= DEG_360) back_ang -= DEG_360;
+        dist = 0x64 * g_move_forward;
         party_move_dir(back_ang, dist);
     }
 }

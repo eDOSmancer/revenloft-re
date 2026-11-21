@@ -17,3 +17,4 @@ CODE2:party_teleport                  4.S11  mfix     # g_monster_types radius m
 CODE2:rest_blocked                    4.S11  view     # monster / map / position views -> struct monster, struct map_cell, >> 16
 CODE2:rest_cast_cure                  4.S11  rest1    # priest cell view (party + 0xba + offset) -> &g->party[caster].priest_spell[row][index]; status view
 CODE2:rest_party                      4.S11  rest1    # dead constant stores, SUB -1, pre-decrement, divide, byte view, hoisted name / spell number stand-ins removed
+CODE2:party_motion_update             4.S11  move2    # union FX speed / amount halves -> int arithmetic (the low 16 bits of a backward speed kept by a (short) conversion)
