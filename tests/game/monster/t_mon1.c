@@ -13,6 +13,166 @@
    the log of calls
    world_step              steps of a world with monsters, fixtures, floor items and missiles
    mon_think and mon_move call mon_pick_heading / mon_is_repelled / mon_think_type8_stalker of the same module (real). */
+/* branch-review: mon_pick_heading CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`pick` lines: 8 x 8 deltas
+ *   of both signs, on and off the axes, choice 0 .. 5, the rank bytes; `pick grid`: every delta -4 .. 4 x -4 .. 4, choice
+ *   0 .. 4, CRC of the result and the ranks)
+ *   cond#1  drow < 0 ? -1 : drow > 0: negative / zero / positive pick
+ *   cond#2  dcol < 0 ? -1 : dcol > 0: negative / zero / positive pick
+ *   if#1    dcol == 0: column 0 pick (px=00000000); not taken pick (px=00010000)
+ *   if#2    sign_row == -1: pick (py=ffff0000, px=00000000); not taken pick
+ *   if#3    sign_row == 1: pick (py=00010000); not taken (dcol == drow == 0: no rank) pick
+ *   if#4    drow == 0: pick (px=00010000 py=00000000); not taken pick
+ *   if#5    sign_col == -1: pick (px=ffff0000 py=0); not taken pick
+ *   if#6    sign_col == 1: pick; the not-taken arm needs dcol 0, which if#1 took first - unreached: dcol != 0 here
+ *   if#7    abs(dcol) >= abs(drow): pick (equal and longer column deltas); not taken pick
+ *   if#8    sign_col == -1: pick; not taken pick
+ *   if#9    sign_row == sign_col: pick; not taken pick
+ *   if#10   sign_row == -1: pick; not taken pick
+ *   if#11   abs(drow) > abs(dcol): pick (always true when reached: if#7 failed) - its false arm unreached: the complement of if#7
+ *   if#12   sign_row == -1: pick; not taken pick
+ *   if#13   sign_col == sign_row: pick; not taken pick
+ *   if#14   sign_col == -1: pick; not taken pick
+ *   if#15   wanted_rank (choice != 4): pick (n0..3, 5); choice 4: random heading pick (n4)
+ *   loop#1  dir 0 .. 7: found (break) pick; bound reached (no heading of that rank, heading 77 returned) pick (n5, axes n0)
+ *   if#16   rank[dir] == wanted_rank: pick; not pick
+ *   mutate-branches: 19 of 19 killed (CONFIG=reference)
+ */
+/* branch-review: mon_wander_next_target CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`wander` lines: frames 0 .. 5
+ *   x four stand scripts)
+ *   if#1    frame wrapped to 0: wander (step=5 -> 0); not wander (step 0 .. 4)
+ *   loop#1  do .. while stand test fails: first try wander (script=0); after 2, 1, 5 refusals wander (script=1, 2, 3)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: mon_think_type8_stalker CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`stalker` lines i < 24 and
+ *   `stalker 600 calls crc`: random positions within 3 cells, headings, modes, frames)
+ *   if#1    top == 3: wander stalker (top=3); not stalker
+ *   if#2    random > 0x5f: mode 3 stalker; not stalker
+ *   if#3    within 1 cell on both axes (two operands): attack stalker; col far / row far stalker (crc over 600)
+ *   if#4    random > 0x5a: mode 1 stalker; not stalker
+ *   if#5    random < 0x19: distant attack stalker; not stalker
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: mon_think_type15_static CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`type15` lines: 400 calls)
+ *   if#1    random >= 0x3cf: attack type15 (state=1); not: next frame type15 (state=0)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: mon_step_toward_party CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`step` lines: every delta
+ *   -3 .. 3 x -3 .. 3; `step grid` CRC)
+ *   if#1    row_diff == 0: step (drow=0); not step
+ *   if#2    col_diff == 0 (inside if#1): own position step (dcol=0 drow=0); not step (dcol=1 drow=0)
+ *   if#3    col_diff == 0: step (dcol=0 drow=1); not step
+ *   if#4    row_diff == 0 (inside if#3): unreached: row_diff != 0 here (if#1 failed) - the arm is dead code; not taken step (dcol=0)
+ *   if#5    abs(col) > abs(row): step (dcol=3 drow=1); not step
+ *   if#6    abs(row) > abs(col): step (dcol=1 drow=3); not: the diagonal step (dcol=2 drow=2)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: mon_move_ambient CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`ambient` lines: types 1,
+ *   0x4b, 0x4c, 0x51, 0x30, 400 seeded calls each, CRC of the record and the log)
+ *   if#1    !move_pending: asleep ambient; awake ambient
+ *   if#2    cell in view: ambient (cells 1, 3, 5, 7 have the bit); not ambient
+ *   if#3    within 4 cells (two operands): wakes ambient; col / row too far ambient (party within 6 cells: both ways)
+ *   if#4    type 0x4c: sfx 0x30 ambient (type=4c); not ambient
+ *   if#5    type 0x4b: sfx 0x2e ambient (type=4b); not ambient (type=1)
+ *   if#6    type != 0x51: STEP_LENGTH ambient; 0 ambient (type=51)
+ *   if#7    angle >= 360: wrapped (heading 0) ambient; not ambient
+ *   if#8    can stand: moves ambient; blocked: absent ambient (can_def random)
+ *   if#9    type 0x51 && frame 3 && top 2 (three operands): gone ambient (type=51, scripted frame 3 mode 2); each operand
+ *           false ambient
+ *   if#10   frame wrapped: ambient; not ambient
+ *   if#11   top == 3: gone ambient; not ambient
+ *   mutate-branches: 14 of 14 killed (CONFIG=reference)
+ */
+/* branch-review: mon_think CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`think` lines: types 1, 2, 8,
+ *   9, 0xf, 0x21, 9 at the walk end, 700 seeded calls each with every flag word, deltas 0 .. 14 cells, both choices,
+ *   repelling parties; CRC of the record, the log and the generator)
+ *   if#1    type 8: stalker think (k=2); not think
+ *   if#2    type 0xf: think (k=4); not think
+ *   if#3    cell in view: think (k=4, odd cells); not think (k=4, even cells)
+ *   if#4    erratic: think (fl=40000000); not think
+ *   if#5    party repellent: random target think (rep 1, 2); not think
+ *   if#6    flees: reversed think (fl=00000010); not think
+ *   if#7    repellent: reversed think; not think
+ *   if#8    dcol == 0 || drow == 0 (two operands): top cleared think (d=(0,x), d=(x,0)); not think
+ *   if#9    within 10 cells (two operands): think (d up to 10); col / row beyond think (d 11 .. 14)
+ *   if#10   waiting: hunting think (fl=20000000); not think
+ *   if#11   !flees: think; flees think (fl=00000010)
+ *   if#12   random > 0x3de: growl think (sfx in the log); not think
+ *   if#13   within attack distance, choice 0, heading == want (four operands): attack think (d=(0,1)); each operand false think
+ *   if#14   beyond 13 cells (two operands): think (d=13, 14); not (11, 12) think
+ *   if#15   hunting: waits think (fl=10000000); not think
+ *   if#16   type 9 at column 0x18 row 7 with another heading (four operands): think (k=6); each false think (k=3)
+ *   if#17   top: walks on think; not think
+ *   if#18   choice && type != 0x21 (two operands): think (n=1); n=0 / type 0x21 think (k=5)
+ *   if#19   type 0x21: think (k=5); not think
+ *   if#20   heading != want: turns think; facing think
+ *   if#21   type 9: turns at once think (k=3); not think
+ *   if#22   !repellent: think; repellent think
+ *   if#23   !move_pending: think; pending think
+ *   if#24   choice 0 && hunting or waiting (two operands): attack think; not think
+ *   if#25   waiting: stops think; not think
+ *   mutate-branches: 37 of 37 killed (CONFIG=reference)
+ */
+/* branch-review: mon_move CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`move` lines: types 1, 8, 9,
+ *   0x21, step option off / on, 400 seeded calls each, scripted stand results, erratic monsters with a counter; `walk9`
+ *   lines: type 9 at the end of its walk, cases added)
+ *   if#1    erratic: move (fl=4.......); not move
+ *   if#2    counter 0: thinks with choice 1 move (s12=0); counts down move (s12 1 .. 3)
+ *   loop#1  while move_pending: no step (not pending after think) move; one step move; retries move (k=0 type 1)
+ *   if#3    type 9: walks move (k=2, k=6); not move
+ *   if#4    not at column 0x18 row 7 (two operands): column off walk9 (0x17) move; row off at column 0x18 walk9 (rows 6, 8);
+ *           at the end walk9 (0x18, 7) move (k=2, scripted end position)
+ *   if#5    step option off || even frame (two operands, the second written twice): steps move (k=0..3); odd frame stands
+ *           move (k=4..7)
+ *   if#6    angle >= 360: move; not move
+ *   if#7    can stand: move; blocked move
+ *   if#8    type 8: mode 3 move (k=1, k=5); not move
+ *   if#9    tries < 3: thinks again move; gives up fleeing move (fl=........ 4 refusals)
+ *   mutate-branches: 13 of 13 killed (CONFIG=reference)
+ *   cases added: walk9* (4.S10)
+ */
+/* branch-review: world_step CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`world` lines: six phases of
+ *   four steps over 8 monsters, 9 fixtures, 8 floor items, 7 missiles; phase 2 world inactive, phase 5 no monsters or
+ *   missiles; `monster` lines: the records after phase 0; `rest` lines: resting monsters of 0 .. 3 frames, cases added)
+ *   if#1    world active: world (phase=0); not world (phase=2)
+ *   loop#1  monsters 0 .. n - 1: world (phase=0, 8 monsters); none world (phase=5)
+ *   if#2    absent: skipped world (a quarter of the flag words); present world
+ *   if#3    timer 0: acts world; counts down world (timers 1 .. 3)
+ *   if#4    flag 8: cleared world; not world
+ *   case#1  1: attack world (attack(...) in the log)
+ *   case#2  2: recovers world
+ *   case#3  3: world (state 3 in the seeded bits)
+ *   case#4  0: world; no label: unreached - attack_phase is two bits, 0 .. 3 all labelled
+ *   if#5    slow (case 1): world; not world
+ *   if#6    slow (case 2): world; not world
+ *   if#7    moving flags (0x70000000): mon_move world; not world
+ *   if#8    ambient: world; not world
+ *   if#9    frames != 0: animates world rest (types with 1 .. 3 frames); no frames rest (types 4, 8: frame kept)
+ *   if#10   slow (case 0): world; not world
+ *   loop#2  fixtures 0 .. n - 1: world (5 fixtures)
+ *   if#11   type != 0x54: animates world; 0x54 skipped world (fixture 2)
+ *   loop#3  floor items 0 .. n - 1 (n drops as items land): world
+ *   if#12   thrown && landed (two operands): removed world; not thrown / still flying world
+ *   loop#4  missiles 0 .. count - 1: world; none world (phase=5)
+ *   if#13   type < 8: world; not world
+ *   if#14   world active (type < 8): mstep world; inactive world (phase=2)
+ *   if#15   finished: removed world (odd s10); not world
+ *   if#16   world active (type >= 8): world; inactive world (phase=2)
+ *   if#17   cell blocked: hits world (phase 0: can_def 0); free world (phase=1)
+ *   if#18   type != 8 || frame 0 (three operands): hits world (type 9, 12; type 8 frame 0 missile 2); type 8 frame 1 no hit world
+ *   if#19   type 8: world; not world
+ *   if#20   count 0: removed world (missile 1); counts down world (missiles 2, 6)
+ *   mutate-branches: 30 of 30 killed (CONFIG=reference)
+ *   cases added: rest* (4.S10)
+ */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -315,6 +475,25 @@ int main(void)
         if (phase == 0) for (i = 0; i < 8; i++) pm("  monster", &g_monsters[i]);
       } }
     g_world_active = 0; HDR_NMON = HDR_NFIX = HDR_NITEM = 0; g_missile_count = 0;
+
+    /* 4.S10: world_step on resting monsters (no movement flag, timer 0, frames 1 .. 7 of types with 0 / 1 / 2 / 3
+       animation frames); mon_move of type 9 next to the end of its walk (column 0x18, rows 6 / 7 / 8; column 0x17 row 7),
+       an erratic monster with steps left so that it does not think first */
+    for (i = 0; i < 48; i++) types[i * 0x45 + 0x19] = (char)(i % 4);
+    g_world_active = 1; HDR_NMON = 8; HDR_NFIX = 0; HDR_NITEM = 0; g_missile_count = 0; lg[0] = 0;
+    for (i = 0; i < 8; i++) { struct MOB *q = &g_monsters[i]; memset(q, 0, sizeof *q); q->type = (unsigned short)(4 + i); q->bits = (unsigned short)((1 + i % 7) << 6); }
+    world_step();
+    for (i = 0; i < 8; i++) pm("rest", &g_monsters[i]);
+    t_line("restlog log:%s", lg);
+    g_world_active = 0; HDR_NMON = 0;
+    { static const int at[4][2] = { { 0x18, 6 }, { 0x18, 7 }, { 0x18, 8 }, { 0x17, 7 } };
+      HDR_W = 64; g_opt_step_movement = 0;
+      for (k = 0; k < 4; k++) {
+        memset(&m, 0, sizeof m); m.col = (at[k][0] << 16) | 0x1234; m.row = (at[k][1] << 16) | 0x4321; m.type = 9; m.fl = 0x40000000; m.s12 = 2; m.bits = 1 << 6;
+        can_n = 0; can_def = 1; can_i = 0; lg[0] = 0; tick_ctr = 0;
+        mon_move(&m, types + 9 * 0x45, (char *)7);
+        pm("walk9", &m); t_line("walk9log log:%s", lg);
+      } }
     t_check("property failures", bad, 0);
     return t_done();
 }
