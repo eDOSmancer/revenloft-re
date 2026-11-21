@@ -23,6 +23,93 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: automap_print_note_list CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (notelist.0-3 and 8 to the printer stream, 4-7 and 9 to the file;
+ *           k % 4: 0 no notes, 1 one note, 2 two notes with carriage returns, 3 30 notes; 8 one note, 9 56 notes, the last ending with a carriage return)
+ *   loop#1  while (1) over the notes: break at the zero-length record notelist.0 notelist.1 notelist.3
+ *   if#1    length == 0: taken notelist.0 notelist.4 (at once) notelist.1; not taken notelist.1 notelist.3
+ *   if#2    first_letter == 'Z': taken notelist.3 notelist.7 (note 26); not taken notelist.1 notelist.3
+ *   if#3    second_letter == ' ': taken notelist.3 notelist.7 (note 27, the first wrap); not taken notelist.9 (note 53, the second wrap)
+ *   loop#2  for i over the text: exit at the length notelist.1 notelist.2
+ *   if#4    *s == '\r': taken notelist.2 notelist.6; not taken notelist.1 notelist.5
+ *   if#5    !tofile (carriage return): printer notelist.2; file notelist.6
+ *   loop#3  for k < 0x4f (the line at a carriage return): exit at 0x4f notelist.2
+ *   if#6    !tofile (end of note): printer notelist.1 notelist.2; file notelist.5 notelist.6
+ *   if#7    has_text (printer): taken notelist.1 notelist.2; not taken notelist.8 (the last note ends with a carriage return)
+ *   loop#4  for k < 0x4f (the last line): exit at 0x4f notelist.1
+ *   if#8    has_text (file): taken notelist.5 notelist.6; not taken notelist.9 (the last note ends with a carriage return)
+ *   if#9    !tofile (the list end): printer notelist.0 notelist.1; file notelist.4 notelist.5
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   cases added: notelist.8 notelist.9 (4.S8)
+ */
+/* branch-review: automap_load_level CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (load.K: level 3 the live one for K = 0, level 11 missing for K = 4,
+ *           K = 1 no fixtures, K = 3 an earlier fixture copy, K = 5 the live notes saved before, K = 6 / 7 notes length 0x7ff / 0x7fe)
+ *   if#1    g_automap_saved_notes.data == 0: taken load.0 load.1; not taken load.5
+ *   if#2    level == g_level: taken load.0; not taken load.1 load.2
+ *   if#3    file == -1: taken load.4; not taken load.1 load.2
+ *   if#4    g_automap_saved_fixtures: taken load.3; not taken load.1 load.2
+ *   if#5    g_automap_saved_fixture_count: taken load.2 load.3; not taken load.1
+ *   if#6    notes length < 0x7ff: taken load.7 load.1; not taken load.6
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: automap_click CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (click.bB: a click at button B's corner, B = 12 none; left, right
+ *           and both buttons; live / notes shown from the z loop; click.outside: no button, buttons 0 2 3 1)
+ *   loop#1  for over the buttons: exit at the end mark click.b12 click.outside; early exit (break) click.b0 .. click.b11
+ *   if#1    mouse inside button (x0 <= x <= x1 && y0 <= y <= y1): taken click.b0 click.b11; x / y outside click.outside click.b12 (every earlier button)
+ *   if#2    no button: taken click.b12 click.outside; not taken click.b0
+ *   if#3    !(buttons & 2): taken (left: nothing) click.b12 click.outside; not taken (right: exit) click.outside
+ *   if#4    buttons & 2 on a button: taken click.b0 (right, both) click.b4; not taken click.b0 (left)
+ *   if#5    button < 0 || button > 3: taken (right on button 4..11: exit) click.b4 click.b11; not taken click.b0 click.b3 (page scroll)
+ *   case#1  0 1 2 3: click.b0 click.b1 click.b2 click.b3 (left)
+ *   case#2  (1): click.b1
+ *   case#3  (2): click.b2
+ *   case#4  (3): click.b3
+ *   case#5  12 13 14 15: click.b0 click.b1 click.b2 click.b3 (right, both)
+ *   case#6  (13): click.b1
+ *   case#7  (14): click.b2
+ *   case#8  (15): click.b3
+ *   case#9  ADD_NOTE (4): click.b4
+ *   case#10 DELETE_NOTE (5): click.b5
+ *   case#11 NEXT_LEVEL (6): click.b6
+ *   case#12 PREV_LEVEL (7): click.b7
+ *   case#13 TOGGLE_NOTES (8): click.b8
+ *   case#14 PRINT (9): click.b9
+ *   case#15 SAVE_FILE (10): click.b10
+ *   case#16 EXIT (11): click.b11 (and every right click off the scroll buttons)
+ *   if#6    add note: shown && live: taken click.b4 (live=1 notes=1); shown only / live only / neither click.b4
+ *   if#7    delete note: shown && live: taken click.b5 (live=1 notes=1); not taken click.b5
+ *   loop#2  do-while (next level) until a level loads: from 1 over the missing levels 2 3 to 4 click.b6; from 0 to 1 click.b6; from 30 over 31 to 0 click.b6
+ *   if#8    ++level > 0x1f: taken click.b6 (from 31; from 30 after the missing 31); not taken click.b6 (from 1, from 0)
+ *   if#9    live after next: taken click.b6 (from 0 to level 1 = g_level); not taken click.b6 (to 4, to 0)
+ *   if#10   origin col < -40 (next): unreached: taken - the party's cell is >= 0 in the game, so the origin is >= -24; the test's party is at (30, 2) (the mutant, which always clamps, is killed)
+ *   if#11   origin row < -40 (next): unreached: taken - as if#10
+ *   loop#3  do-while (previous level) until a level loads: from 1 to 0 click.b7; from 4 over 3 2 to 1 click.b7; from 0 to 31 (missing) to 30 click.b7
+ *   if#12   --level < 0: taken click.b7 (from 0); not taken click.b7 (from 1, from 4)
+ *   if#13   live after previous: taken click.b7 (from 4 to level 1 = g_level); not taken click.b7 (to 0, to 30)
+ *   if#14   origin col < -40 (previous): unreached: taken - as if#10
+ *   if#15   origin row < -40 (previous): unreached: taken - as if#10
+ *   if#16   print: live: taken click.b9 (live=1; printer not ready); not taken click.b9 (live=0)
+ *   if#17   save: live: taken click.b10 (live=1); not taken click.b10 (live=0)
+ *   mutate-branches: 27 of 27 killed (CONFIG=reference)
+ */
+/* branch-review: automap_screen CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (screen.K: K & 1 saved notes, K & 2 saved fixtures, K = 3 no dispatch;
+ *           screen.4 dispatches that leave the scroll command alone)
+ *   loop#1  for i < 0x100 (the identity table): exit at 0x100 screen.0
+ *   if#1    origin col < -40: unreached: taken - the party's cell is >= 0 (origin >= -24); the test's party at (6, 50) (the mutant is killed)
+ *   if#2    origin row < -40: unreached: taken - as if#1
+ *   loop#2  while (1): left by the screen change screen.0 (third dispatch selects screen 5) screen.3 (the first dispatch selects screen 0)
+ *   if#3    g_ui_screen != 4: taken (break) screen.0 screen.3; not taken screen.0 (dispatches 1, 2)
+ *   if#4    scroll command set: taken screen.0 (commands 2, 4 set by the dispatches); not taken screen.3 screen.0 (first pass)
+ *   if#5    g_mouse_buttons == 0: taken screen.4 (the release clears the command: no scroll on the next pass) screen.0; not taken screen.4 (held: the
+ *           command stays and scrolls again) screen.0
+ *   if#6    saved notes: taken screen.1 screen.3; not taken screen.0 screen.2
+ *   if#7    saved fixtures: taken screen.2 screen.3; not taken screen.0 screen.1
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ *   cases added: screen.4 (4.S8)
+ */
 /* covers: automap_print_note_list automap_print automap_save_file automap_load_level automap_click automap_scroll automap_screen */
 extern void automap_print_note_list(FILE *fp, FILE *out, int tofile), automap_print(FILE *fp, FILE *out, int tofile), automap_save_file(int l), automap_click(int x, int y, int b), automap_scroll(void), automap_screen(int u);
 extern int automap_load_level(int l);
@@ -71,7 +158,7 @@ static int h_key(int a, int b, int c, int d, int e, int f) { return 27; }
 static int disp[10][3], ndisp, dpos;                                /* ui_click_dispatch actions: scroll cmd, buttons, screen */
 static int h_disp(int a, int b, int c, int d, int e, int f)
 {
-    if (dpos < ndisp) { g_automap_scroll_cmd = (unsigned char)disp[dpos][0]; g_mouse_buttons = (short)disp[dpos][1]; g_ui_screen = (unsigned char)disp[dpos][2]; dpos++; } else g_ui_screen = 0;
+    if (dpos < ndisp) { if (disp[dpos][0] >= 0) g_automap_scroll_cmd = (unsigned char)disp[dpos][0]; g_mouse_buttons = (short)disp[dpos][1]; g_ui_screen = (unsigned char)disp[dpos][2]; dpos++; } else g_ui_screen = 0;
     return 0;
 }
 static void esc(char *o, const unsigned char *p, int n)
@@ -222,6 +309,25 @@ int main(void)
         t_line("  size=%dx%d level=%d live=%d scroll=%d text_buf crc=%08lx title0=%d saved notes=%s fixtures=%s/%d dispatches=%d screen=%d", g_automap_width, g_automap_height, g_automap_level, g_automap_live, g_automap_scroll_cmd,
                t_crc(0, g_text_buf, 256), g_automap_title[0], g_automap_saved_notes.data ? "set" : "null", g_automap_saved_fixtures ? "set" : "null", g_automap_saved_fixture_count, dpos, g_ui_screen);
     }
+    /* cases added in lane 4.S8: a note list whose last note ends with a carriage return (no text after the last line
+       break), to the printer with one note and to the file with 56 notes (the second letter's second wrap, note 53) */
+    for (k = 8; k < 10; k++) {
+        clearnotes();
+        if (k == 9) for (i = 0; i < 55; i++) note(i, i, "a");
+        note(60, 60, "end\r");
+        caplen = 0; fk_reset();
+        if (k == 8) { fp = fopen("PRNOUT.TMP", "wb"); automap_print_note_list(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
+        else { automap_print_note_list(0, (FILE *)5, 1); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
+        t_line("  log:%.200s calls=%d", fk_lg, fk_calls);
+    }
+    /* case added in lane 4.S8: dispatches that leave the scroll command alone (-1), so that only the released button clears it:
+       scrolled twice while held and on the release pass, not after it */
+    clearnotes(); note(5, 5, "live"); map(2, 2, 3); g_level = 2; g_level_header.width = 4; g_level_header.height = 3; g_party_x = (6 << 16); g_party_y = (50 << 16); g_held_item = -1; g_held_item_flag = 0;
+    memset(g_text_buf, 0xee, 256); g_automap_scroll_cmd = 2; g_draw_page = 0;
+    g_automap_saved_notes.data = 0; g_automap_saved_notes.size = 0; g_automap_saved_fixtures = 0; g_automap_saved_fixture_count = 0;
+    ndisp = 4; dpos = 0; disp[0][0] = -1; disp[0][1] = 1; disp[0][2] = 4; disp[1][0] = -1; disp[1][1] = 0; disp[1][2] = 4; disp[2][0] = -1; disp[2][1] = 0; disp[2][2] = 4; disp[3][0] = -1; disp[3][1] = 0; disp[3][2] = 5;
+    fk_reset(); automap_screen(4); rep("screen.4");
+    t_line("  size=%dx%d level=%d live=%d scroll=%d dispatches=%d screen=%d", g_automap_width, g_automap_height, g_automap_level, g_automap_live, g_automap_scroll_cmd, dpos, g_ui_screen);
     t_stub_report();
     t_check("scripted input ran out", total_exh, 0);
     return t_done();
