@@ -41,62 +41,45 @@ extern int g_party_prev_row;
 /* facing angles are in degrees */
 #include "keys.h"
 #include "world.h"
-  extern unsigned char *g_monster_types;
+extern struct monster_type *g_monster_types;
 /* True if the point (row, col) lies within reach of a living monster (not monster skip; -1 skips none): inside the
    square of side 2 * (the type's radius + 1000) around the monster, positions in 16.16. */
 int move_hits_monster(unsigned row, unsigned col, int skip)
 {
-    {
-        int i; int reach; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
-        for (i = 0; i < g_level_header.n_monsters; i++) {
-            if (i == skip) continue;
-            if (g->monsters[i].absent) continue;
-            col_hi = g->monsters[i].col;
-            col_lo = col_hi;
-            row_hi = g->monsters[i].row;
-            row_lo = row_hi;
-            reach = *(unsigned short *)(g_monster_types + g->monsters[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS) + 1000;
-            col_lo -= reach;
-            col_hi += reach;
-            row_lo -= reach;
-            row_hi += reach;
-            if ((col >= col_lo && col <= col_hi) && (row >= row_lo && row <= row_hi)) return 1;
-        }
-        return 0;
+    int i, reach; unsigned col_lo, col_hi, row_lo, row_hi;
+    for (i = 0; i < g_level_header.n_monsters; i++) {
+        if (i == skip) continue;
+        if (g->monsters[i].absent) continue;
+        reach = g_monster_types[g->monsters[i].type].radius + 1000;
+        col_lo = g->monsters[i].col - reach;
+        col_hi = g->monsters[i].col + reach;
+        row_lo = g->monsters[i].row - reach;
+        row_hi = g->monsters[i].row + reach;
+        if (col >= col_lo && col <= col_hi && row >= row_lo && row <= row_hi) return 1;
     }
+    return 0;
 }
-
-#define O T1_O
-#define monster_table ((struct monster *)g->monsters)
 
 /* True if the point (row, col) lies inside the square of side 2 * radius around a living hostile monster (not monster
    skip; -1 skips none). */
 int move_point_in_hostile(unsigned row, unsigned col, int skip)
 {
-    {
-        int i; int radius; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
-        for (i = 0; i < g_level_header.n_monsters; i++) {
-            if (i == skip) continue;
-            if (!mon_type_is_hostile(monster_table[i].type)) continue;
-            if (monster_table[i].absent) continue;
-            col_hi = monster_table[i].col;
-            col_lo = col_hi;
-            row_hi = monster_table[i].row;
-            row_lo = row_hi;
-            radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS);
-            col_lo -= radius;
-            col_hi += radius;
-            row_lo -= radius;
-            row_hi += radius;
-            if ((col >= col_lo && col <= col_hi) && (row >= row_lo && row <= row_hi)) return 1;
-        }
-        return 0;
+    int i, radius; unsigned col_lo, col_hi, row_lo, row_hi;
+    for (i = 0; i < g_level_header.n_monsters; i++) {
+        if (i == skip) continue;
+        if (!mon_type_is_hostile(g->monsters[i].type)) continue;
+        if (g->monsters[i].absent) continue;
+        radius = g_monster_types[g->monsters[i].type].radius;
+        col_lo = g->monsters[i].col - radius;
+        col_hi = g->monsters[i].col + radius;
+        row_lo = g->monsters[i].row - radius;
+        row_hi = g->monsters[i].row + radius;
+        if (col >= col_lo && col <= col_hi && row >= row_lo && row <= row_hi) return 1;
     }
+    return 0;
 }
 
-#undef monster_table
-#undef O
-extern unsigned g_party_x, g_party_y;
+extern int g_party_x, g_party_y;
 /* True if the point (row, col) is within 0x8fa0 (about 0.56 cell) of the party position on both axes. */
 int move_point_near_party(unsigned row, unsigned col)
 {
@@ -115,39 +98,29 @@ int move_point_near_party(unsigned row, unsigned col)
     }
 }
 
-struct SO { short xf, x, yf, y; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short unk_14; };
-#define g_fixtures (*(struct SO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct SO */
 /* True if a fixture of type 0xad (the exit gate) stands on the cell with column col and row row. */
 int move_cell_has_exit_gate(int col, int row)
 {
-    {
-        int i;
-        for (i = 0; i < g_level_header.n_fixtures; i++) {
-            if (g_fixtures[i].type == 0xad) {
-                if (g_fixtures[i].y == col && g_fixtures[i].x == row) return 1;
-            }
+    int i;
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
+        if (g_fixtures[i].type == 0xad) {
+            if (g_fixtures[i].col >> 16 == col && g_fixtures[i].row >> 16 == row) return 1;
         }
-        return 0;
     }
+    return 0;
 }
 
 
 #define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 extern int g_party_facing; 
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-#define party_col_fx (*(int *)&g_party_x)
-#define party_row_fx (*(int *)&g_party_y)
-#define MEMBER_STATUS(i) (*(unsigned short *)((char *)g_member0_flags + (i) * MEMBER_SIZE))
 /* The ending: puts the party at the gate (column 0x26, row 0x37, facing 90), enters level 0x18 and sets story event
    0x12; Vladislav and Irmgarde (if still alive) and Tatiana, if they are in the party, are dropped from it (their
    packs are dropped, quest flags changed, the slot marked gone), then checks whether the party is still standing. */
 void story_finale_enter(void)
 {
     int vladislav, tatiana, irmgarde, i;
-    ((short *)&party_col_fx)[1] = 0x26;
-    ((short *)&party_col_fx)[0] = CELL_CENTRE;
-    ((short *)&party_row_fx)[1] = 0x37;
-    ((short *)&party_row_fx)[0] = CELL_CENTRE;
+    g_party_x = 0x26 << 16 | CELL_CENTRE;
+    g_party_y = 0x37 << 16 | CELL_CENTRE;
     g_party_facing = DEG_90;
     level_enter(0x18);
     g_pending_story_event = 0x12;
@@ -159,20 +132,20 @@ void story_finale_enter(void)
             party_drop_pack(i);
             quest_flag_clear(0xc);
             quest_flag_set(0x17);
-            MEMBER_STATUS(i) = MEMBER_GONE;
-            g_portrait_dirty[i] = 1;
+            g->party[i].status = MEMBER_GONE;
+            (&g_portrait_dirty)[i] = 1;
             if (quest_flag_test(0x47)) {
                 quest_flag_clear(8);
                 quest_flag_set(0x13);
             }
         }
         if (i == irmgarde) {
-            if (MEMBER_STATUS(i) < MEMBER_DEAD) {
+            if (g->party[i].status < MEMBER_DEAD) {
                 party_drop_pack(i);
                 quest_flag_clear(9);
                 quest_flag_set(0x14);
-                MEMBER_STATUS(i) = MEMBER_GONE;
-                g_portrait_dirty[i] = 1;
+                g->party[i].status = MEMBER_GONE;
+                (&g_portrait_dirty)[i] = 1;
             }
         }
         if (i == tatiana) {
@@ -180,16 +153,13 @@ void story_finale_enter(void)
             party_drop_pack(i);
             quest_flag_clear(8);
             quest_flag_set(0x13);
-            MEMBER_STATUS(i) = MEMBER_GONE;
-            g_portrait_dirty[i] = 1;
+            g->party[i].status = MEMBER_GONE;
+            (&g_portrait_dirty)[i] = 1;
         }
     }
     party_check_all_down();
 }
 
-#undef party_col_fx
-#undef party_row_fx
-#undef MEMBER_STATUS
 #define O T5_O
 #define SO T5_SO
 #pragma pack(1)
@@ -269,12 +239,6 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
 #undef SO
 
 extern void hud_draw_view_frame(void), gfx_present_page(void), level_enter(int); extern int eng_key_peek(void);
-#define party_col_fx (*(int *)&g_party_x)
-#define party_row_fx (*(int *)&g_party_y)
-#define COL_FRAC (((short *)&party_col_fx)[0])
-#define COL_INT (((short *)&party_col_fx)[1])
-#define ROW_FRAC (((short *)&party_row_fx)[0])
-#define ROW_INT (((short *)&party_row_fx)[1])
 /* The closing mirror flight: plays the 0x47 pictures of the flight (Esc skips the rest), rendering the view for the
    first and last few, moves the party to the castle gate area (column 0xd, row 0x23, level 0x11) at picture 0xe or, if
    that was skipped, afterwards. */
@@ -282,8 +246,8 @@ void story_mirror_flight(void)
 {
     int i;
     g_view_overlay_mode = 2;
-    party_col_fx = g_party_prev_col;
-    party_row_fx = g_party_prev_row;
+    g_party_x = g_party_prev_col;
+    g_party_y = g_party_prev_row;
     for (i = 0; i < 0x47; i++) {
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
@@ -295,35 +259,26 @@ void story_mirror_flight(void)
         sys_wait_ticks(6, 0);
         if (eng_key_peek() == KEY_ESCAPE) break;
         if (i == 0xe) {
-            COL_INT = 0xd;
-            ROW_INT = 0x23;
+            g_party_x = 0xd << 16 | CELL_CENTRE;
+            g_party_y = 0x23 << 16 | CELL_CENTRE;
             g_party_facing = DEG_180;
-            COL_FRAC = ROW_FRAC = CELL_CENTRE;
             level_enter(0x11);
         }
     }
     g_view_overlay_mode = 0;
     if (i <= 0xe) {
-        COL_INT = 0xd;
-        ROW_INT = 0x23;
+        g_party_x = 0xd << 16 | CELL_CENTRE;
+        g_party_y = 0x23 << 16 | CELL_CENTRE;
         g_party_facing = DEG_180;
-        COL_FRAC = ROW_FRAC = CELL_CENTRE;
         level_enter(0x11);
     }
 }
 
-#undef party_col_fx
-#undef party_row_fx
-#undef COL_FRAC
-#undef COL_INT
-#undef ROW_FRAC
-#undef ROW_INT
+
 
 #pragma aux dice_roll modify [eax ebx ecx edx];
 
 
-#define party_col_fx (*(int *)&g_party_x)
-#define party_row_fx (*(int *)&g_party_y)
 #include "c2rules.h"
 /* The party touched wall texture slot slot (the UI half; what the slot does is the rule story_mirror_kind, step 3.11).
    MIRROR_FLIGHT starts the flight (story_mirror_flight), MIRROR_GATE takes the party to level 0x1f, MIRROR_HURT
@@ -337,20 +292,18 @@ int story_mirror_touch(int slot)
         story_mirror_flight();
         return 1;
     case MIRROR_GATE:
-        ((short *)&party_col_fx)[1] = 0x21;
-        ((short *)&party_col_fx)[0] = CELL_CENTRE;
-        ((short *)&party_row_fx)[1] = 2;
-        ((short *)&party_row_fx)[0] = CELL_CENTRE;
+        g_party_x = 0x21 << 16 | CELL_CENTRE;
+        g_party_y = 2 << 16 | CELL_CENTRE;
         g_party_facing = 0;
         level_enter(0x1f);
         return 1;
     case MIRROR_HURT:
-        party_col_fx = g_party_prev_col;
-        party_row_fx = g_party_prev_row;
+        g_party_x = g_party_prev_col;
+        g_party_y = g_party_prev_row;
         view_render_frame();
         gfx_present_page();
         for (i = 0; i < 4; i++) {
-            if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= MEMBER_DEAD) continue;
+            if (g->party[i].status >= MEMBER_DEAD) continue;
             combat_damage_member(i, dice_roll(1, 2, 0, 0));
         }
         view_render_frame();
@@ -369,9 +322,7 @@ int story_mirror_touch(int slot)
     return 0;
 }
 
-#undef party_col_fx
-#undef party_row_fx
-void *memset(void *, int, unsigned);
+#include <string.h>
 extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 /* Vladislav leaves the party for good (when he is in it): he says his farewell line (string 0x2fb), drops his pack,
    his record is cleared and marked gone, quest flag 0xc cleared; then checks whether anyone is left standing. */
@@ -382,17 +333,16 @@ void story_vladislav_leaves(void)
     if (slot != -1) {
         hud_party_say(slot, 0x2fb);
         party_drop_pack(slot);
-        memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
+        memset(g->party[slot].inv, 0, sizeof(g->party[slot].inv));
         npc_store_template(slot);
         quest_flag_clear(0xc);
-        memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
-        *(unsigned short *)((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
-        g_portrait_dirty[slot] = 1;
+        memset(&g->party[slot], 0xff, sizeof(g->party[slot]));
+        g->party[slot].status = MEMBER_GONE;
+        (&g_portrait_dirty)[slot] = 1;
     }
     party_check_all_down();
 }
 
-void *memset(void *, int, unsigned);
 extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 /* Irmgarde leaves the party (story event 0x49) unless she is dead or gone already: drops her pack, clears her record
    and quest flag 9; then checks whether anyone is left standing. */
@@ -401,15 +351,15 @@ void story_irmgarde_leaves(void)
     int slot;
     slot = party_find_npc("IRMGARDE");
     if (slot != -1) {
-        if (*(unsigned short *)((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x10) < MEMBER_DEAD) {
+        if (g->party[slot].status < MEMBER_DEAD) {
             g_pending_story_event = 0x49;
             party_drop_pack(slot);
-            memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
+            memset(g->party[slot].inv, 0, sizeof(g->party[slot].inv));
             npc_store_template(slot);
             quest_flag_clear(9);
-            memset((*(char (*)[])&g->party) + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
-            *(unsigned short *)((*(char (*)[])&g->party) + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
-            g_portrait_dirty[slot] = 1;
+            memset(&g->party[slot], 0xff, sizeof(g->party[slot]));
+            g->party[slot].status = MEMBER_GONE;
+            (&g_portrait_dirty)[slot] = 1;
         }
     }
     party_check_all_down();
@@ -420,10 +370,7 @@ void move_stub_empty(void)
 {
 }
 
-#define O T11_O
-#define monster_table ((struct monster *)g->monsters)
-
-extern unsigned g_party_x, g_party_y; extern int g_party_facing;
+extern int g_party_facing;
 /* Teleports the party: from the cell (column from_col, row from_row) of the current level to column to_col, row
    to_row of level new_level, turning by turns * 45 degrees; monsters of the arrival area standing within twice
    their radius of the party are moved away (random cell) when their type is one of the three listed in the level
@@ -431,31 +378,25 @@ extern unsigned g_party_x, g_party_y; extern int g_party_facing;
    Plays the teleport sound (effect 7) when the teleporter was an exit gate or the level did not change. */
 void party_teleport(int from_col, int from_row, int to_col, int to_row, int turns, int new_level)
 {
-    int play_sound, old_level, i, radius; unsigned col_lo, col_hi, row_lo, row_hi;
+    int play_sound, old_level, i, radius, type_slot; unsigned col_lo, col_hi, row_lo, row_hi;
     play_sound = move_cell_has_exit_gate(from_col, from_row);
-    ((short *)&g_party_x)[1] = to_col;
-    ((short *)&g_party_x)[0] = CELL_CENTRE;
-    ((short *)&g_party_y)[1] = to_row;
-    ((short *)&g_party_y)[0] = CELL_CENTRE;
+    g_party_x = to_col << 16 | CELL_CENTRE;
+    g_party_y = to_row << 16 | CELL_CENTRE;
     g_party_facing += turns * DEG_45;
     while (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
     view_set_facing(g_party_facing);
     old_level = g_level;
     level_enter(new_level);
     for (i = 0; i < g_level_header.n_monsters; i++) {
-        if (monster_table[i].absent) continue;
-        col_hi = monster_table[i].col;
-        col_lo = col_hi;
-        row_hi = monster_table[i].row;
-        row_lo = row_hi;
-        radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS);
-        col_lo -= radius * 2;
-        col_hi += radius * 2;
-        row_lo -= radius * 2;
-        row_hi += radius * 2;
-        if ((g_party_x >= col_lo && g_party_x <= col_hi) && (g_party_y >= row_lo && g_party_y <= row_hi)) {
-            for (from_col = 0; from_col < 3; from_col++) {
-                if (monster_table[i].type == g_level_header.respawn_types[from_col]) {
+        if (g->monsters[i].absent) continue;
+        radius = g_monster_types[g->monsters[i].type].radius;
+        col_lo = g->monsters[i].col - radius * 2;
+        col_hi = g->monsters[i].col + radius * 2;
+        row_lo = g->monsters[i].row - radius * 2;
+        row_hi = g->monsters[i].row + radius * 2;
+        if ((unsigned)g_party_x >= col_lo && (unsigned)g_party_x <= col_hi && (unsigned)g_party_y >= row_lo && (unsigned)g_party_y <= row_hi) {
+            for (type_slot = 0; type_slot < 3; type_slot++) {
+                if (g->monsters[i].type == g_level_header.respawn_types[type_slot]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }
@@ -468,8 +409,6 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     if (play_sound) snd_sfx_queue(7, 0xff, 1, 1);
 }
 
-#undef monster_table
-#undef O
 #define O T12_O
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #pragma pack(1)
@@ -581,15 +520,13 @@ extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* The first member able to act who is an elf has a 1 in 2 chance of a vision (the member says string 0x2cd). */
 void party_elf_vision(void)
 {
-    {
-        int i;
-        for (i = 0; i < 4; i++) {
-            if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
-            if (g_member0_race[i * MEMBER_SIZE] == RACE_ELF) {
-                if (dice_roll(1, 2, 0, 0) == 1) {
-                    hud_party_say(i, 0x2cd);
-                    break;
-                }
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (g->party[i].status & MEMBER_CANNOT_ACT) continue;
+        if (g->party[i].race == RACE_ELF) {
+            if (dice_roll(1, 2, 0, 0) == 1) {
+                hud_party_say(i, 0x2cd);
+                break;
             }
         }
     }
@@ -759,8 +696,6 @@ void move_step_vector(int *col_step, int *row_step, union FX dist, int ang)
     }
 }
 
-#define FX T17_FX
-union FX { int v; struct { short f, i; } s; };
 extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 /* Moves the party by dist in direction ang (degrees) with the step vector of move_step_vector. */
 void party_move_dir(int ang, int dist)
@@ -777,7 +712,7 @@ extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forw
    backward being faster) or sidesteps (g_move_strafe: facing +- 90 degrees at the strafe speed). */
 void party_motion_update(void)
 {
-    int dist; union FX speed, amount; int ang, turn, back_ang;
+    int dist, ang, turn, back_ang;
     g_turn_accum += g_move_turn;
     turn = g_turn_accum / 20;
     g_turn_accum -= turn * 20;
@@ -795,23 +730,18 @@ void party_motion_update(void)
     ang = g_party_facing;
     if (g_move_strafe) {
         g_move_forward = math_abs(g_move_strafe);
-        if (g_move_strafe < 0) ang += -DEG_90;
+        if (g_move_strafe < 0) ang -= DEG_90;
         else ang += DEG_90;
-        if (ang >= DEG_360) ang += -DEG_360;
+        if (ang >= DEG_360) ang -= DEG_360;
         if (ang < 0) ang += DEG_360;
     }
     if (g_move_forward < 0) {
-        speed.s.i = 0; speed.s.f = 0x96;
-        amount.s.i = 0; amount.s.f = g_move_forward; amount.s.f = -amount.s.f; amount.v = amount.s.f;
-        dist = speed.v * amount.v;
+        dist = 0x96 * (short)-g_move_forward;     /* the low 16 bits of the speed only: -0x10000 does not move */
         party_move_dir(ang, dist);
     } else if (g_move_forward > 0) {
-        back_ang = ang;
-        back_ang += DEG_180;
-        if (back_ang >= DEG_360) back_ang += -DEG_360;
-        speed.s.i = 0; speed.s.f = 0x64;
-        amount.v = g_move_forward;
-        dist = speed.v * amount.v;
+        back_ang = ang + DEG_180;
+        if (back_ang >= DEG_360) back_ang -= DEG_360;
+        dist = 0x64 * g_move_forward;
         party_move_dir(back_ang, dist);
     }
 }

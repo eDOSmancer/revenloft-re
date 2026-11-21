@@ -75,6 +75,27 @@
      the door state (cs.door_nomk, cs.door_k8); a monster that opens a door (door_try_toggle) passes it in the same call
      (returns 1, cs.door_open who=1); a mirror slot with the quest flag set on a level that is not listed blocks
      (cs.flight level=13, cs.mirror_flag_l3). */
+/* branch-review: party_motion_update CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/move2.txt (mot.* lines)
+ *   if#1    no step mode: mot.turn20; step mode mot.step25
+ *   if#2    facing >= 360 (no step mode): wraps mot.turn_wrap_hi; not mot.turn20
+ *   if#3    facing < 0 (no step mode): wraps mot.turn_wrap_lo; not mot.turn20; once only mot.big (face=-5)
+ *   if#4    turn < 0 (step mode): -90 mot.step-25; not mot.step25
+ *   if#5    turn > 0 (step mode): +90 mot.step25; zero mot.step0
+ *   if#6    facing >= 360 (step mode): wraps mot.step_wrap_hi; not mot.step25
+ *   if#7    facing < 0 (step mode): wraps mot.step_wrap; not mot.step25
+ *   if#8    strafing: mot.strafe80; not mot.fwd1
+ *   if#9    strafe < 0: -90 mot.strafe-80; +90 mot.strafe80
+ *   if#10   angle >= 360 after the strafe: wraps mot.strafe80_300; not mot.strafe80 (mutation survives: equivalent, below)
+ *   if#11   angle < 0 after the strafe: wraps mot.strafe-80 (0 - 90); not mot.strafe80 (equivalent, below)
+ *   if#12   forward < 0: speed 0x96 at the facing mot.fwd-80; not mot.fwd80
+ *   if#13   forward > 0: speed 0x64 at facing + 180 mot.fwd80; zero mot.idle
+ *   if#14   facing + 180 >= 360: wraps mot.fwd80_200; not mot.fwd80 (equivalent, below)
+ *   mutate-branches: 11 of 14 killed (CONFIG=reference); survivors: +0x103 jl, +0x110 jge, +0x1b1 jl: the angle wraps of if#10,
+ *           the 11th and the 14th if are equivalent mutants - the angle only goes to party_move_dir -> move_step_vector, which wraps
+ *           once by 360 itself: with the angle in -360 .. 719 (the facing after its own single wrap, plus or minus 90 / 180,
+ *           for turns of up to 360 degrees per frame) one wrap here or there gives the same step vector
+ */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
