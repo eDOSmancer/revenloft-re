@@ -1,0 +1,3 @@
+# Phase 4 list of lane 4.S13 (src/game/level/*, src/app/code2/*; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:story_possessed_speaks          4.S13  lev1     # member status through g->party[].status; the goto / je-jmp stand-in replaced by a safe-level flag
