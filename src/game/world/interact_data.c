@@ -11,7 +11,7 @@ int g_res_base_view_pics;
 int g_item_type_count;
 int g_res_base_portraits;
 int g_fixture_type_count;
-char *g_res_base_hud;
+int g_res_base_hud;
 int g_res_base_item_icons[1];
 int g_snd_base_combat;
 int g_snd_base_ui;
@@ -37,14 +37,14 @@ int g_ray_column_base;
 int g_view_param_a;
 unsigned char *g_fixture_types;
 struct item_type *g_item_types;
-unsigned char g_party_y[4];
-unsigned char g_party_x[4];
+int g_party_y;
+int g_party_x;
 struct placed_object g_missiles[150];
 int g_ray_aux_y;
 int g_ray_aux_x;
 struct placed_object g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
 unsigned char *g_missile_types;
-char *g_monster_types;
+struct monster_type *g_monster_types;
 int g_msgline_saved_rect;
 int g_unused_72228;   /* no code references it */
 int g_text_fd;
@@ -72,12 +72,8 @@ int g_ray_max_depth;
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-extern unsigned char g_party_y[4];
-extern unsigned char g_party_x[4];
 #include "story.h"
 #include "world.h"
-#define g_party_x (*(short *)((char *)&g_party_x)) /* STANDIN: the first bytes of the object */
-#define g_party_y (*(short *)((char *)&g_party_y)) /* STANDIN: the first bytes of the object */
 extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern char *g_msg_stepping_on, *g_msg_stepping_off;
 #include <stdlib.h>
 #include "world.h"
@@ -95,25 +91,18 @@ extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, 
 #include "records.h"
 #include "world.h"
 #include "world.h"
-struct floor_item_rec { char pad[0xe]; short item_type; char pad2[4]; unsigned short low_bits : 10, identified : 1, rest : 5; };
  extern short g_held_item;
 #include "world.h"
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
 extern unsigned char g_ui_screen, g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
-extern char *g_res_base_hud;
 #include <string.h>
 #include "world.h"
-#define g_text_buf ((char *)g_text_buf)
 extern struct draw_entry g_view_draw_list[2][400];
 extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
-#undef g_text_buf
 #include "world.h"
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
-extern unsigned char g_ui_screen; extern struct click_ring g_click_queue;
 #define ring_next(index) (((index) + 1) % CLICK_RING_SIZE) /* a macro, not a static function: in this one-file module the compiler would emit a static out of line; 10.0a C has no __inline */
-extern unsigned char g_ui_screen; extern struct click_ring g_click_queue;
-extern unsigned char g_ui_screen; extern struct click_ring g_click_queue;
 /* @fragment CODE2:m307e8:3 */
 
 #undef ring_next
