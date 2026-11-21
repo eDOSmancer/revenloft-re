@@ -87,9 +87,12 @@ struct item_type {
 struct monster_type {
     char name[0x16];                    /* +0x00 */
     unsigned short radius;              /* +0x16 */
-    char unk_18[0x1a];                  /* +0x18 direction frames, +0x1b light, +0x1c flee threshold (state 3), +0x1d hit dice,
-                                           +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16),
+    char unk_18[5];                     /* +0x18 direction frames, +0x1b light, +0x1c flee threshold (state 3) */
+    unsigned char hit_dice;             /* +0x1d (4.S3: turn undead) */
+    char unk_1e[0x13];                  /* +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16),
                                            +0x27 u16 (draw list unk_0c), +0x28.. frame table; not split yet (perfile s2, s6) */
+    unsigned char flags_31;             /* +0x31 bit 7: Death Spell cannot slay it (4.S3); spell_ray_fan, spell_cast and
+                                           spell_turn_undead read the dword at +0x31, which overlaps immunity */
     int immunity;                       /* +0x32 bits per attack kind */
     char unk_36[4];
     int flags;                          /* +0x3a MTYPE_UNDEAD 0x20 */
@@ -150,7 +153,8 @@ struct draw_entry {
     unsigned short index;               /* +0x06 index in the table of its kind */
     short kind;                         /* +0x08 0 monster, 1 fixture, 2 floor item, 3 missile */
     unsigned short order;               /* +0x0a draw order */
-    char unk_c[10];                     /* +0x0c vertical offset, +0x0e click box */
+    short unk_c;                        /* +0x0c vertical offset */
+    unsigned short top, bottom, left, right;    /* +0x0e click box: rows top .. bottom - 1, columns left .. right - 1 */
 };
 
 /* cursor record at g_cursor: cursor enabled, sprite shown, held item and its identified flag (the image buffer that
