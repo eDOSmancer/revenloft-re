@@ -1,6 +1,9 @@
 /* @modular CODE2 */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "c2state.h"
-extern void clock_set_tick_hook(void (*)(void)), clock_tick_hook(void);   /* the engine clock: src/engine/core/engtick.c */
+extern void clock_set_tick_hook(void (*)(void));   /* the engine clock: src/engine/core/engtick.c */
 extern void cine_story_register(void), pointer_register(void), scene_ops_register(void);   /* step 3.9z: src/game/story/cine_story.c, src/game/ui/pointer.c, src/game/level/scene_ops.c */
 extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c */
 #include "farproc.h"
@@ -28,69 +31,18 @@ extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c 
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-extern unsigned char g_opt_step_movement; extern int g_party_facing;
-#include <stdlib.h>
-#define g_quest_flags ((unsigned *)g->quest_flags)
-#undef g_quest_flags
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
-void hud_msg_draw(void);
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
- extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-void hud_msg_expire(void);
- extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-void hud_msg_expire(void);
-#undef pf_ticks
-int rng_next(void);
-extern int g_text_fd;
+#include "chars.h"
+#include "world.h"
 int rng_next(void);
 extern int g_res_base_hud;
-#include "chars.h"
-void *memset(void *, int, unsigned);
-extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
-#include "chars.h"
-int rng_next(void);
-#include "records.h"
-void story_event_dispatch(void);
-#include "chars.h"
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-void party_expire_hand_timers(void);
-extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
-void hud_expire_spell_panels(void);
-#include <string.h>
-#define g_text_buf ((char *)g_text_buf)
-#define pf_ticks ((int (*)(void))pf_ticks)
- extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
-#undef g_text_buf
-#undef pf_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
-void clock_advance_time(void);
-#include "world.h"
-#include "world.h"
-#include "world.h"
-
-extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
-void hud_draw_view_frame(void);
+extern unsigned char g_ui_screen;
+extern struct game_config *g_cfg;
 /* @fragment CODE2:m2c0c0:16 */
 
 extern void gfx_page_show(int); extern int g_draw_page;
 /* Shows the draw page and makes the other page the draw page (page flip). */
 void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 /* @modular CODE2 */
-#include "world.h"
-#define clock_game_ticks ((int (*)(void))clock_game_ticks)
-#define res_get ((unsigned char *(*)(int, int))res_get)
- extern int g_res_base_hud; extern unsigned char g_active_hand;
-#undef clock_game_ticks
-#undef res_get
-#include "world.h"
 /* @fragment CODE2:m2c0c0:19 */
 
 int rng_next(void);
@@ -123,8 +75,6 @@ void snd_start_area_music(void)
     if (m != -1) snd_sfx_queue(m, 0xff, 1, 6);
 }
 
-int rng_next(void);
-extern int mon_nearest_hostile_dist(void), snd_music_get_song(void); extern void snd_music_switch(int, int), snd_music_start(int), snd_music_set_volume(int), snd_music_set_tempo(int);
 /* Every frame adjusts the ambient music mix and volume from a count of nearby things and occasionally restarts
    the area music. */
 void snd_update_ambient(void)
@@ -148,36 +98,8 @@ void snd_update_ambient(void)
     if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3e6) snd_start_area_music();
 }
 /* @modular CODE2 */
-#include "world.h"
-#define res_get ((void *(*)(int, int))res_get)
-void view_render_frame(void);
-#undef res_get
-#include "chars.h"
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define res_get ((int *(*)(int, int))res_get)
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern int g_res_base_hud;
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-void hud_draw_party_panels(int flip);
-#undef g_spellpanel_open
-#undef res_get
-void move_clamp_axis(int i);
-#define g_move_vel ((char *)g_move_vel)
-void *memset(void *, int, unsigned); 
-#undef g_move_vel
-#define clock_game_ticks ((int (*)(void))clock_game_ticks)
-extern int g_res_base_hud;
-extern unsigned char g_ui_screen;
-#define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
-#define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* @fragment CODE2:m2c0c0:24 */
 
-extern int g_res_base_hud;
-extern unsigned char g_ui_screen;
-
-
-
-void view_redraw_screen(void);
 /* Every 180 game ticks runs trigger script 0x31 and, on a cycle of five, scripts 0x30..0x2d in turn. */
 void script_run_timed_triggers(void)
 {
@@ -200,9 +122,6 @@ void script_run_timed_triggers(void)
     }
 }
 
-extern int g_res_base_hud;
-extern unsigned char g_ui_screen;
-
 /* Marks the frame strips for recapture and, when the palette set changes, switches to it and redraws the main
    screen. */
 void view_set_palette_set(int m)
@@ -213,18 +132,15 @@ void view_set_palette_set(int m)
     view_redraw_screen();
 }
 
-extern int g_res_base_hud;
-extern unsigned char g_ui_screen;
-
 /* Redraws the whole main screen: frame, side strips, party panels, 3D view, ambient sound, palette, overlay
    pictures and cursor, then flips pages. */
 void view_redraw_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    Q1(0, g_res_base_hud + 1);
-    Q1(0xc8, g_res_base_hud + 2);
-    Q2(g_res_base_hud + 1);
-    Q2(g_res_base_hud + 2);
+    gfx_draw_resource_picture(0, 0, g_res_base_hud + 1 + g_palette_set * 3, 0);      /* the frame halves of the palette set */
+    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 2 + g_palette_set * 3, 0);
+    res_release(g_res_base_hud + 1 + g_palette_set * 3, 0);
+    res_release(g_res_base_hud + 2 + g_palette_set * 3, 0);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
             res_sprite_free((void *)g_frame_strip_left);
@@ -235,7 +151,7 @@ void view_redraw_screen(void)
         g_frame_strip_right = (int)gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
         g_msgline_saved_rect = (int)gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
-    g_portrait_dirty[0] = 1;
+    g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
@@ -267,13 +183,7 @@ void view_redraw_screen(void)
     g_frame_recapture = 0;
 }
 
-#undef clock_game_ticks
-#undef Q1
-#undef Q2
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern void clock_state_push(int), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
-extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char *g_msg_game_paused;
+extern int clock_ticks(void);
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
 extern void input_drain(void);
@@ -298,21 +208,6 @@ void game_pause(void)
     g_pause_requested = 0;
 }
 
-#define g_text_buf ((char *)g_text_buf)
-#define sys_wait_ticks ((int (*)(unsigned, int))sys_wait_ticks)
-int abs(int);
-#pragma intrinsic(abs)
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-void *memset(void *, int, unsigned); int sprintf(char *, const char *, ...);
-extern int clock_ticks(void);
-
-
-extern void gfx_page_show(int);
-
-
-extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing;
-extern char *g_fmt_time_of_day; 
 
 /* The main loop: reads movement keys and mouse, updates velocities, moves, renders, flips pages, handles story
    events, menu, messages, clock.  Step 3.2b: the requests of the keyboard handler (pause, movement intent) are
@@ -462,9 +357,6 @@ void game_main_loop(void)
     }
 }
 
-#undef g_text_buf
-#undef sys_wait_ticks
- extern void pf_video_fill_rect(int, int, int, int, int); extern void pagestack_pop(void);
 #define g_gfx_rows (*(short *)g_gfx_rows)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 /* Fills both display pages with colour 0. */
 void gfx_clear_both_pages(void)
@@ -478,7 +370,6 @@ void gfx_clear_both_pages(void)
 }
 
 #include "pf_file.h"
-extern void exit(int);
 
 /* At start-up checks the free disk space (pf_disk_free) and prints a warning (or exits when under 2 MB) through DOS. */
 void sys_check_disk_space(void)
@@ -513,11 +404,6 @@ void sys_check_disk_space(void)
     }
 }
 
-#define res_load ((void (*)(char *, int))res_load)
-void *memset(void *, int, unsigned);
-extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void);
-extern struct game_config *g_cfg; extern int g_res_base_hud;
-extern unsigned char g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running;
 /* Starts the game: opens resources, sets video mode, loads options, game data, party (or runs intro and
    title), palette, music and mouse, then enters the start level. */
 void game_init(int arg)
@@ -549,7 +435,7 @@ void game_init(int arg)
     sys_quit_enable();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    res_load((char *)g_res_base_hud + 0x2c, 0);
+    res_load(g_res_base_hud + 0x2c, 0);
     res_lock(g_res_base_hud + 0x2c, 0);
     g_time_of_day = 0xe0000;
     if (r) {
@@ -561,18 +447,11 @@ void game_init(int arg)
     g_clock_running = 1;
 }
 
-#undef res_load
-char *getenv(const char *); int atoi(const char *); void exit(int);
-extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
-
-
-
-#include "world.h"
+#undef g_gfx_rows
 struct party_pos_view { unsigned short frac; short cell; };
 /* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
 #define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
-extern int g_party_facing;
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode
    unless code is 10 or 12. */
 void game_exit(int code)
@@ -585,12 +464,6 @@ void game_exit(int code)
     if (code != 10 && code != 12) gfx_set_mode(0xff);
     exit(code);
 }
-
-extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
-
-
-
-extern int g_party_facing;
 
 /* Program entry (CODE.2).  Clears the view and ray-caster state and the first four quest flag words, puts the party
    at the centre of cell (start_x, start_y) facing start_facing in level start_level, and starts the game.  The

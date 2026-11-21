@@ -35,6 +35,18 @@
 #include <dos.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: view_redraw_screen CODE2 (4.S13)
+ *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/hud2.txt (redraw k=0..7: recapture = k bit 1,
+ *           strips held for k < 4, spell panels k & 1 / k >> 2 & 1, overlay k % 3; palette_set same=0 reaches it too)
+ *   if#1    g_frame_recapture (strips): grabbed redraw (k=2 3 6 7) palette_set (same=0); not taken redraw (k=0 1 4 5)
+ *   if#2    g_frame_strip_left held: freed first redraw (k=2 3); none held redraw (k=6 7)
+ *   if#3    g_spellpanel_open: set to 2 redraw (k=1 3 5 7: panels=2,.); closed redraw (k=0 2 4 6)
+ *   if#4    g_spellpanel_open_1: set to 2 redraw (k=4..7: panels=.,2); closed redraw (k=0..3)
+ *   if#5    g_frame_recapture (palette): loaded redraw (k=2 3 6 7); not taken redraw (k=0 1 4 5)
+ *   if#6    overlay mode 1: picture 0x7b and the frame redraw (k=1 4 7); other modes redraw (k=0 2 3 5 6)
+ *   if#7    overlay mode 2: view picture 0x14 and the frame redraw (k=2 5); other modes redraw (k=0 1 3 4 6 7)
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
 /* covers: ui_draw_stone_frame hud_draw_view_frame gfx_present_page hud_draw_hand_button hud_draw_party_panels view_set_palette_set view_redraw_screen view_render_frame snd_update_ambient game_pause gfx_clear_both_pages sys_check_disk_space game_exit */
 extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_view_frame(void), gfx_present_page(void), hud_draw_hand_button(int i, int h, int st), hud_draw_party_panels(int flip),
             view_set_palette_set(int m), view_redraw_screen(void), view_render_frame(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);
