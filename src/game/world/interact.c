@@ -51,19 +51,17 @@ extern int g_party_y, g_party_x;   /* 16.16 positions: the cell in the high half
 #define ITEM_THIEVES_TOOLS      0x32U   /* the unsigned constant keeps the original's reload of the held item */
 #define LEVEL_SEED_PUZZLE       16
 extern void move_step_vector(int *, int *, int, int);
-#define MONSTER_DIR(word) (((word) >> 3) & 7)  /* the 45-degree direction in bits 3-5 of a monster's word +0x14 */
 /* Step vector for monster `monster`: one step in the direction given by its facing (3-bit field, 45 degree units)
    turned by `turn` eighths of a circle. The two results are stored through out_col / out_row (pointers handed in as
    ints; mon_snap_to_grid casts the call); step_dist 0 asks move_step_vector for the unit step. */
 void mon_grid_step_vector(int monster, int turn, int out_row, int out_col)
 {
     int step_dist = 0;
-    int angle = ((8 - MONSTER_DIR(g->monsters[monster].unk_14) + 4 + turn) & 7) * 45;
+    int angle = ((8 - g->monsters[monster].face + 4 + turn) & 7) * 45;
     if (angle >= DEG_360) angle -= DEG_360;
     move_step_vector((int *)out_col, (int *)out_row, step_dist, angle);   /* the out pointers arrive as int (c2world.h) */
 }
 
-#undef MONSTER_DIR
 #include "world.h"
 #define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
 
