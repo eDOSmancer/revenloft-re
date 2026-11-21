@@ -15,3 +15,5 @@ CODE2:story_mirror_flight             4.S11  story    # position half-word views
 CODE2:story_mirror_touch              4.S11  story    # position views, member status view -> member access
 CODE2:party_teleport                  4.S11  mfix     # g_monster_types radius member; position halves -> 16.16 store; own loop variable for the respawn slots
 CODE2:rest_blocked                    4.S11  view     # monster / map / position views -> struct monster, struct map_cell, >> 16
+CODE2:rest_cast_cure                  4.S11  rest1    # priest cell view (party + 0xba + offset) -> &g->party[caster].priest_spell[row][index]; status view
+CODE2:rest_party                      4.S11  rest1    # dead constant stores, SUB -1, pre-decrement, divide, byte view, hoisted name / spell number stand-ins removed
