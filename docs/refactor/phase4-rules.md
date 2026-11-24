@@ -156,7 +156,7 @@ lediff ("on the allow-list but equivalent"): remove it.
 `make phase4-check` (= `coverage.py --since phase3`, tools/refactor/phase4check.py) checks, for every entry: the tests
 exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
 review block is complete (counts, case ids, mutation record and survivors); the block was committed before the entry
-and the function's text at that commit is its text at tag phase3. `--strict` also fails a missing mutation record.
+and the function's text at that commit is its text at tag phase3. Where the text differs but no phase-4 list of that commit names the function, the check passes with a note: the type lanes of wave A changed text with identical code, and gate b4, which every commit passes, held such a function byte-equivalent to the phase 3 build, so the review was still made on unchanged code (owner's decision, 2026-11-24). `--strict` also fails a missing mutation record.
 
 ## 8. Gates
 
