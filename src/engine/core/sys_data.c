@@ -29,16 +29,14 @@ unsigned g_frame_mark_tick;
 #include "keys.h"
 #include "pfcodes.h"
 #include "rescodes.h"
-#include <i86.h>
 #include <stdlib.h>
 #include "records.h"
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
-#include <i86.h>
 extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 void sys_idle(void);
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
+extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
@@ -49,7 +47,6 @@ void res_release_all(void);
 #pragma pack()
 extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
-#include <i86.h>
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
@@ -73,8 +70,6 @@ void res_lock(int index, int group);
 void res_unlock(int index, int group);
 extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
-#include <dos.h>
-void *memset(void *, int, unsigned);
 extern struct game_config *g_cfg;
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern struct game_config *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
@@ -104,83 +99,16 @@ short *g_mouse_state = 0;
 #include "keys.h"
 #include "rescodes.h"
 extern unsigned g_frame_mark_tick;
-#define pf_ticks ((int (*)(void))pf_ticks)
-#undef pf_ticks
 #include <string.h>
-#define g_res_install_path ((char *)g_res_install_path)
-#pragma pack(1)
-#pragma pack()
 #include "records.h"
 extern struct res_group *g_res_groups; extern int g_res_group_count; 
-#undef g_res_install_path
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#pragma pack(1)
-#pragma pack()
-extern int g_res_group_count; extern struct res_group *g_res_groups;
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <string.h>
-#pragma pack(1)
-#pragma pack()
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <string.h>
-#define g_res_groups ((struct GRP *)g_res_groups)
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
-#pragma pack(1)
-struct REC { unsigned short type : 4, locked : 1; unsigned char state; unsigned short last_used; void *data; };
-#pragma pack()
-struct GRP { int fh, loaded_count, count; struct REC *entries; };
  extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
-#undef g_res_groups
-#undef pf_ticks
-#pragma pack()
-#define g_res_groups ((struct S *)g_res_groups)
-#pragma pack(1)
-struct E { unsigned short type : 4, locked : 1, unk_bits5 : 11; unsigned char state; unsigned short last_used; int data; };
-#pragma pack()
-struct S { int fh, loaded_count, count; struct E *entries; };
-#undef g_res_groups
-#pragma pack()
-#pragma pack(1)
-#pragma pack()
-extern int g_res_group_count; extern struct res_group *g_res_groups;
-#pragma pack()
-#define E T35_E
-#define S T35_S
-#define g_res_groups ((struct S *)g_res_groups)
-struct E { unsigned char flags, unk_01, state, unk_03[6]; };
-struct S { int fh, loaded_count, count; struct E *entries; };
-#undef g_res_groups
-#undef E
-#undef S
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((struct S *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <dos.h>
-#include <conio.h>
-#include <string.h>
 #include <stdlib.h>
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-#define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern struct game_config *g_cfg;
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern struct game_config *g_cfg;
-#pragma pack(1)
-#pragma pack()
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
-#pragma pack()
 #include "snd.h"
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern struct game_config *g_cfg;
 #include <string.h>
@@ -188,7 +116,6 @@ extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_qu
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
-#define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 /* @fragment CODE2:m3e340:86 */

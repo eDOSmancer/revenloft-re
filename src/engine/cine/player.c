@@ -15,18 +15,11 @@ extern int g_cine_timed_delay;
 #include "world.h"
 #include "records.h"
 #include "codes.h"
-void *memmove(void *, const void *, unsigned);
-#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
-#define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view, g_fixtures + 0x2 */
-#define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view, g_fixtures + 0x6 */
+#include <string.h>
 #include "keys.h"
 #include "pfcodes.h"
 #include "c2res.h"
 #include "story.h"
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
 void level_remove_story_door(void);
 /* The story side of a scene (step 3.12), defined by the game (src/game/story/cine_story.c): may_play (cine_play), closed
    (cine_end, the credits after the endings), effect (cine_end, the story effect; returns the music group), redraw
@@ -34,10 +27,6 @@ void level_remove_story_door(void);
 struct cine_story_ops { int (*may_play)(int scene); void (*closed)(int scene); int (*effect)(int scene, int group); void (*redraw)(void); };
 extern struct cine_story_ops g_cine_story_ops;
 /* @fragment CODE2:m231dc:3 */
-
-#undef FIXTURE_TYPE
-#undef FIXTURE_COL
-#undef FIXTURE_ROW
 
 /* Size of the chunk buffer g_cine_buf: one 320 x 400 picture of one byte per pixel. */
 #define CINE_BUF_SIZE       0x1f400
@@ -80,7 +69,6 @@ extern int g_cine_handle, g_cine_pos;
    to be installed after the frame (g_cine_palette_dirty).
    The compiler expands cine_read_bytes into cine_read_palette, and cine_read_palette into cine_run_command (case 0),
    but only one level deep: the nested call stays a call. */
-void *memmove(void *, const void *, unsigned);
 extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
 void cine_read_bytes(void *dst, int count) { memmove(dst, g_cine_buf + g_cine_pos, count); g_cine_pos += count; }
 
@@ -101,7 +89,7 @@ extern int g_cine_handle, g_cine_pos;
 /* cine_decode_rle_frame: decode a full picture (PICTURE_ROWS rows of PICTURE_WIDTH pixels, run-length coded) from the
    chunk buffer and put each row to the current draw page.  A control byte below 0x80 is followed by that many plus one
    literal bytes, a byte above 0x80 by one byte repeated 0x101 minus the control byte times; 0x80 itself is skipped. */
-void *memmove(void *, const void *, unsigned); extern void gfx_put_linear_row(unsigned char *, int, int, int, int);
+extern void gfx_put_linear_row(unsigned char *, int, int, int, int);
 extern unsigned char *g_cine_buf; extern int g_cine_pos, g_draw_page;
 void cine_decode_rle_frame(void)
 {
@@ -198,7 +186,6 @@ extern int g_cine_handle, g_cine_pos;
    Types: 0 palette, 1 clear screen and palette to black, 2 full picture (run-length coded), 3 delta picture by columns,
    4 picture sequence step, 8 planar picture copy, 5 start music (group, song), 6 sound effect, 9 voice, 7 caption text
    (index 0 = clear the caption band).  Types 3 and 8 make the frame use the "timed" delay. */
-void *memset(void *, int, unsigned);
 
 
 void cine_run_command(void)
@@ -259,13 +246,12 @@ void cine_run_command(void)
     }
 }
 
-#define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *) that reproduces the original argument types */
 /* cine_play_frames: play all frames of the scene file.  Per frame: run its commands, draw the caption if one is set,
    show the page, flush the queued sound effects, install a new palette if one was read, wait (the timed delay of the
    scene if a delta / planar picture was drawn, else the frame delay from the file header) and poll for Esc.
    Returns 1 if the player aborted with Esc, else 0.
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
-extern void clock_ticks(void);
+extern unsigned clock_ticks(void);
 extern void pf_video_copy_page(int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 int cine_play_frames(void)
@@ -307,11 +293,8 @@ int cine_play_frames(void)
     return aborted;
 }
 
-#undef g_text_buf
 /* cine_open_file: open scene file n (install path\CINEnn.ANM) and return the handle, rewound to the start.  If the
    file is missing: reload the standard palette and abort the program with "<path>...Cannot Find". */
-#include <string.h>
-#define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
 extern char *g_cannot_find;
 int cine_open_file(int scene)
 {
@@ -332,8 +315,6 @@ int cine_open_file(int scene)
     return fh;
 }
 
-#undef g_text_buf
-#define pf_file_seek ((int (*)(int, int, int))pf_file_seek)   /* STANDIN: cast view of the seek function (int result) that reproduces the original call code */
 /* cine_begin: set up scene *scene_io: push the clock state; unless it is the prologue, remember the music state
    (group, song, tempo, volume: returned through the four output pointers for cine_end) and fade the music out.
    The scene variant is chosen here: scene 2 becomes 2..5 by the number of members still in the party, scene 10
@@ -388,8 +369,6 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
     *out_volume = volume;
 }
 
-#undef pf_file_seek
-#define g_cine_buf ((void *)g_cine_buf)   /* STANDIN: cast view of the chunk buffer pointer (void *) that reproduces the original call code of mem_free */
 /* cine_end: end scene `scene`: free the chunk buffer, close the file, let the game follow the scene up (the credits
    after the endings: g_cine_story_ops.closed), clear the screen and let the game apply the story effect of the scene
    (g_cine_story_ops.effect, src/game/story/cine_story.c: scene 1 sets quest flag 0x2b; scenes 2-6 put the party on
@@ -399,15 +378,6 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
    and pop the clock state.  The intro and the prologue only fade out
    music that is playing.  group may be MUSIC_KEEP_ALL (leave the music stopped) or MUSIC_SCENE_OWN (the scene
    started its own music). */
-void *memset(void *, int, unsigned);
-
-
-
-extern short g_party_x;
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
-extern short g_party_y;
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
-extern short g_party_x, g_party_y;
 void cine_end(int scene, int group, int song, int tempo, int volume)
 {
     mem_free(g_cine_buf);
@@ -440,7 +410,6 @@ void cine_end(int scene, int group, int song, int tempo, int volume)
     }
 }
 
-#undef g_cine_buf
 /* cine_play: play cut scene `scene` (begin, frames, end) if the game lets it (g_cine_story_ops.may_play: scene 7 plays
    only once, quest flag 0x25, set by its end effect).  Returns 1 if the player skipped it with Esc, else 0. */
 int cine_play(int scene)

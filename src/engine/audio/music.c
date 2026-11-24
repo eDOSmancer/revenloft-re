@@ -67,8 +67,6 @@ void snd_music_load_timbres(void)
 }
 /* @fragment CODE1:m1b060:7 */
 
-/* STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation. */
-#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 #include "records.h"   /* struct game_config: the configuration record (SOUND.CFG and the program switches) */
 /* @fragment CODE2:m38210:7 */
 
@@ -250,7 +248,6 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 }
 /* @fragment CODE1:m1b060:12 */
 
-#undef pf_file_read
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
@@ -283,8 +280,6 @@ void snd_music_shutdown(void)
 }
 /* @fragment CODE1:m1b060:13 */
 
-/* STANDIN: the timbre bank pointer is viewed as signed char * to reproduce the original code generation. */
-#define g_snd_timbre_bank (*(signed char **)&g_snd_timbre_bank)
 /* Look up the timbre (bank, patch) in the directory at the start of the timbre bank: 6-byte entries (patch, bank,
    32-bit offset), ended by bank -1. Returns the address of the timbre data, or 0 when it is not in the file. */
 char *snd_music_find_timbre(unsigned short bank, unsigned short patch) { int k; signed char *entry, *directory = g_snd_timbre_bank; for (k = 0; (entry = directory + k * TIMBRE_ENTRY_SIZE)[1] != -1; k++) if (entry[1] == bank && entry[0] == patch) return *(int *)(entry + 2) + (char *)g_snd_timbre_bank; return 0; }
@@ -301,7 +296,6 @@ char *snd_music_find_timbre(unsigned short bank, unsigned short patch)
 }
 /* @fragment CODE1:m1b060:14 */
 
-#undef g_snd_timbre_bank
 /* STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation. */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer (length
@@ -402,8 +396,6 @@ void snd_music_load_song(int k)
 
 extern struct game_config *g_cfg;
 
-
-void *memmove(void *, const void *, unsigned);
 /* Give the sequence handle of song slot `k` back to the driver. */
 void snd_music_release_song(int k)
 {
@@ -732,7 +724,7 @@ void snd_music_fade_to_song(int k, int fade_time)
 /* @fragment CODE1:m1b060:31 */
 
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
-void *memmove(void *, const void *, unsigned);  extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
 void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 /* @fragment CODE2:m38210:31 */
 

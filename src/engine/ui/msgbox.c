@@ -22,15 +22,13 @@
 #define SCREEN_ROWS 0xc8                /* extent of the first coordinate (200) */
 #define SCREEN_COLS 0x140               /* extent of the second coordinate (320) */
 #define SCREEN_COLS_HALF 0xa0
-#include <i86.h>
 #include <stdlib.h>
 #include "records.h"
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
-#include <i86.h>
 extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
+extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
@@ -41,7 +39,6 @@ void res_release_all(void);
 #pragma pack()
 extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
-#include <i86.h>
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
@@ -65,8 +62,6 @@ void res_lock(int index, int group);
 void res_unlock(int index, int group);
 extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
-#include <dos.h>
-void *memset(void *, int, unsigned);
 extern struct game_config *g_cfg;
 /* @fragment CODE1:m184d0:71 */
 
@@ -89,89 +84,19 @@ void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if
 extern int pf_key_pending(void); 
 extern void pf_file_close(int);
 #include <string.h>
-#define g_res_install_path ((char *)g_res_install_path)
-#pragma pack(1)
-#pragma pack()
 #include "records.h"
 extern struct res_group *g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
-#undef g_res_install_path
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#pragma pack(1)
-#pragma pack()
-extern int g_res_group_count; extern struct res_group *g_res_groups;
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <string.h>
-#pragma pack(1)
-#pragma pack()
 extern void pf_file_seek_entry(int, int);
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <string.h>
-#define g_res_groups ((struct GRP *)g_res_groups)
-#pragma pack(1)
-struct REC { unsigned short type : 4, locked : 1; unsigned char state; unsigned short last_used; void *data; };
-#pragma pack()
-struct GRP { int fh, loaded_count, count; struct REC *entries; };
 void res_load(int idx, int grp);
-#undef g_res_groups
-#pragma pack()
-#define g_res_groups ((struct S *)g_res_groups)
-#pragma pack(1)
-struct E { unsigned short type : 4, locked : 1, unk_bits5 : 11; unsigned char state; unsigned short last_used; int data; };
-#pragma pack()
-struct S { int fh, loaded_count, count; struct E *entries; };
-#undef g_res_groups
-#pragma pack()
-#pragma pack(1)
-#pragma pack()
-extern int g_res_group_count; extern struct res_group *g_res_groups;
-#pragma pack()
-#define E T35_E
-#define S T35_S
-#define g_res_groups ((struct S *)g_res_groups)
-struct E { unsigned char flags, unk_01, state, unk_03[6]; };
-struct S { int fh, loaded_count, count; struct E *entries; };
-#undef g_res_groups
-#undef E
-#undef S
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((struct S *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <dos.h>
-#include <conio.h>
-#include <string.h>
 #include <stdlib.h>
-#define res_open_files ((void (*)(int, int))res_open_files)
-#define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-#define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern struct game_config *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
-#define SW(o) (*(short *)(config + (o)))
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern struct game_config *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
-
-#undef res_open_files
-#undef pf_file_read
-#undef SW
-
-#pragma pack(1)
-#pragma pack()
 
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 /* Selects the UI font (resource font_index of group 0, locked while in use; the previous one is unlocked), the game title
@@ -239,20 +164,18 @@ int ui_msgbox(char *msg, int mode)
     return 0;
 }
 /* @modular CODE2 */
-#pragma pack()
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern struct game_config *g_cfg;
 #include <string.h>
-extern void app_exit_hook(void); void exit(int);
+extern void app_exit_hook(void);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
-extern void app_exit_hook(void); void exit(int);
+extern void app_exit_hook(void);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
- extern void gfx_set_mode(int), app_exit_hook(void); void exit(int);
+ extern void gfx_set_mode(int), app_exit_hook(void);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE2:m3e340:80 */
 
-#define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 extern int text_get_row(void), text_get_col(void);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
 #define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
