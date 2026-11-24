@@ -1,4 +1,4 @@
-# res2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a43099c6fdbc
+# res2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 73ded3916b13
 info.0 flags=0100110100110 path=C:\GAMES\RAVEN rest=00,00 log=O(INFO.DAT);R13@100;R2@100;R14@100;C100;
 info.1 flags=1111111111111 path=D rest=00,00 log=O(INFO.DAT);R13@100;R2@100;R1@100;C100;
 info.2 flags=0000000000000 path= rest=00,00 log=O(INFO.DAT);R13@100;R2@100;R0@100;C100;
@@ -63,6 +63,7 @@ load.8 idx=2 grp=1 fatal=0 msg= log=E2,102;R5@102;R4@102;L1(k=1,fd=102); allocs=
 load.9 idx=0 grp=1 fatal=0 msg= log=H0,1;E0,102;R5@102;L2(k=2,fd=102); allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=1 cnt=3 02/1/55/3021 00/0/0/0 00/0/0/0]
 load.10 idx=3 grp=1 fatal=1 msg=Attempt to load out-of-range: 3/1 log= allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
 load.11 idx=0 grp=2 fatal=1 msg=Attempt to load out-of-range: 0/2 log= allocs=
+load.t3 idx=2 grp=0 fatal=0 msg= log=E2,101;R5@101;L3(k=3,fd=101); allocs= g0[fh=101 n=2 cnt=4 01/1/11/301 00/0/0/0 03/1/59/4011 00/0/0/0] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
 get a=301 b=0 c=303 stamp=145 log=
 drawres log=D33,44,0,-1,301;
 drawres state2 log=D33,44,0,-1,0;

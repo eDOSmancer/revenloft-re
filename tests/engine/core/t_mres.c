@@ -7,6 +7,21 @@
    table g_res_groups / count g_res_group_count / current entry g_ui_font_index) and the display flag bits (sys_quit_disable /
    f844 / f84c on g_sys_flags) and the critical-error handler sys_critical_error_handler (stores the error code; its variable
    is g_dos_error_code in CODE.2, DAT_000323d0 in CODE.1: twins.csv has no pair for it).  The error exits (page stack over / underflow -> sys_fatal) are not driven. */
+/* branch-review: res_stamp_loaded CODE2 (4.S18)
+ *   source: src/res/resfile.c at phase3; case ids of tests/expected/code2/mres.txt (recolour: CRC of the four groups' entry bytes after each stamp)
+ *   loop#1  for (group < g_res_group_count): exit at the bound recolour (4 groups); no early exit
+ *   loop#2  for (index < count): exit at the bound recolour (3, 5, 7, 9 entries per group); no early exit
+ *   if#1    entry[2] (state): taken recolour (entries with state 1 get the stamp); not taken recolour (state 0 entries keep their word)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: res_unlock_all_but_font CODE2 (4.S18)
+ *   source: src/res/resfile.c at phase3; case ids of tests/expected/code2/mres.txt (keep.N: g_ui_font_index N, all entries locked before)
+ *   loop#1  for (group < g_res_group_count): exit at the bound keep.* (4 groups); no early exit
+ *   loop#2  for (index < count): exit at the bound keep.*; no early exit
+ *   if#1    index != g_ui_font_index: taken keep.* (every other entry unlocked); not taken keep.0 keep.1 keep.2 keep.3 keep.4 keep.5 (entry N keeps its lock: CRCs differ per N)
+ *   if#2    entry[2] (state): taken keep.* (resident entries lose the lock bit); not taken keep.* (state 0 entries: lock bit kept)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
