@@ -9,6 +9,33 @@
    move_hits_monster and move_point_in_hostile compare the FIRST parameter (named y by the source) with the monster's
    row and the second with its column - the names in the source are y, x but the 16.16 coordinates are (row, col);
    view_pick_sprite_frame for t < 2 divides negatives (group 0, s = -2 / -1). */
+/* branch-review: move_hits_monster CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/view2.txt (120 seeded monster sets, CRC hits.crc;
+ *           the exact box edges hits.edge.*, hits.low, the skip and the dead monster)
+ *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound hits.skip (no hit with skip 0: 0); early return hits.skip (1)
+ *   if#1    i == skip: skipped hits.skip (skip 0 -> 0); not taken hits.skip (skip -1 -> 1)
+ *   if#2    absent: skipped hits.dead (0); present hits.skip
+ *   if#3    point inside the box (four operands): inside hits.edge.0 (1 at offsets <= +1000); col above hits.edge.0 (offset +1001: 0);
+ *           row below hits.low (first 0); the other operands hits.crc (mutations of all four killed)
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
+/* branch-review: move_point_in_hostile CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/view2.txt (CRC inhostile in hits.crc; hits.edge.*, hits.dead)
+ *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound hits.dead (0); early return hits.edge.0 (hostile=1)
+ *   if#1    i == skip: skipped / not hits.crc (seeded skip -1 .. n_monsters)
+ *   if#2    type not hostile: skipped hits.crc (types 0x21, 0x50 ..); hostile hits.edge.0
+ *   if#3    absent: skipped hits.dead; present hits.edge.0
+ *   if#4    point inside the box (four operands): inside hits.edge.0 (1 up to offset 0); outside hits.edge.0 (offset 999: 0); the
+ *           other operands hits.crc
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
+/* branch-review: move_cell_has_exit_gate CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/view2.txt (50 seeded fixture sets, CRC gate.crc)
+ *   loop#1  fixtures 0 .. n_fixtures - 1: exit at the bound gate.empty (no fixture: 0) gate.axes (0); early return gate.axes (1)
+ *   if#1    type 0xad: taken gate.axes; other types gate.crc (a third of the fixtures)
+ *   if#2    column and row match (two operands): match gate.axes (y=5,x=3)=1; swapped axes gate.axes (y=3,x=5)=0; each operand gate.crc
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "world.h"

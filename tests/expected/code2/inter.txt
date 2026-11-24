@@ -1,4 +1,4 @@
-# inter CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fbf0999cda68
+# inter CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a148bc5f81fc
 region m307e8.data                           1
 lock_key_pickable crc=07e0008f hits=10
 grid_step_vector i=0 dirbits=0 turn=-1 calls=1: move_step_vector(200,100,0,135)
@@ -823,5 +823,21 @@ seed_puzzle k=92 level=3 mask=c q44=0 calls=0
 seed_puzzle k=93 level=3 mask=d q44=0 calls=0
 seed_puzzle k=94 level=3 mask=e q44=0 calls=0
 seed_puzzle k=95 level=3 mask=f q44=0 calls=0
+door_play_sound.far k=0 dist=7,0 calls=1: snd_sfx_queue(314,32,0,7)
+door_play_sound.far k=1 dist=0,7 calls=1: snd_sfx_queue(314,32,0,7)
+door_play_sound.far k=2 dist=8,0 calls=0
+door_play_sound.far k=3 dist=0,8 calls=0
+door_play_sound.far k=4 dist=9,0 calls=0
+door_play_sound.far k=5 dist=0,9 calls=0
+door_play_sound.far k=6 dist=12,0 calls=0
+door_play_sound.far k=7 dist=0,12 calls=0
+door_anim_step.settle k=0: moving=0 d0=0/0 d1=0/0 d2=8/0 d3=0/0
+   log calls=0
+door_anim_step.settle k=1: moving=0 d0=8/0 d1=0/0 d2=8/0 d3=0/0
+   log calls=0
+door_anim_step.settle k=2: moving=0 d0=0/0 d1=0/0 d2=8/0 d3=0/0
+   log calls=0
+door_anim_step.settle k=3: moving=0 d0=8/0 d1=0/0 d2=8/0 d3=0/0
+   log calls=0
 stubs reached:
 PASSED

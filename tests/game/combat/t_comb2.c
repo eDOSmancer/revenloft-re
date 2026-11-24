@@ -11,6 +11,120 @@
    listed in covers: where this test is their only observer, and their results show in the log and the state.
    Per group the CRC of all results plus the first cases in full and counters of the branches seen (so a branch that is never reached
    shows as a zero).  What the functions do is recorded, not judged: oddities are in the report. */
+/* branch-review: combat_monster_attack CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1500 seeded cases with a sky,
+ *           CRC mattack.d550; 600 without, CRC nosky.d550)
+ *   if#1    type 0xf: every member saves or dies mattack.s115; other types mattack.s0
+ *   loop#1  members 0..3 of type 0xf: exit at the bound mattack.s115; no early exit
+ *   if#2    alive (operand 1) and the saving throw failed (operand 2): killed mattack.s115 (d(1,20)=2: dispel(3)); dead or
+ *           saved mattack.s115 (members 0..2)
+ *   if#3    type 8 (operand 1) in state 2 (operand 2): missile mattack.s1; type 8 in state 1 mattack.s0; other types mattack.s2
+ *   if#4    angle >= 360 (facing 0): wrapped mattack.d550 (missile=127, every facing); below mattack.s1
+ *   if#5    |dx| > 0x15000: out of reach (silent) mattack.d550 (silent=123); in reach mattack.s0
+ *   if#6    |dy| > 0x15000: out of reach (silent) mattack.d550 (silent=123); in reach mattack.s0
+ *   case#1  code 5: one of the front pair mattack.d550
+ *   case#2  code 7 unreached: g_monster_target_by_dir (combat_data.c) holds only 0, 1 and 5
+ *   case#3  code 4 unreached: as case#2
+ *   case#4  code 6 unreached: as case#2; codes 0 and 1 (no label) mattack.d550
+ *   if#7    a sky: the circular search mattack.s0; no sky: front row and column nosky.s0
+ *   loop#2  while the target cannot be attacked: exit at a target mattack.s0; early exit (back at the first) mattack.d550
+ *           (sfx109=303 without a roll)
+ *   if#8    back at the first target: nobody, miss sound mattack.d550; next member mattack.d550
+ *   if#9    both front members out (operands 1, 2) and a front target (operand 3): rear member nosky.d550 (rear=146); else nosky.s0
+ *   if#10   target cannot be attacked: the other of the column nosky.d550; can nosky.s0
+ *   if#11   the other cannot be attacked either: nobody, miss sound nosky.d550 (nobody=133); can nosky.d550
+ *   if#12   the attack roll hits: mattack.s3; misses (message, miss sound) mattack.s0
+ *   if#13   undead type (operand 1) and ward 0x4000 (operand 2): retaliation mattack.d550 (counter2d6=123); not mattack.s3
+ *   if#14   target not Vladislav: specials mattack.s3; Vladislav mattack.d550 (vlad=1089)
+ *   if#15   level drain flag (+0x3a bit 2): mattack.d550; not mattack.s3
+ *   if#16   ward: retaliation mattack.d550; no ward mattack.d550
+ *   if#17   the saving throw failed: drained mattack.d550 (msg=81 loses a level); saved mattack.d550
+ *   if#18   strength drain flag (+0x3a bit 4): mattack.d550 (strength=58); not mattack.s3
+ *   if#19   type 8: mattack.d550; other types mattack.d550
+ *   if#20   type 8 in state 1: mattack.d550; other states mattack.d550
+ *   if#21   ward (type 8): retaliation mattack.d550; no ward mattack.d550
+ *   if#22   the saving throw failed (type 8): str(-1) mattack.d550 (strength=58); saved mattack.d550
+ *   if#23   ward (other types): retaliation mattack.d550; no ward mattack.d550
+ *   if#24   the saving throw failed (other types): str(-1) mattack.d550; saved mattack.d550
+ *   if#25   paralysed mattack.d550 (ring=80 calls); spared at each operand mattack.d550 - paralysis flag (+0x39 bit 0x20,
+ *           operand 1), type 0x11 against an elf (operands 2, 3), item 0x86 in hand 0 / 1 (operands 4, 5), ring 0x45
+ *           (operand 6), the saving throw (operand 7)
+ *   if#26   the target's spell panel open (operand 1) for the target (operand 2): closed mattack.d550; not mattack.d550
+ *   if#27   poison flag and a failed saving throw: poisoned mattack.d550; not mattack.s3
+ *   if#28   disease flag, not a paladin, a failed saving throw: diseased mattack.d550; not mattack.s3
+ *   if#29   not Vladislav (operand 1) or hp - damage above 10 (operand 2): damage mattack.s3; Vladislav spared
+ *           mattack.d550 (vlad=1089)
+ *   if#30   retaliation: 2d6 to the monster, ward ended mattack.d550 (counter2d6=123); none mattack.s3
+ *   mutate-branches: 53 of 53 killed (CONFIG=reference)
+ *   cases added: nosky.* (4.S9)
+ */
+/* branch-review: combat_damage_monster CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1500 seeded cases, CRC dmon.e1c4;
+ *           300 more, CRC dmon2.e1c4)
+ *   if#1    mode 0: timer 2 dmon.s0; mode 1: timer 1 dmon.s3
+ *   if#2    mode 0, the type flees (+0x1c): state 3 dmon.e1c4 (+0x1c random 0 / 1); not dmon.e1c4
+ *   if#3    mode 1, the type flees: state 3 dmon.e1c4; not dmon.e1c4
+ *   if#4    type other than 0xf: damage dmon.s0; type 0xf none dmon.s2 (hp stays 25)
+ *   if#5    type 8: dmon.s4; other types dmon.s0
+ *   if#6    type 8 not in state 3 (operand 1) above 10 hit points (operand 2): damaged dmon.s51; not dmon.s4 (hp=7)
+ *   if#7    type 8 at 0 or below after the damage: kept at 10 dmon.s51; above dmon.e1c4
+ *   if#8    hostile type: AI 1 dmon.s0 (host=1); not dmon.s3 (host=0)
+ *   if#9    hit points left: pain sound dmon.s1; dead dmon.s0
+ *   if#10   type 0x18: dmon.s289; other types dmon.s0
+ *   if#11   quest flag 0x3b clear (operand 1), level 0x19 (operand 2), no company (operand 3): revived dmon.e1c4 (q18=20);
+ *           not dmon.s289 (qt(3b)=0 on another level)
+ *   if#12   type 0x21: wall opened dmon.s119; other types dmon.s0
+ *   if#13   type 0x12: flag 0x20 dmon.s0; other types dmon.s3
+ *   if#14   type 9: four drops, story event dmon.s3; other types dmon.s34
+ *   if#15   type 0x50: flag 0x43 dmon.s34; other types dmon.s238
+ *   if#16   type 8: flag 0x51, drop, scripts, music dmon2.e1c4 (type8_dead=114); other types dmon.s238
+ *   if#17   death sound of the type (+0x43): sfxq(103) dmon.s289; none, the base sound dmon.s0
+ *   loop#1  respawn types 0..2: exit at the bound dmon.s0; early exit (respawned) dmon2.e1c4 (respawned=106)
+ *   if#18   the type respawns (operand 1) and a cell was found (operand 2): break dmon2.e1c4; not dmon.s170 (three tries failed)
+ *   if#19   no respawn (k == 3): marked absent dmon.s0; respawned dmon2.e1c4
+ *   mutate-branches: 24 of 24 killed (CONFIG=reference)
+ *   cases added: dmon2.* (4.S9)
+ */
+/* branch-review: party_attack CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1800 seeded cases, CRC pattack.e5f0)
+ *   if#1    target -1: picked (combat_pick_target) pattack.s0; given pattack.s1
+ *   if#2    out of reach pattack.e5f0 (sfx109 without a roll); reachable pattack.s1 - no sky (operand 1), a target
+ *           (operand 2), rear member (operand 3), bare hands or not two-handed (operands 4, 5)
+ *   if#3    a target: roll pattack.s1; none (miss sound) pattack.s0
+ *   if#4    hit: damage pattack.s4; miss (message) pattack.s1
+ *   if#5    strength 18 (operand 1) of a paladin, thief, fighter or ranger (operands 2..5): percentile steps pattack.e5f0
+ *           (has() calls in hit cases); not pattack.s29
+ *   if#6    plain table adjustment: pattack.s29; percentile pattack.e5f0
+ *   if#7    percentile <= 75: +3 pattack.e5f0 (percentiles 0x4b + 0x0f k in the fixture); above pattack.e5f0
+ *   if#8    percentile <= 90: +4 pattack.e5f0; above pattack.e5f0
+ *   if#9    percentile <= 99: +5 pattack.e5f0; above: +6 pattack.e5f0
+ *   if#10   bare hands: 1d2 pattack.e5f0 (wpn=-1 hits); weapon pattack.s4
+ *   if#11   spell items 0x7e..0x86 (two operands): their dice pattack.s4 (0x83); weapon dice pattack.s29 (wpn=121)
+ *   case#1  0x81: 1d8 pattack.e5f0
+ *   case#2  0x82: 2d8+1, sound 9 pattack.e5f0
+ *   case#3  0x83: 3d8+3, sound 9 pattack.s4
+ *   case#4  0x7e: 1d4 pattack.s174
+ *   case#5  0x85: 1d4+4 (bonus 2) pattack.e5f0
+ *   case#6  0x80: sound 0xc, 2d6 pattack.e5f0
+ *   case#7  0x84: hit points cut to the roll, sound 0x24 pattack.e5f0
+ *   case#8  0x86: 1d10 pattack.e5f0
+ *   case#9  0x7f: (mage level / 2 + 1)d6 pattack.e5f0
+ *   if#12   0x84: hit points above the roll cut pattack.e5f0; not pattack.e5f0
+ *   if#13   a sound: queued pattack.s4 (sfxq(309)); none pattack.s29
+ *   if#14   item 0x4a: the staff rules pattack.s87; other items: resistance pattack.s4
+ *   if#15   monster type 0x17 or 0x1f (two operands): pattack.e5f0 (2d8+6); other types pattack.s87
+ *   if#16   result == 0x14: never (B057: the result is 0 or 1); else 2d8+6 pattack.e5f0
+ *           unreached: the true arm - B057
+ *   if#17   a charge left - unreached: B057, it is tested only inside the true arm of if#16
+ *   if#18   0x14 == result (operand 1) and a charge (operand 2): not pattack.s87
+ *           unreached: the true arm - B057
+ *   if#19   item 0x7f: temporary hit points pattack.e5f0; other items pattack.s4
+ *   if#20   bare hands (operand 1) or a spell item (operands 2, 3): recovery 18 pattack.s4; weapon speed * 9 pattack.s5 (36)
+ *   if#21   Haste or Speed: halved pattack.e5f0; not pattack.s5
+ *   if#22   hit: ready time and last damage stored pattack.s4 (ready=2013 last=15); miss pattack.s0
+ *   mutate-branches: 34 of 36 killed (CONFIG=reference); survivors: +0x302 je (the charge test of if#17, inside the
+ *           true arm of if#16 that no result reaches: B057), +0x342 je (the charge operand of if#18, behind 0x14 == result: B057)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -363,6 +477,61 @@ int main(void)
         }
         t_line("pattack.e5f0 crc=%08lx hit=%d miss_msg=%d picked=%d weapon7e_86=%d staff4a=%d sfx109=%d silent=%d", cc, nhit, nmiss, npick, nspecial, ncharge, nsky, nsilent);
         (void)nsilent; memset(g_item_charges, 0xc, 14); if (reg0 != REG()) bad++;
+    }
+
+    /* ---- combat_monster_attack in a level without sky (4.S9): the target choice of the front row (both front members out of
+       action: the rear member of the column), the other member of the column, nobody; the group above has a sky */
+    {
+        int cases = 600, nnone = 0, nrear = 0, nhit = 0;
+        static const int TYP[] = { 8, 8, 0x11, 3, 4, 0x20, 0x12 };
+        t_seed(8); cc = 0; world_fixture(); g_level_header.sky_set = 0xff; reg0 = REG();
+        for (n = 0; n < cases; n++) {
+            unsigned char *m = g_monsters + 3 * 0x16, *def; int type = TYP[t_rand_n(7)], dm;
+            party_fixture(); memset(g_monsters, 0, sizeof g_monsters); def = mtypes + type * 0x45;
+            if (n % 3 == 0) { g_party[0].status = (unsigned short)(t_rand_n(2) ? 0x4000 : 0x8000); g_party[1].status = (unsigned short)(t_rand_n(2) ? 0x4000 : 0xd040); }
+            if (n % 5 == 1) for (i = 0; i < 4; i++) g_party[i].effects |= t_rand_n(2) ? 0x20 : 0;
+            if (n % 7 == 2) for (i = 0; i < 4; i++) g_party[i].status = (unsigned short)(t_rand_n(4) ? 0x4000 : 0);
+            g_party_facing = 45 * (int)t_rand_n(8);
+            dm = (int)t_rand_n(0x15000) - 0x8000;
+            mk_mon(m, g_party_y - dm, g_party_x - (int)t_rand_n(0x8000), type, (int)t_rand_n(8), (int)t_rand_n(2), 20 + (int)t_rand_n(10), (int)t_rand_n(4), 0);
+            { int dd; for (dd = 0x1e; dd < 0x24; dd++) def[dd] = (unsigned char)(1 + t_rand_n(8)); }
+            *(int *)(def + 0x39) = 0; *(int *)(def + 0x3a) = 0; def[0x1d] = (unsigned char)t_rand_n(8);
+            npc_ret = -1; npc_vlad = -1; ring_ret = 0; ac_ret = (int)t_rand_n(14) - 3; hostile_mask = (int)t_rand();
+            dice_script(24, 1, 20); ticks_game = 3000 + n * 5; tick = 50 + (int)t_rand_n(900); mouse_q[0] = 1; mouse_q[1] = 0; mouse_n = 2; mouse_i = 0;
+            tick_(); snap();
+            quiet = 1; combat_monster_attack(m, def, 3); quiet = 0;
+            if (hdiff()) bad++;
+            nnone += strstr(flog, "sfxq(109") != 0 && strstr(flog, "npc(") == 0; nrear += strstr(flog, "ac(2)") != 0 || strstr(flog, "ac(3)") != 0; nhit += strstr(flog, "sfxq(2") != 0;
+            cc = t_crc(t_crc(t_crc(t_crc_long(cc, (long)t_crc(0, g_party, sizeof g_party)), m, 0x16), flog, strlen(flog)), g_text_buf, sizeof g_text_buf);
+            cc = t_crc_long(cc, (long)dirtycrc());
+            if (n < 6) t_line("nosky.s%d type=%x dir=%d facing=%d status=%04x,%04x,%04x,%04x%s", n, type, (*(unsigned short *)(m + 20) >> 3) & 7, g_party_facing,
+                               g_party[0].status, g_party[1].status, g_party[2].status, g_party[3].status, flog);
+        }
+        t_line("nosky.d550 crc=%08lx nobody=%d rear=%d hit_sfx=%d", cc, nnone, nrear, nhit);
+        if (reg0 != REG()) bad++;
+    }
+
+    /* ---- combat_damage_monster, deaths the group above does not reach (4.S9): type 8 dead on entry (its damage stops at
+       10 hit points, so only a record already at 0 or below dies) and respawns that find a free cell (the party in a corner) */
+    {
+        int cases = 300, nresp = 0, n8 = 0;
+        static const int TY[] = { 8, 8, 5, 0x30, 0x18, 9 };
+        t_seed(9); cc = 0; world_fixture(); party_fixture(); reg0 = REG();
+        for (n = 0; n < cases; n++) {
+            unsigned char *m = g_monsters + 2 * 0x16, *def; int type = TY[t_rand_n(6)], q;
+            memset(g_monsters, 0, sizeof g_monsters); def = mtypes + (t_rand_n(NT)) * 0x45;
+            mk_mon(m, 0x100, 0x200, type, (int)t_rand_n(8), (int)t_rand_n(4), type == 8 ? -(int)t_rand_n(3) : 1 + (int)t_rand_n(5), (int)t_rand_n(4), (int)t_rand_n(4));
+            for (q = 0; q < 3; q++) g_level_header.respawn_types[q] = (short)(q == 1 || t_rand_n(2) ? type : 0x5f);
+            g_level_header.n_monsters = 6; g_level = (int)t_rand_n(40); quest_bits[1] = 1 << (0x3b & 31); hostile_mask = (int)t_rand(); g_world_active = 1;
+            g_level_header.music = (unsigned char)t_rand_n(9); g_pending_story_event = 0; g_party_x = 0x18000; g_party_y = 0x18000;
+            dice_script(6, 1, 6); srand(n); tick_(); snap();
+            combat_damage_monster(m, def, 2, 5 + (int)t_rand_n(10), (int)t_rand_n(2));
+            nresp += !(m[11] & 2) && *(short *)(m + 18) > 0 && strstr(flog, "seed(") != 0; n8 += strstr(flog, "qs(51)") != 0;
+            cc = t_crc(t_crc(t_crc_long(t_crc_long(cc, (long)t_crc(0, g_monsters, sizeof g_monsters)), g_pending_story_event), flog, strlen(flog)), g_party, sizeof g_party);
+            if (n < 6) t_line("dmon2.s%d type=%x hp=%d rec=%08lx%s", n, type, *(short *)(m + 18), t_crc(0, m, 0x16), flog);
+        }
+        t_line("dmon2.e1c4 crc=%08lx respawned=%d type8_dead=%d", cc, nresp, n8);
+        if (reg0 != REG()) bad++;
     }
 
     t_check("property failures", bad, 0);

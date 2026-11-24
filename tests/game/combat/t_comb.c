@@ -15,6 +15,151 @@
    Per group: the CRC of the sequence of results, the logs and the written state, plus hand-picked lines; the
    property "nothing else changed" is checked on the fixture (party, header, tables) per case with the written
    fields excluded.  What the functions do is recorded, not judged: oddities are in the report. */
+/* branch-review: advance_max_hp CODE2 (4.S11)
+ *   source: src/game/party/advance.c at phase3; case ids of tests/expected/code2/comb.txt (2500 seeded cases, CRC avghp.cf88:
+ *           three class slots, a third of slots 1 / 2 empty, levels 0..23, constitution 0..18)
+ *   loop#1  class slots k = 0..2: exit at the bound avghp.cf88 (three classes); early exit by if#1 avghp.cf88
+ *   if#1    class code -1: break avghp.cf88 (slot 1 or 2 empty); not taken avghp.cf88
+ *   loop#2  levels 1..class level: runs avghp.cf88; no iteration (level 0) avghp.cf88
+ *   case#1  0 (slot 0): avghp.cf88
+ *   case#2  1 (slot 1): avghp.cf88
+ *   case#3  2 (slot 2): avghp.cf88
+ *   case#4  4: unreached: B054, the switch tests the slot k (0..2), never 4
+ *   case#5  3: unreached: B054 (the switch tests the slot k)
+ *   case#6  5: unreached: B054 (the switch tests the slot k)
+ *   if#2    lv < 10 (slots 0..2): taken avghp.cf88; not taken (levels 10..23, a quarter of the slots) avghp.cf88
+ *   if#3    lv < 11 (case 4): unreached: B054 (the switch tests the slot k)
+ *   if#4    lv < 10 (case 3): unreached: B054 (the switch tests the slot k)
+ *   if#5    lv < 11 (case 5): unreached: B054 (the switch tests the slot k)
+ *   mutate-branches: 7 of 10 killed (CONFIG=reference); survivors: +0xb6 jge, +0xc5 jge, +0xce jge (the level tests of the
+ *           cases 4, 3 and 5, unreached: B054)
+ */
+/* branch-review: advance_drain_level_hp CODE2 (4.S11)
+ *   source: src/game/party/advance.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC drainhp.d0b0:
+ *           class code 0..5, level 1..14 with a quarter 9..12, dice -2..10, hp / maxhp 0..59)
+ *   case#1  0: drainhp.s1 (class 0, level 2)
+ *   case#2  1: drainhp.d0b0 (class 1 in a sixth of the cases)
+ *   case#3  2: drainhp.s3 (class 2); drainhp.s4 (class 2, level 10)
+ *   case#4  4: drainhp.d0b0 (class 4 in a sixth of the cases)
+ *   case#5  3: drainhp.s0 (class 3, level 10)
+ *   case#6  5: drainhp.s2 (class 5, level 8); drainhp.s5 (class 5, level 12); no default (classes 0..5 on every path)
+ *   if#1    old_level < 10 (0..2): taken drainhp.s1; not taken drainhp.s4
+ *   if#2    old_level < 11 (4): taken / not taken drainhp.d0b0
+ *   if#3    old_level < 10 (3): not taken drainhp.s0; taken drainhp.d0b0
+ *   if#4    old_level < 11 (5): taken drainhp.s2; not taken drainhp.s5
+ *   if#5    loss < 1: taken (dice -2, con bonus <= 0) drainhp.d0b0; not taken drainhp.s1
+ *   if#6    maxhp < 1: taken drainhp.d0b0; not taken drainhp.s1
+ *   if#7    maxhp > advance_max_hp: taken drainhp.d0b0; not taken drainhp.s0
+ *   if#8    hp > maxhp: taken drainhp.d0b0; not taken drainhp.s2
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: advance_drain_level CODE2 (4.S11)
+ *   source: src/game/party/advance.c at phase3; case ids of tests/expected/code2/comb.txt (700 seeded cases, CRC drain.d1e0,
+ *           eight printed drain.s0 .. drain.s7)
+ *   if#1    class slot 1 none: one class drain.s0 drain.s3; not taken drain.s1
+ *   if#2    class slot 2 none: two classes drain.s1 drain.s6 drain.s7; three classes drain.s2
+ *   if#3    level 1 > level 0 (two classes): drain.d1e0; not taken drain.s1
+ *   if#4    level 0 > level 1 (two classes): drain.s7; not taken drain.s1
+ *   if#5    level 2 highest (two operands): drain.d1e0 (both operands decided in the seeded cases); not taken drain.s2
+ *   if#6    level 1 highest (two operands): drain.s2; not taken drain.d1e0
+ *   if#7    level 0 highest (two operands): drain.d1e0; not taken drain.s2
+ *   if#8    old level > 1: taken drain.s1; not taken drain.s0 (level 1) drain.s4 (level 0)
+ *   if#9    class 0 paladin: drain.s3; not taken drain.s1
+ *   if#10   class 0 mage: drain.d1e0; not taken drain.s1
+ *   if#11   class 1 mage: drain.s1; not taken drain.s7
+ *   if#12   class 2 mage: drain.s2; not taken drain.s1
+ *   if#13   class 0 cleric: drain.s7; not taken drain.s1
+ *   if#14   class 1 cleric: drain.s7; not taken drain.s1
+ *   if#15   class 2 cleric: drain.d1e0; not taken drain.s2
+ *   if#16   spell panel open && its member (two operands): taken drain.s1 (d681=2); not open drain.s7; other member drain.d1e0
+ *   if#17   old level == 1: taken drain.s0 (dead, fl=4000); not taken drain.s4
+ *   if#18   spell panel open && its member (two operands): taken drain.d1e0; not taken drain.s0
+ *   mutate-branches: 23 of 23 killed (CONFIG=reference)
+ */
+/* branch-review: advance_gain_level_hp CODE2 (4.S11)
+ *   source: src/game/party/advance.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC gainhp.dc7c)
+ *   if#1    roll < 1: taken gainhp.s2 (dice -2) gainhp.s1 (dice 0); not taken gainhp.s0
+ *   case#1  0: gainhp.s1 (slot 0 class 0) gainhp.dc7c
+ *   case#2  1: gainhp.dc7c
+ *   case#3  2: gainhp.dc7c
+ *   case#4  4: gainhp.dc7c
+ *   case#5  3: gainhp.dc7c
+ *   case#6  5: gainhp.dc7c; no default (the slot passed holds a class 0..5)
+ *   if#2    new_level < 10 (0..2): taken gainhp.s1; not taken gainhp.s0 (level 11)
+ *   if#3    new_level < 11 (4): taken / not taken gainhp.dc7c
+ *   if#4    new_level < 10 (3): taken / not taken gainhp.dc7c
+ *   if#5    new_level < 11 (5): taken / not taken gainhp.dc7c
+ *   if#6    gain < 1: taken gainhp.dc7c; not taken gainhp.s3
+ *   if#7    class slot 1 used: taken / not taken gainhp.dc7c
+ *   if#8    class slot 2 used: taken (a third) / not taken (a half) gainhp.dc7c
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+/* branch-review: combat_find_target_on_side CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC farthest.dacc)
+ *   loop#1  orders from the highest down: exit at the bound (nothing found, -1) farthest.empty view.s0; early exit (a monster
+ *           returned) farthest.dacc (found=332)
+ *   loop#2  entry with this draw order: early exit (found) farthest.dacc; exit at the bound
+ *           unreached: the draw orders are a permutation of 0..count-1 (view_draw_sprites numbers the entries; the driver
+ *           shuffles 0..count-1 likewise), so every order is found
+ *   if#1    entry's order == order: break farthest.dacc; next entry farthest.dacc (the orders are shuffled)
+ *   if#2    kind != 0 (not a monster): skipped / monster farthest.dacc (a fifth of the entries flagged)
+ *   if#3    monster absent (flag 2): skipped / present farthest.dacc (a third of the monsters absent)
+ *   if#4    side 0 and column > 0x80: skipped farthest.dacc; side 1 or left column farthest.dacc
+ *   if#5    side 1 and column <= 0x80: skipped farthest.dacc; side 0 or right column farthest.dacc
+ *   if#6    depth (distance - 0x7d00) >> 3 below 0x3b: skipped / far enough farthest.dacc (distances below 0x7d00 and
+ *           near 0x7d00 + 0x1d8 in the fixture)
+ *   if#7    flag 0x10 (AI bit 0): returned farthest.dacc (found=332); not flagged: next order farthest.dacc
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: combat_pick_target CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC farthest.db94)
+ *   if#1    member bit 0 clear (left column): left side first view.s0 (db94(256)); right column view.s1 (db94(1))
+ *   if#2    left side found nothing: right side farthest.db94; found farthest.db94 (found=564)
+ *   if#3    member bit 0 set (the else branch): taken view.s1 view.s3
+ *           unreached: its false arm - the same bit was tested clear by if#1 (the STANDIN redundant test, removed)
+ *   if#4    right side found nothing: left side farthest.db94; found farthest.db94
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: party_award_xp CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (300 seeded cases, CRC share.dda4)
+ *   loop#1  members counted 0..3: exit at the bound share.s0; no early exit
+ *   if#1    member can act: counted share.s0; cannot act (status from FLS in a quarter of the members) share.dda4
+ *           unreached: no member can act (division by zero, B058) - the driver keeps one member active
+ *   if#2    member share 0 (xp below half the count): set to 1 share.dda4 (xp 0..29 in a quarter of the cases); else share.s1
+ *   loop#2  members 0..3: exit at the bound share.s0; no early exit
+ *   if#3    member cannot act: skipped share.dda4; acts share.s0
+ *   if#4    class slot 1 used: two classes share.s0; not share.dda4 (cls[1] -1 in half the members)
+ *   if#5    class slot 2 used: three classes share.dda4; not share.s0
+ *   loop#3  class slots: exit at the class count share.s0; no early exit
+ *   if#6    class share 0: set to 1 share.dda4 (member share 1 over three classes); else share.s1
+ *   loop#4  level search: early exit at the first threshold above the experience share.s0; exit at the bound (level 20)
+ *           share.top0 share.top1
+ *   if#7    threshold above the experience (thousands): break share.s0; next level share.s0
+ *   if#8    level changed: gain share.s0 (msg[ gains a level.]); unchanged share.top3 (members at 20 already)
+ *   if#9    caster slot >= 0: spell book share.s0 (de4 / ea4); none share.s2 (no de4 / ea4)
+ *   if#10   class slot 0 paladin: ea4 share.s1; other de4 share.s0
+ *   if#11   level above the level of best_slot: best_slot updated share.dda4 (dead computation, B058)
+ *   mutate-branches: 15 of 16 killed (CONFIG=reference); survivors: +0x201 jle (equivalent: the jump of if#11 - best_slot
+ *           is never read, B058; the rewrite drops the computation)
+ *   cases added: share.top0 .. share.top3 (4.S9)
+ */
+/* branch-review: level_open_wall_by_monster CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (the eight facings)
+ *   case#1  dir 0: row + 1 breakwall.face4
+ *   case#2  dir 1: row + 1, col - 1 breakwall.face3
+ *   case#3  dir 2: col - 1 breakwall.face2
+ *   case#4  dir 3: row - 1, col - 1 breakwall.face1
+ *   case#5  dir 4: row - 1 breakwall.face0
+ *   case#6  dir 5: row - 1, col + 1 breakwall.face7
+ *   case#7  dir 6: col + 1 breakwall.face6
+ *   case#8  dir 7: row + 1, col + 1 breakwall.face5
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: mon_type18_has_company CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (400 seeded cases, CRC count.e0bc)
+ *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound count.e0bc; no early exit (no break)
+ *   if#1    not absent (operand 1) and type 0x18 (operand 2): counted count.e0bc (true=275); absent / other type count.e0bc
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -434,6 +579,23 @@ int main(void)
         }
         t_line("clearfx.e578 crc=%08lx", cc);
         t_check("e578 touched only the effect bits, timer 9 and the dirty flags", ex, 0);
+    }
+
+    /* ---- party_award_xp at the top of the experience table (4.S9): the class experience is above every threshold of
+       its row, so the level search ends at its bound (level 20); members already at 20 gain nothing */
+    {
+        int who; fixture(23);
+        for (n = 0; n < 4; n++) {
+            for (who = 0; who < 4; who++) {
+                struct party_member *p = &g_party[who];
+                p->status = 0; p->cls[0] = (signed char)((who + n) % 6); p->cls[1] = (signed char)(n & 1 ? (who + 2) % 6 : -1); p->cls[2] = -1;
+                for (k = 0; k < 3; k++) { p->xp[k] = 900000 + n * 1000; p->level[k] = (short)(n == 3 ? 20 : 19); }
+            }
+            dval = 3; r150 = n - 1; tick_(); memset(g_text_buf, 0x22, sizeof g_text_buf);
+            party_award_xp(400);
+            t_line("share.top%d lvl=%d,%d/%d,%d/%d/%d xp=%d thac0=%d,%d%s", n, g_party[0].level[0], g_party[0].level[1], g_party[1].level[0], g_party[1].level[1],
+                   g_party[2].level[0], g_party[3].level[0], g_party[0].xp[0], g_party[0].thac0, g_party[3].thac0, flog);
+        }
     }
     return t_done();
 }

@@ -14,6 +14,36 @@
    clock_advance_time             hour and effect timers, midnight refresh, ring healing
    script_run_timed_triggers      phases 0..4 and the 180 tick period
    story_party_remark, story_event_dispatch call hud_party_say and the party search functions of the same module (real). */
+/* branch-review: party_poison_disease_tick CODE2 (4.S11)
+ *   source: src/game/party/party.c at phase3; case ids of tests/expected/code2/story1.txt (72 seeded cases, CRC line
+ *           "poison tick 72 cases"; six printed "poison states=" lines; eight "poison phase=" lines for the slow bit)
+ *   loop#1  members 0..3: exit at the bound poison (states=2: member 0 diseased, the loop runs on); early exit by if#3 poison (phase=1)
+ *   if#1    status & 0xc000 (dead / gone): skipped poison (states=4, 0x4800 / 0x8400); not taken poison (states=2)
+ *   if#2    poisoned 0x800: taken poison (phase=0 damage(1,1)); not taken poison (states=2: diseased only)
+ *   if#3    slow bit && tick % 4: return poison (phase=1 slow=1, empty log); slow bit clear poison (phase=0); tick % 4 == 0 with
+ *           the slow bit in the 72 cases (tick 0, 4, 8) poison (mutations +0x4e, +0x5b killed)
+ *   if#4    diseased 0x400: taken poison (states=2 damage(0,3)); not taken poison (phase=0)
+ *   mutate-branches: 18 of 18 killed (CONFIG=reference)
+ */
+/* branch-review: clock_advance_time CODE2 (4.S11)
+ *   source: src/game/clock/clock.c at phase3; case ids of tests/expected/code2/story1.txt (32 "clock gap=" cases: gaps 0 .. 0x1500
+ *           x first phase -1 .. 2 x time of day 23:00 / ffff:0000 x ring masks; "clock.party" the whole party after each case)
+ *   if#1    phase == -1: taken clock (phase0=-1 -> phase=0); not taken clock (phase0=0)
+ *   if#2    clock - hour mark >= one hour: taken clock (gap=438); not taken clock (gap=437)
+ *   loop#1  while elapsed >= one hour: once clock (gap=438), twice clock (gap=870); exit clock (gap=438)
+ *   if#3    time of day high word 0 (midnight): taken clock (gap=439 tod=ffff0000 -> 00000000); not taken clock (gap=438)
+ *   loop#2  members 0..3 (midnight): exit at the bound clock (gap=439)
+ *   if#4    status < 0x4000: taken / not taken clock (gap=439; party_random puts 0x4000 / 0x8000 members)
+ *   if#5    class 0 paladin: taken clock.party (paladin_cells=6); not taken clock (gap=439)
+ *   if#6    hp < maxhp: taken clock (gap=439 hp=11,10,10,8); not taken (hp == maxhp) clock.party
+ *   loop#3  members 0..3 (ring healing): exit at the bound clock (gap=438)
+ *   if#7    (status < 0x4000 || race != 5) && ring && hp < maxhp: taken clock (gap=438 ring=3 dirty=0100); ring 0 clock (gap=438
+ *           ring=2 ring(1,47) .. no heal); hp at max clock (gap=870); each operand decided (mutations +0xde .. +0xfd killed)
+ *           B077 (dead members regenerate unless elves) kept
+ *   if#8    clock - effect mark > half an hour: taken clock (gap=21d); not taken clock (gap=21c)
+ *   mutate-branches: 15 of 15 killed (CONFIG=reference)
+ *   cases added: clock.party (4.S11)
+ */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -200,7 +230,7 @@ int main(void)
 
     /* clock_advance_time --------------------------------------------------------------------------------------------------------------------------------- */
     {
-        static const int gaps[8] = { 0, 0x437, 0x438, 0x439, 0x870, 0x21c, 0x21d, 0x1500 };
+        static const int gaps[8] = { 0, 0x437, 0x438, 0x439, 0x870, 0x21c, 0x21d, 0x1500 }; unsigned long pc = 0; int paladins = 0;
         for (v = 0; v < 8; v++) for (k = 0; k < 4; k++) {
             party_random(500 + (unsigned)v); for (i = 0; i < 4; i++) { *(short *)(g_party + i * 0x248 + 0x1c) = (short)(10 - i); *(short *)(g_party + i * 0x248 + 0x1e) = (short)(14 - (i & 1) * 4); }
             g_effect_tick_phase = k == 0 ? -1 : k - 1; g_game_clock = 0x10000 + gaps[v]; g_clock_hour_mark = 0x10000; g_clock_effect_mark = 0x10000; if (k == 0) { g_clock_hour_mark = 3; g_clock_effect_mark = 3; }
@@ -209,7 +239,9 @@ int main(void)
             t_line("clock gap=%x phase0=%d tod=%08x ring=%x -> phase=%d hourmark=%x effmark=%x tod=%08x hp=%d,%d,%d,%d dirty=%d%d%d%d log:%s", gaps[v], k == 0 ? -1 : k - 1, (unsigned)((v & 1) ? 0xffff0000u : 0x00170000u), (v + k) & 15,
                    g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_time_of_day, *(short *)(g_party + 0x1c), *(short *)(g_party + 0x248 + 0x1c), *(short *)(g_party + 2 * 0x248 + 0x1c), *(short *)(g_party + 3 * 0x248 + 0x1c),
                    g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3], lg);
+            pc = t_crc(pc, g_party, sizeof g_party); for (i = 0; i < 4; i++) paladins += g_party[i * 0x248 + 0x15] == 1 && g_party[i * 0x248 + 0xc1] == 0x11;
         }
+        t_line("clock.party crc=%08lx paladin_cells=%d", pc, paladins);   /* the whole party after each case: the midnight refresh of the paladin cell (+0xc1) */
     }
 
     /* script_run_timed_triggers -------------------------------------------------------------------------------------------------------------------- */

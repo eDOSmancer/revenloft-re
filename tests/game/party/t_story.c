@@ -10,6 +10,36 @@
    drawing calls, the key peek (scripted) and the timing calls: each logs its arguments, in call order.
    Recorded as found: party_spot_secret_door tests the map cell at c + 2 * ring offset for the door bit (it adds the ring offset twice);
    story_mirror_flight leaves the loop at once on an Esc and then still enters level 0x11 when the break came at frame 0xe or earlier. */
+/* branch-review: story_finale_enter CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/story.txt (500 cases, CRC finale.all: the three NPC slots
+ *           -1 .. 3 each (also equal slots), Irmgarde able / down, quest flag 0x47)
+ *   loop#1  members 0..3: exit at the bound finale (no early exit)
+ *   if#1    i == Vladislav's slot: finale (v0: flags 8000 first); not taken finale (v3 i3 t3)
+ *   if#2    quest flag 0x47: taken finale (q47=1: QC8;QS13); not taken finale (q47=0)
+ *   if#3    i == Irmgarde's slot: finale (i1); not taken finale (i-1 in finale.all)
+ *   if#4    Irmgarde's status < 0x4000: taken finale (down=0: 8000); not taken finale (v3 i3 t3 down=1: 4800 kept)
+ *   if#5    i == Tatiana's slot: finale (t2: ev=11); not taken finale.all (t-1)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: story_mirror_flight CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/story.txt (Esc at picture 0, 5, 14, 15, 30, never)
+ *   loop#1  pictures 0 .. 0x46: exit at the bound flight.esc100; early exit (Esc) flight.esc0 flight.esc30
+ *   if#1    i < 0xb || i > 0x44 (render the view): first operand flight.esc5; second operand flight.esc100; neither flight.esc30
+ *   if#2    Esc: break flight.esc0; not taken flight.esc100
+ *   if#3    i == 0xe: move the party flight.esc15 flight.esc30; not reached by i flight.esc5
+ *   if#4    i <= 0xe after the loop: move the party flight.esc0 flight.esc5 flight.esc14; not taken flight.esc15 flight.esc100
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: story_mirror_touch CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/story.txt (110 cases, CRC mirror.all: quest flag 0x3e x 11
+ *           levels x 5 wall textures)
+ *   case#1  MIRROR_FLIGHT: mirror.q1.l8.t242 (-> 1, the flight: pos 000d8000)
+ *   case#2  MIRROR_GATE: mirror.q1.l10.t242 (-> 1, level 0x1f: pos 00218000)
+ *   case#3  MIRROR_HURT: mirror.q0.l12.t247 (-> 1, ev=2e); no label (MIRROR_NONE) mirror.q1.l1.t242 (-> 0)
+ *   loop#1  members 0..3 (MIRROR_HURT): exit at the bound mirror.q0.l12.t247 (no early exit)
+ *   if#1    status >= 0x4000: skipped mirror.q0.l12.t247 (member 2 dead: three damage calls); living members mirror.q0.l12.t247
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference) (in the reference the mirror tests, story_mirror_kind since phase 3, are part of the function)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "world.h"

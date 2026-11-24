@@ -24,106 +24,81 @@
 #define PARTY_HIT_RADIUS        0x8fa0  /* 16.16: distance within which a missile can hurt the party */
 #include <string.h>
 #include <stdio.h>
-#define PARTY_BASE ((struct member_effects_view *)&g->party)
-#pragma pack(1)
-struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
-#pragma pack()
- extern char *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
-#undef PARTY_BASE
-#pragma pack()
 #include "dice.h"
-#define PARTY_BASE ((char *)&g->party)
-#define CH(sym, k) (*(int *)((char *)&sym + (k) * MEMBER_SIZE))
-#define CHJ(sym, k, j) (*(int *)((char *)&sym + (k) * MEMBER_SIZE + (j) * 4))
 /* @fragment CODE2:m186c4:3 */
 
-#undef PARTY_BASE
-#undef CH
-#undef CHJ
 #include <stdlib.h>
 #include "world.h"
-#define PARTY_BASE ((struct missile_caster_view *)&g->party)
-union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
-#pragma pack(1)
-struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
-struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
-#pragma pack()
-#define g_missiles (*(struct missile_view (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct missile_view */
-extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
+extern int g_missile_count, g_party_x, g_party_y; extern unsigned char g_world_active;
+extern struct monster_type *g_monster_types;
 extern void missile_step(struct placed_object *, int);
-#define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a char * */
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`
    degrees, fired by `caster` (0..3 a party member, 4 and up monsters or traps). Breaks the caster's Invisibility, fills the next free
    record of g_missiles (150 at most), plays the type's sound when the party can perceive it, and for types other than 8 steps
    the missile forward until it is clear of the caster; if it already hit something the view is redrawn once. For a party caster
-   the member's casting state is cleared. */
-void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col)
+   the member's casting state is cleared.
+   NOTE (original behaviour, B450): the distance test of the audibility compares the raw 16.16 positions with 10. */
+void missile_launch(int type, int dir, int caster, int row, int col)
 {
-    int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct missile_view *missile;
+    int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct placed_object *missile; unsigned char world_active;
     party_break_invisibility(caster);
     if (g_missile_count < MISSILE_MAX) {
         missile = &g_missiles[g_missile_count];
-        missile->row = row.value;
-        missile->col = col.value;
-        missile->dir = dir;
-        missile->cell = row.parts.whole * g_level_header.width + col.parts.whole;
+        missile->row = row;
+        missile->col = col;
+        *(int *)&missile->unk_8 = dir;  /* STANDIN: view, +8 is the missile's direction (struct placed_object keeps the four bytes of the level file there; 4.H) */
+        missile->cell = (row >> 16) * g_level_header.width + (col >> 16);
         missile->type = type;
         missile->timer = 0;
         missile->frame = 0;
+        missile->unk_bit9 = 0;
         missile->owner = caster;
-        if (type == 8) missile->unk_12 = ((unsigned)rng_next() * 10 >> 15) + 0x14;
+        if (type == 8) missile->count = ((unsigned)rng_next() * 10 >> 15) + 0x14;
         g_missile_count++;
-        missile->st = 0;
-        if ((caster >= 0 && caster < 4) || (*(struct map_cell (*)[])&g->level_map)[missile->cell].in_view || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
-            snd_sfx_queue((char *)(g_snd_base_combat + sfx_by_type[type]), 0xff, 0, 1);
+        missile->state = 0;
+        if ((caster >= 0 && caster < 4) || ((struct map_cell *)g->level_map)[missile->cell].in_view || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
+            snd_sfx_queue(g_snd_base_combat + sfx_by_type[type], 0xff, 0, 1);
         dir += 0x16;
         if (dir >= DEG_360) dir -= DEG_360;
         if (dir < 0) dir += DEG_360;
         missile->face = 8 - dir / 0x2d;
         if (type != 8) {
             while (move_point_near_party(missile->row, missile->col)) {
-                missile_step((struct placed_object *)missile, 0);
-                if (missile->st) break;
+                missile_step(missile, 0);
+                if (missile->state) break;
             }
         }
-        if (missile->st) {
+        if (missile->state) {
             clock_state_push(0);
-            dir = g_world_active;
+            world_active = g_world_active;
             g_world_active = 0;
             view_render_frame();
             hud_draw_view_frame();
             gfx_present_page();
-            g_world_active = dir;
+            g_world_active = world_active;
             clock_state_pop();
         }
         if (caster >= 0 && caster < 4) {
-            PARTY_BASE[caster].invis_timer = 0; PARTY_BASE[caster].invis_undead_timer = 0; PARTY_BASE[caster].effects_lo &= 0xfddf; (&g_portrait_dirty)[caster] = 1;
+            g->party[caster].effect_timer[5] = 0;
+            g->party[caster].effect_timer[9] = 0;
+            g->party[caster].effects &= ~(EFFECT_INVISIBLE | EFFECT_INVIS_UNDEAD);
+            (&g_portrait_dirty)[caster] = 1;
         }
     }
 }
 
-#undef PARTY_BASE
-#define MISSILES_VIEW ((struct missile_record *)g_missiles)
-void *memmove(void *, const void *, unsigned);
-extern char *g_missile_unload_error; extern int g_missile_count;
-struct missile_record { char bytes[OBJECT_RECORD_SIZE]; };
+extern char *g_missile_unload_error;
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */
 void missile_remove(int index)
 {
     if (index >= g_missile_count) sys_fatal(g_missile_unload_error);
-    memmove(&MISSILES_VIEW[index], &MISSILES_VIEW[index + 1], (g_missile_count - 1 - index) * OBJECT_RECORD_SIZE);
+    memmove(&g_missiles[index], &g_missiles[index + 1], (g_missile_count - 1 - index) * OBJECT_RECORD_SIZE);
     g_missile_count--;
 }
 
-#undef MISSILES_VIEW
 #include "world.h"
-#pragma pack(1)
-struct thrown_hit_view { int row, col; short unk_8, unk_a; unsigned short cell, type; short timer, unk_12; unsigned short lo : 11, owner : 3, st : 2; };
-#pragma pack()
-  extern unsigned char *g_monster_types;
 #include "records.h"
-#define PARTY_BASE ((struct party_member *)&g->party)
 
 extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(struct monster *, unsigned char *, int, int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
@@ -137,8 +112,7 @@ extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void co
    is immune (immunity bits 3) and ends its flight; other throwable items with damage dice do theirs, and item 0x58 slays undead
    outright (ending the flight). Monster types 0x22 and up are skipped except 0x50.
    Returns 0 as soon as any monster box was overlapped (even when nothing was damaged), else 1. */
-#define missile ((struct thrown_hit_view *)missile_rec)   /* STANDIN: the missile or thrown item (struct placed_object) through this function's view of the record */
-int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
+int missile_hit_monsters(struct placed_object *missile, int is_spell)
 {
     int affected; int amount; int row_lo; struct monster_type *mon_type; int col_hi; struct item_type *item; int row_hi; int mon_type_id; int level_mult; int result; const struct missile_dice *dice; int col_lo; int i; int caster;
     result = 1;
@@ -147,9 +121,9 @@ int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
         caster = missile->owner;
         if (caster == 4) level_mult = 3;
         else {
-            if (CLASS_MAGE == PARTY_BASE[caster].cls[0]) level_mult = PARTY_BASE[caster].level[0];
-            if (CLASS_MAGE == PARTY_BASE[caster].cls[1]) level_mult = PARTY_BASE[caster].level[1];
-            if (PARTY_BASE[caster].cls[2] == CLASS_MAGE) level_mult = PARTY_BASE[caster].level[2];
+            if (CLASS_MAGE == g->party[caster].cls[0]) level_mult = g->party[caster].level[0];
+            if (CLASS_MAGE == g->party[caster].cls[1]) level_mult = g->party[caster].level[1];
+            if (g->party[caster].cls[2] == CLASS_MAGE) level_mult = g->party[caster].level[2];
         }
     }
     for (i = 0; i < g_level_header.n_monsters; i += 1) {
@@ -159,7 +133,7 @@ int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
         col_lo = col_hi;
         row_lo = row_hi;
         mon_type_id = g->monsters[i].type;
-        mon_type = &((struct monster_type *)g_monster_types)[mon_type_id];
+        mon_type = &g_monster_types[mon_type_id];
         if (mon_type_id >= 0x22 && 0x50 != mon_type_id) continue;
         amount = mon_type->radius;
         col_lo -= amount; col_hi = col_hi + amount; row_lo -= amount; row_hi = row_hi + amount;
@@ -167,12 +141,12 @@ int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
         if (is_spell) {
             affected = 1;
             switch (missile->type) {
-            case 0: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 0x21) affected = 0; break;
-            case 1: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 3) affected = 0; break;
-            case 2: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 9) affected = 0; break;
-            case 3: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 9) affected = 0; break;
-            case 4: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 0x21) affected = 0; break;
-            case 5: case 6: if (((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 1) affected = 0; break;
+            case 0: if (g_monster_types[g->monsters[i].type].immunity & 0x21) affected = 0; break;
+            case 1: if (g_monster_types[g->monsters[i].type].immunity & 3) affected = 0; break;
+            case 2: if (g_monster_types[g->monsters[i].type].immunity & 9) affected = 0; break;
+            case 3: if (g_monster_types[g->monsters[i].type].immunity & 9) affected = 0; break;
+            case 4: if (g_monster_types[g->monsters[i].type].immunity & 0x21) affected = 0; break;
+            case 5: case 6: if (g_monster_types[g->monsters[i].type].immunity & 1) affected = 0; break;
             }
             if (affected) {
                 amount = dice_roll(dice->count, dice->sides, dice->add, 0);
@@ -186,12 +160,12 @@ int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
             if (missile->type == 0x5a) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, 0);
                 combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, amount, 1);
-                if (!(((struct monster_type *)g_monster_types)[g->monsters[i].type].immunity & 3)) combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, 0x14, 0);
-                missile->st = 1;
+                if (!(g_monster_types[g->monsters[i].type].immunity & 3)) combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, 0x14, 0);
+                missile->top = 1;
             } else if (item_is_throwable(missile->type) && item->dmg_dice) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, item->enchantment);
-                if (missile->type == 0x58 && (((struct monster_type *)g_monster_types)[g->monsters[i].type].flags & 0x20)) {
-                    missile->st = 1;
+                if (missile->type == 0x58 && (g_monster_types[g->monsters[i].type].flags & 0x20)) {
+                    missile->top = 1;
                     amount = g->monsters[i].hp;
                 }
                 combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, amount, 1);
@@ -200,23 +174,11 @@ int missile_hit_monsters(struct placed_object *missile_rec, int is_spell)
     }
     return result;
 }
-#undef missile
-
-#undef PARTY_BASE
 
 #include "world.h"
-#pragma pack(1)
-struct missile_party_view { unsigned row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 3, hit : 1, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
-#pragma pack()
-
 #include "dice.h"
-#define PARTY_BASE ((char *)&g->party)
-#define PARTY_X_UNSIGNED ((unsigned )g_party_x)
-#define PARTY_Y_UNSIGNED ((unsigned )g_party_y)
 extern int party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
-#undef PARTY_BASE
 
-#define PARTY_BASE ((struct party_member *)&g->party)
 /* Checks a missile against the party. Nothing happens unless the missile is within 0x8fa0 (16.16 units) of the party position on
    both axes. A spell missile (`is_spell` set) hurts every member who can act (no MEMBER_CANNOT_ACT bit; Vladislav is skipped): damage
    from g_missile_dice, multiplied by the caster's mage level when the dice say so (3 for owner 4, 5 for owner 7). Types 0 and 1 are
@@ -224,13 +186,12 @@ extern int party_wears_ring(int, int), combat_saving_throw_spell(int, int); exte
    die has two sides less, the saving throw gets +2 and the multiplier is always applied. A successful saving throw
    (combat_saving_throw_spell) halves the damage. A thrown object (`is_spell` clear) hits every such member for its damage dice (1d2
    when it has none) and ends its flight; items 0x57 and 0x59 end their flight at once without hurting anybody. */
-#define missile ((struct missile_party_view *)missile_rec)   /* STANDIN: the missile or thrown item (struct placed_object) through this function's view of the record */
-void missile_hit_party(struct placed_object *missile_rec, int is_spell)
+void missile_hit_party(struct placed_object *missile, int is_spell)
 {
     const struct missile_dice *dice; struct party_member *pm; int kind_or_owner, level_mult, member, damage, save_bonus;
     unsigned x_lo, x_hi, y_hi, y_lo;
-    x_lo = x_hi = PARTY_X_UNSIGNED;
-    y_lo = y_hi = PARTY_Y_UNSIGNED;
+    x_lo = x_hi = g_party_x;
+    y_lo = y_hi = g_party_y;
     if (is_spell) {
         kind_or_owner = missile->type;
         dice = &g_missile_dice[kind_or_owner];
@@ -238,12 +199,12 @@ void missile_hit_party(struct placed_object *missile_rec, int is_spell)
         if (kind_or_owner == 4) level_mult = 3;
         else if (kind_or_owner == 7) level_mult = 5;
         else {
-            if (PARTY_BASE[kind_or_owner].cls[0] == CLASS_MAGE) level_mult = PARTY_BASE[kind_or_owner].level[0];
-            if (PARTY_BASE[kind_or_owner].cls[1] == CLASS_MAGE) level_mult = PARTY_BASE[kind_or_owner].level[1];
-            if (PARTY_BASE[kind_or_owner].cls[2] == CLASS_MAGE) level_mult = PARTY_BASE[kind_or_owner].level[2];
+            if (g->party[kind_or_owner].cls[0] == CLASS_MAGE) level_mult = g->party[kind_or_owner].level[0];
+            if (g->party[kind_or_owner].cls[1] == CLASS_MAGE) level_mult = g->party[kind_or_owner].level[1];
+            if (g->party[kind_or_owner].cls[2] == CLASS_MAGE) level_mult = g->party[kind_or_owner].level[2];
         }
     } else if (missile->type == 0x59 || missile->type == 0x57) {
-        missile->hit = 0;
+        missile->unk_bit9 = 0;
         return;
     }
     x_lo -= PARTY_HIT_RADIUS;
@@ -252,7 +213,7 @@ void missile_hit_party(struct placed_object *missile_rec, int is_spell)
     y_hi += PARTY_HIT_RADIUS;
     if (missile->col < x_lo || x_hi < missile->col || missile->row < y_lo || y_hi < missile->row) return;
     for (member = 0; member < 4; member++) {
-        pm = &PARTY_BASE[member];
+        pm = &g->party[member];
         if (pm->status & MEMBER_CANNOT_ACT) continue;
         if (party_find_npc("VLADISLAV") == member) continue;
         if (is_spell) {
@@ -276,24 +237,17 @@ void missile_hit_party(struct placed_object *missile_rec, int is_spell)
             if (ITEMS[missile->type].dmg_dice) damage = dice_roll(ITEMS[missile->type].dmg_dice, ITEMS[missile->type].dmg_sides, ITEMS[missile->type].dmg_add, 0);
             else damage = dice_roll(1, 2, 0, 0);
             combat_damage_member(member, damage);
-            missile->hit = 0;
+            missile->unk_bit9 = 0;
         }
     }
 }
-#undef missile
 
-#undef PARTY_BASE
-#undef PARTY_X_UNSIGNED
-#undef PARTY_Y_UNSIGNED
-#undef CH
-int abs(int);
 #pragma intrinsic(abs)
 
 /* Queues the sound of a missile by its type (type 0 sound 0x1c, 1 0x37, 4 0x1e, 6 0x39 above the combat sound base; the other types are
    silent), except for a missile of owner 4 or higher (a monster or trap) in a map cell the party cannot see and 10 or more cells away on
    either axis. */
-#define missile ((struct missile_view *)missile_rec)   /* STANDIN: the missile (struct placed_object) through this function's view of the record */
-void missile_play_sound(struct placed_object *missile_rec)
+void missile_play_sound(struct placed_object *missile)
 {
     int dy, dx, sound;
 
@@ -306,7 +260,6 @@ void missile_play_sound(struct placed_object *missile_rec)
     case 4: sound = 0x1e; break;
     case 6: sound = 0x39; break;
     }
-    if (missile->owner >= 4 && !(*(struct map_cell (*)[])&g->level_map)[missile->cell].in_view && (dy >= 10 || dx >= 10)) return;
-    if (sound != -1) snd_sfx_queue((char *)(g_snd_base_combat + sound), 0xff, 1, 1);
+    if (missile->owner >= 4 && !((struct map_cell *)g->level_map)[missile->cell].in_view && (dy >= 10 || dx >= 10)) return;
+    if (sound != -1) snd_sfx_queue(g_snd_base_combat + sound, 0xff, 1, 1);
 }
-#undef missile

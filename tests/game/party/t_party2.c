@@ -10,6 +10,17 @@
    hud_expire_spell_panels  the same for the two party-wide expiry words
    Per case the property "nothing else changed" is a CRC of the module's data and bss and of all data stubs
    without the objects the function may write. */
+/* branch-review: party_expire_hand_timers CODE2 (4.S11)
+ *   source: src/game/party/party.c at phase3; case ids of tests/expected/code2/party2.txt (8 seeded cases expire.s0 .. expire.s7:
+ *           per member a quarter gone, per timer a quarter zero, the others clock - 2 .. clock + 2)
+ *   loop#1  members 0..3: exit at the bound expire.s0 .. expire.s7 (the loop has no early exit)
+ *   if#1    status bit 0x8000 clear: taken expire.s1 (marks=1111); not taken (gone members) expire.s* (mutation +0x2b killed)
+ *   loop#2  hand lock timers 0..1: exit at the bound expire.s0
+ *   if#2    timer != 0 && timer <= clock: taken expire.s1; zero timer / pending timer (not taken) expire.s0 expire.s7 (+0x38, +0x40 killed)
+ *   loop#3  ready timers 0..2: exit at the bound expire.s0
+ *   if#3    timer != 0 && timer <= clock: taken expire.s1; zero / pending expire.s0 expire.s7 (+0x64, +0x6c killed)
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

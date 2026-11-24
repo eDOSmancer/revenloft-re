@@ -25,59 +25,17 @@
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-#include <stdlib.h>
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern int clock_ticks(void);
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
-#define clock_ticks ((unsigned (*)(void))clock_ticks)
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-#undef clock_ticks
-#include "chars.h"
-#define M000718e0_iO ((char *)&g->party)
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
-#undef M000718e0_iO
-#include "chars.h"
-#define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
-#include "records.h"
-#define M000718e0_iO ((struct party_member *)&g->party)
-#undef M000718e0_iO
-#include "chars.h"
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-#include <string.h>
-#define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&g->party)
-#define clock_ticks ((int (*)(void))clock_ticks)
-struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
-void party_poison_disease_tick(int tick);
 /* @fragment CODE2:m2c0c0:13 */
-
-#undef g_text_buf
-#undef M000718e0_iO
-#undef clock_ticks
 
 /* Sets the game clock and the hour mark to t. */
 void clock_set(int ticks) { g_game_clock = ticks; g_clock_hour_mark = ticks; }
 
-struct ST { unsigned char f : 8; };
-extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
-#define g_member0_priest_slot (*(struct ST *)((char *)&g->party + 193)) /* STANDIN: view, g_party + 0xc1 */
-#define g_member0_hp (*(short *)((char *)&g->party + 28)) /* STANDIN: view, g_party + 0x1c */
-#define g_member0_maxhp (*(short *)((char *)&g->party + 30)) /* STANDIN: view, g_party + 0x1e */
-#define g_member0_race (*(unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
-#define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
-#define HP(o) (*(short *)((char *)&g_member0_hp + (o)))
-#define MAXHP(o) (*(short *)((char *)&g_member0_maxhp + (o)))
 /* Advances in-game time: every CLOCK_TICKS_PER_HOUR ticks one hour (updates the sky, midnight spell refresh, regeneration),
    every half hour (0x21c ticks) one poison and disease tick. */
 void clock_advance_time(void)
 {
-    int elapsed, member, member_off;
+    int elapsed, member;
+    struct party_member *p;
     if (g_effect_tick_phase == -1) {
         g_effect_tick_phase = 0;
         g_clock_hour_mark = g_game_clock;
@@ -91,20 +49,26 @@ void clock_advance_time(void)
             sky_hourly_update();
             elapsed -= CLOCK_TICKS_PER_HOUR;
             if ((g_time_of_day & 0xffff0000) == 0) {
-                for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
-                    if (CH16(member_off) < 0x4000) {
-                        if (*((signed char *)&g_member0_class0 + member_off) == 1) ((struct ST *)((char *)&g_member0_priest_slot + member_off))->f = 0x11;
-                        if (HP(member_off) < MAXHP(member_off)) {
-                            g_portrait_dirty[member] = 1;
-                            HP(member_off)++;
+                for (member = 0; member < 4; member++) {
+                    p = &g->party[member];
+                    if (p->status < MEMBER_DEAD) {
+                        if (p->cls[0] == CLASS_PALADIN) {
+                            p->priest_spell[0][7].memorised = 1;
+                            p->priest_spell[0][7].left = 1;
+                        }
+                        if (p->hp < p->hp_max) {
+                            (&g_portrait_dirty)[member] = 1;
+                            p->hp++;
                         }
                     }
                 }
             }
-            for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
-                if ((CH16(member_off) < 0x4000 || *((unsigned char *)&g_member0_race + member_off) != 5) && party_wears_ring(member, 0x47) && HP(member_off) < MAXHP(member_off)) {
-                    g_portrait_dirty[member] = 1;
-                    HP(member_off)++;
+            for (member = 0; member < 4; member++) {
+                p = &g->party[member];
+                /* B077 (original behaviour): `alive || not an elf` lets dead members regenerate */
+                if ((p->status < MEMBER_DEAD || p->race != RACE_ELF) && party_wears_ring(member, 0x47) && p->hp < p->hp_max) {
+                    (&g_portrait_dirty)[member] = 1;
+                    p->hp++;
                 }
             }
         }
