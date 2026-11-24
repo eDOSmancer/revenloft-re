@@ -25,7 +25,9 @@ the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entrie
   3. history  (git; not with --no-history) the block was committed before the entry: the first commit that has the
               entry line is a descendant of, and not the same as, the first commit whose test file has the block - or
               the entry is not committed yet and the block is.  And the function's text in the block's commit is its
-              text at tag phase3 (the review was made on the unchanged function)
+              text at tag phase3 (the review was made on the unchanged function) - or, where the text differs, no
+              phase-4 list of the block's commit names the function: its code was then still byte-equivalent to the
+              phase 3 build by gate b4 (the type lanes changed text with identical code), which is noted
 
 The branch review block (a C comment in the driver; in a script file the same lines behind its comment character):
 
@@ -159,6 +161,19 @@ def first_commit_with(path, text):
         if t is not None and text in t: return c
     return None
 
+def listed_at(commit, P, names_):
+    """True if a phase-4 list (link/modular/phase4/*.txt) of `commit` names one of names_ for program P"""
+    d = os.path.relpath(LISTS, ROOT).replace(os.sep, '/')
+    out = git('ls-tree', '--name-only', commit, d + '/')
+    for f in (out or '').split():
+        if not f.endswith('.txt'): continue
+        for line in (git('show', '%s:%s' % (commit, f)) or '').splitlines():
+            w = line.split('#')[0].split()
+            if not w: continue
+            pfx, _, n = w[0].rpartition(':')
+            if n in names_ and pfx in ('', P): return True
+    return False
+
 def run(only=(), history=True, strict=False, verbose=False):
     import testrun, coverage, names, reference, phase3ref
     tests = {t.name: t for t in testrun.manifest()}
@@ -227,7 +242,14 @@ def run(only=(), history=True, strict=False, verbose=False):
                             fcb = functions_in(tcb, ci)
                             body = next((fcb[n] for n in (new, orig, name) if n in fcb), None)
                             if body is not None and ci.mask(body).split() != ci.mask(t3).split():
-                                errs.append('at the review commit %s %s already differs from tag phase3 (review before the change)' % (cb[:10], name))
+                                # text differs from tag phase3.  A lane of wave A (types) may have changed the text
+                                # with identical code: the function was then on no phase-4 list, and gate b4, which
+                                # every commit passes, held it byte-equivalent to the phase 3 build.  So the review was
+                                # still made on unchanged code if no list named the function at the review commit.
+                                if listed_at(cb, P, (name, new, orig)):
+                                    errs.append('at the review commit %s %s already differs from tag phase3 and is on a phase-4 list there (review before the change)' % (cb[:10], name))
+                                else:
+                                    notes.append('text at the review commit %s differs from tag phase3; on no phase-4 list there (gate b4: code unchanged)' % cb[:10])
                         else: notes.append('%s not in the review commit (moved?): text not compared' % f3)
             st = 'ok' if not errs else 'incomplete: ' + errs[0]
             status[P, orig] = st
