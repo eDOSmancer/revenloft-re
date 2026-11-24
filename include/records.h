@@ -76,7 +76,7 @@ struct item_type {
     unsigned char unk_32, unk_33;       /* +0x32 */
     signed char ac_bonus;               /* +0x34 armour class bonus (shown negated) */
     unsigned short grip : 2, speed : 4, unk_35_6 : 10;  /* +0x35 grip 2 = two-handed; speed * 9 ticks between blows */
-    unsigned char enchantment, dmg_dice, dmg_sides, dmg_add, unk_3b[6];     /* +0x3b..+0x3d: damage against large
+    unsigned char enchantment, dmg_dice, dmg_sides, dmg_add, dmg_large_dice, dmg_large_sides, dmg_large_add, unk_3e[3];   /* +0x3b..+0x3d: damage against large
                                            targets (dice, sides, add; perfile s3); +0x37 enchantment (added to the damage
                                            roll and shown when identified), damage dmg_dice d dmg_sides + dmg_add */
 };

@@ -15,6 +15,137 @@
    - container_put_item subtracts ITEMS[t].weight where t is the container TYPE number (an index into the item table), not the item;
    - party_set_slot_identified / container_set_slot_identified do not check the bit number (val << bit with val outside 0..1 spills into higher bits);
    - party_encumbrance_level / party_max_carry index the experience-band table with class - 2 (+ band) without a bounds check. */
+/* branch-review: party_wears_body_armour CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    body_item != -1 && class == ITEM_CLASS_ARMOUR: taken eee0.scan (hits=16); item -1 eee0.i0.t-1; other class eee0.i0.t0
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: item_armour_enchant_bonus CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    item == -1: taken ef34.all (k = -1 in the CRC); not taken ef34/ef70.item0
+ *   if#2    cls >= SHIELD && cls <= CLOAK: taken ef34/ef70.class2 .. class8; below ef34/ef70.class1; above ef34/ef70.class9
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: item_armour_ac_value CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    item == -1: taken ef34.all (ef70 CRC, k = -1); not taken ef34/ef70.item0
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: party_set_slot_identified CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    slot occupied (!= -1): taken f238.i0.bit0.val0.occ1; not taken f238.i0.bit0.val0.occ0
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: container_slot_identified CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   none:   straight-line code (f274/f290.t0.bit0 .. f274/f290.t*)
+ *   mutate-branches: 0 of 0 killed (CONFIG=reference; no conditional jump)
+ */
+/* branch-review: container_set_slot_identified CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   none:   straight-line code (f274/f290.t0.bit0, f290.val3.bit2)
+ *   mutate-branches: 0 of 0 killed (CONFIG=reference; no conditional jump)
+ */
+/* branch-review: item_container_holds CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    container == item: taken f390.d0.all (the diagonal, FUN_0001f390); not taken f390.d0.a6(type
+ *   if#2    class == ITEM_CLASS_CONTAINER: taken f390.d0.a6(type; not taken f390.d0.all (non-container items: hits 1)
+ *   loop#1  slots 0..capacity: exit at the bound f390.d2.all (sparse slots, no hit); early exit (return 1) f390.d0.a6(type
+ *   if#3    *slots != -1 && holds(*slots): empty slot f390.d2.all; slot without hit f390.d0.a6(type; hit f390.d0.a9(type
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
+/* branch-review: item_container_remove CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    class == ITEM_CLASS_CONTAINER: taken f40c.0; not taken f40c.* (non-container a, removed=0)
+ *   loop#1  slots 0..capacity: exit at the bound f40c.2 (removed=0); early exit f40c.0
+ *   if#2    *slots != -1: taken f40c.0; not taken f40c.* (density 55)
+ *   if#3    *slots == item: taken f40c.0 (one level); not taken f40c.* (cases % 5 == 3: one level down)
+ *   if#4    removed in a nested container: taken f40c.* (cases % 5 == 3); not taken f40c.2
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
+/* branch-review: party_has_item CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    g_held_item != -1: taken f4b0.1; not taken f4b0.0
+ *   if#2    hand holds the item: taken f4b0.4; not taken f4b0.1
+ *   loop#1  members (offset < 0x920): exit at the bound f4b0.0; early exit f4b0.2
+ *   if#3    member not gone: taken f4b0.0; not taken f4b0.5 (gone=01000001)
+ *   loop#2  slots 0..20: exit at the bound f4b0.0; early exit f4b0.2
+ *   if#4    slot != -1: taken f4b0.0; not taken f4b0.0 (pc_inv density 40)
+ *   if#5    slot item holds the item: taken f4b0.2; not taken f4b0.0
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
+/* branch-review: party_remove_item CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    g_held_item != -1: taken f540.1; not taken f540.0
+ *   if#2    g_held_item == item: taken f540.4 (fakecalls=1,-1); not taken f540.1
+ *   if#3    removed from the hand's container: taken f540.* (hand container, after=0); not taken f540.1
+ *   loop#1  members 0..3: exit at the bound f540.0
+ *   if#4    member not gone: taken f540.0; not taken f540.* (gone members: their slots unchanged)
+ *   loop#2  slots 0..20: exit at the bound f540.0
+ *   if#5    slot != -1: taken f540.2; not taken f540.0
+ *   if#6    slot == item: taken f540.2 (pc=2); not taken f540.0
+ *   if#7    else if removed in the slot's container: taken f540.9; not taken f540.0
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: item_container_weight CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    type != 0x14: taken f5f8.d0.type0; not taken f5f8.d0.type20, f5f8.type20
+ *   loop#1  slots 0..capacity: exit at the bound f5f8.d0.type0 (no early exit)
+ *   if#2    *slots != -1: taken f5f8.d0.type0; not taken f5f8.d2.type0
+ *   if#3    class == ITEM_CLASS_CONTAINER: taken f5f8.d0.type1; not taken f5f8.d0.type0
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: party_carried_weight CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   loop#1  slots 0..20: exit at the bound fd84.0 (no early exit)
+ *   if#1    item != -1: taken fd84.0; not taken fd84.i0.clear0
+ *   if#2    class == ITEM_CLASS_CONTAINER: taken fd84.0; not taken fe44.class2.lvl0 (items 300 / 301 of class 0)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: party_max_carry CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt (fde4.f32=N scans percentile 0..255)
+ *   if#1    1 <= percentile <= 0x32: taken fde4.f32=0 (1:2200); below fde4.f32=0 (0:1100); above fde4.f32=0 (51:6)
+ *   if#2    0x33 <= percentile <= 0x4b: taken fde4.f32=0 (51:6); below / above fde4.f32=0 (1:2200, 76:10)
+ *   if#3    0x4c <= percentile <= 0x5a: taken fde4.f32=0 (76:10); below / above fde4.f32=0 (51:6, 91:25)
+ *   if#4    0x5b <= percentile <= 0x63: taken fde4.f32=0 (91:25); below / above fde4.f32=0 (76:10, 101:1100)
+ *   if#5    percentile == 100: taken fde4.f32=1 (100:55); not taken fde4.f32=1 (101:2200)
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: party_encumbrance_level CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
+ *   if#1    strength == 18: taken fe44.class18.lvl1; not taken fe44.class2.lvl0
+ *   if#2    1 <= percentile <= 0x32: taken fe44.class18.lvl1, fe44.class18.lvl50; below fe44.class18.lvl0; above fe44.class18.lvl51
+ *   if#3    0x33 <= percentile <= 0x4b: taken fe44.class18.lvl51, fe44.class18.lvl75; below fe44.class18.lvl50; above fe44.class18.lvl76
+ *   if#4    0x4c <= percentile <= 0x5a: taken fe44.class18.lvl76, fe44.class18.lvl90; below fe44.class18.lvl75; above fe44.class18.lvl91
+ *   if#5    0x5b <= percentile <= 0x63: taken fe44.class18.lvl91, fe44.class18.lvl99; below fe44.class18.lvl90; above fe44.class18.lvl100
+ *   if#6    percentile == 0x64: taken fe44.class18.lvl100; not taken fe44.class18.lvl101
+ *   loop#1  bands 0..4: exit at the bound (return 4) fe44.class2.lvl0 (10:4); early exit fe44.class2.lvl0 (0:0)
+ *   if#7    weight <= limit: taken fe44.class2.lvl0 (0:0); not taken fe44.class2.lvl0 (4:1)
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: container_put_item CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt (2400 seeded cases 21404.0 .. 21404.2399, the
+ *           item drawn from the table or from -1, 0x50, 0x114, 0x115, 0x128, 0x2a; 21404.summary counts refused / accepted)
+ *   if#1    item != -1 (kind rules): taken 21404.0; not taken 21404.30 (n=-1)
+ *   case#1  CONTAINER_KIND_BULLETS: 21404.9 (kind 3)
+ *   case#2  CONTAINER_KIND_SCROLLS: 21404.2 (kind 4)
+ *   case#3  CONTAINER_KIND_KEYS: 21404.* (kind 5; +mutation)
+ *   case#4  CONTAINER_KIND_ARROWS: 21404.3 (kind 6); no label 21404.1 (kind 2)
+ *   if#2    not a bullet: taken 21404.9; not taken 21404.* (+mutation)
+ *   if#3    not a scroll: taken 21404.2; not taken 21404.* (+mutation)
+ *   if#4    not a key: taken 21404.* (kind 5); not taken 21404.* (+mutation)
+ *   if#5    not an arrow: taken 21404.3; not taken 21404.* (+mutation)
+ *   if#6    kind >= 2 || item == -1 || grip 0: kind 21404.1; item -1 21404.30; grip 21404.25 (kind 0); refused 21404.29
+ *   if#7    item a container other than 0x50 the kind table refuses: taken 21404.* (+mutation); not taken 21404.1
+ *   if#8    scroll case && item 0x114 / 0x115 / 0x128: taken 21404.* (+mutation); other kind 21404.1; other item 21404.2
+ *   loop#1  free slot search: early exit (break) 21404.1; exit at the bound 21404.* (full container, +mutation)
+ *   if#9    slot free: taken 21404.1; not taken 21404.* (density 100)
+ *   if#10   no free slot: taken 21404.* (+mutation); not taken 21404.1
+ *   if#11   item != -1 (weight): taken 21404.1; not taken 21404.30
+ *   if#12   item a container: taken 21404.* (+mutation); not taken 21404.1
+ *   if#13   over the weight limit: taken 21404.* (+mutation); not taken 21404.1
+ *   mutate-branches: 23 of 23 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"

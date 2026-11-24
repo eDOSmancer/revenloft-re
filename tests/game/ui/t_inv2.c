@@ -19,6 +19,105 @@
 #include "world.h"
 #include "codes.h"
 #include "t.h"
+/* branch-review: member_scribe_scroll CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (scrolls 167 .. 201, mode 0 learn, 1 known, 2 book full)
+ *   loop#1  spell levels 0..5: early exit (break) scribe.0; exit at the bound unreached: a scroll above 201 - the callers pass mage
+ *           scrolls 0xa7 .. 0xc9 only (inventory_swap_hand_slot); level / index stay unassigned (B063, pinned: not probed)
+ *   if#1    scroll <= last of the level: taken scribe.0; not taken scribe.2 (174: level 0 passed)
+ *   loop#2  known spells 0..9: exit at the bound scribe.0 (no early exit)
+ *   if#2    cell memorised != 0xf: taken scribe.24; not taken scribe.0
+ *   if#3    known == maximum: taken scribe.24; not taken scribe.0
+ *   if#4    else cell unknown (0xf): taken scribe.0; not taken scribe.12
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: inventory_swap_hand_slot CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
+ *   if#1    slot item in the spell items 0x7e .. 0x86: taken swap_hand_slot.10, swap_hand_slot.11; below swap_hand_slot.0; above swap_hand_slot.12
+ *   if#2    slot item is the spell book: taken swap_hand_slot.13; not taken swap_hand_slot.0
+ *   if#3    held mage scroll && scribed: taken swap_hand_slot.13; not a scroll swap_hand_slot.14, swap_hand_slot.15
+ *   if#4    slot 0x35 && held 0x61 .. 0x64: taken swap_hand_slot.16, swap_hand_slot.17; held below swap_hand_slot.18; other slot item swap_hand_slot.0
+ *   if#5    held != -1 || slot != -1: held swap_hand_slot.1; slot swap_hand_slot.0; neither unreached in a separate case (+mutation)
+ *   if#6    held && slot && container && mode && put: put swap_hand_slot.19; mode 0 swap_hand_slot.20; no container swap_hand_slot.2; refused swap_hand_slot.21
+ *   if#7    slot < PACK_SLOTS: taken swap_hand_slot.0; not taken swap_hand_slot.5
+ *   if#8    held != -1 (icon): taken swap_hand_slot.1; not taken swap_hand_slot.0
+ *   if#9    slot item != -1 (cursor): taken swap_hand_slot.0; not taken swap_hand_slot.1; the inlined scroll test of the cursor: a mage scroll
+ *           swap_hand_slot.30.event=58, below swap_hand_slot.0.event=0, above swap_hand_slot.31.event=0
+ *   if#10   ring 0x48 taken off && caster slot: taken swap_hand_slot.22; still worn swap_hand_slot.23; never worn swap_hand_slot.0
+ *   if#11   item 0x67 in a hand: main hand swap_hand_slot.8; off hand swap_hand_slot.9; neither swap_hand_slot.7
+ *   mutate-branches: 26 of 26 killed (CONFIG=reference)
+ *   cases added: swap_hand_slot.30, swap_hand_slot.31, swap_hand_slot.N.event (4.S2)
+ */
+/* branch-review: inventory_click_container CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_container.K.I: K the kind, I the held item
+ *           of H[] = -1, 3, 14, 27, 5, 2, 4, 6, 8, 12, 7, 11; I 8 the right button, 9 the sheet shown, 10 above the slots, 11 below)
+ *   if#1    right button || sheet: right click_container.0.8; sheet click_container.0.9; neither click_container.0.0
+ *   if#2    y within the slot rows: taken click_container.0.0; above click_container.0.10; below click_container.0.11
+ *   if#3    held != -1: taken click_container.0.1; not taken click_container.0.0
+ *   case#1  CONTAINER_KIND_BULLETS: click_container.3.*
+ *   case#2  CONTAINER_KIND_SCROLLS: click_container.4.*
+ *   case#3  CONTAINER_KIND_KEYS: click_container.5.*
+ *   case#4  CONTAINER_KIND_ARROWS: click_container.6.*; no label click_container.0.1
+ *   if#4    class mismatch (bullets): taken click_container.3.1; not taken click_container.3.* (+mutation)
+ *   if#5    class mismatch (scrolls): taken click_container.4.1; not taken click_container.4.* (+mutation)
+ *   if#6    class mismatch (keys): taken click_container.5.1; not taken click_container.5.* (+mutation)
+ *   if#7    class mismatch (arrows): taken click_container.6.1; not taken click_container.6.* (+mutation)
+ *   if#8    kind >= 2 || held == -1 || grip < 2: kind click_container.2.1; no item click_container2.0.0 (item -1 two-handed); grip click_container2.0.1; two-handed click_container2.0.2
+ *   if#9    held == -1 || not a container || other kind: no item click_container2.0.0; plain item click_container2.0.5; other kind click_container2.0.4; same kind click_container2.0.3
+ *   if#10   row >= slots per column: taken click_container.* (+mutation); not taken click_container2.0.0
+ *   if#11   slot < capacity: taken click_container2.0.0; not taken click_container.* (+mutation)
+ *   if#12   held != -1 || old != -1: held click_container2.0.1; old click_container2.0.0; held == old click_container2.0.8; neither click_container.* (+mutation)
+ *   if#13   old item != -1: taken click_container2.0.0; not taken click_container2.0.1
+ *   if#14   old item a container: taken click_container2.0.6; not taken click_container2.0.0
+ *   if#15   held != -1 (weight): taken click_container2.0.9 (refused: heavy); not taken click_container2.0.0
+ *   if#16   held a container: taken click_container2.0.10 (refused: heavy contents); not taken click_container2.0.1
+ *   if#17   weight within the limit: taken click_container2.0.1; not taken click_container2.0.9
+ *   if#18   old item != -1 (cursor): taken click_container2.0.0; not taken click_container2.0.1; the inlined scroll test: click_container2.0.7 (event=58), click_container2.0.0 (event=0)
+ *   mutate-branches: 28 of 28 killed (CONFIG=reference)
+ *   cases added: click_container2.0.0 .. click_container2.1.10 (4.S2)
+ */
+/* branch-review: inventory_click_doll CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_doll.N: held items by class at y 0x10 / 0x35,
+ *           click_doll_empty.N: the empty hand over the ten hot spots)
+ *   if#1    right button || sheet: taken panel_click.19 (mode 3 on the doll); not taken click_doll.0
+ *   if#2    held != -1: taken click_doll.0; not taken click_doll_empty.0
+ *   case#1  ITEM_CLASS_HELM: click_doll.0
+ *   case#2  ITEM_CLASS_ARMOUR: click_doll.1
+ *   case#3  ITEM_CLASS_CLOAK: click_doll.2
+ *   case#4  ITEM_CLASS_AMULET: click_doll.3
+ *   case#5  ITEM_CLASS_GLOVES: click_doll.4
+ *   case#6  ITEM_CLASS_RING: click_doll.5
+ *   case#7  default: click_doll.7
+ *   if#3    pure mage: taken click_doll.23; not a mage click_doll.1; a mage with a second class click_doll2.0
+ *   if#4    thief && not thief armour: taken click_doll.* (+mutation); not a thief click_doll.1; thief armour click_doll2.1
+ *   if#5    ring above y 0x28: taken click_doll.5; not taken click_doll.16
+ *   if#6    hand above y 0x28: taken click_doll.7; not taken click_doll.18
+ *   if#7    key in the main hand: taken click_doll2.2; not taken click_doll.7
+ *   loop#1  hot spots 0..9: early exit click_doll_empty.3; exit at the bound click_doll_empty.28
+ *   if#8    inside the hot spot && mask && slot used: taken click_doll_empty.3; outside click_doll_empty.24, click_doll_empty.28; mask click_doll_empty.20; empty slot click_doll_empty.0
+ *   if#9    slot == -1: taken click_doll_empty.0; not taken click_doll.0
+ *   if#10   slot item a spell item: taken click_doll.* (+mutation); not taken click_doll.0
+ *   if#11   a hand slot: off hand click_doll.18; main hand click_doll2.3 (holding a container); not taken click_doll.0
+ *   if#12   off hand holding a container: taken click_doll.* (+mutation); main hand container click_doll2.3; not taken click_doll.7
+ *   if#13   off hand and held a container: taken click_doll.19; not taken click_doll.18
+ *   if#14   glove slot: taken click_doll2.4 (dex gloves taken off: dex=3); not taken click_doll.0
+ *   mutate-branches: 38 of 38 killed (CONFIG=reference)
+ *   cases added: click_doll2.0 .. click_doll2.4 (4.S2)
+ */
+/* branch-review: party_swap_members CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
+ *   loop#1  while buttons held: exit swap_members.0 (the script: 0, 1, 0)
+ *   loop#2  while no button: exit swap_members.0
+ *   if#1    other == member: taken swap_members.0; not taken swap_members.1
+ *   loop#3  open container bytes 0..3: exit at the bound swap_members.1.open
+ *   loop#4  missiles: exit at the bound swap_members.1 (5 missiles)
+ *   if#2    missile owner == member: taken swap_members.1; not taken swap_members.1 (owners 0, 1, 2, 3, 0 for 0 <-> 2)
+ *   if#3    else missile owner == other: taken swap_members.1; not taken swap_members.1
+ *   loop#5  floor items: exit at the bound swap_members.1 (5 floor items)
+ *   if#4    floor item owner == member: taken swap_members.1; not taken swap_members.1 (owners 1, 2, 3, 0, 1)
+ *   if#5    else floor item owner == other: taken swap_members.1; not taken swap_members.1
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ *   cases added: swap_members.N.open (4.S2)
+ */
 /* covers: member_scribe_scroll inventory_swap_hand_slot inventory_toggle_sheet inventory_click_container inventory_click_pack_grid inventory_click_doll party_swap_members inventory_show_effects inventory_show_load inventory_show_ailments inventory_panel_click debug_pick_item inventory_loop */
 extern int member_scribe_scroll(int, int), inventory_click_container(int, int, int, int), inventory_click_pack_grid(int, int, int, int), inventory_click_doll(int, int, int, int);
 extern void inventory_swap_hand_slot(int, int, int), inventory_toggle_sheet(int, int), party_swap_members(int), inventory_show_effects(int), inventory_show_load(int),
@@ -170,7 +269,8 @@ int main(void)
             { 0, 5, -1, 1 }, { 0, -1, 7, 1 }, { 0, 5, 7, 1 }, { 3, 5, 7, 0 }, { 11, 20, -1, 1 }, { 12, -1, 33, 1 }, { 14, 40, 41, 1 }, { 15, 0x67, -1, 1 }, { 14, -1, 0x67, 1 },
             { 15, 5, 0x67, 1 }, { 2, 0x7e, 9, 1 }, { 2, 0x86, 9, 1 }, { 2, 0x87, 9, 1 }, { 2, 0xa6, 170, 1 }, { 2, 0xa6, 5, 1 }, { 2, 0xa6, -1, 1 }, { 4, 0x35, 0x61, 1 }, { 4, 0x35, 0x64, 1 },
             { 4, 0x35, 0x60, 1 }, { 5, 14, 15, 1 }, { 5, 14, 15, 0 }, { 5, 27, 8, 1 }, { 12, 0x48, 9, 1 }, { 12, 9, 0x48, 1 }, { 13, 0x48, -1, 1 }, { 12, -1, 0x48, 1 }, { 6, 1, 14, 1 },
-            { 7, 1, 27, 1 }, { 8, 40, 53, 1 }, { 20, 3, 4, 1 } };
+            { 7, 1, 27, 1 }, { 8, 40, 53, 1 }, { 20, 3, 4, 1 },
+            { 3, 0xb0, 7, 1 }, { 3, 0xd0, 7, 1 } };   /* (4.S2) a mage scroll and an item above them out of the slot: the cursor's scroll test */
         for (i = 0; i < (int)(sizeof C / sizeof C[0]); i++) {
             int s = C[i][0], it = C[i][1], h = C[i][2], mode = C[i][3];
             make_party(7 + i % 4); reset(); m = 2; g_panel_y = 160; fk_caster[1][m] = 1 + (i & 1); g_party[m].level[1] = 5;
@@ -182,6 +282,7 @@ int main(void)
             ex_all(); logreset(); fk_maxlines = i < 4 ? 40 : 0;
             t_line("swap_hand_slot.%d slot %d item %d hand %d mode %d", i, s, it, h, mode); RUN("inventory_swap_hand_slot", inventory_swap_hand_slot(m, s, mode));
             t_line("  slot=%d ident=%d", g_party[m].inv[s], g_party[m].identified); member_state(m); calls();
+            t_line("swap_hand_slot.%d.event=%d", i, g_pending_story_event);       /* the mage-scroll test of the cursor refresh */
         }
     }
 
@@ -266,6 +367,7 @@ int main(void)
                    (*(unsigned short *)(g_missiles + 20) >> 11) & 7, (*(unsigned short *)(g_missiles + 42) >> 11) & 7, (*(unsigned short *)(g_missiles + 64) >> 11) & 7, (*(unsigned short *)(g_missiles + 86) >> 11) & 7,
                    (*(unsigned short *)(g_missiles + 108) >> 11) & 7, (*(unsigned short *)(g_floor_items + 20) >> 11) & 7, (*(unsigned short *)(g_floor_items + 42) >> 11) & 7,
                    (*(unsigned short *)(g_floor_items + 64) >> 11) & 7, (*(unsigned short *)(g_floor_items + 86) >> 11) & 7, (*(unsigned short *)(g_floor_items + 108) >> 11) & 7); calls();
+            { char ob[80]; int q2; char *op = ob; for (q2 = 0; q2 < 16; q2++) op += sprintf(op, "%02x", (unsigned char)g_open_container[q2]); t_line("swap_members.%d.open=%s", i, ob); }
         }
     }
 
@@ -318,6 +420,55 @@ int main(void)
         ex_all(); EX(&g_desc_msg_until, 4); logreset(); fk_maxlines = i == 0 ? 100 : 40; srand(4);
         t_line("inventory_loop.%d held %d ticks %d dispatches %d", i, g_held_item, fk_ticks, dispatch_n); RUN("inventory_loop", inventory_loop());
         t_line("  ui=%d msg=%d until=%u dispatches=%d keys=%d", g_ui_screen, g_desc_msg_active, g_desc_msg_until, fk_ndispatch, fk_ikey); calls();
+    }
+
+    /* ================= cases added by lane 4.S2 (only lines added before here) ================= */
+    {
+        static unsigned char itsave[(1 + NTABLE) * ITSZ];
+        /* inventory_click_container in containers of kind 0 and 1: item weights 0 except where a case sets one, one slot used */
+        for (k = 0; k <= 1; k++) {
+            int t = firstkind(k), u = firstkind(k == 0 ? 2 : 0);
+            for (i = 0; i < 11; i++) {
+                static const int HELD[11] = { -1, 3, 2, 14, 14, 3, -1, -1, 60, 3, 14 }, OLD[11] = { 60, -1, -1, -1, -1, -1, 14, 0xb0, 60, -1, -1 };
+                int h = HELD[i], old = OLD[i], q;
+                make_party(150 + k); reset(); m = 1; g_panel_y = 80; memcpy(itsave, itemtab_area, sizeof itsave);
+                for (q = -1; q < NTABLE; q++) itemtab[q * ITSZ + 0x30] = 0;
+                if (i == 0) itemtab[-ITSZ + 0x35] = 2;                                          /* item -1 (an empty hand) two-handed */
+                if (i == 3 || i == 4 || i == 10) itemtab[14 * ITSZ + 0x35] &= 0xfc;              /* one-handed */
+                if (i == 9) itemtab[3 * ITSZ + 0x30] = 100;                                     /* a heavy item */
+                if (i == 10) { itemtab[14 * ITSZ + 0x31] = (unsigned char)u; itemtab[50 * ITSZ + 0x30] = 100;      /* a container with heavy contents */
+                               for (q = 0; q < g_container_types[u].capacity; q++) g_container_types[u].slots[q] = (short)(q == 0 ? 50 : -1); }
+                if (i == 3) itemtab[14 * ITSZ + 0x31] = (unsigned char)t;                        /* a container of the same kind */
+                if (i == 4) itemtab[14 * ITSZ + 0x31] = (unsigned char)u;                        /* a container of another kind */
+                if (i == 5) itemtab[3 * ITSZ + 0x31] = (unsigned char)t;                         /* not a container, sub byte = the type */
+                if (i == 6) { itemtab[14 * ITSZ + 0x31] = (unsigned char)u; itemtab[14 * ITSZ + 0x30] = 100; itemtab[50 * ITSZ + 0x30] = 100;
+                              for (q = 0; q < g_container_types[u].capacity; q++) g_container_types[u].slots[q] = (short)(q == 0 ? 50 : -1); }
+                g_open_container[m * 4] = 1; g_open_container[m * 4 + 1] = (signed char)t; g_open_container[m * 4 + 2] = 3; g_open_container[m * 4 + 3] = 20;
+                { short *sl = g_container_types[t].slots; for (q = 0; q < g_container_types[t].capacity; q++) sl[q] = (short)(q == 0 ? old : -1); }
+                hold(h, 1);
+                ex_all(); logreset(); fk_maxlines = 0;
+                RUN("inventory_click_container", r = inventory_click_container(m, 0xdb + 3, g_container_types[t].slot_y0 + 2, 1));
+                t_line("click_container2.%d.%d kind %d type %d held %d old %d -> ret=%d slot0=%d hand=%d event=%d", k, i, k, t, h, old, r, g_container_types[t].slots[0], g_cursor.held_item, g_pending_story_event); calls();
+                memcpy(itemtab_area, itsave, sizeof itsave);
+            }
+        }
+        /* inventory_click_doll: armour for a mage with a second class, thief armour for a thief, a key to the main hand, the main hand
+           holding a container, the dexterity gloves taken off */
+        for (i = 0; i < 5; i++) {
+            int h = i == 0 ? 4 : i == 1 ? 0x10 : i == 2 ? 6 : i == 3 ? 0 : -1, x = 0x90, y = i == 0 || i == 1 ? 0x35 : 0x10, mask = 1;
+            make_party(160); reset(); m = 3; g_panel_y = 240; g_doll_hotspots = g_doll_hotspots_medium; memcpy(itsave, itemtab_area, sizeof itsave);
+            for (k = 12; k < 21; k++) g_party[m].inv[k] = (short)(60 + k);
+            if (i == 0) { P8(m, 0x15, CLASS_MAGE); P8(m, 0x16, CLASS_FIGHTER); }
+            if (i == 1) { fk_has_class[m][CLASS_THIEF] = 1; itemtab[0x10 * ITSZ + 0x2f] = 4; }
+            if (i == 2) itemtab[6 * ITSZ + 0x2f] = 0;
+            if (i == 3) { g_party[m].inv[14] = 14; itemtab[14 * ITSZ + 0x31] = (unsigned char)firstkind(2); for (k = -1; k < NTABLE; k++) itemtab[k * ITSZ + 0x30] = 0; }
+            if (i == 4) { int *hp = (int *)g_doll_hotspots + 4 * 6; g_party[m].inv[20] = 0x53; x = (hp[2] + hp[4]) / 2; y = (hp[3] + hp[5]) / 2; mask = hp[1]; }
+            hold(h, 0);
+            ex_all(); logreset(); fk_maxlines = 0;
+            RUN("inventory_click_doll", r = inventory_click_doll(m, x, y, mask));
+            t_line("click_doll2.%d held %d at %d,%d -> ret=%d inv12..20 crc=%08lx hand=%d dex=%d open=%d", i, h, x, y, r, t_crc(0, &g_party[m].inv[12], 18), g_held_item, g_party[m].ability[ABIL_DEX][AB_CUR], g_open_container[m * 4]); calls();
+            memcpy(itemtab_area, itsave, sizeof itsave);
+        }
     }
     t_check("writes outside the declared sets", bad, 0);
     return t_done();
