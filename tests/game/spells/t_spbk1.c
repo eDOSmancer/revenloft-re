@@ -18,6 +18,65 @@
 #include "records.h"
 #include "codes.h"
 #include "t.h"
+/* branch-review: spellbook_draw_list CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (drawlist.v0..v2.ch0/ch1: three
+ *           parties x both kinds; drawlist.text.*: the same calls with the labels and the colour map logged)
+ *   loop#1  k < 256 (identity map): exit at the bound drawlist.text.v0.ch0 (map-at-colour); no early exit
+ *   loop#2  k < 5 (buttons): exit at the bound drawlist.v0.ch0; no early exit
+ *   if#1    k == 4 || spell_caster_slot(kind, k) >= 0: k == 4 drawlist.v0.ch0 (Done); caster drawlist.v0.ch0 (member 0
+ *           cleric); neither drawlist.v0.ch0 (member 1, a mage, for the priest list)
+ *   if#2    k == 4: taken drawlist.text.v0.ch0 (the Done label); not taken drawlist.text.v0.ch0 (member names)
+ *   loop#3  level < 6: exit at the bound drawlist.v0.ch0; no early exit
+ *   loop#4  spell < spells of [kind][level]: exit at the bound drawlist.v0.ch0 (priest counts), drawlist.v0.ch1 (kind 1:
+ *           the mage counts behind the priest ones); no early exit (the continue only skips)
+ *   if#3    memorised == SPELL_NOT_KNOWN: taken drawlist.v0.ch0 (0xf cells, one in seven); not taken drawlist.v0.ch0
+ *   loop#5  k < 256 (identity map again, before the 19 remap entries): exit at the bound drawlist.v0.ch0 (map crc at
+ *           gfx_remap_sprite in the log), drawlist.text.v0.ch0 (map-after); no early exit
+ *   mutate-branches: 8 of 9 killed (CONFIG=reference); survivors: +0x30d jl (loop#5 cut to its first pass: equivalent -
+ *           loop#1 left the map the identity except entries 0 and 0x1b, the pass k = 0 restores entry 0 and the remap
+ *           writes 0x1b = 0xf1 again; nothing between the loops writes the map)
+ *   cases added: drawlist.text.* (4.S4)
+ */
+/* branch-review: spellbook_leave_palette CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (leave: two maps and palettes)
+ *   loop#1  k < 256 (identity before the remap): exit at the bound leave (map crc at gfx_remap_sprite); no early exit
+ *   loop#2  k < 256 (identity after): exit at the bound leave (map crc); no early exit
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: spellbook_adjust_count CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (adjust.ch0 / adjust.ch1: clicks
+ *           at 9 x 10 offsets, two column shifts, over the six lists, both kinds; the calls-crc / sk-crc / rows summary)
+ *   loop#1  level < 6: exit at the bound adjust.ch0 (clicks outside every list); early exit (return) adjust.ch0 (drawn)
+ *   if#1    click_x <= x + 0x2d || click_x >= x + 0xa5: left adjust.ch0 (dx 0x2d), right adjust.ch0 (dx 0xa5); inside
+ *           adjust.ch0 (dx 0x2e .. 0xa4)
+ *   if#2    y + 2 <= click_y <= y + 9 (minus): taken adjust.ch0 (dy 2, 9); not taken adjust.ch0 (dy 0, 1, 10)
+ *   if#3    y + 0xd <= click_y <= y + 0x15 (plus): taken adjust.ch0 (dy 13, 21); not taken adjust.ch0 (dy 12, 22)
+ *   if#4    delta == 0: taken adjust.ch0 (dy 10, 12, 40); not taken adjust.ch0
+ *   if#5    the column's id == -1: taken adjust.ch0 (columns past the known spells); not taken adjust.ch0
+ *   loop#2  column < spells of [kind][level]: exit at the bound adjust.ch0, adjust.ch1 (mage counts); no early exit
+ *   if#6    id != -1: taken adjust.ch0; not taken adjust.ch0
+ *   if#7    used + delta > level_points: taken adjust.ch0 (points 1..4 used up); not taken adjust.ch0
+ *   if#8    delta == -1 && cnt == 0: both adjust.ch0 (minus on a zero count); minus on a count adjust.ch0, plus adjust.ch0
+ *   if#9    level < 3: taken adjust.ch0 (left half of the picture); not taken adjust.ch0 (lev3 lines: right half)
+ *   mutate-branches: 15 of 15 killed (CONFIG=reference)
+ */
+/* branch-review: spellbook_menu CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (menu.v0..v4: scripted mouse)
+ *   loop#1  k < 6 (allocations): exit at the bound menu.v0; no early exit
+ *   loop#2  for (;;): exit by break menu.v0 (Done when the script is used up), menu.v1 (a caster); no bound
+ *   if#1    !mouse_poll_buttons(): taken menu.v0 (idle entries); not taken menu.v0 (presses)
+ *   if#2    g_mouse_col == 0x13f || g_mouse == 0x18f: column menu.v3 (0x13f), row menu.v0 (0x18f); neither menu.v0 (0, 0)
+ *   if#3    g_mouse < 0xf: taken menu.v1 (row 5); not taken menu.v0 (row 100: a click in the list)
+ *   if#4    button_row >= 0 && button_row < 0x30 && clicked != selected: all menu.v0 (button 2); row < 0 menu.v4 (column 2);
+ *           row >= 0x30 menu.v1 (5 + 0x42 + 0x30); clicked == selected menu.v1 (button 0)
+ *   if#5    clicked == 4: taken menu.v0 (returned 4); not taken menu.v0 (button 2)
+ *   if#6    spell_caster_slot(kind, clicked) >= 0: taken menu.v1 (member 3, returned 3); not taken menu.v0 (member 2, a
+ *           paladin below level 9)
+ *   loop#3  while (mouse_poll_buttons()): exit menu.v0 (release); repeat menu.v2 (pressed twice at the end of the script)
+ *   loop#4  k < 6 (frees): exit at the bound menu.v0; no early exit
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   cases added: menu.v4 (4.S4)
+ */
 /* covers: spellbook_leave_palette spellbook_palette_peek spellbook_palette_dim spellbook_draw_list spellbook_adjust_count spellbook_menu spellbook_screen_priest spellbook_screen_mage */
 extern struct party_member g_party[4];
 extern void spellbook_leave_palette(void), spellbook_palette_peek(int a, int b), spellbook_palette_dim(int f), spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk, unsigned char *mx, int nm),
@@ -33,6 +92,7 @@ extern int (*fk_fn_res_string_get)(int, int, int, int, int, int), (*fk_fn_str_in
            (*fk_fn_mem_free)(int, int, int, int, int, int), (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_gfx_remap_sprite)(int, int, int, int, int, int),
            (*fk_fn_party_wears_ring)(int, int, int, int, int, int), (*fk_fn_res_get)(int, int, int, int, int, int);
 extern void fk_L(const char *fmt, ...);
+extern int (*fk_fn_text_draw_centred)(int, int, int, int, int, int), (*fk_fn_text_set_colour)(int, int, int, int, int, int);
 
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static unsigned long snap(const t_span *ex, int n)
@@ -47,6 +107,13 @@ static int h_free(int p, int b, int c, int d, int e, int f) { fk_L("[blk %d]", (
 static int h_remap(int a, int map, int sh, int d, int e, int f) { fk_L("[map crc %08lx]", t_crc(0, (void *)map, 256)); return 0; }
 static int h_ring(int k, int item, int c, int d, int e, int f) { return k == 1; }
 static int h_res(int a, int b, int c, int d, int e, int f) { return a * 16 + b; }
+
+/* the strings of text_draw_centred and the colour map at text_set_colour (cases drawlist.text.*) */
+static unsigned long txcrc, mapcrc; static char txbuf[160];
+static int h_centred(int a, int b, int c, int str, int e, int f)
+{ if (strlen(txbuf) < 140) sprintf(txbuf + strlen(txbuf), "%.8s|", (char *)str); txcrc = t_crc(txcrc, (char *)str, 8); return 0; }
+static int h_colour(int map, int b, int c, int d, int e, int f)
+{ if ((unsigned char *)map == g_ui_colour_map) mapcrc = t_crc(mapcrc, g_ui_colour_map, 256); return 0; }
 
 typedef struct { int r, col, row; } ms_t;
 static ms_t script[64]; static int nscript, pos, exh;
@@ -85,6 +152,7 @@ static void party(int variant)
     g_party[1].ability[ABIL_INT][1] = 17; g_party[0].ability[ABIL_WIS][1] = 16; g_party[3].ability[ABIL_WIS][1] = 12;
 }
 
+static int page_v3;
 int main(void)
 {
     int bad = 0, i, k, v, lev, x, y, ch; unsigned long before, after, crc; t_span ex[10]; static struct spell_cell sk[80]; static unsigned char mx[8]; char s[120];
@@ -125,6 +193,20 @@ int main(void)
             sprintf(s, "drawlist.v%d.ch%d", v, ch); rep(s); t_line("  rows crc=%08lx page=%d slot=%d,%d", rowscrc(), g_draw_page, g_spell_slots[0], g_spell_slots[1]);
         }
     }
+    /* the same calls with the button labels and the colour map logged (4.S4: the map at text_set_colour, the map left behind,
+       the Done label against the member names) */
+    for (v = 0; v < 3; v++) {
+        party(v); t_seed(v + 5); for (i = 0; i < 80; i++) { sk[i].memorised = (unsigned char)(t_rand_n(7) == 0 ? 0xf : t_rand_n(4)); sk[i].left = 0; } for (i = 0; i < 8; i++) mx[i] = (unsigned char)t_rand_n(5);
+        for (ch = 0; ch < 2; ch++) {
+            for (i = 0; i < 6; i++) memset(pool[i], 0x55, 32);
+            ms_reset(); for (i = 0; i < 6; i++) g_spellbook_rows[i] = (struct LSP *)pool[i]; g_draw_page = v & 1; g_held_item = (short)v;
+            for (i = 0; i < 256; i++) g_ui_colour_map[i] = (unsigned char)(i * 5 + 3);
+            fk_reset(); txcrc = mapcrc = 0; txbuf[0] = 0; fk_fn_text_draw_centred = h_centred; fk_fn_text_set_colour = h_colour;
+            spellbook_draw_list(ch, v + ch, 4 + 8 * v, 20 + v, sk, mx, 0x42 + 0x50 * ch);
+            fk_fn_text_draw_centred = 0; fk_fn_text_set_colour = 0;
+            t_line("drawlist.text.v%d.ch%d labels=%s text-crc=%08lx map-at-colour=%08lx map-after=%08lx", v, ch, txbuf, txcrc, mapcrc, t_crc(0, g_ui_colour_map, 256));
+        }
+    }
     /* ---- spellbook_adjust_count: the cell grid of every level */
     for (ch = 0; ch < 2; ch++) {
         static const int dx[] = { 0x2d, 0x2e, 0x30, 0x3a, 0x3b, 0x47, 0x80, 0xa4, 0xa5 }, dy[] = { 0, 1, 2, 9, 10, 12, 13, 21, 22, 40 }; unsigned long cl = 0, cs = 0; int nl = 0, shown = 0;
@@ -141,16 +223,19 @@ int main(void)
         t_line("adjust.ch%d calls-crc=%08lx drawn=%d sk-crc=%08lx rows=%08lx", ch, cl, nl, cs, rowscrc());
     }
     /* ---- spellbook_menu: scripted mouse */
-    for (v = 0; v < 4; v++) {
+    for (v = 0; v < 5; v++) {
+        if (v == 4) page_v3 = g_draw_page;                                   /* menu.v4 leaves the page as v3 did for the screens below */
         party(0); t_seed(v); for (i = 0; i < 80; i++) { sk[i].memorised = (unsigned char)t_rand_n(3); sk[i].left = 0; } for (i = 0; i < 8; i++) mx[i] = 3;
         ms_reset(); g_spellbook_palette_bright = (unsigned char)(v & 1); g_draw_page = 0;
         if (v == 0) { ms(0, 0, 0); ms(0, 0x18f, 20); ms(0, 5, 0x13f); ms(1, 100, g_spellbook_list_pos[0].y + 5); ms(0, 0, 0); ms(1, 5, 5 + 0x42 * 2 + 3); }    /* idle, peek edges, a click in the list, a caster */
         if (v == 1) { ms(1, 5, 5 + 3); ms(0, 0, 0); ms(1, 5, 5 + 0x42 * 1 + 0x30); ms(0, 0, 0); ms(1, 5, 5 + 0x42 * 3 + 4); ms(1, 5, 5 + 0x42 * 4); }  /* current entry, past the button, a non-caster (Done not used) */
         if (v == 2) { ms(1, 20, 20); ms(0, 0, 0); ms(1, 9999, 9999); }
         if (v == 3) { ms(0, 5, 0x13f); ms(0, 0, 0); ms(0, 0x18f, 0); }
+        if (v == 4) { ms(1, 5, 2); ms(0, 0, 0); }                                    /* a press above the first button (4.S4) */
         fk_reset(); before = snap(ex, 10); i = spellbook_menu(0, 0, 4, 20, (int)sk, (int)mx, 0x42); after = snap(ex, 10); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
         sprintf(s, "menu.v%d", v); rep(s); t_line("  returned %d script used %d of %d sk-crc=%08lx", i, pos, nscript, t_crc(0, sk, 80));
     }
+    g_draw_page = page_v3;
     /* ---- the two screens */
     for (v = 0; v < 3; v++) for (k = 0; k < 2; k++) {
         party(v); t_seed(v * 2 + k); ms_reset(); g_spellbook_palette_bright = 0;

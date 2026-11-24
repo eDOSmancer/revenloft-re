@@ -5,6 +5,26 @@
    own ("ui..."); the rule part's callees (quest flags, cell object lookup, door toggle, NPC lookup) are the fakes of the
    case generator trigcase.c and log into the result lines, with the CRC of the changed state.  The result lines are
    those trig2 prints for the rule alone. */
+/* branch-review: script_run_trigger CODE2 (4.S6)
+ *   source: src/game/script/trigger.c at phase3; case ids of tests/expected/code2/trig1.txt (3000 seeded scripts: the
+ *   first 40 as trig.N / ui.trig.N, all in trig.crc / ui.trig.crc).  The hand-made cases of t_script.c (script, named in
+ *   parentheses) take each branch on purpose; trig1 kills all mutants (script: 19 of 21, see below).
+ *   if#1    script_id == -1: taken trig.0 (id=-1; script: trig.minus1); not taken trig.1
+ *   loop#1  op_index < script[0]: exit at the bound trig.1 (script: trig.chain.count1 .. count5); early exit by the cinematic trig.crc (script: trig.t11.o3)
+ *   case#1  TRIG_LAUNCH_MISSILE: trig.crc (script: trig.missile0 .. trig.missile8, every direction byte)
+ *   case#2  TRIG_STORY: trig.crc (script: trig.sub11.c0 .. trig.sub14.c3)
+ *   if#2    op[4] == STRAHD_RETURNS: taken trig.crc (script: trig.sub11.c0); not taken trig.crc (script: trig.sub12.c0)
+ *   if#3    op[4] == POSSESS_MEMBER: taken trig.crc (script: trig.sub12.c0); not taken: the cinematic trig.crc (script: trig.sub14.c0, cine14)
+ *   case#3  TRIG_SOUND_EFFECT (B180: the int at op + 4): trig.crc (script: trig.chain5, trig.t5.o0)
+ *   case#4  TRIG_MUSIC: trig.crc (script: trig.chain5, trig.t6.o0)
+ *   case#5  TRIG_SHOW_TEXT: trig.1 ui.trig.1 (page flip, text, the mouse wait; script: trig.picture.page0>1 trig.picture.page1>0)
+ *   loop#2  while (mouse_poll_buttons()) (held): repeats ui.trig.1 (m1 m1); ends ui.trig.1
+ *   loop#3  while (!mouse_poll_buttons()): repeats ui.trig.1 (m0 m0 m0); ends ui.trig.1
+ *   loop#4  while (mouse_poll_buttons()) (released): repeats ui.trig.1 (m1 m1); ends ui.trig.1 (m0)
+ *   no label (TRIG_DONE, undefined opcodes): trig.crc (script: trig.t0.o1 .. the rule cases, trig.random.s0)
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference); script alone: 19 of 21 (+0x3ac jne, +0x3b5 je - the mouse waits
+ *           of the text page: its fixed button script ends each loop at the same poll under the mutant; trig1's sequence kills both)
+ */
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>

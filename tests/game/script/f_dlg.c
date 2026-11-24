@@ -103,7 +103,8 @@ int party_status_icon(int i) { return fk_icon[i & 3]; }
 void gfx_draw_res_remap(int pg, int x, int y, int id, int sub, int c) { L("gfx_draw_res_remap(%d,%d,%d,%d,%d,tint row %d)", pg, x, y, id, sub, (c - (int)fk_tint) / 256); }
 int party_effective_hp(int i) { return fk_ahp[i & 3]; }
 int snd_music_get_group(void) { return 11; }
-int snd_music_get_song(void) { return 12; }
+int fk_song = 12;   /* the song snd_music_get_song reports (4.S6: -1, no song) */
+int snd_music_get_song(void) { return fk_song; }
 int snd_music_get_volume(void) { return 13; }
 int snd_music_get_tempo(void) { return 14; }
 void snd_music_fade_out(int a) { L("snd_music_fade_out(%d)", a); }

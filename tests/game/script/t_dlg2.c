@@ -9,6 +9,124 @@
    Notes (not asserted):
    - dialogue_answer_menu tests the pointer row with `y < 0x17 && y > 0x129`, which can never be true: the row is never checked;
    - script_step opcode 2 (say line) and the others index the script from 1: a script word S[pc - 1] holds the voice index. */
+/* branch-review: script_step CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt (every script_step case is a
+ *   `step <label>: <words>` line; the label in parentheses)
+ *   if#1    g_dialogue_abort: taken step (abort flag); not taken step (op27)
+ *   case#1  OP_END (27): step (op27)
+ *   case#2  OP_SET_TEXT_BASE (25): step (op25 text base)
+ *   case#3  OP_SET_PICTURE_BASE (23): step (op23 picture base)
+ *   case#4  OP_SET_VOICE_BASE (39): step (op39 voice base)
+ *   case#5  OP_SET_ANSWER_TEXTS (0): step (op0 answers x, op0 none, op0 four)
+ *   loop#1  k < g_dialogue_answer_count: exit at the bound step (op0 answers x: 3; op0 four: 4); not entered step (op0 none)
+ *   case#6  OP_SET_ANSWER_TARGETS (1): step (op1 answers y, op1 none)
+ *   loop#2  k < count: exit at the bound step (op1 answers y: 2); not entered step (op1 none)
+ *   case#7  OP_RETURN (7): step (op7)
+ *   case#8  OP_SAY_LINE (2): step (op2 no voice, op2 voice 3, ...)
+ *   case#9  OP_SET_ANSWER_TARGET (3): step (op3 answer y, op3 answer 0)
+ *   case#10 OP_NPC_JOIN (5): step (op5 join, slot 1 free)
+ *   case#11 OP_GIVE_ITEM (6): step (op6 give item)
+ *   case#12 OP_DROP_ITEM (41): step (op41 drop item)
+ *   case#13 OP_REMOVE_ITEM (40): step (op40 remove item)
+ *   case#14 OP_SET_ANSWER_TEXT (4): step (op4 answer x and reload)
+ *   case#15 OP_ADD_ANSWER (19): step (op19 add answer)
+ *   case#16 OP_ADD_ANSWER_FIRST (26): step (op26 insert answer)
+ *   case#17 OP_REMOVE_ANSWER (20): step (op20 remove answer)
+ *   case#18 OP_HIDE_MONSTERS (22): step (op22 hide monsters)
+ *   case#19 OP_MENU (14): step (op14)
+ *   case#20 OP_IF_HAS_ITEM (8): step (op8 has item, op8 no item, op8 pieces)
+ *   if#2    S[pc] == 0xffff: taken step (op8 pieces: none / all fifteen); not taken step (op8 has item -> jump)
+ *   if#3    party_has_all_item_pieces(): taken step (op8 pieces: all fifteen, pc=10); not taken step (op8 pieces: none, pc=3)
+ *   if#4    party_has_item(...): taken step (op8 has item -> jump); not taken step (op8 no item)
+ *   case#21 OP_JUMP (24): step (op24 jump)
+ *   case#22 OP_IF_FLAG (9): step (op9 flag set / clear)
+ *   if#5    quest_flag_test: taken step (op9 flag set); not taken step (op9 flag clear)
+ *   case#23 OP_IF_NOT_FLAG (13): step (op13 flag set / clear)
+ *   if#6    !quest_flag_test: taken step (op13 flag clear); not taken step (op13 flag set)
+ *   case#24 OP_IF_LOCAL (33): step (op33 local bit 0 / 1 / 7)
+ *   if#7    local & mask: taken step (op33 local bit 0 set); not taken step (op33 local bit 1 clear)
+ *   case#25 OP_IF_NOT_LOCAL (34): step (op34 ...)
+ *   if#8    !(local & mask): taken step (op34 local bit 1 clear); not taken step (op34 local bit 0 set)
+ *   case#26 OP_SET_FLAG (10): step (op10 flag set)
+ *   case#27 OP_CLEAR_FLAG (11): step (op11 flag clear)
+ *   case#28 OP_TOGGLE_FLAG (12): step (op12 flag toggle)
+ *   case#29 OP_SET_LOCAL (30): step (op30 local set)
+ *   case#30 OP_CLEAR_LOCAL (31): step (op31 local clear)
+ *   case#31 OP_TOGGLE_LOCAL (32): step (op32 local toggle)
+ *   case#32 OP_START_TIMER (15): step (op15 timer 2, timer 4)
+ *   if#9    script == 0xffff: taken step (op15 timer 0 never-run: -1); not taken step (op15 timer 2)
+ *   case#33 OP_DRAW_PICTURE (16): step (op16 picture)
+ *   case#34 OP_DRAW_PICTURE_STRIPS (38): step (op38 strips)
+ *   case#35 OP_DRAW_PICTURE_MIRROR (37): step (op37 mirrored)
+ *   case#36 OP_DRAW_PICTURE_RANDOM (35): step (op35 random picture, range 1, range 100)
+ *   case#37 OP_SHOW_FRAME (17): step (op17 frame menu=0..1 call=0..1)
+ *   if#10   !g_dialogue_menu_active: taken step (op17 frame menu=0 call=0); not taken step (op17 frame menu=1 call=0)
+ *   if#11   g_dialogue_in_call: taken step (op17 frame menu=0 call=1); not taken step (op17 frame menu=0 call=0)
+ *   case#38 OP_CALL (18): step (op18 call script, op18 nested call, op18 call script, two operations)
+ *   loop#3  while (!script_step()): repeats step (op18 call script, two operations: two flag operations, then the return); ends at the return step (op18 call script)
+ *   case#39 OP_FINISH (21): step (op21 done)
+ *   case#40 OP_PLAY_SOUND (28): step (op28 sound 5 / 3 / 0x88 / 0)
+ *   if#12   count != 3 && count != 0x88: played step (op28 sound 5, op28 sound 0); 3 step (op28 sound 3 (silent)); 0x88 step (op28 sound 0x88 (silent))
+ *   case#41 OP_PLAY_MUSIC (29): step (op29 music, op29 music, dialogue 0x1a)
+ *   if#13   g_dialogue_id != 0x1a: taken step (op29 music); not taken step (op29 music, dialogue 0x1a)
+ *   case#42 OP_PLAY_CINE (36): step (op36 cinematic)
+ *   no label (falls out with STEP_CONTINUE): step (op99 unknown, op42 unknown)
+ *   mutate-branches: 20 of 20 killed (CONFIG=reference)
+ *   cases added: step (op18 call script, two operations) (4.S6)
+ */
+/* branch-review: dialogue_speak_answer CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
+ *   loop#1  k < roll + 4: exit at the bound speak_answer.0 .. speak_answer.5 (roll 0..5 from the seeded rand)
+ *   if#1    member able to speak: taken speak_answer.0 (members 1..3); not taken speak_answer.0 (member 0 dead) speak_answer.3 (all 0xd040: speaker 0 by default)
+ *   loop#2  k < PARTY_SIZE (greying): exit at the bound speak_answer.0
+ *   if#2    k != speaker: taken speak_answer.0 (greyed in the panel log); not taken speak_answer.0 (the speaker)
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference); four of the nine sites are the tail of dialogue_draw_party_panel
+ *           that the compiler placed in this function's range (+0x156, +0x17d, +0x1b9, +0x1f2; see its block in t_dlg1.c)
+ */
+/* branch-review: party_npc_join CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
+ *   loop#1  off < 4 members: early exit (free slot) npc_join.0; exit at the bound npc_join.1
+ *   if#1    status & GONE: taken npc_join.0 (member 0); not taken npc_join.1 (all present)
+ *   if#2    slot == PARTY_SIZE: taken npc_join.1; not taken npc_join.0
+ *   if#3    g_spellpanel_open[half] && replaced == g_spellpanel_member[half]: left panel, its member npc_join.2 (closed, portraits 0 / 1);
+ *           right panel, its member npc_join.3 (closed, portraits 2 / 3); open on the other member npc_join.4 npc_join.5; closed npc_join.1
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ *   cases added: npc_join.3 npc_join.4 npc_join.5 (4.S6; manifest span= for the panel and portrait objects that lie together)
+ */
+/* branch-review: dialogue_choose_member_to_drop CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
+ *   loop#1  k < PARTY_SIZE (greying): exit at the bound choose_member.0
+ *   if#1    status & (POSSESSED | 0x40): taken choose_member.1 (members 0: 0x40, 1: 0x100); not taken choose_member.0
+ *   if#2    !GUEST && !DEAD: neither choose_member.0 (member 0: greyed); guest choose_member.0 (member 1); dead choose_member.0 (member 2)
+ *   if#3    dialogue 0x1c && k == IRMGARDE: taken choose_member.3 (member 0 greyed); id 0x1c, other member choose_member.3; other id choose_member.0
+ *   loop#2  while (!picked): repeats choose_member.1 (three clicks); ends choose_member.0 (second click)
+ *   loop#3  while (mouse_poll_buttons()): repeats choose_member.4 (button still held at the first poll); ends choose_member.0
+ *   loop#4  while (!mouse_poll_buttons()): repeats choose_member.4; ends choose_member.0
+ *   if#4    buttons & 2 (right button: ignored): taken choose_member.1 (first click); not taken choose_member.0
+ *   loop#5  k < PARTY_SIZE (hit test): early exit choose_member.0 (member 1); exit at the bound choose_member.3 (click at 0x14, 0x14)
+ *   if#5    x >= 0x136 && x < 0x166 && y >= top && y < top + 0x20 && !greyed: x too small choose_member.2 (0x135) choose_member.1 (0x100);
+ *           x too large choose_member.2 (0x166); y above choose_member.0 (0x10 for member 1); y below choose_member.3 (0xa0 for member 1);
+ *           greyed choose_member.0 (member 0) choose_member.2; all hold choose_member.2 (0x165, 0xcc: member 2)
+ *   if#6    chosen is a GUEST: taken choose_member.0 (farewell, template stored); not taken choose_member.4 (a dead member)
+ *   mutate-branches: 18 of 18 killed (CONFIG=reference)
+ *   cases added: choose_member.4 (4.S6)
+ */
+/* branch-review: dialogue_start_encounter CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
+ *   if#1    encounter != 0x1c (music saved): taken start_encounter.0; not taken start_encounter.1
+ *   loop#1  timers (k < DIALOGUE_TIMERS): exit at the bound start_encounter.timers (all five reset)
+ *   loop#2  remap table (k < 0x100): exit at the bound start_encounter.0 (remap crc, hi=69)
+ *   loop#3  answers (k < 4): exit at the bound start_encounter.0 (answers=ffff,ffff)
+ *   if#2    0x1f && quest flag 0x3f: both start_encounter.2 (map=ffc0); 0x1f without the flag start_encounter.11 (map=ffff); other id start_encounter.0
+ *   if#3    0x14 && !was_set && flag 0x26 now: moved start_encounter.3 (pos=3c8000,48000, level 6); was set start_encounter.4; other id start_encounter.0
+ *   if#4    0x12 && !flag 0x2f: taken start_encounter.5 (pending=22); flag set start_encounter.6; other id start_encounter.0
+ *   if#5    0x20 && flag 0x4e == 1: taken start_encounter.7 start_encounter.8; other id start_encounter.0
+ *   if#6    flag 0x4f == 1: taken start_encounter.8 (pending=75); not taken start_encounter.7
+ *   if#7    != 0x1c && group != -1 && song != -1 (music restored): restored start_encounter.0; 0x1c start_encounter.1; group -1 start_encounter.3 (level change); song -1 start_encounter.12
+ *   if#8    0x25 && IRMGARDE in the party: taken start_encounter.9 (pending=105); not found start_encounter.10; other id start_encounter.0
+ *   mutate-branches: 19 of 19 killed (CONFIG=reference)
+ *   cases added: start_encounter.timers start_encounter.11 start_encounter.12 (4.S6; f_dlg.c fk_song)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,12 +156,13 @@ extern struct cursor_state g_cursor; extern unsigned char g_dialogue_text_remap_
 extern unsigned char t_stubdata_lo, t_stubdata_hi;
 extern int fk_log, fk_ncalls, fk_has_item, fk_holds_a, fk_slot_ident[4][21], fk_ticks, fk_mouse_seq[48], fk_mouse_n, fk_mouse_i, fk_mouse_calls, fk_mouse_end,
     fk_play_seq[16], fk_play_n, fk_play_i;
-extern unsigned long fk_crc; extern unsigned char fk_flags[256], fk_file[512], *fk_tint, *fk_remap; extern void (*fk_poll_hook)(int);
+extern int fk_song; extern unsigned long fk_crc; extern unsigned char fk_flags[256], fk_file[512], *fk_tint, *fk_remap; extern void (*fk_poll_hook)(int);
 extern unsigned char g_status_tint_0_2[];
 
 struct mouse_state g_mouse;                         /* the real record is 9 bytes: defined here instead of a (2-byte) data stub */
+short g_mouse_buttons;                              /* the record's buttons as the object of their own (B400; 4.S6): set by the hook too */
 static int ms_x[48], ms_y[48];                      /* position the poll with this index reports */
-static void hook(int i) { g_mouse.x = (short)ms_x[i % 48]; g_mouse.y = (short)ms_y[i % 48]; g_mouse.buttons = (short)(i < fk_mouse_n ? fk_mouse_seq[i] : 0); g_mouse_col = g_mouse.y; }
+static void hook(int i) { g_mouse.x = (short)ms_x[i % 48]; g_mouse.y = (short)ms_y[i % 48]; g_mouse.buttons = (short)(i < fk_mouse_n ? fk_mouse_seq[i] : 0); g_mouse_col = g_mouse.y; g_mouse_buttons = g_mouse.buttons; }
 static void mouse(int n, const int *v)   /* n triples: poll value, x, y */
 {
     int i;
@@ -169,6 +288,7 @@ int main(void)
     }
     STEP("op18 call script", "18 4 0 0 10 9 7");
     STEP("op18 nested call", "18 4 0 0 18 8 7 0 10 3 7");
+    STEP("op18 call script, two operations", "18 4 0 0 10 9 10 8 7");   /* the call loop runs every operation up to the return (4.S6) */
     STEP("op21 done", "21");
     STEP("op28 sound 5", "28 5"); STEP("op28 sound 3 (silent)", "28 3"); STEP("op28 sound 0x88 (silent)", "28 0x88"); STEP("op28 sound 0", "28 0");
     STEP("op29 music", "29 6");
@@ -204,7 +324,7 @@ int main(void)
     for (i = 0; i < 6; i++) {
         reset(); for (j = 0; j < 4; j++) { sprintf(g_party[j].name, "PC%d", j); g_party[j].status = (unsigned short)(i == 3 ? 0xd040 : (j == 0 && i != 5) || (j == 2 && i == 4) ? 0x4000 : 0); }
         if (i == 5) g_party[1].status = 0x0100;
-        sprintf((char *)g_dialogue_answer_text + 256 * (i & 3), "reply %d", i); g_res_base_portraits = 1000; g_cursor.held_item = (short)(i - 2); g_cursor.held_identified = (unsigned char)i;
+        sprintf((char *)g_dialogue_answer_text + 256 * (i & 3), "reply %d", i); g_res_base_portraits = 1000; g_cursor.held_item = (short)(i - 2); g_cursor.held_identified = (unsigned char)i; g_held_item = g_cursor.held_item; g_held_item_flag = g_cursor.held_identified;   /* the record's members as their own objects (B400; 4.S6) */
         srand(i * 17 + 1); broad(); logreset(); t_line("speak_answer.%d answer %d", i, i & 3); RUN("dialogue_speak_answer", dialogue_speak_answer(i & 3));
         t_line("  speaker=%d page=%d greyed=%d%d%d%d", g_dialogue_speaker, g_draw_page, g_dialogue_member_greyed[0], g_dialogue_member_greyed[1], g_dialogue_member_greyed[2], g_dialogue_member_greyed[3]);
     }
@@ -224,6 +344,25 @@ int main(void)
         g_dialogue_id = 4; broad(); logreset(); t_line("npc_join.%d", i); RUN("party_npc_join", party_npc_join());
         t_line("  pc=%d names=%s,%s,%s,%s status=%04x %04x panel=%d dirty=%d,%d inv0=%d,%d,%d,%d", g_dialogue_pc, g_party[0].name, g_party[1].name, g_party[2].name, g_party[3].name, g_party[0].status, g_party[1].status,
                g_spellpanel_open[0], g_portrait_dirty[0], g_portrait_dirty_1[0], g_party[0].inv[0], g_party[1].inv[0], g_party[2].inv[0], g_party[3].inv[0]);
+    }
+    /* 4.S6: the right spell panel (members 2 / 3) and a panel open on the other member of its pair.  The two panels' flags and
+       members and the four portrait flags are objects that lie together in the program (manifest span=): written here as
+       elements 1 (and 2, 3) behind the first */
+    for (i = 3; i < 6; i++) {
+        /* i = 3: member 3 replaced, the right panel shows it; 4: member 3 replaced, the right panel shows member 2; 5: member 1 replaced, the left panel shows member 0 */
+        static int m[2 * 3];
+        int who = i == 5 ? 1 : 3;
+        reset(); words("0 0 0 0 0 0 0 0 0 0 0 0 0 0");
+        for (j = 0; j < 4; j++) { sprintf(g_party[j].name, "M%d", j); g_party[j].status = (unsigned short)(j == who ? 0x4080 : 0x0000); g_party[j].inv[0] = (short)(10 + j); }
+        sprintf((char *)g_npc_member_templates + 0x248 * 3, "TPL3"); ((struct party_member *)(g_npc_member_templates + 3 * 0x248))->cls[0] = 3; ((struct party_member *)(g_npc_member_templates + 3 * 0x248))->level[0] = 5;
+        SW(0) = 3; g_dialogue_pc = 0;
+        for (j = 0; j < 22; j++) g_handover_items[j] = -1;
+        g_spellpanel_open[0] = (unsigned char)(i == 5); g_spellpanel_open[1] = (unsigned char)(i != 5); g_spellpanel_member[0] = 0; g_spellpanel_member[1] = i == 3 ? 3 : 2;
+        for (j = 0; j < 4; j++) g_portrait_dirty[j] = 0;
+        m[0] = 0; m[1] = 0; m[2] = 0; m[3] = 1; m[4] = 0x140; m[5] = who == 3 ? 0x104 : 0x60; mouse(2, m);
+        g_dialogue_id = 4; broad(); EX(g_spellpanel_open, 2); EX(g_spellpanel_member, 8); EX(g_portrait_dirty, 4); logreset(); t_line("npc_join.%d", i); RUN("party_npc_join", party_npc_join());
+        t_line("  pc=%d names=%s,%s,%s,%s status=%04x %04x panels=%d,%d members=%d,%d dirty=%d,%d,%d,%d", g_dialogue_pc, g_party[0].name, g_party[1].name, g_party[2].name, g_party[3].name, g_party[1].status, g_party[3].status,
+               g_spellpanel_open[0], g_spellpanel_open[1], g_spellpanel_member[0], g_spellpanel_member[1], g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3]);
     }
 
     /* ================= dialogue_choose_member_to_drop ================= */
@@ -247,6 +386,16 @@ int main(void)
               t_line("  who=%d polls=%d handover=%d,%d ident=%x greyed=%d%d%d%d page=%d tpl crc=%08lx", who, fk_mouse_calls, g_handover_items[1], g_handover_items[0], g_handover_ident_bits,
                      g_dialogue_member_greyed[0], g_dialogue_member_greyed[1], g_dialogue_member_greyed[2], g_dialogue_member_greyed[3], g_draw_page, t_crc(0, g_npc_member_templates, 5840)); }
         }
+    }
+
+    /* a dead member who is no companion is chosen (no farewell, no template), the first poll finds the button still held (4.S6) */
+    {
+        static const int v[] = { 1, 0, 0,  0, 0, 0,  1, 0x140, 0x60 };
+        reset(); for (j = 0; j < 4; j++) { sprintf(g_party[j].name, "N%d", j); g_party[j].status = (unsigned short)(j == 1 ? 0x4000 : 0); g_party[j].inv[1] = (short)(30 + j); g_party[j].identified = 0x55 + j; }
+        mouse(3, v); fk_mouse_end = 0; broad(); logreset(); fk_log = 1;
+        { int who; t_line("choose_member.4"); RUN("dialogue_choose_member_to_drop", who = dialogue_choose_member_to_drop());
+          t_line("  who=%d polls=%d handover=%d,%d ident=%x greyed=%d%d%d%d page=%d tpl crc=%08lx", who, fk_mouse_calls, g_handover_items[1], g_handover_items[0], g_handover_ident_bits,
+                 g_dialogue_member_greyed[0], g_dialogue_member_greyed[1], g_dialogue_member_greyed[2], g_dialogue_member_greyed[3], g_draw_page, t_crc(0, g_npc_member_templates, 5840)); }
     }
 
     /* ================= dialogue_answer_menu ================= */
@@ -288,8 +437,8 @@ int main(void)
 
     /* ================= dialogue_start_encounter ================= */
     {
-        static const int ids[] = { 5, 0x1c, 0x1f, 0x14, 0x14, 0x12, 0x12, 0x20, 0x20, 0x25, 0x25 };
-        for (i = 0; i < 11; i++) {
+        static const int ids[] = { 5, 0x1c, 0x1f, 0x14, 0x14, 0x12, 0x12, 0x20, 0x20, 0x25, 0x25, 0x1f, 5 };   /* 11: 0x1f without flag 0x3f, 12: no song playing (4.S6) */
+        for (i = 0; i < 13; i++) {
             int n = ids[i]; unsigned short *scr;
             reset(); for (j = 0; j < 4; j++) sprintf(g_party[j].name, "P%d", j);
             if (i == 9) strcpy(g_party[2].name, "IRMGARDE");
@@ -299,6 +448,7 @@ int main(void)
             if (i == 3) { scr[0] = 3; scr[1] = 10; scr[2] = 0x26; scr[3] = 27; }              /* this script sets quest flag 0x26: the party is moved */
             if (i == 4) { fk_flags[0x26] = 1; }
             if (i == 2) { fk_flags[0x3f] = 1; }
+            fk_song = i == 12 ? -1 : 12;
             if (i == 5) fk_flags[0x2f] = 0; if (i == 6) fk_flags[0x2f] = 1;
             if (i == 7) fk_flags[0x4e] = 1; if (i == 8) { fk_flags[0x4e] = 1; fk_flags[0x4f] = 1; }
             g_level_header.width = 40; g_level_map[40 * 0x71 + 0x49] = 0xffff; g_party_facing = 7;
@@ -309,6 +459,19 @@ int main(void)
                    g_party_x, g_party_y, g_party_facing, g_level_map[40 * 0x71 + 0x49], g_dialogue_timers[0].a, g_dialogue_answers[0].id, g_dialogue_answers[3].id, t_crc(0, g_dialogue_text_remap, 256),
                    g_dialogue_text_remap[27], g_dialogue_text_remap_hi, g_dialogue_id, g_dialogue_pc, fk_flags[0x26], fk_flags[0x4e], g_dialogue_done, g_dialogue_menu_active, g_dialogue_picture_base);
         }
+    }
+    /* dialogue_start_encounter resets all five timers (4.S6: the timers in use before the dialogue) */
+    {
+        unsigned short *scr;
+        reset(); for (j = 0; j < 4; j++) sprintf(g_party[j].name, "P%d", j);
+        for (j = 0; j < 5; j++) { g_dialogue_timers[j].a = 10 + j; g_dialogue_timers[j].b = 20 + j; g_dialogue_timers[j].c = 30 + j; }
+        g_dialogue_pc = 55; g_dialogue_script_base = 2;
+        memset(fk_file, 0, sizeof fk_file); scr = (unsigned short *)fk_file; scr[0] = 4; scr[1] = 27;
+        g_level_header.width = 40; g_level_map[40 * 0x71 + 0x49] = 0xffff; g_party_facing = 7;
+        fk_ticks = 3; g_mouse.x = 0; g_mouse.y = 0; g_mouse.buttons = 0; g_res_base_portraits = 1000;
+        broad(); EX(&g_level_map[40 * 0x71 + 0x49], 2); EX(g_dialogue_text_remap, 256); EX(&g_mouse, 9); EX(&g_dialogue_script_base, 4); EX(&g_res_base_dialogue, 4);
+        logreset(); t_line("start_encounter.timers n=0x5"); RUN("dialogue_start_encounter", dialogue_start_encounter(5));
+        show(0);
     }
     t_check("writes outside the declared sets", bad, 0);
     return t_done();

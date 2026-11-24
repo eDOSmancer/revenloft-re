@@ -11,6 +11,13 @@
    script_run_trigger   every entry type 0..12 on every kind of object (or none), the sub-events 11..13, the stop flag
    Per case: the log, the written objects (printed as CRC or text) and the property "nothing else changed" (CRC of all data
    stubs without the objects the case may write). */
+/* branch-review: script_open_door_fixture CODE2 (4.S6)
+ *   source: src/game/script/trigger.c at phase3; case ids of tests/expected/code2/script.txt
+ *   loop#1  i < n_fixtures: not entered door.s0 (n=0); exit at the bound door.s1 (cells without a door); early return door.s1 (the first match)
+ *   if#1    type == SECRET_DOOR && col == col && row == row: all door.s1 door.bits (2, 3); type differs door.bits (0x53) door.s1 (random types);
+ *           column differs door.bits (3, 2: x and y not swapped) door.s2; row differs door.s2 door.s3 (the 4 x 4 grid, every cell)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
