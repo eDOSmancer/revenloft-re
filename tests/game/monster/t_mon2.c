@@ -15,6 +15,16 @@
    compared unsigned (0x80 and 0xff are not <= 4); only bit 0x20 of the flag word counts (0x10 / 0x40 / bits above
    the low byte do not); effect bits are tested in the whole int at +0x132 (0x20 and 0x200 only).
    (t_mon1.c calls this function too but names it mon_is_repelled in its covers: line, an old name.) */
+/* branch-review: mon_cannot_see_party CODE2 (4.S10)
+ *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon2.txt
+ *   loop#1  members 0 .. 3: all four mon2.grid (no early exit)
+ *   if#1    status < MEMBER_DEAD: living mon2.status (0000 .. 3fff); dead / empty mon2.status (4000 .. ffff)
+ *   if#2    EFFECT_INVISIBLE: mon2.bits (effect=00000020); not mon2.bits (effect=00000000)
+ *   if#3    EFFECT_INVIS_UNDEAD: mon2.bits (effect=00000200); not mon2.bits
+ *   if#4    undead type (two operands: flag 0x20, hit dice <= 4): counted mon2.types; flag missing / dice > 4 mon2.types
+ *   if#5    invisible || all living blind (two operands): mon2.grid mon2.alldead; neither mon2.bits (type1 0)
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"

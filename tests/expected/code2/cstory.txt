@@ -1,0 +1,69 @@
+# cstory CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 c0efa0613dec, CODE.2 81fc1b0b5987); driver a53dfa6e58d8
+may_play scene=0 flag25=0 -> 1 log:
+may_play scene=0 flag25=1 -> 1 log:
+may_play scene=1 flag25=0 -> 1 log:
+may_play scene=1 flag25=1 -> 1 log:
+may_play scene=2 flag25=0 -> 1 log:
+may_play scene=2 flag25=1 -> 1 log:
+may_play scene=3 flag25=0 -> 1 log:
+may_play scene=3 flag25=1 -> 1 log:
+may_play scene=4 flag25=0 -> 1 log:
+may_play scene=4 flag25=1 -> 1 log:
+may_play scene=5 flag25=0 -> 1 log:
+may_play scene=5 flag25=1 -> 1 log:
+may_play scene=6 flag25=0 -> 1 log:
+may_play scene=6 flag25=1 -> 1 log:
+may_play scene=7 flag25=0 -> 1 log: test(25)
+may_play scene=7 flag25=1 -> 0 log: test(25)
+may_play scene=8 flag25=0 -> 1 log:
+may_play scene=8 flag25=1 -> 1 log:
+may_play scene=9 flag25=0 -> 1 log:
+may_play scene=9 flag25=1 -> 1 log:
+may_play scene=10 flag25=0 -> 1 log:
+may_play scene=10 flag25=1 -> 1 log:
+may_play scene=11 flag25=0 -> 1 log:
+may_play scene=11 flag25=1 -> 1 log:
+may_play scene=12 flag25=0 -> 1 log:
+may_play scene=12 flag25=1 -> 1 log:
+closed scene=0 log:
+closed scene=1 log:
+closed scene=2 log:
+closed scene=3 log:
+closed scene=4 log:
+closed scene=5 log:
+closed scene=6 log:
+closed scene=7 log:
+closed scene=8 log:
+closed scene=9 log:
+closed scene=10 log: credits
+closed scene=11 log: credits
+closed scene=12 log:
+effect scene=0 group=-1 -> -1 x=fedc4321 y=7fff8001 facing=77 log:
+effect scene=0 group=5 -> 5 x=0123abcd y=0456ef01 facing=77 log:
+effect scene=1 group=-1 -> -1 x=fedc4321 y=7fff8001 facing=77 log: set(2b)
+effect scene=1 group=5 -> 5 x=0123abcd y=0456ef01 facing=77 log: set(2b)
+effect scene=2 group=-1 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=2 group=5 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=3 group=-1 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=3 group=5 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=4 group=-1 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=4 group=5 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=5 group=-1 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=5 group=5 -> -2 x=00168000 y=000d8000 facing=0 log: fade stop level(12) x=00168000 y=000d8000 facing=0
+effect scene=6 group=-1 -> -2 x=00178000 y=00178000 facing=270 log: fade stop level(12) x=00178000 y=00178000 facing=270
+effect scene=6 group=5 -> -2 x=00178000 y=00178000 facing=270 log: fade stop level(12) x=00178000 y=00178000 facing=270
+effect scene=7 group=-1 -> -2 x=00028000 y=00418000 facing=270 log: fade stop level(11) x=00028000 y=00418000 facing=270 set(25) give(6e) door
+effect scene=7 group=5 -> -2 x=00028000 y=00418000 facing=270 log: fade stop level(11) x=00028000 y=00418000 facing=270 set(25) give(6e) door
+effect scene=8 group=-1 -> -1 x=fedc4321 y=7fff8001 facing=77 log:
+effect scene=8 group=5 -> 5 x=0123abcd y=0456ef01 facing=77 log:
+effect scene=9 group=-1 -> -1 x=00154321 y=002b8001 facing=180 log:
+effect scene=9 group=5 -> 5 x=0015abcd y=002bef01 facing=180 log:
+effect scene=10 group=-1 -> -1 x=fedc4321 y=7fff8001 facing=77 log:
+effect scene=10 group=5 -> 5 x=0123abcd y=0456ef01 facing=77 log:
+effect scene=11 group=-1 -> -1 x=fedc4321 y=7fff8001 facing=77 log:
+effect scene=11 group=5 -> 5 x=0123abcd y=0456ef01 facing=77 log:
+effect scene=12 group=-1 -> -1 x=fedc4321 y=7fff8001 facing=77 log:
+effect scene=12 group=5 -> 5 x=0123abcd y=0456ef01 facing=77 log:
+register log: register ops=1,1,1,1
+property failures                            0
+PASSED

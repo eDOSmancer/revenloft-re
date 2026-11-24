@@ -10,6 +10,15 @@
    - cine_begin leaves its four audio outputs (*a .. *d) unset for scene 12 (uninitialised locals): not printed for that case;
    - cine_open_file continues after sys_fatal (which never returns in the game) with the handle -1: the log shows what it does;
    - the first byte of every cine_decode_rle_frame row code 0x80 is a no-op (neither a literal nor a run). */
+/* branch-review: level_remove_story_door CODE2 (4.S10)
+ *   source: src/game/story/cine_end.c at phase3; case ids of tests/expected/code2/cine.txt (`remove_story_door.N` lines)
+ *   loop#1  fixtures 0 .. n - 1: bound reached remove_story_door.0 (n = 0) remove_story_door.4 (no record matches); early
+ *           return remove_story_door.1 remove_story_door.2 remove_story_door.3
+ *   if#1    row 0x1f && column 0xd && type 0x3c (three operands): removed remove_story_door.1 remove_story_door.6; each
+ *           operand false alone remove_story_door.4 (row 0x1e, column 0xc, type 0x3d); only the first of two doors
+ *           remove_story_door.5
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"

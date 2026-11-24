@@ -1,4 +1,4 @@
-# mon1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e91a1c32a3fb
+# mon1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 24271e679a0c
 m2af90.data                                  1
 m2af90.bss                                   1
 pick px=00000000 py=00000000 rank=0000000000000000 n0..5: 77 77 77 77 5 77
@@ -176,48 +176,48 @@ stalker i=23 d=(-2,1) top=1 dir 1 -> bits 4188 -> 4191 row=001f0101 col=00267777
 stalker 600 calls crc=e7b9adeb
 think k=0 i=0 type=1 n=1 d=(12,13) fl=20000010 bits=81ae -> fl=20000010 bits=41af s12=1 log: seed(4369)
 think k=0 i=1 type=1 n=1 d=(2,12) fl=40000000 bits=008f -> fl=40000000 bits=009f s12=13 log:
-think k=0 i=2 type=1 n=0 d=(13,1) fl=10000010 bits=8168 -> fl=20000010 bits=4169 s12=1 log: seed(4369)
+think k=0 i=2 type=1 n=0 d=(13,1) fl=10000010 bits=8168 -> fl=10000010 bits=4169 s12=1 log: seed(4369)
 think k=0 i=3 type=1 n=0 d=(2,13) fl=20000000 bits=0063 -> fl=20000000 bits=006a s12=19 log: seed(4369) seed(8738)
 think k=0 i=4 type=1 n=1 d=(9,14) fl=10000010 bits=4090 -> fl=20000010 bits=0091 s12=25 log: seed(4369)
 think k=0 i=5 type=1 n=1 d=(13,9) fl=40000000 bits=0089 -> fl=40000000 bits=0099 s12=14 log:
-think k=0 i=6 type=1 n=1 d=(2,12) fl=04000010 bits=00ff -> fl=04000010 bits=80c7 s12=18 log: seed(4369) seed(8738)
+think k=0 i=6 type=1 n=1 d=(2,12) fl=04000010 bits=00ff -> fl=04000010 bits=80f7 s12=18 log: seed(4369) seed(8738)
 think k=0 i=7 type=1 n=1 d=(14,-10) fl=00000010 bits=801e -> fl=00000010 bits=401f s12=27 log: seed(4369)
 think k=0 i=8 type=1 n=1 d=(-14,12) fl=34000000 bits=409b -> fl=24000000 bits=009b s12=23 log: seed(4369)
 think k=0 i=9 type=1 n=0 d=(-13,13) fl=10000000 bits=40fd -> fl=20000000 bits=00fd s12=24 log: seed(4369)
 think k=0 i=10 type=1 n=0 d=(1,-10) fl=44000000 bits=011d -> fl=44000000 bits=010d s12=12 log:
 think k=0 i=11 type=1 n=0 d=(-1,-14) fl=14000000 bits=01fb -> fl=24000000 bits=01f2 s12=23 log: seed(4369) seed(8738)
-think k=0 i=12 type=1 n=0 d=(1,9) fl=14000000 bits=4130 -> fl=24000000 bits=0131 s12=19 log: seed(4369)
-think k=0 i=13 type=1 n=1 d=(-1,1) fl=30000000 bits=80c4 -> fl=20000000 bits=40c5 s12=7 log: seed(4369)
+think k=0 i=12 type=1 n=0 d=(1,9) fl=14000000 bits=4130 -> fl=14000000 bits=0138 s12=19 log: seed(4369) seed(8738)
+think k=0 i=13 type=1 n=1 d=(-1,1) fl=30000000 bits=80c4 -> fl=10000000 bits=40c5 s12=7 log: seed(4369) seed(8738)
 think k=0 i=90 type=1 n=1 d=(12,13) fl=14000010 bits=4138 -> fl=24000010 bits=0139 s12=7 log: seed(4369)
-think k=0 i=180 type=1 n=1 d=(-10,2) fl=40000000 bits=0066 -> fl=40000000 bits=0077 s12=10 log:
+think k=0 i=180 type=1 n=1 d=(-10,2) fl=40000000 bits=0066 -> fl=40000000 bits=006f s12=24 log:
 think k=0 i=270 type=1 n=1 d=(2,-14) fl=30000000 bits=419a -> fl=20000000 bits=019b s12=5 log: seed(4369)
 think k=0 i=360 type=1 n=1 d=(10,11) fl=30000000 bits=804a -> fl=20000000 bits=404b s12=0 log: seed(4369)
 think k=0 i=450 type=1 n=0 d=(-13,-1) fl=20000000 bits=8135 -> fl=20000000 bits=4135 s12=24 log: seed(4369)
 think k=0 i=540 type=1 n=1 d=(1,-14) fl=30000000 bits=81f6 -> fl=20000000 bits=41f7 s12=26 log: seed(4369)
-think k=0 i=630 type=1 n=0 d=(-10,-10) fl=10000010 bits=0054 -> fl=10000010 bits=0052 s12=4 log: seed(4369) seed(8738)
-think k=0 type=1 700 calls crc=122ce8be changed=689
-think k=1 i=0 type=2 n=1 d=(2,2) fl=10000010 bits=0002 -> fl=20000010 bits=4002 s12=23 log: seed(4369) seed(8738)
-think k=1 i=1 type=2 n=1 d=(12,0) fl=10000010 bits=410c -> fl=10000010 bits=010d s12=19 log: seed(4369)
+think k=0 i=630 type=1 n=0 d=(-10,-10) fl=10000010 bits=0054 -> fl=10000010 bits=0055 s12=4 log: seed(4369) seed(8738)
+think k=0 type=1 700 calls crc=e2924630 changed=691
+think k=1 i=0 type=2 n=1 d=(2,2) fl=10000010 bits=0002 -> fl=10000010 bits=4023 s12=23 log: seed(4369) seed(8738)
+think k=1 i=1 type=2 n=1 d=(12,0) fl=10000010 bits=410c -> fl=10000010 bits=4135 s12=19 log: seed(4369) seed(8738)
 think k=1 i=2 type=2 n=0 d=(-10,2) fl=34000000 bits=407a -> fl=24000000 bits=007b s12=9 log: seed(4369)
 think k=1 i=3 type=2 n=0 d=(-10,11) fl=34000000 bits=40b8 -> fl=24000000 bits=00b9 s12=6 log: seed(4369)
 think k=1 i=4 type=2 n=1 d=(11,-10) fl=20000000 bits=410c -> fl=20000000 bits=010d s12=10 log: seed(4369)
-think k=1 i=5 type=2 n=1 d=(13,-1) fl=10000000 bits=008d -> fl=10000000 bits=80a5 s12=22 log: seed(4369) seed(8738)
-think k=1 i=6 type=2 n=0 d=(1,10) fl=20000000 bits=014c -> fl=20000000 bits=0154 s12=6 log: seed(4369) seed(8738)
-think k=1 i=7 type=2 n=1 d=(-10,-9) fl=00000010 bits=0049 -> fl=00000010 bits=4041 s12=27 log: seed(4369) seed(8738)
-think k=1 i=8 type=2 n=1 d=(13,10) fl=10000000 bits=0053 -> fl=10000000 bits=8043 s12=25 log: seed(4369) seed(8738)
-think k=1 i=9 type=2 n=0 d=(-10,9) fl=40000000 bits=00b2 -> fl=40000000 bits=009b s12=13 log:
-think k=1 i=10 type=2 n=1 d=(-14,0) fl=00000010 bits=81c2 -> fl=00000010 bits=41c3 s12=14 log: seed(4369)
-think k=1 i=11 type=2 n=1 d=(0,11) fl=30000000 bits=0018 -> fl=20000000 bits=8000 s12=11 log: seed(4369) seed(8738)
-think k=1 i=12 type=2 n=0 d=(-14,-10) fl=00000010 bits=806e -> fl=00000010 bits=006e s12=29 log: seed(4369) seed(8738)
+think k=1 i=5 type=2 n=1 d=(13,-1) fl=10000000 bits=008d -> fl=20000000 bits=40a4 s12=22 log: seed(4369) seed(8738)
+think k=1 i=6 type=2 n=0 d=(1,10) fl=20000000 bits=014c -> fl=20000000 bits=0144 s12=6 log: seed(4369) seed(8738)
+think k=1 i=7 type=2 n=1 d=(-10,-9) fl=00000010 bits=0049 -> fl=00000010 bits=8041 s12=27 log: seed(4369) seed(8738)
+think k=1 i=8 type=2 n=1 d=(13,10) fl=10000000 bits=0053 -> fl=20000000 bits=4042 s12=25 log: seed(4369) seed(8738)
+think k=1 i=9 type=2 n=0 d=(-10,9) fl=40000000 bits=00b2 -> fl=40000000 bits=00a3 s12=3 log:
+think k=1 i=10 type=2 n=1 d=(-14,0) fl=00000010 bits=81c2 -> fl=00000010 bits=81d3 s12=14 log: seed(4369) seed(8738)
+think k=1 i=11 type=2 n=1 d=(0,11) fl=30000000 bits=0018 -> fl=30000000 bits=4000 s12=11 log: seed(4369) seed(8738)
+think k=1 i=12 type=2 n=0 d=(-14,-10) fl=00000010 bits=806e -> fl=00000010 bits=406f s12=29 log: seed(4369)
 think k=1 i=13 type=2 n=0 d=(14,2) fl=20000000 bits=4108 -> fl=20000000 bits=0109 s12=21 log: seed(4369)
 think k=1 i=90 type=2 n=1 d=(10,-13) fl=30000000 bits=8100 -> fl=20000000 bits=4101 s12=19 log: seed(4369)
-think k=1 i=180 type=2 n=1 d=(-1,-9) fl=40000000 bits=41f5 -> fl=40000000 bits=41e5 s12=9 log:
+think k=1 i=180 type=2 n=1 d=(-1,-9) fl=40000000 bits=41f5 -> fl=40000000 bits=41f5 s12=3 log:
 think k=1 i=270 type=2 n=0 d=(11,-9) fl=00000000 bits=010b -> fl=00000000 bits=0112 s12=26 log: seed(4369) seed(8738)
 think k=1 i=360 type=2 n=0 d=(-13,2) fl=24000000 bits=01ef -> fl=24000000 bits=01f6 s12=12 log: seed(4369) seed(8738)
 think k=1 i=450 type=2 n=1 d=(-9,13) fl=00000000 bits=40d0 -> fl=00000000 bits=00d1 s12=0 log: seed(4369)
-think k=1 i=540 type=2 n=1 d=(14,-13) fl=40000000 bits=411e -> fl=40000000 bits=410f s12=14 log:
-think k=1 i=630 type=2 n=0 d=(9,-9) fl=20000000 bits=418a -> fl=20000000 bits=018b s12=1 log: seed(4369)
-think k=1 type=2 700 calls crc=23524e06 changed=691
+think k=1 i=540 type=2 n=1 d=(14,-13) fl=40000000 bits=411e -> fl=40000000 bits=4117 s12=18 log:
+think k=1 i=630 type=2 n=0 d=(9,-9) fl=20000000 bits=418a -> fl=10000000 bits=0192 s12=1 log: seed(4369) seed(8738)
+think k=1 type=2 700 calls crc=8910020a changed=687
 think k=2 i=0 type=8 n=1 d=(2,14) fl=44000000 bits=8058 -> fl=44000000 bits=8041 s12=13 log:
 think k=2 i=1 type=8 n=0 d=(-10,11) fl=04000010 bits=4148 -> fl=04000010 bits=8172 s12=26 log:
 think k=2 i=2 type=8 n=0 d=(-1,12) fl=40000000 bits=418d -> fl=40000000 bits=4185 s12=17 log:
@@ -241,27 +241,27 @@ think k=2 i=540 type=8 n=0 d=(-9,11) fl=20000000 bits=408e -> fl=20000000 bits=8
 think k=2 i=630 type=8 n=0 d=(0,11) fl=20000010 bits=40b8 -> fl=20000010 bits=4081 s12=13 log:
 think k=2 type=8 700 calls crc=37ba2d24 changed=632
 think k=3 i=0 type=9 n=0 d=(2,-1) fl=30000000 bits=8182 -> fl=20000000 bits=4183 s12=17 log: seed(4369)
-think k=3 i=1 type=9 n=0 d=(2,12) fl=00000010 bits=01fd -> fl=00000010 bits=01f5 s12=15 log: seed(4369) seed(8738)
+think k=3 i=1 type=9 n=0 d=(2,12) fl=00000010 bits=01fd -> fl=00000010 bits=01d5 s12=15 log: seed(4369) seed(8738)
 think k=3 i=2 type=9 n=1 d=(12,-10) fl=00000000 bits=41df -> fl=00000000 bits=01df s12=8 log: seed(4369)
-think k=3 i=3 type=9 n=1 d=(12,0) fl=10000000 bits=0026 -> fl=10000000 bits=8027 s12=8 log: seed(4369) seed(8738)
-think k=3 i=4 type=9 n=1 d=(-14,-1) fl=30000000 bits=0049 -> fl=20000000 bits=8041 s12=21 log: seed(4369) seed(8738)
-think k=3 i=5 type=9 n=1 d=(9,-1) fl=20000010 bits=00d3 -> fl=20000010 bits=80c2 s12=11 log: seed(4369) seed(8738)
-think k=3 i=6 type=9 n=1 d=(0,0) fl=10000000 bits=81c5 -> fl=20000000 bits=41e5 s12=10 log: seed(4369)
+think k=3 i=3 type=9 n=1 d=(12,0) fl=10000000 bits=0026 -> fl=10000000 bits=8017 s12=8 log: seed(4369) seed(8738)
+think k=3 i=4 type=9 n=1 d=(-14,-1) fl=30000000 bits=0049 -> fl=20000000 bits=8051 s12=21 log: seed(4369) seed(8738)
+think k=3 i=5 type=9 n=1 d=(9,-1) fl=20000010 bits=00d3 -> fl=10000010 bits=80c3 s12=11 log: seed(4369) seed(8738)
+think k=3 i=6 type=9 n=1 d=(0,0) fl=10000000 bits=81c5 -> fl=20000000 bits=41d5 s12=10 log: seed(4369)
 think k=3 i=7 type=9 n=0 d=(-14,-13) fl=40000000 bits=80ec -> fl=40000000 bits=80f5 s12=22 log:
-think k=3 i=8 type=9 n=0 d=(11,9) fl=10000000 bits=8121 -> fl=20000000 bits=4121 s12=25 log: seed(4369)
+think k=3 i=8 type=9 n=0 d=(11,9) fl=10000000 bits=8121 -> fl=10000000 bits=4121 s12=25 log: seed(4369)
 think k=3 i=9 type=9 n=0 d=(0,0) fl=30000000 bits=0089 -> fl=20000000 bits=0080 s12=19 log: seed(4369) seed(8738)
-think k=3 i=10 type=9 n=1 d=(10,11) fl=10000010 bits=0132 -> fl=20000010 bits=4133 s12=14 log: seed(4369) seed(8738)
+think k=3 i=10 type=9 n=1 d=(10,11) fl=10000010 bits=0132 -> fl=20000010 bits=4113 s12=14 log: seed(4369) seed(8738)
 think k=3 i=11 type=9 n=0 d=(13,9) fl=40000000 bits=807f -> fl=40000000 bits=8057 s12=16 log:
 think k=3 i=12 type=9 n=1 d=(-14,10) fl=00000000 bits=816c -> fl=00000000 bits=416d s12=22 log: seed(4369)
 think k=3 i=13 type=9 n=1 d=(9,1) fl=14000000 bits=403f -> fl=24000000 bits=003f s12=25 log: seed(4369)
-think k=3 i=90 type=9 n=0 d=(1,-14) fl=34000000 bits=4083 -> fl=14000000 bits=0093 s12=22 log: seed(4369) seed(8738)
-think k=3 i=180 type=9 n=1 d=(-9,10) fl=40000000 bits=403b -> fl=40000000 bits=4013 s12=10 log:
-think k=3 i=270 type=9 n=1 d=(0,0) fl=14000010 bits=4042 -> fl=24000010 bits=0043 s12=22 log: seed(4369)
-think k=3 i=360 type=9 n=0 d=(0,0) fl=10000010 bits=41a5 -> fl=20000010 bits=01b5 s12=2 log: seed(4369)
-think k=3 i=450 type=9 n=0 d=(0,1) fl=20000000 bits=0005 -> fl=20000000 bits=0035 s12=21 log: seed(4369) seed(8738)
-think k=3 i=540 type=9 n=1 d=(0,0) fl=10000010 bits=8024 -> fl=20000010 bits=4005 s12=20 log: seed(4369)
+think k=3 i=90 type=9 n=0 d=(1,-14) fl=34000000 bits=4083 -> fl=24000000 bits=0083 s12=22 log: seed(4369)
+think k=3 i=180 type=9 n=1 d=(-9,10) fl=40000000 bits=403b -> fl=40000000 bits=4023 s12=11 log:
+think k=3 i=270 type=9 n=1 d=(0,0) fl=14000010 bits=4042 -> fl=24000010 bits=0073 s12=22 log: seed(4369)
+think k=3 i=360 type=9 n=0 d=(0,0) fl=10000010 bits=41a5 -> fl=20000010 bits=01a5 s12=2 log: seed(4369)
+think k=3 i=450 type=9 n=0 d=(0,1) fl=20000000 bits=0005 -> fl=10000000 bits=0003 s12=21 log: seed(4369)
+think k=3 i=540 type=9 n=1 d=(0,0) fl=10000010 bits=8024 -> fl=20000010 bits=4035 s12=20 log: seed(4369)
 think k=3 i=630 type=9 n=0 d=(0,0) fl=20000000 bits=0055 -> fl=20000000 bits=0045 s12=14 log: seed(4369) seed(8738)
-think k=3 type=9 700 calls crc=9bddad75 changed=691
+think k=3 type=9 700 calls crc=07f9125b changed=692
 think k=4 i=0 type=15 n=1 d=(-14,13) fl=00000010 bits=010a -> fl=00000010 bits=010a s12=25 log:
 think k=4 i=1 type=15 n=1 d=(12,13) fl=10000010 bits=8003 -> fl=10000010 bits=8003 s12=8 log:
 think k=4 i=2 type=15 n=1 d=(-13,-9) fl=20000000 bits=0028 -> fl=20000000 bits=0068 s12=19 log:
@@ -289,54 +289,54 @@ think k=5 i=1 type=33 n=1 d=(-10,-1) fl=00000010 bits=4081 -> fl=00000010 bits=0
 think k=5 i=2 type=33 n=0 d=(1,-10) fl=00000010 bits=417d -> fl=00000010 bits=017d s12=27 log: seed(4369)
 think k=5 i=3 type=33 n=1 d=(10,-14) fl=20000010 bits=8128 -> fl=20000010 bits=4129 s12=17 log: seed(4369)
 think k=5 i=4 type=33 n=0 d=(14,14) fl=10000010 bits=40e4 -> fl=20000010 bits=00e5 s12=0 log: seed(4369)
-think k=5 i=5 type=33 n=0 d=(-14,0) fl=30000000 bits=00b9 -> fl=20000000 bits=00b8 s12=4 log: seed(4369) seed(8738)
+think k=5 i=5 type=33 n=0 d=(-14,0) fl=30000000 bits=00b9 -> fl=30000000 bits=00b8 s12=4 log: seed(4369) seed(8738)
 think k=5 i=6 type=33 n=0 d=(12,13) fl=00000000 bits=819f -> fl=00000000 bits=419f s12=23 log: seed(4369)
 think k=5 i=7 type=33 n=0 d=(2,11) fl=00000010 bits=0033 -> fl=00000010 bits=0032 s12=3 log: seed(4369) seed(8738)
-think k=5 i=8 type=33 n=1 d=(-10,0) fl=44000000 bits=41ef -> fl=44000000 bits=41df s12=9 log:
+think k=5 i=8 type=33 n=1 d=(-10,0) fl=44000000 bits=41ef -> fl=44000000 bits=41d7 s12=8 log:
 think k=5 i=9 type=33 n=1 d=(-13,11) fl=10000010 bits=013f -> fl=20000010 bits=013e s12=29 log: seed(4369) seed(8738)
-think k=5 i=10 type=33 n=0 d=(0,-9) fl=40000000 bits=80a6 -> fl=40000000 bits=80a7 s12=9 log:
+think k=5 i=10 type=33 n=0 d=(0,-9) fl=40000000 bits=80a6 -> fl=40000000 bits=8097 s12=24 log:
 think k=5 i=11 type=33 n=1 d=(-9,-14) fl=10000000 bits=40a1 -> fl=20000000 bits=00a1 s12=10 log: seed(4369)
-think k=5 i=12 type=33 n=0 d=(-9,0) fl=40000000 bits=8041 -> fl=40000000 bits=8061 s12=13 log:
-think k=5 i=13 type=33 n=0 d=(-9,-14) fl=40000000 bits=4054 -> fl=40000000 bits=407d s12=20 log:
+think k=5 i=12 type=33 n=0 d=(-9,0) fl=40000000 bits=8041 -> fl=40000000 bits=8061 s12=12 log:
+think k=5 i=13 type=33 n=0 d=(-9,-14) fl=40000000 bits=4054 -> fl=40000000 bits=4075 s12=13 log:
 think k=5 i=90 type=33 n=1 d=(12,-14) fl=20000000 bits=8022 -> fl=20000000 bits=4023 s12=21 log: seed(4369)
 think k=5 i=180 type=33 n=0 d=(-10,-13) fl=00000000 bits=003a -> fl=00000000 bits=003a s12=16 log: seed(4369) seed(8738)
-think k=5 i=270 type=33 n=0 d=(12,2) fl=14000000 bits=8114 -> fl=24000000 bits=4115 s12=15 log: seed(4369)
-think k=5 i=360 type=33 n=0 d=(2,12) fl=30000000 bits=803b -> fl=20000000 bits=403b s12=15 log: seed(4369)
+think k=5 i=270 type=33 n=0 d=(12,2) fl=14000000 bits=8114 -> fl=14000000 bits=4115 s12=15 log: seed(4369)
+think k=5 i=360 type=33 n=0 d=(2,12) fl=30000000 bits=803b -> fl=30000000 bits=403b s12=15 log: seed(4369)
 think k=5 i=450 type=33 n=1 d=(-14,10) fl=00000000 bits=411f -> fl=00000000 bits=011f s12=9 log: seed(4369)
-think k=5 i=540 type=33 n=0 d=(0,12) fl=44000000 bits=0107 -> fl=44000000 bits=0127 s12=9 log:
-think k=5 i=630 type=33 n=1 d=(1,0) fl=30000000 bits=01da -> fl=20000000 bits=01da s12=2 log: seed(4369) seed(8738)
-think k=5 type=33 700 calls crc=a8f5cc58 changed=640
-think k=6 i=0 type=9 n=1 d=(0,0) fl=14000010 bits=41f2 -> fl=14000010 bits=41e3 s12=8 log: seed(4369) seed(8738)
-think k=6 i=1 type=9 n=0 d=(-10,0) fl=14000000 bits=00c4 -> fl=24000000 bits=00d4 s12=23 log: seed(4369) seed(8738)
-think k=6 i=2 type=9 n=0 d=(0,0) fl=00000000 bits=408f -> fl=00000000 bits=00b7 s12=21 log: seed(4369)
+think k=5 i=540 type=33 n=0 d=(0,12) fl=44000000 bits=0107 -> fl=44000000 bits=012f s12=12 log:
+think k=5 i=630 type=33 n=1 d=(1,0) fl=30000000 bits=01da -> fl=10000000 bits=01da s12=2 log: seed(4369) seed(8738)
+think k=5 type=33 700 calls crc=b7dcc0a0 changed=633
+think k=6 i=0 type=9 n=1 d=(0,0) fl=14000010 bits=41f2 -> fl=24000010 bits=01c3 s12=8 log: seed(4369)
+think k=6 i=1 type=9 n=0 d=(-10,0) fl=14000000 bits=00c4 -> fl=24000000 bits=00c4 s12=23 log: seed(4369) seed(8738)
+think k=6 i=2 type=9 n=0 d=(0,0) fl=00000000 bits=408f -> fl=10000000 bits=008b s12=21 log: seed(4369)
 think k=6 i=3 type=9 n=1 d=(-13,1) fl=20000000 bits=410d -> fl=20000000 bits=010d s12=21 log: seed(4369)
-think k=6 i=4 type=9 n=0 d=(0,0) fl=20000000 bits=8151 -> fl=20000000 bits=4151 s12=2 log: seed(4369)
+think k=6 i=4 type=9 n=0 d=(0,0) fl=20000000 bits=8151 -> fl=20000000 bits=4141 s12=2 log: seed(4369)
 think k=6 i=5 type=9 n=0 d=(-1,14) fl=10000000 bits=40b6 -> fl=20000000 bits=00b7 s12=28 log: seed(4369)
-think k=6 i=6 type=9 n=1 d=(0,0) fl=00000010 bits=806a -> fl=00000010 bits=4043 s12=11 log: seed(4369)
+think k=6 i=6 type=9 n=1 d=(0,0) fl=00000010 bits=806a -> fl=00000010 bits=404b s12=11 log: seed(4369) seed(8738)
 think k=6 i=7 type=9 n=1 d=(9,10) fl=00000010 bits=405c -> fl=00000010 bits=005d s12=15 log: seed(4369)
-think k=6 i=8 type=9 n=1 d=(0,0) fl=20000000 bits=41a7 -> fl=20000000 bits=01a7 s12=22 log: seed(4369)
+think k=6 i=8 type=9 n=1 d=(0,0) fl=20000000 bits=41a7 -> fl=10000000 bits=81a7 s12=22 log: seed(4369) seed(8738)
 think k=6 i=9 type=9 n=0 d=(-14,14) fl=10000010 bits=80f7 -> fl=20000010 bits=40f7 s12=22 log: seed(4369)
-think k=6 i=10 type=9 n=0 d=(0,0) fl=00000000 bits=414c -> fl=00000000 bits=0175 s12=20 log: seed(4369)
-think k=6 i=11 type=9 n=0 d=(-10,13) fl=40000000 bits=00c8 -> fl=40000000 bits=00c1 s12=12 log:
+think k=6 i=10 type=9 n=0 d=(0,0) fl=00000000 bits=414c -> fl=10000000 bits=014b s12=20 log: seed(4369)
+think k=6 i=11 type=9 n=0 d=(-10,13) fl=40000000 bits=00c8 -> fl=40000000 bits=00c1 s12=6 log:
 think k=6 i=12 type=9 n=0 d=(-1,-14) fl=20000000 bits=81f9 -> fl=20000000 bits=41f9 s12=29 log: seed(4369)
-think k=6 i=13 type=9 n=1 d=(0,0) fl=00000000 bits=4097 -> fl=00000000 bits=0087 s12=3 log: seed(4369)
-think k=6 i=90 type=9 n=1 d=(0,0) fl=20000000 bits=81e8 -> fl=20000000 bits=41d1 s12=19 log: seed(4369)
-think k=6 i=180 type=9 n=1 d=(0,0) fl=00000010 bits=4192 -> fl=00000010 bits=0183 s12=16 log: seed(4369)
-think k=6 i=270 type=9 n=1 d=(0,0) fl=14000010 bits=808b -> fl=24000010 bits=40a3 s12=6 log: seed(4369)
+think k=6 i=13 type=9 n=1 d=(0,0) fl=00000000 bits=4097 -> fl=00000000 bits=0097 s12=3 log: seed(4369)
+think k=6 i=90 type=9 n=1 d=(0,0) fl=20000000 bits=81e8 -> fl=20000000 bits=41f1 s12=19 log: seed(4369)
+think k=6 i=180 type=9 n=1 d=(0,0) fl=00000010 bits=4192 -> fl=00000010 bits=41b3 s12=16 log: seed(4369) seed(8738)
+think k=6 i=270 type=9 n=1 d=(0,0) fl=14000010 bits=808b -> fl=14000010 bits=40a3 s12=6 log: seed(4369)
 think k=6 i=360 type=9 n=1 d=(-14,-13) fl=20000000 bits=41a4 -> fl=20000000 bits=01a5 s12=27 log: seed(4369)
 think k=6 i=450 type=9 n=1 d=(-9,-13) fl=10000010 bits=80ba -> fl=20000010 bits=40bb s12=15 log: seed(4369)
 think k=6 i=540 type=9 n=0 d=(1,-14) fl=20000000 bits=00af -> fl=20000000 bits=0087 s12=0 log: seed(4369) seed(8738)
-think k=6 i=630 type=9 n=0 d=(11,10) fl=20000000 bits=00d0 -> fl=20000000 bits=00f0 s12=14 log: seed(4369) seed(8738)
-think k=6 type=9 700 calls crc=d38db6cf changed=687
-ambient type=1 i=0 bits=81b8 frames=4 -> bits=81b8 fl=04000000 cell=1 row=001a651f col=002bc602 log:
-ambient type=1 i=1 bits=c1b0 frames=5 -> bits=c1b0 fl=04000000 cell=1 row=00217e2b col=0027c460 log:
-ambient type=1 i=2 bits=4028 frames=4 -> bits=4028 fl=04000000 cell=1 row=001edf13 col=002661b9 log:
+think k=6 i=630 type=9 n=0 d=(11,10) fl=20000000 bits=00d0 -> fl=20000000 bits=00d0 s12=14 log: seed(4369) seed(8738)
+think k=6 type=9 700 calls crc=aa5785c4 changed=682
+ambient type=1 i=0 bits=81b8 frames=4 -> bits=8039 fl=04000000 cell=1 row=001a651f col=002bc602 log:
+ambient type=1 i=1 bits=c1b0 frames=5 -> bits=c031 fl=04000000 cell=1 row=00217e2b col=0027c460 log:
+ambient type=1 i=2 bits=4028 frames=4 -> bits=4029 fl=04000000 cell=1 row=001edf13 col=002661b9 log:
 ambient type=1 i=3 bits=00c9 frames=5 -> bits=0109 fl=04000000 cell=1770 row=001bc3fc col=002aaaa0 log: vec(5000,315) can(1bc3fc,2aaaa0,5)=1
 ambient type=1 i=4 bits=0119 frames=3 -> bits=0099 fl=04000000 cell=2019 row=001f89b9 col=002367f6 log: vec(5000,225) can(1f89b9,2367f6,5)=1
 ambient type=1 i=5 bits=8000 frames=3 -> bits=8000 fl=04000000 cell=3 row=001dbf28 col=0022f4c6 log:
 ambient type=1 i=6 bits=4110 frames=4 -> bits=4110 fl=04000000 cell=3 row=00196cd2 col=002a3489 log:
 ambient type=1 i=7 bits=8168 frames=4 -> bits=8168 fl=04000000 cell=3 row=002087df col=002ebfa3 log:
-ambient type=1 400 calls crc=a7eb43b2
+ambient type=1 400 calls crc=3491d03f
 ambient type=4b i=0 bits=c168 frames=3 -> bits=c168 fl=04000000 cell=4 row=002134fd col=002eb408 log:
 ambient type=4b i=1 bits=00a0 frames=2 -> bits=00a0 fl=04000000 cell=2 row=00180959 col=002b9d0c log:
 ambient type=4b i=2 bits=81c1 frames=4 -> bits=81c1 fl=06000000 cell=3 row=001f7a89 col=00253285 log: vec(5000,0) can(1f7b29,253195,5)=0
@@ -345,7 +345,7 @@ ambient type=4b i=4 bits=c069 frames=5 -> bits=c069 fl=06000000 cell=6 row=00191
 ambient type=4b i=5 bits=c080 frames=6 -> bits=c080 fl=04000000 cell=7 row=0024d63a col=00260acd log:
 ambient type=4b i=6 bits=4191 frames=3 -> bits=4191 fl=06000000 cell=1 row=001ef64d col=0022d0e8 log: vec(5000,270) can(1ef5fd,22d1d8,5)=0
 ambient type=4b i=7 bits=c078 frames=6 -> bits=c078 fl=04000000 cell=5 row=00249e2b col=0025154b log:
-ambient type=4b 400 calls crc=7cd16408
+ambient type=4b 400 calls crc=2e0134c6
 ambient type=4c i=0 bits=00d9 frames=5 -> bits=0119 fl=04000000 cell=1573 row=001804db col=0025a2af log: vec(5000,225) can(1804db,25a2af,5)=1
 ambient type=4c i=1 bits=41d1 frames=6 -> bits=4091 fl=06000000 cell=1705 row=001a9437 col=002976a8 log: vec(5000,270) can(1a9437,2976a8,5)=1
 ambient type=4c i=2 bits=81d1 frames=3 -> bits=81d1 fl=06000000 cell=5 row=00181600 col=00240351 log: vec(5000,270) can(1815b0,240441,5)=0
@@ -354,7 +354,7 @@ ambient type=4c i=4 bits=81b8 frames=7 -> bits=81b8 fl=04000000 cell=7 row=00189
 ambient type=4c i=5 bits=c100 frames=7 -> bits=c100 fl=04000000 cell=2 row=0021ed4b col=002e20d4 log:
 ambient type=4c i=6 bits=0018 frames=4 -> bits=0018 fl=04000000 cell=7 row=00187fc8 col=00286d46 log:
 ambient type=4c i=7 bits=0108 frames=4 -> bits=0108 fl=04000000 cell=7 row=0018b477 col=00296af2 log:
-ambient type=4c 400 calls crc=dda507a2
+ambient type=4c 400 calls crc=0b70a493
 ambient type=51 i=0 bits=4091 frames=4 -> bits=40d1 fl=04000000 cell=1835 row=001cd4b8 col=002b9015 log: vec(0,270) can(1cd4b8,2b9015,5)=1
 ambient type=51 i=1 bits=80c9 frames=5 -> bits=80c9 fl=06000000 cell=7 row=0022fa3e col=0023661f log: vec(0,315) can(22fa3e,23661f,5)=0
 ambient type=51 i=2 bits=41f8 frames=5 -> bits=41f8 fl=04000000 cell=1 row=0022dcd7 col=0022b177 log:
@@ -363,23 +363,23 @@ ambient type=51 i=4 bits=80e9 frames=3 -> bits=8069 fl=04000000 cell=1572 row=00
 ambient type=51 i=5 bits=80c1 frames=6 -> bits=8101 fl=04000000 cell=2026 row=001faf0d col=002a08ef log: vec(0,0) can(1faf0d,2a08ef,5)=1
 ambient type=51 i=6 bits=80d1 frames=3 -> bits=80d1 fl=06000000 cell=5 row=00196cab col=00223cfd log: vec(0,270) can(196cab,223cfd,5)=0
 ambient type=51 i=7 bits=80f9 frames=5 -> bits=8139 fl=04000000 cell=1892 row=001dacf5 col=002476f0 log: vec(0,45) can(1dacf5,2476f0,5)=1
-ambient type=51 400 calls crc=02628041
-ambient type=30 i=0 bits=8040 frames=2 -> bits=8040 fl=04000000 cell=5 row=0020a496 col=00297e1c log:
+ambient type=51 400 calls crc=5224bdd9
+ambient type=30 i=0 bits=8040 frames=2 -> bits=8001 fl=04000000 cell=5 row=0020a496 col=00297e1c log:
 ambient type=30 i=1 bits=01e9 frames=4 -> bits=4029 fl=04000000 cell=1634 row=0019ab33 col=00222711 log: vec(5000,135) can(19ab33,222711,5)=1
-ambient type=30 i=2 bits=c1b8 frames=5 -> bits=c1b8 fl=04000000 cell=1 row=00204ced col=002ba4e8 log:
+ambient type=30 i=2 bits=c1b8 frames=5 -> bits=c039 fl=04000000 cell=1 row=00204ced col=002ba4e8 log:
 ambient type=30 i=3 bits=8110 frames=3 -> bits=8110 fl=04000000 cell=5 row=00193fd1 col=00241d3d log:
 ambient type=30 i=4 bits=c1d8 frames=3 -> bits=c1d8 fl=04000000 cell=3 row=0018ac55 col=00250695 log:
 ambient type=30 i=5 bits=01f9 frames=4 -> bits=01f9 fl=06000000 cell=1 row=001a1b6f col=00234ce2 log: vec(5000,45) can(1a1c0f,234c42,5)=0
 ambient type=30 i=6 bits=c120 frames=6 -> bits=c120 fl=04000000 cell=2 row=002192be col=0024a603 log:
 ambient type=30 i=7 bits=80f1 frames=3 -> bits=80f1 fl=06000000 cell=4 row=0024e10f col=00231641 log: vec(5000,90) can(24e15f,2315f1,5)=0
-ambient type=30 400 calls crc=e74fe01d
+ambient type=30 400 calls crc=c6884b41
 move k=0 i=0 type=1 held=1 bits=4177 s12=3 -> bits=4036 s12=2 fl=50000000 cell=1893 row=001d8b78 col=00254e6d log: vec(2000,90) can(1d8b78,254e6d,7)=1
 move k=0 i=1 type=1 held=1 bits=0117 s12=2 -> bits=0096 s12=22 fl=40800010 cell=1763 row=001b1096 col=00233127 log: vec(1000,270) can(1b1096,233127,7)=0 vec(1000,270) can(1b1096,233127,7)=1
 move k=0 i=2 type=1 held=0 bits=80fb s12=0 -> bits=407a s12=0 fl=00000010 cell=1645 row=00195eb8 col=002d1cd4 log: seed(4369) vec(5000,45) can(195eb8,2d1cd4,7)=1
 move k=0 i=3 type=1 held=0 bits=01da s12=0 -> bits=01e2 s12=0 fl=00800000 cell=3 row=001c7de5 col=002caffa log: seed(4369) seed(8738)
-move k=0 i=4 type=1 held=0 bits=81d3 s12=0 -> bits=40b2 s12=0 fl=20000010 cell=2348 row=0024341d col=002cb3e5 log: seed(4369) vec(4000,270) can(24339d,2cb4e5,7)=0 seed(8738) seed(13107) vec(4000,90) can(24341d,2cb3e5,7)=1
-move k=0 i=5 type=1 held=0 bits=80c7 s12=0 -> bits=8066 s12=0 fl=00000000 cell=2346 row=00244cc0 col=002a33d8 log: seed(4369) vec(5000,0) can(244d60,2a3298,7)=0 seed(8738) seed(13107) vec(5000,180) can(244cc0,2a33d8,7)=1
-move k=0 type=1 step_option=0 400 calls crc=7b72a809
+move k=0 i=4 type=1 held=0 bits=81d3 s12=0 -> bits=80b2 s12=0 fl=20000010 cell=2348 row=0024341d col=002cb3e5 log: seed(4369) vec(4000,270) can(24339d,2cb4e5,7)=0 seed(8738) seed(13107) vec(4000,90) can(24341d,2cb3e5,7)=1
+move k=0 i=5 type=1 held=0 bits=80c7 s12=0 -> bits=00ce s12=0 fl=00000000 cell=1 row=00244cc0 col=002a3388 log: seed(4369) seed(8738)
+move k=0 type=1 step_option=0 400 calls crc=3e70afec
 move k=1 i=0 type=8 held=1 bits=0036 s12=1 -> bits=c036 s12=0 fl=40000010 cell=0 row=00247a74 col=00292269 log: vec(4000,90) can(247ab4,292229,7)=0
 move k=1 i=1 type=8 held=0 bits=01b0 s12=1 -> bits=41b2 s12=1 fl=00000000 cell=0 row=001de171 col=00291788 log:
 move k=1 i=2 type=8 held=1 bits=4176 s12=1 -> bits=c036 s12=0 fl=50000000 cell=2 row=001dabff col=002caa5e log: vec(4000,90) can(1dac3f,2caa1e,7)=0
@@ -387,27 +387,27 @@ move k=1 i=3 type=8 held=1 bits=4176 s12=1 -> bits=4076 s12=0 fl=50800000 cell=1
 move k=1 i=4 type=8 held=0 bits=01cc s12=1 -> bits=c024 s12=1 fl=00000010 cell=7 row=0020456e col=00265d96 log: vec(1000,180) can(20456e,265da6,7)=0
 move k=1 i=5 type=8 held=0 bits=409c s12=2 -> bits=c024 s12=2 fl=10000010 cell=7 row=00242185 col=00260d7d log: vec(1000,180) can(242185,260d8d,7)=0
 move k=1 type=8 step_option=0 400 calls crc=943e178c
-move k=2 i=0 type=9 held=0 bits=4104 s12=3 -> bits=0104 s12=3 fl=20000010 cell=2022 row=001f6990 col=0026f645 log: seed(4369)
+move k=2 i=0 type=9 held=0 bits=4104 s12=3 -> bits=0104 s12=3 fl=10000010 cell=2022 row=001f6990 col=0026f645 log: seed(4369)
 move k=2 i=1 type=9 held=1 bits=0179 s12=1 -> bits=0178 s12=0 fl=50000010 cell=2279 row=0023fd04 col=0027500b log:
-move k=2 i=2 type=9 held=0 bits=01de s12=1 -> bits=01d6 s12=1 fl=00000010 cell=7 row=00070004 col=00170003 log: seed(4369) seed(8738)
-move k=2 i=3 type=9 held=0 bits=00d8 s12=0 -> bits=00d0 s12=0 fl=00000010 cell=7 row=0022cf52 col=00253dde log: seed(4369) seed(8738)
+move k=2 i=2 type=9 held=0 bits=01de s12=1 -> bits=01e6 s12=1 fl=00000010 cell=7 row=00070004 col=00170003 log: seed(4369) seed(8738)
+move k=2 i=3 type=9 held=0 bits=00d8 s12=0 -> bits=00c0 s12=0 fl=00000010 cell=2214 row=0022cf52 col=00263dde log: seed(4369) seed(8738)
 move k=2 i=4 type=9 held=0 bits=8098 s12=2 -> bits=4098 s12=2 fl=00000010 cell=2020 row=001f7d2a col=00242516 log: seed(4369)
-move k=2 i=5 type=9 held=0 bits=0182 s12=1 -> bits=0192 s12=1 fl=00800010 cell=3 row=001a4d05 col=0027a74e log: seed(4369) seed(8738)
-move k=2 type=9 step_option=0 400 calls crc=ba452234
+move k=2 i=5 type=9 held=0 bits=0182 s12=1 -> bits=01a2 s12=1 fl=00800010 cell=1704 row=001a4d05 col=0028a74e log: seed(4369) seed(8738)
+move k=2 type=9 step_option=0 400 calls crc=b4d09292
 move k=3 i=0 type=33 held=0 bits=4013 s12=1 -> bits=0012 s12=1 fl=00000000 cell=2 row=002358ad col=0029ca22 log: seed(4369) vec(4000,270) can(23586d,29cae2,7)=0 seed(8738) seed(13107)
 move k=3 i=1 type=33 held=1 bits=007a s12=0 -> bits=00a2 s12=4 fl=50000010 cell=1571 row=00188ebd col=0023d7c8 log: vec(5000,135) can(188f0d,23d778,7)=0 vec(5000,315) can(188e6d,23d8b8,7)=0 vec(5000,180) can(188ebd,23d7c8,7)=1
 move k=3 i=2 type=33 held=1 bits=404d s12=0 -> bits=40bc s12=20 fl=40000010 cell=1700 row=001a157d col=0024b24d log: vec(5000,45) can(1a157d,24b24d,7)=1
-move k=3 i=3 type=33 held=0 bits=802c s12=2 -> bits=002c s12=2 fl=00000000 cell=2 row=001a9dda col=00267b42 log: seed(4369) vec(4000,135) can(1a9e1a,267b42,7)=0 seed(8738) seed(13107)
-move k=3 i=4 type=33 held=0 bits=801e s12=0 -> bits=405e s12=0 fl=00000000 cell=2274 row=00235efb col=00223664 log: seed(4369) vec(4000,225) can(235efb,223664,7)=1
-move k=3 i=5 type=33 held=0 bits=8061 s12=2 -> bits=40a0 s12=2 fl=00000000 cell=2148 row=00212a84 col=0024778e log: seed(4369) vec(5000,180) can(212a84,24778e,7)=1
-move k=3 type=33 step_option=0 400 calls crc=045fd47a
-move k=4 i=0 type=1 held=0 bits=8119 s12=3 -> bits=8120 s12=3 fl=20000000 cell=2 row=002147c9 col=00289dfe log: seed(4369) vec(1000,225) can(2147c9,289e1e,7)=0 seed(8738) seed(13107)
-move k=4 i=1 type=1 held=0 bits=0096 s12=2 -> bits=009e s12=2 fl=20800000 cell=5 row=001a2077 col=002d5ee5 log: seed(4369) seed(8738)
-move k=4 i=2 type=1 held=1 bits=81b1 s12=0 -> bits=8060 s12=12 fl=50800010 cell=2091 row=002080ed col=002ba90e log: vec(3000,180) can(2080ed,2ba90e,7)=1
-move k=4 i=3 type=1 held=0 bits=4053 s12=2 -> bits=8092 s12=2 fl=00000000 cell=2211 row=0022fdd7 col=0023145a log: seed(4369) can(22fdd7,23145a,7)=0 seed(8738) seed(13107) can(22fdd7,23145a,7)=0 seed(17476) seed(21845) can(22fdd7,23145a,7)=0 seed(26214) seed(30583) can(22fdd7,23145a,7)=1
-move k=4 i=4 type=1 held=0 bits=808d s12=2 -> bits=400c s12=2 fl=00800000 cell=1891 row=001d17c6 col=00230cce log: seed(4369) vec(4000,315) can(1d17c6,230cce,7)=1
-move k=4 i=5 type=1 held=0 bits=0078 s12=1 -> bits=0040 s12=1 fl=00000010 cell=1 row=001ff354 col=0023a75a log: seed(4369) seed(8738)
-move k=4 type=1 step_option=1 400 calls crc=613f295d
+move k=3 i=3 type=33 held=0 bits=802c s12=2 -> bits=002c s12=2 fl=00000000 cell=2 row=001a9dda col=00267b42 log: seed(4369) seed(8738)
+move k=3 i=4 type=33 held=0 bits=801e s12=0 -> bits=001e s12=0 fl=00000000 cell=4 row=00235efb col=002235e4 log: seed(4369) seed(8738)
+move k=3 i=5 type=33 held=0 bits=8061 s12=2 -> bits=0060 s12=2 fl=00000000 cell=3 row=00212a84 col=0024773e log: seed(4369) seed(8738)
+move k=3 type=33 step_option=0 400 calls crc=6f98f2f6
+move k=4 i=0 type=1 held=0 bits=8119 s12=3 -> bits=80b0 s12=3 fl=10000000 cell=2152 row=002147d9 col=00289dee log: seed(4369) seed(8738) vec(1000,225) can(2147c9,289e1e,7)=0 seed(13107) seed(17476) vec(1000,180) can(2147c9,289e0e,7)=0 seed(21845) seed(26214) vec(1000,90) can(2147d9,289dee,7)=1
+move k=4 i=1 type=1 held=0 bits=0096 s12=2 -> bits=009e s12=2 fl=10800000 cell=5 row=001a2077 col=002d5ee5 log: seed(4369) seed(8738)
+move k=4 i=2 type=1 held=1 bits=81b1 s12=0 -> bits=8068 s12=9 fl=50800010 cell=2091 row=0020811d col=002ba8de log: vec(3000,135) can(20811d,2ba8de,7)=1
+move k=4 i=3 type=1 held=0 bits=4053 s12=2 -> bits=40b2 s12=2 fl=00000000 cell=2211 row=0022fdd7 col=0023145a log: seed(4369) seed(8738) can(22fdd7,23145a,7)=0 seed(13107) sfx(1000,255,0,1) seed(17476) can(22fdd7,23145a,7)=0 seed(21845) seed(26214) can(22fdd7,23145a,7)=0 seed(30583) seed(34952) can(22fdd7,23145a,7)=1
+move k=4 i=4 type=1 held=0 bits=808d s12=2 -> bits=0094 s12=2 fl=00800000 cell=1 row=001d1806 col=00230bce log: seed(4369) seed(8738)
+move k=4 i=5 type=1 held=0 bits=0078 s12=1 -> bits=0070 s12=1 fl=00000010 cell=1 row=001ff354 col=0023a75a log: seed(4369) seed(8738)
+move k=4 type=1 step_option=1 400 calls crc=c1605923
 move k=5 i=0 type=8 held=0 bits=002c s12=1 -> bits=0074 s12=1 fl=00000010 cell=1836 row=001c3725 col=002c719b log: vec(4000,90) can(1c3725,2c719b,7)=1
 move k=5 i=1 type=8 held=1 bits=001f s12=3 -> bits=c01e s12=2 fl=50000000 cell=6 row=001e24a1 col=0026b1cb log: vec(4000,225) can(1e24a1,26b24b,7)=0
 move k=5 i=2 type=8 held=0 bits=416e s12=3 -> bits=4066 s12=3 fl=00000000 cell=2344 row=0024c13e col=00283e44 log: can(24c13e,283e44,7)=1
@@ -415,20 +415,20 @@ move k=5 i=3 type=8 held=0 bits=4007 s12=1 -> bits=4066 s12=1 fl=00000010 cell=2
 move k=5 i=4 type=8 held=1 bits=803a s12=0 -> bits=c022 s12=0 fl=50000010 cell=0 row=00221876 col=0025cbf8 log: vec(4000,180) can(221876,25cc38,7)=0
 move k=5 i=5 type=8 held=0 bits=40d3 s12=0 -> bits=80d2 s12=0 fl=10800000 cell=6 row=001de3dc col=002b9e37 log:
 move k=5 type=8 step_option=1 400 calls crc=b422b1de
-move k=6 i=0 type=9 held=0 bits=0060 s12=0 -> bits=0070 s12=0 fl=00800010 cell=5 row=00222602 col=002845b7 log: seed(4369) seed(8738)
+move k=6 i=0 type=9 held=0 bits=0060 s12=0 -> bits=0040 s12=0 fl=00800010 cell=2217 row=00222602 col=002945b7 log: seed(4369) seed(8738)
 move k=6 i=1 type=9 held=0 bits=8192 s12=1 -> bits=4192 s12=1 fl=00000000 cell=472 row=00070004 col=00180003 log: seed(4369)
-move k=6 i=2 type=9 held=0 bits=4120 s12=2 -> bits=0120 s12=2 fl=20000010 cell=2028 row=001f96cf col=002c7f0c log: seed(4369)
-move k=6 i=3 type=9 held=0 bits=8025 s12=3 -> bits=4024 s12=3 fl=20000010 cell=2342 row=00249fcd col=0026f55c log: seed(4369)
+move k=6 i=2 type=9 held=0 bits=4120 s12=2 -> bits=0120 s12=2 fl=10000010 cell=2028 row=001f96cf col=002c7f0c log: seed(4369)
+move k=6 i=3 type=9 held=0 bits=8025 s12=3 -> bits=4024 s12=3 fl=10000010 cell=2342 row=00249fcd col=0026f55c log: seed(4369)
 move k=6 i=4 type=9 held=0 bits=4044 s12=1 -> bits=0044 s12=1 fl=20800010 cell=1576 row=0018b951 col=00281d24 log: seed(4369)
-move k=6 i=5 type=9 held=0 bits=407b s12=0 -> bits=007a s12=0 fl=20800000 cell=2278 row=002394a0 col=0026bda7 log: seed(4369)
-move k=6 type=9 step_option=1 400 calls crc=a6b14358
-move k=7 i=0 type=33 held=0 bits=8041 s12=1 -> bits=0040 s12=1 fl=20000000 cell=5 row=0020151e col=002c1993 log: seed(4369) can(20151e,2c1993,7)=0 seed(8738) seed(13107)
-move k=7 i=1 type=33 held=0 bits=407d s12=2 -> bits=00bc s12=2 fl=00000000 cell=2283 row=0023d5a3 col=002bf52c log: seed(4369) can(23d5a3,2bf52c,7)=1
+move k=6 i=5 type=9 held=0 bits=407b s12=0 -> bits=0062 s12=0 fl=10800000 cell=2278 row=002394a0 col=0026bda7 log: seed(4369) seed(8738)
+move k=6 type=9 step_option=1 400 calls crc=83d4ff14
+move k=7 i=0 type=33 held=0 bits=8041 s12=1 -> bits=0042 s12=1 fl=10000000 cell=5 row=0020151e col=002c1993 log: seed(4369) seed(8738)
+move k=7 i=1 type=33 held=0 bits=407d s12=2 -> bits=007c s12=2 fl=00000000 cell=6 row=0023d5a3 col=002bf52c log: seed(4369) seed(8738)
 move k=7 i=2 type=33 held=0 bits=002a s12=2 -> bits=002a s12=2 fl=00000010 cell=1 row=001e7e1c col=0024a5bd log: seed(4369) seed(8738)
-move k=7 i=3 type=33 held=0 bits=4190 s12=0 -> bits=0090 s12=0 fl=20800000 cell=1838 row=001c6ba4 col=002e7612 log: seed(4369) vec(5000,270) can(1c6ba4,2e7612,7)=1
+move k=7 i=3 type=33 held=0 bits=4190 s12=0 -> bits=0192 s12=0 fl=10800000 cell=6 row=001c6bf4 col=002e7522 log: seed(4369) seed(8738)
 move k=7 i=4 type=33 held=0 bits=4043 s12=3 -> bits=0042 s12=3 fl=00000010 cell=5 row=00221b28 col=002b6e4b log: seed(4369) can(221b28,2b6e4b,7)=0 seed(8738) seed(13107)
 move k=7 i=5 type=33 held=0 bits=0043 s12=0 -> bits=0042 s12=0 fl=10000010 cell=5 row=0023a215 col=002703d0 log: seed(4369) seed(8738)
-move k=7 type=33 step_option=1 400 calls crc=0017769e
+move k=7 type=33 step_option=1 400 calls crc=25aa06f6
 world phase=0 step=0 items=3 missiles=6 log: vec(4000,135) can(1e0240,290100,1)=0 vec(4000,45) can(1e0280,290080,1)=0 vec(4000,90) can(1e0240,2900c0,1)=0 vec(4000,180) can(1e0200,290140,1)=0 attack(2,t11) thrown(0,1)=1 thrown(0,1)=0 thrown(1,1)=1 thrown(1,1)=1 thrown(2,1)=0 mstep(0,1) can(0,0,400)=0 mremove(1) can(0,0,400)=0 hitparty(1,1) hitmon(1,1) can(0,0,400)=0 hitparty(2,1) hitmon(2,1) mstep(3,1) can(0,0,400)=0 hitparty(4,1) hitmon(4,1) can(0,0,400)=0
 world phase=0 step=1 items=3 missiles=6 log: thrown(0,1)=0 thrown(2,1)=0 mstep(0,1) can(0,0,400)=0 can(0,0,400)=0 hitparty(2,1) hitmon(2,1) mstep(3,1) can(0,0,400)=0 hitparty(4,1) hitmon(4,1) can(0,0,400)=0
 world phase=0 step=2 items=3 missiles=5 log: thrown(0,1)=0 thrown(2,1)=0 mstep(0,1) can(0,0,400)=0 can(0,0,400)=0 hitparty(2,1) hitmon(2,1) mstep(3,1) can(0,0,400)=0 hitparty(4,1) hitmon(4,1) can(0,0,400)=0 mremove(5)
@@ -449,11 +449,28 @@ world phase=1 step=3 items=6 missiles=4 log: thrown(1,1)=0 thrown(2,1)=0 thrown(
 world phase=1 crc=193257bb
 world phase=2 step=0 items=6 missiles=7 log: thrown(0,1)=0 thrown(1,1)=0 thrown(3,1)=0 thrown(5,1)=0
 world phase=2 crc=c7fbb72b
-world phase=3 step=0 items=6 missiles=6 log: attack(4,t21) seed(4369) thrown(1,1)=0 thrown(2,1)=0 thrown(3,1)=0 thrown(4,1)=0 thrown(5,1)=0 mstep(0,1) can(0,0,400)=1 mremove(1) can(0,0,400)=0 hitparty(1,1) hitmon(1,1) can(0,0,400)=1 mstep(3,1) can(0,0,400)=0 hitparty(4,1) hitmon(4,1) can(0,0,400)=0
-world phase=3 crc=39b1cc29
+world phase=3 step=0 items=6 missiles=6 log: attack(4,t21) seed(4369) seed(8738) thrown(1,1)=0 thrown(2,1)=0 thrown(3,1)=0 thrown(4,1)=0 thrown(5,1)=0 mstep(0,1) can(0,0,400)=1 mremove(1) can(0,0,400)=0 hitparty(1,1) hitmon(1,1) can(0,0,400)=1 mstep(3,1) can(0,0,400)=0 hitparty(4,1) hitmon(4,1) can(0,0,400)=0
+world phase=3 crc=01d721bb
 world phase=4 step=0 items=6 missiles=6 log: thrown(0,1)=0 thrown(1,1)=0 thrown(3,1)=0 thrown(5,1)=0 mstep(0,1) can(0,0,400)=1 mremove(1) can(0,0,400)=1 can(0,0,400)=1 mstep(3,1) can(0,0,400)=1 can(0,0,400)=1
-world phase=4 crc=ce7c0ac2
+world phase=4 crc=99da0667
 world phase=5 step=0 items=6 missiles=0 log: thrown(0,1)=0 thrown(1,1)=0 thrown(3,1)=0 thrown(4,1)=0 thrown(5,1)=0
 world phase=5 crc=ef0e8952
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=4 s10=0 s12=0 bits=0040
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=5 s10=1 s12=0 bits=0000
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=6 s10=2 s12=0 bits=0000
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=7 s10=3 s12=0 bits=0080
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=8 s10=0 s12=0 bits=0140
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=9 s10=1 s12=0 bits=0000
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=10 s10=2 s12=0 bits=0000
+rest row=00000000 col=00000000 fl=00000000 cell=0 type=11 s10=3 s12=0 bits=0080
+restlog log:
+walk9 row=00064321 col=00191234 fl=40000000 cell=409 type=9 s10=0 s12=1 bits=0040
+walk9log log:
+walk9 row=00074321 col=00181234 fl=40000000 cell=0 type=9 s10=0 s12=1 bits=0040
+walk9log log:
+walk9 row=00084321 col=00191234 fl=40000000 cell=537 type=9 s10=0 s12=1 bits=0040
+walk9log log:
+walk9 row=00074321 col=00181234 fl=40000000 cell=472 type=9 s10=0 s12=1 bits=0040
+walk9log log:
 property failures                            0
 PASSED

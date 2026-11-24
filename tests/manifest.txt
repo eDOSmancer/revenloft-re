@@ -75,12 +75,12 @@ cdm1      2     game/combat/t_cdm1.c     link=src/game/combat/combat.c,game/comb
 cdm2      2     game/combat/t_cdm2.c     link=src/game/combat/damage.c,game/combat/cdmcase.c stubs modular-only
 spl2      2     game/spells/t_spl2.c     link=fix/adj_pf.asm,src/game/spells/cast.c,src/game/combat/missile.c stubs span=g_missiles:g_level_header timeout=60
 dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
-dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
+dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs span=g_portrait_dirty:g_portrait_dirty_3,g_spellpanel_open:g_spellpanel_open_1,g_spellpanel_member:g_spellpanel_member_1 timeout=60
 cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c newlink=src/game/story/cine_story.c stubs timeout=60
 inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=60
 inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=90
 clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
-mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs timeout=60
+mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs span=g_party_x:g_level_header timeout=60
 ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
 story1   2     game/ui/t_story1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
@@ -184,3 +184,4 @@ hooks3e   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/
 hooks3f   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=f modular-only
 hooks4    2     engine/view/t_hooks4.c   link=src/engine/view/scenehk.c modular-only
 svc       1,2   engine/core/t_svc.c      link=engine/core/svcchk.c newlink=src/res/filesvc.c,src/res/slotsvc.c,src/engine/input/inputsvc.c,src/engine/input/mousesvc.c,src/engine/gfx/gfxsvc.c,src/engine/core/syssvc.c,src/engine/core/engclock.c modular-only
+cstory    2     game/story/t_cstory.c    link=src/game/story/cine_story.c stubs modular-only

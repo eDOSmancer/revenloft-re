@@ -1,4 +1,4 @@
-# dlg1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ae8312cbf1e4
+# dlg1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4a0ba44661c7
 region m23f70.bss known                      1
 load_script.0 index=0 words=5
     res_group_file(9)
@@ -973,6 +973,17 @@ party_panel.3
     gfx_draw_res_remap(0,310,254,1029,1,tint row 0)
     gfx_draw_res(0,310,142,106,9)
     gfx_draw_resource_picture(308,172,104,9)
+party_panel.4
+    gfx_set_draw_page(0)
+    gfx_draw_res_remap(0,310,13,1000,1,tint row 1)
+    pf_video_fill_rect(310,61,80,6,0)
+    pf_video_fill_rect(310,62,80,4,27)
+    gfx_draw_res_remap(0,310,93,1000,1,tint row 1)
+    pf_video_fill_rect(310,141,80,6,0)
+    pf_video_fill_rect(370,142,20,4,87)
+    gfx_draw_res(0,310,142,106,9)
+    gfx_draw_resource_picture(308,172,104,9)
+    gfx_draw_resource_picture(308,252,104,9)
 dissolve.0 n=6
     floor_item_drop(128,82,0,50529027,50529027,0,0)
     floor_item_drop(128,92,0,50529027,50529027,0,0)

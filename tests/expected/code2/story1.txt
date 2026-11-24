@@ -1,4 +1,4 @@
-# story1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0f30706e9ce1
+# story1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e94e93beb1d8
 m2c0c0.data                                  1
 m2c0c0.bss                                   1
 msg case 0 pending=0 tick=99 fn=0 -> pending=0 expire=100 log:
@@ -251,5 +251,9 @@ timed phase=4 clock=4000 -> phase=0 mark=5000 log: trigger(2d) trigger(2e) trigg
 timed phase=5 clock=180 -> phase=5 mark=1000 log:
 timed phase=5 clock=181 -> phase=6 mark=1181 log:
 timed phase=5 clock=4000 -> phase=6 mark=5000 log:
+event56 f2b=0 f4a=0 -> flags=00000000,00000000,01000000 pending=0 log:
+event56 f2b=1 f4a=0 -> flags=00000800,00000000,01000000 pending=0 log: alloc(2048) setpage(0) says('S747.',2048) portrait(328) free(1)
+event56 f2b=0 f4a=1 -> flags=00000000,00000400,01000000 pending=0 log: alloc(2048) setpage(0) says('S748.',2048) portrait(329) free(1)
+event56 f2b=1 f4a=1 -> flags=00000800,00000400,01000000 pending=0 log: alloc(2048) setpage(0) says('S748.',2048) portrait(313) free(1)
 property failures                            0
 PASSED
