@@ -355,14 +355,29 @@ int snd_music_volume_scaled(void)
 }
 /* @fragment CODE1:m1b060:17 */
 
-/* STANDIN: the sequence buffer and the state buffer table are viewed as int / int[] so that they pass as ints, as in the original. */
-#define g_snd_seq_buf (*(int *)&g_snd_seq_buf)
-#define g_snd_state_buf ((int *)g_snd_state_buf)
 /* Register song slot `k` of the current group with the driver (once) and install every timbre the sequence asks for
-   from the timbre bank. When a requested timbre is missing from the bank the song stays unloaded (the request is
-   copied into an int first: STANDIN, to reproduce the original code generation). */
+   from the timbre bank. When a requested timbre is missing from the bank the song stays unloaded.  The sound
+   library's prototypes (c1ail.h) take the buffers and the timbre address as 32-bit integers. */
 extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int g_snd_music_ready, g_snd_music_driver; extern unsigned char g_snd_timbres_loaded;
-void snd_music_load_song(int k) { unsigned short request; int timbre, request_copy; unsigned short bank, patch; if (g_snd_music_ready && !g_snd_song_loaded[k]) { if ((g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0)) != -1) { if (g_snd_timbres_loaded) while ((request = ail_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) { request_copy = request; bank = request_copy / 256; patch = request_copy % 256; timbre = snd_music_find_timbre(bank, patch); if (!timbre) return; ail_install_timbre(g_snd_music_driver, bank, patch, timbre); } g_snd_song_loaded[k] = 1; } } }
+void snd_music_load_song(int k)
+{
+    unsigned short request, bank, patch; char *timbre;
+    if (g_snd_music_ready && !g_snd_song_loaded[k]) {
+        g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, (int)g_snd_seq_buf, k, (int)g_snd_state_buf[k], 0);
+        if (g_snd_song_handle[k] != -1) {
+            if (g_snd_timbres_loaded) {
+                while ((request = ail_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) {
+                    bank = request / 256;
+                    patch = request % 256;
+                    timbre = snd_music_find_timbre(bank, patch);
+                    if (!timbre) return;
+                    ail_install_timbre(g_snd_music_driver, bank, patch, (int)timbre);
+                }
+            }
+            g_snd_song_loaded[k] = 1;
+        }
+    }
+}
 /* @fragment CODE2:m38210:17 */
 
 #include "snd.h"
@@ -389,8 +404,6 @@ void snd_music_load_song(int k)
 }
 /* @fragment CODE1:m1b060:18 */
 
-#undef g_snd_seq_buf
-#undef g_snd_state_buf
 #pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
