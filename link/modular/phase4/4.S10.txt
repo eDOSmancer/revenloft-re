@@ -4,3 +4,10 @@ CODE2:story_event_dispatch            4.S10  story1   # FLAG / SETF macros and t
 CODE2:level_remove_story_door         4.S10  cine     # byte views of the fixture table -> g_fixtures[i] members (cells as >> 16)
 CODE2:mon_pick_heading                4.S10  mon1     # the copy-out-and-back of dcol removed
 CODE2:cine_story_effect               4.S10  cstory   # g_party_x / g_party_y as the 16.16 ints (multi-type symbol unified to int): positions written whole instead of the cell views
+CODE2:mon_step_toward_party           4.S10  mon1     # struct monster members (cells as >> 16) instead of the position view
+CODE2:mon_move_ambient                4.S10  mon1     # struct monster / monster_type members; the party cells from g_party_x / g_party_y (not through g_level_header - 0x48); int index; the short-result cast removed
+CODE2:mon_move                        4.S10  mon1     # struct monster members; the map width as g_level_header.width; dead read removed; int index, struct monster_type *
+CODE2:world_step                      4.S10  mon1     # struct monster / placed_object members instead of the world_monster view; copy-through temporaries removed; prototype casts removed
+CODE2:mon_wander_next_target          4.S10  mon1     # struct monster members; the 16.16 target built as cell << 16 | fraction instead of the fixed16 union
+CODE2:mon_think_type8_stalker         4.S10  mon1     # struct monster members; the four dead reads and the party cell views removed (cells as >> 16)
+CODE2:mon_think                       4.S10  mon1     # struct monster members (flag bits as the ai / erratic members); the party position from g_party_x / g_party_y; the monster-type table and g_snd_base_monster without record views; copy-through temporary removed

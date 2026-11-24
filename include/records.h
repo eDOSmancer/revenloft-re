@@ -87,9 +87,14 @@ struct item_type {
 struct monster_type {
     char name[0x16];                    /* +0x00 */
     unsigned short radius;              /* +0x16 */
-    char unk_18[0x1a];                  /* +0x18 direction frames, +0x1b light, +0x1c flee threshold (state 3), +0x1d hit dice,
-                                           +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16),
-                                           +0x27 u16 (draw list unk_0c), +0x28.. frame table; not split yet (perfile s2, s6) */
+    char unk_18;                        /* +0x18 direction frames */
+    unsigned char frames;               /* +0x19 animation frames (4.S10) */
+    char unk_1a[3];                     /* +0x1b light, +0x1c flee threshold (state 3) */
+    unsigned char hit_dice;             /* +0x1d hit dice (4.S10) */
+    char unk_1e[7];                     /* +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16) */
+    short wait;                         /* +0x25 ticks between actions (4.S10) */
+    char unk_27[0xb];                   /* +0x27 u16 (draw list unk_0c), +0x28.. frame table, +0x29 step length per frame
+                                           (u16, mon_move); not split yet (perfile s2, s6) */
     int immunity;                       /* +0x32 bits per attack kind */
     char unk_36[4];
     int flags;                          /* +0x3a MTYPE_UNDEAD 0x20 */
@@ -112,7 +117,7 @@ struct open_container { signed char kind, type, state, item; };
 struct monster {
     int row, col;                       /* +0x00 +0x04 16.16 */
     unsigned char unk_8, unk_9, unk_a;  /* +0x08 */
-    unsigned char unk_b0 : 1, absent : 1, unk_b2 : 2, ai : 2, unk_b6 : 2;  /* +0x0b; absent = MONSTER_ABSENT of the flag word +8; ai 1: aggressive
+    unsigned char unk_b0 : 1, absent : 1, ambient : 1, unk_b3 : 1, ai : 2, erratic : 1, unk_b7 : 1;  /* +0x0b; absent = MONSTER_ABSENT of the flag word +8 (ambient, erratic: MONSTER_AMBIENT, _ERRATIC, 4.S10); ai 1: aggressive
                                            (combat_damage_monster), bit 0: a target for the party (combat_find_target_on_side) */
     unsigned short cell, type;          /* +0x0c map cell, +0x0e type (index of struct monster_type) */
     short timer, hp;                    /* +0x10, +0x12 */
