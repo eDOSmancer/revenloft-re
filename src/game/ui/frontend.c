@@ -1,7 +1,5 @@
 /* @modular CODE2 */
 #include "bssalign.h"
-extern int g_saved_opt_sound;
-extern int g_saved_opt_music;
 /* @fragment CODE2:m28d90:2 */
 #include "c2cine.h"
 #include "c2eng.h"
@@ -46,11 +44,15 @@ int rng_next(void);
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 #include "records.h"
-extern struct game_config *g_cfg; extern int g_draw_page;
+extern struct game_config *g_cfg;
 extern int g_res_base_hud;
-extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); 
+extern int eng_key_get(void);
+extern unsigned clock_ticks(void);
+extern short g_mouse, g_mouse_col;
+extern void gfx_blit(int, int, int, void *), gfx_copy_page(int);
+extern void gfx_sprite_remap(int, void *, void *);
+#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 
-extern void gfx_blit(int, int, int, void *);
 void front_manual_word_check(void)
 {
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
@@ -109,7 +111,7 @@ void front_manual_word_check(void)
                         typed[strlen(typed) - 1] = 0;
                     }
                 } else if (strlen(typed) < 0x1d) {
-                    if (isspace(key) | (unsigned)isalnum(key) | ispunct(key)) { /* STANDIN: the (unsigned) cast on isalnum only reproduces the original evaluation order of the three tests */
+                    if (isspace(key) || isalnum(key) || ispunct(key)) {
                         redraw = 1;
                         typed[strlen(typed)] = key;
                     }
@@ -126,10 +128,8 @@ void front_manual_word_check(void)
 /* Slide the four pieces of the title logo from their start positions (g_title_logo_start, off screen) to their end
    positions in 14 steps, one page flip per step: the background is drawn, then each piece at start + dir *
    (distance * step / 14, rounded) with dir = +-1 on the axis it moves along. */
-int abs(int);
-#pragma intrinsic(abs)
+#include <stdlib.h>
 
-extern int g_draw_page, g_res_base_hud;
 void front_animate_title_logo(void)
 {
     int step, logo, distance_x, distance_y, offset_x, offset_y;
@@ -152,8 +152,6 @@ void front_animate_title_logo(void)
 
 /* Draw the finished title screen on the draw page (background, the four logo pieces at their end positions and
    the version text) and show it. */
-extern void gfx_page_show_back(void);
-extern int g_draw_page, g_res_base_hud; 
 void front_draw_title_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
@@ -167,62 +165,52 @@ void front_draw_title_screen(void)
     gfx_page_show_back();
 }
 
-#define g_text_buf ((unsigned char *)g_text_buf)   /* STANDIN: byte view of the text buffer; reproduces the original access code */
 /* Build a 256-entry colour map in the text buffer (identity, except a few entries of the cursor's colours that are
-   moved to other palette indices) and remap the cursor shapes with it, so the cursor uses the title palette. */
-extern void gfx_sprite_remap(int, unsigned char *, void *);
-#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
+   moved to other palette indices) and remap the cursor shapes with it, so the cursor uses the title palette.
+   NOTE (original behaviour, B550): the map is 256 bytes, g_text_buf 177: the fill runs on into the objects behind it
+   (as automap_screen, B261). */
 void front_recolour_cursor(void)
 {
+    unsigned char *map = (unsigned char *)g_text_buf;   /* the map is bytes */
     int colour;
-    for (colour = 0; colour < 256; colour++) g_text_buf[colour] = colour;
-    g_text_buf[0x08] = 0xeb;
-    g_text_buf[0x1b] = 0xff;
-    g_text_buf[0x16] = 0xf9;
-    g_text_buf[0x09] = 0xec;
-    g_text_buf[0x1a] = 0xfe;
-    g_text_buf[0x0b] = 0xef;
-    g_text_buf[0x12] = 0xf5;
-    g_text_buf[0x10] = 0xf3;
-    g_text_buf[0x0c] = 0xef;
-    g_text_buf[0x0d] = 0xf0;
-    g_text_buf[0x0a] = 0xed;
-    g_text_buf[0x5c] = 0xac;
-    g_text_buf[0x58] = 0x53;
-    g_text_buf[0x55] = 0x44;
-    g_text_buf[0x53] = 10;
-    g_text_buf[0x56] = 0x45;
-    g_text_buf[0x57] = 0x45;
-    g_text_buf[0x54] = 0x42;
-    g_text_buf[0x59] = 0x53;
-    gfx_sprite_remap(0, g_text_buf, g_cursor_shapes);
+    for (colour = 0; colour < 256; colour++) map[colour] = colour;
+    map[0x08] = 0xeb;
+    map[0x1b] = 0xff;
+    map[0x16] = 0xf9;
+    map[0x09] = 0xec;
+    map[0x1a] = 0xfe;
+    map[0x0b] = 0xef;
+    map[0x12] = 0xf5;
+    map[0x10] = 0xf3;
+    map[0x0c] = 0xef;
+    map[0x0d] = 0xf0;
+    map[0x0a] = 0xed;
+    map[0x5c] = 0xac;
+    map[0x58] = 0x53;
+    map[0x55] = 0x44;
+    map[0x53] = 10;
+    map[0x56] = 0x45;
+    map[0x57] = 0x45;
+    map[0x54] = 0x42;
+    map[0x59] = 0x53;
+    gfx_sprite_remap(0, map, g_cursor_shapes);
 }
 
-#undef g_text_buf
-#define g_cursor_shapes ((char *)g_cursor_shapes)   /* STANDIN: char view of the shape table; reproduces the original call code */
 /* Reload the cursor shape table (CURSOR_SHAPES_SIZE bytes) from its resource, undoing front_recolour_cursor. */
-void *memmove(void *, const void *, unsigned); extern int g_res_base_hud; 
 void cursor_reload_shapes(void)
 {
     void *shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
     memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
 }
 
-#undef g_cursor_shapes
 /* The title menu loop.  Draws the title screen with a recoloured cursor and tracks the mouse: the menu entry
    under the pointer (found by its right edge, g_title_menu_items) is highlighted; a click runs it:
    0 plays the intro cinematic again, 1 loads a saved game (leaves the loop when one was loaded, restoring the
    sound options saved by front_intro_and_title), 2 leaves for character creation (exit code 10, the launcher
    restarts the other program), 3 quits to DOS.  Returns once a game was loaded. */
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-
-extern int mouse_poll_buttons(void), save_screen_load(void);
-extern unsigned char g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
-extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
 {
     int selected, last_y, last_x, done, hover, item; void *shapes;
-    { extern int g_party_x, g_party_y; int d; d = g_party_x; d = g_party_y; } /* STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node) */
     mouse_init_cursor();
     front_recolour_cursor();
     selected = -1;
@@ -248,7 +236,7 @@ void front_title_menu(void)
             case 1:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
                 shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
-        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+                memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                 cursor_hide();
                 gfx_clear_both_pages();
                 cursor_show();
@@ -271,7 +259,7 @@ void front_title_menu(void)
             case 2:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
                 shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
-        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+                memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                 game_exit(10);
                 break;
             case 3:
@@ -302,13 +290,9 @@ void front_title_menu(void)
     }
 }
 
-#define gfx_blit ((void (*)(int, int, int, unsigned char *))gfx_blit)   /* STANDIN: prototype cast, reproduces the original call code */
 /* Play the 82-frame title animation: each frame is a full-screen image from resources 0x7e + n, shown for
    18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
-extern void gfx_copy_page(int);
-extern unsigned clock_ticks(void); extern int eng_key_peek(void);
-extern int g_draw_page, g_res_base_hud;
 int front_play_title_animation(void)
 {
     int frame, skipped; unsigned frame_end; unsigned char *image;
@@ -339,17 +323,9 @@ int front_play_title_animation(void)
     return skipped;
 }
 
-#undef gfx_blit
-#define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
-#define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
 /* Start-up sequence: remember the sound and music options (forcing both on for the intro), then, unless the
    config flag at +0x72 is set, play the opening cinematic, the music and the three title cards with timed
    waits (Esc skips the rest of the sequence), and the title logo animation; finally run the title menu. */
-void *memset(void *, int, unsigned);
-extern unsigned clock_ticks(void);
-extern int g_res_base_hud;
-
-
 void front_intro_and_title(void)
 {
     int skipped;
@@ -363,21 +339,21 @@ void front_intro_and_title(void)
         memset(g_palette, 0, PALETTE_BYTES);
         gfx_set_palette(g_palette);
         pal_load(g_palette, 0, 0, "COLORS", 0x100);
-        gfx_set_draw_page(((unsigned char)g_draw_page) ^ 1);
-        gfx_set_show_page(((unsigned char)g_draw_page) ^ 1);
+        gfx_set_draw_page(g_draw_page ^ 1);
+        gfx_set_show_page(g_draw_page ^ 1);
         gfx_clear_both_pages();
         skipped = cine_play(0);
         if (!skipped) {
-            gfx_set_draw_page(((unsigned char)g_draw_page));
-            gfx_set_show_page(((unsigned char)g_draw_page) ^ 1);
+            gfx_set_draw_page(g_draw_page);
+            gfx_set_show_page(g_draw_page ^ 1);
             memset(g_palette, 0, PALETTE_BYTES);
             gfx_set_palette(g_palette);
             gfx_clear_both_pages();
             snd_music_stop();
             snd_music_play_fade(0x19, 1, MUSIC_FADE_TIME);
             skipped = cine_play(0xc);
-            gfx_set_draw_page(((unsigned char)g_draw_page) ^ 1);
-            gfx_set_show_page(((unsigned char)g_draw_page) ^ 1);
+            gfx_set_draw_page(g_draw_page ^ 1);
+            gfx_set_show_page(g_draw_page ^ 1);
         }
         if (!skipped) {
             snd_music_play_fade(0x2c, 1, MUSIC_FADE_TIME);

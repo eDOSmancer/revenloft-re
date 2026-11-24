@@ -16,7 +16,6 @@
 
 #include <string.h>
 extern void *eng_mem_alloc(int);
-extern void eng_mem_free(void *);
 extern void gfx_copy_page(int);
 extern int g_res_base_hud;
 
