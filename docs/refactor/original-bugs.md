@@ -217,4 +217,4 @@ Lane 4.S4 (spell book and panel): 1 entry added (B500; certain 1), the pin of sp
 Lane 4.S5 (item use): 1 entry added (B520; likely 1), found by the branch review of item_use_hand.
 Lane 4.S17 (the 3D view, C side): 2 entries added (B630-B631; certain 1, likely 1), the sprite pass's partial clear and its unassigned pick index.
 Lane 4.S12 (menus, front end, credits, hud, move panel, save): 1 entry added (B550; certain 1), found by the new test of the front end's title menu.
-Total: 182 entries (likely 103, certain 77, guess 2).
+Total: 183 entries (likely 103, certain 78, guess 2).
