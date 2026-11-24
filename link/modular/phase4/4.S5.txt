@@ -4,3 +4,9 @@ CODE2:member_can_use_item             4.S5  items    # member / item views -> st
 CODE2:member_hand_can_attack          4.S5  items    # hand item through g->party; the rear-rank rule called (party_member_can_act) instead of written out
 CODE2:member_hand_usable              4.S5  items    # copy chains, named offsets and written-out party_member_can_act removed; item records through two pointers
 CODE2:story_use_rod_of_rebirth        4.S5  items    # fixture / monster / map views -> struct placed_object, struct monster (absent bit), g->level_map; memmove from <string.h>
+CODE2:item_shoot_bow                  4.S5  items2   # quiver and item record through struct party_member / item_type; the world sound base an int (no void * sound view)
+CODE2:item_fire_sling                 4.S5  items2   # container views (byte / slots-pointer offsets) -> struct container_type members; party record through g->party
+CODE2:story_use_tome_of_evil          4.S5  items2   # monster / map views by byte offset -> struct monster (type, cell, absent bit), g->level_map; index loops
+CODE2:story_use_special_scroll        4.S5  items2   # the same views; the parameter copy out and back removed
+CODE2:story_use_golden_dust           4.S5  items2   # the same views
+CODE2:story_dig_with_pick             4.S5  items2   # the high-half views of g_party_x / g_party_y -> g_party_x >> 16, g_party_y >> 16

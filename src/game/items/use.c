@@ -36,10 +36,9 @@
 #define SCREEN_WIDTH        400
 #define SCREEN_HEIGHT       0x140
 #define AMMO_IN_HAND        99          /* item_fire_sling: the ammunition is the loose stone held in the other hand */
+extern int g_snd_base_world;               /* first sound number of the world sounds (res_load_game_data) */
+extern int g_party_x, g_party_y;           /* the party position, 16.16 */
 
-/* views of the first container type record (g_container_types) */
-#define g_container_type0_kind (((struct container_type *)&g_container_types)->kind)
-#define g_container_type0_slots_p (((struct container_type *)&g_container_types)->slots)
 #include "world.h"
 #include "chars.h"
 
@@ -301,8 +300,6 @@ void hud_clear_hand(int who, int hand)
 }
 
 #include "chars.h"
-extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int);
-#define g_member0_runtime (*(int *)((char *)&g->party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
 
 /* Draws hand button `hand` of party member `member` in state `button_state` (tint, 0 normal, -1 empty) and, when
    `duration` is not 0, makes the hand unusable until `duration` game ticks from now (hand_cooldown). */
@@ -342,18 +339,16 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
-extern void gfx_page_show_back(void);
-extern void gfx_page_show(int);
 extern int g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {
-    int *column_sprites, k;
+    void **column_sprites; int k;
     int clip[4], saved_sprite[2], saved_x[2], page_used[2], saved_w[2], saved_y[2], saved_h[2];
     int warmup, i, mouse_y, mouse_x, lens_x, lens_y;
-    column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(int));
+    column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(void *));
     gfx_set_draw_page(g_draw_page);
-    for (k = 0; k < SCREEN_WIDTH; k++) column_sprites[k] = (int)gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff);
+    for (k = 0; k < SCREEN_WIDTH; k++) column_sprites[k] = gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff);
     gfx_page_show_back();
     warmup = 2;
     page_used[1] = 0;
@@ -374,7 +369,7 @@ void ui_magnifier_run(void)
         gfx_get_clip(clip);
         gfx_set_clip(lens_x, lens_y, lens_x + 0x27, lens_y + 0x63);
         for (i = 0; i < 0x28; i++) {
-            if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, (void *)column_sprites[lens_x + i]);
+            if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, column_sprites[lens_x + i]);
         }
         gfx_set_clip(clip[0], clip[2], clip[1], clip[3]);
         gfx_draw_res_clip(0, lens_x - 7, lens_y - 0x1d, g_res_base_hud + 0x4c, 0);
@@ -392,7 +387,7 @@ void ui_magnifier_run(void)
     *(int *)&g_cursor_shapes_enabled = 1;   /* B210 */
     if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
     if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
-    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free((void *)column_sprites[i]);
+    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(column_sprites[i]);
     eng_mem_free(column_sprites);
 }
 
@@ -445,13 +440,6 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
     if (saved_group != -1) snd_music_play(saved_group, saved_song);
 }
 
-#define gfx_draw_text_wrapped ((int (*)(int, int, int, int, int, unsigned char *, int))gfx_draw_text_wrapped)
-#define res_string_get ((void (*)(unsigned char *, int))res_string_get)
-#define res_get ((unsigned char *(*)(int, int))res_get)
-
-extern void gfx_page_show(int);
-extern int g_draw_page; extern unsigned char g_held_item_flag; extern short g_held_item;
-
 /* Shows a document (letter, scroll, map) full screen: picture `picture` (resource picture + 0xc, type 9) with caption
    string `caption` (1-based, 0 = none; 6 and 3 get four text lines) inside the text box offset by text_dx, text_dy;
    `music` is played meanwhile.  Picture 5 is the map of the land: it gets a mark for each of quest flags 0 .. 3.
@@ -498,25 +486,14 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
     if (saved_group != -1) snd_music_play(saved_group, saved_song);
 }
 
-#undef gfx_draw_text_wrapped
-#undef res_string_get
-#undef res_get
-
 /* Shoots the bow of party member `member`: takes the first arrow out of the quiver (inv[19], a container item) and
    throws it straight ahead; messages when there is no quiver or no arrow. */
-#include "chars.h"
-#include "world.h"
-extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
-#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue) /* STANDIN: cast view, the module passes the sound as a void * */
-extern char *g_snd_base_world;
-#pragma pack(1)
-#pragma pack()
 void item_shoot_bow(int member)
 {
     int container_type, k, quiver;
-    quiver = *(short *)(CHAR_REC(member) + 0x66);
+    quiver = g->party[member].inv[SLOT_KEY];
     if (quiver == -1) { hud_msg_post(g_msg_no_quiver); return; }
-    container_type = *(signed char *)(quiver * ITEM_TYPE_SIZE + ((int)g_item_types) + 0x31);
+    container_type = ITEMS[quiver].sub;
     for (k = 0; k < g_container_types[container_type].capacity; k++) {
         if (g_container_types[container_type].slots[k] != -1) {
             snd_sfx_queue(g_snd_base_world + 8, 0xff, 1, 2);
@@ -529,24 +506,17 @@ void item_shoot_bow(int member)
     if (k == g_container_types[container_type].capacity) hud_msg_post(g_msg_no_arrows);
 }
 
-#pragma pack()
 /* Fires the sling in hand `slot ^ 1` of party member `member` (the sling item is `sling_item`); the ammunition is
    a sling stone held in hand `slot` (slot index relative to SLOT_HAND0) or the first stone in a sling pouch (container
    of kind 3) held there.  The first sling (item 0x31) throws straight ahead; the other aims at the nearest monster
    (type < 0x22) in the view, searching the draw list front to back.  The stone is used up (hand cleared or pouch
    slot emptied); messages when the stones are missing. */
-#include "world.h"
-extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int);
-#include "records.h"
-#define g_container_types (*(unsigned char *)&g_container_types)
-#define party_rec ((struct party_member *)&g->party)
- extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
-
+extern struct draw_entry g_view_draw_list[2][400];
 void item_fire_sling(int member, int sling_item, int slot)
 {
-    int ammo_item; int depth; int ammo_flag; int source; int found; int held_item; int stone_id; int type_off; int container_type; struct draw_entry *entry; int k;
+    int ammo_item; int depth; int ammo_flag; int source; int found; int held_item; int stone_id; int container_type; struct draw_entry *entry; int k;
     source = -1;
-    held_item = party_rec[member].inv[SLOT_HAND0 + slot];
+    held_item = g->party[member].inv[SLOT_HAND0 + slot];
     if (held_item != -1) {
         found = 0;
         if (ITEMS[held_item].cls == ITEM_CLASS_BULLET) {
@@ -556,10 +526,9 @@ void item_fire_sling(int member, int sling_item, int slot)
             source = AMMO_IN_HAND;
         } else if (ITEMS[held_item].cls == ITEM_CLASS_CONTAINER) {
             container_type = ITEMS[held_item].sub;
-            type_off = container_type * 10;
-            if ((&g_container_type0_kind)[type_off] == 3) {
-                for (k = 0; k < (&g_container_types)[type_off]; k++) {
-                    stone_id = (*(short **)((char *)&g_container_type0_slots_p + type_off))[k];
+            if (g_container_types[container_type].kind == 3) {
+                for (k = 0; k < g_container_types[container_type].capacity; k++) {
+                    stone_id = g_container_types[container_type].slots[k];
                     if (stone_id != -1) {
                         found = 1;
                         ammo_item = stone_id;
@@ -591,7 +560,7 @@ void item_fire_sling(int member, int sling_item, int slot)
                 return;
             }
             if (source == -1) return;
-            *(short *)((char *)*(short **)((char *)&g_container_type0_slots_p + container_type * 10) + source * 2) = -1;
+            g_container_types[container_type].slots[source] = -1;
             container_set_slot_identified(container_type, source, 0);
             return;
         }
@@ -601,17 +570,11 @@ void item_fire_sling(int member, int sling_item, int slot)
     hud_msg_post(g_msg_need_sling_stone);
 }
 
-#undef g_container_types
-#undef party_rec
-
 /* Rod of rebirth: removes the first fixture of type 0x9b that stands on a map cell with flag 0x40 (compacting the
    fixture list), sets quest flag 0x30 and switches the monsters of types 0x29 / 0x2a / 0x2c (clears bit 2 of the
    flags of 0x2c and 0x2a, sets it for 0x29). */
 #include "world.h"
 #include <string.h>
-
-#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of g_monsters + 0xb that only reproduces the original addressing */
-#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of g_monsters + 0xe that only reproduces the original addressing */
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
@@ -630,33 +593,25 @@ void story_use_rod_of_rebirth(void)
     }
 }
 
-
 /* Tome of evil (the hidden-switch puzzle): when quest flag 0x2c is not yet set and quest flags 0, 1 and 2 are set, looks
    for a monster of type 0x39 standing on a map cell with flag 0x40; if there is one, sets quest flag 0x2c, starts
    encounter 0x17 and flips bit 2 of the flags of the monsters 0x29 / 0x39 (set) and 0x2a / 0x3a (cleared).  If the
    puzzle did not complete, the tome is read as a document (picture 5, caption 4); when the quest flags are all set but no
    monster matched, story event 0x19 is also queued.
    NOTE (original behaviour): quest flag 2 is tested twice and quest flag 3 never, probably a typo for flag 3. */
-#include "world.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
-#define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of g_monsters + 0xc that only reproduces the original addressing */
-#define MONSTER_TYPE(off) (*(unsigned short *)((char *)&g_monster0_type + (off)))
-#define MONSTER_CELL(off) (*(unsigned short *)((char *)&g_monster0_cell + (off)))
-#define MONSTER_FLAGS(off) (*(int *)((char *)&g_monster_flags + (off)))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 void story_use_tome_of_evil(void)
 {
-    int mon, mon_off, mon2, mon2_off;
+    int mon, mon2;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
-        for (mon = 0, mon_off = 0; mon < g_level_header.n_monsters; mon_off += 0x16, mon++) {
-            if (MONSTER_TYPE(mon_off) == 0x39 && (CELL_FLAGS(MONSTER_CELL(mon_off)) & 0x40)) {
+        for (mon = 0; mon < g_level_header.n_monsters; mon++) {
+            if (g->monsters[mon].type == 0x39 && (g->level_map[g->monsters[mon].cell] & CELL_IN_VIEW)) {
                 quest_flag_set(0x2c);
                 dialogue_start_encounter(0x17);
-                for (mon2 = 0, mon2_off = 0; mon2 < g_level_header.n_monsters; mon2_off += 0x16, mon2++) {
-                    if (MONSTER_TYPE(mon2_off) == 0x29) MONSTER_FLAGS(mon2_off) |= 2;
-                    if (MONSTER_TYPE(mon2_off) == 0x2a) MONSTER_FLAGS(mon2_off) &= ~2;
-                    if (MONSTER_TYPE(mon2_off) == 0x39) MONSTER_FLAGS(mon2_off) |= 2;
-                    if (MONSTER_TYPE(mon2_off) == 0x3a) MONSTER_FLAGS(mon2_off) &= ~2;
+                for (mon2 = 0; mon2 < g_level_header.n_monsters; mon2++) {
+                    if (g->monsters[mon2].type == 0x29) g->monsters[mon2].absent = 1;
+                    if (g->monsters[mon2].type == 0x2a) g->monsters[mon2].absent = 0;
+                    if (g->monsters[mon2].type == 0x39) g->monsters[mon2].absent = 1;
+                    if (g->monsters[mon2].type == 0x3a) g->monsters[mon2].absent = 0;
                 }
                 break;
             }
@@ -668,30 +623,18 @@ void story_use_tome_of_evil(void)
     if (mon == g_level_header.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
 }
 
-#undef MONSTER_TYPE
-#undef MONSTER_CELL
-#undef MONSTER_FLAGS
-#undef CELL_FLAGS
-
 /* Special scroll (quest flags 0x32 / 0x33 / 0x34, one per scroll item): unless quest flag 0x27 is set, looks for a
    monster of type 0x37 on a map cell with flag 0x40 while quest flag 0x43 is set; then sets quest flag
    `scroll_flag` and uses the scroll up (clears hand `hand` of `member`).  When all three scroll flags are set it
    sets quest flag 0x27, starts encounter 0x15 and flips bit 2 of the flags of every type 0x37 monster.  If no monster
    matched, story event 0x15 is queued. */
-#include "world.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 void story_use_special_scroll(int scroll_flag, int member, int hand)
 {
     int k, j, found;
     if (quest_flag_test(0x27) == 1) return;
-    { int copy; copy = hand; hand = copy; }   /* STANDIN: copy out and back on parameter `hand`: its register-allocation weight drops from 238 to 236, so `member` wins the tie for EBP as in the original */
     found = 0;
     for (k = 0; k < g_level_header.n_monsters; k++) {
-        if (MONSTER_TYPE(k) == 0x37 && (CELL_FLAGS(MONSTER_CELL(k)) & 0x40) && quest_flag_test(0x43) == 1) {
+        if (g->monsters[k].type == 0x37 && (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) && quest_flag_test(0x43) == 1) {
             quest_flag_set(scroll_flag);
             hud_clear_hand(member, hand);
             found = 1;
@@ -699,7 +642,7 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
                 quest_flag_set(0x27);
                 dialogue_start_encounter(0x15);
                 for (j = 0; j < g_level_header.n_monsters; j++) {
-                    if (MONSTER_TYPE(j) == 0x37) MONSTER_FLAGS(j) |= 2;
+                    if (g->monsters[j].type == 0x37) g->monsters[j].absent = 1;
                 }
                 break;
             }
@@ -708,31 +651,21 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
     if (k == g_level_header.n_monsters && found == 0) g_pending_story_event = 0x15;
 }
 
-#undef MONSTER_TYPE
-#undef MONSTER_CELL
-#undef MONSTER_FLAGS
-#undef CELL_FLAGS
-
 /* Golden dust: for each of two marked monsters (type 0x3b while quest flag 0x35 is clear, type 0x3c while quest flag
    0x36 is clear) standing on a map cell with flag 0x40, starts encounter 0x19 / 0x1a, sets that quest flag and
    uses the dust up (clears hand `hand` of `member`). */
-#include "world.h"
-extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int);
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
 void story_use_golden_dust(int member, int hand)
 {
     int k;
     for (k = 0; k < g_level_header.n_monsters; k++) {
-        if (MONSTER_TYPE(k) == 0x3b && quest_flag_test(0x35) == 0) {
-            if (CELL_FLAGS(MONSTER_CELL(k)) & 0x40) {
+        if (g->monsters[k].type == 0x3b && quest_flag_test(0x35) == 0) {
+            if (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) {
                 dialogue_start_encounter(0x19);
                 quest_flag_set(0x35);
                 hud_clear_hand(member, hand);
             }
-        } else if (MONSTER_TYPE(k) == 0x3c && quest_flag_test(0x36) == 0) {
-            if (CELL_FLAGS(MONSTER_CELL(k)) & 0x40) {
+        } else if (g->monsters[k].type == 0x3c && quest_flag_test(0x36) == 0) {
+            if (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) {
                 dialogue_start_encounter(0x1a);
                 quest_flag_set(0x36);
                 hud_clear_hand(member, hand);
@@ -740,10 +673,6 @@ void story_use_golden_dust(int member, int hand)
         }
     }
 }
-
-#undef MONSTER_TYPE
-#undef MONSTER_CELL
-#undef CELL_FLAGS
 /* Casts the spell of a scroll: the scroll sits in hand `hand` of party member `member` and holds the spell record
    `spell` (spell_cast).  The item is removed from the hand first (and its identified flag), then the spell is cast:
    result 1 or -2 prints "<member> CASTS <spell name>", 0 prints "THE INCANTATION FAILS" (the scroll stays used up), any
@@ -751,23 +680,18 @@ void story_use_golden_dust(int member, int hand)
    redraw. */
 #include <string.h>
 #include <stdio.h>
-#define g_text_buf ((char *)g_text_buf)
-#define party_view ((struct scroll_member_view *)&g->party)
-#define res_string_get ((void (*)(char *, char *))res_string_get)
-struct scroll_member_view { char name[0x5c]; short hand_item[0xf6]; };
- extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; 
+#define res_string_get ((void (*)(char *, char *))res_string_get)   /* the spell name's string id is the char * spell + 0x42 (see spell_cast_from_scroll's prototype in c2spell.h) */
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); 
 void spell_cast_from_scroll(char *spell, int member, int hand)
 {
     int saved_identified; char *member_name; char *spell_name; int saved_item; int result;
-    saved_item = party_view[member].hand_item[hand];
+    saved_item = g->party[member].inv[SLOT_HAND0 + hand];
     saved_identified = party_slot_identified(member, hand + 0xe);
-    party_view[member].hand_item[hand] = -1;
+    g->party[member].inv[SLOT_HAND0 + hand] = -1;
     party_set_slot_identified(member, hand + 0xe, 0);
     result = spell_cast((unsigned)spell, member);   /* the scroll's spell number, carried in a char * */
     spell_name = spell + 0x42;
-    member_name = party_view[member].name;
+    member_name = g->party[member].name;
     if (result == 1) {
         sprintf(g_text_buf, g_spell_msg_casts, member_name);
         res_string_get(g_text_buf + strlen(g_text_buf), spell_name);
@@ -780,25 +704,20 @@ void spell_cast_from_scroll(char *spell, int member, int hand)
         hud_msg_post(g_text_buf);
     } else {
         hud_msg_post(g_spell_msg_aborted);
-        party_view[member].hand_item[hand] = saved_item;
+        g->party[member].inv[SLOT_HAND0 + hand] = saved_item;
         party_set_slot_identified(member, hand + 0xe, saved_identified);
     }
     g_portrait_dirty[member] = 1;
 }
 
-#undef g_text_buf
-#undef party_view
 #undef res_string_get
 
 /* Digging with the pick: on level 11 (0xb), standing at map column 2 .. 4 and row 0x77 .. 0x79 and while quest flag 0x40
    is clear, unearths a floor item (item 0x71) at the party position and sets quest flags 0x40 and 0x9d. */
-extern int quest_flag_test(int); extern void floor_item_drop(int, int, int, int, int, int, int); extern void quest_flag_set(int);
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of g_party_x + 0x2 that only reproduces the original addressing */
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of g_party_y + 0x2 that only reproduces the original addressing */
-extern int g_party_x, g_party_y;
 void story_dig_with_pick(void)
 {
-    if (quest_flag_test(0x40) == 0 && g_level == 0xb && g_party_col >= 2 && g_party_col <= 4 && g_party_row >= 0x77 && g_party_row <= 0x79) {
+    /* the map column and row are the integer parts of the 16.16 party position */
+    if (quest_flag_test(0x40) == 0 && g_level == 0xb && (g_party_x >> 16) >= 2 && (g_party_x >> 16) <= 4 && (g_party_y >> 16) >= 0x77 && (g_party_y >> 16) <= 0x79) {
         floor_item_drop(0x80, 0x71, 0, g_party_x, g_party_y, 1, 0);
         quest_flag_set(0x40);
         quest_flag_set(0x9d);
@@ -834,29 +753,21 @@ void member_rearm_hand(int member, int hand, int item)
 /* Healing potion: heals party member `member` by `amount` hit points (capped at the maximum) and uses the potion up
    (clears hand `hand`, then a short cooldown).  Prints "<name> does not need healing." and keeps the potion when the member is
    at full hit points; `amount` is a short parameter. */
-#include "chars.h"
-#define g_text_buf ((char *)g_text_buf)
-int sprintf(char *, const char *, ...);
-extern char *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_snd_base_world; 
-#define MEMBER_SHORT(member, off) (*(short *)(CHAR_REC(member) + (off)))
 void item_potion_heal(int member, int hand, short amount)
 {
     if (!member_needs_healing(member)) {
-        sprintf(g_text_buf, g_fmt_no_healing_needed, CHAR_REC(member));
+        sprintf(g_text_buf, g_fmt_no_healing_needed, g->party[member].name);
         hud_msg_post(g_text_buf);
         return;
     }
     snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-    sprintf(g_text_buf, g_fmt_feels_better, CHAR_REC(member));
+    sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);
     hud_msg_post(g_text_buf);
     member_heal(member, amount);
     hud_clear_hand(member, hand);
     g_portrait_dirty[member] = 1;
     hud_set_hand_cooldown(member, hand, 0, 10);
 }
-
-#undef g_text_buf
-#undef MEMBER_SHORT
 
 /* The item in hand `hand` (0 / 1) of party member `member` is used (click on the hand button); `target` is the
    direction / target argument of an attack.  The clock is stopped meanwhile.  Nothing happens while the hand is on
