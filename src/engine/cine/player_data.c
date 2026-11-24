@@ -21,31 +21,7 @@ int g_cine_timed_delay;
 #include "pfcodes.h"
 #include "story.h"
 #define CINE_BUF_SIZE       0x1f400
-extern int g_cine_handle, g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern unsigned char *g_cine_buf; extern int g_cine_pos, g_draw_page;
-extern int g_cine_handle, g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-extern int g_cine_handle, g_cine_pos;
-#define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *) that reproduces the original argument types */
-extern void pf_video_copy_page(int);
-extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
-#undef g_text_buf
 #include <string.h>
-#define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
-extern char *g_cannot_find;
-#undef g_text_buf
-#define pf_file_seek ((int (*)(int, int, int))pf_file_seek)   /* STANDIN: cast view of the seek function (int result) that reproduces the original call code */
-#undef pf_file_seek
-#define g_cine_buf ((void *)g_cine_buf)   /* STANDIN: cast view of the chunk buffer pointer (void *) that reproduces the original call code of mem_free */
-#undef g_cine_buf
 /* @fragment CODE2:m231dc:4 */
 
 /* Initialised data of the module. */
