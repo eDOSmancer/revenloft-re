@@ -1,4 +1,4 @@
-# inv1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 3852e7193a28
+# inv1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 56947a48625f
 region m1eee0.bss known                      1
 region m1eee0.data known                     1
 item_icon.0.0 item 0 bonus byte 0 word 1
@@ -572,16 +572,16 @@ character_sheet.0.0
   calls=58 crc=f1330320
 paper_doll.0.0 race medium 5
     gfx_draw_resource_picture(114,0,5,2)
-    gfx_draw_res(0,114,0,25816,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
-    gfx_mirror_sprite(0,res0)
-  calls=10 crc=2d2df8c2
+    gfx_draw_res(0,114,0,1009,1)
+    gfx_draw_res(0,114,0,1024,1)
+    gfx_draw_res(0,114,0,1035,1)
+    gfx_draw_res(0,114,0,1041,1)
+    res_get(1022,1) -> res2
+    gfx_draw_res(0,114,0,1022,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,48,1022,1)
+    gfx_mirror_sprite(0,res2)
+  calls=10 crc=cceaa812
 pack_grid.0.0
     gfx_draw_res(0,69,56,1,2)
     gfx_draw_resource_picture(296,0,4,2)
@@ -594,20 +594,20 @@ pack_grid.0.0
     gfx_draw_res(0,365,5,37,1)
     gfx_draw_res(0,365,41,17,1)
     gfx_draw_resource_picture(114,0,5,2)
-    gfx_draw_res(0,114,0,25816,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
-    gfx_mirror_sprite(0,res0)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,63,1000,1)
-    gfx_mirror_sprite(0,res0)
-  calls=24 crc=8570d6b8
+    gfx_draw_res(0,114,0,1009,1)
+    gfx_draw_res(0,114,0,1024,1)
+    gfx_draw_res(0,114,0,1035,1)
+    gfx_draw_res(0,114,0,1041,1)
+    res_get(1022,1) -> res2
+    gfx_draw_res(0,114,0,1022,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,48,1022,1)
+    gfx_mirror_sprite(0,res2)
+    res_get(1009,1) -> res1
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,55,1009,1)
+    gfx_mirror_sprite(0,res1)
+  calls=24 crc=b1e96f62
 ac_badge.0.1 status 1f00
     gfx_draw_res(4,16,68,17,2)
     gfx_draw_res(0,16,56,16,2)
@@ -633,20 +633,20 @@ character_sheet.0.1
   calls=71 crc=508dc803
 paper_doll.0.1 race medium 0
     gfx_draw_resource_picture(114,0,5,2)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,0,1010,1)
+    gfx_draw_res(0,114,0,1017,1)
+    gfx_draw_res(0,114,0,1005,1)
+    res_get(1025,1) -> res1
+    gfx_draw_res(0,114,0,1025,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,56,1025,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,0,1)
-    gfx_draw_res(0,114,0,1000,1)
-  calls=12 crc=80c2549a
+    gfx_draw_res(0,248,3,18,1)
+    gfx_draw_res(0,114,0,1037,1)
+  calls=12 crc=3874bde8
 pack_grid.0.1
-  calls=26 crc=5c7b29e2
+  calls=26 crc=25380d87
 ac_badge.0.2 status 0001
   calls=4 crc=b632a4fa
 portrait_box.0.2 status 0001 hp 36/56
@@ -655,9 +655,9 @@ character_sheet.0.2
   textbuf crc=f1d304f1
   calls=58 crc=60552fca
 paper_doll.0.2 race medium 1
-  calls=14 crc=f56f1b8a
+  calls=14 crc=98583b55
 pack_grid.0.2
-  calls=31 crc=12de19e2
+  calls=31 crc=b6af130b
 ac_badge.0.3 status 4100
   calls=4 crc=d5ff92d2
 portrait_box.0.3 status 4100 hp 20/26
@@ -666,9 +666,9 @@ character_sheet.0.3
   textbuf crc=91f58b98
   calls=64 crc=12cf6a8f
 paper_doll.0.3 race medium 3
-  calls=11 crc=e0e2f513
+  calls=11 crc=3c4e2710
 pack_grid.0.3
-  calls=26 crc=a059ee91
+  calls=26 crc=70c8134f
 ac_badge.1.0 status 1f00
   calls=5 crc=f2872e7e
 portrait_box.1.0 status 1f00 hp 2/19
@@ -677,9 +677,9 @@ character_sheet.1.0
   textbuf crc=0c654542
   calls=71 crc=f472eb09
 paper_doll.1.0 race medium 0
-  calls=12 crc=f2d207da
+  calls=12 crc=5873428f
 pack_grid.1.0
-  calls=27 crc=99a44204
+  calls=27 crc=0042fc35
 ac_badge.1.1 status 0001
   calls=4 crc=16092d9f
 portrait_box.1.1 status 0001 hp 57/29
@@ -688,9 +688,9 @@ character_sheet.1.1
   textbuf crc=e3196a50
   calls=58 crc=19ec0f74
 paper_doll.1.1 race medium 0
-  calls=11 crc=9b6d4818
+  calls=11 crc=60059521
 pack_grid.1.1
-  calls=21 crc=a897c325
+  calls=21 crc=385e23bb
 ac_badge.1.2 status 4100
   calls=5 crc=577a57a0
 portrait_box.1.2 status 4100 hp 48/50
@@ -699,9 +699,9 @@ character_sheet.1.2
   textbuf crc=b1e80ebf
   calls=65 crc=3e12bf24
 paper_doll.1.2 race medium 1
-  calls=13 crc=e7a4d9ab
+  calls=13 crc=6ad75f8d
 pack_grid.1.2
-  calls=26 crc=e01afb2a
+  calls=26 crc=c5c00363
 ac_badge.1.3 status 0200
   calls=3 crc=7335127f
 portrait_box.1.3 status 0200 hp 13/67
@@ -710,9 +710,9 @@ character_sheet.1.3
   textbuf crc=4c5e4f0c
   calls=63 crc=e93f08f3
 paper_doll.1.3 race medium 0
-  calls=7 crc=131747fe
+  calls=7 crc=9e7bcbe4
 pack_grid.1.3
-  calls=17 crc=60f3d707
+  calls=17 crc=ed9f5b1d
 ac_badge.2.0 status 0001
   calls=5 crc=523ba179
 portrait_box.2.0 status 0001 hp 16/38
@@ -721,9 +721,9 @@ character_sheet.2.0
   textbuf crc=6c43ca2b
   calls=59 crc=45c90b6e
 paper_doll.2.0 race medium 2
-  calls=8 crc=ad58286b
+  calls=8 crc=70112efe
 pack_grid.2.0
-  calls=24 crc=0b34d239
+  calls=24 crc=620d3aef
 ac_badge.2.1 status 4100
   calls=5 crc=8f42dae0
 portrait_box.2.1 status 4100 hp 57/62
@@ -732,9 +732,9 @@ character_sheet.2.1
   textbuf crc=b1e80ebf
   calls=65 crc=39dccc60
 paper_doll.2.1 race medium 2
-  calls=11 crc=e78f2095
+  calls=11 crc=49701e6c
 pack_grid.2.1
-  calls=24 crc=9f24ad8f
+  calls=24 crc=a37d9e06
 ac_badge.2.2 status 0200
   calls=5 crc=b1985e86
 portrait_box.2.2 status 0200 hp 12/13
@@ -743,9 +743,9 @@ character_sheet.2.2
   textbuf crc=c304ef77
   calls=65 crc=976ae07a
 paper_doll.2.2 race medium 1
-  calls=10 crc=190c2cb1
+  calls=10 crc=2f11a81c
 pack_grid.2.2
-  calls=24 crc=203b013b
+  calls=24 crc=ec84e929
 ac_badge.2.3 status 0000
   calls=5 crc=9841b718
 portrait_box.2.3 status 0000 hp 60/16
@@ -754,9 +754,9 @@ character_sheet.2.3
   textbuf crc=3eb2aec4
   calls=65 crc=51f0744c
 paper_doll.2.3 race medium 2
-  calls=6 crc=442cb4cf
+  calls=6 crc=24ef1c92
 pack_grid.2.3
-  calls=22 crc=8910e969
+  calls=22 crc=044e04c8
 ac_badge.3.0 status 4100
   calls=5 crc=76b58aa6
 portrait_box.3.0 status 4100 hp 22/17
@@ -765,9 +765,9 @@ character_sheet.3.0
   textbuf crc=a322601e
   calls=65 crc=11bc8f4f
 paper_doll.3.0 race medium 5
-  calls=13 crc=052bfb28
+  calls=13 crc=f2821ff4
 pack_grid.3.0
-  calls=24 crc=86898985
+  calls=24 crc=71206d59
 ac_badge.3.1 status 0200
   calls=5 crc=1946b9de
 portrait_box.3.1 status 0200 hp 6/57
@@ -776,9 +776,9 @@ character_sheet.3.1
   textbuf crc=4c5e4f0c
   calls=65 crc=add8d9b1
 paper_doll.3.1 race medium 1
-  calls=16 crc=fdce1fe6
+  calls=16 crc=b90f93e4
 pack_grid.3.1
-  calls=29 crc=6a75bc56
+  calls=29 crc=72f99bcb
 ac_badge.3.2 status 0000
   calls=5 crc=06ee68ea
 portrait_box.3.2 status 0000 hp 12/31
@@ -787,9 +787,9 @@ character_sheet.3.2
   textbuf crc=b1e80ebf
   calls=65 crc=619d5440
 paper_doll.3.2 race medium 0
-  calls=18 crc=bc94ec80
+  calls=18 crc=ac1b6866
 pack_grid.3.2
-  calls=30 crc=17d67b02
+  calls=30 crc=0759ffe4
 ac_badge.3.3 status 0100
   calls=5 crc=1340e49e
 portrait_box.3.3 status 0100 hp 5/29
@@ -798,9 +798,9 @@ character_sheet.3.3
   textbuf crc=f1d304f1
   calls=59 crc=f4bd7f6c
 paper_doll.3.3 race medium 0
-  calls=17 crc=a4c9a2c8
+  calls=17 crc=3a376d91
 pack_grid.3.3
-  calls=27 crc=d95e4723
+  calls=27 crc=47a0887a
 ac_badge.4.0 status 0200
   calls=3 crc=43cf927b
 portrait_box.4.0 status 0200 hp 42/40
@@ -809,9 +809,9 @@ character_sheet.4.0
   textbuf crc=c304ef77
   calls=63 crc=da4e93d0
 paper_doll.4.0 race medium 1
-  calls=14 crc=f56f1b8a
+  calls=14 crc=bc22f601
 pack_grid.4.0
-  calls=23 crc=05884eaa
+  calls=23 crc=87bc319c
 ac_badge.4.1 status 0000
   calls=5 crc=b28e1c2b
 portrait_box.4.1 status 0000 hp 64/48
@@ -820,9 +820,9 @@ character_sheet.4.1
   textbuf crc=3eb2aec4
   calls=65 crc=09f24007
 paper_doll.4.1 race medium 3
-  calls=12 crc=6b0cd7b3
+  calls=12 crc=eb3c4dc9
 pack_grid.4.1
-  calls=28 crc=92d007fe
+  calls=28 crc=1b5ccc72
 ac_badge.4.2 status 0100
   calls=4 crc=e6ff3549
 portrait_box.4.2 status 0100 hp 62/16
@@ -831,9 +831,9 @@ character_sheet.4.2
   textbuf crc=a322601e
   calls=58 crc=adc45e43
 paper_doll.4.2 race medium 3
-  calls=14 crc=1dc4644e
+  calls=14 crc=9ad6bd1d
 pack_grid.4.2
-  calls=27 crc=fe651ff4
+  calls=27 crc=29450edd
 ac_badge.4.3 status 4000
   calls=4 crc=983733d9
 portrait_box.4.3 status 4000 hp 42/40
@@ -842,9 +842,9 @@ character_sheet.4.3
   textbuf crc=3eb2aec4
   calls=70 crc=f1023027
 paper_doll.4.3 race medium 3
-  calls=9 crc=6203ff70
+  calls=9 crc=9e00d1ae
 pack_grid.4.3
-  calls=26 crc=4adf492f
+  calls=26 crc=04fff32f
 ac_badge.5.0 status 0000
   calls=5 crc=f2872e7e
 portrait_box.5.0 status 0000 hp 45/47
@@ -853,9 +853,9 @@ character_sheet.5.0
   textbuf crc=7e89a48a
   calls=65 crc=28a0b834
 paper_doll.5.0 race medium 2
-  calls=12 crc=456d77bd
+  calls=12 crc=7ca34185
 pack_grid.5.0
-  calls=24 crc=c7952d70
+  calls=24 crc=b7363a39
 ac_badge.5.1 status 0100
   calls=5 crc=ffb74a76
 portrait_box.5.1 status 0100 hp 52/21
@@ -864,9 +864,9 @@ character_sheet.5.1
   textbuf crc=3eb2aec4
   calls=59 crc=854a3c4c
 paper_doll.5.1 race medium 4
-  calls=7 crc=6c247629
+  calls=7 crc=7747c0ab
 pack_grid.5.1
-  calls=21 crc=87513571
+  calls=21 crc=b570d023
 ac_badge.5.2 status 4000
   calls=5 crc=7b34bc50
 portrait_box.5.2 status 4000 hp 16/30
@@ -875,9 +875,9 @@ character_sheet.5.2
   textbuf crc=6c43ca2b
   calls=71 crc=d1177ef5
 paper_doll.5.2 race medium 3
-  calls=12 crc=9ba4180a
+  calls=12 crc=1341568d
 pack_grid.5.2
-  calls=28 crc=9f4bc409
+  calls=28 crc=e94ebb83
 ac_badge.5.3 status 8000
   calls=5 crc=3bcc7953
 portrait_box.5.3 status 8000 hp 18/66
@@ -886,9 +886,9 @@ character_sheet.5.3
   textbuf crc=0c654542
   calls=59 crc=90b7294f
 paper_doll.5.3 race medium 1
-  calls=9 crc=1053c043
+  calls=9 crc=e46770be
 pack_grid.5.3
-  calls=21 crc=61d0dc6c
+  calls=21 crc=a623428b
 show_item_cursor.0 sprite 0 flag 0 page 0
     gfx_page_show_with_item(0,0,0)
   event=0 page=1
@@ -1023,57 +1023,57 @@ open_anim.0 slot 0 face 1 type 0 item 40
     res_get(25,2) -> res1
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
     gfx_set_draw_page(1)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_draw_resource_picture(196,80,22,2)
     gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_draw_resource_picture(196,80,23,2)
     gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
     gfx_set_draw_page(1)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_draw_resource_picture(206,80,10,2)
     pf_video_fill_rect(219,14,32,16,0)
     gfx_draw_res(0,219,14,34,1)
@@ -1082,20 +1082,21 @@ open_anim.0 slot 0 face 1 type 0 item 40
     pf_video_fill_rect(253,32,32,16,0)
     gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
   open container: 01 00 03 28 | ff ff ff ff
-  calls=64 crc=ca34bdc8
+  calls=64 crc=5b7110c7
+open_anim.0.event=0
 close_anim.0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_draw_resource_picture(206,80,10,2)
     pf_video_fill_rect(219,14,32,16,0)
     gfx_draw_res(0,219,14,34,1)
@@ -1105,59 +1106,64 @@ close_anim.0
     gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
     gfx_set_draw_page(1)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_draw_resource_picture(196,80,23,2)
     gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_draw_resource_picture(196,80,22,2)
     gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
     gfx_set_draw_page(1)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,133,80,4161,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,133,80,1004,1)
+    res_get(1017,1) -> res1
+    gfx_draw_res(0,132,80,1017,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1017,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_res(0,248,141,10,1)
+    gfx_draw_res(0,132,80,1019,1)
     gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
   open container: ff ff 00 ff
-  calls=60 crc=6abed374
+  calls=60 crc=7ec179b6
+close_anim.0.event=0
 open_anim.1 slot 1 face 2 type 7 item 41
   open container: ff ff ff ff | 02 07 03 29
-  calls=72 crc=2ab11c86
+  calls=72 crc=480ecbf3
+open_anim.1.event=58
 close_anim.1
   open container: ff ff 00 ff
-  calls=68 crc=3fb3f37e
+  calls=68 crc=405ad80f
+close_anim.1.event=58
 open_anim.2 slot 2 face 3 type 14 item 42
   open container: ff ff ff ff | ff ff ff ff
-  calls=70 crc=7247d358
+  calls=70 crc=15d4e4f4
+open_anim.2.event=0
 close_anim.2
   open container: ff ff 00 ff
-  calls=66 crc=132c8551
+  calls=66 crc=d96c490c
+close_anim.2.event=0
 redraw_member.0.0 status 4100 sheet 0 selected 0
     gfx_draw_resource_picture(0,0,0,2)
     text_draw_centred(2,0,80,"HERO0",1)
@@ -1179,17 +1185,17 @@ redraw_member.0.0 status 4100 sheet 0 selected 0
     gfx_draw_res(0,365,41,23,1)
     gfx_draw_res(0,365,59,16,1)
     gfx_draw_resource_picture(114,0,6,2)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1202,1) -> res2
-    gfx_draw_res(0,114,0,1202,1)
-    gfx_mirror_sprite(0,res2)
-    gfx_draw_res(0,114,48,1202,1)
-    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,0,1014,1)
+    gfx_draw_res(0,114,0,1015,1)
+    res_get(1007,1) -> res3
+    gfx_draw_res(0,114,0,1007,1)
+    gfx_mirror_sprite(0,res3)
+    gfx_draw_res(0,114,40,1007,1)
+    gfx_mirror_sprite(0,res3)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,0,1)
+    gfx_draw_res(0,248,3,7,1)
     pf_video_fill_rect(248,61,32,16,0)
-  calls=37 crc=7d2afa3c
+  calls=37 crc=66841a63
 redraw_member.0.1 status 0200 sheet 1 selected 0
     gfx_draw_resource_picture(0,80,0,2)
     text_draw_centred(2,80,80,"HERO1",1)
@@ -1245,15 +1251,15 @@ redraw_member.0.2 status 0000 sheet 0 selected 0
     gfx_draw_res(0,365,201,28,1)
     gfx_draw_res(0,365,219,11,1)
     gfx_draw_resource_picture(114,160,7,2)
-    gfx_draw_res(0,133,160,1000,1)
-    gfx_draw_res(0,134,160,1000,1)
+    gfx_draw_res(0,133,160,1009,1)
+    gfx_draw_res(0,134,160,1019,1)
     pf_video_fill_rect(248,163,32,16,0)
-    gfx_draw_res(0,248,163,0,1)
+    gfx_draw_res(0,248,163,10,1)
     pf_video_fill_rect(248,221,32,16,0)
-    gfx_draw_res(0,248,221,0,1)
-    gfx_draw_res(0,132,160,25817,1)
-    res_get(25817,1) -> res1
-  calls=33 crc=13633ba0
+    gfx_draw_res(0,248,221,32,1)
+    gfx_draw_res(0,132,160,1010,1)
+    res_get(1010,1) -> res2
+  calls=33 crc=d5ebd28e
 redraw_member.0.3 status 0100 sheet 1 selected 0
     gfx_draw_resource_picture(0,240,0,2)
     text_draw_centred(2,240,80,"HERO3",1)
@@ -1289,27 +1295,27 @@ redraw_member.0.3 status 0100 sheet 1 selected 0
 redraw_member.1.0 status 0200 sheet 1 selected 1
   calls=70 crc=c5ceb075
 redraw_member.1.1 status 0000 sheet 0 selected 1
-  calls=36 crc=860334a3
+  calls=36 crc=b7f6b7ff
 redraw_member.1.2 status 0100 sheet 1 selected 1
   calls=68 crc=d945c6db
 redraw_member.1.3 status 4000 sheet 0 selected 1
-  calls=36 crc=dce84041
+  calls=36 crc=bc3796f7
 redraw_member.2.0 status 0000 sheet 0 selected 2
-  calls=35 crc=e5eff6ef
+  calls=35 crc=3b577def
 redraw_member.2.1 status 0100 sheet 1 selected 2
   calls=68 crc=3175e3cb
 redraw_member.2.2 status 4000 sheet 0 selected 2
-  calls=35 crc=cfda8677
+  calls=35 crc=0700fc60
 redraw_member.2.3 status 8000 sheet 1 selected 2
   calls=1 crc=0e04172f
 redraw_member.3.0 status 0100 sheet 1 selected 3
   calls=70 crc=4da8ba61
 redraw_member.3.1 status 4000 sheet 0 selected 3
-  calls=35 crc=d910b0c2
+  calls=35 crc=06f0787a
 redraw_member.3.2 status 8000 sheet 1 selected 3
   calls=1 crc=75ac2c97
 redraw_member.3.3 status 1f00 sheet 0 selected 3
-  calls=40 crc=97d65f57
+  calls=40 crc=834c3ee8
 enter.0 held -1 flag 0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,0,0,2)
@@ -1329,19 +1335,19 @@ enter.0 held -1 flag 0
     gfx_draw_res(0,365,41,21,1)
     gfx_draw_res(0,365,59,14,1)
     gfx_draw_resource_picture(114,0,6,2)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,0,1032,1)
+    gfx_draw_res(0,114,0,1008,1)
+    res_get(1006,1) -> res2
+    gfx_draw_res(0,114,0,1006,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,48,1006,1)
+    gfx_mirror_sprite(0,res2)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,0,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,63,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,3,22,1)
+    res_get(1021,1) -> res1
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,55,1021,1)
+    gfx_mirror_sprite(0,res1)
     gfx_draw_resource_picture(0,80,2,2)
     gfx_draw_frame(0,80,400,80,26)
     gfx_draw_resource_picture(0,160,0,2)
@@ -1367,20 +1373,20 @@ enter.0 held -1 flag 0
     gfx_draw_res(0,365,183,37,1)
     gfx_draw_res(0,365,219,17,1)
     gfx_draw_resource_picture(114,160,6,2)
-    gfx_draw_res(0,114,160,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,160,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,224,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,160,1006,1)
+    res_get(1022,1) -> res2
+    gfx_draw_res(0,114,160,1022,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,208,1022,1)
+    gfx_mirror_sprite(0,res2)
     pf_video_fill_rect(248,163,32,16,0)
-    gfx_draw_res(0,248,163,0,1)
+    gfx_draw_res(0,248,163,38,1)
     pf_video_fill_rect(248,221,32,16,0)
-    gfx_draw_res(0,248,221,0,1)
-    gfx_draw_res(0,114,160,1000,1)
-    res_get(1000,1) -> res0
+    gfx_draw_res(0,248,221,23,1)
+    gfx_draw_res(0,114,160,1038,1)
+    res_get(1008,1) -> res0
     gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,223,1000,1)
+    gfx_draw_res(0,114,223,1008,1)
     gfx_mirror_sprite(0,res0)
     gfx_draw_resource_picture(0,240,0,2)
     text_draw_centred(2,240,80,"HERO3",1)
@@ -1401,22 +1407,22 @@ enter.0 held -1 flag 0
     gfx_draw_res(0,365,281,15,1)
     gfx_draw_res(0,365,299,38,1)
     gfx_draw_resource_picture(114,240,5,2)
-    gfx_draw_res(0,114,240,25816,1)
-    gfx_draw_res(0,114,240,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,240,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,304,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,240,1009,1)
+    gfx_draw_res(0,114,240,1005,1)
+    res_get(1041,1) -> res1
+    gfx_draw_res(0,114,240,1041,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,296,1041,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,243,32,16,0)
-    gfx_draw_res(0,248,243,0,1)
+    gfx_draw_res(0,248,243,7,1)
     pf_video_fill_rect(248,301,32,16,0)
-    gfx_draw_res(0,248,301,0,1)
-    gfx_draw_res(0,114,240,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,303,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,301,16,1)
+    gfx_draw_res(0,114,240,1012,1)
+    res_get(1037,1) -> res1
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,295,1037,1)
+    gfx_mirror_sprite(0,res1)
     mem_alloc(5120)
     gfx_get_block(alloc,98,0,16,320)
     gfx_put_block(alloc,98,0,16,320)
@@ -1424,12 +1430,12 @@ enter.0 held -1 flag 0
     gfx_page_show_with_item(0,-1,0)
     ui_click_flush()
   ui=1 panel_y=240 event=0 page=1 bar=set
-  calls=112 crc=9e83e295
+  calls=112 crc=6bc63f5b
 enter.1 held 12 flag 1
   ui=1 panel_y=240 event=0 page=1 bar=set
-  calls=190 crc=217c3d87
+  calls=190 crc=f27c3d2d
 enter.2 held 176 flag 2
   ui=1 panel_y=240 event=58 page=1 bar=set
-  calls=224 crc=fd39a068
+  calls=224 crc=e897a66c
 writes outside the declared sets             0
 PASSED

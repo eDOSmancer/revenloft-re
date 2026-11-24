@@ -2,6 +2,21 @@
    with generated stubs.  The click position is mapped to a card (1..9), the back button 0, the accept card 0xff or -1,
    for each step the generator can be in (step 6 selects cards 7..9, 3 and 5 also test the accept card).  Scans a grid
    over the screen and probes every edge of every rectangle of the game's own position table (+-1). */
+/* branch-review: chargen_hit_test CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen3.txt
+ *   if#1    step == CHARGEN_STEP_REVIEW: cards 6..8 grid.step6 edge.step6.k6; cards 0..5 grid.step0 edge.step0.k0
+ *   loop#1  card < card_end: exit at the bound in every call grid.step0 grid.step6; no early exit
+ *   if#2    inside card: x >= left (false: edge.step0.k0 low=) && x < right (false: edge.step0.k0 hi=) && y >= top
+ *           (false: the probes above the edges, edge.step0) && y < bottom (false: edge.step0): hit edge.step0.k0 in=;
+ *           outside grid.step0
+ *   if#3    back card: x >= 0x114 (false: back.step0 second probe) && x < 0x18e (false: back.step0 fifth) && y >= 0x10c
+ *           (false: back.step0 third) && y < 0x13c (false: back.step0 sixth): HIT_BACK back.step0 (first, fourth probe);
+ *           not grid.step0
+ *   if#4    accept card: step 3 or 5 (grid.step3 grid.step5; other steps grid.step0) && x >= accept x (false:
+ *           edge.step3.k9 low=) && x < its right (false: edge.step3.k9 hi=) && y >= top (false: edge.step3) && y < bottom
+ *           (false: edge.step3): HIT_ACCEPT edge.step3.k9 in=; not grid.step0 grid.step3
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include "t.h"
 /* covers: chargen_hit_test */

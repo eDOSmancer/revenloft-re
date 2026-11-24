@@ -1,0 +1,12 @@
+# queue CODE.1: expected output of a modular-only test, written from the modular build (CODE.1 c0efa0613dec, CODE.2 81fc1b0b5987); driver 472a9b35ad64
+none: sys_flags=00 space=0
+quit: sys_flags=01 space=0
+quit_again: sys_flags=01 space=0
+space: sys_flags=00 space=1
+hotkey: sys_flags=02 space=0
+all_kept_bits: sys_flags=87 space=1
+if_0: posted=0 if_before=1 if_after=1 sys_flags=00
+if_1: posted=1 if_before=1 if_after=1 sys_flags=01
+if_2: posted=0 if_before=0 if_after=0 sys_flags=00
+if_3: posted=1 if_before=0 if_after=0 sys_flags=01
+PASSED

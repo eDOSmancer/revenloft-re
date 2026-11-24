@@ -8,6 +8,18 @@
    chargen_text_load  string k of the T file (offset table, u16 length, bytes XOR 0xdc)
    chargen_draw_card_label  a label on a card in 6 modes (0: words centred one below the other .. 5)
    chargen_wait_choice  wait for a click: card hit, OK button, keys + / - on the roll screen */
+/* branch-review: chargen_wait_choice CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen2.txt
+ *   loop#1  while (cursor_poll_buttons()): a button still down on entry waited out wait.step0.card0; exit wait.step0.card0
+ *   loop#2  for (;;): no exit at a bound; left by the returns of if#3 wait.step6.key14e, if#4 wait.step6.key14a, if#5
+ *           wait.step0.card0
+ *   if#1    no click (!cursor_poll_buttons()): taken wait.step6.key14e; not taken (a click) wait.step0.card0
+ *   if#2    step != CHARGEN_STEP_REVIEW: keeps waiting wait.step0.key14e; not taken (keys looked at) wait.step6.key14e
+ *   if#3    key 0x14e (keypad +): returns 7 wait.step6.key14e; not taken wait.step6.key14a
+ *   if#4    key 0x14a (keypad -): returns 9 wait.step6.key14a; not taken wait.step6.key14b
+ *   if#5    hit >= 0: returned wait.step0.card0; not taken (the click on nothing at 1,1 goes on waiting) wait.step0.card0
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"

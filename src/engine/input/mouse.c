@@ -4,9 +4,6 @@ extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_y;
 extern short g_cursor_drawn_x;
-extern struct SREGS g_mouse_sregs;
-extern union REGS g_mouse_regs_in;
-extern union REGS g_mouse_regs_out;
 /* @fragment CODE1:m150c0:2 */
 #include "c1chgen.h"
 #include "c1cursor.h"
@@ -25,7 +22,6 @@ extern union REGS g_mouse_regs_out;
 #include "pfcodes.h"
 #include "vmode.h"
 #define g_vmode_show_page (g_vmode.show_page)
-#define g_vmode_last_rect (*(struct CRECT *)&g_vmode.last_x)
 
 
 /* C entry of the INT 33h callback (step 3.2a: the driver half): called by the assembler stub mouse_callback_stub
@@ -55,19 +51,19 @@ void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
             g_cursor.x = row;
             g_cursor.y = col;
             g_cursor.buttons = buttons;
-            g_cursor_clip_save.save.x = g_vmode_last_rect.x;
-            g_cursor_clip_save.save.y = g_vmode_last_rect.y;
-            g_cursor_clip_save.save.w = g_vmode_last_rect.w;
-            g_cursor_clip_save.save.h = g_vmode_last_rect.h;
+            g_cursor_clip_save.save.x = g_vmode.last_x;
+            g_cursor_clip_save.save.y = g_vmode.last_y;
+            g_cursor_clip_save.save.w = g_vmode.last_w;
+            g_cursor_clip_save.save.h = g_vmode.last_h;
             gfx_get_clip(&g_cursor_clip_save.x1);
             gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y);
             cursor_hide();
             cursor_show();
             gfx_set_clip(g_cursor_clip_save.x1, g_cursor_clip_save.y1, g_cursor_clip_save.x2, g_cursor_clip_save.y2);
-            g_vmode_last_rect.x = g_cursor_clip_save.save.x;
-            g_vmode_last_rect.y = g_cursor_clip_save.save.y;
-            g_vmode_last_rect.w = g_cursor_clip_save.save.w;
-            g_vmode_last_rect.h = g_cursor_clip_save.save.h;
+            g_vmode.last_x = g_cursor_clip_save.save.x;
+            g_vmode.last_y = g_cursor_clip_save.save.y;
+            g_vmode.last_w = g_cursor_clip_save.save.w;
+            g_vmode.last_h = g_cursor_clip_save.save.h;
         }
         g_cursor.buttons = buttons;
     }
@@ -85,6 +81,10 @@ extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra
 #include "c2pf.h"
 #include "c2view.h"
 #include "c2world.h"
+/* STANDIN: the cursor record and the mouse record are defined (mouse_data.c) as their first member's bytes followed by
+   the members other modules name as scalars (g_held_item, g_mouse_col, g_mouse_buttons ...); this module reads them
+   as records through the first symbol's address, which gives the same code as a record declaration (one record
+   each once the data layout is free: lane 4.A1, B400). */
 #define CURSOR_REC (*(struct cursor_state *)g_cursor)
 #define MOUSE_REC (*(struct mouse_state *)g_mouse)
 #include "codes.h"
@@ -115,7 +115,6 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
    the redraw) and moving it to row 0 asks for the game menu.
    The pragma makes it save every register except eax (it is called from an interrupt stub). */
 #include "records.h"
-#define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_last_clip_row[2];
 #define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400) */
 extern unsigned char g_mouse[2]; 
@@ -217,7 +216,6 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
 void mouse_install_handler(int event_mask) { pf_mouse_install_callback(event_mask); }
 /* @fragment CODE2:m29c80:4 */
 
-#undef pf_ticks
 /* Install the platform's mouse callback (which enters mouse_event_callback) for the events in event_mask
    (pf_mouse_install_callback). */
 #include "pf_input.h"
@@ -233,28 +231,27 @@ void mouse_install_handler(int event_mask)
    clear the save rectangles, load the cursor shape table (resource base + 0x2f), set the clip rectangle to the
    whole screen and install the event handler for all events. */
 #include "records.h"
+#include <string.h>
 extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-void *memmove(void *, const void *, unsigned);
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
 void mouse_init_cursor(void)
 {
-    int i, j; char *status; void *shapes; short pos_x, pos_y;
+    int i, j; short *status; void *shapes; short pos_x, pos_y;
     CURSOR_REC.enabled = mouse_present();
     if (CURSOR_REC.enabled) {
         mouse_set_range_y(0, 0x18f);
         mouse_set_range_x(0, 0x27e);
         mouse_set_pos(0xc8, 0xa0);
-        status = (char *)mouse_read_status();
+        status = mouse_read_status();
         MOUSE_REC.on = 0;
         g_mouse_cb_buttons = 0;
         MOUSE_REC.buttons = 0;
         CURSOR_REC.sprite = -1;
         CURSOR_REC.held_item = -1;
         CURSOR_REC.held_identified = 0;
-        pos_x = *(short *)(status + 6);
-        pos_y = *(short *)(status + 4);
+        pos_x = status[3];
+        pos_y = status[2];
         g_mouse_cb_row = pos_x;
         g_mouse_cb_col = pos_y;
         MOUSE_REC.y = pos_y;
@@ -269,11 +266,6 @@ void mouse_init_cursor(void)
     }
 }
 
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
-
 /* With a mouse present: hide the cursor if it is shown, then reset the mouse driver. */
 void mouse_refresh_cursor(void)
 {
@@ -285,12 +277,6 @@ void mouse_refresh_cursor(void)
 
 /* Poll the mouse: the button state goes to g_mouse.buttons; returns its left and right button bits (0 without a mouse).
    Also lets the quit key be handled (sys_poll_quit). */
-#include "records.h"
-#define mouse_read_status ((short *(*)(void))mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-
-
 int mouse_poll_buttons(void)
 {
     sys_poll_quit();
@@ -301,10 +287,6 @@ int mouse_poll_buttons(void)
     }
     return 0;
 }
-
-#undef mouse_read_status
-#include "records.h"
-extern unsigned char g_mouse[2];
 
 extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_col;
 
@@ -329,10 +311,7 @@ void mouse_toggle_capture(void)
     cursor_show();
 }
 /* @modular CODE2 */
-#include "records.h"
-extern short g_cursor[2];
 #include "world.h"
-void *memmove(void *, const void *, unsigned);
 /* @fragment CODE2:m29c80:6 */
 
 /* Return the pointer position and button state of the last mouse callback in *out_x, *out_y and *out_buttons.
@@ -340,7 +319,7 @@ void *memmove(void *, const void *, unsigned);
    0x11..0x11f) is being held, the pointer is kept inside that area and set back with mouse_set_pos; returns 1 then.
    On other screens the held states are cleared. */
 
-extern unsigned char g_ui_screen; extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
+extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 int mouse_get_clamped(short *out_x, short *out_y, short *out_buttons)
 {
     int clamped, x, y;

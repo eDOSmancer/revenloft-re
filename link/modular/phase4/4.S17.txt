@@ -1,0 +1,4 @@
+# Phase 4 list of lane 4.S17 (src/engine/view/*, C side; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:view_draw_sprites               4.S17 vdraw     # struct draw_entry / monster / placed_object members through g_view_draw_list[page][j]; g_res_base_hud an int, g_monster_types typed; the clear of 200 entries kept explicit (B630)
+CODE2:view_render_scene               4.S17 vscene    # g_party_x / g_party_y as the int 16.16 positions: the sub-cells are the top bytes of the fractions, not an unsigned short view

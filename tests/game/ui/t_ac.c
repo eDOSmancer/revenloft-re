@@ -11,6 +11,23 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+/* branch-review: party_armour_class CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/ac.txt (1500 seeded cases ac.0 .. ac.1499, slot 20 biased
+ *           to the bracers 0x51, the ring slots to 0x46) and tests/expected/code2/inv1.txt (ac_badge.*: the fake member_hand_usable says 1)
+ *   if#1    bracers && !party_wears_body_armour: taken ac.1 (slot20=51); not a bracer ac.2 (slot20=53); body armour worn ac.* (+0x64 killed)
+ *   if#2    ac > 5: taken ac.* (+0x69 killed); not taken ac.*
+ *   if#3    hand 0 != -1 && member_hand_usable(member, 0): taken ac_badge.0.1 (inv1); empty hand ac.*; unusable ac.*
+ *   if#4    hand 1 != -1 && member_hand_usable(member, 1): taken ac_badge.0.0 (inv1); empty hand ac.*; unusable ac.*
+ *   if#5    band == 3: taken ac.* (+0x16d killed); not taken ac.0
+ *   if#6    band == 4: taken ac.* (+0x173 killed); not taken ac.0
+ *   if#7    armour effect && ac > 6 && !body armour: taken ac.6 (f132=81); no effect ac.0 (f132=30); ac <= 6 / body armour ac.* (+0x190, +0x19d killed)
+ *   if#8    dragon scales (effect bit 7): taken ac.3 (f132=80); not taken ac.0
+ *   if#9    ring of protection worn: taken ac.0 (ring 70 = 0x46); not taken ac.2
+ *   mutate-branches: 14 of 18 killed (CONFIG=reference); survivors: +0xdd je (hand 0 != -1), +0xf1 jne (the inlined item == -1 of
+ *           item_armour_ac_value for hand 0), +0x126 je, +0x13a jne (the same for hand 1): ac's real member_hand_usable never says 1 on its
+ *           fixtures (unreached here); all four killed by inv1 (`make mutate-branches F=party_armour_class T=inv1`: 16 of 18, its
+ *           survivors +0x64 / +0x69 killed here)
+ */
 /* covers: party_armour_class */
 extern int party_armour_class(int);
 extern struct party_member g_party[4];
