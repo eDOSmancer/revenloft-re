@@ -17,6 +17,113 @@
 #include "world.h"
 #include "t.h"
 /* covers: party_member_can_act item_is_weapon member_has_class item_is_dagger item_is_hand_spell item_is_throwable item_thief_may_wield item_mage_may_wield member_can_use_item member_hand_can_attack member_hand_usable story_use_rod_of_rebirth member_rearm_hand */
+/* branch-review: item_thief_may_wield CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt
+ *   if#1    spell item range (two operands): taken nothrow.s1.33fc4 nothrow.s2.33fc4 (items 0x7e..0x86 of the sweep -2..NIT); below / above the range nothrow.s1.33fc4
+ *   if#2    item_is_throwable: taken nothrow.s1.33fc4 (0x2e, 0x2f, ... and the arrow / bullet classes of the seeded table); not taken nothrow.s1.33fc4
+ *   if#3    item_is_dagger: taken nothrow.s1.33fc4 (0x2b, 0x68, 0x9f, 0x102, 0x103); not taken nothrow.s1.33fc4
+ *   if#4    the short-weapon list (13 operands): each number taken by nothrow.s1.33fc4 nothrow.s2.33fc4 (the sweep covers every item number -2 .. 0x14f); none matched nothrow.s1.33fc4
+ *   mutate-branches: 17 of 17 killed (CONFIG=reference)
+ */
+/* branch-review: member_can_use_item CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt
+ *   if#1    not a weapon (kind 0): item_is_throwable asked use.s1.340a8; weapon usex.340a8
+ *   if#2    kind == 1: weapon / missile rules usex.340a8 use.s1.340a8; scroll rules use.s1.340a8 (kind 0 items)
+ *   if#3    item != -1: class rules usex.340a8; no item (-1) usex.340a8 (WI[] ends with -1)
+ *   if#4    mage: usex.340a8 (class triples with CLASS_MAGE); not a mage usex.340a8
+ *   if#5    mage without fighter, thief, paladin (three operands): restricted usex.340a8; each class present usex.340a8 (every triple of six values)
+ *   if#6    mage and thief: usex.340a8; mage only usex.340a8
+ *   if#7    limited (no fighter, no paladin): mage + thief lists usex.340a8; fighter / paladin present usex.340a8
+ *   if#8    else thief: usex.340a8; neither usex.340a8
+ *   if#9    limited (no fighter, paladin, cleric; three operands): thief list usex.340a8; one of them present usex.340a8
+ *   if#10   cleric && edged (two operands): denied usex.340a8 (class 10 items with a cleric); cleric with class 0 items usex.340a8; no cleric usex.340a8
+ *   if#11   no sky && rear rank && a front member present (sky, member, two statuses): taken use.s1.340a8 (sky 0..2, members 2 / 3, a front status not
+ *           0x8000); both front members gone usex.340a8 (so = 1); sky 0xff usex.340a8; front rank use.s1.340a8
+ *   if#12   item == -1 (the jump to the scroll rules' deny): use.s1.340a8 (item -1 of the pool, rear rank); an item use.s1.340a8
+ *   if#13   one-handed && not throwable (two operands): denied use.s1.340a8; two-handed (grip 2) use.s1.340a8 usex.340a8 (f = 1); throwable use.s1.340a8
+ *   if#14   mage scroll range (two operands): use.s1.340a8 usex.340a8 (0xa7, 0xb0, 0xc9); outside use.s1.340a8
+ *   if#15   no mage and no thief of level 10 (nine operands): denied usex.340a8 (lv 0: levels 9 / 10 / 1 per slot, lv 1: 10 / 9 / 10); allowed usex.340a8 (each slot's mage, each slot's thief at level 10)
+ *   if#16   priest scroll range or the extra priest scroll (three operands): usex.340a8 (0xca, 0xe4, 0x12d); outside usex.340a8 (0xe5, 0x26)
+ *   if#17   no cleric and no thief of level 10 (nine operands): denied usex.340a8; allowed usex.340a8
+ *   mutate-branches: 48 of 48 killed (CONFIG=reference)
+ */
+/* branch-review: member_hand_can_attack CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt
+ *   if#1    not a weapon: ask item_is_throwable slot.s1.343e0; weapon slot.s1.343e0 (seeded slots 0..6 over the item pool)
+ *   if#2    neither: the spell range test slot.s1.343e0; throwable slot.s1.343e0
+ *   if#3    spell item range (two operands): slot.s1.343e0 (0x7e, 0x80, 0x86); below / above slot.s1.343e0 (0x7d, 0x87)
+ *   if#4    nothing && empty hand (two operands): fists slot.s1.343e0 (item -1); a non-weapon item slot.s1.343e0; a weapon slot.s1.343e0
+ *   if#5    the rear-rank rule written out (sky, member, two status operands): blocked slot.s1.343e0 slot.s2.343e0 (sky 0 / 1 / 0xff, statuses of FLS[]); allowed slot.s1.343e0
+ *   if#6    !can_act: slot.s1.343e0; can act slot.s1.343e0
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ */
+/* branch-review: member_hand_usable CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt.  All cases are the seeded sweeps hand.s1.34478 ..
+ *   hand.s6.34478 (12000 calls: classes, levels, status words, cooldowns, both hands from the item pool, the second hand equal to the first
+ *   in a fifth of the calls, sky 0xff / 0..2, the front members' statuses); each branch below is decided by the CRC of these lines and the
+ *   mutation run (every conditional jump inverted is killed).
+ *   if#1    both hands empty (two operands): hand.s1.34478 (inv[15] = inv[14] = -1); one item hand.s1.34478
+ *   if#2    rear-rank rule written out, both empty (sky, member, two statuses): blocked hand.s2.34478; allowed hand.s2.34478
+ *   if#3    !can_act: hand.s2.34478; can act hand.s2.34478
+ *   if#4    two spell items (two operands): hand.s3.34478 (0x7e, 0x80, 0x86 in both hands); one spell item / none hand.s3.34478
+ *   if#5    rear-rank rule written out, two spells: blocked hand.s3.34478; allowed hand.s3.34478
+ *   if#6    !can_act: hand.s3.34478; can act hand.s3.34478
+ *   if#7    status mask 0x7240: hand.s1.34478 (FLS[] 0x40, 0x7240, 0xd040, 0xffff, ...); clear hand.s1.34478
+ *   if#8    item0 == -1: hand.s1.34478; an item hand.s1.34478
+ *   if#9    rear-rank rule written out (main hand empty): blocked hand.s4.34478; allowed hand.s4.34478
+ *   if#10   !can_act: hand.s4.34478; can act hand.s4.34478
+ *   if#11   item1 == -1: hand.s1.34478; an item hand.s1.34478
+ *   if#12   rear-rank rule written out (off hand empty): blocked hand.s4.34478; allowed hand.s4.34478
+ *   if#13   !can_act: hand.s4.34478; can act hand.s4.34478
+ *   if#14   item0 a spell item: hand.s5.34478; not hand.s5.34478
+ *   if#15   rear-rank rule written out (main-hand spell): blocked hand.s5.34478; allowed hand.s5.34478
+ *   if#16   item1 a spell item: hand.s5.34478; not hand.s5.34478
+ *   if#17   two weapons (two operands): hand.s1.34478; one weapon / none hand.s1.34478
+ *   if#18   equal grips: hand.s6.34478; different hand.s6.34478
+ *   if#19   equal grips, two-handed: hand.s6.34478; not hand.s6.34478
+ *   if#20   equal grips, item1 two-handed: not taken hand.s6.34478; unreached: taken arm - the grips are equal and item0's is not 2
+ *   if#21   fighter / ranger / thief / paladin (four operands): hand.s1.34478; none of them hand.s1.34478
+ *   if#22   not two daggers (two operands): hand.s1.34478; two daggers hand.s1.34478 (0x2b, 0x68, 0x9f, 0x102, 0x103 in the pool)
+ *   if#23   w1 >= w0: hand.s2.34478; lighter hand.s2.34478
+ *   if#24   w0 >= w1: taken hand.s2.34478 (always, once w1 >= w0 failed); unreached: not-taken arm - w1 < w0 implies w0 >= w1
+ *   if#25   (other classes) w1 >= w0: hand.s3.34478; lighter hand.s3.34478
+ *   if#26   (other classes) w0 >= w1: taken hand.s3.34478; unreached: not-taken arm - implied by w1 < w0
+ *   if#27   grip0 > grip1: hand.s4.34478; less hand.s4.34478
+ *   if#28   grip0 two-handed: hand.s4.34478; not hand.s4.34478
+ *   if#29   grip1 two-handed: not taken hand.s4.34478; unreached: taken arm - grip1 < grip0 <= 2 and grip0 is not 2
+ *   if#30   fighter / ranger / thief / paladin (four operands): hand.s4.34478; none hand.s4.34478
+ *   if#31   not two daggers: hand.s5.34478; two daggers hand.s5.34478
+ *   if#32   w1 >= w0: hand.s5.34478; lighter hand.s5.34478
+ *   if#33   (other classes) w1 >= w0: hand.s6.34478; lighter hand.s6.34478
+ *   if#34   (other classes) w0 >= w1: taken hand.s6.34478; unreached: not-taken arm - implied by w1 < w0
+ *   if#35   grip0 < grip1, grip0 two-handed: taken hand.s1.34478 (grip 2 against grip 3: the fixture draws grips 0..3); not taken hand.s1.34478
+ *   if#36   grip1 two-handed: hand.s1.34478; not hand.s1.34478
+ *   if#37   fighter / ranger / thief / paladin: hand.s2.34478; none hand.s2.34478
+ *   if#38   not two daggers: hand.s2.34478; two daggers hand.s2.34478
+ *   if#39   w0 == w1: hand.s3.34478; different hand.s3.34478
+ *   if#40   (other classes) w1 >= w0: hand.s4.34478; lighter hand.s4.34478
+ *   if#41   (other classes) w0 >= w1: taken hand.s4.34478; unreached: not-taken arm - implied by w1 < w0
+ *   if#42   only the main hand a weapon: hand.s5.34478; neither hand.s5.34478
+ *   if#43   its grip two-handed: hand.s5.34478; not hand.s5.34478
+ *   if#44   only the off hand a weapon: hand.s6.34478; neither hand.s6.34478
+ *   if#45   its grip two-handed: hand.s6.34478; not hand.s6.34478
+ *   if#46   cooldown hand 0: hand.s1.34478 (1 in 8); none hand.s1.34478
+ *   if#47   cooldown hand 1: hand.s1.34478; none hand.s1.34478
+ *   if#48   hand == 0: hand.s1.34478; hand 1 hand.s1.34478
+ *   if#49   hand == 1: hand.s1.34478; hand 0 hand.s1.34478; unreached: neither 0 nor 1 - B084, `result` unassigned (pinned, not probed: callers pass 0 / 1)
+ *   mutate-branches: 89 of 89 killed (CONFIG=reference)
+ */
+/* branch-review: story_use_rod_of_rebirth CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt
+ *   loop#1  fixtures 0 .. n_fixtures - 1: exit at the bound door.s7 door.s8 door.s21 (no fixture matches); early exit (return) door.s1 door.s2
+ *   if#1    type 0x9b && cell flag 0x40 (two operands): taken door.s1 (fixture 0) door.s2 (fixture 1); type 0x9c door.s2 (fixture 0); 0x9b on a cell without
+ *           the flag door.s7
+ *   loop#2  monsters 0 .. n_monsters - 1: exit at the bound door.s1 (n_monsters 1 .. 6 in every case)
+ *   if#2    type 0x2c: flag bit cleared door.s2 door.s3; other types door.s1
+ *   if#3    type 0x29: set door.s2; other door.s1
+ *   if#4    type 0x2a: cleared door.s3; other door.s1
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
 
 extern int party_member_can_act(int), item_is_weapon(unsigned), member_has_class(int, int), item_is_dagger(int), item_is_hand_spell(unsigned);
 extern int item_is_throwable(int), item_thief_may_wield(int), item_mage_may_wield(unsigned), member_can_use_item(int, int, int *), member_hand_can_attack(int, int), member_hand_usable(int, int);
