@@ -1,4 +1,4 @@
-# fmw CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d89dba92c226
+# fmw CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 767d8efb007e
 plan.r.0 asked=1 log=338 crc=9d43f8da keys=6 attempts=1 exit=0/0 boot=1 next=1660
 plan.r.1 asked=1 log=362 crc=7febefa8 keys=10 attempts=1 exit=0/0 boot=1 next=16187
 plan.r.2 asked=1 log=350 crc=43c2cfa8 keys=8 attempts=1 exit=0/0 boot=1 next=30714
@@ -41,6 +41,12 @@ plan.wwe.2 asked=1 log=430 crc=0d5d3093 keys=21 attempts=3 exit=0/0 boot=1 next=
 plan.wwe.3 asked=1 log=454 crc=3d706c0e keys=25 attempts=3 exit=0/0 boot=1 next=7435
 plan.wwe.4 asked=1 log=406 crc=7c3ccef3 keys=17 attempts=3 exit=0/0 boot=1 next=28378
 plan.wwe.5 asked=1 log=412 crc=a78af97d keys=18 attempts=3 exit=0/0 boot=1 next=16552
+plan.lr.0 asked=1 log=543 crc=f285721a keys=48 attempts=2 exit=0/0 boot=1 next=19750
+plan.lr.1 asked=1 log=531 crc=371f869f keys=46 attempts=2 exit=0/0 boot=1 next=26443
+plan.lr.2 asked=1 log=543 crc=7df0601c keys=48 attempts=2 exit=0/0 boot=1 next=368
+plan.lr.3 asked=1 log=537 crc=bfc8202c keys=47 attempts=2 exit=0/0 boot=1 next=7061
+plan.lr.4 asked=1 log=537 crc=9b2103bd keys=47 attempts=2 exit=0/0 boot=1 next=13753
+plan.lr.5 asked=1 log=531 crc=3f7dfaa9 keys=46 attempts=2 exit=0/0 boot=1 next=20446
 asked log=0 keys=0 boot=0 next=18655
 first calls of the last case: rs 255,0,0,0ch 0000cb 0000
 PASSED
