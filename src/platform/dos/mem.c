@@ -211,7 +211,7 @@ unsigned pf_dpmi_free_bytes(void)
     regs.x.eax = 0x500;
     memset(&sregs, 0, sizeof sregs);
     sregs.es = FP_SEG((void __far *)info);
-    regs.x.edi = (unsigned)info;
+    regs.x.edi = FP_OFF((void __far *)info);
     int386x(0x31, &regs, &regs, &sregs);
     return info[0];
 }

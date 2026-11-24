@@ -38,7 +38,7 @@ void pf_rm_int33(void *rm_regs)
     regs.x.eax = 0x300;
     regs.x.ebx = 0x33;
     regs.x.ecx = 0;
-    regs.x.edi = (unsigned)rm_regs;
+    regs.x.edi = FP_OFF((void __far *)rm_regs);
     sregs.es = FP_SEG((void __far *)rm_regs);
     int386x(0x31, &regs, &regs, &sregs);
 }
