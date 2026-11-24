@@ -4,7 +4,8 @@
    view_fill_ceiling, view_draw_decal_quad, view_build_plane_table, view_draw_textured_plane.  Compiled and linked
    only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C references of assembler routines"); the
    assembler stays the DOS default.  Like the assembler these write the mode-X planes directly (sequencer map mask,
-   3C4h index 2, through outpw; the video memory through g_view_page_base), byte for byte and in the same order.
+   3C4h index 2, through pf_video_set_plane_mask; the video memory through g_view_page_base), byte for byte and in the
+   same order.
    All state stays in the assembler object: the shade tables, the quad edge records and clip columns, the plane row
    table (built by view_build_plane_table, read by every later view_draw_textured_plane) and the plane destination /
    texture words.  The immediates the assembler patches into its own code (the four trig values of the table loop,
@@ -12,7 +13,6 @@
    here they are locals.  The divisions of the quad routine are 48 / 32-bit (the 16.16 value shifted left by 16):
    written out, as the compilers have no 64-bit type.  Certified by the test floor with the expected file captured
    from the assembler (docs/refactor/cref.csv). */
-#include <conio.h>
 #include "c2xref.h"
 #include "c2res.h"
 
@@ -25,7 +25,7 @@ typedef volatile unsigned char vbyte;
 void view_fill_floor(int colour)
 {
     vbyte *d; unsigned long i; unsigned char v; int k;
-    outpw(0x3c4, 0x0f02);
+    pf_video_set_plane_mask(0x0f);
     d = (vbyte *)((unsigned long)g_view_page_base + 0x50f8UL);
     for (i = 0x80; i != 0; i--) {
         v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
@@ -37,7 +37,7 @@ void view_fill_floor(int colour)
 void view_fill_ceiling(int colour)
 {
     vbyte *d; unsigned long i; unsigned char v; int k;
-    outpw(0x3c4, 0x0f02);
+    pf_video_set_plane_mask(0x0f);
     d = (vbyte *)((unsigned long)g_view_page_base + 0x148UL);
     for (i = 0x80; i != 0; i--) {
         v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
@@ -142,7 +142,7 @@ static void quad_span(void)
     tex = (unsigned char *)g_quad_texture;
     idx = (long)(((unsigned long)v & 0xffc00000UL) + (unsigned long)u) >> 16;   /* sar */
     d = (vbyte *)(((unsigned long)s_quad_col >> 2) + (unsigned long)(top * 0x50) + (unsigned long)g_view_page_base);
-    outpw(0x3c4, (unsigned short)((unsigned char)(1 << (s_quad_col & 3)) << 8 | 2));
+    pf_video_set_plane_mask(1 << (s_quad_col & 3));
     shade = (unsigned char *)&s_quad_span_dv;
     cnt = (unsigned long)(bot - top + 1);
     k = top;
@@ -260,13 +260,13 @@ static void plane_row(unsigned char *e, unsigned char shade, unsigned char col, 
     unsigned v = (unsigned)(unsigned char)(e[4] + col) << 8, u = (unsigned)(unsigned char)(e[5] + row) << 8;
     unsigned dv = *(unsigned short *)e, du = *(unsigned short *)(e + 2);
     if (full) {
-        outpw(0x3c4, 0x0802); plane_run(u + 3 * du, v + 3 * dv, 4 * du, 4 * dv, shade);
-        outpw(0x3c4, 0x0402); plane_run(u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
-        outpw(0x3c4, 0x0202); plane_run(u + du, v + dv, 4 * du, 4 * dv, shade);
-        outpw(0x3c4, 0x0102); plane_run(u, v, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x08); plane_run(u + 3 * du, v + 3 * dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x04); plane_run(u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x02); plane_run(u + du, v + dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x01); plane_run(u, v, 4 * du, 4 * dv, shade);
     } else {
-        outpw(0x3c4, 0x0c02); plane_run(u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
-        outpw(0x3c4, 0x0302); plane_run(u, v, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x0c); plane_run(u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x03); plane_run(u, v, 4 * du, 4 * dv, shade);
     }
 }
 

@@ -14,21 +14,21 @@
    destination, ecx = shade word), which the C column scaler of colscale.h reads instead of executing (step 4.C1),
    and, for the pass-1 partial strip, patches a ret (0xc3) into that code and restores the byte; the direct scaler
    for tall columns is C.
-   The planes are selected through outpw(0x3C4, mask << 8 | 2) in the order of the assembler's out instructions.
+   The planes are selected through pf_video_set_plane_mask (the one port write of this file: outpw(0x3C4, mask << 8 |
+   2), the assembler's out) in the order of the assembler's out instructions.
    Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
 #include <conio.h>
 #include "c2xref.h"
 #include "c2res.h"
 #include "world.h"
-#define g_level_header ((unsigned char *)&g_level_header) /* STANDIN: view, the level header as bytes at the offsets the assembler original uses */
 
 typedef volatile unsigned char vbyte;
 typedef unsigned long u32;
 
 #define SCR(o)      (*(long *)(g_view_scratch_c6f4 + (o)))                  /* the dwords of the scratch block */
 #define MAPW(off)   (*(unsigned short *)((unsigned char *)g->level_map + (off)))   /* cell word at a byte offset */
-#define HDRW(o)     (*(unsigned short *)(g_level_header + (o)))
-#define MAP_W       ((u32)(long)*(short *)(g_level_header + 1))             /* movsx word header + 1 */
+#define MAP_W       ((u32)(long)g_level_header.width)                       /* movsx word header + 1 */
+#define WALL_CLASS  ((long)(signed char)g_level_header.wall_height)          /* movsx byte header + 9 */
 #define HI(v)       ((long)(short)((u32)(v) >> 16))                          /* movsx word [v + 2] */
 #define HIU(v)      ((u32)(v) >> 16)                                         /* the high word, unsigned */
 #define SETHI(v, w) ((v) = (int)(((u32)(v) & 0xffffUL) | (((u32)(w) & 0xffffUL) << 16)))  /* mov word [v + 2] */
@@ -56,14 +56,14 @@ static void column_none(void)
 }
 
 /* the tail of the four hit routines: the record, the depth limit (0 when the second texture is 0x93, else the
-   smallest height) and the running maximum height in g_pad_0005bf34; t1 / t2: the header offsets of the texture
-   tables (x faces 394 / 266, y faces and door leaves 138 / 10) */
-static void column_fill(u32 height, u32 pos, u32 kind, u32 tex, u32 ext, u32 t1, u32 t2)
+   smallest height) and the running maximum height in g_pad_0005bf34; t1 / t2: the texture tables of the level
+   header (x faces wall_tex3 / wall_tex2, y faces and door leaves wall_tex1 / wall_tex0) */
+static void column_fill(u32 height, u32 pos, u32 kind, u32 tex, u32 ext, const short *t1, const short *t2)
 {
     long *r = column_record(), h;
     r[6] = (long)kind; r[0] = (long)height; r[4] = (long)pos;
-    r[1] = (long)((u32)*(unsigned short *)(g_level_header + t1 + (tex << 1)) + ext);
-    r[2] = (long)((u32)*(unsigned short *)(g_level_header + t2 + (tex << 1)) + ext);
+    r[1] = (long)((u32)(unsigned short)t1[tex] + ext);
+    r[2] = (long)((u32)(unsigned short)t2[tex] + ext);
     r[3] = (long)s_hit_see_through; r[5] = (long)s_cast_cell_index;
     if (r[2] == 0x93) g_ray_max_depth = 0;
     h = r[0];
@@ -89,7 +89,7 @@ static void hit_x(void)
     off = s_cast_cell_index << 1;
     mark_cell();
     if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)view_scene_object_facing((int)s_cast_cell_index) & 0xffffUL;
-    column_fill(h, p, kind, tex, ext, 394, 266);
+    column_fill(h, p, kind, tex, ext, g_level_header.wall_tex3, g_level_header.wall_tex2);
 }
 
 /* L_00043124: a wall met in the y stepping loop (the mirroring the other way round) */
@@ -111,7 +111,7 @@ static void hit_y(void)
     off = s_cast_cell_index << 1;
     mark_cell();
     if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)view_scene_object_facing((int)s_cast_cell_index) & 0xffffUL;
-    column_fill(h, p, kind, tex, ext, 138, 10);
+    column_fill(h, p, kind, tex, ext, g_level_header.wall_tex1, g_level_header.wall_tex0);
 }
 
 /* L_000432b4 / L_000433bc: the door leaf, met at the half step; v: g_ray_x (x loop) or g_ray_y (y loop); the texture
@@ -123,7 +123,7 @@ static void hit_door(u32 v)
     pos = (v >> 4) & 0xfc0UL;
     mark_cell();
     kind = ((u32)MAPW(s_cast_cell_index << 1) & 0xc000UL) >> 14;
-    column_fill(view_hit_column_height(), pos, kind, (u32)SCR(0xc), 0, 138, 10);
+    column_fill(view_hit_column_height(), pos, kind, (u32)SCR(0xc), 0, g_level_header.wall_tex1, g_level_header.wall_tex0);
 }
 
 /* the door state of the cell (cached per cast in s_door_cache_cell): s_door_edge_lo = the state sign-extended from 16
@@ -278,7 +278,7 @@ y_door:                                             /* L_00042e9d */
 void view_cast(void)
 {
     u32 n, i; long d;
-    s_map_cell_count = (u32)HDRW(1) * (u32)HDRW(3);
+    s_map_cell_count = (u32)(unsigned short)g_level_header.width * (u32)(unsigned short)g_level_header.height;
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
     SCR(0x20) = (long)((u32)g_party_facing * 10UL);
@@ -309,7 +309,7 @@ void view_cast(void)
    table - 4 is returned (defect) */
 static u32 run_lookup(u32 table, long v)
 {
-    u32 c = 0; long b = (long)(signed char)g_level_header[9] * 2;
+    u32 c = 0; long b = WALL_CLASS * 2;
     for (;;) {
         c = (c + *(unsigned short *)(table + (u32)b + 0x102UL)) & 0xffffUL;
         if ((long)c >= v) break;
@@ -324,7 +324,7 @@ static u32 run_lookup(u32 table, long v)
    idiv do it; the quotient fits only for header[9] >= 0 or small a (the assembler faults otherwise) */
 static u32 class_rows(u32 a)
 {
-    u32 b = (u32)(long)(signed char)g_level_header[9], lo, hi, m1, m2, c;
+    u32 b = (u32)WALL_CLASS, lo, hi, m1, m2, c;
     lo = (a & 0xffffUL) * (b & 0xffffUL);
     m1 = (a >> 16) * (b & 0xffffUL); m2 = (a & 0xffffUL) * (b >> 16);
     hi = (a >> 16) * (b >> 16) + (m1 >> 16) + (m2 >> 16);
@@ -355,8 +355,6 @@ static void scale_direct(u32 shade, long size, u32 src, u32 dst, u32 *slot)
         x = lo; lo = hi; hi = x;
     } while (--n);
 }
-
-static void plane_mask(unsigned char m) { outpw(0x3c4, (unsigned short)((unsigned)m << 8 | 2)); }
 
 /* L_0004263c: the run of g_view_scratch_c6f4 (+0 columns, +4 first column, +0xc texture id) at the height of its
    first record: screen address, shade pair, then the scaler per byte column (masks block_a_part + 4 / 0x24 / 0x44 at
@@ -393,42 +391,42 @@ static void draw_run(u32 *slot)
         r = (long)(l28 - (half >> 1) - l2c);
         if (r < 0) l2c += (u32)r;
         t1c -= 0x204UL;
-        off = *(unsigned short *)(t1c + (u32)(((long)(signed char)g_level_header[9] + 1) * 2));
+        off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
         save = *(unsigned char *)(t1c + off);
         *(unsigned char *)(t1c + off) = 0xc3;
         *slot = t1c;                                /* the edi the lookup and the thunk push */
         l20 = run_lookup(t1c, (long)l2c) + t1c;
-        plane_mask(g_sintab_block_a_part[sel + 4]);
+        pf_video_set_plane_mask(g_sintab_block_a_part[sel + 4]);
         column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24);
         l24++;
         m = g_sintab_block_a_part[sel + 0x24];
-        if (m) { plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
+        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
         l24++;
         m = g_sintab_block_a_part[sel + 0x44];
-        if (m) { plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
-        off = *(unsigned short *)(t1c + (u32)(((long)(signed char)g_level_header[9] + 1) * 2));
+        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
+        off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
         *(unsigned char *)(t1c + off) = save;
         return;
     }
-    plane_mask(g_sintab_block_a_part[sel + 4]);
+    pf_video_set_plane_mask(g_sintab_block_a_part[sel + 4]);
     if ((long)half > g_sintab_shade_max) {
         scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot);
         dst++;
         m = g_sintab_block_a_part[sel + 0x24];
-        if (m) { plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
+        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
         dst++;
         m = g_sintab_block_a_part[sel + 0x44];
-        if (m) { plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
+        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
         return;
     }
     column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
     dst++;
     m = g_sintab_block_a_part[sel + 0x24];
-    if (m) { plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst); }
+    if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst); }
     dst++;
     m = g_sintab_block_a_part[sel + 0x44];
     if (!m) return;
-    plane_mask(m);
+    pf_video_set_plane_mask(m);
     column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
 }
 
