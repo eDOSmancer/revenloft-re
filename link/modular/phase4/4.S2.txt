@@ -1,0 +1,9 @@
+# Phase 4 list of lane 4.S2 (inventory screen, second half of src/game/ui/inventory.c in file order; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:inventory_enter                 4.S2   inv1     # g_ui_screen one declaration (unsigned char scalar), not element 0 of an array view
+CODE2:container_put_item              4.S2   item     # container_type pointer and item_type members instead of the cast views
+CODE2:member_scribe_scroll            4.S2   inv2     # struct party_member pointer; named string-id and time temps removed
+CODE2:inventory_swap_hand_slot        4.S2   inv2     # struct party_member pointer; g_item_types without the ITEMS cast
+CODE2:inventory_click_container       4.S2   inv2     # container_type pointer; the slot computed after the row test (tie stand-ins removed)
+CODE2:inventory_click_doll            4.S2   inv2     # member / item byte views and struct item_head -> struct party_member / item_type / container_type
+CODE2:party_swap_members              4.S2   inv2     # whole-record swaps of struct party_member / open_container; owner bit-fields of struct placed_object; copy chains removed
