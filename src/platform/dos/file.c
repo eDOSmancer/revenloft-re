@@ -38,6 +38,7 @@ int pf_boot_ticks(void) { return *(volatile int *)0x46c; }
    in the caller's string); the string is terminated with '$' for the call and with 0 again afterwards.
    STANDIN: the load of the string address is coded as raw bytes in the pragma (the original has the 32-bit
    displacement form, which the pragma assembler does not produce from "mov edx, [ebp+8]"). */
+/* inline-pragma: mov edx, [ebp+8] (str); mov ah, 9; int 21h */
 void dos_print(void);
 #pragma aux dos_print = 0x8b 0x95 0x08 0x00 0x00 0x00 "mov ah, 9" "int 21h" modify [eax edx];
 void pf_dos_print(char *str)
@@ -53,6 +54,7 @@ void pf_dos_print(char *str)
 
 /* STANDIN: the inline code below reads the string pointer from its frame slot ([ebp+0xc], coded as bytes for the
    32-bit displacement); "modify [esp]" makes the compiler set up the ebp frame the original has. */
+/* inline-pragma: mov edx, [ebp+0ch] (s); mov ah, 9; int 21h */
 void dos_print(void);
 #pragma aux dos_print = 0x8b 0x95 0x0c 0x00 0x00 0x00 "mov ah, 9" "int 21h" modify [eax edx esp];
 /* Prints the zero-terminated string s on the console through DOS function 09h (which needs a '$' terminator): a '$'
