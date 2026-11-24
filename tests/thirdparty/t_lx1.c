@@ -29,9 +29,9 @@
  *   if#2    fd == -1: taken load (missing file -> null, no allocation); not taken load (file mode=0 flags 0 -> dst)
  *   if#3    flags & LX_ALLOC_DEST: taken load (memory mode=0 alloc (+1) flags 5: mem_alloc(71)); not taken load (memory mode=0 dst aligned flags 1: no call)
  *   if#4    !dst: taken load (memory alloc fails -> null; file mode=0 flags 4, alloc fails -> null); not taken load (alloc (+1) flags 5 -> dst)
- *   if#5    !(flags & LX_IMAGE_IN_MEMORY) after the failed allocation: taken close.file (alloc fails: next fd=5, the file was closed); not taken load (memory alloc fails)
+ *   if#5    !(flags & LX_IMAGE_IN_MEMORY) after the failed allocation: taken close.file (alloc fails: next fd=first+0, the file was closed); not taken load (memory alloc fails)
  *   if#6    strcmp(signature, "LX"): taken load (memory / file mode=5 -> null); not taken load (mode=0 -> dst)
- *   if#7    !(flags & LX_IMAGE_IN_MEMORY) on a bad signature: taken close.file (mode=5: next fd=5); not taken close.memory (mode=5: errno 4 comes from lx_image_size's own close, B650; lx_load adds none)
+ *   if#7    !(flags & LX_IMAGE_IN_MEMORY) on a bad signature: taken close.file (mode=5: next fd=first+0); not taken close.memory (mode=5: close-error=1 comes from lx_image_size's own close, B650; lx_load adds none)
  *   loop#1  for (i < header.object_count): exit at the bound load (mode=0: two objects); no early exit
  *   loop#2  for (j < object_entry.page_count): exit at the bound load (object 1: two pages, object 2: one page); no early exit
  *   if#8    j == 0: taken load (the first page of each object sets its base); not taken load (the second page of object 1)
@@ -41,13 +41,13 @@
  *   if#11   fixup_start != fixup_end: taken load (pages 0 and 2: records); not taken load (page 1: an empty range 14 .. 14)
  *   loop#4  do ... while (pos < end of the page's records): exit at the bound load (mode=0: two records of page 0, one of page 2); early exits load (mode=1 .. 3 refusals)
  *   if#12   !(fixup_type & 7): taken load (memory / file mode=1: type 0 -> null); not taken load (mode=0)
- *   if#13   !(flags & LX_IMAGE_IN_MEMORY) (close): taken close.file (mode=1: next fd=5); not taken close.memory (mode=1: errno 0)
+ *   if#13   !(flags & LX_IMAGE_IN_MEMORY) (close): taken close.file (mode=1: next fd=first+0); not taken close.memory (mode=1: close-error=0)
  *   if#14   (fixup_flags & 4) && !(fixup_flags & 0x20): both load (mode=2: flags 4 -> null); & 4 false load (mode=0, mode=7: flags 0x20 accepted); & 0x20 set load (mode=4: flags 0x24 accepted)
- *   if#15   !(flags & LX_IMAGE_IN_MEMORY) (close): taken close.file (mode=2: next fd=5); not taken close.memory (mode=2: errno 0)
+ *   if#15   !(flags & LX_IMAGE_IN_MEMORY) (close): taken close.file (mode=2: next fd=first+0); not taken close.memory (mode=2: close-error=0)
  *   if#16   fixup_type & 0x20: taken load (mode=3: type 0x27 -> null); not taken load (mode=0)
- *   if#17   !(flags & LX_IMAGE_IN_MEMORY) (close): taken close.file (mode=3: next fd=5); not taken close.memory (mode=3: errno 0)
+ *   if#17   !(flags & LX_IMAGE_IN_MEMORY) (close): taken close.file (mode=3: next fd=first+0); not taken close.memory (mode=3: close-error=0)
  *   if#18   fixup_source <= header.page_size: taken load (sources 4 and 8: the patched words f000...); not taken load (source 0x30 beyond the page size: skipped)
- *   if#19   !(flags & LX_IMAGE_IN_MEMORY) (final close): taken close.file (mode=0 -> dst: next fd=5); not taken close.memory (mode=0: errno 0)
+ *   if#19   !(flags & LX_IMAGE_IN_MEMORY) (final close): taken close.file (mode=0 -> dst: next fd=first+0); not taken close.memory (mode=0: close-error=0)
  *   mutate-branches: 26 of 26 killed (CONFIG=reference)
  *   cases added: close.memory* close.file* and load memory mode=8 (4.S18)
  */
@@ -151,13 +151,14 @@ int main(void)
     lg_reset(); alloc_fail = 0; { void *p = lx_load("NOFILE.BIN", 0, (char *)aligned); shown("load missing file", p, aligned, 4); p = lx_load("NOFILE.BIN", 4, dummy); shown("load missing file with alloc", p, aligned, 4); }
     /* lane 4.S18: the closes after a refusal made visible (errno after the memory loads: no descriptor closed - the "descriptor"
        is the image address; the next descriptor after the file loads: the file was closed), and mode 8 (no alignment gap) */
-    { static const int cm[5] = { 0, 1, 2, 3, 5 }; int fd; void *p;
+    { static const int cm[5] = { 0, 1, 2, 3, 5 }; int fd, fd0; void *p;
+      build(0); write_file(); fd0 = open("LXTEST.BIN", 0x8000); close(fd0);   /* the first free descriptor (host neutral: printed relative to it) */
       for (k = 0; k < 5; k++) { build(cm[k]); alloc_fail = 0; alloc_off = 0; lg_reset(); errno = 0; p = lx_load((char *)img, 1, (char *)aligned);
-          t_line("close.memory mode=%d -> %s errno=%d", cm[k], p ? "dst" : "null", errno); }
+          t_line("close.memory mode=%d -> %s close-error=%d", cm[k], p ? "dst" : "null", errno != 0); }
       for (k = 0; k < 5; k++) { build(cm[k]); write_file(); lg_reset(); p = lx_load("LXTEST.BIN", 0, (char *)aligned); fd = open("LXTEST.BIN", 0x8000);
-          t_line("close.file mode=%d -> %s next fd=%d", cm[k], p ? "dst" : "null", fd); close(fd); }
+          t_line("close.file mode=%d -> %s next fd=first+%d", cm[k], p ? "dst" : "null", fd - fd0); close(fd); }
       build(0); write_file(); lg_reset(); alloc_fail = 1; p = lx_load("LXTEST.BIN", 4, dummy); alloc_fail = 0; fd = open("LXTEST.BIN", 0x8000);
-      t_line("close.file alloc fails -> %s next fd=%d", p ? "dst" : "null", fd); close(fd);
+      t_line("close.file alloc fails -> %s next fd=first+%d", p ? "dst" : "null", fd - fd0); close(fd);
       build(8); memset(pool, 0x99, sizeof pool); lg_reset(); p = lx_load((char *)img, 1, (char *)aligned); shown("load memory mode=8 dst aligned flags 1", p, aligned, 0x58); }
     remove("LXTEST.BIN");
     return t_done();
