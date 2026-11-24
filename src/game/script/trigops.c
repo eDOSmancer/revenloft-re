@@ -14,7 +14,6 @@
    switchable object; "open" is the open bit */
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 #include "c2rules.h"
-#define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 
 /* Performs the state part of trigger operation op (5 bytes: opcode, row, column, argument, second argument) on the
    cell object obj found at its cell (0: none): open / close / toggle the door or object (a cell without an object:
@@ -59,7 +58,7 @@ int script_trigger_op(unsigned char *op, struct OBJ *obj)
     if (door) {
         saved_open = obj->open;
         obj->open = 1;
-        door_try_toggle(op[3], op[2], obj);
+        door_try_toggle(op[3], op[2], (unsigned char *)obj);   /* the object as its bytes (c2world.h) */
         obj->open = saved_open;
     }
     return TRIG_DONE;

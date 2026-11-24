@@ -47,13 +47,22 @@ unsigned char g_dialogue_answer_text[1024];
    the index of the next word.  Instructions are an opcode word followed by operands (OP_* below); script_step returns
    STEP_CONTINUE after an ordinary instruction and a stop code (STEP_RETURN, STEP_MENU, STEP_END) otherwise.  The four
    answer slots g_dialogue_answers hold, per answer, the text id and the script position to continue at. */
-#define g_container_types (*(unsigned char *)&g_container_types) /* STANDIN: view, the module reads the first byte of the container types */
-/* view of the member "slot list pointer" (+5) of the first record of g_container_types */
-#define g_container_type0_slots_p (*(short * *)((char *)&g_container_types + 0x5))
+#include "chars.h"
+#include "records.h"
+#include "world.h"
+#include <stddef.h>
+#include <string.h>
+/* not declared by a header (lane 4.H): */
+extern int g_dialogue_script_base;                       /* int: gamedata.c's short declaration is lane 4.S18's */
+extern int res_file_read(void *, unsigned, int);
+extern unsigned clock_ticks(void);
+extern int rng_next(void);
+extern unsigned char g_ui_screen;
+extern short g_mouse, g_mouse_col, g_mouse_buttons;     /* the mouse record's x, y and buttons (objects of their own, B400) */
+/* the script as 16-bit words (g_dialogue_script is declared as its 4096 bytes) */
+#define script_words ((unsigned short *)g_dialogue_script)
 /* dialogue_load_script: load dialogue script `script` of the dialogue resource file: a word count followed by that many
    words, into g_dialogue_script; the program counter is set to 0. */
-extern int res_group_file(int); extern void res_file_seek_entry(int, int); extern int res_file_read(void *, unsigned, int);
-extern int g_res_base_dialogue, g_dialogue_script_base, g_dialogue_pc; extern unsigned char g_dialogue_script[4096];
 void dialogue_load_script(int script)
 {
     int word_count, handle;
@@ -68,11 +77,10 @@ void dialogue_load_script(int script)
 /* gfx_draw_text_wrapped: print `text` word-wrapped to max_width in `font`, one line after the other.  x is advanced by
    line_step per line, y stays; with centred == 1 each line is
    centred in the 0x140 wide screen instead.  The text is cut in place (a 0 is written at each line end and restored).
-   A byte 1 in the text ends a line like a 0 ends the text.  Returns the number of lines printed. */
+   A byte 1 in the text ends a line like a 0 ends the text (B067).  Returns the number of lines printed. */
 int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_width, char *text, int font)
 {
-    int lines, space_width, line_width, word_width;
-    volatile int line_done; /* STANDIN: volatile only reproduces the original code generation: it keeps line_done a memory variable so that its dead reset and its frame slot stay as in the original */
+    int lines, space_width, line_width, word_width, line_done;
     char *line_end, *scan, saved_char;
     lines = 0; line_done = 0; space_width = 0;
     if (*text) {
@@ -116,11 +124,6 @@ int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_widt
     return lines;
 }
 
-
-void *memset(void *, int, unsigned);
-#include "chars.h"
-#define g_member0_flags (g->party[0].status)
-
 /* dialogue_expand_alternatives: copy the text src to dst (size bytes, cleared first) and resolve the groups [plural|singular]:
    with several living members (not dead, not gone) the first alternative is kept, with exactly one the second. */
 void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int size)
@@ -128,17 +131,17 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
     int i; int alive; unsigned char *scan;
     memset(dst, 0, size);
     alive = 0;
-    for (i = 0;PARTY_SIZE > i; i += 1) if (!(*(unsigned short *)((char *)&g_member0_flags + i * MEMBER_SIZE) & (MEMBER_DEAD | MEMBER_GONE))) alive++;
+    for (i = 0; i < PARTY_SIZE; i++) if (!(g->party[i].status & (MEMBER_DEAD | MEMBER_GONE))) alive++;
     while (*src) {
         if (*src == '[') {
-            src += 1;
+            src++;
             if (alive == 1) {
                 while (*src++ != '|') ;
                 while (*src != ']') *dst++ = *src++;
                 src++;
             } else {
                 while (*src != '|') *dst++ = *src++;
-                scan = 1 + src;
+                scan = src + 1;
                 while (*scan != ']') scan++;
                 src = scan + 1;
             }
@@ -148,7 +151,6 @@ void dialogue_expand_alternatives(unsigned char *src, unsigned char *dst, int si
 
 /* dialogue_load_answers: expand the text of each used answer slot into g_dialogue_answer_text (one ANSWER_TEXT_SIZE
    buffer per slot, [a|b] groups resolved) and count the used slots in g_dialogue_answer_count. */
-extern int g_dialogue_answer_count, g_dialogue_text_base; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_load_answers(void)
 {
     int k; unsigned char *text;
@@ -165,8 +167,7 @@ void dialogue_load_answers(void)
 
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
-   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int);
-extern int g_draw_page, g_res_base_dialogue; extern unsigned char g_dialogue_answer_text[1024];
+   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */
 void dialogue_draw_answers(int sel, int all)
 {
     int k;
@@ -187,8 +188,6 @@ void dialogue_draw_answers(int sel, int all)
     text_set_colour(0);
 }
 
-#define script_words ((unsigned short *)g_dialogue_script)
-#define party_bytes ((unsigned char *)&g->party)
 /* dialogue_select_variant: evaluate a condition list at the program counter against the speaking member
    (g_dialogue_speaker).  The list is made of pairs (condition, text id) and ends with the condition 0x21 and the default
    text id; the first pair whose condition holds gives the result, otherwise the default.  The program counter is left
@@ -196,56 +195,55 @@ void dialogue_draw_answers(int sel, int all)
    10/11 intelligence; 12/13 dexterity; 14/15 constitution; 16/17 wisdom; 0x12-0x17 race human, elf, half-elf, dwarf,
    gnome, halfling; 0x18 demihuman (elf, dwarf, gnome or halfling); 0x19 fighter; 0x1a ranger; 0x1b paladin; 0x1c mage;
    0x1d cleric; 0x1e thief (in any class slot); 0x1f male; 0x20 female.
-   NOTE (original behaviour): condition 0x12 is tested twice. */
-
+   NOTE (original behaviour, B066): condition 0x12 is tested twice. */
+#define HAS_CLASS(m, c) ((m)->cls[0] == (c) || (m)->cls[1] == (c) || (m)->cls[2] == (c))
+#define ABILITY(m, a) ((m)->ability[a][AB_CUR])
 int dialogue_select_variant(void)
 {
-    int found, target, one; /* STANDIN: one = the constant 1 through a local (see below) */
+    int found, target;
     unsigned short *entry;
-    unsigned char *rec;
-    one = 1; /* STANDIN: copy-propagated back to an immediate; the loop CONST_TEMP for 1 is then created after those for 2 and 4 (pass-2 pre-sort position 3 instead of 1), so 2 wins the 322-savings tie for EBP; 2 has no MOV use, EBP stays untouched and found = 1 stays mov ecx,1 as in the original */
-    rec = party_bytes + g_dialogue_speaker * MEMBER_SIZE;
+    struct party_member *m = &g->party[g_dialogue_speaker];
     found = 0;
     for (entry = &script_words[g_dialogue_pc];; entry += 2, g_dialogue_pc += 2) {
         if (*entry == 0x21) break;
-        if (*entry == 0 && rec[0x1a] == ALIGN_LG) goto hit;
-        if (*entry == 1 && rec[0x1a] == ALIGN_NG) goto hit;
-        if (*entry == 2 && rec[0x1a] == ALIGN_CG) goto hit;
-        if (*entry == 3 && rec[0x1a] == ALIGN_LN) goto hit;
-        if (*entry == 4 && rec[0x1a] == ALIGN_TN) goto hit;
-        if (*entry == 5 && rec[0x1a] == ALIGN_CN) goto hit;
-        if (*entry == 6 && rec[0x3d] > 0x10) goto hit;
-        if (*entry == 7 && rec[0x3d] < 10) goto hit;
-        if (*entry == 8 && rec[0x33] > 0x10) goto hit;
-        if (*entry == 9 && rec[0x33] < 10) goto hit;
-        if (*entry == 0xa && rec[0x39] > 0x10) goto hit;
-        if (*entry == 0xb && rec[0x39] < 10) goto hit;
-        if (*entry == 0xc && rec[0x35] > 0x10) goto hit;
-        if (*entry == 0xd && rec[0x35] < 10) goto hit;
-        if (*entry == 0xe && rec[0x37] > 0x10) goto hit;
-        if (*entry == 0xf && rec[0x37] < 10) goto hit;
-        if (*entry == 0x10 && rec[0x3b] > 0x10) goto hit;
-        if (*entry == 0x11 && rec[0x3b] < 10) goto hit;
-        if (*entry == 0x12 && rec[0x14] == RACE_HUMAN) goto hit;
-        if (*entry == 0x13 && rec[0x14] == RACE_ELF) goto hit;
-        if (*entry == 0x14 && rec[0x14] == RACE_HALF_ELF) goto hit;
-        if (*entry == 0x15 && rec[0x14] == RACE_DWARF) goto hit;
-        if (*entry == 0x16 && rec[0x14] == RACE_GNOME) goto hit;
-        if (*entry == 0x17 && rec[0x14] == RACE_HALFLING) goto hit;
-        if (*entry == 0x12 && rec[0x14] == RACE_HUMAN) goto hit;
-        if (*entry == 0x18 && (rec[0x14] == RACE_ELF || rec[0x14] == RACE_DWARF || rec[0x14] == RACE_GNOME || rec[0x14] == RACE_HALFLING)) goto hit;
-        if (*entry == 0x19 && (rec[0x15] == CLASS_FIGHTER || rec[0x16] == CLASS_FIGHTER || rec[0x17] == CLASS_FIGHTER)) goto hit;
-        if (*entry == 0x1a && ((signed char)rec[0x15] == CLASS_RANGER || (signed char)rec[0x16] == CLASS_RANGER || (signed char)rec[0x17] == CLASS_RANGER)) goto hit;
-        if (*entry == 0x1b && ((signed char)rec[0x15] == CLASS_PALADIN || (signed char)rec[0x16] == CLASS_PALADIN || (signed char)rec[0x17] == CLASS_PALADIN)) goto hit;
-        if (*entry == 0x1c && ((signed char)rec[0x15] == CLASS_MAGE || (signed char)rec[0x16] == CLASS_MAGE || (signed char)rec[0x17] == CLASS_MAGE)) goto hit;
-        if (*entry == 0x1d && ((signed char)rec[0x15] == CLASS_CLERIC || (signed char)rec[0x16] == CLASS_CLERIC || (signed char)rec[0x17] == CLASS_CLERIC)) goto hit;
-        if (*entry == 0x1e && ((signed char)rec[0x15] == CLASS_THIEF || (signed char)rec[0x16] == CLASS_THIEF || (signed char)rec[0x17] == CLASS_THIEF)) goto hit;
-        if (*entry == 0x1f && rec[0x13] == SEX_MALE) goto hit;
-        if (*entry == 0x20 && rec[0x13] == SEX_FEMALE) goto hit;
+        if (*entry == 0 && m->alignment == ALIGN_LG) goto hit;
+        if (*entry == 1 && m->alignment == ALIGN_NG) goto hit;
+        if (*entry == 2 && m->alignment == ALIGN_CG) goto hit;
+        if (*entry == 3 && m->alignment == ALIGN_LN) goto hit;
+        if (*entry == 4 && m->alignment == ALIGN_TN) goto hit;
+        if (*entry == 5 && m->alignment == ALIGN_CN) goto hit;
+        if (*entry == 6 && ABILITY(m, ABIL_CHA) > 0x10) goto hit;
+        if (*entry == 7 && ABILITY(m, ABIL_CHA) < 10) goto hit;
+        if (*entry == 8 && ABILITY(m, ABIL_STR) > 0x10) goto hit;
+        if (*entry == 9 && ABILITY(m, ABIL_STR) < 10) goto hit;
+        if (*entry == 0xa && ABILITY(m, ABIL_INT) > 0x10) goto hit;
+        if (*entry == 0xb && ABILITY(m, ABIL_INT) < 10) goto hit;
+        if (*entry == 0xc && ABILITY(m, ABIL_DEX) > 0x10) goto hit;
+        if (*entry == 0xd && ABILITY(m, ABIL_DEX) < 10) goto hit;
+        if (*entry == 0xe && ABILITY(m, ABIL_CON) > 0x10) goto hit;
+        if (*entry == 0xf && ABILITY(m, ABIL_CON) < 10) goto hit;
+        if (*entry == 0x10 && ABILITY(m, ABIL_WIS) > 0x10) goto hit;
+        if (*entry == 0x11 && ABILITY(m, ABIL_WIS) < 10) goto hit;
+        if (*entry == 0x12 && m->race == RACE_HUMAN) goto hit;
+        if (*entry == 0x13 && m->race == RACE_ELF) goto hit;
+        if (*entry == 0x14 && m->race == RACE_HALF_ELF) goto hit;
+        if (*entry == 0x15 && m->race == RACE_DWARF) goto hit;
+        if (*entry == 0x16 && m->race == RACE_GNOME) goto hit;
+        if (*entry == 0x17 && m->race == RACE_HALFLING) goto hit;
+        if (*entry == 0x12 && m->race == RACE_HUMAN) goto hit;      /* B066 */
+        if (*entry == 0x18 && (m->race == RACE_ELF || m->race == RACE_DWARF || m->race == RACE_GNOME || m->race == RACE_HALFLING)) goto hit;
+        if (*entry == 0x19 && HAS_CLASS(m, CLASS_FIGHTER)) goto hit;
+        if (*entry == 0x1a && HAS_CLASS(m, CLASS_RANGER)) goto hit;
+        if (*entry == 0x1b && HAS_CLASS(m, CLASS_PALADIN)) goto hit;
+        if (*entry == 0x1c && HAS_CLASS(m, CLASS_MAGE)) goto hit;
+        if (*entry == 0x1d && HAS_CLASS(m, CLASS_CLERIC)) goto hit;
+        if (*entry == 0x1e && HAS_CLASS(m, CLASS_THIEF)) goto hit;
+        if (*entry == 0x1f && m->sex == SEX_MALE) goto hit;
+        if (*entry == 0x20 && m->sex == SEX_FEMALE) goto hit;
         continue;
     hit:
         if (!found) {
-            found = one; /* STANDIN: found = 1 written through one (code: mov ecx,1) */
+            found = 1;
             target = entry[1];
         }
     }
@@ -254,10 +252,9 @@ int dialogue_select_variant(void)
     return target;
 }
 
-#undef script_words
-#undef party_bytes
+#undef HAS_CLASS
+#undef ABILITY
 /* snd_play_voice: play voice sample `sample` (sound resource type 10), then switch the sound resource type back to 6. */
-extern void snd_sfx_set_res_type(int); extern void snd_sfx_play(int);
 void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample); snd_sfx_set_res_type(6); }
 
 /* dialogue_say_line: script op 2: the next script word is the voice sample number, then select the text variant for the
@@ -265,16 +262,10 @@ void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample)
    played and the wait ends with the click or the sample; in dialogue 9 sample 2 and in dialogue 0x17 sample 0 are followed
    by a scripted reply sample. */
 #include "snd.h"
-#define res_string_get ((void (*)(unsigned char *, int))res_string_get)   /* STANDIN: cast view of the prototype (unsigned char *) that reproduces the original call code */
-extern int mouse_poll_buttons(void); extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
-#define g_dialogue_script_word_m1 ((unsigned short *)((char *)&g_dialogue_script - 2)) /* STANDIN: view, g_dialogue_script - 2 (element -1 of the table: the code indexes from 1) */
-extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id; extern unsigned char g_opt_sound;
 void dialogue_say_line(void)
 {
-    int next_pc, text, sample; unsigned short voice, reply;
-    next_pc = g_dialogue_pc + 1;
-    voice = g_dialogue_script_word_m1[next_pc];
-    g_dialogue_pc = next_pc;
+    int text, sample; unsigned short voice, reply;
+    voice = script_words[g_dialogue_pc++];
     text = dialogue_select_variant();
     gfx_set_draw_page(g_draw_page);
     gfx_draw_resource_picture(0x1e, 0xac, g_res_base_dialogue + 3, 9);
@@ -314,80 +305,65 @@ void dialogue_say_line(void)
     gfx_page_copy_region(g_draw_page, 8, 0xa0, 0xd2, 0xa0);
 }
 
-#undef res_string_get
 /* party_load_npc_template: script op 5/helper: copy the NPC template (number = next script word) of g_npc_member_templates
    into party slot `who`, clear its run-time part, recompute thac0, set the caster bits and spell books (paladin, mage,
    clerics get their books; a mage starts with item 0xa6 in the first slot) and mark it as an NPC companion (MEMBER_GUEST). */
-void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
-extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-
-#include "records.h"
-#define script_words ((unsigned short *)g_dialogue_script)
-#define party_records ((struct party_member *)&g->party)
 void party_load_npc_template(int who)
 {
+    struct party_member *m = &g->party[who];
+    const struct party_member *templates = (const struct party_member *)g_npc_member_templates;   /* declared as its bytes */
     int template = script_words[g_dialogue_pc++];
-    memmove(&party_records[who], (void *)(template * MEMBER_SIZE + (int)g_npc_member_templates), sizeof(struct party_member));
-    memset((char *)party_records[who].hand_cooldown, 0, (char *)&party_records[who + 1] - (char *)party_records[who].hand_cooldown);
-    party_records[who].thac0 = advance_thac0(who);
-    party_records[who].caster = 0;
-    if (party_records[who].cls[0] == CLASS_PALADIN) {
-        party_records[who].caster |= CASTER_PALADIN;
-        spellbook_init_paladin(who, party_records[who].level[0]);
+    memmove(m, &templates[template], sizeof *m);
+    memset(m->hand_cooldown, 0, sizeof *m - offsetof(struct party_member, hand_cooldown));
+    m->thac0 = advance_thac0(who);
+    m->caster = 0;
+    if (m->cls[0] == CLASS_PALADIN) {
+        m->caster |= CASTER_PALADIN;
+        spellbook_init_paladin(who, m->level[0]);
     }
-    if (party_records[who].cls[0] == CLASS_MAGE || party_records[who].cls[1] == CLASS_MAGE || party_records[who].cls[2] == CLASS_MAGE) {
-        party_records[who].inv[0] = 0xa6;
-        party_records[who].caster |= CASTER_MAGE;
+    if (m->cls[0] == CLASS_MAGE || m->cls[1] == CLASS_MAGE || m->cls[2] == CLASS_MAGE) {
+        m->inv[0] = 0xa6;
+        m->caster |= CASTER_MAGE;
     }
-    if (party_records[who].cls[0] == CLASS_CLERIC) {
-        party_records[who].caster |= CASTER_PRIEST;
-        spellbook_init_cleric(who, party_records[who].level[0]);
+    if (m->cls[0] == CLASS_CLERIC) {
+        m->caster |= CASTER_PRIEST;
+        spellbook_init_cleric(who, m->level[0]);
     }
-    if (party_records[who].cls[1] == CLASS_CLERIC) {
-        party_records[who].caster |= CASTER_PRIEST;
-        spellbook_init_cleric(who, party_records[who].level[1]);
+    if (m->cls[1] == CLASS_CLERIC) {
+        m->caster |= CASTER_PRIEST;
+        spellbook_init_cleric(who, m->level[1]);
     }
-    if (party_records[who].cls[2] == CLASS_CLERIC) {
-        party_records[who].caster |= CASTER_PRIEST;
-        spellbook_init_cleric(who, party_records[who].level[2]);
+    if (m->cls[2] == CLASS_CLERIC) {
+        m->caster |= CASTER_PRIEST;
+        spellbook_init_cleric(who, m->level[2]);
     }
-    party_records[who].status |= MEMBER_GUEST;
+    m->status |= MEMBER_GUEST;
 }
 
-#undef script_words
-#undef party_records
 /* party_find_npc: index of the party slot holding the NPC companion (MEMBER_GUEST) called `name`, -1 if there is none. */
-#include "records.h"
-#define party_records ((struct party_member *)&g->party)
-int strcmp(const char *, const char *);
-
 int party_find_npc(const char *name)
 {
     int i;
     for (i = 0; i < PARTY_SIZE; i++) {
-        if (strcmp(party_records[i].name, name) == 0 && (party_records[i].status & MEMBER_GUEST)) return i;
+        if (strcmp(g->party[i].name, name) == 0 && (g->party[i].status & MEMBER_GUEST)) return i;
     }
     return -1;
 }
 
-#undef party_records
-#define party_bytes ((char *)&g->party)
 /* npc_leave_farewell: party slot `slot` leaves the party: if it is one of the ten named NPCs, a living one says its
    farewell line (voice and string from g_named_npc_table), the NPC's "in the party" quest flag (4 + n) is cleared, a dead
    one sets its "died" flag (0xf + n), and some NPCs set a further story flag. */
-int strcmp(const char *, const char *);
-
 void npc_leave_farewell(int slot)
 {
     int npc;
     for (npc = 0; npc < 10; npc++) {
-        if (strcmp(g_named_npc_table[npc].name, party_bytes + slot * MEMBER_SIZE) == 0) {
-            if (!(*(unsigned short *)(party_bytes + slot * MEMBER_SIZE + 0x10) & MEMBER_DEAD)) {
+        if (strcmp(g_named_npc_table[npc].name, g->party[slot].name) == 0) {
+            if (!(g->party[slot].status & MEMBER_DEAD)) {
                 g_speech_voice = g_named_npc_table[npc].voice;
                 hud_party_say(slot, g_named_npc_table[npc].say_string);
             }
             quest_flag_clear(npc + 4);
-            if (*(unsigned short *)(party_bytes + slot * MEMBER_SIZE + 0x10) & MEMBER_DEAD) quest_flag_set(npc + 0xf);
+            if (g->party[slot].status & MEMBER_DEAD) quest_flag_set(npc + 0xf);
             switch (npc) {
             case 0: quest_flag_set(0x19); return;
             case 1: quest_flag_set(0x1c); return;
@@ -401,64 +377,44 @@ void npc_leave_farewell(int slot)
     }
 }
 
-#undef party_bytes
 /* npc_store_template: write party slot `slot` back into the NPC template of the same name (the saved record keeps no items). */
-#include "chars.h"
-#define g_npc_member_templates ((char *)g_npc_member_templates)   /* STANDIN: byte view of the template table */
-int strcmp(const char *, const char *); void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
-
 void npc_store_template(int slot)
 {
-    int k; char *template = g_npc_member_templates;
-    for (k = 0; k < 10; k++, template += MEMBER_SIZE) {
-        if (strcmp(template, CHAR_REC(slot)) == 0) {
-            memmove(template, CHAR_REC(slot), MEMBER_SIZE);
-            memset(template + 0x40, -1, INV_SLOTS * 2);
+    int k; struct party_member *template = (struct party_member *)g_npc_member_templates;   /* declared as its bytes */
+    for (k = 0; k < 10; k++, template++) {
+        if (strcmp(template->name, g->party[slot].name) == 0) {
+            memmove(template, &g->party[slot], sizeof *template);
+            memset(template->inv, -1, sizeof template->inv);
             return;
         }
     }
 }
 
-#undef g_npc_member_templates
 /* party_drop_pack: drop every item of party slot `slot` (all inventory slots except item 0xa6) at the party position. */
-#include "chars.h"
-extern unsigned char party_slot_identified(int, int); extern void floor_item_drop(int, int, int, int, int, int, int);
-extern int g_party_x, g_party_y;
-#define MEMBER_ITEM(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
+extern int g_party_x, g_party_y;   /* 16.16 positions: the cell in the high half */
 void party_drop_pack(int slot)
 {
     int k;
     for (k = 0; k < INV_SLOTS; k++) {
-        if (MEMBER_ITEM(slot,k) != -1 && MEMBER_ITEM(slot,k) != 0xa6)
-            floor_item_drop(0x80, MEMBER_ITEM(slot,k), party_slot_identified(slot, k), g_party_x, g_party_y, 1, 0);
+        if (g->party[slot].inv[k] != -1 && g->party[slot].inv[k] != 0xa6)
+            floor_item_drop(0x80, g->party[slot].inv[k], party_slot_identified(slot, k), g_party_x, g_party_y, 1, 0);
     }
 }
 
-#undef MEMBER_ITEM
 /* dialogue_choose_member_to_drop: the party is full and an NPC wants to join: show the party panel with the members that
    cannot be replaced greyed out and let the player click one.  Only NPC companions (MEMBER_GUEST) and dead members can be
    chosen; possessed members cannot, nor IRMGARDE in dialogue 0x1c.  The chosen member's items and identified bits are
    copied to the hand-over buffer (g_handover_items), a companion leaves with its farewell and its record is stored back in
    its template.  Returns the party slot. */
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-
-extern void gfx_page_show_back(void), gfx_page_show(int);
-extern char *g_drop_member_prompt; extern int g_dialogue_id, g_draw_page, g_handover_ident_bits;
-#include "records.h"
-#define party_bytes ((char *)&g->party)
-extern unsigned char g_mouse[2];
-#define g_mouse (*(struct mouse_state *)g_mouse)   /* STANDIN: view of g_mouse as the mouse record (x, y, buttons: its members are objects of their own at odd addresses, B400) */
-extern short g_handover_items[22];
-#define MEMBER_STATUS(k) (*(unsigned short *)(party_bytes + (k) * MEMBER_SIZE + 0x10))
 int dialogue_choose_member_to_drop(void)
 {
     int k, mouse_x, irmgarde, mouse_y, portrait_top, chosen, picked;
     irmgarde = party_find_npc("IRMGARDE");
     picked = 0;
-    memset(g_dialogue_member_greyed, 0, 0x10);
-    for (k = 0; k < PARTY_SIZE; ++k) {
-        if (MEMBER_STATUS(k) & (MEMBER_POSSESSED | MEMBER_STATE_0040)) g_dialogue_member_greyed[k] = 1;
-        else if (!(MEMBER_STATUS(k) & MEMBER_GUEST) && !(MEMBER_STATUS(k) & MEMBER_DEAD)) g_dialogue_member_greyed[k] = 1;
+    memset(g_dialogue_member_greyed, 0, sizeof g_dialogue_member_greyed);
+    for (k = 0; k < PARTY_SIZE; k++) {
+        if (g->party[k].status & (MEMBER_POSSESSED | MEMBER_STATE_0040)) g_dialogue_member_greyed[k] = 1;
+        else if (!(g->party[k].status & MEMBER_GUEST) && !(g->party[k].status & MEMBER_DEAD)) g_dialogue_member_greyed[k] = 1;
         if (g_dialogue_id == 0x1c && k == irmgarde) g_dialogue_member_greyed[k] = 1;
     }
     gfx_page_show_back();
@@ -470,48 +426,44 @@ int dialogue_choose_member_to_drop(void)
     while (!picked) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (g_mouse.buttons & 2) continue;
-        mouse_x = g_mouse.x;
-        mouse_y = g_mouse.y;
-        for (k = 0; k < PARTY_SIZE; k = k + 1) {
+        if (g_mouse_buttons & 2) continue;
+        mouse_x = g_mouse;
+        mouse_y = g_mouse_col;
+        for (k = 0; k < PARTY_SIZE; k++) {
             portrait_top = k * 0x50 + 0xd;
-            if (mouse_x >= 0x136 &&mouse_x < 0x166 && mouse_y >= portrait_top && mouse_y < portrait_top + 0x20 && !g_dialogue_member_greyed[k]) {
+            if (mouse_x >= 0x136 && mouse_x < 0x166 && mouse_y >= portrait_top && mouse_y < portrait_top + 0x20 && !g_dialogue_member_greyed[k]) {
                 picked = 1;
                 chosen = k;
                 break;
             }
         }
     }
-    memmove(g_handover_items, party_bytes + chosen * MEMBER_SIZE + 0x40, 0x2a);
-    g_handover_ident_bits = *(int *)(party_bytes + chosen * MEMBER_SIZE + 0x12b);
-    if (MEMBER_STATUS(chosen) & MEMBER_GUEST) {
+    memmove(g_handover_items, g->party[chosen].inv, sizeof g->party[chosen].inv);
+    g_handover_ident_bits = g->party[chosen].identified;
+    if (g->party[chosen].status & MEMBER_GUEST) {
         npc_leave_farewell(chosen);
         npc_store_template(chosen);
     }
     gfx_page_show(g_draw_page);
-    g_draw_page = g_draw_page ^ 1;
+    g_draw_page ^= 1;
     gfx_page_show_back();
     ui_click_flush();
-    memset(g_dialogue_member_greyed, 0, 0x10);
+    memset(g_dialogue_member_greyed, 0, sizeof g_dialogue_member_greyed);
     return chosen;
 }
 
-#undef party_bytes
-#undef MEMBER_STATUS
 /* party_receive_handed_items: give the items of the hand-over buffer (g_handover_items, identified bits in
    g_handover_ident_bits) to party slot `member`: the first PACK_SLOTS go into free pack slots, or are dropped at the party
    position when the pack is full; the remaining slots (equipment of the replaced member) are always dropped.  Item 0xa6 is not handed over. */
-
-#define g_member0_inv (*(char (*)[])((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 */
-extern short g_handover_items[22]; extern int g_handover_ident_bits, g_party_x, g_party_y; 
 void party_receive_handed_items(int member)
 {
     int k, j;
+    short *inv = g->party[member].inv;
     for (k = 0; k < PACK_SLOTS; k++) {
         if (g_handover_items[k] == -1 || g_handover_items[k] == 0xa6) continue;
         for (j = 0; j < PACK_SLOTS; j++) {
-            if (*(short *)(g_member0_inv + member * MEMBER_SIZE + j * 2) == -1) {
-                *(short *)(g_member0_inv + member * MEMBER_SIZE + j * 2) = g_handover_items[k];
+            if (inv[j] == -1) {
+                inv[j] = g_handover_items[k];
                 party_set_slot_identified(member, j, (g_handover_ident_bits & 1 << k) >> k);
                 break;
             }
@@ -525,29 +477,28 @@ void party_receive_handed_items(int member)
 /* party_npc_join: script op 5: an NPC companion joins the party.  It takes the first empty party slot; if the party is
    full the player chooses a member to leave (dialogue_choose_member_to_drop), that member's magic is dispelled, the NPC
    template is loaded into its slot, the handed-over items are given to the NPC, and the spell panel is closed if it
-   showed the replaced member. */
-#include "chars.h"
-
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-#define g_portrait_dirty_1 ((unsigned char *)&g_portrait_dirty_1) /* STANDIN: view, the redraw flags of portraits 1..3 as an array */
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
+   showed the replaced member (the left panel serves members 0 / 1 and their portraits, the right one 2 / 3). */
 void party_npc_join(void)
 {
-    int slot, off, replaced, half;
-    for (slot = 0, off = 0; off < PARTY_SIZE * MEMBER_SIZE; off += MEMBER_SIZE, slot++) {
-        if (*(unsigned short *)((char *)&g_member0_flags + off) & MEMBER_GONE) { party_load_npc_template(slot); break; }
+    int slot, replaced;
+    for (slot = 0; slot < PARTY_SIZE; slot++) {
+        if (g->party[slot].status & MEMBER_GONE) { party_load_npc_template(slot); break; }
     }
     if (slot == PARTY_SIZE) {
         replaced = dialogue_choose_member_to_drop();
         spell_dispel_magic(replaced);
         party_load_npc_template(replaced);
         party_receive_handed_items(replaced);
-        half = replaced / 2;
-        if (g_spellpanel_open[half] && replaced == g_spellpanel_member[half]) {
-            g_portrait_dirty[half * 2] = 1;
-            g_spellpanel_open[half] = 0;
-            g_portrait_dirty_1[half * 2] = 1;
+        if (replaced / 2 == 0) {
+            if (g_spellpanel_open && replaced == g_spellpanel_member) {
+                g_portrait_dirty = 1;
+                g_spellpanel_open = 0;
+                g_portrait_dirty_1 = 1;
+            }
+        } else if (g_spellpanel_open_1 && replaced == g_spellpanel_member_1) {
+            g_portrait_dirty_2 = 1;
+            g_spellpanel_open_1 = 0;
+            g_portrait_dirty_3 = 1;
         }
     }
 }
@@ -555,13 +506,9 @@ void party_npc_join(void)
 /* party_give_item: script op 6: give the party item type `item`: onto the cursor if it is empty, else into the first free
    pack slot of a member in the party, else dropped at the party position.  Item 0x90 becomes 0x94; items 0x78 and 0x9b can
    be given only once (quest flags 0x58 / 0x59). */
-#include "chars.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int), cursor_set_held_item(short, unsigned char), party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
-extern short g_held_item;  extern int g_party_x, g_party_y;
-#define PACK_ITEM(off, j) (*(short *)((char *)&g_member0_inv + (off) + (j) * 2))
 void party_give_item(int item)
 {
-    int k, j, off;
+    int k, j;
     if (item == 0x90) item = 0x94;
     if (item == 0x78) {
         if (quest_flag_test(0x58) == 1) return;
@@ -572,11 +519,11 @@ void party_give_item(int item)
         quest_flag_set(0x59);
     }
     if (g_held_item == -1) { cursor_set_held_item(item, 0); return; }
-    for (k = 0, off = 0; off < PARTY_SIZE * MEMBER_SIZE; off += MEMBER_SIZE, k++) {
-        if (!(*(unsigned short *)((char *)&g_member0_flags + off) & MEMBER_GONE)) {
+    for (k = 0; k < PARTY_SIZE; k++) {
+        if (!(g->party[k].status & MEMBER_GONE)) {
             for (j = 0; j < PACK_SLOTS; j++) {
-                if (PACK_ITEM(off, j) == -1) {
-                    PACK_ITEM(off, j) = item;
+                if (g->party[k].inv[j] == -1) {
+                    g->party[k].inv[j] = item;
                     party_set_slot_identified(k, j, 0);
                     return;
                 }
@@ -586,16 +533,11 @@ void party_give_item(int item)
     floor_item_drop(0x80, item, 0, g_party_x, g_party_y, 1, 0);
 }
 
-#undef PACK_ITEM
 /* item_drop_at_party: drop an item of type `item` at the party position. */
-extern void floor_item_drop(int, int, int, int, int, int, int); extern int g_party_x, g_party_y;
 void item_drop_at_party(int item) { floor_item_drop(0x80, item, 0, g_party_x, g_party_y, 1, 0); }
 
-#define script_words ((unsigned short *)g_dialogue_script)
 /* dialogue_add_answer: script ops 19 / 26: read an answer (text id, script position) from the next two script words and
-   put it into the first free answer slot (mode 0) or in front, shifting the others down (mode 1), then reload the texts. */void *memmove(void *, const void *, unsigned);
-
-extern int g_dialogue_pc;
+   put it into the first free answer slot (mode 0) or in front, shifting the others down (mode 1), then reload the texts. */
 void dialogue_add_answer(int mode)
 {
     int k;
@@ -615,20 +557,15 @@ void dialogue_add_answer(int mode)
     dialogue_load_answers();
 }
 
-#undef script_words
 /* dialogue_remove_answer: script op 20: remove the answer whose text id is the next script word; the later slots move up,
-   the last becomes empty, then the answer texts are reloaded. */void *memmove(void *, const void *, unsigned);
-
-extern int g_dialogue_pc, g_dialogue_answer_count;
+   the last becomes empty, then the answer texts are reloaded. */
 void dialogue_remove_answer(void)
 {
-    int k, next_pc; unsigned removed_id;
-    next_pc = g_dialogue_pc + 1;
-    removed_id = g_dialogue_script_word_m1[next_pc];
-    g_dialogue_pc = next_pc;
+    int k; unsigned removed_id;
+    removed_id = script_words[g_dialogue_pc++];
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) {
         if (g_dialogue_answers[k].text_id == removed_id) {
-            if (k != DIALOGUE_ANSWER_SLOTS - 1) memmove(&g_dialogue_answers[k], &g_dialogue_answers[k + 1], (DIALOGUE_ANSWER_SLOTS - 1 - k) * 4);
+            if (k != DIALOGUE_ANSWER_SLOTS - 1) memmove(&g_dialogue_answers[k], &g_dialogue_answers[k + 1], (DIALOGUE_ANSWER_SLOTS - 1 - k) * sizeof g_dialogue_answers[0]);
             g_dialogue_answers[DIALOGUE_ANSWER_SLOTS - 1].text_id = ANSWER_EMPTY;
             g_dialogue_answer_count--;
             break;
@@ -637,45 +574,31 @@ void dialogue_remove_answer(void)
     dialogue_load_answers();
 }
 
-/* dialogue_hide_monsters: script op 22: the next script word is a monster type: every living monster of that type is
-   removed from play (flag 2 = dead, hit points 0); 0xffff means all monsters of type 0x18.  Word 0x29 additionally
-   revives (shows again) the monsters of type 0x2a.  The count g_level_header.n_monsters is a member of the level header
-   so that it is reloaded for every test, as in the original. */
-#include "world.h"
-#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
-#define g_monster0_hp (*(unsigned short *)((char *)&g->monsters + 18)) /* STANDIN: view, g_monsters + 0x12 */
-#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
-
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_HP(i) (*(unsigned short *)((char *)&g_monster0_hp + (i) * OBJECT_RECORD_SIZE))
+/* dialogue_hide_monsters: script op 22: the next script word is a monster type: every present monster of that type is
+   removed from play (absent, hit points 0); 0xffff makes every present monster of type 0x18 absent (its hit points
+   stay).  Word 0x29 then runs a loop meant to bring back the monsters of type 0x2a; B510: it clears the absent bit only
+   of the monsters whose bit is already clear, so it changes nothing. */
 void dialogue_hide_monsters(void)
 {
-    int k, next_pc; unsigned short type;
-    next_pc = g_dialogue_pc + 1;
-    type = g_dialogue_script_word_m1[next_pc];
-    g_dialogue_pc = next_pc;
+    int k; unsigned short type;
+    type = script_words[g_dialogue_pc++];
     for (k = 0; k < g_level_header.n_monsters; k++) {
-        if (!(MONSTER_FLAGS(k) & 2)) {
+        if (!g->monsters[k].absent) {
             if (type == 0xffff) {
-                if (MONSTER_TYPE(k) == 0x18) MONSTER_FLAGS(k) |= 2;
-            } else if (type == MONSTER_TYPE(k)) {
-                MONSTER_HP(k) = 0;
-                MONSTER_FLAGS(k) |= 2;
+                if (g->monsters[k].type == 0x18) g->monsters[k].absent = 1;
+            } else if (type == g->monsters[k].type) {
+                g->monsters[k].hp = 0;
+                g->monsters[k].absent = 1;
             }
         }
     }
     if (type == 0x29) {
         for (k = 0; k < g_level_header.n_monsters; k++)
-            if (!(MONSTER_FLAGS(k) & 2) && MONSTER_TYPE(k) == 0x2a) MONSTER_FLAGS(k) &= ~2;
+            if (!g->monsters[k].absent && g->monsters[k].type == 0x2a) g->monsters[k].absent = 0;   /* B510 */
     }
 }
 
-#undef MONSTER_FLAGS
-#undef MONSTER_TYPE
-#undef MONSTER_HP
 /* dialogue_draw_frame_corners: draw the four corner pieces of the dialogue text box (script op 17 and dialogue_play). */
-extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_dialogue;
 void dialogue_draw_frame_corners(void)
 {
     gfx_draw_res(0, 8, 0xc, g_res_base_dialogue + 5, 9);
@@ -686,99 +609,73 @@ void dialogue_draw_frame_corners(void)
 
 /* item_count_in_container: add to g_piece_count the number of times item type `item` is `container` itself or is found in it,
    looking recursively into the containers inside it (the container type gives the slot list). */
-#include "world.h"
-extern int g_piece_count; 
 void item_count_in_container(short container, short item)
 {
-    int k, kind, off; short *slot;
+    int k, kind; short *slot;
     if (container == item) { g_piece_count++; return; }
-    off = container * 0x41;
-    if ((unsigned char)((char *)g_item_types)[off + 0x2f] == ITEM_CLASS_CONTAINER) {
-        kind = (signed char)((char *)g_item_types)[off + 0x31];
-        slot = *(short **)((char *)&g_container_type0_slots_p + kind * 10);
-        for (k = 0; k < *((unsigned char *)&g_container_types + kind * 10); slot++, k++)
+    if (g_item_types[container].cls == ITEM_CLASS_CONTAINER) {
+        kind = g_item_types[container].sub;
+        slot = g_container_types[kind].slots;
+        for (k = 0; k < g_container_types[kind].capacity; slot++, k++)
             if (*slot != -1) item_count_in_container(*slot, item);
     }
 }
 
 /* party_has_all_item_pieces: does the party hold all fifteen pieces of item type 0x75, counting the cursor item, every
-   member's items and the contents of containers?  (item is an int local on purpose: converting it for the short parameter
-   of item_count_in_container reproduces the original register use.) */
-#include "chars.h"
-
-extern int g_piece_count; extern short g_held_item; 
+   member's items and the contents of containers? */
+#define ITEM_PIECE 0x75
 int party_has_all_item_pieces(void)
 {
-    int k, j; int item;
-    item = 0x75;
+    int k, j;
     g_piece_count = 0;
     if (g_held_item != -1) {
-        if (item_container_holds(g_held_item, item)) g_piece_count++;
+        if (item_container_holds(g_held_item, ITEM_PIECE)) g_piece_count++;
     }
     for (k = 0; k < PARTY_SIZE; k++) {
-        if (!(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & MEMBER_GONE)) {
+        if (!(g->party[k].status & MEMBER_GONE)) {
             for (j = 0; j < INV_SLOTS; j++) {
-                if (*(short *)((char *)g_member0_inv + k * MEMBER_SIZE + j * 2) != -1)
-                    item_count_in_container(*(short *)((char *)g_member0_inv + k * MEMBER_SIZE + j * 2), item);
+                if (g->party[k].inv[j] != -1) item_count_in_container(g->party[k].inv[j], ITEM_PIECE);
             }
         }
     }
     return g_piece_count == 0xf;
 }
 
-/* Opcodes of the dialogue script (the word at g_dialogue_pc; operands are the following words). */
-
 /* script_step: execute the instruction at the program counter g_dialogue_pc of the dialogue script and advance.
-   Returns STEP_CONTINUE, or a stop code: STEP_RETURN (op 7), STEP_MENU (op 14), STEP_END (op 27, op 36, or the abort flag). */
-#include <stdlib.h>
-#define g_dialogue_answers ((struct dialogue_answer_view *)g_dialogue_answers)   /* STANDIN: view of the answer slots as signed shorts that reproduces the original code */
-#define script_words ((unsigned short *)g_dialogue_script)
-#define res_get ((int (*)(int, int))res_get)   /* STANDIN: cast view of the resource getter (int result) that reproduces the original code */
-/* the answer slots seen as signed shorts: text id, script position */
-struct dialogue_answer_view { short text_id, script_pc; };
-
-extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
-extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
-
-extern void gfx_page_show(int);
-extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int);
-extern int quest_flag_test(int); extern unsigned clock_ticks(void);
-#define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
-#define SCRIPT script_words
-#define SCRIPT_PC g_dialogue_pc
+   Returns STEP_CONTINUE, or a stop code: STEP_RETURN (op 7), STEP_MENU (op 14), STEP_END (op 27, op 36, or the abort flag).
+   The opcodes and their operands: OP_* (story.h). */
+#define NEXT_WORD() (script_words[g_dialogue_pc++])
 #define RND(n) ((unsigned)((n) * rng_next()) >> 15)
 int script_step(void)
 {
-    int count; int tmp; unsigned short word; int k;
+    int count, k, word, return_pc; char *picture;
     if (g_dialogue_abort) return STEP_END;
-    tmp = SCRIPT_PC++; switch (SCRIPT[tmp]) { /* STANDIN: dispatch through tmp instead of k: keeps the head's SCRIPT_PC load (t6) ahead of SCRIPT_PC * 2 (t7) in the tie, SCRIPT_PC + 1 in EAX */
+    switch (NEXT_WORD()) {
     case OP_END: return STEP_END;
-    case OP_SET_TEXT_BASE: { int pc, c; pc = SCRIPT_PC; c = pc; pc = c; g_dialogue_text_base = SCRIPT[pc]; SCRIPT_PC = pc + 1; } break; /* STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX) */
-    case OP_SET_PICTURE_BASE: { int pc, c; pc = SCRIPT_PC; c = pc; pc = c; g_dialogue_picture_base = SCRIPT[pc]; SCRIPT_PC = pc + 1; } break; /* STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX) */
-    case OP_SET_VOICE_BASE: g_dialogue_voice_base = SCRIPT[SCRIPT_PC++]; break;
+    case OP_SET_TEXT_BASE: g_dialogue_text_base = NEXT_WORD(); break;
+    case OP_SET_PICTURE_BASE: g_dialogue_picture_base = NEXT_WORD(); break;
+    case OP_SET_VOICE_BASE: g_dialogue_voice_base = NEXT_WORD(); break;
     case OP_SET_ANSWER_TEXTS:
-        g_dialogue_answer_count = SCRIPT[SCRIPT_PC++];
-        for (k = 0; k < g_dialogue_answer_count; k++) g_dialogue_answers[k].text_id = SCRIPT[SCRIPT_PC++];
+        g_dialogue_answer_count = NEXT_WORD();
+        for (k = 0; k < g_dialogue_answer_count; k++) g_dialogue_answers[k].text_id = NEXT_WORD();
         break;
     case OP_SET_ANSWER_TARGETS:
-        count = SCRIPT[SCRIPT_PC++];
-        for (k = 0; k < count; k++) g_dialogue_answers[k].script_pc = SCRIPT[SCRIPT_PC++];
+        count = NEXT_WORD();
+        for (k = 0; k < count; k++) g_dialogue_answers[k].script_pc = NEXT_WORD();
         break;
     case OP_RETURN: return STEP_RETURN;
     case OP_SAY_LINE: dialogue_say_line(); break;
     case OP_SET_ANSWER_TARGET:
-        word = SCRIPT[SCRIPT_PC]; SCRIPT_PC++; /* STANDIN: fetch and increment apart: one temp fewer, case 1's count / SCRIPT_PC loop tie comes out as the original */
-        { unsigned short c; c = word; word = c; } /* STANDIN: copy out and back: word (case 3) above the PC1 temp, below the word */
-        { int w, c; w = SCRIPT[SCRIPT_PC++]; c = w; w = c; c = w; w = c; g_dialogue_answers[w].script_pc = word; } /* STANDIN: word named + two copies out and back: PC2 / word allocated first (EAX), word DX, PC1 EDX */
+        word = NEXT_WORD();
+        g_dialogue_answers[NEXT_WORD()].script_pc = word;
         break;
     case OP_NPC_JOIN: party_npc_join(); break;
-    case OP_GIVE_ITEM: party_give_item(SCRIPT[SCRIPT_PC++]); break;
-    case OP_DROP_ITEM: floor_item_drop(0x80, SCRIPT[SCRIPT_PC++], 0, g_party_x, g_party_y, 1, 0); break;
-    case OP_REMOVE_ITEM: { int pc, c, w; pc = SCRIPT_PC; c = pc; pc = c; w = SCRIPT[pc++]; SCRIPT_PC = pc; party_remove_item(w); } break; /* STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX) */
+    case OP_GIVE_ITEM: party_give_item(NEXT_WORD()); break;
+    case OP_DROP_ITEM: floor_item_drop(0x80, NEXT_WORD(), 0, g_party_x, g_party_y, 1, 0); break;
+    case OP_REMOVE_ITEM: party_remove_item(NEXT_WORD()); break;
     case OP_SET_ANSWER_TEXT:
-        word = SCRIPT[SCRIPT_PC++];
-        { unsigned short c; c = word; word = c; } /* STANDIN: copy out and back: word (case 4) above the PC2 temps: word AX, PC2 EDX */
-        g_dialogue_answers[SCRIPT[SCRIPT_PC++]].text_id = word;
+        word = NEXT_WORD();
+        g_dialogue_answers[NEXT_WORD()].text_id = word;
         dialogue_load_answers();
         break;
     case OP_ADD_ANSWER: dialogue_add_answer(0); break;
@@ -787,72 +684,72 @@ int script_step(void)
     case OP_HIDE_MONSTERS: dialogue_hide_monsters(); break;
     case OP_MENU: return STEP_MENU;
     case OP_IF_HAS_ITEM:
-        if (SCRIPT[SCRIPT_PC] == 0xffff) {
-            SCRIPT_PC++;
-            if (party_has_all_item_pieces()) SCRIPT_PC = SCRIPT[SCRIPT_PC];
-            else SCRIPT_PC++;
+        if (script_words[g_dialogue_pc] == 0xffff) {
+            g_dialogue_pc++;
+            if (party_has_all_item_pieces()) g_dialogue_pc = script_words[g_dialogue_pc];
+            else g_dialogue_pc++;
             break;
         }
-        if (party_has_item(SCRIPT[SCRIPT_PC++])) SCRIPT_PC = SCRIPT[SCRIPT_PC];
-        else SCRIPT_PC++;
+        if (party_has_item(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
         break;
-    case OP_JUMP: SCRIPT_PC = SCRIPT[SCRIPT_PC]; break;
+    case OP_JUMP: g_dialogue_pc = script_words[g_dialogue_pc]; break;
     case OP_IF_FLAG:
-        if (quest_flag_test(SCRIPT[SCRIPT_PC++])) SCRIPT_PC = SCRIPT[SCRIPT_PC];
-        else SCRIPT_PC++;
+        if (quest_flag_test(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
         break;
     case OP_IF_NOT_FLAG:
-        if (!quest_flag_test(SCRIPT[SCRIPT_PC++])) SCRIPT_PC = SCRIPT[SCRIPT_PC];
-        else SCRIPT_PC++;
+        if (!quest_flag_test(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
         break;
     case OP_IF_LOCAL:
-        { int m, c; m = 1 << SCRIPT[SCRIPT_PC++]; c = m; m = c; if (g_dialogue_local_flags & m) SCRIPT_PC = SCRIPT[SCRIPT_PC]; /* STANDIN: mask named + copy out and back: the 1 << count temp takes EAX first, SCRIPT_PC EDX */
-        else SCRIPT_PC++;
-        }
+        if (g_dialogue_local_flags & 1 << NEXT_WORD()) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
         break;
     case OP_IF_NOT_LOCAL:
-        if (!(g_dialogue_local_flags & (1 << SCRIPT[SCRIPT_PC++]))) SCRIPT_PC = SCRIPT[SCRIPT_PC];
-        else SCRIPT_PC++;
+        if (!(g_dialogue_local_flags & 1 << NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
         break;
-    case OP_SET_FLAG: quest_flag_set(SCRIPT[SCRIPT_PC++]); break;
-    case OP_CLEAR_FLAG: quest_flag_clear(SCRIPT[SCRIPT_PC++]); break;
-    case OP_TOGGLE_FLAG: quest_flag_toggle(SCRIPT[SCRIPT_PC++]); break;
-    case OP_SET_LOCAL: { int m, c; m = 1 << SCRIPT[SCRIPT_PC++]; c = m; m = c; g_dialogue_local_flags |= m; } break; /* STANDIN: mask named + copy out and back: the 1 << count temp takes EAX first, SCRIPT_PC EDX */
-    case OP_CLEAR_LOCAL: { int pc, c; pc = SCRIPT_PC; c = pc; pc = c; g_dialogue_local_flags &= ~(1 << SCRIPT[pc]); SCRIPT_PC = pc + 1; } break; /* STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX), mask EDX */
-    case OP_TOGGLE_LOCAL: { int m, c; m = 1 << SCRIPT[SCRIPT_PC++]; c = m; m = c; g_dialogue_local_flags ^= m; } break; /* STANDIN: mask named + copy out and back: the 1 << count temp takes EAX first, SCRIPT_PC EDX */
+    case OP_SET_FLAG: quest_flag_set(NEXT_WORD()); break;
+    case OP_CLEAR_FLAG: quest_flag_clear(NEXT_WORD()); break;
+    case OP_TOGGLE_FLAG: quest_flag_toggle(NEXT_WORD()); break;
+    case OP_SET_LOCAL: g_dialogue_local_flags |= 1 << NEXT_WORD(); break;
+    case OP_CLEAR_LOCAL: g_dialogue_local_flags &= ~(1 << NEXT_WORD()); break;
+    case OP_TOGGLE_LOCAL: g_dialogue_local_flags ^= 1 << NEXT_WORD(); break;
     case OP_START_TIMER:
-        k = SCRIPT[SCRIPT_PC++];
-        g_dialogue_timers[k].script = SCRIPT[SCRIPT_PC++];
-        g_dialogue_timers[k].period = SCRIPT[SCRIPT_PC++];
+        k = NEXT_WORD();
+        g_dialogue_timers[k].script = NEXT_WORD();
+        g_dialogue_timers[k].period = NEXT_WORD();
         g_dialogue_timers[k].due = clock_ticks() + g_dialogue_timers[k].period;
         if (g_dialogue_timers[k].script == 0xffff) g_dialogue_timers[k].script = -1;
         break;
     case OP_DRAW_PICTURE:
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(SCRIPT[SCRIPT_PC + 1], SCRIPT[SCRIPT_PC + 2], SCRIPT[SCRIPT_PC] + (g_res_base_dialogue + g_dialogue_picture_base), 9); /* STANDIN: operand order: the sum lands in the base register */
-        SCRIPT_PC += 3;
+        gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        g_dialogue_pc += 3;
         break;
     case OP_DRAW_PICTURE_STRIPS:
         g_cursor_busy = 1;
         gfx_set_clip(8, 0xc, 0xcf, 0x9b);
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res_strips(SCRIPT[SCRIPT_PC + 1], SCRIPT[SCRIPT_PC + 2], g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
+        gfx_draw_res_strips(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         g_cursor_busy = 0;
-        SCRIPT_PC += 3;
+        g_dialogue_pc += 3;
         break;
     case OP_DRAW_PICTURE_MIRROR:
         gfx_set_draw_page(g_draw_page);
-        tmp = res_get(g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
-        gfx_mirror_picture((char *)tmp);
-        gfx_draw_resource_picture(SCRIPT[SCRIPT_PC + 1], SCRIPT[SCRIPT_PC + 2], g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
-        gfx_mirror_picture((char *)tmp);
-        SCRIPT_PC += 3;
+        picture = res_get(g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        gfx_mirror_picture(picture);
+        gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        gfx_mirror_picture(picture);
+        g_dialogue_pc += 3;
         break;
     case OP_DRAW_PICTURE_RANDOM:
         gfx_set_draw_page(g_draw_page);
-        { int r, x, y, p, c; gfx_draw_resource_picture(SCRIPT[SCRIPT_PC + 2], SCRIPT[SCRIPT_PC + 3], (r = RND(SCRIPT[SCRIPT_PC + 1]), p = SCRIPT_PC, c = p, p = c, x = SCRIPT[p], y = g_res_base_dialogue + g_dialogue_picture_base, c = y, y = c, c = y, y = c, c = y, y = c, x += y, x += r, x), 9); } /* STANDIN: sum built in one comma argument: A + B (y, 3 copies out and back) first in EAX, x = SCRIPT[SCRIPT_PC] + y + r in EDX, SCRIPT_PC (p) EAX */
-        SCRIPT_PC += 4;
+        gfx_draw_resource_picture(script_words[g_dialogue_pc + 2], script_words[g_dialogue_pc + 3],
+                                  g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc] + RND(script_words[g_dialogue_pc + 1]), 9);
+        g_dialogue_pc += 4;
         break;
     case OP_SHOW_FRAME:
         gfx_set_draw_page(g_draw_page);
@@ -869,16 +766,16 @@ int script_step(void)
         break;
     case OP_CALL:
         g_dialogue_in_call = 1;
-        k = SCRIPT[SCRIPT_PC++];
-        tmp = SCRIPT_PC;
-        SCRIPT_PC = k;
+        k = NEXT_WORD();
+        return_pc = g_dialogue_pc;
+        g_dialogue_pc = k;
         while (!script_step()) ;
         g_dialogue_in_call = 0;
-        SCRIPT_PC = tmp;
+        g_dialogue_pc = return_pc;
         break;
     case OP_FINISH: g_dialogue_done = 1; break;
     case OP_PLAY_SOUND:
-        count = SCRIPT[SCRIPT_PC++];
+        count = NEXT_WORD();
         if (count != 3 && count != 0x88) snd_sfx_play(g_snd_base_script + count);
         break;
     case OP_PLAY_MUSIC:
@@ -886,22 +783,18 @@ int script_step(void)
             snd_music_wait_fade();
             snd_music_set_tempo(0x64);
             snd_music_set_volume(0x37);
-            { int w, c; w = SCRIPT[SCRIPT_PC++]; c = w; w = c; snd_music_play_fade(w, 1, MUSIC_FADE_TIME); } /* STANDIN: word named + copy out and back: word EAX first, SCRIPT_PC EDX */
-        } else SCRIPT_PC++;
+            snd_music_play_fade(NEXT_WORD(), 1, MUSIC_FADE_TIME);
+        } else g_dialogue_pc++;
         break;
     case OP_PLAY_CINE:
-        { int pc, c, w; pc = SCRIPT_PC; c = pc; pc = c; w = SCRIPT[pc++]; SCRIPT_PC = pc; cine_play(w); } /* STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX) */
+        cine_play(NEXT_WORD());
         g_dialogue_done = 1;
         return STEP_END;
     }
     return STEP_CONTINUE;
 }
 
-#undef g_dialogue_answers
-#undef script_words
-#undef res_get
-#undef SCRIPT
-#undef SCRIPT_PC
+#undef NEXT_WORD
 #undef RND
 /* dialogue_call_script: run the script from position `pc` up to its stop code, then restore the program counter (no caller). */
 
@@ -921,20 +814,12 @@ void dialogue_goto_script(int pc) { g_dialogue_pc = pc; while (!script_step()); 
    or in state 0x40; the choice cycles through the party from a random start), show the party panel with the others greyed
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
-int rng_next(void); void *memset(void *, int, unsigned);
-extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int);
-#include "records.h"
-#define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
-#define party_records ((struct party_member *)&g->party)
-extern short g_cursor[2];
-#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400) */
- extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  
 void dialogue_speak_answer(int answer)
 {
     int roll, k, speaker;
     roll = (unsigned)(rng_next() * 6) >> 15;
     for (k = 0, speaker = 0; k < roll + 4; k++) {
-        if (!(party_records[k % PARTY_SIZE].status & (MEMBER_GONE | MEMBER_DEAD | MEMBER_PARALYSED | MEMBER_STATE_0040))) speaker = k;
+        if (!(g->party[k % PARTY_SIZE].status & (MEMBER_GONE | MEMBER_DEAD | MEMBER_PARALYSED | MEMBER_STATE_0040))) speaker = k;
     }
     speaker %= PARTY_SIZE;
     gfx_set_draw_page(g_draw_page);
@@ -942,41 +827,37 @@ void dialogue_speak_answer(int answer)
         if (k != speaker) g_dialogue_member_greyed[k] = 1;
     }
     dialogue_draw_party_panel();
-    memset(g_dialogue_member_greyed, 0, 0x10);
+    memset(g_dialogue_member_greyed, 0, sizeof g_dialogue_member_greyed);
     gfx_draw_resource_picture(0xdc, 0, g_res_base_dialogue + 2, 9);
-    text_draw_centred(0xe7, 0, 0x140, party_records[speaker].name, 1);
+    text_draw_centred(0xe7, 0, 0x140, g->party[speaker].name, 1);
     text_draw_char(0x3a, 1);
-    gfx_draw_text_wrapped(0, 0xf6, 0x1f, 0xa, 0x10a, g_dialogue_answer_text[answer], 1);
+    gfx_draw_text_wrapped(0, 0xf6, 0x1f, 0xa, 0x10a, g_dialogue_answer_text + answer * ANSWER_TEXT_SIZE, 1);
     g_dialogue_speaker = speaker;
-    gfx_page_show_with_item(g_draw_page, g_cursor.held_item, g_cursor.held_identified);
+    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     gfx_set_draw_page(g_draw_page);
 }
 
-#undef g_dialogue_answer_text
-#undef party_records
 /* dialogue_draw_party_panel: draw the party panel of the dialogue screen: for each member in the party the portrait
    (tinted by the status icon; greyed out members use tint 0) and a hit-point bar below it (hp relative to the maximum,
    in three colours), then a marker in each empty slot. */
-#include "records.h"
-
-#define party_records ((struct party_member *)&g->party)
-#define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)   /* STANDIN: view of the tint tables as an array of 256-byte colour remaps */
 void dialogue_draw_party_panel(void)
 {
     int k, y, portrait, tint, bar_len;
+    struct party_member *m;
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < PARTY_SIZE; k++) {
-        if (party_records[k].status >= MEMBER_GONE) continue;
-        portrait = g_res_base_portraits + party_records[k].sex * 0x17 + (signed char)party_records[k].face;
-        if (party_records[k].status & MEMBER_POSSESSED) portrait += 0x2e;
+        m = &g->party[k];
+        if (m->status >= MEMBER_GONE) continue;
+        portrait = g_res_base_portraits + m->sex * 0x17 + (signed char)m->face;
+        if (m->status & MEMBER_POSSESSED) portrait += 0x2e;
         tint = party_status_icon(k);
         if (g_dialogue_member_greyed[k]) tint = 0;
         y = k * 0x50 + 0xd + (k >= 2);
-        gfx_draw_res_remap(0, 0x136, y, portrait, 1, (unsigned char *)g_status_tint_0_2[tint]);
-        if (party_records[k].status & MEMBER_DEAD) continue;
+        gfx_draw_res_remap(0, 0x136, y, portrait, 1, g_status_tint_0_2 + tint * 0x100);
+        if (m->status & MEMBER_DEAD) continue;
         gfx_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
-        bar_len = ((party_records[k].hp_max >> 1) + party_effective_hp(k) * 0x50) / party_records[k].hp_max;
+        bar_len = ((m->hp_max >> 1) + party_effective_hp(k) * 0x50) / m->hp_max;
         y += 0x31;
         if (bar_len > 0x50) gfx_fill_rect(0x136, y, 0x50, 4, 0x1b);
         else if (bar_len > 0x14) gfx_fill_rect(0x50 - bar_len + 0x136, y, bar_len, 4, 0x43);
@@ -984,48 +865,35 @@ void dialogue_draw_party_panel(void)
     }
     gfx_draw_res(0, 0x136, 0x8e, g_res_base_dialogue + 6, 9);
     for (k = 0; k < PARTY_SIZE; k++) {
-        if (party_records[k].status & MEMBER_GONE) {
+        if (g->party[k].status & MEMBER_GONE) {
             y = k * 0x50 + k / 2 + 0xb;
             gfx_draw_resource_picture(0x134, y, g_res_base_dialogue + 4, 9);
         }
     }
 }
 
-#undef party_records
-#undef g_status_tint_0_2
-#define TM T28_TM
 /* dialogue_run_timers: run the script of every dialogue timer (op 15) whose due tick has passed, then reschedule it. */
-struct TM { int script, period, due; };
-#define timer_records ((struct TM *)g_dialogue_timers) /* STANDIN: view of the timer table with this function's member names */
-extern unsigned clock_ticks(void);  extern int g_dialogue_pc;
 void dialogue_run_timers(void)
 {
     int k, saved_pc;
     for (k = 0; k < DIALOGUE_TIMERS; k++) {
-        if (timer_records[k].script != -1) {
-            if (clock_ticks() > (unsigned)timer_records[k].due) {
+        if (g_dialogue_timers[k].script != -1) {
+            if (clock_ticks() > (unsigned)g_dialogue_timers[k].due) {
                 saved_pc = g_dialogue_pc;
-                g_dialogue_pc = timer_records[k].script;
+                g_dialogue_pc = g_dialogue_timers[k].script;
                 while (script_step() == 0) ;
                 g_dialogue_pc = saved_pc;
-                timer_records[k].due = clock_ticks() + timer_records[k].period;
+                g_dialogue_timers[k].due = clock_ticks() + g_dialogue_timers[k].period;
             }
         }
     }
 }
 
-#undef timer_records
-#undef TM
-#define g_dialogue_answers ((unsigned short (*)[2])g_dialogue_answers)   /* STANDIN: view of the answer slots as pairs of unsigned shorts */
-#define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item)   /* STANDIN: cast view of the prototype that reproduces the original call code */
 /* dialogue_answer_menu: the answer menu of the dialogue (script stop code 2): list the answers, highlight the one under the
    mouse, and on a click (left button) let the speaker say it and run the script from its target position; repeat until
    the script ends the dialogue or aborts.  A right click leaves the menu.
-   NOTE (original behaviour): the test of the mouse column (y < 0x17 && y > 0x129) can never be true, so the answer is
+   NOTE (original behaviour, B065): the test of the mouse column (y < 0x17 && y > 0x129) can never be true, so the answer is
    found from the row alone. */
-
-extern int g_draw_page, g_dialogue_answer_count, g_dialogue_pc; extern short g_held_item, g_mouse_col; extern unsigned char g_held_item_flag, g_dialogue_menu_active, g_dialogue_abort, g_dialogue_done;
-
 void dialogue_answer_menu(void)
 {
     int hover, slot, buttons, mouse_col;
@@ -1041,12 +909,12 @@ void dialogue_answer_menu(void)
         while ((buttons = mouse_poll_buttons()) == 0) {
             dialogue_run_timers();
             mouse_col = g_mouse_col;
-            slot = g_mouse.x;
+            slot = g_mouse;
             if ((mouse_col < 0x17 && mouse_col > 0x129) || slot < 0xdd || slot >= 0x12a - (DIALOGUE_ANSWER_SLOTS - g_dialogue_answer_count) * 0x16) slot = -1;
             else {
                 slot = (slot - 0xdd) / 0x16;
                 if (slot < 0 || slot > 3) slot = -1;
-                if (g_dialogue_answers[slot][0] == ANSWER_EMPTY) slot = -1;
+                if (g_dialogue_answers[slot].text_id == ANSWER_EMPTY) slot = -1;
             }
             if (slot != hover) {
                 dialogue_draw_answers(slot, 1);
@@ -1057,7 +925,7 @@ void dialogue_answer_menu(void)
         if (buttons & 2) break;
         if (hover < 0 || hover >= g_dialogue_answer_count) continue;
         dialogue_speak_answer(hover);
-        g_dialogue_pc = g_dialogue_answers[hover][1];
+        g_dialogue_pc = g_dialogue_answers[hover].script_pc;
         while (!script_step()) ;
         if (g_dialogue_abort || g_dialogue_done) break;
         dialogue_draw_party_panel();
@@ -1070,30 +938,21 @@ void dialogue_answer_menu(void)
     ui_click_flush();
 }
 
-#undef g_dialogue_answers
-#undef gfx_page_show_with_item
 /* story_dissolve_fixture_4e: story effect: the first fixture of type 0x4e is removed from the fixture list and five floor
-   items (types 0x52, 0x5c, 0x5f, 0x66, 0x69: the dissolve effects) are created at its position.  The count is a member
-   of the level header so that it is not cached in a register.
-   NOTE (original behaviour): the count is not decremented after the records move up, and the move copies two records
+   items (types 0x52, 0x5c, 0x5f, 0x66, 0x69: the dissolve effects) are created at its position.
+   NOTE (original behaviour, B068): the count is not decremented after the records move up, and the move copies two records
    more than the list holds behind the removed one. */
-#include "world.h"
-void *memmove(void *, const void *, unsigned);
-
-#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
-#define g_fixtures (*(char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
-#define g_fixture0_col_frac ((char *)((char *)&g_fixtures + 4)) /* STANDIN: view, g_fixtures + 0x4 (column of fixture 0) */
 void story_dissolve_fixture_4e(void)
 {
     int k;
     for (k = 0; k < g_level_header.n_fixtures; k++) {
-        if (*(unsigned short *)((char *)&g_fixture0_type + k * OBJECT_RECORD_SIZE) == 0x4e) {
-            floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
-            memmove(g_fixtures + k * OBJECT_RECORD_SIZE, g_fixtures + (k + 1) * OBJECT_RECORD_SIZE, (g_level_header.n_fixtures - k + 1) * OBJECT_RECORD_SIZE);
+        if (g_fixtures[k].type == 0x4e) {
+            floor_item_drop(0x80, 0x52, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x5c, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x5f, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x66, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x69, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
+            memmove(&g_fixtures[k], &g_fixtures[k + 1], (g_level_header.n_fixtures - k + 1) * sizeof g_fixtures[0]);   /* B068 */
             return;
         }
     }
@@ -1120,11 +979,6 @@ void dialogue_play(void)
     }
 }
 
-
-
-#undef g_status_tint_0_2
-#undef party_records
-
 /* dialogue_draw_screen_frame: draw the two background panels of the dialogue screen and the party panel (no caller; the
    compiler places the head of dialogue_draw_party_panel behind this function's tail jump). */
 
@@ -1140,23 +994,10 @@ void dialogue_draw_screen_frame(void)
    dialogue state (flags, bases, timers, text remap, answers), switch to the dialogue screen, load the script and play it
    (dialogue_play).  Afterwards apply the story consequences of some dialogues (0x1f: open a wall of the level map; 0x14:
    if quest flag 0x26 became set move the party to level 6; 0x12, 0x20 and 0x25: queue a story event), restore the music,
-   redraw the game screen and the previous UI state. */
-#include "world.h"
-#define g_dialogue_answers ((struct dialogue_answer_view2 *)g_dialogue_answers)   /* STANDIN: view of the answer slots as signed shorts */
-#define g_dialogue_text_remap ((unsigned char *)g_dialogue_text_remap)   /* STANDIN: view of the remap table as bytes */
-#define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: cast view of the prototype (int page) that reproduces the original call code */
-/* a level map cell: the low 6 bits are the wall */
-/* the timer table with element -1 as origin (script position, period, due tick) */
-struct dialogue_timer_view { int script, period, due; };
-struct dialogue_answer_view2 { short text_id, script_pc; };
-
-extern unsigned char g_ui_screen;
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
-
-#define g_dialogue_timer_m1 ((struct dialogue_timer_view *)((char *)&g_dialogue_timers - 12)) /* STANDIN: view, g_dialogue_timers - 12 (element -1 of the table: the code indexes from 1) */
-
-
+   redraw the game screen and the previous UI state.
+   The text colour map is one table of 256 bytes held in three objects that lie together: g_dialogue_text_remap
+   (entries 0..0x1a), g_dialogue_text_remap_hi (entry 0x1b, the highlight colour) and g_dialogue_text_remap_tail. */
+#define POS_CENTRE_OF(cell) (((cell) << 16) | CELL_CENTRE)   /* 16.16 position of the centre of a cell */
 void dialogue_start_encounter(int encounter)
 {
     int music_group, music_song, saved_world_active, saved_screen, music_volume, music_tempo, was_flag_set, k;
@@ -1185,23 +1026,22 @@ void dialogue_start_encounter(int encounter)
     g_cursor_busy = 0;
     g_move_panel_active = 0;
     g_view_zone_active = 0;
-    for (k = 0; k < DIALOGUE_TIMERS;) g_dialogue_timer_m1[++k].script = -1;
-    for (k = 0; k < 0x100; k++) g_dialogue_text_remap[k] = k;
-    for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) g_dialogue_answers[k].text_id = -1;
+    for (k = 0; k < DIALOGUE_TIMERS; k++) g_dialogue_timers[k].script = -1;
+    for (k = 0; k < (int)sizeof g_dialogue_text_remap; k++) g_dialogue_text_remap[k] = k;
+    for (k = 0; k < (int)sizeof g_dialogue_text_remap_tail; k++) g_dialogue_text_remap_tail[k] = k + (int)sizeof g_dialogue_text_remap + 1;
+    for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) g_dialogue_answers[k].text_id = ANSWER_EMPTY;
     g_dialogue_text_remap_hi = 0x45;
     g_dialogue_id = encounter;
     dialogue_load_script(encounter);
-    gfx_set_draw_page((unsigned char)g_draw_page);
+    gfx_set_draw_page(g_draw_page);
     gfx_draw_resource_picture(0, 0, g_res_base_dialogue, 9);
     gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (encounter == 0x1f && quest_flag_test(0x3f)) (*(struct map_cell (*)[])&g->level_map)[g_level_header.width * 0x71 + 0x49].wall = 0;
+    if (encounter == 0x1f && quest_flag_test(0x3f)) g->level_map[g_level_header.width * 0x71 + 0x49] &= ~0x3f;   /* struct map_cell .wall = 0 */
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
-        g_party_col = 0x3c;
-        g_party_row = 4;
-        *(short *)&g_party_y = 0x8000;
-        *(short *)&g_party_x = 0x8000;
+        g_party_x = POS_CENTRE_OF(0x3c);
+        g_party_y = POS_CENTRE_OF(4);
         g_party_facing = 0xb4;
         music_group = -1;
         level_enter(6);
@@ -1226,9 +1066,7 @@ void dialogue_start_encounter(int encounter)
     clock_state_pop();
 }
 
-#undef g_dialogue_answers
-#undef g_dialogue_text_remap
-#undef gfx_set_draw_page
+#undef POS_CENTRE_OF
 
 /* Initialised data of the module. */
 char *g_drop_member_prompt = "You need to drop one of your party members.  Who will it be?";
