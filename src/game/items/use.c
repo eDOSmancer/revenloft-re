@@ -42,8 +42,6 @@
 #define g_container_type0_slots_p (((struct container_type *)&g_container_types)->slots)
 #include "world.h"
 #include "chars.h"
-#define g_member0_flags (&g->party[0].status)
-#define g_member1_flags (&g->party[1].status)
 
 
 /* Ends the game (the five-item ending): redraws the view one last time, flushes the sound queue, plays cinematic 10
@@ -118,14 +116,11 @@ int item_is_throwable(int item)
    short weapons by item number. */
 int item_thief_may_wield(int item)
 {
-    int result; /* STANDIN: the callee results are kept in a local before the tests (original code generation) */
     if ((unsigned)item >= ITEM_SPELL_FIRST && (unsigned)item <= ITEM_SPELL_LAST) return 1;
-    result = item_is_throwable(item);
-    if (result) return 1;
-    result = item_is_dagger(item);
-    if (result) return 1;
+    if (item_is_throwable(item)) return 1;
+    if (item_is_dagger(item)) return 1;
     if (item == ITEM_BOW || item == 0x29 || item == 0xfe || item == 0xff || item == 0x28 || item == 0xfc || item == 0xfd || item == 0x27 || item == 0xfa || item == 0xfb || item == 0x26 || item == 0xf8 || item == 0xf9) return 1;
-    return result;
+    return 0;
 }
 
 /* The weapons a mage may wield (AD&D mage weapon list): spell items, daggers, slings (0x31, 0x5b) and the staff-like
@@ -137,17 +132,8 @@ int item_mage_may_wield(unsigned item)
 
 #include "world.h"
 
-/* file-local views of the party record and the item table with only the members this function needs */
-#define party_view ((struct member_view *)&g->party)
-
-struct item_grip_bits { unsigned short grip : 2, rest : 14; };
-#pragma pack(1)
-struct item_view { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip : 2, rest : 14; unsigned char enchantment, unk_38[6], unk_3e[3]; };
-#pragma pack()
-struct member_view { char name[0x10]; unsigned short status; char unk_12[3]; signed char cls[3]; char unk_18[8]; short level[3]; char unk_26[0x222]; };
-
-#define MEMBER_CLASS(member, n) party_view[member].cls[n]
-#define MEMBER_LEVEL(member, n) party_view[member].level[n]
+#define MEMBER_CLASS(member, n) g->party[member].cls[n]
+#define MEMBER_LEVEL(member, n) g->party[member].level[n]
 
 /* May party member `member` use item `item` (AD&D class weapon rules, scroll rules, and the rear-rank rule)?
    *kind is set to 1 when the item is a weapon or a missile item (the class and rank rules apply), else 0 / the result of
@@ -175,41 +161,33 @@ int member_can_use_item(int member, int item, int *kind)
                 limited = !member_has_class(member, CLASS_FIGHTER) && !member_has_class(member, CLASS_PALADIN) && !member_has_class(member, CLASS_CLERIC);
                 if (limited) ok = item_thief_may_wield(item);
             }
-            if (member_has_class(member, CLASS_CLERIC) && ((struct item_view *)g_item_types)[item].cls == ITEM_CLASS_EDGED) ok = 0;
+            if (member_has_class(member, CLASS_CLERIC) && ITEMS[item].cls == ITEM_CLASS_EDGED) ok = 0;
         }
-        if (g_level_header.sky_set == SKY_NONE && member >= 2 && (party_view[0].status != MEMBER_GONE || party_view[1].status != MEMBER_GONE)) {
-            if (item == -1) goto deny; /* STANDIN: jump into the final "ok = 0" block of the scroll rules (original control flow) */
-            if (((struct item_view *)g_item_types)[item].grip != ITEM_GRIP_TWO_HANDED && !item_is_throwable(item)) ok = 0;
+        if (g_level_header.sky_set == SKY_NONE && member >= 2 && (g->party[0].status != MEMBER_GONE || g->party[1].status != MEMBER_GONE)) {
+            if (item == -1) ok = 0;
+            else if (ITEMS[item].grip != ITEM_GRIP_TWO_HANDED && !item_is_throwable(item)) ok = 0;
         }
         return ok;
     }
     if (item >= ITEM_SCROLL_MAGE_FIRST && item <= ITEM_SCROLL_MAGE_LAST) {
         if (MEMBER_CLASS(member, 0) != CLASS_MAGE && MEMBER_CLASS(member, 1) != CLASS_MAGE && MEMBER_CLASS(member, 2) != CLASS_MAGE && (MEMBER_CLASS(member, 0) != CLASS_THIEF || MEMBER_LEVEL(member, 0) < 10) && (MEMBER_CLASS(member, 1) != CLASS_THIEF || MEMBER_LEVEL(member, 1) < 10) && (MEMBER_CLASS(member, 2) != CLASS_THIEF || MEMBER_LEVEL(member, 2) < 10)) ok = 0;
     } else if (item >= ITEM_SCROLL_PRIEST_FIRST && item <= ITEM_SCROLL_PRIEST_LAST || item == ITEM_SCROLL_PRIEST_EXTRA) {
-        if (MEMBER_CLASS(member, 0) != CLASS_CLERIC && MEMBER_CLASS(member, 1) != CLASS_CLERIC && MEMBER_CLASS(member, 2) != CLASS_CLERIC && (MEMBER_CLASS(member, 0) != CLASS_THIEF || MEMBER_LEVEL(member, 0) < 10) && (MEMBER_CLASS(member, 1) != CLASS_THIEF || MEMBER_LEVEL(member, 1) < 10) && (MEMBER_CLASS(member, 2) != CLASS_THIEF || MEMBER_LEVEL(member, 2) < 10)) {
-        deny:
-            ok = 0;
-        }
+        if (MEMBER_CLASS(member, 0) != CLASS_CLERIC && MEMBER_CLASS(member, 1) != CLASS_CLERIC && MEMBER_CLASS(member, 2) != CLASS_CLERIC && (MEMBER_CLASS(member, 0) != CLASS_THIEF || MEMBER_LEVEL(member, 0) < 10) && (MEMBER_CLASS(member, 1) != CLASS_THIEF || MEMBER_LEVEL(member, 1) < 10) && (MEMBER_CLASS(member, 2) != CLASS_THIEF || MEMBER_LEVEL(member, 2) < 10)) ok = 0;
     }
     return ok;
 }
 
-#undef party_view
 #undef MEMBER_CLASS
 #undef MEMBER_LEVEL
 #include "chars.h"
 #include "world.h"
-#define member0_status (g->party[0].status)
-#define member1_status (g->party[1].status)
-
-#define g_member0_inv_hand0 (*(short *)((char *)&g->party + 92)) /* STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing */
 
 /* May party member `member` attack with hand `hand` (0 or 1)?  Yes for a weapon, missile or spell item, and for an
    empty hand (fists) unless the rear-rank rule blocks the member (see party_member_can_act).  Returns 1 / 0. */
 int member_hand_can_attack(int member, int hand)
 {
-    int item = *(short *)(hand * 2 + (char *)&g_member0_inv_hand0 + member * MEMBER_SIZE);
-    int can_attack, can_act;
+    int item = g->party[member].inv[SLOT_HAND0 + hand];
+    int can_attack;
     can_attack = item_is_weapon(item);
     if (!can_attack) can_attack = item_is_throwable(item);
     if (!can_attack) {
@@ -218,18 +196,12 @@ int member_hand_can_attack(int member, int hand)
     }
     if (!can_attack && item == -1) {
         can_attack = 1;
-        if (g_level_header.sky_set == SKY_NONE && member >= 2 && (member0_status < MEMBER_DEAD || member1_status < MEMBER_DEAD)) can_act = 0; /* STANDIN: party_member_can_act written out (original expansion) */
-        else can_act = 1;
-        if (!can_act) can_attack = 0;
+        if (!party_member_can_act(member)) can_attack = 0;
     }
     return can_attack;
 }
 
-#undef member0_status
-#undef member1_status
-
 #include "records.h"
-#define party_rec ((struct party_member *)&g->party)
 
 /* Which of the member's two hands can attack now?  Returns the flag of hand `hand` (0 main, 1 off hand).
    Rules per hand: the item must be usable by the member's classes (member_can_use_item), the member must not be
@@ -240,79 +212,79 @@ int member_hand_can_attack(int member, int hand)
    two-handed one. */
 int member_hand_usable(int who, int hand)
 {
-    int result, usable1, item1, weapon0, usable0, item0, weapon1; /* STANDIN: declaration order (searched; result first decides the result / table-base slot tie, the rest the remaining ties) */
-    item0 = party_rec[who].inv[SLOT_HAND0];
-    item1 = party_rec[who].inv[SLOT_HAND1];
+    struct item_type *it0, *it1;
+    int item0, item1, weapon0, weapon1, usable0, usable1, result;
+    item0 = g->party[who].inv[SLOT_HAND0];
+    item1 = g->party[who].inv[SLOT_HAND1];
     weapon0 = 0;
     weapon1 = 0;
     usable0 = member_can_use_item(who, item0, &weapon0);
     usable1 = member_can_use_item(who, item1, &weapon1);
     if (item0 == -1 && item0 == item1) {
-        { int can_act, sky, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) { usable0 = 0; usable1 = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+        if (!party_member_can_act(who)) { usable0 = 0; usable1 = 0; }
     } else if (item_is_hand_spell(item0) && item_is_hand_spell(item1)) {
         usable1 = usable0 = 1;
-        { int can_act, status0, status1, copy; if (g_level_header.sky_set == SKY_NONE && who >= 2 && ((status0 = g_member0_flags[0], copy = status0, status0 = copy, status0) < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) { usable0 = 0; usable1 = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+        if (!party_member_can_act(who)) { usable0 = 0; usable1 = 0; }
     } else {
-        if (party_rec[who].status & (MEMBER_DEAD | MEMBER_STATE_2000 | MEMBER_PARALYSED | MEMBER_HELD | MEMBER_STATE_0040)) { usable0 = 0; usable1 = 0; }
+        if (g->party[who].status & (MEMBER_DEAD | MEMBER_STATE_2000 | MEMBER_PARALYSED | MEMBER_HELD | MEMBER_STATE_0040)) { usable0 = 0; usable1 = 0; }
         if (item0 == -1) {
-            { int can_act, sky, status0, status1, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && ((status0 = g_member0_flags[0], copy = status0, status0 = copy, status0) < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) usable0 = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+            if (!party_member_can_act(who)) usable0 = 0;
         }
         if (item1 == -1) {
-            { int can_act, sky, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) usable1 = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+            if (!party_member_can_act(who)) usable1 = 0;
         }
-        if (item_is_hand_spell(item0)) { int can_act, sky, status1, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; usable0 = can_act; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+        if (item_is_hand_spell(item0)) usable0 = party_member_can_act(who);
         if (item_is_hand_spell(item1)) usable1 = party_member_can_act(who);
         if (weapon0 && weapon1) {
-            if (ITEMS[item0].grip == ITEMS[item1].grip) {
-                if (ITEMS[item0].grip == ITEM_GRIP_TWO_HANDED) usable1 = usable0 = 0;
-                else if (ITEMS[item1].grip == ITEM_GRIP_TWO_HANDED) usable1 = usable0 = 0;
+            it0 = &ITEMS[item0];
+            it1 = &ITEMS[item1];
+            if (it0->grip == it1->grip) {
+                if (it0->grip == ITEM_GRIP_TWO_HANDED) usable1 = usable0 = 0;
+                else if (it1->grip == ITEM_GRIP_TWO_HANDED) usable1 = usable0 = 0;
                 else if (member_has_class(who, CLASS_FIGHTER) || member_has_class(who, CLASS_RANGER) || member_has_class(who, CLASS_THIEF) || member_has_class(who, CLASS_PALADIN)) {
                     if (!item_is_dagger(item0) || !item_is_dagger(item1)) {
-                        if (ITEMS[item1].weight >= ITEMS[item0].weight) usable1 = 0;
-                        else if (ITEMS[item0].weight >= ITEMS[item1].weight) usable0 = 0;
+                        if (it1->weight >= it0->weight) usable1 = 0;
+                        else if (it0->weight >= it1->weight) usable0 = 0;
                     }
                 } else {
-                    { struct item_type *rec1, *copy1, *copy2; rec1 = ITEMS + item1; copy1 = rec1; copy2 = copy1; rec1 = copy2; /* STANDIN: named off-hand item record address, copy out and back lifts it above the main-hand copy; the chain adds one savings-4 node (original code generation) */ if (rec1->weight >= ITEMS[item0].weight) usable1 = 0;
-                    else { struct item_type *rec0, *copy0; rec0 = ITEMS + item0; copy0 = rec0; rec0 = copy0; /* STANDIN: named main-hand item record address, copy out and back lifts it above the off-hand copy */ if (rec0->weight >= ITEMS[item1].weight) usable0 = 0; } } /* STANDIN: closes the blocks */
+                    if (it1->weight >= it0->weight) usable1 = 0;
+                    else if (it0->weight >= it1->weight) usable0 = 0;
                 }
-            } else if (ITEMS[item0].grip > ITEMS[item1].grip) {
-                if (ITEMS[item0].grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
-                else if (ITEMS[item1].grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
+            } else if (it0->grip > it1->grip) {
+                if (it0->grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
+                else if (it1->grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
                 else if (member_has_class(who, CLASS_FIGHTER) || member_has_class(who, CLASS_RANGER) || member_has_class(who, CLASS_THIEF) || member_has_class(who, CLASS_PALADIN)) {
                     if (!item_is_dagger(item0) || !item_is_dagger(item1)) {
-                        { struct item_type *rec1, *copy1; rec1 = ITEMS + item1; copy1 = rec1; rec1 = copy1; /* STANDIN: named off-hand item record address lifted by a copy out and back */ if (rec1->weight >= ITEMS[item0].weight) usable1 = 0; }
+                        if (it1->weight >= it0->weight) usable1 = 0;
                     }
                 } else {
-                    { struct item_type *rec1, *copy1; rec1 = ITEMS + item1; copy1 = rec1; rec1 = copy1; copy1 = rec1; rec1 = copy1; /* STANDIN: named off-hand item record address, copy out and back puts it first (it takes EBP) */ if (rec1->weight >= ITEMS[item0].weight) usable1 = 0;
-                    else if (ITEMS[item0].weight >= rec1->weight) usable0 = 0; } /* STANDIN: closes the block */
+                    if (it1->weight >= it0->weight) usable1 = 0;
+                    else if (it0->weight >= it1->weight) usable0 = 0;
                 }
             } else {
-                if (ITEMS[item0].grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
-                else if (ITEMS[item1].grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
+                if (it0->grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
+                else if (it1->grip == ITEM_GRIP_TWO_HANDED) { usable0 = 0; usable1 = 0; }
                 else if (member_has_class(who, CLASS_FIGHTER) || member_has_class(who, CLASS_RANGER) || member_has_class(who, CLASS_THIEF) || member_has_class(who, CLASS_PALADIN)) {
                     if (!item_is_dagger(item0) || !item_is_dagger(item1)) {
-                        { struct item_type *rec0; rec0 = ITEMS + item0; /* STANDIN: named main-hand item record address (original code generation) */ if (rec0->weight == ITEMS[item1].weight) usable0 = 0; }
+                        if (it0->weight == it1->weight) usable0 = 0;
                     }
                 } else {
-                    { struct item_type *rec0, *rec1, *copy; rec0 = ITEMS; rec1 = rec0 + item1; copy = rec1; rec1 = copy; rec0 += item0; /* STANDIN: table base and main-hand item record address in one local (it takes EBP first) */ if (rec1->weight >= rec0->weight) usable1 = 0;
-                    else if (rec0->weight >= rec1->weight) usable0 = 0; } /* STANDIN: closes the block */
+                    if (it1->weight >= it0->weight) usable1 = 0;
+                    else if (it0->weight >= it1->weight) usable0 = 0;
                 }
             }
         } else if (weapon0) {
-            { struct item_type *table_base, *copy; int item_off; item_off = item0 * ITEM_TYPE_SIZE; table_base = ITEMS; copy = table_base; table_base = copy; /* STANDIN: table base loaded after the product, copy out and back lifts it above the product (original code generation) */ if (((struct item_type *)((char *)table_base + item_off))->grip == ITEM_GRIP_TWO_HANDED) usable1 = 0; }
+            if (ITEMS[item0].grip == ITEM_GRIP_TWO_HANDED) usable1 = 0;
         } else if (weapon1) {
-            { int item_off, copy; item_off = item1 * ITEM_TYPE_SIZE; copy = item_off; item_off = copy; copy = item_off; item_off = copy; /* STANDIN: named item offset, copy out and back lifts it above the table base (second pair; original code generation) */ if (((struct item_type *)((char *)ITEMS + item_off))->grip == ITEM_GRIP_TWO_HANDED) usable0 = 0; }
+            if (ITEMS[item1].grip == ITEM_GRIP_TWO_HANDED) usable0 = 0;
         }
     }
-    if (party_rec[who].hand_cooldown[0]) usable0 = 0;
-    if (party_rec[who].hand_cooldown[1]) usable1 = 0;
-    if (hand == 0) result = usable0;
+    if (g->party[who].hand_cooldown[0]) usable0 = 0;
+    if (g->party[who].hand_cooldown[1]) usable1 = 0;
+    if (hand == 0) result = usable0;    /* B084: a hand other than 0 / 1 returns `result` unassigned (pinned, not probed) */
     if (hand == 1) result = usable1;
     return result;
 }
-
-#undef party_rec
-#define member_hands ((char *)&g_member0_inv_hand0)
 
 #include "c2rules.h"
 /* Empties hand slot `hand` of party member `who`: inventory entry set to -1, identified flag cleared, the hand button
@@ -328,7 +300,6 @@ void hud_clear_hand(int who, int hand)
     gfx_page_copy_region(g_draw_page, 0x113, button_x, 0x7d, 0x35);
 }
 
-#undef member_hands
 #include "chars.h"
 extern void hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_member0_runtime (*(int *)((char *)&g->party + 267)) /* STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing */
@@ -637,41 +608,28 @@ void item_fire_sling(int member, int sling_item, int slot)
    fixture list), sets quest flag 0x30 and switches the monsters of types 0x29 / 0x2a / 0x2c (clears bit 2 of the
    flags of 0x2c and 0x2a, sets it for 0x29). */
 #include "world.h"
-void *memmove(void *, const void *, unsigned);
+#include <string.h>
 
 #define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of g_monsters + 0xb that only reproduces the original addressing */
 #define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of g_monsters + 0xe that only reproduces the original addressing */
-#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
-#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of g_fixtures + 0xe that only reproduces the original addressing */
-#define g_fixture0_cell (*(unsigned short *)((char *)&g_fixtures + 12)) /* STANDIN: view of g_fixtures + 0xc that only reproduces the original addressing */
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_CELL(i) (*(unsigned short *)((char *)&g_fixture0_cell + (i) * OBJECT_RECORD_SIZE))
-#define CELL_FLAGS(cell) (*(int *)((char *)&g->level_map + (cell) * 2))
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
     for (i = 0; i < g_level_header.n_fixtures; i++) {
-        if (FIXTURE_TYPE(i) == 0x9b && (CELL_FLAGS(FIXTURE_CELL(i)) & 0x40)) {
-            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (g_level_header.n_fixtures - 1 - i) * OBJECT_RECORD_SIZE);
+        if (g_fixtures[i].type == 0x9b && (g->level_map[g_fixtures[i].cell] & CELL_IN_VIEW)) {
+            memmove(&g_fixtures[i], &g_fixtures[i + 1], (g_level_header.n_fixtures - 1 - i) * sizeof g_fixtures[0]);
             g_level_header.n_fixtures--;
             quest_flag_set(0x30);
             for (j = 0; j < g_level_header.n_monsters; j++) {
-                if (MONSTER_TYPE(j) == 0x2c) MONSTER_FLAGS(j) &= ~2;
-                if (MONSTER_TYPE(j) == 0x29) MONSTER_FLAGS(j) |= 2;
-                if (MONSTER_TYPE(j) == 0x2a) MONSTER_FLAGS(j) &= ~2;
+                if (g->monsters[j].type == 0x2c) g->monsters[j].absent = 0;
+                if (g->monsters[j].type == 0x29) g->monsters[j].absent = 1;
+                if (g->monsters[j].type == 0x2a) g->monsters[j].absent = 0;
             }
             return;
         }
     }
 }
 
-#undef FIXTURE_TYPE
-#undef FIXTURE_CELL
-#undef CELL_FLAGS
-#undef MONSTER_TYPE
-#undef MONSTER_FLAGS
 
 /* Tome of evil (the hidden-switch puzzle): when quest flag 0x2c is not yet set and quest flags 0, 1 and 2 are set, looks
    for a monster of type 0x39 standing on a map cell with flag 0x40; if there is one, sets quest flag 0x2c, starts

@@ -1,0 +1,6 @@
+# Phase 4 list of lane 4.S5 (item use: src/game/items/*; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:member_can_use_item             4.S5  items    # member / item views -> struct party_member, struct item_type; the goto into the scroll rules' deny written as an else
+CODE2:member_hand_can_attack          4.S5  items    # hand item through g->party; the rear-rank rule called (party_member_can_act) instead of written out
+CODE2:member_hand_usable              4.S5  items    # copy chains, named offsets and written-out party_member_can_act removed; item records through two pointers
+CODE2:story_use_rod_of_rebirth        4.S5  items    # fixture / monster / map views -> struct placed_object, struct monster (absent bit), g->level_map; memmove from <string.h>
