@@ -17,8 +17,6 @@ extern struct find_t g_find_record;
 #include <direct.h>
 #include <ctype.h>
 #include "pf_open.h"
-extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void FUN_0001da6c(int);
 /* Returns the BIOS timer tick count (doubleword at 0040:006C, 18.2 ticks per second). */
 int pf_boot_ticks(void) { return *(int *)0x46c; }
 /* @fragment CODE2:m411e0:1 */
@@ -69,8 +67,6 @@ void pf_dos_print(signed char *s)
 }
 /* @fragment CODE1:m161c0:4 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns 1 if the file `path` (a string address) can be accessed with `mode` (C library access()), else 0. */
 int pf_file_exists(int path, unsigned short mode) { return access((char *)path, mode) == 0; }
 /* @fragment CODE2:m411e0:3 */
@@ -80,8 +76,6 @@ int access(const char *, int);
 int pf_file_exists(const char *path, unsigned short mode) { return access(path, mode) == 0; }
 /* @fragment CODE1:m161c0:5 */
 
-struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_space_flag; extern struct find_t g_find_record;
 /* Starts a directory search for the pattern `pattern` (a string address) with the DOS attribute mask
    `attrib` (_dos_findfirst). Returns the name of the first match (in g_find_record), or 0 if none. */
 char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((char *)pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
@@ -97,8 +91,6 @@ char *pf_find_first(char *path, unsigned short attr)
 }
 /* @fragment CODE1:m161c0:6 */
 
-extern short *g_mouse_state; 
-struct SR { short size, n, w; unsigned char h, f; };
 /* Continues the directory search started by pf_find_first. Returns the next name, or 0 at the end. */
 char *pf_find_next(void) { if (_dos_findnext(&g_find_record)) return 0; return g_find_record.name; }
 /* @fragment CODE2:m411e0:5 */
@@ -111,11 +103,8 @@ char *pf_find_next(void)
 }
 /* @fragment CODE1:m161c0:7 */
 
-extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void FUN_0001da6c(int);
 /* Returns the DOS attribute byte of the file found last. */
-#define g_dos_find_attrib (g_find_record.attrib) /* STANDIN: the attribute byte of the find record carries a name of its own in the original image */
-unsigned char pf_find_attr(void) { return g_dos_find_attrib; }
+unsigned char pf_find_attr(void) { return g_find_record.attrib; }
 /* @fragment CODE2:m411e0:6 */
 
 /* Returns the DOS attribute byte of the file found last. */
@@ -138,7 +127,6 @@ long pf_file_size(const char *path)
 /* @fragment CODE1:m161c0:9 */
 
 /* Opens the file `name` for binary reading. Returns the handle, or -1 on failure. */
-int open(const char *, int, ...);
 int pf_file_open_read(char *name) { return open(name, O_RDONLY | O_BINARY); }
 /* @fragment CODE2:m411e0:8 */
 
@@ -148,7 +136,6 @@ int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY)
 /* @fragment CODE1:m161c0:10 */
 
 /* Opens the file `name` for binary reading and writing. Returns the handle, or -1 on failure. */
-int open(const char *, int, ...);
 int pf_file_open_rw(char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE2:m411e0:9 */
 
@@ -158,7 +145,7 @@ int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE1:m161c0:11 */
 
 /* Creates (or truncates) the file `name` with read / write permission. Returns the handle, or -1. */
-int creat(const char *, int);
+int creat(const char *, int);   /* own declaration: the port probe maps it to port_creat (tools/port/compat.h) */
 int pf_file_create(char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE2:m411e0:10 */
 
@@ -168,7 +155,6 @@ int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE1:m161c0:12 */
 
 /* Closes the file handle `fd`. */
-int close(int);
 /* @fragment CODE2:m411e0:11 */
 
 /* Closes a file handle. */
@@ -178,7 +164,6 @@ void pf_file_close(int fd) { close(fd); }
 /* @fragment CODE1:m161c0:14 */
 
 /* Reads `count` bytes from the file `fd` into `buf`. Returns the number of bytes read (-1 on error). */
-int read(int, void *, unsigned);
 int pf_file_read(void *buf, unsigned count, int fd) { return read(fd, buf, count); }
 /* @fragment CODE2:m411e0:13 */
 
@@ -189,7 +174,6 @@ int pf_file_read(void *buf, unsigned len, int fd) { return read(fd, buf, len); }
 /* @fragment CODE1:m161c0:15 */
 
 /* Writes `count` bytes from `buf` to the file `fd`. Returns the number of bytes written (-1 on error). */
-extern int FUN_0001d686(int, void *, unsigned);
 int pf_file_write(void *buf, unsigned count, int fd) { return write(fd, buf, count); }
 /* @fragment CODE2:m411e0:14 */
 
@@ -198,7 +182,6 @@ int pf_file_write(void *buf, unsigned len, int fd) { return write(fd, buf, len);
 
 /* Moves the file position of `fd` to `pos`, relative to `whence` (0 start, 1 current, 2 end).
    Returns the new position. */
-extern int FUN_0001d85f(int, int, int);
 int pf_file_seek(int pos, int whence, int fd) { return lseek(fd, pos, whence); }
 /* @fragment CODE2:m411e0:15 */
 
@@ -214,7 +197,6 @@ void pf_file_seek_entry(int index, int fd) { volatile int offset; pf_file_seek(i
 
 /* Positions fd at the data of entry entry_index of an offset-table file: the table of 32-bit absolute offsets starts
    at byte 4 (the first dword of the file is not part of it); the offset found is then seeked to. */
-long lseek(int, long, int); int read(int, void *, unsigned);
 void pf_file_seek_entry(int entry_index, int fd)
 {
     long offset;
@@ -225,7 +207,6 @@ void pf_file_seek_entry(int entry_index, int fd)
 /* @fragment CODE1:m161c0:18 */
 
 /* Deletes the file `path`. */
-int unlink(const char *);
 void pf_file_delete(char *path) { unlink(path); }
 /* @fragment CODE2:m411e0:17 */
 
@@ -234,8 +215,6 @@ int unlink(const char *);
 void pf_file_delete(const char *name) { unlink(name); }
 /* @fragment CODE1:m161c0:19 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Selects the current drive `drive` (1 = A:) through DOS and returns the number of drives (as reported
    by _dos_setdrive). */
 int pf_drive_set(int drive) { int drives; _dos_setdrive(drive, (unsigned *)&drives); return drives; }
@@ -245,8 +224,6 @@ int pf_drive_set(int drive) { int drives; _dos_setdrive(drive, (unsigned *)&driv
 int pf_drive_set(int drive) { int drive_count; _dos_setdrive(drive, (unsigned *)&drive_count); return drive_count; }
 /* @fragment CODE1:m161c0:20 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the current drive (1 = A:). */
 int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return drive; }
 /* @fragment CODE2:m411e0:19 */
@@ -258,8 +235,6 @@ int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return dr
 unsigned pf_drive_get(void) { unsigned drive; _dos_getdrive(&drive); return drive; }
 /* @fragment CODE1:m161c0:21 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Re-selects the current drive; the DOS call has the side effect of establishing the number of drives
    (the result is dropped; no caller uses it). */
 void pf_drive_count(void) { pf_drive_set(pf_drive_get()); }
@@ -269,8 +244,6 @@ void pf_drive_count(void) { pf_drive_set(pf_drive_get()); }
 unsigned pf_drive_count(void) { unsigned drive_count, drive; _dos_getdrive(&drive); _dos_setdrive(drive, &drive_count); return drive_count; }
 /* @fragment CODE1:m161c0:22 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Saves the current directory of the current drive in g_cwd (at most 0x50 characters). */
 void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 /* @fragment CODE2:m411e0:21 */
@@ -278,10 +251,6 @@ void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 /* Remembers the current directory (up to 0x50 characters) in g_cwd_saved. */
 void pf_cwd_save(void) { getcwd(g_cwd_saved, 0x50); }
 /* @fragment CODE1:m161c0:23 */
-
-extern int g_clip_rec_depth;
-extern void FUN_0001da18(void), FUN_0001da1a(void);
-extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int);
 
 /* Changes to the drive and directory `path` ("X:dir" or just "dir"). If a drive letter is given and
    cannot be selected returns -1; if the directory change fails the previous drive is selected again.
@@ -315,8 +284,6 @@ int pf_chdir(signed char *path)
 }
 /* @fragment CODE1:m161c0:24 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Creates the directory `path` (a string address). */
 void pf_dir_make(int path) { mkdir((char *)path); }
 /* @fragment CODE2:m411e0:23 */

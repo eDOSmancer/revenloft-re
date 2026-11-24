@@ -26,6 +26,7 @@
    caches step by step before giving up).  Entry points: mem_alloc, mem_free, pf_dosmem_alloc / pf_dosmem_free,
    pf_dpmi_free_bytes, mem_max_block. */
 #include <dos.h>
+#include <malloc.h>
 /* @fragment CODE1:m16f10:2 CODE2:m40d80:3 */
 #include <stdlib.h>
 /* @fragment CODE1:m16f10:3 */
@@ -75,8 +76,6 @@ int pf_dosmem_free(int sel)
 }
 /* @fragment CODE1:m16f10:5 */
 
-extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void FUN_0001da6c(int);
 /* Frees the DOS memory block with real-mode segment `seg` (_dos_freemem). */
 void pf_dosmem_free_seg(unsigned short seg) { _dos_freemem(seg); }
 /* @fragment CODE2:m40d80:6 */
@@ -85,10 +84,7 @@ void pf_dosmem_free_seg(unsigned short seg) { _dos_freemem(seg); }
 int pf_dosmem_free_seg(unsigned short segment) { return _dos_freemem(segment); }
 /* @fragment CODE1:m16f10:6 */
 
-extern int g_res_group_count;
-extern void lib_unused_0001df13(int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
-#pragma aux FUN_0001cbf0 aborts;
-extern int lib_int386(int, union REGS *, union REGS *);
+extern void pf_dos_print(char *);
 /* Returns the linear base address of the protected-mode selector `sel` (DPMI 0006h). */
 char *pf_selector_base(unsigned short sel) { union REGS regs; regs.w.bx = sel; regs.w.ax = 6; int386(0x31, &regs, &regs); return (char *)((regs.x.ecx << 16) + regs.w.dx); }
 /* @fragment CODE2:m40d80:7 */
@@ -104,10 +100,6 @@ int pf_selector_base(int sel)
 }
 /* @fragment CODE1:m16f10:7 */
 
-extern int g_clip_rec_depth;
-extern void FUN_0001da18(void), FUN_0001da1a(void);
-extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int);
-extern char *pf_selector_base(unsigned short);
 /* Allocates `size` bytes of DOS memory (_dos_allocmem; 0 if size does not fit 64K paragraphs or on
    failure). Returns the linear address; the block starts with a 6-byte header: the selector (word) and
    a zero int. */
@@ -135,7 +127,6 @@ char *pf_dosmem_alloc_hdr(int bytes)
 }
 /* @fragment CODE1:m16f10:8 */
 
-extern int lib_int386(int, union REGS *, union REGS *);
 /* Frees the extended memory block with DPMI handle `handle` (DPMI 0502h). Returns 1 on error, else 0. */
 int pf_dpmi_block_free(int handle) { volatile union REGS regs; regs.w.si = handle >> 16; regs.w.di = handle; regs.w.ax = 0x502; int386(0x31, (union REGS *)&regs, (union REGS *)&regs); return (regs.x.cflag & 1) != 0; }
 /* @fragment CODE2:m40d80:9 */
@@ -153,7 +144,6 @@ int pf_dpmi_block_free(int handle)
 }
 /* @fragment CODE1:m16f10:9 */
 
-extern int lib_int386(int, union REGS *, union REGS *);
 /* Allocates `size` bytes of extended memory (DPMI 0501h). Returns the linear address, or 0 on error.
    The block starts with a 6-byte header: a zero word and the DPMI handle (int). */
 char *pf_dpmi_block_alloc(int size)
@@ -189,7 +179,6 @@ char *pf_dpmi_block_alloc(int size)
 }
 /* @fragment CODE1:m16f10:10 */
 
-extern int lib_int386(int, union REGS *, union REGS *);
 /* Returns the size in bytes of the largest free DOS memory block: DPMI 0100h with a request of 0xffff
    paragraphs fails and reports the largest available block in BX (0 if the call unexpectedly succeeds). */
 int pf_dosmem_largest(void) { volatile union REGS in, out; in.x.eax = 0x100; in.x.ebx = 0xffff; int386(0x31, (union REGS *)&in, (union REGS *)&out); if (out.x.cflag & 1) return out.x.ebx << 4; return 0; }
@@ -208,8 +197,6 @@ int pf_dosmem_largest(void)
 }
 /* @fragment CODE1:m16f10:11 */
 
-extern void sys_idle(void);
-extern int lib_int386(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
 /* Returns the largest free block of extended memory in bytes (DPMI 0500h, first word of the
    free-memory information record). */
 int pf_dpmi_free_bytes(void) { struct SREGS sregs; union REGS regs; int info[12]; regs.x.eax = 0x500; memset(&sregs, 0, sizeof(sregs)); sregs.es = FP_SEG(info); regs.x.edi = FP_OFF(info); int386x(0x31, &regs, &regs, &sregs); return info[0]; }
@@ -241,8 +228,6 @@ void mem_fatal_error(void) { pf_host_set_mode(0xff); pf_dos_print("Terminal Erro
 
 /* Fatal heap error: restores text mode, prints "Terminal Error: Trouble in memory management.", resets the mouse
    driver, restores the interrupt vectors and exits with code 10. */
-extern void gfx_set_mode(int); extern void irq_restore(void); extern void sys_exit(int);
-
 void mem_fatal_error(void)
 {
     pf_host_set_mode(0xff);
@@ -253,14 +238,11 @@ void mem_fatal_error(void)
 }
 /* @fragment CODE1:m16f10:13 */
 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the size of the largest free heap block (C runtime _memmax). */
 int mem_max_block(void) { return _memmax(); }
 /* @fragment CODE2:m40d80:14 */
 
 /* Returns the size of the largest free block of the C heap (tail call into the library's _memmax). */
-extern unsigned _memmax(void);
 unsigned mem_max_block(void) { return _memmax(); }
 /* @fragment CODE1:m16f10:14 */
 
@@ -271,7 +253,7 @@ unsigned mem_max_block(void) { return _memmax(); }
    often as that helps: it returns nonzero), else does the step of the current stage (0: unlock all resources but
    the font, 1: reload the UI font) and returns 0, which advances the stage; at stage 2 the allocation aborts
    through mem_fatal_error. Without a hook the stages advance with nothing released. */
-extern char *FUN_0001dac9(int); extern int (*g_mem_reclaim)(int); extern void mem_fatal_error(void);
+extern int (*g_mem_reclaim)(int);
 void *mem_alloc(int size) { unsigned char stage = 0; char *blk = 0; for (; !blk; ) { blk = malloc(size + 10); if (blk) continue; if (g_mem_reclaim && g_mem_reclaim(stage)) continue; if (stage == 2) mem_fatal_error(); else ++stage; } *(int *)(blk + 6) = 0x12345678; return blk + 10; }
 /* @fragment CODE2:m40d80:15 */
 
@@ -281,7 +263,7 @@ void *mem_alloc(int size) { unsigned char stage = 0; char *blk = 0; for (; !blk;
    used resource as long as that finds one (it returns nonzero); when none is left it does the step of the current
    stage (0: unlock all locked resources but the font, 1: release every resource) and returns 0, which advances the
    stage; the failure at stage 2 is fatal (mem_fatal_error).  Without a hook the stages advance with nothing released. */
-extern int (*g_mem_reclaim)(int); extern void mem_fatal_error(void);
+extern int (*g_mem_reclaim)(int);
 void *mem_alloc(int size)
 {
     char *block; unsigned char stage = 0;
@@ -303,7 +285,6 @@ void *mem_alloc(int size)
    allocation marker with "Attempt to free unalloc ptr."; otherwise marks the header as freed and frees it.
    NOTE (original behaviour): the NULL test looks at ptr - 10, so it can never trigger for ptr == 0
    (the header address is then non-zero). */
-extern void FUN_0001db4b(void *);
 void mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
 /* @fragment CODE2:m40d80:16 */
 

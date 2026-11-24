@@ -1,11 +1,4 @@
 /* @modular CODE1 */
-extern short g_mouse_status_row;
-extern short g_mouse_status_col;
-extern short g_mouse_status_buttons;
-extern short g_mouse_swift;
-extern short g_mouse_button_count;
-extern short g_mouse_present;
-extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:4 */
 #include "c1ail.h"
 #include "c1eng.h"
@@ -21,13 +14,6 @@ extern struct dpmi_rm_regs g_dpmi_rm_regs;
 #include <i86.h>
 /* @modular CODE2 */
 #include "farproc.h"
-extern short g_mouse_status_row;
-extern short g_mouse_status_col;
-extern short g_mouse_status_buttons;
-extern short g_mouse_swift;
-extern short g_mouse_button_count;
-extern short g_mouse_present;
-extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE2:m43aa0:5 */
 #include "c2ail.h"
 #include "c2eng.h"
@@ -72,15 +58,12 @@ void pf_rm_int33(void *rm_regs)
     int386x(0x31, &regs, &regs, &sregs);
 }
 /* @modular CODE1 */
-void *memset(void *, int, unsigned); extern void pf_rm_int33(void *);
-extern unsigned char *g_mouse_rm_buf;
 /* @fragment CODE1:m1cef0:8 */
 /* @fragment CODE2:m43aa0:8 */
 
 /* Asks the mouse driver for its "swift" extension (int 33h function 53C1h with es:dx pointing at the DOS buffer
    g_mouse_rm_buf, whose real-mode segment is the high word of g_mouse_rm_seg): returns true when the driver answers
    with ax = 1.  The driver then stores a value in the first byte of that buffer (see mouse_reset). */
-void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
 /* @fragment CODE1:m1cef0:9 CODE2:m43aa0:9 */
 extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:10 */
@@ -110,8 +93,6 @@ extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 #include "records.h"
 extern struct game_config *g_cfg;
 extern void pf_dos_print(char *);
-extern int mouse_query_swift(void); extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
-extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void); extern int pf_key_pending(void);
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xf8 0xff 0xff 0xff 0x89 0x9d 0xf4 0xff 0xff 0xff modify [eax ebx];
 void ms_setpos(void);
@@ -160,8 +141,6 @@ short *mouse_reset(void)
 /* mouse_reset and mouse_read_status: mouse driver reset and status (int 33h); twins of the CODE.1 routines.
    STANDIN: the moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit
    displacement forms); "modify [esp]" gives the ebp frame; the locals the inline code writes are volatile. */
-
-extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
 
 #include "records.h"
 extern struct game_config *g_cfg;
@@ -214,7 +193,6 @@ void mouse_set_pos(int row, int col)
 }
 /* @fragment CODE2:m43aa0:12 */
 
-extern int mouse_present(void); extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
 void mouse_setpos(int row, int col);
 #pragma aux mouse_setpos = 0xb8 0x04 0x00 0x00 0x00 0x31 0xdb 0x01 0xc9 0xcd 0x33 parm [edx] [ecx] modify [eax ebx];
 /* Puts the mouse cursor at screen row and column when a mouse is present (int 33h function 4; the column is doubled
@@ -244,7 +222,6 @@ short *mouse_read_status(void)
    g_mouse_status_buttons (so callers can poll "*p" for any button down).
    STANDIN: the short casts keep this function from being expanded inline into mouse_wait_release and
    mouse_wait_click_or_key (21 expression nodes, over the inlining threshold of 20). */
-extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row; extern int mouse_present(void);
 void ms_status(void);
 #pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x9d 0xf4 0xff 0xff 0xff 0x66 0x89 0x95 0xf8 0xff 0xff 0xff 0x66 0x89 0x8d 0xfc 0xff 0xff 0xff modify [eax ebx ecx edx esp];
 short *mouse_read_status(void)
@@ -296,7 +273,6 @@ void mouse_wait_release(void)
 /* @fragment CODE2:m43aa0:16 */
 
 /* Waits until all mouse buttons are up (polls the status, idling between polls); returns at once without a mouse. */
-extern int mouse_present(void); extern void sys_idle(void);
 void mouse_wait_release(void)
 {
     short *buttons;
@@ -327,7 +303,6 @@ void mouse_wait_click_or_key(void)
 /* Waits for a click or a key.  With a mouse: first waits until the buttons are released, then until a key is
    pending or a button goes down; a key is then accepted (held-key state cleared, last key restored for the reader),
    a click is consumed by waiting for the release.  Without a mouse: just waits for and reads a key. */
-extern int mouse_present(void), pf_key_pending(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
 void mouse_wait_click_or_key(void)
 {
     short *buttons;
