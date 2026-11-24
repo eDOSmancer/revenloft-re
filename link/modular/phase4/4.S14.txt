@@ -1,0 +1,24 @@
+# Phase 4 list of lane 4.S14 (src/game/chargen/*, src/app/code1/*, src/core/*; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE1:chargen_hit_test                4.S14  chgen3         # accept card position as g_card_pos elements; g_chargen_step no longer volatile
+CODE1:chargen_wait_choice             4.S14  chgen2         # the copy of the button state through a local removed
+CODE1:chargen_draw_sheet_panel        4.S14  chgen4         # record views -> members (face unsigned); the dead stores of k removed
+CODE1:chargen_flip_cards              4.S14  chgen4         # card views -> g_card_state / g_card_pos elements; shown / next sprite read once; the reused k1 -> scale
+CODE1:chargen_build_member_cards      4.S14  chgen4         # record views of members 0 / 1 -> g_chargen_party[0] / [1] (face unsigned)
+CODE1:chargen_step_select_member      4.S14  chgen5         # run-time word views -> hand_cooldown[0..1]; the slot index and byte offset no longer share a local
+CODE1:chargen_order_classes           4.S14  chgen1         # CUR_MEMBER macro -> a pointer to the record
+CODE1:chargen_allowed_classes         4.S14  chgen1         # class / race macros -> a pointer to the record
+CODE1:chargen_allowed_alignments      4.S14  chgen1         # class byte views -> members of the record
+CODE1:chargen_step_portrait           4.S14  chgen5         # record views -> members; the hit-code view of g_card_pos -> g_card_pos[hit - 1]
+CODE1:chargen_edit_name               4.S14  chgen5         # the goto loop -> while loops, key and cursor column in two locals, the int flag toggled as int, the dead store after memset removed
+CODE1:chargen_set_start_levels        4.S14  roll1          # level / xp-table views -> member and element access
+CODE1:chargen_roll_age                4.S14  roll1          # the two-statement age store -> one assignment
+CODE1:chargen_roll_abilities          4.S14  roll1          # ability / class views -> members
+CODE1:chargen_apply_limits            4.S14  roll1          # ability / level / hp views -> members; the copy temporaries and the reused race local removed
+CODE1:chargen_roll_hit_points         4.S14  roll1          # level / class views -> members
+CODE1:chargen_draw_stat_panel         4.S14  chgen4         # record views -> members; the three-way format stand-in -> one test
+CODE1:chargen_draw_title_sign         4.S14  chgen6         # the copy of the parameter removed
+CODE1:chargen_title_animation         4.S14  chgen6         # code unchanged; its relocation to the frame table behind chargen_draw_title_sign moved with that function's size
+CODE1:chargen_main_loop               4.S14  chgen6         # the goto loop -> do .. while
+CODE1:chargen_init                    4.S14  chgen6         # the run-time words cleared by member name; draw page view
+CODE1:chargen_write_chars             4.S14  chgen6         # class / ability views -> members through a record pointer

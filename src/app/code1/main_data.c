@@ -102,8 +102,8 @@ unsigned char g_pad_000304c6[2] = { 0x65, 0x66 };   /* STANDIN: two bytes the or
 int g_chargen_text_fd = -1;
 /* the member (0 or 1) being created, or -1 when the member selection screen was left */
 int g_chargen_slot = -1;
-/* the current screen, CHARGEN_STEP_*; the word after g_chargen_slot */
-volatile int g_chargen_step = 0;
+/* the current screen, CHARGEN_STEP_* */
+int g_chargen_step = 0;
 /* mouse buttons of the last click on a card (bit 0 = left button); also entry 0 of CON_HP_TABLE, the table that follows */
 int g_chargen_buttons = 0;
 unsigned char g_con_hp_adjust[164] = { 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 1, 3, 1, 2 };   /* NOTE: g_chargen_buttons, the int before this table, is entry 0 of the same table: CON_HP_TABLE views both as 2 rows of 19 ints */
