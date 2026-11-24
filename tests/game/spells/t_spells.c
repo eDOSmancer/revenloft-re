@@ -14,6 +14,58 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+/* branch-review: spellbook_fit_mage_slots CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spells.txt (clampm.s0..s5: members 0..3 x rows
+ *           1..20 x six random books, cells 0xff one in four, nibbles 0..3 or random; the cap property line checks the sums)
+ *   loop#1  spell_level 0..7: exit at the bound clampm.s0 (every call); no early exit
+ *   loop#2  spell < g_mage_spells_per_level[level]: exit at the bound clampm.s0; no early exit (the continue only skips)
+ *   if#1    memorised == SPELL_NOT_KNOWN: taken clampm.s0 (0xff cells); not taken clampm.s0
+ *   if#2    memorised_sum + memorised > slots: taken clampm.s0 (random nibbles over low rows' caps); not taken clampm.s0
+ *   if#3    left > memorised: taken clampm.s0 (random high nibbles); not taken clampm.s0
+ *   if#4    left_sum + left > slots: taken clampm.s0; not taken clampm.s0
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
+/* branch-review: spellbook_fit_priest_slots CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spells.txt (clampp.s0..s5: as clampm, first
+ *           class 1 = paladin when (row + member) % 3 == 0, else row % 5)
+ *   if#1    first class == CLASS_PALADIN (paladin slot table): taken clampp.s0; not taken clampp.s0
+ *   if#2    first class == CLASS_PALADIN (cells [0][7], [0][8]): taken clampp.s0; not taken clampp.s0
+ *   if#3    class_level < 3: taken clampp.s0 (paladin rows 1..3); not taken clampp.s0 (rows 4..20)
+ *   loop#1  spell_level 0..7: exit at the bound clampp.s0; no early exit
+ *   loop#2  spell < g_mage_spells_per_level[level]: exit at the bound clampp.s0; no early exit
+ *   if#4    memorised == SPELL_NOT_KNOWN: taken clampp.s0; not taken clampp.s0
+ *   if#5    memorised_sum + memorised > slots: taken clampp.s0; not taken clampp.s0
+ *   if#6    left > memorised: taken clampp.s0; not taken clampp.s0
+ *   if#7    left_sum + left > slots: taken clampp.s0; not taken clampp.s0
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: spellbook_init_paladin CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spells.txt (resetc.s0..s2: members 0 and 3 x
+ *           levels 1..20 x random books; resetc.shown0..3: all-0xff and all-zero books at levels 2 and 4)
+ *   if#1    paladin_level >= 3: taken resetc.s0 (levels 4..20, resetc.shown2); not taken resetc.s0 (levels 1..3, resetc.shown0)
+ *   loop#1  spell_level 0..7: exit at the bound resetc.s0; no early exit
+ *   if#2    paladin slots at the level: taken resetc.s0 (resetc.shown2: 0000 cells); not taken resetc.s0 (resetc.shown0)
+ *   loop#2  spell < g_priest_spells_per_level[level] (slots): exit at the bound resetc.s0; no early exit
+ *   if#3    memorised == SPELL_NOT_KNOWN: taken resetc.s0 (0xff cells at levels with slots); not taken resetc.s0
+ *   loop#3  spell < g_priest_spells_per_level[level] (no slots): exit at the bound resetc.s0; no early exit
+ *   if#4    memorised != SPELL_NOT_KNOWN: taken resetc.shown0 (all zero); not taken resetc.shown1
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: spell_caster_slot CODE2 (4.S4)
+ *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spells.txt (caster.mode0 / caster.mode1:
+ *           exhaustive over 9 state words x 7^3 class triples x 5 first levels; tomem.* call it through rest_count_unlearned)
+ *   if#1    (status & MEMBER_CANNOT_ACT) == 0: taken caster.mode0 (words 0, 0x80); not taken caster.mode0 (0x40 .. 0xf240)
+ *   if#2    kind == 0: taken caster.mode0; not taken caster.mode1
+ *   if#3    slot 0 cleric: taken caster.mode0; not taken caster.mode0
+ *   if#4    slot 1 cleric: taken caster.mode0; not taken caster.mode0
+ *   if#5    slot 2 cleric: taken caster.mode0; not taken caster.mode0
+ *   if#6    slot 0 paladin && level >= 9: both caster.mode0 (class 1, levels 9 10 300); paladin false caster.mode0, level
+ *           false caster.mode0 (levels 0, 8)
+ *   if#7    slot 0 mage: taken caster.mode1; not taken caster.mode1
+ *   if#8    slot 1 mage: taken caster.mode1; not taken caster.mode1
+ *   if#9    slot 2 mage: taken caster.mode1; not taken caster.mode1
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
 /* covers: spellbook_slots_for_level spellbook_fit_mage_slots spellbook_fit_priest_slots spellbook_init_cleric spellbook_init_paladin spell_caster_slot rest_count_unlearned */
 extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl), spellbook_fit_mage_slots(int i, int row), spellbook_fit_priest_slots(int i, int row),
             spellbook_init_cleric(int i, int lvl), spellbook_init_paladin(int who, int n), rest_count_unlearned(int i, int *pm, int *pp);

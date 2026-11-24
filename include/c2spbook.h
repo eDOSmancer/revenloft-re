@@ -11,7 +11,7 @@ extern void spellbook_fit_priest_slots(int,int);
 extern void spellbook_init_cleric(int,int);
 extern void spellbook_init_paladin(int,int);
 extern void spellbook_leave_palette(void);
-extern int spellbook_menu(int,int,int,int,int,int,int);
+extern int spellbook_menu(int,int,int,int,struct spell_cell*,unsigned char*,int);
 extern void spellbook_palette_dim(int);
 extern void spellbook_palette_peek(int,int);
 extern int spellbook_screen_mage(void);
