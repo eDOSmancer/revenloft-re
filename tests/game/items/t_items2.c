@@ -7,6 +7,83 @@
    list) is a fixture set through data stubs of other modules.  Per case: the changed state, the ordered call log and the
    CRC of everything else the fixture knows ("nothing else changed", except the objects the function may write).
    covers: story_end_game hud_clear_hand hud_set_hand_cooldown ui_magnifier_save_rect ui_magnifier_run item_read_with_glass item_read_document item_shoot_bow item_fire_sling story_use_tome_of_evil story_use_special_scroll story_use_golden_dust spell_cast_from_scroll story_dig_with_pick item_potion_heal */
+/* branch-review: story_dig_with_pick CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (the dig sweep: levels 10 .. 12, columns 1 .. 5, rows 0x75 .. 0x7b,
+ *   quest flag 0x40 clear / set; the nine hits are printed, the rest is in the sweep CRC)
+ *   if#1    flag clear && level 11 && column 2 .. 4 && row 0x77 .. 0x79 (six operands): taken dig (level=11 col=2..4 row=77..79 flag=0); the flag set,
+ *           level 10 / 12, column 1 / 5, row 0x75, 0x76 / 0x7a, 0x7b each fail one operand dig (sweep crc, hits=9)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: item_shoot_bow CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (shoot_bow k=0 .. 13)
+ *   if#1    no quiver (inv[19] == -1): message, return shoot_bow (k=0); a quiver shoot_bow (k=1 .. 13)
+ *   loop#1  container slots 0 .. capacity - 1: exit at the bound shoot_bow (k=1: four empty slots; k=9: capacity 0, not entered); early exit (break)
+ *           shoot_bow (k=2 .. 8, 10 .. 13)
+ *   if#2    slot holds an arrow: shot shoot_bow (k=2 slot 0, k=5 slot 3, k=6 slot 1); empty shoot_bow (k=3: slots 0 empty, k=6: slot 0 empty)
+ *   if#3    k == capacity (no arrow found): message shoot_bow (k=1, k=9); shot shoot_bow (k=2)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: story_use_golden_dust CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (the golden_dust sweep: 600 seeded worlds of 1 .. 4 monsters of
+ *   types 0x3b / 0x3c / 0x10 and others on cells 0 .. 5 with / without flag 0x40, quest flags 0x35 / 0x36 set in a fifth; sample lines golden_dust t=...,
+ *   every case in the sweep CRC: dialogues=462)
+ *   loop#1  monsters 0 .. n_monsters - 1: exit at the bound golden_dust (no early exit)
+ *   if#1    type 0x3b && flag 0x35 clear (two operands): taken golden_dust (dialogue 0x19); 0x3b with 0x35 set golden_dust; other type golden_dust
+ *   if#2    its cell has flag 0x40: encounter 0x19 golden_dust; not golden_dust
+ *   if#3    type 0x3c && flag 0x36 clear (two operands): taken golden_dust (dialogue 0x1a); 0x3c with 0x36 set golden_dust; other type golden_dust
+ *   if#4    its cell has flag 0x40: encounter 0x1a golden_dust; not golden_dust
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
+/* branch-review: story_use_special_scroll CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (the special_scroll sweep: 600 seeded worlds, monsters of type 0x37
+ *   and others, quest flags 0x43, 0x32 .. 0x34 set in four fifths, 0x27 in a fifth; sample lines special_scroll t=..., all cases in the sweep CRC)
+ *   if#1    flag 0x27 set: return special_scroll (no call logged); clear special_scroll
+ *   loop#1  monsters: exit at the bound special_scroll (pending 0x15 / a scroll used without the three flags); early exit (break) special_scroll (flag 0x27 set, encounter 0x15)
+ *   if#2    type 0x37 && cell flag 0x40 && flag 0x43 (three operands): taken special_scroll; each operand false special_scroll
+ *   if#3    flags 0x32, 0x33, 0x34 all set (three operands): encounter 0x15 special_scroll; one missing special_scroll
+ *   loop#2  monsters (type 0x37 flagged): exit at the bound special_scroll
+ *   if#4    type 0x37: absent bit set special_scroll; other type special_scroll
+ *   if#5    k == n_monsters && !found (two operands): story event 0x15 special_scroll (pending_set=186); found special_scroll; loop left early special_scroll
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: story_use_tome_of_evil CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (the tome_of_evil sweep: 600 seeded worlds, monsters of types 0x39,
+ *   0x29, 0x2a, 0x3a and others, quest flags 0 .. 3 set in four fifths, 0x2c in a fifth; sample lines tome_of_evil t=..., all in the sweep CRC)
+ *   if#1    flag 0x2c clear && flags 0, 1, 2, 2 set (five operands): the search tome_of_evil; each operand false tome_of_evil (document_shown=507)
+ *   loop#1  monsters: exit at the bound tome_of_evil (pending 0x19, the document); early exit (break) tome_of_evil (encounter 0x17)
+ *   if#2    type 0x39 && cell flag 0x40 (two operands): taken tome_of_evil; type 0x39 on a cell without the flag tome_of_evil; other type tome_of_evil
+ *   loop#2  monsters (the flips): exit at the bound tome_of_evil
+ *   if#3    type 0x29: set tome_of_evil; other tome_of_evil
+ *   if#4    type 0x2a: cleared tome_of_evil; other tome_of_evil
+ *   if#5    type 0x39: set tome_of_evil; other tome_of_evil
+ *   if#6    type 0x3a: cleared tome_of_evil; other tome_of_evil
+ *   if#7    mon == n_monsters (no match): story event 0x19 tome_of_evil (pending_set=135); matched tome_of_evil
+ *   if#8    mon == n_monsters: the document (picture 5) tome_of_evil; matched tome_of_evil (no document)
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ */
+/* branch-review: item_fire_sling CODE2 (4.S5)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (fire_sling k=0 .. 95: mode = k % 6 - 0 empty hand, 1 a stone in hand,
+ *   2 a pouch with stones from slot 1, 3 an empty pouch, 4 a pouch of kind 2, 5 another item class; sling 0x31 / 0x10 by bit 6 of k; lay = k / 12 - the draw list
+ *   order reversed (0), forward (1), a fixture in front (2), no monster below type 0x22 (3 ..))
+ *   if#1    an item in the other hand: fire_sling (mode 1 .. 5); empty hand fire_sling (k=0: "MUST HOLD A SLING STONE")
+ *   if#2    class bullet: fire_sling (mode 1, k=1); not fire_sling (k=2)
+ *   if#3    class container: fire_sling (k=2 .. 4); other class fire_sling (k=5)
+ *   if#4    container kind 3: fire_sling (k=2, k=3); kind 2 fire_sling (k=4)
+ *   loop#1  pouch slots: exit at the bound fire_sling (k=3: empty pouch); early exit fire_sling (k=2: stone 55 in slot 1)
+ *   if#5    slot holds a stone: fire_sling (k=2, slot 1); empty fire_sling (k=2, slot 0)
+ *   if#6    found: fire_sling (k=1, k=2); no stone fire_sling (k=3, 4, 5: "NO STONES")
+ *   if#7    sling 0x31: straight ahead fire_sling (k=7, k=8: direction 128); aimed fire_sling (k=1, k=2)
+ *   loop#2  depth from the back: exit at the bound (depth -1) fire_sling (lay 3: k=37, 38 - no monster below type 0x22); early exit (throw) fire_sling (k=1)
+ *   loop#3  draw entries: early exit (the entry of this order) fire_sling (k=1, k=13); exit at the bound: unreached - every order 0 .. count - 1 is held by
+ *           an entry in every case (the fixture's draw lists are permutations)
+ *   if#8    entry has this order: fire_sling (k=1); not fire_sling (k=13: forward order, the first entries skipped)
+ *   if#9    a monster below type 0x22 (two operands): thrown fire_sling (k=1); a fixture (kind 1) skipped fire_sling (k=25: thrown at the next entry, column
+ *           130); type 0x30 fire_sling (k=37)
+ *   if#10   depth == -1: source -1 fire_sling (k=37); thrown fire_sling (k=1)
+ *   if#11   stone from the hand: hud_clear_hand fire_sling (k=1); from the pouch fire_sling (k=2)
+ *   if#12   source == -1 (no target): return fire_sling (k=37 stone kept in the hand, k=38 pouch slot kept); pouch slot emptied fire_sling (k=2)
+ *   mutate-branches: 17 of 17 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
