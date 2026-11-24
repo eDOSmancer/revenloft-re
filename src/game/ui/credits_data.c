@@ -10,11 +10,6 @@ char *g_credits_lines[17];
 #include "c2gfx.h"
 #include "c2svc.h"
 #include "c2snd.h"
-extern void eng_mem_free(void *); 
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-#include "snd.h"
-extern int g_draw_page, g_res_base_hud; 
 /* @fragment CODE2:m1ea90:3 */
 
 /* Per credits line (192 lines): 1 = draw an underline below it (headings). */

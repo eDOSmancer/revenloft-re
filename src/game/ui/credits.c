@@ -14,8 +14,13 @@
    Entry point: credits_run (never returns; it ends the program). */
 #define CREDITS_LINE_SIZE 0x50  /* bytes per line buffer; 17 lines are visible */
 
+#include <string.h>
+extern void *eng_mem_alloc(int);
+extern void eng_mem_free(void *);
+extern void gfx_copy_page(int);
+extern int g_res_base_hud;
+
 /* Allocates and clears the 17 line buffers. */
-extern void *eng_mem_alloc(int); void *memset(void *, int, unsigned);
 void credits_alloc_lines(void)
 {
     int i;
@@ -26,13 +31,10 @@ void credits_alloc_lines(void)
 }
 
 /* Frees the 17 line buffers (credits_run frees them inline instead; this helper is not called). */
-extern void eng_mem_free(void *); 
 void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) eng_mem_free(g_credits_lines[k]); }
 
 /* Scrolls the line buffers up by one and loads the text of credits line (line_no mod 192) into the last
    buffer (resource string 0x371 + line number). */
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
 void credits_scroll_in_line(int line_no)
 {
     int k;
@@ -45,22 +47,18 @@ void credits_scroll_in_line(int line_no)
    next text line is loaded. With draw set, the 17 lines are drawn centred (x = 160 - width / 2), each
    at y = 82 - scroll mod 16 + 16 * index, and lines flagged in g_credits_underline get a 1 px underline
    (colour 0x1b) 12 px below the text. */
-/* STANDIN: y is computed from the line index in each iteration (with a start value set before the loop); this keeps y + 12 from becoming a separate induction variable. */
-extern void credits_scroll_in_line(int), gfx_draw_line(int, int, int, int, int);
 void credits_draw_lines(int scroll, int draw)
 {
-    int k, line, y, w, xl, yb;
+    int k, line, y, half_width, x;
     if (scroll % 16 == 0) credits_scroll_in_line(scroll / 16 + 16);
     if (draw) {
-        y = 0x52 - scroll % 16;
         line = scroll / 16;
-        for (k = 0; k < 17; k++) {
-            w = text_width(g_credits_lines[k], 5) / 2;
-            xl = 0xa0 - w;
+        for (k = 0; k < 17; k++, line++) {
+            half_width = text_width(g_credits_lines[k], 5) / 2;
+            x = 0xa0 - half_width;
             y = 0x52 - scroll % 16 + k * 16;
-            text_draw_at(y, xl, g_credits_lines[k], 5);
-            if (g_credits_underline[line % 0xc0]) { yb = y + 12; gfx_draw_line(yb, xl, yb, w + 0xa0, 0x1b); }
-            line++;
+            text_draw_at(y, x, g_credits_lines[k], 5);
+            if (g_credits_underline[line % 0xc0]) gfx_draw_line(y + 12, x, y + 12, 0xa0 + half_width, 0x1b);
         }
     }
 }
@@ -69,9 +67,6 @@ void credits_draw_lines(int scroll, int draw)
    then scrolls the text (counter wraps at 0xc00) until a mouse click or key press. Fades music and screen out,
    clears both pages and exits the game. */
 #include "snd.h"
-extern void gfx_copy_page(int);
-
-extern int g_draw_page, g_res_base_hud; 
 void credits_run(void)
 {
     int scroll, k;
