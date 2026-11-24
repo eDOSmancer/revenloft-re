@@ -15,6 +15,19 @@
    (looks like a bug: j was meant); that path is not run, the rest of snd_music_init is.  snd_sfx_play dereferences the
    resource pointer without testing it.  snd_music_stop leaves cur_song/handle -1 after the silent-sequence detour.
    covers: snd_sfx_init snd_sfx_shutdown snd_sfx_play snd_sfx_stop snd_sfx_read_block snd_sfx_free_block snd_sfx_set_enabled snd_sfx_set_res_type snd_sfx_is_playing snd_sfx_queue snd_sfx_flush_queue snd_music_load_timbres snd_music_init snd_music_shutdown snd_music_find_timbre snd_music_read_block snd_music_free_block snd_music_volume_scaled snd_music_load_song snd_music_release_song snd_music_release_all snd_music_set_res_type snd_music_set_alt_offset snd_music_start snd_music_start_fade_in snd_music_switch snd_music_play snd_music_stop snd_music_fade_out snd_music_fade_to_song snd_music_play_fade snd_music_wait_fade snd_music_set_volume snd_music_set_tempo snd_music_get_song snd_music_get_group snd_music_is_active snd_music_get_tempo snd_music_get_volume snd_music_set_enabled */
+/* branch-review: snd_music_load_song CODE1 (4.S16)
+ *   source: src/engine/audio/music.c at phase3 (the CODE.1 one-liner); case ids of tests/expected/code1/snd.txt
+ *   if#1    g_snd_music_ready && !g_snd_song_loaded[k]: taken load_song (case 2 .. 11, with a real timbre table) load_song_refused:;
+ *           not taken load_song (case 0: not ready; case 1: slot 3 already loaded)
+ *   if#2    handle = ail_register_sequence(...) != -1: taken load_song (case 2 ..); not taken load_song_refused: (handle -1)
+ *   if#3    g_snd_timbres_loaded: taken load_song (case 3 ..); not taken load_song (case 2)
+ *   loop#1  while timbre request != 0xffff: exit at the end marker load_song (case 3: first request 0xffff; with a real
+ *           timbre table case 0 / 1: both timbres installed); early exit (return) see if#4
+ *   if#4    !timbre: taken load_song (case 4 .. 11: 0x0102 not in the bank; with a real timbre table case 2: the second
+ *           one missing); not taken load_song (with a real timbre table case 0 / 1: install_timbre logged)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   cases added: load_song_refused (4.S16)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,7 +93,7 @@ struct sc { int n, i, v[10]; };
 static int nxt(struct sc *s) { int r = s->n ? s->v[s->i < s->n ? s->i : s->n - 1] : 0; s->i++; return r; }
 static void setsc(struct sc *s, int n, int a, int b, int c, int d, int e, int f) { s->n = n; s->i = 0; s->v[0] = a; s->v[1] = b; s->v[2] = c; s->v[3] = d; s->v[4] = e; s->v[5] = f; }
 static struct sc s_seq_status, s_seq_volume, s_timbre_req, s_dig_status;
-static int f_size, f_open, f_blk_len, f_alloc_fail_at, f_mem_fail, f_lx, f_reg, f_type, f_detect, f_state_size, f_cache_size, f_find_zero;
+static int f_size, f_open, f_blk_len, f_alloc_fail_at, f_mem_fail, f_lx, f_reg, f_type, f_detect, f_state_size, f_cache_size, f_find_zero, f_seq_fail;
 static int n_alloc, n_mem;
 static unsigned char pool[16][256], mpool[8][512]; static int dinfo[2];
 static struct { int len; unsigned char b[40]; } resbuf[4]; static int res_none;
@@ -146,7 +159,7 @@ void ail_register_sound_buffer(int d, void __far *p, int seg, int x) { lg("regis
 void ail_start_digital_playback(int d) { lg("start_digital", 1, d); }
 int ail_digital_playback_status(int d) { int v = nxt(&s_dig_status); lg("digital_status", 2, d, v); return v; }
 void ail_stop_digital_playback(int d) { lg("stop_digital", 1, d); }
-int ail_register_sequence(int d, int seq, int k, int st, int z) { lg("register_sequence", 5, d, seq != 0, k, st != 0, z); return 40 + k; }
+int ail_register_sequence(int d, int seq, int k, int st, int z) { lg("register_sequence", 5, d, seq != 0, k, st != 0, z); return f_seq_fail ? -1 : 40 + k; }
 int ail_timbre_request(int d, int h) { int v = nxt(&s_timbre_req); lg("timbre_request", 3, d, h, v); return v; }
 void ail_install_timbre(int d, int hi, int lo, int p) { lg("install_timbre", 4, d, hi, lo, p != 0); }
 void ail_release_sequence_handle(int d, int h) { lg("release_sequence", 2, d, h); }
@@ -164,7 +177,7 @@ static char cfg[0x40];
 static void reset(void)
 {
     memcpy(r1lo, snap1, n1); memcpy(r2lo, snap2, n2); memcpy(r3lo, snap3, n3);
-    lg_reset(); n_alloc = n_mem = 0; f_alloc_fail_at = -1; f_mem_fail = 0; f_size = 1000; f_open = 7; f_blk_len = 6; f_lx = 0x4000; f_reg = 3; f_type = 2; f_detect = 1; f_state_size = 0; f_cache_size = 0;
+    lg_reset(); n_alloc = n_mem = 0; f_alloc_fail_at = -1; f_mem_fail = 0; f_size = 1000; f_open = 7; f_blk_len = 6; f_lx = 0x4000; f_reg = 3; f_type = 2; f_detect = 1; f_state_size = 0; f_cache_size = 0; f_seq_fail = 0;
     res_none = 0; memset(cfg, 0, sizeof cfg); g_cfg = cfg;
     setsc(&s_seq_status, 0, 0, 0, 0, 0, 0, 0); setsc(&s_seq_volume, 0, 0, 0, 0, 0, 0, 0); setsc(&s_timbre_req, 1, 0xffff, 0, 0, 0, 0, 0); setsc(&s_dig_status, 0, 0, 0, 0, 0, 0, 0);
     memset(pool, 0, sizeof pool);
@@ -282,6 +295,9 @@ int main(void)
     { static unsigned char tbl[40]; memset(tbl, 0, sizeof tbl); tbl[0] = 2; tbl[1] = 1; *(int *)(tbl + 2) = 0x10; tbl[6] = 4; tbl[7] = 3; *(int *)(tbl + 8) = 0x20; tbl[12] = 0; tbl[13] = (unsigned char)-1;
       for (i = 0; i < 3; i++) { char id[60]; reset(); g_snd_music_ready = 1; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[0] = pool[2]; g_snd_timbres_loaded = 1; g_snd_timbre_bank = tbl;
         setsc(&s_timbre_req, 4, 0x0201, i == 2 ? 0x0305 : 0x0403, 0xffff, 0, 0, 0); snd_music_load_song(0); sprintf(id, "load_song with a real timbre table case %d", i); show(id); } }
+    /* load_song: the driver refuses the sequence (handle -1): the slot stays unloaded, no timbre is asked for (4.S16) */
+    reset(); g_snd_music_ready = 1; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[3] = pool[2]; g_snd_timbres_loaded = 1; f_seq_fail = 1;
+    snd_music_load_song(3); show("load_song_refused");
     for (i = 0; i < 2; i++) { reset(); g_snd_music_ready = i; g_snd_music_driver = 4; g_snd_song_handle[2] = 42; snd_music_release_song(2); show("release_song"); }
     for (i = 0; i < 6; i++) { reset(); g_snd_music_ready = i != 0; g_snd_music_driver = 4; for (k = 0; k < 8; k++) { g_snd_song_handle[k] = 30 + k; g_snd_song_loaded[k] = (unsigned char)(k & 1 || i == 5); }
         setsc(&s_seq_status, 4, 0, 1, 2, 3, 0, 0); if (i == 2) setsc(&s_seq_status, 1, 1, 0, 0, 0, 0, 0); if (i == 3) setsc(&s_seq_status, 1, 2, 0, 0, 0, 0, 0); if (i == 4) setsc(&s_seq_status, 1, 3, 0, 0, 0, 0, 0);
