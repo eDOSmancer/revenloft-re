@@ -16,6 +16,23 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: options_drag_palette CODE2 (4.S12)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt (the three drag.palette runs: nine mouse steps over the columns 0x80 .. 0x120 from three starts)
+ *   loop#1  while (mouse_poll_buttons()): body drag.palette; exit (released) drag.palette drag.palette.far
+ *   if#1    value < 0: taken drag.palette (column 0x80, 0x10); not taken drag.palette (0x95)
+ *   if#2    value > 14: taken drag.palette.far (column 0x130: 16); not taken drag.palette (0x120: 14)
+ *   if#3    value == g_opt_palette_intensity (continue): taken drag.palette (0x90 after 0x80: 0 again) drag.palette.far (0x130 twice); not taken drag.palette
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   cases added: drag.palette.far (4.S12)
+ */
+/* branch-review: options_drag_distancing CODE2 (4.S12)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt (the three drag.distance runs, fog_range 110 / 120 / 130)
+ *   loop#1  while (mouse_poll_buttons()): body drag.distance; exit (released) drag.distance
+ *   if#1    value < 0: taken drag.distance (column 0x80, 0x10); not taken drag.distance (0x95)
+ *   if#2    value > 0x80: taken drag.distance (column 0x120: 0x90); not taken drag.distance (0xc0)
+ *   if#3    value != g_opt_distancing: taken drag.distance; not taken drag.distance (0 again after a clamp to 0)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 /* covers: options_save options_load options_draw options_draw_background options_drag_click_speed options_drag_palette options_drag_distancing options_screen */
 extern void options_save(void), options_load(void), options_draw(void), options_draw_background(void), options_drag_click_speed(void),
             options_drag_palette(void), options_drag_distancing(void), options_screen(void);
@@ -134,6 +151,10 @@ int main(void)
             }
         }
     }
+    /* ---- the palette slider past its end (lane 4.S12): the value 16 clamped to 14, then 13 */
+    opts(0, 0, 0, 0, 0, 0, 0, 0, 2, 0); ms_reset(0); ms(1, 0x130, 0, 1); ms(1, 0x130, 0, 1); ms(1, 0x110, 0, 1);
+    fk_reset(); before = snap(ex, 17); options_drag_palette(); after = snap(ex, 17); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
+    rep("drag.palette.far"); show();
     /* ---- options_screen: one click per call, then the right button */
     {
         static const int cols[] = { 0x80, 0xb0, 0x70, 0x90, 0x9c, 0xff, 0x170 };

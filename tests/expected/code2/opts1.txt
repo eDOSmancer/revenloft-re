@@ -1,4 +1,4 @@
-# opts1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b01ad3fa353d
+# opts1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fcc34a2b9713
 region m13a78.data known                     1
 region m13a78.bss known                      1
 save.ok calls=9 log: pf_file_delete(1)[GAME.OPT] pf_file_create(1) pf_file_close(0) pf_file_open_rw(1)[GAME.OPT] pf_file_write(1,14,5)[crc cd194cae] pf_file_close(5)
@@ -35,6 +35,8 @@ drag.distance calls=38 crc=6276d5af head: mouse_poll_buttons() gfx_set_draw_page
   opts 3 0 0 0 0 5 0 0 5 0 fog=128 page=1
 drag.distance calls=38 crc=7008c3c8 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,200,1064,0) gfx_page_copy_region(1,165,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,248,1064,0) gfx_page_copy_region
   opts 6 0 0 0 0 48 0 0 10 0 fog=128 page=1
+drag.palette.far calls=16 log: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,260,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,3,"COLORS",256) gfx_set_palette(palette+0) mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,240,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,3,"COLORS",256) gfx_set_palette(palette+0) mouse_poll_buttons()
+  opts 0 0 0 0 0 0 0 0 12 0 fog=128 page=1
 screen.0 click x=128 y=18 script used 9 of 9, toggles=0
   screen calls=1222 crc=90a2789f head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(2,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(1,0,56,1053,0) gfx_draw_res(2,0
   opts 0 1 0 1 0 40 1 0 7 0 fog=128 page=0
