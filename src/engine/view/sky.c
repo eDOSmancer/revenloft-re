@@ -202,17 +202,14 @@ void shade_build_fog(int density)
     }
 }
 
-#define g_member0_effects ((unsigned short *)((char *)&g->party + 306)) /* STANDIN: view, g_party + 0x132 */
-#define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-
 /* Returns 8 if a living party member (status below 0x4000) has effect bit 0x2 or 0x400 set (a light), else 0. */
 int light_party_boost(void)
 {
     int i, boost;
     boost = 0;
     for (i = 0; i < 4; i++) {
-        if (*(unsigned short *)((char *)g_member0_flags + i * 0x248) >= 0x4000) continue;
-        if (*(unsigned *)((char *)g_member0_effects + i * 0x248) & 0x402) boost = 8;
+        if (g->party[i].status >= 0x4000) continue;
+        if (g->party[i].effects & 0x402) boost = 8;
     }
     return boost;
 }

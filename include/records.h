@@ -156,7 +156,7 @@ struct placed_object {
 struct draw_entry {
     unsigned short col;                 /* +0x00 screen column */
     unsigned short distance;            /* +0x02 distance (+0x7d00 once drawn) */
-    char unk_4[2];                      /* +0x04 sprite */
+    unsigned short image;               /* +0x04 sprite image number */
     unsigned short index;               /* +0x06 index in the table of its kind */
     short kind;                         /* +0x08 0 monster, 1 fixture, 2 floor item, 3 missile */
     unsigned short order;               /* +0x0a draw order */
