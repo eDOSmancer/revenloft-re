@@ -182,8 +182,8 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
    `item` (`identified`: magic known); the cursor background saved for the page is copied along. */
 void gfx_page_copy_region_with_item(int page, short item, unsigned char identified, int x, int y, int w, int h)
 {
-    void *image; int cursor_x; int cursor_y; int other_page;
-    if (CURSOR_REC.enabled && 1 <= MOUSE_REC.on) {
+    void *image; int cursor_x, cursor_y;
+    if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
         g_cursor_busy = 1;
         if (CURSOR_REC.held_item != item) {
             CURSOR_REC.held_item = item;
@@ -202,10 +202,9 @@ void gfx_page_copy_region_with_item(int page, short item, unsigned char identifi
         cursor_show();
         gfx_set_show_page(page);
         pagestack_push(page);
-        other_page = page ^ 1;
-        pf_video_copy_rect(other_page, x, y, x, y, w, h);
-        MOUSE_REC.page = 1 ^ page;
-        memmove(g_cursor_save_under[other_page], g_cursor_save_under[page], CURSOR_SAVE_SIZE);
+        pf_video_copy_rect(page ^ 1, x, y, x, y, w, h);
+        MOUSE_REC.page = page ^ 1;
+        memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE);
         cursor_hide_at(cursor_x, cursor_y);
         pagestack_pop();
         MOUSE_REC.page = page;
@@ -214,8 +213,8 @@ void gfx_page_copy_region_with_item(int page, short item, unsigned char identifi
     } else {
         gfx_set_show_page(page);
         pagestack_push(page);
-        pf_video_copy_rect(1 ^ page, x, y, x, y, w, h);
-        MOUSE_REC.page = 1 ^ page;
+        pf_video_copy_rect(page ^ 1, x, y, x, y, w, h);
+        MOUSE_REC.page = page ^ 1;
         pagestack_pop();
     }
 }
