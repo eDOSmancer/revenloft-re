@@ -95,6 +95,233 @@
  *   if#9    caster 0..3 (two operands): effects cleared mlaunch.s3; caster 4 mlaunch.s0; caster -1 mlaunch.s2
  *   mutate-branches: 15 of 15 killed (CONFIG=reference)
  *   cases added: mlaunch.near0 .. mlaunch.near5 (4.S9)
+/* branch-review: spell_conjure_hand_item CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (2500 seeded cases, CRC conjure.crc;
+ *           hands: empty / spell item 0x7e..0x86 / 0xa5 / any item, a third of the item classes ammunition, effect bits -1 / set / clear)
+ *   if#1    effect_bit != -1 && the bit is set: return 0 conjure.s0 (bit 1 set); bit -1 conjure.s3; bit clear conjure.s1
+ *   if#2    hand0 a spell item (two operands): hand0_ok = 0 conjure.s2 (129); not conjure.s1 (empty: 0xffffffff above the range)
+ *   if#3    hand1 a spell item (two operands): hand1_ok = 0 conjure.s2 (134); not conjure.s1 (28)
+ *   if#4    neither hand free: return 0 conjure.s2; one free conjure.s1
+ *   if#5    item 0xa5: conjure.s6; other items conjure.s1
+ *   if#6    0xa5, hand0 blocked or empty: conjure.s6 (hand1 empty); else the class test conjure.crc (ret0=1363 over the 0xa5 cases)
+ *   if#7    0xa5, hand0 not ammunition or the item itself: hand0_ok = 0 conjure.crc; ammunition other than the item conjure.crc
+ *   if#8    0xa5, hand1 blocked / empty / not ammunition / the item (four operands): conjure.s6 (empty); ammunition conjure.crc
+ *   if#9    item 0x80: conjure.s5; other conjure.s1
+ *   if#10   0x80 and a hand blocked: return 0 conjure.s5 (hand0 133 spell item); both free conjure.crc
+ *   if#11   0x80, hand0 holds an item: moved to the pack conjure.crc (container_cleared=514 counts the 0x80 casts)
+ *   if#12   0x80, hand1 holds an item: moved conjure.crc
+ *   if#13   other item, hand0 empty: hand 0 conjure.s1; not conjure.s4
+ *   if#14   hand1 empty: hand 1 conjure.crc; neither empty: party_give_item_or_drop conjure.crc (container_cleared=514)
+ *   if#15   hand == 1: open container cleared conjure.s4 (hand 1); hand 0 conjure.s1
+ *   if#16   item 0x80: both hands conjure.crc; other conjure.s1
+ *   if#17   item 0xa5: conjure.s6; other conjure.s1
+ *   if#18   0xa5 and neither hand: result 0 conjure.s6; one hand conjure.crc
+ *   if#19   0xa5, hand0_ok: hand 0 set conjure.crc; not conjure.s6
+ *   if#20   0xa5, hand1_ok: hand 1 set conjure.crc; not conjure.s6
+ *   if#21   sound >= 0: queued conjure.s1; -1 conjure.s6 (no sfxq)
+ *   if#22   effect_bit != -1: bit and timer set conjure.s1 (clock=101); -1 conjure.s3
+ *   mutate-branches: 35 of 35 killed (CONFIG=reference)
+ */
+/* branch-review: spell_apply_cure CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (2400 seeded cases, 200 per spell number, CRC cure.crc)
+ *   case#1  -1 (potion): cure.s0 cure.s12
+ *   case#2  SPELL_RAISE_DEAD: cure.s1 cure.s13
+ *   case#3  SPELL_CURE_LIGHT: cure.s2 cure.s14
+ *   case#4  SPELL_CURE_SERIOUS: cure.s3 cure.s15
+ *   case#5  SPELL_CURE_CRITICAL: cure.s4 cure.s16
+ *   case#6  SPELL_HEAL: cure.s5 cure.s17
+ *   case#7  SPELL_NEUTRALIZE_POISON: cure.s6 cure.s18
+ *   case#8  SPELL_CURE_DISEASE: cure.s7 (status 9c40 -> 9840) cure.s19
+ *   case#9  SPELL_REMOVE_PARALYSIS: cure.s8 cure.s20
+ *   case#10 SPELL_LAY_ON_HANDS: cure.s9 cure.s21; no label (0x7f, 0): cure.s10 cure.s11
+ *   if#1    potion: hp above the maximum: capped / not cure.crc (dice 1..20, hp below the maximum by 0..9)
+ *   if#2    raise dead, member not dead: "still alive" cure.crc (still_alive=109); dead cure.s13
+ *   if#3    gone: nothing cure.s1 (status c040); not gone cure.s13
+ *   if#4    not an elf: cure.s13; an elf: cure.crc (race random 0..6)
+ *   if#5    a level slot 0 (three operands): cannot be resurrected cure.crc (levels 0/1 in a third of the cases); all set cure.s13
+ *   if#6    con_cur set and the loss test < 5 (two operands): resurrected cure.s13; else cure.crc (resurrected=61)
+ *   if#7    cure light, max-cure bit of the caster: 8 / no bit cure.crc (the caster's effects random)
+ *   if#8    cure light, above the maximum: capped / not cure.crc
+ *   if#9    cure serious, max-cure bit: 16 / no bit cure.crc
+ *   if#10   cure serious, above the maximum: capped / not cure.crc
+ *   if#11   cure critical, max-cure bit: 27 / no bit cure.crc
+ *   if#12   cure critical, above the maximum: capped / not cure.crc
+ *   if#13   neutralize poison, poisoned: cleared cure.crc; not cure.s6
+ *   if#14   cure disease, diseased: cleared cure.s7; not cure.s19
+ *   if#15   remove paralysis, paralysed: cleared cure.crc (status random over 0x1dc0 / 0x3fff); not cure.s8
+ *   if#16   lay on hands, above the maximum: capped / not cure.crc
+ *   mutate-branches: 35 of 35 killed (CONFIG=reference)
+ */
+/* branch-review: spell_wizard_eye CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (200 seeded cases, CRC wizeye.crc)
+ *   loop#1  while (1): left at the break only wizeye.s0 (after two steps) wizeye.s1 (five steps)
+ *   if#1    move_can_stand_at fails: break wizeye.s0 (stand=0); stands: render and go on wizeye.s1
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: spell_death_spell CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (800 seeded cases, CRC deathspell.crc;
+ *           a fifth of them with the party in a map corner, monsters in the 3x3 cells around it, a fifth absent, a fifth of type 8)
+ *   loop#1  rows 0..1: both rows deathspell.s1; early exit by return deathspell.s0 (count 0)
+ *   if#1    row inside the map (two operands): deathspell.s1; above the map deathspell.s5 (row 0); below: unreached - the rows tried
+ *           end at the party's row, which is inside the map
+ *   loop#2  columns 0..1: deathspell.s1
+ *   if#2    column inside the map (two operands): deathspell.s1; left of it deathspell.s5 (col 0); right: unreached - the columns
+ *           tried end at the party's column
+ *   loop#3  monsters 0 .. n - 1: all six deathspell.s4; early return deathspell.s0
+ *   if#3    present, hostile, not type 8, in the cell (four operands): deathspell.s1; hostile 0 deathspell.s1 (host(18)=0); absent / type 8 /
+ *           other cell deathspell.crc (with_kills=300)
+ *   if#4    no kill left: return deathspell.s0 (d=0); kills left deathspell.s1
+ *   if#5    type proof against the spell (bit 7 of +0x31): skipped deathspell.crc; not deathspell.s1 (dmgmon)
+ *   mutate-branches: 13 of 13 killed (CONFIG=reference)
+ */
+/* branch-review: spell_ray_fan CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (700 seeded cases, CRC rayfan.crc; kinds 8, 0, 9,
+ *           0xb, 3, angle spans of 1, 31 or 61 rays, ranges 0..6, a tenth of the cells walls and a twelfth doors, one origin in 25 off the map)
+ *   loop#1  angles first..last (the break-form for): exit at the bound rayfan.s0; early return rayfan.crc (off-map start: step_flag_kept
+ *           counts the restores)
+ *   if#1    angle > angle_last: leave the loop rayfan.s2 (one ray); not rayfan.s0
+ *   loop#2  while heading < 0: added rayfan.crc (angles from -360); not rayfan.crc
+ *   loop#3  while heading >= 360: taken off rayfan.crc (angles up to 419 plus the facing); not rayfan.crc
+ *   loop#4  while near the party: stepped rayfan.crc (near_left 0..2); not rayfan.crc
+ *   if#2    start off the map (two operands): return rayfan.crc (px = 40 cells in a 25th of the cases); on the map rayfan.s0
+ *   loop#5  steps 0..range: exit at the bound rayfan.s1 (range 0); early exit (blocked) rayfan.crc
+ *   if#3    the step left the map (two operands): continue rayfan.crc; inside rayfan.s0
+ *   if#4    a door: rayfan.crc (a twelfth of the cells); no door rayfan.s0
+ *   if#5    the door closed: blocked rayfan.crc (door_open_ret 1); open rayfan.crc (0)
+ *   if#6    a wall: blocked rayfan.crc; open floor rayfan.s0
+ *   if#7    blocked: break rayfan.crc; not rayfan.s0
+ *   if#8    mark_cells: look for the cell's record rayfan.s1; not rayfan.s0
+ *   loop#6  records 0..count - 1: exit at the bound rayfan.s1; early exit (the cell has a record) rayfan.s3 (count stays 2)
+ *   if#9    the cell's record found: break rayfan.s3; not rayfan.s1
+ *   if#10   no record for the cell yet: added rayfan.s0 (count=154); found rayfan.s3
+ *   if#11   mark_cells: the record in the middle of the cell rayfan.s1; not rayfan.s0
+ *   if#12   kind 8: own frame rayfan.s0; other kinds rayfan.s1
+ *   loop#7  monsters 0..n (one past the end, as coded): exit at the bound rayfan.s0; no early exit (no break)
+ *   if#13   present, in the cell, hunting, hp != 0 (four operands): rayfan.crc (hits=19); not rayfan.s0
+ *   if#14   kind 0xb: rayfan.s4; other kinds rayfan.crc
+ *   if#15   0xb, type 8 with 10 hp or fewer: 2 points rayfan.crc; not rayfan.crc
+ *   if#16   immunity bits do not match: damage rayfan.crc; immune rayfan.crc (mask random)
+ *   if#17   kind 8 or 0 (two operands): the world sound rayfan.s0 (8) rayfan.crc (0); other kinds rayfan.s1
+ *   loop#8  do .. while (!done): two rounds and more rayfan.s0; one round rayfan.crc (no record of the kind left)
+ *   loop#9  records 0..count - 1: exit at the bound (none of the kind) rayfan.crc; early exit (break after the removal) rayfan.s0
+ *   if#18   a record of the kind: removed rayfan.s0; not rayfan.crc
+ *   if#19   rec == count: done rayfan.s0; not (one removed) rayfan.s0
+ *   mutate-branches: 39 of 39 killed (CONFIG=reference)
+ */
+/* branch-review: spell_flame_strike CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (300 calls in 600 seeded cases, CRC flame.crc)
+ *   if#1    immunity bits 0x21 clear: damage flame.s3 (dmgmon); immune flame.s1
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: spell_turn_undead CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC turn.crc; hit dice 1..5)
+ *   if#1    the caster has EFFECT_INVIS_UNDEAD: return turn.s4 (no dice); not turn.s0
+ *   if#2    paladin: turn.s1 (lvl(1,1)); cleric turn.s0 (lvl(1,3))
+ *   loop#1  monsters 0 .. n - 1: all turn.s0; no early exit (no break or return in the loop)
+ *   if#3    cell not in view: continue turn.crc; in view turn.crc (destroyed=150)
+ *   if#4    type not undead: continue turn.crc; undead turn.crc
+ *   if#5    10 cells or more away on an axis (two operands): continue turn.crc; near turn.crc
+ *   if#6    budget left, or a 2d4 counter for the hit dice (three operands): budget turn.crc; budget used up and a counter turn2.s0
+ *           (after the first kill); neither turn2.s2 (budget 0); hit dice 6 and more: unreached - the cases give 1..5 (6 would
+ *           index past remaining_by_hd: B052)
+ *   if#7    table entry negative: destroyed turn.crc (destroyed=150); turned / not turn.crc (turned=94)
+ *   if#8    entry -2: 2d4 more turn2.s0; -1 turn.crc
+ *   if#9    bit 2 of the dword at +0x31: roll - 4 turn.crc; not turn.crc
+ *   if#10   entry <= roll: turned turn.crc (turned=94); not turn.crc
+ *   mutate-branches: 14 of 14 killed (CONFIG=reference)
+ *   cases added: turn2.* (4.S3; the 2d4 counters beyond the budget: +0x11a jge survived the run before)
+ */
+/* branch-review: spell_cast CODE2 (4.S3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (66 spell numbers x 12 seeded cases, CRC cast.crc;
+ *           the line of each spell number is its first case: cast.<number>)
+ *   case#1  1: cast.01
+ *   case#2  10: cast.0a
+ *   case#3  SPELL_FLAME_STRIKE: cast.7a
+ *   case#4  0x35: cast.35
+ *   case#5  0x1f: cast.1f
+ *   case#6  0: cast.00
+ *   case#7  4: cast.04
+ *   case#8  0x55: cast.55
+ *   case#9  3: cast.03
+ *   case#10 0x70: cast.70
+ *   case#11 6: cast.06
+ *   case#12 0xb: cast.0b
+ *   case#13 0x17: cast.17
+ *   case#14 0x37: cast.37
+ *   case#15 0x20: cast.20
+ *   case#16 0x50: cast.50
+ *   case#17 0x54: cast.54
+ *   case#18 0x1b: cast.1b
+ *   case#19 SPELL_SLOW_POISON: cast.5d
+ *   case#20 0x5a: cast.5a
+ *   case#21 0xc: cast.0c
+ *   case#22 SPELL_CURE_LIGHT: cast.51
+ *   case#23 SPELL_CURE_SERIOUS: cast.6e
+ *   case#24 SPELL_CURE_CRITICAL: cast.78
+ *   case#25 SPELL_CURE_DISEASE: cast.64
+ *   case#26 SPELL_NEUTRALIZE_POISON: cast.71
+ *   case#27 SPELL_REMOVE_PARALYSIS: cast.68
+ *   case#28 SPELL_HEAL: cast.82
+ *   case#29 2: cast.02
+ *   case#30 0x1d: cast.1d
+ *   case#31 0x32: cast.32
+ *   case#32 0x52: cast.52
+ *   case#33 0x6f: cast.6f
+ *   case#34 0x79: cast.79
+ *   case#35 0x83: cast.83
+ *   case#36 0x5b: cast.5b
+ *   case#37 0x34: cast.34
+ *   case#38 0x18: cast.18
+ *   case#39 0x1a: cast.1a
+ *   case#40 0x19: cast.19
+ *   case#41 0x5c: cast.5c
+ *   case#42 0x29: cast.29
+ *   case#43 0x67: cast.67
+ *   case#44 0x1c: cast.1c
+ *   case#45 0x15: cast.15
+ *   case#46 0xf: cast.0f
+ *   case#47 0x28: cast.28
+ *   case#48 0x16: cast.16
+ *   case#49 0x56: cast.56
+ *   case#50 5: cast.05
+ *   case#51 0x66: cast.66
+ *   case#52 SPELL_RAISE_DEAD: cast.7b
+ *   case#53 SPELL_WIZARD_LOCK: cast.0e
+ *   case#54 SPELL_KNOCK: cast.0d
+ *   case#55 SPELL_DISPEL_MAGIC: cast.14
+ *   case#56 SPELL_PRIEST_DISPEL_MAGIC: cast.65
+ *   case#57 SPELL_LAY_ON_HANDS: cast.57
+ *   case#58 0x36: cast.36
+ *   case#59 SPELL_WIZARD_EYE: cast.21
+ *   case#60 SPELL_DEATH_SPELL: cast.33
+ *   case#61 0x1e: cast.1e
+ *   case#62 0x53: cast.53
+ *   case#63 SPELL_TURN_UNDEAD: cast.58
+ *   case#64 0x5e: cast.5e
+ *   case#65 0x5f: cast.5f; no label: cast.99 (result 1, nothing done)
+ *   if#1    flame strike, a monster picked: spell_flame_strike cast.crc; cancelled: result 0 cast.7a
+ *   if#2    0x1f, a monster picked: the fan around it cast.1f; cancelled cast.crc
+ *   if#3    0x18, picked: cast.18; cancelled cast.crc
+ *   if#4    0x18, immunity bit 0 clear: MONSTER_SLOW cast.crc; set cast.crc (types random)
+ *   if#5    0x18, temp == -1 on the cancelled path: result -1 cast.crc (neg counts it);
+ *           unreached: the else arm - temp is -1 on this path (the test sits in the else of temp != -1)
+ *   if#6    0x1a, picked: cast.crc; cancelled cast.1a
+ *   if#7    0x1a, bits 0x102 of the dword at +0x31 clear: flag 8 and timer cast.crc; set cast.crc
+ *   if#8    0x1a, temp == -1: result -1 cast.1a; unreached: the else arm (as if#5)
+ *   if#9    0x19, picked: cast.crc; cancelled cast.19
+ *   if#10   0x19, bits 0x108 clear: cast.crc; set cast.crc
+ *   if#11   0x19, temp == -1: cast.19; unreached: the else arm (as if#5)
+ *   if#12   0x5c, picked: cast.crc; cancelled cast.5c
+ *   if#13   0x5c, bits 0x108 clear: cast.crc; set cast.crc
+ *   if#14   0x5c, temp == -1: cast.5c; unreached: the else arm (as if#5)
+ *   if#15   0x29, picked: cast.crc; cancelled cast.29
+ *   if#16   0x29, bits 0x110 clear: cast.crc; set cast.crc
+ *   if#17   0x29, temp == -1: cast.29; unreached: the else arm (as if#5)
+ *   loop#1  0xc, slots 0 .. INV_SLOTS - 1: all identified cast.0c; no early exit
+ *   if#18   0x36, see illusions not yet active: count + 1 cast.crc; active cast.crc (effects random)
+ *   if#19   0x53, detect magic not yet active: count + 1 cast.crc; active cast.crc (effects random, the count is in the CRC)
+ *   if#20   turn undead, class slot 0 paladin: cast.crc (cls[0] = 1 in a quarter of the cases); not cast.crc (lvl(1,3) in the log)
+ *   mutate-branches: 20 of 20 killed (CONFIG=reference)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -662,6 +889,25 @@ int main(void)
             if (n < 6) t_line("turn.s%d who=%d%s", n, who, flog);
         }
         t_line("turn.crc=%08lx destroyed=%d turned=%d", cc, nkill, nturn); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_turn_undead, budget used up: a destroying table entry -2 gives 2d4 more monsters of its hit dice beyond the budget (4.S3) */
+    {
+        int nkill = 0; cc = 0; reg0 = REG(); t_seed(38);
+        for (n = 0; n < 60; n++) {
+            int who = (int)t_rand_n(4), e, hd = 1 + (int)t_rand_n(5), ty = (int)t_rand_n(0x60);
+            world_fixture(); party_fixture(); memset(g_monsters, 0, sizeof g_monsters); g_party[who].effects &= ~0x200;
+            *(int *)(mtypes + ty * 0x45 + 0x3a) = 0x20; mtypes[ty * 0x45 + 0x1d] = (unsigned char)hd; *(int *)(mtypes + ty * 0x45 + 0x31) &= ~4;
+            for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(int *)m = g_party_y + (int)t_rand_n(0x40000) - 0x20000; *(int *)(m + 4) = g_party_x + (int)t_rand_n(0x40000) - 0x20000;
+                *(unsigned short *)(m + 12) = (unsigned short)(100 + e); g_level_map[100 + e] |= 0x40; *(unsigned short *)(m + 14) = (unsigned short)ty; *(short *)(m + 18) = (short)(1 + t_rand_n(20)); }
+            class_lvl = 7 + hd + (int)t_rand_n(5);   /* table index 12 - hd + level = 19 .. 23: entries -1 / -2 */
+            dqn = 4; dqi = 0; dq[0] = 1 + (int)t_rand_n(20); dq[1] = (int)t_rand_n(3); dq[2] = 1 + (int)t_rand_n(4); dq[3] = 1 + (int)t_rand_n(8);
+            tick_(); sd0 = sdcrc(); spell_turn_undead(who, 0); if (sdcrc() != sd0) badat(__LINE__);
+            { const char *q = flog; while ((q = strstr(q, "dmgmon")) != 0) { nkill++; q++; } }
+            cc = t_crc(t_crc_long(t_crc(cc, g_monsters, sizeof g_monsters), (long)t_crc(0, g_party, sizeof g_party)), flog, strlen(flog));
+            if (n < 6) t_line("turn2.s%d who=%d hd=%d%s", n, who, hd, flog);
+        }
+        t_line("turn2.crc=%08lx destroyed=%d", cc, nkill); if (reg0 != REG()) badat(__LINE__);
     }
 
     /* ---- spell_ray_fan: fan of rays from (px, py): effect records in the missile table, monsters hit (mask, kind 8 / 0 / 9 / 0xb), animation, removal */
