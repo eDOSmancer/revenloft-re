@@ -10,3 +10,6 @@ CODE2:spellbook_adjust_count         4.S4  spbk1    # struct LBOX / LSP of c2spb
 CODE2:spellbook_menu                 4.S4  spbk1    # takes struct spell_cell * and unsigned char * (c2spbook.h), no retyping macros
 CODE2:spellpanel_build_list          4.S4  spanel   # the member record by member access, a line pointer; race / armour temporaries gone
 CODE2:spellpanel_click               4.S4  spanel   # the copy-chain stand-ins gone; member record and the panel line by member access; B500 kept (line unchecked from below)
+CODE2:missile_step                   4.S4  spanel   # on struct placed_object (the struct missile_view gone); the cell from the high halves by shifts; the direction through the one +0x08 view OBJECT_DIR (4.H)
+CODE2:thrown_item_step               4.S4  spanel   # on struct placed_object (the struct thrown_view and the retyping macros gone; count = range, unk_bit9 = flying, top = return state); strength and weight by member access
+CODE2:thrown_item_launch             4.S4  spanel   # on struct placed_object (struct floor_item_view gone), the cell from the parameters' high halves by shifts; the direction through OBJECT_DIR

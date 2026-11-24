@@ -52,33 +52,29 @@ int party_class_level(int class_id, int member)
     return 1;
 }
 
-/* Missile record seen through its fields: 16.16 row and column, direction in degrees, map cell, state bits. */
-#pragma pack(1)
-struct missile_view { int row, col, dir; short cell; short pad; int pad2; unsigned short unk_bit0 : 1, state : 2, rest : 13; };
-#pragma pack()
+/* the direction of a missile or a flying thrown item (degrees) is the int at +0x08 of its record */
+#define OBJECT_DIR(o) (*(int *)&(o)->unk_8)   /* STANDIN: view, +8 is the direction (struct placed_object keeps the four bytes of the level file there; 4.H) */
 extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct placed_object *, int), missile_play_sound(struct placed_object *); extern int missile_hit_monsters(struct placed_object *, int);
 
 /* Move missile `missile` one step (0xc000 = 0.75 cell) along its direction and update its map cell. When the new
    position cannot be stood on (wall, obstacle) the missile ends: with `hits_party` set it first hurts the party,
    then it hits the monsters there (state 1 = used up when it hit nothing or `hits_party`), and its impact sound
    plays. */
-#define missile ((struct missile_view *)missile_rec)   /* STANDIN: the missile (struct placed_object) through this function's view of the record */
-void missile_step(struct placed_object *missile_rec, int hits_party)
+void missile_step(struct placed_object *missile, int hits_party)
 {
     int d_row, d_col; short row_offset;
-    move_step_vector(&d_col, &d_row, 0xc000, missile->dir);
+    move_step_vector(&d_col, &d_row, 0xc000, OBJECT_DIR(missile));
     missile->row += d_row;
-    row_offset = ((short *)missile)[1] * g_level_header.width;
+    row_offset = (short)((missile->row >> 16) * g_level_header.width);
     missile->col += d_col;
-    missile->cell = row_offset + ((short *)missile)[3];
+    missile->cell = row_offset + (short)(missile->col >> 16);
     if (move_can_stand_at(missile->row, missile->col, 0x190) == 0) {
-        if (hits_party) missile_hit_party((struct placed_object *)missile, 1);
-        missile->state = missile_hit_monsters((struct placed_object *)missile, 1) == 0;
+        if (hits_party) missile_hit_party(missile, 1);
+        missile->state = missile_hit_monsters(missile, 1) == 0;
         if (hits_party) missile->state = 1;
-        missile_play_sound((struct placed_object *)missile);
+        missile_play_sound(missile);
     }
 }
-#undef missile
 
 /* Draw the caster class icon of party member `member` on the status bar, recoloured with row `tint_row` of the
    status tint table (the highlight for the member whose spell panel is open, the status colour otherwise).
@@ -288,15 +284,8 @@ void member_give_item(int item, int identified, int member)
     } else floor_item_drop(0x80, item, identified, g_party_x, g_party_y, 1, 0);
 }
 
-#define CURRENT_STRENGTH ((unsigned char *)&g_member0_str)
-#define missile_hit_monsters ((int (*)(struct thrown_view *, int))missile_hit_monsters)
-#define missile_hit_party ((void (*)(struct thrown_view *, int))missile_hit_party)
-/* Floor item record seen through its fields (a flying thrown item): 16.16 row and column, direction in degrees,
-   map cell, item id, remaining range in steps, and the state bits: facing sprite (face), flying (busy), identified
-   (side), thrower (owner), return state (st). */
-#pragma pack(1)
-struct thrown_view { int row, col, dir; short cell; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
-#pragma pack()
+/* A flying thrown item is a floor item (struct placed_object): count is the range left in steps, unk_bit9 the flying
+   bit, unk_bit10 the identified bit, owner the thrower, top the return state of a returning weapon. */
 extern void missile_launch(int, int, int, int, int);
 
 /* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
@@ -307,80 +296,68 @@ extern void missile_launch(int, int, int, int, int);
    around (direction + 180, new range from the item weight and the thrower's strength, flying again) and, when its
    return flight ends, is given back to the thrower (member_give_item). Returns 1 when the item is finished (it hit,
    exploded or was returned), otherwise 0. `from_world_step` is 0 for the first step made by thrown_item_launch. */
-#define item ((struct thrown_view *)item_rec)   /* STANDIN: the thrown floor item (struct placed_object) through this function's view of the record */
-int thrown_item_step(struct placed_object *item_rec, int from_world_step)
+int thrown_item_step(struct placed_object *item, int from_world_step)
 {
     int d_row, d_col, result, hit, facing;
     short row_offset;
     result = 0;
-    if (item->timer) {
-        move_step_vector(&d_col, &d_row, 0xc000, item->dir);
+    if (item->count) {
+        move_step_vector(&d_col, &d_row, 0xc000, OBJECT_DIR(item));
         item->row += d_row;
-        row_offset = ((short *)item)[1] * g_level_header.width;
+        row_offset = (short)((item->row >> 16) * g_level_header.width);
         item->col += d_col;
-        item->cell = row_offset + ((short *)item)[3];
+        item->cell = row_offset + (short)(item->col >> 16);
         if (move_can_stand_at(item->row, item->col, 0x190) == 0) {
             hit = 0;
             if (from_world_step && item->type != ITEM_RETURNING_DAGGER && item->type != ITEM_RETURNING_AXE) missile_hit_party(item, result);
-            if (item->busy) {
+            if (item->unk_bit9) {
                 hit = missile_hit_monsters(item, 0) == 0;
                 if (hit) {
                     party_break_invisibility(item->owner);
-                    item->busy = 0;
+                    item->unk_bit9 = 0;
                 }
             }
-            if ((*(struct map_cell (*)[])&g->level_map)[(unsigned short)item->cell].wall) {
+            if (((struct map_cell *)g->level_map)[item->cell].wall) {
                 item->row -= d_row;
-                row_offset = ((short *)item)[1] * g_level_header.width;
+                row_offset = (short)((item->row >> 16) * g_level_header.width);
                 item->col -= d_col;
-                item->busy = 0;
-                item->cell = row_offset + ((short *)item)[3];
+                item->unk_bit9 = 0;
+                item->cell = row_offset + (short)(item->col >> 16);
             }
             if ((from_world_step || hit) && item->type == ITEM_FIERY_OIL) {
                 result = 1;
-                item->busy = 0;
+                item->unk_bit9 = 0;
                 missile_launch(8, 0, -1, item->row, item->col);
             }
-            if ((item->type == 0x58 || item->type == 0x5aU) && hit && item->st == 1) { /* STANDIN: the unsigned constant 0x5aU (another conversion than 0x58's) only reproduces the original reload of item->type; types 0x58 / 0x5a are the item ids next to the returning weapons, meaning not established */
+            if ((item->type == 0x58 || item->type == 0x5a) && hit && item->top == 1) {   /* types 0x58 / 0x5a: the item ids next to the returning weapons, meaning not established */
                 result = 1;
-                item->st = 0;
+                item->top = 0;
             }
         }
-        item->timer--;
-    } else item->busy = 0;
-    if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->busy) {
-        if (item->st) {
-            facing = (item->dir + DEG_180) % DEG_360;
-            item->dir = facing;
-            item->st = 0;
+        item->count--;
+    } else item->unk_bit9 = 0;
+    if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->unk_bit9) {
+        if (item->top) {
+            facing = (OBJECT_DIR(item) + DEG_180) % DEG_360;
+            OBJECT_DIR(item) = facing;
+            item->top = 0;
             facing += ANGLE_HALF_SECTOR;
             if (facing >= DEG_360) facing -= DEG_360;
             item->face = 8 - facing / DEG_45;
-            item->timer = 0x1e - ((unsigned char *)g_item_types)[item->type * ITEM_TYPE_SIZE + ITEM_OFS_WEIGHT] / 10 * 10;
-            item->timer /= 2;
-            if (item->timer < 0) item->timer = 0;
-            item->timer = (item->timer * CURRENT_STRENGTH[item->owner * MEMBER_SIZE] + 9) / 0x12;
-            item->busy = 1;
+            item->count = 0x1e - g_item_types[item->type].weight / 10 * 10;
+            item->count /= 2;
+            if (item->count < 0) item->count = 0;
+            item->count = (item->count * g->party[item->owner].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
+            item->unk_bit9 = 1;
         } else {
-            member_give_item(item->type, item->side, item->owner);
+            member_give_item(item->type, item->unk_bit10, item->owner);
             result = 1;
             g_portrait_dirty[item->owner] = 1;
         }
     }
     return result;
 }
-#undef item
 
-#undef missile_hit_monsters
-#undef missile_hit_party
-extern int thrown_item_step(struct placed_object *item, int from_world_step); /* module prototype */
-
-struct floor_item_state { unsigned short lo : 3, face : 3, mid : 3, flying : 1, identified : 1, owner : 3, state : 2; };
-/* Floor item record as seen by the throwing code: 16.16 row and column, direction, map cell, item id, depth, range in
-   steps, state bits. */
-#pragma pack(1)
-struct floor_item_view { int row, col, dir; short cell, item, z, range; struct floor_item_state state; };
-#pragma pack()
 /* Throw `item` (identified flag `identified`) from the 16.16 position (row, col) in direction `angle` (degrees)
    by party member `thrower` (-1: nobody): appends a flying floor item to the list (dropping the oldest when the list
    is full), gives it a range (30 minus the item weight rounded down to tens, halved, scaled by the thrower's
@@ -388,46 +365,44 @@ struct floor_item_view { int row, col, dir; short cell, item, z, range; struct f
    while it is near the party until it stops; an item that ended at once is removed again. Queues the throw sound. */
 void thrown_item_launch(int item, int identified, int angle, int thrower, int row, int col)
 {
-    struct floor_item_view *entry;
+    struct placed_object *entry;
     if (g_level_header.n_floor_items == FLOOR_ITEM_MAX) {
         memmove(&g->floor_items[0], &g->floor_items[1], (FLOOR_ITEM_MAX - 1) * sizeof(struct placed_object));
         g_level_header.n_floor_items = FLOOR_ITEM_MAX - 1;
     }
-    entry = (struct floor_item_view *)&g->floor_items[g_level_header.n_floor_items];    /* STANDIN: the new floor item through this function's view of the record (the direction at +0x08 has no member in struct placed_object) */
+    entry = &g->floor_items[g_level_header.n_floor_items];
     entry->row = row;
     entry->col = col;
-    entry->cell = (short)(((short *)&row)[1] * g_level_header.width) + ((short *)&col)[1];
-    entry->z = 0;
-    entry->dir = angle;
-    entry->state.mid = 0;
-    entry->state.identified = identified;
-    entry->item = item;
-    entry->state.owner = thrower;
-    if (item == ITEM_RETURNING_DAGGER || item == ITEM_RETURNING_AXE) entry->state.state = 1;
-    else entry->state.state = 0;
-    entry->range = 0x1e - g_item_types[item].weight / 10 * 10;
-    entry->range /= 2;
-    if (entry->range < 0) entry->range = 0;
-    if (thrower != -1) entry->range = (entry->range * g->party[thrower].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
-    if (g_item_types[item].cls == ITEM_CLASS_ARROW || g_item_types[item].cls == ITEM_CLASS_BULLET) entry->range = 0x7fff;
+    entry->cell = (short)((row >> 16) * g_level_header.width) + (short)(col >> 16);
+    entry->timer = 0;
+    OBJECT_DIR(entry) = angle;
+    entry->frame = 0;
+    entry->unk_bit10 = identified;
+    entry->type = item;
+    entry->owner = thrower;
+    if (item == ITEM_RETURNING_DAGGER || item == ITEM_RETURNING_AXE) entry->top = 1;
+    else entry->top = 0;
+    entry->count = 0x1e - g_item_types[item].weight / 10 * 10;
+    entry->count /= 2;
+    if (entry->count < 0) entry->count = 0;
+    if (thrower != -1) entry->count = (entry->count * g->party[thrower].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
+    if (g_item_types[item].cls == ITEM_CLASS_ARROW || g_item_types[item].cls == ITEM_CLASS_BULLET) entry->count = 0x7fff;
     g_level_header.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
-    entry->state.flying = 1;
+    entry->unk_bit9 = 1;
     if (angle >= DEG_360) angle -= DEG_360;
-    entry->state.face = 8 - angle / DEG_45;
+    entry->face = 8 - angle / DEG_45;
     if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || g_item_types[item].cls == ITEM_CLASS_ARROW)
-        entry->state.face = (entry->state.face + 4) & 7;
+        entry->face = (entry->face + 4) & 7;
     do {
         if (!move_point_near_party(entry->row, entry->col)) break;
-        if (thrown_item_step((struct placed_object *)entry, 0) == 1) {
+        if (thrown_item_step(entry, 0) == 1) {
             g_level_header.n_floor_items--;
             break;
         }
-    } while (entry->state.flying);
+    } while (entry->unk_bit9);
     snd_sfx_queue(g_snd_base_world + 1, 0xff, 1, 3);
 }
-
-#undef CURRENT_STRENGTH
 
 /* Throw `item` (identified flag `identified`) by party member `thrower` from the party position towards screen
    column `screen_col` (0x80 = straight ahead; one degree per three columns). */
