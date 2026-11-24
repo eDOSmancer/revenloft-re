@@ -6,6 +6,96 @@
    the screens write (page number, text buffer, card table, member card pointers).
    Functions of the module that the targets call are real: chargen_text_load, chargen_draw_card_label, chargen_draw_cards,
    chargen_flip_cards, chargen_deal_cards, chargen_draw_stat_panel (reached from the sheet panel at step 6). */
+/* branch-review: chargen_draw_sheet_panel CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   if#1    step >= 1 (sex icon): taken sheet.step1.s1; not taken sheet.step0.s1
+ *   if#2    step >= 2 (race icon): taken sheet.step2.s1; not taken sheet.step1.s1
+ *   if#3    step >= 3 (class icons): taken sheet.step3.s1; not taken sheet.step2.s1
+ *   loop#1  k = 2 .. 0: exit at the bound sheet.step3.s1; no early exit
+ *   if#4    class_code != -1: drawn sheet.step3.s1; skipped sheet.step3.s5
+ *   if#5    step >= 4 (alignment icon): taken sheet.step4.s1; not taken sheet.step3.s1
+ *   if#6    step >= 5 (portrait): taken sheet.step5.s1; not taken sheet.step4.s1
+ *   if#7    the member is made (name drawn): taken sheet.step5.s4; not taken sheet.step5.s1
+ *   if#8    step >= 6 (stat panel): taken sheet.step6.s1; not taken sheet.step5.s1
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_build_member_cards CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   if#1    g_member_card_0 set: freed members.s1; not taken members.s0
+ *   if#2    g_member_card_1 set: freed members.s2; not taken members.s0
+ *   if#3    member 0 not made ("empty" text card): taken members.s0; not taken (portrait and name) members.s4
+ *   if#4    member 1 not made: taken members.s0; not taken members.s4
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_draw_stat_panel CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   loop#1  k < 6 (the abilities): exit at the bound sheet.step6.s1; no early exit
+ *   if#1    k == g_stat_selected (highlight on): taken stat.s2.sel0 stat.s3.sel1; not taken stat.s1.sel-1
+ *   if#2    k (not strength: plain "%02d"): taken sheet.step6.s1 (k 1..5); not taken sheet.step6.s1 (k 0)
+ *   if#3    else the strength percentile (18/xx): taken sheet.step6.s1; not taken (plain "%02d") stat.s23.sel6
+ *   if#4    k == g_stat_selected (highlight off): taken stat.s2.sel0; not taken stat.s1.sel-1
+ *   if#5    cls[1] != -1 (the plural level label): taken sheet.step6.s1; not taken stat.s8.sel6
+ *   if#6    cls[1] != -1 (second level): taken sheet.step6.s1; not taken stat.s8.sel6
+ *   if#7    cls[2] != -1 (third level): taken sheet.step6.s1; not taken sheet.step6.s5
+ *   if#8    g_stat_selected == 10 (hit points highlighted): taken stat.s12.sel10; not taken stat.s1.sel-1
+ *   if#9    g_stat_selected == 10 (highlight off): taken stat.s12.sel10; not taken stat.s1.sel-1
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_flip_cards CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   loop#1  k1 = lo .. hi-1 (resources): exit at the bound flip.s0.2-4 flip.s2.6-9; no early exit (continue only)
+ *   if#1    next < 0: skipped flip.s3.0-9; loaded flip.s0.2-4
+ *   if#2    step 0 flip.s0.2-4 (not: flip.s1.0-6) && next == 1 (not: flip.s4.2-4) (a member card, no resource):
+ *           skipped flip.s0.2-4 flip.x0.2-6; not flip.s1.0-6
+ *   if#3    k1 == 7 flip.s2.6-9 (not: flip.s0.2-4) && next != 0x14 (not: flip.x1.6-9, the name frame): skipped
+ *           flip.s2.6-9; not flip.x1.6-9
+ *   if#4    face sprite: loaded with type 1 flip.s1.0-6; type 7 flip.s0.2-4
+ *   loop#2  phase[hi - 1] != 11: ends when the last card reaches phase 11, flip.s0.2-4 flip.s2.6-9; no early exit
+ *   if#5    step 0 flip.s0.2-4 (not: flip.s1.0-6) && frame < 2 (not: later frames of flip.s0.2-4): background
+ *           picture flip.s0.2-4; not flip.s1.0-6
+ *   loop#3  k2 - lo <= frame (false: the later cards of flip.s1.0-6) && k2 < hi (false: the late frames of flip.s0.2-4):
+ *           phases advanced flip.s0.2-4; exit at either bound flip.s1.0-6
+ *   loop#4  k3 = lo .. hi-1 (drawing): exit at the bound flip.s0.2-4; no early exit (continue only)
+ *   if#6    next != shown: the changing card flip.s0.2-4; an unchanged card flip.s7.2-4 flip.s1.0-6
+ *   if#7    next == -1 (no card): skipped flip.s3.0-9; drawn flip.s0.2-4
+ *   if#8    phase 0 (the old card): taken flip.s1.0-6; not taken flip.s0.2-4
+ *   if#9    step 0 flip.x0.2-6 (not: flip.s1.0-6) && shown == 1 (not: flip.s0.2-4): old member card flip.x0.2-6;
+ *           not flip.s0.2-4
+ *   if#10   shown is a face: frame and grey face flip.s1.0-6; not flip.s0.2-4
+ *   if#11   k3 == 7 flip.s2.6-9 (not: flip.s0.2-4) && shown != 0x15 (not: flip.s6.6-9): the name sprite flip.s2.6-9;
+ *           not flip.s6.6-9
+ *   if#12   0 < phase flip.s0.2-4 && phase < 6 (not: flip.s0.2-4 later frames): squeezing the old card flip.s0.2-4;
+ *           not flip.s0.2-4 (phase >= 6); unreached: phase > 0 false - phase 0 is if#8 (the counter never goes below 0)
+ *   if#13   step 0 flip.x0.2-6 (not: flip.s1.0-6) && shown == 1 (not: flip.s0.2-4): scaled member card flip.x0.2-6;
+ *           not flip.s0.2-4
+ *   if#14   shown is a face: two scaled sprites flip.s1.0-6; not flip.s0.2-4
+ *   if#15   k3 == 7 flip.s2.6-9 (not: flip.s0.2-4) && shown != 0x15 (not: flip.s6.6-9): scaled card sprite flip.s2.6-9;
+ *           not flip.s6.6-9
+ *   if#16   phase 6 (the line): taken flip.s0.2-4; not taken flip.s0.2-4 (other phases)
+ *   if#17   6 < phase flip.s0.2-4 && phase < 12 (not: flip.s0.2-4 at phase 12): opening the new card flip.s0.2-4;
+ *           not flip.s1.0-6 (phase 12 and more); unreached: phase > 6 false - phases 0..6 are if#8, if#12, if#16
+ *   if#18   step 0 flip.s0.2-4 (not: flip.s1.0-6) && next == 1 (not: flip.s4.2-4): scaled member card flip.s0.2-4
+ *           flip.x0.2-6; not flip.s1.0-6
+ *   if#19   k3 == 7 flip.s2.6-9 (not: flip.s0.2-4) && next != 0x14 (not: flip.x1.6-9): scaled name sprite flip.s2.6-9;
+ *           not flip.x1.6-9
+ *   if#20   next is a face: two scaled sprites flip.s1.0-6; not flip.s0.2-4
+ *   if#21   phase >= 12 (the new card whole): taken flip.s1.0-6; unreached: not taken - phases 0..11 are the branches
+ *           before (the else-if chain has no else)
+ *   if#22   step 0 flip.x0.2-6 (not: flip.s1.0-6) && next == 1 (not: flip.s0.2-4): member card flip.x0.2-6;
+ *           not flip.s1.0-6
+ *   if#23   k3 == 7 flip.s2.6-9 (not: flip.s0.2-4) && next != 0x14 (not: flip.x1.6-9): name sprite flip.s2.6-9;
+ *           not flip.x1.6-9
+ *   if#24   next is a face: frame and grey face flip.s1.0-6; not flip.s0.2-4
+ *   if#25   next == -1 (unchanged and no card): skipped flip.s8.0-6; drawn flip.s1.0-6
+ *   if#26   k3 == 7 flip.s9.6-9 (not: flip.s1.0-6) && next != 0x14 (not: flip.x2.6-9): name sprite flip.s9.6-9;
+ *           not flip.x2.6-9
+ *   if#27   shown is a face (unchanged card): frame and face flip.s1.0-6; not flip.s5.0-6
+ *   if#28   frame < 2: captions and copy flip.s0.2-4; page flip (later frames) flip.s0.2-4
+ *   if#29   bottom caption != -1: drawn flip.s3.0-9; not flip.s0.2-4
+ *   if#30   second caption != -1: drawn flip.s3.0-9; not flip.s0.2-4
+ *   mutate-branches: 55 of 55 killed (CONFIG=reference)
+ *   cases added: flip.x0.2-6 flip.x1.6-9 flip.x2.6-9 (4.S14)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
@@ -117,6 +207,16 @@ int main(void)
         fixture(st_[seed % 7], seed); cards(seed, seed + 2, seed / 7); if (seed >= 7) { for (k = 0; k < 9; k++) g_card_state[2 * k] = g_card_state[2 * k + 1]; }
         if (seed == 3) { g_caption_bottom = 6; g_caption_second = 3; }
         before = snap(); flog_reset(); chargen_flip_cards(lo_[seed % 7], hi_[seed % 7]); sprintf(nm, "flip.s%d.%d-%d", seed, lo_[seed % 7], hi_[seed % 7]); report(nm, before);
+    }
+    /* flip animation, more (4.S14): the member screen's own flips (review: the member cards 1 <-> the buttons, the card
+       that becomes a member card again is not the last one) and the name frame 0x14 on card 7, changing and unchanged */
+    for (seed = 0; seed < 3; seed++) {
+        static const int lo_[] = { 2, 6, 6 }, hi_[] = { 6, 9, 9 }, st_[] = { 0, 6, 6 };
+        static const int old_[3][9] = { { -1, -1, 0x2f, 1, 0x15, 0x15, -1, -1, -1 }, { -1, -1, -1, -1, -1, -1, 0x16, 0x15, 0x2e }, { -1, -1, -1, -1, -1, -1, 0x16, 0x14, 0x2e } };
+        static const int new_[3][9] = { { -1, -1, 1, 0x2f, 0x60, 0x72, -1, -1, -1 }, { -1, -1, -1, -1, -1, -1, 0x16, 0x14, 0x2e }, { -1, -1, -1, -1, -1, -1, 0x2c, 0x14, 0x2d } };
+        fixture(st_[seed], seed);
+        for (k = 0; k < 9; k++) { g_card_state[2 * k] = old_[seed][k]; g_card_state[2 * k + 1] = new_[seed][k]; }
+        before = snap(); flog_reset(); chargen_flip_cards(lo_[seed], hi_[seed]); sprintf(nm, "flip.x%d.%d-%d", seed, lo_[seed], hi_[seed]); report(nm, before);
     }
     /* deal animation: skipping empty cards, step 0, with and without a sheet panel */
     for (seed = 0; seed < 8; seed++) {
