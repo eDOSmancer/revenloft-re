@@ -7,6 +7,137 @@
    gfx_draw_text_wrapped is checked with word widths of a made-up font (fake text_char_width) and only with strings whose
    words fit the width (a word wider than the line makes the original loop forever: noted, not exercised).
    The interactive ones (script_step, say_line, menu, encounter) are in t_dlg2. */
+/* branch-review: gfx_draw_text_wrapped CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   if#1    *text: taken wrap.s1.c0.w60 (and every non-empty string); not taken wrap.s0.c0.w60 (empty string: lines=0)
+ *   loop#1  for (;;) (lines): left by the break of if#3 only wrap.s2.c0.w60 (7 lines)
+ *   if#2    line_done: taken wrap.s2.c0.w60 (every pass after the first); not taken wrap.s1.c0.w60 (the first pass)
+ *   if#3    centred == 1: taken wrap.s1.c1.w60 (text_draw_centred); not taken wrap.s1.c0.w60 (text_draw_at)
+ *   if#4    saved_char == 0 (the break): taken wrap.s1.c0.w60 (last line); not taken wrap.s2.c0.w60 (more lines)
+ *   loop#2  while (*text == ' '): runs wrap.s3.c0.w60 ("a   b": the spaces at a line start); not entered wrap.s2.c0.w60
+ *   loop#3  for (;;) (words): left at the width wrap.s2.c0.w60; left at the end of the text wrap.s1.c0.w60; next word wrap.s2.c0.w400
+ *   loop#4  while (not ' ', 0, 1): ' ' wrap.s2.c0.w400; 0 wrap.s1.c0.w60; byte 1 wrap.s5.c0.w400 (B067); runs over the letters wrap.s1.c0.w60
+ *   if#5    line_width + word_width > max_width: taken wrap.s2.c0.w60; not taken wrap.s2.c0.w400
+ *   if#6    *scan == 0 || *scan == 1: 0 wrap.s1.c0.w60; 1 wrap.s5.c0.w400 (two lines at width 400); neither wrap.s2.c0.w400
+ *   unreached: a word wider than max_width (the original loops forever; the test keeps every word narrower, file comment)
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ */
+/* branch-review: dialogue_expand_alternatives CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   loop#1  for (i < PARTY_SIZE): exit at the bound expand.k00.t0 (no early exit)
+ *   if#1    !(status & (DEAD | GONE)): living expand.k00.t1 (status 0x0100); dead / gone expand.k07.t1 (0x4000, 0x8000)
+ *   loop#2  while (*src): ends at the terminator of every text expand.k00.t0; unreached: not entered - no case passes an empty text (the callers' answer texts are never empty)
+ *   if#2    *src == '[': taken expand.k00.t1; not taken expand.k00.t0 (plain text)
+ *   if#3    alive == 1: taken expand.k07.t1 ("Her there"); not taken expand.k00.t1 ("Him there"), expand.k15.t1 (nobody alive)
+ *   loop#3  while (*src++ != '|'): expand.k07.t1 (skips "Him"); at once expand.k07.t3 ("[|only]")
+ *   loop#4  while (*src != ']') (singular copied): expand.k07.t1; empty expand.k07.t4 ("[one|]")
+ *   loop#5  while (*src != '|') (plural copied): expand.k00.t1; empty expand.k00.t3
+ *   loop#6  while (*scan != ']'): expand.k00.t1 (skips "Her"); empty expand.k00.t4
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: dialogue_select_variant CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   The 37 ifs are one per condition code; each case variant.cNN runs 40 seeded speakers (variant.cNN crc=..., the first
+ *   three as variant.cNN.k0..k2) against the list (NN, 100) (NN, 200) (0x21, 300): a hit returns 100, else the second
+ *   pair or the default.  Every condition code 0 .. 0x23 is a case.
+ *   loop#1  for (;;): left by the 0x21 terminator variant.c21.k0 (pc=2) variant.multi (after two pairs) variant.from2
+ *   if#1    *entry == 0x21: taken variant.c21.k0; not taken variant.c00.k0
+ *   if#2    0 && alignment LG: hit variant.c00.k0 (100); code 0, other alignment variant.c00; other code variant.c01.k0
+ *   if#3    1 && NG: variant.c01 (hits and misses in the crc)
+ *   if#4    2 && CG: variant.c02
+ *   if#5    3 && LN: variant.c03
+ *   if#6    4 && TN: variant.c04
+ *   if#7    5 && CN: variant.c05
+ *   if#8    6 && charisma > 16: hit variant.c06.k0 (100); miss variant.c06
+ *   if#9    7 && charisma < 10: hit variant.c07.k0; miss variant.c07
+ *   if#10   8 && strength > 16: variant.c08
+ *   if#11   9 && strength < 10: variant.c09
+ *   if#12   0xa && intelligence > 16: variant.c0a
+ *   if#13   0xb && intelligence < 10: variant.c0b
+ *   if#14   0xc && dexterity > 16: variant.c0c
+ *   if#15   0xd && dexterity < 10: hit variant.c0d.k0; miss variant.c0d
+ *   if#16   0xe && constitution > 16: variant.c0e
+ *   if#17   0xf && constitution < 10: variant.c0f
+ *   if#18   0x10 && wisdom > 16: variant.c10 (second pair 0x11 too: pc=6)
+ *   if#19   0x11 && wisdom < 10: variant.c11 variant.c10
+ *   if#20   0x12 && human: variant.c12
+ *   if#21   0x13 && elf: variant.c13
+ *   if#22   0x14 && half-elf: variant.c14
+ *   if#23   0x15 && dwarf: variant.c15
+ *   if#24   0x16 && gnome: variant.c16
+ *   if#25   0x17 && halfling: hit variant.c17.k0; miss variant.c17
+ *   if#26   0x12 && human (the second test, B066): variant.c12 (reached only when the first one missed: never taken)
+ *   if#27   0x18 && demihuman (four races): hit variant.c18.k0; each race and a miss in variant.c18
+ *   if#28   0x19 && fighter in a class slot: variant.c19 (each slot in the 40 speakers)
+ *   if#29   0x1a && ranger: variant.c1a
+ *   if#30   0x1b && paladin: hit variant.c1b.k0; miss variant.c1b
+ *   if#31   0x1c && mage: hit variant.c1c.k0; miss variant.c1c
+ *   if#32   0x1d && cleric: variant.c1d
+ *   if#33   0x1e && thief: variant.c1e
+ *   if#34   0x1f && male: hit variant.c1f.k0 variant.multi; miss variant.c1f
+ *   if#35   0x20 && female: hit variant.c20.k0; miss variant.c20
+ *   if#36   !found (at the hit): first hit variant.c00.k0; later hit ignored variant.multi (0x1f then 0x20 with sex 0: only 0x1f)
+ *   if#37   !found (after the loop): default taken variant.c22.k0 (unknown code 0x22: the target of the 0x21 pair, 200, pc=4) variant.c21.k0; found variant.c00.k0
+ *   mutate-branches: 86 of 86 killed (CONFIG=reference)
+ */
+/* branch-review: party_load_npc_template CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt (classes: 0 fighter, 1 paladin, 3 cleric, 4 mage, 5 thief)
+ *   if#1    cls[0] == PALADIN: taken npc_template.1 npc_template.8; not taken npc_template.0
+ *   if#2    cls[0] || cls[1] || cls[2] == MAGE: slot 0 npc_template.2; slot 1 npc_template.6; slot 2 npc_template.7 npc_template.8; none npc_template.0
+ *   if#3    cls[0] == CLERIC: taken npc_template.3 npc_template.9; not taken npc_template.0
+ *   if#4    cls[1] == CLERIC: taken npc_template.4 npc_template.8 npc_template.9; not taken npc_template.0
+ *   if#5    cls[2] == CLERIC: taken npc_template.5 npc_template.9; not taken npc_template.0
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
+/* branch-review: party_receive_handed_items CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   loop#1  for (k < PACK_SLOTS): exit at the bound receive.0 (no early exit)
+ *   if#1    item == -1 || item == 0xa6 (skip): -1 receive.0 (k % 4 == 1); 0xa6 receive.0 (k = 2, 8); neither receive.0 (200 + k)
+ *   loop#2  for (j < PACK_SLOTS): early exit (free slot) receive.0; exit at the bound receive.2 (no free slot in the pack)
+ *   if#2    inv[j] == -1: taken receive.0; not taken receive.0 (slots holding 9)
+ *   if#3    j == PACK_SLOTS (dropped): taken receive.2 receive.3 (after the last free slot); not taken receive.0
+ *   loop#3  for (k = PACK_SLOTS; k < INV_SLOTS): exit at the bound receive.0
+ *   if#4    item != -1 (equipment dropped): taken receive.0 (k = 12, 14, ...); not taken receive.0 (k = 13, 17)
+ *   identified bit (g_handover_ident_bits >> k): both bit patterns receive.0 (155555) receive.1 (2aaaaa)
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
+/* branch-review: item_count_in_container CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   if#1    container == item: taken count_in_container.0 count_in_container.6; not taken count_in_container.1
+ *   if#2    item class == CONTAINER: taken count_in_container.2 (item 10); not taken count_in_container.1 count_in_container.5 (item 13: class 2)
+ *   loop#1  for (k < capacity): exit at the bound count_in_container.2; capacity 2 count_in_container (the capacity line)
+ *   if#3    *slot != -1: taken count_in_container.2 (recursion into item 12); not taken count_in_container.2 (slot 2 of A: -1)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: party_has_all_item_pieces CODE2 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   if#1    g_held_item != -1: taken all_pieces.1 all_pieces.2; not taken all_pieces.0
+ *   if#2    item_container_holds(held, 0x75): taken all_pieces.2 all_pieces.3 (fake answers for that item); not taken all_pieces.1
+ *   loop#1  for (k < PARTY_SIZE): exit at the bound all_pieces.0
+ *   if#3    !(status & GONE): taken all_pieces.0; not taken all_pieces.1 (member 1 gone) all_pieces.5
+ *   loop#2  for (j < INV_SLOTS): exit at the bound all_pieces.0
+ *   if#4    inv[j] != -1: taken all_pieces.0 (items 10, 0x75, 12); not taken all_pieces.0 (empty slots)
+ *   result == 15: true all_pieces.4 all_pieces (15 loose); false all_pieces.0 all_pieces (14 loose)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: dialogue_draw_party_panel CODE2 (4.S6)
+ *   cases added: party_panel.4 (4.S6)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt (each case logs the calls)
+ *   loop#1  for (k < PARTY_SIZE): exit at the bound party_panel.0
+ *   if#1    status >= MEMBER_GONE (continue): taken party_panel.0 (member 3) party_panel.1; not taken party_panel.0 (member 0)
+ *   if#2    status & POSSESSED: taken party_panel.0 (member 1: 0x100) party_panel.3; not taken party_panel.0 (member 0)
+ *   if#3    greyed: taken party_panel.2 (member 0) party_panel.3 (member 1); not taken party_panel.0
+ *   if#4    status & DEAD (continue): taken party_panel.0 (member 2) party_panel.3; not taken party_panel.0 (member 0)
+ *   if#5    bar_len > 0x50: taken party_panel.4 (member 0: 120 of 100); not taken party_panel.0 (member 0: 100 of 100 = 0x50)
+ *   if#6    bar_len > 0x14: taken party_panel.0 (member 1: 90 of 100); not taken party_panel.2 (member 1: 1 of 20) party_panel.4 (member 1: exactly 0x14)
+ *   loop#2  for (k < PARTY_SIZE) (empty slots): exit at the bound party_panel.0
+ *   if#7    status & GONE: taken party_panel.0 (member 3) party_panel.1; not taken party_panel.2 (nobody gone)
+ *   the member index k >= 2 (one pixel lower): party_panel.0
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference); the loop's tail (if#5, if#6, the two loop exits, if#7) lies in the
+ *           object range of dialogue_speak_answer (FUN_00025e38: +0x156 jle, +0x17d jl, +0x1b9 je, +0x1f2 jl): its run on dlg1
+ *           (make mutate-branches F=dialogue_speak_answer T=dlg1) kills these four; its other five sites are speak_answer's
+ *           own, which dlg1 does not call (dlg2 kills them)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
@@ -363,6 +494,12 @@ int main(void)
         }
         logreset(); nex = 0; t_line("party_panel.%d", c); RUN("dialogue_draw_party_panel", dialogue_draw_party_panel());
     }
+    /* effective hit points above the maximum (a full bar of colour 0x1b): member 0 at 120 of 100, member 1 at exactly 0x14 of 0x50 (4.S6) */
+    for (j = 0; j < 4; j++) {
+        memset(&g_party[j], 0, 0x248); g_party[j].status = (unsigned short)(j < 2 ? 0 : 0x8000); g_party[j].hp_max = (short)(j == 1 ? 0x50 : 100);
+        fk_ahp[j] = j == 0 ? 120 : 0x14; fk_icon[j] = 1; g_dialogue_member_greyed[j] = 0;
+    }
+    logreset(); nex = 0; t_line("party_panel.4"); RUN("dialogue_draw_party_panel", dialogue_draw_party_panel());
     memset(&g_party[0], 0, sizeof g_party); memset(g_dialogue_member_greyed, 0, 16);
 
     /* ---- story_dissolve_fixture_4e: the first 0x4e entity is removed and five items dropped at its position */

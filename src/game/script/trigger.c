@@ -29,45 +29,24 @@
 /* arguments of TRIG_STORY; any other value is the number of a cinematic */
 
 #include "world.h"
-#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation */
-#define g_fixture0_state (*(unsigned short *)((char *)&g_fixtures + 20)) /* STANDIN: view of the state field of fixture 0, exists only to reproduce the original code generation */
-#define g_fixtures (*(unsigned char (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as bytes */
-#define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation */
-#define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation */
-
-#define FIXTURE_TYPE(i)  (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_COL(i)   (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_ROW(i)   (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_STATE(i) (*(unsigned short *)((char *)&g_fixture0_state + (i) * OBJECT_RECORD_SIZE))
+#include "chars.h"
+#include <string.h>
 
 /* Trigger operation "open" on a map square that holds a door fixture rather than a cell object: finds the
-   first door fixture at (col, row) and sets bits 6-8 of its state word to the value 1 (the "open" state).
+   first door fixture at (col, row) and sets bits 6-8 of its state word (frame) to the value 1 (the "open" state).
    Does nothing when there is no such fixture. */
 void script_open_door_fixture(int col, int row)
 {
     int i;
     for (i = 0; i < g_level_header.n_fixtures; i++) {
-        if (FIXTURE_TYPE(i) == FIXTURE_TYPE_SECRET_DOOR && FIXTURE_COL(i) == col && FIXTURE_ROW(i) == row) {
-            FIXTURE_STATE(i) &= 0xfe3f;
-            FIXTURE_STATE(i) |= 0x40;
+        if (g_fixtures[i].type == FIXTURE_TYPE_SECRET_DOOR && g_fixtures[i].col >> 16 == col && g_fixtures[i].row >> 16 == row) {
+            g_fixtures[i].frame = 1;
             return;
         }
     }
 }
 
-#undef FIXTURE_TYPE
-#undef FIXTURE_COL
-#undef FIXTURE_ROW
-#undef FIXTURE_STATE
-
-#include "world.h"
-#pragma pack(1)
-struct monster_view { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };   /* 22-byte monster record seen from its flag byte (+0x0b) */
-#pragma pack()
-#define g_monster_flags ((struct monster_view *)((char *)&g->monsters + 11)) /* STANDIN: view of the monster table starting at the flag byte, exists only to reproduce the original code generation */
-
-extern void dialogue_start_encounter(int); extern void quest_flag_set(int); extern void view_render_frame(void);
-/* Story event "Strahd returns": plays dialogue encounter 0x1c, sets the quest flag, clears the dead bit (flag 2)
+/* Story event "Strahd returns": plays dialogue encounter 0x1c, sets the quest flag, clears the absent bit (flag 2)
    of every monster of type 8 (Strahd) on the level, and redraws the view. */
 void story_strahd_returns(void)
 {
@@ -75,15 +54,10 @@ void story_strahd_returns(void)
     dialogue_start_encounter(0x1c);
     quest_flag_set(QUEST_STRAHD_RETURNED);
     for (i = 0; i < g_level_header.n_monsters; i++)
-        if (g_monster_flags[i].type == MONSTER_TYPE_STRAHD) g_monster_flags[i].flags &= ~2;
+        if (g->monsters[i].type == MONSTER_TYPE_STRAHD) g->monsters[i].absent = 0;
     view_render_frame();
 }
 
-#include "chars.h"
-#define PARTY_BASE ((char *)&g->party)
-int strcmp(const char *, const char *);
-extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
-#define g_member0_flags (g->party[0].status)
 /* Strahd's possession of a party member.
    Once the possession is over (QUEST_POSSESSION_OVER) nothing happens.  If the quest flag 0x20 is set, the
    possession is ended: dialogue encounter 9 is played, QUEST_POSSESSION_OVER is set, QUEST_POSSESSION_ACTIVE
@@ -92,50 +66,40 @@ extern int quest_flag_test(int); extern void dialogue_start_encounter(int), ques
    act, and not a guest NPC, is chosen; if all four are such, the first living member that is not Irmgarde,
    Vladislav or Tatian.  Encounter 9 is played, the member gets MEMBER_POSSESSED, its portrait is marked for
    redraw and QUEST_POSSESSION_ACTIVE is set.
-   Note on code generation: the else-branch loops over the member index only; an explicit byte offset there
-   makes the compiler build an extra induction register. */
+   The four portrait flags are separate objects that lie together ((&g_portrait_dirty)[member]).  B202: when no member
+   qualifies, member is 4 and the fifth status word and portrait flag (the bytes behind the party records and behind
+   the flags) are written; the index stays unchecked. */
 void story_possess_member(void)
 {
-    int member, off; char *name;
+    int member;
     if (quest_flag_test(QUEST_POSSESSION_OVER) == 1) return;
     if (quest_flag_test(0x20)) {
         dialogue_start_encounter(9);
         quest_flag_set(QUEST_POSSESSION_OVER);
         quest_flag_clear(QUEST_POSSESSION_ACTIVE);
-        member = 0;
-        off = 0;
-        while (1) {
+        for (member = 0; member < PARTY_SIZE; member++) {
             (&g_portrait_dirty)[member] = 1;
-            *(unsigned short *)((char *)&g_member0_flags + off) &= 0xfebf;   /* clear MEMBER_POSSESSED and MEMBER_STATE_0040 */
-            off += MEMBER_SIZE;
-            member++;
-            if (member >= 4) break;
+            g->party[member].status &= ~(MEMBER_POSSESSED | MEMBER_STATE_0040);
         }
     } else {
         if (quest_flag_test(QUEST_POSSESSION_ACTIVE)) return;
-        for (member = 0; member < 4; member++) {
-            if (!(*(unsigned short *)((char *)&g_member0_flags + member * MEMBER_SIZE) & (MEMBER_GONE | MEMBER_DEAD | MEMBER_STATE_2000)) && !(*(unsigned short *)((char *)&g_member0_flags + member * MEMBER_SIZE) & MEMBER_GUEST)) break;
+        for (member = 0; member < PARTY_SIZE; member++) {
+            if (!(g->party[member].status & (MEMBER_GONE | MEMBER_DEAD | MEMBER_STATE_2000)) && !(g->party[member].status & MEMBER_GUEST)) break;
         }
-        if (member == 4) {
-            for (member = 0; member < 4; member++) {
-                if (!(*(unsigned short *)((char *)&g_member0_flags + member * MEMBER_SIZE) & (MEMBER_GONE | MEMBER_DEAD | MEMBER_STATE_2000))) {
-                    name = PARTY_BASE + member * MEMBER_SIZE;
+        if (member == PARTY_SIZE) {
+            for (member = 0; member < PARTY_SIZE; member++) {
+                if (!(g->party[member].status & (MEMBER_GONE | MEMBER_DEAD | MEMBER_STATE_2000))) {
+                    const char *name = g->party[member].name;
                     if (strcmp(name, "IRMGARDE") && strcmp(name, "VLADISLAV") && strcmp(name, "TATIAN")) break;
                 }
             }
         }
         dialogue_start_encounter(9);
-        *(unsigned short *)((char *)&g_member0_flags + member * MEMBER_SIZE) |= MEMBER_POSSESSED;
+        g->party[member].status |= MEMBER_POSSESSED;     /* B202: member 4 when no one qualifies */
         (&g_portrait_dirty)[member] = 1;
         quest_flag_set(QUEST_POSSESSION_ACTIVE);
     }
 }
-
-#undef PARTY_BASE
-#include "chars.h"
-#include "world.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int);
-#define g_map_cell_54 (*(unsigned short *)((char *)&g->level_map + 108)) /* STANDIN: view of map cell (column 54, row 0), exists only to reproduce the original code generation */
 
 /* Story event "Irmgarde breaks the wall": if the wall has not been broken yet and Irmgarde is in the party,
    alive and not paralysed, clears the wall decoration of the map cell at column 54, row 18, sets the quest
@@ -143,13 +107,12 @@ extern int quest_flag_test(int); extern void quest_flag_set(int);
    and returns 0.  Returns 0 in every other case. */
 int story_irmgarde_breaks_wall(void)
 {
-    int member, row_start;
+    int member;
     if (quest_flag_test(QUEST_IRMGARDE_WALL_BROKEN) == 0) {
         member = party_find_npc("IRMGARDE");
         if (member == -1) { g_pending_story_event = 0x4a; return 0; }
-        if ((*(unsigned short *)(CHAR_REC(member) + 0x10) & (MEMBER_PARALYSED | MEMBER_DEAD)) == 0) {
-            row_start = g_level_header.width * 0x12;
-            ((unsigned short *)&g_map_cell_54)[row_start] &= 0xffc0;
+        if ((g->party[member].status & (MEMBER_PARALYSED | MEMBER_DEAD)) == 0) {
+            g->level_map[g_level_header.width * 18 + 54] &= ~0x3f;   /* struct map_cell .wall = 0 */
             quest_flag_set(QUEST_IRMGARDE_WALL_BROKEN);
             g_pending_story_event = 0x33;
             return 1;
@@ -158,17 +121,11 @@ int story_irmgarde_breaks_wall(void)
     return 0;
 }
 
-#include "world.h"
 /* cell object (door or similar) as returned by level_find_cell_object; kind 1 = door, kind 6 = a switchable object; "open" is the open bit */
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
-union POS { int v; struct { unsigned short f; short i; } s; };   /* 16.16 map position: i = cell index, f = fraction (0x8000 = centre of the cell) */
-  extern short g_held_item; extern unsigned char g_held_item_flag;
-extern int mouse_poll_buttons(void);
-#define door_try_toggle ((int (*)(int, int, struct OBJ *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
-#define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
+#define POS_CENTRE_OF(cell) (((cell) << 16) | CELL_CENTRE)   /* 16.16 position of the centre of a cell */
 extern void missile_launch(int, int, int, int, int);
 extern void gfx_copy_page(int);
-extern void gfx_page_show(int);
 #include "c2rules.h"
 #include "c2res.h"
 /* Runs trigger script script_id of the current level (-1 = none).  Each operation has a row, a column and
@@ -179,23 +136,20 @@ extern void gfx_page_show(int);
    click, start a story event (Strahd returns, possession) or play a cinematic (which ends the script). */
 void script_run_trigger(int script_id)
 {
-    unsigned char *script, *op; union POS y_pos, x_pos; int op_index;
+    unsigned char *script, *op; int op_index;
     if (script_id == -1) return;
     script = g_level_trigger_scripts + script_id * TRIGGER_SCRIPT_SIZE;
     for (op_index = 0, op = script; op_index < script[0]; op += TRIGGER_OP_SIZE, op_index++) {
-        switch (script_trigger_op(op, level_find_cell_object(op[3], op[2]))) {
+        switch (script_trigger_op(op, (struct OBJ *)level_find_cell_object(op[3], op[2]))) {
         case TRIG_LAUNCH_MISSILE:
-            x_pos.s.i = op[3];
-            y_pos.s.i = op[2];
-            x_pos.s.f = 0x8000;
-            y_pos.s.f = 0x8000;
-            missile_launch(op[4], (8 - op[5]) % 8 * 45, 4, y_pos.v, x_pos.v);
+            missile_launch(op[4], (8 - op[5]) % 8 * 45, 4, POS_CENTRE_OF(op[2]), POS_CENTRE_OF(op[3]));
             break;
         case TRIG_STORY:
             if (op[4] == STORY_STRAHD_RETURNS) story_strahd_returns();
             else if (op[4] == STORY_POSSESS_MEMBER) story_possess_member();
             else { cine_play(op[4]); return; }
             break;
+        /* B180: the id is read as a 4-byte int at op + 4 (its high half is the next operation's opcode and row) */
         case TRIG_SOUND_EFFECT: snd_sfx_queue(*(int *)(op + 4), 0xff, 0, 0); break;
         case TRIG_MUSIC: snd_music_fade_out(0x9c4); snd_music_wait_fade(); snd_music_play(*(int *)(op + 4), 1); break;
         case TRIG_SHOW_TEXT:
