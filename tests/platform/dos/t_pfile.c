@@ -32,6 +32,15 @@
    Not reached: none of the arms of the module (every function is a straight wrapper or has the arms above); pf_dos_print, pf_boot_ticks
    are covered by test mlib1.
    covers: pf_file_exists pf_find_first pf_find_next pf_file_size pf_file_open_read pf_file_open_rw pf_file_create pf_file_close pf_file_read pf_file_write pf_file_seek pf_file_seek_entry pf_file_delete pf_drive_set pf_drive_get pf_drive_count pf_cwd_save pf_chdir pf_dir_make pf_find_attr */
+/* branch-review: pf_chdir CODE2 (4.D)
+ *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code2/pfile.txt
+ *   if#1    path[1] == ':': taken chdir (E:. e:SUB E:NOSUCH D:. D:NOSUCH Z:. A:.); not taken chdir (. NOSUCH SUB ..)
+ *   if#2    now_drive != new_drive: taken chdir (Z:. and A:.: drive not selectable, -1); not taken chdir (E:. D:.)
+ *   if#3    result == -1: taken chdir (NOSUCH, E:NOSUCH and D:NOSUCH: the start drive selected again); not taken chdir (. SUB ..)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   device: none - DOS services through the C library (_dos_getdrive / _dos_setdrive / chdir), the same calls in the
+ *           same order before and after; only the copy of the start drive into a second variable goes
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
