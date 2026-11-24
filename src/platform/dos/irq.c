@@ -76,7 +76,10 @@ void __interrupt __far irq_timer_handler(void)
 }
 /* @fragment CODE1:m17f50:5 */
 
-/* Sets the timer tick counter to `ticks` with interrupts disabled. */
+/* Sets the timer tick counter to `ticks` with interrupts disabled.  CODE.1 calls the library's _disable / _enable
+   functions (cli / sti in the C library object, as the original does): declared here, not through <i86.h>, whose
+   pragmas would put cli / sti inline - kept so in phase 4 (the cli / sti bracket of pf_ticks_set and the keyboard
+   handler, docs/refactor/phase4-rules.md section 5). */
 extern void _disable(void), _enable(void);
 void pf_ticks_set(int ticks) { _disable(); g_ticks = ticks; _enable(); }
 /* @fragment CODE2:m40700:5 */
