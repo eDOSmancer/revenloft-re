@@ -267,12 +267,10 @@ int pf_chdir(signed char *path) { int drive, cur, result; cur = pf_drive_get(); 
    (0 = success). */
 int pf_chdir(signed char *path)
 {
-    unsigned saved_drive;
     unsigned count_restore, now_drive, count_select, start_drive;
     unsigned new_drive;
     int result;
     _dos_getdrive(&start_drive);
-    saved_drive = start_drive;     /* STANDIN: copy of the start drive through a second variable */
     if (path[1] == ':') {
         new_drive = toupper(path[0]) - 'A';
         _dos_setdrive(new_drive, &count_select);
@@ -281,7 +279,7 @@ int pf_chdir(signed char *path)
         path += 2;
     }
     result = chdir((char *)path);
-    if (result == -1) _dos_setdrive(saved_drive, &count_restore);
+    if (result == -1) _dos_setdrive(start_drive, &count_restore);
     return result;
 }
 /* @fragment CODE1:m161c0:24 */
