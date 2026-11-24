@@ -60,20 +60,16 @@ void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsi
    with pal_fade_in.  The entry pal itself is not modified. */
 void pal_fade_out(unsigned char *pal, int from, int last_entry, unsigned char r, unsigned char g, unsigned char b)
 {
-    int byte_count; int step; unsigned char *src; unsigned char target[3]; unsigned char *dst;
+    unsigned char target[3]; int count, step;
     target[0] = r;
-    target[1] = (int)g;
+    target[1] = g;
     target[2] = b;
-    last_entry = last_entry - from + 1;
+    count = last_entry - from + 1;
     memcpy(g_pal_work, pal, 0x300);
-    step = 7;
-    byte_count =3 *  last_entry;
-    dst = g_pal_work + from * 3;
-    src = pal + from * 3;
-    for (;0 <=  step; step--) {
-        pal_blend_toward(g_pal_work, from, last_entry, step, 3, target);
+    for (step = 7; step >= 0; step--) {
+        pal_blend_toward(g_pal_work, from, count, step, 3, target);
         gfx_set_palette(g_pal_work);
-        memcpy(dst, src, byte_count);
+        memcpy(g_pal_work + from * 3, pal + from * 3, count * 3);
     }
     sys_quit_disable();
 }
@@ -89,20 +85,16 @@ void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsig
    eight steps (blend multiplier 1/8 .. 8/8), showing each step; then re-enables the quit key (sys_quit_enable). */
 void pal_fade_in(unsigned char *pal, int first, int last_entry, unsigned char r, unsigned char g, unsigned char b)
 {
-    unsigned char target[3]; int step; unsigned char *src; int byte_count; unsigned char *dst;
+    unsigned char target[3]; int count, step;
     target[0] = r;
-    target[1] = (int)g;
-    target[2] = (int)b;
-    last_entry = last_entry - first + 1;
-    memcpy((int)g_pal_work, pal, 0x300);
-    step = 1;
-    byte_count = last_entry * 3;
-    dst = g_pal_work + first * 3;
-    src = pal + first * 3;
-    for (;step <= 8; step =step + 1) {
-        pal_blend_toward(g_pal_work, first, last_entry, step, 3, target);
+    target[1] = g;
+    target[2] = b;
+    count = last_entry - first + 1;
+    memcpy(g_pal_work, pal, 0x300);
+    for (step = 1; step <= 8; step++) {
+        pal_blend_toward(g_pal_work, first, count, step, 3, target);
         gfx_set_palette(g_pal_work);
-        memcpy(dst, src, byte_count);
+        memcpy(g_pal_work + first * 3, pal + first * 3, count * 3);
     }
     sys_quit_enable();
 }

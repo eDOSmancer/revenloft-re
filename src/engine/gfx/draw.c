@@ -34,10 +34,10 @@
 #define CLIP_RECT_BYTES 0x10   /* the four ints of the clip window */
 
 
-/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (at 0x46c) when `seed` is
-   0; returns the seed used. */
+/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
+   `seed` is 0; returns the seed used. */
 void rng_seed(unsigned);
-unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(unsigned short *)0x46c; rng_seed(seed); return seed; }
+unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = (unsigned short)pf_boot_ticks(); rng_seed(seed); return seed; }
 /* @fragment CODE2:m390d0:1 */
 #include "farproc.h"
 #include "c2eng.h"
@@ -73,14 +73,13 @@ extern unsigned char g_last_clip_row[2];
 #define g_last_clip_rows (*(short *)g_last_clip_rows)
 #define g_last_clip_cols (*(short *)g_last_clip_cols)
 void rng_seed(unsigned);
-/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (at 0x46c) when `seed` is
-   0; returns the seed used. */
+/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
+   `seed` is 0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed)
 {
-    unsigned short s = seed;   /* STANDIN: copy of the parameter into a local, to reproduce the original code generation */
-    if (s == 0) s = *(unsigned short *)0x46c;
-    rng_seed(s);
-    return s;
+    if (seed == 0) seed = (unsigned short)pf_boot_ticks();
+    rng_seed(seed);
+    return seed;
 }
 /* @fragment CODE1:m164b0:2 */
 
@@ -100,8 +99,6 @@ void gfx_set_mode(int mode)
     g_vmode_colours = PALETTE_COLOURS;
     g_vmode_planar = (mode_flags & 4) != 0;
     if (g_vmode_split_row < SPLIT_ROW_NONE) pf_video_set_split_row(SPLIT_ROW_NONE);
-    g_vmode_show_page = 0;   /* STANDIN: the page stores are repeated by the two calls below, as in the original */
-    g_vmode_draw_page = 0;
     gfx_set_draw_page(0);
     gfx_set_show_page(0);
     gfx_set_clip(0, 0, g_vmode_rows - 1, g_vmode_cols - 1);
@@ -124,12 +121,8 @@ void gfx_set_mode(int mode)
     g_gfx_colours = 0x100;
     g_gfx_planar = (mode_flags & 4) != 0;
     if (g_gfx_split_row < 0xff) pf_video_set_split_row(0xff);
-    g_gfx_show_page = 0;   /* STANDIN: the page stores are repeated, as in the original */
-    g_gfx_draw_page = 0;
-    pf_video_set_draw_page(0);
-    g_gfx_draw_page = 0;
-    pf_video_show_page(0);
-    g_gfx_show_page = 0;
+    gfx_set_draw_page(0);
+    gfx_set_show_page(0);
     gfx_set_clip(0, 0, g_gfx_rows - 1, g_gfx_cols - 1);
     g_gfx_mode = mode & 0x7f;
 }
@@ -362,45 +355,42 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *im
    (also for a null image). */
 int gfx_draw_image_clip(int sprite_no, int row, int col, unsigned char *img, int *clip)
 {
-    int excess, skip;
+    int excess;
     sys_idle();
     if (img == 0) return 0;
     clip[2] = *(unsigned short *)(img + 4);
-    excess = g_clip_row0 - row;
     clip[0] = 0;
     clip[1] = 0;
+    excess = g_clip_row0 - row;
     if (excess > 0) {
         clip[2] -= excess;
-        row = img[6] * 8;
-        skip = excess * row;
+        clip[0] = excess * (img[6] * 8);
         row = g_clip_row0;
-        clip[0] = skip;
     }
-    excess = clip[2] + row - 1 - g_clip_row1;
+    excess = row + clip[2] - 1 - g_clip_row1;
     if (excess > 0) {
         clip[2] -= excess;
         clip[1] = excess * (img[6] * 8);
     }
     clip[5] = img[6] * 8;
-    excess = g_clip_col0 - col;
     clip[3] = 0;
     clip[4] = 0;
+    excess = g_clip_col0 - col;
     if (excess > 0) {
-        clip[3] = excess;
         clip[5] -= excess;
+        clip[3] = excess;
         col = g_clip_col0;
     }
     excess = col + clip[5] - 1 - g_clip_col1;
     if (excess > 0) {
-        clip[4] = excess;
         clip[5] -= excess;
+        clip[4] = excess;
     }
+    g_last_clip_row = row;
     g_last_clip_col = col;
     g_last_clip_rows = clip[2];
     g_last_clip_cols = clip[5];
-    skip = *(unsigned short *)(img + 4);
-    g_last_clip_row = row;
-    if (skip == clip[2] && img[6] * 8 == clip[5]) {
+    if (*(unsigned short *)(img + 4) == clip[2] && img[6] * 8 == clip[5]) {
         pf_video_blit(sprite_no, row, col, img);
         return 2;
     }
@@ -469,45 +459,42 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
    record. Returns 2 = unclipped, 1 = clipped, 0 = nothing drawn. */
 int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img, unsigned char shade, struct CLIP_INFO *clip)
 {
-    int excess, skip;
+    int excess;
     sys_idle();
     if (img) {
         clip->rows = *(unsigned short *)(img + 4);
-        excess = g_clip_row0 - row;
         clip->skip_start = 0;
         clip->skip_end = 0;
+        excess = g_clip_row0 - row;
         if (excess > 0) {
             clip->rows -= excess;
-            row = img[6] * 8;
-            skip = excess * row;
+            clip->skip_start = excess * (img[6] * 8);
             row = g_clip_row0;
-            clip->skip_start = skip;
         }
-        excess = clip->rows + row - 1 - g_clip_row1;
+        excess = row + clip->rows - 1 - g_clip_row1;
         if (excess > 0) {
             clip->rows -= excess;
             clip->skip_end = excess * (img[6] * 8);
         }
         clip->cols = img[6] * 8;
-        excess = g_clip_col0 - col;
         clip->col_skip_start = 0;
         clip->col_skip_end = 0;
+        excess = g_clip_col0 - col;
         if (excess > 0) {
-            clip->col_skip_start = excess;
             clip->cols -= excess;
+            clip->col_skip_start = excess;
             col = g_clip_col0;
         }
         excess = col + clip->cols - 1 - g_clip_col1;
         if (excess > 0) {
-            clip->col_skip_end = excess;
             clip->cols -= excess;
+            clip->col_skip_end = excess;
         }
+        g_last_clip_row = row;
         g_last_clip_col = col;
         g_last_clip_rows = clip->rows;
         g_last_clip_cols = clip->cols;
-        skip = *(unsigned short *)(img + 4);
-        g_last_clip_row = row;
-        if (skip == clip->rows && img[6] * 8 == clip->cols) {
+        if (*(unsigned short *)(img + 4) == clip->rows && img[6] * 8 == clip->cols) {
             pf_video_blit_shaded(sprite_no, row, col, img, shade);
             return 2;
         }
