@@ -1,44 +1,24 @@
 program,symbol,why,type,declared at
-CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,module:m307e8:1246
-CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],module:m29c80:116 module:m29c80:151 module:m29c80:644
-CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,module:m307e8:1246
-CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],module:m29c80:645
-CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,module:m307e8:1246
-CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],module:m29c80:646
-CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,module:m307e8:1246
-CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],module:m29c80:647
-CODE2,g_dialogue_script_base,types,int g_dialogue_script_base,module:m23f70:1237 module:m23f70:55
+CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,module:m307e8:1140
+CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],module:m29c80:108 module:m29c80:559
+CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,module:m307e8:1140
+CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],module:m29c80:560
+CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,module:m307e8:1140
+CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],module:m29c80:561
+CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,module:m307e8:1140
+CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],module:m29c80:562
+CODE2,g_dialogue_script_base,types,int g_dialogue_script_base,module:m23f70:1075 module:m23f70:55
 CODE2,g_dialogue_script_base,types,short g_dialogue_script_base,module:m26810:203
-CODE2,g_monster_types,types,char*g_monster_types,module:m106c0:145 module:m1c704:1033 module:m1c704:517 module:m1c704:924 module:m307e8:46
-CODE2,g_monster_types,types,struct monster_type_view*g_monster_types,module:m2af90:183 module:m2af90:315 module:m2af90:338 module:m2af90:552
-CODE2,g_monster_types,types,unsigned char*g_monster_types,module:m186c4:1193 module:m186c4:255 module:m270ac:183 module:m3c800:43
-CODE2,g_monster_types,types,void*g_monster_types,module:m26810:15 module:m3ac80:37
-CODE2,g_mouse,types,short g_mouse,module:m106c0:806 module:m106c0:854 module:m13a78:1042 module:m13a78:1072 module:m13a78:1302 module:m13a78:1755 module:m13a78:1810 module:m13a78:1861 module:m13a78:1935 module:m13a78:983 module:m186c4:446 module:m28d90:221 module:m33df0:376
-CODE2,g_mouse,types,unsigned char g_mouse[2],module:m23f70:448 module:m29c80:113 module:m29c80:149 module:m29c80:167 module:m29c80:183 module:m29c80:278 module:m29c80:309 module:m29c80:358 module:m29c80:404 module:m29c80:439 module:m29c80:466 module:m29c80:481 module:m29c80:496 module:m29c80:592 module:m29c80:649 module:m29c80:86
-CODE2,g_mouse_buttons,types,short g_mouse_buttons,module:m106c0:1399 module:m13a78:1302 module:m13a78:1755 module:m13a78:1810 module:m33df0:376
-CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],module:m29c80:651
-CODE2,g_mouse_col,types,short g_mouse_col,module:m106c0:806 module:m106c0:854 module:m13a78:1042 module:m13a78:1072 module:m13a78:1215 module:m13a78:1270 module:m13a78:1302 module:m13a78:1755 module:m13a78:1810 module:m13a78:1861 module:m13a78:1935 module:m13a78:983 module:m186c4:446 module:m1eee0:1422 module:m1eee0:1697 module:m23f70:1026 module:m28d90:221 module:m33df0:376
-CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],module:m29c80:650
-CODE2,g_party_x,types,int g_party_x,c2xref.h:110 module:m13a78:1357 module:m13a78:1414 module:m13a78:229 module:m13a78:277 module:m13a78:313 module:m186c4:1160 module:m186c4:1401 module:m186c4:1480 module:m186c4:183 module:m186c4:534 module:m1c704:169 module:m1c704:176 module:m1c704:871 module:m1eee0:1720 module:m23f70:425 module:m23f70:505 module:m23f70:559 module:m23f70:590 module:m23f70:740 module:m2af90:130 module:m2af90:206 module:m32e40:300 module:m32e40:471 module:m33df0:839 module:m33df0:929 module:m3ac80:44 module:m44bb0:69
-CODE2,g_party_x,types,short g_party_x,cine_story.c:25 module:m231dc:424 module:m231dc:428
-CODE2,g_party_x,types,unsigned char g_party_x[4],module:m307e8:40 module:m307e8:76
-CODE2,g_party_x,types,unsigned g_party_x,module:m3c800:425 module:m3c800:98
-CODE2,g_party_x,types,unsigned short g_party_x,module:m106c0:50 module:m2c0c0:1060
-CODE2,g_party_y,types,int g_party_y,c2xref.h:110 module:m13a78:1357 module:m13a78:1414 module:m13a78:229 module:m13a78:277 module:m13a78:313 module:m186c4:1160 module:m186c4:1401 module:m186c4:1480 module:m186c4:183 module:m186c4:534 module:m1c704:171 module:m1c704:176 module:m1c704:871 module:m1eee0:1720 module:m23f70:425 module:m23f70:505 module:m23f70:559 module:m23f70:590 module:m23f70:740 module:m2af90:130 module:m2af90:206 module:m32e40:300 module:m32e40:471 module:m33df0:839 module:m33df0:929 module:m3ac80:44 module:m44bb0:69
-CODE2,g_party_y,types,short g_party_y,cine_story.c:27 module:m231dc:426 module:m231dc:428
-CODE2,g_party_y,types,unsigned char g_party_y[4],module:m307e8:39 module:m307e8:75
-CODE2,g_party_y,types,unsigned g_party_y,module:m3c800:425 module:m3c800:98
-CODE2,g_party_y,types,unsigned short g_party_y,module:m106c0:145 module:m106c0:50 module:m2c0c0:1060
-CODE2,g_res_base_hud,types,char*g_res_base_hud,module:m13a78:1051 module:m13a78:1139 module:m13a78:1174 module:m13a78:1212 module:m13a78:1236 module:m13a78:1270 module:m13a78:1547 module:m13a78:1755 module:m13a78:1810 module:m13a78:1860 module:m13a78:1936 module:m13a78:753 module:m307e8:13 module:m307e8:890 module:m3ac80:466
-CODE2,g_res_base_hud,types,int g_res_base_hud,c2xref.h:37 module:m106c0:1235 module:m106c0:275 module:m106c0:298 module:m106c0:376 module:m106c0:392 module:m106c0:563 module:m106c0:782 module:m186c4:650 module:m1c704:239 module:m1ea90:75 module:m1eee0:1505 module:m1eee0:1592 module:m26810:200 module:m28d90:132 module:m28d90:156 module:m28d90:204 module:m28d90:221 module:m28d90:311 module:m28d90:350 module:m28d90:50 module:m29c80:116 module:m29c80:151 module:m2c0c0:1107 module:m2c0c0:1193 module:m2c0c0:1207 module:m2c0c0:1235 module:m2c0c0:1248 module:m2c0c0:151 module:m2c0c0:1551 module:m2c0c0:888 module:m2c0c0:910 module:m32e40:103 module:m32e40:80 module:m33df0:375
-CODE2,g_snd_base_monster,types,int g_snd_base_monster,module:m1c704:518 module:m1c704:922 module:m26810:200 module:m307e8:20
-CODE2,g_snd_base_monster,types,struct snd_base_view g_snd_base_monster,module:m2af90:344
-CODE2,g_snd_base_world,types,char*g_snd_base_world,module:m33df0:539 module:m33df0:881 module:m3c800:639
-CODE2,g_snd_base_world,types,int g_snd_base_world,module:m186c4:1236 module:m1c704:1036 module:m1c704:518 module:m1c704:922 module:m26810:200 module:m307e8:189 module:m307e8:21 module:m307e8:336 module:m307e8:410 module:m32e40:416
-CODE2,g_ui_screen,types,unsigned char g_ui_screen,module:m106c0:1399 module:m13a78:1935 module:m23f70:1152 module:m29c80:235 module:m29c80:89 module:m2c0c0:1194 module:m2c0c0:1208 module:m2c0c0:1236 module:m2c0c0:1249 module:m307e8:1223 module:m307e8:1239 module:m307e8:1244 module:m307e8:1282 module:m307e8:832 module:m3ac80:89
-CODE2,g_ui_screen,types,unsigned char g_ui_screen[],module:m1eee0:1720 module:m1eee0:965
-CODE2,missile_launch,types,"void missile_launch(int,int,int,int,int)",module:m10010:168 module:m1c704:516 module:m32e40:332 module:m33df0:925
-CODE2,missile_launch,types,"void missile_launch(int,int,int,union fixed16,union fixed16)",module:m186c4:1479 module:m186c4:192
-CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",module:m106c0:297 module:m13a78:230 module:m186c4:1159 module:m2af90:250 module:m2af90:473 module:m32e40:332 module:m32e40:54
-CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",module:m3c800:731
-CODE2,move_step_vector,types,"void move_step_vector(int,int,int,int)",module:m307e8:103 module:m307e8:648
+CODE2,g_monster_types,types,struct monster_type*g_monster_types,module:m106c0:55 module:m186c4:161 module:m1c704:437 module:m2af90:49 module:m307e8:46 module:m3ac80:34 module:m3c800:43
+CODE2,g_monster_types,types,unsigned char*g_monster_types,module:m270ac:169
+CODE2,g_monster_types,types,void*g_monster_types,module:m26810:15
+CODE2,g_mouse,types,short g_mouse,module:m106c0:688 module:m13a78:72 module:m186c4:396 module:m23f70:60 module:m28d90:53 module:m33df0:342
+CODE2,g_mouse,types,unsigned char g_mouse[2],module:m29c80:564 module:m29c80:80
+CODE2,g_mouse_buttons,types,short g_mouse_buttons,module:m106c0:1246 module:m186c4:440 module:m23f70:60 module:m33df0:342
+CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],module:m29c80:566
+CODE2,g_mouse_col,types,short g_mouse_col,module:m106c0:688 module:m13a78:72 module:m186c4:396 module:m1eee0:1275 module:m1eee0:1521 module:m23f70:60 module:m28d90:53 module:m33df0:342
+CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],module:m29c80:565
+CODE2,g_snd_base_world,types,char*g_snd_base_world,module:m3c800:576
+CODE2,g_snd_base_world,types,int g_snd_base_world,module:m186c4:1080 module:m1c704:438 module:m26810:200 module:m307e8:21 module:m32e40:41 module:m33df0:38
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",module:m106c0:236 module:m13a78:232 module:m186c4:1018 module:m2af90:48 module:m307e8:94 module:m32e40:55
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",module:m3c800:668
