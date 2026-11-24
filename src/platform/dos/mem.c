@@ -35,7 +35,7 @@
 /* Allocates `size` bytes of DOS (conventional) memory through DPMI 0100h. On success returns the linear
    address, stores the real-mode address (segment:0, as a far pointer value) in *seg and the protected-mode
    selector in *sel; returns 0 on failure. */
-void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel) { union REGS in; volatile union REGS out; in.x.eax = 0x100; in.x.ebx = (size + 0x10) / 16; int386(0x31, &in, (union REGS *)&out); if (out.x.cflag & 1) return 0; *sel = out.x.edx; *seg = out.x.eax << 16; return (void *)(out.x.eax << 4); }
+void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel) { union REGS in, out; in.x.eax = 0x100; in.x.ebx = (size + 0x10) / 16; int386(0x31, &in, &out); if (out.x.cflag & 1) return 0; *sel = out.x.edx; *seg = out.x.eax << 16; return (void *)(out.x.eax << 4); }
 /* @fragment CODE2:m40d80:4 */
 
 /* heap block header (bytes before the pointer handed out) */
@@ -62,7 +62,7 @@ void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
 /* @fragment CODE1:m16f10:4 */
 
 /* Frees the DOS memory block with selector `sel` (DPMI 0101h). Returns 0 on success, -1 on failure. */
-int pf_dosmem_free(int sel) { union REGS in; volatile union REGS out; in.x.eax = 0x101; in.w.dx = sel; int386(0x31, &in, (union REGS *)&out); return ((out.x.cflag & 1) == 0) - 1; }
+int pf_dosmem_free(int sel) { union REGS in, out; in.x.eax = 0x101; in.w.dx = sel; int386(0x31, &in, &out); return ((out.x.cflag & 1) == 0) - 1; }
 /* @fragment CODE2:m40d80:5 */
 
 /* Frees the DOS memory block with selector sel (DPMI 0101h); returns 0 on success, -1 on error. */
@@ -128,7 +128,7 @@ char *pf_dosmem_alloc_hdr(int bytes)
 /* @fragment CODE1:m16f10:8 */
 
 /* Frees the extended memory block with DPMI handle `handle` (DPMI 0502h). Returns 1 on error, else 0. */
-int pf_dpmi_block_free(int handle) { volatile union REGS regs; regs.w.si = handle >> 16; regs.w.di = handle; regs.w.ax = 0x502; int386(0x31, (union REGS *)&regs, (union REGS *)&regs); return (regs.x.cflag & 1) != 0; }
+int pf_dpmi_block_free(int handle) { union REGS regs; regs.w.si = handle >> 16; regs.w.di = handle; regs.w.ax = 0x502; int386(0x31, &regs, &regs); return (regs.x.cflag & 1) != 0; }
 /* @fragment CODE2:m40d80:9 */
 
 /* Frees a DPMI memory block (function 0502h) given its 32-bit handle (high word in si, low word in di); returns
@@ -181,7 +181,7 @@ char *pf_dpmi_block_alloc(int size)
 
 /* Returns the size in bytes of the largest free DOS memory block: DPMI 0100h with a request of 0xffff
    paragraphs fails and reports the largest available block in BX (0 if the call unexpectedly succeeds). */
-int pf_dosmem_largest(void) { volatile union REGS in, out; in.x.eax = 0x100; in.x.ebx = 0xffff; int386(0x31, (union REGS *)&in, (union REGS *)&out); if (out.x.cflag & 1) return out.x.ebx << 4; return 0; }
+int pf_dosmem_largest(void) { union REGS in, out; in.x.eax = 0x100; in.x.ebx = 0xffff; int386(0x31, &in, &out); if (out.x.cflag & 1) return out.x.ebx << 4; return 0; }
 /* @fragment CODE2:m40d80:11 */
 
 /* Returns the size in bytes of the largest free block of DOS memory (DPMI 0100h asked for 0xffff paragraphs fails
@@ -296,7 +296,7 @@ void mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_war
 void mem_free(void *block)
 {
     char *header = (char *)block - MEM_HEADER_SIZE;
-    if (header == 0) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", (int)header); return; }
+    if (header == 0) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; }
     if (*(int *)(header + MEM_MAGIC_OFFSET) == MEM_MAGIC_FREED) { pf_host_fatal("Attempt to free dealloc ptr."); return; }
     if (*(int *)(header + MEM_MAGIC_OFFSET) != MEM_MAGIC_ALLOCATED) { pf_host_fatal("Attempt to free unalloc ptr."); return; }
     *(int *)(header + MEM_MAGIC_OFFSET) = MEM_MAGIC_FREED;
