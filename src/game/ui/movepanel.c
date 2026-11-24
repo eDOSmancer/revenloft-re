@@ -19,73 +19,13 @@
 #define MOVE_PANEL_ROW1 0x187
 #define MOVE_PANEL_COL0 0x7e
 #define MOVE_PANEL_COL1 0xc3
-extern unsigned clock_ticks(void); extern void ui_click_push(int, int, int);
-extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 #include "records.h"
-#define clock_ticks ((int (*)(void))clock_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
-extern unsigned char g_last_clip_row[2];
-#define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400) */
-extern unsigned char g_mouse[2]; 
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
-extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
-#undef clock_ticks
-#include "records.h"
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *eng_mouse_read_status(void);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *eng_mouse_read_status(void);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
-#include "records.h"
-#define eng_mouse_read_status ((short *(*)(void))eng_mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-#undef eng_mouse_read_status
-#include "records.h"
-extern unsigned char g_mouse[2];
-extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_col;
-#include "records.h"
-extern short g_cursor[2];
 #include "world.h"
-extern unsigned char g_ui_screen; extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
-#include "records.h"
-extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-#include "world.h"
-#include "records.h"
- extern unsigned char g_mouse[2];
-extern void gfx_copy_page(int);
 extern short g_cursor[2];
-#include "world.h"
-#include "records.h"
- extern unsigned char g_mouse[2];
-extern short g_cursor[2];
-#include "records.h"
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern short g_cursor_busy;
-#include "records.h"
-#define gfx_copy_page ((void (*)(unsigned char))gfx_copy_page)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
-#define pagestack_push ((void (*)(unsigned char))pagestack_push)   /* STANDIN: byte-argument prototype cast, reproduces the original call code */
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-extern short g_cursor_busy; extern unsigned char g_gfx_show_page;
-extern short g_view_zone_active;
+extern void *eng_mouse_read_status(void);
 /* @fragment CODE2:m29c80:10 */
 
-#undef gfx_copy_page
-#undef pagestack_push
 /* A click started on the border of the 3D view: set the view-zone flag (refined by mouse_click_move). */
 
 void mouse_begin_view_click(void) { g_view_zone_active = 1; }
@@ -140,20 +80,13 @@ void mouse_click_move(int x, int y)
    (eng_mouse_get_motion) give the forward speed (vertical motion) and the turn speed (horizontal motion); holding the right button
    turns the forward axis into a growing drag value (-8 per frame), clamped to +-0xa0.  In pointer mode there is no
    motion; the left button runs mouse_click_move, releasing both buttons ends the held zones.  Without a mouse all three are 0. */
-#include "records.h"
-#define eng_mouse_read_status ((short *(*)(void))eng_mouse_read_status)   /* STANDIN: prototype cast, reproduces the original call code */
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
-
-
-
 #include "c2svc.h"
 void mouse_poll_move_input(void)
 {
     int forward, turn;
     if (CURSOR_REC.enabled) {
         sys_poll_quit();
-        if (CURSOR_REC.enabled) MOUSE_REC.buttons = *eng_mouse_read_status();
+        if (CURSOR_REC.enabled) MOUSE_REC.buttons = *(short *)eng_mouse_read_status();   /* the first word of the driver's status record */
         if (!g_mouse_pointer_mode) {
             eng_mouse_get_motion(&forward, &turn);
             g_move_forward = forward;

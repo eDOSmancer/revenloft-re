@@ -27,14 +27,14 @@
 #include "c2view.h"
 #include "c2world.h"
 #include "c2lib.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 #include <stdlib.h>
+#include <string.h>
 /* @fragment CODE2:m2c0c0:4 */
 
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern int clock_ticks(void);
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
+extern unsigned clock_ticks(void);
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+extern void gfx_page_copy_region(int, int, int, int, int);
+extern int g_draw_page, g_msgline_saved_rect;
 /* Posts a one-line message: copies it to the message buffer, sets its expiry 90 ticks ahead and marks it
    pending. */
 void hud_msg_post(const char *text)
@@ -44,8 +44,6 @@ void hud_msg_post(const char *text)
     g_msg_pending = 1;
 }
 
-extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 /* Draws the pending message into the message strip below the view and copies it to the other page. */
 void hud_msg_draw(void)
 {
@@ -58,17 +56,9 @@ void hud_msg_draw(void)
     }
 }
 
-#define clock_ticks ((unsigned (*)(void))clock_ticks)
- extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-
 void hud_msg_expire(void);
 /* Draws a pending message, then clears an expired one. */
 void hud_msg_update(void) { hud_msg_draw(); hud_msg_expire(); }
-
- extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-
 
 /* When the message deadline has passed, restores the message strip and marks no message. */
 void hud_msg_expire(void)
@@ -81,11 +71,9 @@ void hud_msg_expire(void)
     }
 }
 /* @modular CODE2 */
-#undef clock_ticks
 int rng_next(void);
 /* @fragment CODE2:m2c0c0:7 */
 
-int rng_next(void);
 extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
    rounded to 32 x 16 units on page win. */
@@ -124,8 +112,6 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 }
 
 #include "chars.h"
-#define M000718e0_iO ((char *)&g->party)
-void *memset(void *, int, unsigned);
 extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
 extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 
@@ -143,8 +129,8 @@ void hud_party_say(int member, int string_no)
     dialogue_expand_alternatives(g_text_buf, text, 0x800);
     lines = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
     lines++;
-    portrait = *(unsigned char *)(M000718e0_iO + member * MEMBER_SIZE + 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + member * MEMBER_SIZE + 0x12);
-    if (*(unsigned short *)(M000718e0_iO + member * MEMBER_SIZE + 0x10) & 0x100) portrait += 0x2e;
+    portrait = g->party[member].sex * 0x17 + g_res_base_portraits + (signed char)g->party[member].face;
+    if (g->party[member].status & 0x100) portrait += 0x2e;
     ui_draw_stone_frame(g_draw_page, 0x20, 0x50, lines * 0xc + 0x5e, 0xa0);
     gfx_draw_res(0, 0x24, 0x86, portrait, 1);
     gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
@@ -168,17 +154,6 @@ void hud_party_say(int member, int string_no)
     eng_mem_free(text);
 }
 /* @modular CODE2 */
-#undef M000718e0_iO
-#include "chars.h"
-int rng_next(void);
-#define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
-#define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * MEMBER_SIZE))
-#undef CH10
-#include "records.h"
-#define M000718e0_iO ((struct party_member *)&g->party)
-#undef M000718e0_iO
-#include "chars.h"
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* @fragment CODE2:m2c0c0:11 */
 
 extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
@@ -190,19 +165,6 @@ void hud_expire_spell_panels(void)
     if (g_spellpanel_busy_until_1 && now >= g_spellpanel_busy_until_1) { g_spellpanel_busy_until_1 = 0; if (g_spellpanel_open_1) g_spellpanel_open_1 = 2; }
 }
 /* @modular CODE2 */
-#include <string.h>
-#define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&g->party)
-#define clock_ticks ((int (*)(void))clock_ticks)
-struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
-#undef g_text_buf
-#undef M000718e0_iO
-#undef clock_ticks
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
-#include "world.h"
-#include "world.h"
-#include "world.h"
 /* @fragment CODE2:m2c0c0:15 */
 
 
@@ -218,85 +180,54 @@ void hud_draw_view_frame(void)
         gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], (int)res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
 }
 /* @modular CODE2 */
-extern void gfx_page_show(int); extern int g_draw_page;
 /* @fragment CODE2:m2c0c0:17 */
 
 #include "world.h"
-#define M000718e0_iO ((char *)&g->party)
-#define clock_game_ticks ((int (*)(void))clock_game_ticks)
-#define res_get ((unsigned char *(*)(int, int))res_get)
 extern void gfx_sprite_mirror(int, unsigned char *);
-extern int member_hand_usable(int, int); 
- extern int g_res_base_hud; extern unsigned char g_active_hand;
-#define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
+extern int member_hand_usable(int, int);
+extern unsigned char g_active_hand;
 /* Draws the hand button h of member i (item picture or bare-hand glyph) tinted by state, with selection frame
    and the cooldown counter. */
 void hud_draw_hand_button(int i, int h, int st)
 {
-    int y, it, off;
+    int y, it, glyph;
     y = h * 0x21 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
     gfx_fill_rect(0x114, y, 0x20, 0x10, 0);
     if (st == -1) {
         st = 2;
-        if (*(int *)CH(i, 0x10b + h * 4) || (*(unsigned short *)CH(i, 0x10) & 0xf240)) st = 0;
-        else if (*(unsigned short *)CH(i, 0x10) & 0x2000) st = 1;
+        if (g->party[i].hand_cooldown[h] || (g->party[i].status & 0xf240)) st = 0;
+        else if (g->party[i].status & 0x2000) st = 1;
     }
-    if (g_detect_magic_count && *(short *)CH(i, 0x5c + h * 2) != -1) {
-        if (((char *)g_item_types)[*(short *)CH(i, 0x5c + h * 2) * ITEM_TYPE_SIZE + ITEM_OFS_ENCHANT]) st = 5;
-        if (*(short *)(((char *)g_item_types) + *(short *)CH(i, 0x5c + h * 2) * ITEM_TYPE_SIZE + 0x32)) st = 5;
+    if (g_detect_magic_count && g->party[i].inv[SLOT_HAND0 + h] != -1) {
+        if (g_item_types[g->party[i].inv[SLOT_HAND0 + h]].enchantment) st = 5;
+        if (*(short *)(((char *)g_item_types) + g->party[i].inv[SLOT_HAND0 + h] * ITEM_TYPE_SIZE + 0x32)) st = 5;
     }
     if (!member_hand_usable(i, h)) st = 0;
-    it = *(short *)CH(i, 0x5c + h * 2);
+    it = g->party[i].inv[SLOT_HAND0 + h];
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(*(short *)(((char *)g_item_types) + it * ITEM_TYPE_SIZE + ITEM_OFS_ICON), 1));
-        off = it * 0x41;
-        gfx_draw_res_remap(0, 0x114, y, *(short *)(((char *)g_item_types) + off + 0x2d), 1, g_status_tint_0_2 + st * 0x100);
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(*(short *)(((char *)g_item_types) + off + 0x2d), 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(g_item_types[it].icon, 1));
+        gfx_draw_res_remap(0, 0x114, y, g_item_types[it].icon, 1, g_status_tint_0_2 + st * 0x100);
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(g_item_types[it].icon, 1));
     } else {
-        off = (g_hand_glyph_mask[*(unsigned char *)CH(i, 0x13)] & 1 << *(signed char *)CH(i, 0x12)) != 0;
-        if (h == 1) gfx_sprite_mirror(off, res_get(g_res_base_hud + 0x2d, 0));
-        gfx_draw_res_remap(off, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
-        if (h == 1) gfx_sprite_mirror(off, res_get(g_res_base_hud + 0x2d, 0));
+        glyph = (g_hand_glyph_mask[g->party[i].sex] & 1 << (signed char)g->party[i].face) != 0;
+        if (h == 1) gfx_sprite_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
+        gfx_draw_res_remap(glyph, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
+        if (h == 1) gfx_sprite_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
     }
     if (g_active_hand / 2 == i && g_active_hand % 2 == h) gfx_draw_frame(0x114, y, 0x20, 0x10, 0x43);
-    if (*(int *)CH(i, 0x19e + h * 4)) {
-        if (clock_game_ticks() > *(int *)CH(i, 0x19e + h * 4)) *(int *)CH(i, 0x19e + h * 4) = 0;
+    if (g->party[i].hand_ready[h]) {
+        if (clock_game_ticks() > g->party[i].hand_ready[h]) g->party[i].hand_ready[h] = 0;
         else {
             gfx_draw_res(0, 0x114, y, g_res_base_hud + 0x5c, 0);
-            text_draw_centred(0x120, y, 0x10, str_int_to_dec(*(int *)CH(i, 0x1aa + h * 4)), 0);
+            text_draw_centred(0x120, y, 0x10, str_int_to_dec(g->party[i].last_damage[h]), 0);
         }
     }
 }
 /* @modular CODE2 */
-#undef M000718e0_iO
-#undef clock_game_ticks
-#undef res_get
-#undef CH
-#include "world.h"
-int rng_next(void);
-int rng_next(void);
-#include "world.h"
-#define res_get ((void *(*)(int, int))res_get)
-#undef res_get
-#include "chars.h"
-#define CH10(i) (*(unsigned short *)((char *)&M000718f0_hO + (i) * MEMBER_SIZE))
 int party_status_icon(int i);
 /* @fragment CODE2:m2c0c0:22 */
 
-#undef CH10
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define M000718e0_iO ((unsigned char *)&g->party)
-#define res_get ((int *(*)(int, int))res_get)
 
-
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern int g_res_base_hud;
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-
-#define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
-#define RS(o) (*(short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
-#define RI(o) (*(int *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
-#define RB(o) (M000718e0_iO[(o) + k * MEMBER_SIZE])
 /* Redraws the dirty member panels: dead marker or portrait with tint, health bar, condition frames, class icon
    and both hand buttons, then copies each to the other page. */
 void hud_draw_party_panels(int flip)
@@ -304,26 +235,26 @@ void hud_draw_party_panels(int flip)
     int k, y, vis, p, r, face, pct, yy, x;
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 4; k++) {
-        if (!g_portrait_dirty[k]) continue;
+        if (!(&g_portrait_dirty)[k]) continue;      /* the four flags g_portrait_dirty, _1 .. _3 lie in a row */
         y = k % 2 * 0x35;
-        g_portrait_dirty[k] = 0;
+        (&g_portrait_dirty)[k] = 0;
         y += k / 2 * 0xd3;
         vis = 1;
-        if (k < 2 && g_spellpanel_open[0]) vis = 0;
+        if (k < 2 && g_spellpanel_open) vis = 0;
         if (k >= 2 && g_spellpanel_open_1) vis = 0;
-        if (RW(0x10) & 0x8000) {
+        if (g->party[k].status & 0x8000) {
             p = g_res_base_hud + 0x10 + g_palette_set;
             if (vis) gfx_draw_resource_picture(0x113, y + 2, p, 0);
-            else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, (unsigned short *)res_get(p, vis));
+            else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, res_get(p, vis));
         } else {
             if (vis) {
                 r = party_status_icon(k);
-                face = (signed char)RB(0x12) + (RB(0x13) * 0x17 + g_res_base_portraits);
-                if (RW(0x10) & 0x100) face += 0x2e;
+                face = (signed char)g->party[k].face + (g->party[k].sex * 0x17 + g_res_base_portraits);
+                if (g->party[k].status & 0x100) face += 0x2e;
                 gfx_draw_res(0, 0x136, y + 1, g_res_base_hud + 0x24 + g_palette_set, 0);
                 gfx_draw_res_remap(0, 0x138, y + 4, face, 1, g_status_tint_0_2 + r * 0x100);
-                if (RW(0x10) < 0x4000) {
-                    pct = (party_effective_hp(k) * 0x50 + (RS(0x1e) >> 1)) / RS(0x1e);
+                if (g->party[k].status < 0x4000) {
+                    pct = (party_effective_hp(k) * 0x50 + (g->party[k].hp_max >> 1)) / g->party[k].hp_max;
                     yy = y + 0x30;
                     if (pct > 0x50) gfx_fill_rect(0x138, yy, 0x50, 4, 0x1b);
                     else {
@@ -332,20 +263,20 @@ void hud_draw_party_panels(int flip)
                         else gfx_fill_rect(x, yy, pct, 4, 0x57);
                     }
                 }
-                if (RI(0x132)) gfx_draw_frame(0x138, y + 4, 0x50, 0x30, 0x43);
-                if (RW(0x10) & 0x1e00) gfx_draw_frame(0x139, y + 5, 0x4e, 0x2e, 0x53);
-                if (RI(0x1a6)) {
+                if (g->party[k].effects) gfx_draw_frame(0x138, y + 4, 0x50, 0x30, 0x43);
+                if (g->party[k].status & 0x1e00) gfx_draw_frame(0x139, y + 5, 0x4e, 0x2e, 0x53);
+                if (g->party[k].hand_ready[2]) {
                     gfx_draw_res(0, 0x138, y + 4, g_res_base_hud + 0x5b, 0);
-                    text_draw_centred(0x15c, y + 4, 0x30, str_int_to_dec(RI(0x1b2)), 0);
+                    text_draw_centred(0x15c, y + 4, 0x30, str_int_to_dec(g->party[k].last_damage[2]), 0);
                 }
             }
-            if (g_spellpanel_open[k / 2] && g_spellpanel_member[k / 2] == k) hud_draw_caster_icon(k, 4);
+            if ((&g_spellpanel_open)[k / 2] && (&g_spellpanel_member)[k / 2] == k) hud_draw_caster_icon(k, 4);   /* the two panels: g_spellpanel_open / _member and the _1 objects behind them */
             else hud_draw_caster_icon(k, party_status_icon(k));
             hud_draw_hand_button(k, 0, -1);
             hud_draw_hand_button(k, 1, -1);
         }
         if (flip) gfx_page_copy_region(g_draw_page, 0x113, y, 0x7d, 0x35);
     }
-    if (g_spellpanel_open[0] == 2) spellpanel_draw(0, flip);
+    if (g_spellpanel_open == 2) spellpanel_draw(0, flip);
     if (g_spellpanel_open_1 == 2) spellpanel_draw(1, flip);
 }

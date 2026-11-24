@@ -4,3 +4,8 @@ CODE2:credits_draw_lines             4.S12  cred1    # y computed once per line 
 CODE2:front_title_menu               4.S12  front2   # the two dead reads of g_party_x / g_party_y (register stand-in) deleted
 CODE2:front_manual_word_check        4.S12  fmw      # the three character tests as || (the (unsigned) evaluation-order stand-in deleted)
 CODE2:front_recolour_cursor          4.S12  front2   # the map written through an unsigned char pointer to g_text_buf (the byte-view macro deleted)
+CODE2:options_drag_palette           4.S12  opts1    # g_res_base_hud as the int it is (the module's char * declaration deleted)
+CODE2:options_drag_distancing        4.S12  opts1    # the dead read of g_palette_set deleted; gfx_blit with the strip pointer
+CODE2:game_menu                      4.S12  ui1      # the row height as the constant, the locals in plain order, g_res_base_hud as an int
+CODE2:save_read                      4.S12  svgame4  # the quest flags, the missiles and the open containers through their declarations (the byte views deleted)
+CODE2:save_update_fixture_flag       4.S12  view     # the party's cell from the high halves of g_party_x / g_party_y (the column / row views deleted)
