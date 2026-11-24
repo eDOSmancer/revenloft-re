@@ -1,0 +1,17 @@
+# Phase 4 list of lane 4.S18 (resources, both programs: src/res/*, src/thirdparty/*; docs/refactor/phase4-rules.md section 7).  One symbol
+# per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+res_font_load                         4.S18  strm    # the trailer's resource header as a struct res_header copy (no raw buffer, no volatile flag; B017 / B097 kept unassigned)
+CODE1:res_release                     4.S18  res2    # the entry through struct res_entry (no view struct / macro), the block as void *
+CODE1:lx_image_size                   4.S18  lx1     # one struct lx_header for both functions, the C library from its headers, no ebx-clobber pragma
+CODE1:lx_load                         4.S18  lx1     # the same; the fixup target as a pointer expression (no reuse of i for an address)
+CODE2:res_load                        4.S18  res2    # type 7 calls res_load_packed_blob itself (no #pragma aux alias)
+CODE2:res_release                     4.S18  res2    # the entry through a struct res_entry pointer, the block as void *, no alias, no inner block
+CODE2:res_stamp_loaded                4.S18  mres    # g_res_groups as struct res_group (no byte-offset view)
+CODE2:res_unlock_all_but_font         4.S18  mres    # the same; the lock bit as the locked member
+CODE2:lzss_put_byte                   4.S18  strm    # the row fill incremented in place (no copies for register choice)
+CODE2:stream_read_raw                 4.S18  strm    # no byte temporary
+CODE2:res_sprite_load                 4.S18  strm    # the raw / run-length sprites through stream_read_raw / stream_read_rle, the literal 1 to lzss_unpack_start, dead locals removed
+CODE2:sintab_load                     4.S18  sintab  # the tile tables as g->tile_data_ptr[] / g->view_scale_table[] elements (no byte-offset views)
+CODE2:party_clear_start_spells        4.S18  ldr1    # the slot as g->party[m].mage_spell[row][spell] (no view macro, no local bit-field struct)
+CODE2:party_init_new                  4.S18  ldr1    # the members of struct party_member (no byte-offset macros)
+CODE2:res_load_game_data              4.S18  ldr1    # the area headers ahead of it, no copy chains
