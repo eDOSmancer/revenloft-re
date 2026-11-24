@@ -9,6 +9,25 @@
    Recorded as found: move_fixture_blocks compares the x argument with the fixture's second coordinate (+4) and y with the first (+0), the
    mover who -1 is the party (passes through type 0x54 doors in state 1 on levels 0x17 and 0xa, enters the finale at type 0x7a, blocked by
    anything else), who 0..399 ghosts pass; party_teleport adds the monsters' respawn only for the three types of the level header. */
+/* branch-review: party_teleport CODE2 (4.S11)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/mfix.txt (720 cases, CRC teleport.all: old / new level,
+ *           facings 0 / 300 / 359 x turns 0, 1, 3, -2, 8, monsters in and out of the box, respawn scripts, the exit gate; teleport.repeat)
+ *   loop#1  while facing >= 360: once teleport (facing=300 dirs=1 -> 345 no; 359 + 8 * 45 in teleport.all); exit teleport
+ *   loop#2  monsters 0 .. n_monsters - 1: exit at the bound teleport (no early exit)
+ *   if#1    absent: skipped teleport.all (monster 1 dead); present teleport
+ *   if#2    party in the monster's box (four operands): inside teleport (RESP0=1); outside teleport.all (monster 3 far; who=2 cells)
+ *   loop#3  respawn type slots 0..2: exit at the bound teleport.repeat (first=0 needs the second slot); early break teleport.repeat (first=1)
+ *   if#3    monster type == respawn type: taken teleport (RESP0); not taken teleport (type 0 monster 2: RESP2 only on its slot)
+ *   if#4    respawn succeeded: break teleport.repeat (first=1: one call); not taken teleport.repeat (first=0: two calls)
+ *   if#5    old level == new level: play teleport (old=b new=ffffffff -> SFX7); changed level teleport (old=5 new=3: no sound)
+ *   if#6    old level 5 && new level != 5: teleport (old=5 new=3: N(VLA)); not taken teleport (old=a)
+ *   if#7    new level 0xb && old level != 0xb: teleport (old=a new=b: N(IRM)); not taken teleport (old=b new=b)
+ *   if#8    new level 0xa && old level 0xa: empty statement teleport.all (both arms continue at the same place)
+ *   if#9    play the sound: teleport (SFX7); silent teleport (old=5 new=3)
+ *   mutate-branches: 16 of 17 killed (CONFIG=reference); survivors: +0x1d1 jne (the first operand of if#8, whose body is empty:
+ *           an equivalent mutant)
+ *   cases added: teleport.repeat (4.S11)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "world.h"
@@ -100,6 +119,15 @@ int main(void)
                 t_line("teleport old=%x new=%x facing=%d dirs=%d who=%d -> pos=%08x,%08x face=%d level=%x log=%s", olds[i], news[j], facings[lv], dirs[st], who, g_party_x, g_party_y, g_party_facing, g_level, lg);
         }
         t_line("teleport.all cases=%d crc=%08lx", k, crc);
+    }
+    /* the respawn loop leaves at the first successful respawn: the same type listed three times, a monster of it in the box */
+    for (k = 0; k < 2; k++) {
+        memset(g_fixtures, 0, sizeof g_fixtures); memset(g_monsters, 0, sizeof g_monsters); monster_rec(0, 0x00208000, 0x00108000, 0, 1);
+        memset(&g_level_header, 0, sizeof g_level_header); g_level_header.n_monsters = 1; g_level_header.respawn_types[0] = 1; g_level_header.respawn_types[1] = 1; g_level_header.respawn_types[2] = 1;
+        g_level = 3; newlevel = 3; g_party_facing = 0; g_party_x = 5; g_party_y = 6; memset(qf, 0, sizeof qf); memset(g_party, 0x20, sizeof g_party);
+        respawn_n = 3; respawn_script[0] = k; respawn_script[1] = 1; respawn_script[2] = 1; clear();
+        party_teleport(2, 1, 0x10, 0x20, 0, 3);
+        t_line("teleport.repeat first=%d log=%s", k, lg);
     }
     (void)w;
     return t_done();

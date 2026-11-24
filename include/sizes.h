@@ -37,7 +37,7 @@ OFFSET_CHECK(monster_type, flags, 0x3a);
 OFFSET_CHECK(container_type, slots, 5);
 OFFSET_CHECK(container_type, id_mask, 9);
 OFFSET_CHECK(monster, cell, 0xc);
-OFFSET_CHECK(monster, unk_14, 0x14);
+OFFSET_CHECK(monster, hp, 0x12);           /* 4.S9: +0x14 is a bit-field word now (size 0x16 above) */
 OFFSET_CHECK(placed_object, cell, 0xc);
 OFFSET_CHECK(draw_entry, unk_c, 0xc);
 OFFSET_CHECK(cursor_state, held_identified, 6);

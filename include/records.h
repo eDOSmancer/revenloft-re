@@ -87,9 +87,12 @@ struct item_type {
 struct monster_type {
     char name[0x16];                    /* +0x00 */
     unsigned short radius;              /* +0x16 */
-    char unk_18[0x1a];                  /* +0x18 direction frames, +0x1b light, +0x1c flee threshold (state 3), +0x1d hit dice,
-                                           +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16),
+    char unk_18[5];                     /* +0x18 direction frames, +0x1b light, +0x1c flee threshold (state 3) */
+    unsigned char hit_dice;             /* +0x1d (4.S3: turn undead) */
+    char unk_1e[0x13];                  /* +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16),
                                            +0x27 u16 (draw list unk_0c), +0x28.. frame table; not split yet (perfile s2, s6) */
+    unsigned char flags_31;             /* +0x31 bit 7: Death Spell cannot slay it (4.S3); spell_ray_fan, spell_cast and
+                                           spell_turn_undead read the dword at +0x31, which overlaps immunity */
     int immunity;                       /* +0x32 bits per attack kind */
     char unk_36[4];
     int flags;                          /* +0x3a MTYPE_UNDEAD 0x20 */
@@ -112,10 +115,12 @@ struct open_container { signed char kind, type, state, item; };
 struct monster {
     int row, col;                       /* +0x00 +0x04 16.16 */
     unsigned char unk_8, unk_9, unk_a;  /* +0x08 */
-    unsigned char unk_b0 : 1, absent : 1, unk_b2 : 6;   /* +0x0b; absent = MONSTER_ABSENT of the flag word +8 */
+    unsigned char unk_b0 : 1, absent : 1, unk_b2 : 2, ai : 2, unk_b6 : 2;  /* +0x0b; absent = MONSTER_ABSENT of the flag word +8; ai 1: aggressive
+                                           (combat_damage_monster), bit 0: a target for the party (combat_find_target_on_side) */
     unsigned short cell, type;          /* +0x0c map cell, +0x0e type (index of struct monster_type) */
     short timer, hp;                    /* +0x10, +0x12 */
-    unsigned short unk_14;              /* +0x14 */
+    unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2;    /* +0x14 the cut of struct placed_object:
+                                           state 3 flees (combat_damage_monster), face 0..7, top: type 8's mode (2 shoots) */
 };
 
 /* screen column: 256 records of 7 ints (28 bytes) at g_view_columns, filled by the ray caster (a42620.asm) per screen
@@ -146,11 +151,13 @@ struct placed_object {
 /* sorted draw list: 2 lists (one per page) of 400 entries of 0x16 bytes at g_view_draw_list (0x2260 per list) */
 struct draw_entry {
     unsigned short col;                 /* +0x00 screen column */
-    char unk_2[4];                      /* +0x02 distance (+0x7d00 once drawn), +0x04 sprite */
+    unsigned short distance;            /* +0x02 distance (+0x7d00 once drawn) */
+    char unk_4[2];                      /* +0x04 sprite */
     unsigned short index;               /* +0x06 index in the table of its kind */
     short kind;                         /* +0x08 0 monster, 1 fixture, 2 floor item, 3 missile */
     unsigned short order;               /* +0x0a draw order */
-    char unk_c[10];                     /* +0x0c vertical offset, +0x0e click box */
+    short unk_c;                        /* +0x0c vertical offset */
+    unsigned short top, bottom, left, right;    /* +0x0e click box: rows top .. bottom - 1, columns left .. right - 1 */
 };
 
 /* cursor record at g_cursor: cursor enabled, sprite shown, held item and its identified flag (the image buffer that

@@ -47,7 +47,7 @@ struct cell_object {
                   bit6 : 1, bit7 : 1;
     signed char script;                 /* +2 trigger script a switch runs */
     unsigned char unk_3, row, col;      /* +3; +4 / +5 the map cell a switch acts on */
-    unsigned char unk_6[3];             /* +6 (a lock's key item: cast.c) */
+    unsigned char key, unk_7[2];        /* +6 a lock's / door's key item (cast.c), +7 */
     unsigned char pic;                  /* +9 the decal's texture */
 };
 #pragma pack()

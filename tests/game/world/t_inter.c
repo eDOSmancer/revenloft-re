@@ -8,6 +8,80 @@
    view_sprite_screen_box ui_show_picture fixture_show_picture story_gather_relics_scene interact_click_sprites
    interact_wall_hit_far interact_click ui_click_push ui_click_flush ui_click_dispatch interact_talk_npc interact_greet_npc.
    covers: mon_grid_step_vector mon_snap_to_grid interact_toggle_step_mode door_play_sound door_anim_step door_try_toggle interact_lock_key_pickable party_find_thief floor_item_take story_check_seed_puzzle */
+/* branch-review: mon_grid_step_vector CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   if#1    angle >= DEG_360: not taken grid_step_vector (all 27: every direction x turn -1..7); unreached: taken - the
+ *           angle is (x & 7) * 45 <= 315, the bound cannot be reached (the mutant that subtracts 360 is killed)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: interact_toggle_step_mode CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   if#1    g_opt_step_movement (after the toggle): taken toggle_step_mode (k even: off -> on, snapped); not taken toggle_step_mode (k odd)
+ *   if#2    g_opt_step_movement (message): on toggle_step_mode (k even, "Stepping Mode On"); off toggle_step_mode (k odd)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: door_play_sound CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   if#1    falloff > 0: taken door_play_sound (all 120, distance <= 5) door_play_sound.far (k=0, 1: distance 7); not taken door_play_sound.far (k=2..7: 8, 9, 12 cells)
+ *   loop#1  k < DOOR_SOUND_ENTRIES: early exit door_play_sound (walls 0x195, 0x20, 0x1c4, 0xfd); exit at the bound door_play_sound (walls 0x1fe, 0x15)
+ *   if#2    table wall type == wall_type (the break): taken door_play_sound (wall in the table); not taken door_play_sound (every entry before the match, walls 0x1fe / 0x15)
+ *   if#3    k != DOOR_SOUND_ENTRIES: taken door_play_sound (wall in the table); not taken door_play_sound (wall 0x1fe / 0x15: default 0xe)
+ *   if#4    (phase 0 || phase 8) && step: phase 8 + step door_play_sound (k=1); phase 0 + step door_play_sound (k=2); phase 3 door_play_sound (k=0, 4: pan stub); end phase without step door_play_sound (k=3, 6: pan stub)
+ *   delta[delta[1] > delta[0]]: row distance larger door_play_sound (k=0) / column distance larger door_play_sound (k=5) door_play_sound.far (k=1)
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ *   cases added: door_play_sound.far (4.S7)
+ */
+/* branch-review: door_anim_step CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   if#1    g_doors_moving: taken door_anim_step (k % 4 != 3); not taken door_anim_step (k=3, 7, 11)
+ *   loop#1  col_step < width: exit at the bound door_anim_step door_anim_step.settle (width 4); no early exit
+ *   if#2    g_level_col_doors[col_step]: set door_anim_step (columns 0, 2); null door_anim_step (columns 1, 3)
+ *   if#3    list[off] != 0 (the goto loop): next door door_anim_step (two doors in column 0); end of list door_anim_step (after one door in column 2)
+ *   if#4    door[7] (step pending): taken door_anim_step (k=0: 0xff steps); not taken door_anim_step (k=2: door 2 of column 0 still)
+ *   if#5    phase 0 || phase 8: phase 0 door_anim_step.settle (k=0, 2: 1 - 1); phase 8 door_anim_step (k=1, 4: 7 + 1) door_anim_step.settle (k=1, 3); neither door_anim_step (k=0: 255)
+ *   if#6    g_doors_moving == 0 after the step: taken door_anim_step.settle (all four); not taken door_anim_step (k=0, 1, 2, ...: still moving)
+ *   loop#2  col_settle < width: exit at the bound door_anim_step.settle
+ *   if#7    g_level_col_doors[col_settle]: set door_anim_step.settle (columns 0 and 2 / 1); null door_anim_step.settle (the others)
+ *   if#8    list[off] != 0 (settle goto loop): next door door_anim_step.settle (two doors per list); end door_anim_step.settle
+ *   if#9    door[6] != OPEN: reset to 0 door_anim_step.settle (phases 3..6 and k of the second list -> 0); open kept door_anim_step.settle (phase 8: d2=8)
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   cases added: door_anim_step.settle (4.S7)
+ */
+/* branch-review: party_find_thief CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   loop#1  off < 4 members: early return find_thief (k=0: member 0); exit at the bound find_thief (k=9, 27: who=-1)
+ *   if#1    (status & MEMBER_CANNOT_ACT) == 0: taken find_thief (k=0); not taken find_thief (k=3: member 0 status 0200 skipped)
+ *   if#2    class slot 0 == THIEF: taken find_thief (k=0: level 10); not taken find_thief (k=6)
+ *   if#3    class slot 1 == THIEF: taken find_thief (k=6: level 20); not taken find_thief (k=12)
+ *   if#4    class slot 2 == THIEF: taken find_thief (k=12: level 30); not taken find_thief (k=9: no thief)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
+/* branch-review: floor_item_take CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   if#1    0x61 <= held <= 0x64 && party_has_item(0x35): below floor_item_take (item=10); above floor_item_take (item=65); in range, has floor_item_take (item=61 flag=1: 15); in range, has not floor_item_take (item=64 flag=0)
+ *   if#2    held == 0x49: taken floor_item_take (item=49: 37); not taken floor_item_take (item=10)
+ *   if#3    held == 0x9e: taken floor_item_take (item=9e: 54); not taken floor_item_take (item=10)
+ *   if#4    held == 0x5f: taken floor_item_take (item=5f: 55); not taken floor_item_take (item=10)
+ *   if#5    held == 0x8b: taken floor_item_take (item=8b: 56); not taken floor_item_take (item=10)
+ *   if#6    item_is_elven_chain(held) && held != 0x5f: chain floor_item_take (item=fa: 57); chain but 0x5f floor_item_take (item=5f: stays 55); no chain floor_item_take (item=10)
+ *   if#7    0xa7 <= held <= 0xc9: below floor_item_take (item=a6); low end floor_item_take (item=a7: 58); high end floor_item_take (item=c9); above floor_item_take (item=ca)
+ *   if#8    held == 0x77: taken floor_item_take (item=77: 60); not taken floor_item_take (item=10)
+ *   if#9    held == 0x75: taken floor_item_take (item=75: 41); not taken floor_item_take (item=10)
+ *   if#10   held == 0x74 && quest flag 0x51: both floor_item_take (item=74 q51=1: 47); flag clear floor_item_take (item=74 q51=0); other item floor_item_take (item=10)
+ *   mutate-branches: 15 of 15 killed (CONFIG=reference)
+ *   cases added: the item_is_elven_chain fake answers 1 for 0x5f too (elven chain mail; no line changes) (4.S7)
+ */
+/* branch-review: story_check_seed_puzzle CODE2 (4.S7)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt
+ *   if#1    g_level != 16: taken seed_puzzle (k=80..95: level 3); not taken seed_puzzle (k=0..79)
+ *   if#2    quest flag solved: taken seed_puzzle (k=64..79); not taken seed_puzzle (k=0..63)
+ *   loop#1  i < n_floor_items (6): exit at the bound seed_puzzle (k=0)
+ *   if#3    type == ITEM_PUZZLE_MARKER: taken seed_puzzle (k=15); not taken seed_puzzle (k=0: no markers; k=32..47: item 1 is 0x88)
+ *   loop#2  k < 4 cells: early exit (covered) seed_puzzle (k=15); exit at the bound seed_puzzle (k=16..31: item 2 at column 14)
+ *   if#4    column == goal && row == goal: both seed_puzzle (k=15); column only seed_puzzle (k=15: item 2 at (13,23) against cell 0 (13,19)); column differs seed_puzzle (k=15: item 1 against cell 0)
+ *   if#5    covered[0] && [1] && [2] && [3]: all seed_puzzle (k=15, 63: flag set, cine 8, item 0x73); [0] missing seed_puzzle (k=14); [1] missing seed_puzzle (k=13, 45: 0x88); [2] missing seed_puzzle (k=31: column 14); [3] missing seed_puzzle (k=7)
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,7 +123,7 @@ int move_point_in_hostile(int a, int b, int c) { lg("move_point_in_hostile", 3, 
 int move_point_near_party(unsigned a, unsigned b) { lg("move_point_near_party", 2, (int)a, (int)b); return near_r; }
 void cursor_set_held_item(short a, unsigned char b) { lg("cursor_set_held_item", 2, a, b); g_held_item = a; g_held_item_flag = b; }
 int party_has_item(short a) { lg("party_has_item", 1, a); return a == 0x35 ? quest[0xfe] : 0; }
-int item_is_elven_chain(int a) { lg("item_is_elven_chain", 1, a); return a == 0xfa; }
+int item_is_elven_chain(int a) { lg("item_is_elven_chain", 1, a); return a == 0xfa || a == 0x5f; }   /* 0x5f is elven chain mail too (4.S7: floor_item_take's "!= 0x5f") */
 int quest_flag_test(int q) { return quest[q & 0xff]; }
 void quest_flag_set(int q) { lg("quest_flag_set", 1, q); quest[q & 0xff] = 1; }
 void cine_play(int a) { lg("cine_play", 1, a); }
@@ -208,6 +282,24 @@ int main(void)
         for (i = 0; i < 4; i++) if ((mask >> i) & 1) { *(short *)((char *)&g_floor_items[i] + 6) = (short)((k / 16) == 1 && i == 2 ? 14 : cells[i * 2]); *(short *)((char *)&g_floor_items[i] + 2) = (short)cells[i * 2 + 1]; }
         ex[0].p = g_floor_items; ex[0].n = 0; before = wc0(0, 0);
         story_check_seed_puzzle(); sprintf(id, "seed_puzzle k=%d level=%d mask=%x q44=%d", k, g_level, mask, quest[0x44]); same(id, before, 0, 0); dumpc(id);
+    }
+    /* ---- door_play_sound far away (4.S7): the falloff at 7, 8 and more cells, along a row and along a column */
+    for (k = 0; k < 8; k++) {
+        static const int far_d[4] = { 7, 8, 9, 12 }; unsigned char *e = doorbuf[0];
+        reset(); SET_PARTY_POS(10, 20); e[4] = (unsigned char)(20 + ((k & 1) ? 0 : far_d[k / 2])); e[5] = (unsigned char)(10 + ((k & 1) ? far_d[k / 2] : 0)); e[6] = 0; e[7] = 1;
+        g_level_header.wall_tex0[5] = 0x195; g_level_map[e[5] + 40 * e[4]] = 5;
+        before = wc0(0, 0); door_play_sound(e); sprintf(id, "door_play_sound.far k=%d dist=%d,%d", k, e[4] - 20, e[5] - 10); dumpc(id); same(id, before, 0, 0);
+    }
+    /* ---- door_anim_step settling (4.S7): the last moving door stops, the doors that are not open are reset to 0 */
+    for (k = 0; k < 4; k++) {
+        reset(); g_level_header.width = 4; g_doors_moving = 1;
+        for (i = 0; i < 3; i++) { memset(doorbuf[i], 0, sizeof doorbuf[i]); }
+        doorbuf[0][0] = 1; doorbuf[0][6] = (unsigned char)((k & 1) ? 7 : 1); doorbuf[0][7] = (unsigned char)((k & 1) ? 1 : 0xff); doorbuf[0][10] = 2; doorbuf[0][16] = (unsigned char)(3 + k); doorbuf[0][17] = 0;
+        doorbuf[1][0] = 3; doorbuf[1][6] = 8; doorbuf[1][7] = 0; doorbuf[1][10] = 1; doorbuf[1][16] = (unsigned char)k; doorbuf[1][17] = 0;
+        g_level_col_doors[0] = doorbuf[0]; g_level_col_doors[k >= 2 ? 1 : 2] = doorbuf[1];
+        ex[0].p = doorbuf; ex[0].n = sizeof doorbuf; ex[1].p = &g_doors_moving; ex[1].n = 1; before = wc0(ex, 2);
+        door_anim_step(); sprintf(id, "door_anim_step.settle k=%d", k);
+        t_line("%s: moving=%d d0=%d/%d d1=%d/%d d2=%d/%d d3=%d/%d", id, g_doors_moving, doorbuf[0][6], doorbuf[0][7], doorbuf[0][16], doorbuf[0][17], doorbuf[1][6], doorbuf[1][7], doorbuf[1][16], doorbuf[1][17]); dumpc("   log"); same(id, before, ex, 2);
     }
     t_line("stubs reached:"); t_stub_report();
     return t_done();
