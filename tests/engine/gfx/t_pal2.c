@@ -8,6 +8,16 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: pal_fade_out CODE2 (4.S15)
+ *   source: src/engine/gfx/palette.c at phase3; case ids of tests/expected/code2/pal2.txt
+ *   loop#1  for (; 0 <= step; step--): exit at the bound fade_out.* (eight steps shown: shown=8); no early exit
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: pal_fade_in CODE2 (4.S15)
+ *   source: src/engine/gfx/palette.c at phase3; case ids of tests/expected/code2/pal2.txt
+ *   loop#1  for (; step <= 8; step = step + 1): exit at the bound fade_in.* (eight steps shown: shown=8); no early exit
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
 /* covers: pal_fade_out pal_fade_in pal_blackout pal_open_file pal_load FUN_0001c254 */
 extern void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b);
 extern void pal_fade_in(unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b);

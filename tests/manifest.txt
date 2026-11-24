@@ -77,8 +77,8 @@ spl2      2     game/spells/t_spl2.c     link=fix/adj_pf.asm,src/game/spells/cas
 dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
 dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs span=g_portrait_dirty:g_portrait_dirty_3,g_spellpanel_open:g_spellpanel_open_1,g_spellpanel_member:g_spellpanel_member_1 timeout=60
 cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c newlink=src/game/story/cine_story.c stubs timeout=60
-inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs timeout=60
-inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs timeout=90
+inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=60
+inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=90
 clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
 mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs span=g_party_x:g_level_header timeout=60
 ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
@@ -187,3 +187,6 @@ svc       1,2   engine/core/t_svc.c      link=engine/core/svcchk.c newlink=src/r
 cstory    2     game/story/t_cstory.c    link=src/game/story/cine_story.c stubs modular-only
 cred1     2     game/ui/t_cred1.c        link=src/game/ui/credits.c stubs
 front2    2     game/ui/t_front2.c       link=src/game/ui/frontend.c stubs span=g_text_buf:g_automap_text_buf
+queue     1,2   engine/input/t_queue.c   link=src/engine/input/queue.c modular-only
+vscene    2     engine/view/t_vscene.c   link=src/engine/view/frame.c stubs modular-only
+vdraw     2     engine/view/t_vdraw.c    link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs

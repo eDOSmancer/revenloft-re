@@ -14,7 +14,7 @@ extern unsigned long flog_crc;
 
 struct fev { int ret, x, y, btn; };          /* one poll of the mouse: return value and the drawn position / buttons it leaves */
 void fscript_poll(const struct fev *e, int n);   /* the scripted cursor_poll_buttons; running out of events ends the test */
-void fscript_keys(const int *k, int n);          /* pf_key_peek / pf_key_get; run out: 0 for 40 calls, then the test ends */
+void fscript_keys(const int *k, int n);          /* pf_key_peek / pf_key_get; a 0 is one poll without a key; run out: 0 for 40 calls, then the test ends */
 void fscript_file(const char *name, const unsigned char *img, unsigned n);   /* the one file pf_file_open_read finds */
 extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_n;                     /* what pf_file_write received */
 extern unsigned fticks;                                                       /* pf_ticks advances by 5 per call */
@@ -58,6 +58,7 @@ static const int *keys; static int nkeys, ikey, idle;
 void fscript_keys(const int *k, int n) { keys = k; nkeys = n; ikey = 0; idle = 0; }
 int pf_key_peek(void)
 {
+    if (ikey < nkeys && keys[ikey] == 0) { ikey++; say("key_peek=0", 0, 0, 0, 0); return 0; }   /* a 0 in the script: no key at this poll (4.S14) */
     if (ikey < nkeys) { say("key_peek=%d", keys[ikey], 0, 0, 0); return keys[ikey]; }
     if (++idle > 40) die("pf_key_peek");
     return 0;

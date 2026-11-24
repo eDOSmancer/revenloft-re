@@ -178,7 +178,7 @@ void snd_sfx_shutdown(void)
 /* Plays the sound effect resource `sound` (of type g_snd_sfx_res_type: a size word followed by the VOC
    data) if effects are running and enabled: stops the current sample, copies the data into the DOS sample
    buffer, formats it as a VOC file for the driver, registers the buffer and starts the playback. */
-void *memcpy(void *, const void *, unsigned);
+#include <string.h>
 extern void snd_sfx_stop(void);
 
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];

@@ -21,53 +21,40 @@ void colormatch_insert(struct KD colour, short node) { short parent = 0, cur = g
 short colormatch_find_grey(unsigned char *pal) { short best, t, best_dist, g, r, b, dist, k; best = 0; best_dist = 0x200; for (k = 0; k < 0x300; k += 3) { r = pal[k]; g = pal[k + 1]; b = pal[k + 2]; t = (r - 0x1f) * (r - 0x1f); dist = t + (g - 0x1f) * (g - 0x1f) + (b - 0x1f) * (b - 0x1f); if (dist < best_dist) { best_dist = dist; best = k / 3; } } return best; }
 
 /* ---- from build/var/mod/parts/p15a34.c */
-/* STANDIN: the original calls colormatch_insert with a differently typed argument record (struct PE, same 9 bytes as struct KD); this cast only reproduces that call code */
-#define colormatch_insert ((void (*)(struct PE, int))colormatch_insert)
-#pragma pack(1)
-struct PE { unsigned char g, r, b; short palette_index; short unk_05, unk_07; };
-#pragma pack()
-#define g_colormatch_root_idx (*(short *)((char *)&g_colormatch_tree + 3)) /* STANDIN: a name of its own in the original image, 3 bytes into g_colormatch_tree */
-#define g_colormatch_root_left (*(short *)((char *)&g_colormatch_tree + 5)) /* STANDIN: a name of its own in the original image, 5 bytes into g_colormatch_tree */
-#define g_colormatch_root_right (*(short *)((char *)&g_colormatch_tree + 7)) /* STANDIN: a name of its own in the original image, 7 bytes into g_colormatch_tree */
 
 /* Builds the k-d tree over the 256-colour palette `pal` (RGB triples) and sets g_colormatch_ready.
    Resets the sentinel and nil nodes, then inserts the mid-grey entry (colormatch_find_grey) first as the
    root, then the entries below it down to index 0, then the entries above it up to index 255. */
 void colormatch_build(unsigned char *pal)
 {
-    /* STANDIN: volatile record; its extra members and the (short) casts below only reproduce the original code generation */
-    volatile struct PE e; int i, j, n;
-    n = 1;
-    g_colormatch_root_idx = -1;
-    g_colormatch_root_left = COLORMATCH_NIL;
-    g_colormatch_root_right = COLORMATCH_NIL;
+    struct KD colour; int grey, i, node;
+    g_colormatch_tree[0].palette_index = -1;
+    g_colormatch_tree[0].left = COLORMATCH_NIL;
+    g_colormatch_tree[0].right = COLORMATCH_NIL;
     g_colormatch_tree[257].palette_index = -1;
     g_colormatch_tree[257].left = COLORMATCH_NIL;
     g_colormatch_tree[257].right = COLORMATCH_NIL;
-    e.unk_05 = 0;
-    e.unk_07 = 0;
-    i = ((int (*)(unsigned char *))colormatch_find_grey)(pal);   /* STANDIN: call through an int-returning type; the original does not sign-extend the short result */
-    j = i + n;
-    for (; (short)i > -1; i--) {
-        e.r = pal[(short)(i * 3)];
-        e.g = pal[(short)(i * 3) + 1];
-        e.b = pal[(short)(i * 3) + 2];
-        e.palette_index = i;
-        colormatch_insert(*(struct PE *)&e, (short)n);
-        n++;
+    colour.left = 0;
+    colour.right = 0;
+    grey = colormatch_find_grey(pal);
+    node = 1;
+    for (i = grey; i >= 0; i--) {
+        colour.grb[1] = pal[i * 3];
+        colour.grb[0] = pal[i * 3 + 1];
+        colour.grb[2] = pal[i * 3 + 2];
+        colour.palette_index = i;
+        colormatch_insert(colour, node++);
     }
-    for (; (short)j < 0x100; j++) {
-        e.r = pal[(short)(j * 3)];
-        e.g = pal[(short)(j * 3) + 1];
-        e.b = pal[(short)(j * 3) + 2];
-        e.palette_index = j;
-        colormatch_insert(*(struct PE *)&e, (short)n);
-        n++;
+    for (i = grey + 1; i < 0x100; i++) {
+        colour.grb[1] = pal[i * 3];
+        colour.grb[0] = pal[i * 3 + 1];
+        colour.grb[2] = pal[i * 3 + 2];
+        colour.palette_index = i;
+        colormatch_insert(colour, node++);
     }
     g_colormatch_ready = 1;
 }
 
-#undef colormatch_insert
 #pragma pack()
 #pragma pack(1)
 #pragma pack()

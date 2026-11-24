@@ -1,4 +1,4 @@
-# chgen6 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e764b5caf600
+# chgen6 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 3494dfeb7b35
 region                                       1
 entry n=2 crc=1d6456b2 | seek(0,0,5) read(2,5)
 entry.k0 -> 0
@@ -134,6 +134,9 @@ main.s4 result=10
 main.s5.made2 n=14282 crc=c0d0dcce | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
   state step=0 slot=-1 sel=-1 btn=1 hp=6,60 made=1,1,1 p0(cls=4,-1,-1 str=18,3,14 hp=22/24 age=0) all=cc31fa2f cards=03b1de0b pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
 main.s5 result=10
+main.s6.made0 n=1175 crc=d440bd0f | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=6,60 made=0,0,0 p0(cls=2,-1,-1 str=4,8,9 hp=18/22 age=0) all=184867b5 cards=ac1893c1 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s6 result=0
 stubs reached:
 property failures                            0
 PASSED

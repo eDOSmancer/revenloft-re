@@ -1,0 +1,3 @@
+# Phase 4 list of lane 4.S16 (src/engine/audio/*, cine/*, ui/*, input/*, core/*: both programs; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE1:snd_music_load_song             4.S16  snd      # int views of the sequence / state buffers -> explicit casts at the int-typed AIL prototypes; the request copy removed

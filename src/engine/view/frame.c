@@ -27,8 +27,6 @@
 #include "c2world.h"
 extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #include <stdlib.h>
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
@@ -44,9 +42,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 #include "records.h"
 #include "chars.h"
 #include <string.h>
-#define g_text_buf ((char *)g_text_buf)
  extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
-#undef g_text_buf
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -54,8 +50,6 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 void hud_draw_view_frame(void);
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
-#define res_get ((unsigned char *(*)(int, int))res_get)
-#undef res_get
 #include "world.h"
 void level_animate_wall_textures(void);
 void view_render_scene(void), view_render_finish(void);
@@ -63,10 +57,9 @@ void level_apply_view_cells(void);
 /* @fragment CODE2:m2c0c0:20 */
 
 #include "world.h"
-#define res_get ((void *(*)(int, int))res_get)
 
 
-  extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
+  extern int g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
 /* Step and render (step 3.6 of docs/REFACTOR.md 6.4): draws one 3D frame and runs the world step at the point of the
    frame where the original ran it, between the scene (rays, walls, sky / ceiling, floor, decals) and the sprite pass.
    Before the step the game applies the cells the cast crossed to its map (bits 6 and 10, step 3.7): the original's
@@ -97,8 +90,8 @@ void view_render_scene(void)
     gfx_set_draw_page(g_draw_page);
     g_view_page_base = (g_draw_page << 15) + 0xa0000;
     view_cast();
-    g_view_subcell_row = g_party_y / 256;
-    g_view_subcell_col = g_party_x / 256;
+    g_view_subcell_row = (g_party_y & 0xffff) >> 8;     /* the top 8 bits of the fractions (16.16) */
+    g_view_subcell_col = (g_party_x & 0xffff) >> 8;
     if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != g_party_facing) {
         g_sky_last_facing = g_party_facing;
         view_build_plane_table();

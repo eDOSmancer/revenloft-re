@@ -30,15 +30,10 @@ extern short g_cell_ring2[16];
 #include "codes.h"
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
-#pragma pack(1)
-struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
-#pragma pack()
-extern struct draw_entry g_view_draw_list[2][400]; extern void *g_monster_types;
-#define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
+extern struct draw_entry g_view_draw_list[2][400]; extern struct monster_type *g_monster_types;
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 extern int view_sprite_screen_box(struct draw_entry *, int);
 int rng_next(void);
-#define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base) */
 
   extern int g_party_x, g_party_y;
 
@@ -112,7 +107,7 @@ int view_target_at_cursor(int x, int y)
                 if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) return 2;
                 if (mon_type_is_hostile(type)) return 1;
             } else if (entry[i].kind == 1) {
-                type = ((struct SO2 *)g_fixtures)[entry[i].idx].type;
+                type = g_fixtures[entry[i].idx].type;
                 if (fixture_type_is_clickable(type)) return 2;
             }
         }
@@ -203,7 +198,7 @@ void view_pick_sprite_frame(void *object_ptr, void *entry_ptr, int kind, int typ
         angle = g_sintab_param3 - g_view_group_dir[group];
         angle /= 8;
         angle += g_party_facing;
-        angle = angle - 0xb4 + ((struct OB *)g_fixtures)[g_view_group_fixture[group]].face * 0x2d;
+        angle = angle - 0xb4 + g_fixtures[g_view_group_fixture[group]].face * 0x2d;
     } else {
         angle = g_sintab_param3 - entry->column;
         angle /= 8;
@@ -340,7 +335,7 @@ struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*f
 extern struct view_scene_ops g_view_scene_ops;   /* step 3.12: src/game/level/scene_ops.c */
 int view_collect_fixtures(int count)
 {
-    int i; struct DE *entry; struct MO *fixture;
+    int i; struct DE *entry; struct placed_object *fixture;
     for (i = 0; i < g_level_header.n_fixtures; i++) {
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         fixture = g_fixtures + i;
@@ -411,14 +406,13 @@ int view_collect_floor_items(int count)
     return count;
 }
 
-#define g_missiles (*(struct MO (*)[])&g_missiles) /* STANDIN: view, the module reads the table as struct MO */
 extern int g_missile_count;
 /* Adds the visible missiles (spell projectiles) to the draw list from entry count on; returns the new count (capped at 400).
    Missile types 0, 3, 4 and 7 (flames) flicker: while showing the frame at image base + 4 they randomly switch to the
    frames at image base + 8 and + 9. */
 int view_collect_missiles(int count)
 {
-    int i; struct DE *entry; struct MO *missile;
+    int i; struct DE *entry; struct placed_object *missile;
     for (i = 0; i < g_missile_count; i++) {
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         missile = g_missiles + i;
@@ -431,8 +425,8 @@ int view_collect_missiles(int count)
                 if (count != DRAW_LIST_MAX) count++;
                 view_pick_sprite_frame(missile, entry, 3, missile->type, g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4]);
                 if (missile->type == 0 || missile->type == 3 || missile->type == 4 || missile->type == 7) {
-                    if (entry->image == *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_missile_base) {
-                        if ((int)((unsigned)rng_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_missile_base + ((unsigned)rng_next() * 2 >> 15);
+                    if (entry->image == *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_sprite_base[SPRITE_KIND_MISSILE]) {
+                        if ((int)((unsigned)rng_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_sprite_base[SPRITE_KIND_MISSILE] + ((unsigned)rng_next() * 2 >> 15);
                     }
                 }
                 if (g_missile_types[missile->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source(g_missile_types[missile->type * OBJECT_TYPE_SIZE + 6], missile->cell);
@@ -455,15 +449,10 @@ int view_label_row(int d)
     return row;
 }
 
-struct DE5 { unsigned short column, dist, image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
-#pragma pack(1)
-struct O5 { int row, col; unsigned char f80 : 3, glow : 1, f84 : 4; unsigned char unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#pragma pack()
-struct IT5 { unsigned char f0; unsigned char b0 : 1, big : 1, b2 : 6; unsigned char rest[0x14]; };
-struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigned char rest[0x13]; };
-#define g_floor_item0_state ((struct IT5 *)((char *)&g->floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
- extern char *g_res_base_hud; extern short g_detect_undead_count, g_detect_enemies_count;
-extern void *memset(void *, int, unsigned);
+#define MONSTER_GLOW 0x08                /* monster flags (+8): drawn with a halo (item_use sets it) */
+#define MTYPE_NO_LABEL 0x01              /* struct monster_type.flags_31: no Detect Undead label */
+extern short g_detect_undead_count, g_detect_enemies_count; extern int g_res_base_hud;
+#include <string.h>
 
 /* Builds and draws the sprite part of the 3D view for the current page: clears the draw list, collects monsters,
    fixtures, floor items and missiles, draws the walls (view_draw_walls), then draws the entries farthest first
@@ -471,57 +460,55 @@ extern void *memset(void *, int, unsigned);
    monsters are drawn in two layers, two-layer fixtures and big floor items with a second image; a glowing monster
    gets a halo sprite.  While Detect Undead / Detect Enemies is active the clip is widened and a label is drawn above
    the monster (undead, or any enemy for Detect Enemies; monsters of types below 0x22).
-   NOTE (original behaviour): only the first 0x1130 bytes (200 entries) of the page's list are cleared although a
-   page holds 400 entries; the entries used are all initialised when collected. */
+   B630 (original): only the first 200 entries (0x1130 bytes) of the page's list are cleared although a page holds
+   400; the fields a collector does not write (the missiles' click box) keep an older frame's values there.
+   B631 (original, pinned): best_index stays unassigned when no undrawn entry is below the 0x7d00 bias (a projected
+   distance of 0x7d00 or more, which view_project_point does not give).  The vertical offset (unk_c, the type's word
+   at +0x27) is passed zero-extended, as the original reads it here. */
 void view_draw_sprites(void)
 {
     int saved_clip[4] = { 0 };
-    int best_dist, rank, best_index; struct DE5 *entry; int j;
-    memset((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES, 0, 0x1130);
+    int best_dist, rank, best_index, j, detect; struct draw_entry *entry; struct monster *monster;
+    memset(g_view_draw_list[g_draw_page], 0, 200 * sizeof (struct draw_entry));     /* B630 */
     g_view_draw_count[g_draw_page] = 0;
     g_view_draw_count[g_draw_page] = view_collect_monsters(g_view_draw_count[g_draw_page]);
     g_view_draw_count[g_draw_page] = view_collect_fixtures(g_view_draw_count[g_draw_page]);
     g_view_draw_count[g_draw_page] = view_collect_floor_items(g_view_draw_count[g_draw_page]);
     g_view_draw_count[g_draw_page] = view_collect_missiles(g_view_draw_count[g_draw_page]);
     view_draw_walls();
-    if (g_view_draw_count[g_draw_page]) {
-        if (g_detect_undead_count || g_detect_enemies_count) {
-            gfx_get_clip(saved_clip);
-            gfx_set_clip(4, 0x20, 0x103, 0x11f);
-        }
-        for (rank = 0; rank < g_view_draw_count[g_draw_page]; rank++) {
-            best_dist = DIST_DRAWN;
-            j = 0;
-            entry = (struct DE5 *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES);
-            while (j < g_view_draw_count[g_draw_page]) {
-                if (entry->dist < best_dist) {
-                    best_dist = entry->dist;
-                    best_index = j;
-                }
-                j++;
-                entry = (struct DE5 *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + j;
-            }
-            entry = (struct DE5 *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + best_index;
-            if (entry->kind == 0 && g->monsters[entry->idx].type == 8) {
-                view_draw_scaled_sprite(entry->column, entry->image + 0x12, (entry->dist * 0x78 + 0x6c) / 0xd8, entry->unk_0c, 0x58, entry->dist);
-                view_draw_scaled_sprite(entry->column, entry->image, (entry->dist * 0x78 + 0x6c) / 0xd8, entry->unk_0c, 0, entry->dist);
-            } else {
-                if (entry->kind == 1) {
-                    if (fixture_type_is_two_layer(g_fixtures[entry->idx].type)) view_draw_scaled_sprite(entry->column, entry->image + 8, entry->dist, entry->unk_0c, 0x58, entry->dist);
-                }
-                if (entry->kind == 2) {
-                    if (g_floor_item0_state[entry->idx].big) view_draw_scaled_sprite(entry->column, entry->image, entry->dist, entry->unk_0c, 0x3c, entry->dist);
-                    else view_draw_scaled_sprite(entry->column, entry->image, entry->dist, entry->unk_0c, 0, entry->dist);
-                } else view_draw_scaled_sprite(entry->column, entry->image, entry->dist, entry->unk_0c, 0, entry->dist);
-            }
-            if (entry->kind == 0) {
-                if (((struct O5 *)g->monsters)[entry->idx].glow) view_draw_scaled_sprite(entry->column, g_view_missile_base + 0x41, entry->dist, entry->unk_0c, 0, entry->dist);
-            }
-            if (g_detect_undead_count || g_detect_enemies_count) if (entry->kind == 0) if (g->monsters[entry->idx].type < MON_TYPE_HOSTILE_BELOW) if (g_detect_enemies_count || !((struct TY5 *)g_monster_types)[g->monsters[entry->idx].type].nolabel)
-                gfx_draw_res_clip(0, view_label_row(entry->dist), entry->column + 0x18, (int)(g_res_base_hud + 0x48), 0);
-            entry->order = rank;
-            entry->dist += DIST_DRAWN;
-        }
-        if (g_detect_undead_count || g_detect_enemies_count) gfx_set_clip(saved_clip[0], saved_clip[2], saved_clip[1], saved_clip[3]);
+    if (g_view_draw_count[g_draw_page] == 0) return;
+    detect = g_detect_undead_count || g_detect_enemies_count;
+    if (detect) {
+        gfx_get_clip(saved_clip);
+        gfx_set_clip(4, 0x20, 0x103, 0x11f);
     }
+    for (rank = 0; rank < g_view_draw_count[g_draw_page]; rank++) {
+        best_dist = DIST_DRAWN;
+        for (j = 0; j < g_view_draw_count[g_draw_page]; j++) {
+            if (g_view_draw_list[g_draw_page][j].distance < best_dist) {
+                best_dist = g_view_draw_list[g_draw_page][j].distance;
+                best_index = j;
+            }
+        }
+        entry = &g_view_draw_list[g_draw_page][best_index];
+        monster = &g->monsters[entry->index];
+        if (entry->kind == SPRITE_KIND_MONSTER && monster->type == 8) {
+            view_draw_scaled_sprite(entry->col, entry->image + 0x12, (entry->distance * 0x78 + 0x6c) / 0xd8, (unsigned short)entry->unk_c, 0x58, entry->distance);
+            view_draw_scaled_sprite(entry->col, entry->image, (entry->distance * 0x78 + 0x6c) / 0xd8, (unsigned short)entry->unk_c, 0, entry->distance);
+        } else {
+            if (entry->kind == SPRITE_KIND_FIXTURE && fixture_type_is_two_layer(g_fixtures[entry->index].type))
+                view_draw_scaled_sprite(entry->col, entry->image + 8, entry->distance, (unsigned short)entry->unk_c, 0x58, entry->distance);
+            if (entry->kind == SPRITE_KIND_FLOOR_ITEM && g->floor_items[entry->index].unk_bit9)
+                view_draw_scaled_sprite(entry->col, entry->image, entry->distance, (unsigned short)entry->unk_c, 0x3c, entry->distance);
+            else view_draw_scaled_sprite(entry->col, entry->image, entry->distance, (unsigned short)entry->unk_c, 0, entry->distance);
+        }
+        if (entry->kind == SPRITE_KIND_MONSTER && (monster->unk_8 & MONSTER_GLOW))
+            view_draw_scaled_sprite(entry->col, g_view_sprite_base[SPRITE_KIND_MISSILE] + 0x41, entry->distance, (unsigned short)entry->unk_c, 0, entry->distance);
+        if (detect && entry->kind == SPRITE_KIND_MONSTER && monster->type < MON_TYPE_HOSTILE_BELOW
+            && (g_detect_enemies_count || !(g_monster_types[monster->type].flags_31 & MTYPE_NO_LABEL)))
+            gfx_draw_res_clip(0, view_label_row(entry->distance), entry->col + 0x18, g_res_base_hud + 0x48, 0);
+        entry->order = rank;
+        entry->distance += DIST_DRAWN;
+    }
+    if (detect) gfx_set_clip(saved_clip[0], saved_clip[2], saved_clip[1], saved_clip[3]);
 }
