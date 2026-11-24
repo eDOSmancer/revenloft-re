@@ -47,111 +47,74 @@ extern int g_automap_origin_row;
 #define MONSTER_TYPE_UNDEAD   0x20     /* undead bit of the monster type flag word (MTYPE_UNDEAD in codes.h) */
 #define AUTOMAP_VISIBLE_RADIUS 10      /* cells from the party within which a visible monster shows on the map */
 
-/* Centres the automap scroll origin on the party: origin = party cell - 24 in both axes, clamped at -40.
-   (-oa: the column origin is cached in edx; the row is written through.) */
 #include "world.h"
-extern unsigned short g_party_x, g_party_y;
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <stdio.h>
+/* the party position, the monster types and the resource base of the HUD pictures; their one declaration in a
+   header is lane 4.H's (docs/refactor/phase4-lanes.md, "After wave A") */
+extern int g_party_x, g_party_y;                /* 16.16: the high half is the map column (x) / row (y) */
+extern struct monster_type *g_monster_types;
+extern int g_res_base_hud;
+
+/* the map cell of a 16.16 position (its high half) and the position inside the cell (its low half) */
+#define POS_CELL(v) ((v) >> 16)
+#define POS_FRAC(v) ((v) & 0xffff)
+
+/* The player notes at g_automap_notes are a chain of variable-length records: x, y (map pixels), length, then
+   length text bytes; a record of length 0 ends the chain. */
+#pragma pack(1)
+struct automap_note { short x, y, len; char text[1]; };
+#pragma pack()
+
+/* Centres the automap scroll origin on the party: origin = party cell - 24 in both axes, clamped at -40. */
 void automap_centre_on_party(void)
 {
-    g_automap_origin_col = ((short *)&g_party_x)[1] - AUTOMAP_CENTRE_OFFSET;
-    g_automap_origin_row = ((short *)&g_party_y)[1] - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
     if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
 }
 
-#include "world.h"
-#define g_fixtures (*(unsigned short *)&g_fixtures) /* STANDIN: view, the module reads the first word of fixture 0 */
-#define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation */
-#define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation */
-extern volatile unsigned char g_automap_live; extern short g_automap_saved_fixture_count; extern char *g_automap_saved_fixtures;
-#define FIXTURE_COL(i) (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_ROW(i) (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
-
 /* Index of the first fixture (door record) at map position (col, row), searching from index start on, or -1.
    Searches the live fixture table when g_automap_live is set, otherwise the fixture table of the saved level
-   being viewed.
-   NOTE (code generation): each exit returns k directly and the failure return is written at the end of the first
-   branch as well as after the if/else; with a single return the compiler merges the return temporary with k. */
+   being viewed. */
 int automap_find_fixture_at(int col, int row, int start)
 {
+    const struct placed_object *saved = (const struct placed_object *)g_automap_saved_fixtures;
     int k;
     if (g_automap_live) {
         for (k = start; k < g_level_header.n_fixtures; k++)
-            if (FIXTURE_COL(k) == col && FIXTURE_ROW(k) == row) return k;
-        return -1;
+            if (POS_CELL(g_fixtures[k].col) == col && POS_CELL(g_fixtures[k].row) == row) return k;
     } else {
         for (k = start; k < g_automap_saved_fixture_count; k++)
-            if (*(short *)(g_automap_saved_fixtures + k * OBJECT_RECORD_SIZE + 6) == col && *(short *)(g_automap_saved_fixtures + k * OBJECT_RECORD_SIZE + 2) == row) return k;
+            if (POS_CELL(saved[k].col) == col && POS_CELL(saved[k].row) == row) return k;
     }
     return -1;
 }
 
-#undef FIXTURE_COL
-#undef FIXTURE_ROW
-
-#include "world.h"
-#define g_floor_item0_row (*(short *)((char *)&g->floor_items + 2)) /* STANDIN: view of the row field of floor item 0, exists only to reproduce the original code generation */
-#define g_floor_item0_col_frac (*(unsigned char (*)[])((char *)&g->floor_items + 4)) /* STANDIN: view of the column fraction of floor item 0, exists only to reproduce the original code generation */
-
-#define g_floor_item0_col (*(short *)((char *)&g_floor_item0_col_frac + 2)) /* STANDIN: view of the column of floor item 0 (through the fraction view), exists only to reproduce the original code generation */
-
-#define FLOOR_ITEM_ROW(i) (*(short *)((char *)&g_floor_item0_row + (i) * OBJECT_RECORD_SIZE))
-#define FLOOR_ITEM_COL(i) (*(short *)((char *)&g_floor_item0_col + (i) * OBJECT_RECORD_SIZE))
-
 /* Index of the first floor item at map position (col, row), searching from index start on, or -1.
-   Only the live level has floor items to look up: returns -1 when g_automap_live is clear.
-   (The loop counter k is a copy of start; the count is a member of the level header, so it is not cached.) */
+   Only the live level has floor items to look up: returns -1 when g_automap_live is clear. */
 int automap_find_floor_item_at(int col, int row, int start)
 {
     int k;
     if (g_automap_live) {
         for (k = start; k < g_level_header.n_floor_items; k++)
-            if (FLOOR_ITEM_COL(k) == col && FLOOR_ITEM_ROW(k) == row) return k;
+            if (POS_CELL(g->floor_items[k].col) == col && POS_CELL(g->floor_items[k].row) == row) return k;
     }
     return -1;
 }
 
-#undef FLOOR_ITEM_ROW
-#undef FLOOR_ITEM_COL
-
-#include "world.h"
-#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation */
-
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
-#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
-
 /* Index of the first secret door (fixture of type 0x54) at map position (col, row), searching from index
-   start on, or -1.  (The loop counter k is a copy of start; the count is not cached.) */
+   start on, or -1. */
 int automap_find_secret_door_at(int col, int row, int start)
 {
     int k;
     for (k = start; k < g_level_header.n_fixtures; k++)
-        if (FIXTURE_TYPE(k) == FIXTURE_TYPE_SECRET_DOOR && FIXTURE_COL(k) == col && FIXTURE_ROW(k) == row) return k;
+        if (g_fixtures[k].type == FIXTURE_TYPE_SECRET_DOOR && POS_CELL(g_fixtures[k].col) == col && POS_CELL(g_fixtures[k].row) == row) return k;
     return -1;
 }
-
-#undef FIXTURE_TYPE
-#undef FIXTURE_COL
-#undef FIXTURE_ROW
-
-#include "world.h"
-int abs(int);
-#pragma intrinsic(abs)
-
-#define g_monster0_type (*(unsigned short *)((char *)&g->monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_cell (*(unsigned short *)((char *)&g->monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
-#define g_monster_flags (*(int *)((char *)&g->monsters + 11)) /* STANDIN: view of the flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
-#define g_monster0_row (*(short *)((char *)&g->monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
-#define g_monster0_col (*(short *)((char *)&g->monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of the column (high half) of the party x position, exists only to reproduce the original code generation */
-extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned short g_party_y;   extern char *g_monster_types;
-#define MONSTER_ROW(i)   (*(short *)((char *)&g_monster0_row + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_COL(i)   (*(short *)((char *)&g_monster0_col + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
-#define MONSTER_CELL(i)  (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
-#define CELL_WORD(c) (*(int *)((char *)&g->level_map + (c) * 2))
 
 /* Index of the first monster at (col, row), searching from index index on, that the automap may show, or -1.
    A living hostile monster is shown when detect-enemies is active, or when detect-undead is active and the
@@ -159,58 +122,35 @@ extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned shor
    party in both axes. */
 int automap_find_monster_at(int col, int row, int index)
 {
-    int found = 0; /* STANDIN: the initialiser is a separate dead store that keeps the parameter loads in the entry block in their original order; exists only to reproduce the original code generation */
-    { extern int g_view_param_a; int d; d = g_view_param_a; } /* STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator, exists only to reproduce the original code generation */
+    const struct monster *m;
     for (; index < g_level_header.n_monsters; index++) {
-        found = 0;
-        if (!(MONSTER_FLAGS(index) & MONSTER_ABSENT_0B)) {
-            if (mon_type_is_hostile(MONSTER_TYPE(index)) && MONSTER_COL(index) == col && MONSTER_ROW(index) == row) {
-                if (g_detect_enemies_count) found = 1;
-                else if (g_detect_undead_count) {
-                    if (*(int *)(g_monster_types + MONSTER_TYPE(index) * MONSTER_TYPE_SIZE + MTYPE_OFS_FLAGS) & MONSTER_TYPE_UNDEAD) found = 1;
-                } else {
-                    if ((CELL_WORD(MONSTER_CELL(index)) & CELL_IN_VIEW) && abs(MONSTER_COL(index) - g_party_col) <= AUTOMAP_VISIBLE_RADIUS && abs(MONSTER_ROW(index) - ((short *)&g_party_y)[1]) <= AUTOMAP_VISIBLE_RADIUS) found = 1;
-                }
-            }
-            if (found) return index;
-        }
+        m = &g->monsters[index];
+        if (m->absent) continue;
+        if (!mon_type_is_hostile(m->type) || POS_CELL(m->col) != col || POS_CELL(m->row) != row) continue;
+        if (g_detect_enemies_count) return index;
+        if (g_detect_undead_count) {
+            if (g_monster_types[m->type].flags & MONSTER_TYPE_UNDEAD) return index;
+        } else if ((g->level_map[m->cell] & CELL_IN_VIEW) && abs(POS_CELL(m->col) - POS_CELL(g_party_x)) <= AUTOMAP_VISIBLE_RADIUS
+                   && abs(POS_CELL(m->row) - POS_CELL(g_party_y)) <= AUTOMAP_VISIBLE_RADIUS)
+            return index;
     }
     return -1;
 }
-
-#undef MONSTER_ROW
-#undef MONSTER_COL
-#undef MONSTER_FLAGS
-#undef MONSTER_TYPE
-#undef MONSTER_CELL
-#undef CELL_WORD
-
-#include "world.h"
-
-#define MONSTER_ROW(k)   (*(short *)((char *)&g_monster0_row + (k) * OBJECT_RECORD_SIZE))
-#define MONSTER_COL(k)   (*(short *)((char *)&g_monster0_col + (k) * OBJECT_RECORD_SIZE))
-#define MONSTER_FLAGS(k) (*(int *)((char *)&g_monster_flags + (k) * OBJECT_RECORD_SIZE))
-#define MONSTER_TYPE(k)  (*(unsigned short *)((char *)&g_monster0_type + (k) * OBJECT_RECORD_SIZE))
 
 /* Index of the first living monster at (col, row), searching from index start on, whose type is a talk
-   target or a bystander (a non-hostile character), or -1.  (The count is not cached.) */
+   target or a bystander (a non-hostile character), or -1. */
 int automap_find_ally_at(int col, int row, int start)
 {
+    const struct monster *m;
     int k;
     for (k = start; k < g_level_header.n_monsters; k++) {
-        if (!(MONSTER_FLAGS(k) & MONSTER_ABSENT_0B)) {
-            if (mon_type_is_talk_target(MONSTER_TYPE(k)) || mon_type_is_bystander(MONSTER_TYPE(k))) {
-                if (MONSTER_COL(k) == col && MONSTER_ROW(k) == row) return k;
-            }
-        }
+        m = &g->monsters[k];
+        if (!m->absent && (mon_type_is_talk_target(m->type) || mon_type_is_bystander(m->type))
+            && POS_CELL(m->col) == col && POS_CELL(m->row) == row)
+            return k;
     }
     return -1;
 }
-
-#undef MONSTER_ROW
-#undef MONSTER_COL
-#undef MONSTER_FLAGS
-#undef MONSTER_TYPE
 /* Chooses the tile to draw for the wall-class cell at automap index cell_index (column col, row row).
    g_automap_cells holds one class byte per cell (AUTOMAP_CLASS_*): 0xff = not shown, below 0x20 = a wall-like
    class, '/' and '.' = open floor.
@@ -275,7 +215,6 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
 #include "world.h"
 #define MAP_WORDS ((unsigned short *)&g->level_map)
 
-  extern int g_res_base_hud;
 void automap_draw_cell(int col, int row, int screen_x, int screen_y)
 {
     int cell_index, tile; unsigned short wall_type;
@@ -298,7 +237,6 @@ void automap_draw_cell(int col, int row, int screen_x, int screen_y)
    NOTE (code generation): the low-word zero stores precede the high-word stores, as in the original. */
 union FIX { int v; struct { short lo, hi; } h; };
 extern void move_step_vector(int *, int *, int, int);
-extern int g_res_base_hud;
 void automap_draw_facing_marker(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
@@ -317,66 +255,53 @@ void automap_draw_facing_marker(int x, int y)
 #define AUTOMAP_ICON_MONSTER     0x36
 #define AUTOMAP_ICON_ALLY        0x37
 
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of the row (high half) of the party y position, exists only to reproduce the original code generation */
-
-#define g_monster0_col_frac (*(unsigned short *)((char *)&g->monsters + 4)) /* STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation */
-#define g_fixture0_col_frac (*(unsigned short *)((char *)&g_fixtures + 4)) /* STANDIN: view of the column fraction of fixture 0, exists only to reproduce the original code generation */
-#define RECORD_USHORT(rec0, i) (*(unsigned short *)((char *)&rec0 + (i) * OBJECT_RECORD_SIZE))
-#define SAVED_FIXTURE_USHORT(off, i) (*(unsigned short *)(g_automap_saved_fixtures + (i) * OBJECT_RECORD_SIZE + (off)))
-
 /* Draws the objects standing on automap cell (col, row), whose top-left screen position is (screen_x, screen_y):
    fixtures (doors etc.), floor items, secret doors, allies, monsters, and the party marker when the party is on
    the cell.  Each object is placed inside the cell by its 16.16 fraction (column fraction / 0x2000 gives 0-7
    pixels across, row fraction / 0x3333 gives 0-4 pixels down).  Nothing is drawn for cells that are not shown
    (class 0xff), except monsters and the party marker.  Floor items, secret doors, monsters and the party
    are drawn only on the live level (g_automap_live); with a saved level only its fixtures are drawn.
-   NOTE (original behaviour): for a saved level the icon test for fixture type 0xad reads the live fixture
-   table instead of the saved one.
-   NOTE (original behaviour): the floor-item icons read their position from the monster table symbols
-   (g_monsters, g_monster0_col_frac) although the index comes from automap_find_floor_item_at.
-   NOTE (code generation): the secret-door loop is written as a guarded do-while with the hoisted
-   screen_x - 1 in a block-scoped local; see the STANDIN comments. */
+   B031 (original behaviour, kept): for a saved level the icon test for fixture type 0xad reads the live fixture
+   table instead of the saved one, and the floor-item icons take their position from the monster table at the
+   index automap_find_floor_item_at returns. */
 void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
 {
-    int fixture, floor_item, secret_door, ally, monster, fixture_icon, saved_fixture_icon;
-    { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use; zero-savings memory nodes that steer the register allocator, exist only to reproduce the original code generation */
+    const struct placed_object *saved = (const struct placed_object *)g_automap_saved_fixtures;
+    const struct placed_object *f;
+    const struct monster *m;
+    int k, icon;
     if (g_automap_cells[col + g_automap_width * row] != AUTOMAP_CLASS_NONE) {
-        for (fixture = automap_find_fixture_at(col, row, 0); fixture != -1; fixture = automap_find_fixture_at(col, row, fixture + 1)) {
-            if (g_automap_live) {
-                if (RECORD_USHORT(g_fixture0_type, fixture) >= 0x3c && RECORD_USHORT(g_fixture0_type, fixture) <= 0x43) fixture_icon = 0x35;
-                else if (RECORD_USHORT(g_fixture0_type, fixture) == 0xad) fixture_icon = 0x31;
-                else fixture_icon = 0x38;
-                gfx_draw_res(fixture_icon, screen_x - 1 + RECORD_USHORT(g_fixture0_col_frac, fixture) / 0x2000, RECORD_USHORT(g_fixtures, fixture) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
-            } else {
-                if (SAVED_FIXTURE_USHORT(0xe, fixture) >= 0x3c && SAVED_FIXTURE_USHORT(0xe, fixture) <= 0x43) saved_fixture_icon = 0x35;
-                else if (RECORD_USHORT(g_fixture0_type, fixture) == 0xad) saved_fixture_icon = 0x31;
-                else saved_fixture_icon = 0x38;
-                gfx_draw_res(saved_fixture_icon, screen_x - 1 + SAVED_FIXTURE_USHORT(4, fixture) / 0x2000, SAVED_FIXTURE_USHORT(0, fixture) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
-            }
+        for (k = automap_find_fixture_at(col, row, 0); k != -1; k = automap_find_fixture_at(col, row, k + 1)) {
+            f = g_automap_live ? &g_fixtures[k] : &saved[k];
+            if (f->type >= 0x3c && f->type <= 0x43) icon = 0x35;
+            else if (g_fixtures[k].type == 0xad) icon = 0x31;   /* B031: the live table, also for a saved level */
+            else icon = 0x38;
+            gfx_draw_res(icon, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
         }
         if (g_automap_live)
-            for (floor_item = automap_find_floor_item_at(col, row, 0); floor_item != -1; floor_item = automap_find_floor_item_at(col, row, floor_item + 1))
-                gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, floor_item) / 0x2000, RECORD_USHORT((*(unsigned short *)&g->monsters), floor_item) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
-        if (g_automap_live)
-            if ((secret_door = automap_find_secret_door_at(col, row, 0)) != -1) { /* STANDIN: the secret-door loop as guard + do-while (same as the for) so the hoisted column can sit in the preheader */
-                int column_x = screen_x - 1; /* STANDIN: the hoisted screen_x - 1 of the secret-door loop as a block-scoped local: its id comes after the compiler's own temporaries, which moves it in the register-allocation order, exists only to reproduce the original code generation */
-                do gfx_draw_res(AUTOMAP_ICON_SECRET_DOOR, column_x + RECORD_USHORT(g_fixture0_col_frac, secret_door) / 0x2000, RECORD_USHORT(g_fixtures, secret_door) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0); /* STANDIN: column_x for screen_x - 1 */
-                while ((secret_door = automap_find_secret_door_at(col, row, secret_door + 1)) != -1); /* STANDIN: do-while half of the guarded loop */
+            for (k = automap_find_floor_item_at(col, row, 0); k != -1; k = automap_find_floor_item_at(col, row, k + 1)) {
+                m = &g->monsters[k];                                    /* B031: the monster table */
+                gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
             }
-        for (ally = automap_find_ally_at(col, row, 0); ally != -1; ally = automap_find_ally_at(col, row, ally + 1))
-            gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, ally) / 0x2000, RECORD_USHORT((*(unsigned short *)&g->monsters), ally) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
+        if (g_automap_live)
+            for (k = automap_find_secret_door_at(col, row, 0); k != -1; k = automap_find_secret_door_at(col, row, k + 1)) {
+                f = &g_fixtures[k];
+                gfx_draw_res(AUTOMAP_ICON_SECRET_DOOR, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+            }
+        for (k = automap_find_ally_at(col, row, 0); k != -1; k = automap_find_ally_at(col, row, k + 1)) {
+            m = &g->monsters[k];
+            gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+        }
     }
     if (g_automap_live)
-        for (monster = automap_find_monster_at(col, row, 0); monster != -1; monster = automap_find_monster_at(col, row, monster + 1))
-            gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + RECORD_USHORT(g_monster0_col_frac, monster) / 0x2000, RECORD_USHORT((*(unsigned short *)&g->monsters), monster) / 0x3333 + screen_y, (int)(*(char **)&g_res_base_hud + 0x34), 0);
-    if (g_automap_live && g_party_col == col && g_party_row == row)
-        automap_draw_facing_marker(screen_x + g_party_x / 0x2000, g_party_y / 0x3333 + screen_y);
+        for (k = automap_find_monster_at(col, row, 0); k != -1; k = automap_find_monster_at(col, row, k + 1)) {
+            m = &g->monsters[k];
+            gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+        }
+    if (g_automap_live && POS_CELL(g_party_x) == col && POS_CELL(g_party_y) == row)
+        automap_draw_facing_marker(screen_x + POS_FRAC(g_party_x) / 0x2000, POS_FRAC(g_party_y) / 0x3333 + screen_y);
 }
-
-#undef RECORD_USHORT
-#undef SAVED_FIXTURE_USHORT
 /* Draws the eight frame pieces (corner ornaments and compass marks) over the automap window. */
-extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 void automap_draw_overlay_frame(void)
 {
     gfx_draw_res(0, 0, 0x67, g_res_base_hud + 0x3c, 0);
@@ -391,8 +316,6 @@ void automap_draw_overlay_frame(void)
 
 /* Clears the automap window (clip rectangle 6,4 - 0x189,0xef) of the current draw page with the tiled backdrop
    picture, then restores the full-screen clip. */
-extern void gfx_set_clip(int, int, int, int);
-extern int g_res_base_hud;
 void automap_draw_backdrop(void)
 {
     int k;
@@ -410,11 +333,9 @@ void automap_draw_backdrop(void)
    records of x, y, length (3 shorts) followed by length characters, ended by a record of length 0.  The text
    runs downwards, one character per its font height; a carriage return starts a new column 12 pixels to the
    right at the note's own top. */
-struct NOTE_HEADER { short x, y, len; };
-extern void gfx_set_clip(int, int, int, int); 
 void automap_draw_notes(int first_col, int first_row)
 {
-    int left, top, right, bottom, x, y, text_height, k, column_top, column_x; char *p, *font; unsigned char *c; struct NOTE_HEADER *q;
+    int left, top, right, bottom, x, y, text_height, k, column_top, column_x; char *p, *font; unsigned char *c; struct automap_note *q;
     left = first_col * 8;
     top = first_row * 5;
     right = left + 0x184;
@@ -423,7 +344,7 @@ void automap_draw_notes(int first_col, int first_row)
     font = res_get(1, 0);
     gfx_set_clip(6, 4, 0x189, 0xef);
     while (1) {
-        q = (struct NOTE_HEADER *)p;
+        q = (struct automap_note *)p;
         p += 6;
         if (q->len == 0) break;
         x = q->x;
@@ -442,7 +363,7 @@ void automap_draw_notes(int first_col, int first_row)
                     y = column_top;
                     x = column_x;
                 } else {
-                    gfx_draw_image_clipped(*c, x, y, (void *)*(int *)font);
+                    gfx_draw_image_clipped(*c, x, y, *(void **)font);
                     y += (unsigned char)font[*c + 4];
                 }
             }
@@ -457,7 +378,6 @@ void automap_draw_notes(int first_col, int first_row)
    if they are switched on, and, when with_title is set, the level title and the frame. */
 #include "world.h"
 
- extern unsigned char g_automap_show_notes; extern int g_automap_level;
 void automap_redraw_window(int col0, int row0, int cols, int rows, int with_title)
 {
     int col, row;
@@ -490,7 +410,6 @@ void automap_redraw_window(int col0, int row0, int cols, int rows, int with_titl
 /* the map word of a cell as bit fields: wall type, in view (bit 6), door (bit 7), seen (bit 10), mark (bit 11) */
 
 
-#define level_find_cell_object ((int (*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define MAP_COLS g_automap_width
 #define MAP_ROWS g_automap_height
 #define OPEN_FLOOR(c) (MAP_CELLS[c].seen && !MAP_CELLS[c].wall)
@@ -514,7 +433,7 @@ void automap_build_cells(void)
             index = MAP_COLS * row + col;
             class_byte = AUTOMAP_CLASS_NONE;
             cell = &MAP_CELLS[index];
-            if (row == g_party_row && col == g_party_col) {
+            if (row == POS_CELL(g_party_y) && col == POS_CELL(g_party_x)) {
                 if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
             } else if (cell->seen) {
                 if (cell->wall && g_level_header.wall_tex0[cell->wall] != 0x93) {
@@ -561,9 +480,7 @@ void automap_build_cells(void)
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rng_next(void);
-extern void gfx_draw_res(int, int, int, int, int);
 extern int clock_ticks(void);
-extern int g_res_base_hud;
 void automap_draw_screen_frame(void)
 {
     int y, x, k, string_id;
@@ -613,16 +530,11 @@ void automap_draw_screen_frame(void)
 
 
 
-/* The player notes at g_automap_notes are a chain of variable-length records: 3 shorts (x, y, length) followed
-   by length text bytes; a record of length 0 ends the chain.
-   automap_notes_tail returns the address of the terminating (zero-length) record.
-   NOTE (code generation): STANDIN - the (int) cast in automap_notes_tail only lifts its node count from 20 to
-   21 so that -oe does not expand it into its callers; the original spelling is not known. */
+/* The address of the terminating (zero-length) record of the chain of notes (struct automap_note). */
 char *automap_notes_tail(void)
 {
     char *note = g_automap_notes;
-    if (*(short *)(note + 4) != 0)
-        do { note = note + 6 + (int)*(short *)(note + 4); } while (*(short *)(note + 4) != 0);
+    while (((struct automap_note *)note)->len != 0) note += 6 + ((struct automap_note *)note)->len;
     return note;
 }
 
@@ -641,7 +553,6 @@ int automap_notes_size(void)
 
 
 
-extern int text_get_row(void), text_get_col(void); extern void text_set_pos(int, int), text_draw_char(int, int);
 /* Prints at most count characters of text at the text cursor in colour, stopping at the terminating zero
    (NULL prints nothing); a carriage return moves the cursor down 12 pixels instead of printing. */
 void gfx_print_counted(char *text, int colour, int count)
@@ -682,11 +593,7 @@ int gfx_string_width(unsigned char *text, int font)
     return width;
 }
 
-#include <ctype.h>
 #include "world.h"
-#pragma pack(1)
-struct automap_note { short x, y, len; char text[1]; };   /* x, y in map pixels */
-#pragma pack()
 
 
 extern int eng_key_get(void);
@@ -698,91 +605,66 @@ extern void gfx_blit(int, int, int, void *);
    length); it is only started while the chain holds fewer than 0x7ee bytes.  Keys: letters, digits,
    punctuation and space append (while the text fits the window and the buffer), Backspace deletes the last
    character, Enter appends a line break (up to max_lines lines), Escape ends the input.  A note left empty is
-   removed again.
-   NOTE (code generation): the frame slots needed a size-2 register temporary created between the call result
-   and the subtraction of the Enter branch; see the STANDIN comments. */
+   removed again. */
 void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_image)
 {
     struct automap_note *note;
     char *text;
     int key, redraw, lines;
-    key = 0;
+    note = (struct automap_note *)automap_notes_tail();
+    if ((char *)note - g_automap_notes >= 0x7ee) return;
+    note->x = screen_x + g_automap_origin_col * 8;
+    note->y = screen_y + g_automap_origin_row * 5;
+    note->len = 0;
+    text = note->text;
+    text[0] = 0;
     redraw = 1;
-    text = g_automap_notes;
     lines = 0;
-    if (*(short *)(text + 4) != 0)
-        do { text = text + 6 + *(short *)(text + 4); } while (*(short *)(text + 4) != 0);
-    if (automap_notes_tail() - g_automap_notes < 0x7ee) {
-        note = (struct automap_note *)text;
-        note->x = screen_x + g_automap_origin_col * 8;
-        note->y = screen_y + g_automap_origin_row * 5;
-        note->len = 0;
-        text += 6;
-        text[0] = 0;
-        if (key != KEY_ESCAPE) {
-            int copy_height, blit_y, newline_limit, copy_width; /* STANDIN: declaration order decides the slot tie of these four temporaries; exists only to reproduce the original code generation */
-            newline_limit = max_lines - 1;
-            blit_y = screen_y & ~7;
-            copy_width = 0x140 - screen_y;
-            copy_height = max_lines * 12;
-            do {
-                if (redraw) {
-                    gfx_blit(0, screen_x, blit_y, saved_image);
-                    text_set_pos(screen_x, screen_y);
-                    gfx_print_counted(text, 1, note->len);
-                    text_draw_char(0x7c, 1);
-                    redraw = 0;
-                    gfx_page_copy_region(g_draw_page, screen_x, screen_y, copy_height, copy_width);
-                }
-                key = eng_key_get();
-                if (key == 8) {
-                    if (note->len != 0) {
-                        note->len--;
-                        text[note->len] = 0;
-                        redraw = 1;
-                    }
-                } else if (key == 0xd) {
-                    char *tail; /* STANDIN: call result named so the call temporary is made before the inner block; exists only to reproduce the original code generation */
-                    tail = automap_notes_tail(); /* STANDIN: call split from the test (same code) */
-                    { /* STANDIN: inner block so old_len takes its id after the call temporary */
-                        short old_len; /* STANDIN: size-2 register temporary between call and subtraction (frame slot order) */
-                        if (tail - g_automap_notes < 0x7ee) {
-                            if (lines < newline_limit) {
-                                old_len = note->len; /* STANDIN: text[note->len++] = 0xd through old_len (same code) */
-                                note->len++;
-                                text[old_len] = 0xd;
-                                redraw = 1;
-                                lines++;
-                            } else key = KEY_ESCAPE;
-                        }
-                    }
-                } else if ((isalnum(key) || ispunct(key) || key == ' ')
-                           && automap_notes_tail() - g_automap_notes < 0x7ee && gfx_string_width(text, 1) + screen_y < 0xe3) {
-                    text[note->len++] = key;
-                    text[note->len] = 0;
+    do {
+        if (redraw) {
+            gfx_blit(0, screen_x, screen_y & ~7, saved_image);
+            text_set_pos(screen_x, screen_y);
+            gfx_print_counted(text, 1, note->len);
+            text_draw_char('|', 1);
+            redraw = 0;
+            gfx_page_copy_region(g_draw_page, screen_x, screen_y, max_lines * 12, 0x140 - screen_y);
+        }
+        key = eng_key_get();
+        if (key == '\b') {
+            if (note->len != 0) {
+                note->len--;
+                text[note->len] = 0;
+                redraw = 1;
+            }
+        } else if (key == '\r') {
+            if (automap_notes_tail() - g_automap_notes < 0x7ee) {
+                if (lines < max_lines - 1) {
+                    text[note->len++] = '\r';
                     redraw = 1;
-                }
-            } while (key != KEY_ESCAPE);
+                    lines++;
+                } else key = KEY_ESCAPE;
+            }
+        } else if ((isalnum(key) || ispunct(key) || key == ' ')
+                   && automap_notes_tail() - g_automap_notes < 0x7ee && gfx_string_width(text, 1) + screen_y < 0xe3) {
+            text[note->len++] = key;
+            text[note->len] = 0;
+            redraw = 1;
         }
-        if (note->len == 0) {
-            text[0] = 0;
-            note->len = 0;
-            note->x = note->y = note->len;
-        }
-        gfx_blit(0, screen_x, screen_y & ~7, saved_image);
-        text_set_pos(screen_x, screen_y);
-        gfx_print_counted(text, 1, note->len);
-        gfx_page_copy_region(g_draw_page, screen_x, screen_y, max_lines * 12, 0x140 - screen_y);
+    } while (key != KEY_ESCAPE);
+    if (note->len == 0) {                       /* an empty note is removed: the record ends the chain again */
+        text[0] = 0;
+        note->x = note->y = 0;
     }
+    gfx_blit(0, screen_x, screen_y & ~7, saved_image);
+    text_set_pos(screen_x, screen_y);
+    gfx_print_counted(text, 1, note->len);
+    gfx_page_copy_region(g_draw_page, screen_x, screen_y, max_lines * 12, 0x140 - screen_y);
 }
 
 /* Redraws the whole automap page: the stone border (random pieces re-seeded with g_automap_border_seed so it
    looks the same each time), then the window at the current scroll origin (48 x 47 cells), then shows the
    page and flips the draw page.  with_title is passed on to automap_redraw_window. */
 #include "world.h"
-int rng_next(void);
-extern void gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
-extern int g_res_base_hud;
 void automap_redraw_page(int with_title)
 {
     int x, y;
@@ -852,14 +734,6 @@ void automap_note_mode(void)
 
 #include "world.h"
 #define text_width_n ((int (*)(short *, int, int))text_width_n)
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-
-extern short g_mouse, g_mouse_col;
-
-
-
-
-extern void gfx_page_show(int);
 /* The "delete note" mode of the automap: waits for mouse clicks until the delete button is clicked again.  A
    click inside the window deletes the note whose text covers the clicked map pixel (the text is 11 pixels
    wide and as high as its text width): the record is cut out of the chain, the rest of the chain moves up, the
@@ -907,7 +781,6 @@ void automap_delete_note_mode(void)
 }
 /* @modular CODE2 */
 #undef text_width_n
-int eng_printer_ready(void);
 /* @fragment CODE2:m106c0:4 */
 
 /* Looks for a note placed on map cell (col, row).  Notes are labelled in chain order with two letters: the first
@@ -937,16 +810,12 @@ int automap_note_label_at(int col, int row, char *out)
     return found;
 }
 
-#include <stdio.h>
-void *memset(void *, int, unsigned);
 extern char *eng_mem_alloc(int);
 extern void res_file_write(void *, int, FILE *);
 /* Prints the list of all notes: one text line per note of at most 79 characters, "<label>:" followed by the
    note text, a carriage return inside a note starts a new line (indented to the text column); an empty line
    ends each note and a final one ends the list.  With tofile clear the lines go to the stdio stream fp (the
-   printer) with CR LF endings; otherwise they are written to the DOS file out.
-   NOTE (code generation): the copy-out-and-back blocks are STANDIN constructs that weight the loop counter
-   and the text pointer in the register allocator. */
+   printer) with CR LF endings; otherwise they are written to the DOS file out. */
 void automap_print_note_list(FILE *fp, FILE *out, int tofile)
 {
     unsigned char *line, *s;
@@ -985,11 +854,8 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
                     has_text = 0;
                 }
                 memset(line, ' ', 0x4f);
-                { int c; c = i; i = c; } /* STANDIN: copy out and back; raises the allocation weight of i, generates no code */
-                { unsigned char *c; c = s; s = c; } /* STANDIN: copy out and back; raises the allocation weight of s, generates no code */
                 col = 4;
             } else {
-                { int c; c = i; i = c; } /* STANDIN: copy out and back; raises the allocation weight of i, generates no code */
                 line[col++] = *s;
                 has_text = 1;
             }
@@ -1029,13 +895,7 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
    ready (else beep and return); a map taller than 80 rows switches the printer to condensed print (0x0f) and
    the page ends with a form feed.
    NOTE (code generation): the declaration order of the pointers keeps the registers of the merge loop. */
-#include <stdio.h>
 #include "world.h"
-#define FIXTURE_TYPES ((unsigned short *)&g_fixture0_type)
- 
-extern void res_file_write(void *, int, FILE *);
-extern char *eng_mem_alloc(int);
-void *memset(void *, int, unsigned);
 
 
 #define MAP_COLS g_automap_width
@@ -1081,7 +941,7 @@ void automap_print(FILE *fp, FILE *out, int tofile)
         for (row = 0, cursor = lines[2]; row < MAP_ROWS; cursor++, row++)
             if (g_automap_cells[col + MAP_COLS * row] != AUTOMAP_CLASS_NONE)
                 for (fixture = automap_find_fixture_at(col, row, 0); fixture != -1; fixture = automap_find_fixture_at(col, row, fixture + 1))
-                    if (*(unsigned short *)((char *)FIXTURE_TYPES + fixture * OBJECT_RECORD_SIZE) >= 0x3c && *(unsigned short *)((char *)FIXTURE_TYPES + fixture * OBJECT_RECORD_SIZE) <= 0x41) *cursor = '*';
+                    if (g_fixtures[fixture].type >= 0x3c && g_fixtures[fixture].type <= 0x41) *cursor = '*';
                     else *cursor = 0xfe;
         for (row = 0, label_cursor = lines[0]; row < MAP_ROWS; label_cursor++, row++)
             if (automap_note_label_at(col, row, label)) {
@@ -1116,7 +976,6 @@ void automap_print(FILE *fp, FILE *out, int tofile)
     eng_mem_free(lines[0]);
 }
 
-#undef FIXTURE_TYPES
 #undef MAP_COLS
 #undef MAP_ROWS
 #define automap_print ((void (*)(int, int, int))automap_print)
@@ -1149,10 +1008,7 @@ void automap_save_file(int level)
    Returns 0 when the level file cannot be opened, else 1.
    NOTE (code generation): automap_notes_tail is called, not expanded, here (see automap_notes_tail). */
 #include "world.h"
-#define g_automap_cells ((char *)g_automap_cells)
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
  extern void *eng_mem_alloc(int); extern void eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
-extern short g_automap_saved_fixture_count;
 int automap_load_level(int level)
 {
     int file, offset_or_length, hundreds, hundreds_char;
@@ -1204,7 +1060,6 @@ int automap_load_level(int level)
     return 1;
 }
 
-#undef g_automap_cells
 #define AUTOMAP_BTN_ADD_NOTE      4
 #define AUTOMAP_BTN_DELETE_NOTE   5
 #define AUTOMAP_BTN_NEXT_LEVEL    6
@@ -1224,14 +1079,10 @@ int automap_load_level(int level)
    the party for the live level, else -4/-4), show/hide notes, print to the printer (live level only), save to
    a file (live level only), and leave the automap.  A button is drawn pressed while its action runs. */
 #include "world.h"
-extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes;
-extern int g_res_base_hud;
-extern void gfx_page_show(int);
 
 void automap_click(int mouse_x, int mouse_y, int buttons)
 {
     int button;
-    { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use; zero-savings memory nodes that steer the register allocator, exist only to reproduce the original code generation */
     for (button = 0; g_automap_buttons[button].x0 != -1; button++) {
         if (mouse_x >= g_automap_buttons[button].x0 && mouse_x <= g_automap_buttons[button].x1 && mouse_y >= g_automap_buttons[button].y0 && mouse_y <= g_automap_buttons[button].y1) break;
     }
@@ -1272,8 +1123,8 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
             if (++g_automap_level > AUTOMAP_LAST_LEVEL) g_automap_level = 0;
             g_automap_live = g_automap_level == g_level;
             if (g_automap_live) {
-                g_automap_origin_col = g_party_col - AUTOMAP_CENTRE_OFFSET;
-                g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
                 if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
                 if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
             } else {
@@ -1291,8 +1142,8 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
             if (--g_automap_level < 0) g_automap_level = AUTOMAP_LAST_LEVEL;
             g_automap_live = g_automap_level == g_level;
             if (g_automap_live) {
-                g_automap_origin_col = g_party_col - AUTOMAP_CENTRE_OFFSET;
-                g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
                 if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
                 if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
             } else {
@@ -1350,8 +1201,6 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
    NOTE (code generation): the origin row is a plain scalar here, and the clamps are written without a limit
    local, as the original's register allocation requires. */
 #include "world.h"
-extern void gfx_page_show(int);
-extern unsigned char g_automap_scroll_cmd; extern int g_draw_page; 
 void automap_scroll(void)
 {
     if (g_automap_scroll_cmd & 1) {
@@ -1387,9 +1236,7 @@ void automap_scroll(void)
    saved-level fixture table and restores the game clock (unused is not read).
    Also fills g_text_buf with the identity table 0..255. */
 #include "world.h"
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern void gfx_page_show_back(void);
-extern unsigned char g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag; extern int g_automap_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count;
+extern unsigned char g_ui_screen; extern short g_mouse_buttons;
 void automap_screen(int unused)
 {
     int i;
@@ -1398,8 +1245,8 @@ void automap_screen(int unused)
     g_automap_title[0] = 0;
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
-    g_automap_origin_col = g_party_col - AUTOMAP_CENTRE_OFFSET;
-    g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
     if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
     g_automap_width = g_level_header.width;

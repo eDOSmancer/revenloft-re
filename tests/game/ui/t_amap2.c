@@ -12,6 +12,28 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: automap_draw_cell_objects CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap2.txt (objects.K: live = K bit 1, cell hidden = K bit 0;
+ *           live fixtures 0x3c 0x43 0xad 0x50 0x54, saved fixtures 0x3c 0x44 0x54, one floor item, monsters of types 0 2 3; K = 6 detect enemies, K = 7 party elsewhere)
+ *   if#1    cell class != 0xff: taken objects.0 objects.2 objects.4 objects.6; not taken objects.1 objects.3 objects.5 objects.7
+ *   loop#1  fixtures: exit when the lookup gives -1 objects.0 objects.2 (5 live / 3 saved fixtures drawn first)
+ *   if#2    g_automap_live (fixture): live objects.2 objects.6; saved objects.0 objects.4
+ *   if#3    live type >= 0x3c && <= 0x43: both 0x3c 0x43 objects.2; below 0xad 0x50 0x54 fail the upper bound; lower bound: no live type below 0x3c - the mutant is killed (objects.2)
+ *   if#4    live type == 0xad: taken objects.2 (fixture 2); not taken objects.2 (0x50, 0x54)
+ *   if#5    saved type >= 0x3c && <= 0x43: taken objects.0 (0x3c); upper bound fails objects.0 (0x44, 0x54)
+ *   if#6    saved level, live table's type == 0xad (B031): taken objects.0 (index 2: live fixture 2 is 0xad); not taken objects.0 (index 1: 0x43)
+ *   if#7    g_automap_live (floor items): taken objects.2 objects.6; not taken objects.0 objects.4
+ *   loop#2  floor items: one item drawn, exit at -1 objects.2 objects.6
+ *   if#8    g_automap_live (secret doors): taken objects.2 objects.6; not taken objects.0 objects.4
+ *   if#9    first secret door != -1: taken objects.2 objects.6 (fixture 4, type 0x54); not taken: every live case has it - the mutant (no secret door drawn) is killed (objects.2)
+ *   loop#3  do (secret doors): one door objects.2
+ *   loop#4  while (next secret door != -1): exit after the first objects.2 objects.6
+ *   loop#5  allies: monster 1 (type 2, a talk target) drawn, exit at -1 objects.0 objects.2
+ *   if#10   g_automap_live (monsters): taken objects.2 objects.3 objects.6 objects.7; not taken objects.0 objects.1
+ *   loop#6  monsters: monsters 0 2 3 drawn, exit at -1 objects.3 objects.2
+ *   if#11   live && party col == col && party row == row: all objects.2 objects.3 objects.6; party elsewhere objects.7; not live objects.0
+ *   mutate-branches: 24 of 24 killed (CONFIG=reference)
+ */
 /* covers: automap_draw_overlay_frame automap_draw_backdrop automap_draw_facing_marker automap_draw_notes automap_draw_cell_objects automap_redraw_window */
 extern void automap_draw_overlay_frame(void), automap_draw_backdrop(void), automap_draw_facing_marker(int x, int y), automap_draw_notes(int a, int b), automap_draw_cell_objects(int x, int y, int px, int py),
             automap_redraw_window(int x0, int y0, int w, int h, int t);

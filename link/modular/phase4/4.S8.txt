@@ -1,0 +1,17 @@
+# Phase 4 list of lane 4.S8 (src/game/ui/automap.c, automap_data.c; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:automap_centre_on_party         4.S8  amap1     # g_party_x / g_party_y as the int 16.16 positions they are: the cell is the high half (>> 16), not a short view
+CODE2:automap_find_fixture_at         4.S8  amap1     # g_fixtures[k] / the saved table as struct placed_object, cells as the high halves; one return
+CODE2:automap_find_floor_item_at      4.S8  amap1     # g->floor_items[k] members instead of the fraction / row views
+CODE2:automap_find_secret_door_at     4.S8  amap1     # g_fixtures[k].type / .col / .row instead of the fixture 0 views
+CODE2:automap_find_monster_at         4.S8  amap1     # struct monster members, g_monster_types[type].flags, the map word; the dead store and the dead read removed
+CODE2:automap_find_ally_at            4.S8  amap1     # struct monster members instead of the monster 0 views
+CODE2:automap_build_cells             4.S8  amap1     # the party cell from the int positions; the cast view of level_find_cell_object removed
+CODE2:automap_notes_tail              4.S8  amap1     # a plain while loop over struct automap_note; the (int) cast that kept -oe from expanding it removed
+CODE2:automap_draw_cell_objects       4.S8  amap2     # members of struct placed_object / monster, plain for loops, g_res_base_hud as an int, the dead reads removed; B031 kept explicit
+CODE2:automap_edit_note               4.S8  amap3     # the tail from automap_notes_tail, an early return, the four tie temporaries and the old_len / tail stand-ins removed
+CODE2:automap_delete_note_mode        4.S8  amap3     # code only: automap_notes_tail is now expanded into it (-oe)
+CODE2:automap_print_note_list         4.S8  amap4     # the copy-out-and-back stand-ins removed
+CODE2:automap_load_level              4.S8  amap4     # automap_notes_tail expanded into it (-oe); the char * view of g_automap_cells removed
+CODE2:automap_click                   4.S8  amap4     # the party cell from the int positions; the dead reads removed
+CODE2:automap_screen                  4.S8  amap4     # the party cell from the int positions
