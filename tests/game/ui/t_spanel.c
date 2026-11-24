@@ -9,6 +9,43 @@
    Found: spellpanel_click does not bound n from below: a click with x < 0x136, or x = 0x147 - 1 .. 0x135 outside the level tabs, in a spell row computes n = (x - 0x147) / 11 + top < 0 and
    reads the spell list line before g_spell_list and writes through its garbage member / level fields (it ran into the map here); the test avoids those x outside the arrow row.
    covers: party_class_level missile_step hud_draw_caster_icon spellpanel_draw spellpanel_build_list spellpanel_toggle spellpanel_click member_give_item thrown_item_step thrown_item_launch thrown_item_throw */
+/* branch-review: spellpanel_build_list CODE2 (4.S4)
+ *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (build_list m=0..3 lvl=0..2 x
+ *           armour x elven chain x race 2 / 5; cells 0xf every third mage / every second priest spell, left 0..3)
+ *   if#1    party_wears_body_armour(member): taken build_list (armour=1); not taken build_list (armour=0)
+ *   if#2    race != RACE_ELF || !item_is_elven_chain(armour): race build_list (armour=1 race=2); chain build_list (armour=1
+ *           elven=0 race=5); neither build_list (armour=1 elven=1 race=5)
+ *   loop#1  k < SPELLS_PER_LEVEL: exit at the bound build_list; no early exit
+ *   if#3    mage_allowed && memorised != 0xf: both build_list (armour=0); mage not allowed build_list (armour=1 race=2);
+ *           not known build_list (cells 0, 3, 6, 9)
+ *   loop#2  copies (mage) down to 0: exit build_list (left 0 .. 3); runs build_list (left 1 .. 3)
+ *   if#4    priest memorised != 0xf: taken build_list (even cells); not taken build_list (odd cells)
+ *   loop#3  copies (priest) down to 0: exit build_list (left 1 .. 3); runs build_list
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ */
+/* branch-review: spellpanel_click CODE2 (4.S4)
+ *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (click s x y v: both panels x 8
+ *           rows x 9 columns x three list states; click cast result kind dead busy0: a spell line with each cast result)
+ *   if#1    !panel: taken click (s=0); not taken click (s=1)
+ *   if#2    member status >= MEMBER_DEAD: taken click (cast ... dead=1); not taken click (s=0 x=146)
+ *   if#3    the panel busy: taken click (cast ... busy0=1); not taken click (s=0 x=146)
+ *   if#4    col0 <= col && col0 + 6 >= col (scroll strip): both click (s=0 y=2, 8; s=1 y=213, 219); col < col0 click
+ *           (s=0 y=0); col > col0 + 6 click (s=0 y=9; s=1 y=220)
+ *   if#5    row <= 0x15f: taken click (x=146, 15f: up); not taken click (x=160: down)
+ *   if#6    first_shown > 0: taken click (v=1, v=2: first 6); not taken click (v=0)
+ *   if#7    first_shown + 6 < count: taken click (x=160 v=1: 6 + 6 < 20); not taken click (x=160 v=0: 0 + 6 >= 4)
+ *   if#8    0x136 <= row <= 0x146 (level tabs): taken click (x=136, 146); row below click (x=147 ..); row above unreached
+ *           (row < 0x136 outside the strip is the unbounded line of B500, not probed)
+ *   if#9    line >= count: taken click (v=0 x=17a: line 5 of 4); not taken click (x=147, 160)
+ *   if#10   result == 1: taken click (cast result=1); not taken click (cast result=0)
+ *   if#11   kind == 0 (used up, cast): taken click (cast result=1 kind=0); not taken click (cast result=1 kind=1)
+ *   if#12   result == 0: taken click (cast result=0); not taken click (cast result=-2)
+ *   if#13   kind == 0 (used up, failed): taken click (cast result=0 kind=0); not taken click (cast result=0 kind=1)
+ *   if#14   result == -2: taken click (cast result=-2); not taken click (cast result=5, -1)
+ *   unreached: line < 0 (a row 0x147 - 1 .. 0x135 or below 0x136 outside the strip) - B500, the line before the list,
+ *           pinned (the rewrite keeps the index unchecked)
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
