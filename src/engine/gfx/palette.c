@@ -2,6 +2,7 @@
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
+#include <string.h>
 /* Palette routines of the title / character creation program: brightness adjustment, fades to and
    from a colour, copy / fill / blend / rotate of palette ranges and loading of palette blocks from a file.
    Palettes are 256 entries of 3 bytes (R, G, B, 6 bits each, values 0..63).
@@ -49,7 +50,6 @@ void pal_apply_brightness(unsigned char *pal)
 /* Fades palette entries first..last of `pal` from their real colours to the colour (r, g, b) in eight
    steps, displaying each step through the working palette (reverse of pal_fade_in). `pal` itself stays
    untouched. Calls sys_quit_disable() afterwards. */
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); 
 void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int step; unsigned char target[3]; target[0] = r; target[1] = g; target[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (step = 7; step >= 0; step--) { pal_blend_toward(g_pal_work, first, last, step, 3, target); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_disable(); }
 /* @fragment CODE2:m42150:2 */
 
@@ -57,9 +57,7 @@ void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsi
 /* Fades palette entries from..last (inclusive) of pal towards the colour (r, g, b) in eight steps, showing each step
    on screen (g_pal_work is the displayed copy: blend multiplier 7/8 down to 0/8 of the original, the entries being
    restored from pal after every step), then disables the quit key (sys_quit_disable) - the caller re-enables it
-   with pal_fade_in.  The entry pal itself is not modified.  The parameter last_entry is reused as the entry count.
-   STANDIN: the counter is initialised before the length and offset temporaries and the temporaries are declared in
-   this order so that the counter gets ebx and the temporaries ebp; the (int) cast on g is as in the original. */
+   with pal_fade_in.  The entry pal itself is not modified. */
 void pal_fade_out(unsigned char *pal, int from, int last_entry, unsigned char r, unsigned char g, unsigned char b)
 {
     int byte_count; int step; unsigned char *src; unsigned char target[3]; unsigned char *dst;
@@ -84,15 +82,11 @@ void pal_fade_out(unsigned char *pal, int from, int last_entry, unsigned char r,
 /* Fades palette entries first..last of `pal` from the colour (r, g, b) up to their real colours in eight
    steps, displaying each step through the working palette. `pal` itself stays untouched.
    Calls sys_quit_enable() afterwards. */
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); 
 void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int step; unsigned char target[3]; target[0] = r; target[1] = g; target[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (step = 1; step <= 8; step++) { pal_blend_toward(g_pal_work, first, last, step, 3, target); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_enable(); }
 /* @fragment CODE2:m42150:3 */
 
 /* Fades palette entries first..last_entry (inclusive) of pal from the colour (r, g, b) up to their real values in
-   eight steps (blend multiplier 1/8 .. 8/8), showing each step; then re-enables the quit key (sys_quit_enable).
-   last_entry is reused as the entry count.
-   STANDIN: step counter initialised ahead of the length/offset temporaries as in pal_fade_out; the (int) casts on
-   g, b and g_pal_work exist only to reproduce the original code generation. */
+   eight steps (blend multiplier 1/8 .. 8/8), showing each step; then re-enables the quit key (sys_quit_enable). */
 void pal_fade_in(unsigned char *pal, int first, int last_entry, unsigned char r, unsigned char g, unsigned char b)
 {
     unsigned char target[3]; int step; unsigned char *src; int byte_count; unsigned char *dst;
@@ -115,7 +109,6 @@ void pal_fade_in(unsigned char *pal, int first, int last_entry, unsigned char r,
 /* @fragment CODE1:m1be70:4 */
 
 /* Copies `count` palette entries from src[src_first] to dst[dst_first]. */
-void *memcpy(void *, const void *, unsigned);
 void pal_copy(unsigned char *dst, int dst_first, unsigned char *src, int src_first, int count) { memcpy(dst + dst_first * 3, src + src_first * 3, count * 3); }
 /* @fragment CODE2:m42150:4 */
 
@@ -127,8 +120,6 @@ void pal_copy(char *dst, int dst_index, char *src, int src_index, int count)
 /* @fragment CODE1:m1be70:5 */
 
 /* Sets `count` palette entries starting at index `first` to the colour (r, g, b). */
-void *memcpy(void *, const void *, unsigned);
-extern void sys_quit_disable(void); 
 void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int count)
 {
     unsigned char colour[3]; int k;
@@ -161,7 +152,7 @@ void pal_blend_toward(unsigned char *pal, int first, int count, int mul, int shi
 
 /* Moves count palette entries of pal, starting at index first, towards the colour target (three bytes):
    v = target + (((v - target) * mul) >> shift) per component, so mul / 2^shift is the share of the old colour that
-   remains (the fades use shift 3).  STANDIN: pal itself is advanced and mul used directly, no local copies. */
+   remains (the fades use shift 3). */
 void pal_blend_toward(unsigned char *pal, int first, int count, int mul, int shift, unsigned char *target)
 {
     int entry, comp;
@@ -221,7 +212,6 @@ void pal_rotate(unsigned char *pal, int a, int b, int count)
 
 /* Opens the palette file `file_name` for reading and returns its handle; fatal error
    "Unable to open palette file" if that fails. */
-extern int pf_file_open_read(char *); extern void sys_fatal(char *);
 int pal_open_file(char *file_name) { int fd = pf_file_open_read(file_name); if (fd == -1) sys_fatal("Unable to open palette file"); return fd; }
 /* @fragment CODE2:m42150:9 */
 
@@ -237,14 +227,12 @@ int pal_open_file(const char *name)
 
 /* Loads `count` palette entries of block `block` of the palette file `file_name` (blocks of 0x300 bytes
    after one leading byte) to dst[first], applies the configured brightness to dst and closes the file. */
-extern int pal_open_file(char *); extern void pal_apply_brightness(unsigned char *), pf_file_close(int);
 void pal_load_colours(unsigned char *dst, int first, int block, char *file_name, int count) { int fd = pal_open_file(file_name); pf_file_seek(block * 0x300 + 1, 1, fd); pf_file_read(dst + first * 3, count * 3, fd); pal_apply_brightness(dst); pf_file_close(fd); }
 /* @fragment CODE2:m42150:10 */
 
 /* Reads count palette entries of palette number palette_index from the palette file name (the COLORS file: a 1-byte
    header, then 768 bytes per palette) into buf starting at entry buf_index, applies the brightness setting to the
    buffer (pal_apply_brightness(buf): the whole palette from the start of buf) and closes the file. */
-  extern void pf_file_close(int);
 void pal_load(unsigned char *buf, int buf_index, int palette_index, char *name, int count)
 {
     int handle = pal_open_file(name);

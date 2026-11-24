@@ -55,12 +55,8 @@ unsigned char *g_text_font;
 #include "rescodes.h"
 extern int g_stream_fd, g_stream_left; extern unsigned char *g_stream_ptr;
 extern void sys_poll_quit(void); extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
-void *memset(void *, int, unsigned); extern unsigned char g_rle_left, *g_rle_ptr;
-#pragma pack(1)
-#pragma pack()
-#pragma pack()
+extern unsigned char g_rle_left, *g_rle_ptr;
 #include "records.h"
-#include <i86.h>
 extern unsigned char *g_text_font;
 /* @fragment CODE1:m172d0:43 */
 
@@ -75,52 +71,14 @@ unsigned char g_stream_buf[1024] = { 0 };
 #include "c2text.h"
 #include "rescodes.h"
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
-extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
-#include <string.h>
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 
-#pragma pack(1)
-#pragma pack()
-#pragma pack()
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
 
-#define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
-#undef gfx_get_block
-#include <string.h>
-#define sys_fatal ((void (*)(char *))sys_fatal)
-#define mem_alloc ((char *(*)(int))mem_alloc)
-#pragma pack(1)
-#pragma pack()
-#undef mem_alloc
-#pragma pack()
 extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
-extern int g_text_row, g_text_col, g_text_colour; extern unsigned char *g_text_font;
 /* @fragment CODE2:m3f960:44 */
-
-#undef sys_fatal
-#undef gfx_get_block
-#undef mem_alloc
-#pragma pack()
 
 unsigned char g_stream_buf[1024] = { 0 };
 /* @fragment CODE1:m172d0:44 CODE2:m3f960:45 */

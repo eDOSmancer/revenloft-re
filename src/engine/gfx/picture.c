@@ -14,7 +14,6 @@
 #include "keys.h"
 #include "pfcodes.h"
 #include "rescodes.h"
-#include <i86.h>
 #include <stdlib.h>
 /* @fragment CODE1:m184d0:8 */
 
@@ -130,23 +129,14 @@ void gfx_draw_picture(int y, int x, void *img) { gfx_draw_picture_part(y, x, 0, 
 void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_picture_part(y, x, 0, -1, res_get(index, group)); }
 /* @fragment CODE2:m3e340:16 */
 
-#undef gfx_draw_picture_part
-
-#define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
-#define res_get ((int (*)(int, int))res_get)
- 
-/* Draws picture number index of resource group group (made resident by res_get) at (y, x).
-   STANDIN: the macros cast res_get and gfx_draw_picture_part to int-typed prototypes. */
-/* Returns the data of resource index of group group, loading it first if needed; 0 if its state is not 1. */
-void gfx_draw_resource_picture(int y, int x, int index, int group) { int picture = res_get(index, group); gfx_draw_picture_part(y, x, 0, -1, picture); }
+/* Draws picture number index of resource group group (made resident by res_get) at (y, x). */
+void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_picture_part(y, x, 0, -1, res_get(index, group)); }
 /* @fragment CODE1:m184d0:15 */
 
 /* Mirrors every image of the picture horizontally in place (gfx_mirror_sprite). */
 void gfx_mirror_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_mirror_sprite(i, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:17 */
 
-#undef gfx_draw_picture_part
-#undef res_get
 /* Mirrors every image of the picture picture horizontally in place (gfx_mirror_sprite). */
 void gfx_mirror_picture(char *picture)
 {
