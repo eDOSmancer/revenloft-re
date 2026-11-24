@@ -1,4 +1,4 @@
-# items3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 33a8b48593f3
+# items3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d9be6d97f758
 region m33df0.data                           1
 cooling down id=3d hand=0 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=303798b1 hands=61,-1,-1 cool=5,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
    log calls=1: clock_state_push(0)
@@ -511,4 +511,8 @@ glass / half, hand 1 id=7a hand=1 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,
 glass, half 0xe6 in the other hand id=7a hand=0 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=33f58240 hands=122,230,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[T869] mon0=1c7ec6e5 world=1
    log calls=32: clock_state_push(0) snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(15,1,2500) res_get(18,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,80,1) res_string_get(869) gfx_draw_text_wrapped("0,156,110,18,100,4:T869") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,80,1) gfx_draw_text_wrapped("0,156,110,18,100,3:T869") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(18,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
  FUN_00029cf4 x254stub report above                            1
+pick at the dig site id=65 hand=0 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=54f60de6 hands=101,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
+   log calls=4: clock_state_push(0) floor_item_drop(128,113,0,196672,7864448,1,0) quest_flag_set(64) quest_flag_set(157)
+unlabelled id=70 hand=1 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=fb48916c hands=-1,112,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
+   log calls=1: clock_state_push(0)
 PASSED
