@@ -1,0 +1,10 @@
+# Phase 4 list of lane 4.S3 (spell effects and missiles of spells: cast.c, cast_data.c, target.c; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:spell_conjure_hand_item         4.S3   spl2     # register-tie copies, block locals and the split class test removed; the redraw x values inline; sound as int
+CODE2:spell_apply_cure                4.S3   spl2     # struct party_heal_view and the status high-byte view FL1 -> struct party_member (status &= ~MEMBER_*)
+CODE2:spell_wizard_eye                4.S3   spl2     # sound number read as the int it is (no char ** view of g_snd_base_combat)
+CODE2:spell_death_spell               4.S3   spl2     # dead reads removed; g_party_col / g_party_row views -> >> 16; monster and monster type views -> struct monster / flags_31
+CODE2:spell_ray_fan                   4.S3   spl2     # copy-out-and-back chains, break-form loop and block locals removed; fixed16 unions -> int and >> 16; missile and monster views -> struct placed_object / struct monster
+CODE2:spell_flame_strike              4.S3   spl2     # monster and missile byte-offset views -> struct monster / struct placed_object; immunity member
+CODE2:spell_turn_undead               4.S3   spl2     # turn view structs -> struct monster / struct monster_type (hit_dice)
+CODE2:spell_cast                      4.S3   spl2     # dead second tests, copied temporaries and the PF view through g_click_boxes removed; record views -> members
