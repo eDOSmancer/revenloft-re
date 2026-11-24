@@ -40,6 +40,11 @@ extern signed char g_view_row_shade[];
 unsigned char *g_view_side_image;
 int g_view_subcell_row, g_view_subcell_col, g_party_facing;
 int *g_sintab_block_a;
+#ifdef TEST_IMPL_C
+/* the C reference (src/engine/view/floor.c) selects the planes through the platform's pf_video_set_plane_mask (in the
+   game raycast.asm, or raycast.c with IMPL=c; the assembler of floor.asm writes the port itself): the same port write */
+void pf_video_set_plane_mask(int m) { outpw(0x3c4, (unsigned short)((m & 0xff) << 8 | 2)); }
+#endif
 #include "state.h"
 T_STATEDEF short g_sintab_table_hm[128];
 T_STATEDEF short g_sintab_table_dl[128];
