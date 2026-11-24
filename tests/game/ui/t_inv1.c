@@ -23,7 +23,118 @@
  *   if#2   enchant byte || word at +0x32: byte item_icon.1.13; word (byte 0) item_icon.1.0 item_icon.1.11; neither item_icon.1.1
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  */
-/* covers: inventory_draw_item_icon inventory_draw_title_bar inventory_describe_item inventory_draw_ac_badge inventory_draw_portrait_box inventory_show_item_cursor inventory_show_item_cursor_rect inventory_draw_character_sheet inventory_draw_open_container inventory_draw_paper_doll inventory_open_container_anim inventory_close_container_anim inventory_draw_pack_grid inventory_redraw_member inventory_enter */
+/* branch-review: inventory_describe_item CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt (item n has class n % 13)
+ *   if#1    g_desc_msg_active: taken describe.-1; not taken describe.0
+ *   if#2    item == -1: taken describe.-2; not taken describe.0
+ *   if#3    enchantment && identified: taken describe.1; no enchantment describe.7; not identified describe.2
+ *   case#1  ITEM_CLASS_BLUNT: describe.9
+ *   case#2  ITEM_CLASS_EDGED: describe.10
+ *   case#3  ITEM_CLASS_THROWN: describe.11
+ *   case#4  ITEM_CLASS_SHIELD: describe.2
+ *   case#5  ITEM_CLASS_HELM: describe.3
+ *   case#6  ITEM_CLASS_ARMOUR: describe.4; no label (other classes) describe.0
+ *   if#4    class == ITEM_CLASS_CONTAINER (weight): taken describe.1; not taken describe.0
+ *   if#5    weight & 1: taken describe.1 (70.5); not taken describe.0
+ *   if#6    class == ITEM_CLASS_CONTAINER (limit): taken describe.1; not taken describe.0
+ *   if#7    max_weight != 0x7f: taken describe.1; not taken describe.40
+ *   if#8    (sub || item == 0x4a) && identified: sub describe.3; item 0x4a describe.200; sub 0 describe.55; not identified describe.0
+ *   mutate-branches: 31 of 52 killed (CONFIG=reference); survivors: +0xf0 jne, +0x1ad je, +0x1bd jne, +0x1dd je, +0x1ed jne, +0x204 je, +0x214 jne, +0x241 jne, +0x280 je, +0x290 jne, +0x2b0 je, +0x2c0 jne, +0x2d7 je, +0x2e7 jne, +0x32e je, +0x33e jne, +0x383 jne, +0x3aa jne, +0x4d2 jne, +0x509 je, +0x519 jne
+ *           (inlined strcat copy loops of wcc -oi, not branches of the text: the appended strings are one or two characters or one-digit numbers, so the inverted exit either stops after the first byte with the zero byte of the cleared buffer already behind it, or copies on past the source terminator into bytes behind the new terminator - no visible difference on the test buffers; the same loops with longer strings are killed)
+ */
+/* branch-review: inventory_draw_ac_badge CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   none:   straight-line code (ac_badge.0.0 .. ac_badge.5.3)
+ *   mutate-branches: 0 of 0 killed (CONFIG=reference; no conditional jump)
+ */
+/* branch-review: inventory_draw_portrait_box CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   if#1    possessed: taken portrait_box.3.3 (0100); not taken portrait_box.0.2 (0001)
+ *   if#2    not dead: taken portrait_box.0.0; not taken portrait_box.0.3 (4100), portrait_box.4.3 (4000)
+ *   if#3    bar > 0x50: taken portrait_box.0.0 (59/11); not taken portrait_box.0.1
+ *   if#4    else bar > 0x14: taken portrait_box.0.1 (18/58); not taken portrait_box.3.3 (5/29)
+ *   if#5    effect bits: taken portrait_box.0.0; not taken portrait_box.* (+mutation)
+ *   if#6    ailment bits: taken portrait_box.0.1 (1f00); not taken portrait_box.0.2
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: inventory_draw_character_sheet CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt (make_party: second class when (m + seed) is
+ *           even, third when divisible by 3; the percentiles likewise)
+ *   if#1    second class >= 0: taken character_sheet.1.0; not taken character_sheet.0.0
+ *   if#2    third class >= 0: taken character_sheet.1.0; not taken character_sheet.0.0
+ *   if#3    second level > 0: taken character_sheet.1.0; not taken character_sheet.0.0
+ *   if#4    third level > 0: taken character_sheet.1.0; not taken character_sheet.0.0
+ *   loop#1  titles 0x2f .. 0x34: exit at the bound character_sheet.0.0 (no early exit)
+ *   loop#2  remap table 0..0xff: exit at the bound character_sheet.0.0
+ *   loop#3  current scores 0..5: exit at the bound character_sheet.0.0
+ *   if#5    k == 0 && strength 18 && percentile: taken character_sheet.* (18/nn; +mutation); k != 0 / strength != 18 / percentile 0 character_sheet.0.0
+ *   loop#4  remap table 0..0xff: exit at the bound character_sheet.0.0
+ *   loop#5  rolled scores 0..5: exit at the bound character_sheet.0.0
+ *   if#6    k == 0 && rolled percentile: taken character_sheet.1.0; not taken character_sheet.0.0
+ *   loop#6  remap table 0..0xff: exit at the bound character_sheet.0.0
+ *   if#7    bar > 0x50: taken character_sheet.* (hp > max); not taken character_sheet.0.0
+ *   loop#7  classes 0..2: exit at the bound character_sheet.0.0
+ *   if#8    class >= 0: taken character_sheet.0.0; not taken character_sheet.0.0 (one class)
+ *   loop#8  class_count lines: exit at the bound character_sheet.0.0
+ *   mutate-branches: 44 of 52 killed (CONFIG=reference); survivors: +0xcf jne, +0x130 jne, +0x215 jne, +0x287 jne, +0x357 jne, +0x59e jne, +0x684 jne, +0x709 jne
+ *           (inlined strcat copy loops of wcc -oi, not branches of the text: the appended strings are one or two characters or one-digit numbers, so the inverted exit either stops after the first byte with the zero byte of the cleared buffer already behind it, or copies on past the source terminator into bytes behind the new terminator - no visible difference on the test buffers; the same loops with longer strings are killed)
+ */
+/* branch-review: inventory_draw_open_container CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   case#1  1: open_container.0.1
+ *   case#2  2: open_container.0.2
+ *   case#3  3: open_container.0.3; no label (part 4) open_container.0.4
+ *   loop#1  slots 0..capacity: exit at the bound open_container.0.3 (no early exit)
+ *   if#1    slot != -1: taken open_container.1.3; not taken open_container.* (empty slots, +mutation)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
+/* branch-review: inventory_draw_paper_doll CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt (seed % 3 == 1: no key slot item, keys in
+ *           both hands; seed % 3 == 2: the spell book in the off hand; pack_grid.* draws the doll with the container closed)
+ *   if#1    key slot >= 0: taken paper_doll.0.0; not taken paper_doll.2.0 (seed 13)
+ *   if#2    body >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#3    amulet >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#4    head >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#5    glove slot >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#6    ring 0 >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#7    ring 1 >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#8    main hand >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#9    main hand is a key: taken paper_doll.2.0; not taken paper_doll.0.0
+ *   if#10   off hand >= 0: taken paper_doll.0.0; not taken paper_doll.* (+mutation)
+ *   if#11   container open: taken paper_doll.0.0; not taken paper_doll.3.0, pack_grid.0.0
+ *   if#12   off hand is a key: taken pack_grid.2.0; not taken paper_doll.3.0
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: inventory_open_container_anim CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   loop#1  frames 0..3: exit at the bound open_anim.0 (no early exit)
+ *   loop#2  states 0..3: exit at the bound open_anim.0 (no early exit)
+ *   inlined inventory_show_item_cursor_rect (mage scroll test, jb / ja): held 196 open_anim.1.event=58; 96 open_anim.0.event=0; 296 open_anim.2.event=0
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   cases added: open_anim.0.event=0 .. open_anim.2.event=0 (4.S1)
+ */
+/* branch-review: inventory_close_container_anim CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   loop#1  states 3..0 (do-while): exit at the bound close_anim.0 (no early exit)
+ *   inlined inventory_show_item_cursor_rect (mage scroll test, jb / ja): held 196 close_anim.1.event=58; 96 close_anim.0.event=0; 296 close_anim.2.event=0
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   cases added: close_anim.0.event=0 .. close_anim.2.event=0 (4.S1)
+ */
+/* branch-review: inventory_draw_pack_grid CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   loop#1  slots 0..11: exit at the bound pack_grid.0.0 (no early exit)
+ *   if#1    slot != -1: taken pack_grid.0.0; not taken pack_grid.* (+mutation)
+ *   if#2    the spell book: taken pack_grid.0.0 (seed 11: slots 0, 1); not taken pack_grid.1.0
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: inventory_redraw_member CODE2 (4.S1)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   if#1    member gone: taken redraw_member.2.3; not taken redraw_member.0.0
+ *   if#2    sheet mode: taken redraw_member.0.1; not taken redraw_member.0.0
+ *   if#3    member == g_panel_selected: taken redraw_member.0.0; not taken redraw_member.0.1
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* covers: inventory_draw_item_icon inventory_draw_title_bar inventory_describe_item inventory_draw_ac_badge inventory_draw_portrait_box inventory_show_item_cursor inventory_show_item_cursor_rect inventory_draw_character_sheet inventory_draw_open_container inventory_draw_paper_doll inventory_open_container_anim inventory_close_container_anim inventory_draw_pack_grid inventory_redraw_member inventory_enter party_armour_class */
 extern void inventory_draw_item_icon(int, int, int, int), inventory_draw_title_bar(char *), inventory_describe_item(int, int), inventory_draw_ac_badge(int),
     inventory_draw_portrait_box(int), inventory_show_item_cursor(unsigned, unsigned), inventory_show_item_cursor_rect(unsigned, unsigned, int, int, int, int),
     inventory_draw_character_sheet(int), inventory_draw_open_container(int, int), inventory_draw_paper_doll(int), inventory_open_container_anim(int, int, int, int),
@@ -194,10 +305,12 @@ int main(void)
         t_line("  open container: %02x %02x %02x %02x | %02x %02x %02x %02x", (unsigned char)g_open_container[0], (unsigned char)g_open_container[1], (unsigned char)g_open_container[2],
                (unsigned char)g_open_container[3], (unsigned char)g_open_container[4], (unsigned char)g_open_container[5], (unsigned char)g_open_container[6], (unsigned char)g_open_container[7]);
         calls();
+        t_line("open_anim.%d.event=%d", i, g_pending_story_event); g_pending_story_event = 0;   /* the mage scroll test of the cursor refresh (held 196 = 0xc4) */
         logreset(); fk_maxlines = i == 0 ? 80 : 0;
         t_line("close_anim.%d", i); RUN("inventory_close_container_anim", inventory_close_container_anim(i));
         t_line("  open container: %02x %02x %02x %02x", (unsigned char)g_open_container[i * 4], (unsigned char)g_open_container[i * 4 + 1], (unsigned char)g_open_container[i * 4 + 2],
                (unsigned char)g_open_container[i * 4 + 3]); calls();
+        t_line("close_anim.%d.event=%d", i, g_pending_story_event);
     }
 
     /* ================= inventory_redraw_member / inventory_enter ================= */

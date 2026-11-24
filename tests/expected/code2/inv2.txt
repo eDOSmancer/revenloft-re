@@ -302,23 +302,23 @@ swap_hand_slot.4 slot 11 item 20 hand -1 mode 1
 swap_hand_slot.5 slot 12 item -1 hand 33 mode 1
   slot=33 ident=1553267661
   member 2: inv0..2=100,101,102 hands=114,115 rings=33,113 effects=00000000
-  calls=28 crc=10a31fe4
+  calls=28 crc=b67f0805
 swap_hand_slot.6 slot 14 item 40 hand 41 mode 1
   slot=41 ident=-1302717518
   member 2: inv0..2=100,101,102 hands=41,115 rings=112,113 effects=00000000
-  calls=50 crc=f517c4d6
+  calls=50 crc=9958bfdd
 swap_hand_slot.7 slot 15 item 103 hand -1 mode 1
   slot=-1 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,-1 rings=112,113 effects=00000000
-  calls=53 crc=df7f2086
+  calls=53 crc=0687b1e3
 swap_hand_slot.8 slot 14 item -1 hand 103 mode 1
   slot=103 ident=-864701275
   member 2: inv0..2=100,101,102 hands=103,115 rings=112,113 effects=00400000
-  calls=28 crc=91b71733
+  calls=28 crc=5cc41815
 swap_hand_slot.9 slot 15 item 5 hand 103 mode 1
   slot=103 ident=1553263565
   member 2: inv0..2=100,101,102 hands=114,103 rings=112,113 effects=00400000
-  calls=56 crc=68991c8a
+  calls=56 crc=c070d0a9
 swap_hand_slot.10 slot 2 item 126 hand 9 mode 1
   slot=126 ident=-1302701134
   member 2: inv0..2=100,101,126 hands=114,115 rings=112,113 effects=00000000
@@ -370,19 +370,19 @@ swap_hand_slot.21 slot 5 item 27 hand 8 mode 1
 swap_hand_slot.22 slot 12 item 72 hand 9 mode 1
   slot=9 ident=-1302705230
   member 2: inv0..2=100,101,102 hands=114,115 rings=9,113 effects=00000000
-  calls=61 crc=539ab827
+  calls=61 crc=aebcb703
 swap_hand_slot.23 slot 12 item 9 hand 72 mode 1
   slot=72 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,115 rings=72,113 effects=00000000
-  calls=67 crc=341d77df
+  calls=67 crc=9be8f09d
 swap_hand_slot.24 slot 13 item 72 hand -1 mode 1
   slot=-1 ident=-864684891
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,-1 effects=00000000
-  calls=59 crc=a4a0c76e
+  calls=59 crc=c1fba886
 swap_hand_slot.25 slot 12 item -1 hand 72 mode 1
   slot=72 ident=1553267661
   member 2: inv0..2=100,101,102 hands=114,115 rings=72,113 effects=00000000
-  calls=28 crc=10a31fe4
+  calls=28 crc=4cea060f
 swap_hand_slot.26 slot 6 item 1 hand 14 mode 1
   slot=14 ident=-1302701134
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
@@ -398,7 +398,7 @@ swap_hand_slot.28 slot 8 item 40 hand 53 mode 1
 swap_hand_slot.29 slot 20 item 3 hand 4 mode 1
   slot=4 ident=1553263565
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
-  calls=65 crc=1d007c10
+  calls=65 crc=9add0b31
 toggle_sheet.0 member 1 mode 0 sheet 0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,80,0,2)
@@ -452,19 +452,19 @@ toggle_sheet.1 member 1 mode 1 sheet 1
     gfx_draw_res(0,365,85,19,1)
     gfx_draw_res(0,365,121,33,1)
     gfx_draw_resource_picture(114,80,5,2)
-    gfx_draw_res(0,114,80,1000,1)
-    gfx_draw_res(0,114,80,1000,1)
-    gfx_draw_res(0,114,80,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,80,1000,1)
+    gfx_draw_res(0,114,80,1030,1)
+    gfx_draw_res(0,114,80,1026,1)
+    gfx_draw_res(0,114,80,1039,1)
+    res_get(1012,1) -> res0
+    gfx_draw_res(0,114,80,1012,1)
     gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,144,1000,1)
+    gfx_draw_res(0,114,144,1012,1)
     gfx_mirror_sprite(0,res0)
     pf_video_fill_rect(248,83,32,16,0)
-    gfx_draw_res(0,248,83,0,1)
+    gfx_draw_res(0,248,83,12,1)
     pf_video_fill_rect(248,141,32,16,0)
   sheet modes 0 0 0 0 panel_y=80 page=1
-  calls=34 crc=1f0c7d87
+  calls=34 crc=a4ba0809
 toggle_sheet.2 member 1 mode 2 sheet 0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,0,0,2)
@@ -500,13 +500,13 @@ toggle_sheet.2 member 1 mode 2 sheet 0
   calls=292 crc=d25f30a4
 toggle_sheet.3 member 1 mode 0 sheet 1
   sheet modes 0 0 0 0 panel_y=80 page=1
-  calls=34 crc=1f0c7d87
+  calls=34 crc=a4ba0809
 toggle_sheet.4 member 1 mode 1 sheet 0
   sheet modes 0 1 0 0 panel_y=80 page=1
   calls=68 crc=7cba37f8
 toggle_sheet.5 member 1 mode 2 sheet 1
   sheet modes 0 0 0 0 panel_y=240 page=1
-  calls=141 crc=9fdcc51d
+  calls=141 crc=4df38d3a
 click_container.0.0 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held -1 at 222,16 sheet 0
   ret=1 slots 60 -1 62 -1 -1
   calls=0 crc=00000000
@@ -545,7 +545,7 @@ click_container.0.11 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 11 at 324,
   calls=0 crc=00000000
 click_container.1.0 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held -1 at 222,7 sheet 0
   ret=1 slots -1 -1 62 -1 64
-  calls=45 crc=ed3d819c
+  calls=45 crc=55cfc962
 click_container.1.1 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 3 at 256,25 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -581,10 +581,10 @@ click_container.1.11 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 11 at 324,
   calls=0 crc=00000000
 click_container.2.0 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held -1 at 222,7 sheet 0
   ret=1 slots -1 -1 62 -1 64
-  calls=31 crc=0b235876
+  calls=31 crc=335aa3ea
 click_container.2.1 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 3 at 256,25 sheet 0
   ret=1 slots 60 -1 62 -1 64
-  calls=13 crc=dbeaccc4
+  calls=13 crc=a29e37a9
 click_container.2.2 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 14 at 290,43 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -593,10 +593,10 @@ click_container.2.3 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 27 at 324,
   calls=0 crc=00000000
 click_container.2.4 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 5 at 222,25 sheet 0
   ret=1 slots 60 5 62 -1 64
-  calls=13 crc=dbeaccc4
+  calls=13 crc=a29e37a9
 click_container.2.5 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 2 at 256,43 sheet 0
   ret=1 slots 60 -1 62 -1 64
-  calls=31 crc=19265d26
+  calls=31 crc=b81f0584
 click_container.2.6 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 4 at 290,7 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -617,7 +617,7 @@ click_container.2.11 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 11 at 324
   calls=0 crc=00000000
 click_container.3.0 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held -1 at 222,7 sheet 0
   ret=1 slots -1 -1 62 -1 64
-  calls=45 crc=f6b6a5d9
+  calls=45 crc=17e5557b
 click_container.3.1 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 3 at 256,25 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -653,7 +653,7 @@ click_container.3.11 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 11 at 324
   calls=0 crc=00000000
 click_container.4.0 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held -1 at 222,16 sheet 0
   ret=1 slots -1 -1 62 -1 64
-  calls=44 crc=eaf7a1b9
+  calls=44 crc=ca86236d
 click_container.4.1 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 3 at 256,34 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -689,7 +689,7 @@ click_container.4.11 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 11 at 32
   calls=0 crc=00000000
 click_container.5.0 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held -1 at 222,16 sheet 0
   ret=1 slots -1 -1 62 -1 64
-  calls=38 crc=b83f9664
+  calls=38 crc=a3933d1a
 click_container.5.1 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 3 at 256,34 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -725,7 +725,7 @@ click_container.5.11 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 11 at 32
   calls=0 crc=00000000
 click_container.6.0 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held -1 at 222,7 sheet 0
   ret=1 slots -1 -1 62 -1 64
-  calls=48 crc=9842a29b
+  calls=48 crc=857bf268
 click_container.6.1 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 3 at 256,25 sheet 0
   ret=1 slots 60 -1 62 -1 64
   calls=0 crc=00000000
@@ -846,7 +846,7 @@ click_pack_grid.7 at 304,48 mode 1 sheet 0
 click_doll.0 held 3 class 3 at y 16
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,240,6,2)
-    gfx_draw_res(0,114,240,-12728,1)
+    gfx_draw_res(0,114,240,1006,1)
     gfx_draw_res(4,16,308,17,2)
     gfx_draw_res(0,16,296,16,2)
     text_draw_centred(22,296,14,"9",0)
@@ -854,29 +854,29 @@ click_doll.0 held 3 class 3 at y 16
     res_string_get(63)
     gfx_page_show_with_item(0,-1,0)
   ret=1 inv12..20 crc=0727e9d8 hand=3
-  calls=9 crc=be6b03ba
+  calls=9 crc=17a46202
 click_doll.1 held 4 class 4 at y 16
     member_has_class(3,5) -> 0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,240,5,2)
-    gfx_draw_res(0,114,240,25816,1)
-    gfx_draw_res(0,114,240,1202,1)
-    gfx_draw_res(0,114,240,1000,1)
-    gfx_draw_res(0,114,240,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,240,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,304,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,240,1009,1)
+    gfx_draw_res(0,114,240,1007,1)
+    gfx_draw_res(0,114,240,1041,1)
+    gfx_draw_res(0,114,240,1040,1)
+    res_get(1003,1) -> res3
+    gfx_draw_res(0,114,240,1003,1)
+    gfx_mirror_sprite(0,res3)
+    gfx_draw_res(0,114,280,1003,1)
+    gfx_mirror_sprite(0,res3)
     pf_video_fill_rect(248,243,32,16,0)
-    gfx_draw_res(0,248,243,0,1)
+    gfx_draw_res(0,248,243,35,1)
     pf_video_fill_rect(248,301,32,16,0)
-    gfx_draw_res(0,248,301,0,1)
-    gfx_draw_res(0,114,240,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,303,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,301,36,1)
+    gfx_draw_res(0,114,240,1037,1)
+    res_get(1038,1) -> res2
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,287,1038,1)
+    gfx_mirror_sprite(0,res2)
     gfx_draw_res(4,16,308,17,2)
     gfx_draw_res(0,16,296,16,2)
     member_hand_usable(3,0) -> 1
@@ -887,28 +887,28 @@ click_doll.1 held 4 class 4 at y 16
     res_string_get(62)
     res_string_get(61)
   ret=1 inv12..20 crc=1c50def4 hand=4
-  calls=78 crc=69afefd2
+  calls=78 crc=e9e78c1a
 click_doll.2 held 8 class 8 at y 16
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,240,7,2)
-    gfx_draw_res(0,135,240,25816,1)
-    gfx_draw_res(0,114,240,1001,1)
-    gfx_draw_res(0,133,240,1000,1)
-    gfx_draw_res(0,134,240,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,240,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,304,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,240,1009,1)
+    gfx_draw_res(0,114,240,1012,1)
+    gfx_draw_res(0,133,240,1041,1)
+    gfx_draw_res(0,134,240,1040,1)
+    res_get(1003,1) -> res3
+    gfx_draw_res(0,132,240,1003,1)
+    gfx_mirror_sprite(0,res3)
+    gfx_draw_res(0,132,280,1003,1)
+    gfx_mirror_sprite(0,res3)
     pf_video_fill_rect(248,243,32,16,0)
-    gfx_draw_res(0,248,243,0,1)
+    gfx_draw_res(0,248,243,35,1)
     pf_video_fill_rect(248,301,32,16,0)
-    gfx_draw_res(0,248,301,0,1)
-    gfx_draw_res(0,132,240,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,303,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,301,36,1)
+    gfx_draw_res(0,132,240,1037,1)
+    res_get(1038,1) -> res2
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,132,287,1038,1)
+    gfx_mirror_sprite(0,res2)
     gfx_draw_res(4,16,308,17,2)
     gfx_draw_res(0,16,296,16,2)
     member_hand_usable(3,0) -> 1
@@ -920,112 +920,112 @@ click_doll.2 held 8 class 8 at y 16
     res_string_get(61)
     gfx_draw_res(0,98,-20,3,2)
   ret=1 inv12..20 crc=066c3e7a hand=8
-  calls=77 crc=a8713b35
+  calls=77 crc=8a237b0d
 click_doll.3 held 6 class 6 at y 16
   ret=1 inv12..20 crc=723611a1 hand=6
-  calls=46 crc=435e5a3c
+  calls=46 crc=c1146ae8
 click_doll.4 held 7 class 7 at y 16
   ret=1 inv12..20 crc=ccb226d5 hand=7
-  calls=13 crc=ad06f9bc
+  calls=13 crc=291528c0
 click_doll.5 held 5 class 5 at y 16
   ret=1 inv12..20 crc=d81b262b hand=5
-  calls=59 crc=d223b88a
+  calls=59 crc=9f721498
 click_doll.6 held 5 class 5 at y 16
   ret=1 inv12..20 crc=d81b262b hand=5
-  calls=47 crc=e3ca4c04
+  calls=47 crc=1bf7db67
 click_doll.7 held 0 class 0 at y 16
   ret=1 inv12..20 crc=02b3b4ca hand=0
-  calls=77 crc=83344230
+  calls=77 crc=b8d62a4f
 click_doll.8 held 1 class 1 at y 16
   ret=1 inv12..20 crc=a2bc276c hand=1
-  calls=10 crc=0e31ef07
+  calls=10 crc=d643a67a
 click_doll.9 held 14 class 1 at y 16
   ret=1 inv12..20 crc=c928e14a hand=14
-  calls=77 crc=e52261b6
+  calls=77 crc=1c21b134
 click_doll.10 held 28 class 2 at y 16
   ret=1 inv12..20 crc=4ef4198b hand=28
-  calls=65 crc=191a69f1
+  calls=65 crc=a00642cf
 click_doll.11 held 3 class 3 at y 53
   ret=1 inv12..20 crc=ad2a497f hand=3
-  calls=56 crc=8343dcf1
+  calls=56 crc=8181e9bf
 click_doll.12 held 4 class 4 at y 53
   ret=1 inv12..20 crc=9c36d9c8 hand=4
-  calls=10 crc=44386541
+  calls=10 crc=b141f4e0
 click_doll.13 held 8 class 8 at y 53
   ret=1 inv12..20 crc=066c3e7a hand=8
-  calls=77 crc=8fdec602
+  calls=77 crc=ad8c863a
 click_doll.14 held 6 class 6 at y 53
   ret=1 inv12..20 crc=723611a1 hand=6
-  calls=46 crc=36ceb852
+  calls=46 crc=b74f9772
 click_doll.15 held 7 class 7 at y 53
   ret=1 inv12..20 crc=64c75233 hand=7
-  calls=63 crc=9fc7b875
+  calls=63 crc=c5c3802d
 click_doll.16 held 5 class 5 at y 53
   ret=1 inv12..20 crc=56aeafa6 hand=5
-  calls=10 crc=504e372c
+  calls=10 crc=61e6f0a2
 click_doll.17 held 5 class 5 at y 53
   ret=1 inv12..20 crc=1861bc92 hand=5
-  calls=56 crc=ecf592c4
+  calls=56 crc=10a47367
 click_doll.18 held 0 class 0 at y 53
   ret=1 inv12..20 crc=d0cc8a5e hand=0
-  calls=71 crc=94aff955
+  calls=71 crc=4efea2f4
 click_doll.19 held 1 class 1 at y 53
   ret=1 inv12..20 crc=4b69c631 hand=1
-  calls=159 crc=8224bb89
+  calls=159 crc=bf832d20
 click_doll.20 held 14 class 1 at y 53
   ret=1 inv12..20 crc=f8c6933c hand=14
-  calls=43 crc=d0db42fa
+  calls=43 crc=bcef8db3
 click_doll.21 held 28 class 2 at y 53
   ret=1 inv12..20 crc=d9de2a23 hand=28
-  calls=71 crc=f67a4367
+  calls=71 crc=2afe22aa
 click_doll.22 held 3 class 3 at y 53
   ret=1 inv12..20 crc=ad2a497f hand=3
-  calls=46 crc=7e027a64
+  calls=46 crc=24f9563d
 click_doll.23 held 4 class 4 at y 53
   ret=0 inv12..20 crc=913d99a0 hand=4
   calls=1 crc=f26f6332
 click_doll.24 held 8 class 8 at y 53
   ret=1 inv12..20 crc=860a3946 hand=8
-  calls=9 crc=f04e1669
+  calls=9 crc=a329f0d9
 click_doll.25 held 6 class 6 at y 53
   ret=1 inv12..20 crc=723611a1 hand=6
-  calls=54 crc=9b63feff
+  calls=54 crc=6b88d320
 click_doll.26 held 7 class 7 at y 53
   ret=1 inv12..20 crc=64c75233 hand=7
-  calls=55 crc=1f7bb9da
+  calls=55 crc=d1f697f7
 click_doll.27 held 5 class 5 at y 53
   ret=1 inv12..20 crc=1861bc92 hand=5
-  calls=56 crc=ecf592c4
+  calls=56 crc=10a47367
 click_doll.28 held 5 class 5 at y 53
   ret=1 inv12..20 crc=56aeafa6 hand=5
-  calls=10 crc=5987158f
+  calls=10 crc=2e4678da
 click_doll.29 held 0 class 0 at y 53
   ret=1 inv12..20 crc=d0cc8a5e hand=0
-  calls=71 crc=409746c8
+  calls=71 crc=63665193
 click_doll.30 held 1 class 1 at y 53
   ret=1 inv12..20 crc=4b69c631 hand=1
-  calls=159 crc=f3b9ae84
+  calls=159 crc=2d59f8c4
 click_doll.31 held 14 class 1 at y 53
   ret=1 inv12..20 crc=39fd5940 hand=14
-  calls=157 crc=ec4ff7ce
+  calls=157 crc=e77b171a
 click_doll.32 held 28 class 2 at y 53
   ret=1 inv12..20 crc=18e5e05f hand=28
-  calls=13 crc=f466c12e
+  calls=13 crc=ea1c5027
 click_doll_empty.0 hotspot 0 slot 17 at 140,39 mask 1
   ret=0 inv12..20 crc=939e550e
   calls=0 crc=00000000
 click_doll_empty.1 hotspot 1 slot 18 at 180,39 mask 1
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(114,160,7,2)
-    gfx_draw_res(0,135,160,25816,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,160,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,224,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,160,1009,1)
+    res_get(1042,1) -> res2
+    gfx_draw_res(0,132,160,1042,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,132,208,1042,1)
+    gfx_mirror_sprite(0,res2)
     pf_video_fill_rect(248,163,32,16,0)
-    gfx_draw_res(0,248,163,0,1)
-    gfx_draw_res(0,132,160,1000,1)
+    gfx_draw_res(0,248,163,28,1)
+    gfx_draw_res(0,132,160,1022,1)
     gfx_draw_res(4,16,228,17,2)
     gfx_draw_res(0,16,216,16,2)
     member_hand_usable(2,0) -> 0
@@ -1046,28 +1046,28 @@ click_doll_empty.1 hotspot 1 slot 18 at 180,39 mask 1
     gfx_draw_res(3,98,164,3,2)
     gfx_draw_res(4,98,172,3,2)
   ret=1 inv12..20 crc=fbb7e084
-  calls=40 crc=187a3618
+  calls=40 crc=4d1fef8d
 click_doll_empty.2 hotspot 2 slot 16 at 222,39 mask 1
   ret=0 inv12..20 crc=8f44e5a5
   calls=0 crc=00000000
 click_doll_empty.3 hotspot 3 slot 19 at 164,24 mask 1
   ret=1 inv12..20 crc=7369f776
-  calls=45 crc=3ac3f114
+  calls=45 crc=a6568f99
 click_doll_empty.4 hotspot 4 slot 20 at 186,21 mask 1
   ret=1 inv12..20 crc=1fd7387c
-  calls=51 crc=a4cfeb56
+  calls=51 crc=be8f62c4
 click_doll_empty.5 hotspot 5 slot 20 at 204,57 mask 1
   ret=1 inv12..20 crc=84e4249e
-  calls=47 crc=8b62ab8d
+  calls=47 crc=7a7db440
 click_doll_empty.6 hotspot 6 slot 12 at 263,10 mask 1
   ret=1 inv12..20 crc=312f827a
-  calls=40 crc=0fb2daae
+  calls=40 crc=5161f9d8
 click_doll_empty.7 hotspot 7 slot 13 at 263,68 mask 1
   ret=0 inv12..20 crc=3ee80b9f
   calls=0 crc=00000000
 click_doll_empty.8 hotspot 8 slot 14 at 200,14 mask 1
   ret=1 inv12..20 crc=74cf6633
-  calls=63 crc=a8bf56e1
+  calls=63 crc=0f714dc0
 click_doll_empty.9 hotspot 9 slot 15 at 209,64 mask 1
   ret=0 inv12..20 crc=f5d83a3e
   calls=0 crc=00000000
@@ -1076,28 +1076,28 @@ click_doll_empty.10 hotspot 0 slot 17 at 140,39 mask 1
   calls=0 crc=00000000
 click_doll_empty.11 hotspot 1 slot 18 at 180,39 mask 1
   ret=1 inv12..20 crc=4e16d460
-  calls=51 crc=1cf90273
+  calls=51 crc=082c56bd
 click_doll_empty.12 hotspot 2 slot 16 at 222,39 mask 1
   ret=1 inv12..20 crc=8c07b433
-  calls=43 crc=e34b9c69
+  calls=43 crc=a34baed4
 click_doll_empty.13 hotspot 3 slot 19 at 164,24 mask 1
   ret=1 inv12..20 crc=d6aa0869
-  calls=36 crc=3c5a71ae
+  calls=36 crc=8e2e9259
 click_doll_empty.14 hotspot 4 slot 20 at 186,21 mask 1
   ret=1 inv12..20 crc=d99127bd
-  calls=60 crc=270fecf4
+  calls=60 crc=23483926
 click_doll_empty.15 hotspot 5 slot 20 at 204,57 mask 1
   ret=1 inv12..20 crc=a29c5685
-  calls=34 crc=c7fab965
+  calls=34 crc=fba398c1
 click_doll_empty.16 hotspot 6 slot 12 at 263,10 mask 1
   ret=1 inv12..20 crc=52809a0e
-  calls=59 crc=0de72fc5
+  calls=59 crc=09f58136
 click_doll_empty.17 hotspot 7 slot 13 at 263,68 mask 1
   ret=1 inv12..20 crc=e12231d4
-  calls=34 crc=259a8f72
+  calls=34 crc=26f6bc09
 click_doll_empty.18 hotspot 8 slot 14 at 200,14 mask 1
   ret=1 inv12..20 crc=8cfba9c1
-  calls=40 crc=0bb742a2
+  calls=40 crc=6ec59146
 click_doll_empty.19 hotspot 9 slot 15 at 209,64 mask 1
   ret=0 inv12..20 crc=3ee80b9f
   calls=0 crc=00000000
@@ -1195,15 +1195,15 @@ swap_members.1 from 0 to 2
     gfx_draw_res(0,365,121,36,1)
     gfx_draw_res(0,365,139,18,1)
     gfx_draw_resource_picture(114,80,6,2)
-    gfx_draw_res(0,114,80,1000,1)
-    gfx_draw_res(0,114,80,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,80,1014,1)
+    gfx_draw_res(0,114,80,1022,1)
+    res_get(1021,1) -> res1
+    gfx_draw_res(0,114,80,1021,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,136,1021,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,248,141,8,1)
     gfx_draw_frame(0,0,400,80,26)
     gfx_page_copy_region(0,0,0,400,80)
     mem_alloc(584)
@@ -1216,13 +1216,13 @@ swap_members.1 from 0 to 2
     gfx_draw_res(0,16,56,16,2)
     member_hand_usable(0,0) -> 0
   names BBB HERO1 AAA HERO3 sheet 0101 open 2,1,0,3 panel selected -1 spellpanels 00 missile owners 21032 floor owners 10321
-  calls=100 crc=04e71d21
+  calls=100 crc=78613d46
 swap_members.2 from 3 to 1
   names HERO0 AAA HERO2 BBB sheet 0101 open 0,3,2,1 panel selected -1 spellpanels 00 missile owners 03210 floor owners 32103
   calls=204 crc=d71feba6
 swap_members.3 from 2 to 0
   names AAA HERO1 BBB HERO3 sheet 0101 open 2,1,0,3 panel selected -1 spellpanels 00 missile owners 21032 floor owners 10321
-  calls=108 crc=6f03d3f5
+  calls=108 crc=db026a10
 show_effects.0 member 0 effects 00000000
   polls=0 msg=0
   calls=0 crc=00000000
@@ -1267,19 +1267,19 @@ show_ailments.0 member 0 status 0100
     gfx_draw_res(0,365,41,28,1)
     gfx_draw_res(0,365,59,18,1)
     gfx_draw_resource_picture(114,0,5,2)
-    gfx_draw_res(0,114,0,25816,1)
-    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1009,1)
+    gfx_draw_res(0,114,0,1021,1)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,0,1)
+    gfx_draw_res(0,248,3,21,1)
     pf_video_fill_rect(248,61,32,16,0)
-    gfx_draw_res(0,248,61,0,1)
-    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,248,61,15,1)
+    gfx_draw_res(0,114,0,1008,1)
     gfx_put_block(alloc,98,0,16,320)
     res_string_get(63)
     gfx_page_copy_region_with_item(1,-1,0,0,0,400,80)
     ui_click_flush()
   polls=3
-  calls=51 crc=4221a936
+  calls=51 crc=4d7102bd
 show_load.0 member 0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,0,0,2)
@@ -1326,19 +1326,19 @@ show_load.0 member 0
     gfx_draw_res(0,365,41,28,1)
     gfx_draw_res(0,365,59,18,1)
     gfx_draw_resource_picture(114,0,5,2)
-    gfx_draw_res(0,114,0,25816,1)
-    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1009,1)
+    gfx_draw_res(0,114,0,1021,1)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,0,1)
+    gfx_draw_res(0,248,3,21,1)
     pf_video_fill_rect(248,61,32,16,0)
-    gfx_draw_res(0,248,61,0,1)
-    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,248,61,15,1)
+    gfx_draw_res(0,114,0,1008,1)
     gfx_put_block(alloc,98,0,16,320)
     res_string_get(63)
     gfx_page_copy_region_with_item(1,-1,0,0,0,400,80)
     ui_click_flush()
   polls=3
-  calls=56 crc=32b03576
+  calls=56 crc=3bddd2b1
 show_effects.1 member 1 effects 00001010
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,80,0,2)
@@ -1383,30 +1383,30 @@ show_effects.1 member 1 effects 00001010
     gfx_draw_res(0,365,103,13,1)
     gfx_draw_res(0,365,121,41,1)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,114,80,1001,1)
-    gfx_draw_res(0,133,80,1000,1)
-    gfx_draw_res(0,134,80,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,114,80,1032,1)
+    gfx_draw_res(0,133,80,1025,1)
+    gfx_draw_res(0,134,80,1029,1)
+    res_get(1021,1) -> res1
+    gfx_draw_res(0,132,80,1021,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1021,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,83,32,16,0)
-    gfx_draw_res(0,248,83,0,1)
+    gfx_draw_res(0,248,83,7,1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,143,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,141,22,1)
+    gfx_draw_res(0,132,80,1042,1)
+    res_get(1023,1) -> res3
+    gfx_mirror_sprite(0,res3)
+    gfx_draw_res(0,132,119,1023,1)
+    gfx_mirror_sprite(0,res3)
     gfx_put_block(alloc,98,0,16,320)
     res_string_get(63)
     gfx_page_copy_region_with_item(1,-1,0,0,80,400,80)
     ui_click_flush()
   polls=3 msg=0
-  calls=65 crc=66ca0b95
+  calls=65 crc=d2923c50
 show_ailments.1 member 1 status 0000
   polls=0
   calls=0 crc=00000000
@@ -1456,30 +1456,30 @@ show_load.1 member 1
     gfx_draw_res(0,365,103,13,1)
     gfx_draw_res(0,365,121,41,1)
     gfx_draw_resource_picture(114,80,8,2)
-    gfx_draw_res(0,135,80,25816,1)
-    gfx_draw_res(0,114,80,1001,1)
-    gfx_draw_res(0,133,80,1000,1)
-    gfx_draw_res(0,134,80,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,80,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,144,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,80,1009,1)
+    gfx_draw_res(0,114,80,1032,1)
+    gfx_draw_res(0,133,80,1025,1)
+    gfx_draw_res(0,134,80,1029,1)
+    res_get(1021,1) -> res1
+    gfx_draw_res(0,132,80,1021,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,136,1021,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,83,32,16,0)
-    gfx_draw_res(0,248,83,0,1)
+    gfx_draw_res(0,248,83,7,1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,132,80,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,143,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,141,22,1)
+    gfx_draw_res(0,132,80,1042,1)
+    res_get(1023,1) -> res3
+    gfx_mirror_sprite(0,res3)
+    gfx_draw_res(0,132,119,1023,1)
+    gfx_mirror_sprite(0,res3)
     gfx_put_block(alloc,98,0,16,320)
     res_string_get(63)
     gfx_page_copy_region_with_item(1,-1,0,0,80,400,80)
     ui_click_flush()
   polls=3
-  calls=67 crc=0dde972d
+  calls=67 crc=b986a0e8
 show_effects.2 member 2 effects 03ffffff
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,160,0,2)
@@ -1552,22 +1552,22 @@ show_effects.2 member 2 effects 03ffffff
     text_draw_centred(22,216,14,"3",0)
     gfx_draw_res(0,42,228,19,2)
   polls=3 msg=0
-  calls=99 crc=c0fea924
+  calls=99 crc=2f7dcfbb
 show_ailments.2 member 2 status 1f00
   polls=3
-  calls=72 crc=8559ab2b
+  calls=72 crc=5723b596
 show_load.2 member 2
   polls=3
-  calls=65 crc=564d206b
+  calls=65 crc=955c0ef1
 show_effects.3 member 3 effects 00000000
   polls=0 msg=0
   calls=0 crc=00000000
 show_ailments.3 member 3 status 0100
   polls=3
-  calls=55 crc=01624e8d
+  calls=55 crc=4d95a690
 show_load.3 member 3
   polls=3
-  calls=60 crc=821f5042
+  calls=60 crc=fbf8d30f
 show_effects.4 member 0 effects 00001010
   polls=3 msg=0
   calls=92 crc=f1575cf7
@@ -1606,40 +1606,40 @@ show_load.7 member 3
   calls=97 crc=e0f419f6
 show_effects.8 member 0 effects 03ffffff
   polls=3 msg=0
-  calls=93 crc=66922e78
+  calls=93 crc=ee03ef24
 show_ailments.8 member 0 status 5f00
   polls=3
-  calls=66 crc=39cbfbfb
+  calls=66 crc=b25e641d
 show_load.8 member 0
   polls=3
-  calls=59 crc=d50e284c
+  calls=59 crc=147ff5dc
 show_effects.9 member 1 effects 00000000
   polls=0 msg=0
   calls=0 crc=00000000
 show_ailments.9 member 1 status 4100
   polls=3
-  calls=50 crc=9fafd92d
+  calls=50 crc=6b448223
 show_load.9 member 1
   polls=3
-  calls=55 crc=4e3249fc
+  calls=55 crc=bad912f2
 show_effects.10 member 2 effects 00001010
   polls=3 msg=0
-  calls=58 crc=1de5c9df
+  calls=58 crc=4a35e9e4
 show_ailments.10 member 2 status 0000
   polls=0
   calls=0 crc=00000000
 show_load.10 member 2
   polls=3
-  calls=60 crc=aa645485
+  calls=60 crc=fdb474be
 show_effects.11 member 3 effects 03ffffff
   polls=3 msg=0
-  calls=97 crc=38b1f536
+  calls=97 crc=30de794a
 show_ailments.11 member 3 status 1f00
   polls=3
-  calls=70 crc=7094907c
+  calls=70 crc=78fb1c00
 show_load.11 member 3
   polls=3
-  calls=63 crc=8adb2594
+  calls=63 crc=82b4a9e8
 panel_click.0 member 0 at 5,3 mode 1 status 0000
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,0,0,2)
@@ -1663,16 +1663,16 @@ panel_click.0 member 0 at 5,3 mode 1 status 0000
     gfx_draw_res(0,365,41,7,1)
     gfx_draw_res(0,365,59,15,1)
     gfx_draw_resource_picture(114,0,5,2)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
+    res_get(1040,1) -> res0
+    gfx_draw_res(0,114,0,1040,1)
     gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
+    gfx_draw_res(0,114,64,1040,1)
     gfx_mirror_sprite(0,res0)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,0,1)
+    gfx_draw_res(0,248,3,26,1)
     pf_video_fill_rect(248,61,32,16,0)
   panel_y=0 polls=2 sheet 0000 hotspots=medium
-  calls=67 crc=347bb710
+  calls=67 crc=1f94d285
 panel_click.1 member 1 at 32,112 mode 1 status 0100
   panel_y=80 polls=0 sheet 0000 hotspots=small
   calls=0 crc=00000000
@@ -1714,16 +1714,16 @@ panel_click.3 member 0 at 304,32 mode 1 status 0100
   calls=37 crc=ca32bc98
 panel_click.4 member 0 at 256,16 mode 1 status 0000
   panel_y=0 polls=0 sheet 0000 hotspots=medium
-  calls=40 crc=c04cd6df
+  calls=40 crc=61bd6a1f
 panel_click.5 member 1 at 128,112 mode 1 status 0100
   panel_y=80 polls=0 sheet 0000 hotspots=small
   calls=0 crc=00000000
 panel_click.6 member 2 at 20,232 mode 1 status 0100
   panel_y=160 polls=3 sheet 0000 hotspots=medium
-  calls=114 crc=c8ec8d89
+  calls=114 crc=36773a23
 panel_click.7 member 0 at 48,60 mode 1 status 0100
   panel_y=0 polls=3 sheet 0000 hotspots=medium
-  calls=60 crc=ea933bdd
+  calls=60 crc=cf994d2d
 panel_click.8 member 0 at 48,72 mode 1 status 8000
   panel_y=0 polls=0 sheet 0000 hotspots=medium
   calls=0 crc=00000000
@@ -1735,16 +1735,16 @@ panel_click.10 member 2 at 224,192 mode 1 status 0100
   calls=0 crc=00000000
 panel_click.11 member 0 at 280,74 mode 1 status 0100
   panel_y=0 polls=0 sheet 0000 hotspots=medium
-  calls=54 crc=f290694c
+  calls=54 crc=1102d35a
 panel_click.12 member 0 at 122,44 mode 1 status 0000
   panel_y=0 polls=0 sheet 0000 hotspots=medium
-  calls=25 crc=275e1b76
+  calls=25 crc=9e59394a
 panel_click.13 member 1 at 37,108 mode 1 status 0100
   panel_y=80 polls=0 sheet 0000 hotspots=small
   calls=0 crc=00000000
 panel_click.14 member 2 at 5,163 mode 3 status 0100
   panel_y=160 polls=2 sheet 0000 hotspots=medium
-  calls=67 crc=63582a6a
+  calls=67 crc=2fb75e30
 panel_click.15 member 0 at 32,32 mode 3 status 0100
   panel_y=0 polls=0 sheet 0000 hotspots=medium
   calls=3 crc=f1948b3f
@@ -1762,13 +1762,13 @@ panel_click.19 member 0 at 128,32 mode 3 status 0100
   calls=3 crc=f1948b3f
 panel_click.20 member 0 at 20,72 mode 3 status 0000
   panel_y=0 polls=3 sheet 0000 hotspots=medium
-  calls=63 crc=46328ae6
+  calls=63 crc=7491f6b6
 panel_click.21 member 1 at 48,140 mode 3 status 0100
   panel_y=80 polls=3 sheet 0000 hotspots=small
-  calls=119 crc=5b6c8fc2
+  calls=119 crc=8f6f2cff
 panel_click.22 member 2 at 48,232 mode 3 status 0100
   panel_y=160 polls=3 sheet 0000 hotspots=medium
-  calls=64 crc=65bfdf88
+  calls=64 crc=a660a2a0
 panel_click.23 member 0 at 512,2 mode 3 status 0100
   panel_y=0 polls=0 sheet 0000 hotspots=medium
   calls=3 crc=f1948b3f
@@ -1786,7 +1786,7 @@ panel_click.27 member 0 at 37,28 mode 3 status 0100
   calls=3 crc=f1948b3f
 panel_click.28 member 0 at 5,3 mode 2 status 0000
   panel_y=0 polls=2 sheet 0000 hotspots=medium
-  calls=75 crc=414490ab
+  calls=75 crc=7492a39d
 panel_click.29 member 1 at 32,112 mode 2 status 0100
   panel_y=80 polls=0 sheet 0000 hotspots=small
   calls=3 crc=f1948b3f
@@ -2001,13 +2001,13 @@ inventory_loop.0 held -1 ticks 1000 dispatches 3
     gfx_draw_res(0,365,5,21,1)
     gfx_draw_res(0,365,23,35,1)
     gfx_draw_resource_picture(114,0,6,2)
-    gfx_draw_res(0,114,0,25816,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,63,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,0,1009,1)
+    gfx_draw_res(0,114,0,1025,1)
+    gfx_draw_res(0,114,0,1010,1)
+    res_get(1018,1) -> res2
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,47,1018,1)
+    gfx_mirror_sprite(0,res2)
     gfx_draw_resource_picture(0,80,0,2)
     text_draw_centred(2,80,80,"HERO1",1)
     gfx_draw_res_remap(0,16,83,2003,1,tint row 1)
@@ -2025,13 +2025,13 @@ inventory_loop.0 held -1 ticks 1000 dispatches 3
     gfx_draw_res(0,331,121,26,1)
     gfx_draw_res(0,365,121,21,1)
     gfx_draw_resource_picture(114,80,5,2)
-    gfx_draw_res(0,114,80,1000,1)
-    gfx_draw_res(0,114,80,1000,1)
+    gfx_draw_res(0,114,80,1018,1)
+    gfx_draw_res(0,114,80,1029,1)
     pf_video_fill_rect(248,83,32,16,0)
-    gfx_draw_res(0,248,83,0,1)
+    gfx_draw_res(0,248,83,22,1)
     pf_video_fill_rect(248,141,32,16,0)
-    gfx_draw_res(0,248,141,0,1)
-    gfx_draw_res(0,114,80,1202,1)
+    gfx_draw_res(0,248,141,3,1)
+    gfx_draw_res(0,114,80,1007,1)
     gfx_draw_resource_picture(0,160,0,2)
     text_draw_centred(2,160,80,"HERO2",1)
     gfx_draw_res_remap(0,16,163,2080,1,tint row 2)
@@ -2052,21 +2052,21 @@ inventory_loop.0 held -1 ticks 1000 dispatches 3
     gfx_draw_res(0,331,201,3,1)
     gfx_draw_res(0,365,219,30,1)
     gfx_draw_resource_picture(114,160,6,2)
-    gfx_draw_res(0,114,160,25816,1)
-    gfx_draw_res(0,114,160,1000,1)
-    gfx_draw_res(0,114,160,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,160,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,224,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,160,1009,1)
+    gfx_draw_res(0,114,160,1005,1)
+    gfx_draw_res(0,114,160,1038,1)
+    res_get(1041,1) -> res1
+    gfx_draw_res(0,114,160,1041,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,216,1041,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,163,32,16,0)
-    gfx_draw_res(0,248,163,0,1)
-    gfx_draw_res(0,114,160,1000,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,223,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,163,12,1)
+    gfx_draw_res(0,114,160,1004,1)
+    res_get(1037,1) -> res1
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,114,215,1037,1)
+    gfx_mirror_sprite(0,res1)
     gfx_draw_resource_picture(0,240,0,2)
     text_draw_centred(2,240,80,"HERO3",1)
     gfx_draw_res_remap(0,16,243,2008,1,tint row 0)
@@ -2081,7 +2081,7 @@ inventory_loop.0 held -1 ticks 1000 dispatches 3
     gfx_draw_res(0,297,245,18,1)
     gfx_draw_res(0,297,263,28,1)
   ui=0 msg=0 until=0 dispatches=3 keys=3
-  calls=133 crc=035b738b
+  calls=133 crc=6bf3aec9
 inventory_loop.1 held 25 ticks 1000 dispatches 3
     clock_state_push(0)
     gfx_set_draw_page(0)
@@ -2107,24 +2107,24 @@ inventory_loop.1 held 25 ticks 1000 dispatches 3
     gfx_draw_res(0,365,5,22,1)
     gfx_draw_res(0,365,41,15,1)
     gfx_draw_resource_picture(114,0,6,2)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,0,1035,1)
+    gfx_draw_res(0,114,0,1026,1)
+    res_get(1014,1) -> res2
+    gfx_draw_res(0,114,0,1014,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,48,1014,1)
+    gfx_mirror_sprite(0,res2)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,-13728,1)
+    gfx_draw_res(0,248,3,6,1)
     pf_video_fill_rect(248,61,32,16,0)
-    gfx_draw_res(0,248,61,0,1)
-    gfx_draw_res(0,114,0,-12728,1)
-    res_get(1000,1) -> res0
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,63,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,248,61,21,1)
+    gfx_draw_res(0,114,0,1006,1)
+    res_get(1042,1) -> res2
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,47,1042,1)
+    gfx_mirror_sprite(0,res2)
   ui=0 msg=0 until=0 dispatches=3 keys=3
-  calls=196 crc=1306b6b2
+  calls=196 crc=288f182d
 inventory_loop.2 held 25 ticks 5000 dispatches 3
     clock_state_push(0)
     gfx_set_draw_page(0)
@@ -2145,18 +2145,18 @@ inventory_loop.2 held 25 ticks 5000 dispatches 3
     gfx_draw_res(0,365,41,7,1)
     gfx_draw_res(0,365,59,22,1)
     gfx_draw_resource_picture(114,0,6,2)
-    gfx_draw_res(0,114,0,25816,1)
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_draw_res(0,114,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,114,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,114,64,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,0,1009,1)
+    gfx_draw_res(0,114,0,1019,1)
+    gfx_draw_res(0,114,0,1030,1)
+    res_get(1007,1) -> res3
+    gfx_draw_res(0,114,0,1007,1)
+    gfx_mirror_sprite(0,res3)
+    gfx_draw_res(0,114,40,1007,1)
+    gfx_mirror_sprite(0,res3)
     pf_video_fill_rect(248,3,32,16,0)
-    gfx_draw_res(0,248,3,28928,1)
+    gfx_draw_res(0,248,3,31,1)
     pf_video_fill_rect(248,61,32,16,0)
-    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_res(0,248,61,28,1)
     gfx_draw_resource_picture(0,80,0,2)
     text_draw_centred(2,80,80,"HERO1",1)
     gfx_draw_res_remap(0,16,83,2049,1,tint row 1)
@@ -2167,7 +2167,7 @@ inventory_loop.2 held 25 ticks 5000 dispatches 3
     member_hand_usable(1,1) -> 1
     text_draw_centred(22,136,14,"16",0)
   ui=0 msg=0 until=0 dispatches=3 keys=3
-  calls=177 crc=affaf352
+  calls=177 crc=563fb760
 inventory_loop.3 held 25 ticks 1000 dispatches 3
     clock_state_push(0)
     gfx_set_draw_page(0)
@@ -2191,15 +2191,15 @@ inventory_loop.3 held 25 ticks 1000 dispatches 3
     gfx_draw_res(0,365,5,26,1)
     gfx_draw_res(0,365,59,36,1)
     gfx_draw_resource_picture(114,0,8,2)
-    gfx_draw_res(0,135,0,25816,1)
-    gfx_draw_res(0,133,0,1000,1)
-    res_get(1000,1) -> res0
-    gfx_draw_res(0,132,0,1000,1)
-    gfx_mirror_sprite(0,res0)
-    gfx_draw_res(0,132,64,1000,1)
-    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,135,0,1009,1)
+    gfx_draw_res(0,133,0,1020,1)
+    res_get(1037,1) -> res1
+    gfx_draw_res(0,132,0,1037,1)
+    gfx_mirror_sprite(0,res1)
+    gfx_draw_res(0,132,56,1037,1)
+    gfx_mirror_sprite(0,res1)
     pf_video_fill_rect(248,61,32,16,0)
-    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_res(0,248,61,42,1)
     gfx_draw_resource_picture(0,80,0,2)
     text_draw_centred(2,80,80,"HERO1",1)
     gfx_draw_res_remap(0,16,83,2004,1,tint row 1)
@@ -2210,6 +2210,6 @@ inventory_loop.3 held 25 ticks 1000 dispatches 3
     gfx_draw_res(0,42,148,19,2)
     gfx_draw_res(0,69,136,1,2)
   ui=0 msg=0 until=0 dispatches=3 keys=3
-  calls=168 crc=f8cdf6f4
+  calls=168 crc=d44e6b2e
 writes outside the declared sets             0
 PASSED
