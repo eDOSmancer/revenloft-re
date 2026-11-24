@@ -26,7 +26,6 @@
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 /* The game's core module: quest flags, the message line, dice, story events and party remarks, the in-game
    clock with poison / disease / healing ticks, the 3D view frame and party panels, movement limits, the main
@@ -39,77 +38,9 @@ void view_set_facing(int degrees)
     else g_party_facing = degrees;
 }
 /* @modular CODE2 */
-#include <stdlib.h>
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
- extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
- extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
-extern int g_res_base_hud;
-#include "chars.h"
-#define M000718e0_iO ((char *)&g->party)
-void *memset(void *, int, unsigned);
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
-#undef M000718e0_iO
-#include "chars.h"
-#include "records.h"
-#define M000718e0_iO ((struct party_member *)&g->party)
-#undef M000718e0_iO
-#include "chars.h"
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
 #include <string.h>
-#define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&g->party)
-struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
-#undef g_text_buf
-#undef M000718e0_iO
-extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; 
-#include "world.h"
-#include "world.h"
-#include "world.h"
-
-extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
-extern void gfx_page_show(int); extern int g_draw_page;
-#include "world.h"
-#define M000718e0_iO ((char *)&g->party)
-#define clock_game_ticks ((int (*)(void))clock_game_ticks)
-#define res_get ((unsigned char *(*)(int, int))res_get)
- extern int g_res_base_hud; extern unsigned char g_active_hand;
-#undef M000718e0_iO
-#undef clock_game_ticks
-#undef res_get
-#include "world.h"
-#include "world.h"
-#define res_get ((void *(*)(int, int))res_get)
-#undef res_get
-#include "chars.h"
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define M000718e0_iO ((unsigned char *)&g->party)
-#define res_get ((int *(*)(int, int))res_get)
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern int g_res_base_hud;
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-#define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
-#define RS(o) (*(short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
-#define RI(o) (*(int *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
-#define RB(o) (M000718e0_iO[(o) + k * MEMBER_SIZE])
 /* @fragment CODE2:m2c0c0:23 */
 
-#undef g_spellpanel_open
-#undef M000718e0_iO
-#undef res_get
-#undef RW
-#undef RS
-#undef RI
-#undef RB
 /* Clamps the velocity of movement axis i to plus or minus its limit. */
 void move_clamp_axis(int i)
 {
@@ -121,21 +52,9 @@ void move_clamp_axis(int i)
 /* Stores the speed limit of movement axis i. */
 void move_set_limit(int i, int v) { (&g_move_limit)[i] = v; }
 
-#define g_move_vel ((char *)g_move_vel)
-void *memset(void *, int, unsigned); 
 /* Clears the 12-byte movement velocity block. */
-void move_clear_velocity(void) { memset(g_move_vel, 0, 0xc); }
+void move_clear_velocity(void) { memset(g_move_vel, 0, sizeof(g_move_vel)); }
 
-#undef g_move_vel
-#define clock_game_ticks ((int (*)(void))clock_game_ticks)
-/* Module 0002f820..0002fb80: move_reset_limits, script_run_timed_triggers (switch; its jump table sits between the two), view_set_palette_set (early return jumps to script_run_timed_triggers's ret; the tail call to view_redraw_screen falls through), view_redraw_screen. The palette-colour calls of view_redraw_screen go through the helper macros Q1/Q2: their argument p is the stack temporary the original stores and reloads */
-extern int g_res_base_hud;
-extern unsigned char g_ui_screen;
-
-
-/* Q1/Q2 were static helpers that the compiler expanded in line; 10.0a emits every referenced static out of line, so they are macros */
-#define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
-#define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 /* Resets the six movement axis speed limits to their defaults and clears nothing else. */
 void move_reset_limits(void)
 {

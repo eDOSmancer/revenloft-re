@@ -7,6 +7,13 @@
    Per case: party member, number of items, list count before; result: the count after, a CRC of the list, and the
    property "nothing else changed" - the CRC of the party records (the function copies, it does not clear the
    inventory) and of m1c704's own data (t_region) is the same before and after. */
+/* branch-review: party_drop_pack_inline CODE2 (4.S9)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/drop.txt
+ *   loop#1  inventory slots 0..20: exit at the bound drop.w0.n0.s0; no early exit (continue only)
+ *   if#1    slot empty: skipped drop.w0.n0.s0 (count unchanged); item dropped drop.w0.n3.s0 (count=3)
+ *   if#2    list below 100: count raised drop.w0.n3.s0; full (100) kept drop.w0.n3.s99 (B059: shifted before the test)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"

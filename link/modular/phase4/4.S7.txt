@@ -1,0 +1,15 @@
+# Phase 4 list of lane 4.S7 (src/game/world/*: interaction; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:mon_grid_step_vector            4.S7  inter    # facing view -> bits 3-5 of the monster's word +0x14; move_step_vector declared with its pointers
+CODE2:interact_toggle_step_mode       4.S7  inter    # g_party_x / g_party_y as int: the centring writes the fraction half explicitly
+CODE2:door_play_sound                 4.S7  inter    # dead reads removed; party cell views -> the high half of the int position
+CODE2:door_anim_step                  4.S7  inter    # goto loops -> for loops
+CODE2:party_find_thief                4.S7  inter    # member views -> struct party_member; pointer copies removed
+CODE2:floor_item_take                 4.S7  inter    # floor item view -> struct placed_object; memmove from <string.h>
+CODE2:story_check_seed_puzzle         4.S7  inter    # floor item view -> struct placed_object (cells = the high halves); memset from <string.h>
+CODE2:hud_click_member                4.S7  inter2   # member / container / item views -> the records; the held item read as g_held_item / g_held_item_flag (B400)
+CODE2:hud_click_hand                  4.S7  inter2   # member / item / open container views -> the records; register-tie temporary removed; header prototype of cursor_set_held_item
+CODE2:floor_item_drop                 4.S7  inter2   # floor item byte views -> struct placed_object; position halves -> the int position; move_step_vector declared with its pointers
+CODE2:view_sprite_screen_box          4.S7  inter2   # copy temporary and declaration order removed; res_get's pointer without a cast (the entry view stays: lane 4.H)
+CODE2:story_gather_relics_scene       4.S7  inter2   # party cell / time views -> the int positions and g_time_of_day; g_res_base_hud and g_snd_base_ui as int
+CODE2:interact_click_sprites          4.S7  inter2   # draw list / floor item / fixture / monster / item views -> the records (the distance and box of the entry stay a view: lane 4.H)

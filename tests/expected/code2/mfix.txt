@@ -1,4 +1,4 @@
-# mfix CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 597ac2be5f87
+# mfix CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 67faf401f59d
 fixture type=54 level=3 who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
 fixture type=54 level=3 who=-1 at (20,27) -> 0 pos=00000111,00000222 face=5 log=
 fixture type=54 level=a who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
@@ -21,4 +21,6 @@ teleport old=5 new=3 facing=300 dirs=1 who=0 -> pos=00108000,00208000 face=345 l
 teleport old=b new=ffffffff facing=300 dirs=1 who=0 -> pos=00108000,00208000 face=345 level=b log=FACE345;LVLb;RESP0=1;RESP2=0;SFX7,255,1,1;
 teleport old=a new=b facing=300 dirs=1 who=0 -> pos=00108000,00208000 face=345 level=b log=FACE345;LVLb;RESP0=1;RESP2=0;N(IRM);ALLDOWN;
 teleport.all cases=720 crc=c58d7ca4
+teleport.repeat first=0 log=FACE0;LVL3;RESP0=0;RESP0=1;SFX7,255,1,1;
+teleport.repeat first=1 log=FACE0;LVL3;RESP0=1;SFX7,255,1,1;
 PASSED

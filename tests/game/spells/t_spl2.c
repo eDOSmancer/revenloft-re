@@ -77,6 +77,25 @@
  *   if#19   item with damage dice / without (1d2): mhitparty.s4 (d(1,2,0,0)); with dice mhitparty.crc
  *   mutate-branches: 26 of 26 killed (CONFIG=reference)
  */
+/* branch-review: missile_launch CODE2 (4.S9)
+ *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1200 seeded cases, CRC mlaunch.crc)
+ *   if#1    a free record (count below 150): launched mlaunch.s0; table full: nothing but the invisibility break mlaunch.crc
+ *           (full=268)
+ *   if#2    type 8: random count 20..29 mlaunch.s5; other types mlaunch.s0
+ *   if#3    audible - caster 0..3 (operands 1, 2) mlaunch.s3; caster -1 (operand 1 false) mlaunch.s2; caster 4 (operand 2
+ *           false) heard through the cell in view or the distance mlaunch.s0; none of them (silent) mlaunch.s5; each operand
+ *           decided in mlaunch.crc (sounds=741); the distance operands (raw 16.16 against 10, B450): row and column within
+ *           mlaunch.near1, column off by 10 mlaunch.near2, row off mlaunch.s0
+ *   if#4    direction + 22 >= 360: wrapped mlaunch.s4 (dir=338); below mlaunch.s0
+ *   if#5    direction + 22 < 0: wrapped mlaunch.s0 (dir=-30); not mlaunch.s1 (dir=-5)
+ *   if#6    type other than 8: stepped mlaunch.s0; type 8 not stepped mlaunch.s5
+ *   loop#1  while the missile is near the party: exit when it is not mlaunch.s1 (near=0); early exit (hit) mlaunch.s0
+ *   if#7    state set by the step: break mlaunch.s0; next step mlaunch.s1
+ *   if#8    state set: redraw (push, render, pop) mlaunch.s0; not mlaunch.s1
+ *   if#9    caster 0..3 (two operands): effects cleared mlaunch.s3; caster 4 mlaunch.s0; caster -1 mlaunch.s2
+ *   mutate-branches: 15 of 15 killed (CONFIG=reference)
+ *   cases added: mlaunch.near0 .. mlaunch.near5 (4.S9)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -700,6 +719,20 @@ int main(void)
             if (rep == 0) t_line("cast.%02x who=%d -> %d world=%d len=%d %.260s", sp, who, res, g_world_active, (int)strlen(flog), flog);
         }
         t_line("cast.crc=%08lx neg=%d turn=%d", cc, nneg, nm2); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- missile_launch at the party's position (4.S9): the distance test of the audibility compares the raw 16.16 positions
+       with 10 (B450), so only a missile within 10/65536 of the party on both axes is heard by its distance */
+    {
+        static const int DC[] = { 0, 9, 10, -9, -10, 0x10000 };
+        int d; world_fixture(); party_fixture();
+        for (d = 0; d < 6; d++) {
+            memset(g_missiles, 0x5a, sizeof g_missiles); g_missile_count = 0; near_left = 0; step_set_st = 0; srand(d);
+            for (k = 0; k < 16384; k++) g_level_map[k] &= (unsigned short)~0x40;     /* no cell in view */
+            clr_dirty(); tick_();
+            missile_launch(1, 90, 4, g_party_y, g_party_x + DC[d]);
+            t_line("mlaunch.near%d dcol=%d count=%d%s", d, DC[d], g_missile_count, flog);
+        }
     }
 
     t_check("property failures", bad, 0);
