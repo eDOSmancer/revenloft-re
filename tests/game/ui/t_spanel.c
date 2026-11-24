@@ -45,6 +45,8 @@
  *   if#1    n_floor_items == FLOOR_ITEM_MAX: taken launch (nfloor0=300); not taken launch (nfloor0=2)
  *   if#2    item == dagger || item == axe: dagger launch (it=59), axe launch (it=57); neither launch (it=23)
  *   if#3    thrower != -1: taken launch (who=0, who=1); not taken launch (who=-1)
+ *   if#9    range < 0: taken launch (weights 31 .. 69 of the driver's table: 30 - weight rounded to tens below 0); not taken
+ *           launch (weight 0 .. 29)
  *   if#4    class arrow || class bullet: arrow launch (table class 0xf), bullet launch (class 0xd); neither launch (class 3)
  *   if#5    angle >= DEG_360: taken launch (ang 344 .. 359 + 0x16); not taken launch (ang=0)
  *   if#6    the reversed-sprite items (8 operands + class arrow): launch (it=24, 25, f4, f7, 2a, 100, 101, 65, 69; class
