@@ -9,6 +9,51 @@
    Found: spellpanel_click does not bound n from below: a click with x < 0x136, or x = 0x147 - 1 .. 0x135 outside the level tabs, in a spell row computes n = (x - 0x147) / 11 + top < 0 and
    reads the spell list line before g_spell_list and writes through its garbage member / level fields (it ran into the map here); the test avoids those x outside the arrow row.
    covers: party_class_level missile_step hud_draw_caster_icon spellpanel_draw spellpanel_build_list spellpanel_toggle spellpanel_click member_give_item thrown_item_step thrown_item_launch thrown_item_throw */
+/* branch-review: missile_step CODE2 (4.S4)
+ *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (missile_step flag x stand x
+ *           hit_mon; missile_step bits-in: the state bits against the others)
+ *   if#1    move_can_stand_at(...) == 0: taken missile_step (stand=0); not taken missile_step (stand=1)
+ *   if#2    hits_party (hurt the party): taken missile_step (flag=1 stand=0); not taken missile_step (flag=0 stand=0)
+ *   if#3    hits_party (state 1): taken missile_step (flag=1 stand=0 hit_mon=1: bits fffb); not taken missile_step (flag=0
+ *           stand=0 hit_mon=1: bits fff9)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: thrown_item_step CODE2 (4.S4)
+ *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (step type=41 57 58 59 5a 20 x
+ *           flag x timer x busy x st x stand x hit x wall: the per-type sweep CRC lines and every 37th case shown)
+ *   if#1    item->timer: taken step (timer=7 before, shown timer=6); not taken step (timer=0)
+ *   if#2    move_can_stand_at(...) == 0: taken step (stand=0); not taken step (stand=1)
+ *   if#3    from_world_step && type != dagger && type != axe: all step (type=41 flag=1); flag=0 step (flag=0); dagger step
+ *           (type=59 flag=1); axe step (type=57 flag=1)
+ *   if#4    item->busy: taken step (busy=1); not taken step (busy=0)
+ *   if#5    hit: taken step (busy=1 hit=0: missile_hit_monsters 0); not taken step (busy=1 hit=1)
+ *   if#6    the cell's wall bit: taken step (wall=1); not taken step (wall=0)
+ *   if#7    (from_world_step || hit) && type == ITEM_FIERY_OIL: flag step (type=41 flag=1), hit step (type=41 flag=0
+ *           busy=1), oil false step (type=20); neither step (type=41 flag=0 busy=0)
+ *   if#8    (type == 0x58 || type == 0x5a) && hit && st == 1: 0x58 step (type=58), 0x5a step (type=5a), other step
+ *           (type=41); hit false step (type=58 busy=0); st step (st=0, 2)
+ *   if#9    (type == dagger || type == axe) && !busy: dagger step (type=59), axe step (type=57), other step (type=41);
+ *           busy step (type=57 busy=1 stand=1)
+ *   if#10   item->st: taken step (type=57 st=1, 2: turns around); not taken step (type=57 st=0: given back)
+ *   if#11   facing >= DEG_360: taken step (type=57 st=2: dir 280 + 180 ...); not taken step (st=1)
+ *   if#12   item->timer < 0: taken step (weights 23 + 7 * st over 30: negative range); not taken step
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ */
+/* branch-review: thrown_item_launch CODE2 (4.S4)
+ *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (launch it who ang flag nfloor0
+ *           near: 18 items x 12; launch sweep crc; throw k: through thrown_item_throw)
+ *   if#1    n_floor_items == FLOOR_ITEM_MAX: taken launch (nfloor0=300); not taken launch (nfloor0=2)
+ *   if#2    item == dagger || item == axe: dagger launch (it=59), axe launch (it=57); neither launch (it=23)
+ *   if#3    thrower != -1: taken launch (who=0, who=1); not taken launch (who=-1)
+ *   if#4    class arrow || class bullet: arrow launch (table class 0xf), bullet launch (class 0xd); neither launch (class 3)
+ *   if#5    angle >= DEG_360: taken launch (ang 344 .. 359 + 0x16); not taken launch (ang=0)
+ *   if#6    the reversed-sprite items (8 operands + class arrow): launch (it=24, 25, f4, f7, 2a, 100, 101, 65, 69; class
+ *           0xf); none launch (it=41, 57, f8)
+ *   loop#1  do ... while (flying): exit at the flying bit launch (near=2: the step ends it); early exits below
+ *   if#7    !move_point_near_party(...): taken launch (near=0); not taken launch (near=1, 2)
+ *   if#8    thrown_item_step(...) == 1: taken launch (an item that ends at once: n back to nfloor0); not taken launch
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ */
 /* branch-review: spellpanel_build_list CODE2 (4.S4)
  *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (build_list m=0..3 lvl=0..2 x
  *           armour x elven chain x race 2 / 5; cells 0xf every third mage / every second priest spell, left 0..3)
