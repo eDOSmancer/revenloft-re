@@ -20,6 +20,89 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: automap_centre_on_party CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt
+ *   if#1    g_automap_origin_col < -40: not taken centre (party cells -3 .. 87); unreached: taken - the party's cell is >= 0 in the game, so
+ *           the origin is >= -24 (the mutant, which always clamps, is killed by centre)
+ *   if#2    g_automap_origin_row < -40: not taken centre; unreached: taken - as if#1
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: automap_find_fixture_at CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt (find.sN: live=1 the live table, live=0 the saved one)
+ *   if#1    g_automap_live: taken find.s* (live=1) find.hand; not taken find.s* (live=0)
+ *   loop#1  live table: exit at the count find.s* find.hand (no match); early exit (return k) find.s* find.hand
+ *   if#2    FIXTURE_COL(k) == col && FIXTURE_ROW(k) == row: both find.hand find.s*; col only / col differs find.hand (swapped xy)
+ *   loop#2  saved table: exit at the count find.s* (live=0); early exit find.s1 find.s2 find.s3 (live=0)
+ *   if#3    saved col && row: taken / not taken find.s1 find.s2 find.s3 (live=0)
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
+/* branch-review: automap_find_floor_item_at CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt
+ *   if#1    g_automap_live: taken find.s* (live=1) find.hand; not taken find.s* (live=0: -1)
+ *   loop#1  exit at the count find.s* find.hand; early exit (return k) find.hand find.s1 find.s2 find.s3
+ *   if#2    FLOOR_ITEM_COL(k) == col && FLOOR_ITEM_ROW(k) == row: both / col only / neither find.hand find.s*
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: automap_find_secret_door_at CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt
+ *   loop#1  exit at the count find.s* find.hand; early exit (return k) find.hand find.s1 find.s2 find.s3
+ *   if#1    type == 0x54 && col && row: all three find.hand (fixture 0); type differs find.hand (fixture 2, type 0x10); col / row differ find.hand find.s*
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: automap_find_monster_at CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt (mon.sN.cC: C % 3 = 0 detect enemies, 1 detect undead, 2 neither; C >= 3 party far)
+ *   loop#1  exit at the count mon.s* mon.distance; early exit (return index) mon.s* mon.distance
+ *   if#1    !(flags & absent): living mon.s*; absent (1 in 5) mon.s*
+ *   if#2    hostile && col && row: all mon.s*; not hostile (type % 3 == 1) mon.s*; col / row differ mon.s* mon.distance
+ *   if#3    g_detect_enemies_count: taken mon.s0.c0 mon.s1.c0 mon.s2.c0 mon.s3.c0 mon.s0.c3 mon.s1.c3 mon.s2.c3 mon.s3.c3; not taken mon.s0.c1 mon.s1.c1 mon.s2.c1 mon.s3.c1 mon.s0.c2 mon.s1.c2 mon.s2.c2 mon.s3.c2
+ *   if#4    g_detect_undead_count: taken mon.s0.c1 mon.s1.c1 mon.s2.c1 mon.s3.c1 mon.s0.c4 mon.s1.c4 mon.s2.c4 mon.s3.c4; not taken mon.s0.c2 mon.s1.c2 mon.s2.c2 mon.s3.c2 mon.s0.c5 mon.s1.c5 mon.s2.c5 mon.s3.c5 mon.distance
+ *   if#5    type flag & undead: set / clear mon.s0.c1 mon.s1.c1 mon.s2.c1 mon.s3.c1 mon.s0.c4 mon.s1.c4 mon.s2.c4 mon.s3.c4 (random flags 0x20 / 0x10)
+ *   if#6    in view && |dx| <= 10 && |dy| <= 10: all mon.s0.c2 mon.s1.c2 mon.s2.c2 mon.s3.c2 mon.distance; out of view mon.s0.c2 mon.s1.c2 mon.s2.c2 mon.s3.c2; dx / dy beyond 10 mon.distance mon.s0.c5 mon.s1.c5 mon.s2.c5 mon.s3.c5
+ *   if#7    found: taken mon.s* mon.distance; not taken mon.s* mon.distance
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: automap_find_ally_at CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt
+ *   loop#1  exit at the count mon.s*; early exit (return k) mon.s*
+ *   if#1    !(flags & absent): living / absent mon.s*
+ *   if#2    talk target || bystander: talk target (type % 5 == 2) mon.s*; bystander only (type % 7 == 3) mon.s*; neither mon.s*
+ *   if#3    col && row: both / col only / col differs mon.s*
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: automap_build_cells CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt (build.sN: random maps of 3..11 x 3..9 cells, seen / wall / door / mark bits, sky 0xff on odd N)
+ *   loop#1  for col: exit at the width build.s*
+ *   loop#2  for row: exit at the height build.s*
+ *   if#1    party cell (row && col): taken build.s* (one cell each); not taken build.s* (row matches, col differs and the rest)
+ *   if#2    sky_set == 0xff (party cell): taken build.s1 build.s3 build.s5 build.s7 build.s9; not taken build.s0 build.s2 build.s4 build.s6 build.s8
+ *   if#3    cell->seen: taken / not taken build.s*
+ *   if#4    wall && wall_tex0[wall] != 0x93: taken build.s*; no wall build.s*; texture 0x93 build.s*
+ *   if#5    mark: taken / not taken build.s*
+ *   if#6    door: taken / not taken build.s*
+ *   if#7    !level_find_cell_object: taken (no object, (x + y) % 3 != 0) / not taken build.s*
+ *   if#8    level_door_open_state == 0x8000: taken (odd cell) / not taken build.s*
+ *   if#9    sky_set == 0xff (seen open cell): taken build.s1 build.s3 build.s5 build.s7 build.s9; not taken build.s0 build.s2 build.s4 build.s6 build.s8
+ *   if#10   unseen cell->wall: taken / not taken build.s*
+ *   if#11   wall_tex0[wall] == 0x93: taken / not taken build.s*
+ *   if#12   sky_set == 0xff (unseen 0x93 wall): taken build.s1 build.s3 build.s5 build.s7 build.s9; not taken build.s0 build.s2 build.s4 build.s6 build.s8
+ *   if#13   col > 0: taken / not taken (column 0) build.s*
+ *   if#14   row > 0 && OPEN_FLOOR(north-west): row 0 / open / not open build.s*
+ *   if#15   OPEN_FLOOR(west): taken / not taken build.s*
+ *   if#16   row < height - 1 && OPEN_FLOOR(south-west): last row / open / not open build.s*
+ *   if#17   row > 0 && OPEN_FLOOR(north): row 0 / open / not open build.s*
+ *   if#18   row < height - 1 && OPEN_FLOOR(south): last row / open / not open build.s*
+ *   if#19   col < width - 1: taken / not taken (last column) build.s*
+ *   if#20   row > 0 && OPEN_FLOOR(north-east): row 0 / open / not open build.s*
+ *   if#21   OPEN_FLOOR(east): taken / not taken build.s*
+ *   if#22   row < height - 1 && OPEN_FLOOR(south-east): last row / open / not open build.s*
+ *   mutate-branches: 41 of 41 killed (CONFIG=reference)
+ */
+/* branch-review: automap_notes_tail CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt
+ *   if#1    first record's length != 0: taken notes.k1 .. notes.k6; not taken notes.k0 notes.empty
+ *   loop#1  do-while to the zero-length record: one record notes.k1; several notes.k2 .. notes.k6
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
 /* covers: automap_centre_on_party automap_find_fixture_at automap_find_floor_item_at automap_find_secret_door_at automap_find_monster_at automap_find_ally_at automap_pick_wall_tile automap_build_cells automap_draw_cell automap_notes_tail automap_notes_size automap_note_label_at gfx_print_counted gfx_string_width */
 extern void automap_centre_on_party(void), automap_build_cells(void), automap_draw_cell(int x, int y, int sx, int sy), gfx_print_counted(char *s, int c, int n);
 extern int automap_find_fixture_at(int x, int y, int i), automap_find_floor_item_at(int x, int y, int i), automap_find_secret_door_at(int x, int y, int i),

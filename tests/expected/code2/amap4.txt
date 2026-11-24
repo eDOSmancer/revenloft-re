@@ -1,4 +1,4 @@
-# amap4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 7941f594183d
+# amap4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d0105d44fa10
 notelist.0 printer bytes=2 crc=14a285ac text:\r\n
   log: mem_alloc(79) mem_free(1) calls=2
 notelist.1 printer bytes=85 crc=a2cb32b1 text:A : hello                                                                      \r\n\r\n\r\n
@@ -317,5 +317,11 @@ screen.2 calls=527 crc=66980958 head: clock_state_push(0) gfx_page_show_back() g
   size=4x3 level=2 live=1 scroll=8 text_buf crc=29058c73 title0=84 saved notes=null fixtures=null/0 dispatches=3 screen=5
 screen.3 calls=486 crc=3458ef4a head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96, | origin=-18,26 page=0 live=1 level=2 notes crc=e462c5e3 used=9 exh=0
   size=4x3 level=2 live=1 scroll=0 text_buf crc=29058c73 title0=84 saved notes=null fixtures=null/0 dispatches=0 screen=0
+notelist.8 printer bytes=85 crc=ce15c22a text:A : end                                                                        \r\n\r\n\r\n
+  log: mem_alloc(79) mem_free(1) calls=2
+notelist.9 file bytes=4594 crc=68a5a626 text:A : a                                                                          \r\n\nB : a                                                                          \r\n\nC : a                                                                          \r\n\nD : a                                                                          \r\n\nE : a
+  log: mem_alloc(79) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write( calls=171
+screen.4 calls=547 crc=d5003055 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96, | origin=-18,26 page=0 live=1 level=2 notes crc=44591250 used=10 exh=0
+  size=4x3 level=2 live=1 scroll=0 dispatches=4 screen=5
 scripted input ran out                       0
 PASSED

@@ -18,6 +18,37 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: automap_edit_note CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt
+ *   if#1    first record's length != 0 (the inline walk to the tail): taken edit.after edit.buffer edit.no; not taken edit.esc edit.text
+ *   loop#1  do-while to the zero-length record: two records edit.after; one edit.buffer
+ *   if#2    chain < 0x7ee bytes: taken edit.esc edit.text; not taken edit.no (0x7ee bytes used: nothing done)
+ *   if#3    key != KEY_ESCAPE: taken edit.esc edit.text (key is 0 here); unreached: not taken - key was set to 0 just before, the test cannot be false
+ *   loop#2  do-while key != KEY_ESCAPE: Escape ends it edit.esc edit.text; Enter at the line limit ends it edit.enter (at limit ends)
+ *   if#4    redraw: taken edit.esc (first pass) edit.text; not taken edit.non (keys that change nothing)
+ *   if#5    key == 8 (Backspace): taken edit.backspace; not taken edit.text
+ *   if#6    note->len != 0: taken edit.backspace (after x y); not taken edit.backspace (first key, empty note)
+ *   if#7    key == 0xd (Enter): taken edit.enter edit.buffer; not taken edit.text
+ *   if#8    chain < 0x7ee at Enter: taken edit.enter; not taken edit.buffer (Enter ignored at the full buffer)
+ *   if#9    lines < max_lines - 1: taken edit.enter (in limit); not taken edit.enter (at limit ends: the third Enter ends the input)
+ *   if#10   (isalnum || ispunct || ' ') && chain < 0x7ee && width + y < 0xe3: letter, digit edit.text; punctuation '.' edit.text; space edit.text; none of the
+ *           three edit.non (7, 0x7f, 1, 0x1f); buffer full edit.buffer; width limit edit.width
+ *   if#11   note->len == 0 (empty note removed): taken edit.esc edit.backspace; not taken edit.text edit.enter
+ *   mutate-branches: 17 of 17 killed (CONFIG=reference)
+ */
+/* branch-review: automap_delete_note_mode CODE2 (4.S8)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (each script ends with a click on the delete button)
+ *   loop#1  while (mouse_poll_buttons()) release wait: exit at once delmode.button (first answer 0)
+ *   loop#2  for (;;): left by the button click delmode.button delmode.outside delmode.two
+ *   loop#3  while (!mouse_poll_buttons()): one poll each click delmode.outside
+ *   if#1    click on the delete button (x0 <= x < x1 && y0 <= y < y1): taken delmode.button (every script's last click); not taken delmode.outside delmode.hit
+ *   if#2    click inside 0x20..0x16f x 0x10..0xe3: taken delmode.hit delmode.first; not taken delmode.outside (x 0x1f, x 0x170, y 0xf)
+ *   loop#4  while (1) over the notes: break at the zero-length record delmode.hit delmode.first
+ *   if#3    note[2] == 0: taken (end of chain) delmode.hit; not taken delmode.hit (three notes)
+ *   if#4    x and y inside the note's text box: taken delmode.first delmode.last delmode.overlap; not taken delmode.hit delmode.overlap (edges 100,55 / 111,55 / 110,50 / 110,59)
+ *   if#5    found: taken delmode.first delmode.last delmode.two; not taken delmode.hit
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ */
 /* covers: automap_draw_screen_frame automap_redraw_page automap_edit_note automap_note_mode automap_delete_note_mode */
 extern void automap_draw_screen_frame(void), automap_redraw_page(int t), automap_edit_note(int x, int y, int ml, void *img), automap_note_mode(void), automap_delete_note_mode(void);
 extern char *automap_notes_tail(void);
