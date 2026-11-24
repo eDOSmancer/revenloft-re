@@ -31,7 +31,6 @@ char g_chargen_text_buf[1024];
 #include "c1res.h"
 #include "c1snd.h"
 #include "c1text.h"
-#define g_chargen_party_flags (*(unsigned char (*)[1])((char *)&g_chargen_party + 16)) /* STANDIN: view, g_chargen_party + 0x10 */
 
 /* Character creation (CODE.1 program, run after the title): the title animation, the nine-card creation screens for two
    new party members (sex, race, class, alignment, portrait, ability rolls, name), the rules that limit the choices and
@@ -91,126 +90,6 @@ char g_chargen_text_buf[1024];
 char *g_msg_click_accept = "\"CLICK ON ATTRIBUTE CARD TO ACCEPT\"";
 char *g_err_open_init = "Error opening INIT";
 char *g_err_open_text = "Error opening T";
-/* @modular CODE1 */
-extern volatile int g_chargen_step; /* STANDIN: volatile module-wide for chargen_step_select_member's inc dword ptr; the other increments are written prefix (a volatile postfix reloads the value), the decrements go through a plain view at g_chargen_slot + 4 (a volatile decrement is add -1, not dec) */
-extern int g_chargen_text_fd;
-extern int cursor_poll_buttons(void), pf_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
-#define g_card_pos ((struct card_pos_view *)g_card_pos)
-#define g_card_state ((struct sprite_view *)g_card_state)
-#define g_card_sprites ((void **)g_card_sprites)
-#define g_card_sprite_name (*(void **)&g_card_sprite_name)
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-void *memset(void *, int, unsigned);
-
-#define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
-#define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
-struct card_pos_view { int x, y; };
-struct sprite_view { int sprite, pad; };
-#undef g_card_pos
-#undef g_card_state
-#undef g_card_sprites
-#undef g_card_sprite_name
-#undef gfx_draw_image
-#define g_card_pos ((struct card_pos_view *)g_card_pos)
-
-#undef g_card_pos
-#define g_card_pos ((struct card_pos_view *)g_card_pos)
-#define g_card_sprites ((void **)g_card_sprites)
-#define g_card_sprite_name (*(void **)&g_card_sprite_name)
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-
-#undef g_card_pos
-#undef g_card_sprites
-#undef g_card_sprite_name
-#undef gfx_draw_image
-#define g_chargen_made (*(unsigned char *)&g_chargen_made)
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-
-#undef g_chargen_made
-#undef gfx_draw_image
-extern int g_chargen_slot; 
-extern int g_chargen_slot; extern unsigned char g_chargen_made_1;  extern void *g_member_card_0, *g_member_card_1;
-void chargen_step_select_member(void);
-#define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
-void chargen_step_sex(void);
-#undef gfx_get_block
-#define gfx_draw_image_remap ((void (*)(int, int, int, int, int))gfx_draw_image_remap)
-extern unsigned char *g_text_font; extern int g_text_colour, g_text_col, g_text_row, g_chargen_slot; 
-extern void gfx_draw_image(int, int, int, int);
-void chargen_step_race(void);
-#undef gfx_draw_image_remap
-void *memset(void *, int, unsigned);
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-
-#undef gfx_draw_image
-#define g_card_state ((struct card_slot_view *)g_card_state)
-struct card_slot_view { int old_sprite, next_sprite; };
-void chargen_step_class(void);
-#undef g_card_state
-void *memset(void *, int, unsigned); extern int g_chargen_slot; 
-void chargen_step_alignment(void);
-#define g_card_state ((struct card_slot_view *)g_card_state)
-#define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-extern int g_chargen_slot, g_face_res_base; extern short g_cursor_drawn_x, g_cursor_drawn_y;
-void chargen_step_portrait(void);
-#undef g_card_state
-#undef gfx_set_draw_page
-void *memset(void *, int, unsigned);
-extern unsigned pf_ticks(void); extern void text_set_pos(int, int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int);
-#define g_card_sprite_name (*(void **)&g_card_sprite_name)
-extern void gfx_draw_res(int, int, int, int, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
-#undef g_card_sprite_name
-extern int g_chargen_slot; 
-extern int g_chargen_slot; 
- extern int g_chargen_slot; 
-void *memset(void *, int, unsigned);  extern int g_chargen_slot;
-#define g_text_colour_map_hi (*(unsigned char *)((char *)&g_text_colour_map_hi)) /* STANDIN: the first bytes of the object */
-#define g_card_sprites (*(void **)&g_card_sprites)
-#define g_card_sprite_name (*(void **)&g_card_sprite_name)
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-
-#undef g_card_sprites
-#undef g_card_sprite_name
-#undef gfx_draw_image
-#define g_card_sprites (*(void **)&g_card_sprites)
-#define g_card_sprite_name (*(void **)&g_card_sprite_name)
-#define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern int g_stat_selected; extern char *g_msg_click_accept;
-extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
-
-void chargen_step_review(void);
-#undef g_card_sprites
-#undef g_card_sprite_name
-#undef gfx_set_draw_page
-#undef gfx_draw_image
-#define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-#define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void gfx_draw_res(int, int, int, int, int);
-extern void gfx_draw_res(int, int, int, int, int);
-  extern void *g_title_sprite; extern int g_sfx_base;
-extern void snd_sfx_play(int), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
-#undef gfx_set_draw_page
-#undef gfx_draw_image
-#define g_chargen_made (*(unsigned char *)&g_chargen_made)
-extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern int g_chargen_slot; extern unsigned char g_chargen_made_1;
-#undef g_chargen_made
-#define g_fade_tables ((unsigned char (*)[0x100])g_fade_tables)
-extern void colormatch_build(unsigned char *);
-#undef g_fade_tables
-#define g_text_colour_map ((unsigned char *)g_text_colour_map)
-#undef g_text_colour_map
-extern void gfx_set_colour_map(unsigned char *); 
-extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *g_err_open_init, *g_err_open_text; extern int g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_text_fd;
-#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
-extern int pf_file_open_read(char *); extern void pf_file_close(int);  extern int g_item_type_count; 
-#undef pf_file_read
-void *memset(void *, int, unsigned); extern void gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), sys_quit_enable(void), cursor_init(void);
-void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-#define g_chargen_made (*(unsigned char *)&g_chargen_made)
-extern int g_chargen_text_fd; extern unsigned char g_chargen_made_1;
-#undef g_chargen_made
-#include <i86.h>
 /* @fragment CODE1:m10010:5 */
 
 /* ---- initialised data of the module ---- */

@@ -11,9 +11,9 @@ extern char g_numstr_buf[34];
 #include "c2text.h"
 #include "keys.h"
 #include "rescodes.h"
+#include <stdlib.h>
 /* @fragment CODE2:m3e340:25 */
 
-extern char *itoa(int, char *, int);
 /* @modular CODE1 */
 extern char g_numstr_buf[34];
 #include "c1ail.h"
@@ -31,17 +31,14 @@ extern char g_numstr_buf[34];
 #include "keys.h"
 #include "pfcodes.h"
 #include "rescodes.h"
-#include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-#include <i86.h>
 /* @fragment CODE1:m184d0:23 CODE2:m3e340:26 */
 
 /* Returns value as a decimal string in a shared buffer (g_numstr_buf, overwritten by the next call). */
 char *str_int_to_dec(int value) { itoa(value, g_numstr_buf, 10); return g_numstr_buf; }
 /* @fragment CODE2:m3e340:27 */
 
-extern char *ltoa(long, char *, int);
 /* @fragment CODE1:m184d0:24 CODE2:m3e340:28 */
 
 /* Like str_int_to_dec for a long. */
