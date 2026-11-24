@@ -321,7 +321,6 @@ int cine_open_file(int scene)
    becomes 11 if no living non-guest member remains.  Opens the scene file, resets the stream and sequence state and
    allocates the chunk buffer.  The scene actually played is stored back in *scene_io. */
 extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void);
-#define g_member0_flags ((char *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 (status word of member 0) */
 void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, int *out_volume)
 {
     int volume, group, song, tempo, mode, n, k, fd;
@@ -340,13 +339,13 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
     cursor_hide();
     if (mode == 2) {
         n = 0;
-        for (k = 0; k < PARTY_SIZE; k++) if (!(*(unsigned short *)(g_member0_flags + k * MEMBER_SIZE) & MEMBER_GONE)) n++;
+        for (k = 0; k < PARTY_SIZE; k++) if (!(g->party[k].status & MEMBER_GONE)) n++;
         mode += n - 1;
     }
     if (mode == CINE_SCENE_ENDING) {
         n = 0;
         for (k = 0; k < PARTY_SIZE; k++)
-            if (*(unsigned short *)(g_member0_flags + k * MEMBER_SIZE) < MEMBER_DEAD && !(*(unsigned short *)(g_member0_flags + k * MEMBER_SIZE) & MEMBER_GUEST)) n++;
+            if (g->party[k].status < MEMBER_DEAD && !(g->party[k].status & MEMBER_GUEST)) n++;
         if (!n) mode = CINE_SCENE_ENDING_DEAD;
     }
     g_cine_scene = mode;

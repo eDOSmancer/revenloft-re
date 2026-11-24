@@ -296,13 +296,21 @@ char *snd_music_find_timbre(unsigned short bank, unsigned short patch)
 }
 /* @fragment CODE1:m1b060:14 */
 
-/* STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation. */
-#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer (length
-   kept in its first 4 bytes). Returns 0 when music is not ready. The first parameter is unused.
-   STANDIN: `length` is volatile, only to reproduce the original code generation. */
+   kept in its first 4 bytes). Returns 0 when music is not ready. The first parameter is unused. */
 extern int g_snd_music_ready;
-void *snd_music_read_block(void *unused, int fd) { volatile int length; int *block; if (g_snd_music_ready) { pf_file_read((void *)&length, 4, fd); block = mem_alloc(length + 4); *block = length; pf_file_read(block + 1, length, fd); return block; } return 0; }
+void *snd_music_read_block(void *unused, int fd)
+{
+    int length; int *block;
+    if (g_snd_music_ready) {
+        pf_file_read(&length, 4, fd);
+        block = mem_alloc(length + 4);
+        *block = length;
+        pf_file_read(block + 1, length, fd);
+        return block;
+    }
+    return 0;
+}
 /* @fragment CODE2:m38210:14 */
 
 
@@ -323,7 +331,6 @@ void *snd_music_read_block(void *unused, int fd)
 }
 /* @fragment CODE1:m1b060:15 */
 
-#undef pf_file_read
 /* Free a block made by snd_music_read_block (only when music is ready). */
 void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_free(block); }
 /* @fragment CODE2:m38210:15 */

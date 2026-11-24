@@ -414,10 +414,21 @@ void sys_shutdown(int quit)
 
 /* Fatal error: shows msg in the game's own message box when the UI font is available and the quit key is enabled
    (a key 'T' after the box also prints it in text mode), else restores text mode, shuts the devices down, prints msg in
-   DOS text; then exits with code 1.
-   STANDIN: the goto skips the text-mode print, as in the original. */
+   DOS text; then exits with code 1. */
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
-void sys_fatal(char *msg) { int key; if (g_ui_font_index != -1 && !(g_sys_flags & SYS_QUIT_DISABLED)) { key = ui_msgbox(msg, 0); sys_shutdown(0); if (key != 0x54) goto out; } else sys_shutdown(0); pf_dos_print(msg); out: sys_exit(1); }
+void sys_fatal(char *msg)
+{
+    int key;
+    if (g_ui_font_index != -1 && !(g_sys_flags & SYS_QUIT_DISABLED)) {
+        key = ui_msgbox(msg, 0);
+        sys_shutdown(0);
+        if (key == 0x54) pf_dos_print(msg);
+    } else {
+        sys_shutdown(0);
+        pf_dos_print(msg);
+    }
+    sys_exit(1);
+}
 /* @fragment CODE2:m3e340:79 */
 
  extern void gfx_set_mode(int), app_exit_hook(void);
