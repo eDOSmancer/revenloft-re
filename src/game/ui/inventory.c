@@ -42,16 +42,8 @@
 /* Views of the first record of g_container_types (record of 10 bytes: container kind +4, slot list pointer +5,
    identified bits +9), of g_encumbrance_limits and of g_open_container. */
 #define g_container_type0_kind ((unsigned char *)((char *)g_container_types + 0x4)) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_container_type0_slots_v (*(short * *)((char *)g_container_types + 0x5)) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_container_type0_slots_p g_container_type0_slots_v /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_container_type0_idflags (*(unsigned char *)((char *)g_container_types + 0x9)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #pragma pack(1)
 #pragma pack()
-#define g_encumbrance_limit_max0 (*(unsigned short *)((char *)g_encumbrance_limits + 0x8)) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_open_container0_type ((unsigned char *)((char *)g_open_container + 0x1)) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_open_container0_st_signed ((signed char *)((char *)g_open_container + 0x2)) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
-#define g_open_container0_item ((unsigned char *)((char *)g_open_container + 0x3)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #include "world.h"
 #include "chars.h"
 
@@ -61,8 +53,7 @@
 int party_wears_body_armour(int member)
 {
     int body_item = g->party[member].inv[SLOT_BODY];
-    if (body_item != -1 && ((unsigned char *)g_item_types)[body_item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_ARMOUR) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the member * MEMBER_SIZE / body_item tie as the original under -oa */
-    return 0;
+    return body_item != -1 && g_item_types[body_item].cls == ITEM_CLASS_ARMOUR;
 }
 
 /* party_effective_hp: Hit points of the member as the health bars show them: current hit points plus the two pools
@@ -82,15 +73,11 @@ int party_effective_hp(int member)
 
 int item_armour_enchant_bonus(int item)
 {
-    unsigned char *record; int bonus, cls;
+    int cls;
     if (item == -1) return 0;
-    bonus = 0;
-    { int tmp; tmp = item; item = tmp; } /* STANDIN: copy out and back on the item number, its memory temp gets savings so the item-table load temps keep their order under -oa */
-    record = (unsigned char *)g_item_types + item * ITEM_TYPE_SIZE;
-    cls = record[ITEM_OFS_CLASS];
-    if (cls >= ITEM_CLASS_SHIELD && cls <= ITEM_CLASS_CLOAK) bonus = -record[ITEM_OFS_ENCHANT];
-    { int tmp; tmp = bonus; bonus = tmp; } /* STANDIN: copy out and back, +4 savings for the bonus so it sorts ahead of cls and the item copy (EDX as in the original) under -oa */
-    return bonus;
+    cls = g_item_types[item].cls;
+    if (cls >= ITEM_CLASS_SHIELD && cls <= ITEM_CLASS_CLOAK) return -g_item_types[item].enchantment;
+    return 0;
 }
 
 /* item_armour_ac_value: Armour class value of one worn item: its base value (signed byte, -ac_bonus is what the
@@ -101,15 +88,12 @@ int item_armour_ac_value(int item)
 {
     int value;
     if (item == -1) return 0;
-    value = *(signed char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_AC);
+    value = g_item_types[item].ac_bonus;
     value += item_armour_enchant_bonus(item);
     return value;
 }
 
 #include "world.h"
-#define party_bytes ((char *)&g->party)
-
-#define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 
 /* party_armour_class: Armour class of a member (AD&D 2nd edition: descending, lower is better): the base value of the
    record, plus the armour (body slot), helm and shield / hand items, the dexterity adjustment, +1 / +3 for the heavy
@@ -120,31 +104,29 @@ int item_armour_ac_value(int item)
    +0x68 glove slot, +0x132 effect bits. */
 int party_armour_class(int member)
 {
+    struct party_member *pm = &g->party[member];
     int hand_item, band, ac, effects;
-    ac = *(signed char *)(party_bytes + member * MEMBER_SIZE + 0x1b);
-    ac += item_armour_ac_value(MEMBER_S16(member, 0x60));
-    if (MEMBER_S16(member, 0x68) == ITEM_BRACERS && !party_wears_body_armour(member)) {
+    ac = pm->ac_base;
+    ac += item_armour_ac_value(pm->inv[SLOT_BODY]);
+    if (pm->inv[SLOT_GLOVES] == ITEM_BRACERS && !party_wears_body_armour(member)) {
         if (ac > 5) ac = 5;
-        ac += item_armour_enchant_bonus(MEMBER_S16(member, 0x60));
+        ac += item_armour_enchant_bonus(pm->inv[SLOT_BODY]);
     }
-    ac += item_armour_ac_value(MEMBER_S16(member, 0x62));
-    ac += (g_dex_adj_and_slot_store - 1)[*(unsigned char *)(party_bytes + member * MEMBER_SIZE + 0x35)];
-    hand_item = MEMBER_S16(member, 0x5c);
+    ac += item_armour_ac_value(pm->inv[SLOT_HEAD]);
+    ac += (g_dex_adj_and_slot_store - 1)[pm->ability[ABIL_DEX][AB_CUR]];
+    hand_item = pm->inv[SLOT_HAND0];
     if (hand_item != -1 && member_hand_usable(member, 0)) ac += item_armour_ac_value(hand_item);
-    hand_item = MEMBER_S16(member, 0x5e);
+    hand_item = pm->inv[SLOT_HAND1];
     if (hand_item != -1 && member_hand_usable(member, 1)) ac += item_armour_ac_value(hand_item);
     band = party_encumbrance_level(member);
     if (band == 3) ac++;
     if (band == 4) ac += 3;
-    effects = *(int *)(party_bytes + member * MEMBER_SIZE + 0x132);
+    effects = pm->effects;
     if ((effects & EFFECT_ARMOUR) && ac > 6 && !party_wears_body_armour(member)) ac = 6;
     if (effects & EFFECT_DRAGON_SCALES) ac -= 2;
     if (party_wears_ring(member, ITEM_RING_ARMOUR)) ac--;
     return ac;
 }
-
-#undef party_bytes
-#undef MEMBER_S16
 
 /* item_is_key: 1 for the thirteen items that count as keys (they fit the key slot and use the key sprite); 0 for all
    others. */
@@ -172,11 +154,11 @@ unsigned char party_slot_identified(int member, int slot) { return (g->party[mem
 
 /* party_set_slot_identified: Set (identified 1) or clear (0) the identified flag of an inventory slot of the member;
    does nothing when the slot is empty. */
-#define g_member0_inv (*(short *)((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 */
+#define g_member0_inv (*(short *)((char *)&g->party + 64)) /* STANDIN: view, g_party + 0x40 (still read by party_swap_members) */
 
 void party_set_slot_identified(int member, int slot, int identified)
 {
-    if (((short *)((char *)&g_member0_inv + member * MEMBER_SIZE))[slot] != -1) {
+    if (g->party[member].inv[slot] != -1) {
         g->party[member].identified &= ~(1 << slot);
         g->party[member].identified |= identified << slot;
     }
@@ -185,17 +167,15 @@ void party_set_slot_identified(int member, int slot, int identified)
 /* container_slot_identified: 1 when the item in the given slot of a container type is identified (bit slot of the
    identified mask byte of the type), else 0. The flags live in the type, not in the item: containers of one type
    share one contents list. */
-unsigned char container_slot_identified(int type, int slot) { return (*((unsigned char *)&g_container_type0_idflags + type * 10) & (1 << slot)) >> slot; }
+unsigned char container_slot_identified(int type, int slot) { return (g_container_types[type].id_mask & (1 << slot)) >> slot; }
 
-#define CONTAINER_ID_FLAGS(type) (*((unsigned char *)&g_container_type0_idflags + (type) * 10))
 /* container_set_slot_identified: Set (identified 1) or clear (0) the identified bit of a slot of a container type. */
 void container_set_slot_identified(int type, int slot, int identified)
 {
-    CONTAINER_ID_FLAGS(type) &= ~(1 << slot);
-    CONTAINER_ID_FLAGS(type) |= identified << slot;
+    g_container_types[type].id_mask &= ~(1 << slot);
+    g_container_types[type].id_mask |= identified << slot;
 }
 
-#undef CONTAINER_ID_FLAGS
 /* item_is_elven_chain: 1 for items 0x10 and 0x5f (elven chain mail), the armour a mage may wear and still cast
    spells; item_is_thief_armour below uses it. */
 int item_is_elven_chain(int item)
@@ -240,14 +220,12 @@ int party_race_is_medium(int member)
 #include "world.h"
 int item_container_holds(short container, short item)
 {
-    int k, type; short *slots; char *record;
+    int k; short *slots; struct container_type *ct;
     if (container == item) return 1;
-    record = ((char *)g_item_types) + container * ITEM_TYPE_SIZE;
-    if ((unsigned char)record[ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) {
-        type = (signed char)record[ITEM_OFS_SUB];
-        { int tmp; tmp = type; type = tmp; } /* STANDIN: copy out and back, +4 savings for the container type so the item-offset temps keep the original order under -oa */
-        slots = *(short **)((char *)&g_container_type0_slots_p + type * 10);
-        for (k = 0; k < *((unsigned char *)&g_container_types + type * 10); slots++, k++)
+    if (g_item_types[container].cls == ITEM_CLASS_CONTAINER) {
+        ct = &g_container_types[g_item_types[container].sub];
+        slots = ct->slots;
+        for (k = 0; k < ct->capacity; slots++, k++)
             if (*slots != -1 && item_container_holds(*slots, item)) return 1;
     }
     return 0;
@@ -259,12 +237,11 @@ int item_container_holds(short container, short item)
 
 int item_container_remove(short container, short item)
 {
-    int offset; short *slots; int k; int type;
-    offset = container * ITEM_TYPE_SIZE;
-    if ((unsigned char)((char *)g_item_types)[offset + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) {
-        type = (signed char)((char *)g_item_types)[offset + ITEM_OFS_SUB];
-        slots = *(short **)((char *)&g_container_type0_slots_p + type * 10);
-        for (k = 0; k < *((unsigned char *)&g_container_types + type * 10); slots++, k++) {
+    short *slots; int k; int type;
+    if (g_item_types[container].cls == ITEM_CLASS_CONTAINER) {
+        type = g_item_types[container].sub;
+        slots = g_container_types[type].slots;
+        for (k = 0; k < g_container_types[type].capacity; slots++, k++) {
             if (*slots != -1) {
                 if (*slots == item) {
                     *slots = -1;
@@ -281,19 +258,18 @@ int item_container_remove(short container, short item)
 /* party_has_item: 1 when the item in the hand, or in any slot (also inside containers) of a member who is not gone,
    is the searched item; used to test for quest items. */
 #include "chars.h"
-#define g_member0_flags (g->party[0].status) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 int party_has_item(short item)
 {
-    int offset, k;
+    int member, k;
     if (g_held_item != -1) {
         if (item_container_holds(g_held_item, item)) return 1;
     }
-    for (offset = 0; offset < 0x920; offset += MEMBER_SIZE) {
-        if (!(*(unsigned short *)((char *)&g_member0_flags + offset) & MEMBER_GONE)) {
+    for (member = 0; member < PARTY_SIZE; member++) {
+        if (!(g->party[member].status & MEMBER_GONE)) {
             for (k = 0; k < INV_SLOTS; k++) {
-                if (*(short *)((char *)&g_member0_inv + offset + k * 2) != -1) {
-                    if (item_container_holds(*(short *)((char *)&g_member0_inv + offset + k * 2), item)) return 1;
+                if (g->party[member].inv[k] != -1) {
+                    if (item_container_holds(g->party[member].inv[k], item)) return 1;
                 }
             }
         }
@@ -305,56 +281,50 @@ int party_has_item(short item)
    slot of a member who is not gone (the slot is cleared) or from inside a container; stops at the first hit. */
 #include "chars.h"
 
-#define MEMBER_SLOT(offset, j) (*(short *)((char *)&g_member0_inv + (offset) + (j) * 2))
 void party_remove_item(int item)
 {
-    int k, j, offset;
+    int k, j;
+    short *inv;
     if (g_held_item != -1) {
         if (g_held_item == item) { cursor_set_held_item(-1, 0); return; }
         if (item_container_remove(g_held_item, item)) return;
     }
-    for (k = 0, offset = 0; k < PARTY_SIZE; k++, offset += MEMBER_SIZE) {
-        if (!(*(unsigned short *)((char *)&g_member0_flags + offset) & MEMBER_GONE)) {
+    for (k = 0; k < PARTY_SIZE; k++) {
+        if (!(g->party[k].status & MEMBER_GONE)) {
+            inv = g->party[k].inv;
             for (j = 0; j < INV_SLOTS; j++) {
-                if (MEMBER_SLOT(offset, j) != -1) {
-                    if (MEMBER_SLOT(offset, j) == item) {
-                        MEMBER_SLOT(offset, j) = -1;
+                if (inv[j] != -1) {
+                    if (inv[j] == item) {
+                        inv[j] = -1;
                         party_set_slot_identified(k, j, 0);
-                    } else if (item_container_remove(MEMBER_SLOT(offset, j), item)) return;
+                    } else if (item_container_remove(inv[j], item)) return;
                 }
             }
         }
     }
 }
 
-#undef MEMBER_SLOT
 #include "world.h"
-#define g_container_types ((unsigned char *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-#undef g_container_type0_slots_p
-#define g_container_type0_slots_p ((char *)&g_container_type0_slots_v) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 /* item_container_weight: Weight (half pounds) of the contents of a container type, nested containers included. Type
    0x14 holds nothing in its list: its weight is the weight of item 0x50 (the one item that fits in any container). */
 int item_container_weight(int type)
 {
-    unsigned short weight = 0; int k; short *slots; unsigned char *record;
+    unsigned short weight = 0; int k; short *slots; struct item_type *it;
     if (type != 0x14) {
-        for (k = 0, slots = *(short **)(g_container_type0_slots_p + type * 10); k < g_container_types[type * 10]; slots++, k++) {
+        for (k = 0, slots = g_container_types[type].slots; k < g_container_types[type].capacity; slots++, k++) {
             if (*slots != -1) {
-                record = ((unsigned char *)g_item_types) + *slots * ITEM_TYPE_SIZE;
-                weight += record[ITEM_OFS_WEIGHT];
-                if (record[ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) weight += item_container_weight((signed char)record[ITEM_OFS_SUB]);
+                it = &g_item_types[*slots];
+                weight += it->weight;
+                if (it->cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(it->sub);
             }
         }
     } else {
-        { unsigned short tmp; tmp = (unsigned char)((char *)g_item_types)[0x1480]; weight = tmp; } /* STANDIN: through a named same-width temp - one more in-block node orders the item-offset tie under -oa; 0x1480 is the weight byte (+0x30) of item 0x50 (0x50 * 0x41 + 0x30) */
+        weight = g_item_types[0x50].weight;
     }
     return weight;
 }
 
-#undef g_container_types
-#undef g_container_type0_slots_p
-#define g_container_type0_slots_p g_container_type0_slots_v /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_title_bar: Draw the decorated description bar (a left end piece, a random mix of middle pieces with
    a divider every 0x50 and a right end piece) centred on the screen, with the text centred on it. The middle pieces
    are picked with rng_next(); inventory_describe_item reseeds the generator with the item number first so the same item
@@ -390,16 +360,12 @@ void inventory_draw_title_bar(char *text)
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-#define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-#pragma pack(1)
-struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
-#pragma pack()
   extern char *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
-    int max_damage; int min_damage; unsigned short weight; char unused_text[4]; unsigned char *dice; /* STANDIN: max_damage declared before min_damage - the declaration order flips the item-pointer load / sum tie under -oa */
+    struct item_type *it; int min_damage, max_damage; unsigned short weight; char unused_text[4];
     gfx_put_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
     if (g_desc_msg_active) {
         inventory_draw_title_bar(g_text_buf);
@@ -407,26 +373,25 @@ void inventory_describe_item(int item, int identified)
     }
     res_string_get(unused_text, 0x3f); /* NOTE (original behaviour): string 0x3f is fetched into a local buffer that is never used */
     if (item == -1) return;
-    strcpy(g_text_buf, ((struct IT *)g_item_types)[item].name);
-    if (((struct IT *)g_item_types)[item].enchantment && identified) {
+    it = &g_item_types[item];
+    strcpy(g_text_buf, it->name);
+    if (it->enchantment && identified) {
         strcat(g_text_buf, " +");
-        strcat(g_text_buf, str_int_to_dec(((struct IT *)g_item_types)[item].enchantment));
+        strcat(g_text_buf, str_int_to_dec(it->enchantment));
     }
     strcat(g_text_buf, "; ");
-    switch (((struct IT *)g_item_types)[item].cls) {
+    switch (it->cls) {
     case ITEM_CLASS_BLUNT: case ITEM_CLASS_EDGED: case ITEM_CLASS_THROWN:
         /* two damage triples (dice, sides, bonus): small-medium targets, then large targets */
-        dice = ((struct IT *)g_item_types)[item].damage;
-        min_damage = dice[0] + dice[2];
-        max_damage = dice[2] + dice[0] * dice[1];
+        min_damage = it->dmg_dice + it->dmg_add;
+        max_damage = it->dmg_add + it->dmg_dice * it->dmg_sides;
         res_string_get(g_text_buf + strlen(g_text_buf), 0x3e);
         strcat(g_text_buf, " ");
         strcat(g_text_buf, str_int_to_dec(min_damage));
         strcat(g_text_buf, "-");
         strcat(g_text_buf, str_int_to_dec(max_damage));
-        dice = ((struct IT *)g_item_types)[item].damage + 3;
-        min_damage = dice[0] + dice[2];
-        max_damage = dice[2] + dice[0] * dice[1];
+        min_damage = it->dmg_large_dice + it->dmg_large_add;
+        max_damage = it->dmg_large_add + it->dmg_large_dice * it->dmg_large_sides;
         strcat(g_text_buf, "/");
         strcat(g_text_buf, str_int_to_dec(min_damage));
         strcat(g_text_buf, "-");
@@ -436,52 +401,48 @@ void inventory_describe_item(int item, int identified)
     case ITEM_CLASS_SHIELD: case ITEM_CLASS_HELM: case ITEM_CLASS_ARMOUR:
         res_string_get(g_text_buf + strlen(g_text_buf), 0x40);
         strcat(g_text_buf, " ");
-        strcat(g_text_buf, str_int_to_dec(-((struct IT *)g_item_types)[item].ac_bonus));
+        strcat(g_text_buf, str_int_to_dec(-it->ac_bonus));
         strcat(g_text_buf, "; ");
         break;
     }
     res_string_get(g_text_buf + strlen(g_text_buf), 0x3d);
-    weight = ((struct IT *)g_item_types)[item].weight;
-    if (((struct IT *)g_item_types)[item].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(((struct IT *)g_item_types)[item].sub);
+    weight = it->weight;
+    if (it->cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(it->sub);
     strcat(g_text_buf, str_long_to_dec(weight / 2));
     if (weight & 1) strcat(g_text_buf, ".5");
-    if (((struct IT *)g_item_types)[item].cls == ITEM_CLASS_CONTAINER) {
-        if (g_container_types[((struct IT *)g_item_types)[item].sub].max_weight != 0x7f) { /* 0x7f: no weight limit */
+    if (it->cls == ITEM_CLASS_CONTAINER) {
+        if (g_container_types[it->sub].max_weight != 0x7f) { /* 0x7f: no weight limit */
             strcat(g_text_buf, "; ");
             res_string_get(g_text_buf + strlen(g_text_buf), 0x41);
             strcat(g_text_buf, " ");
-            strcat(g_text_buf, str_int_to_dec(g_container_types[((struct IT *)g_item_types)[item].sub].max_weight));
+            strcat(g_text_buf, str_int_to_dec(g_container_types[it->sub].max_weight));
         }
-    } else if ((((struct IT *)g_item_types)[item].sub || item == 0x4a) && identified) { /* item 0x4a shows its charges even when it has none */
+    } else if ((it->sub || item == 0x4a) && identified) { /* item 0x4a shows its charges even when it has none */
         strcat(g_text_buf, g_charges_label);
-        strcat(g_text_buf, str_int_to_dec(g_item_charges[((struct IT *)g_item_types)[item].sub]));
+        strcat(g_text_buf, str_int_to_dec(g_item_charges[it->sub]));
     }
     rng_seed(item);
     inventory_draw_title_bar(g_text_buf);
     rng_seed(clock_ticks());
 }
 
-#undef g_container_types
-#pragma pack()
 /* party_carried_weight: Weight the member carries, in pounds: half the sum of the weights (half pounds) of the 21
    item slots, containers counting with their contents. */
 #include "world.h"
 
-#define ITEM_BYTE(item, o) (((char *)g_item_types)[(item) * ITEM_TYPE_SIZE + (o)])
 int party_carried_weight(int member)
 {
     int sum = 0, k, item;
     for (k = 0; k < INV_SLOTS; k++) {
-        item = *(short *)((char *)&g_member0_inv + member * MEMBER_SIZE + k * 2);
+        item = g->party[member].inv[k];
         if (item != -1) {
-            sum += (unsigned char)ITEM_BYTE(item, ITEM_OFS_WEIGHT);
-            if ((unsigned char)ITEM_BYTE(item, ITEM_OFS_CLASS) == ITEM_CLASS_CONTAINER) sum += item_container_weight((signed char)ITEM_BYTE(item, ITEM_OFS_SUB));
+            sum += g_item_types[item].weight;
+            if (g_item_types[item].cls == ITEM_CLASS_CONTAINER) sum += item_container_weight(g_item_types[item].sub);
         }
     }
     return sum / 2;
 }
 
-#undef ITEM_BYTE
 /* party_max_carry: Heaviest load (pounds) the member can carry without being slowed: the last threshold of the row of
    g_encumbrance_limits for the rolled strength. Exceptional strength (the percentile of an 18) moves the row up
    by 1 (1-50), 2 (51-75), 3 (76-90), 4 (91-99) or 5 (100).
@@ -497,7 +458,7 @@ int party_max_carry(int member)
     if (percentile >= 0x4c && percentile <= 0x5a) strength += 3;
     if (percentile >= 0x5b && percentile <= 0x63) strength += 4;
     if (percentile == 100) strength += 5;
-    return *(unsigned short *)((char *)&g_encumbrance_limit_max0 + (strength - 2) * 10);
+    return g_encumbrance_limits[strength - 2][4];   /* B162: no bound on the row */
 }
 
 /* party_encumbrance_level: Encumbrance band 0..4 of the member (unencumbered, light, moderate, heavy, severe): the
@@ -507,9 +468,9 @@ int party_max_carry(int member)
 int party_encumbrance_level(int member)
 {
     int strength, percentile, weight, band;
-    strength = *((unsigned char *)&g_member0_str + member * MEMBER_SIZE);
+    strength = g->party[member].ability[ABIL_STR][AB_CUR];
     if (strength == 0x12) {
-        percentile = *((unsigned char *)&g_member0_str_pct + member * MEMBER_SIZE);
+        percentile = g->party[member].ability[ABIL_STR_PCT][AB_CUR];
         if (percentile >= 1 && percentile <= 0x32) strength++;
         if (percentile >= 0x33 && percentile <= 0x4b) strength += 2;
         if (percentile >= 0x4c && percentile <= 0x5a) strength += 3;
@@ -522,7 +483,6 @@ int party_encumbrance_level(int member)
     return 4;
 }
 
-#define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred) /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_ac_badge: Draw the armour class badge of a member panel: the encumbrance icon (frame = band 0..4),
    the badge frame and the armour class number. */
  extern void gfx_draw_res(int, int, int, int, int);  
@@ -530,18 +490,9 @@ void inventory_draw_ac_badge(int member)
 {
     gfx_draw_res(party_encumbrance_level(member), 0x10, g_panel_y + 0x44, 0x11, 2);
     gfx_draw_res(0, 0x10, g_panel_y + 0x38, 0x10, 2);
-    text_draw_centred(0x16, g_panel_y + 0x38, 0xe, str_int_to_dec(party_armour_class(member)), 0);
+    text_draw_centred(0x16, g_panel_y + 0x38, 0xe, (signed char *)str_int_to_dec(party_armour_class(member)), 0);
 }
 
-#undef text_draw_centred
-#define party_bytes ((char *)&g->party)
-#define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
-
-extern int g_panel_y, g_res_base_portraits;
-#define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
-#define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
-#define MEMBER_U16(m, o) (*(unsigned short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
-#define MEMBER_I32(m, o) (*(int *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 /* inventory_draw_portrait_box: Draw the portrait box at the top of a member panel: the frame, the name, the portrait
    (picture from sex and face, 0x2e further when possessed, tinted by the status icon), the health bar (80 units
    wide: full green, yellow up to a quarter, red below; not drawn for a dead member), the armour class badge and
@@ -550,18 +501,19 @@ extern int g_panel_y, g_res_base_portraits;
    points, +0x132 effect bits, +0x1ea extra absorbing pool. */
 void inventory_draw_portrait_box(int member)
 {
+    struct party_member *pm = &g->party[member];
     int status_icon, portrait, hp, hp_max, bar_len, bar_x;
     gfx_draw_resource_picture(0, g_panel_y, 0, 2);
-    text_draw_centred(2, g_panel_y, 0x50, party_bytes + member * MEMBER_SIZE, 1);
+    text_draw_centred(2, g_panel_y, 0x50, (signed char *)pm->name, 1);
     status_icon = party_status_icon(member);
-    portrait = MEMBER_U8(member, 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(party_bytes + member * MEMBER_SIZE + 0x12);
-    if (MEMBER_U16(member, 0x10) & MEMBER_POSSESSED) portrait += 0x2e;
+    portrait = pm->sex * 0x17 + g_res_base_portraits + (signed char)pm->face;   /* the face byte read signed, as the original */
+    if (pm->status & MEMBER_POSSESSED) portrait += 0x2e;
     gfx_draw_res_remap(0, 0x10, g_panel_y + 3, portrait, 1, g_status_tint_0_2 + status_icon * 0x100);
-    if (!(MEMBER_U16(member, 0x10) & MEMBER_DEAD)) {
-        hp = MEMBER_S16(member, 0x1c);
-        hp += MEMBER_I32(member, 0x1ea);
-        hp += MEMBER_I32(member, 0x113);
-        hp_max = MEMBER_S16(member, 0x1e);
+    if (!(pm->status & MEMBER_DEAD)) {
+        hp = pm->hp;
+        hp += pm->absorb_extra;
+        hp += pm->temp_hp;
+        hp_max = pm->hp_max;
         bar_len = (hp * 0x50 + (hp_max >> 1)) / hp_max;
         bar_x = g_panel_y + 0x2f;
         if (bar_len > 0x50) gfx_fill_rect(0x10, bar_x, 0x50, 4, 0x1b);
@@ -569,16 +521,9 @@ void inventory_draw_portrait_box(int member)
         else gfx_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x57);
     }
     inventory_draw_ac_badge(member);
-    if (MEMBER_I32(member, 0x132)) gfx_draw_res(0, 0x2a, g_panel_y + 0x44, 0x13, 2);
-    if (MEMBER_U16(member, 0x10) & MEMBER_AILMENTS) gfx_draw_res(0, 0x2a, g_panel_y + 0x38, 0x12, 2);
+    if (pm->effects) gfx_draw_res(0, 0x2a, g_panel_y + 0x44, 0x13, 2);
+    if (pm->status & MEMBER_AILMENTS) gfx_draw_res(0, 0x2a, g_panel_y + 0x38, 0x12, 2);
 }
-
-#undef party_bytes
-#undef gfx_draw_res_remap
-#undef MEMBER_U8
-#undef MEMBER_S16
-#undef MEMBER_U16
-#undef MEMBER_I32
 
  extern int g_draw_page;
 /* inventory_show_item_cursor: Make an item the mouse cursor image (on the current draw page, then flip the page).
@@ -602,16 +547,9 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 
 #include <stdio.h>
 #include <string.h>
-#define party_bytes ((unsigned char *)&g->party)
  extern int g_panel_y; extern unsigned char g_desc_msg_active; 
 
 extern char *str_long_to_dec(int); 
-#define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
-struct member_bytes { char bytes[MEMBER_SIZE]; };
-#define MEMBER_U8_SIZEOF(m, o) (*(unsigned char *)(party_bytes + (m) * sizeof(struct member_bytes) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its member * MEMBER_SIZE with the hit point section */
-#define MEMBER_S8(m, o) (*(signed char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
-#define MEMBER_S16(m, o) (*(short *)(party_bytes + (m) * MEMBER_SIZE + (o)))
-#define MEMBER_I32(m, o) (*(int *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 /* inventory_draw_character_sheet: Draw the character sheet in a member panel (the alternative to the pack grid):
    titles, the class names joined by "/" (up to three classes), the levels per class, the alignment, race and sex, the
    six ability scores (strength with its exceptional percentile "18/nn") twice - current and rolled - the armour
@@ -622,61 +560,62 @@ struct member_bytes { char bytes[MEMBER_SIZE]; };
    exceptional strength, +0x113 temporary hit points, +0x1ea extra absorbing pool. */
 void inventory_draw_character_sheet(int member)
 {
-    unsigned record_copy; int class_count; int pos; int k; unsigned record_offset; int hp_pos; unsigned score_offset; int bar_len; /* STANDIN: declaration order (searched) decides the 404-savings tie order: score_offset before record_copy in the first ability loop, the +4 before the +1 induction in the class loop */
+    struct party_member *pm = &g->party[member];
+    int class_count, pos, k, hp_pos, bar_len;
     gfx_draw_res(0, 0x45, g_panel_y + 0x38, 0x24, 2);
     g_desc_msg_active = 0;
     res_string_get(g_text_buf, 0x3a);
     text_draw_centred(0x126, g_panel_y, 0x50, g_text_buf, 1);
     res_string_get(g_text_buf, 0x3b);
     text_draw_centred(0x15b, g_panel_y, 0x50, g_text_buf, 1);
-    res_string_get(g_text_buf, MEMBER_S8(member, 0x15) + 0x15);
-    if (MEMBER_S8(member, 0x16) >= 0) {
+    res_string_get(g_text_buf, pm->cls[0] + 0x15);
+    if (pm->cls[1] >= 0) {
         strcat(g_text_buf, "/");
-        res_string_get(g_text_buf + strlen(g_text_buf), MEMBER_S8(member, 0x16) + 0x15);
+        res_string_get(g_text_buf + strlen(g_text_buf), pm->cls[1] + 0x15);
     }
-    if (MEMBER_S8(member, 0x17) >= 0) {
+    if (pm->cls[2] >= 0) {
         strcat(g_text_buf, "/");
-        res_string_get(g_text_buf + strlen(g_text_buf), MEMBER_S8(member, 0x17) + 0x15);
+        res_string_get(g_text_buf + strlen(g_text_buf), pm->cls[2] + 0x15);
     }
     text_draw_centred(0x7b, g_panel_y, 0x50, g_text_buf, 1);
     res_string_get(g_text_buf, 0x3c);
     strcat(g_text_buf, "  ");
-    strcat(g_text_buf, str_int_to_dec(MEMBER_S16(member, 0x20)));
-    if (MEMBER_S16(member, 0x22) > 0) {
+    strcat(g_text_buf, str_int_to_dec(pm->level[0]));
+    if (pm->level[1] > 0) {
         strcat(g_text_buf, "/");
-        strcat(g_text_buf, str_int_to_dec(MEMBER_S16(member, 0x22)));
+        strcat(g_text_buf, str_int_to_dec(pm->level[1]));
     }
-    if (MEMBER_S16(member, 0x24) > 0) {
+    if (pm->level[2] > 0) {
         strcat(g_text_buf, "/");
-        strcat(g_text_buf, str_int_to_dec(MEMBER_S16(member, 0x24)));
+        strcat(g_text_buf, str_int_to_dec(pm->level[2]));
     }
     text_draw_centred(0x88, g_panel_y, 0x50, g_text_buf, 1);
-    res_string_get(g_text_buf, MEMBER_U8(member, 0x1a) + 0x1d);
+    res_string_get(g_text_buf, pm->alignment + 0x1d);
     text_draw_centred(0x95, g_panel_y, 0x50, g_text_buf, 1);
-    res_string_get(g_text_buf, MEMBER_U8(member, 0x14) + 0xf);
+    res_string_get(g_text_buf, pm->race + 0xf);
     strcat(g_text_buf, " ");
-    res_string_get(g_text_buf + strlen(g_text_buf), MEMBER_U8(member, 0x13) + 0x1b);
+    res_string_get(g_text_buf + strlen(g_text_buf), pm->sex + 0x1b);
     text_draw_centred(0xa2, g_panel_y, 0x50, g_text_buf, 1);
     for (k = 0x2f, pos = 0xb8; k != 0x35; k++, pos += 0xc) {
         res_string_get(g_text_buf, k);
         text_draw_at(pos, g_panel_y + 0xc, g_text_buf, 1);
     }
+    /* current scores (strength 18 with its percentile as "18/nn") */
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x1b] = 0x45;
-    gfx_remap_picture(g_text_buf, (unsigned char *)*(int *)res_get(1, 0));
-    record_offset = member * sizeof(struct member_bytes); score_offset = record_offset; record_copy = record_offset; /* STANDIN: record_copy and score_offset both copies of record_offset (score_offset first) give record offset and stepped offset equal savings 404, so score_offset is allocated first (esi) and record_offset coalesces with record_copy (edi) as in the original */
+    gfx_remap_picture(g_text_buf, *(unsigned char **)res_get(1, 0));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
-        if (k == 0 && party_bytes[record_copy + 0x33] == 0x12 && party_bytes[record_copy + 0x3f]) sprintf(g_text_buf, "%02d/%02d", party_bytes[score_offset + 0x33], party_bytes[record_copy + 0x3f] % 100);
-        else sprintf(g_text_buf, "%02d", party_bytes[score_offset + 0x33]);
-        score_offset += 2; /* STANDIN: explicit stepped record offset instead of [member].ab[k] (the strength-reduced induction) */
+        if (k == 0 && pm->ability[ABIL_STR][AB_CUR] == 0x12 && pm->ability[ABIL_STR_PCT][AB_CUR]) sprintf(g_text_buf, "%02d/%02d", pm->ability[k][AB_CUR], pm->ability[ABIL_STR_PCT][AB_CUR] % 100);
+        else sprintf(g_text_buf, "%02d", pm->ability[k][AB_CUR]);
         text_draw_right(pos, g_panel_y + 0x2c, g_text_buf, 1);
     }
+    /* rolled scores: the percentile shown whenever it is not 0 */
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x45] = 0x1b;
-    gfx_remap_picture(g_text_buf, (unsigned char *)*(int *)res_get(1, 0));
+    gfx_remap_picture(g_text_buf, *(unsigned char **)res_get(1, 0));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
-        if (k == 0 && MEMBER_U8_SIZEOF(member, 0x3e)) sprintf(g_text_buf, "%02d/%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2), MEMBER_U8_SIZEOF(member, 0x3e) % 100);
-        else sprintf(g_text_buf, "%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2));
+        if (k == 0 && pm->ability[ABIL_STR_PCT][AB_ROLLED]) sprintf(g_text_buf, "%02d/%02d", pm->ability[k][AB_ROLLED], pm->ability[ABIL_STR_PCT][AB_ROLLED] % 100);
+        else sprintf(g_text_buf, "%02d", pm->ability[k][AB_ROLLED]);
         text_draw_right(pos, g_panel_y + 0x43, g_text_buf, 1);
     }
     res_string_get(g_text_buf, 0x36);
@@ -685,56 +624,48 @@ void inventory_draw_character_sheet(int member)
     text_draw_centred(0x104, g_panel_y, 0x50, g_text_buf, 1);
     res_string_get(g_text_buf, 0x39);
     strcat(g_text_buf, " ");
-    strcat(g_text_buf, str_int_to_dec(MEMBER_S16(member, 0x1c)));
+    strcat(g_text_buf, str_int_to_dec(pm->hp));
     strcat(g_text_buf, "/");
-    strcat(g_text_buf, str_int_to_dec(MEMBER_S16(member, 0x1e)));
+    strcat(g_text_buf, str_int_to_dec(pm->hp_max));
     hp_pos = g_panel_y + 0x28 - text_width(g_text_buf, 1) / 2;
     res_string_get(g_text_buf, 0x39);
     strcat(g_text_buf, " ");
     text_draw_at(0x112, hp_pos, g_text_buf, 1);
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
-    bar_len = MEMBER_S16(member, 0x1c) + MEMBER_I32(member, 0x1ea) + MEMBER_I32(member, 0x113); bar_len = (bar_len * 80 + (MEMBER_S16(member, 0x1e) >> 1)) / MEMBER_S16(member, 0x1e);
+    bar_len = (pm->hp + pm->absorb_extra + pm->temp_hp) * 80;
+    bar_len = (bar_len + (pm->hp_max >> 1)) / pm->hp_max;
     if (bar_len > 0x50) g_text_buf[0x1b] = 0x1b;
     else g_text_buf[0x1b] = 0x43;
     text_set_colour(g_text_buf);
-    text_draw_string(str_int_to_dec(MEMBER_S16(member, 0x1c)), 1);
+    text_draw_string(str_int_to_dec(pm->hp), 1);
     text_set_colour(0);
     text_draw_string("/", 1);
-    text_draw_string(str_int_to_dec(MEMBER_S16(member, 0x1e)), 1);
+    text_draw_string(str_int_to_dec(pm->hp_max), 1);
     class_count = 0;
-    for (k = 0; k < 3; k++) if (MEMBER_S8(member, 0x15 + k) >= 0) class_count++;
+    for (k = 0; k < 3; k++) if (pm->cls[k] >= 0) class_count++;
     pos = 0x145 - class_count * 0xb / 2;
     for (k = 0; k < class_count; k++, pos += 0xb) {
-        res_string_get(g_text_buf, MEMBER_S8(member, 0x15 + k) + 0x15);
+        res_string_get(g_text_buf, pm->cls[k] + 0x15);
         text_draw_right(pos, g_panel_y + 0x22, g_text_buf, 1);
         text_draw_right(pos + 0x35, g_panel_y + 0x22, g_text_buf, 1);
-        text_draw_right(pos, g_panel_y + 0x43, str_long_to_dec(MEMBER_I32(member, 0x26 + k * 4)), 1);
-        text_draw_right(pos + 0x35, g_panel_y + 0x43, str_long_to_dec(g_xp_table[MEMBER_S8(member, 0x15 + k)][MEMBER_S16(member, 0x20 + k * 2)] * 1000 - MEMBER_I32(member, 0x26 + k * 4)), 1);
+        text_draw_right(pos, g_panel_y + 0x43, str_long_to_dec(pm->xp[k]), 1);
+        text_draw_right(pos + 0x35, g_panel_y + 0x43, str_long_to_dec(g_xp_table[pm->cls[k]][pm->level[k]] * 1000 - pm->xp[k]), 1);
     }
 }
 
-#undef party_bytes
-#undef MEMBER_U8
-#undef MEMBER_U8_SIZEOF
-#undef MEMBER_S8
-#undef MEMBER_S16
-#undef MEMBER_I32
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
-
 
 /* inventory_draw_open_container: Draw the open container window of a member: part 1 and 2 are the two frames of the
    lid (also used by the opening animation), part 3 is the open box with its slots - the slots are laid out in
    columns of g_container_types[type].slots_per_col slots - each cleared and filled with the icon of its item. */
 void inventory_draw_open_container(int member, int part)
 {
-    int kind, type, k;
+    int kind, k, x, y;
     short *slots;
-    int kind_tmp; /* STANDIN: named same-width temp for the kind copy: +1 pass-1 node (in-block) and one rough-sort entry; flips the t41/t42 tie at savings 162 */
-    kind_tmp = g_open_container[member].kind; /* STANDIN: copy routed through kind_tmp (see declaration) */
-    kind = kind_tmp;
-    type = g_open_container[member].type;
+    struct container_type *ct;
+    kind = g_open_container[member].kind;
+    ct = &g_container_types[g_open_container[member].type];
     switch (part) {
     case 1:
     case 2:
@@ -743,33 +674,21 @@ void inventory_draw_open_container(int member, int part)
     case 3:
         kind += 9;
         gfx_draw_resource_picture(0xce, g_panel_y, kind, 2);
-        slots = g_container_types[type].slots;
-        for (k = 0; k < g_container_types[type].capacity; k++) {
-            gfx_fill_rect(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, 0x20, 0x10, 0);
-            if (slots[k] != -1)
-                inventory_draw_item_icon(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, ITEMS[slots[k]].icon, slots[k]);
+        slots = ct->slots;
+        for (k = 0; k < ct->capacity; k++) {
+            x = k / ct->slots_per_col * 0x22 + 0xdb;
+            y = member * 80 + ct->slot_y0 + k % ct->slots_per_col * 0x12;
+            gfx_fill_rect(x, y, 0x20, 0x10, 0);
+            if (slots[k] != -1) inventory_draw_item_icon(x, y, g_item_types[slots[k]].icon, slots[k]);
         }
         break;
     }
 }
 
-#undef g_container_types
 #include "world.h"
-#define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-#define party_bytes ((char *)&g->party)
-#define res_get ((unsigned char *(*)(int, int))res_get) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 extern void gfx_sprite_mirror(int, unsigned char *);
 
-
-struct panel_y_view { int value; };
-#define g_panel_y (((struct panel_y_view *)((char *)&g_desc_bar_save + 4))->value) /* STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node */ /* STANDIN: g_res_base_item_icons declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none */
-
-#define DOLL_U8(o) ((unsigned char)party_bytes[(o) + member * MEMBER_SIZE])
-#define DOLL_S16(o) (*(short *)(party_bytes + (o) + member * MEMBER_SIZE))
-struct item_table_view { unsigned char *table; };
-#define ITEM_TABLE (((struct item_table_view *)((char *)&g_level_header - 0x40))->table) /* STANDIN: the item-table pointer g_item_types read through the level record g_level_header (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
-#define ITEM_ICON(item) (*(short *)((ITEM_TABLE) + (item) * ITEM_TYPE_SIZE + ITEM_OFS_ICON))
 /* inventory_draw_paper_doll: Draw the paper doll of a member: the body picture (picture 5 + sex, 7 + sex for the small
    races), then the icon of the item in each equipment slot at its place on the doll - key slot, body, amulet, head,
    glove slot (drawn twice, the second time mirrored), the two rings (in their boxes), the main hand (a key shows the
@@ -778,86 +697,71 @@ struct item_table_view { unsigned char *table; };
    inv[20]); small races use the shifted positions side by 0x12-0x15. */
 void inventory_draw_paper_doll(int member)
 {
+    struct party_member *pm = &g->party[member];
     int small_race, item, sprite, x;
     unsigned char *sprite_data;
     small_race = party_race_is_medium(member) ^ 1;
-    { int base, offset; base = small_race * 2; base += 5; offset = DOLL_U8(0x13); offset += base; gfx_draw_resource_picture(0x72, g_panel_y, offset, 2); } /* STANDIN: first-block sum built in named locals */
-    if (DOLL_S16(0x66) >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, ITEM_ICON(6) + g_res_base_item_icons[0], 6); /* key slot: always the key sprite of item 6 */
-    if (DOLL_S16(0x60) >= 0) {
-        item = DOLL_S16(0x60);
-        inventory_draw_item_icon(0x72, g_panel_y, ITEM_ICON(item) + g_res_base_item_icons[0] + small_race, item);
+    gfx_draw_resource_picture(0x72, g_panel_y, pm->sex + small_race * 2 + 5, 2);
+    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, g_item_types[6].icon + g_res_base_item_icons[0], 6); /* key slot: always the key sprite of item 6 */
+    if (pm->inv[SLOT_BODY] >= 0) {
+        item = pm->inv[SLOT_BODY];
+        inventory_draw_item_icon(0x72, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0] + small_race, item);
     }
-    if (DOLL_S16(0x64) >= 0) {
-        { int amulet; amulet = DOLL_S16(0x64); /* STANDIN: block-local id */
-        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, ITEM_ICON(amulet) + g_res_base_item_icons[0], amulet); }
+    if (pm->inv[SLOT_AMULET] >= 0) {
+        item = pm->inv[SLOT_AMULET];
+        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0], item);
     }
-    if (DOLL_S16(0x62) >= 0) {
-        item = DOLL_S16(0x62);
-        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, ITEM_ICON(item) + g_res_base_item_icons[0], item);
+    if (pm->inv[SLOT_HEAD] >= 0) {
+        item = pm->inv[SLOT_HEAD];
+        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0], item);
     }
-    if (DOLL_S16(0x68) >= 0) {
-        int glove_x, glove_item; /* STANDIN: block-local copies of x / item for the glove block, glove_x declared first (slot order) */
-        glove_item = DOLL_S16(0x68);
-        sprite = ITEM_ICON(glove_item) + g_res_base_item_icons[0];
+    if (pm->inv[SLOT_GLOVES] >= 0) {
+        /* the glove slot: drawn at the top and, mirrored, at the bottom of the doll */
+        item = pm->inv[SLOT_GLOVES];
+        sprite = g_item_types[item].icon + g_res_base_item_icons[0];
         sprite_data = res_get(sprite, 1);
-        glove_x = small_race * 0x12 + 0x72;
-        inventory_draw_item_icon(glove_x, g_panel_y, sprite, glove_item);
+        x = small_race * 0x12 + 0x72;
+        inventory_draw_item_icon(x, g_panel_y, sprite, item);
         gfx_sprite_mirror(0, sprite_data);
-        inventory_draw_item_icon(glove_x, 0x50 - sprite_data[6] * 8 + g_panel_y, sprite, glove_item);
+        inventory_draw_item_icon(x, 0x50 - sprite_data[6] * 8 + g_panel_y, sprite, item);
         gfx_sprite_mirror(0, sprite_data);
     }
-    if (DOLL_S16(0x58) >= 0) {
+    if (pm->inv[SLOT_RING0] >= 0) {
         gfx_fill_rect(0xf8, g_panel_y + 3, 0x20, 0x10, 0);
-        { int ring; ring = DOLL_S16(0x58); /* STANDIN: block-local id */
-        inventory_draw_item_icon(0xf8, g_panel_y + 3, ITEM_ICON(ring), ring); }
+        item = pm->inv[SLOT_RING0];
+        inventory_draw_item_icon(0xf8, g_panel_y + 3, g_item_types[item].icon, item);
     }
-    if (DOLL_S16(0x5a) >= 0) {
+    if (pm->inv[SLOT_RING1] >= 0) {
         gfx_fill_rect(0xf8, g_panel_y + 0x3d, 0x20, 0x10, 0);
-        item = DOLL_S16(0x5a);
-        inventory_draw_item_icon(0xf8, g_panel_y + 0x3d, ITEM_ICON(item), item);
+        item = pm->inv[SLOT_RING1];
+        inventory_draw_item_icon(0xf8, g_panel_y + 0x3d, g_item_types[item].icon, item);
     }
-    if (DOLL_S16(0x5c) >= 0) {
-        int is_key;
-        is_key = item_is_key(DOLL_S16(0x5c)); /* STANDIN: result named before x so x is built after the call */
-        x = small_race * 0x12; x += 0x72; /* STANDIN: two statements raise x's savings above the call result */
-        if (is_key) inventory_draw_item_icon(x, g_panel_y, ITEM_ICON(6) + g_res_base_item_icons[0] + 1, 6);
+    if (pm->inv[SLOT_HAND0] >= 0) {
+        x = small_race * 0x12 + 0x72;
+        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, g_item_types[6].icon + g_res_base_item_icons[0] + 1, 6);
         else {
-            int main_item; main_item = DOLL_S16(0x5c); /* STANDIN: block-local id */
-            inventory_draw_item_icon(x, g_panel_y, ITEM_ICON(main_item) + g_res_base_item_icons[0], main_item);
+            item = pm->inv[SLOT_HAND0];
+            inventory_draw_item_icon(x, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0], item);
         }
     }
-    if (DOLL_S16(0x5e) >= 0) {
-        int open_kind; open_kind = g_open_container[member * 4]; /* STANDIN: named compare value */
-        if (open_kind != -1) inventory_draw_open_container(member, g_open_container0_st[member * 4]);
+    if (pm->inv[SLOT_HAND1] >= 0) {
+        if (g_open_container[member].kind != -1) inventory_draw_open_container(member, g_open_container[member].state);
         else {
-            if (item_is_key(DOLL_S16(0x5e))) {
-                sprite = ITEM_ICON(6) + g_res_base_item_icons[0];
+            /* the off hand: drawn mirrored at the bottom of the doll (a key shows the key sprite) */
+            if (item_is_key(pm->inv[SLOT_HAND1])) {
                 item = 6;
-                sprite++; /* STANDIN: add, load 6, then inc - the original order of the then-arm */
+                sprite = g_item_types[6].icon + g_res_base_item_icons[0] + 1;
             } else {
-                int icon; item = DOLL_S16(0x5e);
-                icon = ITEM_ICON(item) + g_res_base_item_icons[0]; sprite = icon; /* STANDIN: sprite through a block-local */
+                item = pm->inv[SLOT_HAND1];
+                sprite = g_item_types[item].icon + g_res_base_item_icons[0];
             }
             sprite_data = res_get(sprite, 1);
             gfx_sprite_mirror(0, sprite_data);
-            { int off_x; off_x = small_race * 0x12 + 0x72; inventory_draw_item_icon(off_x, 0x4f - sprite_data[6] * 8 + g_panel_y, sprite, item); } /* STANDIN: named x */
+            inventory_draw_item_icon(small_race * 0x12 + 0x72, 0x4f - sprite_data[6] * 8 + g_panel_y, sprite, item);
             gfx_sprite_mirror(0, sprite_data);
         }
     }
 }
-
-#undef g_open_container
-#undef party_bytes
-#undef res_get
-#undef g_panel_y
-#undef DOLL_U8
-#undef DOLL_S16
-#undef ITEM_TABLE
-#undef ITEM_ICON
-#define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-#undef g_open_container0_st
-#define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 /* inventory_open_container_anim: Open the container window of the member's off hand: record the open container
    (kind, type and item in g_open_container), preload the four lid frames and play them (state 0..3), refreshing the
@@ -867,28 +771,19 @@ extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_dr
 void inventory_open_container_anim(int member, int kind, int type, int item)
 {
     int frame, state;
-    g_open_container[member * 4] = kind;
-    g_open_container0_type[member * 4] = type;
-    g_open_container0_item[member * 4] = item;
+    g_open_container[member].kind = kind;
+    g_open_container[member].type = type;
+    g_open_container[member].item = item;
     for (frame = 0; frame < 4; frame++) res_get(kind * 2 + 0x14 + frame, 2);
     for (state = 0; state <= 3; state++) {
         gfx_set_draw_page(g_draw_page);
-        g_open_container0_st[member * 4] = state;
+        g_open_container[member].state = state;
         inventory_draw_paper_doll(member);
         inventory_show_item_cursor_rect(g_held_item, g_held_item_flag, 0xc4, member * 0x50, 100, 0x50);
     }
 }
 
-#undef g_open_container
-#undef g_open_container0_st
-#define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
-
-extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "records.h"
-#define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-#undef g_open_container0_st
-#define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern short g_cursor[2];
 #define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400) */
 
@@ -896,50 +791,39 @@ extern short g_cursor[2];
    (state 3 .. 0), refreshing the window region after each, then mark the slot closed (all three bytes 0xff). */
 void inventory_close_container_anim(int member)
 {
-    int dummy_a; /* STANDIN: dead helper declared ahead of state - a first-rough-sort entry (savings 23) between t7 and state */
-    int state = 3, panel_y = member * 80, slot_index = member * 4;
-    int dummy_b, dummy_c; /* STANDIN: dead helpers declared after slot_index - two first-rough-sort entries (savings 41 each) between slot_index and member */
+    int state = 3;
     do {
         gfx_set_draw_page(g_draw_page);
-        g_open_container0_st[slot_index] = state;
+        g_open_container[member].state = state;
         inventory_draw_paper_doll(member);
-        dummy_a = state; dummy_b = state; dummy_c = state; /* STANDIN: dead stores, one loop reference each (rough +20); deleted by AxeDeadCode */
-        inventory_show_item_cursor_rect(g_cursor.held_item, g_held_item_flag, 0xc4, panel_y, 100, 0x50);
-        dummy_b = state; dummy_c = state; /* STANDIN: second loop reference of dummy_b and dummy_c (rough 40) */
+        inventory_show_item_cursor_rect(g_cursor.held_item, g_held_item_flag, 0xc4, member * 80, 100, 0x50);
         state--;
     } while (state >= 0);
-    g_open_container[slot_index] = 0xff;
-    g_open_container0_type[slot_index] = 0xff;
-    g_open_container0_item[slot_index] = 0xff;
-    panel_y = dummy_a; dummy_a = dummy_b; dummy_a = dummy_c; /* STANDIN: dead reads that keep the dummies alive past InsDead (rough +1 each; panel_y is dead here) */
+    g_open_container[member].kind = -1;
+    g_open_container[member].type = -1;
+    g_open_container[member].item = -1;
 }
 
-#undef g_open_container
-#undef g_open_container0_st
-#define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
 #include "world.h"
-#define party_bytes ((char *)&g->party)
 
 /* inventory_draw_pack_grid: Draw the pack panel of a member: the first 12 inventory slots as a grid of item icons
    (columns of 4, 0x22 apart along x, 0x12 along y), the spell book (item 0xa6) drawn as the large book picture
    instead, then the paper doll. */
 void inventory_draw_pack_grid(int member)
 {
-    short *slot_ptr; int k, record_offset;
+    short *inv = g->party[member].inv; int k, item;
     gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
     gfx_draw_resource_picture(0x128, g_panel_y, 4, 2);
-    slot_ptr = (short *)(party_bytes + member * MEMBER_SIZE + 0x40); /* STANDIN: pointer set ahead of the for, not in its init - with -ot the skip jump to the increment is then sized short as in the original */
-    for (k = 0; k < 0xc; k++, slot_ptr++) {
-        if (*slot_ptr != -1) {
-            record_offset = *slot_ptr * ITEM_TYPE_SIZE;
-            if (*(volatile short *)slot_ptr == ITEM_SPELL_BOOK) gfx_draw_res(0, 0x127, g_panel_y, *(short *)(((char *)g_item_types) + record_offset + ITEM_OFS_ICON), 1);
-            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, *(short *)(((char *)g_item_types) + record_offset + ITEM_OFS_ICON), *slot_ptr);
+    for (k = 0; k < 0xc; k++) {
+        item = inv[k];
+        if (item != -1) {
+            if (item == ITEM_SPELL_BOOK) gfx_draw_res(0, 0x127, g_panel_y, g_item_types[item].icon, 1);
+            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, g_item_types[item].icon, item);
         }
     }
     inventory_draw_paper_doll(member);
 }
 
-#undef party_bytes
 /* inventory_redraw_member: Redraw the whole panel of a member at g_panel_y: an empty panel picture for a member who
    is gone, else the portrait box plus the character sheet or the pack grid (by g_member_sheet_mode); the selected
    member (g_panel_selected, while members are swapped) gets a frame. */
@@ -948,7 +832,7 @@ extern void gfx_draw_resource_picture(int, int, int, int); extern void gfx_draw_
 #define g_member_sheet_mode ((int *)&g_member_sheet_mode) /* STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array */
 void inventory_redraw_member(int member)
 {
-    if (*(unsigned short *)(CHAR_REC(member) + 0x10) & MEMBER_GONE) gfx_draw_resource_picture(0, g_panel_y, 2, 2);
+    if (g->party[member].status & MEMBER_GONE) gfx_draw_resource_picture(0, g_panel_y, 2, 2);
     else {
         inventory_draw_portrait_box(member);
         if (g_member_sheet_mode[member]) inventory_draw_character_sheet(member);
