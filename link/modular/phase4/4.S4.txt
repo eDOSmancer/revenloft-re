@@ -1,0 +1,12 @@
+# Phase 4 list of lane 4.S4 (src/game/spells/book.c, src/game/ui/spellpanel.c, spellpanel_data.c; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:spellbook_fit_mage_slots       4.S4  spells   # the member's cells as g->party[member].mage_spell[level][spell] through a cell pointer (no byte-offset view)
+CODE2:spellbook_fit_priest_slots     4.S4  spells   # the member record and its priest cells by member access (no byte-offset views)
+CODE2:spellbook_init_paladin         4.S4  spells   # the priest cells by member access through a cell pointer (no PRIEST_CELLS view)
+CODE2:spell_caster_slot              4.S4  spells   # status, classes and level by member access (no CB / CW byte-offset macros)
+CODE2:spellbook_draw_list            4.S4  spbk1    # dead helper stores gone, level_points[level], g_res_base_hud an int, the spell count per kind as an explicit choice of the two tables
+CODE2:spellbook_leave_palette        4.S4  spbk1    # text_set_colour / pal_fade_out / gfx_sprite_remap with their real types (no retyping macros, no pragma aux)
+CODE2:spellbook_adjust_count         4.S4  spbk1    # struct LBOX / LSP of c2spbook.h (no second spellings), a row pointer, the strip position in its own variables, the spell count per kind explicit
+CODE2:spellbook_menu                 4.S4  spbk1    # takes struct spell_cell * and unsigned char * (c2spbook.h), no retyping macros
+CODE2:spellpanel_build_list          4.S4  spanel   # the member record by member access, a line pointer; race / armour temporaries gone
+CODE2:spellpanel_click               4.S4  spanel   # the copy-chain stand-ins gone; member record and the panel line by member access; B500 kept (line unchecked from below)
