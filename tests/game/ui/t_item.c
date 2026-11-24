@@ -123,6 +123,29 @@
  *   if#7    weight <= limit: taken fe44.class2.lvl0 (0:0); not taken fe44.class2.lvl0 (4:1)
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
  */
+/* branch-review: container_put_item CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt (2400 seeded cases 21404.0 .. 21404.2399, the
+ *           item drawn from the table or from -1, 0x50, 0x114, 0x115, 0x128, 0x2a; 21404.summary counts refused / accepted)
+ *   if#1    item != -1 (kind rules): taken 21404.0; not taken 21404.30 (n=-1)
+ *   case#1  CONTAINER_KIND_BULLETS: 21404.9 (kind 3)
+ *   case#2  CONTAINER_KIND_SCROLLS: 21404.2 (kind 4)
+ *   case#3  CONTAINER_KIND_KEYS: 21404.* (kind 5; +mutation)
+ *   case#4  CONTAINER_KIND_ARROWS: 21404.3 (kind 6); no label 21404.1 (kind 2)
+ *   if#2    not a bullet: taken 21404.9; not taken 21404.* (+mutation)
+ *   if#3    not a scroll: taken 21404.2; not taken 21404.* (+mutation)
+ *   if#4    not a key: taken 21404.* (kind 5); not taken 21404.* (+mutation)
+ *   if#5    not an arrow: taken 21404.3; not taken 21404.* (+mutation)
+ *   if#6    kind >= 2 || item == -1 || grip 0: kind 21404.1; item -1 21404.30; grip 21404.25 (kind 0); refused 21404.29
+ *   if#7    item a container other than 0x50 the kind table refuses: taken 21404.* (+mutation); not taken 21404.1
+ *   if#8    scroll case && item 0x114 / 0x115 / 0x128: taken 21404.* (+mutation); other kind 21404.1; other item 21404.2
+ *   loop#1  free slot search: early exit (break) 21404.1; exit at the bound 21404.* (full container, +mutation)
+ *   if#9    slot free: taken 21404.1; not taken 21404.* (density 100)
+ *   if#10   no free slot: taken 21404.* (+mutation); not taken 21404.1
+ *   if#11   item != -1 (weight): taken 21404.1; not taken 21404.30
+ *   if#12   item a container: taken 21404.* (+mutation); not taken 21404.1
+ *   if#13   over the weight limit: taken 21404.* (+mutation); not taken 21404.1
+ *   mutate-branches: 23 of 23 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"

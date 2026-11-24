@@ -134,6 +134,11 @@
  *   if#3    member == g_panel_selected: taken redraw_member.0.0; not taken redraw_member.0.1
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  */
+/* branch-review: inventory_enter CODE2 (4.S2)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   loop#1  members 0..3: exit at the bound enter.0 (no early exit)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: inventory_draw_item_icon inventory_draw_title_bar inventory_describe_item inventory_draw_ac_badge inventory_draw_portrait_box inventory_show_item_cursor inventory_show_item_cursor_rect inventory_draw_character_sheet inventory_draw_open_container inventory_draw_paper_doll inventory_open_container_anim inventory_close_container_anim inventory_draw_pack_grid inventory_redraw_member inventory_enter party_armour_class */
 extern void inventory_draw_item_icon(int, int, int, int), inventory_draw_title_bar(char *), inventory_describe_item(int, int), inventory_draw_ac_badge(int),
     inventory_draw_portrait_box(int), inventory_show_item_cursor(unsigned, unsigned), inventory_show_item_cursor_rect(unsigned, unsigned, int, int, int, int),

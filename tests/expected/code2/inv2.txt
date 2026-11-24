@@ -1,4 +1,4 @@
-# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5716520ff9d1
+# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 226ef701178f
 region m1eee0.bss known                      1
 region m1eee0.data known                     1
 module data fits the copy                    1
@@ -218,6 +218,7 @@ swap_hand_slot.0 slot 0 item 5 hand -1 mode 1
   slot=-1 ident=-864684891
   member 2: inv0..2=-1,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=38 crc=05b248d6
+swap_hand_slot.0.event=0
 swap_hand_slot.1 slot 0 item -1 hand 7 mode 1
     gfx_set_draw_page(0)
     pf_video_fill_rect(297,165,32,16,0)
@@ -233,6 +234,7 @@ swap_hand_slot.1 slot 0 item -1 hand 7 mode 1
   slot=7 ident=1553263565
   member 2: inv0..2=7,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=11 crc=dfee1557
+swap_hand_slot.1.event=0
 swap_hand_slot.2 slot 0 item 5 hand 7 mode 1
     gfx_set_draw_page(0)
     pf_video_fill_rect(297,165,32,16,0)
@@ -264,6 +266,7 @@ swap_hand_slot.2 slot 0 item 5 hand 7 mode 1
   slot=7 ident=-1302701134
   member 2: inv0..2=7,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=27 crc=da0bf038
+swap_hand_slot.2.event=0
 swap_hand_slot.3 slot 3 item 5 hand 7 mode 0
     gfx_set_draw_page(0)
     pf_video_fill_rect(297,219,32,16,0)
@@ -295,110 +298,147 @@ swap_hand_slot.3 slot 3 item 5 hand 7 mode 0
   slot=7 ident=-779241985
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=27 crc=c64d57ee
+swap_hand_slot.3.event=0
 swap_hand_slot.4 slot 11 item 20 hand -1 mode 1
   slot=-1 ident=-864684891
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=28 crc=a3bab7e1
+swap_hand_slot.4.event=0
 swap_hand_slot.5 slot 12 item -1 hand 33 mode 1
   slot=33 ident=1553267661
   member 2: inv0..2=100,101,102 hands=114,115 rings=33,113 effects=00000000
   calls=28 crc=b67f0805
+swap_hand_slot.5.event=0
 swap_hand_slot.6 slot 14 item 40 hand 41 mode 1
   slot=41 ident=-1302717518
   member 2: inv0..2=100,101,102 hands=41,115 rings=112,113 effects=00000000
   calls=50 crc=9958bfdd
+swap_hand_slot.6.event=0
 swap_hand_slot.7 slot 15 item 103 hand -1 mode 1
   slot=-1 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,-1 rings=112,113 effects=00000000
   calls=53 crc=0687b1e3
+swap_hand_slot.7.event=0
 swap_hand_slot.8 slot 14 item -1 hand 103 mode 1
   slot=103 ident=-864701275
   member 2: inv0..2=100,101,102 hands=103,115 rings=112,113 effects=00400000
   calls=28 crc=5cc41815
+swap_hand_slot.8.event=0
 swap_hand_slot.9 slot 15 item 5 hand 103 mode 1
   slot=103 ident=1553263565
   member 2: inv0..2=100,101,102 hands=114,103 rings=112,113 effects=00400000
   calls=56 crc=c070d0a9
+swap_hand_slot.9.event=0
 swap_hand_slot.10 slot 2 item 126 hand 9 mode 1
   slot=126 ident=-1302701134
   member 2: inv0..2=100,101,126 hands=114,115 rings=112,113 effects=00000000
   calls=0 crc=00000000
+swap_hand_slot.10.event=0
 swap_hand_slot.11 slot 2 item 134 hand 9 mode 1
   slot=134 ident=-779241993
   member 2: inv0..2=100,101,134 hands=114,115 rings=112,113 effects=00400000
   calls=0 crc=00000000
+swap_hand_slot.11.event=0
 swap_hand_slot.12 slot 2 item 135 hand 9 mode 1
   slot=9 ident=-864684895
   member 2: inv0..2=100,101,9 hands=114,115 rings=112,113 effects=00000000
   calls=43 crc=77a5a2a4
+swap_hand_slot.12.event=0
 swap_hand_slot.13 slot 2 item 166 hand 170 mode 1
   slot=166 ident=1553263565
   member 2: inv0..2=100,101,166 hands=114,115 rings=112,113 effects=00400000
   calls=42 crc=c2f1c87a
+swap_hand_slot.13.event=0
 swap_hand_slot.14 slot 2 item 166 hand 5 mode 1
   slot=166 ident=-1302701134
   member 2: inv0..2=100,101,166 hands=114,115 rings=112,113 effects=00000000
   calls=0 crc=00000000
+swap_hand_slot.14.event=0
 swap_hand_slot.15 slot 2 item 166 hand -1 mode 1
   slot=166 ident=-779241993
   member 2: inv0..2=100,101,166 hands=114,115 rings=112,113 effects=00400000
   calls=0 crc=00000000
+swap_hand_slot.15.event=0
 swap_hand_slot.16 slot 4 item 53 hand 97 mode 1
   slot=53 ident=-864684891
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=4 crc=8b4eaeca
+swap_hand_slot.16.event=0
 swap_hand_slot.17 slot 4 item 53 hand 100 mode 1
   slot=53 ident=1553263565
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00400000
   calls=4 crc=0b9d8b44
+swap_hand_slot.17.event=0
 swap_hand_slot.18 slot 4 item 53 hand 96 mode 1
   slot=96 ident=-1302701150
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=31 crc=54594946
+swap_hand_slot.18.event=0
 swap_hand_slot.19 slot 5 item 14 hand 15 mode 1
   slot=14 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00400000
   calls=10 crc=4274a96c
+swap_hand_slot.19.event=0
 swap_hand_slot.20 slot 5 item 14 hand 15 mode 0
   slot=15 ident=-864684923
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=38 crc=906efc05
+swap_hand_slot.20.event=0
 swap_hand_slot.21 slot 5 item 27 hand 8 mode 1
   slot=8 ident=1553263597
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=38 crc=6d78b866
+swap_hand_slot.21.event=0
 swap_hand_slot.22 slot 12 item 72 hand 9 mode 1
   slot=9 ident=-1302705230
   member 2: inv0..2=100,101,102 hands=114,115 rings=9,113 effects=00000000
   calls=61 crc=aebcb703
+swap_hand_slot.22.event=0
 swap_hand_slot.23 slot 12 item 9 hand 72 mode 1
   slot=72 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,115 rings=72,113 effects=00000000
   calls=67 crc=9be8f09d
+swap_hand_slot.23.event=0
 swap_hand_slot.24 slot 13 item 72 hand -1 mode 1
   slot=-1 ident=-864684891
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,-1 effects=00000000
   calls=59 crc=c1fba886
+swap_hand_slot.24.event=0
 swap_hand_slot.25 slot 12 item -1 hand 72 mode 1
   slot=72 ident=1553267661
   member 2: inv0..2=100,101,102 hands=114,115 rings=72,113 effects=00000000
   calls=28 crc=4cea060f
+swap_hand_slot.25.event=0
 swap_hand_slot.26 slot 6 item 1 hand 14 mode 1
   slot=14 ident=-1302701134
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=38 crc=173fd73a
+swap_hand_slot.26.event=0
 swap_hand_slot.27 slot 7 item 1 hand 27 mode 1
   slot=27 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=38 crc=7120efd8
+swap_hand_slot.27.event=0
 swap_hand_slot.28 slot 8 item 40 hand 53 mode 1
   slot=53 ident=-864684891
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=31 crc=b93a9b44
+swap_hand_slot.28.event=0
 swap_hand_slot.29 slot 20 item 3 hand 4 mode 1
   slot=4 ident=1553263565
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
   calls=65 crc=9add0b31
+swap_hand_slot.29.event=0
+swap_hand_slot.30 slot 3 item 176 hand 7 mode 1
+  slot=7 ident=-1302701134
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=31 crc=4803d415
+swap_hand_slot.30.event=58
+swap_hand_slot.31 slot 3 item 208 hand 7 mode 1
+  slot=7 ident=-779241985
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=31 crc=09fdb862
+swap_hand_slot.31.event=0
 toggle_sheet.0 member 1 mode 0 sheet 0
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,80,0,2)
@@ -1174,6 +1214,7 @@ swap_members.0 from 1 to 1
     text_draw_right(208,124,"08",1)
   names HERO0 BBB HERO2 HERO3 sheet 0101 open 0,1,2,3 panel selected -1 spellpanels 11 missile owners 01230 floor owners 12301
   calls=137 crc=48e8c4a5
+swap_members.0.open=000affff010bffff020cffff030dffff
 swap_members.1 from 0 to 2
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,80,0,2)
@@ -1217,12 +1258,15 @@ swap_members.1 from 0 to 2
     member_hand_usable(0,0) -> 0
   names BBB HERO1 AAA HERO3 sheet 0101 open 2,1,0,3 panel selected -1 spellpanels 00 missile owners 21032 floor owners 10321
   calls=100 crc=78613d46
+swap_members.1.open=020cffff010bffff000affff030dffff
 swap_members.2 from 3 to 1
   names HERO0 AAA HERO2 BBB sheet 0101 open 0,3,2,1 panel selected -1 spellpanels 00 missile owners 03210 floor owners 32103
   calls=204 crc=d71feba6
+swap_members.2.open=000affff030dffff020cffff010bffff
 swap_members.3 from 2 to 0
   names AAA HERO1 BBB HERO3 sheet 0101 open 2,1,0,3 panel selected -1 spellpanels 00 missile owners 21032 floor owners 10321
   calls=108 crc=db026a10
+swap_members.3.open=020cffff010bffff000affff030dffff
 show_effects.0 member 0 effects 00000000
   polls=0 msg=0
   calls=0 crc=00000000
@@ -2211,5 +2255,59 @@ inventory_loop.3 held 25 ticks 1000 dispatches 3
     gfx_draw_res(0,69,136,1,2)
   ui=0 msg=0 until=0 dispatches=3 keys=3
   calls=168 crc=d44e6b2e
+click_container2.0.0 kind 0 type 0 held -1 old 60 -> ret=1 slot0=-1 hand=-1 event=0
+  calls=36 crc=4a620100
+click_container2.0.1 kind 0 type 0 held 3 old -1 -> ret=1 slot0=3 hand=3 event=0
+  calls=21 crc=8e2b8f0a
+click_container2.0.2 kind 0 type 0 held 2 old -1 -> ret=1 slot0=-1 hand=2 event=0
+  calls=0 crc=00000000
+click_container2.0.3 kind 0 type 0 held 14 old -1 -> ret=1 slot0=-1 hand=14 event=0
+  calls=0 crc=00000000
+click_container2.0.4 kind 0 type 0 held 14 old -1 -> ret=1 slot0=14 hand=14 event=0
+  calls=21 crc=4ff59652
+click_container2.0.5 kind 0 type 0 held 3 old -1 -> ret=1 slot0=3 hand=3 event=0
+  calls=21 crc=8e2b8f0a
+click_container2.0.6 kind 0 type 0 held -1 old 14 -> ret=1 slot0=-1 hand=-1 event=0
+  calls=47 crc=9e2005a1
+click_container2.0.7 kind 0 type 0 held -1 old 176 -> ret=1 slot0=-1 hand=-1 event=58
+  calls=38 crc=025f1a77
+click_container2.0.8 kind 0 type 0 held 60 old 60 -> ret=1 slot0=60 hand=60 event=0
+  calls=37 crc=c6e581ea
+click_container2.0.9 kind 0 type 0 held 3 old -1 -> ret=1 slot0=-1 hand=3 event=0
+  calls=0 crc=00000000
+click_container2.0.10 kind 0 type 0 held 14 old -1 -> ret=1 slot0=-1 hand=14 event=0
+  calls=0 crc=00000000
+click_container2.1.0 kind 1 type 1 held -1 old 60 -> ret=1 slot0=-1 hand=-1 event=0
+  calls=42 crc=71e4edea
+click_container2.1.1 kind 1 type 1 held 3 old -1 -> ret=1 slot0=3 hand=3 event=0
+  calls=27 crc=cf3c9605
+click_container2.1.2 kind 1 type 1 held 2 old -1 -> ret=1 slot0=-1 hand=2 event=0
+  calls=0 crc=00000000
+click_container2.1.3 kind 1 type 1 held 14 old -1 -> ret=1 slot0=-1 hand=14 event=0
+  calls=0 crc=00000000
+click_container2.1.4 kind 1 type 1 held 14 old -1 -> ret=1 slot0=14 hand=14 event=0
+  calls=27 crc=131ef227
+click_container2.1.5 kind 1 type 1 held 3 old -1 -> ret=1 slot0=3 hand=3 event=0
+  calls=27 crc=cf3c9605
+click_container2.1.6 kind 1 type 1 held -1 old 14 -> ret=1 slot0=-1 hand=-1 event=0
+  calls=53 crc=cb95d6d8
+click_container2.1.7 kind 1 type 1 held -1 old 176 -> ret=1 slot0=-1 hand=-1 event=58
+  calls=44 crc=b2caa95e
+click_container2.1.8 kind 1 type 1 held 60 old 60 -> ret=1 slot0=60 hand=60 event=0
+  calls=43 crc=7ed6cbf2
+click_container2.1.9 kind 1 type 1 held 3 old -1 -> ret=1 slot0=-1 hand=3 event=0
+  calls=0 crc=00000000
+click_container2.1.10 kind 1 type 1 held 14 old -1 -> ret=1 slot0=-1 hand=14 event=0
+  calls=0 crc=00000000
+click_doll2.0 held 4 at 144,53 -> ret=1 inv12..20 crc=1c50def4 hand=4 dex=4 open=-1
+  calls=66 crc=1c6ff016
+click_doll2.1 held 16 at 144,53 -> ret=1 inv12..20 crc=3215ff66 hand=16 dex=4 open=-1
+  calls=66 crc=7fbf8e7c
+click_doll2.2 held 6 at 144,16 -> ret=1 inv12..20 crc=913d99a0 hand=6 dex=4 open=-1
+  calls=10 crc=30da2c9a
+click_doll2.3 held 0 at 144,16 -> ret=1 inv12..20 crc=02b3b4ca hand=0 dex=4 open=-1
+  calls=55 crc=781a9d8a
+click_doll2.4 held -1 at 186,21 -> ret=1 inv12..20 crc=95a0d60b hand=-1 dex=3 open=-1
+  calls=53 crc=63228a42
 writes outside the declared sets             0
 PASSED
