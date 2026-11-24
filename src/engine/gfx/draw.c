@@ -29,14 +29,15 @@
 #define g_vmode_last_rect_h (g_vmode.last_h)   /* columns */
 #include "pfcodes.h"
 #include "c1lib.h"
+#include <string.h>
 #define SPLIT_ROW_NONE 0xff    /* no split screen */
 #define CLIP_RECT_BYTES 0x10   /* the four ints of the clip window */
 
 
-/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (at 0x46c) when `seed` is
-   0; returns the seed used. */
+/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
+   `seed` is 0; returns the seed used. */
 void rng_seed(unsigned);
-unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(unsigned short *)0x46c; rng_seed(seed); return seed; }
+unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = (unsigned short)pf_boot_ticks(); rng_seed(seed); return seed; }
 /* @fragment CODE2:m390d0:1 */
 #include "farproc.h"
 #include "c2eng.h"
@@ -44,6 +45,7 @@ unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(un
 #include "c2pf.h"
 #include "c2lib.h"
 #include "c2res.h"
+#include <string.h>
 /* Graphics front end over the platform video routines: video mode, draw / show page, palette, lines, screen blocks,
    clipping window and clipped sprite drawing. Coordinates are (row, column): the row axis is the screen's
    g_gfx_rows axis (200 lines, 400 in the double-height mode), the column axis the 320 pixel axis; the clip window
@@ -71,14 +73,13 @@ extern unsigned char g_last_clip_row[2];
 #define g_last_clip_rows (*(short *)g_last_clip_rows)
 #define g_last_clip_cols (*(short *)g_last_clip_cols)
 void rng_seed(unsigned);
-/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (at 0x46c) when `seed` is
-   0; returns the seed used. */
+/* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
+   `seed` is 0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed)
 {
-    unsigned short s = seed;   /* STANDIN: copy of the parameter into a local, to reproduce the original code generation */
-    if (s == 0) s = *(unsigned short *)0x46c;
-    rng_seed(s);
-    return s;
+    if (seed == 0) seed = (unsigned short)pf_boot_ticks();
+    rng_seed(seed);
+    return seed;
 }
 /* @fragment CODE1:m164b0:2 */
 
@@ -98,8 +99,6 @@ void gfx_set_mode(int mode)
     g_vmode_colours = PALETTE_COLOURS;
     g_vmode_planar = (mode_flags & 4) != 0;
     if (g_vmode_split_row < SPLIT_ROW_NONE) pf_video_set_split_row(SPLIT_ROW_NONE);
-    g_vmode_show_page = 0;   /* STANDIN: the page stores are repeated by the two calls below, as in the original */
-    g_vmode_draw_page = 0;
     gfx_set_draw_page(0);
     gfx_set_show_page(0);
     gfx_set_clip(0, 0, g_vmode_rows - 1, g_vmode_cols - 1);
@@ -122,12 +121,8 @@ void gfx_set_mode(int mode)
     g_gfx_colours = 0x100;
     g_gfx_planar = (mode_flags & 4) != 0;
     if (g_gfx_split_row < 0xff) pf_video_set_split_row(0xff);
-    g_gfx_show_page = 0;   /* STANDIN: the page stores are repeated, as in the original */
-    g_gfx_draw_page = 0;
-    pf_video_set_draw_page(0);
-    g_gfx_draw_page = 0;
-    pf_video_show_page(0);
-    g_gfx_show_page = 0;
+    gfx_set_draw_page(0);
+    gfx_set_show_page(0);
     gfx_set_clip(0, 0, g_gfx_rows - 1, g_gfx_cols - 1);
     g_gfx_mode = mode & 0x7f;
 }
@@ -353,8 +348,6 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *im
 }
 /* @fragment CODE2:m390d0:17 */
 
-/* STANDIN: local re-typing of the assembler routine (image as unsigned char *, no result) to reproduce the original code generation */
-#define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
 /* Clip sprite `img` (header: +4 rows as a 16-bit word, +6 columns / 8) placed at (row, col) against the clip window.
    Fills the clip record `clip` (six ints, see struct CLIP_INFO: data offsets to skip at the start and the end,
    visible rows, columns skipped at the start and at the end, visible columns), remembers the visible rectangle in
@@ -362,45 +355,42 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *im
    (also for a null image). */
 int gfx_draw_image_clip(int sprite_no, int row, int col, unsigned char *img, int *clip)
 {
-    int excess, skip;
+    int excess;
     sys_idle();
     if (img == 0) return 0;
     clip[2] = *(unsigned short *)(img + 4);
-    excess = g_clip_row0 - row;
     clip[0] = 0;
     clip[1] = 0;
+    excess = g_clip_row0 - row;
     if (excess > 0) {
         clip[2] -= excess;
-        row = img[6] * 8;
-        skip = excess * row;
+        clip[0] = excess * (img[6] * 8);
         row = g_clip_row0;
-        clip[0] = skip;
     }
-    excess = clip[2] + row - 1 - g_clip_row1;
+    excess = row + clip[2] - 1 - g_clip_row1;
     if (excess > 0) {
         clip[2] -= excess;
         clip[1] = excess * (img[6] * 8);
     }
     clip[5] = img[6] * 8;
-    excess = g_clip_col0 - col;
     clip[3] = 0;
     clip[4] = 0;
+    excess = g_clip_col0 - col;
     if (excess > 0) {
-        clip[3] = excess;
         clip[5] -= excess;
+        clip[3] = excess;
         col = g_clip_col0;
     }
     excess = col + clip[5] - 1 - g_clip_col1;
     if (excess > 0) {
-        clip[4] = excess;
         clip[5] -= excess;
+        clip[4] = excess;
     }
+    g_last_clip_row = row;
     g_last_clip_col = col;
     g_last_clip_rows = clip[2];
     g_last_clip_cols = clip[5];
-    skip = *(unsigned short *)(img + 4);
-    g_last_clip_row = row;
-    if (skip == clip[2] && img[6] * 8 == clip[5]) {
+    if (*(unsigned short *)(img + 4) == clip[2] && img[6] * 8 == clip[5]) {
         pf_video_blit(sprite_no, row, col, img);
         return 2;
     }
@@ -465,53 +455,46 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
 }
 /* @fragment CODE2:m390d0:18 */
 
-#undef pf_video_blit
-/* STANDIN: local re-typing of the assembler routine, to reproduce the original code generation */
-#define pf_video_blit_shaded ((void (*)(int, int, int, unsigned char *, unsigned char))pf_video_blit_shaded)
-
 /* Like gfx_draw_image_clip, but the sprite is drawn shaded by `shade` palette steps; `clip` receives the clip
    record. Returns 2 = unclipped, 1 = clipped, 0 = nothing drawn. */
 int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img, unsigned char shade, struct CLIP_INFO *clip)
 {
-    int excess, skip;
+    int excess;
     sys_idle();
     if (img) {
         clip->rows = *(unsigned short *)(img + 4);
-        excess = g_clip_row0 - row;
         clip->skip_start = 0;
         clip->skip_end = 0;
+        excess = g_clip_row0 - row;
         if (excess > 0) {
             clip->rows -= excess;
-            row = img[6] * 8;
-            skip = excess * row;
+            clip->skip_start = excess * (img[6] * 8);
             row = g_clip_row0;
-            clip->skip_start = skip;
         }
-        excess = clip->rows + row - 1 - g_clip_row1;
+        excess = row + clip->rows - 1 - g_clip_row1;
         if (excess > 0) {
             clip->rows -= excess;
             clip->skip_end = excess * (img[6] * 8);
         }
         clip->cols = img[6] * 8;
-        excess = g_clip_col0 - col;
         clip->col_skip_start = 0;
         clip->col_skip_end = 0;
+        excess = g_clip_col0 - col;
         if (excess > 0) {
-            clip->col_skip_start = excess;
             clip->cols -= excess;
+            clip->col_skip_start = excess;
             col = g_clip_col0;
         }
         excess = col + clip->cols - 1 - g_clip_col1;
         if (excess > 0) {
-            clip->col_skip_end = excess;
             clip->cols -= excess;
+            clip->col_skip_end = excess;
         }
+        g_last_clip_row = row;
         g_last_clip_col = col;
         g_last_clip_rows = clip->rows;
         g_last_clip_cols = clip->cols;
-        skip = *(unsigned short *)(img + 4);
-        g_last_clip_row = row;
-        if (skip == clip->rows && img[6] * 8 == clip->cols) {
+        if (*(unsigned short *)(img + 4) == clip->rows && img[6] * 8 == clip->cols) {
             pf_video_blit_shaded(sprite_no, row, col, img, shade);
             return 2;
         }
@@ -529,7 +512,6 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
 void gfx_set_clip(int row0, int col0, int row1, int col1) { if (row0 < 0) row0 = 0; if (col0 < 0) col0 = 0; if (row1 >= g_vmode_rows) row1 = g_vmode_rows - 1; if (col1 >= g_vmode_cols) col1 = g_vmode_cols - 1; col0 &= ~3; col1 = col1 / 4 * 4 + 3; g_vmode_clip_row0 = row0; g_vmode_clip_col0 = col0; g_vmode_clip_row1 = row1; g_vmode_clip_col1 = col1; }
 /* @fragment CODE2:m390d0:19 */
 
-#undef pf_video_blit_shaded
 /* Set the clipping window to rows row0..row1 and columns col0..col1, limited to the screen; the first column is
    rounded down and the last up so that the window covers whole groups of 4 columns (VGA planes). */
 void gfx_set_clip(int row0, int col0, int row1, int col1)
@@ -548,20 +530,11 @@ void gfx_set_clip(int row0, int col0, int row1, int col1)
 /* @fragment CODE1:m164b0:20 */
 
 /* Copy the clip window (four ints: first row, last row, first column, last column) to `dst`. */
-void *memcpy(void *, const void *, unsigned);
 void gfx_get_clip(void *dst) { memcpy(dst, &g_vmode_clip_row0, CLIP_RECT_BYTES); }
 /* @fragment CODE2:m390d0:20 */
 
-#undef g_clip_row0
-#define g_clip_row0 ((unsigned char *)&g_clip_rect)
-/* STANDIN: local re-typing of the assembler routine (image as unsigned char *, no result) to reproduce the original code generation */
-#define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
-
-void *memcpy(void *, const void *, unsigned);
-#pragma intrinsic(memcpy)
-
 /* Copy the clip window (four ints: row0, row1, col0, col1) to `dst`. */
-void gfx_get_clip(void *dst) { memcpy(dst, g_clip_row0, 16); }
+void gfx_get_clip(void *dst) { memcpy(dst, &g_clip_row0, 16); }
 /* @fragment CODE1:m164b0:21 */
 
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
@@ -569,7 +542,6 @@ void gfx_get_clip(void *dst) { memcpy(dst, g_clip_row0, 16); }
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit(sprite_no, row, col, img); sys_idle(); } }
 /* @fragment CODE2:m390d0:21 */
 
-extern void sys_idle(void);
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
    resource is not loaded. */
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group)
@@ -590,21 +562,11 @@ extern int g_clip_rec_depth;
 int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:22 */
 
-#undef g_clip_row0
-#define g_clip_row0 g_clip_rect
-#undef pf_video_blit
-/* STANDIN: local re-typing of gfx_draw_image_clip and res_get (image passed as int), to reproduce the original code generation */
-#define gfx_draw_image_clip ((int (*)(int, int, int, int, struct CLIP_INFO *))gfx_draw_image_clip)
-#define res_get ((int (*)(int, int))res_get)
-
-
-extern int g_clip_rec_depth;
 /* Draw sprite `sprite_no` of the picture resource (res_id, res_group) at (row, col) clipped to the clip window,
    using the next free clip record of the nesting stack; returns gfx_draw_image_clip's result (2, 1 or 0). */
 int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group)
 {
-    struct CLIP_INFO *slot = &g_clip_rec_stack[g_clip_rec_depth++];
-    int result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), slot);   /* STANDIN: result kept in a local across the depth decrement, to reproduce the register allocation */
+    int result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), &g_clip_rec_stack[g_clip_rec_depth++].skip_start);
     g_clip_rec_depth--;
     return result;
 }
@@ -619,8 +581,6 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
 void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { pf_irq_disable(); g_clip_rec_depth++; pf_irq_enable(); gfx_draw_picture_clip(row, col, picture); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); } }
 /* @fragment CODE2:m390d0:23 */
 
-#undef gfx_draw_image_clip
-#undef res_get
 /* STANDIN: local re-typing of res_get (result as int), to reproduce the original code generation */
 #define res_get ((int (*)(int, int))res_get)
 /* Draw all sprites of the picture resource (res_id, res_group) stacked at (row, col), clipped (gfx_draw_picture_clip);
@@ -639,27 +599,18 @@ int gfx_draw_image_clipped(int sprite_no, int row, int col, void *img) { struct 
 /* @fragment CODE2:m390d0:24 */
 
 #undef res_get
-/* STANDIN: local re-typing of gfx_draw_image_clip, pf_video_blit_shaded and res_get, to reproduce the original code generation */
-#define gfx_draw_image_clip ((void (*)(int, int, int, void *, struct CLIP_INFO *))gfx_draw_image_clip)
-#define pf_video_blit_shaded ((void (*)(int, int, int, unsigned char *, unsigned char))pf_video_blit_shaded)
-#define res_get ((unsigned char *(*)(int, int))res_get)
-extern int g_clip_rec_depth;
 /* Draw sprite `sprite_no` of picture `img` at (row, col) clipped to the clip window, with the next free clip record
    of the nesting stack (result ignored). */
 void gfx_draw_image_clipped(int sprite_no, int row, int col, void *img)
 {
-    gfx_draw_image_clip(sprite_no, row, col, img, &g_clip_rec_stack[g_clip_rec_depth++]);
+    gfx_draw_image_clip(sprite_no, row, col, img, &g_clip_rec_stack[g_clip_rec_depth++].skip_start);
     g_clip_rec_depth--;
 }
 /* @fragment CODE1:m164b0:25 */
 
-#include <i86.h>
-#include <string.h>
 /* Like gfx_draw_res, but the sprite is drawn shaded by `shade` palette steps. */
 void gfx_draw_res_mono(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade) { unsigned char *img; img = res_get(res_id, res_group); if (img) { pf_video_blit_shaded(sprite_no, row, col, img, shade); sys_idle(); } }
 /* @fragment CODE2:m390d0:25 */
-
-extern int g_clip_rec_depth;
 
 /* Like gfx_draw_res, but the sprite is drawn shaded by `shade` palette steps. */
 void gfx_draw_res_mono(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade)
@@ -676,13 +627,6 @@ void gfx_draw_res_mono(int sprite_no, int row, int col, int res_id, int res_grou
 int gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, res_get(res_id, res_group), shade, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:26 */
 
-#undef gfx_draw_image_clip
-#undef pf_video_blit_shaded
-#undef res_get
-/* STANDIN: local re-typing of gfx_draw_image_mono_clip and res_get, to reproduce the original code generation */
-#define gfx_draw_image_mono_clip ((void (*)(int, int, int, int, int, struct CLIP_INFO *))gfx_draw_image_mono_clip)
-#define res_get ((int (*)(int, int))res_get)
-extern int g_clip_rec_depth;
 /* Like gfx_draw_res_clip, but the sprite is drawn shaded by `shade` palette steps (result ignored). */
 void gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade)
 {
@@ -696,13 +640,8 @@ void gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int 
 int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, (unsigned char *)img, shade, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:27 */
 
-#undef gfx_draw_image_mono_clip
-#undef res_get
-/* STANDIN: the helper routines are re-typed locally, to reproduce the original code generation */
-
+/* STANDIN: local re-typing of gfx_draw_image_mono_clip (image as int, the type of gfx_draw_image_mono_clipped's parameter), to reproduce the original code generation */
 #define gfx_draw_image_mono_clip ((int (*)(int, int, int, int, unsigned char, struct CLIP_INFO *))gfx_draw_image_mono_clip)
-#define pf_video_blit_remap ((void (*)(int, int, int, unsigned char *, int))pf_video_blit_remap)
-#define res_get ((unsigned char *(*)(int, int))res_get)
 /* Draw sprite `sprite_no` of picture `img` at (row, col) shaded by `shade` palette steps and clipped to the clip
    window, with the next free clip record of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_mono_clip. */
 int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade)
@@ -711,6 +650,7 @@ int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsign
     g_clip_rec_depth--;
     return result;
 }
+#undef gfx_draw_image_mono_clip
 /* @fragment CODE1:m164b0:28 */
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
@@ -722,6 +662,6 @@ void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_gro
 {
     unsigned char *img = res_get(res_id, res_group);
     if (!img) return;
-    pf_video_blit_remap(sprite_no, row, col, img, (int)remap);
+    pf_video_blit_remap(sprite_no, row, col, img, remap);
     sys_idle();
 }

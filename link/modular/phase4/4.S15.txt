@@ -1,0 +1,9 @@
+# Phase 4 list of lane 4.S15 (engine drawing, both programs: src/engine/gfx/*; docs/refactor/phase4-rules.md section 7).  One symbol per
+# line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+rng_seed_from_ticks                   4.S15  gfx     # the BIOS tick word through the platform (pf_boot_ticks) instead of an absolute address; CODE.2's copy of the parameter removed
+gfx_set_mode                          4.S15  gfx     # the repeated page stores removed: the page setters store the pages (CODE.2 calls them as CODE.1 does)
+CODE2:gfx_draw_image_clip             4.S15  gfx     # natural order of the clip arithmetic: no reuse of row / skip as temporaries
+CODE2:gfx_draw_image_mono_clip        4.S15  gfx     # the same as gfx_draw_image_clip
+CODE2:pal_fade_out                    4.S15  pal2    # a plain counted loop; the entry count in its own variable, no (int) cast, no pointer temporaries ordered for registers
+CODE2:pal_fade_in                     4.S15  pal2    # the same; the (int) casts on the colour and on g_pal_work removed
+CODE1:colormatch_build                4.S15  chgen1  # the sentinel node as g_colormatch_tree[0] members (no name views), struct KD passed as itself (no struct PE / volatile / cast call), no (short) casts
