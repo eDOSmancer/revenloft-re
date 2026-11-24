@@ -39,107 +39,32 @@ extern char g_save_name_edit[80];
 #define SAVE_NAME_MAX_CHARS 0x31       /* longest name the editor accepts */
 #define CONTAINER_TYPE_COUNT 0x3e      /* container types saved in SAVE.DAT */
 #include "chars.h"
-#define PARTY_MEMBERS ((struct party_member *)&g->party)
-#pragma pack(1)
-#pragma pack()
-#undef PARTY_MEMBERS
-#pragma pack()
-extern void gfx_page_show(int);
-extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
-#include "world.h"
-extern int g_party_x, g_party_y;
-#include "world.h"
-int abs(int);
-#pragma intrinsic(abs)
-extern int g_rest_enclosed; extern int g_party_x, g_party_y;   
-extern int g_party_x, g_party_y;
-#define PARTY_MEMBERS ((struct party_member *)&g->party)
-#pragma pack(1)
-#pragma pack()
-#undef PARTY_MEMBERS
-#pragma pack()
+#include "records.h"
 #include <stdio.h>
 #include <string.h>
-#include "records.h"
-#define PARTY_MEMBERS ((struct party_member *)&g->party)
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
+#include <ctype.h>
+#include "res_svc.h"
 int rng_next(void);
-extern int eng_key_get(void);
-#undef PARTY_MEMBERS
-#undef g_portrait_dirty
-#include "chars.h"
-extern void *memset(void *, int, unsigned);
-extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
-extern int g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
-extern char *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
-void *memset(void *, int, unsigned);
-extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
-#define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
-#undef g_priest_spells_per_level
-extern void gfx_page_show(int);
-extern unsigned char g_spellbook_palette_bright; extern int g_draw_page;
-#define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item) /* STANDIN: retypes gfx_page_show_with_item; exists only to reproduce the original code generation */
-#define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
-extern unsigned char g_spellbook_palette_bright, g_held_item_flag; extern short g_held_item; extern int g_draw_page;
-#undef gfx_page_show_with_item
-#undef gfx_set_palette
-extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
- extern short g_mouse, g_mouse_col;
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-#include "chars.h"
-extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
- extern short g_mouse, g_mouse_col;
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern char *g_res_base_hud;
-extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
- extern short g_mouse, g_mouse_col;
-extern int party_wears_ring(int, int); extern unsigned char g_spell_slots_l3;
-extern void res_file_delete(char *); extern int res_file_create(char *); extern void res_file_close(int); extern int res_file_open_rw(char *);
- extern void res_file_write(void *, unsigned, int);
-extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
-extern int res_file_open_read(char *), res_file_read(void *, unsigned, int); extern void res_file_close(int), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
-extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
-extern char *g_res_base_hud;
-#include "world.h"
-#define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
-#define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res) /* STANDIN: retypes gfx_draw_res; exists only to reproduce the original code generation */
-int rng_next(void);
-extern void gfx_page_show(int), gfx_page_show_back(void);
-extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
-extern void gfx_page_show(int), gfx_page_show_back(void);
-extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
-extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
-extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
-extern void gfx_page_show(int), gfx_page_show_back(void);
-extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
-extern unsigned char g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
-#undef gfx_set_palette
-#undef gfx_draw_res
-#include "world.h"
-#define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
-extern int mouse_poll_buttons(void); extern void gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
-extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
-#undef gfx_blit
-#include "world.h"
-extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
-extern short g_mouse, g_mouse_col, g_mouse_buttons;
-extern int g_draw_page; extern void *g_ui_saved_strips[10];
+extern int g_res_base_hud;
+extern int g_party_x, g_party_y;
+extern short g_detect_undead_count, g_detect_enemies_count, g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
+extern unsigned char g_held_item_flag, g_level_save_inhibit, g_spellpanel_open_1;
+extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned clock_ticks(void);
+extern int mouse_poll_buttons(void), eng_key_get(void);
+extern void *eng_mem_alloc(int);
+extern void gfx_page_show(int), gfx_page_show_back(void), gfx_blit(int, int, int, void *);
+extern int res_file_open_read(void *), res_file_open_rw(void *), res_file_create(void *), res_file_size(void *), res_file_read(void *, int, int), res_file_write(void *, int, int);
+extern void res_file_delete(void *);
 /* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is
    copied into the image (save_write; save_read first, so that what a short read leaves is the game's present value,
    as when the original read into the objects themselves) and back (save_read, block by block). */
 #include "save_fmt.h"
-#define g_missiles (*(char (*)[])&g_missiles) /* STANDIN: view, the module reads the table as bytes */
-extern int g_party_x, g_party_y;
-extern short g_detect_undead_count, g_detect_enemies_count, g_held_item;
-extern unsigned char g_held_item_flag;
-#define g_open_container ((unsigned char *)g_open_container) /* STANDIN: view, the module reads the open containers as bytes */
 static void save_image_collect(struct save_image *img)
 {
     int t, i, n;
     memcpy(img->name, g_save_path, SAVE_NAME_BYTES);
-    memcpy(img->quest_flags, (*(char (*)[])&g->quest_flags), SAVE_QUEST_BYTES);
+    memcpy(img->quest_flags, g->quest_flags, SAVE_QUEST_BYTES);
     img->level = g_level; img->party_x = g_party_x; img->party_y = g_party_y; img->facing = g_party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
@@ -172,13 +97,6 @@ static void save_image_collect(struct save_image *img)
    is taken between the effect counters and the time of day, where the original took it, and the blocks behind it
    are taken from the state after it.  Returns 1 when the file
    cannot be created or a write comes up short (nothing after it is written), else 0. */
-#include <string.h>
-#pragma pack(1)
-/* local G: struct container_type */
-#pragma pack()
-extern int g_party_x, g_party_y;
-extern short g_detect_undead_count, g_detect_enemies_count, g_held_item; extern unsigned char g_held_item_flag; 
-extern int res_file_create(char *), res_file_open_rw(char *); extern void res_file_delete(char *), res_file_close(int); extern unsigned clock_ticks(void);
 int save_write(int slot)
 {
     int file;
@@ -205,16 +123,12 @@ int save_write(int slot)
     return 1;
 }
 
-#pragma pack()
 /* Recomputes g_view_spin after a game is loaded: 1 when the party stands on a cell object of kind 6 whose flag
    word has bit 2 set and whose byte at +6 is non-zero (the meaning of this object kind is not established; it
    sets the view spin flag), else 0. */
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of the party column (high half of the x position), exists only to reproduce the original code generation */
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of the party row (high half of the y position), exists only to reproduce the original code generation */
-
 void save_update_fixture_flag(void)
 {
-    unsigned char *object = level_find_cell_object(g_party_col, g_party_row);
+    unsigned char *object = level_find_cell_object(g_party_x >> 16, g_party_y >> 16);
     g_view_spin = 0;
     if (object && object[0] == 6 && (*(int *)(object + 1) & 4) && object[6]) g_view_spin = 1;
 }
@@ -231,12 +145,7 @@ void save_update_fixture_flag(void)
    The last three blocks count only when complete; the item charges are read through g_save_path, the templates and
    the open container through the allocated block, as the original did.
    Returns 1 when the file cannot be opened, else 0. */
-#include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g->party)
-extern int g_party_x, g_party_y;
-extern int res_file_open_read(char *); extern long res_file_seek(long, int, int);
-
-void *memmove(void *, const void *, unsigned);
 int save_read(void)
 {
     struct save_image *img = &save_fmt_image; int file, member, t, n, i; void *buffer;
@@ -249,7 +158,7 @@ int save_read(void)
     if (file == -1) return 1;
     save_image_collect(img);
     save_fmt_read(file, img, SAVE_NAME, SAVE_DETECT_UNDEAD);
-    memcpy((*(char (*)[])&g->quest_flags), img->quest_flags, SAVE_QUEST_BYTES);
+    memcpy(g->quest_flags, img->quest_flags, SAVE_QUEST_BYTES);
     g_party_x = img->party_x;
     g_party_y = img->party_y;
     view_set_facing(img->facing);
@@ -315,16 +224,10 @@ int save_read(void)
 #undef PARTY_MEMBERS
 
 
-#define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite) /* STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation */
-#define res_file_read ((void (*)(char *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
 /* Reads the name of each of the ten save slots (the first SAVE_NAME_SIZE bytes of SAVEnn\SAVE.DAT with nn = 01..10,
    or "EMPTY" when the file does not exist) into g_save_slot_names (entry nn; entry 0 is the quick save name), grabs
    the screen strip under each name (g_ui_saved_strips) and draws the ten slot buttons (every second frame of the
    button picture resource button_res) with the names. */
-char *strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-extern int res_file_open_read(char *); extern void res_file_close(int), gfx_draw_res(int, int, int, int, int);
 void save_list_slots(int button_res)
 {
     int save_number, slot, file;
@@ -347,46 +250,32 @@ void save_list_slots(int button_res)
     } while (slot < 10);
 }
 
-#undef g_ui_saved_strips
-#undef gfx_grab_sprite
-#undef res_file_read
-#define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 /* Frees the ten saved screen strips of the slot list. */
- 
 void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]); }
 
-#undef g_ui_saved_strips
-#undef res_sprite_free
-#define gfx_grab_sprite ((void *(*)(int, int, int, int, int))gfx_grab_sprite) /* STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation */
 /* Redraws the background of the save / load screens: a field of random stone tiles with a random stone border and
    corner pieces (the same look as the options screen), the ten slot buttons with their names (save_list_slots with
    button picture resource button_res) and shows the page.  As in options_draw_background, the loop variable named
    y runs over the 400 pixel width and x over the 320 pixel height. */
-int rng_next(void);
-extern void gfx_page_show(int), gfx_page_show_back(void);
-
-extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
-
 void save_draw_slot_screen(int button_res)
 {
     int x, y;
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
-            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, (int)g_res_base_hud + 0x35, 0);
+            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, g_res_base_hud + 0x35, 0);
     for (x = 8; x < 0x138; x += 8) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, (int)g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, g_res_base_hud + 0x35, 0);
     }
     for (y = 0x10; y < 0x180; y += 0x10) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, (int)g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, g_res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0, 0, (int)g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0xb, 0, 0x138, (int)g_res_base_hud + 0x35, 0);
-    gfx_draw_res(4, 0x180, 0, (int)g_res_base_hud + 0x35, 0);
-    gfx_draw_res(7, 0x180, 0x138, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(8, 0, 0, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, g_res_base_hud + 0x35, 0);
     save_list_slots(button_res);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -394,13 +283,9 @@ void save_draw_slot_screen(int button_res)
     gfx_set_draw_page(g_draw_page);
 }
 
-#undef gfx_grab_sprite
 /* Deletes all files of the current directory: builds the wildcard request "???????????" on drive 0 (= current) and
    hands it to res_file_delete_fcb.  STANDIN: the request is built here, not in the platform, because its literal
    belongs to this object's constants (moving it shifts the data layout of the program). */
-#include <string.h>
-#include "res_svc.h"
-
 void save_delete_dir_files(void)
 {
     g_fcb_wildcard[0] = 0;
@@ -411,12 +296,6 @@ void save_delete_dir_files(void)
 /* Copies every file of directory src into directory dst (the work directory <-> a save slot directory): each
    file is read completely into memory, the destination file is replaced and written.  Returns 1 when a file
    cannot be read or written, 0 when done or when the source directory is empty. */
-#include <string.h>
-#define res_file_read ((void (*)(void *, int, int))res_file_read) /* STANDIN: retypes res_file_read; exists only to reproduce the original code generation */
-#define res_file_write ((int (*)(void *, int, int))res_file_write) /* STANDIN: retypes res_file_write; exists only to reproduce the original code generation */
-
-extern int res_file_size(char *), res_file_open_read(char *), res_file_create(char *), res_file_open_rw(char *);
-extern void *eng_mem_alloc(int); extern void res_file_close(int), res_file_delete(char *), eng_mem_free(void *);
 int save_copy_dir(char *src, char *dst)
 {
     struct res_find found; int size, file; void *buffer;
@@ -454,19 +333,11 @@ int save_copy_dir(char *src, char *dst)
     return 0;
 }
 
-#undef res_file_read
-#undef res_file_write
 /* Line editor for the name of save slot `slot` (0-9), shown in the slot's name strip with a '|' cursor: starts from
    `text`; the first typed key (anything but Backspace, Enter, Escape) first clears the old name; letters, digits,
    spaces and punctuation append while the name is shorter than SAVE_NAME_MAX_CHARS and narrower than 210 pixels;
    Backspace deletes the last character.  Enter copies the edited name back into text and returns 1; Escape
    returns 0 and leaves text unchanged. */
-#include <string.h>
-#include <ctype.h>
-#define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define gfx_blit ((void (*)(int, int, int, int))gfx_blit) /* STANDIN: retypes gfx_blit; exists only to reproduce the original code generation */
-#define eng_key_get ((int (*)(void))eng_key_get) /* STANDIN: retypes eng_key_get; exists only to reproduce the original code generation */
-extern char g_save_name_edit[80]; extern int g_draw_page;
 int save_edit_slot_name(char *text, int slot)
 {
     int key, strip_x, first_key, redraw;
@@ -506,17 +377,12 @@ int save_edit_slot_name(char *text, int slot)
     return 1;
 }
 
-#undef g_ui_saved_strips
-#undef gfx_blit
-#undef eng_key_get
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
 /* Quick save (slot 0, directory SAVE00): saves the current level into the work directory, writes SAVE.DAT with
    save_write(0), then replaces the contents of SAVE00 by a copy of the work directory.  Posts a failure message
    when the directory or the copy fails, a "no space" panel when SAVE.DAT cannot be written.
    NOTE (original behaviour): on the two failure returns g_save_dir_template[6] keeps its terminating 0 (the
    template is not restored to SAVEnn\SAVE.DAT). */
-extern unsigned char g_level_save_inhibit; 
-
 void save_quick_save(void)
 {
     g_level_save_inhibit = 0;
@@ -540,9 +406,6 @@ void save_quick_save(void)
    SAVE00 or the work directory does not exist, and a fatal error when the copy runs out of space), then loads
    the game with save_read.
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
-#include <string.h>
-extern unsigned char g_spellpanel_open_1; extern int res_file_open_read(char *); extern char g_save_path[160], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
-extern int save_read(void);
 void save_quick_load(void)
 {
     g_save_dir_template[4] = '0';
@@ -566,20 +429,17 @@ void save_quick_load(void)
 
 
 
-#define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 /* The save-game screen: shows the ten slots; a click on a slot button edits its name (save_edit_slot_name) and, on
    Enter, writes the game (save_write for that slot), creates / empties the directory SAVEnn and copies the work
    directory into it.  Returns 0 on success (or when the name edit is cancelled), 1 on a write or directory
    error, 2 when the right mouse button is pressed.
    NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
 
-extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char *g_dos_dir_error; extern char *g_res_base_hud;
 int save_screen_save(void)
 {
     int slot_x, mouse_y, button_x, result, slot_number, strip;
     result = 0;
-    save_draw_slot_screen((int)g_res_base_hud + 0x41);
+    save_draw_slot_screen(g_res_base_hud + 0x41);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -592,7 +452,7 @@ int save_screen_save(void)
         slot_x /= 0x25;
         gfx_set_draw_page(g_draw_page);
         button_x = slot_x * 0x25 + 0x15;
-        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, (int)g_res_base_hud + 0x41, 0);
+        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, g_res_base_hud + 0x41, 0);
         gfx_page_copy_region(g_draw_page, button_x, 0x14, 0x19, 0x48);
         if (save_edit_slot_name(g_save_slot_names + (slot_x + 1) * SAVE_NAME_SIZE, slot_x)) {
             slot_number = slot_x + 1;
@@ -619,21 +479,16 @@ int save_screen_save(void)
     return result;
 }
 
-#undef g_ui_saved_strips
-#undef res_sprite_free
-#define g_ui_saved_strips ((int *)g_ui_saved_strips) /* STANDIN: views the saved strips as ints; exists only to reproduce the original code generation */
-#define res_sprite_free ((void (*)(int))res_sprite_free) /* STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation */
 /* The load-game screen: shows the ten slots; a click on a slot button copies the slot's directory SAVEnn into the
    work directory (emptying it first; a fatal error when the copy runs out of space) and loads it with save_read.
    Returns save_read's result on success, 1 when the work directory is missing, 2 when the right mouse button is
    pressed.
    NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
 
-extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
 int save_screen_load(void)
 {
     int slot_x, mouse_y, button_x, result, slot_number, strip;
-    save_draw_slot_screen((int)g_res_base_hud + 0x64);
+    save_draw_slot_screen(g_res_base_hud + 0x64);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -646,7 +501,7 @@ int save_screen_load(void)
         slot_x /= 0x25;
         gfx_set_draw_page(g_draw_page);
         button_x = slot_x * 0x25 + 0x15;
-        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, (int)g_res_base_hud + 0x64, 0);
+        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, g_res_base_hud + 0x64, 0);
         slot_number = slot_x + 1;
         gfx_page_copy_region(g_draw_page, button_x, 0x14, 0x19, 0x48);
         g_save_dir_template[4] = slot_number / 10 + '0';

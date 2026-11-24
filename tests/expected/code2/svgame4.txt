@@ -1,4 +1,4 @@
-# svgame4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0567298d6d86
+# svgame4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fe545db0bdf0
 write.0 missiles=0 returned 0 writes=148 size=8594 file crc=53090140 log crc=137411aa calls=154
 write.1 missiles=1 returned 0 writes=148 size=8616 file crc=adf4eb3d log crc=38fdc9c0 calls=154
 write.2 missiles=150 returned 0 writes=148 size=11894 file crc=09e900bc log crc=3d12ed71 calls=154
@@ -38,4 +38,7 @@ read.13 size=0 returned 0 crc flags=a10e8695 party=59c228cc missiles=7b307eaa sl
 roundtrip.0 missiles=0 sizes 8594 8594 8594 crc 85e306a3 dff67bd8 dff67bd8 first = second 0
 roundtrip.1 missiles=1 sizes 8616 8616 8616 crc bf3334de 17e39367 17e39367 first = second 0
 roundtrip.2 missiles=150 sizes 11894 11894 11894 crc b0775134 972572c2 972572c2 first = second 0
+read.classes returned 0 casters=2,1,1,0 slots crc=9618160e type 5 slot=-13728 log crc=d3c60018 calls=169
+read.step returned 0 pos=38000,48000 log crc=d3c60018 calls=169
+read.noopen returned 1 calls=1 level=6 panels=0,0
 PASSED

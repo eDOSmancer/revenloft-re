@@ -31,6 +31,11 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: save_update_fixture_flag CODE2 (4.S12)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/view.txt
+ *   if#1    object && object[0] == 6 && (*(int *)(object + 1) & 4) && object[6]: all four true lectern (hits=16); object null lectern (the "lectern no list" line); kind not 6 lectern (t != 6); flag 4 clear lectern (f = 0); byte +6 zero lectern (p6 = 0)
+ *   mutate-branches: 4 of 23 killed (CONFIG=modular: the phase 3 code, allow.txt 3.5); survivors: +0xaf je, +0x196 jge, +0x1a6 jle, +0x1ef jne, +0x1ff jne, +0x211 je, +0x21d je, +0x229 jne, +0x23c je, +0x248 je, +0x254 jne, +0x267 jne, +0x2ef je, +0x325 jl, +0x350 jne, +0x35d jne, +0x3c2 jne, +0x3e4 jne, +0x3f1 jne (the body of save_read, which WCC386 placed in this function's extent - allow.txt 3.5; view does not call save_read; reviewed in svgame4, where 18 of the 23 are killed)
+ */
 /* covers: rest_area_enclosed rest_blocked save_update_fixture_flag */
 extern int rest_area_enclosed(void), rest_blocked(void);
 extern void save_update_fixture_flag(void);

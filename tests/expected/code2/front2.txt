@@ -1,0 +1,21 @@
+# front2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 9ef054722b8c
+recolour calls=1 log:remap(0,text_buf,shapes,66df0329)
+  map: [0]=0 [8]=235 [0x53]=10 [0x5c]=172 [0xb0]=176 [0xff]=255
+reload calls=1 log:res_get(47,0)
+  shapes=590250ce resource=590250ce
+menu.quit left=exit steps=2 calls=21 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(336,64)=0 page(0) pic(200,0,85,0) pic(319,64,90,0) present poll(336,64)=1 fadeout(1,0,255,0,0,0) music_stop exit(0)
+  after: music=0 sound=0 cursor_page=1 page=0 shapes=f7cdb068 palette=4089d0b7
+menu.create left=exit steps=2 calls=21 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(304,64)=0 page(0) pic(200,0,85,0) pic(302,39,89,0) present poll(304,64)=1 fadeout(1,0,255,0,0,0) res_get(47,0) exit(10)
+  after: music=0 sound=0 cursor_page=1 page=0 shapes=590250ce palette=4089d0b7
+menu.load left=returned steps=2 calls=27 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(293,64)=0 page(0) pic(200,0,85,0) pic(287,47,88,0) present poll(293,64)=1 fadeout(1,0,255,0,0,0) res_get(47,0) hide clear show palload(1,0,0,COLORS,256) setpal(1) load=0 res_get(47,0)
+  after: music=1 sound=1 cursor_page=1 page=0 shapes=590250ce palette=4089d0b7
+menu.loadfail left=exit steps=4 calls=48 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(293,64)=0 page(0) pic(200,0,85,0) pic(287,47,88,0) present poll(293,64)=1 fadeout(1,0,255,0,0,0) res_get(47,0) hide clear show palload(1,0,0,COLORS,256) setpal(1) load=1 fadeout(1,0,255,0,0,0) palload(1,0,12,COLORS,256) remap(0,text_buf,shapes,66df0329) page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back fadein(1,0,255,0,0,0) poll(336,64)=0 page(0) pic(200,0,85,0) pic(319,64,90,0) present poll(336,64)=1 fadeout(1,0,255,0,0,0) music_stop exit(0)
+  after: music=0 sound=0 cursor_page=1 page=0 shapes=590250ce palette=4089d0b7
+menu.intro left=exit steps=5 calls=42 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(256,64)=0 page(0) pic(200,0,85,0) pic(270,33,87,0) present poll(256,64)=1 cine(0) setpal(1) clear palload(1,0,12,COLORS,256) page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back fadein(1,0,255,0,0,0) poll(256,64)=0 poll(336,64)=0 page(0) pic(200,0,85,0) pic(319,64,90,0) present poll(336,64)=1 fadeout(1,0,255,0,0,0) music_stop exit(0)
+  after: music=0 sound=0 cursor_page=1 page=0 shapes=f7cdb068 palette=f5a0f415
+menu.hover left=exit steps=11 calls=49 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(256,64)=0 page(0) pic(200,0,85,0) pic(270,33,87,0) present poll(256,64)=0 poll(256,80)=0 poll(285,80)=0 poll(286,80)=0 page(0) pic(200,0,85,0) pic(287,47,88,0) present poll(416,80)=0 page(0) pic(200,0,85,0) present poll(416,80)=1 poll(300,80)=0 page(0) pic(200,0,85,0) pic(287,47,88,0) present poll(317,96)=0 page(0) pic(200,0,85,0) pic(302,39,89,0) present poll(399,96)=0 page(0) pic(200,0,85,0) pic(319,64,90,0) present poll(399,96)=1 fadeout(1,0,255,0,0,0) music_stop exit(0)
+  after: music=0 sound=0 cursor_page=1 page=0 shapes=f7cdb068 palette=4089d0b7
+menu.idle left=script steps=2 calls=15 log:init_cursor remap(0,text_buf,shapes,66df0329) show page(0) pic(0,0,82,0) pic(7,85,83,0) pic(79,0,84,0) pic(200,0,85,0) pic(341,143,86,0) text(0,0,Ver 1.2a,1) present show_back poll(-1,-1)=0 poll(400,0)=0 end
+  after: music=0 sound=0 cursor_page=1 page=0 shapes=f7cdb068 palette=4089d0b7
+stub report above                            1
+PASSED

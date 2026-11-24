@@ -5,8 +5,10 @@
    ui_msg_box_wait  two lines, wait for a click or a key, then release of both
    ui_msg_panel  the wrapped text panel
    ui_confirm_dialogue  the frame from rand(), the two buttons: positions on and around both edges, outside ignored
-   game_menu  not open (mouse right of the menu); hover; a click on the automap, the spell screens, the options and quit entries
-   (the load / save entries reach the files and the C library's chdir: not covered here)
+   game_menu  not open (mouse right of the menu); hover; a click on the automap, the spell screens, the options and quit entries;
+   the load and save entries (lane 4.S12): the real screens of the module left with the right button (2), the load screen
+   failing on the work directory (a name chdir does not find: 1, the message panel), the save screen with the name edit
+   cancelled (0) and with SAVE.DAT not opened for writing (1, the message panel), the rest entry (rest_party blocked: the message), pray and memorize with no caster in the party (no screen: 0)
    Per case "nothing else changed" is a CRC of the data and bss of the module and of all data stubs, without the objects the
    function may write. */
 #include <stdio.h>
@@ -16,12 +18,40 @@
 #include "records.h"
 #include "codes.h"
 #include "t.h"
+/* branch-review: game_menu CODE2 (4.S12)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/ui1.txt
+ *   if#1    g_mouse >= 0x40 (not open): taken gamemenu.0; not taken gamemenu.1
+ *   loop#1  while (g_mouse < 0x40): exit (the mouse leaves) gamemenu.1 gamemenu.load.1 (the slot click at row 0x5a); body gamemenu.2
+ *   if#2    redraw: taken gamemenu.1 (first pass) gamemenu.2 (after the automap); not taken gamemenu.rest.5 (rest leaves redraw 0)
+ *   loop#2  for entry < 8: exit at the bound gamemenu.1; no early exit
+ *   loop#3  while (!mouse_poll_buttons() && g_mouse < 0x40): click operand ends it gamemenu.2; leave operand ends it gamemenu.1; body gamemenu.1 (hover)
+ *   if#3    hover_entry == highlighted (continue): taken gamemenu.1 (row 45 twice); not taken gamemenu.1 (row 90) gamemenu.rest.5 (released over entry 2)
+ *   if#4    !mouse_poll_buttons() (continue): taken gamemenu.1 (no click when the mouse left); not taken gamemenu.2
+ *   case#1  MENU_REST: gamemenu.rest.5 (rest_party blocked, the button still held once)
+ *   loop#4  while (mouse_poll_buttons()) after rest_party: body and exit gamemenu.rest.5
+ *   case#2  MENU_PRAY: gamemenu.3 gamemenu.pray.6
+ *   if#5    spellbook_screen_priest(): taken gamemenu.3 (redraw, palette); not taken gamemenu.pray.6 (no caster)
+ *   case#3  MENU_MEMORIZE: gamemenu.4 gamemenu.memorize.7
+ *   if#6    spellbook_screen_mage(): taken gamemenu.4; not taken gamemenu.memorize.7
+ *   case#4  MENU_AUTOMAP: gamemenu.2
+ *   case#5  MENU_LOAD: gamemenu.load.0 gamemenu.load.1
+ *   if#7    save_screen_load() == 1: taken gamemenu.load.1 (the work directory not found: the panel); not taken gamemenu.load.0 (right button: 2)
+ *   case#6  MENU_SAVE: gamemenu.save.2 gamemenu.save.3 gamemenu.save.4
+ *   if#8    save_screen_save() == 1: taken gamemenu.save.4 (SAVE.DAT not opened: the panel); not taken gamemenu.save.2 (2) gamemenu.save.3 (name edit cancelled: 0)
+ *   case#7  MENU_QUIT: gamemenu.5 gamemenu.6
+ *   if#9    ui_confirm_dialogue(g_quit_prompt): taken gamemenu.6 (game_exit is a fake that returns: break); not taken gamemenu.5
+ *   case#8  MENU_OPTIONS: gamemenu.7
+ *   mutate-branches: 15 of 15 killed (CONFIG=reference)
+ *   cases added: gamemenu.load.0 gamemenu.load.1 gamemenu.save.2 gamemenu.save.3 gamemenu.save.4 gamemenu.rest.5 gamemenu.pray.6 gamemenu.memorize.7 (4.S12)
+ */
 /* covers: ui_msg_box_wait ui_msg_panel ui_confirm_dialogue game_menu */
 extern struct party_member g_party[4];
 extern void ui_msg_box_wait(char *a, char *b), ui_msg_panel(int a), game_menu(void); extern int ui_confirm_dialogue(char *msg);
 extern int g_draw_page, g_palette_set; extern char *g_res_base_hud; extern short g_menu_request, g_pause_requested, g_held_item; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture, g_held_item_flag;
 extern unsigned char g_spellbook_palette_bright, g_palette[769], g_ui_colour_map[256], g_spell_slots[2]; extern char g_text_buf[177]; struct LSP { signed char id, cnt; }; extern struct LSP *g_spellbook_rows[6]; extern void *g_ui_saved_strips[10];
 extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2]; extern unsigned g_level;
+extern char g_save_slot_names[551], g_save_dir_template[16], g_save_path[160], g_save_name_edit[80]; extern unsigned char g_dir_work[5];
+extern int (*fk_fn_pf_key_get)(int, int, int, int, int, int); extern int g_party_x;
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
 extern int (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_pf_key_peek)(int, int, int, int, int, int), (*fk_fn_gfx_grab_sprite)(int, int, int, int, int, int),
@@ -42,6 +72,7 @@ static int h_poll(int a, int b, int c, int d, int e, int f)
     m = &script[pos++]; *(short *)g_mouse = (short)m->row; *(short *)g_mouse_col = (short)m->col; *(short *)g_mouse_buttons = (short)m->btn; return m->r;
 }
 static int h_key(int a, int b, int c, int d, int e, int f) { return kpos < nkeys ? keys[kpos++] : 0; }
+static int getkey; static int h_getkey(int a, int b, int c, int d, int e, int f) { return getkey; }
 static int gcount; static int h_grab(int x, int y, int w, int h, int k, int f) { return 0x1000 + ++gcount; }
 static char pool[8][32]; static int npool;
 static int h_alloc(int n, int b, int c, int d, int e, int f) { return (int)pool[npool++ & 7]; }
@@ -55,7 +86,7 @@ static void rep(const char *tag)
 
 int main(void)
 {
-    int bad = 0, i, k, r; unsigned long before, after; t_span ex[16]; char s[100];
+    int bad = 0, i, k, r; unsigned long before, after; t_span ex[20]; char s[100];
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
     t_stub_counting = 1; g_res_base_hud = (char *)1000; g_palette_set = 3;
@@ -65,6 +96,7 @@ int main(void)
     ex[8].p = &g_frame_recapture; ex[8].n = 1; ex[9].p = &g_spellbook_palette_bright; ex[9].n = 1;
     ex[10].p = g_palette; ex[10].n = 769; ex[11].p = g_ui_colour_map; ex[11].n = 256; ex[12].p = g_spellbook_rows; ex[12].n = sizeof g_spellbook_rows; ex[13].p = g_text_buf; ex[13].n = 177;
     ex[14].p = g_spell_slots; ex[14].n = 3; ex[15].p = g_ui_saved_strips; ex[15].n = sizeof(void *) * 10;
+    ex[16].p = g_save_slot_names; ex[16].n = 551; ex[17].p = g_save_dir_template; ex[17].n = 16; ex[18].p = g_save_path; ex[18].n = 160; ex[19].p = g_save_name_edit; ex[19].n = 80;
 
     /* ---- ui_msg_box_wait */
     for (k = 0; k < 4; k++) {
@@ -104,6 +136,24 @@ int main(void)
         fk_reset(); before = snap(ex, 16); game_menu(); after = snap(ex, 16); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
         sprintf(s, "gamemenu.%d", k); rep(s); t_line("  used %d of %d request=%d pause=%d inhibit=%d screen=%d page=%d", pos, nscript, g_menu_request, g_pause_requested, g_level_save_inhibit, g_ui_screen, g_draw_page);
     }
+    /* ---- game_menu: the load and save entries (the screens of the module are real; lane 4.S12) */
+    fk_fn_pf_key_get = h_getkey; memcpy(g_dir_work, "ZQXW", 5);
+    for (k = 0; k < 8; k++) {
+        reset(); srand(77 + k); g_draw_page = 0; g_ui_screen = 7; g_level = 5; g_held_item = 9; g_held_item_flag = 1; g_menu_request = 1; g_pause_requested = 1; *(short *)g_mouse = 10; *(short *)g_mouse_col = 0;
+        strcpy(g_save_dir_template, "SAVE??\\SAVE.DAT"); fk_ret_pf_file_open_rw = 5; getkey = 0x1b;
+        if (k < 2) { ms(1, 10, 4 * 40 + 5, 0); ms(1, 10, 4 * 40 + 5, 0); } else if (k < 5) { ms(1, 10, 5 * 40 + 5, 0); ms(1, 10, 5 * 40 + 5, 0); }
+        else if (k == 5) { ms(1, 10, 5, 0); ms(1, 10, 5, 0); ms(1, 10, 5, 0); g_level = 0x1d; g_party_x = 0x500000; }
+        else { ms(1, 10, (k - 5) * 40 + 5, 0); ms(1, 10, (k - 5) * 40 + 5, 0); for (i = 0; i < 4; i++) g_party[i].cls[0] = -1; }   /* pray / memorize with no caster: the screen not shown (0) */   /* rest: blocked (level 0x1d east of column 0x41), the button still held once */
+        if (k == 5) ms(0, 10, 0x60, 0); else ms(0, 0, 0, 0);                   /* rest: released over entry 2 */
+        if (k == 0 || k == 2) ms(1, 0, 0, 2);                                       /* the right button: 2 */
+        else if (k < 5) ms(1, 0x15 + 0x25 * 2 + 3, 0x30, 0);                        /* slot 3 */
+        if (k == 4) { getkey = 0xd; fk_ret_pf_file_open_rw = -1; }                   /* Enter: save_write cannot open SAVE.DAT */
+        ms(0, 0x50, 0, 0);
+        fk_reset(); before = snap(ex, 20); game_menu(); after = snap(ex, 20); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
+        sprintf(s, "gamemenu.%s.%d", k < 2 ? "load" : k < 5 ? "save" : k == 5 ? "rest" : k == 6 ? "pray" : "memorize", k); rep(s); g_party_x = 0;
+        t_line("  used %d of %d request=%d pause=%d inhibit=%d screen=%d page=%d template=%s", pos, nscript, g_menu_request, g_pause_requested, g_level_save_inhibit, g_ui_screen, g_draw_page, g_save_dir_template);
+    }
+    fk_fn_pf_key_get = 0; fk_ret_pf_file_open_rw = 5;
     t_stub_report();
     t_check("property failures", bad, 0);
     return t_done();

@@ -7,7 +7,9 @@
                every object the reader writes, the path buffer it reads the charges through and the byte after the 14-byte
                charge table (the reader writes 15), over a state that differs from the file's in every object; for a cut
                inside the mandatory blocks only the objects read directly (the rest depends on uninitialised locals)
-   round trip  the full file read and written again: the same bytes behind the slot name */
+   round trip  the full file read and written again: the same bytes behind the slot name
+   read.classes (lane 4.S12) the caster bits from class slots 1 and 2, a container type written without a slot list;
+               read.step the same file with step movement on; read.noopen SAVE.DAT not opened */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +17,29 @@
 #include "records.h"
 #include "codes.h"
 #include "t.h"
-/* covers: save_write save_read save_update_fixture_flag */
+/* branch-review: save_read CODE2 (4.S12)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame4.txt (read.N: the file of 3 missiles cut at size N, see the list in main)
+ *   if#1    file == -1: taken read.noopen; not taken read.0
+ *   if#2    g_opt_step_movement: taken read.step; not taken read.0
+ *   cond#1  img->missile_count < 0 ? 0 : ...: unreached: true - the count comes from save_write's g_missile_count, never negative (a damaged file is outside the domain); false read.0
+ *   cond#2  img->missile_count > SAVE_MISSILES_MAX ? SAVE_MISSILES_MAX : count: unreached: true - the game keeps at most 150 records; false read.0 roundtrip.2 (150)
+ *   loop#1  for member < PARTY_SIZE: exit at the bound read.0; no early exit
+ *   if#3    status & MEMBER_GONE (continue): taken roundtrip.1 (the file of a v=1 party: member 3 gone); not taken read.0
+ *   if#4    cls[0] == CLASS_PALADIN: taken read.0 (member 0); not taken read.classes
+ *   if#5    cls[0] == MAGE || cls[1] == MAGE || cls[2] == MAGE: cls[0] read.0 (member 3); cls[1] read.0 (member 1); cls[2] read.classes (member 0); none read.classes (member 3)
+ *   if#6    cls[0] == CLERIC || cls[1] == CLERIC || cls[2] == CLERIC: cls[0] read.0 (member 2); cls[1] read.classes (member 1); cls[2] read.classes (member 2); none read.classes (member 3)
+ *   loop#2  for t < CONTAINER_TYPE_COUNT: exit at the bound read.0; no early exit
+ *   if#7    img->container_listed[t]: taken read.0; not taken read.classes (type 5 written without a slot list)
+ *   loop#3  for i < g_container_types[t].capacity: exit at the bound read.0 (capacities 0..3); no early exit
+ *   if#8    img->got_charges == SAVE_CHARGES_BYTES: taken read.0 read.6 (cut right behind the charges); not taken read.7 (cut in the charges) read.8 (none)
+ *   loop#4  for t < SAVE_TEMPLATE_COUNT: exit at the bound read.0; no early exit
+ *   if#9    img->got_template[t] == MEMBER_SIZE: taken read.0; not taken read.3 read.4 (cut in the templates)
+ *   if#10   img->got_open == SAVE_OPEN_BYTES: taken read.0; not taken read.1 read.2 (cut in the open container)
+ *   mutate-branches: 6 of 7 killed (CONFIG=modular: the phase 3 code, allow.txt 3.5; FUN_00017938 holds the start: the inline strcpy / strcat of the path and if#1); survivors: +0x5d jne (the copy loop of the inline strcat of "\\": the mutant runs on into the literal behind it, but the terminator it copied first stays the end the next strcat finds - equivalent)
+ *   the body in the extent of save_update_fixture_flag (allow.txt 3.5): make mutate-branches F=save_update_fixture_flag T=svgame4 CONFIG=modular: 18 of 23 killed; survivors there: +0x24 je, +0x2c jne, +0x32 je, +0x38 je (save_update_fixture_flag's own test, reviewed in view: svgame4's fake level_find_cell_object returns 0), +0x1a6 jle (cond#2: copying 150 records instead of n copies the image's records behind the n read, which save_image_collect took from g_missiles itself - equivalent)
+ *   cases added: read.classes read.step read.noopen (4.S12)
+ */
+/* covers: save_write save_read save_update_fixture_flag save_image_collect */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];
 extern int save_write(int slot), save_read(void);
 extern int g_level, g_party_x, g_party_y, g_party_facing, g_time_of_day, g_game_clock, g_missile_count, g_ambient_level, g_light_boost, g_spellpanel_member[2], g_pending_story_event;
@@ -31,6 +55,7 @@ extern int (*fk_fn_pf_file_open_read)(int, int, int, int, int, int), (*fk_fn_pf_
 /* the RAM file */
 static unsigned char file[0x8000]; static long fsize, rpos; static int nwrites;
 static int h_open(int s, int b, int c, int d, int e, int f) { rpos = 0; return 5; }
+static int h_open_fail(int s, int b, int c, int d, int e, int f) { return -1; }
 static int h_create(int s, int b, int c, int d, int e, int f) { fsize = 0; return 6; }
 static int h_write(int p, int n, int fd, int d, int e, int f)
 {
@@ -122,6 +147,18 @@ int main(void)
                t_crc(0, second + 0x32, (unsigned)n2 - 0x32), t_crc(0, file + 0x32, (unsigned)fsize - 0x32), same12);
         t_prop("round trip: the second and third file are the same behind the slot name", fsize == n2 && memcmp(file + 0x32, second + 0x32, (unsigned)n2 - 0x32) == 0);
     }
+    /* ---- (lane 4.S12) the casters by class slots 1 and 2, a container type without a slot list when written */
+    world(0, 3);
+    { static const signed char cl[4][3] = { { 0, 5, 4 }, { 0, 3, -1 }, { 0, 5, 3 }, { 0, -1, -1 } }; int m;
+      for (m = 0; m < 4; m++) { g_party[m].cls[0] = cl[m][0]; g_party[m].cls[1] = cl[m][1]; g_party[m].cls[2] = cl[m][2]; g_party[m].caster = 0; } }
+    g_container_types[5].slots = 0; fsize = 0; save_write(2);
+    world(1, 7); rpos = 0; fk_reset(); r = save_read();
+    t_line("read.classes returned %d casters=%d,%d,%d,%d slots crc=%08lx type 5 slot=%d log crc=%08lx calls=%d", r, g_party[0].caster, g_party[1].caster, g_party[2].caster, g_party[3].caster,
+           t_crc(0, slots_a, sizeof slots_a), slots_a[5 * 4], fk_crc, fk_calls);
+    world(1, 7); g_opt_step_movement = 1; rpos = 0; fk_reset(); r = save_read();     /* the same file, step movement on: the party centred in its cell */
+    t_line("read.step returned %d pos=%x,%x log crc=%08lx calls=%d", r, g_party_x, g_party_y, fk_crc, fk_calls); g_opt_step_movement = 0;
+    fk_fn_pf_file_open_read = h_open_fail; world(1, 7); fk_reset(); r = save_read();   /* SAVE.DAT cannot be opened: 1, nothing read */
+    t_line("read.noopen returned %d calls=%d level=%d panels=%d,%d", r, fk_calls, g_level, g_spellpanel_open, g_spellpanel_open_1); fk_fn_pf_file_open_read = h_open;
     t_stub_report();
     return t_done();
 }

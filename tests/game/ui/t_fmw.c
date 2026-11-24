@@ -10,6 +10,27 @@
 #include <stdlib.h>
 #include "keys.h"
 #include "t.h"
+/* branch-review: front_manual_word_check CODE2 (4.S12)
+ *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/fmw.txt (plan letters per attempt: r right, w wrong, e edit, l long)
+ *   if#1    g_cfg->intro_done == 1: taken asked; not taken plan.*
+ *   loop#1  for x < 0xf0 (tile columns): exit at the bound plan.*
+ *   loop#2  for y < SCREEN_HEIGHT (tiles of a column): exit at the bound plan.*
+ *   loop#3  for y < SCREEN_HEIGHT (the two edges): exit at the bound plan.*
+ *   loop#4  for x < 0xe0 (top and bottom edge): exit at the bound plan.*
+ *   loop#5  do ... while (attempts < 3): exit at the bound plan.www.*; early exit (right answer) plan.r.* plan.wr.* plan.lr.*
+ *   loop#6  do ... while (key != KEY_ENTER): exit on Enter plan.*; repeats plan.r.* plan.e*
+ *   if#2    redraw: taken plan.r.* (first draw, each typed letter); not taken plan.lr.* (Backspace on the empty line, the refused control key, letters past 29)
+ *   if#3    !palette_loaded: taken plan.r.* (first draw); not taken plan.r.* (every later draw)
+ *   if#4    key != KEY_ENTER: taken plan.r.*; not taken plan.w*
+ *   if#5    key == KEY_BACKSPACE: taken plan.er.* plan.wer.*; not taken plan.r.*
+ *   if#6    strlen(typed) > 0: taken plan.er.* (junk deleted) plan.lr.* (the first letter); not taken plan.lr.* (the second Backspace)
+ *   if#7    strlen(typed) < 0x1d: taken plan.r.*; not taken plan.lr.* (letters past 29)
+ *   if#8    isspace(key) | isalnum(key) | ispunct(key): isspace plan.er.* (' '); isalnum plan.r.*; ispunct plan.er.* ('?', '!'); none plan.lr.* (key 1)
+ *   if#9    !strcmp(typed, answer): taken plan.r.* plan.wr.* plan.lr.*; not taken plan.w* plan.lr.* (first attempt)
+ *   if#10   attempts == 3: taken plan.www.* (exit -1); not taken plan.r.*
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular: the phase 3 code, allow.txt step 3.4)
+ *   cases added: plan.lr.* (4.S12; the first attempt edits the line to empty and beyond, then the second is right)
+ */
 /* covers: front_manual_word_check */
 struct QZ { int page; char *heading, *ordinal, *answer; };
 struct CFG { char unknown_0[0x72]; unsigned char asked; };
@@ -55,6 +76,11 @@ int pf_key_get(void)
     }
     switch (plan[attempt < 3 ? attempt : 2]) {
     case 'w': phase = 0; attempt++; return KEY_ENTER;                                         /* the first letter alone */
+    case 'l':                                                     /* two Backspaces (the second on an empty line), a control key, more letters than fit */
+        if (pos < 2) { pos++; return KEY_BACKSPACE; }
+        if (pos == 2) { pos++; return 1; }
+        if (pos < 38) { pos++; return 'a'; }
+        phase = 0; attempt++; return KEY_ENTER;
     case 'e':
         if (pos < 5) return junk[pos++];
         if (pos < 10) { pos++; return KEY_BACKSPACE; }                                         /* five junk characters, then more backspaces than characters */
@@ -68,10 +94,10 @@ int pf_key_get(void)
 
 int main(void)
 {
-    static const char *plans[] = { "r", "wr", "wwr", "www", "er", "wer", "wwe" };
+    static const char *plans[] = { "r", "wr", "wwr", "www", "er", "wer", "wwe", "lr" };
     int p, s, k; unsigned long all = 0; unsigned char cfgbuf[0x80]; struct CFG *cfg = (struct CFG *)cfgbuf;
     g_cfg = cfg;
-    for (p = 0; p < 7; p++) for (s = 0; s < 6; s++) {
+    for (p = 0; p < 8; p++) for (s = 0; s < 6; s++) {
         memset(cfgbuf, 0, sizeof cfgbuf); lcrc = 0; nlog = 0; first[0] = 0; exits = 0; exitcode = 0; boot_calls = 0; nkeys = 0;
         plan = plans[p]; attempt = 0; phase = 0; pos = 0; g_draw_page = s & 1; tk = 100 + s * 31;
         srand(500 + p * 10 + s);
