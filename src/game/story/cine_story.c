@@ -22,10 +22,8 @@
 #include "story.h"
 void level_remove_story_door(void);
 #define MUSIC_SCENE_OWN        (-2)     /* scene started its own music (group value of cine_end) */
-extern short g_party_x;
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
-extern short g_party_y;
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
+extern int g_party_x, g_party_y;        /* party position x (column), y (row), 16.16 */
+#define PARTY_AT(cell, frac)   ((cell) << 16 | (frac))   /* a 16.16 position: cell and fraction */
 
 int cine_story_may_play(int scene)
 {
@@ -43,19 +41,19 @@ int cine_story_effect(int scene, int group)
     switch (scene) {
     case 1: quest_flag_set(0x2b); break;
     case 2: case 3: case 4: case 5:
-        g_party_col = 0x16; g_party_row = 0xd; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0;
+        g_party_x = PARTY_AT(0x16, 0x8000); g_party_y = PARTY_AT(0xd, 0x8000); g_party_facing = 0;
         snd_music_wait_fade(); snd_music_stop(); group = MUSIC_SCENE_OWN; level_enter(0xc);
         break;
     case 6:
-        g_party_col = 0x17; g_party_row = 0x17; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0x10e;
+        g_party_x = PARTY_AT(0x17, 0x8000); g_party_y = PARTY_AT(0x17, 0x8000); g_party_facing = 0x10e;
         snd_music_wait_fade(); snd_music_stop(); group = MUSIC_SCENE_OWN; level_enter(0xc);
         break;
     case 7:
-        g_party_col = 2; g_party_row = 0x41; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0x10e;
+        g_party_x = PARTY_AT(2, 0x8000); g_party_y = PARTY_AT(0x41, 0x8000); g_party_facing = 0x10e;
         snd_music_wait_fade(); snd_music_stop(); level_enter(0xb); quest_flag_set(0x25); party_give_item(0x6e); group = MUSIC_SCENE_OWN; level_remove_story_door();
         break;
     case 9:
-        g_party_col = 0x15; g_party_row = 0x2b; g_party_facing = 0xb4;
+        g_party_x = PARTY_AT(0x15, g_party_x & 0xffff); g_party_y = PARTY_AT(0x2b, g_party_y & 0xffff); g_party_facing = 0xb4;   /* the cells only */
         break;
     }
     return group;
