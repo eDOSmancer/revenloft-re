@@ -215,4 +215,4 @@ Lane 4.S6 (dialogue and triggers): 1 entry added (B510; certain 1), found by the
 Lane 4.S4 (spell book and panel): 1 entry added (B500; certain 1), the pin of spellpanel_click's line index that is unchecked from below.
 Lane 4.S5 (item use): 1 entry added (B520; likely 1), found by the branch review of item_use_hand.
 Lane 4.S17 (the 3D view, C side): 2 entries added (B630-B631; certain 1, likely 1), the sprite pass's partial clear and its unassigned pick index.
-Total: 180 entries (likely 102, certain 76, guess 2).
+Total: 182 entries (likely 103, certain 77, guess 2).
