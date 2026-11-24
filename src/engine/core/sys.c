@@ -77,7 +77,6 @@ extern unsigned g_frame_mark_tick;
 #define MOUSE_X_MAX 0x27e
 #define MOUSE_Y_MAX 0xc7
 #define PAGE_STACK_SIZE 10
-#include <i86.h>
 #include <stdlib.h>
 extern int FUN_0001d2ad(char *);   /* a platform routine that no code calls; declared here only so that the symbol database has a declaration for it */
 /* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
@@ -113,21 +112,18 @@ void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
    asked for by `flags` (WAIT_KEY, WAIT_MOUSE button; WAIT_RETURN return at once): returns the key code, 0x1f8 + button
    bits (after waiting for the release), 0x1f0 for "return at once", or 0 on timeout. The frame mark is cleared.
    Polls the quit key meanwhile.
-   NOTE (original behaviour): WAIT_RETURN is cleared before the loop, so the "return at once" result 0x1f0 is never produced.
-   STANDIN: the frame mark is an int that is read and cleared through unsigned views, as in the original. */
+   NOTE (original behaviour): WAIT_RETURN is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 
-int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; if (((unsigned)g_frame_mark_tick)) deadline = ((unsigned)g_frame_mark_tick) + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { (*(unsigned *)&g_frame_mark_tick) = 0; return pf_key_get(); } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; (*(unsigned *)&g_frame_mark_tick) = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { (*(unsigned *)&g_frame_mark_tick) = 0; return 0x1f0; } } while (clock_ticks() < deadline); (*(unsigned *)&g_frame_mark_tick) = 0; return 0; }
+int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; return pf_key_get(); } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
 /* @fragment CODE2:m3e340:22 */
 
-#define clock_ticks ((int (*)(void))clock_ticks)
 extern int pf_key_pending(void); 
 
 /* Waits until ticks ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
    asked for by flags (1 key, 2 mouse button; 4 return at once): returns the key code, 0x1f8 + button bits (after waiting for the
    release), 0x1f0 for "return at once", or 0 on timeout.  The frame mark is cleared.  Polls the quit key meanwhile.
-   NOTE (original behaviour): flag 4 is cleared before the loop, so the "return at once" result 0x1f0 is never produced.
-   STANDIN: the macro casts clock_ticks to return int. */
+   NOTE (original behaviour): flag 4 is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
 int sys_wait_ticks(unsigned ticks, int flags)
 {
     unsigned deadline; int buttons; short *status;
@@ -159,12 +155,9 @@ int sys_wait_ticks(unsigned ticks, int flags)
 }
 /* @fragment CODE1:m184d0:21 */
 
-#include <i86.h>
 extern int g_res_group_count;
 /* @fragment CODE2:m3e340:23 */
 
-#undef clock_ticks
-void sound(unsigned); void nosound(void); 
 /* @fragment CODE1:m184d0:22 CODE2:m3e340:24 */
 /* Sounds the PC speaker at 0x416 Hz for 6 ticks. */
 #include "pf_audio.h"
@@ -188,9 +181,7 @@ void sys_idle(void) { if (((void (*)(void))g_sys_idle_hook)) (*((void (*)(void))
 /* Calls the idle hook if one is installed. */
 void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 /* @modular CODE1 */
-void *memset(void *, int, unsigned); extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
-char *strcpy(char *, const char *);
-char *strcat(char *, const char *);
+extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
 void res_open_files(char *base, int group_count);
@@ -202,7 +193,6 @@ void res_release_all(void);
 #pragma pack()
 extern void res_release_all(void), pf_file_close(int); extern int g_res_group_count;
 void res_close_files(void);
-#include <i86.h>
 #include <string.h>
 #pragma pack(1)
 #pragma pack()
@@ -231,8 +221,6 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 /* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code (the database name of the 4 byte
    object in front of g_vmode; it is the DOS error code) and ignores the error (returns 0). */
 #include <dos.h>
-void *memset(void *, int, unsigned);
-int atoi(const char *);
 
 extern int _argc; extern char **_argv;
 extern struct game_config *g_cfg;
@@ -242,80 +230,19 @@ int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned
     return 0;
 }
 /* @modular CODE2 */
-void *memset(void *, int, unsigned);
 extern void pf_file_close(int);
 #include <string.h>
-#define g_res_install_path ((char *)g_res_install_path)
-#pragma pack(1)
-#pragma pack()
 #include "records.h"
 extern struct res_group *g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
-#undef g_res_install_path
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#pragma pack(1)
-#pragma pack()
-extern int g_res_group_count; extern struct res_group *g_res_groups;
 void res_close_files(void);
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <string.h>
-#pragma pack(1)
-#pragma pack()
 extern void pf_file_seek_entry(int, int);
-#pragma pack()
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#include <string.h>
-#define g_res_groups ((struct GRP *)g_res_groups)
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
-#pragma pack(1)
-struct REC { unsigned short type : 4, locked : 1; unsigned char state; unsigned short last_used; void *data; };
-#pragma pack()
-struct GRP { int fh, loaded_count, count; struct REC *entries; };
-#undef g_res_groups
-#undef pf_ticks
-#pragma pack()
-#define g_res_groups ((struct S *)g_res_groups)
-#pragma pack(1)
-struct E { unsigned short type : 4, locked : 1, unk_bits5 : 11; unsigned char state; unsigned short last_used; int data; };
-#pragma pack()
-struct S { int fh, loaded_count, count; struct E *entries; };
-#undef g_res_groups
-#pragma pack()
-#pragma pack(1)
-#pragma pack()
-extern int g_res_group_count; extern struct res_group *g_res_groups;
-#pragma pack()
-#define E T35_E
-#define S T35_S
-#define g_res_groups ((struct S *)g_res_groups)
-struct E { unsigned char flags, unk_01, state, unk_03[6]; };
-struct S { int fh, loaded_count, count; struct E *entries; };
-#undef g_res_groups
-#undef E
-#undef S
-#define g_res_groups ((char *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((struct S *)g_res_groups)
-#undef g_res_groups
-#define g_res_groups ((char *)g_res_groups)
 /* @fragment CODE2:m3e340:73 */
 
-#undef g_res_groups
 
 #include <dos.h>
-#include <conio.h>
 #include <string.h>
 #include <stdlib.h>
-#define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 #define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern struct game_config *g_cfg;
@@ -423,16 +350,12 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
    0x71), closes the resource files and restores the interrupts. */
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern struct game_config *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
-void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (((int)g_res_groups)) res_close_files(); irq_restore(); }
+void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (g_res_groups) res_close_files(); irq_restore(); }
 /* @modular CODE2 */
-#undef pf_file_read
 #undef SW
-#pragma pack(1)
-#pragma pack()
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 /* @fragment CODE2:m3e340:76 */
 
-#pragma pack()
 
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
@@ -463,7 +386,7 @@ void sys_exit(int code)
 /* @fragment CODE2:m3e340:77 */
 
 #include <string.h>
-extern void app_exit_hook(void); void exit(int);
+extern void app_exit_hook(void);
 
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
@@ -475,7 +398,7 @@ void sys_exit(int code) { app_exit_hook(); exit(code); }
 void sys_shutdown(int quit) { gfx_set_mode(VMODE_TEXT); sys_shutdown_devices(); if (quit) sys_exit(1); }
 /* @fragment CODE2:m3e340:78 */
 
-extern void app_exit_hook(void); void exit(int);
+extern void app_exit_hook(void);
 
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
@@ -491,13 +414,24 @@ void sys_shutdown(int quit)
 
 /* Fatal error: shows msg in the game's own message box when the UI font is available and the quit key is enabled
    (a key 'T' after the box also prints it in text mode), else restores text mode, shuts the devices down, prints msg in
-   DOS text; then exits with code 1.
-   STANDIN: the goto skips the text-mode print, as in the original. */
+   DOS text; then exits with code 1. */
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
-void sys_fatal(char *msg) { int key; if (g_ui_font_index != -1 && !(g_sys_flags & SYS_QUIT_DISABLED)) { key = ui_msgbox(msg, 0); sys_shutdown(0); if (key != 0x54) goto out; } else sys_shutdown(0); pf_dos_print(msg); out: sys_exit(1); }
+void sys_fatal(char *msg)
+{
+    int key;
+    if (g_ui_font_index != -1 && !(g_sys_flags & SYS_QUIT_DISABLED)) {
+        key = ui_msgbox(msg, 0);
+        sys_shutdown(0);
+        if (key == 0x54) pf_dos_print(msg);
+    } else {
+        sys_shutdown(0);
+        pf_dos_print(msg);
+    }
+    sys_exit(1);
+}
 /* @fragment CODE2:m3e340:79 */
 
- extern void gfx_set_mode(int), app_exit_hook(void); void exit(int);
+ extern void gfx_set_mode(int), app_exit_hook(void);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* Fatal error: shows msg in the game's own message box when the UI font is available and the quit key is enabled, else
    restores text mode, shuts the devices down, prints msg in DOS text and exits with code 1 (after the box a key 'T' also prints it). */
@@ -518,13 +452,10 @@ void sys_fatal(char *msg)
     exit(1);
 }
 /* @modular CODE2 */
-#define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 extern int text_get_row(void), text_get_col(void);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
-#define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 /* @fragment CODE2:m3e340:81 */
 
-#undef gfx_set_draw_page
 /* @modular CODE1 */
 extern void pf_dos_print(char *);
 /* @fragment CODE1:m184d0:77 CODE2:m3e340:82 */
@@ -583,7 +514,7 @@ void sys_poll_quit(void)
 void sys_request_quit(void) { g_sys_flags |= SYS_FLAG_QUIT; sys_poll_quit(); }
 /* @fragment CODE2:m3e340:85 */
 
-extern void app_exit_hook(void); void exit(int);
+extern void app_exit_hook(void);
 
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
@@ -591,7 +522,7 @@ void sys_poll_quit(void);
 /* Requests quitting (as the Alt+Q hot key does) and polls at once. */
 void sys_request_quit(void) { g_sys_flags |= SYS_FLAG_QUIT; sys_poll_quit(); }
 
-extern void app_exit_hook(void); void exit(int);
+extern void app_exit_hook(void);
 
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 

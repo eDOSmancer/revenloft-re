@@ -8,6 +8,53 @@
    Real callees in the module: chargen_build_grey_tables, chargen_build_fade_tables, chargen_init_text_map,
    chargen_bounce_step, chargen_draw_stat_panel, chargen_apply_limits, chargen_roll_character, every step function,
    chargen_assign_start_equipment is not in the module (m15d90) and logs as a stub. */
+/* branch-review: chargen_init CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   loop#1  member < 4: exit at the bound init.s0.0 (all four records marked gone, init.s0.party0); no early exit
+ *   loop#2  k < 4 (the four run-time words): exit at the bound init.s0.0; no early exit
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_write_chars CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   loop#1  member < 2: exit at the bound chars.s0.0; no early exit
+ *   loop#2  k < 7 (current = rolled scores): exit at the bound chars.s0.0; no early exit
+ *   if#1    a cleric in cls[0] chars.s1.0 (member 0) || cls[1] chars.s0.0 (member 1) || cls[2] chars.s1.0 (member 1):
+ *           priest flag chars.s1.0; none chars.s0.0 (member 0, a fighter)
+ *   if#2    a mage in cls[0] chars.s2.0 (member 0) || cls[1] chars.s2.0 (member 1) || cls[2] chars.s3.0 (member 1):
+ *           mage flag chars.s2.0; none chars.s0.0
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_draw_title_sign CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   if#1    pos == 0x16 (upper turning point, mirrored 0x3d): taken sign.a22.b-2; not taken sign.a0.b2
+ *   if#2    else pos == -2 (lower turning point): taken sign.a-2.b2; not taken sign.a0.b2
+ *   if#3    vel > 0 (mirror before): taken sign.a0.b2; not taken sign.a6.b-2 sign.a16.b0
+ *   if#4    vel > 0 (mirror back): taken sign.a0.b2; not taken sign.a6.b-2
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_title_animation CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   loop#1  j = 0x31 .. 0x3d (resources): exit at the bound title.s0.0; no early exit
+ *   loop#2  pass < 2: exit after the second pass title.s0.0; no early exit
+ *   loop#3  j < 10 (logo frames): exit at the bound title.s0.0; no early exit
+ *   if#1    pass 0 && j 0 (music, palette fade): first frame title.s0.0; not (j > 0, or pass 1) title.s0.0
+ *   if#2    j == 1 (sound 0xd): taken title.s0.0; not taken title.s0.0 (the other frames)
+ *   loop#4  j < 0x19 (sprite frames): exit at the bound title.s0.0; no early exit
+ *   if#3    pass 0: sprite 0x32 title.s0.0 (first pass); 0x33 title.s1.0 (second pass)
+ *   if#4    pass 0 && j == 0xf (sound 0xc): taken title.s0.0; not taken (other frames, pass 1) title.s0.0
+ *   loop#5  j = 0x34 .. 0x3a (release): exit at the bound title.s0.0; no early exit
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_main_loop CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   if#1    step == CHARGEN_STEP_DONE: back to the member selection main.s2.made1; not taken main.s0.made0
+ *   loop#1  while (cursor_poll_buttons()) after a screen: a button still down main.s6.made0; exit main.s0.made0
+ *   if#2    slot != -1 (goto top, the next screen): taken main.s2.made1; not taken (selection left) main.s0.made0
+ *   if#3    member 0 made (not: main.s1.made0) && member 1 made (not: main.s2.made1): CHARGEN_EXIT_PLAY main.s0.made0
+ *           main.s3.made2; 0 main.s1.made0
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ *   cases added: main.s6.made0 (4.S14)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
@@ -183,7 +230,7 @@ int main(void)
     }
     /* the main loop: title animation, then the steps until the member selection is left; the result is the exit code (10 with both characters made) */
     nz = 4;
-    for (seed = 0; seed < 6; seed++) {
+    for (seed = 0; seed < 7; seed++) {        /* s6: a button still down after the screen (4.S14) */
         int creations = seed == 3 || seed == 5 ? 2 : (seed == 2 || seed == 4 ? 1 : 0), c;
         fixture(seed == 1 ? 7 : 3, 0, seed);
         if (seed == 0) { g_chargen_made[0] = 1; g_chargen_made[1] = 1; g_chargen_made_1 = 1; }
@@ -193,7 +240,7 @@ int main(void)
             e_choice(3 + (seed & 1)); e_choice(1); e_choice(1); e_choice(0xff); e_choice(1); e_choice(1 + c);   /* sex, race, class (+ accept), alignment, portrait */
             e_choice(8); e_choice(3);            /* review: accept; keep */
         }
-        e_choice(0); e_pad();
+        e_choice(0); if (seed == 6) e_click(1, 1, 1); e_pad();
         keyb[0] = 'H'; keyb[1] = 'I'; keyb[2] = 13; keyb[3] = 'J'; keyb[4] = 13; nkeys = 5;
         RUN(r = chargen_main_loop(), "main.s%d.made%d", seed, creations);
         t_line("main.s%d result=%d", seed, r);

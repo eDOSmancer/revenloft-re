@@ -16,7 +16,6 @@
 #include "pfcodes.h"
 #include "rescodes.h"
 #define PAGE_STACK_SIZE 10
-#include <i86.h>
 #include <stdlib.h>
 #include "records.h"
 /* @fragment CODE1:m184d0:17 */

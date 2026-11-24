@@ -22,21 +22,7 @@ short g_view_sprite_base[4];
 #include "c2world.h"
 #include "world.h"
 #include "codes.h"
-#pragma pack(1)
-struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
-#pragma pack()
-extern struct draw_entry g_view_draw_list[2][400]; extern void *g_monster_types;
-#define g_fixtures (*(struct MO (*)[])&g_fixtures) /* STANDIN: view, the module reads the table as struct MO */
-extern unsigned char g_ui_screen;
-#include "records.h"
- extern short g_cell_ring2[16];
-extern short g_view_group_dir[10]; extern int g_sintab_param3, g_party_facing;
-#pragma pack(1)
-struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };
-#pragma pack()
-#define g_monster_types (*(struct TY **)&g_monster_types)
-#undef g_monster_types
- extern char *g_res_base_hud; extern short g_detect_undead_count, g_detect_enemies_count;
+extern short g_detect_undead_count, g_detect_enemies_count;
 /* @fragment CODE2:m3ac80:3 */
 
 unsigned short g_view_draw_count[2] = { 0 };

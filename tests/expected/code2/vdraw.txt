@@ -1,0 +1,164 @@
+# vdraw CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1269f41485a0
+draw.0 detect=0,0 counts=9,119 list=b14e0b5d calls=12 log=b1a3bf34 head:walls spr(100,940,8,14,88,15) spr(100,922,8,14,0,15) spr(64,357,31,0,0,31) spr(82,705,44,119,0,44) spr(82,561,44,119,0,44) spr(50,393,52,0,60,52) spr(132,81,73,
+draw.1 detect=1,0 counts=119,3 list=499bb081 calls=7 log=7f289375 head:walls getclip setclip(4,32,259,287) spr(43,600,9,0,60,9) spr(142,508,39,0,0,39) spr(110,229,147,0,0,147) setclip(11,33,22,44)
+draw.2 detect=0,1 counts=4,119 list=69f7a59c calls=9 log=3ff57e27 head:walls getclip setclip(4,32,259,287) spr(104,515,5,0,0,5) spr(43,668,5,0,0,5) spr(98,735,44,0,88,44) spr(98,727,44,0,0,44) spr(119,635,194,0,0,194) setclip(11,33
+draw.3 detect=2,3 counts=119,4 list=28dfb445 calls=9 log=507540b9 head:walls getclip setclip(4,32,259,287) spr(72,615,7,0,88,7) spr(72,607,7,0,0,7) spr(109,393,17,0,0,17) spr(52,552,213,0,60,213) spr(87,535,236,0,0,236) setclip(11,
+draw.4 detect=0,0 counts=3,119 list=9d08f2ae calls=4 log=0b4cac02 head:walls spr(140,583,205,0,0,205) spr(134,790,248,139,0,248) spr(82,541,250,0,0,250)
+draw.5 detect=1,0 counts=119,5 list=d64977b3 calls=11 log=918c93d5 head:walls getclip setclip(4,32,259,287) spr(57,102,7,65389,88,13) spr(57,84,7,65389,0,13) spr(57,533,13,65389,0,13) spr(79,697,23,0,0,23) spr(84,673,40,0,60,40) spr
+draw.6 detect=0,1 counts=3,119 list=3e286790 calls=11 log=934adcb6 head:walls getclip setclip(4,32,259,287) spr(57,514,18,179,88,33) spr(57,496,18,179,0,33) label(0,134,81,3078,0) spr(52,68,53,65375,0,53) label(0,135,76,3078,0) spr(
+draw.7 detect=2,3 counts=119,8 list=c9f927be calls=13 log=05408465 head:walls getclip setclip(4,32,259,287) spr(123,776,34,5,0,34) label(0,134,147,3079,0) spr(99,701,64,0,60,64) spr(135,391,72,0,0,72) spr(167,492,111,0,60,111) spr(7
+draw.8 detect=0,0 counts=6,119 list=62f1acef calls=10 log=61dc6b91 head:walls spr(54,352,16,131,88,28) spr(54,334,16,131,0,28) spr(119,456,33,0,88,33) spr(119,448,33,0,0,33) spr(58,627,43,0,60,43) spr(120,662,65,0,88,65) spr(120,654
+draw.9 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.10 detect=0,1 counts=1,119 list=517989ac calls=6 log=2acad7cb head:walls getclip setclip(4,32,259,287) spr(99,420,184,0,88,184) spr(99,412,184,0,0,184) setclip(11,33,22,44)
+draw.11 detect=2,3 counts=119,4 list=7e879e78 calls=11 log=7d0ef136 head:walls getclip setclip(4,32,259,287) spr(65,448,16,0,0,16) spr(116,101,66,172,88,119) spr(116,83,66,172,0,119) label(0,139,140,3083,0) spr(48,631,147,0,0,147) sp
+draw.12 detect=0,0 counts=2,119 list=a68e72b9 calls=3 log=be06d072 head:walls spr(133,361,23,0,0,23) spr(108,808,137,0,0,137)
+draw.13 detect=1,0 counts=119,9 list=c7d48ffd calls=15 log=b59b5e6c head:walls getclip setclip(4,32,259,287) spr(92,738,7,13,0,7) spr(94,662,43,0,0,43) spr(73,407,52,0,0,52) spr(106,417,156,0,88,156) spr(106,409,156,0,0,156) spr(112,
+draw.14 detect=0,1 counts=1,119 list=e64bff48 calls=5 log=e5d69828 head:walls getclip setclip(4,32,259,287) spr(138,474,28,0,0,28) setclip(11,33,22,44)
+draw.15 detect=2,3 counts=119,2 list=eea2fd3d calls=8 log=50c909c6 head:walls getclip setclip(4,32,259,287) spr(108,29,157,157,0,157) spr(108,377,157,157,0,157) label(0,141,132,3087,0) spr(129,854,212,2,0,212) setclip(11,33,22,44)
+draw.16 detect=0,0 counts=8,119 list=3678c1da calls=11 log=276f0884 head:walls spr(48,351,11,156,0,11) spr(150,359,41,0,0,41) spr(73,438,66,6,88,118) spr(73,420,66,6,0,118) spr(81,760,135,0,88,135) spr(81,752,135,0,0,135) spr(137,545
+draw.17 detect=1,0 counts=119,6 list=22f408b9 calls=14 log=414a654f head:walls getclip setclip(4,32,259,287) spr(99,517,28,0,0,28) spr(129,784,36,0,0,36) spr(61,453,72,52,88,130) spr(61,435,72,52,0,130) label(0,140,85,3089,0) spr(90,
+draw.18 detect=0,1 counts=4,119 list=730e2c07 calls=8 log=eba5b713 head:walls getclip setclip(4,32,259,287) spr(68,753,17,133,0,17) spr(130,447,21,0,0,21) spr(159,687,78,0,0,78) spr(86,648,171,128,0,171) setclip(11,33,22,44)
+draw.19 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.20 detect=0,0 counts=6,119 list=d5f62686 calls=9 log=7ca39b0b head:walls spr(95,706,38,0,0,38) spr(103,781,59,0,0,59) spr(113,207,83,0,88,83) spr(113,199,83,0,0,83) spr(54,394,103,0,0,103) spr(91,632,142,0,60,142) spr(73,116,15
+draw.21 detect=1,0 counts=119,6 list=fa0f40ad calls=10 log=3eece18a head:walls getclip setclip(4,32,259,287) spr(146,573,116,0,0,116) spr(161,428,120,0,0,120) spr(96,283,139,152,0,139) spr(167,355,166,65307,0,166) spr(131,732,202,9,0
+draw.22 detect=0,1 counts=8,119 list=0ee3a6de calls=20 log=514175bb head:walls getclip setclip(4,32,259,287) spr(65,176,3,65423,88,6) spr(65,158,3,65423,0,6) label(0,132,89,3094,0) spr(57,605,59,127,0,59) spr(57,537,59,127,0,59) spr(
+draw.23 detect=2,3 counts=119,4 list=ded69684 calls=8 log=1f42a0f0 head:walls getclip setclip(4,32,259,287) spr(48,747,87,65345,0,87) spr(55,655,88,0,0,88) spr(88,411,107,0,0,107) spr(149,665,212,0,0,212) setclip(11,33,22,44)
+draw.24 detect=0,0 counts=4,119 list=a46477ce calls=6 log=f75e4967 head:walls spr(80,531,24,0,60,24) spr(137,868,34,32,0,34) spr(137,505,34,32,0,34) spr(43,742,60,0,0,60) spr(119,350,64,0,60,64)
+draw.25 detect=1,0 counts=119,4 list=cc0777ef calls=10 log=f199636e head:walls getclip setclip(4,32,259,287) spr(161,316,34,29,0,34) spr(153,819,118,0,88,118) spr(153,811,118,0,0,118) spr(160,90,120,181,0,120) label(0,139,184,3097,0)
+draw.26 detect=0,1 counts=9,119 list=196d9a55 calls=20 log=6fc8d726 head:walls getclip setclip(4,32,259,287) spr(101,606,24,155,0,24) label(0,133,125,3098,0) spr(54,603,27,0,0,27) spr(131,440,52,15,0,52) label(0,135,155,3098,0) spr(8
+draw.27 detect=2,3 counts=119,6 list=0ae4e5be calls=10 log=afc54f69 head:walls getclip setclip(4,32,259,287) spr(133,672,28,0,0,28) spr(80,667,30,0,0,30) spr(44,591,31,0,60,31) spr(156,550,79,0,0,79) spr(113,334,108,0,0,108) spr(122,
+draw.28 detect=0,0 counts=7,119 list=76c80ac0 calls=10 log=62b7c705 head:walls spr(140,508,40,0,0,40) spr(131,387,72,0,0,72) spr(135,524,108,0,60,108) spr(92,467,118,0,88,118) spr(92,459,118,0,0,118) spr(126,457,126,0,88,126) spr(126
+draw.29 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.30 detect=0,1 counts=8,119 list=d4253cab calls=17 log=07066672 head:walls getclip setclip(4,32,259,287) spr(86,35,65,24,0,65) spr(86,385,65,24,0,65) spr(118,263,129,0,0,129) spr(40,715,175,65292,0,175) label(0,142,64,3102,0) spr
+draw.31 detect=2,3 counts=119,6 list=d7c58f87 calls=12 log=5de199fe head:walls getclip setclip(4,32,259,287) spr(148,614,56,184,0,56) spr(102,221,80,0,0,80) spr(156,550,94,156,0,94) spr(156,529,94,156,0,94) label(0,137,180,3103,0) sp
+draw.32 detect=0,0 counts=2,119 list=dcfd0463 calls=3 log=de675539 head:walls spr(114,729,73,0,0,73) spr(45,448,151,0,0,151)
+draw.33 detect=1,0 counts=119,6 list=80573665 calls=14 log=404c926b head:walls getclip setclip(4,32,259,287) spr(136,607,29,0,0,29) spr(143,313,49,0,88,49) spr(143,305,49,0,0,49) spr(64,559,156,0,0,156) spr(166,557,171,0,0,171) spr(7
+draw.34 detect=0,1 counts=0,119 list=000b6c14 calls=1 log=379892ed head:walls
+draw.35 detect=2,3 counts=119,5 list=47cf6567 calls=11 log=a7c7dce1 head:walls getclip setclip(4,32,259,287) spr(92,800,28,0,0,28) spr(144,546,76,0,60,76) spr(131,102,117,143,0,117) spr(131,525,117,143,0,117) label(0,139,155,3107,0)
+draw.36 detect=0,0 counts=7,119 list=434e7cd6 calls=8 log=0894722d head:walls spr(115,652,18,52,0,18) spr(54,369,18,0,60,18) spr(93,108,22,89,0,22) spr(78,469,34,0,0,34) spr(59,920,44,65349,0,44) spr(73,799,213,65525,0,213) spr(82,8
+draw.37 detect=1,0 counts=119,8 list=540d0b9a calls=14 log=ce51a4ad head:walls getclip setclip(4,32,259,287) spr(61,671,45,0,0,45) spr(161,545,95,0,0,95) spr(61,285,125,0,88,125) spr(61,277,125,0,0,125) spr(135,298,153,0,0,153) spr(1
+draw.38 detect=0,1 counts=2,119 list=cc0da4dc calls=7 log=9d0e2778 head:walls getclip setclip(4,32,259,287) spr(166,258,51,0,60,51) spr(107,393,166,0,88,166) spr(107,385,166,0,0,166) setclip(11,33,22,44)
+draw.39 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.40 detect=0,0 counts=3,119 list=3021fe28 calls=5 log=1af19412 head:walls spr(60,285,34,1,0,34) spr(133,319,38,0,0,38) spr(121,275,65,0,88,65) spr(121,267,65,0,0,65)
+draw.41 detect=1,0 counts=119,5 list=1ef443e5 calls=11 log=a9c3cd2f head:walls getclip setclip(4,32,259,287) spr(64,418,31,9,0,31) label(0,133,88,3113,0) spr(76,632,54,0,0,54) spr(94,202,46,82,88,83) spr(94,184,46,82,0,83) spr(113,75
+draw.42 detect=0,1 counts=4,119 list=04400939 calls=11 log=e58a4403 head:walls getclip setclip(4,32,259,287) spr(120,379,35,113,0,35) spr(120,369,35,113,0,35) spr(107,379,36,30,0,36) label(0,134,131,3114,0) spr(84,331,36,44,0,36) spr
+draw.43 detect=2,3 counts=119,4 list=d541078a calls=10 log=ceaa83bd head:walls getclip setclip(4,32,259,287) spr(129,753,26,0,0,26) spr(91,813,132,0,0,132) spr(47,769,176,194,0,176) spr(47,405,176,194,0,176) spr(54,946,248,29,0,248)
+draw.44 detect=0,0 counts=5,119 list=6e3a4181 calls=7 log=bb1de173 head:walls spr(113,664,33,65388,0,33) spr(79,680,34,0,0,34) spr(132,561,67,0,0,67) spr(116,491,84,0,0,84) spr(45,428,86,0,88,86) spr(45,420,86,0,0,86)
+draw.45 detect=1,0 counts=119,7 list=d555cd2b calls=12 log=094ee6bf head:walls getclip setclip(4,32,259,287) spr(127,562,45,0,0,45) spr(119,702,63,0,0,63) spr(54,292,93,0,0,93) spr(163,632,155,0,0,155) spr(127,688,221,0,0,221) spr(14
+draw.46 detect=0,1 counts=3,119 list=c8b8ccd5 calls=7 log=57142f0e head:walls getclip setclip(4,32,259,287) spr(140,616,24,0,0,24) spr(116,528,33,0,0,33) spr(51,192,127,173,0,127) setclip(11,33,22,44)
+draw.47 detect=2,3 counts=119,4 list=8e050bef calls=10 log=fccc7261 head:walls getclip setclip(4,32,259,287) spr(79,348,8,65357,0,8) label(0,132,103,3119,0) spr(153,680,12,0,0,12) spr(44,531,96,0,0,96) spr(102,406,230,0,88,230) spr(1
+draw.48 detect=0,0 counts=4,119 list=30f332e4 calls=7 log=64032bba head:walls spr(161,380,54,0,60,54) spr(71,651,107,0,0,107) spr(62,699,135,0,88,135) spr(62,691,135,0,0,135) spr(154,127,158,42,0,158) spr(154,517,158,42,0,158)
+draw.49 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.50 detect=0,1 counts=4,119 list=6ef8ebc8 calls=11 log=f55bdf73 head:walls getclip setclip(4,32,259,287) spr(112,119,23,87,0,23) label(0,133,136,3122,0) spr(127,517,45,65414,0,45) spr(127,493,45,65414,0,45) label(0,134,151,3122,0
+draw.51 detect=2,3 counts=119,10 list=250d4370 calls=18 log=bd78f775 head:walls getclip setclip(4,32,259,287) spr(136,532,39,0,88,39) spr(136,524,39,0,0,39) spr(87,477,55,0,0,55) spr(114,549,58,0,60,58) spr(117,539,58,0,0,58) spr(103,
+draw.52 detect=0,0 counts=7,119 list=1966c379 calls=9 log=2490ea2a head:walls spr(94,400,23,0,60,23) spr(119,568,49,0,0,49) spr(102,385,70,0,60,70) spr(113,866,103,0,88,103) spr(113,858,103,0,0,103) spr(154,665,138,0,0,138) spr(64,5
+draw.53 detect=1,0 counts=119,5 list=abd7dfa8 calls=9 log=f73ab32b head:walls getclip setclip(4,32,259,287) spr(76,783,104,0,60,104) spr(48,472,217,0,0,217) spr(103,555,220,0,0,220) spr(142,486,230,0,0,230) spr(61,539,245,0,0,245) s
+draw.54 detect=0,1 counts=5,119 list=e7535d0c calls=9 log=580cb12d head:walls getclip setclip(4,32,259,287) spr(58,569,4,0,0,4) spr(91,344,21,0,0,21) spr(66,349,46,0,0,46) spr(92,818,78,0,0,78) spr(60,623,175,0,0,175) setclip(11,33,
+draw.55 detect=2,3 counts=119,4 list=deeb3d61 calls=10 log=d867dfd4 head:walls getclip setclip(4,32,259,287) spr(97,464,58,29,0,58) label(0,135,121,3127,0) spr(151,182,107,65477,0,107) spr(151,561,107,65477,0,107) spr(41,746,160,0,0,
+draw.56 detect=0,0 counts=8,119 list=250315ec calls=12 log=c252b86b head:walls spr(90,793,6,0,88,6) spr(90,785,6,0,0,6) spr(162,591,19,65436,0,19) spr(117,562,24,0,0,24) spr(105,475,50,0,60,50) spr(126,480,71,186,0,71) spr(126,369,71
+draw.57 detect=1,0 counts=119,6 list=fdd85d5c calls=12 log=5eb10818 head:walls getclip setclip(4,32,259,287) spr(157,476,28,0,0,28) spr(115,529,58,0,0,58) spr(91,853,66,0,88,66) spr(91,845,66,0,0,66) spr(67,615,71,70,0,71) label(0,13
+draw.58 detect=0,1 counts=4,119 list=47b4d52d calls=9 log=7c118472 head:walls getclip setclip(4,32,259,287) spr(48,410,112,0,0,112) spr(89,449,137,0,0,137) spr(108,437,177,0,88,177) spr(108,429,177,0,0,177) spr(52,609,178,0,60,178)
+draw.59 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.60 detect=0,0 counts=8,119 list=af620456 calls=13 log=02959458 head:walls spr(50,399,7,0,0,7) spr(78,463,8,65296,0,8) spr(122,668,19,0,88,19) spr(122,660,19,0,0,19) spr(97,807,28,0,88,28) spr(97,799,28,0,0,28) spr(145,546,41,654
+draw.61 detect=1,0 counts=119,3 list=256915c3 calls=7 log=65eb5382 head:walls getclip setclip(4,32,259,287) spr(49,470,12,0,0,12) spr(54,569,183,0,0,183) spr(133,36,188,0,0,188) setclip(11,33,22,44)
+draw.62 detect=0,1 counts=9,119 list=65fbc86f calls=20 log=62c0b844 head:walls getclip setclip(4,32,259,287) spr(70,551,36,178,0,36) label(0,134,94,3134,0) spr(41,628,44,65473,88,80) spr(41,610,44,65473,0,80) spr(41,413,80,65473,0,80
+draw.63 detect=2,3 counts=119,2 list=c65b044a calls=6 log=da3639ab head:walls getclip setclip(4,32,259,287) spr(61,516,195,0,0,195) spr(80,401,230,0,0,230) setclip(11,33,22,44)
+draw.64 detect=0,0 counts=3,119 list=df5b0a9c calls=4 log=db20f94c head:walls spr(101,917,15,131,0,15) spr(125,448,166,0,0,166) spr(42,572,190,0,0,190)
+draw.65 detect=1,0 counts=119,1 list=53129cc3 calls=6 log=635f302d head:walls getclip setclip(4,32,259,287) spr(50,629,127,199,0,127) label(0,139,74,3137,0) setclip(11,33,22,44)
+draw.66 detect=0,1 counts=6,119 list=ef8a5d7c calls=14 log=5d52bb15 head:walls getclip setclip(4,32,259,287) spr(125,685,10,0,0,10) spr(124,325,8,65360,88,15) spr(124,307,8,65360,0,15) label(0,132,148,3138,0) spr(149,555,36,0,60,36)
+draw.67 detect=2,3 counts=119,2 list=c710e961 calls=6 log=34623897 head:walls getclip setclip(4,32,259,287) spr(117,803,58,35,0,58) spr(74,660,228,87,0,228) setclip(11,33,22,44)
+draw.68 detect=0,0 counts=3,119 list=61b18d16 calls=4 log=7ab9c998 head:walls spr(91,651,62,65483,0,62) spr(126,516,166,0,60,166) spr(91,721,192,0,0,192)
+draw.69 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.70 detect=0,1 counts=6,119 list=52e9bade calls=12 log=f2e90b17 head:walls getclip setclip(4,32,259,287) spr(120,273,25,39,0,25) spr(120,549,25,39,0,25) spr(59,533,33,0,60,33) spr(136,606,34,0,0,34) spr(70,436,107,0,0,107) spr(73
+draw.71 detect=2,3 counts=119,6 list=ae30c990 calls=11 log=3252c5db head:walls getclip setclip(4,32,259,287) spr(84,377,21,0,0,21) spr(125,474,36,0,0,36) spr(76,378,38,0,0,38) spr(126,514,41,181,0,41) label(0,134,150,3143,0) spr(128,
+draw.72 detect=0,0 counts=3,119 list=113af6df calls=4 log=7771ee18 head:walls spr(154,621,158,0,0,158) spr(143,585,175,0,60,175) spr(84,759,181,0,0,181)
+draw.73 detect=1,0 counts=119,4 list=e0a7b9d3 calls=8 log=35e8fa0d head:walls getclip setclip(4,32,259,287) spr(57,524,53,0,0,53) spr(45,406,141,0,0,141) spr(57,773,154,65411,0,154) spr(61,421,180,0,0,180) setclip(11,33,22,44)
+draw.74 detect=0,1 counts=2,119 list=4d4bc1e7 calls=6 log=0d3ba2e8 head:walls getclip setclip(4,32,259,287) spr(152,659,52,0,0,52) spr(76,592,159,0,0,159) setclip(11,33,22,44)
+draw.75 detect=2,3 counts=119,5 list=cba275a9 calls=11 log=f1e52f1a head:walls getclip setclip(4,32,259,287) spr(74,652,7,134,0,7) spr(74,561,7,134,0,7) spr(117,728,28,0,0,28) spr(101,3,55,113,0,55) label(0,135,125,3147,0) spr(124,38
+draw.76 detect=0,0 counts=2,119 list=13918992 calls=3 log=6729718a head:walls spr(59,555,43,0,0,43) spr(120,843,105,69,0,105)
+draw.77 detect=1,0 counts=119,6 list=56d14356 calls=12 log=79d26582 head:walls getclip setclip(4,32,259,287) spr(148,714,26,0,60,26) spr(148,460,42,0,88,42) spr(148,452,42,0,0,42) spr(122,564,100,0,60,100) spr(67,464,136,0,88,136) sp
+draw.78 detect=0,1 counts=11,119 list=26796bf7 calls=22 log=3fe8edc5 head:walls getclip setclip(4,32,259,287) spr(59,665,19,0,0,19) spr(60,690,50,0,60,50) spr(116,834,59,0,0,59) spr(102,729,65,16,0,65) label(0,136,126,3150,0) spr(48,7
+draw.79 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.80 detect=0,0 counts=6,119 list=d8f4c310 calls=9 log=34a50c9d head:walls spr(41,584,49,0,0,49) spr(155,513,83,154,0,83) spr(155,509,83,154,0,83) spr(152,571,233,0,0,233) spr(40,501,240,62,0,240) spr(40,509,240,62,0,240) spr(95,
+draw.81 detect=1,0 counts=119,5 list=202cd0fd calls=9 log=59040515 head:walls getclip setclip(4,32,259,287) spr(86,682,66,83,0,66) spr(63,681,85,0,60,85) spr(150,376,87,39,0,87) spr(163,710,130,0,0,130) spr(155,606,193,0,0,193) setc
+draw.82 detect=0,1 counts=5,119 list=5839e752 calls=14 log=52ceeb74 head:walls getclip setclip(4,32,259,287) spr(80,745,49,0,88,49) spr(80,737,49,0,0,49) spr(88,341,67,0,88,67) spr(88,333,67,0,0,67) spr(64,237,62,150,88,111) spr(64,2
+draw.83 detect=2,3 counts=119,7 list=48e17897 calls=17 log=9a03d7b9 head:walls getclip setclip(4,32,259,287) spr(70,289,47,0,0,47) spr(87,239,55,0,0,55) spr(121,469,100,0,0,100) spr(56,771,69,74,88,124) spr(56,753,69,74,0,124) spr(56
+draw.84 detect=0,0 counts=2,119 list=b120665c calls=3 log=64e4932b head:walls spr(118,643,23,0,60,23) spr(43,502,135,0,0,135)
+draw.85 detect=1,0 counts=119,3 list=fbcfa6ad calls=7 log=b06d94e2 head:walls getclip setclip(4,32,259,287) spr(126,458,45,0,60,45) spr(160,598,90,0,0,90) spr(95,673,253,0,60,253) setclip(11,33,22,44)
+draw.86 detect=0,1 counts=4,119 list=c00c0cec calls=12 log=ef10881e head:walls getclip setclip(4,32,259,287) spr(167,480,11,48,88,20) spr(167,462,11,48,0,20) spr(167,513,20,48,0,20) label(0,133,191,3158,0) spr(64,42,30,177,0,30) labe
+draw.87 detect=2,3 counts=119,3 list=f81723a4 calls=7 log=3b565732 head:walls getclip setclip(4,32,259,287) spr(131,128,21,0,0,21) spr(163,188,180,65481,0,180) spr(61,564,250,65475,0,250) setclip(11,33,22,44)
+draw.88 detect=0,0 counts=6,119 list=4a0332a3 calls=9 log=a678922a head:walls spr(161,436,19,0,0,19) spr(56,642,24,0,60,24) spr(113,507,28,0,0,28) spr(97,437,84,0,0,84) spr(135,701,148,65511,0,148) spr(135,477,148,65511,0,148) spr(7
+draw.89 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.90 detect=0,1 counts=2,119 list=f1d85a9b calls=8 log=5ca4c5b1 head:walls getclip setclip(4,32,259,287) spr(132,129,46,188,88,83) spr(132,111,46,188,0,83) label(0,137,156,3162,0) spr(47,245,226,65348,0,226) setclip(11,33,22,44)
+draw.91 detect=2,3 counts=119,5 list=d486e006 calls=12 log=ea9fa15a head:walls getclip setclip(4,32,259,287) spr(79,355,9,0,60,9) spr(144,540,50,0,0,50) spr(137,154,74,46,0,74) label(0,136,161,3163,0) spr(144,538,146,108,0,146) spr(1
+draw.92 detect=0,0 counts=4,119 list=047b82da calls=6 log=1d12aed1 head:walls spr(86,603,45,0,88,45) spr(86,595,45,0,0,45) spr(116,489,154,0,0,154) spr(57,251,224,0,0,224) spr(100,655,255,0,0,255)
+draw.93 detect=1,0 counts=119,3 list=5ceb8afb calls=8 log=48ffc538 head:walls getclip setclip(4,32,259,287) spr(88,705,41,0,60,41) spr(99,243,149,112,0,149) label(0,141,123,3165,0) spr(118,463,194,0,0,194) setclip(11,33,22,44)
+draw.94 detect=0,1 counts=3,119 list=4438cacc calls=9 log=8d2681fa head:walls getclip setclip(4,32,259,287) spr(148,438,27,65308,0,27) spr(139,553,16,65482,88,28) spr(139,535,16,65482,0,28) label(0,133,163,3166,0) spr(166,456,121,0,
+draw.95 detect=2,3 counts=119,10 list=7a57e904 calls=21 log=0d80e1eb head:walls getclip setclip(4,32,259,287) spr(117,318,13,0,0,13) spr(84,557,8,113,88,15) spr(84,539,8,113,0,15) spr(84,417,15,113,0,15) label(0,132,108,3167,0) spr(94
+draw.96 detect=0,0 counts=5,119 list=f7a6abae calls=7 log=6cddbb9a head:walls spr(164,586,35,0,0,35) spr(111,615,66,0,0,66) spr(138,632,68,0,88,68) spr(138,624,68,0,0,68) spr(156,440,73,0,0,73) spr(139,533,124,0,0,124)
+draw.97 detect=1,0 counts=119,3 list=ae818f65 calls=10 log=c8f23a94 head:walls getclip setclip(4,32,259,287) spr(90,242,61,122,0,61) spr(144,917,53,8,88,96) spr(144,899,53,8,0,96) spr(144,497,96,8,0,96) label(0,138,168,3169,0) spr(10
+draw.98 detect=0,1 counts=5,119 list=b63e9015 calls=16 log=3e88e19c head:walls getclip setclip(4,32,259,287) spr(90,40,9,76,88,16) spr(90,22,9,76,0,16) spr(90,405,16,76,0,16) label(0,133,114,3170,0) spr(102,319,60,0,0,60) spr(131,405
+draw.99 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.100 detect=0,0 counts=2,119 list=a629b88f calls=3 log=25059600 head:walls spr(108,382,67,0,0,67) spr(64,785,221,0,60,221)
+draw.101 detect=1,0 counts=119,5 list=707b126e calls=10 log=280350dc head:walls getclip setclip(4,32,259,287) spr(104,426,5,65375,0,5) spr(106,245,16,65380,0,16) spr(73,431,23,0,0,23) spr(100,575,60,65385,0,60) label(0,135,124,3173,0)
+draw.102 detect=0,1 counts=5,119 list=e0b2a9a6 calls=9 log=9a47d019 head:walls getclip setclip(4,32,259,287) spr(137,456,38,0,60,38) spr(123,491,85,0,0,85) spr(148,450,137,0,0,137) spr(149,490,157,0,0,157) spr(117,504,234,0,0,234) se
+draw.103 detect=2,3 counts=119,9 list=db58a865 calls=16 log=607d1f18 head:walls getclip setclip(4,32,259,287) spr(43,646,25,0,0,25) spr(115,79,58,58,0,58) spr(115,545,58,58,0,58) spr(150,521,61,0,0,61) spr(119,367,64,157,0,64) spr(119
+draw.104 detect=0,0 counts=2,119 list=db15eff2 calls=3 log=e83c7af6 head:walls spr(131,666,67,0,0,67) spr(158,746,154,65346,0,154)
+draw.105 detect=1,0 counts=119,1 list=94eb8b60 calls=5 log=441dda37 head:walls getclip setclip(4,32,259,287) spr(94,453,23,0,60,23) setclip(11,33,22,44)
+draw.106 detect=0,1 counts=4,119 list=2f9f06cd calls=8 log=15691923 head:walls getclip setclip(4,32,259,287) spr(114,656,58,0,60,58) spr(86,354,131,0,60,131) spr(129,326,202,0,0,202) spr(158,245,254,0,60,254) setclip(11,33,22,44)
+draw.107 detect=2,3 counts=119,3 list=b23cec9e calls=9 log=10e670f9 head:walls getclip setclip(4,32,259,287) spr(125,534,26,65291,0,26) spr(125,401,26,65291,0,26) label(0,133,149,3179,0) spr(85,439,51,0,0,51) spr(157,596,169,120,0,16
+draw.108 detect=0,0 counts=7,119 list=d54a3da9 calls=9 log=5af8218f head:walls spr(43,319,15,0,0,15) spr(120,248,19,0,0,19) spr(45,450,25,0,0,25) spr(158,923,29,65331,0,29) spr(109,607,57,0,0,57) spr(46,559,96,0,88,96) spr(46,551,96,
+draw.109 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.110 detect=0,1 counts=5,119 list=41fb7eec calls=16 log=cba41a5e head:walls getclip setclip(4,32,259,287) spr(66,77,5,149,0,5) spr(66,453,5,149,0,5) label(0,132,90,3182,0) spr(48,677,12,0,0,12) spr(142,192,24,65367,0,24) label(0,1
+draw.111 detect=2,3 counts=119,6 list=691d12e1 calls=14 log=fc8c13e4 head:walls getclip setclip(4,32,259,287) spr(45,732,30,0,60,30) spr(81,332,49,61,0,49) spr(81,473,49,61,0,49) label(0,135,105,3183,0) spr(153,558,78,0,0,78) spr(88,5
+draw.112 detect=0,0 counts=3,119 list=661b5306 calls=5 log=8ab1841d head:walls spr(66,480,26,0,0,26) spr(41,435,180,0,0,180) spr(96,885,199,0,88,199) spr(96,877,199,0,0,199)
+draw.113 detect=1,0 counts=119,3 list=47cd1e54 calls=7 log=345150f1 head:walls getclip setclip(4,32,259,287) spr(60,468,39,0,0,39) spr(141,468,115,0,0,115) spr(110,616,177,0,0,177) setclip(11,33,22,44)
+draw.114 detect=0,1 counts=8,119 list=5b8b44b7 calls=14 log=c3aa39d7 head:walls getclip setclip(4,32,259,287) spr(140,668,19,0,88,19) spr(140,660,19,0,0,19) spr(121,780,45,0,0,45) spr(101,409,69,0,88,69) spr(101,401,69,0,0,69) spr(157
+draw.115 detect=2,3 counts=119,4 list=96b9a843 calls=9 log=c3da7e8f head:walls getclip setclip(4,32,259,287) spr(87,417,36,65470,0,36) label(0,134,111,3187,0) spr(106,570,50,0,0,50) spr(146,589,55,0,0,55) spr(57,327,244,0,60,244) set
+draw.116 detect=0,0 counts=6,119 list=aa856f69 calls=8 log=162e93f6 head:walls spr(89,747,6,179,0,6) spr(124,287,31,152,0,31) spr(85,704,40,0,0,40) spr(50,768,67,0,0,67) spr(134,629,148,0,88,148) spr(134,621,148,0,0,148) spr(93,452,1
+draw.117 detect=1,0 counts=119,3 list=968570f6 calls=8 log=15b705a3 head:walls getclip setclip(4,32,259,287) spr(95,520,148,0,88,148) spr(95,512,148,0,0,148) spr(164,677,176,0,0,176) spr(146,609,176,0,0,176) setclip(11,33,22,44)
+draw.118 detect=0,1 counts=6,119 list=0c716b41 calls=10 log=331f0d32 head:walls getclip setclip(4,32,259,287) spr(50,675,17,0,0,17) spr(52,620,33,0,0,33) spr(121,628,49,0,0,49) spr(137,346,53,0,0,53) spr(79,504,114,0,0,114) spr(102,49
+draw.119 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.120 detect=0,0 counts=5,119 list=e9f10b87 calls=7 log=4ce2275d head:walls spr(46,403,15,0,0,15) spr(118,902,10,65503,88,18) spr(118,884,10,65503,0,18) spr(84,327,81,56,0,81) spr(83,421,135,0,0,135) spr(160,441,205,0,0,205)
+draw.121 detect=1,0 counts=119,2 list=e55a0a3b calls=6 log=bd10dfab head:walls getclip setclip(4,32,259,287) spr(119,471,13,0,0,13) spr(86,712,181,0,0,181) setclip(11,33,22,44)
+draw.122 detect=0,1 counts=6,119 list=5a4ce1b5 calls=14 log=8c2c7b7e head:walls getclip setclip(4,32,259,287) spr(78,227,38,84,0,38) spr(78,549,38,84,0,38) spr(57,912,24,173,88,43) spr(57,894,24,173,0,43) label(0,134,81,3194,0) spr(45
+draw.123 detect=2,3 counts=119,1 list=0f4bed26 calls=5 log=90c79c38 head:walls getclip setclip(4,32,259,287) spr(152,532,238,0,0,238) setclip(11,33,22,44)
+draw.124 detect=0,0 counts=4,119 list=b0a73090 calls=5 log=ba36c7ae head:walls spr(125,833,51,66,0,51) spr(70,637,72,0,60,72) spr(44,290,81,44,0,81) spr(127,419,211,0,60,211)
+draw.125 detect=1,0 counts=119,6 list=dd13befb calls=11 log=4436b32d head:walls getclip setclip(4,32,259,287) spr(96,710,13,65477,0,13) spr(66,703,50,0,0,50) spr(60,559,55,0,0,55) spr(53,244,83,0,60,83) spr(43,259,140,0,0,140) spr(66,
+draw.126 detect=0,1 counts=3,119 list=8b10660a calls=7 log=a509f3e2 head:walls getclip setclip(4,32,259,287) spr(91,647,82,0,0,82) spr(53,300,173,0,0,173) spr(83,452,195,65387,0,195) setclip(11,33,22,44)
+draw.127 detect=2,3 counts=119,2 list=9452d91e calls=6 log=ea3c2843 head:walls getclip setclip(4,32,259,287) spr(140,357,9,0,0,9) spr(102,599,59,0,0,59) setclip(11,33,22,44)
+draw.128 detect=0,0 counts=6,119 list=cc37a583 calls=7 log=ba691102 head:walls spr(166,167,30,65446,0,30) spr(144,458,35,65430,0,35) spr(64,460,36,0,0,36) spr(87,563,40,0,0,40) spr(134,440,57,65430,0,57) spr(90,408,187,0,0,187)
+draw.129 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.130 detect=0,1 counts=1,119 list=ade95312 calls=6 log=53a9f84c head:walls getclip setclip(4,32,259,287) spr(164,938,81,65335,0,81) spr(164,401,81,65335,0,81) setclip(11,33,22,44)
+draw.131 detect=2,3 counts=119,1 list=1e9fe5e2 calls=5 log=684c3c87 head:walls getclip setclip(4,32,259,287) spr(132,471,118,0,0,118) setclip(11,33,22,44)
+draw.132 detect=0,0 counts=6,119 list=8c89c18b calls=8 log=e29d815b head:walls spr(57,249,38,147,0,38) spr(126,656,86,0,0,86) spr(64,218,116,147,0,116) spr(142,424,160,0,88,160) spr(142,416,160,0,0,160) spr(129,489,182,0,0,182) spr(7
+draw.133 detect=1,0 counts=119,3 list=aae60a86 calls=7 log=e37484ac head:walls getclip setclip(4,32,259,287) spr(86,477,5,34,0,5) spr(153,773,82,50,0,82) spr(119,605,144,0,0,144) setclip(11,33,22,44)
+draw.134 detect=0,1 counts=4,119 list=368a1bec calls=10 log=513b8499 head:walls getclip setclip(4,32,259,287) spr(94,706,43,0,0,43) spr(153,701,113,0,0,113) spr(77,545,114,0,0,114) spr(129,394,132,65377,0,132) spr(129,497,132,65377,0,
+draw.135 detect=2,3 counts=119,4 list=ca1922ae calls=10 log=74eba4b6 head:walls getclip setclip(4,32,259,287) spr(124,725,26,0,0,26) spr(41,510,44,0,60,44) spr(97,502,134,105,0,134) label(0,140,121,3207,0) spr(108,233,217,22,0,217) sp
+draw.136 detect=0,0 counts=3,119 list=a00938a4 calls=5 log=8ad2a19d head:walls spr(98,230,54,0,0,54) spr(110,651,39,124,88,71) spr(110,633,39,124,0,71) spr(135,716,188,0,0,188)
+draw.137 detect=1,0 counts=119,5 list=a97f329e calls=9 log=ef50fe03 head:walls getclip setclip(4,32,259,287) spr(103,592,24,0,60,24) spr(122,451,44,0,0,44) spr(138,429,63,0,60,63) spr(146,396,75,0,60,75) spr(152,512,218,0,0,218) setc
+draw.138 detect=0,1 counts=3,119 list=33211883 calls=11 log=aa81f56c head:walls getclip setclip(4,32,259,287) spr(133,290,21,124,88,37) spr(133,272,21,124,0,37) label(0,134,157,3210,0) spr(130,242,46,0,88,46) spr(130,234,46,0,0,46) sp
+draw.139 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.140 detect=0,0 counts=6,119 list=3db75ea5 calls=8 log=25e64113 head:walls spr(56,599,8,155,0,8) spr(92,470,17,0,88,17) spr(92,462,17,0,0,17) spr(110,628,32,0,60,32) spr(61,244,49,0,0,49) spr(64,785,136,0,0,136) spr(154,538,188,0
+draw.141 detect=1,0 counts=119,2 list=237e2414 calls=6 log=d7d838d4 head:walls getclip setclip(4,32,259,287) spr(65,605,11,65386,0,11) spr(90,580,21,0,60,21) setclip(11,33,22,44)
+draw.142 detect=0,1 counts=2,119 list=eee1fb9a calls=6 log=2df45b81 head:walls getclip setclip(4,32,259,287) spr(155,577,52,0,0,52) spr(155,702,153,0,0,153) setclip(11,33,22,44)
+draw.143 detect=2,3 counts=119,7 list=c5e3aa86 calls=11 log=6b2d20b7 head:walls getclip setclip(4,32,259,287) spr(116,276,18,0,0,18) spr(96,556,54,0,60,54) spr(136,204,58,53,0,58) spr(133,138,83,65462,0,83) spr(56,461,94,0,0,94) spr(7
+draw.144 detect=0,0 counts=3,119 list=e89dfd7c calls=4 log=2eeb6bcc head:walls spr(103,443,135,0,0,135) spr(93,541,228,28,0,228) spr(117,677,249,0,0,249)
+draw.145 detect=1,0 counts=119,3 list=cbb2040f calls=8 log=e2c3fe94 head:walls getclip setclip(4,32,259,287) spr(68,895,61,0,0,61) spr(98,840,114,35,0,114) label(0,139,122,3217,0) spr(141,722,210,0,60,210) setclip(11,33,22,44)
+draw.146 detect=0,1 counts=3,119 list=8cf35919 calls=9 log=0b92b097 head:walls getclip setclip(4,32,259,287) spr(101,465,80,172,0,80) spr(121,489,85,0,88,85) spr(121,481,85,0,0,85) spr(129,252,227,0,88,227) spr(129,244,227,0,0,227) s
+draw.147 detect=2,3 counts=119,7 list=90fe7e16 calls=11 log=311105db head:walls getclip setclip(4,32,259,287) spr(132,626,12,0,0,12) spr(43,727,55,0,0,55) spr(89,270,102,0,60,102) spr(72,394,193,0,0,193) spr(110,534,237,0,0,237) spr(1
+draw.148 detect=0,0 counts=2,119 list=62d3ae4f calls=3 log=055b6d40 head:walls spr(49,474,87,0,0,87) spr(52,611,188,0,0,188)
+draw.149 detect=1,0 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.150 detect=0,1 counts=5,119 list=f2a356d8 calls=13 log=b327e1b2 head:walls getclip setclip(4,32,259,287) spr(80,69,40,65324,0,40) spr(80,365,40,65324,0,40) spr(151,463,61,0,0,61) spr(123,845,65,0,88,65) spr(123,837,65,0,0,65) spr
+draw.151 detect=2,3 counts=119,6 list=8090ca1e calls=11 log=ea310f01 head:walls getclip setclip(4,32,259,287) spr(50,758,17,0,0,17) spr(76,517,38,0,0,38) spr(146,736,46,0,0,46) spr(40,847,65,65389,0,65) spr(46,760,131,0,0,131) spr(67,
+draw.152 detect=0,0 counts=8,119 list=031aef2d calls=10 log=a23312f1 head:walls spr(51,480,16,16,0,16) spr(102,428,59,0,0,59) spr(163,489,85,0,0,85) spr(155,574,153,0,88,153) spr(155,566,153,0,0,153) spr(40,238,205,163,0,205) spr(100,
+draw.153 detect=1,0 counts=119,6 list=73475082 calls=14 log=78b3ef5f head:walls getclip setclip(4,32,259,287) spr(61,681,34,0,0,34) spr(124,37,41,157,0,41) spr(124,445,41,157,0,41) spr(122,880,125,0,88,125) spr(122,872,125,0,0,125) sp
+draw.154 detect=0,1 counts=9,119 list=6ee51c38 calls=17 log=95d196d3 head:walls getclip setclip(4,32,259,287) spr(48,542,11,0,0,11) spr(56,331,13,0,0,13) spr(105,851,46,76,0,46) label(0,134,129,3226,0) spr(107,510,101,0,0,101) spr(96,
+draw.155 detect=2,3 counts=119,2 list=4d8edd0c calls=6 log=3a5afa0a head:walls getclip setclip(4,32,259,287) spr(152,399,168,0,0,168) spr(142,470,235,0,0,235) setclip(11,33,22,44)
+draw.156 detect=0,0 counts=8,119 list=c7ad342d calls=11 log=5e39067d head:walls spr(124,639,46,0,0,46) spr(101,328,49,105,0,49) spr(101,493,49,105,0,49) spr(76,451,104,8,0,104) spr(42,579,135,0,0,135) spr(94,660,82,145,88,148) spr(94,
+draw.157 detect=1,0 counts=119,2 list=af7aa938 calls=6 log=50a8f72d head:walls getclip setclip(4,32,259,287) spr(91,540,112,0,0,112) spr(149,667,192,0,0,192) setclip(11,33,22,44)
+draw.158 detect=0,1 counts=9,119 list=61b3dc06 calls=19 log=a4861c12 head:walls getclip setclip(4,32,259,287) spr(159,916,54,14,0,54) label(0,135,183,3230,0) spr(152,447,72,0,0,72) spr(106,56,86,101,0,86) spr(106,501,86,101,0,86) spr(
+draw.159 detect=2,3 counts=119,0 list=181e6685 calls=1 log=379892ed head:walls
+draw.all crc=02482488 walls=160 sprites=824 two-layer=96 big=75 halo=59 labels=87 clips=206 empty=17
+every arm of the fakes reached               1
+PASSED

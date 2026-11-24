@@ -1,4 +1,4 @@
-# roll1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ede6a3bb4027
+# roll1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 844cbed0f208
 sizeof(struct PC)                            584
 region m10010.bss known                      1
 roll.r0.c0.s1 slot=1 ab=000f000b000f000f00110000 str=9 hp=0/20 lvl=6,0,0 xp=35004,0,0 age=19 work=60,6 crc=941a9ef5 rest=same
@@ -109,5 +109,13 @@ roll.r5.c7.s1 slot=1 ab=000f0011000b000f00110012 str=18 hp=0/17 lvl=4,4,0 xp=175
 roll.r5.c7.s2 slot=2 ab=0013000c0009000d00110000 str=15 hp=0/20 lvl=4,4,0 xp=17502,17502,0 age=116 work=28,4 crc=1334c1de rest=same
 roll.r5.c8.s1 slot=2 ab=000e00110009000b000d0000 str=13 hp=0/20 lvl=4,4,4 xp=11668,11668,11668 age=117 work=41,16 crc=d96ca224 rest=same
 roll.r5.c8.s2 slot=3 ab=00100010000e000c00120000 str=11 hp=0/14 lvl=4,4,4 xp=11668,11668,11668 age=120 work=37,12 crc=9b46e0a2 rest=same
+limits.str18 slot=0 ab=12000c000c000c000c000c000100 hp=30 ac=10 work=50,5 crc=a05508f4 rest=same
+limits.str18.mage slot=1 ab=12000c000c000c000c000c000000 hp=12 ac=10 work=20,5 crc=72bf2a59 rest=same
+limits.pct150 slot=2 ab=12000c000c000c000c000c006400 hp=30 ac=10 work=50,5 crc=3049d0ad rest=same
+limits.ranger2 slot=3 ab=12000d000e000c000e000c002800 hp=20 ac=10 work=45,5 crc=bb950fe4 rest=same
+limits.con3 slot=0 ab=0c000c0003000c000c000c000000 hp=20 ac=10 work=50,5 crc=61c86c33 rest=same
+limits.con3.cleric slot=1 ab=0c000c0003000c000c000c000000 hp=20 ac=10 work=40,5 crc=226d4117 rest=same
+limits.hp1000 slot=2 ab=0c000c000c000c000c000c000000 hp=50 ac=10 work=50,5 crc=752224c1 rest=same
+limits.hp0 slot=3 ab=0c000c000c000c000c000c000000 hp=1 ac=10 work=0,0 crc=2023d8c7 rest=same
 cases that changed data outside the record   0
 PASSED

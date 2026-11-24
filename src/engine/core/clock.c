@@ -17,11 +17,6 @@ extern unsigned char g_clock_state_stack[16];
    gfx_page_copy_region*) and mouse_poll_move_input (mouse movement as walking input).
    The cursor is a 32 x 16 pixel shape drawn directly into video memory; the pixels under it are saved per page
    (g_cursor_save_under) and put back when it is hidden.  Show and hide nest: g_mouse.on counts the shows. */
-/* STANDIN: the cursor record and the mouse record are defined here as their first member's bytes followed by the
-   members other modules name as scalars (g_held_item, g_mouse_col, g_mouse_buttons ...); this module reads them
-   as records through the first symbol's address, which gives the same code as a record declaration. */
-#define CURSOR_REC (*(struct cursor_state *)g_cursor)
-#define MOUSE_REC (*(struct mouse_state *)g_mouse)
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"

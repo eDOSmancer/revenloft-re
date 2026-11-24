@@ -7,6 +7,64 @@
    changed state (step, slot, the character record, made flags); "nothing else changed" is checked on the module's data.
    Functions of the module that the targets call are real (chargen_wait_choice, setup_screen, pick_card_anim,
    chargen_allowed_classes / alignments, chargen_order_classes, ...). */
+/* branch-review: chargen_step_select_member CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   if#1    member 0 made select.s1.made1 (not: select.s0.made0) && member 1 made (not: select.s1.made1): caption 1
+ *           select.s3.made3; caption 2 select.s0.made0
+ *   loop#1  do .. while (!done): again after a review select.s3.made3, after a card that is no member select.s8.made0;
+ *           left select.s0.made0
+ *   if#2    choice > 0: a card select.s0.made0; back (slot -1) select.s2.made2
+ *   if#3    choice >= 3 (not: select.s7.made3, card 1) && choice <= 4 (not: select.s8.made0, card 5): a member card
+ *           select.s0.made0; ignored select.s7.made3 select.s8.made0
+ *   if#4    the member is made: reviewed select.s3.made3; started (step + 1, run-time words cleared) select.s0.made0
+ *   if#5    g_member_card_0 set: freed select.s0.made0; unreached: not set - chargen_build_member_cards made both cards
+ *           at the start (and again after each review)
+ *   if#6    g_member_card_1 set: freed select.s0.made0; unreached: not set - as if#5
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ *   cases added: select.s8.made0 (4.S14)
+ */
+/* branch-review: chargen_step_portrait CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  while (!state): again after a page turn face.s2.slot0; left after a pick face.s0.slot0 or back face.s1.slot1
+ *   if#1    not the first page: old sprites kept face.s2.slot0; first face.s0.slot0
+ *   loop#2  k < 6 (old sprites): exit at the bound face.s2.slot0; no early exit
+ *   loop#3  k < 6 (the six portraits): exit at the bound face.s0.slot0; no early exit
+ *   if#2    other member of the same sex face.s0.slot0 (not: face.x1.slot1) && made face.s2.slot0 (not: face.s0.slot0) &&
+ *           uses this portrait (not: face.s2.slot0, the other five): blanked face.s2.slot0; offered face.s0.slot0
+ *   if#3    page + k == 17: blanked face.x0.slot0 (third page); not taken face.s0.slot0
+ *   if#4    first: set-up screen face.s0.slot0; flip face.s2.slot0
+ *   loop#4  while (cursor_poll_buttons()): a button still down face.x0.slot0; exit face.s0.slot0
+ *   loop#5  for (;;): no exit at a bound; left by the break of if#13 face.s0.slot0
+ *   loop#6  while (!cursor_poll_buttons()) (hover): runs face.s0.slot0; ends with the click face.s0.slot0
+ *   if#5    prev == hit (no change): taken face.s0.slot0; not taken face.s0.slot0 (a new card under the cursor)
+ *   if#6    prev > 0 face.s0.slot0 (not: the first hover) && prev != accept (not: face.x0.slot0) && offered (not:
+ *           face.s2.slot0): the left portrait greyed face.s0.slot0; not face.x0.slot0
+ *   if#7    hit > 0 face.s0.slot0 (not: face.s0.slot0 over nothing) && hit != accept (not: face.x0.slot0) && offered (not:
+ *           face.s2.slot0): the portrait in colour face.s0.slot0; not face.x0.slot0
+ *   if#8    hit < 0 (a click on nothing): continued face.x0.slot0; not taken face.s0.slot0
+ *   if#9    hit != 0 face.s0.slot0 (not: face.s1.slot1) && hit != accept (not: face.s2.slot0): a portrait card
+ *           face.s0.slot0; not face.s1.slot1 face.s2.slot0
+ *   if#10   offered: picked face.s0.slot0; a blank card face.s3.slot1 face.x0.slot0
+ *   if#11   else hit == accept: page turned face.s2.slot0; not taken face.s1.slot1
+ *   if#12   else hit == 0: back face.s1.slot1; unreached: not taken - hit is 0 here (>= 0, not a portrait, not accept)
+ *   if#13   state set: leave the poll loop face.s0.slot0; stay face.s3.slot1 (a blank card)
+ *   mutate-branches: 26 of 26 killed (CONFIG=reference)
+ *   cases added: face.x0.slot0 face.x1.slot1 (4.S14)
+ */
+/* branch-review: chargen_edit_name CODE1 (4.S14)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  while (key != 0xd): another key name.s0.keys4; Enter ends name.s4.keys1
+ *   if#1    a key waiting (goto got): taken name.s0.keys4; not taken (polls without a key) name.s7.keys8
+ *   if#2    blink deadline not reached (goto poll): taken name.s7.keys8; not taken (blink) name.s7.keys8
+ *   if#3    blink_on: cursor drawn name.s7.keys8 (second blink); cleared name.s7.keys8 (first blink)
+ *   if#4    Backspace: taken name.s1.keys8; not taken name.s0.keys4
+ *   if#5    length: a character deleted name.s1.keys8; nothing to delete name.s5.keys10
+ *   if#6    an allowed key: 'A'..'Z' name.s0.keys4 ('z' and '#' rejected name.s1.keys8), ' ' name.s1.keys8, '0'..'9'
+ *           name.s1.keys8 && length < max (not: name.s3.keys17): taken name.s0.keys4; not taken name.s1.keys8
+ *   if#7    it fits the field: stored name.s0.keys4; too wide name.s6.keys10
+ *   mutate-branches: 13 of 13 killed (CONFIG=reference)
+ *   cases added: name.s6.keys10 name.s7.keys8 (4.S14)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
@@ -116,8 +174,8 @@ int main(void)
     t_check("region", t_region("m10010.bss", &lo, &hi) && t_region("m10010.data", &dlo, &dhi), 1);
     spans();
     /* member selection: which slots are made, pick 1 / 2, back */
-    for (seed = 0; seed < 8; seed++) {
-        static const int pick[8][3] = { {3,-1,-1}, {4,-1,-1}, {0,-1,-1}, {3,4,-1}, {4,3,-1}, {3,3,-1}, {4,4,-1}, {1,3,-1} };
+    for (seed = 0; seed < 9; seed++) {
+        static const int pick[9][3] = { {3,-1,-1}, {4,-1,-1}, {0,-1,-1}, {3,4,-1}, {4,3,-1}, {3,3,-1}, {4,4,-1}, {1,3,-1}, {5,3,-1} };   /* s8: card 5 is no member (4.S14) */
         fixture(0, 0, seed); g_chargen_made[0] = (unsigned char)(seed & 1); g_chargen_made[1] = (unsigned char)((seed >> 1) & 1); g_chargen_made_1 = g_chargen_made[1];
         if (seed == 4) { g_chargen_made[0] = 1; g_chargen_made[1] = 1; g_chargen_made_1 = 1; }
         for (i = 0; i < 3 && pick[seed][i] >= 0; i++) e_choice(pick[seed][i]);
@@ -163,10 +221,25 @@ int main(void)
         else { e_click(g_card_pos[2 * (seed & 1 ? 3 : 0)] + 5, g_card_pos[2 * (seed & 1 ? 3 : 0) + 1] + 5, 1); }
         e_pad(); RUN(chargen_step_portrait(), "face.s%d.slot%d", seed, seed & 1);
     }
+    /* portrait, more (4.S14): a button still down on entry, the hover over the accept card and from it to a card, a click
+       on nothing, the third page (portrait 17 is blanked) and a click on that blank card, then a pick */
+    for (seed = 0; seed < 2; seed++) {
+        int ax = g_card_pos[26] + 5, ay = g_card_pos[9] + 5;
+        fixture(5, seed, seed + 8); g_chargen_party[seed].sex = (unsigned char)seed;
+        if (seed == 1) { g_chargen_made[0] = 1; g_chargen_party[0].sex = 0; g_chargen_party[0].face = 2; }   /* the other member made, of the other sex */
+        e_click(1, 1, 1); e_wait();
+        e_hover(ax, ay); e_hover(g_card_pos[0] + 3, g_card_pos[1] + 3); e_click(1, 1, 1);
+        e_click(ax, ay, 1); e_wait();
+        e_click(ax, ay, 1); e_wait();
+        e_hover(g_card_pos[10] + 3, g_card_pos[11] + 3); e_click(g_card_pos[10] + 3, g_card_pos[11] + 3, 1);
+        e_click(g_card_pos[0] + 3, g_card_pos[1] + 3, 1);
+        e_pad(); RUN(chargen_step_portrait(), "face.x%d.slot%d", seed, seed);
+    }
     /* the name: typing, backspace, the width limit, a maximum count, only A-Z 0-9 and space */
-    for (seed = 0; seed < 6; seed++) {
+    for (seed = 0; seed < 8; seed++) {
         static const int k0[] = { 'A', 'B', 'C', 13 }, k1[] = { 'A', 8, 8, 'z', '#', ' ', '9', 13 }, k2[] = { 'W', 'W', 'W', 'W', 'W', 'W', 'W', 13 }, k3[] = { 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 13 }, k4[] = { 13 }, k5[] = { 'Q', 8, 'R', 'S', 8, 8, 8, 8, 'T', 13 };
-        static const int *kk[] = { k0, k1, k2, k3, k4, k5 }; static const int nk[] = { 4, 8, 8, 17, 1, 10 };
+        static const int k6[] = { 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 13 }, k7[] = { 0, 0, 0, 0, 0, 0, 'A', 13 };   /* 4.S14: the width limit; polls without a key (the cursor blinks) */
+        static const int *kk[] = { k0, k1, k2, k3, k4, k5, k6, k7 }; static const int nk[] = { 4, 8, 8, 17, 1, 10, 10, 8 };
         fixture(5, seed & 1, seed); strcpy(g_chargen_party[seed & 1].name, "OLD NAME"); memcpy(keyb, kk[seed], nk[seed] * sizeof(int)); nkeys = nk[seed];
         RUN(chargen_edit_name(0x93, seed == 3 ? 5 : 0xf), "name.s%d.keys%d", seed, nk[seed]);
     }

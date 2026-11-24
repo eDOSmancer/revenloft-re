@@ -15,6 +15,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: light_party_boost CODE2 (4.S17)
+ *   source: src/engine/view/sky.c at phase3; case ids of tests/expected/code2/shade.txt
+ *   loop#1  the four members: exit at the bound boost.single boost.random; no early exit (a dead member continues)
+ *   if#1    status >= 0x4000 (dead / empty: skipped): boost ("m3 light dead=0") boost.single (0x4000); living boost ("m3 light=8")
+ *   if#2    effects & 0x402 (a light): boost ("m3 light=8") boost.single (0x400, 0x2, 0x402); no light boost.single (0, 0x1, 0xf000)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: shade_build_indoor shade_build_table shade_build_fog light_party_boost shade_set_ambient shade_set_boost sky_hourly_update view_draw_sky */
 extern void shade_build_indoor(int), shade_build_table(int, int), shade_build_fog(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void), view_draw_sky(int);
 extern int light_party_boost(void);
