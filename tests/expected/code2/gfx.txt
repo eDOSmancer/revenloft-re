@@ -1,4 +1,4 @@
-# gfx CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 60ffcd09a0ee
+# gfx CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1fd785d5636e
 region m390d0.data known                     1
 seed 1 -> 1 rand-matches-srand=1
 seed 10 -> 10 rand-matches-srand=1

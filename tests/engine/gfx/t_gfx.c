@@ -13,6 +13,50 @@
    Quirks found: gfx_put_block draws a zero-height block (h >= 0) where gfx_get_block does not (h > 0); gfx_set_mode with
    a clip window of rows/cols as found; gfx_draw_image_clip's result 2 means "unclipped" even when the image is 0 wide.
    covers: rng_seed_from_ticks gfx_set_mode gfx_set_draw_page gfx_set_show_page gfx_vline gfx_hline gfx_set_palette gfx_set_palette_range gfx_scroll_rows_a gfx_scroll_rows_b gfx_scroll_cols gfx_scroll_cols_back gfx_get_block gfx_put_block gfx_draw_image gfx_draw_image_mono gfx_draw_image_remap gfx_draw_image_clip gfx_draw_image_mono_clip gfx_set_clip gfx_get_clip gfx_draw_res gfx_draw_res_clip gfx_draw_res_strips gfx_draw_image_clipped gfx_draw_res_mono gfx_draw_res_mono_clipped gfx_draw_image_mono_clipped gfx_draw_res_remap */
+/* branch-review: rng_seed_from_ticks CODE1 (4.S15)
+ *   source: src/engine/gfx/draw.c at phase3; case ids of tests/expected/code1/gfx.txt
+ *   if#1    !seed: taken seed (the seed 0 check: rand after equals srand(result)); not taken seed (1 .. 29521: returned as given)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: rng_seed_from_ticks CODE2 (4.S15)
+ *   source: src/engine/gfx/draw.c at phase3; case ids of tests/expected/code2/gfx.txt
+ *   if#1    s == 0: taken seed (the seed 0 check); not taken seed (1 .. 29521: returned as given)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: gfx_set_mode CODE1 (4.S15)
+ *   source: src/engine/gfx/draw.c at phase3; case ids of tests/expected/code1/gfx.txt
+ *   if#1    mode == VMODE_TEXT: taken mode (mode ff: text_mode(), mode byte ff, nothing else stored); not taken mode (13, 12, 01, 93)
+ *   if#2    g_vmode_split_row < SPLIT_ROW_NONE: taken mode (split row 200: split_row(255) logged); not taken mode (split row 0xff)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: gfx_set_mode CODE2 (4.S15)
+ *   source: src/engine/gfx/draw.c at phase3; case ids of tests/expected/code2/gfx.txt
+ *   if#1    mode == 0xff: taken mode (mode ff: text_mode(), mode byte ff, nothing else stored); not taken mode (13, 12, 01, 93)
+ *   if#2    g_gfx_split_row < 0xff: taken mode (split row 200: split_row(255) logged); not taken mode (split row 0xff)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: gfx_draw_image_clip CODE2 (4.S15)
+ *   source: src/engine/gfx/draw.c at phase3; case ids of tests/expected/code2/gfx.txt (image_clip win*: crc of 400 positions per image size and window)
+ *   if#1    img == 0: taken image_clip (null -> 0, no call); not taken image_clip win*
+ *   if#2    excess > 0 (above row0): taken image_clip (w8 h32 at 0,15 / 15,15 in window 1: skip_start 640 / 160); not taken image_clip (at 70,15 / 99,15)
+ *   if#3    excess > 0 (below row1): taken image_clip (at 99,15: skip_end 224); not taken image_clip (at 70,15)
+ *   if#4    excess > 0 (left of col0): taken image_clip (at 0,15 .. 99,15: col_skip_start 5); not taken image_clip (at 0,99 .. 99,99)
+ *   if#5    excess > 0 (right of col1): taken image_clip (at 0,99 .. 99,99: col_skip_end 71); not taken image_clip (at 0,15 .. 99,15)
+ *   if#6    skip == clip[2] && img[6] * 8 == clip[5]: both image_clip win0 (results 2:...); rows differ image_clip (at 15,15 -> 1); columns differ image_clip (at 70,15 -> 1)
+ *   if#7    clip[2] > 0 && clip[5] > 0: both image_clip (at 15,15 -> 1); rows <= 0 image_clip (at 0,15 -> 0: rows -12); columns <= 0 image_clip (at 70,99 -> 0: columns -39)
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: gfx_draw_image_mono_clip CODE2 (4.S15)
+ *   source: src/engine/gfx/draw.c at phase3; case ids of tests/expected/code2/gfx.txt (mono_clip win*: the sweep of image_clip with shade 0x9b)
+ *   if#1    img: taken mono_clip win*; not taken mono_clip (null -> 0, no call)
+ *   if#2    excess > 0 (above row0): taken mono_clip (w8 h32 at 0,15 / 15,15 in window 1); not taken mono_clip (at 70,15 / 99,15)
+ *   if#3    excess > 0 (below row1): taken mono_clip (at 99,15: skip_end 224); not taken mono_clip (at 70,15)
+ *   if#4    excess > 0 (left of col0): taken mono_clip (at 0,15 .. 99,15: col_skip_start 5); not taken mono_clip (at 0,99 .. 99,99)
+ *   if#5    excess > 0 (right of col1): taken mono_clip (at 0,99 .. 99,99: col_skip_end 71); not taken mono_clip (at 0,15 .. 99,15)
+ *   if#6    skip == clip->rows && img[6] * 8 == clip->cols: both mono_clip win0 (results 2:...); rows differ mono_clip (at 15,15 -> 1); columns differ mono_clip (at 70,15 -> 1)
+ *   if#7    clip->rows > 0 && clip->cols > 0: both mono_clip (at 15,15 -> 1); rows <= 0 mono_clip (at 0,15 -> 0); columns <= 0 mono_clip (at 70,99 -> 0)
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -86,6 +130,7 @@ static int idx(const void *p) { int k; for (k = 0; k < 4; k++) if (p == imgs[k])
 static int set_mode_ret, set_mode_poke = -1, res_ret = -1;
 
 void sys_idle(void) { lg("idle", 0); }
+int pf_boot_ticks(void) { return 0x1234; }     /* the BIOS tick counter through the platform (phase 4: rng_seed_from_ticks; the reference reads 0x46c itself); not logged, the seed 0 result is not compared */
 int *res_get(int a, int b) { lg("res_get", 2, a, b); return res_ret < 0 ? 0 : (int *)imgs[res_ret]; }
 void gfx_draw_picture_clip(int a, int b, int c) { lg("picture_clip", 4, a, b, idx((void *)c), CLIPDEPTH); }
 int pf_video_set_mode(int m, unsigned char *mode) { lg("set_mode", 2, m, *mode); if (set_mode_poke >= 0) *mode = (unsigned char)set_mode_poke; return set_mode_ret; }

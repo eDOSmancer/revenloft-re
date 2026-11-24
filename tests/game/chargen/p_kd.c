@@ -10,6 +10,12 @@
    above 63 to see the arithmetic).  Observed quirk, recorded not asserted: the search is not exact - a query equal to a
    palette entry often finds nothing (-1, the idx of the sentinel node 257): the box test is strict (v > lo) so a colour with
    a component equal to the lower limit, e.g. 0 with d = 0, is never inside; and r + d overflows short for d near 0x7fff.  Results: indexes, CRC of the whole tree, the search's node counter. */
+/* branch-review: colormatch_build CODE1 (4.S15)
+ *   source: src/engine/gfx/colormatch.c at phase3; case ids of tests/expected/code1/chgen1.txt (build.KIND.SEED: tree CRC, root and nil node, built flag)
+ *   loop#1  for (; (short)i > -1; i--) from the grey entry down: exit at the bound build.* (grey entry 0: one pass build.const31.1 build.zero.1; grey entry > 0 build.random.1 build.greyramp.1 build.rgbmix.1)
+ *   loop#2  for (; (short)j < 0x100; j++) from the grey entry + 1 up: exit at the bound build.* (255 passes build.const31.1 build.zero.1, fewer build.random.1 build.greyramp.1); a grey entry of 255 (no pass) is not in the palettes
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
