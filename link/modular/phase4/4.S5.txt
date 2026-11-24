@@ -10,3 +10,4 @@ CODE2:story_use_tome_of_evil          4.S5  items2   # monster / map views by by
 CODE2:story_use_special_scroll        4.S5  items2   # the same views; the parameter copy out and back removed
 CODE2:story_use_golden_dust           4.S5  items2   # the same views
 CODE2:story_dig_with_pick             4.S5  items2   # the high-half views of g_party_x / g_party_y -> g_party_x >> 16, g_party_y >> 16
+CODE2:item_use_hand                   4.S5  items3   # member offset copies, named item products, block temporaries and the int-call casts removed; party record through g->party; charges unsigned (c2items.h)

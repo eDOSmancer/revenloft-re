@@ -783,37 +783,24 @@ void item_potion_heal(int member, int hand, short amount)
 #include "records.h"
 #include "world.h"
 #include "dice.h"
-#define g_text_buf ((char *)g_text_buf)
-#define party_rec ((struct party_member *)&g->party)
-#define g_snd_base_world (*(int *)&g_snd_base_world)
-#undef snd_sfx_queue
-#define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
 int rng_next(void);
-
-
 extern void missile_launch(int, int, int, int, int);
-
-#define party_has_item ((int (*)(int))party_has_item) /* STANDIN: cast view, the module passes the item as an int (the definition takes a short) */
-
-extern int g_party_x, g_party_y;
-#define g_item_charges ((signed char *)g_item_charges) /* STANDIN: view, the module reads the charges as signed bytes */
-
 
 void item_use_hand(int member, int hand, int target)
 {
-    struct item_type *table_copy, *table_base; int wand_off, wand_off2, speed_ticks, staff_off, id, class_or_mon, direction, detect_off, member_off, cured, bow_off, staff_off2, charge_off, strength_ticks; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
+    int id, cls, direction, mon, cured, duration;
     clock_state_push(0);
-    { int copy; member_off = member * MEMBER_SIZE; copy = member_off; member_off = copy; } /* STANDIN: named member * MEMBER_SIZE, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)party_rec + member_off))->hand_cooldown[hand]) return;
-    id = ((struct party_member *)((char *)party_rec + member_off))->inv[SLOT_HAND0 + hand]; /* STANDIN: uses the named offset above */
-    class_or_mon = ITEMS[id].cls;
-    if (id == -1) class_or_mon = 10;
+    if (g->party[member].hand_cooldown[hand]) return;   /* B520: returns with the clock state still pushed */
+    id = g->party[member].inv[SLOT_HAND0 + hand];
+    cls = ITEMS[id].cls;
+    if (id == -1) cls = ITEM_CLASS_EDGED;   /* no item: a bare-handed attack (ITEMS[-1].cls is read and dropped) */
     if (item_is_throwable(id)) {
         thrown_item_throw(id, party_slot_identified(member, hand + 0xe), THROW_DIR_AHEAD, member);
         hud_clear_hand(member, hand);
         member_rearm_hand(member, hand, id);
         hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
-    } else switch (class_or_mon) {
+    } else switch (cls) {
     case ITEM_CLASS_BLUNT: case ITEM_CLASS_EDGED: case ITEM_CLASS_THROWN:
         party_attack(member, hand, id, target);
         break;
@@ -915,12 +902,11 @@ void item_use_hand(int member, int hand, int target)
             break;
         case ITEM_BOW:
             item_shoot_bow(member);
-            bow_off = id << 6; bow_off += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)ITEMS + bow_off))->speed * 9); /* STANDIN: uses the named offset above */
+            hud_set_hand_cooldown(member, hand, 0, ITEMS[id].speed * 9);
             break;
         case ITEM_SLING: case 0x5b:
             item_fire_sling(member, id, hand ^ 1);
-            { struct item_type *table, *table_copy2; int item_off; item_off = id * ITEM_TYPE_SIZE; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
+            hud_set_hand_cooldown(member, hand, 0, ITEMS[id].speed * 9);
             break;
         case 0x38:
             item_read_document(2, 1, 0x20, 0x1e, 0xe);
@@ -966,20 +952,20 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0xe6:
             /* letter half: read through the magnifying glass when it is in the other hand */
-            if (party_rec[member].inv[(hand + SLOT_HAND0) ^ 1] == ITEM_MAGNIFYING_GLASS) item_read_with_glass(6, 6, 0x40, 0x1e, 0xf);
+            if (g->party[member].inv[(hand + SLOT_HAND0) ^ 1] == ITEM_MAGNIFYING_GLASS) item_read_with_glass(6, 6, 0x40, 0x1e, 0xf);
             else item_read_document(6, 6, 0x40, 0x1e, 0xe);
             break;
         case 0xe7:
-            if (party_rec[member].inv[(hand + SLOT_HAND0) ^ 1] == ITEM_MAGNIFYING_GLASS) item_read_with_glass(4, 3, 0x40, 0x1e, 0xf);
+            if (g->party[member].inv[(hand + SLOT_HAND0) ^ 1] == ITEM_MAGNIFYING_GLASS) item_read_with_glass(4, 3, 0x40, 0x1e, 0xf);
             else item_read_document(4, 3, 0x40, 0x1e, 0xe);
             break;
         case ITEM_MAGNIFYING_GLASS:
             /* the glass itself: reads the letter half (0xe6 or 0xe7) held in the other hand; the second one also sets quest flag 0x4f */
-            if (party_rec[member].inv[(hand + SLOT_HAND0) ^ 1] == 0xe6) item_read_with_glass(6, 6, 0x40, 0x1e, 0xf);
-            { int other_slot, copy; other_slot = (hand + SLOT_HAND0) ^ 1; copy = other_slot; other_slot = copy; /* STANDIN: named slot index, copy out and back lifts it above hand + 0xe */ if (party_rec[member].inv[other_slot] == 0xe7) {
+            if (g->party[member].inv[(hand + SLOT_HAND0) ^ 1] == 0xe6) item_read_with_glass(6, 6, 0x40, 0x1e, 0xf);
+            if (g->party[member].inv[(hand + SLOT_HAND0) ^ 1] == 0xe7) {
                 item_read_with_glass(4, 3, 0x40, 0x1e, 0xf);
                 quest_flag_set(0x4f);
-            } } /* STANDIN: closes the block of the named slot index */
+            }
             break;
         case 0xe8:
             item_read_document(0, 5, 0x20, 0x1e, 0xe);
@@ -995,24 +981,21 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0x4b:
             /* charged item: detect enemies (effect lasts 0x708 ticks, shows the map) */
-            charge_off = id * ITEM_TYPE_SIZE; table_base = ITEMS; table_copy = table_base; table_base = table_copy; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct item_type *)((char *)table_base + charge_off))->sub]) {
-                party_rec[member].effects |= EFFECT_DETECT_ENEMY;
-                { int ticks, copy; ticks = clock_game_ticks() + 0x708; copy = ticks; ticks = copy; /* STANDIN: copy out and back lifts the sum above member * MEMBER_SIZE */ party_rec[member].effect_timer[25] = ticks; }
-                detect_off = id << 6; detect_off += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                { int charge = ((struct item_type *)((char *)ITEMS + detect_off))->sub; g_detect_enemies_count++; /* STANDIN: the charge index is read before the counter is bumped */
-                if (!--g_item_charges[charge]) hud_clear_hand(member, hand); }
+            if (g_item_charges[ITEMS[id].sub]) {
+                g->party[member].effects |= EFFECT_DETECT_ENEMY;
+                g->party[member].effect_timer[25] = clock_game_ticks() + 0x708;
+                g_detect_enemies_count++;
+                if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
                 automap_screen(0);
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
             break;
         case 0x4e:
             /* charged item: fires missile kind 6 in a direction the player picks */
-            wand_off = id << 6; wand_off += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            if (g_item_charges[((struct item_type *)((char *)ITEMS + wand_off))->sub]) { /* STANDIN: uses the named offset above */
-                { int other_direction = spell_pick_direction(1); /* STANDIN: own local for this case's direction (no store to direction's slot) */
-                missile_launch(6, other_direction, member, g_party_y, g_party_x); }
-                wand_off2 = id << 6; wand_off2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                if (!--g_item_charges[((struct item_type *)((char *)ITEMS + wand_off2))->sub]) hud_clear_hand(member, hand); /* STANDIN: uses the named offset above */
+            if (g_item_charges[ITEMS[id].sub]) {
+                direction = spell_pick_direction(1);
+                missile_launch(6, direction, member, g_party_y, g_party_x);
+                if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
             break;
@@ -1027,16 +1010,14 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0x4f:
             /* charged item: the player picks a monster; unless it is of type 8 its flag 8 is set and its timer gets 0 .. 4 * 180 ticks */
-            staff_off = id << 6; staff_off += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            if (g_item_charges[((struct item_type *)((char *)ITEMS + staff_off))->sub]) { /* STANDIN: uses the named offset above */
-                class_or_mon = spell_pick_monster();
-                if (class_or_mon != -1) {
-                    if (g->monsters[class_or_mon].type != 8) {
-                        g->monsters[class_or_mon].unk_8 |= 8;
-                        g->monsters[class_or_mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
+            if (g_item_charges[ITEMS[id].sub]) {
+                mon = spell_pick_monster();
+                if (mon != -1) {
+                    if (g->monsters[mon].type != 8) {
+                        g->monsters[mon].unk_8 |= 8;
+                        g->monsters[mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
                     }
-                    staff_off2 = id << 6; staff_off2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                    if (!--g_item_charges[((struct item_type *)((char *)ITEMS + staff_off2))->sub]) hud_clear_hand(member, hand); /* STANDIN: uses the named offset above */
+                    if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
                 }
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
@@ -1044,49 +1025,50 @@ void item_use_hand(int member, int hand, int target)
         case 0x3d:
             /* potion of fire resistance */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            party_rec[member].effects |= EFFECT_FIRE_RESIST;
-            party_rec[member].effect_timer[19] = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS + clock_game_ticks();
+            g->party[member].effects |= EFFECT_FIRE_RESIST;
+            g->party[member].effect_timer[19] = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
         case 0x3e:
             /* potion of giant strength: strength raised by member_add_strength(.., 0x14), saved to be taken back */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            { int strength, copy; strength = member_add_strength(member, 0x14); copy = strength; strength = copy; /* STANDIN: as above (copy out and back) */ party_rec[member].giant_strength_saved = strength; }
-            party_rec[member].effects |= EFFECT_GIANT_STR;
-            strength_ticks = dice_roll(1, 4, 0, 4); strength_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[23] = strength_ticks + clock_game_ticks();
+            g->party[member].giant_strength_saved = member_add_strength(member, 0x14);
+            g->party[member].effects |= EFFECT_GIANT_STR;
+            duration = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS;
+            g->party[member].effect_timer[23] = duration + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
         case 0x40:
             /* potion of speed */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            party_rec[member].effects |= EFFECT_SPEED;
-            speed_ticks = dice_roll(1, 4, 0, 4); speed_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[24] = speed_ticks + clock_game_ticks();
+            g->party[member].effects |= EFFECT_SPEED;
+            duration = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS;
+            g->party[member].effect_timer[24] = duration + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
         case 0x3f:
             /* potion of healing: 2d4 + 2 */
-            ((void (*)(int, int, int))item_potion_heal)(member, hand, dice_roll(2, 4, 2, 0)); /* STANDIN: called as the int-argument callee the original pushes (no cwde); item_potion_heal keeps its short prototype */
+            item_potion_heal(member, hand, dice_roll(2, 4, 2, 0));
             break;
         case 0x3c:
             /* potion of extra healing: 3d8 + 3 */
-            ((void (*)(int, int, int))item_potion_heal)(member, hand, dice_roll(3, 8, 3, 0)); /* STANDIN: as above */
+            item_potion_heal(member, hand, dice_roll(3, 8, 3, 0));
             break;
         case 0x42:
             /* keoghtom's ointment: cures when the member is hurt or has no disease / poison bit */
             cured = 0;
             /* NOTE (original behaviour): the second test is inverted; the ointment is used up exactly when the member is NOT diseased or poisoned (or is hurt) */
-            if (party_rec[member].hp != party_rec[member].hp_max || !(party_rec[member].status & (MEMBER_DISEASED | MEMBER_POISONED))) {
+            if (g->party[member].hp != g->party[member].hp_max || !(g->party[member].status & (MEMBER_DISEASED | MEMBER_POISONED))) {   /* B083 */
                 hud_clear_hand(member, hand);
                 spell_apply_cure(-1, member, member);
                 cured = 1;
                 g_portrait_dirty[member] = 1;
             }
-            { int copy; copy = cured; cured = copy; } /* STANDIN: copy out and back lifts `cured` above the party-record temps */
-            if (cured) sprintf(g_text_buf, g_fmt_feels_better, party_rec[member].name);
-            else sprintf(g_text_buf, g_fmt_no_ointment_needed, party_rec[member].name);
+            if (cured) sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);
+            else sprintf(g_text_buf, g_fmt_no_ointment_needed, g->party[member].name);
             hud_msg_post(g_text_buf);
             break;
         case 0x7e: case 0x80: case 0x85: case 0x86:
@@ -1112,7 +1094,7 @@ void item_use_hand(int member, int hand, int target)
             direction = spell_pick_direction(1);
             party_break_invisibility(member);
             spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
-            { struct item_type *table, *table_copy2; int item_off; item_off = id * ITEM_TYPE_SIZE; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
+            hud_set_hand_cooldown(member, hand, 0, ITEMS[id].speed * 9);
             break;
         }
     }
