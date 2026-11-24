@@ -14,23 +14,8 @@ unsigned char g_kbd_held_keys[12];
 #include "c1res.h"
 #include "vmode.h"
 #include "keys.h"
-void *memmove(void *, const void *, unsigned);
-void kbd_held_remove(int key);
-extern void kbd_held_remove(int);
 #include <conio.h>
-extern volatile unsigned char g_kbd_port61; extern unsigned char g_kbd_shift, g_kbd_space_flag, g_sys_flags;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern void sys_poll_quit(void);
-extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
-extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
-extern void sys_poll_quit(void);
 #include <dos.h>
-#include <dos.h>
-extern unsigned char g_irq_installed; extern void (__interrupt __far *g_irq_old_kbd)();
-#include <dos.h>
-extern unsigned char g_irq_installed; extern void (__interrupt __far *g_irq_old_kbd)();
-extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 /* @fragment CODE1:m17f50:24 */
 
 /* Keyboard and timer state. */
@@ -42,30 +27,10 @@ volatile unsigned char g_kbd_port61 = 0;
 #include "c2world.h"
 #include "keys.h"
 #include <i86.h>
-extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key;
-extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key;
-#define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
-#undef g_kbd_held_count
 #include <conio.h>
-extern volatile unsigned char g_kbd_port61; extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags; extern volatile unsigned char g_kbd_space_flag;
-#define g_kbd_key (*(unsigned char *)&g_kbd_key)
-#undef g_kbd_key
-#define g_kbd_key (*(unsigned char *)&g_kbd_key)
-#undef g_kbd_key
-#define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
-#undef g_kbd_held_count
-#define g_kbd_key (*(unsigned char *)&g_kbd_key)
-extern unsigned char g_kbd_last_move_key; extern volatile unsigned char g_kbd_space_flag;
-#undef g_kbd_key
-#define g_kbd_key (*(unsigned char *)&g_kbd_key)
-#undef g_kbd_key
-#include <dos.h>
-#include <dos.h>
-#include <dos.h>
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
-extern unsigned char g_irq_installed;
 /* @fragment CODE2:m40700:24 */
 
 volatile unsigned char g_kbd_port61 = 0;

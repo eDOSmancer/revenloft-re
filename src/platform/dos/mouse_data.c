@@ -24,13 +24,11 @@ struct dpmi_rm_regs g_dpmi_rm_regs;
 #include <stdlib.h>
 #include <i86.h>
 #include <string.h>
-void pf_rm_int33(void *rm_regs);
 /* @fragment CODE1:m1cef0:7 */
 
 /* Asks the driver for the SWIFT (Cyberman-type 3D mouse) extension: real-mode call with AX = 53C1h and
    the real-mode buffer g_mouse_rm_seg:0 in ES:DX. Returns non-zero if the driver answers with AX = 1.
    The answer data is left in the buffer g_mouse_rm_buf. */
-void *memset(void *, int, unsigned); extern void pf_rm_int33(void *);
 unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g_mouse_rm_sel = 0;
 /* @modular CODE2 */
 #include "c2ail.h"
@@ -41,19 +39,9 @@ unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g
 #include <i86.h>
 #include <string.h>
 #include <stdlib.h>
-void pf_rm_int33(void *rm_regs);
-void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
-extern struct dpmi_rm_regs g_dpmi_rm_regs;
-extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
-extern int mouse_present(void); extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
-extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row; extern int mouse_present(void);
-extern int mouse_present(void); extern void sys_idle(void);
-extern int mouse_present(void), pf_key_pending(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
 /* @fragment CODE2:m43aa0:18 */
 
 unsigned char *g_mouse_rm_buf = 0;
 unsigned g_mouse_rm_seg = 0;
 unsigned short g_mouse_rm_sel = 0;
 unsigned char g_mouse_pad_fd1a[6] = { 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
-/* @modular CODE1 */
-extern struct dpmi_rm_regs g_dpmi_rm_regs;

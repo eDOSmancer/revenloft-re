@@ -1,11 +1,4 @@
 /* @modular CODE1 */
-extern short g_mouse_status_row;
-extern short g_mouse_status_col;
-extern short g_mouse_status_buttons;
-extern short g_mouse_swift;
-extern short g_mouse_button_count;
-extern short g_mouse_present;
-extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:4 */
 #include "c1ail.h"
 #include "c1eng.h"
@@ -21,13 +14,6 @@ extern struct dpmi_rm_regs g_dpmi_rm_regs;
 #include <i86.h>
 /* @modular CODE2 */
 #include "farproc.h"
-extern short g_mouse_status_row;
-extern short g_mouse_status_col;
-extern short g_mouse_status_buttons;
-extern short g_mouse_swift;
-extern short g_mouse_button_count;
-extern short g_mouse_present;
-extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE2:m43aa0:5 */
 #include "c2ail.h"
 #include "c2eng.h"
@@ -52,7 +38,7 @@ void pf_rm_int33(void *rm_regs)
     regs.x.eax = 0x300;
     regs.x.ebx = 0x33;
     regs.x.ecx = 0;
-    regs.x.edi = (unsigned)rm_regs;
+    regs.x.edi = FP_OFF((void __far *)rm_regs);
     sregs.es = FP_SEG((void __far *)rm_regs);
     int386x(0x31, &regs, &regs, &sregs);
 }
@@ -72,15 +58,12 @@ void pf_rm_int33(void *rm_regs)
     int386x(0x31, &regs, &regs, &sregs);
 }
 /* @modular CODE1 */
-void *memset(void *, int, unsigned); extern void pf_rm_int33(void *);
-extern unsigned char *g_mouse_rm_buf;
 /* @fragment CODE1:m1cef0:8 */
 /* @fragment CODE2:m43aa0:8 */
 
 /* Asks the mouse driver for its "swift" extension (int 33h function 53C1h with es:dx pointing at the DOS buffer
    g_mouse_rm_buf, whose real-mode segment is the high word of g_mouse_rm_seg): returns true when the driver answers
    with ax = 1.  The driver then stores a value in the first byte of that buffer (see mouse_reset). */
-void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
 /* @fragment CODE1:m1cef0:9 CODE2:m43aa0:9 */
 extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:10 */
@@ -110,14 +93,17 @@ extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 #include "records.h"
 extern struct game_config *g_cfg;
 extern void pf_dos_print(char *);
-extern int mouse_query_swift(void); extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
-extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void); extern int pf_key_pending(void);
+/* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0, then mov [ebp-8], eax (installed flag -> ax);
+   mov [ebp-0ch], ebx (button count -> bx) */
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xf8 0xff 0xff 0xff 0x89 0x9d 0xf4 0xff 0xff 0xff modify [eax ebx];
+/* mov edx, [ebp+8] (row); mov ecx, [ebp+0ch] (col); col * 2; int 33h fn 4 */
 void ms_setpos(void);
 #pragma aux ms_setpos = 0x8b 0x95 0x08 0x00 0x00 0x00 0x8b 0x8d 0x0c 0x00 0x00 0x00 "shl ecx, 1" "mov eax, 4" "int 33h" modify [eax ecx edx];
+/* int 33h fn 3, then mov [ebp-10h], bx (buttons -> bx); mov [ebp-8], dx (row -> dy); mov [ebp-0ch], cx (col * 2 -> cx) */
 void ms_status(void);
 #pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x9d 0xf0 0xff 0xff 0xff 0x66 0x89 0x95 0xf8 0xff 0xff 0xff 0x66 0x89 0x8d 0xf4 0xff 0xff 0xff modify [eax ebx ecx edx];
+/* mov ecx, [ebp+8] (lo); mov edx, [ebp+0ch] (hi); int 33h fn 7 (ms_yrange: fn 8) */
 void ms_xrange(void);
 #pragma aux ms_xrange = 0x8b 0x8d 0x08 0x00 0x00 0x00 0x8b 0x95 0x0c 0x00 0x00 0x00 "mov eax, 7" "int 33h" modify [eax ecx edx];
 void ms_yrange(void);
@@ -161,12 +147,12 @@ short *mouse_reset(void)
    STANDIN: the moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit
    displacement forms); "modify [esp]" gives the ebp frame; the locals the inline code writes are volatile. */
 
-extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
-
 #include "records.h"
 extern struct game_config *g_cfg;
 
 
+/* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0, then mov [ebp-4], eax (installed);
+   mov [ebp-8], ebx (button_count) */
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xfc 0xff 0xff 0xff 0x89 0x9d 0xf8 0xff 0xff 0xff modify [eax ebx esp];
 
@@ -214,7 +200,7 @@ void mouse_set_pos(int row, int col)
 }
 /* @fragment CODE2:m43aa0:12 */
 
-extern int mouse_present(void); extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
+/* inline-pragma: mov eax, 4; xor ebx, ebx; add ecx, ecx (col * 2); int 33h - row in edx, col in ecx */
 void mouse_setpos(int row, int col);
 #pragma aux mouse_setpos = 0xb8 0x04 0x00 0x00 0x00 0x31 0xdb 0x01 0xc9 0xcd 0x33 parm [edx] [ecx] modify [eax ebx];
 /* Puts the mouse cursor at screen row and column when a mouse is present (int 33h function 4; the column is doubled
@@ -243,8 +229,10 @@ short *mouse_read_status(void)
    g_mouse_status_col = driver x / 2 (screen column), g_mouse_status_row = y.  Returns the address of
    g_mouse_status_buttons (so callers can poll "*p" for any button down).
    STANDIN: the short casts keep this function from being expanded inline into mouse_wait_release and
-   mouse_wait_click_or_key (21 expression nodes, over the inlining threshold of 20). */
-extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row; extern int mouse_present(void);
+   mouse_wait_click_or_key (21 expression nodes, over the inlining threshold of 20).  Kept in phase 4 (lane 4.D): it is
+   not only a code-generation tie - expanded inline into a caller, the frame slots ms_status writes ([ebp-0ch] .. [ebp-4])
+   would no longer be these three locals, so the casts stay until phase 5 replaces the pragma. */
+/* inline-pragma: int 33h fn 3, then mov [ebp-0ch], bx (button_bits); mov [ebp-8], dx (mouse_y); mov [ebp-4], cx (mouse_x2) */
 void ms_status(void);
 #pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x9d 0xf4 0xff 0xff 0xff 0x66 0x89 0x95 0xf8 0xff 0xff 0xff 0x66 0x89 0x8d 0xfc 0xff 0xff 0xff modify [eax ebx ecx edx esp];
 short *mouse_read_status(void)
@@ -268,6 +256,7 @@ void mouse_set_range_x(int lo, int hi)
 }
 /* @fragment CODE2:m43aa0:14 */
 
+/* inline-pragma: mov eax, 7 (mouse_yrange: 8); xor ebx, ebx; int 33h - lo in ecx, hi in edx */
 void mouse_xrange(int lo, int hi);
 #pragma aux mouse_xrange = 0xb8 0x07 0x00 0x00 0x00 0x31 0xdb 0xcd 0x33 parm [ecx] [edx] modify [eax ebx];
 void mouse_yrange(int lo, int hi);
@@ -296,7 +285,6 @@ void mouse_wait_release(void)
 /* @fragment CODE2:m43aa0:16 */
 
 /* Waits until all mouse buttons are up (polls the status, idling between polls); returns at once without a mouse. */
-extern int mouse_present(void); extern void sys_idle(void);
 void mouse_wait_release(void)
 {
     short *buttons;
@@ -327,7 +315,6 @@ void mouse_wait_click_or_key(void)
 /* Waits for a click or a key.  With a mouse: first waits until the buttons are released, then until a key is
    pending or a button goes down; a key is then accepted (held-key state cleared, last key restored for the reader),
    a click is consumed by waiting for the release.  Without a mouse: just waits for and reads a key. */
-extern int mouse_present(void), pf_key_pending(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void);
 void mouse_wait_click_or_key(void)
 {
     short *buttons;

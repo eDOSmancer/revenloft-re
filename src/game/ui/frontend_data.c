@@ -23,32 +23,7 @@ int g_saved_opt_music;
 #include <stdio.h>
 #include <ctype.h>
 #include "records.h"
-extern struct game_config *g_cfg; extern int g_draw_page;
-extern int g_res_base_hud;
-int abs(int);
-#pragma intrinsic(abs)
-extern int g_draw_page, g_res_base_hud;
-extern int g_draw_page, g_res_base_hud; 
-#define g_text_buf ((unsigned char *)g_text_buf)   /* STANDIN: byte view of the text buffer; reproduces the original access code */
-#undef g_text_buf
-#define g_cursor_shapes ((char *)g_cursor_shapes)   /* STANDIN: char view of the shape table; reproduces the original call code */
-void *memmove(void *, const void *, unsigned); extern int g_res_base_hud; 
-#undef g_cursor_shapes
-void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern int mouse_poll_buttons(void), save_screen_load(void);
-extern unsigned char g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
-extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
-extern unsigned clock_ticks(void); extern int eng_key_peek(void);
-extern int g_draw_page, g_res_base_hud;
-#define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
-#define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
-void *memset(void *, int, unsigned);
-extern unsigned clock_ticks(void);
-extern int g_res_base_hud;
 /* @fragment CODE2:m28d90:3 */
-
-#undef gfx_set_draw_page
-#undef gfx_set_show_page
 
 /* Module data: title logo positions, menu hit boxes, version text and the manual questions */
 struct title_point g_title_logo_start[4] = { -0x46, 0x55, 0x4f, -0xf0, 0x190, 0, 0x155, 0x140 };

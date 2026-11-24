@@ -1,0 +1,4 @@
+# Phase 4 list of lane 4.D (device code: src/platform/*; docs/refactor/phase4-rules.md sections 5 and 7).  One symbol per
+# line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+# STEP is written 4.D1: the list line format (tools/refactor/lediff.py ALLOW_LINE) takes 4.<letter><digits> only.
+CODE2:pf_chdir                4.D1  pfile   # the copy of the start drive through a second variable removed (same DOS calls, same order)

@@ -14,10 +14,3 @@ struct find_t g_find_record;
 #include <io.h>
 #include <direct.h>
 #include <ctype.h>
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern unsigned char g_kbd_space_flag; extern struct find_t g_find_record;
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 
-extern unsigned char g_kbd_shift, g_kbd_space_flag; 

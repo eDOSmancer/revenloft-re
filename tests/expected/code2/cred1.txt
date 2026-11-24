@@ -1,0 +1,50 @@
+# cred1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 132c23abca16
+alloc calls=17 log:alloc(80)=0 alloc(80)=1 alloc(80)=2 alloc(80)=3 alloc(80)=4 alloc(80)=5 alloc(80)=6 alloc(80)=7 alloc(80)=8 alloc(80)=9 alloc(80)=10 alloc(80)=11 alloc(80)=12 alloc(80)=13 alloc(80)=14 alloc(80)=15 alloc(80)=16
+alloc.buffers 0,8,16 dirty=0
+free calls=17 log:free(0) free(1) free(2) free(3) free(4) free(5) free(6) free(7) free(8) free(9) free(10) free(11) free(12) free(13) free(14) free(15) free(16)
+scroll.0 calls=2 log:scroll str(16,881)
+  after lines=B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881
+scroll.5 calls=2 log:scroll str(16,886)
+  after lines=B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886
+scroll.191 calls=2 log:scroll str(16,1072)
+  after lines=B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886,S1072
+scroll.192 calls=2 log:scroll str(16,881)
+  after lines=B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886,S1072,S881
+scroll.200 calls=2 log:scroll str(16,889)
+  after lines=B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886,S1072,S881,S889
+scroll.383 calls=2 log:scroll str(16,1072)
+  after lines=B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886,S1072,S881,S889,S1072
+scroll.-1 calls=2 log:scroll str(16,880)
+  after lines=B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886,S1072,S881,S889,S1072,S880
+scroll.-200 calls=2 log:scroll str(16,873)
+  after lines=B8,B9,B10,B11,B12,B13,B14,B15,B16,S881,S886,S1072,S881,S889,S1072,S880,S873
+draw.0.1 calls=38 log:str(16,897) w(B1,5)=19 t(82,151,B1,5) line(94,151,94,169,27) w(B2,5)=19 t(98,151,B2,5) w(B3,5)=19 t(114,151,B3,5) w(B4,5)=19 t(130,151,B4,5) w(B5,5)=19 t(146,151,B5,5) line(158,151,158,169,27) w(B6,5)=19 t(162,151,B6,5) w(B7,5)=19 t(178,151,B7,5) w(B8,5)=19 t(194,151,B8,5) w(B9,5)=19 t(210,151,B9,5) w(B10,5)=26 t(226,147,B10,5) w(B11,5)=26 t(242,147,B11,5) w(B12,5)=26 t(258,147,B12,5) w(B13,5)=26 t(274,147,B13,5) w(B14,5)=26 t(290,147,B14,5) line(302,147,302,173,27) w(B15,5)=26 t(306,147,B15,5) w(B16,5)=26 t(322,147,B16,5) w(S897,5)=33 t(338,144,S897,5)
+  after lines=B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897
+draw.5.1 calls=37 log:w(B1,5)=19 t(77,151,B1,5) line(89,151,89,169,27) w(B2,5)=19 t(93,151,B2,5) w(B3,5)=19 t(109,151,B3,5) w(B4,5)=19 t(125,151,B4,5) w(B5,5)=19 t(141,151,B5,5) line(153,151,153,169,27) w(B6,5)=19 t(157,151,B6,5) w(B7,5)=19 t(173,151,B7,5) w(B8,5)=19 t(189,151,B8,5) w(B9,5)=19 t(205,151,B9,5) w(B10,5)=26 t(221,147,B10,5) w(B11,5)=26 t(237,147,B11,5) w(B12,5)=26 t(253,147,B12,5) w(B13,5)=26 t(269,147,B13,5) w(B14,5)=26 t(285,147,B14,5) line(297,147,297,173,27) w(B15,5)=26 t(301,147,B15,5) w(B16,5)=26 t(317,147,B16,5) w(S897,5)=33 t(333,144,S897,5)
+  after lines=B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897
+draw.5.0 calls=0 log:
+  after lines=B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897
+draw.10.0 calls=1 log:str(16,898)
+  after lines=B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898
+draw.20.1 calls=38 log:str(16,899) w(B3,5)=19 t(82,151,B3,5) w(B4,5)=19 t(98,151,B4,5) w(B5,5)=19 t(114,151,B5,5) line(126,151,126,169,27) w(B6,5)=19 t(130,151,B6,5) w(B7,5)=19 t(146,151,B7,5) w(B8,5)=19 t(162,151,B8,5) w(B9,5)=19 t(178,151,B9,5) w(B10,5)=26 t(194,147,B10,5) w(B11,5)=26 t(210,147,B11,5) w(B12,5)=26 t(226,147,B12,5) w(B13,5)=26 t(242,147,B13,5) w(B14,5)=26 t(258,147,B14,5) line(270,147,270,173,27) w(B15,5)=26 t(274,147,B15,5) w(B16,5)=26 t(290,147,B16,5) w(S897,5)=33 t(306,144,S897,5) w(S898,5)=33 t(322,144,S898,5) line(334,144,334,176,27) w(S899,5)=33 t(338,144,S899,5)
+  after lines=B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898,S899
+draw.af0.1 calls=35 log:str(16,1072) w(B4,5)=19 t(82,151,B4,5) w(B5,5)=19 t(98,151,B5,5) w(B6,5)=19 t(114,151,B6,5) w(B7,5)=19 t(130,151,B7,5) w(B8,5)=19 t(146,151,B8,5) w(B9,5)=19 t(162,151,B9,5) w(B10,5)=26 t(178,147,B10,5) w(B11,5)=26 t(194,147,B11,5) w(B12,5)=26 t(210,147,B12,5) w(B13,5)=26 t(226,147,B13,5) w(B14,5)=26 t(242,147,B14,5) w(B15,5)=26 t(258,147,B15,5) w(B16,5)=26 t(274,147,B16,5) w(S897,5)=33 t(290,144,S897,5) w(S898,5)=33 t(306,144,S898,5) w(S899,5)=33 t(322,144,S899,5) w(S1072,5)=40 t(338,140,S1072,5)
+  after lines=B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898,S899,S1072
+draw.af7.1 calls=34 log:w(B4,5)=19 t(75,151,B4,5) w(B5,5)=19 t(91,151,B5,5) w(B6,5)=19 t(107,151,B6,5) w(B7,5)=19 t(123,151,B7,5) w(B8,5)=19 t(139,151,B8,5) w(B9,5)=19 t(155,151,B9,5) w(B10,5)=26 t(171,147,B10,5) w(B11,5)=26 t(187,147,B11,5) w(B12,5)=26 t(203,147,B12,5) w(B13,5)=26 t(219,147,B13,5) w(B14,5)=26 t(235,147,B14,5) w(B15,5)=26 t(251,147,B15,5) w(B16,5)=26 t(267,147,B16,5) w(S897,5)=33 t(283,144,S897,5) w(S898,5)=33 t(299,144,S898,5) w(S899,5)=33 t(315,144,S899,5) w(S1072,5)=40 t(331,140,S1072,5)
+  after lines=B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898,S899,S1072
+draw.bf0.1 calls=38 log:str(16,896) w(B5,5)=19 t(82,151,B5,5) w(B6,5)=19 t(98,151,B6,5) line(110,151,110,169,27) w(B7,5)=19 t(114,151,B7,5) w(B8,5)=19 t(130,151,B8,5) w(B9,5)=19 t(146,151,B9,5) w(B10,5)=26 t(162,147,B10,5) line(174,147,174,173,27) w(B11,5)=26 t(178,147,B11,5) w(B12,5)=26 t(194,147,B12,5) w(B13,5)=26 t(210,147,B13,5) w(B14,5)=26 t(226,147,B14,5) w(B15,5)=26 t(242,147,B15,5) w(B16,5)=26 t(258,147,B16,5) w(S897,5)=33 t(274,144,S897,5) w(S898,5)=33 t(290,144,S898,5) w(S899,5)=33 t(306,144,S899,5) line(318,144,318,176,27) w(S1072,5)=40 t(322,140,S1072,5) w(S896,5)=33 t(338,144,S896,5)
+  after lines=B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898,S899,S1072,S896
+draw.bff.1 calls=37 log:w(B5,5)=19 t(67,151,B5,5) w(B6,5)=19 t(83,151,B6,5) line(95,151,95,169,27) w(B7,5)=19 t(99,151,B7,5) w(B8,5)=19 t(115,151,B8,5) w(B9,5)=19 t(131,151,B9,5) w(B10,5)=26 t(147,147,B10,5) line(159,147,159,173,27) w(B11,5)=26 t(163,147,B11,5) w(B12,5)=26 t(179,147,B12,5) w(B13,5)=26 t(195,147,B13,5) w(B14,5)=26 t(211,147,B14,5) w(B15,5)=26 t(227,147,B15,5) w(B16,5)=26 t(243,147,B16,5) w(S897,5)=33 t(259,144,S897,5) w(S898,5)=33 t(275,144,S898,5) w(S899,5)=33 t(291,144,S899,5) line(303,144,303,176,27) w(S1072,5)=40 t(307,140,S1072,5) w(S896,5)=33 t(323,144,S896,5)
+  after lines=B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898,S899,S1072,S896
+draw.bff.0 calls=0 log:
+  after lines=B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,S897,S898,S899,S1072,S896
+run.click0 frames=0 page=1 calls=56 log:page(1) res(0,0,0,101,0) res(0,200,0,102,0) fill(236,83,160,120,0) copy_page(0) palload(1,0,13,COLORS,256) palfill(1,144,0,0,0,111) setpal(1) palload(1,0,13,COLORS,256) page(0) res(0,0,0,101,0) res(0,200,0,102,0) copy_page(1) sfx(17) fadein(1,144,255,0,0,0) alloc(80)=0 alloc(80)=1 alloc(80)=2 alloc(80)=3 alloc(80)=4 alloc(80)=5 alloc(80)=6 alloc(80)=7 alloc(80)=8 alloc(80)=9 alloc(80)=10 alloc(80)=11 alloc(80)=12 alloc(80)=13 alloc(80)=14 alloc(80)=15 alloc(80)=16 mouse=1 free(0) free(1) free(2) free(3) free(4) free(5) free(6) free(7) free(8) free(9) free(10) free(11) free(12) free(13) free(14) free(15) free(16) music_fade(2500) fadeout(1,0,255,0,0,0) music_wait music_stop clear exit(0)
+  after lines=,,,,,,,,,,,,,,,,
+run.click3 frames=3 page=1 calls=183 crc=a83c5414 head:page(1) res(0,0,0,101,0) res(0,200,0,102,0) fill(236,83,160,120,0) copy_page(0) palload(1,0,13,COLORS,256) palfill(1,144,0,0,0,111) setpal(1) palload(1,0,13,COLORS,256) page(0) res(0,0,0,101,0) res(0,200,0,102,0) copy_page(1) sfx(17) fadein(1,144,255,0,0,0) alloc(80)=0 alloc(80)=1 alloc(80)=2 alloc(80)=3 alloc(80)=4 alloc(80)=5 alloc(80)=6 alloc(80)=7 alloc(80)=8 alloc(80)=9 alloc(80)=10 alloc(80)=11 alloc(80)=12 alloc(80)=13 alloc(80)=14 alloc(80)=15 alloc(80)=16 mouse=0 key=0 mark page(1) res(0,0,0,101,0) res(0,200,0,102,0) str(16,1072) w(,5)=5 t(82,158,,5) w(,5)=5 t(98,158,,5) w(,5)=5 t(114
+  after lines=,,,,,,,,,,,,,,,,S1072
+run.key2 frames=2 page=1 calls=142 crc=43e461d1 head:page(1) res(0,0,0,101,0) res(0,200,0,102,0) fill(236,83,160,120,0) copy_page(0) palload(1,0,13,COLORS,256) palfill(1,144,0,0,0,111) setpal(1) palload(1,0,13,COLORS,256) page(0) res(0,0,0,101,0) res(0,200,0,102,0) copy_page(1) sfx(17) fadein(1,144,255,0,0,0) alloc(80)=0 alloc(80)=1 alloc(80)=2 alloc(80)=3 alloc(80)=4 alloc(80)=5 alloc(80)=6 alloc(80)=7 alloc(80)=8 alloc(80)=9 alloc(80)=10 alloc(80)=11 alloc(80)=12 alloc(80)=13 alloc(80)=14 alloc(80)=15 alloc(80)=16 mouse=0 key=0 mark page(1) res(0,0,0,101,0) res(0,200,0,102,0) str(16,1072) w(,5)=5 t(82,158,,5) w(,5)=5 t(98,158,,5) w(,5)=5 t(114
+  after lines=,,,,,,,,,,,,,,,,S1072
+run.click144 frames=144 page=1 calls=6394 crc=1116509e head:page(1) res(0,0,0,101,0) res(0,200,0,102,0) fill(236,83,160,120,0) copy_page(0) palload(1,0,13,COLORS,256) palfill(1,144,0,0,0,111) setpal(1) palload(1,0,13,COLORS,256) page(0) res(0,0,0,101,0) res(0,200,0,102,0) copy_page(1) sfx(17) fadein(1,144,255,0,0,0) alloc(80)=0 alloc(80)=1 alloc(80)=2 alloc(80)=3 alloc(80)=4 alloc(80)=5 alloc(80)=6 alloc(80)=7 alloc(80)=8 alloc(80)=9 alloc(80)=10 alloc(80)=11 alloc(80)=12 alloc(80)=13 alloc(80)=14 alloc(80)=15 alloc(80)=16 mouse=0 key=0 mark page(1) res(0,0,0,101,0) res(0,200,0,102,0) str(16,1072) w(,5)=5 t(82,158,,5) w(,5)=5 t(98,158,,5) w(,5)=5 t(114
+  after lines=S881,S882,S883,S884,S885,S886,S887,S888,S889,S890,S891,S892,S893,S894,S895,S896,S897
+stub report above                            1
+PASSED
