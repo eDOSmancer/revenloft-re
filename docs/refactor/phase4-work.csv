@@ -1,102 +1,22 @@
 prog,file,layer,function,class,count,tests,review,lane
 CODE1,include/c1ail.h,include,(file scope),dos-construct,2,,,4.H
 CODE1,include/c1pf.h,include,(file scope),dos-construct,9,,,4.H
-CODE1,src/app/code1/main.c,app,"(file scope, before main)",dos-construct,3,chars1,,4.S14
-CODE1,src/app/code1/main.c,app,"(file scope, before main)",libc-decl,8,chars1,,4.S14
-CODE1,src/app/code1/main.c,app,g_chargen_made,name-view,3,,,4.S14
-CODE1,src/app/code1/main_data.c,app,(file scope),dos-construct,1,,,4.S14
-CODE1,src/app/code1/main_data.c,app,(file scope),libc-decl,7,,,4.S14
 CODE1,src/app/code1/main_data.c,app,"(file scope, before HIT_NONE)",standin-align,2,,,4.A1
-CODE1,src/app/code1/main_data.c,app,"(file scope, before HIT_NONE)",standin-view,1,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_card_edge_colour,name-view,1,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_card_pos,name-view,3,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_card_sprite_name,name-view,5,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_card_sprites,name-view,4,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_card_state,name-view,3,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_chargen_made,name-view,3,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_draw_page,name-view,1,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_text_colour_map,name-view,1,,,4.S14
-CODE1,src/app/code1/main_data.c,app,g_text_colour_map_hi,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,"(file scope, before dice_roll)",standin-view,1,dice1 roll1,,4.S14
-CODE1,src/core/dice.c,core,g_caption_bottom,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_caption_second,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card2_next,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card2_old,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card3_next,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card3_old,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card6_next,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card6_old,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card7_next,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card7_old,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card8_next,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card8_old,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card_next,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card_pos_accept_x,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card_pos_accept_y,name-view,1,,,4.S14
-CODE1,src/core/dice.c,core,g_card_pos_by_hit,name-view,1,,,4.S14
-CODE1,src/core/strconv.c,core,"(file scope, before str_int_to_dec)",dos-construct,2,mres,,4.S14
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_find_timbre)",standin-cast,1,mlib1 snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_init)",standin-cast,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_load_song)",ptr-int,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_load_song)",standin-cast,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_load_song)",standin-copy,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_play_fade)",libc-decl,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_read_block)",standin-cast,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_read_block)",standin-dead,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,"(file scope, before snd_music_release_song)",libc-decl,1,snd,,4.S16
-CODE1,src/engine/audio/music.c,engine,g_snd_seq_buf,name-view,1,,,4.S16
-CODE1,src/engine/audio/music.c,engine,g_snd_state_buf,name-view,1,,,4.S16
-CODE1,src/engine/audio/music.c,engine,g_snd_timbre_bank,name-view,1,,,4.S16
-CODE1,src/engine/audio/music_data.c,engine,(file scope),libc-decl,2,,,4.S16
+CODE1,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,ok,4.S16
 CODE1,src/engine/audio/music_data.c,engine,(file scope),standin-align,4,,,4.A1
-CODE1,src/engine/audio/music_data.c,engine,g_snd_seq_buf,name-view,1,,,4.S16
-CODE1,src/engine/audio/music_data.c,engine,g_snd_state_buf,name-view,1,,,4.S16
-CODE1,src/engine/audio/music_data.c,engine,g_snd_timbre_bank,name-view,1,,,4.S16
-CODE1,src/engine/audio/sfx.c,engine,"(file scope, before snd_sfx_play)",libc-decl,1,snd,,4.S16
 CODE1,src/engine/audio/sfx_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE1,src/engine/core/sys.c,engine,"(file scope, before mouse_present)",dos-construct,1,mres,,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_beep)",dos-construct,1,mdraw,,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",dos-construct,4,mres,,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",libc-decl,5,mres,,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_fatal)",standin-tie,1,sys2,,4.S16
+CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",dos-construct,3,mres,,4.S16
 CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_idle)",ptr-int,1,mres,,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_shutdown_devices)",ptr-int,1,sys2,,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_wait_ticks)",standin-view,1,mdraw sys1,,4.S16
 CODE1,src/engine/core/sys.c,engine,sys_poll_quit,ptr-int,1,kbdev sys1 sys2,,4.S16
-CODE1,src/engine/core/sys_data.c,engine,(file scope),dos-construct,4,,,4.S16
-CODE1,src/engine/core/sys_data.c,engine,(file scope),libc-decl,2,,,4.S16
 CODE1,src/engine/core/sys_data.c,engine,"(file scope, before void)",standin-align,3,,,4.A1
-CODE1,src/engine/gfx/colormatch.c,engine,"(file scope, before colormatch_build)",standin-align,3,chgen1,,4.A1
-CODE1,src/engine/gfx/colormatch.c,engine,"(file scope, before pack)",standin-cast,1,,,4.S15
-CODE1,src/engine/gfx/colormatch.c,engine,colormatch_build,standin-cast,2,chgen1,,4.S15
-CODE1,src/engine/gfx/colormatch.c,engine,g_colormatch_root_idx,name-view,1,,,4.S15
-CODE1,src/engine/gfx/colormatch.c,engine,g_colormatch_root_left,name-view,1,,,4.S15
-CODE1,src/engine/gfx/colormatch.c,engine,g_colormatch_root_right,name-view,1,,,4.S15
 CODE1,src/engine/gfx/colormatch_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_copy_rect)",libc-decl,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_flip_page_copy)",libc-decl,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_flip_page_copy)",standin-cast,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_flip_page_copy_rect)",libc-decl,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_flip_page_copy_rect)",standin-cast,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_get_state)",dos-construct,1,chgen1,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_init)",libc-decl,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_sync_pages)",libc-decl,1,cursor,,4.S15
-CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),dos-construct,6,,,4.S15
-CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),libc-decl,5,,,4.S15
+CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),dos-construct,4,,,4.S15
 CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),standin-align,1,,,4.A1
 CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image)",ptr-int,1,gfx,,4.S15
 CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_mono)",ptr-int,1,gfx,,4.S15
 CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_remap)",ptr-int,1,gfx,,4.S15
-CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_res_mono)",dos-construct,1,gfx,,4.S15
-CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_get_clip)",libc-decl,1,gfx mlib1,,4.S15
 CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_set_palette_range)",ptr-int,1,gfx,,4.S15
-CODE1,src/engine/gfx/draw.c,engine,gfx_set_mode,standin-other,1,gfx,,4.S15
-CODE1,src/engine/gfx/draw.c,engine,rng_seed_from_ticks,absolute-address,1,gfx mlib1,,4.S15
-CODE1,src/engine/gfx/draw_data.c,engine,(file scope),dos-construct,1,,,4.S15
 CODE1,src/engine/gfx/draw_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE1,src/engine/gfx/palette.c,engine,"(file scope, before pal_copy)",libc-decl,1,pal,,4.S15
-CODE1,src/engine/gfx/palette.c,engine,"(file scope, before pal_fill)",libc-decl,1,pal,,4.S15
-CODE1,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_frame)",dos-construct,1,mdraw,,4.S15
 CODE1,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture)",ptr-int,1,mdraw,,4.S15
 CODE1,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture)",standin-cast,1,mdraw,,4.S15
 CODE1,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture_part)",ptr-int,1,mdraw,,4.S15
@@ -104,113 +24,20 @@ CODE1,src/engine/gfx/scale.c,engine,"(file scope, before gfx_draw_sprite_scaled_
 CODE1,src/engine/gfx/scaleblt.c,engine,"(file scope, before rol8)",dos-construct,1,,,4.S15
 CODE1,src/engine/gfx/scaleblt.c,engine,blit_x,dos-construct,2,,,4.S15
 CODE1,src/engine/gfx/scaleblt.c,engine,blit_xy,dos-construct,2,,,4.S15
-CODE1,src/engine/gfx/text.c,engine,"(file scope, before str_shift_chars)",dos-construct,1,mlib1,,4.S15
-CODE1,src/engine/gfx/text_data.c,engine,(file scope),dos-construct,1,,,4.S15
-CODE1,src/engine/gfx/text_data.c,engine,(file scope),libc-decl,1,,,4.S15
-CODE1,src/engine/gfx/text_data.c,engine,"(file scope, before pack)",standin-align,2,,,4.A1
-CODE1,src/engine/input/mouse.c,engine,"(file scope, before mouse_event_callback)",dos-construct,3,mhand1,,4.S16
-CODE1,src/engine/input/mouse.c,engine,g_vmode_last_rect,name-view,1,,,4.S16
-CODE1,src/engine/ui/msgbox.c,engine,"(file scope, before ui_set_msgbox_style)",dos-construct,4,res2,,4.S16
-CODE1,src/engine/ui/msgbox.c,engine,"(file scope, before ui_set_msgbox_style)",libc-decl,2,res2,,4.S16
+CODE1,src/engine/gfx/text_data.c,engine,(file scope),standin-align,2,,,4.A1
 CODE1,src/engine/ui/msgbox.c,engine,"(file scope, before ui_set_msgbox_style)",ptr-int,1,res2,,4.S16
-CODE1,src/engine/ui/pagestack.c,engine,"(file scope, before pagestack_push)",dos-construct,1,mres,,4.S16
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_allowed_alignments)",libc-decl,1,chgen1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_allowed_alignments)",standin-view,1,chgen1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_allowed_classes)",libc-decl,1,chgen1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_allowed_classes)",standin-view,1,chgen1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_apply_limits)",standin-view,2,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_build_member_cards)",standin-view,3,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_draw_card_label)",libc-decl,2,chgen2,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_draw_sheet_panel)",standin-view,5,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_draw_stat_panel)",libc-decl,2,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_draw_stat_panel)",standin-align,1,chgen4,,4.A1
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_draw_stat_panel)",standin-view,1,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_edit_name)",libc-decl,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_finish_and_exit)",libc-decl,1,chfin,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_flip_cards)",libc-decl,1,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_init)",libc-decl,1,chgen6,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_review_member)",standin-align,1,chgen5,,4.A1
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_roll_abilities)",libc-decl,1,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_roll_abilities)",standin-view,2,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_roll_age)",standin-view,1,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_set_start_levels)",standin-view,2,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_setup_screen)",libc-decl,1,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_step_select_member)",standin-view,3,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_write_chars)",libc-decl,1,chgen6,,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before g_draw_page)",standin-align,2,,,4.A1
-CODE1,src/game/chargen/chargen.c,game,chargen_apply_limits,standin-copy,6,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_draw_sheet_panel,standin-dead,1,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_draw_stat_panel,standin-tie,1,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_draw_title_sign,standin-copy,1,chgen6,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_edit_name,standin-dead,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_edit_name,standin-tie,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_keep_or_delete,cross-object,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_keep_or_delete,standin-view,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_main_loop,standin-align,1,chgen6,,4.A1
+CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_apply_limits)",standin-view,1,roll1,ok,4.S14
+CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_init_text_map)",standin-other,1,chgen1,,4.S14
 CODE1,src/game/chargen/chargen.c,game,chargen_pick_card_anim,ptr-int,3,chgen4,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_roll_age,standin-tie,1,roll1,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_alignment,cross-object,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_alignment,standin-view,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_portrait,cross-object,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_portrait,standin-view,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_race,cross-object,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_race,standin-view,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_review,cross-object,1,chgen6,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_review,standin-view,1,chgen6,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_sex,cross-object,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_step_sex,standin-view,1,chgen5,,4.S14
-CODE1,src/game/chargen/chargen.c,game,chargen_wait_choice,standin-copy,1,chgen2,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_caption_bottom,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_caption_second,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card2_next,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card2_old,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card3_next,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card3_old,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card6_next,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card6_old,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card7_next,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card7_old,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card8_next,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card8_old,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_edge_colour,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_next,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_pos,name-view,3,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_pos_accept_x,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_pos_accept_y,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_pos_by_hit,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_sprite_name,name-view,5,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_sprites,name-view,4,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_state,name-view,3,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_made,name-view,3,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party1_face,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party1_name,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party1_sex,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_ac_base,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_age,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_align,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_class0,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_class1,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_class2,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_level0,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_level1,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_maxhp,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_runtime0,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_chargen_party_runtime1,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_draw_page,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_text_colour_map,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_text_colour_map_hi,name-view,1,,,4.S14
+CODE1,src/game/chargen/chargen.c,game,chargen_pick_card_anim,standin-other,1,chgen4,,4.S14
+CODE1,src/game/chargen/chargen.c,game,g_card_sprite_name,name-view,1,,,4.S14
+CODE1,src/game/chargen/chargen.c,game,g_card_sprites,name-view,1,,,4.S14
 CODE1,src/game/chargen/chargen.c,game,res_init_read_entry,standin-other,1,chgen6,,4.S14
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,3,mlib1,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_dir_make)",ptr-int,1,pfile,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_dos_print)",standin-other,1,mlib1,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_close)",libc-decl,1,pfile,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_create)",libc-decl,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_delete)",libc-decl,1,pfile,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_exists)",ptr-int,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_open_read)",libc-decl,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_open_rw)",libc-decl,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_read)",libc-decl,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_find_attr)",standin-align,1,mlib1 pfile,,4.A1
 CODE1,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D
 CODE1,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D
@@ -221,36 +48,27 @@ CODE1,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D
 CODE1,src/platform/dos/file_data.c,platform,(file scope),dos-construct,3,,,4.D
 CODE1,src/platform/dos/file_data.c,platform,(file scope),standin-align,1,,,4.A1
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_install)",dos-construct,3,irq irqauto irqhw irqint,,4.D
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_restore)",dos-construct,3,irq irqauto irqhw irqint,,4.D
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_restore)",dos-construct,1,irq irqauto irqhw irqint,,4.D
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before kbd_clear_held)",standin-struct,1,kbdev mlib1,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before kbd_held_remove)",libc-decl,1,irq irqauto irqhw irqint,,4.D
 CODE1,src/platform/dos/irq.c,platform,irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D
 CODE1,src/platform/dos/irq.c,platform,irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D
 CODE1,src/platform/dos/irq.c,platform,irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev,,4.D
 CODE1,src/platform/dos/irq.c,platform,irq_restore,dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,8,,,4.D
-CODE1,src/platform/dos/irq_data.c,platform,(file scope),libc-decl,1,,,4.D
+CODE1,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,2,,,4.D
 CODE1,src/platform/dos/irq_data.c,platform,"(file scope, before void)",standin-align,2,,,4.A1
 CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_largest)",dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dpmi_block_alloc)",dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dpmi_block_free)",dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dpmi_free_bytes)",dos-construct,5,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_selector_base)",dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,4,mem1,,4.D
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,1,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,4,mem1,,4.D
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free_seg,dos-construct,1,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,4,mem1,,4.D
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,2,mem1,,4.D
 CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,dos-construct,2,mem1,,4.D
 CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,4,mem1,,4.D
+CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D
 CODE1,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,3,mem1,,4.D
 CODE1,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mouse.c,platform,"(file scope, before mouse_query_swift)",libc-decl,1,mouse3,,4.D
 CODE1,src/platform/dos/mouse.c,platform,"(file scope, before mouse_reset)",standin-tie,1,mouse3,,4.D
 CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D
 CODE1,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D
@@ -258,11 +76,9 @@ CODE1,src/platform/dos/mouse.c,platform,ms_setpos,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/mouse.c,platform,ms_xrange,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/mouse.c,platform,ms_yrange,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,4,mouse3,,4.D
-CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,ptr-int,1,mouse3,,4.D
+CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,5,mouse3,,4.D
 CODE1,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D
-CODE1,src/platform/dos/mouse_data.c,platform,(file scope),libc-decl,1,,,4.D
 CODE1,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D
 CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
@@ -308,9 +124,6 @@ CODE2,include/c2stchk.h,include,(file scope),ptr-int,1,,,4.H
 CODE2,include/c2world.h,include,(file scope),standin-other,1,,,4.H
 CODE2,include/c2world.h,include,(file scope),standin-view,1,,,4.H
 CODE2,include/c2xref.h,include,(file scope),standin-view,1,,,4.H
-CODE2,include/c2xref.h,include,g_party_x,multitype,1,,,4.H
-CODE2,include/c2xref.h,include,g_party_y,multitype,1,,,4.H
-CODE2,include/c2xref.h,include,g_res_base_hud,multitype,1,,,4.H
 CODE2,include/c2xref.h,include,g_sintab_block_a_part,name-view,1,,,4.H
 CODE2,include/chars.h,include,(file scope),standin-view,4,,,4.H
 CODE2,include/chars.h,include,g_member0_class0,name-view,1,,,4.H
@@ -319,109 +132,26 @@ CODE2,include/chars.h,include,g_member0_str,name-view,1,,,4.H
 CODE2,include/chars.h,include,g_member0_str_pct,name-view,1,,,4.H
 CODE2,include/farproc.h,include,(file scope),standin-align,1,,,4.A1
 CODE2,include/snd.h,include,(file scope),libc-decl,1,,,4.H
-CODE2,src/app/code2/main.c,app,"(file scope, before game_exit)",libc-decl,3,hud2,,4.S13
 CODE2,src/app/code2/main.c,app,"(file scope, before game_exit)",standin-other,1,hud2,,4.S13
-CODE2,src/app/code2/main.c,app,"(file scope, before game_init)",libc-decl,1,main1,,4.S13
-CODE2,src/app/code2/main.c,app,"(file scope, before game_main_loop)",libc-decl,4,kbdev2 main1 time1,,4.S13
-CODE2,src/app/code2/main.c,app,"(file scope, before game_pause)",libc-decl,1,hud2 kbdev2,,4.S13
 CODE2,src/app/code2/main.c,app,"(file scope, before gfx_clear_both_pages)",standin-align,1,hud2,,4.A1
-CODE2,src/app/code2/main.c,app,"(file scope, before gfx_present_page)",libc-decl,2,hud2,,4.S13
-CODE2,src/app/code2/main.c,app,"(file scope, before script_run_timed_triggers)",libc-decl,1,story1,,4.S13
-CODE2,src/app/code2/main.c,app,"(file scope, before sys_check_disk_space)",libc-decl,1,hud2,,4.S13
 CODE2,src/app/code2/main.c,app,g_gfx_rows,name-view,1,,,4.S13
-CODE2,src/app/code2/main.c,app,g_move_vel,name-view,1,,,4.S13
-CODE2,src/app/code2/main.c,app,g_portrait_dirty,name-view,1,,,4.S13
-CODE2,src/app/code2/main.c,app,g_quest_flags,name-view,1,,,4.S13
-CODE2,src/app/code2/main.c,app,g_res_base_hud,multitype,4,,,4.S13
-CODE2,src/app/code2/main.c,app,g_spellpanel_member,name-view,1,,,4.S13
-CODE2,src/app/code2/main.c,app,g_spellpanel_open,name-view,1,,,4.S13
-CODE2,src/app/code2/main.c,app,g_text_buf,name-view,2,,,4.S13
-CODE2,src/app/code2/main.c,app,g_ui_screen,multitype,3,,,4.S13
-CODE2,src/app/code2/main.c,app,game_init,ptr-int,1,main1,,4.S13
-CODE2,src/app/code2/main.c,app,res_get,name-view,3,res2,,4.S13
-CODE2,src/app/code2/main.c,app,view_redraw_screen,ptr-int,6,hud2,,4.S13
-CODE2,src/app/code2/main_data.c,app,(file scope),libc-decl,4,,,4.S13
+CODE2,src/app/code2/main.c,app,view_redraw_screen,ptr-int,6,hud2,recorded,4.S13
 CODE2,src/app/code2/main_data.c,app,(file scope),standin-align,5,,,4.A1
-CODE2,src/app/code2/main_data.c,app,g_move_vel,name-view,1,,,4.S13
-CODE2,src/app/code2/main_data.c,app,g_portrait_dirty,name-view,1,,,4.S13
-CODE2,src/app/code2/main_data.c,app,g_quest_flags,name-view,1,,,4.S13
-CODE2,src/app/code2/main_data.c,app,g_spellpanel_member,name-view,1,,,4.S13
-CODE2,src/app/code2/main_data.c,app,g_spellpanel_open,name-view,1,,,4.S13
-CODE2,src/app/code2/main_data.c,app,g_text_buf,name-view,2,,,4.S13
-CODE2,src/core/dice.c,core,"(file scope, before dice_roll)",libc-decl,1,dice,,4.S14
-CODE2,src/core/strconv.c,core,"(file scope, before str_int_to_dec)",libc-decl,1,mres,,4.S14
-CODE2,src/core/strconv.c,core,"(file scope, before str_long_to_dec)",libc-decl,1,mres,,4.S14
-CODE2,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,,4.S16
+CODE2,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,recorded,4.S16
 CODE2,src/engine/audio/music_data.c,engine,(file scope),standin-align,4,,,4.A1
 CODE2,src/engine/audio/sfx_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_begin)",standin-view,2,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_decode_rle_frame)",libc-decl,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_end)",libc-decl,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_end)",standin-view,3,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_open_file)",standin-view,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_play_frames)",standin-view,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_read_bytes)",libc-decl,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_run_command)",libc-decl,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,"(file scope, before cine_stream_pos)",libc-decl,1,cine,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_cine_buf,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_fixture0_col,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_fixture0_row,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_fixture0_type,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_member0_flags,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_party_col,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_party_row,name-view,1,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_party_x,multitype,2,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_party_y,multitype,2,,,4.S16
-CODE2,src/engine/cine/player.c,engine,g_text_buf,name-view,2,,,4.S16
 CODE2,src/engine/cine/player_data.c,engine,(file scope),standin-align,3,,,4.A1
-CODE2,src/engine/cine/player_data.c,engine,g_cine_buf,name-view,1,,,4.S16
-CODE2,src/engine/cine/player_data.c,engine,g_text_buf,name-view,2,,,4.S16
-CODE2,src/engine/core/clock.c,engine,"(file scope, before clock_tick_hook)",standin-other,1,clock1 time1,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",dos-construct,4,mres,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",libc-decl,1,mres,,4.S16
+CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",dos-construct,3,mres,,4.S16
 CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",standin-align,1,mres,,4.A1
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_exit)",libc-decl,1,sys2,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_fatal)",libc-decl,1,sys2,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_poll_quit)",libc-decl,1,kbdev sys2,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_request_quit)",libc-decl,1,sys2,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_shutdown)",libc-decl,1,sys2,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_wait_ticks)",standin-cast,1,mdraw time1,,4.S16
-CODE2,src/engine/core/sys.c,engine,g_gfx_split_row,name-view,1,,,4.S16
 CODE2,src/engine/core/sys.c,engine,g_gfx_unknown_182,name-view,1,,,4.S16
-CODE2,src/engine/core/sys.c,engine,g_res_groups,name-view,11,,,4.S16
-CODE2,src/engine/core/sys.c,engine,g_res_install_path,name-view,1,,,4.S16
-CODE2,src/engine/core/sys_data.c,engine,(file scope),dos-construct,2,,,4.S16
 CODE2,src/engine/core/sys_data.c,engine,"(file scope, before void)",standin-align,3,,,4.A1
-CODE2,src/engine/core/sys_data.c,engine,g_gfx_split_row,name-view,1,,,4.S16
-CODE2,src/engine/core/sys_data.c,engine,g_gfx_unknown_182,name-view,1,,,4.S16
-CODE2,src/engine/core/sys_data.c,engine,g_res_groups,name-view,11,,,4.S16
-CODE2,src/engine/core/sys_data.c,engine,g_res_install_path,name-view,1,,,4.S16
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_set_held_item)",dos-construct,1,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before cursor_set_held_item)",libc-decl,2,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before gfx_page_copy_region)",libc-decl,1,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before gfx_page_copy_region_with_item)",libc-decl,1,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before gfx_page_show_back)",libc-decl,1,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before gfx_page_show_back)",standin-cast,2,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before gfx_page_show_with_item)",libc-decl,1,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,"(file scope, before gfx_page_show_with_item)",standin-other,1,mou3,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,g_last_clip_row,name-view,1,,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,g_mouse,multitype,8,,,4.S15
-CODE2,src/engine/gfx/cursor.c,engine,mouse_read_status,name-view,1,mlib2,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_clip)",standin-cast,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_clipped)",standin-cast,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_mono_clip)",standin-cast,1,gfx,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_mono_clipped)",standin-cast,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_res_clip)",standin-cast,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_res_mono_clipped)",standin-cast,1,gfx,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_res_strips)",standin-cast,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_get_clip)",libc-decl,1,gfx mlib1,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_get_clip)",standin-cast,1,gfx mlib1,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_set_palette_range)",ptr-int,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,"(file scope, before rng_seed_from_ticks)",standin-align,1,gfx mlib1,,4.A1
+CODE2,src/engine/gfx/draw.c,engine,"(file scope, before rng_seed_from_ticks)",standin-align,1,gfx mlib1,ok,4.A1
 CODE2,src/engine/gfx/draw.c,engine,g_clip_col0,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,g_clip_col1,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,g_clip_rect,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,g_clip_row0,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,g_clip_row1,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,g_gfx_colours,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,g_gfx_cols,name-view,1,,,4.S15
@@ -435,29 +165,7 @@ CODE2,src/engine/gfx/draw.c,engine,g_last_clip_rows,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,gfx_draw_image,ptr-int,1,gfx,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,gfx_draw_image_mono,ptr-int,1,gfx,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,gfx_draw_image_remap,ptr-int,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,gfx_draw_res_clip,standin-copy,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,gfx_draw_res_remap,ptr-int,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,gfx_set_mode,standin-other,1,gfx,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,res_get,name-view,2,res2,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,rng_seed_from_ticks,absolute-address,1,gfx mlib1,,4.S15
-CODE2,src/engine/gfx/draw.c,engine,rng_seed_from_ticks,standin-copy,1,gfx mlib1,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,(file scope),libc-decl,1,,,4.S15
 CODE2,src/engine/gfx/draw_data.c,engine,(file scope),standin-align,3,,,4.A1
-CODE2,src/engine/gfx/draw_data.c,engine,g_clip_col0,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_clip_col1,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_clip_rect,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_clip_row0,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_clip_row1,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_gfx_colours,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_gfx_cols,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_gfx_planar,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_gfx_rows,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_gfx_split_row,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_last_clip_col,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_last_clip_cols,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_last_clip_row,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,g_last_clip_rows,name-view,1,,,4.S15
-CODE2,src/engine/gfx/draw_data.c,engine,res_get,name-view,2,res2,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,"(file scope, before gfx_put_linear_row)",dos-construct,1,misc,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,absolute-address,1,misc,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,dos-construct,1,misc,,4.S15
@@ -467,871 +175,137 @@ CODE2,src/engine/gfx/misc.c,engine,compass_shade,dos-construct,3,,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,compass_shade,ptr-int,1,,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,absolute-address,1,misc,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,dos-construct,2,misc,,4.S15
-CODE2,src/engine/gfx/palette.c,engine,"(file scope, before pal_blend_toward)",standin-copy,1,pal,,4.S15
-CODE2,src/engine/gfx/palette.c,engine,"(file scope, before pal_fade_in)",standin-cast,1,pal2,,4.S15
-CODE2,src/engine/gfx/palette.c,engine,"(file scope, before pal_fade_out)",standin-cast,1,pal2,,4.S15
-CODE2,src/engine/gfx/palette.c,engine,pal_fade_in,ptr-int,1,pal2,,4.S15
 CODE2,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture_clip)",standin-cast,1,mdraw,,4.S15
-CODE2,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_resource_picture)",standin-cast,1,res2,,4.S15
 CODE2,src/engine/gfx/picture.c,engine,gfx_draw_picture_part,ptr-int,1,mdraw,,4.S15
-CODE2,src/engine/gfx/text_data.c,engine,"(file scope, before pack)",standin-align,2,,,4.A1
-CODE2,src/engine/gfx/text_data.c,engine,mem_alloc,name-view,1,evict1 mem1,,4.S15
-CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_event_callback)",standin-cast,1,mhand2 swift2,,4.S16
+CODE2,src/engine/gfx/text_data.c,engine,(file scope),standin-align,2,,,4.A1
 CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_event_callback)",standin-view,1,mhand2 swift2,,4.S16
-CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_get_clamped)",libc-decl,1,clock1,,4.S16
-CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_init_cursor)",libc-decl,1,mou3,,4.S16
-CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_poll_buttons)",standin-cast,1,mou3,,4.S16
-CODE2,src/engine/input/mouse.c,engine,g_cursor_save_rects,multitype,2,,,4.S16
+CODE2,src/engine/input/mouse.c,engine,g_cursor_save_rects,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse.c,engine,g_last_clip_row,name-view,1,,,4.S16
-CODE2,src/engine/input/mouse.c,engine,g_mouse,multitype,5,,,4.S16
-CODE2,src/engine/input/mouse.c,engine,g_res_base_hud,multitype,2,,,4.S16
-CODE2,src/engine/input/mouse.c,engine,g_ui_screen,multitype,2,,,4.S16
-CODE2,src/engine/input/mouse.c,engine,mouse_read_status,name-view,1,mlib2,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,(file scope),dos-construct,6,,,4.S16
+CODE2,src/engine/input/mouse.c,engine,g_mouse,multitype,1,,,4.S16
+CODE2,src/engine/input/mouse_data.c,engine,(file scope),dos-construct,4,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,(file scope),standin-align,3,,,4.A1
 CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_1,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_2,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_3,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_last_clip_row,name-view,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_mouse,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_mouse_buttons,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_mouse_col,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,mouse_read_status,name-view,2,mlib2,,4.S16
-CODE2,src/engine/ui/msgbox.c,engine,"(file scope, before ui_msgbox)",libc-decl,3,sys2,,4.S16
 CODE2,src/engine/ui/msgbox.c,engine,"(file scope, before ui_msgbox)",standin-align,2,sys2,,4.A1
-CODE2,src/engine/ui/msgbox.c,engine,"(file scope, before ui_set_msgbox_style)",dos-construct,2,res2,,4.S16
 CODE2,src/engine/ui/msgbox.c,engine,g_gfx_split_row,name-view,1,,,4.S16
-CODE2,src/engine/ui/msgbox.c,engine,g_gfx_unknown_182,name-view,1,,,4.S16
-CODE2,src/engine/ui/msgbox.c,engine,g_res_groups,name-view,11,,,4.S16
-CODE2,src/engine/ui/msgbox.c,engine,g_res_install_path,name-view,1,,,4.S16
-CODE2,src/engine/view/decal.c,engine,"(file scope, before decal_draw_all)",libc-decl,1,curs2 decal,,4.S17
-CODE2,src/engine/view/decal.c,engine,g_party_x,multitype,1,,,4.S17
-CODE2,src/engine/view/decal.c,engine,g_party_y,multitype,1,,,4.S17
 CODE2,src/engine/view/decal_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE2,src/engine/view/floor.c,engine,"(file scope, before view_fill_floor)",dos-construct,1,floor,,4.S17
-CODE2,src/engine/view/floor.c,engine,plane_row,dos-construct,6,,,4.S17
-CODE2,src/engine/view/floor.c,engine,quad_span,dos-construct,1,,,4.S17
-CODE2,src/engine/view/floor.c,engine,view_fill_ceiling,dos-construct,1,floor,,4.S17
-CODE2,src/engine/view/floor.c,engine,view_fill_floor,dos-construct,1,floor,,4.S17
-CODE2,src/engine/view/frame.c,engine,"(file scope, before view_render_frame)",libc-decl,1,hud2 rstep1 view1,,4.S17
-CODE2,src/engine/view/frame.c,engine,g_party_x,multitype,1,,,4.S17
-CODE2,src/engine/view/frame.c,engine,g_party_y,multitype,1,,,4.S17
-CODE2,src/engine/view/frame.c,engine,g_text_buf,name-view,1,,,4.S17
-CODE2,src/engine/view/frame.c,engine,res_get,name-view,2,res2,,4.S17
-CODE2,src/engine/view/frame.c,engine,view_render_scene,absolute-address,1,,,4.S17
+CODE2,src/engine/view/frame.c,engine,view_render_scene,absolute-address,1,,ok,4.S17
 CODE2,src/engine/view/raycast.c,engine,"(file scope, before mark_cell)",dos-construct,1,,,4.S17
 CODE2,src/engine/view/raycast.c,engine,draw_run,absolute-address,1,,,4.S17
 CODE2,src/engine/view/raycast.c,engine,draw_run,ptr-int,6,,,4.S17
-CODE2,src/engine/view/raycast.c,engine,g_level_header,name-view,1,,,4.S17
 CODE2,src/engine/view/raycast.c,engine,pf_video_set_plane_mask,dos-construct,1,cast,,4.S17
-CODE2,src/engine/view/raycast.c,engine,plane_mask,dos-construct,1,,,4.S17
-CODE2,src/engine/view/sky.c,engine,"(file scope, before light_party_boost)",standin-view,2,shade,,4.S17
-CODE2,src/engine/view/sky.c,engine,g_member0_effects,name-view,1,,,4.S17
-CODE2,src/engine/view/sky.c,engine,g_member0_flags,name-view,1,,,4.S17
 CODE2,src/engine/view/sky_data.c,engine,(file scope),standin-align,2,,,4.A1
-CODE2,src/engine/view/sprites.c,engine,"(file scope, before fixture_type_is_clickable)",standin-align,1,view2,,4.A1
-CODE2,src/engine/view/sprites.c,engine,"(file scope, before fixture_type_is_clickable)",standin-view,1,view2,,4.S17
-CODE2,src/engine/view/sprites.c,engine,"(file scope, before view_collect_missiles)",standin-view,1,vcol,,4.S17
-CODE2,src/engine/view/sprites.c,engine,"(file scope, before view_draw_sprites)",libc-decl,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,"(file scope, before view_draw_sprites)",standin-view,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,g_floor_item0_state,name-view,1,,,4.S17
 CODE2,src/engine/view/sprites.c,engine,g_monster_types,multitype,1,,,4.S17
 CODE2,src/engine/view/sprites.c,engine,g_monster_types,name-view,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,g_party_x,multitype,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,g_party_y,multitype,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,g_res_base_hud,multitype,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,g_ui_screen,multitype,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,g_view_missile_base,name-view,1,,,4.S17
-CODE2,src/engine/view/sprites.c,engine,view_draw_sprites,ptr-int,1,,,4.S17
 CODE2,src/engine/view/sprites_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE2,src/engine/view/sprites_data.c,engine,g_monster_types,name-view,1,,,4.S17
 CODE2,src/engine/view/sprscale.c,engine,draw_columns,absolute-address,1,,,4.S17
-CODE2,src/game/clock/clock.c,game,"(file scope, before clock_advance_time)",standin-view,4,story1 time1,,4.S11
-CODE2,src/game/clock/clock.c,game,"(file scope, before clock_set)",libc-decl,1,misc2c,,4.S11
-CODE2,src/game/clock/clock.c,game,g_member0_hp,name-view,1,,,4.S11
-CODE2,src/game/clock/clock.c,game,g_member0_maxhp,name-view,1,,,4.S11
-CODE2,src/game/clock/clock.c,game,g_member0_priest_slot,name-view,1,,,4.S11
-CODE2,src/game/clock/clock.c,game,g_member0_race,name-view,1,,,4.S11
-CODE2,src/game/clock/clock.c,game,g_portrait_dirty,name-view,1,,,4.S11
-CODE2,src/game/clock/clock.c,game,g_text_buf,name-view,1,,,4.S11
-CODE2,src/game/combat/combat.c,game,"(file scope, before combat_damage_member)",standin-view,3,cdm1 comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before combat_find_target_on_side)",standin-align,1,comb,,4.A1
-CODE2,src/game/combat/combat.c,game,"(file scope, before combat_find_target_on_side)",standin-view,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before combat_member_attack_roll)",standin-view,2,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before combat_member_untargetable)",libc-decl,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before party_attack)",standin-view,2,comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before party_award_xp)",libc-decl,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before party_drop_pack_inline)",libc-decl,1,drop,,4.S9
-CODE2,src/game/combat/combat.c,game,"(file scope, before party_drop_pack_inline)",standin-view,7,drop,,4.S9
+CODE2,src/game/combat/combat.c,game,"(file scope, before combat_damage_member)",standin-view,1,cdm1 comb2,,4.S9
 CODE2,src/game/combat/combat.c,game,"(file scope, before party_select_next_hand)",standin-view,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,combat_damage_monster,standin-view,1,comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,combat_monster_attack,standin-copy,2,comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,combat_monster_attack,standin-dead,1,comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,combat_monster_attack,standin-view,1,comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,combat_pick_target,standin-dead,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,g_draw_list0_order,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_floor_item0_cell,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_floor_item0_col_frac,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_floor_item0_state,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_floor_item0_type,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_floor_item1,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_class1,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_class2,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_effects,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_hp,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_last_damage,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_ready_time,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_temp_hp,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_thac0,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_member0_xp,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_monster_flags,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_monster_types,multitype,3,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_party_col,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_party_row,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_party_x,multitype,3,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_party_y,multitype,3,,,4.S9
+CODE2,src/game/combat/combat.c,game,g_monster_types,multitype,1,,,4.S9
 CODE2,src/game/combat/combat.c,game,g_portrait_dirty,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_res_base_hud,multitype,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_snd_base_monster,multitype,2,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_snd_base_world,multitype,3,,,4.S9
+CODE2,src/game/combat/combat.c,game,g_snd_base_world,multitype,1,,,4.S9
 CODE2,src/game/combat/combat.c,game,g_spellpanel_member,name-view,1,,,4.S9
-CODE2,src/game/combat/combat.c,game,g_spellpanel_open,name-view,2,,,4.S9
-CODE2,src/game/combat/combat.c,game,level_open_wall_by_monster,standin-view,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,missile_launch,multitype,1,spl2,,4.S9
-CODE2,src/game/combat/combat.c,game,party_attack,standin-copy,5,comb2,,4.S9
-CODE2,src/game/combat/combat.c,game,party_attack,standin-tie,1,comb2,,4.S9
-CODE2,src/game/combat/combat_data.c,game,g_member0_effects,name-view,1,,,4.S9
-CODE2,src/game/combat/combat_data.c,game,g_member0_temp_hp,name-view,1,,,4.S9
+CODE2,src/game/combat/combat.c,game,g_spellpanel_open,name-view,1,,,4.S9
 CODE2,src/game/combat/damage.c,game,g_portrait_dirty,name-view,1,,,4.S9
 CODE2,src/game/combat/damage.c,game,g_spellpanel_member,name-view,1,,,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_hit_monsters)",standin-view,1,spl2,ok,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_hit_party)",standin-view,1,spl2,ok,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_launch)",standin-view,2,spl2,,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_play_sound)",libc-decl,1,spl2,ok,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_play_sound)",standin-view,1,spl2,ok,4.S9
-CODE2,src/game/combat/missile.c,game,"(file scope, before missile_remove)",libc-decl,1,spl2,,4.S9
 CODE2,src/game/combat/missile.c,game,g_monster_types,multitype,1,,,4.S9
-CODE2,src/game/combat/missile.c,game,g_party_x,multitype,1,,,4.S9
-CODE2,src/game/combat/missile.c,game,g_party_y,multitype,1,,,4.S9
-CODE2,src/game/combat/missile.c,game,missile_launch,multitype,1,spl2,,4.S9
-CODE2,src/game/combat/missile.c,game,missile_launch,ptr-int,1,spl2,,4.S9
-CODE2,src/game/items/hands.c,game,g_portrait_dirty,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before hud_set_hand_cooldown)",standin-view,1,hnd1 items2,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before item_potion_heal)",libc-decl,1,hnd1 items2,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before item_shoot_bow)",standin-view,1,items2,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before item_use_hand)",standin-view,2,items3,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before member_hand_can_attack)",standin-view,1,items,,4.S5
+CODE2,src/game/combat/missile.c,game,missile_launch,standin-view,1,spl2,ok,4.S9
 CODE2,src/game/items/use.c,game,"(file scope, before spell_cast_from_scroll)",standin-view,1,items2,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before story_dig_with_pick)",standin-view,2,items2,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before story_use_rod_of_rebirth)",libc-decl,1,items,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before story_use_rod_of_rebirth)",standin-view,5,items,,4.S5
-CODE2,src/game/items/use.c,game,"(file scope, before story_use_tome_of_evil)",standin-view,1,items2,,4.S5
-CODE2,src/game/items/use.c,game,g_container_types,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_fixture0_cell,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_fixture0_type,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_item_charges,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_member0_inv_hand0,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_member0_runtime,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_monster0_cell,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_monster0_type,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_monster_flags,name-view,1,,,4.S5
 CODE2,src/game/items/use.c,game,g_mouse,multitype,1,,,4.S5
 CODE2,src/game/items/use.c,game,g_mouse_buttons,multitype,1,,,4.S5
 CODE2,src/game/items/use.c,game,g_mouse_col,multitype,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_party_col,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_party_row,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_party_x,multitype,2,,,4.S5
-CODE2,src/game/items/use.c,game,g_party_y,multitype,2,,,4.S5
 CODE2,src/game/items/use.c,game,g_portrait_dirty,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_res_base_hud,multitype,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_snd_base_world,multitype,2,,,4.S5
-CODE2,src/game/items/use.c,game,g_snd_base_world,name-view,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_text_buf,name-view,3,,,4.S5
-CODE2,src/game/items/use.c,game,item_shoot_bow,ptr-int,1,items2,,4.S5
-CODE2,src/game/items/use.c,game,item_thief_may_wield,standin-copy,1,items,,4.S5
-CODE2,src/game/items/use.c,game,item_use_hand,ptr-int,61,items3,,4.S5
-CODE2,src/game/items/use.c,game,item_use_hand,standin-cast,1,items3,,4.S5
-CODE2,src/game/items/use.c,game,item_use_hand,standin-copy,6,items3,,4.S5
-CODE2,src/game/items/use.c,game,item_use_hand,standin-other,3,items3,,4.S5
-CODE2,src/game/items/use.c,game,item_use_hand,standin-tie,18,items3,,4.S5
-CODE2,src/game/items/use.c,game,member_can_use_item,standin-other,1,items,,4.S5
-CODE2,src/game/items/use.c,game,member_hand_can_attack,standin-copy,1,items,,4.S5
-CODE2,src/game/items/use.c,game,member_hand_usable,standin-copy,11,items,,4.S5
-CODE2,src/game/items/use.c,game,member_hand_usable,standin-other,1,items,,4.S5
-CODE2,src/game/items/use.c,game,member_hand_usable,standin-tie,5,items,,4.S5
-CODE2,src/game/items/use.c,game,missile_launch,multitype,1,spl2,,4.S5
-CODE2,src/game/items/use.c,game,res_get,name-view,1,res2,,4.S5
+CODE2,src/game/items/use.c,game,g_snd_base_world,multitype,1,,,4.S5
+CODE2,src/game/items/use.c,game,item_use_hand,ptr-int,61,items3,ok,4.S5
 CODE2,src/game/items/use.c,game,spell_cast_from_scroll,ptr-int,1,items2,,4.S5
-CODE2,src/game/items/use.c,game,story_use_special_scroll,standin-copy,1,items2,,4.S5
-CODE2,src/game/items/use.c,game,ui_magnifier_run,ptr-int,6,items2,,4.S5
+CODE2,src/game/items/use.c,game,ui_magnifier_run,ptr-int,3,items2,,4.S5
 CODE2,src/game/items/use.c,game,ui_magnifier_save_rect,ptr-int,1,items2,,4.S5
-CODE2,src/game/items/use_data.c,game,"(file scope, before void)",standin-view,1,,,4.S5
-CODE2,src/game/items/use_data.c,game,g_portrait_dirty,name-view,1,,,4.S5
-CODE2,src/game/items/use_data.c,game,g_snd_base_world,name-view,1,,,4.S5
-CODE2,src/game/items/use_data.c,game,g_text_buf,name-view,3,,,4.S5
-CODE2,src/game/level/load.c,game,"(file scope, before level_write_checked)",standin-view,1,lev1,,4.S13
-CODE2,src/game/level/load.c,game,"(file scope, before story_possessed_speaks)",standin-tie,1,lev1,,4.S13
-CODE2,src/game/level/load.c,game,"(file scope, before story_possessed_speaks)",standin-view,1,lev1,,4.S13
-CODE2,src/game/level/load.c,game,g_level_trigger_scripts,name-view,1,,,4.S13
-CODE2,src/game/level/load.c,game,g_level_work_digit_hundreds,name-view,1,,,4.S13
-CODE2,src/game/level/load.c,game,g_level_work_digit_tens,name-view,1,,,4.S13
-CODE2,src/game/level/load.c,game,g_level_work_digit_units,name-view,1,,,4.S13
-CODE2,src/game/level/load.c,game,g_member0_flags,name-view,1,,,4.S13
 CODE2,src/game/level/load.c,game,g_monster_types,multitype,1,,,4.S13
-CODE2,src/game/level/load.c,game,g_monster_types,name-view,1,,,4.S13
-CODE2,src/game/level/load_data.c,game,g_level_trigger_scripts,name-view,1,,,4.S13
-CODE2,src/game/level/load_data.c,game,g_monster_types,name-view,1,,,4.S13
-CODE2,src/game/level/rules.c,game,"(file scope, before level_find_cell_object)",libc-decl,1,mapq,,4.S13
-CODE2,src/game/level/rules.c,game,g_member0_hp,name-view,1,,,4.S13
-CODE2,src/game/level/rules.c,game,g_member0_maxhp,name-view,1,,,4.S13
-CODE2,src/game/level/rules.c,game,res_get,name-view,1,res2,,4.S13
-CODE2,src/game/monster/monster.c,game,"(file scope, before int)",standin-cast,2,,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_move)",standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_move_ambient)",libc-decl,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_move_ambient)",standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_pick_heading)",libc-decl,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_step_toward_party)",libc-decl,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_think)",standin-other,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_think_type15_static)",libc-decl,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_think_type15_static)",standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_think_type8_stalker)",libc-decl,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before mon_think_type8_stalker)",standin-view,2,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before pack)",standin-cast,3,,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before pack)",standin-copy,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before pack)",standin-tie,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before void)",standin-cast,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before void)",standin-view,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before world_step)",libc-decl,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,"(file scope, before world_step)",standin-view,2,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,g_level_map_width,name-view,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,g_monster_types,multitype,4,,,4.S10
-CODE2,src/game/monster/monster.c,game,g_party_col,name-view,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,g_party_row,name-view,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,g_party_x,multitype,2,,,4.S10
-CODE2,src/game/monster/monster.c,game,g_party_y,multitype,2,,,4.S10
-CODE2,src/game/monster/monster.c,game,g_snd_base_monster,multitype,1,,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_move,standin-view,2,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_move_ambient,standin-cast,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_move_ambient,standin-other,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_move_ambient,standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_pick_heading,standin-copy,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_step_toward_party,standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_think,standin-copy,2,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_think,standin-tie,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_think,standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_think_type15_static,standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_think_type8_stalker,standin-view,2,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,mon_wander_next_target,standin-view,1,mon1,,4.S10
-CODE2,src/game/monster/monster.c,game,move_step_vector,multitype,2,view2,,4.S10
-CODE2,src/game/monster/monster.c,game,world_step,standin-copy,4,mon1,,4.S10
-CODE2,src/game/monster/monster_data.c,game,(file scope),libc-decl,4,,,4.S10
+CODE2,src/game/monster/monster.c,game,g_monster_types,multitype,1,,,4.S10
+CODE2,src/game/monster/monster.c,game,move_step_vector,multitype,1,view2,,4.S10
 CODE2,src/game/monster/monster_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/party/advance.c,game,"(file scope, before advance_drain_level)",libc-decl,1,comb,,4.S11
-CODE2,src/game/party/advance.c,game,"(file scope, before advance_drain_level)",standin-view,2,comb,,4.S11
-CODE2,src/game/party/advance.c,game,"(file scope, before advance_drain_level_hp)",standin-view,1,comb,,4.S11
-CODE2,src/game/party/advance.c,game,"(file scope, before advance_gain_level_hp)",standin-view,2,comb,,4.S11
-CODE2,src/game/party/advance.c,game,"(file scope, before advance_max_hp)",standin-view,1,comb,,4.S11
-CODE2,src/game/party/advance.c,game,g_member0_class1,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_member0_class2,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_member0_con,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_member0_hp,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_member0_maxhp,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_member0_xp,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_portrait_dirty,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_spellpanel_member,name-view,1,,,4.S11
-CODE2,src/game/party/advance.c,game,g_spellpanel_open,name-view,2,,,4.S11
 CODE2,src/game/party/move.c,game,"(file scope, before move_can_stand_at)",standin-view,2,move2,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before move_cell_has_exit_gate)",standin-view,1,view2,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before move_hits_monster)",standin-view,1,view2,,4.S11
+CODE2,src/game/party/move.c,game,"(file scope, before move_hits_monster)",standin-view,1,view2,ok,4.S11
 CODE2,src/game/party/move.c,game,"(file scope, before party_elf_vision)",standin-view,1,story,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before story_finale_enter)",standin-view,2,story,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before story_irmgarde_leaves)",libc-decl,1,story,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before story_vladislav_leaves)",libc-decl,1,story,,4.S11
+CODE2,src/game/party/move.c,game,"(file scope, before story_finale_enter)",standin-view,1,story,ok,4.S11
 CODE2,src/game/party/move.c,game,g_member0_flags,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,g_member0_race,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,g_monster_types,multitype,1,,,4.S11
 CODE2,src/game/party/move.c,game,g_monster_types,name-view,2,,,4.S11
-CODE2,src/game/party/move.c,game,g_party_x,multitype,2,,,4.S11
-CODE2,src/game/party/move.c,game,g_party_y,multitype,2,,,4.S11
-CODE2,src/game/party/move.c,game,g_portrait_dirty,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,g_snd_base_world,multitype,1,,,4.S11
 CODE2,src/game/party/move.c,game,level_find_cell_object,name-view,2,mapq,,4.S11
 CODE2,src/game/party/move.c,game,move_step_vector,multitype,1,view2,,4.S11
 CODE2,src/game/party/move_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/party/movement.c,game,"(file scope, before move_clamp_axis)",libc-decl,2,misc2c,,4.S11
-CODE2,src/game/party/movement.c,game,"(file scope, before move_clear_velocity)",libc-decl,1,misc2c,,4.S11
-CODE2,src/game/party/movement.c,game,"(file scope, before move_reset_limits)",standin-tie,2,misc2c,,4.S11
-CODE2,src/game/party/movement.c,game,"(file scope, before view_set_facing)",standin-view,1,misc2c,,4.S11
-CODE2,src/game/party/movement.c,game,g_move_vel,name-view,1,,,4.S11
-CODE2,src/game/party/movement.c,game,g_portrait_dirty,name-view,1,,,4.S11
-CODE2,src/game/party/movement.c,game,g_res_base_hud,multitype,1,,,4.S11
-CODE2,src/game/party/movement.c,game,g_spellpanel_member,name-view,1,,,4.S11
-CODE2,src/game/party/movement.c,game,g_spellpanel_open,name-view,1,,,4.S11
-CODE2,src/game/party/movement.c,game,g_text_buf,name-view,1,,,4.S11
-CODE2,src/game/party/movement.c,game,g_ui_screen,multitype,1,,,4.S11
-CODE2,src/game/party/movement.c,game,res_get,name-view,3,res2,,4.S11
-CODE2,src/game/party/party.c,game,"(file scope, before party_expire_hand_timers)",standin-view,3,party2 time1,,4.S11
-CODE2,src/game/party/party.c,game,"(file scope, before party_random_able_member)",libc-decl,1,party2,,4.S11
-CODE2,src/game/party/party.c,game,"(file scope, before party_random_able_member)",standin-align,1,party2,,4.A1
-CODE2,src/game/party/party.c,game,g_member0_ready_time,name-view,1,,,4.S11
-CODE2,src/game/party/party.c,game,g_member0_runtime,name-view,1,,,4.S11
-CODE2,src/game/party/party.c,game,g_portrait_dirty,name-view,1,,,4.S11
-CODE2,src/game/party/party.c,game,g_quest_flags,name-view,1,,,4.S11
-CODE2,src/game/party/party.c,game,g_text_buf,name-view,1,,,4.S11
-CODE2,src/game/party/party.c,game,res_get,name-view,2,res2,,4.S11
-CODE2,src/game/party/rest.c,game,"(file scope, before rest_blocked)",libc-decl,1,view,,4.S11
-CODE2,src/game/party/rest.c,game,"(file scope, before rest_blocked)",standin-view,6,view,,4.S11
-CODE2,src/game/party/rest.c,game,"(file scope, before rest_party)",standin-dead,1,rest1,,4.S11
-CODE2,src/game/party/rest.c,game,g_map_cell_seen_byte,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_member0_priest_spells,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_monster0_cell,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_monster0_col,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_monster0_row,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_monster0_type,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_monster_flags,name-view,1,,,4.S11
-CODE2,src/game/party/rest.c,game,g_party_x,multitype,3,,,4.S11
-CODE2,src/game/party/rest.c,game,g_party_y,multitype,3,,,4.S11
-CODE2,src/game/party/rest.c,game,g_portrait_dirty,name-view,1,,,4.S11
 CODE2,src/game/party/rest.c,game,move_step_vector,multitype,1,view2,,4.S11
-CODE2,src/game/party/rest.c,game,rest_party,standin-dead,2,rest1,,4.S11
-CODE2,src/game/party/rest.c,game,rest_party,standin-tie,7,rest1,,4.S11
-CODE2,src/game/party/rest.c,game,rest_party,standin-view,1,rest1,,4.S11
-CODE2,src/game/save/save.c,game,"(file scope, before save_copy_dir)",standin-cast,2,svgame3,,4.S12
 CODE2,src/game/save/save.c,game,"(file scope, before save_delete_dir_files)",standin-align,1,svgame3,,4.A1
-CODE2,src/game/save/save.c,game,"(file scope, before save_draw_slot_screen)",standin-cast,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_edit_slot_name)",standin-cast,2,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_edit_slot_name)",standin-view,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_free_slot_images)",standin-cast,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_free_slot_images)",standin-view,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_image_collect)",libc-decl,7,,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_list_slots)",libc-decl,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_list_slots)",standin-cast,2,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_list_slots)",standin-view,1,svgame1,,4.S12
 CODE2,src/game/save/save.c,game,"(file scope, before save_quick_save)",standin-cast,1,svgame3,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_read)",libc-decl,1,save3 svgame1 svgame4,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_screen_load)",standin-cast,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_screen_load)",standin-view,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_screen_save)",standin-cast,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_screen_save)",standin-view,1,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,"(file scope, before save_update_fixture_flag)",standin-view,2,svgame4 view,,4.S12
-CODE2,src/game/save/save.c,game,g_mouse,multitype,2,,,4.S12
-CODE2,src/game/save/save.c,game,g_mouse_buttons,multitype,2,,,4.S12
-CODE2,src/game/save/save.c,game,g_mouse_col,multitype,2,,,4.S12
-CODE2,src/game/save/save.c,game,g_open_container,name-view,1,,,4.S12
-CODE2,src/game/save/save.c,game,g_party_col,name-view,1,,,4.S12
-CODE2,src/game/save/save.c,game,g_party_row,name-view,1,,,4.S12
-CODE2,src/game/save/save.c,game,g_party_x,multitype,2,,,4.S12
-CODE2,src/game/save/save.c,game,g_party_y,multitype,2,,,4.S12
-CODE2,src/game/save/save.c,game,g_portrait_dirty,name-view,1,,,4.S12
-CODE2,src/game/save/save.c,game,g_res_base_hud,multitype,3,,,4.S12
-CODE2,src/game/save/save.c,game,g_ui_saved_strips,name-view,5,,,4.S12
-CODE2,src/game/save/save.c,game,gfx_grab_sprite,name-view,1,strm,,4.S12
-CODE2,src/game/save/save.c,game,save_draw_slot_screen,ptr-int,9,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,save_screen_load,ptr-int,2,svgame1,,4.S12
-CODE2,src/game/save/save.c,game,save_screen_save,ptr-int,2,svgame1,,4.S12
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_add_answer)",libc-decl,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_answer_menu)",standin-view,2,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_choose_member_to_drop)",libc-decl,2,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_choose_member_to_drop)",standin-view,1,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_draw_party_panel)",standin-view,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_expand_alternatives)",libc-decl,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_hide_monsters)",standin-view,3,dlg1,,4.S6
 CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_load_script)",standin-align,1,dlg1,,4.A1
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_load_script)",standin-view,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_remove_answer)",libc-decl,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_run_timers)",standin-view,1,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_say_line)",standin-view,2,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_speak_answer)",libc-decl,1,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_speak_answer)",standin-view,2,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_start_encounter)",standin-align,2,dlg2,,4.A1
-CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_start_encounter)",standin-view,3,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before int)",standin-view,2,,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before npc_leave_farewell)",libc-decl,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before npc_store_template)",libc-decl,3,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before npc_store_template)",standin-view,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before party_find_npc)",libc-decl,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before party_load_npc_template)",libc-decl,2,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before party_npc_join)",standin-view,4,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before party_receive_handed_items)",standin-view,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before script_step)",standin-view,1,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before story_dissolve_fixture_4e)",libc-decl,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before story_dissolve_fixture_4e)",standin-view,3,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,"(file scope, before void)",standin-view,3,,,4.S6
-CODE2,src/game/script/dialogue.c,game,dialogue_select_variant,standin-copy,3,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_container_type0_slots_p,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_container_types,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_cursor,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_dialogue_answers,name-view,2,,,4.S6
+CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_start_encounter)",standin-align,2,dlg2,ok,4.A1
 CODE2,src/game/script/dialogue.c,game,g_dialogue_script_base,multitype,2,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_dialogue_script_word_m1,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_dialogue_text_remap,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_dialogue_timer_m1,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_fixture0_col_frac,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_fixture0_type,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_monster0_hp,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_monster0_type,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_monster_flags,name-view,1,,,4.S6
 CODE2,src/game/script/dialogue.c,game,g_mouse,multitype,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_mouse,name-view,1,,,4.S6
+CODE2,src/game/script/dialogue.c,game,g_mouse_buttons,multitype,1,,,4.S6
 CODE2,src/game/script/dialogue.c,game,g_mouse_col,multitype,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_npc_member_templates,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_party_col,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_party_row,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_party_x,multitype,5,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_party_y,multitype,5,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_portrait_dirty,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_portrait_dirty_1,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_spellpanel_member,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_spellpanel_open,name-view,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_ui_screen,multitype,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,gfx_draw_text_wrapped,standin-dead,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,party_load_npc_template,ptr-int,1,dlg1,,4.S6
-CODE2,src/game/script/dialogue.c,game,script_step,ptr-int,2,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,script_step,standin-copy,13,dlg2,,4.S6
-CODE2,src/game/script/dialogue.c,game,script_step,standin-tie,3,dlg2,,4.S6
-CODE2,src/game/script/trigger.c,game,"(file scope, before script_open_door_fixture)",standin-view,5,script,,4.S6
-CODE2,src/game/script/trigger.c,game,"(file scope, before script_run_trigger)",standin-view,2,script trig1,,4.S6
-CODE2,src/game/script/trigger.c,game,"(file scope, before story_irmgarde_breaks_wall)",standin-view,1,script,,4.S6
-CODE2,src/game/script/trigger.c,game,"(file scope, before story_possess_member)",libc-decl,1,script,,4.S6
-CODE2,src/game/script/trigger.c,game,"(file scope, before story_strahd_returns)",standin-view,1,script,,4.S6
-CODE2,src/game/script/trigger.c,game,g_fixture0_col,name-view,1,,,4.S6
-CODE2,src/game/script/trigger.c,game,g_fixture0_row,name-view,1,,,4.S6
-CODE2,src/game/script/trigger.c,game,g_fixture0_state,name-view,1,,,4.S6
-CODE2,src/game/script/trigger.c,game,g_fixture0_type,name-view,1,,,4.S6
-CODE2,src/game/script/trigger.c,game,g_map_cell_54,name-view,1,,,4.S6
-CODE2,src/game/script/trigger.c,game,g_monster_flags,name-view,1,,,4.S6
-CODE2,src/game/script/trigger.c,game,level_find_cell_object,name-view,1,mapq,,4.S6
-CODE2,src/game/script/trigger.c,game,missile_launch,multitype,1,spl2,,4.S6
-CODE2,src/game/spells/book.c,game,"(file scope, before spell_caster_slot)",libc-decl,1,spells,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_adjust_count)",standin-cast,3,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_adjust_count)",standin-struct,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_draw_list)",libc-decl,2,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_draw_list)",standin-cast,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_draw_list)",standin-view,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_fit_mage_slots)",standin-view,1,spells,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_fit_priest_slots)",standin-view,2,spells,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_leave_palette)",libc-decl,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_leave_palette)",standin-cast,2,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_leave_palette)",standin-struct,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_menu)",standin-cast,3,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_screen_priest)",libc-decl,2,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_screen_priest)",standin-cast,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,"(file scope, before spellbook_slots_for_level)",libc-decl,2,spells,,4.S4
-CODE2,src/game/spells/book.c,game,g_member0_class0,name-view,1,,,4.S4
-CODE2,src/game/spells/book.c,game,g_member0_mage_spells,name-view,1,,,4.S4
-CODE2,src/game/spells/book.c,game,g_member0_priest_spells,name-view,1,,,4.S4
-CODE2,src/game/spells/book.c,game,g_mouse,multitype,3,,,4.S4
-CODE2,src/game/spells/book.c,game,g_mouse_col,multitype,3,,,4.S4
-CODE2,src/game/spells/book.c,game,g_portrait_dirty,name-view,1,,,4.S4
-CODE2,src/game/spells/book.c,game,g_res_base_hud,multitype,2,,,4.S4
-CODE2,src/game/spells/book.c,game,g_spellbook_list_pos,name-view,1,,,4.S4
-CODE2,src/game/spells/book.c,game,g_spellbook_rows,name-view,3,,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_draw_list,ptr-int,2,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_draw_list,standin-dead,4,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_draw_list,standin-tie,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_screen_mage,ptr-int,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_screen_mage,standin-tie,2,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_screen_priest,ptr-int,1,spbk1,,4.S4
-CODE2,src/game/spells/book.c,game,spellbook_screen_priest,standin-tie,2,spbk1,,4.S4
+CODE2,src/game/spells/book.c,game,g_mouse,multitype,1,,,4.S4
+CODE2,src/game/spells/book.c,game,g_mouse_col,multitype,1,,,4.S4
 CODE2,src/game/spells/boost.c,game,g_portrait_dirty,name-view,1,,,
-CODE2,src/game/spells/cast.c,game,"(file scope, before g_draw_list0_kind)",standin-align,1,,,4.A1
-CODE2,src/game/spells/cast.c,game,"(file scope, before pack)",standin-view,2,,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before party_expire_effects)",standin-view,1,spl2 time1,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_apply_cure)",libc-decl,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_cast)",standin-view,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_death_spell)",standin-view,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_dispel_magic)",standin-view,1,spl2,,4.S3
 CODE2,src/game/spells/cast.c,game,"(file scope, before spell_effect_expire)",standin-other,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_flame_strike)",standin-view,3,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_item_expire)",standin-view,2,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_knock)",standin-view,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_monster_at_point)",standin-align,1,spl2,,4.A1
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_party_buff)",standin-view,1,pbf1 spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_pick_direction)",libc-decl,1,spl2 tgt1,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_ray_fan)",standin-view,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_strength_boost)",standin-view,2,spb1 spl2 spl3,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_turn_undead)",libc-decl,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before ui_hide_side_panels)",standin-view,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,"(file scope, before void)",standin-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_draw_list0_kind,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_draw_list0_order,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_member0_effects_byte1,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_member0_effects_hi,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_member0_inv_hand0,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_member0_inv_hand1,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_member0_item_effects,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_member0_timer21,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_monster0_cell,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_monster0_col_frac,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_monster0_type,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_monster_types,multitype,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_monster_types,name-view,4,,,4.S3
+CODE2,src/game/spells/cast.c,game,"(file scope, before spell_ray_fan)",standin-view,2,spl2,ok,4.S3
 CODE2,src/game/spells/cast.c,game,g_mouse,multitype,1,,,4.S3
+CODE2,src/game/spells/cast.c,game,g_mouse_buttons,multitype,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_mouse_col,multitype,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_party_col,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_party_row,name-view,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_party_x,multitype,4,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_party_y,multitype,4,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_res_base_hud,multitype,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_snd_base_world,multitype,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,level_find_cell_object,name-view,1,mapq,,4.S3
-CODE2,src/game/spells/cast.c,game,missile_launch,multitype,1,spl2,,4.S3
 CODE2,src/game/spells/cast.c,game,move_step_vector,multitype,1,view2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_cast,standin-copy,2,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_cast,standin-dead,5,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_cast,standin-tie,2,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_cast,standin-view,15,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_conjure_hand_item,standin-copy,3,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_conjure_hand_item,standin-other,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_conjure_hand_item,standin-tie,4,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_death_spell,ptr-int,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_death_spell,standin-dead,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_dexterity_boost,ptr-int,1,spb1 spl2 spl3,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_flame_strike,ptr-int,3,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_invisibility,ptr-int,1,pbf1 spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_knock,ptr-int,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_lock_door,ptr-int,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_party_buff,ptr-int,1,pbf1 spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_ray_fan,ptr-int,1,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_ray_fan,standin-copy,5,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_ray_fan,standin-tie,4,spl2,,4.S3
-CODE2,src/game/spells/cast.c,game,spell_strength_boost,ptr-int,1,spb1 spl2 spl3,,4.S3
-CODE2,src/game/spells/cast_data.c,game,(file scope),libc-decl,1,,,4.S3
-CODE2,src/game/spells/cast_data.c,game,"(file scope, before void)",standin-align,1,,,4.A1
-CODE2,src/game/spells/cast_data.c,game,"(file scope, before void)",standin-view,1,,,4.S3
-CODE2,src/game/spells/cast_data.c,game,g_monster_types,name-view,4,,,4.S3
-CODE2,src/game/spells/target.c,game,spell_view_has_monster,cross-object,1,,,4.S3
-CODE2,src/game/story/cine_end.c,game,"(file scope, before level_remove_story_door)",libc-decl,1,cine,,4.S10
-CODE2,src/game/story/cine_end.c,game,"(file scope, before level_remove_story_door)",standin-view,4,cine,,4.S10
-CODE2,src/game/story/cine_end.c,game,g_fixture0_col,name-view,1,,,4.S10
-CODE2,src/game/story/cine_end.c,game,g_fixture0_row,name-view,1,,,4.S10
-CODE2,src/game/story/cine_end.c,game,g_fixture0_type,name-view,1,,,4.S10
-CODE2,src/game/story/cine_story.c,game,g_party_col,name-view,1,,,4.S10
-CODE2,src/game/story/cine_story.c,game,g_party_row,name-view,1,,,4.S10
-CODE2,src/game/story/cine_story.c,game,g_party_x,multitype,1,,,4.S10
-CODE2,src/game/story/cine_story.c,game,g_party_y,multitype,1,,,4.S10
-CODE2,src/game/story/events.c,game,"(file scope, before quest_flag_set)",standin-other,1,dice,,4.S10
-CODE2,src/game/story/events.c,game,"(file scope, before quest_flag_set)",standin-view,1,dice,,4.S10
+CODE2,src/game/spells/cast_data.c,game,(file scope),standin-align,1,,,4.A1
 CODE2,src/game/story/events.c,game,"(file scope, before story_party_remark)",libc-decl,1,story1,,4.S10
-CODE2,src/game/story/events.c,game,g_quest_flags,name-view,1,,,4.S10
-CODE2,src/game/story/events.c,game,story_event_dispatch,standin-tie,19,story1,,4.S10
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_build_cells)",standin-view,1,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_delete_note_mode)",libc-decl,2,amap3,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_draw_cell_objects)",standin-view,3,amap2,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_find_fixture_at)",standin-view,3,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_find_floor_item_at)",standin-view,3,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_find_monster_at)",libc-decl,1,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_find_monster_at)",standin-view,6,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_find_secret_door_at)",standin-view,1,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_load_level)",libc-decl,2,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_notes_tail)",standin-cast,1,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_print)",libc-decl,1,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_print_note_list)",libc-decl,1,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_print_note_list)",standin-copy,1,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,"(file scope, before automap_screen)",libc-decl,2,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_click,standin-dead,1,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_draw_cell_objects,ptr-int,6,amap2,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_draw_cell_objects,standin-dead,1,amap2,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_draw_cell_objects,standin-other,1,amap2,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_draw_cell_objects,standin-tie,3,amap2,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_draw_notes,ptr-int,1,amap2,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_edit_note,standin-tie,6,amap3,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_find_monster_at,standin-dead,2,amap1,,4.S8
-CODE2,src/game/ui/automap.c,game,automap_print_note_list,standin-copy,3,amap4,,4.S8
-CODE2,src/game/ui/automap.c,game,g_automap_cells,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_fixture0_col,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_fixture0_col_frac,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_fixture0_row,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_fixture0_type,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_fixtures,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_floor_item0_col,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_floor_item0_row,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_monster0_cell,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_monster0_col,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_monster0_col_frac,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_monster0_row,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_monster0_type,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_monster_flags,name-view,1,,,4.S8
 CODE2,src/game/ui/automap.c,game,g_monster_types,multitype,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_mouse,multitype,2,,,4.S8
+CODE2,src/game/ui/automap.c,game,g_mouse,multitype,1,,,4.S8
 CODE2,src/game/ui/automap.c,game,g_mouse_buttons,multitype,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_mouse_col,multitype,2,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_party_col,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_party_row,name-view,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_party_x,multitype,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_party_y,multitype,2,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_res_base_hud,multitype,7,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_ui_screen,multitype,1,,,4.S8
+CODE2,src/game/ui/automap.c,game,g_mouse_col,multitype,1,,,4.S8
 CODE2,src/game/ui/automap.c,game,move_step_vector,multitype,1,view2,,4.S8
-CODE2,src/game/ui/automap_data.c,game,(file scope),libc-decl,1,,,4.S8
 CODE2,src/game/ui/automap_data.c,game,(file scope),standin-align,2,,,4.A1
-CODE2,src/game/ui/automap_data.c,game,g_automap_cells,name-view,1,,,4.S8
-CODE2,src/game/ui/credits.c,game,"(file scope, before credits_alloc_lines)",libc-decl,1,,,4.S12
-CODE2,src/game/ui/credits.c,game,"(file scope, before credits_draw_lines)",standin-tie,1,,,4.S12
-CODE2,src/game/ui/credits.c,game,"(file scope, before credits_scroll_in_line)",libc-decl,1,,,4.S12
-CODE2,src/game/ui/credits.c,game,g_res_base_hud,multitype,1,,,4.S12
-CODE2,src/game/ui/credits_data.c,game,(file scope),libc-decl,1,,,4.S12
 CODE2,src/game/ui/credits_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/ui/frontend.c,game,"(file scope, before cursor_reload_shapes)",libc-decl,1,,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before cursor_reload_shapes)",standin-view,1,,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_animate_title_logo)",libc-decl,1,front1,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_intro_and_title)",libc-decl,1,front1,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_intro_and_title)",standin-cast,2,front1,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_manual_word_check)",libc-decl,1,fmw,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_play_title_animation)",standin-cast,1,front1,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_recolour_cursor)",standin-view,1,,,4.S12
-CODE2,src/game/ui/frontend.c,game,"(file scope, before front_title_menu)",libc-decl,2,,,4.S12
-CODE2,src/game/ui/frontend.c,game,front_manual_word_check,standin-cast,1,fmw,,4.S12
-CODE2,src/game/ui/frontend.c,game,front_title_menu,standin-dead,1,,,4.S12
-CODE2,src/game/ui/frontend.c,game,g_cursor_shapes,name-view,1,,,4.S12
 CODE2,src/game/ui/frontend.c,game,g_mouse,multitype,1,,,4.S12
 CODE2,src/game/ui/frontend.c,game,g_mouse_col,multitype,1,,,4.S12
-CODE2,src/game/ui/frontend.c,game,g_res_base_hud,multitype,7,,,4.S12
-CODE2,src/game/ui/frontend.c,game,g_text_buf,name-view,1,,,4.S12
-CODE2,src/game/ui/frontend_data.c,game,(file scope),libc-decl,5,,,4.S12
 CODE2,src/game/ui/frontend_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/ui/frontend_data.c,game,g_cursor_shapes,name-view,1,,,4.S12
-CODE2,src/game/ui/frontend_data.c,game,g_text_buf,name-view,1,,,4.S12
-CODE2,src/game/ui/hud.c,game,"(file scope, before hud_draw_party_panels)",standin-view,1,hud2,,4.S12
-CODE2,src/game/ui/hud.c,game,"(file scope, before hud_msg_post)",libc-decl,1,misc2c time1,,4.S12
-CODE2,src/game/ui/hud.c,game,"(file scope, before hud_party_say)",libc-decl,1,story1,,4.S12
-CODE2,src/game/ui/hud.c,game,g_portrait_dirty,name-view,1,,,4.S12
-CODE2,src/game/ui/hud.c,game,g_res_base_hud,multitype,4,,,4.S12
-CODE2,src/game/ui/hud.c,game,g_spellpanel_member,name-view,1,,,4.S12
-CODE2,src/game/ui/hud.c,game,g_spellpanel_open,name-view,1,,,4.S12
-CODE2,src/game/ui/hud.c,game,g_text_buf,name-view,1,,,4.S12
 CODE2,src/game/ui/hud.c,game,hud_draw_view_frame,ptr-int,1,hud2,,4.S12
-CODE2,src/game/ui/hud.c,game,res_get,name-view,3,res2,,4.S12
-CODE2,src/game/ui/inventory.c,game,"(file scope, before DOLL_S16)",standin-cast,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before DOLL_S16)",standin-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before container_put_item)",standin-view,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before gfx_sprite_mirror)",standin-view,2,,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_click_doll)",standin-view,1,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_close_container_anim)",standin-view,4,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_ac_badge)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_character_sheet)",standin-tie,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_open_container)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_pack_grid)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_paper_doll)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_portrait_box)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_draw_title_bar)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_enter)",standin-cast,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_loop)",standin-view,1,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_mode_no_right_click)",standin-view,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_open_container_anim)",standin-view,2,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_redraw_member)",standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before item_container_weight)",standin-view,2,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before memmove)",standin-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before mode_has_no_right_button)",standin-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before pack)",standin-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before party_has_item)",standin-view,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before party_set_slot_identified)",standin-view,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before party_swap_members)",libc-decl,1,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before party_swap_members)",standin-view,3,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,"(file scope, before party_wears_body_armour)",standin-view,9,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_container_type0_idflags,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_container_type0_kind,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_container_type0_slots_p,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_container_type0_slots_v,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_container_types,name-view,5,,,4.S1
+CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_close_container_anim)",standin-view,1,inv1,ok,4.S1
+CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_redraw_member)",standin-view,1,inv1,recorded,4.S1
 CODE2,src/game/ui/inventory.c,game,g_cursor,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_encumbrance_limit_max0,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_floor_item0_state,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_member0_inv,name-view,1,,,4.S1
 CODE2,src/game/ui/inventory.c,game,g_member_sheet_mode,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_missile0_state,name-view,1,,,4.S1
 CODE2,src/game/ui/inventory.c,game,g_mouse_col,multitype,2,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_open_container,name-view,4,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_open_container0_item,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_open_container0_st,name-view,2,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_open_container0_st_signed,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_open_container0_type,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_party_x,multitype,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_party_y,multitype,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_res_base_hud,multitype,2,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_ui_screen,multitype,2,,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_click_container,standin-tie,2,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_close_container_anim,standin-dead,4,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_close_container_anim,standin-tie,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_describe_item,standin-tie,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_character_sheet,ptr-int,2,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_character_sheet,standin-copy,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_character_sheet,standin-other,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_character_sheet,standin-tie,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_open_container,standin-copy,2,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_pack_grid,standin-tie,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_paper_doll,standin-copy,2,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_draw_paper_doll,standin-tie,9,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,inventory_enter,standin-view,1,inv1,,4.S1
-CODE2,src/game/ui/inventory.c,game,item_armour_enchant_bonus,standin-copy,2,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,item_container_holds,standin-copy,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,item_container_weight,standin-tie,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,member_scribe_scroll,standin-copy,1,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,party_swap_members,standin-copy,4,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,party_swap_members,standin-dead,1,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,party_swap_members,standin-tie,1,inv2,,4.S1
-CODE2,src/game/ui/inventory.c,game,party_wears_body_armour,standin-tie,1,item,,4.S1
-CODE2,src/game/ui/inventory.c,game,res_get,name-view,1,res2,,4.S1
 CODE2,src/game/ui/inventory_data.c,game,(file scope),cross-object,62,,,4.S1
 CODE2,src/game/ui/inventory_data.c,game,(file scope),standin-align,2,,,4.A1
-CODE2,src/game/ui/inventory_data.c,game,g_container_types,name-view,5,,,4.S1
-CODE2,src/game/ui/inventory_data.c,game,g_member_sheet_mode,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory_data.c,game,g_open_container,name-view,4,,,4.S1
-CODE2,src/game/ui/inventory_data.c,game,res_get,name-view,1,res2,,4.S1
-CODE2,src/game/ui/menu.c,game,"(file scope, before options_drag_distancing)",standin-cast,1,opts1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before options_draw_background)",standin-cast,3,opts1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before options_load)",standin-cast,1,opts1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before spellbook_palette_dim)",standin-cast,4,spbk1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before spellbook_palette_peek)",libc-decl,1,spbk1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before spellbook_palette_peek)",standin-cast,1,spbk1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before ui_confirm_dialogue)",libc-decl,1,ui1,,4.S12
-CODE2,src/game/ui/menu.c,game,"(file scope, before ui_confirm_dialogue)",standin-cast,1,ui1,,4.S12
-CODE2,src/game/ui/menu.c,game,g_member0_priest_spells,name-view,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_mouse,multitype,3,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_mouse_buttons,multitype,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_mouse_col,multitype,5,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_open_container,name-view,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_portrait_dirty,name-view,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_res_base_hud,multitype,7,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_spellbook_list_pos,name-view,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_spellbook_rows,name-view,3,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_spellpanel_member,name-view,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_ui_saved_strips,name-view,5,,,4.S12
-CODE2,src/game/ui/menu.c,game,g_ui_screen,multitype,1,,,4.S12
-CODE2,src/game/ui/menu.c,game,game_menu,ptr-int,8,ui1,,4.S12
-CODE2,src/game/ui/menu.c,game,game_menu,standin-tie,2,ui1,,4.S12
-CODE2,src/game/ui/menu.c,game,gfx_grab_sprite,name-view,1,strm,,4.S12
-CODE2,src/game/ui/menu.c,game,options_drag_distancing,ptr-int,2,opts1,,4.S12
-CODE2,src/game/ui/menu.c,game,options_drag_distancing,standin-dead,1,opts1,,4.S12
-CODE2,src/game/ui/menu.c,game,options_draw,ptr-int,10,opts1,,4.S12
-CODE2,src/game/ui/menu.c,game,ui_confirm_dialogue,ptr-int,13,ui1,,4.S12
-CODE2,src/game/ui/menu.c,game,ui_confirm_dialogue,standin-view,1,ui1,,4.S12
+CODE2,src/game/ui/menu.c,game,game_menu,ptr-int,3,ui1,ok,4.S12
 CODE2,src/game/ui/menu.c,game,ui_msg_panel,ptr-int,1,ui1,,4.S12
-CODE2,src/game/ui/menu_data.c,game,(file scope),libc-decl,2,,,4.S12
 CODE2,src/game/ui/menu_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/ui/menu_data.c,game,g_open_container,name-view,1,,,4.S12
-CODE2,src/game/ui/menu_data.c,game,g_portrait_dirty,name-view,1,,,4.S12
-CODE2,src/game/ui/menu_data.c,game,g_spellbook_list_pos,name-view,1,,,4.S12
-CODE2,src/game/ui/menu_data.c,game,g_spellbook_rows,name-view,3,,,4.S12
-CODE2,src/game/ui/menu_data.c,game,g_spellpanel_member,name-view,1,,,4.S12
-CODE2,src/game/ui/menu_data.c,game,g_ui_saved_strips,name-view,5,,,4.S12
-CODE2,src/game/ui/movepanel.c,game,"(file scope, before mouse_poll_move_input)",standin-cast,1,mou3,,4.S12
-CODE2,src/game/ui/movepanel.c,game,g_last_clip_row,name-view,1,,,4.S12
-CODE2,src/game/ui/movepanel.c,game,g_mouse,multitype,1,,,4.S12
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before g_floor_item1)",standin-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before g_member0_armour)",standin-view,4,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before missile_step)",standin-view,1,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before spellpanel_draw)",standin-view,5,spanel,,4.S4
+CODE2,src/game/ui/spellpanel.c,game,"(file scope, before missile_step)",standin-view,1,spanel,ok,4.S4
+CODE2,src/game/ui/spellpanel.c,game,"(file scope, before spellpanel_draw)",standin-align,1,spanel,,4.A1
+CODE2,src/game/ui/spellpanel.c,game,"(file scope, before spellpanel_draw)",standin-view,3,spanel,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,"(file scope, before spellpanel_toggle)",standin-view,2,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before thrown_item_launch)",libc-decl,1,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before thrown_item_step)",standin-view,1,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_floor_item1,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_member0_armour,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_member0_mage_spells,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_member0_priest_spells,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_member0_race,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_member0_spell_level,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_member0_spell_top,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_party_x,multitype,2,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_party_y,multitype,2,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_portrait_dirty,name-view,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_portrait_dirty_1,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_res_base_hud,multitype,2,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_snd_base_world,multitype,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_busy_until,name-view,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_member,name-view,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_open,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,missile_launch,multitype,1,spl2,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,move_step_vector,multitype,2,view2,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,spellpanel_build_list,standin-copy,2,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,spellpanel_build_list,standin-tie,1,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,spellpanel_click,ptr-int,2,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,spellpanel_click,standin-copy,6,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,spellpanel_click,standin-other,1,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,spellpanel_click,standin-tie,3,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,thrown_item_launch,ptr-int,1,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,thrown_item_step,standin-other,1,spanel,,4.S4
+CODE2,src/game/ui/spellpanel.c,game,move_step_vector,multitype,1,view2,,4.S4
 CODE2,src/game/ui/spellpanel_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/ui/spellpanel_data.c,game,g_portrait_dirty,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel_data.c,game,g_portrait_dirty_1,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel_data.c,game,g_spellpanel_busy_until,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel_data.c,game,g_spellpanel_member,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel_data.c,game,g_spellpanel_open,name-view,1,,,4.S4
-CODE2,src/game/world/interact.c,game,"(file scope, before door_anim_step)",standin-tie,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before door_play_sound)",standin-view,2,inter,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before floor_item_drop)",libc-decl,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before floor_item_take)",libc-decl,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before floor_item_take)",standin-tie,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before g_container_types)",standin-view,2,,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before hud_click_hand)",standin-view,4,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before hud_click_member)",standin-view,4,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before interact_click_sprites)",standin-align,1,inter2,,4.A1
-CODE2,src/game/world/interact.c,game,"(file scope, before interact_click_sprites)",standin-view,2,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before interact_greet_npc)",standin-view,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before interact_talk_npc)",standin-view,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before interact_toggle_step_mode)",standin-align,2,inter,,4.A1
-CODE2,src/game/world/interact.c,game,"(file scope, before mon_grid_step_vector)",standin-view,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before move_step_vector)",standin-view,1,view2,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before pack)",standin-view,3,,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before party_find_thief)",standin-view,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,"(file scope, before story_check_seed_puzzle)",libc-decl,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,door_play_sound,standin-dead,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,g_container_type0_kind,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_container_types,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_cursor,name-view,1,,,4.S7
+CODE2,src/game/world/interact.c,game,"(file scope, before interact_click_sprites)",standin-view,1,inter2,ok,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects,multitype,1,,,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects_1,multitype,1,,,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects_2,multitype,1,,,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects_3,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_draw_list0_order,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_fixture0_type,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_floor_item0_type,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_member0_flags,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_member0_inv,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_member0_inv_hand0,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_member0_inv_hand1,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_member0_quiver,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_member0_ready_time,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_monster0_facing,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_monster0_type,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_msg_you_pick_up,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_open_container,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_party_col,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_party_row,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_party_x,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_party_x,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_party_y,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_party_y,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_res_base_hud,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_snd_base_ui,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_snd_base_world,multitype,3,,,4.S7
-CODE2,src/game/world/interact.c,game,g_spellpanel_open,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_text_buf,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_time_of_day_hi,name-view,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_ui_screen,multitype,4,,,4.S7
-CODE2,src/game/world/interact.c,game,hud_click_hand,standin-copy,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,hud_click_hand,standin-tie,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,interact_wall_hit_far,ptr-int,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,move_step_vector,multitype,2,view2,,4.S7
-CODE2,src/game/world/interact.c,game,party_find_thief,standin-copy,1,inter,,4.S7
-CODE2,src/game/world/interact.c,game,res_get,name-view,1,res2,,4.S7
-CODE2,src/game/world/interact.c,game,story_gather_relics_scene,ptr-int,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,ui_click_dispatch,standin-tie,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,view_sprite_screen_box,standin-copy,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,view_sprite_screen_box,standin-tie,1,inter2,,4.S7
-CODE2,src/game/world/interact.c,game,view_sprite_screen_box,standin-view,1,inter2,,4.S7
+CODE2,src/game/world/interact.c,game,mon_grid_step_vector,ptr-int,1,inter,ok,4.S7
+CODE2,src/game/world/interact.c,game,move_step_vector,multitype,1,view2,,4.S7
+CODE2,src/game/world/interact.c,game,view_sprite_screen_box,standin-view,1,inter2,ok,4.S7
 CODE2,src/game/world/interact_data.c,game,(file scope),standin-align,2,,,4.A1
 CODE2,src/game/world/interact_data.c,game,g_monster_types,multitype,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_party_x,multitype,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_party_x,name-view,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_party_y,multitype,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_party_y,name-view,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_res_base_hud,multitype,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_snd_base_monster,multitype,1,,,4.S7
 CODE2,src/game/world/interact_data.c,game,g_snd_base_world,multitype,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_text_buf,name-view,1,,,4.S7
-CODE2,src/game/world/interact_data.c,game,g_ui_screen,multitype,1,,,4.S7
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_dos_print)",standin-tie,1,mlib1,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_drive_get)",dos-construct,2,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_close)",libc-decl,1,pfile,,4.D
@@ -1341,12 +315,10 @@ CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_exists)",lib
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_open_read)",libc-decl,1,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_open_rw)",libc-decl,1,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_read)",libc-decl,3,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_seek_entry)",libc-decl,2,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_find_first)",dos-construct,1,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D
 CODE2,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_chdir,dos-construct,4,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_chdir,standin-copy,1,pfile,,4.D
+CODE2,src/platform/dos/file.c,platform,pf_chdir,dos-construct,4,pfile,ok,4.D
 CODE2,src/platform/dos/file.c,platform,pf_drive_count,dos-construct,2,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,pf_drive_set,dos-construct,1,pfile,,4.D
@@ -1359,26 +331,14 @@ CODE2,src/platform/dos/irq.c,platform,"(file scope, before irq_installed)",dos-c
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev kbdev2,,4.D
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before irq_restore)",dos-construct,1,irq irqauto irqhw irqint,,4.D
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before kbd_clear_held)",standin-view,1,kbdev mlib1,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before kbd_held_remove)",libc-decl,1,irq irqauto irqhw irqint swift2,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_key_get)",standin-tie,1,kbd2 kbdev kbdev2,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_key_is_down)",standin-view,1,irq irqauto irqhw irqint kbdev2 swift2,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_key_pending)",standin-view,1,kbd2 kbdev,,4.D
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_ticks_set)",dos-construct,1,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,g_kbd_held_count,name-view,2,,,4.D
-CODE2,src/platform/dos/irq.c,platform,g_kbd_key,name-view,4,,,4.D
 CODE2,src/platform/dos/irq.c,platform,irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D
 CODE2,src/platform/dos/irq.c,platform,irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D
 CODE2,src/platform/dos/irq.c,platform,irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev kbdev2,,4.D
 CODE2,src/platform/dos/irq.c,platform,irq_restore,dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,kbd_held_remove,standin-other,1,irq irqauto irqhw irqint swift2,,4.D
-CODE2,src/platform/dos/irq.c,platform,pf_key_get,cross-object,1,kbd2 kbdev kbdev2,,4.D
-CODE2,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,7,,,4.D
+CODE2,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,4,,,4.D
 CODE2,src/platform/dos/irq_data.c,platform,"(file scope, before void)",standin-align,2,,,4.A1
-CODE2,src/platform/dos/irq_data.c,platform,g_kbd_held_count,name-view,2,,,4.D
-CODE2,src/platform/dos/irq_data.c,platform,g_kbd_key,name-view,4,,,4.D
 CODE2,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,mem_free,ptr-int,1,mem1,,4.D
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,ptr-int,1,mem1,,4.D
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,3,mem1,,4.D
@@ -1389,12 +349,10 @@ CODE2,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,2,mem1,,4.
 CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,dos-construct,2,mem1,,4.D
 CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D
 CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,4,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,ptr-int,1,mem1,,4.D
+CODE2,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,5,mem1,,4.D
 CODE2,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D
 CODE2,src/platform/dos/mem_data.c,platform,(file scope),dos-construct,2,,,4.D
 CODE2,src/platform/dos/mem_data.c,platform,(file scope),standin-align,1,,,4.A1
-CODE2,src/platform/dos/mouse.c,platform,"(file scope, before mouse_query_swift)",libc-decl,1,mouse3,,4.D
 CODE2,src/platform/dos/mouse.c,platform,"(file scope, before mouse_read_status)",standin-cast,1,mlib2,,4.D
 CODE2,src/platform/dos/mouse.c,platform,"(file scope, before mouse_reset)",standin-tie,1,mouse3,,4.D
 CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D
@@ -1407,9 +365,7 @@ CODE2,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D
 CODE2,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,4,mouse3,,4.D
 CODE2,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D
 CODE2,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D
-CODE2,src/platform/dos/mouse_data.c,platform,(file scope),libc-decl,1,,,4.D
 CODE2,src/platform/dos/printer.c,platform,"(file scope, before pf_printer_ready)",dos-construct,1,prn1 prn2,,4.D
-CODE2,src/platform/dos/printer.c,platform,"(file scope, before pf_printer_ready)",libc-decl,1,prn1 prn2,,4.D
 CODE2,src/platform/dos/printer.c,platform,pf_printer_ready,dos-construct,2,prn1 prn2,,4.D
 CODE2,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D
 CODE2,src/platform/dos/services.c,platform,fcb_delete,inline-pragma,1,,,4.D
@@ -1438,8 +394,6 @@ CODE2,src/res/gamedata.c,res,g_member0_mage_spells,name-view,1,,,4.S18
 CODE2,src/res/gamedata.c,res,g_member0_runtime,name-view,1,,,4.S18
 CODE2,src/res/gamedata.c,res,g_member1_runtime,name-view,1,,,4.S18
 CODE2,src/res/gamedata.c,res,g_monster_types,multitype,1,,,4.S18
-CODE2,src/res/gamedata.c,res,g_res_base_hud,multitype,1,,,4.S18
-CODE2,src/res/gamedata.c,res,g_snd_base_monster,multitype,1,,,4.S18
 CODE2,src/res/gamedata.c,res,g_snd_base_world,multitype,1,,,4.S18
 CODE2,src/res/gamedata.c,res,res_load_game_data,standin-copy,18,ldr1,,4.S18
 CODE2,src/res/gamedata.c,res,res_load_game_data,standin-other,2,ldr1,,4.S18
@@ -1483,7 +437,7 @@ both,src/platform/dos/mouse_cb.c,platform,cb_save_esp,inline-pragma,1,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,cb_save_ss,inline-pragma,1,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,restore_vga,dos-construct,5,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,save_vga,dos-construct,8,,,4.D
-both,src/platform/dos/mouse_data.c,platform,"(file scope, before pf_rm_int33)",standin-align,1,mouse3,,4.A1
+both,src/platform/dos/mouse_data.c,platform,(file scope),standin-align,1,,,4.A1
 both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_get_motion)",dos-construct,5,,,4.D
 both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,1,,,4.D
 both,src/platform/dos/services.c,platform,pf_mouse_install_callback,dos-construct,2,,,4.D
