@@ -3099,6 +3099,61 @@ mechanism of CODE.2's g_game (3.10).
 - *Original defects*: B800 (the fifth fade table lies in g_card_edge_colour; found by chgen6 when the first member order
   had the two apart: the two members stay adjacent, in that order).
 
+**Status: 4.G3 (branch `refactor-4g3`): the m307e8 tables and the CODE.2 scalars - not made; the design, what it changes
+and what blocks it, measured.**  No source change is committed: every variant that moves an object of m307e8 out of
+src/game/world/interact_data.c breaks unit tests under the present test runner (below), and the full move changes 70
+functions.  The experiments (built, gated, tested, not committed) are listed so that the lane can be finished in one
+pass once the runner can lay them out.
+- *Design (the target).*  m307e8's BSS (0x72220 - 0x75900) as three state objects of include/c2state.h in the original
+  order, each in a file of its own, linked one directly behind the other: `struct world_state g_world` (game; 0x72220 -
+  0x755e0: ray_max_depth, the string file handle, the HUD's saved message rectangle, the type table pointers, fixtures,
+  missiles, the party position; src/game/world/wstate.c), `struct view_camera g_camera` (engine view state: view_param_a,
+  ray_column_base, the ray position and origin, the facing's cosine and sine, the ray steps, view_scale, ray_aux_offset;
+  0x755e0 - 0x75614; src/engine/view/camera.c), `struct world_data g_world_data` (game; 0x75614 - 0x75900: the level
+  header, the INIT resource and sound bases, the type counts, the movement intent; src/game/world/wdata.c).  Not
+  nested in g_game: (1) g_game is 56480 bytes, with m307e8 more than 64 KB, which a unit test's state stub segment cannot
+  hold (testrun.state_asm); (2) the camera is engine state; (3) the original reads across this block, so the order is
+  kept whole: B200 (spl2's ray fan reaches 154 records, four past the table: 88 bytes over the party position, the type
+  tables, the camera, g_snd_base_dialogue and the first bytes of the level header), amap1's fixtures[-1] (the 22 bytes
+  ahead of g_fixtures), and the span= ranges of spl2, mon1, inv1, inv2, amap1.  The few engine members left in g_world /
+  g_world_data (ray_max_depth, ray_aux_x / _y, msgline_saved_rect, shade_table) stay at their places for those reads (for
+  4.A1 / 4.G4).  Built: gate b PASS (state objects MAPPED, adjacent KEPT, g_fixture_types / g_view_param_a would be a pair
+  across objects as B200), names-check OK.
+- *What the move changes (b4 through the state map, against the build before the change).*  70 CODE.2 functions, 21 on
+  no phase-4 list and 49 on lists of earlier lanes (section 2a).  Two mechanisms, both by construction of natural C:
+  a scalar member is no `-oa` memory node (registers of every user that the allocator gave one: res_base_hud 15 users,
+  item_types 24, the party position 20, monster_types 14, the sound bases ...), and a member of a member costs `-oe` nodes
+  (member_hand_can_attack is no longer expanded into member_hand_usable when only g_level_header is a member; the tables
+  alone change 3 listed functions).  Free of changes are only the camera (with it as the only state object b4 lists main
+  alone), the shade table, the four type counts, the string file handle, the message rectangle and ray_aux_x / _y.  The
+  tail behind the level header alone changes 32 functions (10 on no list), the rest the others.
+- *What blocks it (test runner, tools).*  The unit tests lay out the original data around a span (manifest span=: the
+  reference's objects at their map distances in the stub region).  A member of a state object is no stub: its object is a
+  segment of its own (state_asm), so the span gets filler where the member was.  A definitions file without fragments
+  (camera.c, world_data.c even with plain globals) is linked automatically into every test that imports one of its
+  symbols (testrun.phase3_objects), so its objects lie in that object, not in the span either.  Either way spl2 (7 lines:
+  effexp / expfx / playfx / dispel CRCs, `rayfan.s0` count 154 -> 0) and mon1 (property failures 9773: its snapshot runs
+  from g_world_active to g_snd_base_monster + 4 over the stub region) differ - for g_camera alone, and for the split of
+  interact_data.c's BSS into three files with globals only, which builds a byte-identical CODE.2 (and moves layers.py
+  --data engine -> game 124 / 42 -> 100 / 30, thirdparty -> game 12 / 7 -> 0).  Needed first (a tools lane): the runner
+  places a state object, or a phase-4 definitions object, whose objects are contiguous in the reference map at its
+  first object's map address when a span= range of the test covers them.  The full move also needs test-side lines:
+  extern declarations in drivers that took them from the game headers (spl2, inv2: `B000755d8_aw`, `B00075618_b1` not
+  declared once c2world.h loses them) and T_STATEDEF at the fixtures' own definitions (t_cast, t_move2, t_mfix, t_story,
+  t_shade, t_irq, t_queue, t_onkey, t_kbdev) - test edits that stale the mutation records of those tests.
+- *Then the procedure.*  For the 70 functions: tests exist for every one (covers:); 21 new branch review blocks
+  (dialogue_say_line, gfx_page_show_with_item, gfx_page_copy_region_with_item, combat_member_attack_roll,
+  combat_apply_resistance, mon_respawn_random_cell, mon_think_type15_static, mon_cannot_see_party, rest_area_enclosed,
+  save_draw_slot_screen, spell_lock_door, spell_mark_undead, automap_draw_cell, front_animate_title_logo,
+  ui_draw_stone_frame, inventory_show_effects, inventory_show_ailments, ui_confirm_dialogue, mouse_click_move,
+  spellpanel_draw, interact_click_switch) and 49 `4.G3:` lines with modular mutation runs (section 2a).
+- *CODE.2 scalars outside m307e8* (g_level, g_party_facing, g_time_of_day, g_game_clock, the movement speeds, ...): not
+  attempted.  They are initialised data of m2c0c0 / m29c80 (g_level = -1; g_game_clock written by the timer handler,
+  isr_shared.csv), so their object is initialised data as g_chargen, and they are -oa scalars of the same kind.
+- *Tool.*  tools/refactor/stateconv.py stops at a struct of c2state.h without an object of its own (lane 4.G2's
+  view_state): `members()` needs `if sm.group(1) not in objs: continue` (used in the experiments, not committed).
+- *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B880-B899 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
