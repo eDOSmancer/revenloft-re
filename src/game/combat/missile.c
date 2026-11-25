@@ -149,7 +149,7 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
             if (affected) {
                 amount = dice_roll(dice->count, dice->sides, dice->add, 0);
                 if (dice->mult) amount *= level_mult;
-                combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, amount, 0);
+                combat_damage_monster(&g->monsters[i], mon_type, i, amount, 0);
             }
             result = 0;
         } else {
@@ -157,8 +157,8 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
             result = 0;
             if (missile->type == 0x5a) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, 0);
-                combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, amount, 1);
-                if (!(g_monster_types[g->monsters[i].type].immunity & 3)) combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, 0x14, 0);
+                combat_damage_monster(&g->monsters[i], mon_type, i, amount, 1);
+                if (!(g_monster_types[g->monsters[i].type].immunity & 3)) combat_damage_monster(&g->monsters[i], mon_type, i, 0x14, 0);
                 missile->top = 1;
             } else if (item_is_throwable(missile->type) && item->dmg_dice) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, item->enchantment);
@@ -166,7 +166,7 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
                     missile->top = 1;
                     amount = g->monsters[i].hp;
                 }
-                combat_damage_monster(&g->monsters[i], (unsigned char *)mon_type, i, amount, 1);
+                combat_damage_monster(&g->monsters[i], mon_type, i, amount, 1);
             }
         }
     }

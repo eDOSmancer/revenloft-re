@@ -418,7 +418,7 @@ void world_step(void)
                 switch (monster->state) {
                 case 1:
                     monster->state = 2;
-                    combat_monster_attack(monster, (unsigned char *)type, i);
+                    combat_monster_attack(monster, type, i);
                     monster->timer = type->wait;
                     if (monster->flags & MONSTER_SLOW) monster->timer *= 3;
                     break;

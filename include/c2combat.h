@@ -3,12 +3,13 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2COMBAT_H
 #define _C2COMBAT_H
-extern int combat_apply_resistance(int,char*,int);
+struct monster; struct monster_type; struct placed_object;   /* records.h */
+extern int combat_apply_resistance(int,struct monster_type*,int);
 extern void combat_damage_member(int,int);
 extern int combat_find_target_on_side(int);
-extern int combat_member_attack_roll(int,char*,char*,int,int);
-extern int combat_member_untargetable(int,unsigned char*);
-extern int combat_monster_attack_roll(int,unsigned char*,char*);
+extern int combat_member_attack_roll(int,struct monster*,struct monster_type*,int,int);
+extern int combat_member_untargetable(int,struct monster_type*);
+extern int combat_monster_attack_roll(int,struct monster_type*,struct monster*);
 extern int combat_pick_target(unsigned);
 extern int combat_saving_throw(int);
 extern int combat_saving_throw_spell(int,int);
@@ -36,13 +37,12 @@ extern signed char g_str_hit_adj[25];
 extern int party_attack(int,int,unsigned,int);
 /* 4.H: the missiles and thrown items (missile.c, spellpanel.c: missile_step, thrown_item_step) and the damage to a monster
    (combat.c; the records: records.h), one declaration each */
-struct monster; struct placed_object;
 extern void missile_launch(int,int,int,int,int);
 extern void missile_step(struct placed_object*,int);
 extern int thrown_item_step(struct placed_object*,int);
 extern int missile_hit_monsters(struct placed_object*,int);
 extern void missile_hit_party(struct placed_object*,int);
 extern void missile_play_sound(struct placed_object*);
-extern void combat_damage_monster(struct monster*,unsigned char*,int,int,int);
-extern void combat_monster_attack(struct monster*,unsigned char*,int);
+extern void combat_damage_monster(struct monster*,struct monster_type*,int,int,int);
+extern void combat_monster_attack(struct monster*,struct monster_type*,int);
 #endif

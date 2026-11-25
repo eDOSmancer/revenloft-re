@@ -78,10 +78,10 @@ int party_strength_hit_bonus(int member)
    compares with the number needed: THAC0 minus the monster's armour class, adjusted by the weapon's enchantment byte,
    the strength bonus (when use_strength is set) and the encumbrance level (penalty 1/2/4 at levels 2/3/4). A natural
    20 always hits, a natural 1 always misses, a monster instance flagged 8 is always hit; flag 0x80 makes it 4 easier. */
-int combat_member_attack_roll(int member, char *monster, char *monster_type, int item, int use_strength)
+int combat_member_attack_roll(int member, struct monster *monster, struct monster_type *monster_type, int item, int use_strength)
 {
     int bonus, roll_bonus, need, result, item_off;
-    if (*(int *)(monster + 8) & 8) return 1;
+    if (MONSTER_FLAG_WORD(monster) & 8) return 1;
     bonus = 0;
     roll_bonus = 0;
     if (item != -1) { item_off = item * ITEM_TYPE_SIZE; bonus = (unsigned char)((char *)g_item_types)[item_off + ITEM_OFS_ENCHANT]; }
@@ -90,8 +90,8 @@ int combat_member_attack_roll(int member, char *monster, char *monster_type, int
     if (result == 2) bonus++;
     if (result == 3) bonus += 2;
     if (result == 4) bonus += 4;
-    need = g->party[member].thac0 - (signed char)monster_type[0x21] + bonus;
-    if (*(int *)(monster + 8) & 0x80) need -= 4;
+    need = g->party[member].thac0 - monster_type->ac + bonus;
+    if (MONSTER_FLAG_WORD(monster) & 0x80) need -= 4;
     if (g->party[member].effects & EFFECT_BLESS) roll_bonus++;
     if (g->party[member].effects & 0x800) roll_bonus++;
     if (g->party[member].inv[20] == 0x54) roll_bonus += 3;
@@ -108,10 +108,10 @@ int combat_member_attack_roll(int member, char *monster, char *monster_type, int
    magic immunity bits 0x20000 / 0x40000. The result is never below 1.
    NOTE (original behaviour): the enchantment byte is read as unsigned char, so the comparisons with -2 are always
    true / always false: bit 0x20000 blocks every enchanted weapon and bit 0x40000 none. */
-int combat_apply_resistance(int damage, char *monster_type, int item)
+int combat_apply_resistance(int damage, struct monster_type *monster_type, int item)
 {
     int adjusted = damage;
-    unsigned immunity = *(unsigned *)(monster_type + 0x31);
+    unsigned immunity = MTYPE_WORD_31(monster_type);
     unsigned weapon_kind; unsigned char *item_rec;
     if (item != -1) {
         item_rec = ((unsigned char *)g_item_types) + item * ITEM_TYPE_SIZE;
@@ -138,7 +138,7 @@ extern int party_armour_class(int); extern void spell_effect_expire(int, unsigne
    hits, natural 1 misses); an active Stoneskin absorbs the blow (and is used up); Invisible lowers the roll by 2, Bless by 1,
    Blur by 2; the roll must reach the monster's to-hit value (type +0x22) minus the member's armour class (+4 when
    the monster instance has flag 0x80). */
-int combat_monster_attack_roll(int member, unsigned char *monster_type, char *monster)
+int combat_monster_attack_roll(int member, struct monster_type *monster_type, struct monster *monster)
 {
     int roll, need, ac, to_beat, effects;
     roll = dice_roll(1, 20, 0, 0);
@@ -151,8 +151,8 @@ int combat_monster_attack_roll(int member, unsigned char *monster_type, char *mo
     if (effects & EFFECT_INVISIBLE) need = roll - 2;
     if (effects & EFFECT_BLESS) need--;
     if (effects & EFFECT_BLUR) need -= 2;
-    to_beat = monster_type[0x22] - ac;
-    if (*(int *)(monster + 8) & 0x80) to_beat += 4;
+    to_beat = monster_type->to_hit - ac;
+    if (MONSTER_FLAG_WORD(monster) & 0x80) to_beat += 4;
     return need >= to_beat;
 }
 
@@ -310,12 +310,12 @@ int combat_saving_throw_spell(int member, int modifier)
 #define EFFECTS_OF(k) (g->party[k].effects)
 /* Can the monster of type `monster_type` not attack party member `member`? True when the member is dead or gone, is
    Invisible, or is protected by Invisibility to Undead against an undead monster whose byte at +0x1d (hit dice) is 4 or less. */
-int combat_member_untargetable(int member, unsigned char *monster_type)
+int combat_member_untargetable(int member, struct monster_type *monster_type)
 {
     int status = g->party[member].status;
     if (status >= MEMBER_DEAD) return 1;
     if (EFFECTS_OF(member) & EFFECT_INVISIBLE) return 1;
-    if ((EFFECTS_OF(member) & EFFECT_INVIS_UNDEAD) && monster_type[0x1d] <= 4 && (*(int *)(monster_type + 0x3a) & MTYPE_UNDEAD)) return 1;
+    if ((EFFECTS_OF(member) & EFFECT_INVIS_UNDEAD) && monster_type->hit_dice <= 4 && (monster_type->flags & MTYPE_UNDEAD)) return 1;
     return 0;
 }
 
@@ -337,7 +337,7 @@ int combat_member_untargetable(int member, unsigned char *monster_type)
    (+0x39 bit 1). A target holding effect bit 0x4000 (a ward that is spent when it triggers) is spared the undead, level drain and
    strength drain attacks of those monsters: the monster takes 2d6 instead and the effect ends. Damage is applied (Vladislav is never
    brought below 10 hit points) and the party-down check follows. A miss posts a message and plays the miss sound. */
-void combat_monster_attack(struct monster *monster, unsigned char *monster_type, int monster_index)
+void combat_monster_attack(struct monster *monster, struct monster_type *monster_type, int monster_index)
 {
     int angle, damage, k, first_target, target, panel, dy, dx, retaliate, is_vladislav;
     struct party_member *pm;
@@ -345,7 +345,7 @@ void combat_monster_attack(struct monster *monster, unsigned char *monster_type,
         for (k = 0; k < 4; k++)
             if (g->party[k].status < MEMBER_DEAD && !combat_saving_throw(k))
                 combat_damage_member(k, g->party[k].hp + g->party[k].absorb_extra + g->party[k].temp_hp);
-        snd_sfx_queue(*(unsigned short *)(monster_type + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
+        snd_sfx_queue(monster_type->snd_attack + g_snd_base_monster, 0xff, 0, 1);
         return;
     }
     if (monster->type == 8 && monster->top == 2) {
@@ -385,22 +385,22 @@ void combat_monster_attack(struct monster *monster, unsigned char *monster_type,
         }
     }
     is_vladislav = party_find_npc("VLADISLAV") == target;
-    if (!combat_monster_attack_roll(target, monster_type, (char *)monster)) {
+    if (!combat_monster_attack_roll(target, monster_type, monster)) {
         sprintf(g_text_buf, g_fmt_monster_misses, g_monster_types[monster->type].name);
         hud_msg_post(g_text_buf);
         snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
         return;
     }
     pm = &g->party[target];
-    damage = dice_roll(monster_type[0x1e], monster_type[0x1f], monster_type[0x20], 0);
+    damage = dice_roll(monster_type->attack_count, monster_type->attack_sides, monster_type->attack_add, 0);
     retaliate = 0;
-    if ((*(int *)(monster_type + 0x3a) & MTYPE_UNDEAD) && (pm->effects & 0x4000)) retaliate = 1;
+    if ((monster_type->flags & MTYPE_UNDEAD) && (pm->effects & 0x4000)) retaliate = 1;
     if (!is_vladislav) {
-        if (*(int *)(monster_type + 0x3a) & 2) {
+        if (monster_type->flags & 2) {
             if (pm->effects & 0x4000) retaliate = 1;
             else if (!combat_saving_throw(target)) advance_drain_level(target);
         }
-        if (*(int *)(monster_type + 0x3a) & 4) {
+        if (monster_type->flags & 4) {
             if (monster->type == 8) {
                 if (monster->top == 1) {
                     if (pm->effects & 0x4000) retaliate = 1;
@@ -415,7 +415,7 @@ void combat_monster_attack(struct monster *monster, unsigned char *monster_type,
                 pm->str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
             }
         }
-        if ((*(int *)(monster_type + 0x39) & 0x20) && (monster->type != 0x11 || pm->race != RACE_ELF)
+        if ((MTYPE_WORD_39(monster_type) & 0x20) && (monster->type != 0x11 || pm->race != RACE_ELF)
             && pm->inv[SLOT_HAND0] != 0x86 && pm->inv[SLOT_HAND1] != 0x86
             && !party_wears_ring(target, 0x45) && !combat_saving_throw(target)) {
             pm->status |= MEMBER_PARALYSED;
@@ -426,8 +426,8 @@ void combat_monster_attack(struct monster *monster, unsigned char *monster_type,
                 g_portrait_dirty[panel * 2 + 1] = 1;
             }
         }
-        if ((*(int *)(monster_type + 0x39) & 1) && !combat_saving_throw(target)) pm->status |= MEMBER_POISONED;
-        if ((*(int *)(monster_type + 0x3a) & 0x10) && pm->cls[0] != CLASS_PALADIN && !combat_saving_throw(target)) pm->status |= MEMBER_DISEASED;
+        if ((MTYPE_WORD_39(monster_type) & 1) && !combat_saving_throw(target)) pm->status |= MEMBER_POISONED;
+        if ((monster_type->flags & 0x10) && pm->cls[0] != CLASS_PALADIN && !combat_saving_throw(target)) pm->status |= MEMBER_DISEASED;
     }
     if (!is_vladislav || pm->hp - damage > 10) combat_damage_member(target, damage);
     if (retaliate) {
@@ -436,7 +436,7 @@ void combat_monster_attack(struct monster *monster, unsigned char *monster_type,
         pm->effects &= ~0x4000;
     }
     g_portrait_dirty[target] = 1;
-    snd_sfx_queue(*(unsigned short *)(monster_type + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
+    snd_sfx_queue(monster_type->snd_attack + g_snd_base_monster, 0xff, 0, 1);
     party_check_all_down();
 }
 
@@ -624,11 +624,11 @@ int mon_respawn_random_cell(int monster)
    0x43; type 8 sets flag 0x51, drops an item, runs scripts 0x1f..0x21 and changes the music. Then the death sound plays,
    the monster is marked done unless it respawns elsewhere (up to three types of the level header), and the type's
    experience (+0x23) is awarded to the party. */
-void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode)
+void combat_damage_monster(struct monster *monster, struct monster_type *monster_type, int monster_index, int damage, int mode)
 {
     int k;
-    unsigned char *type_rec;
-    if (monster_type[0x1c]) monster->state = 3;
+    struct monster_type *type_rec;
+    if (monster_type->flee) monster->state = 3;
     monster->timer = mode ? 1 : 2;
     if (monster->type != 0xf) {
         if (monster->type == 8) {
@@ -640,7 +640,7 @@ void combat_damage_monster(struct monster *monster, unsigned char *monster_type,
     }
     if (mon_type_is_hostile(monster->type)) monster->ai = 1;
     if (monster->hp > 0) {
-        snd_sfx_queue(*(unsigned short *)(monster_type + 0x41) + g_snd_base_monster, 0xff, 0, 1);
+        snd_sfx_queue(monster_type->snd_hurt + g_snd_base_monster, 0xff, 0, 1);
         return;
     }
     if (monster->type == 0x18) {
@@ -673,13 +673,13 @@ void combat_damage_monster(struct monster *monster, unsigned char *monster_type,
         snd_music_wait_fade();
         snd_music_play_fade(g_level_header.music, 1, 0x9c4);
     }
-    type_rec = (unsigned char *)&g_monster_types[monster->type];
-    if (*(short *)(type_rec + 0x43)) snd_sfx_queue(*(unsigned short *)(type_rec + 0x43) + g_snd_base_world, 0xff, 0, 1);
+    type_rec = &g_monster_types[monster->type];
+    if (type_rec->snd_death) snd_sfx_queue(type_rec->snd_death + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
         if (monster->type == g_level_header.respawn_types[k] && mon_respawn_random_cell(monster_index)) break;
     if (k == 3) monster->absent = 1;
-    party_award_xp(*(unsigned short *)(monster_type + 0x23));
+    party_award_xp(monster_type->xp);
 }
 
 #define EFFECTS_OF(k) (g->party[k].effects)
@@ -717,7 +717,7 @@ void party_break_invisibility(int member)
 int party_attack(int member, int hand, unsigned weapon, int target)
 {
     int hit, damage, recovery, strength, str_pct, str_dmg_adj, target_mon, sfx;
-    struct party_member *pm; struct monster *mon; unsigned char *mon_type;
+    struct party_member *pm; struct monster *mon; struct monster_type *mon_type;
     pm = &g->party[member];
     if (target == -1) target_mon = combat_pick_target(member);
     else target_mon = target;
@@ -727,8 +727,8 @@ int party_attack(int member, int hand, unsigned weapon, int target)
     if (target_mon != -1) {
         mon = &g->monsters[target_mon];
         sfx = -1;
-        mon_type = (unsigned char *)&g_monster_types[mon->type];
-        hit = combat_member_attack_roll(member, (char *)mon, (char *)mon_type, weapon, 1);
+        mon_type = &g_monster_types[mon->type];
+        hit = combat_member_attack_roll(member, mon, mon_type, weapon, 1);
         if (hit) {
             strength = pm->ability[ABIL_STR][1];
             str_pct = pm->ability[ABIL_STR_PCT][1];
@@ -770,7 +770,7 @@ int party_attack(int member, int hand, unsigned weapon, int target)
                     g_item_charges[ITEMS[weapon].sub]--;
                     damage *= 3;
                 }
-            } else damage = combat_apply_resistance(damage, (char *)mon_type, weapon);
+            } else damage = combat_apply_resistance(damage, mon_type, weapon);
             combat_damage_monster(mon, mon_type, target_mon, damage, 0);
             if (weapon == 0x7f) pm->temp_hp = damage;
         } else {

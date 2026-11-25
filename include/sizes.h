@@ -34,6 +34,14 @@ OFFSET_CHECK(item_type, ac_bonus, 0x34);
 OFFSET_CHECK(item_type, enchantment, 0x37);
 OFFSET_CHECK(monster_type, immunity, 0x32);
 OFFSET_CHECK(monster_type, flags, 0x3a);
+OFFSET_CHECK(monster_type, image_base, 0x14);   /* 4.H */
+OFFSET_CHECK(monster_type, hit_dice, 0x1d);
+OFFSET_CHECK(monster_type, xp, 0x23);
+OFFSET_CHECK(monster_type, lift, 0x27);
+OFFSET_CHECK(monster_type, step, 0x29);
+OFFSET_CHECK(monster_type, flags_31, 0x31);
+OFFSET_CHECK(monster_type, snd_attack, 0x3f);
+OFFSET_CHECK(monster_type, snd_death, 0x43);
 OFFSET_CHECK(container_type, slots, 5);
 OFFSET_CHECK(container_type, id_mask, 9);
 OFFSET_CHECK(monster, cell, 0xc);

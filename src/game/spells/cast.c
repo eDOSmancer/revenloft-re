@@ -837,7 +837,7 @@ void spell_death_spell(int who)
                             if (kills_left <= 0) return;
                             if (!(g_monster_types[m->type].flags_31 & 0x80)) {      /* not proof against Death Spell */
                                 kills_left--;
-                                combat_damage_monster(m, (unsigned char *)&g_monster_types[m->type], mon, m->hp + 1, 0);
+                                combat_damage_monster(m, &g_monster_types[m->type], mon, m->hp + 1, 0);
                             }
                         }
                     }
@@ -915,10 +915,10 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
                         if (kind == 0xb) {
                             if (m->type == 8 && m->hp <= 10) {
                                 m->hp -= 2;
-                                combat_damage_monster(m, (unsigned char *)&g_monster_types[m->type], mon, 0, 0);
+                                combat_damage_monster(m, &g_monster_types[m->type], mon, 0, 0);
                             }
                         } else if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[m->type]) & immunity_mask))
-                            combat_damage_monster(m, (unsigned char *)&g_monster_types[m->type], mon, damage, 0);
+                            combat_damage_monster(m, &g_monster_types[m->type], mon, damage, 0);
                     }
                 }
             }
@@ -963,7 +963,7 @@ void spell_flame_strike(int monster)
     blast->cell = m->cell;
     g_missile_count++;
     damage = dice_roll(6, 8, 0, 0);
-    if (!(g_monster_types[m->type].immunity & 0x21)) combat_damage_monster(m, (unsigned char *)&g_monster_types[m->type], monster, damage, 0);
+    if (!(g_monster_types[m->type].immunity & 0x21)) combat_damage_monster(m, &g_monster_types[m->type], monster, damage, 0);
     snd_sfx_queue(g_snd_base_combat + 0x20, 0xff, 0, 1);
     view_render_frame();
     gfx_present_page();
@@ -1014,7 +1014,7 @@ void spell_turn_undead(int caster, int is_paladin)
         if (turn_budget || (hit_dice < 6 && remaining_by_hd[hit_dice - 1])) {
             if (g_turn_undead_table[table_index] < 0) {
                 turn_budget--;
-                combat_damage_monster(m, (unsigned char *)type, mon, m->hp, 0);
+                combat_damage_monster(m, type, mon, m->hp, 0);
                 if (g_turn_undead_table[table_index] == -2) remaining_by_hd[hit_dice - 1] = dice_roll(2, 4, 0, 0);
             } else {
                 if (MONSTER_TYPE_DWORD_31(type) & 4) roll -= 4;
