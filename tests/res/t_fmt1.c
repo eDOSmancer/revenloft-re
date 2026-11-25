@@ -13,6 +13,17 @@
    equality with an independent construction - the memory bytes of the original's packed records (which it wrote and
    read as blocks), the save file put together block by block after docs/REFACTOR.md A.1 from the image's memory
    bytes, the values read back.  The printed CRCs pin the rest (file calls, cut reads) against later changes. */
+/* covers: fmt_object_encode fmt_object_decode */
+/* branch-review: fmt_object_encode CODE2 (4.H1)
+ *   source: src/res/record_fmt.c at phase3; case ids of tests/expected/code2/fmt1.txt
+ *   none:   straight-line code (each field put at its offset) - records (seeded records: encoded bytes = the memory bytes, bad=0)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular; no conditional jump)
+ */
+/* branch-review: fmt_object_decode CODE2 (4.H1)
+ *   source: src/res/record_fmt.c at phase3; case ids of tests/expected/code2/fmt1.txt
+ *   none:   straight-line code (each field got from its offset) - records (decode gives the record back, bad=0)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular; no conditional jump)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
