@@ -11,8 +11,8 @@
    argument words as they are (a char or short parameter would be extended again); the functions are compiled with
    -3s -ox -s.  Phase 4 replaces the pass-throughs by readers / writers per file kind (options, automap, the save
    slot directory, CHARS, INIT; docs/REFACTOR.md 6.4, "Phase 3 exit").  Lane 4.V1 did that (include/resfiles.h, src/res/gamefile.c,
-   fmtfile.c, slotdir.c, initread.c); the game calls only res_file_write (automap_print's file output) and, in
-   level_enter, res_file_open_read / res_file_close from here; the rest stay for the test svc of the pass-throughs. */
+   fmtfile.c, slotdir.c, initread.c); the game calls only res_file_write (automap_print's file output) from
+   here; the rest stay for the test svc of the pass-throughs. */
 
 extern int pf_file_open_read(void *name), pf_file_open_rw(void *name), pf_file_create(void *name);
 extern void pf_file_delete(void *name), pf_file_close(int fd);

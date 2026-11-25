@@ -275,12 +275,12 @@ void level_enter(int level_no)
     g_level_work_path[10] = level_no % 10 + '0';
     g_level_work_path[9] = (level_no - level_no / 100 * 100) / 10 + '0';
     g_world_active = 0;
-    file = res_file_open_read(g_level_work_path);
+    file = level_fmt_open(g_level_work_path);
     if (file != -1) {
         from_levels_dat = 0;
         level_fmt_seek_work(file);
     } else {
-        file = res_file_open_read(levels_file_name);
+        file = level_fmt_open(levels_file_name);
         if (file == -1) sys_fatal(g_msg_no_levels_dat);
         level_fmt_seek_pristine(file, level_no);
         from_levels_dat = 1;
@@ -425,7 +425,7 @@ void level_enter(int level_no)
     level_fmt_get_notes_length(file, &k);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     if (k < 0x7ff) level_fmt_get_notes(file, g_automap_notes, k);
-    res_file_close(file);
+    level_fmt_close(file);
     if (g_level_header.sky_set == 0xff) {
         shade_set_ambient(g_level_env_light[level_no * 3]);
         shade_set_boost(g_level_env_param3[level_no * 3]);

@@ -22,3 +22,4 @@ CODE1:chargen_load_init               4.V1   chgen6   # INIT / T opened and clos
 CODE1:chargen_load_item_types         4.V1   chgen6   # OBJECTS.DAT through res_item_types_load
 CODE1:chargen_write_chars             4.V1   chgen6   # CHARS replaced and written by chars_fmt_save; review block of 4.S14
 CODE1:chargen_finish_and_exit         4.V1   chfin    # the text file closed through res_text_close
+CODE2:level_enter                     4.V1   lev1     # the work file / LEVELS.DAT opened and closed by the codec's file functions (level_fmt_open, level_fmt_close)
