@@ -18,6 +18,21 @@
 #include "records.h"
 #include "codes.h"
 #include "t.h"
+/* branch-review: save_edit_slot_name CODE2 (4.V4)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame1.txt (edit.N: row N of the key script ks[] in t_save1.c)
+ *   loop#1  while (key != KEY_ENTER): body edit.0 .. edit.8 edit_wide.0; exit at Enter edit.0 edit.1 edit.3 .. edit.7 edit_wide.0; early exit (Esc: return 0) edit.2 edit.8
+ *   if#1    redraw: taken edit.0 (the first pass, every accepted key); not taken edit.7 (the rejected keys of a full name) edit.4 (0x7f, 1)
+ *   if#2    key == KEY_ESCAPE: taken edit.2 edit.8 (returns 0, text unchanged); not taken edit.0
+ *   if#3    key != KEY_ENTER: taken edit.0 ('a', 'b', 'c'); not taken edit.0 (the final Enter) edit.6
+ *   if#4    key == KEY_BACKSPACE: taken edit.1 edit.3 edit.8; not taken edit.0
+ *   if#5    strlen(g_save_name_edit) > 0: taken edit.3 (ELD -> EL -> E) edit.1 (x deleted); not taken edit.1 (the second and third Backspace on an empty name)
+ *   if#6    strlen < SAVE_NAME_MAX_CHARS && text_width < 0xd2: both true edit.0; the length operand false edit.7 (64 characters: no key accepted);
+ *           the width operand false edit_wide.0 (70 pixels a character: the fourth key 'd' at 210 pixels refused)
+ *   if#7    first_key: taken edit.0 edit.5 (OLD NAME cleared by the first key); not taken edit.0 ('b', 'c') edit.8 ('k' after Backspace: ABC -> AB, then ABk)
+ *   if#8    isalnum(key) || isspace(key) || ispunct(key): isalnum edit.0 ('a') edit.4 ('M', '9'); isspace edit.4 (' '); ispunct edit.4 ('!'); none edit.4 (0x7f, 1)
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   cases added: edit_wide.0 (4.V4)
+ */
 /* branch-review: save_write CODE2 (4.V1)
  *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame1.txt
  *   if#1    file == -1: taken write.noopen (returns 1 after the open, nothing written); not taken write.0 write.1 write.2
@@ -84,6 +99,7 @@ static char pool[8][0x248 + 16]; static int npool;
 static int h_alloc(int n, int b, int c, int d, int e, int f) { return (int)pool[npool++ & 7]; }
 static int gcount; static int h_grab(int x, int y, int w, int h, int k, int f) { return 0x1000 + ++gcount; }
 static int h_width(int s, int font, int c, int d, int e, int f) { return 6 * (int)strlen((char *)s); }
+static int h_width_wide(int s, int font, int c, int d, int e, int f) { return 70 * (int)strlen((char *)s); }   /* lane 4.V4: the width bound of a name */
 static int keys[64], nkeys, kpos;
 static int h_key(int a, int b, int c, int d, int e, int f) { return kpos < nkeys ? keys[kpos++] : 0xd; }
 typedef struct { int r, row, col, btn; } ms_t;
@@ -189,6 +205,15 @@ int main(void)
             if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
             sprintf(s, "screen.%s.%d", i ? "load" : "save", k); rep(s); t_line("  returned %d used %d of %d page=%d", r, pos, nscript, g_draw_page);
         }
+    }
+    /* ---- cases added by lane 4.V4: save_edit_slot_name stopped by the width of the name (text_width >= 0xd2) before its length */
+    for (k = 0; k < 1; k++) {
+        static const int kw[] = { 'a', 'b', 'c', 'd', 0xd };
+        char text[0x60]; strcpy(text, "E");
+        for (i = 0; i < 5; i++) keys[i] = kw[i]; nkeys = 5; kpos = 0; fk_fn_text_width = h_width_wide;
+        g_draw_page = 0; fk_reset(); before = snap(ex, nex); r = save_edit_slot_name(text, 3); after = snap(ex, nex); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
+        fk_fn_text_width = h_width;
+        sprintf(s, "edit_wide.%d", k); rep(s); t_line("  returned %d text=[%s] keys used %d edit buffer=[%s]", r, text, kpos, g_save_name_edit);
     }
     t_stub_report();
     t_check("property failures", bad, 0);

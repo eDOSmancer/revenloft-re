@@ -118,6 +118,15 @@
  *   mutate-branches: 11 of 11 killed (CONFIG=reference)
  *   cases added: swap_members.N.open (4.S2)
  */
+/* branch-review: inventory_loop CODE2 (4.V4)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
+ *   loop#1  while (g_ui_screen == 1): body inventory_loop.0 .. inventory_loop.3 loop_due.0 (three passes); exit when the third dispatch leaves the screen inventory_loop.* loop_due.0
+ *   if#1    eng_key_peek() == 0x44 && g_held_item != -1: key operand false inventory_loop.0 (first peek 0); key true, held -1 inventory_loop.0; both true (the drop) inventory_loop.1 inventory_loop.2 inventory_loop.3
+ *   if#2    g_desc_msg_active: taken inventory_loop.2 loop_due.0; not taken inventory_loop.0 inventory_loop.1 inventory_loop.3
+ *   if#3    clock_ticks() > g_desc_msg_until: taken inventory_loop.2 loop_due.0 (third pass, ticks 4001 > 4000); not taken loop_due.0 (second pass, ticks 1000, until 4000: msg=1 kept)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ *   cases added: loop_due.0 (4.V4)
+ */
 /* covers: member_scribe_scroll inventory_swap_hand_slot inventory_toggle_sheet inventory_click_container inventory_click_pack_grid inventory_click_doll party_swap_members inventory_show_effects inventory_show_load inventory_show_ailments inventory_panel_click debug_pick_item inventory_loop */
 extern int member_scribe_scroll(int, int), inventory_click_container(int, int, int, int), inventory_click_pack_grid(int, int, int, int), inventory_click_doll(int, int, int, int);
 extern void inventory_swap_hand_slot(int, int, int), inventory_toggle_sheet(int, int), party_swap_members(int), inventory_show_effects(int), inventory_show_load(int),
@@ -235,6 +244,7 @@ static int mouse_rows[8], mouse_nrows;
 static void poll_rows(int i) { g_mouse_col = (short)mouse_rows[i < mouse_nrows ? i : mouse_nrows - 1]; }
 static int dispatch_n, dispatch_end;
 static void dispatch_hook(int i) { if (i + 1 >= dispatch_n) g_ui_screen = 0; if (i == dispatch_end) { g_desc_msg_active = 1; } }
+static void dispatch_due_hook(int i) { if (i + 1 >= dispatch_n) g_ui_screen = 0; if (i == 0) { g_desc_msg_active = 1; g_desc_msg_until = 4000; } if (i == 1) fk_ticks = 4001; }   /* lane 4.V4 */
 
 int main(void)
 {
@@ -469,6 +479,16 @@ int main(void)
             t_line("click_doll2.%d held %d at %d,%d -> ret=%d inv12..20 crc=%08lx hand=%d dex=%d open=%d", i, h, x, y, r, t_crc(0, &g_party[m].inv[12], 18), g_held_item, g_party[m].ability[ABIL_DEX][AB_CUR], g_open_container[m * 4]); calls();
             memcpy(itemtab_area, itsave, sizeof itsave);
         }
+    }
+    /* ================= cases added by lane 4.V4 (only lines added before here) ================= */
+    /* inventory_loop with a description message that is not yet due on one pass and due on the next */
+    for (i = 0; i < 1; i++) {
+        make_party(170 + i); reset(); g_panel_y = 0; hold(25, 1); g_party_x = 0x30000; g_party_y = 0x50000; g_desc_msg_until = 0;
+        fk_dispatch_hook = dispatch_due_hook; dispatch_n = 3; fk_ticks = 1000;
+        fk_keys[0] = 0; fk_keys[1] = 0; fk_keys[2] = 0; fk_nkeys = 3;
+        ex_all(); EX(&g_desc_msg_until, 4); logreset(); fk_maxlines = 0; srand(4);
+        t_line("loop_due.%d held %d ticks %d dispatches %d", i, g_held_item, fk_ticks, dispatch_n); RUN("inventory_loop", inventory_loop());
+        t_line("  ui=%d msg=%d until=%u dispatches=%d keys=%d ticks=%d", g_ui_screen, g_desc_msg_active, g_desc_msg_until, fk_ndispatch, fk_ikey, fk_ticks); calls();
     }
     t_check("writes outside the declared sets", bad, 0);
     return t_done();

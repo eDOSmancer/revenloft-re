@@ -1,4 +1,4 @@
-# svgame1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0a6a6dcad1b3
+# svgame1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5c6a0a523cc0
 region m13a78.data known                     1
 region m13a78.bss known                      1
 write.0 calls=304 crc=d75e3c4d head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:7e691152] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
@@ -74,5 +74,7 @@ screen.save.5 calls=1204 crc=437e3133 head: gfx_set_draw_page(0) gfx_draw_res(2,
   returned 2 used 4 of 4 page=1
 screen.load.5 calls=1204 crc=420303a6 head: gfx_set_draw_page(1) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(0,0,56,1053
   returned 2 used 4 of 4 page=0
+edit_wide.0 calls=26 crc=e60f87e6 head: gfx_set_draw_page(0) pf_video_blit(0,140,100,1) text_draw_at(140,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,140,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,140,100,1) text_draw_at(140,100,1,1) text_draw_char(124,1)
+  returned 1 text=[abc] keys used 5 edit buffer=[abc]
 property failures                            0
 PASSED

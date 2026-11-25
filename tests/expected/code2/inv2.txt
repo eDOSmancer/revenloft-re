@@ -1,4 +1,4 @@
-# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 226ef701178f
+# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b02d863a4fbf
 region m1eee0.bss known                      1
 region m1eee0.data known                     1
 module data fits the copy                    1
@@ -2309,5 +2309,8 @@ click_doll2.3 held 0 at 144,16 -> ret=1 inv12..20 crc=02b3b4ca hand=0 dex=4 open
   calls=55 crc=781a9d8a
 click_doll2.4 held -1 at 186,21 -> ret=1 inv12..20 crc=95a0d60b hand=-1 dex=3 open=-1
   calls=53 crc=63228a42
+loop_due.0 held 25 ticks 1000 dispatches 3
+  ui=0 msg=0 until=0 dispatches=3 keys=3 ticks=4001
+  calls=216 crc=e6a0340a
 writes outside the declared sets             0
 PASSED

@@ -7,6 +7,27 @@
    list) is a fixture set through data stubs of other modules.  Per case: the changed state, the ordered call log and the
    CRC of everything else the fixture knows ("nothing else changed", except the objects the function may write).
    covers: story_end_game hud_clear_hand hud_set_hand_cooldown ui_magnifier_save_rect ui_magnifier_run item_read_with_glass item_read_document item_shoot_bow item_fire_sling story_use_tome_of_evil story_use_special_scroll story_use_golden_dust spell_cast_from_scroll story_dig_with_pick item_potion_heal */
+/* branch-review: item_read_document CODE2 (4.V4)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (read_document k=0 .. 47: picture 2 / 5 by k & 1, caption 0 / 3 / 6 by
+ *   (k >> 1) % 3, the picture header by k & 16 / k & 32, quest flags by bits of k, the key script for k & 8, music group -1 for k % 5 == 0)
+ *   if#1    pic_x < 0: taken read_document (k=16 .. 31: width 2 x 506); not taken read_document (k=0 .. 15)
+ *   if#2    pic_y < 0: taken read_document (k=32 .. 47: height 720); not taken read_document (k=0 .. 31)
+ *   if#3    caption == 5 || caption == 2: first operand read_document (s=6); second operand read_document (s=3); neither read_document (s=0)
+ *   if#4    caption != -1: taken read_document (s=3, s=6: res_string_get, the text); not taken read_document (s=0)
+ *   if#5    picture == 5: taken read_document (p=5, odd k); not taken read_document (p=2)
+ *   if#6    quest_flag_test(0): taken read_document (k=3, k & 2); not taken read_document (k=1)
+ *   if#7    quest_flag_test(1): taken read_document (k=5); not taken read_document (k=1)
+ *   if#8    quest_flag_test(2): taken read_document (k=9); not taken read_document (k=1)
+ *   if#9    quest_flag_test(3): taken read_document (k=17); not taken read_document (k=1)
+ *   loop#1  while (mouse_poll_buttons()): body read_document (keys=0: the first poll 1); exit at once read_document (keys=1) read_document_held
+ *   loop#2  while (!mouse_poll_buttons() && !eng_key_peek()): body read_document (keys=0, keys=1) read_document_late (two peeks without a key); the mouse operand
+ *           ends it read_document (keys=0) read_document_held; the key operand ends it read_document (keys=1) read_document_late
+ *   loop#3  while (mouse_poll_buttons() || eng_key_peek()): the mouse operand keeps it read_document_held (the button still held after the press); the key operand
+ *           keeps it read_document (keys=0, keys=1); exit read_document read_document_held
+ *   if#10   saved_group != -1: taken read_document (k=1: group 8, snd_music_play at the end); not taken read_document (k=0, k=5: group -1)
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference); the key operand of loop#2 (+0x1da) survived without read_document_late (equivalent on the keys=1 script)
+ *   cases added: read_document_held read_document_late (4.V4)
+ */
 /* branch-review: spell_cast_from_scroll CODE2 (4.H1)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (spell_from_scroll: k=0..15, the result
  *   of the faked spell_cast 1 / 0 / -2 / 3, members 0..3, both hands; each line shows the hands, the dirty flag and the text)
@@ -247,6 +268,11 @@ static void reset(void)
 static void ent(int i, int type, int cell, int fl) { *(int *)(ENT(i) + 0xb) = fl; *(unsigned short *)(ENT(i) + 0xc) = (unsigned short)cell; *(unsigned short *)(ENT(i) + 0xe) = (unsigned short)type; }   /* the flag int at +0xb overlaps the low byte of the type at +0xe: flags first */
 #define ENT_FL(i) (*(int *)(ENT(i) + 0xb))
 
+/* lane 4.V4: the cases added at the end keep the data stub region as the earlier cases left it (the stubcrc line at the end
+   hashes that state): a copy before them, written back after them */
+extern unsigned char t_stubdata_lo[]; extern const unsigned long t_stubdata_total;
+static unsigned char *stub_keep(void) { unsigned char *k = malloc(t_stubdata_total); if (!k) { t_line("no memory for the stub copy\nFAILED"); exit(1); } memcpy(k, t_stubdata_lo, t_stubdata_total); return k; }
+static void stub_restore(unsigned char *k) { memcpy(t_stubdata_lo, k, t_stubdata_total); free(k); }
 int main(void)
 {
     int i, j, k, m, a, b, c, n, s, w, x, y; char id[120]; unsigned long before; t_span ex[10];
@@ -416,6 +442,24 @@ int main(void)
         item_potion_heal(i, k & 1, (short)(k * 3 - 8)); sprintf(id, "potion_heal k=%d who=%d hp_max=%d n=%d", k, i, g_party[i].hp_max, k * 3 - 8);
         t_line("%s: hp=%d dirty=%d cd=%d,%d text=%s", id, g_party[i].hp, g_portrait_dirty[i], g_party[i].hand_cooldown[0], g_party[i].hand_cooldown[1], g_text_buf); lg_dump("   log"); same(id, before, ex, 5);
     }
+    { unsigned char *keep_ = stub_keep();   /* lane 4.V4: the stub region as the cases before left it, for the stubcrc line */
+    /* ---- cases added by lane 4.V4: item_read_document with the button still held after the press (the release wait sees it) */
+    for (k = 0; k < 1; k++) {
+        reset(); pic[2] = 2; pic[4] = 40; pic[5] = 0; pic[6] = 20; quest[0] = quest[1] = quest[2] = quest[3] = 0; music_group = 8; music_song = 3; g_held_item = 7; g_held_item_flag = 1; g_draw_page = 0;
+        memset(ms, 0, sizeof ms); memset(ks, 0, sizeof ks); ms[1] = 1; ms[2] = 1;
+        ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = g_text_buf; ex[1].n = sizeof g_text_buf; before = world_crc(ex, 2);
+        item_read_document(2, 0, 30, 11, 21); sprintf(id, "read_document_held k=%d", k);
+        t_line("%s: mouse_polls=%d key_polls=%d polls=%d page=%d", id, mi, ki, polls, g_draw_page); lg_dump("   log"); same(id, before, ex, 2);
+    }
+    /* the key pressed only at the third peek of the press wait (no button): the wait goes on while no key is waiting */
+    for (k = 0; k < 1; k++) {
+        reset(); pic[2] = 2; pic[4] = 40; pic[5] = 0; pic[6] = 20; quest[0] = quest[1] = quest[2] = quest[3] = 0; music_group = 8; music_song = 4; g_held_item = 7; g_held_item_flag = 1; g_draw_page = 1;
+        memset(ms, 0, sizeof ms); memset(ks, 0, sizeof ks); ks[2] = 1;
+        ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = g_text_buf; ex[1].n = sizeof g_text_buf; before = world_crc(ex, 2);
+        item_read_document(2, 0, 30, 11, 21); sprintf(id, "read_document_late k=%d", k);
+        t_line("%s: mouse_polls=%d key_polls=%d polls=%d page=%d", id, mi, ki, polls, g_draw_page); lg_dump("   log"); same(id, before, ex, 2);
+    }
+    stub_restore(keep_); }
     t_line("stubs reached:"); t_stub_report();
     return t_done();
 
