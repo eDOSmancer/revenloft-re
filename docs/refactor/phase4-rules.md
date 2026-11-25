@@ -220,7 +220,12 @@ the stub list (B202-B204, B210) differs there.  The fix is in the test, with the
 pin the neighbour with a tests/fix fixture, or - when the function reads or writes across objects that lie together
 in the program - `span=A:B` in the manifest, which lays the map range from A to the end of B out in the stub region as
 in the program (the stubs at their distances, zero filler between; it stays inside the region t_crc_stubdata covers,
-which a fixture would leave).  `stubpack` exempts a test that measures the packing itself (init).  The expected file
+which a fixture would leave).  In a stub region of more than 64 KB (14 tests) t_crc_stubdata covers only its first (size
+mod 64 KB) bytes - WASM writes 16-bit PUBDEF offsets, so t_stubdata_hi lies there; manifest `stubcrc[=X,...]` (lane
+4.X2, tests/tstub.c) adds one line before PASSED, `stubdata.all crc=... size=...`, the CRC of the whole region at the
+end of the run (X: objects left out, pointers the test stores into a stub: g_item_types, g_monster_types,
+g_level_col_doors, g_container_types, g_spell_msg_*); the 14 tests carry it, so a write anywhere in their stub region
+shows.  `stubpack` exempts a test that measures the packing itself (init).  The expected file
 is then regenerated from the reference and the changed lines explained in the commit; `make mutate T=...` must kill
 as many mutants as before.
 

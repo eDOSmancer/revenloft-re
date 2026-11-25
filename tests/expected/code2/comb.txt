@@ -156,4 +156,5 @@ share.top0 lvl=20,19/20,19/20/20 xp=900100 thac0=0,8 dc(0,0) msg[ gains a level.
 share.top1 lvl=20,20/20,20/20/20 xp=901050 thac0=0,14 dc(0,0) ea4(0,20) msg[ gains a level.] d(1,10,0,0) dc(0,0) ea4(0,20) msg[ gains a level.] d(1,10,0,0) dc(0,1) de4(1,20) msg[ gains a level.] d(1,10,0,0) dc(0,1) de4(1,20) msg[ gains a level.] d(1,8,0,0) dc(0,2) de4(2,20) msg[ gains a level.] d(1,8,0,0) dc(0,2) de4(2,20) msg[ gains a level.] d(1,4,0,0) dc(0,3) de4(3,20) msg[ gains a level.] d(1,4,0,0) dc(0,3) de4(3,20) msg[ gains a level.] d(1,6,0,0)
 share.top2 lvl=20,19/20,19/20/20 xp=902100 thac0=0,10 dc(0,0) de4(0,20) msg[ gains a level.] d(1,10,0,0) dc(0,1) de4(1,20) msg[ gains a level.] d(1,8,0,0) dc(0,2) de4(2,20) msg[ gains a level.] d(1,4,0,0) dc(0,3) de4(3,20) msg[ gains a level.] d(1,6,0,0)
 share.top3 lvl=20,20/20,20/20/20 xp=903050 thac0=8,0
+stubdata.all crc=d915e38e size=74232
 PASSED

@@ -91,4 +91,5 @@ hand.44 kind=1 member=3 hand=0 state=a4f16b00 clock=48010
 ui.hand.44 page button(3,0,1) copy(276,268,32,16)
 hand.crc=19f0ea38
 ui.hand.crc=87aada58
+stubdata.all crc=cc0f0aa1 size=67638
 PASSED

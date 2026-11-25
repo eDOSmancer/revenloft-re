@@ -62,4 +62,5 @@ mark.s2 count=6 monsters crc=ce259b8b log:
 mark.s3 count=1 monsters crc=705572ec log:
 mark.crc=0b6b67d1 changed=111
 bad                                          0
+stubdata.all crc=abb5c316 size=66489
 PASSED

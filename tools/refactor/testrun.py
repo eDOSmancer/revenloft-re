@@ -83,6 +83,13 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               as in the program: the stubs in it at their distances, zero filler for the bytes no stub
                               covers (span_fills; for a test whose function reads or writes across the objects of the
                               range: a table overrun, a record transferred from its first member on - lane 4.X0)
+              stubcrc[=X,...] (lane 4.X2) one more line before PASSED / FAILED: `stubdata.all crc=... size=...`, the CRC of
+                              the whole data stub region at the end of the run (tests/tstub.c; the driver's t_done is
+                              t_done_stubcrc) - t_crc_stubdata() covers only (size mod 64 KB) bytes of a region over 64 KB
+                              (WASM's 16-bit PUBDEF offset of t_stubdata_hi); through a view of the region where the modular
+                              configuration has one (the reference's size and order, PERTURB's gaps left out); the objects
+                              X,... (new or original names) are left out: pointers the test stores there (heap or data
+                              addresses: layout, not behaviour)
               stubpack        the test measures the packing of the data stubs itself (init): PERTURB puts no gaps
                               between its stubs (--perturb below)
               args=TEXT       command line of the test (`_` for a space);  pre=TEXT  a DOS command run just before it
@@ -531,6 +538,10 @@ def prepare(t, prog, cfg, root, libs):
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']; ref_srcs = list(srcs)
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
+    if 'stubcrc' in t.opt:                            # the whole stub region's CRC before the PASSED line (tests/tstub.c): the
+        # driver's t_done is t_done_stubcrc (a first line of TEST.C, not a -d option: the DOS command line has 127 characters)
+        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + srcs[0])
+        shutil.copy(os.path.join(TESTS, 'tstub.c'), os.path.join(d, 'TSTUB.C')); compile_.append('%s TSTUB.C > TSTUB.LOG' % cc); files.append('TSTUB.OBJ')
     asmpub = set(); modobjs = []; ends = []; srcs_asm = []          # ends: (item, number of files after it) - where PERTURB may cut
     for item in t.link + (t.newlink if CONFIG in MOD else []):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
@@ -606,6 +617,7 @@ def prepare(t, prog, cfg, root, libs):
             if s == 1: code.append(n)
             else: data.append((n, z, image_bytes(prog, cfg, s, o, z) if (n in init or '*' in init) and n in mapinfo(prog, reference.map_path(prog)) else None))
     gap_at = set()                                    # PERTURB: the stubs that get a gap ahead of them (STUBDATA.ASM below)
+    full = None                                       # the stub region's view without the 64 KB cut (stubcrc, below)
     fill_at = {}                                      # span=: filler label -> map address (span_fills)
     def stub_addr(n): return fill_at[n] if n in fill_at else mapinfo(prog).get(n, (2, 1 << 30, 0))[1]
     def add_fills():
@@ -649,11 +661,16 @@ def prepare(t, prog, cfg, root, libs):
                 testdef = {x.strip() for l in ''.join(srcs_asm).splitlines() for x in (re.match(r'\s*public\s+(.*)', l, re.I).group(1).split(',') if re.match(r'\s*public\s+', l, re.I) else [])}
                 add_fills()                           # span=: the filler between the stubs of a span lies in the stub region too
                 segs = [(None if n in testdef else n, mi.get(n, (2, 0, 4))[2]) for n in rs if mi.get(n, (2, 0, 4))[0] != 1]
-                if fill_at:                           # the filler in address order between the reference's stubs
+                # span=: a stub of this link inside a span range that the reference's stub list lacks (its bytes are
+                # filler there: the reference's objects do not import it) stands where the reference has its filler
+                inspan = [(n, z) for n, z, b in data if n not in fill_at and n not in rs and n in mi and mi[n][0] != 1 and
+                          any(lo_ <= mi[n][1] < hi_ for lo_, hi_ in span_ranges(t, prog))] if fill_at or t.opt.get('span') not in (None, True) else []
+                if fill_at or inspan:                 # the filler in address order between the reference's stubs
                     at = [mi.get(n, (2, 1 << 30, 0))[1] for n in rs if mi.get(n, (2, 0, 4))[0] != 1]
                     segs = [x for a_, k_, x in sorted([(a_, k_, x) for k_, (a_, x) in enumerate(zip(at, segs))] +
-                                                      [(fill_at[n], -1, (n, z)) for n, z, b in data if n in fill_at])]
-                tot = sum(z for n, z in segs)
+                                                      [(fill_at[n], -1, (n, z)) for n, z, b in data if n in fill_at] +
+                                                      [(mi[n][1], -1, (n, z)) for n, z in inspan])]
+                tot = sum(z for n, z in segs); full = list(segs)
                 if tot > 0xffff:
                     # WASM writes the stubs' PUBDEF offsets in 16 bits: in a stub region of more than 64 KB the label
                     # t_stubdata_hi lies at its offset modulo 64 KB (no stub label lies that far in any test), so the
@@ -679,7 +696,7 @@ def prepare(t, prog, cfg, root, libs):
                 end = stub_addr(n) + z if inmap else None
             if gap_at and not any(v[0] == 't_stubdata_lo' for v in views):
                 segs = [(n, z) for n, z, b in sorted(data, key=lambda x: stub_addr(x[0]))]
-                tot = sum(z for n, z in segs)
+                tot = sum(z for n, z in segs); full = list(segs)
                 if tot > 0xffff:                      # the 16-bit PUBDEF offset of t_stubdata_hi, as above
                     cut = tot & 0xffff; out = []
                     for n, z in segs:
@@ -687,6 +704,20 @@ def prepare(t, prog, cfg, root, libs):
                         out.append((n, min(z, cut))); cut -= z
                     segs = out
                 views.append(('t_stubdata_lo', 't_stubdata_hi', segs))
+        # the whole stub region (manifest `stubcrc`, tests/tstub.c): its size as in the reference, and - where the region
+        # is read through a view (above) - a view of all of it, without the 64 KB cut and without PERTURB's gaps
+        t.stubtotal = sum(z for n, z in full) if full is not None else sum(z for n, z, b in data)
+        if 'stubcrc' in t.opt:
+            if full is not None:
+                k = len(views); views.append(('&t_viewkey[%d]' % (2 * k), '&t_viewkey[%d]' % (2 * k + 1), full))
+            f.write('const unsigned long t_stubdata_total = %dUL;\nextern unsigned char t_viewkey[];\n' % t.stubtotal)
+            f.write('const unsigned char *const t_stubfull_key[2] = { %s };\n' % ('&t_viewkey[%d], &t_viewkey[%d]' % (2 * k, 2 * k + 1) if full is not None else '0, 0'))
+            ex = [names_lookup(prog, x) for x in str(t.opt['stubcrc']).split(',') if x] if t.opt['stubcrc'] is not True else []
+            mi = mapinfo(prog)
+            for x in ex:
+                if x not in mi or mi[x][0] == 1: raise SystemExit('%s: stubcrc=%s: not a data object of the %s map' % (t.name, x, prog))
+            f.write(''.join('extern unsigned char %s;\n' % x for x in ex) + 'struct t_stubex { const void *p; unsigned n; };\n')
+            f.write('const struct t_stubex t_stubcrc_ex[] = { %s{ 0, 0 } };\nconst int t_stubcrc_nex = %d;\n' % (''.join('{ &%s, %d }, ' % (x, mi[x][2]) for x in ex), len(ex)))
         for lo_, hi_, objs in views:
             for n, z in objs:
                 if n: f.write('extern unsigned char %s;\n' % n)
@@ -737,6 +768,14 @@ def prepare(t, prog, cfg, root, libs):
     return cmds + compile_ + ['wlink @TEST.LNK > LINK.LOG', 'cd \\']
 
 # ---------------------------------------------------------------- mutation (break it once)
+def span_ranges(t, prog):
+    """[(lo, hi)]: the map address ranges of the test's span=A:B,... (span_fills)"""
+    mi = mapinfo(prog); out = []
+    for pair in str(t.opt['span']).split(','):
+        a, _, b = pair.partition(':'); a = names_lookup(prog, a); b = names_lookup(prog, b or a)
+        if a in mi and b in mi: out.append((mi[a][1], mi[b][1] + mi[b][2]))
+    return out
+
 def span_fills(t, prog, present):
     """span=A:B,... (manifest): [(map address, size)] of the bytes of the program's map range from object A to the end of
     object B that no data stub of the test covers (present: [(name, size)]).  prepare() writes them as zero filler
@@ -1441,7 +1480,7 @@ def files_key(t, reviews=True, legacy=False):
     for k in ('link', 'fakes', 'script'):
         v = t.opt.get(k)
         if v not in (None, True): fs += [x for x in str(v).split(',') if x and not x.startswith('src/') and x.endswith(('.c', '.asm', '.h', '.txt'))]
-    for f in fs + ['t.c', 't.h']:
+    for f in fs + ['t.c', 't.h'] + (['tstub.c'] if 'stubcrc' in t.opt else []):
         p = os.path.join(TESTS, f)
         if os.path.exists(p): h.update(f.encode() + b'\0' + (open(p, 'rb').read() if reviews else REVIEW_BLOCK.sub(b'', open(p, 'rb').read())))
     if t.opt.get('backend') == 'fake':                  # the fake platform backend, compiled from the working tree

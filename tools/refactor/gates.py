@@ -155,7 +155,7 @@ def affected(since):
     import testrun, relink, coverage, names
     ch = changed_files(since); tests = testrun.manifest()
     if not ch: return [], ch, 'no files changed since %s' % since
-    everything = [f for f in ch if f.startswith(('tools/', 'names/', 'link/')) or f in ('tests/t.c', 'tests/t.h', 'Makefile', 'build.cfg')
+    everything = [f for f in ch if f.startswith(('tools/', 'names/', 'link/')) or f in ('tests/t.c', 'tests/t.h', 'tests/tstub.c', 'Makefile', 'build.cfg')
                   or f.startswith('tests/include/') or f.startswith('tests/launch/')]
     if everything: return [t.name for t in tests], ch, 'all tests: %s changed' % ', '.join(everything[:4])
     old = subprocess.run(['git', 'show', '%s:tests/manifest.txt' % since], cwd=ROOT, capture_output=True, text=True).stdout

@@ -2265,7 +2265,7 @@ columns, floor items, tile pointers, the two sintab floor tables, map, party, qu
   a relinked game), and describes the stub region and module regions as the reference's sequence of objects (views,
   tests/t.c) where their layout differs.  Found on the way: the reference's stub region wraps at 64 KB in 14 tests
   (WASM's 16-bit PUBDEF offsets put t_stubdata_hi at its offset mod 64 KB; the views reproduce it; not fixed, it would
-  change those tests' expected files); trig1/trig2, script, spl2, vsprite relied on what their data stubs had next to
+  change those tests' expected files; lane 4.X2 added a whole-region line instead, manifest `stubcrc`, phase4-rules 8); trig1/trig2, script, spl2, vsprite relied on what their data stubs had next to
   an object (1-byte stubs written as 4-byte flags, B202-B204) and now define those objects with their full size or
   zero what the original reads there: their expected files were regenerated from the reference (17 lines + headers;
   trig2 from the modular build, equal to trig1 without its ui lines); inv1's item table now covers the item ids the

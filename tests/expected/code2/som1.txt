@@ -81,4 +81,5 @@ som.39 spell=8 mask=1 clicks=2 -> 1 state=7d8f8ef2
 ui.som.39 polls=2 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
 som.crc=1da531a3
 ui.som.crc=00e9efa4
+stubdata.all crc=352fd339 size=66493
 PASSED
