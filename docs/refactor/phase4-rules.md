@@ -378,3 +378,10 @@ costs three times its limit on the longest path, so a function with few jumps an
 more is deleted together with its call-map line, its test cases may be deleted from the driver and from the expected
 file in the same commit, provided no remaining function is declared (`covers:`) in those cases.  This is the only
 case in which existing expected lines are removed; every other line of the file must stay unchanged.
+The form (lane 4.V5): "no caller" is shown from the build, not by grep (the linked program has no call, jump or
+relocation to it); in the same commit the source, its order.txt line and its declarations go, and the function gets
+one list line per program, `CODE1:NAME  STEP  TEST  # deleted: ...` (prefixed: gate b4 then allows it to be missing),
+which phase4-check checks instead of the review (phase4check.deleted_check: a pass-through of tag phase3's call map,
+no call-map line and no definition in the modular build now, the entry in the commit that took the line out).  A
+counter the deleted cases advanced is advanced by the driver in their place (t_svc.c `SKIP(n)`), so that the lines
+left stay as they are.
