@@ -1,0 +1,114 @@
+{
+ "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "config": "modular",
+ "files": "3d5af11464a6528d6b0b1060fcc76b998dabf577",
+ "function": "script_step",
+ "killed": 20,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x9",
+   "je 0x140b",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "ja 0x144f",
+   "killed (hang)"
+  ],
+  [
+   "+0xa5",
+   "jge 0x144f",
+   "killed"
+  ],
+  [
+   "+0xdd",
+   "jge 0x144f",
+   "killed"
+  ],
+  [
+   "+0xf7",
+   "jge 0x144f",
+   "killed"
+  ],
+  [
+   "+0x12d",
+   "jge 0x144f",
+   "killed"
+  ],
+  [
+   "+0x267",
+   "jne 0x1692",
+   "killed"
+  ],
+  [
+   "+0x276",
+   "je 0x1687",
+   "killed"
+  ],
+  [
+   "+0x2b3",
+   "je 0x1687",
+   "killed"
+  ],
+  [
+   "+0x2e5",
+   "je 0x1687",
+   "killed"
+  ],
+  [
+   "+0x317",
+   "jne 0x1687",
+   "killed"
+  ],
+  [
+   "+0x350",
+   "je 0x1687",
+   "killed"
+  ],
+  [
+   "+0x385",
+   "jne 0x1687",
+   "killed"
+  ],
+  [
+   "+0x4c2",
+   "jne 0x144f",
+   "killed"
+  ],
+  [
+   "+0x6ec",
+   "jne 0x1b02",
+   "killed"
+  ],
+  [
+   "+0x72d",
+   "je 0x144f",
+   "killed"
+  ],
+  [
+   "+0x770",
+   "je 0x1b61",
+   "killed"
+  ],
+  [
+   "+0x7a2",
+   "je 0x144f",
+   "killed"
+  ],
+  [
+   "+0x7ad",
+   "je 0x144f",
+   "killed"
+  ],
+  [
+   "+0x7ce",
+   "je 0x1687",
+   "killed"
+  ]
+ ],
+ "test": "dlg2",
+ "time": 1795597438,
+ "total": 20
+}

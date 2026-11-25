@@ -91,4 +91,34 @@ void item_potion_drink(int member, int id);                         /* 0x3d, 0x3
 int member_ointment_helps(int member);                              /* B083 */
 int item_relics_complete(void);                                     /* 0: story event 0x35 queued */
 
+/* lane 4.U3: src/game/script/dialogue.c: the state operations of a dialogue script instruction (script_step) */
+#define SCRIPT_OP_UI (-1)                                           /* the operation is script_step's: nothing done */
+int script_dialogue_op(int op);                                     /* STEP_* (story.h), or SCRIPT_OP_UI */
+int party_npc_join_free_slot(void);                                 /* party_npc_join: 0 when the party is full */
+void party_npc_replace(int replaced);                               /* party_npc_join: after the player's choice */
+
+/* lane 4.U3: src/game/story/events.c: the steps of a story event (story_event_dispatch plays them in this order) */
+#define STORY_STEPS          2                                      /* at most */
+#define STORY_REMARK         1                                      /* story_party_remark(arg[0] .. arg[8]) */
+#define STORY_REMARK_RELICS  2                                      /* story_party_remark(-1, 33, story_relics_line(), -1 ...) */
+#define STORY_SAY            3                                      /* hud_party_say(arg[0], arg[1]) */
+#define STORY_VISION         4                                      /* party_elf_vision() */
+#define STORY_FLAG           5                                      /* quest_flag_set(arg[0]) */
+struct story_step { int kind; int arg[9]; };
+int story_event_plan(int event, struct story_step *steps);          /* the number of steps */
+int story_relics_line(void);                                        /* 79: the five relics held, else 80 */
+
+/* lane 4.U3: src/game/level/load.c: the steps of level_enter (it keeps the order, the music, shading, sky, palette, the
+   possession of level 8 and the end of the game when the party is down) */
+struct level_file_record;
+void level_entry_flags(int level_no);                               /* quest flags of entering levels 0x1a, 0xb */
+int level_open(int level_no, int *from_levels_dat);                 /* the level file, positioned behind its header */
+void level_read(int file, int from_levels_dat);                     /* the rest of the level; the file closed */
+void level_place_monster(int k, const struct level_file_record *rec);       /* a record of levels.dat */
+void level_place_fixture(int k, const struct level_file_record *rec);
+void level_place_floor_item(int k, const struct level_file_record *rec);
+void level_settle(void);                                            /* clock, missiles, fog distance */
+void level_arrival_events(int level_no);                            /* the story event of arriving */
+void level_arrival_quests(int level_no, int old_level);             /* leaving level 6; arriving in level 0xc */
+
 #endif
