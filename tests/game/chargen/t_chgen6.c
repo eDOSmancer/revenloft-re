@@ -98,6 +98,14 @@ void fscript_file(const char *name, const unsigned char *img, unsigned n);
 void fscript_file2(const char *name, const unsigned char *img, unsigned n);
 void fset_res(int w, int h); void fpool_reset(void);
 extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_n;
+/* branch-review: res_init_read_entry CODE1 (4.V5)
+ *   source: src/game/chargen/chargen.c at phase3 (src/res/initread.c since 4.M1); case ids of tests/expected/code1/chgen6.txt
+ *   none:   straight-line code - the seek to entry index * 2 and the 2-byte read over the handle parameter, logged as
+ *           seek(..) read(2, ..) by the platform fakes: load_init.s0.0 load_init.s2.0, with the handle -1 load_init.s1.0
+ *   4.V5:   the seek and the read through the platform's pf_file_seek / pf_file_read (res calls the platform; the
+ *           pass-throughs res_file_seek / res_file_read forwarded to them)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular)
+ */
 /* branch-review: chargen_load_init CODE1 (4.V1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
  *   if#1    fd == -1 (INIT): taken load_init.s1.0 (sys_fatal logged, the reads go on with the handle -1); not taken load_init.s0.0 load_init.s2.0
