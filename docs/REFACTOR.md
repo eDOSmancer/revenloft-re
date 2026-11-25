@@ -3196,6 +3196,41 @@ pass once the runner can lay them out.
   4.G3's file).
 - *Original defects*: B900.
 
+**Status: 4.U4 (branch `refactor-4u4`): the screens - rule / UI splits of the inventory, options and automap.**
+- *Inventory of the row* (CODE.2 src/game/ui/inventory.c, menu.c, automap.c, frontend.c; CODE.1 has none of these
+  screens - its screens are character generation's, chargen_edit_attributes split in 3.11), the functions that change
+  game state between drawing, input and waits, by benefit over cost: (1) the item and equipment rules of the inventory
+  clicks - inventory_swap_hand_slot, inventory_click_container, inventory_click_doll, member_scribe_scroll,
+  party_swap_members (inv2) and container_put_item (item, a rule function that set the draw page itself); (2) the note
+  chain of the automap - automap_edit_note, automap_delete_note_mode (amap3), the copy of the live notes in
+  automap_load_level / automap_screen (amap4); (3) the view distance computed by options_drag_distancing (opts1);
+  (4) low: game_menu's level-save bracket around level_save_work, front_manual_word_check's answer compare (copy
+  protection, config flag only).  UI only, nothing to split: inventory_enter, inventory_toggle_sheet (panel modes),
+  inventory_panel_click, inventory_show_effects / _load / _ailments (read through the existing queries),
+  debug_pick_item, inventory_loop (the drop key already calls the rule floor_item_drop), options_screen and the other
+  sliders (the option bytes are the settings themselves; the sound switches are presentation), automap_click /
+  automap_scroll / automap_note_mode (the automap's view state), ui_confirm_dialogue, ui_msg_panel,
+  front_title_menu, front_intro_and_title; automap_build_cells is a rule function already.
+- *Done* (list link/modular/phase4/4.U4.txt, 11 functions, all CODE.2, every one on an earlier list: rule 2a - 4.U4
+  lines in the existing blocks and modular mutation runs on the earlier lanes' code, committed before each change; all
+  conditional jumps killed, 182 of 182).  New rule files of the game layer, declarations in include/c2scrn.h:
+  src/game/items/invrules.c (member_insert_quest_piece, member_slot_store, member_equipment_changed,
+  member_doll_slot_for_item, container_window_accepts, container_exchange_fits, container_slot_store,
+  container_put_slot), src/game/spells/scribe.c (member_scribe_check, member_learn_spell), src/game/party/order.c
+  (party_members_swap), src/game/level/fog.c (view_fog_limit_for), src/game/level/amnotes.c (automap_note_start,
+  automap_notes_have_room, automap_note_end, automap_note_remove, automap_notes_stash, automap_notes_restore; struct
+  automap_note moved there from automap.c).  The screen functions keep their names, the hit tests, the drawing, the
+  description bar and the cursor, and call the rules where the state changed: the logged calls keep their order, no
+  expected line changed.  Two orders of plain stores moved: party_swap_members exchanges the missile and floor item
+  owners before redrawing the two panels (which read neither), automap_load_level clears the size of the notes copy
+  after the free.  Each new rule was broken once and its screen test DIFFed (inv2, item, opts1, amap3, amap4).
+- *Tests.*  invr (invrules.c, scribe.c, order.c, fog.c) and amnr (amnotes.c), modular-only, with logging fakes of the
+  game callees only: seeded cases plus hand-computed checks; goldens from the modular build after the split, certified
+  by the unchanged screen tests (reference -> inv2 / item / opts1 / amap3 / amap4 -> invr / amnr); ok in PERTURB=1,
+  IMPL=c and natively (both in tests/host.txt); mutate-branches of the rules 68 of 68 killed.
+- *Left*: the low items of (4) and the UI-only functions above.  Original defects: none new (B980-B999 unused); B063
+  (an unset spell index for a scroll above 201) stays pinned, now in member_scribe_check.
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
