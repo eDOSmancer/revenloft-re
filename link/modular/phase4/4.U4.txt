@@ -5,3 +5,6 @@ CODE2:inventory_swap_hand_slot        4.U4   inv2     # the quest piece, the slo
 CODE2:inventory_click_container       4.U4   inv2     # the class / kind / grip and weight rules and the store to items/invrules.c
 CODE2:inventory_click_doll            4.U4   inv2     # the equipment slot of an item from the hand to member_doll_slot_for_item (items/invrules.c)
 CODE2:party_swap_members              4.U4   inv2     # the record and owner exchange to party_members_swap (party/order.c), before the redraw
+CODE2:options_drag_distancing         4.U4   opts1    # the depth-shading limit to the rule view_fog_limit_for (level/fog.c)
+CODE2:automap_edit_note               4.U4   amap3    # the start, the room tests and the end of a note to the rules of level/amnotes.c
+CODE2:automap_delete_note_mode        4.U4   amap3    # the cut of the note found to automap_note_remove (level/amnotes.c)

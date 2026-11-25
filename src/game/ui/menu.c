@@ -253,6 +253,7 @@ void options_drag_palette(void)
    g_view_fog_limit from the level header's fog range and the chosen value:
    limit = 0x80 - ((0x80 - fog_range) * distancing + 0x40) / 128. */
 #include "world.h"
+#include "c2scrn.h"
 extern unsigned char g_view_fog_limit;
 void options_drag_distancing(void)
 {
@@ -269,9 +270,7 @@ void options_drag_distancing(void)
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
-    value = g_level_header.fog_range;
-    value = 0x80 - ((0x80 - value) * g_opt_distancing + 0x40) / 128;
-    g_view_fog_limit = value;
+    g_view_fog_limit = view_fog_limit_for(g_level_header.fog_range, g_opt_distancing);   /* the rule (src/game/level/fog.c, lane 4.U4) */
 }
 
 /* The options screen: draws it, then repeatedly waits for a mouse click and handles the option column under the
