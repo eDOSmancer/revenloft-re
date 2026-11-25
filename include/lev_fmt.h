@@ -64,4 +64,16 @@ extern void level_fmt_get_automap_cells(int fd, unsigned char *cells, int count)
 extern void level_fmt_get_notes_length(int fd, int *length);
 extern void level_fmt_get_notes(int fd, unsigned char *notes, int length);
 
+/* the files (lane 4.V1): a work file replaced for writing, a level file opened for reading (the handle, or -1), closed;
+   level_fmt_write is the platform's write (the game's checked write calls it: the bytes written) */
+#define LEVEL_NOTES_LIMIT        0x7ff  /* notes of this length or longer are not read */
+extern int level_fmt_create(const char *path);
+extern int level_fmt_open(const char *path);
+extern void level_fmt_close(int fd);
+extern int level_fmt_write(void *data, int length, int fd);
+/* the automap of a work file (automap_load_level): the fixture table (its count; the records into a block allocated
+   for them when the count is not 0) and the automap section (width, height, cells, notes) */
+extern void level_fmt_get_work_fixtures(int fd, short *count, struct placed_object **fixtures);
+extern void level_fmt_get_work_automap(int fd, short *width, short *height, unsigned char *cells, unsigned char *notes);
+
 #endif

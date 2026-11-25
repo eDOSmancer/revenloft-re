@@ -12,6 +12,13 @@
    (a driver can not link a second main); its argc != 2 arm and the call chargen_init / chargen_finish_and_exit(chargen_main_loop()) run in
    the integration test chars1.
    covers: chargen_finish_and_exit */
+/* branch-review: chargen_finish_and_exit CODE1 (4.V1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chfin.txt (every line of a case starts "case N:")
+ *   if#1    exit_code != CHARGEN_EXIT_PLAY_KEEP: taken case (case 2 .. case 6: text file closed, cursor and devices shut down); not taken case (case 1: code 0xb becomes 0xa)
+ *   if#2    exit_code != CHARGEN_EXIT_PLAY: taken case (case 5 code 0x4d, case 6 code 0: gfx_set_mode(0xff)); not taken case (case 1, case 2)
+ *   if#3    g_chargen_made && g_chargen_made_1: taken case (case 1, case 2: equipment, CHARS written); g_chargen_made false case (case 4); g_chargen_made_1 false case (case 3)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

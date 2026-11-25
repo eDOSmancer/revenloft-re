@@ -18,6 +18,20 @@
 #include "records.h"
 #include "codes.h"
 #include "t.h"
+/* branch-review: save_write CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame1.txt
+ *   if#1    file == -1: taken write.noopen (returns 1 after the open, nothing written); not taken write.0 write.1 write.2
+ *   if#2    slot == -1 (TEMP, else the slot's name): taken write.2; not taken write.0 (slot 0) write.1 (slot 4)
+ *   if#3    save_fmt_write(.., SAVE_NAME, SAVE_TICKS) == 0: taken write.0 write.fail (failing write 11 .. 149); not taken write.fail (failing write 1 .. 10, the blocks before the tick count: 1:1/9 9:1/25)
+ *   if#4    save_fmt_write(.., SAVE_TICKS, SAVE_END) == 0: taken write.0 write.1 write.2 write.fail (149: none fails, 0); not taken write.fail (failing write 11 .. 148: 17:1/42 ...)
+ *   mutate-branches: 35 of 37 killed (CONFIG=reference); survivors: +0x3e je, +0x4e jne (the inline strcat of "\\" after the work directory, a byte-copy loop unrolled by two: +0x4e on the terminator jumps back and copies the literal's zero padding behind it, the same terminator; +0x3e leaves the terminator uncopied and the next strcat finds the zero that follows in g_save_path, as on every input of the test - equivalent there; code of the library expansion, not a branch of the text)
+ */
+/* branch-review: save_list_slots CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame1.txt
+ *   loop#1  do .. while (slot < 10): exit at the bound slots.0 slots.1 slots.2 (ten slots each); no early exit
+ *   if#1    file == -1 (EMPTY): taken slots.1 (every slot) slots.2 (odd slots); not taken slots.0 slots.2 (even slots: the name read, the file closed)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 /* covers: save_write save_read save_list_slots save_free_slot_images save_draw_slot_screen save_edit_slot_name save_screen_save save_screen_load */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];
 extern int save_write(int slot), save_read(void), save_edit_slot_name(char *text, int row), save_screen_save(void), save_screen_load(void);

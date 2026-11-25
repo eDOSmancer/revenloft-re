@@ -37,6 +37,11 @@ void fscript_file(const char *name, const unsigned char *img, unsigned n);   /* 
 extern unsigned char fout[4096]; extern unsigned fout_n;                     /* what pf_file_write received */
 extern unsigned fticks;                                                       /* pf_ticks advances by 5 per call */
 extern int ftext_w;                                                           /* width text_width returns per character */
+/* branch-review: chargen_text_load CODE1 (4.V1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen2.txt
+ *   loop#1  while (length): body text.k1 text.k2 text.k3 (each byte xor-ed); exit at the bound text.k0 (length 0: not entered) text.k1 text.k2 text.k3
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
 /* covers: chargen_text_load chargen_draw_card_label chargen_wait_choice */
 extern void chargen_text_load(char *buf, int k);
 extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl);

@@ -2,6 +2,8 @@
 #include "c2state.h"
 #include "c2lib.h"
 #include "c2res.h"
+#include "lev_fmt.h"
+#include "resfiles.h"
 #include "bssalign.h"
 extern short g_automap_width;
 extern short g_automap_height;
@@ -981,26 +983,24 @@ void automap_save_file(int level)
     g_automap_file_name[0xd] = level / 100 + '0';
     g_automap_file_name[0xe] = level % 10 + '0';
     g_automap_file_name[0xf] = (level - level / 100 * 100) / 10 + '0';
-    res_file_delete(g_automap_file_name);
-    res_file_close(res_file_create(g_automap_file_name));
-    file = res_file_open_rw(g_automap_file_name);
+    file = res_automap_create(g_automap_file_name);
     if (file == -1) { sys_beep(); return; }
     automap_print(0, file, 1);
-    res_file_close(file);
+    res_automap_close(file);
 }
 
 /* Loads the automap data of level `level` into the automap buffers: the class bytes g_automap_cells, the notes,
    the fixture table used by the lookups, the map size and the title.  The notes of the live level are kept in
    g_automap_saved_notes first.  For the current level (g_level) the map is rebuilt from the live level
    (automap_build_cells) and the saved notes are restored; for another level the data come from its work
-   file WORK\LEVnnn.DAT: the fixture table at the offset stored at byte 0xd, the map section at the offset
-   stored at byte 0x19 (width, height, class bytes, note length and notes).
+   file WORK\LEVnnn.DAT through the level file codec (res/level_fmt.c): the fixture table and the automap section
+   (width, height, class bytes, note length and notes).
    Returns 0 when the level file cannot be opened, else 1.
    NOTE (code generation): automap_notes_tail is called, not expanded, here (see automap_notes_tail). */
 #include "world.h"
 int automap_load_level(int level)
 {
-    int file, offset_or_length, hundreds, hundreds_char;
+    int file, hundreds, hundreds_char;
     if (g_automap_saved_notes.data == 0) {
         g_automap_saved_notes.size = automap_notes_tail() - g_automap_notes;
         g_automap_saved_notes.data = eng_mem_alloc(g_automap_saved_notes.size);
@@ -1022,29 +1022,15 @@ int automap_load_level(int level)
         g_level_work_path[8] = hundreds_char;
         g_level_work_path[10] = level % 10 + '0';
         g_level_work_path[9] = (level - hundreds * 100) / 10 + '0';
-        file = res_file_open_read(g_level_work_path);
+        file = level_fmt_open(g_level_work_path);
         if (file == -1) return 0;
         if (g_automap_saved_fixtures) {
             eng_mem_free(g_automap_saved_fixtures);
             g_automap_saved_fixtures = 0;
         }
-        res_file_seek(0xd, 0, file);
-        res_file_read(&offset_or_length, 4, file);
-        res_file_seek(offset_or_length, 0, file);
-        res_file_read(&g_automap_saved_fixture_count, 2, file);
-        if (g_automap_saved_fixture_count) {
-            g_automap_saved_fixtures = eng_mem_alloc(g_automap_saved_fixture_count * OBJECT_RECORD_SIZE);
-            res_file_read(g_automap_saved_fixtures, g_automap_saved_fixture_count * OBJECT_RECORD_SIZE, file);
-        }
-        res_file_seek(0x19, 0, file);
-        res_file_read(&offset_or_length, 4, file);
-        res_file_seek(offset_or_length, 0, file);
-        res_file_read(&g_automap_width, 2, file);
-        res_file_read(&g_automap_height, 2, file);
-        res_file_read(g_automap_cells, g_automap_width * g_automap_height, file);
-        res_file_read(&offset_or_length, 4, file);
-        if (offset_or_length < 0x7ff) res_file_read(g_automap_notes, offset_or_length, file);
-        res_file_close(file);
+        level_fmt_get_work_fixtures(file, &g_automap_saved_fixture_count, &g_automap_saved_fixtures);
+        level_fmt_get_work_automap(file, &g_automap_width, &g_automap_height, g_automap_cells, (unsigned char *)g_automap_notes);
+        level_fmt_close(file);
     }
     return 1;
 }

@@ -163,6 +163,9 @@ c    reclaim  src/res/reclaim.c                            -3s -ox -oe -ot -w0
 c    reshost  src/res/reshost.c                            -3s -ox -oe -ot -w0
 c    resfsvc  src/res/filesvc.c                            -3s -ox -s -w0
 c    slotsvc  src/res/slotsvc.c                            -3s -ox -s -w0
+c    gamefile src/res/gamefile.c                           -3s -ox -oe -ot -w0
+c    slotdir  src/res/slotdir.c                            -3s -ox -oe -ot -w0
+c    fmtfile  src/res/fmtfile.c                            -3s -ox -oe -ot -w0
 cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0

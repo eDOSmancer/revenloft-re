@@ -38,6 +38,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: party_load_chars CODE2 (4.V1)
+ *   source: src/game/party/newparty.c at phase3; case ids of tests/expected/code2/ldr1.txt
+ *   none:   straight-line code (load_chars: open, read of the four records, close, party_init_new)
+ *   mutate-branches: 0 of 0 killed (CONFIG=reference)
+ */
 /* covers: res_load_monster_types res_load_fixture_types res_load_item_types res_load_missile_types res_load_sky_sets res_init_read_entry party_clear_start_spells party_init_new party_load_chars res_load_game_data */
 extern void res_load_monster_types(void), res_load_item_types(void), res_load_fixture_types(int), res_load_missile_types(int), res_load_sky_sets(int),
             party_clear_start_spells(int), party_init_new(void), party_load_chars(void), res_load_game_data(void);

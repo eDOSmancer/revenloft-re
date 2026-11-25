@@ -11,6 +11,9 @@
    save_quick_save         save_write fails (the "no space" panel; the template untouched); everything works (SAVE00 made, emptied, filled with the
                            files of the work directory; the template restored); SAVE00 cannot be made or entered (a file of that name: failure message, the
                            template is left cut at SAVE00); the copy fails (failure message, template cut)
+   save_screen_save / save_screen_load (lane 4.V1)  slot 1 clicked and its name kept (Enter): the save made, SAVE01 made, emptied and
+                           filled (0); SAVE01 a file (1); the save fails (1); the load: WORK emptied and filled from SAVE01, the game read (its
+                           result); WORK missing (1); the copy fails (sys_fatal logged, the screen goes on to the right button: 2)
    save_quick_load         SAVE00 missing (message, template cut); the work directory missing (message); all there (the work directory emptied and
                            filled with the files of SAVE00, the template restored, the game read); the copy running out of space (sys_fatal logged,
                            the code goes on: the original does not return from it)
@@ -25,8 +28,74 @@
 #include <io.h>
 #include <sys/stat.h>
 #include "t.h"
-/* covers: save_delete_dir_files save_copy_dir save_quick_save save_quick_load */
+/* branch-review: save_delete_dir_files CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt
+ *   none:   straight-line code (delete: three files deleted; delete empty: nothing to delete; wildcard: the request)
+ *   mutate-branches: 0 of 0 killed (CONFIG=reference)
+ */
+/* branch-review: save_copy_dir CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt
+ *   if#1    !res_find_open(..): taken copy (copy empty: returns 0, nothing copied); not taken copy (copy two)
+ *   loop#1  do .. while (res_find_more(..)): exit at the bound copy (copy two, copy over: after the last file); early exits copy (src fail, dst fail, short write: return 1)
+ *   if#2    file == -1 (source): taken copy (copy src fail); not taken copy (copy two)
+ *   if#3    file == -1 (destination): taken copy (copy dst fail: buffer freed); not taken copy (copy two)
+ *   if#4    write != size: taken copy (copy short write: buffer freed, file closed); not taken copy (copy two)
+ *   mutate-branches: 19 of 21 killed (CONFIG=reference); survivors: +0xae jne, +0x162 jne (the second byte of the inline strcat of "\\": the mutant copies on into the literal's zero padding - the same terminator; equivalent)
+ */
+/* branch-review: save_quick_save CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt
+ *   if#1    save_write(0) == 0: taken quick (quick save); not taken quick (quick save: write fails: the "no space" panel)
+ *   if#2    res_dir_change(SAVE00): taken quick (quick save: SAVE00 is a file: failure message); not taken quick (quick save)
+ *   if#3    res_dir_change(".."): not taken quick (quick save); unreached: taken - ".." of an existing directory always works (sys_fatal)
+ *   if#4    save_copy_dir(..) == 1: taken quick (quick save: copy fails); not taken quick (quick save: template restored)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: save_quick_load CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt
+ *   if#1    res_dir_change(SAVE00): taken quick (quick load: no SAVE00); not taken quick (quick load)
+ *   if#2    res_dir_change(".."): not taken quick (quick load); unreached: taken - ".." of an existing directory always works (sys_fatal)
+ *   if#3    res_dir_change(work): taken quick (quick load: no work dir); not taken quick (quick load)
+ *   if#4    res_dir_change(".."): not taken quick (quick load); unreached: taken - as if#2
+ *   if#5    save_copy_dir(..) == 1: taken quick (quick load: copy fails: sys_fatal logged, the code goes on); not taken quick (quick load)
+ *   mutate-branches: 4 of 5 killed (CONFIG=reference, one jump per run: F=M13A78:3e30-3e50, 3e50-3e70, 3e70-3e90, 3e90-3ec8); +0x24 je (if#1): its mutant goes on without SAVE00, leaves the run directory with ".." and runs the FCB delete there, which deletes the harness's DOSBox-X configuration: the run aborts (tools/dos.py FileNotFoundError) - killed, but no record is written (the run of F=save_quick_load as a whole aborts the same way)
+ */
+/* branch-review: save_screen_save CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt (every line of the screen cases starts "screen")
+ *   loop#1  while (1): left by the break screen (screen save: after the slot) and the return 2 screen (screen save right); repeated by the continues screen (screen save: the clicks outside)
+ *   loop#2  while (mouse_poll_buttons()): body screen (screen save right: the button still down); exit screen (screen save)
+ *   loop#3  while (!mouse_poll_buttons()): body screen (screen save right: released first); exit screen (screen save)
+ *   if#1    g_mouse_buttons & 2: taken screen (screen save right: 2); not taken screen (screen save)
+ *   if#2    slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c: slot_x < 0x15 screen (screen save: column 0x10); slot_x >= 0x17b screen (column 0x180); mouse_y < 0x14 screen (row 0x10); mouse_y >= 0x5c screen (row 0x5c); none screen (screen save: slot 1)
+ *   if#3    slot_x % 0x25 > 0x19 (between two buttons): taken screen (screen save: column 0x2f); not taken screen (screen save: column 0x20)
+ *   if#4    save_edit_slot_name(..): taken screen (screen save: Enter); not taken screen (screen save cancelled: Esc, 0)
+ *   if#5    save_write(slot_number) == 0: taken screen (screen save); not taken screen (screen save write fails: 1)
+ *   if#6    res_dir_change(SAVEnn) == 0: taken screen (screen save: SAVE01 made, emptied, filled); not taken screen (screen save SAVE01 file: 1)
+ *   if#7    res_dir_change(".."): not taken screen (screen save); unreached: taken - ".." of an existing directory always works (sys_fatal)
+ *   loop#4  for strip < 10: body and exit at the bound screen (screen save: the ten strips freed)
+ *   mutate-branches: 13 of 13 killed (CONFIG=reference)
+ *   cases added: screen (screen save .. screen save right) (4.V1)
+ */
+/* branch-review: save_screen_load CODE2 (4.V1)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt (every line of the screen cases starts "screen")
+ *   loop#1  while (1): left by the break screen (screen load no work dir), the return of the read screen (screen load) and the return 2 screen (screen load copy fails: after sys_fatal the loop goes on to the right button); repeated by the continues screen (screen load: the clicks outside)
+ *   loop#2  while (mouse_poll_buttons()): body screen (screen load copy fails: the second round); exit screen (screen load)
+ *   loop#3  while (!mouse_poll_buttons()): body screen (screen load copy fails); exit screen (screen load)
+ *   if#1    g_mouse_buttons & 2: taken screen (screen load copy fails: 2); not taken screen (screen load)
+ *   if#2    slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c: slot_x < 0x15 screen (screen load: column 0x10); slot_x >= 0x17b screen (column 0x180); mouse_y < 0x14 screen (row 0x10); mouse_y >= 0x5c screen (row 0x5c); none screen (screen load: slot 1)
+ *   if#3    slot_x % 0x25 > 0x19: taken screen (screen load: column 0x2f); not taken screen (screen load: column 0x20)
+ *   if#4    res_dir_change(g_dir_work) != 0: taken screen (screen load no work dir: 1); not taken screen (screen load)
+ *   if#5    res_dir_change(".."): not taken screen (screen load); unreached: taken - ".." of an existing directory always works (sys_fatal)
+ *   if#6    result != 1: taken screen (screen load: the game read); not taken screen (screen load copy fails: sys_fatal logged)
+ *   loop#4  for strip < 10 (after the read): body and exit at the bound screen (screen load)
+ *   loop#5  for strip < 10 (after the break): body and exit at the bound screen (screen load no work dir)
+ *   mutate-branches: 13 of 13 killed (CONFIG=reference)
+ *   cases added: screen (screen load .. screen load copy fails) (4.V1)
+ */
+/* covers: save_delete_dir_files save_copy_dir save_quick_save save_quick_load save_screen_save save_screen_load */
 extern void save_delete_dir_files(void), save_quick_save(void), save_quick_load(void);
+extern int save_screen_save(void), save_screen_load(void);
+extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2]; extern char g_save_slot_names[551], *g_res_base_hud;
+extern int (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_pf_key_get)(int, int, int, int, int, int);
 extern int save_copy_dir(char *src, char *dst);
 extern char g_dir_work[], g_save_dir_template[], g_fcb_wildcard[48], *g_quick_restore_failed, *g_quick_save_failed, *g_quick_save_no_space, *g_dos_dir_error, *g_restore_no_space;
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
@@ -50,6 +119,15 @@ static int h_delete(int name, int b, int c, int d, int e, int f) { remove((char 
 static int h_alloc(int n, int b, int c, int d, int e, int f) { nalloc++; return (int)malloc((unsigned)n + 8); }
 static int h_free(int p, int b, int c, int d, int e, int f) { nfree++; if (p) free((void *)p); return 0; }
 static int h_msg(int p, int b, int c, int d, int e, int f) { say((char *)p); return 0; }
+/* the screens (lane 4.V1): the mouse script {result, column, row, buttons} (past its end: released / the right button in turn), the key (Enter or Esc) */
+static int mscript[12][4], mpos, mn, mflip, key = 0x0d;
+static int h_poll(int a, int b, int c, int d, int e, int f)
+{
+    if (mpos >= mn) { if (mflip ^= 1) { *(short *)g_mouse_buttons = 2; return 1; } return 0; }
+    *(short *)g_mouse = (short)mscript[mpos][1]; *(short *)g_mouse_col = (short)mscript[mpos][2]; *(short *)g_mouse_buttons = (short)mscript[mpos][3];
+    return mscript[mpos++][0];
+}
+static int h_key(int a, int b, int c, int d, int e, int f) { return key; }
 static void mk(const char *path, int n, int seed)
 {
     FILE *f = fopen(path, "wb"); int i; if (!f) return; for (i = 0; i < n; i++) fputc((seed + i * 7) & 0xff, f); fclose(f);
@@ -138,6 +216,34 @@ int main(void)
     strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT");
     in_load = 1; save_quick_load(); in_load = 0; show("quick load", "SAVE00", "WORK");
     strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); strcpy(failname, "LEV002"); in_load = 1; save_quick_load(); in_load = 0; show("quick load: copy fails", "SAVE00", "WORK");
+    /* ---- the save and load screens as far as the directories (lane 4.V1): the clicks outside the ten buttons, slot 1 clicked and its
+       name kept (Enter), then the directories; t_save1 covers the screens up to there */
+    {
+        static const int cl[][4] = { { 0, 0, 0, 0 }, { 1, 0x10, 0x20, 1 }, { 0, 0, 0, 0 }, { 1, 0x180, 0x20, 1 }, { 0, 0, 0, 0 }, { 1, 0x20, 0x10, 1 },
+                                     { 0, 0, 0, 0 }, { 1, 0x20, 0x5c, 1 }, { 0, 0, 0, 0 }, { 1, 0x2f, 0x20, 1 }, { 0, 0, 0, 0 }, { 1, 0x20, 0x20, 1 } };
+        static const int one[][4] = { { 0, 0, 0, 0 }, { 1, 0x20, 0x20, 1 } };     /* release, a click on slot 1 */
+        fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_get = h_key; g_res_base_hud = (char *)1000;
+        strcpy(g_save_slot_names + 50, "SLOT ONE");
+        clean("WORK"); mk("WORK\\SAVE.DAT", 20, 3); mk("WORK\\LEV001.DAT", 64, 4); clean("SAVE01"); mk("SAVE01\\OLD.DAT", 12, 8);
+        memcpy(mscript, cl, sizeof cl); mpos = 0; mn = 12; mflip = 0;
+        strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); r = save_screen_save(); t_line("screen save ret=%d mouse %d of %d", r, mpos, mn); show("screen save", "WORK", "SAVE01");
+        memcpy(mscript, one, sizeof one);
+        chdir("SAVE01"); rmdirfiles("."); chdir(".."); rmdir("SAVE01");
+        {   FILE *f = fopen("SAVE01", "wb"); if (f) fclose(f); }
+        mpos = 0; mn = 2; strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); r = save_screen_save(); t_line("screen save, SAVE01 is a file ret=%d", r); show("screen save SAVE01 file", "WORK", "WORK");
+        remove("SAVE01"); mkdir("SAVE01");
+        mpos = 0; mn = 2; strcpy(failname, "SAVE.DAT"); strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); r = save_screen_save(); t_line("screen save, write fails ret=%d", r); show("screen save write fails", "WORK", "SAVE01");
+        mpos = 0; mn = 2; key = 0x1b; strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); r = save_screen_save(); key = 0x0d; t_line("screen save, name cancelled ret=%d", r); show("screen save cancelled", "WORK", "SAVE01");
+        mpos = 0; mn = 0; mflip = 0; strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); r = save_screen_save(); t_line("screen save, right button ret=%d", r); show("screen save right", "WORK", "SAVE01");
+        clean("SAVE01"); mk("SAVE01\\SAVE.DAT", 30, 11); mk("SAVE01\\LEV002.DAT", 70, 12); clean("WORK"); mk("WORK\\LEV009.DAT", 4, 2);
+        memcpy(mscript, cl, sizeof cl); mpos = 0; mn = 12;
+        strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); in_load = 1; r = save_screen_load(); in_load = 0; t_line("screen load ret=%d mouse %d of %d", r, mpos, mn); show("screen load", "SAVE01", "WORK");
+        memcpy(mscript, one, sizeof one);
+        chdir("WORK"); rmdirfiles("."); chdir(".."); rmdir("WORK");
+        mpos = 0; mn = 2; strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); in_load = 1; r = save_screen_load(); in_load = 0; t_line("screen load, no work dir ret=%d", r); show("screen load no work dir", "SAVE01", "TDST");
+        mkdir("WORK");
+        mpos = 0; mn = 2; mflip = 0; strcpy(failname, "LEV002"); strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT"); in_load = 1; r = save_screen_load(); in_load = 0; t_line("screen load, copy fails ret=%d", r); show("screen load copy fails", "SAVE01", "WORK");
+    }
     chdir(cwd);
     t_stub_report();
     return t_done();

@@ -43,7 +43,7 @@ extern char g_save_name_edit[80];
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include "res_svc.h"
+#include "resfiles.h"
 extern short g_detect_undead_count, g_detect_enemies_count, g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_held_item_flag, g_level_save_inhibit, g_spellpanel_open_1;
 extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
@@ -96,9 +96,7 @@ int save_write(int slot)
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
-    res_file_delete(g_save_path);
-    res_file_close(res_file_create(g_save_path));
-    file = res_file_open_rw(g_save_path);
+    file = save_fmt_create(g_save_path);
     if (file == -1) return 1;
     if (slot == -1) strcpy(g_save_path, "TEMP");
     else strcpy(g_save_path, g_save_slot_names + slot * SAVE_NAME_SIZE);
@@ -108,11 +106,11 @@ int save_write(int slot)
         save_image_collect(&save_fmt_image);    /* again: the tick advances the game clock (the clock hook), which the
                                                    original wrote after the tick */
         if (save_fmt_write(file, &save_fmt_image, SAVE_TICKS, SAVE_END) == 0) {
-            res_file_close(file);
+            save_fmt_close(file);
             return 0;
         }
     }
-    res_file_close(file);
+    save_fmt_close(file);
     return 1;
 }
 
@@ -147,7 +145,7 @@ int save_read(void)
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
-    file = res_file_open_read(g_save_path);
+    file = save_fmt_open(g_save_path);
     if (file == -1) return 1;
     save_image_collect(img);
     save_fmt_read(file, img, SAVE_NAME, SAVE_DETECT_UNDEAD);
@@ -196,7 +194,7 @@ int save_read(void)
     for (t = 0; t < SAVE_TEMPLATE_COUNT; t++) if (img->got_template[t] == MEMBER_SIZE) memmove(g_npc_member_templates + MEMBER_SIZE * t, &img->npc_templates[t], MEMBER_SIZE);
     if (img->got_open == SAVE_OPEN_BYTES) memmove(g_open_container, img->open_container, SAVE_OPEN_BYTES);
     eng_mem_free(buffer);
-    res_file_close(file);
+    save_fmt_close(file);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
@@ -223,19 +221,14 @@ int save_read(void)
    button picture resource button_res) with the names. */
 void save_list_slots(int button_res)
 {
-    int save_number, slot, file;
+    int save_number, slot;
     slot = 0;
     do {
         save_number = slot + 1;
         g_save_dir_template[4] = save_number / 10 + '0';
         g_save_dir_template[5] = save_number % 10 + '0';
-        file = res_file_open_read(g_save_dir_template);
-        if (file == -1) {
+        if (save_fmt_read_name(g_save_dir_template, (unsigned char *)g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE) == -1)
             strcpy(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, g_save_slot_empty);
-        } else {
-            res_file_read(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, SAVE_NAME_SIZE, file);
-            res_file_close(file);
-        }
         g_ui_saved_strips[slot] = gfx_grab_sprite(slot * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
         gfx_draw_res(slot * 2, slot * 0x25 + 0x15, 0x14, button_res, 0);
         text_draw_at(slot * 0x25 + 0x1d, 0x64, g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, 1);
@@ -276,54 +269,18 @@ void save_draw_slot_screen(int button_res)
     gfx_set_draw_page(g_draw_page);
 }
 
-/* Deletes all files of the current directory: builds the wildcard request "???????????" on drive 0 (= current) and
-   hands it to res_file_delete_fcb.  STANDIN: the request is built here, not in the platform, because its literal
-   belongs to this object's constants (moving it shifts the data layout of the program). */
+/* Deletes all files of the current directory (res_dir_delete_files; the delete request is built in g_fcb_wildcard). */
 void save_delete_dir_files(void)
 {
-    g_fcb_wildcard[0] = 0;
-    strncpy(g_fcb_wildcard + 1, "???????????", 11);
-    res_file_delete_fcb(g_fcb_wildcard);
+    res_dir_delete_files(g_fcb_wildcard);
 }
 
-/* Copies every file of directory src into directory dst (the work directory <-> a save slot directory): each
-   file is read completely into memory, the destination file is replaced and written.  Returns 1 when a file
-   cannot be read or written, 0 when done or when the source directory is empty. */
+/* Copies every file of directory src into directory dst (the work directory <-> a save slot directory; the save-slot
+   directory service res_slot_copy).  Returns 1 when a file cannot be read or written, 0 when done or when the source
+   directory is empty. */
 int save_copy_dir(char *src, char *dst)
 {
-    struct res_find found; int size, file; void *buffer;
-    strcpy(g_copy_dir_mask, src);
-    strcat(g_copy_dir_mask, "\\*.*");
-    if (!res_find_open(g_copy_dir_mask, &found)) return 0;
-    do {
-        strcpy(g_copy_src_path, src);
-        strcat(g_copy_src_path, "\\");
-        strcat(g_copy_src_path, found.name);
-        size = res_file_size(g_copy_src_path);
-        file = res_file_open_read(g_copy_src_path);
-        if (file == -1) return 1;
-        buffer = eng_mem_alloc(size);
-        res_file_read(buffer, size, file);
-        res_file_close(file);
-        strcpy(g_copy_dst_path, dst);
-        strcat(g_copy_dst_path, "\\");
-        strcat(g_copy_dst_path, found.name);
-        res_file_delete(g_copy_dst_path);
-        res_file_close(res_file_create(g_copy_dst_path));
-        file = res_file_open_rw(g_copy_dst_path);
-        if (file == -1) {
-            eng_mem_free(buffer);
-            return 1;
-        }
-        if (res_file_write(buffer, size, file) != size) {
-            eng_mem_free(buffer);
-            res_file_close(file);
-            return 1;
-        }
-        res_file_close(file);
-        eng_mem_free(buffer);
-    } while (res_find_more(&found));
-    return 0;
+    return res_slot_copy(src, dst);
 }
 
 /* Line editor for the name of save slot `slot` (0-9), shown in the slot's name strip with a '|' cursor: starts from
@@ -377,6 +334,7 @@ int save_edit_slot_name(char *text, int slot)
    template is not restored to SAVEnn\SAVE.DAT). */
 void save_quick_save(void)
 {
+    int result;
     g_level_save_inhibit = 0;
     level_save_work(g_level);
     g_level_save_inhibit = 1;
@@ -384,10 +342,9 @@ void save_quick_save(void)
         g_save_dir_template[4] = '0';
         g_save_dir_template[5] = '0';
         g_save_dir_template[6] = 0;
-        res_dir_make(g_save_dir_template);
-        if (res_dir_change(g_save_dir_template)) { hud_msg_post(g_quick_save_failed); return; }
-        save_delete_dir_files();
-        if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
+        result = res_slot_prepare(g_save_dir_template, g_fcb_wildcard);
+        if (result == RES_SLOT_MISSING) { hud_msg_post(g_quick_save_failed); return; }
+        if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
         if (save_copy_dir(g_dir_work, g_save_dir_template) == 1) { hud_msg_post(g_quick_save_failed); return; }
         g_save_dir_template[6] = '\\';
     } else ui_msg_panel(g_quick_save_no_space);
@@ -399,20 +356,22 @@ void save_quick_save(void)
    NOTE (original behaviour): on the failure returns the template is left cut at SAVE00 (byte 6 stays 0). */
 void save_quick_load(void)
 {
+    int result;
     g_save_dir_template[4] = '0';
     g_save_dir_template[5] = '0';
     g_save_dir_template[6] = 0;
-    if (res_dir_change(g_save_dir_template)) {
+    result = res_slot_check(g_save_dir_template);
+    if (result == RES_SLOT_MISSING) {
         hud_msg_post(g_quick_restore_failed);
         return;
     }
-    if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
-    if (res_dir_change(g_dir_work)) {
+    if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
+    result = res_slot_clear(g_dir_work, g_fcb_wildcard);
+    if (result == RES_SLOT_MISSING) {
         hud_msg_post(g_quick_restore_failed);
         return;
     }
-    save_delete_dir_files();
-    if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
+    if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
     if (save_copy_dir(g_save_dir_template, g_dir_work) == 1) sys_fatal(g_restore_no_space);
     g_save_dir_template[6] = '\\';
     save_read();
@@ -428,7 +387,7 @@ void save_quick_load(void)
 
 int save_screen_save(void)
 {
-    int slot_x, mouse_y, button_x, result, slot_number, strip;
+    int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     result = 0;
     save_draw_slot_screen(g_res_base_hud + 0x41);
     while (1) {
@@ -451,10 +410,9 @@ int save_screen_save(void)
                 g_save_dir_template[4] = slot_number / 10 + '0';
                 g_save_dir_template[5] = slot_number % 10 + '0';
                 g_save_dir_template[6] = 0;
-                res_dir_make(g_save_dir_template);
-                if (res_dir_change(g_save_dir_template) == 0) {
-                    save_delete_dir_files();
-                    if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
+                slot_dir = res_slot_prepare(g_save_dir_template, g_fcb_wildcard);
+                if (slot_dir != RES_SLOT_MISSING) {
+                    if (slot_dir == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
                     result = save_copy_dir(g_dir_work, g_save_dir_template);
                     g_save_dir_template[6] = '\\';
                 } else {
@@ -478,7 +436,7 @@ int save_screen_save(void)
 
 int save_screen_load(void)
 {
-    int slot_x, mouse_y, button_x, result, slot_number, strip;
+    int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     save_draw_slot_screen(g_res_base_hud + 0x64);
     while (1) {
         while (mouse_poll_buttons()) ;
@@ -498,9 +456,9 @@ int save_screen_load(void)
         g_save_dir_template[4] = slot_number / 10 + '0';
         g_save_dir_template[5] = slot_number % 10 + '0';
         g_save_dir_template[6] = 0;
-        if (res_dir_change(g_dir_work) != 0) break;
-        save_delete_dir_files();
-        if (res_dir_change("..")) sys_fatal(g_dos_dir_error);
+        slot_dir = res_slot_clear(g_dir_work, g_fcb_wildcard);
+        if (slot_dir == RES_SLOT_MISSING) break;
+        if (slot_dir == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
         result = save_copy_dir(g_save_dir_template, g_dir_work);
         g_save_dir_template[6] = '\\';
         if (result != 1) {

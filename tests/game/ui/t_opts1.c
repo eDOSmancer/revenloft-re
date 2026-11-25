@@ -33,6 +33,16 @@
  *   if#3    value != g_opt_distancing: taken drag.distance; not taken drag.distance (0 again after a clamp to 0)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  */
+/* branch-review: options_save CODE2 (4.V1)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt
+ *   if#1    file == -1: taken save.error (message box 0x36, no write); not taken save.ok (write of the 14 bytes, close)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: options_load CODE2 (4.V1)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt
+ *   if#1    file != -1: taken load.file (read, close, palette, sound switches); not taken load.nofile (nothing else called)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
 /* covers: options_save options_load options_draw options_draw_background options_drag_click_speed options_drag_palette options_drag_distancing options_screen */
 extern void options_save(void), options_load(void), options_draw(void), options_draw_background(void), options_drag_click_speed(void),
             options_drag_palette(void), options_drag_distancing(void), options_screen(void);

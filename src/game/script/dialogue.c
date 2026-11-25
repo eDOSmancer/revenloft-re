@@ -21,6 +21,7 @@ unsigned char g_dialogue_answer_text[1024];
 #include "c2party.h"
 #include "c2svc.h"
 #include "c2res.h"
+#include "resfiles.h"
 #include "c2script.h"
 #include "c2snd.h"
 #include "c2spbook.h"
@@ -60,12 +61,7 @@ extern short g_mouse, g_mouse_col, g_mouse_buttons;     /* the mouse record's x,
    words, into g_dialogue_script; the program counter is set to 0. */
 void dialogue_load_script(int script)
 {
-    int word_count, handle;
-    handle = res_group_file(9);
-    word_count = 0;
-    res_file_seek_entry(g_res_base_dialogue + script + g_dialogue_script_base, handle);
-    res_file_read(&word_count, 2, handle);
-    res_file_read(g_dialogue_script, word_count * 2, handle);
+    res_script_load(9, g_res_base_dialogue + script + g_dialogue_script_base, g_dialogue_script);
     g_dialogue_pc = 0;
 }
 

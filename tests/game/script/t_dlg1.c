@@ -143,6 +143,11 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+/* branch-review: dialogue_load_script CODE2 (4.V1)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
+ *   none:   straight-line code (load_script.0 .. load_script.3: the group's file, the entry, the count word, count * 2 bytes, pc 0)
+ *   mutate-branches: 0 of 0 killed (CONFIG=reference)
+ */
 /* covers: dialogue_load_script gfx_draw_text_wrapped dialogue_expand_alternatives dialogue_load_answers dialogue_draw_answers dialogue_select_variant snd_play_voice party_load_npc_template party_find_npc npc_leave_farewell npc_store_template party_drop_pack party_receive_handed_items party_give_item item_drop_at_party dialogue_add_answer dialogue_remove_answer dialogue_hide_monsters dialogue_draw_frame_corners item_count_in_container party_has_all_item_pieces dialogue_draw_party_panel story_dissolve_fixture_4e dialogue_draw_screen_frame */
 extern void dialogue_load_script(int), dialogue_expand_alternatives(unsigned char *, unsigned char *, int), dialogue_load_answers(void),
     dialogue_draw_answers(int, int), snd_play_voice(int), party_load_npc_template(int), npc_leave_farewell(int), npc_store_template(int),

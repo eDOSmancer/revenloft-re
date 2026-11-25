@@ -70,6 +70,17 @@ void fscript_file(const char *name, const unsigned char *img, unsigned n);
 void fscript_file2(const char *name, const unsigned char *img, unsigned n);
 void fset_res(int w, int h); void fpool_reset(void);
 extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_n;
+/* branch-review: chargen_load_init CODE1 (4.V1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   if#1    fd == -1 (INIT): taken load_init.s1.0 (sys_fatal logged, the reads go on with the handle -1); not taken load_init.s0.0 load_init.s2.0
+ *   if#2    fd == -1 (T): taken load_init.s2.0 (sys_fatal logged); not taken load_init.s0.0
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_load_item_types CODE1 (4.V1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   if#1    g_item_type_count: taken items.s0.0 (allocated, read, closed); not taken items.s1.0 (count 0: nothing more, the file stays open)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
 /* covers: res_init_read_entry chargen_load_init chargen_load_item_types chargen_init chargen_write_chars chargen_draw_title_sign chargen_title_animation chargen_edit_attributes chargen_step_review chargen_main_loop */
 extern int res_init_read_entry(int k, int f);
 extern void chargen_load_init(void), chargen_load_item_types(void), chargen_init(void), chargen_write_chars(void), chargen_title_animation(void);

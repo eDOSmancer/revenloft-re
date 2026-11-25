@@ -2831,6 +2831,45 @@ primitives, and the pointers the gfx interfaces carried in `int` are typed where
   the assembler, so a pointer type is a rewrite of the reference, not a retype).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B780-B799 unused).
 
+**Status: 4.V1 (branch `refactor-4v1`): file services.**  The game reads and writes its files through res readers /
+writers per file kind and the codecs of step 3.5; the save slots are directories of a res service.
+- *Interfaces* (include/resfiles.h; save_fmt.h, lev_fmt.h for the codecs' files).  CODE.2 src/res/gamefile.c:
+  res_options_read / res_options_write (GAME.OPT; options_load / options_save), res_automap_create / res_automap_close
+  (AUTOnnn.MAP; automap_save_file), res_script_load (a dialogue script of a resource group; dialogue_load_script).
+  src/res/fmtfile.c (both programs; a file of its own so that fmt1 / fmt2 link the codecs alone): save_fmt_create /
+  save_fmt_open / save_fmt_close / save_fmt_read_name (save_write, save_read, save_list_slots), level_fmt_create /
+  level_fmt_open / level_fmt_close / level_fmt_write (level_save_work, level_enter, level_write_checked),
+  level_fmt_get_work_fixtures / level_fmt_get_work_automap (automap_load_level: the work file's layout is no longer
+  known to the automap), chars_fmt_save (CODE.1 chargen_write_chars) / chars_fmt_load (party_load_chars).  The save-slot
+  directory service, src/res/slotdir.c (4.3 pf_dir_*): res_dir_delete_files (the FCB request built in the caller's
+  buffer g_fcb_wildcard, which svgame3 reads), res_slot_check, res_slot_clear, res_slot_prepare (make + clear) with the
+  results RES_SLOT_OK / _MISSING / _NO_WAY_BACK, res_slot_copy (the copy, its paths now its own locals: g_copy_dir_mask
+  / g_copy_src_path / g_copy_dst_path are no longer written) - used by save_delete_dir_files, save_copy_dir,
+  save_quick_save / _load, save_screen_save / _load, which keep the decisions and the messages.  CODE.1
+  src/res/initread.c: res_init_open / res_init_close, res_text_open / res_text_close / res_text_load (T's offset table
+  and xor; chargen_text_load), res_item_types_load (OBJECTS.DAT; chargen_load_item_types).  Every function makes the
+  platform calls the game made, in its order, so no expected line changed; res calls the platform directly (pf_*,
+  mem_alloc where the game called the pass-through eng_mem_alloc).
+- *Functions changed* (list link/modular/phase4/4.V1.txt): CODE.2 18 (save_read and automap_load_level were on the lists
+  of 4.S12 / 4.S8 already, their reviews reused), CODE.1 5 (chargen_write_chars with the review of 4.S14).  Reviews: one
+  block each, mutation on the reference: all conditional jumps killed except the library expansions of strcat "\\" in
+  save_write / save_copy_dir (equivalent, named) and save_quick_load's if#1, whose mutant runs the FCB delete outside the
+  run directory and deletes the harness's DOSBox-X configuration (killed, but tools/dos.py then aborts the run, so the
+  function has no record: its jumps were run one by one with F=M13A78:A-B).  Cases added: svgame3 reaches the
+  directories of save_screen_save / save_screen_load (the outside clicks, the name kept / cancelled, SAVE01 made or a
+  file, a failing save, a missing work directory, a failing copy).  b4: CODE.1 435 -> 431, CODE.2 819 -> 803 equivalent.
+- *Pass-throughs left*: res_file_write, by automap_print / automap_print_note_list (the text output goes either to the
+  printer stream through fputc or to the file; one stream for both belongs with 4.V3's pf_printer_put).  The other
+  pass-throughs of filesvc.c / slotsvc.c have no game caller any more; they stay, with their callmap lines, for the
+  test svc that tests them (the integrator may delete them with svc's cases).  Handed over and done: CODE.1
+  pf_file_exists / pf_find_first / pf_dir_make take const char * (no CODE.1 caller, code unchanged); the declaration of
+  res_init_read_entry moved to c1res.h.
+- *Original defects*: B740 (automap_load_level: the work file's section offsets and notes length read into an unassigned
+  word, pinned in level_fmt_get_work_*), B741 (CODE.1 OBJECTS.DAT closed only for a non-zero count, the twin of B069).
+- *Problems of the procedure*: new header names must be 8.3 (the DOS compilers: resfiles.h, not res_files.h); a new
+  file's static data fails the names check (no database row), so the slot copy keeps its paths on the stack; see the
+  survivor above for a mutation that destroys the harness.
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
