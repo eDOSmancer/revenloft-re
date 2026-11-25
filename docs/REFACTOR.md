@@ -2984,6 +2984,49 @@ function (CODE.2 791 equivalent before and after), so no phase-4 list entry, no 
   the engine (or the engine owns g_game's tiles member by reference).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B820-B839 unused).
 
+**Status: 4.X4 (branch `refactor-4x4`, tools lane): gate b4's state-map rule, state stubs in map order, goldens
+CONFIG=phase3, the do-while count; the g_view split not made.**
+- *Gate b4 state-map rule (gate change mirroring gate b; approved by the owner on 2026-11-25).*  phase3ref.py b4 reads
+  the state map on both sides (lediff.py `--statemap-a`): A by tag phase3's statemap.txt and names table, B by the
+  working tree's.  A relocation into a member compares as its original global (names database, column original) + the
+  offset inside it, whatever object holds it, at whatever offset; a member on one side and a global of its own of the
+  same original name on the other are the same object.  Everything else differs as in gate b (another member or offset,
+  any byte outside a relocated field: instruction, operand size, addressing form such as base + disp8 for an absolute
+  disp32); gate b's `tbl[k - 1]` rule (the same distance ahead of the same member) applies unchanged; a member name that
+  is also a symbol of its own is an error.  Text: docs/refactor/phase4-rules.md section 8.  Self-test
+  tools/refactor/b4rule.py (23 cases, run first by every b4).  Evidence (throw-away experiments, not committed):
+  today's tree unchanged (functions CODE1 428 / CODE2 791 equivalent, 38 / 200 allowed; CODE2's uninitialised count
+  142 -> 152, g_game now compared member by member); a dummy 16-byte member behind msg_text: old rule 124 functions
+  different (+1 allowed), new 0, counts as before; the uses of floor_hm / floor_dl swapped in floor.asm's FUN_00044998:
+  different under both; an offset inside a member changed (raycast.asm LAB_00042620 +4, decal_draw_square index + 1):
+  different under both; g_piece_count moved into g_game: its users equivalent, nothing else changed.  The g_view split
+  of the recipe below (built, not committed): old rule 126 functions different, new 0, gate b PASS with the B203 pair.
+- *Stubs.*  testrun.state_objects gives the statemap.txt order (not by name); state_asm puts consecutive objects in one
+  segment while they fit in 64 KB, relink.py and hosttest.py take that order, the host stub aligns only the first: a
+  second object lies directly behind the one ahead of it.  Today's STATEDAT / STATEn are byte-identical.
+- *Goldens.*  `make goldens CONFIG=phase3` without T= writes every modular-only test that can run there (32 written,
+  vsvc skipped; the committed files differ in their header line only).
+- *phase4check.*  A brace-less `do x; while (c);` is one loop (the while that ends a do is found by skipping the do's
+  statement); also a `while` loop directly behind a block now counts.  Required loop lines changed for ui_msgbox
+  (CODE1 / CODE2) 5 -> 3, automap_draw_cell_objects 6 -> 5, game_menu 3 -> 4, options_drag_distancing 0 -> 1; every
+  block already had enough.
+- *Why the g_view split is not made.*  The recipe of "Status: 4.G2" (g_view {scale_table, columns} ahead of g_game
+  {floor_items, tiles, level_map, party, quest_flags, msg_text, monsters}) builds, passes gate b and b4 (0 different)
+  and keeps vsprite, spl2, sintab ok, but breaks move2 (modular: 328 lines differ): t_move2 probes movers up to 399
+  (monster_table[who] in move_fixture_blocks / the door code) and defines 400 monster records, 6600 bytes more than the
+  member; in the original those bytes are g_view's tables, after the recipe they lie past g_game (in the unit test the
+  init tables TIB / XI and the BSS behind the state segment).  A test that relies on what lies behind the monster table
+  in the same way as B201, which the recipe gives up; its expected lines cannot change.  Variant that keeps everything
+  (tried, not committed): three objects in the original order, {msg_text, monsters} | g_view | g_game {floor_items,
+  tiles, level_map, party, quest_flags}: gate b PASS with all pairs (B201 kept, no pin), b4 0 different, vsprite / move2
+  / spl2 / sintab ok; it changes 162 uses of g->monsters / g->msg_text in 17 files and adds a game-state object of its
+  own - a design decision for the owner / 4.G3 / 4.G4, not made here.
+- *For 4.G3 / 4.G4 / 4.G1.*  Moving members within or between state objects, or a scalar into one, no longer takes a
+  function out of the b4 set when its code changes only in the relocation (the users need no list entry); a function
+  whose bytes change otherwise still does.  The stub order follows the header.  A new state object must be defined in
+  its own file linked at the place its neighbours require (one file per object: WCC386 orders a file's BSS itself).
+- *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none (B860-B869 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build

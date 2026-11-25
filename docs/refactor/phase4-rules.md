@@ -285,8 +285,7 @@ plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
                        reference`, tag phase2); `Code-tokens: certified by SHA-1` commits (names verify) need `make
                        exact` and are therefore not available in phase 4 - gate b4 replaces them.
 
-**Gate b4's state-map rule (lane 4.X4; a gate change made by the integrator to mirror gate b, pending owner
-confirmation).**  Gate b4 reads the state map on both sides, as gate b reads it on side B (phase3-rules section 4):
+**Gate b4's state-map rule (lane 4.X4; gate change mirroring gate b; approved by the owner on 2026-11-25).**  Gate b4 reads the state map on both sides, as gate b reads it on side B (phase3-rules section 4):
 side A (the build of tag phase3) by tag phase3's link/modular/statemap.txt, its new names translated to the original
 ones through tag phase3's names/<PROG>.csv; side B (build/modular) by the working tree's statemap.txt and names table
 (tools/refactor/phase3ref.py b4, lediff.py `--statemap-a`).  On each side every state object is replaced by one symbol
