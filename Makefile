@@ -114,20 +114,17 @@ layers:
 #                        target of a test that passed on the reference (coverage.py --since phase2)
 CONFIG ?= modular
 T ?=
-#   make test CONFIG=phase3 T="name ..."   these tests against the modular build of tag phase3 (tools/refactor/phase3ref.py;
-#                        phase 4: where a function made in phase 3 must be green before its change);  make goldens
-#                        CONFIG=phase3 T="name ..."  expected files of modular-only tests from that build
+#   make test CONFIG=phase3 [T="name ..."]   the present tests against the objects of the modular build of tag phase3
+#                        (make phase3ref; testrun.py --config=phase3; phase 4: where a function made in phase 3 must be green
+#                        before its change; without T= every test that can run there);  make goldens CONFIG=phase3
+#                        T="name ..."  expected files of modular-only tests from that build
 test:
-ifeq ($(CONFIG),phase3)
-	$(PYTHON) tools/refactor/phase3ref.py test -j $(J) $(T)
-else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
-endif
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(T)
 goldens:
 ifeq ($(CONFIG),phase3)
-	$(PYTHON) tools/refactor/phase3ref.py test --goldens -j $(J) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --config=phase3 $(T)
 else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --all --config=reference $(T)
 endif

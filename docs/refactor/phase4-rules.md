@@ -12,7 +12,8 @@ Two references:
   anything that existed at tag phase2 comes from it, as in phase 3;
 - the **phase 3 build** = the modular build of tag `phase3` (`make phase3ref`, build/ref3/src/build/modular;
   tools/refactor/phase3ref.py): the goldens of functions made in phase 3 (they have no reference) come from it
-  (`CONFIG=phase3`), and it is the base of gate **b4**.
+  (`CONFIG=phase3`: the present tests, runner and manifest with that build's objects; without T= every test that can
+  run there - lane 4.X2: all 212 ok), and it is the base of gate **b4**.
 
 ## 0. Set-up (once per worktree)
 

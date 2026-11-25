@@ -25,6 +25,10 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
               drivers, fakes and scripts are the working tree's (their names are translated to the original ones,
               which the reference uses); tests marked modular-only are skipped
   exact       the objects of the working tree's exact configuration (build/<PROG>, `make exact`): diagnostic only
+  phase3      the objects of the phase 3 build, the modular build of tag phase3 (build/ref3/src/build/modular, `make
+              phase3ref`) with the present tests (lane 4.X2): the manifest's files and names resolved with the export's
+              fragment lists, OBJECTS.TXT and state map; a test that links what tag phase3 does not have is skipped with
+              the reason; goldens only for modular-only tests (`make goldens CONFIG=phase3 T=...`)
   --impl=c[:OBJ,...]  (with modular; `make test IMPL=c`) the objects of the IMPL=c build, build/modular-c/<PROG>
               (`make IMPL=c`): a test that links an assembler object also links the C references that replace
               routines of it (link/IMPL.TXT), so the same expected files check the C versions; verdicts in
@@ -110,7 +114,8 @@ PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
 AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
 CONFIG = os.environ.get('CONFIG', 'modular') or 'modular'     # the build configuration whose objects the tests link
 IMPL = None                                                   # --impl=c: the modular configuration with the C references
-CONFIGS = ('modular', 'reference', 'exact')
+CONFIGS = ('modular', 'reference', 'exact', 'phase3')
+MOD = ('modular', 'phase3')                                   # the modular configurations: the working tree's, tag phase3's
 PERTURB = None                                                # --perturb=N: the layout-independence gate (perturb_files below)
 JOBS = 6                                                      # -j N: DOSBox-X runs at once (run_jobs below)
 HOST = threading.Lock()                                       # held by a job except while its DOSBox-X runs (dos.hold)
@@ -120,12 +125,14 @@ def perturb_files(d, variant):
     out = []
     for n, txt in build.perturb_sources(variant): open(os.path.join(d, n + '.C'), 'w').write(txt); out.append(n)
     return out
-MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact'}
+MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact', 'phase3': 'make phase3ref'}
 
 def bdir(prog, config=None):
     """the work directory of a configuration's build of prog (build/modular/CODEn, build/ref/src/build/CODEn, build/CODEn)"""
     config = config or CONFIG
     if config == 'reference': return reference.prog_dir(prog)
+    if config == 'phase3':
+        import phase3ref; return phase3ref.prog_dir(prog)
     return os.path.join(ROOT, 'build', *(['modular' + ('-c' if IMPL else '')] if config == 'modular' else []), PDIR[prog])
 
 def impl_crefs(prog):
@@ -137,6 +144,31 @@ def impl_crefs(prog):
             w = l.split('#')[0].split()
             if len(w) >= 3 and w[0] != '-': out.setdefault(w[1], []).append(w[0])
     return out
+
+def p3_tools():
+    """(fragments, citems, names rows) of tag phase3's export (build/ref3/src, make phase3ref): CONFIG=phase3 resolves the
+    manifest's source files and names to the phase 3 build's objects with them, as the reference does with ref_tools"""
+    if 'p3tools' not in _cache:
+        import importlib.util, phase3ref
+        def load(name, path):
+            sp = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+        fr = load('p3_fragments', os.path.join(phase3ref.SRC, 'tools', 'fragments.py'))
+        ci = load('p3_citems', os.path.join(phase3ref.SRC, 'tools', 'refactor', 'citems.py'))
+        rows = {P: list(csv.DictReader(open(os.path.join(phase3ref.SRC, 'names', P + '.csv'), newline=''))) for P in ('CODE1', 'CODE2')}
+        _cache['p3tools'] = (fr, ci, rows)
+    return _cache['p3tools']
+
+def tree_fragments():
+    """the fragments module of the tree whose objects the configuration links: tag phase3's for CONFIG=phase3, else
+    the working tree's (tools/fragments.py)"""
+    if CONFIG == 'phase3': return p3_tools()[0]
+    import fragments
+    return fragments
+
+def tree_root():
+    if CONFIG == 'phase3':
+        import phase3ref; return phase3ref.SRC
+    return ROOT
 
 def ref_tools():
     """(fragments, citems, names rows) of the reference's own tree: the modules of the export (build/ref/src),
@@ -164,11 +196,11 @@ def _defining_file(prog, name):
     """the source file (repository-relative) that defines the function or object `name` (a database name) for prog;
     in the reference configuration the file of the reference's tree"""
     import fragments, citems
-    if CONFIG == 'reference':
-        fragments, citems, rows = ref_tools()
+    if CONFIG in ('reference', 'phase3'):
+        fragments, citems, rows = ref_tools() if CONFIG == 'reference' else p3_tools()
         o = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}.get(name, name)     # the working tree's name -> original
-        name = {r['original']: r['new'] for r in rows[PDIR[prog]]}.get(o, o)                         # -> the name the reference's sources use
-    key = ('defs', prog, CONFIG == 'reference')
+        name = {r['original']: r['new'] for r in rows[PDIR[prog]]}.get(o, o)                         # -> the name that tree's sources use
+    key = ('defs', prog, CONFIG if CONFIG in ('reference', 'phase3') else '')
     if key not in _cache:
         idx = {}
         for f in fragments.source_files():
@@ -181,7 +213,7 @@ def _defining_file(prog, name):
         _cache[key] = idx
     idx = _cache[key]
     if name not in idx and CONFIG != 'reference':
-        orig = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}
+        orig = {r['new']: r['original'] for r in (p3_tools()[2][PDIR[prog]] if CONFIG == 'phase3' else __import__('names').load(PDIR[prog]))}
         back = {v: k for k, v in orig.items()}
         name = back.get(name, name)
     return idx.get(name)
@@ -197,8 +229,7 @@ def link_objects(item, prog, replacing=False):
     the selected configuration: exact - the original module objects holding the file's fragments (or the name's
     definition); modular - the file's own object plus the definitions objects of its modules (with `replacing`: only
     of the modules whose code fragments all lie in the file)"""
-    import fragments
-    P = PDIR[prog]
+    fragments = tree_fragments(); P = PDIR[prog]
     f = item if item.startswith('src/') else _defining_file(prog, item)
     if CONFIG == 'reference':                                # the original module objects of the reference's own tree
         if f is None or not os.path.exists(os.path.join(reference.SRC, f)):
@@ -206,10 +237,11 @@ def link_objects(item, prog, replacing=False):
                              'or mark the test modular-only' % (prog, item, reference.TAG, P))
         mods = ref_tools()[0].file_modules(f, P)
         return [(m, m) for m in mods]
-    if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
+    if f is None or not os.path.exists(os.path.join(tree_root(), f)):
+        raise SystemExit('%s: no source file or symbol %r for %s%s' % (prog, item, P, ' at tag phase3 (made in phase 4?)' if CONFIG == 'phase3' else ''))
     mods = fragments.file_modules(f, P)
     if not mods and f in NEW_FILES: return rng_objects(prog) if f == 'src/core/rng.c' else []     # made in phase 3: no fragments, its own object only
-    if not mods and (CONFIG != 'modular' or P not in fragments.file_progs(f)): return []   # a file of the other program (twin tests name both)
+    if not mods and (CONFIG not in MOD or P not in fragments.file_progs(f)): return []   # a file of the other program (twin tests name both)
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
@@ -231,7 +263,7 @@ def state_map(prog):
     """{original name of a global: (state object, offset, size)} of link/modular/statemap.txt (step 3.10)"""
     if ('smap', prog) not in _cache:
         import lediff
-        _cache['smap', prog] = lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), PDIR[prog])
+        _cache['smap', prog] = lediff.read_statemap(os.path.join(tree_root(), 'link', 'modular', 'statemap.txt'), PDIR[prog])   # phase3: the tag's
     return _cache['smap', prog]
 
 def state_objects(prog): return sorted({o for o, off, z in state_map(prog).values()})
@@ -313,7 +345,7 @@ def state_refs(prog, objs, obj):
 def phase3_objects(prog):
     """[(object, source file)] of the modular link whose source file was made in phase 3 (it holds no fragment of
     either program: only @modular regions)"""
-    import fragments
+    fragments = tree_fragments()
     return [(o, src[0]) for o, k, src in _objects_txt(prog)
             if k in ('c', 'asm') and len(src) == 1 and src[0] not in NEW_FILES and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
     # (NEW_FILES: src/core/rng.c is linked by prepare() itself, last, where the generator is used: step 3.4)
@@ -495,12 +527,12 @@ def prepare(t, prog, cfg, root, libs):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
         open(os.path.join(d, dst), 'w').write(txt); return txt
-    define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG == 'modular' else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG == 'modular' else '') + (' -dTEST_IMPL_C' if IMPL else ''))
+    define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG in MOD else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG in MOD else '') + (' -dTEST_IMPL_C' if IMPL else ''))
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']; ref_srcs = list(srcs)
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
     asmpub = set(); modobjs = []; ends = []; srcs_asm = []          # ends: (item, number of files after it) - where PERTURB may cut
-    for item in t.link + (t.newlink if CONFIG == 'modular' else []):
+    for item in t.link + (t.newlink if CONFIG in MOD else []):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if item.startswith('src/'): pass                                      # the game's code: below
         elif item.endswith('.asm'):
@@ -521,7 +553,7 @@ def prepare(t, prog, cfg, root, libs):
             ends.append((item, len(files), True))
             continue
         files.append(base + '.OBJ'); ends.append((item, len(files), False))
-    if CONFIG == 'modular':
+    if CONFIG in MOD:
         # code that phase 3 moved out of a linked function into a file of its own (the logic half of a handler) goes
         # with it: a phase 3 object that defines a symbol the linked game objects import is linked as well (the
         # manifest names only what the reference has, so it cannot name such a file)
@@ -549,7 +581,7 @@ def prepare(t, prog, cfg, root, libs):
     # rand, i.e. when something calls the generator (its 4 bytes of data then replace the library seed's: the addresses stay)
     uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
         n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in names(os.path.join(d, o.upper() + '.OBJ'))[1])
-    if CONFIG == 'modular' and uses_rng:
+    if CONFIG in MOD and uses_rng:
         for o, m in rng_objects(prog):
             src = os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ')
             if not os.path.exists(src): raise SystemExit('%s: no object %s (run %s first)' % (t.name, src, MAKE[CONFIG]))
@@ -559,7 +591,7 @@ def prepare(t, prog, cfg, root, libs):
     for o, m in modobjs:
         pub, ext = names(os.path.join(d, o.upper() + '.OBJ')); pubs[o] = pub; have |= pub; want += ext
     code, data = [], []
-    smap = state_map(prog) if CONFIG == 'modular' else {}; sobj = set(state_objects(prog)) if CONFIG == 'modular' else set()
+    smap = state_map(prog) if CONFIG in MOD else {}; sobj = set(state_objects(prog)) if CONFIG in MOD else set()
     init = set(str(t.opt.get('init', '')).split(','))
     states = []                                       # step 3.10: the state objects this test needs (stubs with member labels)
     if sobj:
@@ -590,7 +622,7 @@ def prepare(t, prog, cfg, root, libs):
         for o, m in modobjs:
             for seg, (lo, hi, z) in sorted(reg.get(m, {}).items()):
                 objs = region_objects(prog).get(m, {}).get(seg, [])
-                if CONFIG == 'modular' and objs and all(n in known for n, z_ in objs) and not same_layout(os.path.join(d, o.upper() + '.OBJ'), objs):
+                if CONFIG in MOD and objs and all(n in known for n, z_ in objs) and not same_layout(os.path.join(d, o.upper() + '.OBJ'), objs):
                     # modular: the region as the reference's sequence of its objects, each where it is now (the
                     # definitions object may order them otherwise, a member of a state object lies in its stub)
                     k = len(views); views.append(('&t_viewkey[%d]' % (2 * k), '&t_viewkey[%d]' % (2 * k + 1), objs))
@@ -599,7 +631,7 @@ def prepare(t, prog, cfg, root, libs):
                     f.write('extern unsigned char %s, %s;\n' % (lo, hi) if lo != hi else 'extern unsigned char %s;\n' % lo)
                     for nm in sorted({m, back.get(m, m)}): ent.setdefault((nm, seg), '{ "%s.%s", &%s, &%s + %d }' % (nm, seg, lo, hi, z))
         ent = list(ent.values())
-        if CONFIG == 'modular':
+        if CONFIG in MOD:
             if states and 'stubs' in t.opt:
                 if t.modonly:                         # no reference link: the modular stubs, a state object as the members its importers reach
                     rs = [n for n in dict.fromkeys(want) if n not in have or n in states]
@@ -755,6 +787,16 @@ def _obj_records(b):
         n = struct.unpack_from('<H', b, o + 1)[0]; recs.append((b[o], o + 3, o + 3 + n - 1)); o += 3 + n
     return recs
 
+def phase3_unlinkable(t, prog):
+    """why test t cannot be linked against the phase 3 build (CONFIG=phase3), or None: a link= / newlink= / replace=
+    item that tag phase3 does not have (a file or function made in phase 4)"""
+    import relink
+    items = [x for x in t.link + t.newlink if x.startswith('src/') or not x.endswith(('.c', '.asm'))] + relink.lst(t, 'replace')
+    for item in items:
+        try: link_objects(item, prog, replacing=item in relink.lst(t, 'replace'))
+        except SystemExit as e: return str(e)
+    return None
+
 def mutate_copy(t, path):
     """apply the mutation of a mutant test t (--mutate: the function's first byte RET; --mutate-branches: the k-th
     conditional jump of its code inverted) to the copy `path` of a linked object; with t.mutate_obj only to that
@@ -879,7 +921,7 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
                       ' (a data test: make goldens with GAMEDIR set)' if t.data else '')); told.add(t.name); rc = 1; continue
             if (t.data or t.program) and not cfg['GAMEDIR']:
                 print('%-8s %s  not mutated: needs the game data (GAMEDIR%s)' % (t.name, prog, ' and GAMEISO' if t.program else '')); told.add(t.name); rc = 1; continue
-            if t.modonly and CONFIG != 'modular':
+            if t.modonly and CONFIG not in MOD:
                 print('%-8s %s  not mutated: modular-only (its targets are not in the %s configuration; CONFIG=modular)' % (t.name, prog, CONFIG)); told.add(t.name); rc = 1; continue
     tw = twins.mapping()
     for prog in ('CODE.1', 'CODE.2'):
@@ -896,11 +938,11 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
                 objpath = _find_code(paths, obj, n, 'the relinked game of %s' % t.name)
             else:
                 paths = []
-                for item in t.link + (t.newlink if CONFIG == 'modular' else []):
+                for item in t.link + (t.newlink if CONFIG in MOD else []):
                     if item.startswith('src/') or not item.endswith(('.c', '.asm')):
                         try: paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, m in link_objects(item, prog)]
                         except SystemExit: pass
-                paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, f in phase3_objects(prog)] if CONFIG == 'modular' else []
+                paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, f in phase3_objects(prog)] if CONFIG in MOD else []
                 objpath = _find_code(paths, obj, n, t.name)
             label = '%s (%s)' % (func, n) if isinstance(n, str) else func
             if not objpath:
@@ -1374,9 +1416,10 @@ def body(txt): return [l.rstrip() for l in txt.replace('\r\n', '\n').splitlines(
 def header(t, prog):
     sha = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()[:12]
     src = 'program' if t.program else sha(os.path.join(TESTS, t.source))
-    if CONFIG == 'modular':
-        return '# %s %s: expected output of a modular-only test, written from the modular build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
-            t.name, prog, sha(os.path.join(bdir('CODE.1'), '..', 'CODE.1')), sha(os.path.join(bdir('CODE.2'), '..', 'CODE.2')), src)
+    if CONFIG in MOD:
+        return '# %s %s: expected output of a modular-only test, written from the %s (CODE.1 %s, CODE.2 %s); driver %s\n' % (
+            t.name, prog, 'phase 3 build (tag phase3)' if CONFIG == 'phase3' else 'modular build',
+            sha(os.path.join(bdir('CODE.1'), '..', 'CODE.1')), sha(os.path.join(bdir('CODE.2'), '..', 'CODE.2')), src)
     return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
         t.name, prog, sha(reference.exe('CODE.1')), sha(reference.exe('CODE.2')), src)
 
@@ -1444,6 +1487,9 @@ def main():
     if PERTURB and goldens: raise SystemExit('--perturb: a check against the expected files, no goldens from it')
     if PERTURB: build.perturb_sources(PERTURB)        # checks the variant
     IMPL = next((a.split('=', 1)[1] for a in flags if a.startswith('--impl=')), None) or None
+    if CONFIG == 'phase3' and PERTURB: raise SystemExit('--config=phase3: no PERTURB (the layout gate runs on the working tree\'s build)')
+    if CONFIG == 'phase3':
+        import phase3ref; phase3ref.require()
     if IMPL and (CONFIG != 'modular' or goldens): raise SystemExit('--impl=c: only with --config=modular, and no goldens (expected files come from the reference)')
     if IMPL: build.impl_selection(IMPL); MAKE['modular'] = 'make IMPL=%s' % IMPL
     sys.modules.setdefault('testrun', sys.modules[__name__])   # relink.py imports `testrun`: this module, not a second copy with
@@ -1484,19 +1530,23 @@ def main():
             sel += more
         tests = [t for t in tests if t in sel]
     elif '--all' not in flags: tests = [t for t in tests if t.slow == ('--slow' in flags)]
-    if goldens and CONFIG == 'modular':
+    if goldens and CONFIG in MOD:
         bad = [t.name for t in tests if not t.modonly]
         if not args or bad: raise SystemExit('goldens from the modular build: only for tests marked modular-only, named on the command line%s' % (
             (' (not modular-only: %s)' % ' '.join(bad[:10])) if args and bad else ''))
     reference.require()                                  # data stub sizes and contents, goldens: the reference's
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(bdir(p), 'link', 'CODE.MAP')): raise SystemExit('%s missing: run %s first' % (os.path.relpath(bdir(p), ROOT), MAKE[CONFIG]))
-    t0 = time.time(); res = {}; skipped = []; modskip = []; plan = []
+    t0 = time.time(); res = {}; skipped = []; modskip = []; plan = []; p3skip = []
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
         mine = [t for t in tests if prog in t.progs]
-        if CONFIG != 'modular':
+        if CONFIG not in MOD:
             modskip += [(t, prog) for t in mine if t.modonly]; mine = [t for t in mine if not t.modonly]
+        if CONFIG == 'phase3':                           # the present tests against the phase 3 build: a test that links a
+            for t in list(mine):                         # file or names a function made in phase 4 cannot run there
+                why = phase3_unlinkable(t, prog)
+                if why: p3skip.append((t, prog, why)); mine.remove(t)
         for t in mine:
             if t.data and not cfg['GAMEDIR']: skipped.append((t, prog))
         mine = [t for t in mine if not (t.data and not cfg['GAMEDIR'])]
@@ -1544,6 +1594,8 @@ def main():
             print('%-12s %-8s %s%s' % (status, t.name, prog, ('  ' + '; '.join(problems)) if problems else ''))
     for t, prog in skipped:
         print('%-12s %-8s %s  needs the game files: set GAMEDIR in build.cfg [tests]' % ('SKIPPED', t.name, prog)); counts['SKIPPED'] = counts.get('SKIPPED', 0) + 1
+    for t, prog, why in p3skip:
+        print('%-12s %-8s %s  not in the phase 3 build: %s' % ('SKIPPED', t.name, prog, why)); counts['SKIPPED phase 4 only'] = counts.get('SKIPPED phase 4 only', 0) + 1
     for t, prog in modskip:
         print('%-12s %-8s %s  modular-only: its targets do not exist in the %s configuration (run it with CONFIG=modular)' % ('SKIPPED', t.name, prog, CONFIG))
         counts['SKIPPED modular-only'] = counts.get('SKIPPED modular-only', 0) + 1

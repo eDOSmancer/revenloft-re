@@ -56,8 +56,8 @@ def build_program(t, prog, cfg):
         for f in fn:
             if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []
-    cdef = define + (' -drand=rng_next -dsrand=rng_seed' if testrun.CONFIG == 'modular' else '')   # step 3.4: the modular game seeds through rng_seed
-    if testrun.CONFIG == 'modular': cdef += ' -dTEST_MODULAR'   # step 3.7: the fakes see the configuration as the unit drivers do (testrun.py)
+    cdef = define + (' -drand=rng_next -dsrand=rng_seed' if testrun.CONFIG in testrun.MOD else '')   # step 3.4: the modular game seeds through rng_seed
+    if testrun.CONFIG in testrun.MOD: cdef += ' -dTEST_MODULAR'   # step 3.7: the fakes see the configuration as the unit drivers do (testrun.py)
     asm10 = 'E:\\BIN\\' if prog == 'CODE.1' else ''
     be = backend(t, prog)
     for item in [f for f, r in be] + lst(t, 'fakes'):
@@ -74,7 +74,7 @@ def build_program(t, prog, cfg):
     cmds += ['set PATH=%sBIN' % ('E:\\' if asm10 else 'C:\\'), 'wasm LAUNCH.ASM > LAUNCHA.LOG', 'wlink format dos com name LAUNCH file LAUNCH > LAUNCHL.LOG', 'set PATH=C:\\BIN']
     replace = replaced_objects(t, prog, be)
     states = {}                            # step 3.10: the objects that define state objects -> a generated equivalent with member labels
-    if testrun.CONFIG == 'modular' and testrun.state_objects(prog):
+    if testrun.CONFIG in testrun.MOD and testrun.state_objects(prog):
         for o, f in testrun.phase3_objects(prog):
             pub = testrun.names(os.path.join(testrun.bdir(prog), 'cc', o.upper() + '.OBJ'))[0] & set(testrun.state_objects(prog))
             if pub:
