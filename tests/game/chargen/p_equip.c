@@ -37,6 +37,7 @@
  *   cases added: triple.* (4.0)
  *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 23 of 23 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_assign_start_equipment CODE1 (4.0)
  *   loop#1 member 0..1: both members filled in every equip.set* case; exit after member 1: equip.set0
@@ -48,6 +49,7 @@
  *   4.G1: g_chargen_item_types, g_chargen_party now members of the CODE.1 state object (include/c1state.h:
  *          cg->item_types, cg->party); the code is the same but for the relocations (gate b with the state map), the
  *          branches are those above
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <string.h>

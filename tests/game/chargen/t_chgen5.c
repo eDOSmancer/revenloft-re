@@ -27,6 +27,7 @@
  *          the step (one instruction now) is stored before the two hand cooldowns instead of after them - plain stores
  *          to different members with no call between (select.s0.made0 shows the state after them); the branches are
  *          those above
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_step_portrait CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
@@ -59,6 +60,7 @@
  *          the CODE.1 state object (include/c1state.h: cg->face_res_base, cg->party, cg->grey_tables, cg->slot,
  *          cg->step, cg->card_state); the code is the same but for the relocations (gate b with the state map), the
  *          branches are those above
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_edit_name CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
@@ -76,6 +78,9 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   loop#2 (4.G1, the text as 4.S14 / 4.V2 left it) while (!eng_next_event(.., PEEK)): polls without a key
+ *          name.s7.keys8; a key waiting name.s0.keys4 (the loop of the block 4.V2 below)
+ *   mutate-branches: 13 of 13 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_review_member CODE1 (4.G1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt

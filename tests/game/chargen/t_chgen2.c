@@ -29,6 +29,7 @@
  *           operands)
  *   4.G1: g_chargen_step now a member of the CODE.1 state object (include/c1state.h: cg->step); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <string.h>
@@ -53,6 +54,8 @@ extern int ftext_w;                                                           /*
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
  *   4.G1: g_chargen_text_fd now a member of the CODE.1 state object (include/c1state.h: cg->text_fd); the code is the
  *          same but for the relocations (gate b with the state map), the branches are those above
+ *   none:  (4.G1, the text as 4.V1 left it) straight-line code: one call of res_text_load
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code before 4.G1)
  */
 /* covers: chargen_text_load chargen_draw_card_label chargen_wait_choice */
 extern void chargen_text_load(char *buf, int k);

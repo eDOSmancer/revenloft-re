@@ -15,6 +15,7 @@
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
  *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 1 of 1 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_write_chars CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -31,6 +32,7 @@
  *   mutate-branches: 8 of 8 killed (CONFIG=modular, 4.V1's code)
  *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_draw_title_sign CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -55,6 +57,7 @@
  *   4.G1: g_title_sprite, g_sfx_base now members of the CODE.1 state object (include/c1state.h: cg->title_sprite,
  *          cg->sfx_base); the code is the same but for the relocations (gate b with the state map), the branches are
  *          those above
+ *   mutate-branches: 11 of 11 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_main_loop CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -68,6 +71,9 @@
  *   4.G1: g_chargen_slot, g_chargen_step now members of the CODE.1 state object (include/c1state.h: cg->slot,
  *          cg->step); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   loop#2 (4.G1, the text as 4.S14 left it) do .. while (slot != -1): the next screen main.s2.made1; the
+ *          selection left main.s0.made0 (if#2 above)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <string.h>
@@ -92,6 +98,7 @@ extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_
  *   4.G1: g_face_res_base, g_sfx_base, g_chargen_text_fd now members of the CODE.1 state object (include/c1state.h:
  *          cg->face_res_base, cg->sfx_base, cg->text_fd); the code is the same but for the relocations (gate b with the
  *          state map), the branches are those above
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_load_item_types CODE1 (4.V1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -100,6 +107,8 @@ extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_
  *   4.G1: g_chargen_item_types, g_item_type_count now members of the CODE.1 state object (include/c1state.h:
  *          cg->item_types, cg->item_type_count); the code is the same but for the relocations (gate b with the state
  *          map), the branches are those above
+ *   none:  (4.G1, the text as 4.V1 left it) straight-line code: one call of res_item_types_load
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_edit_attributes CODE1 (4.G1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt

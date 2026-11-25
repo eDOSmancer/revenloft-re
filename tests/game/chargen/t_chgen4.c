@@ -21,6 +21,7 @@
  *   4.G1: g_face_res_base, g_chargen_party, g_fade_tables, g_chargen_slot now members of the CODE.1 state object
  *          (include/c1state.h: cg->face_res_base, cg->party, cg->fade_tables, cg->slot); the code is the same but for
  *          the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_build_member_cards CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
@@ -32,6 +33,7 @@
  *   4.G1: g_face_res_base, g_chargen_party, g_fade_tables, g_chargen_text_buf now members of the CODE.1 state object
  *          (include/c1state.h: cg->face_res_base, cg->party, cg->fade_tables, cg->text_buf); the code is the same but
  *          for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_draw_stat_panel CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
@@ -49,6 +51,7 @@
  *   4.G1: g_stat_selected, g_chargen_party, g_chargen_text_buf, g_chargen_slot now members of the CODE.1 state object
  *          (include/c1state.h: cg->stat_selected, cg->party, cg->text_buf, cg->slot); the code is the same but for the
  *          relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_flip_cards CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
@@ -110,6 +113,7 @@
  *          members of the CODE.1 state object (include/c1state.h: cg->card_edge_colour, cg->fade_tables,
  *          cg->grey_tables, cg->text_buf, cg->step, cg->card_state); the code is the same but for the relocations (gate
  *          b with the state map), the branches are those above
+ *   mutate-branches: 54 of 54 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_draw_cards CODE1 (4.G1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt

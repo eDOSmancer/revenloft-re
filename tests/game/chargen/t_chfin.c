@@ -20,6 +20,7 @@
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  *   4.G1: g_chargen_text_fd now a member of the CODE.1 state object (include/c1state.h: cg->text_fd); the code is the
  *          same but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <stdlib.h>

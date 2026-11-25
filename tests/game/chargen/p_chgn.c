@@ -57,6 +57,8 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 23 of 27 killed (CONFIG=modular, the code before 4.G1); survivors: +0x35 jne, +0x3b jne, +0x43 jne, +0x4b jne (the sites +0x3c, +0x45,
+ *          +0x5a, +0x6f of the block above: the same reasons)
  */
 /* branch-review: chargen_allowed_classes CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen1.txt
@@ -102,6 +104,7 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 34 of 35 killed (CONFIG=modular, the code before 4.G1); survivors: +0x59 jl (the site +0x56 of the block above: the same reason)
  */
 /* branch-review: chargen_allowed_alignments CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen1.txt (all 343 class triples)
@@ -114,6 +117,7 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <string.h>

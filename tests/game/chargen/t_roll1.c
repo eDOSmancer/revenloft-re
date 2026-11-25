@@ -21,6 +21,7 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_roll_age CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -29,6 +30,7 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_roll_abilities CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -43,6 +45,7 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_roll_hit_points CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -53,6 +56,7 @@
  *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_apply_limits CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -92,6 +96,7 @@
  *   4.G1: g_hp_max, g_hp_min, g_chargen_party, g_chargen_slot now members of the CODE.1 state object
  *          (include/c1state.h: cg->hp_max, cg->hp_min, cg->party, cg->slot); the code is the same but for the
  *          relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 34 of 34 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <stdlib.h>
