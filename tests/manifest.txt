@@ -194,6 +194,8 @@ vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platf
 mwait     1,2   engine/core/t_mwait.c    link=src/platform/dos/mouse.c,mouse_wait_click_or_key stubs
 eprims    1,2   engine/gfx/t_eprims.c    link=src/engine/gfx/prims.c modular-only
 eout      2     engine/core/t_eout.c     link=src/engine/core/textout.c stubs modular-only
+invr      2     game/items/t_invr.c      link=src/game/items/invrules.c,src/game/spells/scribe.c,src/game/party/order.c,src/game/level/fog.c stubs modular-only
+amnr      2     game/level/t_amnr.c      link=src/game/level/amnotes.c stubs modular-only
 crule1    2     game/combat/t_crule.c    link=src/game/combat/combrule.c stubs modular-only
 irule1    2     game/items/t_irule.c     link=src/game/items/itemrule.c stubs modular-only
 dlgop     2     game/script/t_dlgop.c    link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60

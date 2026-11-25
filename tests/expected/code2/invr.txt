@@ -1,0 +1,393 @@
+# invr CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 f13b8ee88a5e); driver 99fa9902ca7a
+piece.0.0 slot 53 held 96
+piece.0 -> 0 state=ef43d362
+piece.0.1 slot 53 held 97
+piece.0 -> 1 state=2dad0349 quest(0)
+piece.0.2 slot 53 held 98
+piece.0 -> 1 state=4326596e quest(1)
+piece.0.3 slot 53 held 100
+piece.0 -> 1 state=1d2ba897 quest(3)
+piece.0.4 slot 53 held 101
+piece.0 -> 0 state=284ddbb3
+piece.0.5 slot 53 held -1
+piece.0 -> 0 state=0b7d4a53
+piece.1.0 slot 52 held 96
+piece.0 -> 0 state=bc359376
+piece.1.1 slot 52 held 97
+piece.0 -> 0 state=44aa446b
+piece.1.2 slot 52 held 98
+piece.0 -> 0 state=b589f926
+piece.1.3 slot 52 held 100
+piece.0 -> 0 state=da8b8a12
+piece.1.4 slot 52 held 101
+piece.0 -> 0 state=3ef994c0
+piece.1.5 slot 52 held -1
+piece.0 -> 0 state=8dce8071
+piece.2.0 slot 54 held 96
+piece.0 -> 0 state=3b60390d
+piece.2.1 slot 54 held 97
+piece.0 -> 0 state=fc104176
+piece.2.2 slot 54 held 98
+piece.0 -> 0 state=4fcf0576
+piece.2.3 slot 54 held 100
+piece.0 -> 0 state=9c35a969
+piece.2.4 slot 54 held 101
+piece.0 -> 0 state=02ded997
+piece.2.5 slot 54 held -1
+piece.0 -> 0 state=383f626c
+piece.3.0 slot -1 held 96
+piece.0 -> 0 state=4f0d8ca6
+piece.3.1 slot -1 held 97
+piece.0 -> 0 state=da7cb5d2
+piece.3.2 slot -1 held 98
+piece.0 -> 0 state=11fa3093
+piece.3.3 slot -1 held 100
+piece.0 -> 0 state=684e4af3
+piece.3.4 slot -1 held 101
+piece.0 -> 0 state=87f05b3a
+piece.3.5 slot -1 held -1
+piece.0 -> 0 state=728dfd5e
+store.0 -> 0 state=6e939c22 setident(1,20,1)
+store.1 -> 0 state=6ff368c8 setident(2,9,0)
+store.2 -> 0 state=7303257f setident(1,10,1)
+store.3 -> 0 state=d00ce073 setident(1,10,1)
+store.4 -> 0 state=7f834faf setident(1,19,0)
+store.5 -> 0 state=be64dd73 setident(2,10,0)
+store.6 -> 0 state=78b7f5e4 setident(2,17,0)
+store.7 -> 0 state=32b0d936 setident(1,17,0)
+store.8 -> 0 state=97f3892a setident(0,5,0)
+store.9 -> 0 state=3a1cebf5 setident(1,5,0)
+store.10 -> 0 state=abcb2461 setident(2,0,1)
+store.11 -> 0 state=c34a6367 setident(3,16,0)
+store.12 -> 0 state=a8a7a7f0 setident(3,14,0)
+store.13 -> 0 state=f05e8184 setident(0,8,1)
+store.14 -> 0 state=906a32f0 setident(1,10,0)
+store.15 -> 0 state=75fc2af0 setident(2,4,1)
+store.16 -> 0 state=d07bc5a5 setident(3,18,0)
+store.17 -> 0 state=743a7fa6 setident(3,14,0)
+store.18 -> 0 state=a96e88ac setident(2,16,1)
+store.19 -> 0 state=1d775d56 setident(0,17,1)
+equip.0 -> 1731285137 state=721f514b ring(1,72)
+equip.1 -> -1538092065 state=95e832e9 ring(1,72)
+equip.2 -> 1853454229 state=6b0a35da ring(2,72)
+equip.3 -> 848498555 state=29f44b21 ring(1,72) caster(1,1) caster(1,1) fit(1,19)
+equip.4 -> 1216791142 state=46d13f1a ring(0,72)
+equip.5 -> -1211999130 state=4c175122 ring(1,72)
+equip.6 -> 46674658 state=2f736282 ring(2,72) caster(1,2) caster(1,2) fit(2,14)
+equip.7 -> -626081145 state=a113c7ab ring(2,72)
+equip.8 -> -659601680 state=0207cd1a ring(0,72)
+equip.9 -> -497262795 state=9386e61f ring(2,72) caster(1,2) caster(1,2) fit(2,11)
+equip.10 -> -1822487503 state=d5995590 ring(2,72)
+equip.11 -> 1781966087 state=e68a8125 ring(1,72)
+equip.12 -> -1985726107 state=59b29cf8 ring(0,72) caster(1,0)
+equip.13 -> 1296378574 state=319fdd2e ring(3,72)
+equip.14 -> -1267234402 state=51057c0c ring(1,72)
+equip.15 -> -569344380 state=69777350 ring(2,72)
+equip.16 -> -1307007208 state=6ca245df ring(3,72)
+equip.17 -> -882280146 state=33613357 ring(1,72)
+equip.18 -> -454397707 state=75bfb9db ring(0,72) caster(1,0) caster(1,0) fit(0,8)
+equip.19 -> -1105987577 state=6e0f76ad ring(2,72)
+equip.20 -> -105849286 state=40beb02d ring(0,72)
+equip.21 -> -1614195911 state=97cf61d8 ring(1,72) caster(1,1)
+equip.22 -> -69615967 state=c4000677 ring(0,72)
+equip.23 -> -944392567 state=87669dfc ring(1,72)
+equip.24 -> 1888435802 state=1ddd75fd ring(0,72)
+equip.25 -> 1937141257 state=55801e2d ring(1,72)
+equip.26 -> 90917041 state=9e896c40 ring(2,72)
+equip.27 -> -560765826 state=d9c1f8c7 ring(3,72)
+equip.28 -> 1259382394 state=d462d2e3 ring(2,72)
+equip.29 -> 1616125577 state=6f2ad3e2 ring(2,72)
+doll.0 -> -1 state=f8437777 hasclass(2,5) thiefarm(267)
+doll.1 -> 16 state=0f0f88cf
+doll.2 -> 17 state=70cc8119
+doll.3 -> 14 state=afcc839b key(173)
+doll.4 -> 15 state=f245ac66
+doll.5 -> -1 state=47676654 hasclass(0,5) thiefarm(227)
+doll.6 -> 13 state=47db2c0f
+doll.7 -> 16 state=a04f6273 hasclass(2,5)
+doll.8 -> 15 state=998b7dfb
+doll.9 -> 14 state=df508def key(67)
+doll.10 -> -1 state=2636ac16 hasclass(0,5) thiefarm(141)
+doll.11 -> 14 state=d32415bb key(50)
+doll.12 -> 16 state=abe2114a
+doll.13 -> 14 state=408fdf32 key(284)
+doll.14 -> 15 state=cb415141
+doll.15 -> 16 state=89a25a90 hasclass(3,5)
+doll.16 -> 15 state=e0f3b871
+doll.17 -> 16 state=df1beebf
+doll.18 -> 15 state=77d648f1
+doll.19 -> 14 state=782cdccd key(210)
+doll.20 -> -1 state=b7ab3785 hasclass(0,5)
+doll.21 -> 18 state=3ec0296f
+doll.22 -> 16 state=798d9136
+doll.23 -> 18 state=b892a70e
+doll.24 -> 15 state=bbdd208c
+doll.25 -> 16 state=deda871b hasclass(3,5)
+doll.26 -> 16 state=e72b76e8
+doll.27 -> 14 state=40c4526c key(192)
+doll.28 -> 17 state=b072e9d5
+doll.29 -> 14 state=c325a959 key(201)
+doll.30 -> -1 state=4ee1605b hasclass(1,5)
+doll.31 -> 12 state=063d41e9
+doll.32 -> 15 state=97bb44a3
+doll.33 -> 14 state=ea778c21 key(101)
+doll.34 -> 15 state=81864cd3
+doll.35 -> -1 state=7d35a9d4 hasclass(3,5) thiefarm(238)
+doll.36 -> 17 state=355b4b56
+doll.37 -> 14 state=8565e7aa key(117)
+doll.38 -> 15 state=609b25bc
+doll.39 -> 14 state=513c6362 key(267)
+accepts.0 -> 0 state=b77276d3
+accepts.1 -> 0 state=4b5b7391
+accepts.2 -> 1 state=fddff0d8
+accepts.3 -> 1 state=4af19bc0
+accepts.4 -> 0 state=2c7d29a1
+accepts.5 -> 0 state=6c337c46
+accepts.6 -> 0 state=b660c532
+accepts.7 -> 0 state=85608509
+accepts.8 -> 0 state=2f5819c2
+accepts.9 -> 1 state=5a89dd5b
+accepts.10 -> 0 state=9583ca98
+accepts.11 -> 1 state=3a3e6f6a
+accepts.12 -> 1 state=997f3ad7
+accepts.13 -> 1 state=e23925f2
+accepts.14 -> 1 state=58e905a1
+accepts.15 -> 1 state=ab27e69e
+accepts.16 -> 0 state=12ce823a
+accepts.17 -> 0 state=6839ebfc
+accepts.18 -> 1 state=8f968cb0
+accepts.19 -> 1 state=69439855
+accepts.20 -> 1 state=39fd4749
+accepts.21 -> 0 state=2869ca55
+accepts.22 -> 0 state=71a00720
+accepts.23 -> 0 state=63b27e0f
+accepts.24 -> 0 state=1b09c9ca
+accepts.25 -> 1 state=3debb0a8
+accepts.26 -> 0 state=c2871df5
+accepts.27 -> 0 state=7077f7f8
+accepts.28 -> 0 state=10b23c56
+accepts.29 -> 1 state=5978e1f8
+accepts.30 -> 0 state=d7b69bce
+accepts.31 -> 1 state=39708790
+accepts.32 -> 1 state=f68ba3fd
+accepts.33 -> 0 state=c516c73f
+accepts.34 -> 1 state=1b6ba2ca
+accepts.35 -> 0 state=2b2fb337
+accepts.36 -> 0 state=b51de162
+accepts.37 -> 0 state=07eb96de
+accepts.38 -> 1 state=f631baef
+accepts.39 -> 1 state=7e0bc9f2
+fits.0 -> 0 state=2d421754 weight(23)
+fits.1 -> 1 state=d0be6eb0 weight(52)
+cstore.1 -> 0 state=d0be6eb0 weight(52) contident(52,1,0)
+fits.2 -> 1 state=73d5a91e weight(7)
+cstore.2 -> 0 state=73d5a91e weight(7) contident(7,6,1)
+fits.3 -> 1 state=63dcebb9 weight(46)
+cstore.3 -> 0 state=9e81868d weight(46) contident(46,6,0)
+fits.4 -> 1 state=96523ed9 weight(54)
+cstore.4 -> 0 state=96523ed9 weight(54) contident(54,11,0)
+fits.5 -> 0 state=8870f100 weight(12)
+fits.6 -> 1 state=ba056012 weight(22)
+cstore.6 -> 0 state=ba056012 weight(22) contident(22,1,1)
+fits.7 -> 0 state=0fd15f44 weight(9) weight(41)
+fits.8 -> 1 state=cf5cef49 weight(47)
+cstore.8 -> 0 state=273c02ea weight(47) contident(47,7,0)
+fits.9 -> 1 state=f026d3d2 weight(1)
+cstore.9 -> 0 state=52b485d6 weight(1) contident(1,8,1)
+fits.10 -> 1 state=d19a2264 weight(37) weight(29)
+fits.11 -> 0 state=2c809b91 weight(40) weight(43)
+fits.12 -> 1 state=8fc5a4c7 weight(8)
+fits.13 -> 1 state=e9bd7be1 weight(20)
+fits.14 -> 1 state=ee8a7860 weight(46)
+fits.15 -> 1 state=640bd659 weight(20) weight(6)
+fits.16 -> 1 state=0f8b1611 weight(27) weight(26)
+fits.17 -> 1 state=814e9836 weight(46)
+fits.18 -> 0 state=2eeb8835 weight(22)
+fits.19 -> 0 state=1190fd6d weight(24)
+fits.20 -> 1 state=22783e35 weight(35)
+fits.21 -> 0 state=c98576b4 weight(3) weight(19)
+fits.22 -> 1 state=df89b9a0 weight(35)
+fits.23 -> 0 state=a4f9e2e2 weight(46)
+fits.24 -> 0 state=0e2f29c5 weight(13)
+fits.25 -> 0 state=c2d92963 weight(1)
+fits.26 -> 1 state=cf7de797 weight(27)
+fits.27 -> 0 state=649c980d weight(43)
+fits.28 -> 0 state=b068f6a8 weight(26)
+fits.29 -> 0 state=6bf19976 weight(51)
+fits.30 -> 1 state=2c3cd95f weight(20) weight(43)
+fits.31 -> 0 state=9a35af21 weight(14) weight(34)
+fits.32 -> 1 state=92bbe16b weight(14)
+fits.33 -> 1 state=44185a80 weight(53)
+fits.34 -> 0 state=f1f6dcf8 weight(57)
+fits.35 -> 0 state=a0ff03eb weight(15)
+fits.36 -> 0 state=ca356522 weight(33) weight(53)
+fits.37 -> 0 state=8a1980dc weight(24)
+fits.38 -> 0 state=608bc143 weight(25)
+fits.39 -> 0 state=158fa322 weight(5)
+put.0 -> -1 state=48cb5fdf
+put.1 -> -1 state=7b7d0ec5
+put.2 -> -1 state=5ffdfb0e
+put.3 -> -1 state=3df3b71f
+put.4 -> -1 state=085dbf1e
+put.5 -> -1 state=372fe7d9
+put.6 -> -1 state=600227cd
+put.7 -> -1 state=3c3c7001
+put.8 -> -1 state=e8b81edd
+put.9 -> -1 state=99a50841
+put.10 -> -1 state=9066a4dd
+put.11 -> -1 state=c7f36e15
+put.12 -> -1 state=0367c075
+put.13 -> -1 state=afeaf975
+put.14 -> 0 state=6dd41f5b weight(26)
+put.15 -> -1 state=81b280c5
+put.16 -> -1 state=da228279
+put.17 -> -1 state=3d86b96d
+put.18 -> -1 state=0b7cf6f3
+put.19 -> -1 state=8fdb9aff
+put.20 -> -1 state=16f05b04
+put.21 -> -1 state=2d467247
+put.22 -> -1 state=b78ba28b
+put.23 -> -1 state=368c1137 weight(1)
+put.24 -> -1 state=24c2a692
+put.25 -> -1 state=fd1cde2f weight(26)
+put.26 -> 0 state=15920918 weight(20)
+put.27 -> -1 state=e820658e
+put.28 -> -1 state=560f639d
+put.29 -> -1 state=c423c7d6 weight(36)
+put.30 -> 0 state=0749895c weight(40)
+put.31 -> -1 state=3721caae
+put.32 -> -1 state=25398abe
+put.33 -> -1 state=9ca924cb
+put.34 -> -1 state=1dbdf8fe
+put.35 -> -1 state=7387b443 weight(28)
+put.36 -> -1 state=09052270
+put.37 -> 0 state=2d9cedc3 weight(15)
+put.38 -> -1 state=bfbf8c93
+put.39 -> -1 state=9478d628
+scribe.0 -> 0 state=04da4d1e level=0 index=0
+scribe.1 -> 2 state=951fd964 level=0 index=1
+scribe.2 -> 1 state=83b27f9c level=0 index=2
+scribe.3 -> 2 state=2365e8c3 level=0 index=3
+scribe.4 -> 2 state=abce3740 level=0 index=4
+scribe.5 -> 2 state=86b7ac70 level=0 index=5
+scribe.6 -> 2 state=22864e73 level=0 index=6
+scribe.7 -> 2 state=b1cdf97c level=1 index=0
+scribe.8 -> 2 state=36e52218 level=1 index=1
+scribe.9 -> 1 state=6a84b8a4 level=1 index=2
+scribe.10 -> 1 state=d184a65e level=1 index=3
+scribe.11 -> 0 state=f0942061 level=1 index=4
+scribe.12 -> 0 state=5f08a5d8 level=1 index=5
+scribe.13 -> 1 state=5682e1b8 level=2 index=0
+scribe.14 -> 1 state=dce99860 level=2 index=1
+scribe.15 -> 2 state=4198dcfe level=2 index=2
+scribe.16 -> 1 state=5b3f29f5 level=2 index=3
+scribe.17 -> 1 state=a89142b1 level=2 index=4
+scribe.18 -> 2 state=e431048f level=2 index=5
+scribe.19 -> 1 state=5a29be78 level=2 index=6
+scribe.20 -> 1 state=c8845fa3 level=2 index=7
+scribe.21 -> 1 state=af450aea level=2 index=8
+scribe.22 -> 1 state=139e69d1 level=2 index=9
+scribe.23 -> 1 state=f1771bd8 level=3 index=0
+scribe.24 -> 1 state=b62e4a61 level=3 index=1
+scribe.25 -> 1 state=0e97a093 level=3 index=2
+scribe.26 -> 2 state=8be1673a level=3 index=3
+scribe.27 -> 0 state=75ac9cec level=4 index=0
+scribe.28 -> 2 state=031ef729 level=4 index=1
+scribe.29 -> 1 state=89f41b09 level=5 index=0
+scribe.30 -> 0 state=5d7e6b48 level=5 index=1
+scribe.31 -> 1 state=d1a3c391 level=5 index=2
+scribe.32 -> 2 state=a9551ecd level=5 index=3
+scribe.33 -> 2 state=0e52e96c level=5 index=4
+scribe.34 -> 1 state=3c803fdb level=5 index=5
+scribe.35 -> 2 state=45b56afa level=0 index=0
+scribe.36 -> 2 state=28d0ebe6 level=0 index=1
+scribe.37 -> 2 state=53ae671f level=0 index=2
+scribe.38 -> 1 state=4dee4d3a level=0 index=3
+scribe.39 -> 1 state=5e1888a8 level=0 index=4
+swap.0 -> 2 state=bc0a98bb alloc(584) free(1)
+swap.1 -> 4 state=f4b1e8dd alloc(584) free(1)
+swap.2 -> 7 state=7f56c78c alloc(584) free(1)
+swap.3 -> 4 state=660a69b5 alloc(584) free(1)
+swap.4 -> 6 state=b1259422 alloc(584) free(1)
+swap.5 -> 13 state=5e19a2df alloc(584) free(1)
+swap.6 -> 1 state=4581244b alloc(584) free(1)
+swap.7 -> 13 state=732968a0 alloc(584) free(1)
+swap.8 -> 7 state=7ec97a22 alloc(584) free(1)
+swap.9 -> 2 state=e8644073 alloc(584) free(1)
+swap.10 -> 4 state=a9f1b376 alloc(584) free(1)
+swap.11 -> 3 state=e2542d69 alloc(584) free(1)
+fog.0.128 -> 0
+fog.7.128 -> 7
+fog.14.128 -> 14
+fog.21.128 -> 21
+fog.28.128 -> 28
+fog.35.128 -> 35
+fog.42.128 -> 42
+fog.49.128 -> 49
+fog.56.128 -> 56
+fog.63.128 -> 63
+fog.70.128 -> 70
+fog.77.128 -> 77
+fog.84.128 -> 84
+fog.91.128 -> 91
+fog.98.128 -> 98
+fog.105.128 -> 105
+fog.112.128 -> 112
+fog.119.128 -> 119
+fog.126.128 -> 126
+fog.133.128 -> 132
+fog.140.128 -> 139
+fog.147.128 -> 146
+fog.154.128 -> 153
+fog.161.128 -> 160
+fog.168.128 -> 167
+fog.175.128 -> 174
+fog.182.128 -> 181
+fog.189.128 -> 188
+fog.196.128 -> 195
+fog.203.128 -> 202
+fog.210.128 -> 209
+fog.217.128 -> 216
+fog.224.128 -> 223
+fog.231.128 -> 230
+fog.238.128 -> 237
+fog.245.128 -> 244
+fog.252.128 -> 251
+fog.259.128 -> 258
+fog.266.128 -> 265
+fog.273.128 -> 272
+fog.280.128 -> 279
+fog.287.128 -> 286
+fog.294.128 -> 293
+fog 110 / 0x80                               110
+fog 110 / 0                                  128
+fog 0 / 0x40                                 64
+fog 200 / 0x80 (a negative quotient truncates) 199
+scribe 185: new                              1
+scribe 185: level 2                          2
+scribe 185: index 5                          5
+learned: memorised 0                         0
+learned: casts 0                             0
+scribe 185 again: known                      2
+scribe 180: book full                        0
+helm to the head                             17
+ring at 0x28: ring 0                         12
+ring at 0x29: ring 1                         13
+key at the top: key slot                     19
+key below: off hand                          15
+armour: a pure mage refused                  -1
+scroll case takes a scroll                   1
+scroll case refuses a key                    0
+an empty hand is always taken                1
+kind 1 refuses a two-handed item             0
+kind 2 takes it                              1
+a scroll into a scroll case: the first free slot 1
+item 0x114 refused by the scroll case        -1
+over the weight limit                        -1
+piece 0x62 into 0x35                         1
+0x65 is no piece                             0
+swap: names                                  1
+swap: missile owners                         31
+swap: floor owner                            1
+invr.crc=9941f328
+PASSED

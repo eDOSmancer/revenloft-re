@@ -258,3 +258,8 @@ c    wframe   src/game/world/frame.c                       -3s -ox -oe -oa -ot -
 c    newparty src/game/party/newparty.c                    -3s -ox -oe -oa -ot -w0
 c    state2   src/game/state.c                             -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0
+c    invrules src/game/items/invrules.c                   -3s -ox -oe -ot -w0
+c    scribe   src/game/spells/scribe.c                     -3s -ox -oe -ot -w0
+c    porder   src/game/party/order.c                       -3s -ox -oe -ot -w0
+c    fog      src/game/level/fog.c                         -3s -ox -oe -ot -w0
+c    amnotes  src/game/level/amnotes.c                     -3s -ox -oe -ot -w0

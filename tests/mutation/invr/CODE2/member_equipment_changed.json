@@ -1,0 +1,39 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "a63f5c8a71e2c993b9a4390e3cec9597844152df",
+ "function": "member_equipment_changed",
+ "killed": 5,
+ "object": "INVRULES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1f",
+   "jne 0xad",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jne 0xad",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "je 0xad",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "je 0xbf",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0xc9",
+   "killed"
+  ]
+ ],
+ "test": "invr",
+ "time": 1795601569,
+ "total": 5
+}

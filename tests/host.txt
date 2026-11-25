@@ -74,3 +74,5 @@ vscene    2
 crule1    2
 irule1    2
 dlgop     2
+invr      2
+amnr      2

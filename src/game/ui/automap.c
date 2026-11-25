@@ -66,9 +66,7 @@ extern int g_automap_origin_row;
 
 /* The player notes at g_automap_notes are a chain of variable-length records: x, y (map pixels), length, then
    length text bytes; a record of length 0 ends the chain. */
-#pragma pack(1)
-struct automap_note { short x, y, len; char text[1]; };
-#pragma pack()
+#include "c2scrn.h"                     /* struct automap_note (lane 4.U4: in the header of the note rules) */
 
 /* Centres the automap scroll origin on the party: origin = party cell - 24 in both axes, clamped at -40. */
 void automap_centre_on_party(void)
@@ -610,13 +608,9 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
     struct automap_note *note;
     char *text;
     int key, redraw, lines;
-    note = (struct automap_note *)automap_notes_tail();
-    if ((char *)note - g_automap_notes >= 0x7ee) return;
-    note->x = screen_x + g_automap_origin_col * 8;
-    note->y = screen_y + g_automap_origin_row * 5;
-    note->len = 0;
+    note = automap_note_start(screen_x + g_automap_origin_col * 8, screen_y + g_automap_origin_row * 5);   /* the rules: src/game/level/amnotes.c (lane 4.U4) */
+    if (note == 0) return;
     text = note->text;
-    text[0] = 0;
     redraw = 1;
     lines = 0;
     do {
@@ -637,7 +631,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
                 redraw = 1;
             }
         } else if (key == '\r') {
-            if (automap_notes_tail() - g_automap_notes < 0x7ee) {
+            if (automap_notes_have_room()) {
                 if (lines < max_lines - 1) {
                     text[note->len++] = '\r';
                     redraw = 1;
@@ -645,16 +639,13 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
                 } else key = KEY_ESCAPE;
             }
         } else if ((isalnum(key) || ispunct(key) || key == ' ')
-                   && automap_notes_tail() - g_automap_notes < 0x7ee && gfx_string_width(text, 1) + screen_y < 0xe3) {
+                   && automap_notes_have_room() && gfx_string_width(text, 1) + screen_y < 0xe3) {
             text[note->len++] = key;
             text[note->len] = 0;
             redraw = 1;
         }
     } while (key != KEY_ESCAPE);
-    if (note->len == 0) {                       /* an empty note is removed: the record ends the chain again */
-        text[0] = 0;
-        note->x = note->y = 0;
-    }
+    automap_note_end(note);                     /* an empty note is removed: the record ends the chain again */
     gfx_image_blit(0, screen_x, screen_y & ~7, saved_image);
     text_set_pos(screen_x, screen_y);
     gfx_print_counted(text, 1, note->len);
@@ -740,7 +731,7 @@ void automap_note_mode(void)
 void automap_delete_note_mode(void)
 {
     short *note, *next, *found;
-    int used_bytes, after_off, click_x, click_y, map_x, map_y, note_x, note_y, text_height, record_size, tail_bytes;
+    int click_x, click_y, map_x, map_y, note_x, note_y, text_height;
     while (mouse_poll_buttons()) ;
     for (;;) {
         while (!mouse_poll_buttons()) ;
@@ -764,12 +755,7 @@ void automap_delete_note_mode(void)
                 next = (short *)((char *)next + note[2]);
             }
             if (found) {
-                record_size = found[2] + 6;
-                used_bytes = automap_notes_tail() - g_automap_notes;
-                after_off = (char *)found + record_size - g_automap_notes;
-                tail_bytes = used_bytes - after_off;
-                memmove(found, (char *)found + record_size, tail_bytes);
-                memset((char *)found + tail_bytes, 0, record_size);
+                automap_note_remove((struct automap_note *)found);   /* the rule (src/game/level/amnotes.c, lane 4.U4) */
                 automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
                 gfx_page_show(g_draw_page);
                 g_draw_page ^= 1;
@@ -990,21 +976,13 @@ void automap_save_file(int level)
 int automap_load_level(int level)
 {
     int file, hundreds, hundreds_char;
-    if (g_automap_saved_notes.data == 0) {
-        g_automap_saved_notes.size = automap_notes_tail() - g_automap_notes;
-        g_automap_saved_notes.data = eng_mem_alloc(g_automap_saved_notes.size);
-        memmove(g_automap_saved_notes.data, g_automap_notes, g_automap_saved_notes.size);
-    }
+    automap_notes_stash();   /* the live notes kept (src/game/level/amnotes.c, lane 4.U4) */
     memset(g_automap_cells, AUTOMAP_CLASS_NONE, 0x4000);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     res_string_get(g_automap_title, level + 0x26d);
     if (level == g_level) {
         automap_build_cells();
-        memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
-        memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
-        g_automap_saved_notes.size = 0;
-        eng_mem_free(g_automap_saved_notes.data);
-        g_automap_saved_notes.data = 0;
+        automap_notes_restore();
     } else {
         hundreds = level / 100;
         hundreds_char = hundreds + '0';
@@ -1231,13 +1209,7 @@ void automap_screen(int unused)
         if (g_mouse_buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
-    if (g_automap_saved_notes.data) {
-        memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
-        memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
-        eng_mem_free(g_automap_saved_notes.data);
-        g_automap_saved_notes.data = 0;
-        g_automap_saved_notes.size = 0;
-    }
+    if (g_automap_saved_notes.data) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */
     if (g_automap_saved_fixtures) {
         eng_mem_free(g_automap_saved_fixtures);
         g_automap_saved_fixtures = 0;

@@ -1,0 +1,49 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "a63f5c8a71e2c993b9a4390e3cec9597844152df",
+ "function": "member_scribe_check",
+ "killed": 7,
+ "object": "SCRIBE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2d",
+   "jg 0x6d",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jge 0x7d",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "jle 0x5f",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "je 0xa0",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jl 0x90",
+   "killed"
+  ],
+  [
+   "+0x83",
+   "jne 0xb9",
+   "killed"
+  ],
+  [
+   "+0x96",
+   "jne 0xd4",
+   "killed"
+  ]
+ ],
+ "test": "invr",
+ "time": 1795601789,
+ "total": 7
+}

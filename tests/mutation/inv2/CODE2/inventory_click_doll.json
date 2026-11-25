@@ -1,0 +1,204 @@
+{
+ "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "config": "modular",
+ "files": "f9d64681105c07aae937854f7de0fd617bedd893",
+ "function": "inventory_click_doll",
+ "killed": 38,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x29",
+   "jne 0x30f5",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "je 0x30fc",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "je 0x329c",
+   "killed"
+  ],
+  [
+   "+0x67",
+   "ja 0x3244",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0xa3",
+   "jne 0x316e",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "jne 0x316e",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "je 0x32ef",
+   "killed"
+  ],
+  [
+   "+0xd5",
+   "jne 0x32ef",
+   "killed"
+  ],
+  [
+   "+0xe8",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x104",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x120",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x13c",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x14e",
+   "jg 0x3228",
+   "killed"
+  ],
+  [
+   "+0x15d",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x179",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x18b",
+   "jg 0x3280",
+   "killed"
+  ],
+  [
+   "+0x1a2",
+   "je 0x32ef",
+   "killed"
+  ],
+  [
+   "+0x1b5",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x1d1",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x1ec",
+   "jl 0x32e4",
+   "killed"
+  ],
+  [
+   "+0x1f1",
+   "jg 0x32e4",
+   "killed"
+  ],
+  [
+   "+0x1f6",
+   "jl 0x32e4",
+   "killed"
+  ],
+  [
+   "+0x1fb",
+   "jg 0x32e4",
+   "killed"
+  ],
+  [
+   "+0x204",
+   "je 0x32e4",
+   "killed"
+  ],
+  [
+   "+0x210",
+   "je 0x32e4",
+   "killed"
+  ],
+  [
+   "+0x21d",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x231",
+   "jl 0x329e",
+   "killed"
+  ],
+  [
+   "+0x238",
+   "jne 0x32ff",
+   "killed"
+  ],
+  [
+   "+0x24f",
+   "jb 0x331d",
+   "killed"
+  ],
+  [
+   "+0x256",
+   "ja 0x331d",
+   "killed"
+  ],
+  [
+   "+0x266",
+   "je 0x332f",
+   "killed"
+  ],
+  [
+   "+0x26d",
+   "jne 0x33ad",
+   "killed"
+  ],
+  [
+   "+0x278",
+   "jne 0x3359",
+   "killed"
+  ],
+  [
+   "+0x28f",
+   "jne 0x3359",
+   "killed"
+  ],
+  [
+   "+0x2b4",
+   "jne 0x33d6",
+   "killed"
+  ],
+  [
+   "+0x2ce",
+   "jne 0x33d6",
+   "killed"
+  ],
+  [
+   "+0x2f6",
+   "jne 0x33c4",
+   "killed"
+  ]
+ ],
+ "test": "inv2",
+ "time": 1795599459,
+ "total": 38
+}

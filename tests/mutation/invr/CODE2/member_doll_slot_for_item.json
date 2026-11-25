@@ -1,0 +1,54 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "a63f5c8a71e2c993b9a4390e3cec9597844152df",
+ "function": "member_doll_slot_for_item",
+ "killed": 8,
+ "object": "INVRULES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x29",
+   "ja 0x1ab",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "jne 0x148",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "jne 0x148",
+   "killed"
+  ],
+  [
+   "+0x6c",
+   "je 0x1d5",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "jne 0x1d5",
+   "killed"
+  ],
+  [
+   "+0xab",
+   "jg 0x1a2",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "jg 0x1d0",
+   "killed"
+  ],
+  [
+   "+0xd9",
+   "je 0x1d5",
+   "killed"
+  ]
+ ],
+ "test": "invr",
+ "time": 1795601582,
+ "total": 8
+}
