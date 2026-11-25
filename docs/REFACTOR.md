@@ -2793,6 +2793,40 @@ two assembler routines.  36 functions and 6 data objects moved, 1 function rewri
   docs/refactor/layout.csv (the phase 2 layout record) still names the old files.  For 4.H: the declarations of the moved
   functions stay where they were (mouse_wait_* in c1pf.h / c2pf.h, CODE.1 res_init_read_entry in c1chgen.h).
 
+**Status: 4.V2 (branch `refactor-4v2`): input events.**  The key reads and peeks of 17 functions are engine input
+events; the platform has a key event source; the input queue's interrupt bracket is a platform call pair.
+- *Interfaces.*  include/pf_input.h: `struct pf_event { type, code }`, `pf_input_poll(ev, how)` (PF_INPUT_PEEK: the
+  poll hook once, the current key reported and left; PF_INPUT_WAIT: the poll hook until there is a key, which is
+  taken; type PF_EVENT_KEY when the code is not 0) - backends src/platform/dos/keyev.c (over the DOS key readers
+  pf_key_peek / pf_key_get, an object of its own so that the unit tests' logged reader fakes stay as they are) and
+  the fake keyboard (src/platform/fake/irq_c1.c / irq_c2.c answer it from the script; src/platform/fake/keyev.c takes
+  the DOS keyev.c out of the relinked program; their pf_key_peek / pf_key_get go through it, for the configurations
+  of tags phase2 / phase3 and the callers left below); `pf_irq_save` / `pf_irq_restore` (src/platform/dos/intflag.c:
+  pushfd / cli ... popfd, until now inline pragmas of queue.c).  include/engevent.h, src/engine/input/events.c:
+  `struct eng_event { type, code }`, `eng_next_event(ev, ENG_EVENT_PEEK | ENG_EVENT_WAIT)` (4.4), included by
+  c1svc.h / c2svc.h for the game.
+- *Changed* (list link/modular/phase4/4.V2.txt, 21 lines; every review committed before its entry, all conditional
+  jumps killed except one equivalent mutant): input_drain (both; the bracket through the platform, device line in
+  its review), and the key reads / peeks as events in ui_msg_box_wait, front_intro_and_title,
+  front_play_title_animation, front_manual_word_check, credits_run, ui_show_picture, story_mirror_flight,
+  automap_edit_note, rest_party (CODE.2 game), chargen_wait_choice, chargen_edit_name (CODE.1 game), cine_play_frames,
+  game_pause, sys_check_disk_space, game_main_loop (CODE.2 engine / app), sys_wait_ticks, ui_msgbox (both).  The
+  calls of the platform's readers stay the same in the same order: no expected line changed.  Pass-throughs:
+  eng_key_peek / eng_key_get (inputsvc.c, callmap) stay for the callers left.
+- *Left* (they still call eng_key_peek / eng_key_get or pf_key_get, so the fake keyboard still serves those through
+  its pf_key_* wrappers): CODE.2 inventory_loop (inv2 never has a message that is still due: `clock_ticks() >
+  g_desc_msg_until` is never false), item_read_document (items2: the release wait never sees the button held),
+  save_edit_slot_name (svgame1: the width bound of a name is never what stops it), spell_pick_monster (tgt1 never
+  waits with the button, spl2 decides the rest only inside a seeded CRC, and no case presses Esc while waiting for the
+  press) - each needs cases first; mouse_wait_click_or_key (both; mlib2 runs only the key and the no-mouse paths over
+  DOSBox-X's driver, and the function has no caller).  pf_key_pending (is a key waiting) is not an event yet: the
+  fakes answer it.
+- *Tests.*  main1: 6 cases added (goldens from the reference, lines only added).  Tools: tools/refactor/relink.py
+  links no fake for a DOS file that the configuration's tree lacks (keyev.c in the reference and phase 3 builds).
+  Declarations: mouse_wait_release / mouse_wait_click_or_key in c1eng.h / c2eng.h (src/engine/core/wait.c).
+- *Original defects*: B760 (the timed message box returns its unassigned key; pinned), B761 (the main loop's
+  axis-5 velocity seed is a no-op).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
