@@ -162,6 +162,7 @@ c    hostreg  src/engine/core/hostreg.c                    -3s -s -of+ -ot -d1+ 
 c    inpsvc   src/engine/input/inputsvc.c                  -3s -ox -s -w0
 c    inevent  src/engine/input/events.c                    -3s -ox -s -w0
 c    gfxsvc   src/engine/gfx/gfxsvc.c                      -3s -ox -s -w0
+c    eprims   src/engine/gfx/prims.c                       -3s -ox -s -w0
 c    syssvc   src/engine/core/syssvc.c                     -3s -ox -s -w0
 c    engwait  src/engine/core/wait.c                       -3s -s -of+ -ot -d1+ -ol -w0
 c    gfxgrab  src/engine/gfx/grab.c                        -3s -s -of+ -ot -d1+ -ol -w0
