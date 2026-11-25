@@ -37,6 +37,7 @@ extern struct res_sprite_ops g_res_sprite_ops;
 #define COMPRESSION_LZW 2          /* not supported */
 #define COMPRESSION_LZSS 3
 #define RES_ENTRY_LEN_OFFSET 3     /* resource entry: +3 data length (16 bit), +5 data pointer; 9 bytes */
+#include <string.h>
 
 /* Selects file handle `fd` as the source of the byte stream (stream_begin starts reading from it). */
 void stream_set_file(int fd) { g_stream_fd = fd; }
@@ -110,8 +111,7 @@ unsigned short stream_get_byte(void) { unsigned char *ptr; unsigned short byte; 
 
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 
-/* Returns the next byte of the stream (refilling the buffer when empty).
-   STANDIN: stream_refill is expanded inline here, which leaves its test duplicated (one -oa module). */
+/* Returns the next byte of the stream (refilling the buffer when empty). */
 unsigned short stream_get_byte(void)
 {
     if (g_stream_left == 0) stream_refill();
@@ -137,13 +137,10 @@ extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_h
    store is the program's store hook (g_res_sprite_ops). */
 void lzss_put_byte(int value)
 {
-    int next_fill = g_lzss_row_fill + 1; unsigned char *target;
     if (g_lzss_sprite_mode) {
         if (g_lzss_done) return;
-        target = g_lzss_row_buf + g_lzss_row_fill;
-        g_lzss_row_fill = next_fill;
-        *target = value;
-        if (next_fill >= g_lzss_row_len) {
+        g_lzss_row_buf[g_lzss_row_fill++] = value;
+        if (g_lzss_row_fill >= g_lzss_row_len) {
             g_res_sprite_ops.progress();
             g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, g_lzss_row_buf, (void *)g_lzss_sprite_set, g_lzss_sprite_hdr[5]);
             g_lzss_row_fill = 0;
@@ -152,10 +149,8 @@ void lzss_put_byte(int value)
         if (g_lzss_sprite_index < *(short *)g_lzss_sprite_hdr) return;
     } else {
         if (g_lzss_done) return;
-        target = g_lzss_dst + g_lzss_row_fill;
-        g_lzss_row_fill = next_fill;
-        *target = value;
-        if (next_fill < g_lzss_row_len) return;
+        g_lzss_dst[g_lzss_row_fill++] = value;
+        if (g_lzss_row_fill < g_lzss_row_len) return;
         g_res_sprite_ops.progress();
         g_lzss_row_fill = 0;
     }
@@ -188,7 +183,6 @@ void lzss_unpack_start(int sprite_set, int header, int buffer, int row_len, unsi
 
 /* Reads `count` bytes from the stream into dst, using the 1 KB buffer (refilled when empty, and once more when the
    request spans the end of the buffer). */
-void *memcpy(void *, const void *, unsigned);
 void stream_read(int count, unsigned char *dst) { int first_part; stream_refill(); if (g_stream_left >= count) { memcpy(dst, g_stream_ptr, count); g_stream_ptr += count; } else { first_part = g_stream_left; memcpy(dst, g_stream_ptr, first_part); count -= first_part; g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd); memcpy(first_part + dst, g_stream_buf, count); g_stream_ptr = g_stream_buf + count; } g_stream_left -= count; }
 /* @fragment CODE2:m3f960:14 */
 
@@ -222,30 +216,27 @@ void stream_read(int count, char *dst)
 /* Returns the next byte of a run-length encoded stream (the packing used by sprite compression type 1). A control
    byte below 0x80 is followed by control + 1 literal bytes; a control byte of 0x80 or more repeats the single byte
    that follows (257 - control) times. The current run is kept in g_rle_run (its tail is the object g_rle_run_tail). */
-void *memset(void *, int, unsigned); extern unsigned char g_rle_left, *g_rle_ptr;
+extern unsigned char g_rle_left, *g_rle_ptr;
 unsigned char stream_get_rle_byte(void) { signed char control; unsigned char value, *ptr; if (!g_rle_left) { g_rle_ptr = g_rle_run; control = stream_get_byte(); if (control >= 0) { g_rle_left = control + 1; stream_read(g_rle_left, g_rle_run); } else { g_rle_left = -control + 1; value = stream_get_byte(); g_rle_run[0] = value; memset(g_rle_run_tail, value, g_rle_left - 1); } } ptr = g_rle_ptr; g_rle_left--; value = *ptr; g_rle_ptr = ptr + 1; return value; }
 /* @fragment CODE2:m3f960:15 */
 
-void *memset(void *, int, unsigned);
- 
 /* Returns the next byte of a run-length encoded stream (the packing used by sprite compression type 1).  A control
    byte below 0x80 is followed by control + 1 literal bytes; a control byte of 0x80 or more repeats the single byte
-   that follows (257 - control) times.  The current run is kept in g_rle_run.
-   STANDIN: c is an unsigned char so the second stream read is narrowed to a byte. */
+   that follows (257 - control) times.  The current run is kept in g_rle_run. */
 unsigned char stream_get_rle_byte(void)
 {
-    unsigned char c;
-    if (0 == g_rle_left) {
+    signed char control; unsigned char value;
+    if (!g_rle_left) {
         g_rle_ptr = g_rle_run;
-        c = stream_get_byte();
-        if (!((signed char)c < 0)) {
-            g_rle_left = 1 + c;
+        control = stream_get_byte();
+        if (control >= 0) {
+            g_rle_left = control + 1;
             stream_read(g_rle_left, g_rle_run);
         } else {
-            g_rle_left = -c + 1;
-            c = stream_get_byte();
-            g_rle_run[0] = c;
-            memset(g_rle_run + 1, c, g_rle_left - 1);
+            g_rle_left = -control + 1;
+            value = stream_get_byte();
+            g_rle_run[0] = value;
+            memset(g_rle_run + 1, value, g_rle_left - 1);
         }
     }
     g_rle_left--;
@@ -271,18 +262,12 @@ void stream_read_raw(unsigned char *dst, int w, int h) { int k, byte_count = w *
 
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 
-/* Copies w * h * 8 raw bytes from the byte stream into dst (one sprite of w x 8h pixels).
-   STANDIN: the loop body is stream_get_byte expanded one level, so its nested stream_refill call stays a call. */
+/* Copies w * h * 8 raw bytes from the byte stream into dst (one sprite of w x 8h pixels). */
 void stream_read_raw(unsigned char *dst, int w, int h)
 {
-    int k, byte_count = w * h * 8; unsigned short byte;
-    for (k = 0; k < byte_count; k++, dst++) {
-        byte = stream_get_byte();
-        *dst = byte;
-    }
+    int k, byte_count = w * h * 8;
+    for (k = 0; k < byte_count; k++) *dst++ = stream_get_byte();
 }
-
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 
 
 
@@ -358,12 +343,10 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
    Compression 0 = raw, 1 = run-length, 2 = LZW (not supported: fatal), 3 = LZSS; each sprite is unpacked into a
    temporary buffer and handed to the program's store hook (g_res_sprite_ops.store: the engine converts it to the
    planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the quit
-   key there).  Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips).
-   STANDIN: the int variable sprite_mode (not the literal 1) is passed to lzss_unpack_start so that the call is not
-   folded by the optimiser. */
+   key there).  Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips). */
 struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 {
-    struct sprite_file_header *header; struct sprite_set *set; int i; struct sprite_set *unused_set; int sprite_bytes; unsigned char *sprite_buf; int k; int data_size, j, pixel_count; unsigned char *out; int sprite_mode;
+    struct sprite_file_header *header; struct sprite_set *set; unsigned char *sprite_buf; int data_size, sprite_bytes, i;
     header = (struct sprite_file_header *)res->data;
     g_stream_fd = fd;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
@@ -382,27 +365,22 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
     case 0:
         for (i = 0; i < header->count; i++) {
             g_res_sprite_ops.progress();
-            out = sprite_buf;
-            pixel_count = header->width * header->height_div8 * 8;
-            for (j = 0; j < pixel_count; j++) *out++ = stream_get_byte();
+            stream_read_raw(sprite_buf, header->width, header->height_div8);
             g_res_sprite_ops.store(i, sprite_bytes, sprite_buf, set, header->key_colour);
         }
         break;
     case 1:
-        for (k = 0; k < header->count; k++) {
+        for (i = 0; i < header->count; i++) {
             g_res_sprite_ops.progress();
-            out = sprite_buf;
-            pixel_count = header->width * header->height_div8 * 8;
-            for (j = 0; j < pixel_count; j++) *out++ = stream_get_rle_byte();
-            g_res_sprite_ops.store(k, sprite_bytes, sprite_buf, set, header->key_colour);
+            stream_read_rle(sprite_buf, header->width, header->height_div8);
+            g_res_sprite_ops.store(i, sprite_bytes, sprite_buf, set, header->key_colour);
         }
         break;
     case 2:
         pf_host_fatal("Can't read LZW, not active");
         break;
     case 3:
-        sprite_mode = 1;
-        lzss_unpack_start((int)set, (int)header, (int)sprite_buf, sprite_bytes, sprite_mode);
+        lzss_unpack_start((int)set, (int)header, (int)sprite_buf, sprite_bytes, 1);
         break;
     default:
         pf_host_fatal("Unknown compression in sprite file");
