@@ -29,6 +29,12 @@
  *   if#3    i == 0xe: move the party flight.esc15 flight.esc30; not reached by i flight.esc5
  *   if#4    i <= 0xe after the loop: move the party flight.esc0 flight.esc5 flight.esc14; not taken flight.esc15 flight.esc100
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.V2: the Esc peek as an engine event: if#2 is `eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE` for
+ *           `eng_key_peek() == KEY_ESCAPE`, one operand more: no key waiting flight.esc100; Esc (break) flight.esc0;
+ *           another key waiting (no break) flight.key65.esc20.  The other branches (loop#1, if#1, if#3, if#4) are those
+ *           above with the same cases (reviewed after the change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   cases added: flight.key65.esc20 (4.V2 review, after the fact)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular, 4.V2's code: the 6 sites above and the added operand)
  */
 /* branch-review: story_mirror_touch CODE2 (4.S11)
  *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/story.txt (110 cases, CRC mirror.all: quest flag 0x3e x 11

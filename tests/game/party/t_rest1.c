@@ -108,6 +108,14 @@
  *   if#55   whole hours: "RESTED .. HOURS .. MINUTES" rest.2; minutes only rest.3
  *   mutate-branches: 101 of 101 killed (CONFIG=reference)
  *   cases added: rest.12 .. rest.25 (4.S11)
+ *   4.V2: the peeks and the final key read as engine events: loop#6 ends on `!eng_next_event(&ev, ENG_EVENT_PEEK) ||
+ *           ev.code != KEY_ESCAPE` for `eng_key_peek() != KEY_ESCAPE`, one operand more: no key waiting (goes on)
+ *           rest.2; Esc (ends) rest.2; another key waiting (goes on) rest.26.  if#51 `if (eng_next_event(PEEK))` takes
+ *           the key with a wait event: the same condition as `if (eng_key_peek())`, cases as above.  The other branches
+ *           are those above with the same cases (reviewed after the change, on 2026-11-25:
+ *           link/modular/transition-2a.txt)
+ *   cases added: rest.26 (4.V2 review, after the fact)
+ *   mutate-branches: 102 of 102 killed (CONFIG=modular, 4.V2's code: the 101 sites above and the added operand)
  */
 #include <stdio.h>
 #include <stdlib.h>
