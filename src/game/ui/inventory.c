@@ -326,7 +326,6 @@ int item_container_weight(int type)
    a divider every 0x50 and a right end piece) centred on the screen, with the text centred on it. The middle pieces
    are picked with rng_next(); inventory_describe_item reseeds the generator with the item number first so the same item
    always gets the same bar. */
-int rng_next(void);
 extern void gfx_draw_res(int, int, int, int, int);
 void inventory_draw_title_bar(char *text)
 {
@@ -359,7 +358,6 @@ void inventory_draw_title_bar(char *text)
 #include "world.h"
   extern char *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
- extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
     struct item_type *it; int min_damage, max_damage; unsigned short weight; char unused_text[4];
@@ -684,7 +682,6 @@ void inventory_draw_open_container(int member, int part)
 
 #include "world.h"
 
-extern void gfx_sprite_mirror(int, unsigned char *);
 
 /* inventory_draw_paper_doll: Draw the paper doll of a member: the body picture (picture 5 + sex, 7 + sex for the small
    races), then the icon of the item in each equipment slot at its place on the doll - key slot, body, amulet, head,
@@ -843,7 +840,6 @@ void inventory_redraw_member(int member)
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern void *eng_mem_alloc(int);
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag;
 void inventory_enter(void)
 {
@@ -928,7 +924,6 @@ int container_put_item(int member, int slot, int item, int identified)
 #include <string.h>
 #include "records.h"
 
-extern unsigned clock_ticks(void);
 
 /* member_scribe_scroll: A mage member reads a spell scroll (items 0xa7 .. 0xc9, one per mage spell of levels 1 - 6)
    onto the spell book. The level and the index in the level come from the scroll number. The scroll is refused
@@ -1269,9 +1264,8 @@ int inventory_click_doll(int member, int x, int y, int click)
 }
 
 #include "world.h"
-extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void);
+extern void gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
 
-extern void *eng_mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
 extern short g_mouse_col;
 
@@ -1539,7 +1533,7 @@ void debug_pick_item(void)
    item on the floor at the party position (floor_item_drop); a description message (the scribe result) is cleared and
    the held item described again once its time (g_desc_msg_until) has passed; then pending clicks are dispatched. The
    clock state is saved on entry and restored on exit. */
-extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int eng_key_peek(void); extern unsigned clock_ticks(void);
+extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int eng_key_peek(void);
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_held_item_flag; extern short g_held_item;
 void inventory_loop(void)
 {

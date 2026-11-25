@@ -59,12 +59,6 @@
 #define IS_FACE_SPRITE(v) ((v) >= g_face_res_base && g_face_res_base + FACE_COUNT > (v))
 /* the current screen, CHARGEN_STEP_* (main_data.c) */
 extern int g_chargen_step;
-extern void *eng_mem_alloc(int);
-extern void eng_mem_free(void *);
-extern void res_file_seek(int, int, int), res_file_read(void *, int, int);
-extern int eng_key_get(void);
-extern void gfx_sprite_mirror(int, void *);
-extern void rng_seed(unsigned);
 /* STANDIN: views of objects whose declared type (c1chgen.h, c1gfx.h) is not the type the code uses (lane 4.H):
    g_draw_page is an int (the page number 0 / 1; its first byte is what gfx_set_draw_page and the flips use),
    g_card_sprites / g_card_sprite_name hold sprite pointers (g_card_sprites[2..3] are g_member_card_0 / _1, which

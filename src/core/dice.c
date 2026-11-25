@@ -14,7 +14,6 @@
 /* @fragment CODE1:m10010:2 */
 /* Rolls `count` dice of `sides` sides, adds `per_die_bonus` to every die and `bonus` to the sum; the result is at least 1.
    Uses the C library rng_next(), seeded from the timer by the review screen. */
-int rng_next(void);
 int dice_roll(int count, int sides, int per_die_bonus, int bonus)
 {
     int total, i;
@@ -38,6 +37,7 @@ int dice_roll(int count, int sides, int per_die_bonus, int bonus)
 #include "c2game.h"
 #include "c2gfx.h"
 #include "c2hud.h"
+#include "c2lib.h"
 #include "c2items.h"
 #include "c2level.h"
 #include "c2menu.h"
@@ -56,7 +56,6 @@ int dice_roll(int count, int sides, int per_die_bonus, int bonus)
 #include <stdlib.h>
 /* @fragment CODE2:m2c0c0:5 */
 
-int rng_next(void);
 /* Roll n dice of d sides, each plus b, add bonus and return at least 1 (the game's dice roll). */
 #pragma aux dice_roll modify [ebx ecx edx];
 int dice_roll(int n, int d, int b, int bonus)

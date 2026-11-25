@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "c2pf.h"
 #include "farproc.h"
 /* @fragment CODE2:m414b0:2 */
@@ -17,7 +18,6 @@
 #include "world.h"
   extern int g_party_facing; extern unsigned char g_shade_level;
 
-extern void rng_seed(unsigned); extern unsigned rng_next(void);
 /* Draws the outdoor sky for sky set sky_set into the top band of the 3D window (rows 4 .. 0x83): first the cloud band, 32
    random tiles from the set's tile base (the tile row depends on the shade level: darker tile rows at levels 9 and
    10, the random sequence seeded from the party facing so it does not flicker), then the sky objects (sun / moon,
@@ -32,11 +32,11 @@ void view_draw_sky(int sky_set)
     gfx_set_clip(4, 0x20, 0x83, 0x11f);
     rng_seed(g_party_facing);
     if (g_shade_level <= 8) {
-        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, (rng_next() * 7 >> 15) + tile_base, 8, g_shade_level);
+        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, ((unsigned)rng_next() * 7 >> 15) + tile_base, 8, g_shade_level);
     } else if (g_shade_level == 9) {
-        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 8 + (rng_next() * 7 >> 15), 8, 8);
+        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 8 + ((unsigned)rng_next() * 7 >> 15), 8, 8);
     } else if (g_shade_level == 10) {
-        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 0x10 + (rng_next() * 7 >> 15), 8, 8);
+        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 0x10 + ((unsigned)rng_next() * 7 >> 15), 8, 8);
     }
     rng_seed(pf_ticks());
     for (i = 0; ; i++) {
@@ -237,7 +237,7 @@ void shade_set_boost(int boost)
 
 extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 
-extern int light_party_boost(void); extern void rng_seed(unsigned), shade_build_table(int, int);
+extern int light_party_boost(void); extern void shade_build_table(int, int);
 /* Hourly update of the sky: wraps the hour in the high word of the game time (0xffff becomes 23, then mod 24) and,
    when the hour changed and the level has a sky, sets the first sky object: by day (light level below 10) the sun
    (picture 0x18), at night the next of eight pictures (cycled each night; the random generator is reseeded from

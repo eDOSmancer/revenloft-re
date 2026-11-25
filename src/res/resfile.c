@@ -22,7 +22,7 @@ extern int g_frame_mark_tick;
 #include <string.h>
 #include "records.h"
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
-extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
+extern int g_frame_mark_tick;
 /* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
    blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the
    sound system's block loaders and freers */
@@ -52,7 +52,7 @@ extern unsigned g_frame_mark_tick;
 #include "keys.h"
 #include "rescodes.h"
 #include <string.h>
-extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
+extern unsigned g_frame_mark_tick;
 /* step 3.13: the fatal errors go to the platform's pf_host_fatal (include/pf_host.h), the use stamps and the sound
    blocks to the resource layer's host table (include/res_host.h); the engine registers sys_fatal, clock_ticks and the
    sound system's block loaders and freers */

@@ -1,5 +1,6 @@
 /* @fragment CODE2:m270ac:1 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "farproc.h"
 #include "c2amap.h"
 #include "c2clock.h"
@@ -74,8 +75,6 @@ void level_init_neighbour_offsets(void)
 }
 
 #include "world.h"
-extern void res_file_delete(char *);
-extern int res_file_create(char *), res_file_open_rw(char *), res_file_seek(int, int, int), res_file_write(void *, unsigned, int);
 
 #include "lev_fmt.h"
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
@@ -138,7 +137,6 @@ void level_save_work(int level_no)
    not gone) loses the 0x40 status bit and, unless the party is in one of the listed safe levels (the list
    depends on quest flag 0x37), the possessed member speaks: a random one of four lines (message 0x15f + n,
    voice 0x32 + n) is said through hud_party_say and the 0x40 bit is set again. */
-int rng_next(void);
 void story_possessed_speaks(void)
 {
     int member, voice, safe;
@@ -262,10 +260,9 @@ void level_set_monster_presence(void)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
 #pragma pack()
 extern int g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
-extern void res_file_seek(int, int, int), res_file_read(void *, unsigned, int);
 
 
-extern int res_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *eng_mem_alloc(int);
+extern int snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void);
 void level_enter(int level_no)
 {
     int fixture_group; short count; unsigned char *door_scratch; int saved_world_active; int old_level; int file; int k; char levels_file_name[11] = "levels.dat"; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; int from_levels_dat; unsigned char *cursor; int door_count; int out_off;

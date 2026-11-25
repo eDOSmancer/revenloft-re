@@ -53,9 +53,6 @@ unsigned char g_dialogue_answer_text[1024];
 #include <stddef.h>
 #include <string.h>
 /* not declared by a header (lane 4.H): */
-extern int res_file_read(void *, unsigned, int);
-extern unsigned clock_ticks(void);
-extern int rng_next(void);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;     /* the mouse record's x, y and buttons (objects of their own, B400) */
 /* the script as 16-bit words (g_dialogue_script is declared as its 4096 bytes) */
 #define script_words ((unsigned short *)g_dialogue_script)

@@ -23,7 +23,6 @@
 #include "world.h"
 extern unsigned char g_mouse[2];
 extern short g_cursor[2];
-extern void *eng_mouse_read_status(void);
 /* @fragment CODE2:m29c80:10 */
 
 /* A click started on the border of the 3D view: set the view-zone flag (refined by mouse_click_move). */
@@ -37,7 +36,6 @@ void mouse_begin_view_click(void) { g_view_zone_active = 1; }
    keyboard handler is applied (input_drain, step 3.2b) right before the click writes it. */
 
 
-extern void input_drain(void);
 void mouse_click_move(int x, int y)
 {
     int i;

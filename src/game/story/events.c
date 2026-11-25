@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 #include "records.h"
 #include "codes.h"
@@ -45,14 +46,11 @@ int quest_flag_test(int i) { return (g->quest_flags[i / 32] & (1 << (i % 32))) >
 /* @modular CODE2 */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-int rng_next(void);
-int rng_next(void);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 void hud_party_say(int member, int string_no);
 #undef M000718e0_iO
 #include "chars.h"
-int rng_next(void);
 int party_random_able_member(void);
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g->party)

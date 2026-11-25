@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "c2pf.h"
 #include "farproc.h"
 #include "records.h"
@@ -32,7 +33,6 @@ extern short g_cell_ring2[16];
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
-int rng_next(void);
 
 
 /* True for the fixture types that react to a click in the 3D view (a short list of type numbers: 0x52, 0x6e, 0x71, 0x91). */
@@ -245,7 +245,6 @@ struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char unk_b
 struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };
 #pragma pack()
 #define g_monster_types (*(struct TY **)&g_monster_types)
-int rng_next(void); void rng_seed(unsigned);
 /* Adds the visible monsters (alive, on a seen cell, nearer than the fog limit) to the draw list of the page being drawn,
    from entry count on, and returns the new count (capped at 400).  The image number is the type's image base plus
    the frame for the state (attack states use the rows after the walking frames; state 3 picks a random frame, seeded

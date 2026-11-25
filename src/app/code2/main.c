@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "c2state.h"
+#include "c2svc.h"
+#include "c2lib.h"
 extern void clock_set_tick_hook(void (*)(void));   /* the engine clock: src/engine/core/engtick.c */
 extern void cine_story_register(void), pointer_register(void), scene_ops_register(void);   /* step 3.9z: src/game/story/cine_story.c, src/game/ui/pointer.c, src/game/level/scene_ops.c */
 extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c */
@@ -33,7 +35,6 @@ extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c 
 #include "c2world.h"
 #include "chars.h"
 #include "world.h"
-int rng_next(void);
 extern struct game_config *g_cfg;
 /* @fragment CODE2:m2c0c0:16 */
 
@@ -43,7 +44,6 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 /* @modular CODE2 */
 /* @fragment CODE2:m2c0c0:19 */
 
-int rng_next(void);
 /* Chooses a random song variant for the current level (night variants between 21:00 and 4:00) and starts it. */
 void snd_start_area_music(void)
 {
@@ -181,10 +181,8 @@ void view_redraw_screen(void)
     g_frame_recapture = 0;
 }
 
-extern int clock_ticks(void);
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
-extern void input_drain(void);
 void game_pause(void)
 {
     char *s;

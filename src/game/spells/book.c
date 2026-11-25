@@ -64,8 +64,6 @@ extern unsigned char g_ui_colour_map[256];
 #include "chars.h"
 #include "world.h"
 extern short g_mouse, g_mouse_col;     /* the mouse position (x, y) as the game files read it; one struct mouse_state with 4.A1 */
-extern void *eng_mem_alloc(int);
-extern void gfx_sprite_remap(int, void *, void *);
 /* the spells of spell level `level` in the book of kind `kind` (0 priest, 1 mage) */
 #define SPELLS_OF_KIND(kind, level) ((kind) ? g_mage_spells_per_level[level] : g_priest_spells_per_level[level])
 

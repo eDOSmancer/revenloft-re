@@ -17,4 +17,12 @@ extern void gfx_copy_page(int);
 extern void gfx_copy_rect(int,int,int,int,int,int,int);
 extern void gfx_draw_line(int,int,int,int,int);
 extern void gfx_fill_rect(int,int,int,int,int);
+/* 4.H: the services the game files declared themselves, one declaration each with the type of the definition
+   (syssvc.c, inputsvc.c, gfxsvc.c, src/res/filesvc.c) */
+extern void *eng_mem_alloc(int);
+extern void eng_mem_free(void*);
+extern int eng_key_get(void);
+extern void gfx_sprite_mirror(int,void*);
+extern int res_file_read(void*,int,int);
+extern int res_file_seek(int,int,int);
 #endif

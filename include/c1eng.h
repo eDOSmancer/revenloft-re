@@ -36,4 +36,6 @@ extern void sys_init(char*,int);
 extern int sys_wait_ticks(int,int);
 extern int ui_msgbox(char*,int);
 extern void ui_set_msgbox_style(char*,int,unsigned char);
+/* 4.H: the input queue flush (queue.c) */
+extern void input_drain(void);
 #endif

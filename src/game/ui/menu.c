@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 extern void *g_ui_saved_strips[10];
 extern char g_save_path[160];
@@ -55,9 +56,6 @@ extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
 extern short g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_held_item_flag;
-extern void gfx_blit(int, int, int, void *);
-extern int res_file_open_read(void *), res_file_open_rw(void *), res_file_create(void *), res_file_read(void *, int, int), res_file_write(void *, int, int);
-extern void res_file_delete(void *);
 /* @fragment CODE2:m13a78:3 */
 
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
@@ -181,7 +179,6 @@ void options_draw(void)
    shows the page.  NOTE: the tile drawing calls take (x, y) but the first loop variable named y runs over the
    400 pixel width and x over the 320 pixel height. */
 #include "world.h"
-int rng_next(void);
 extern char *g_min, *g_max;
 void options_draw_background(void)
 {
@@ -337,7 +334,6 @@ void options_screen(void)
    picture frames 0/1 and 2/3 of the resource at hud + 0x63; presumably NO above and YES below), shows it and
    waits for a click on one of them (the button is drawn pressed).  Returns 1 for the lower button, 0 for the upper
    one; clicks elsewhere are ignored. */
-int rng_next(void);
 int ui_confirm_dialogue(char *msg)
 {
     int x, y;

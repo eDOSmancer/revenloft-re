@@ -1,6 +1,7 @@
 /* @fragment CODE2:m26810:1 */
 #include <string.h>
 #include "c2state.h"
+#include "c2svc.h"
 #include "c2world.h"
 #include "c2pf.h"
 #include "c2mon.h"
@@ -19,7 +20,6 @@
    (OBJECTS.DAT), the tables read from the INIT file (fixture, missile and sky types and the base resource numbers of
    every resource family), the initial state of a new party, and loading of CHARS.  Entry points: res_load_game_data,
    party_load_chars, party_init_new. */
-extern int res_file_open_read(const char *); extern void res_file_close(int);
 
 /* Loads NPCS.DAT: a 32-bit count, then count monster type records of 0x45 bytes, into a new block (g_monster_types).
    NOTE (original behaviour, B070): the file is closed only when the count is not zero. */

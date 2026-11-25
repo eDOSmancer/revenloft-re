@@ -484,7 +484,6 @@ int sys_quit_enabled(void) { return (g_sys_flags & SYS_QUIT_DISABLED) == 0; }
 #include <string.h>
 
 extern void sys_idle(void), sys_shutdown(int);
-extern void input_drain(void);
 extern void (*g_sys_esc_hook)(int code);   /* step 3.12: the application's Esc action (src/game/chargen/esc_hook.c) */
 void sys_poll_quit(void)
 {
@@ -530,7 +529,6 @@ extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_qu
    "Quit <game title> (Y/N) ?" in a message box; on Y shuts down and exits.  Called from every wait loop.  The quit
    request of the keyboard handler is applied (input_drain, step 3.2b) right before g_sys_flags is read and before it
    is cleared after the prompt. */
-extern void input_drain(void);
 void sys_poll_quit(void)
 {
     char buf[80];

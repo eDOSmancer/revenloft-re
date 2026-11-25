@@ -1,5 +1,6 @@
 /* @fragment CODE2:m33df0:1 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "farproc.h"
 #include "c2amap.h"
 #include "c2cine.h"
@@ -336,7 +337,6 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
 /* The magnifying glass screen: grabs the picture on screen as 400 one-pixel columns, then follows the mouse with a
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
-extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {
@@ -780,7 +780,6 @@ void item_potion_heal(int member, int hand, short amount)
 #include "world.h"
 #include "dice.h"
 
-int rng_next(void);
 
 void item_use_hand(int member, int hand, int target)
 {

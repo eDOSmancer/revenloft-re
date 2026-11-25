@@ -164,4 +164,6 @@ struct click_ring { unsigned char tail, head; struct click_event q[CLICK_RING_SI
 extern struct click_ring g_click_queue;
 /* 4.H: the screen the game shows (SCREEN_* of codes.h; defined in interact_data.c) */
 extern unsigned char g_ui_screen;
+/* 4.H: the input queue flush (queue.c) */
+extern void input_drain(void);
 #endif

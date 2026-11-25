@@ -40,7 +40,6 @@ extern unsigned char g_monster_dir_rank[1216];
 #include <stdlib.h>
 #include <string.h>
 #pragma intrinsic(abs)
-int rng_next(void);
 extern void move_step_vector(int *, int *, int, int);
 
 /* Rank the four compass headings by how well they lead to a target (col_delta, row_delta) away (16.16 fixed point):

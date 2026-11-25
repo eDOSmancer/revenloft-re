@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 #include "codes.h"
 #include "c2amap.h"
@@ -232,8 +233,6 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-int rng_next(void);
-extern int eng_key_get(void);
 void rest_party(void)
 {
     int told_poison;

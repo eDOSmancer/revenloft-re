@@ -477,8 +477,6 @@ void automap_build_cells(void)
    chosen floor tiles at the bottom (seeded from the clock and the seed saved in g_automap_floor_seed), the 13
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
-int rng_next(void);
-extern int clock_ticks(void);
 void automap_draw_screen_frame(void)
 {
     int y, x, k, string_id;
@@ -594,8 +592,6 @@ int gfx_string_width(unsigned char *text, int font)
 #include "world.h"
 
 
-extern int eng_key_get(void);
-extern void gfx_blit(int, int, int, void *);
 
 /* Lets the player type a new note at screen position (screen_x, screen_y).  max_lines is the number of text
    lines that fit, saved_image the screen area that is restored before each redraw.
@@ -683,7 +679,6 @@ void automap_redraw_page(int with_title)
 
 
 
-extern void gfx_copy_page(unsigned char);
 
 
 extern short g_mouse, g_mouse_col;
@@ -808,13 +803,11 @@ int automap_note_label_at(int col, int row, char *out)
     return found;
 }
 
-extern char *eng_mem_alloc(int);
-extern void res_file_write(void *, int, FILE *);
 /* Prints the list of all notes: one text line per note of at most 79 characters, "<label>:" followed by the
    note text, a carriage return inside a note starts a new line (indented to the text column); an empty line
    ends each note and a final one ends the list.  With tofile clear the lines go to the stdio stream fp (the
    printer) with CR LF endings; otherwise they are written to the DOS file out. */
-void automap_print_note_list(FILE *fp, FILE *out, int tofile)
+void automap_print_note_list(FILE *fp, int out, int tofile)
 {
     unsigned char *line, *s;
     char *note, *next;
@@ -898,7 +891,7 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
 
 #define MAP_COLS g_automap_width
 #define MAP_ROWS g_automap_height
-void automap_print(FILE *fp, FILE *out, int tofile)
+void automap_print(FILE *fp, int out, int tofile)
 {
     unsigned char *lines[3]; char label[2];
     unsigned char *merge_dst, *label_src, *cursor, *label_cursor;
@@ -976,12 +969,11 @@ void automap_print(FILE *fp, FILE *out, int tofile)
 
 #undef MAP_COLS
 #undef MAP_ROWS
-#define automap_print ((void (*)(int, int, int))automap_print)
 /* Saves the automap of level `level` as a text file AUTOMAPS\AUTOnnn.MAP (an existing file is replaced) by
    running automap_print with the file as output; beeps when the file cannot be opened.
    NOTE (original behaviour): the file name digits are written hundreds, units, tens (positions 0xd, 0xe, 0xf),
    so level 12 is saved as AUTO021.MAP; automap_load_level builds the work file name in the usual order. */
-extern void res_file_delete(char *), res_file_close(int), sys_beep(void); extern int res_file_create(char *), res_file_open_rw(char *);
+extern void sys_beep(void);
 void automap_save_file(int level)
 {
     int file;
@@ -996,7 +988,6 @@ void automap_save_file(int level)
     res_file_close(file);
 }
 
-#undef automap_print
 /* Loads the automap data of level `level` into the automap buffers: the class bytes g_automap_cells, the notes,
    the fixture table used by the lookups, the map size and the title.  The notes of the live level are kept in
    g_automap_saved_notes first.  For the current level (g_level) the map is rebuilt from the live level
@@ -1006,7 +997,6 @@ void automap_save_file(int level)
    Returns 0 when the level file cannot be opened, else 1.
    NOTE (code generation): automap_notes_tail is called, not expanded, here (see automap_notes_tail). */
 #include "world.h"
- extern void *eng_mem_alloc(int); extern void eng_mem_free(void *), res_file_read(void *, unsigned, int), res_file_seek(int, int, int), res_file_close(int); extern int res_file_open_read(char *);
 int automap_load_level(int level)
 {
     int file, offset_or_length, hundreds, hundreds_char;

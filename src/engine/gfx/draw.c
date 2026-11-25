@@ -36,7 +36,6 @@
 
 /* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
    `seed` is 0; returns the seed used. */
-void rng_seed(unsigned);
 unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = (unsigned short)pf_boot_ticks(); rng_seed(seed); return seed; }
 /* @fragment CODE2:m390d0:1 */
 #include "farproc.h"
@@ -72,7 +71,6 @@ extern unsigned char g_last_clip_row[2];
 #define g_last_clip_col (*(short *)g_last_clip_col)
 #define g_last_clip_rows (*(short *)g_last_clip_rows)
 #define g_last_clip_cols (*(short *)g_last_clip_cols)
-void rng_seed(unsigned);
 /* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
    `seed` is 0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed)

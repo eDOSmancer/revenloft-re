@@ -1,7 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
-extern void clock_ticks_set(int);     /* the engine clock: src/engine/core/engclock.c */
 extern char g_fcb_wildcard[48];
 extern void *g_ui_saved_strips[10];
 extern char g_save_path[160];
@@ -44,16 +44,11 @@ extern char g_save_name_edit[80];
 #include <string.h>
 #include <ctype.h>
 #include "res_svc.h"
-int rng_next(void);
 extern short g_detect_undead_count, g_detect_enemies_count, g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_held_item_flag, g_level_save_inhibit, g_spellpanel_open_1;
 extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
-extern unsigned clock_ticks(void);
-extern int mouse_poll_buttons(void), eng_key_get(void);
-extern void *eng_mem_alloc(int);
-extern void gfx_page_show(int), gfx_page_show_back(void), gfx_blit(int, int, int, void *);
-extern int res_file_open_read(void *), res_file_open_rw(void *), res_file_create(void *), res_file_size(void *), res_file_read(void *, int, int), res_file_write(void *, int, int);
-extern void res_file_delete(void *);
+extern int mouse_poll_buttons(void);
+extern void gfx_page_show(int), gfx_page_show_back(void);
 /* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is
    copied into the image (save_write; save_read first, so that what a short read leaves is the game's present value,
    as when the original read into the objects themselves) and back (save_read, block by block). */

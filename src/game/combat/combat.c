@@ -179,8 +179,7 @@ void party_drop_pack_inline(int who)
     }
 }
 
-int rng_next(void);
-extern void *eng_mem_alloc(int); extern void gfx_copy_rect(int, int, int, int, int, int, int), eng_mem_free(void *);
+extern void gfx_copy_rect(int, int, int, int, int, int, int);
 
 /* Screen transition used by the death sequence: 400 strips (9-byte records: x position, random delay, done flag) each
    wiped from the left edge to x = 320 in steps of 4 pixels, copying from the other video page after a random delay of up to
@@ -325,7 +324,6 @@ int combat_member_untargetable(int member, unsigned char *monster_type)
 #include <stdlib.h>
 #include "records.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-extern unsigned clock_ticks(void);
 
 /* A monster (instance `monster`, type record `monster_type`, table index `monster_index`) attacks the party. Type 0xf kills every
    member that fails a saving throw; type 8 in state 2 shoots a missile instead (angle from its facing). Otherwise the

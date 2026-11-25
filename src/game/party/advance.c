@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 #include "c2combat.h"
 #include "c2eng.h"
@@ -21,7 +22,6 @@
 #include "dice.h"
 #include "world.h"
 #include <stdio.h>
-int rng_next(void);
 /* @fragment CODE2:m1c704:2 */
 
 /* Largest hit point total member `member` can have: for every class slot (up to 3) the sum over its levels of the class hit die

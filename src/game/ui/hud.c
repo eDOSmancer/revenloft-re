@@ -31,7 +31,6 @@
 #include <string.h>
 /* @fragment CODE2:m2c0c0:4 */
 
-extern unsigned clock_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_draw_page, g_msgline_saved_rect;
@@ -71,7 +70,6 @@ void hud_msg_expire(void)
     }
 }
 /* @modular CODE2 */
-int rng_next(void);
 /* @fragment CODE2:m2c0c0:7 */
 
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
@@ -111,8 +109,8 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 }
 
 #include "chars.h"
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
+extern void gfx_page_show_back(void);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void);
 
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
@@ -182,7 +180,6 @@ void hud_draw_view_frame(void)
 /* @fragment CODE2:m2c0c0:17 */
 
 #include "world.h"
-extern void gfx_sprite_mirror(int, unsigned char *);
 extern int member_hand_usable(int, int);
 extern unsigned char g_active_hand;
 /* Draws the hand button h of member i (item picture or bare-hand glyph) tinted by state, with selection frame

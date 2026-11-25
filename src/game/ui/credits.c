@@ -15,8 +15,6 @@
 #define CREDITS_LINE_SIZE 0x50  /* bytes per line buffer; 17 lines are visible */
 
 #include <string.h>
-extern void *eng_mem_alloc(int);
-extern void gfx_copy_page(int);
 
 /* Allocates and clears the 17 line buffers. */
 void credits_alloc_lines(void)

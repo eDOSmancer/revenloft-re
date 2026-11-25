@@ -16,4 +16,23 @@ extern int eng_printer_ready(void);
 extern void gfx_copy_rect(int,int,int,int,int,int,int);
 extern void gfx_draw_line(int,int,int,int,int);
 extern void gfx_fill_rect(int,int,int,int,int);
+/* 4.H: the services the game files declared themselves (with several types before), one declaration each with the
+   type of the definition (syssvc.c, inputsvc.c, mousesvc.c, gfxsvc.c, src/res/filesvc.c) */
+extern void *eng_mem_alloc(int);
+extern int eng_key_get(void);
+extern void *eng_mouse_read_status(void);
+extern void gfx_blit(int,int,int,void*);
+extern void gfx_sprite_remap(int,void*,void*);
+extern void gfx_sprite_mirror(int,void*);
+extern void gfx_copy_page(int);
+extern int res_file_open_read(void*);
+extern int res_file_open_rw(void*);
+extern int res_file_create(void*);
+extern void res_file_delete(void*);
+extern int res_file_read(void*,int,int);
+extern int res_file_seek(int,int,int);
+extern int res_file_write(void*,int,int);
+extern int res_file_size(void*);
+extern unsigned clock_ticks(void);   /* the engine clock (engclock.c; as in c1svc.h) */
+extern void clock_ticks_set(int);
 #endif

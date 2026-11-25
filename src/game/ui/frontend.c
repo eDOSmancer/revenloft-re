@@ -40,16 +40,11 @@
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
-int rng_next(void);
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 #include "records.h"
 extern struct game_config *g_cfg;
-extern int eng_key_get(void);
-extern unsigned clock_ticks(void);
 extern short g_mouse, g_mouse_col;
-extern void gfx_blit(int, int, int, void *), gfx_copy_page(int);
-extern void gfx_sprite_remap(int, void *, void *);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 
 void front_manual_word_check(void)

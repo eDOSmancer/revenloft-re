@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "c2lib.h"
 #include "bssalign.h"
 #include "records.h"
 #include "codes.h"
@@ -27,7 +28,6 @@
 #include "c2world.h"
 #include <stdlib.h>
 #include <string.h>
-int rng_next(void);
 /* @fragment CODE2:m2c0c0:8 */
 
 /* Returns a random member that can act, preferring members without flag 0x80 (guest NPCs).
@@ -114,7 +114,6 @@ void party_expire_hand_timers(void)
     }
 }
 /* @modular CODE2 */
-extern int clock_ticks(void);
 /* @fragment CODE2:m2c0c0:12 */
 
 #define EFFECT_SLOW_POISON 0x00010000   /* bit 16 of the effects word: poison works only every fourth tick */
