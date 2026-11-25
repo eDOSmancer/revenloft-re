@@ -3196,6 +3196,41 @@ pass once the runner can lay them out.
   4.G3's file).
 - *Original defects*: B900.
 
+**Status: 4.U3 (branch `refactor-4u3`): rule / UI split of the dialogue interpreter, the story events and the level
+change.**  4 functions changed (CODE.2; no CODE.1 twins: the three live in CODE.2 only), each under rule 2a (their
+earlier lanes 4.S6, 4.S10, 4.V1): the `4.U3:` part in the existing block, a modular mutation record on the earlier
+lane's code, committed with the test before the change; list link/modular/phase4/4.U3.txt.  The rules are new functions
+in an `@modular` region at the end of the function's own file (so that no test's link line and no other lane's
+mutation record changes), declared in include/c2rules.h.
+- *script_step* (dlg2, dlgop): `script_dialogue_op(op)` performs the operations that change only the dialogue and game
+  state (bases, answer slots, the jumps on items, the fifteen pieces, quest and local flags, the flags, timers, the floor
+  drop, the monster hiding with B510, the stop codes) and returns the step result or SCRIPT_OP_UI; script_step keeps
+  the abort test, the opcode read and what is shown, played, asked or loaded (the spoken line, the NPC join, the cursor
+  item given / taken, the answer texts read through res_string_get, the pictures, the page, the sub-script call, sound,
+  music, cinematic).  Each opcode lies wholly on one side, so no call moved.  New test dlgop (golden from the
+  reference: the driver runs script_step there and the rule on the phase 4 build, rules 2b; 3000 seeded instructions),
+  on tests/host.txt (natively ok).
+- *party_npc_join* (dlg2), a dialogue opcode: the free slot and the replacement after the player's choice are the
+  rules party_npc_join_free_slot / party_npc_replace; the choice and the spell panel stay.
+- *story_event_dispatch* (story1, natively ok as before): the switch is the rule `story_event_plan(event, steps)`,
+  which tests the flags, items and members, rolls the random lines, sets the flags set before anything is said and
+  returns at most two ordered steps (remark, the line of event 51, the elf vision, a flag set after its remark - events
+  10 / 28 / 56, whose flag is the remark's own one-shot flag, so it must follow it); the dispatch plays them.  The
+  relics test of event 47 is logged after the first remark, so it is made when its remark is played
+  (story_relics_line) - the one place where the decision stays interleaved with the presentation.
+- *level_enter* (lev1; levels1, levels2): ordered steps, as the music fade sits between the header and the map reads
+  and the possession between the arrival rules: level_entry_flags, level_open (path, file through the level codec,
+  header), level_read (map, lists, records, scripts, automap, close), the record rules level_place_monster / _fixture
+  / _floor_item (plain record in, state out), level_settle (clock pop, missiles, fog), level_arrival_events,
+  level_arrival_quests; level_enter keeps the music, shading, sky, palette, possession, party-down check and the order.
+- *Left*: dialogue_say_line (presentation; its rule, dialogue_select_variant, is a function already; the reply-voice
+  choice is four lines inside the voice wait), dialogue_choose_member_to_drop (the greying and the hand-over are
+  interleaved with the click loop and the farewell, which speaks), party_give_item / party_remove_item (the cursor item:
+  items lane), the answer-text operations (dialogue_add_answer / _remove_answer / op 4 reload texts through
+  res_string_get: kept with the wrapper as resource loading).  No host test of the level steps: lev1 ends by signal
+  natively (exit -11, as before this lane) and a golden of the steps alone would have no reference; lev1 certifies them.
+- *Original defects*: none new (B510 kept in the rule).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
