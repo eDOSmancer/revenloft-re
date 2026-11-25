@@ -5,6 +5,7 @@
 extern unsigned char g_monster_dir_rank[1216];
 /* @fragment CODE2:m2af90:2 */
 #include "codes.h"
+#include "c2combat.h"
 #include "c2eng.h"
 #include "c2level.h"
 #include "c2menu.h"
@@ -41,9 +42,6 @@ extern unsigned char g_monster_dir_rank[1216];
 #pragma intrinsic(abs)
 int rng_next(void);
 extern void move_step_vector(int *, int *, int, int);
-extern void combat_monster_attack(struct monster *, unsigned char *, int);
-extern void missile_step(struct placed_object *, int), missile_hit_party(struct placed_object *, int);
-extern int thrown_item_step(struct placed_object *, int), missile_hit_monsters(struct placed_object *, int);
 
 /* Rank the four compass headings by how well they lead to a target (col_delta, row_delta) away (16.16 fixed point):
    the heading along the longer axis ranks 4, then 3, 2, 1 (the other axis, then the two away from the target);

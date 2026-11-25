@@ -97,8 +97,7 @@ extern int g_party_facing; extern unsigned char g_opt_step_movement;
 extern unsigned char g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
 #include <string.h>
 #include "world.h"
-extern struct draw_entry g_view_draw_list[2][400];
-extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
+extern int g_draw_page;
 #include "world.h"
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
 #define ring_next(index) (((index) + 1) % CLICK_RING_SIZE) /* a macro, not a static function: in this one-file module the compiler would emit a static out of line; 10.0a C has no __inline */

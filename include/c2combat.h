@@ -34,4 +34,15 @@ extern unsigned char g_monster_target_by_dir[10];
 extern signed char g_str_dmg_adj[51];
 extern signed char g_str_hit_adj[25];
 extern int party_attack(int,int,unsigned,int);
+/* 4.H: the missiles and thrown items (missile.c, spellpanel.c: missile_step, thrown_item_step) and the damage to a monster
+   (combat.c; the records: records.h), one declaration each */
+struct monster; struct placed_object;
+extern void missile_launch(int,int,int,int,int);
+extern void missile_step(struct placed_object*,int);
+extern int thrown_item_step(struct placed_object*,int);
+extern int missile_hit_monsters(struct placed_object*,int);
+extern void missile_hit_party(struct placed_object*,int);
+extern void missile_play_sound(struct placed_object*);
+extern void combat_damage_monster(struct monster*,unsigned char*,int,int,int);
+extern void combat_monster_attack(struct monster*,unsigned char*,int);
 #endif

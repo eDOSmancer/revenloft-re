@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "farproc.h"
 #include "c2cine.h"
+#include "c2combat.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2hud.h"
@@ -124,7 +125,6 @@ int story_irmgarde_breaks_wall(void)
 /* cell object (door or similar) as returned by level_find_cell_object; kind 1 = door, kind 6 = a switchable object; "open" is the open bit */
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 #define POS_CENTRE_OF(cell) (((cell) << 16) | CELL_CENTRE)   /* 16.16 position of the centre of a cell */
-extern void missile_launch(int, int, int, int, int);
 extern void gfx_copy_page(int);
 #include "c2rules.h"
 #include "c2res.h"

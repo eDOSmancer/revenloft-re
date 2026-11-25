@@ -38,7 +38,7 @@ extern void thrown_item_throw(int, int, int, int), container_set_slot_identified
 #include "world.h"
 extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int);
 #include "records.h"
- extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
+ extern int g_draw_page;
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -54,7 +54,6 @@ extern unsigned char party_slot_identified(int, int); extern void party_set_slot
 #include "records.h"
 #include "world.h"
 #include "dice.h"
-extern void missile_launch(int, int, int, int, int);
 /* @fragment CODE2:m33df0:2 */
 
 

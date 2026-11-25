@@ -53,7 +53,6 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
 void level_animate_wall_textures(void);
 void view_render_scene(void), view_render_finish(void);
-void level_apply_view_cells(void);
 /* @fragment CODE2:m2c0c0:20 */
 
 #include "world.h"

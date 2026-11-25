@@ -52,7 +52,7 @@ int party_class_level(int class_id, int member)
 
 /* the direction of a missile or a flying thrown item (degrees) is the int at +0x08 of its record */
 #define OBJECT_DIR(o) (*(int *)&(o)->unk_8)   /* STANDIN: view, +8 is the direction (struct placed_object keeps the four bytes of the level file there; 4.H) */
-extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct placed_object *, int), missile_play_sound(struct placed_object *); extern int missile_hit_monsters(struct placed_object *, int);
+extern void move_step_vector(int *, int *, int, int);
 
 /* Move missile `missile` one step (0xc000 = 0.75 cell) along its direction and update its map cell. When the new
    position cannot be stood on (wall, obstacle) the missile ends: with `hits_party` set it first hurts the party,
@@ -284,7 +284,6 @@ void member_give_item(int item, int identified, int member)
 
 /* A flying thrown item is a floor item (struct placed_object): count is the range left in steps, unk_bit9 the flying
    bit, unk_bit10 the identified bit, owner the thrower, top the return state of a returning weapon. */
-extern void missile_launch(int, int, int, int, int);
 
 /* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
    cannot be stood on: (from a world step only) the item hurts the party unless it is a returning weapon; if it is

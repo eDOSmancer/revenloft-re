@@ -897,12 +897,10 @@ void story_gather_relics_scene(void)
 
 extern int interact_talk_npc(int monster, int sprite_kind); /* module prototype */
 extern int interact_greet_npc(int monster, int sprite_kind); /* module prototype */
-extern int view_sprite_screen_box(struct draw_entry *entry, int min_scale); /* module prototype */
 #include <string.h>
 #include "world.h"
 #define CLICK_MIN_SCALE         0x1e    /* sprites smaller than this scale level cannot be clicked */
 #define ATTACK_MIN_SCALE        0x39    /* monsters farther than this scale level cannot be attacked by a click */
-extern struct draw_entry g_view_draw_list[2][400];
 extern int g_draw_page;
 #define ENTRY_WORD(entry, offset) (*(unsigned short *)((char *)(entry) + (offset)))   /* STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H) */
 /* Mouse click at (x, y) with button flags fl (bit 0 = main button) on the 3D view. The draw list of the page that is

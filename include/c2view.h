@@ -69,4 +69,7 @@ extern void view_draw_decal_quad(struct screen_point*);
 struct SKY { short id, ang, w, y; };   /* a sky object of a sky set (view_draw_sky) */
 extern struct SKY**g_sky_sets;
 extern short g_sky_tile_base[10];
+/* 4.H: the draw lists, one per page (sprites_data.c; struct draw_entry: records.h) */
+struct draw_entry;
+extern struct draw_entry g_view_draw_list[2][400];
 #endif

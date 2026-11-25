@@ -30,7 +30,6 @@
 #include <stdlib.h>
 #include "world.h"
 extern int g_missile_count; extern unsigned char g_world_active;
-extern void missile_step(struct placed_object *, int);
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`
    degrees, fired by `caster` (0..3 a party member, 4 and up monsters or traps). Breaks the caster's Invisibility, fills the next free
@@ -99,7 +98,7 @@ void missile_remove(int index)
 #include "world.h"
 #include "records.h"
 
-extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(struct monster *, unsigned char *, int, int, int);
+extern int dice_roll(int, int, int, int), item_is_throwable(int);
 #pragma aux dice_roll modify [ebx ecx edx];
 /* Checks a missile or thrown object `missile` against the live monsters whose box (the radius of their type around their position)
    contains its position. With `is_spell` set it is a spell or arrow: for types 0..6 a monster whose immunity bits cover the kind of

@@ -159,11 +159,10 @@ void party_expire_effects(void)
 #include <stdlib.h>
 #include "world.h"
 extern int g_missile_count, g_snd_base_combat; extern unsigned char g_world_active;
-extern void missile_launch(int type, int dir, int caster, int row, int col);
 void missile_remove(int index);
 #include "world.h"
 #include "records.h"
-extern int dice_roll(int, int, int, int); extern void combat_damage_monster(struct monster *, unsigned char *, int, int, int);
+extern int dice_roll(int, int, int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 #include "world.h"
 #include "dice.h"
@@ -194,8 +193,6 @@ int spell_pick_direction(int mode)
     return bearing;
 }
 
-extern int view_sprite_screen_box(struct draw_entry *, int);
-extern struct draw_entry g_view_draw_list[2][400];
 extern int g_draw_page;
 /* Finds the hostile monster drawn under the point (x, y) of the view: walks the previous frame's draw list from the last drawn entry
    backwards and returns the monster index of the first visible hostile whose screen box contains the point, or -1. */

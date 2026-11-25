@@ -322,13 +322,11 @@ int combat_member_untargetable(int member, unsigned char *monster_type)
 
 #undef EFFECTS_OF
 
-extern void combat_damage_monster(struct monster *monster, unsigned char *monster_type, int monster_index, int damage, int mode);
 #include <stdlib.h>
 #include "records.h"
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 extern unsigned clock_ticks(void);
 
-extern void missile_launch(int, int, int, int, int);
 /* A monster (instance `monster`, type record `monster_type`, table index `monster_index`) attacks the party. Type 0xf kills every
    member that fails a saving throw; type 8 in state 2 shoots a missile instead (angle from its facing). Otherwise the
    monster must be within 0x15000 (16.16 units, about 1.3 cells) of the party on both axes; the target member is taken from the
@@ -446,7 +444,7 @@ void combat_monster_attack(struct monster *monster, unsigned char *monster_type,
 
 #undef g_spellpanel_open
 
-extern int g_draw_page; extern struct draw_entry g_view_draw_list[2][400];
+extern int g_draw_page;
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
    draw list: entries are tried from the highest draw order down; a live monster (not absent) that is visible, in AI mode bit 0 and
    (screen column on the chosen side, depth within range) is returned as its monster index. Returns -1 when there is none. */

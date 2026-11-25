@@ -508,7 +508,6 @@ void item_shoot_bow(int member)
    of kind 3) held there.  The first sling (item 0x31) throws straight ahead; the other aims at the nearest monster
    (type < 0x22) in the view, searching the draw list front to back.  The stone is used up (hand cleared or pouch
    slot emptied); messages when the stones are missing. */
-extern struct draw_entry g_view_draw_list[2][400];
 void item_fire_sling(int member, int sling_item, int slot)
 {
     int ammo_item; int depth; int ammo_flag; int source; int found; int held_item; int stone_id; int container_type; struct draw_entry *entry; int k;
@@ -782,7 +781,6 @@ void item_potion_heal(int member, int hand, short amount)
 #include "dice.h"
 
 int rng_next(void);
-extern void missile_launch(int, int, int, int, int);
 
 void item_use_hand(int member, int hand, int target)
 {

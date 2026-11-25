@@ -14,7 +14,6 @@
 #define IN_VIEW(x, y) ((x) >= CLICK_AREA_X0 && (x) < CLICK_AREA_X1 && (y) >= CLICK_AREA_Y0 && (y) < CLICK_AREA_Y1)
 extern int g_party_facing, g_draw_page;
 #include "records.h"
-extern struct draw_entry g_view_draw_list[2][400];
 extern int spell_monster_at_point(int, int);
 
 /* The direction a click at (click_x, click_y) gives: -1 when the click is outside the view (the picker waits for the

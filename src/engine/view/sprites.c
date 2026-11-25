@@ -5,11 +5,11 @@
 #include "records.h"
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 extern short g_view_group_dir[10];
-extern struct draw_entry g_view_draw_list[2][400];
 extern short g_cell_ring2[16];
 /* @fragment CODE2:m3ac80:2 */
 #include "c2eng.h"
 #include "c2gfx.h"
+#include "c2game.h"
 #include "c2level.h"
 #include "c2mon.h"
 #include "c2party.h"
@@ -31,9 +31,7 @@ extern short g_cell_ring2[16];
 #include "codes.h"
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
-extern struct draw_entry g_view_draw_list[2][400];
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
-extern int view_sprite_screen_box(struct draw_entry *, int);
 int rng_next(void);
 
 

@@ -33,4 +33,6 @@ extern unsigned short level_door_open_state(int);
    res_load_game_data (gamedata.c, which includes c2world.h) changes its code with every further declaration it sees. */
 extern struct placed_object g_fixtures[450];   /* doors and fixtures */
 extern struct placed_object g_missiles[150];   /* missiles and spell effects (B200: spell_ray_fan writes behind it) */
+/* 4.H: the cells the ray cast saw, applied to the map (viewmark.c) */
+extern void level_apply_view_cells(void);
 #endif
