@@ -17,7 +17,6 @@
 #include <string.h>
 extern void *eng_mem_alloc(int);
 extern void gfx_copy_page(int);
-extern int g_res_base_hud;
 
 /* Allocates and clears the 17 line buffers. */
 void credits_alloc_lines(void)

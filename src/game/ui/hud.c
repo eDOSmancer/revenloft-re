@@ -74,7 +74,6 @@ void hud_msg_expire(void)
 int rng_next(void);
 /* @fragment CODE2:m2c0c0:7 */
 
-extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
    rounded to 32 x 16 units on page win. */
 void ui_draw_stone_frame(int page, int x, int y, int w, int h)
@@ -168,7 +167,7 @@ void hud_expire_spell_panels(void)
 /* @fragment CODE2:m2c0c0:15 */
 
 
-extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
+extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
 void hud_draw_view_frame(void)

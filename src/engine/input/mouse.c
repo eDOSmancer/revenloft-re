@@ -120,7 +120,7 @@ extern unsigned char g_last_clip_row[2];
 extern unsigned char g_mouse[2]; 
 extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 
-extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
+extern unsigned char g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #pragma aux mouse_event_callback modify exact [eax gs];
 void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_y, short *swift)
 {
@@ -234,7 +234,7 @@ void mouse_install_handler(int event_mask)
 #include <string.h>
 extern short g_cursor[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page; extern int g_res_base_hud;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page;
 void mouse_init_cursor(void)
 {
     int i, j; short *status; void *shapes; short pos_x, pos_y;

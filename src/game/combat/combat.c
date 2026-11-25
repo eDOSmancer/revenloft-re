@@ -10,6 +10,7 @@
 #include "c2level.h"
 #include "c2mon.h"
 #include "c2party.h"
+#include "c2res.h"
 #include "c2svc.h"
 #include "c2script.h"
 #include "c2snd.h"
@@ -157,7 +158,6 @@ int combat_monster_attack_roll(int member, unsigned char *monster_type, char *mo
 
 #include "world.h"
 #include <string.h>
-extern int g_party_x, g_party_y;
 /* Drops everything member `who` carries (all 21 inventory slots) onto the floor at the party's position: each item is
    pushed onto the front of the floor-item list (the list is shifted by one record; at most 100 are kept).
    NOTE (original behaviour, B059): the shift is done before the count is checked, so a full list (100) is moved one record
@@ -216,7 +216,6 @@ void gfx_wipe_random_rows(void)
     eng_mem_free(strips);
 }
 
-extern int g_res_base_hud;
 extern void gfx_page_show_back(void);
 
 extern void cursor_show(void), game_exit(int); extern int mouse_poll_buttons(void);
@@ -330,8 +329,6 @@ extern void combat_damage_monster(struct monster *monster, unsigned char *monste
 extern unsigned clock_ticks(void);
 
 extern void missile_launch(int, int, int, int, int);
-extern struct monster_type *g_monster_types;
-extern int g_snd_base_world, g_snd_base_monster;
 /* A monster (instance `monster`, type record `monster_type`, table index `monster_index`) attacks the party. Type 0xf kills every
    member that fails a saving throw; type 8 in state 2 shoots a missile instead (angle from its facing). Otherwise the
    monster must be within 0x15000 (16.16 units, about 1.3 cells) of the party on both axes; the target member is taken from the

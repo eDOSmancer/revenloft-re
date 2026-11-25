@@ -158,11 +158,10 @@ void party_expire_effects(void)
 /* @modular CODE2 */
 #include <stdlib.h>
 #include "world.h"
-extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active;
+extern int g_missile_count, g_snd_base_combat; extern unsigned char g_world_active;
 extern void missile_launch(int type, int dir, int caster, int row, int col);
 void missile_remove(int index);
 #include "world.h"
-  extern struct monster_type *g_monster_types;
 #include "records.h"
 extern int dice_roll(int, int, int, int); extern void combat_damage_monster(struct monster *, unsigned char *, int, int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
@@ -352,7 +351,6 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
     return result;
 }
 
-extern int g_res_base_hud;
 /* Plays the spell effect animation `anim_index` (g_spell_fx_anims: image, position, frame sequence) over the portrait of party member
    `who`, or over every member still alive when `all_members` is set; one frame per three ticks. Animation 5 is drawn twice, the second copy
    0x21 lower. */
@@ -855,7 +853,6 @@ void spell_death_spell(int who)
 #define MAP_CELLS ((struct map_cell *)g->level_map)
 #define MONSTER_FLAGS(m) (*(int *)&(m)->unk_8) /* STANDIN: view, the monster's flag word at +8 (MONSTER_*): struct monster has no member for it (4.H) */
 #define MONSTER_TYPE_DWORD_31(t) (*(int *)&(t)->flags_31) /* STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H) */
-extern int g_snd_base_world;
 /* Fires rays for the damage spells: one ray per degree from `angle_first` to `angle_last` (relative to the party facing), each
    starting at (origin_x, origin_y) (16.16 positions, first leaving the party's own area) and marching in steps of 0xa000 for up to `range`
    steps, stopping at a wall or a closed door. Every cell a ray enters gets a temporary record of type `kind` in g_missiles (with

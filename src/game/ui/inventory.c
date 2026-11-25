@@ -844,7 +844,7 @@ void inventory_redraw_member(int member)
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
 extern void *eng_mem_alloc(int);
-extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen;
+extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag;
 void inventory_enter(void)
 {
     int member;
@@ -1335,7 +1335,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 
- extern int g_res_base_hud;
 #include "records.h"
  
 /* inventory_show_effects: Show the list of the spell effects active on a member (clicked on the effects icon): an
@@ -1420,7 +1419,6 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 
- extern int g_res_base_hud;
 #include "records.h"
  
 /* inventory_show_ailments: Show the ailments of a member (clicked on the ailment icon): an icon and the name (string
@@ -1542,7 +1540,7 @@ void debug_pick_item(void)
    the held item described again once its time (g_desc_msg_until) has passed; then pending clicks are dispatched. The
    clock state is saved on entry and restored on exit. */
 extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int eng_key_peek(void); extern unsigned clock_ticks(void);
-extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen, g_held_item_flag; extern short g_held_item; extern int g_party_x, g_party_y;
+extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_held_item_flag; extern short g_held_item;
 void inventory_loop(void)
 {
     g_desc_msg_until = 0;

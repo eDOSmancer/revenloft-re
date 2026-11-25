@@ -51,7 +51,6 @@ extern char g_save_name_edit[80];
 #include "chars.h"
 #include <stdio.h>
 #include <string.h>
-extern int g_res_base_hud;
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
 extern short g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
@@ -408,7 +407,7 @@ void ui_msg_panel(int text)
    the screen as ui screen 3 and inhibits level saving while it runs. */
 
 
-extern short g_menu_request; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
+extern short g_menu_request; extern unsigned char g_level_save_inhibit, g_frame_recapture;
 extern char *g_restore_failed, *g_save_no_space, *g_quit_prompt;
 void game_menu(void)
 {

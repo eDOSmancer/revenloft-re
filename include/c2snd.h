@@ -90,4 +90,6 @@ extern void snd_sfx_free_block(void*);
 extern int snd_sfx_is_playing(void);
 /* 4.T3b: the sound effect queue (sfx.c); the modules that carry a sound in a pointer call through a cast view */
 extern void snd_sfx_queue(int,int,int,int);
+/* 4.H: the first sound numbers of the world and monster sounds (res_load_game_data; defined in interact_data.c) */
+extern int g_snd_base_world, g_snd_base_monster;
 #endif

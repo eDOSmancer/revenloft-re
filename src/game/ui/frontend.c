@@ -45,7 +45,6 @@ int rng_next(void);
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 #include "records.h"
 extern struct game_config *g_cfg;
-extern int g_res_base_hud;
 extern int eng_key_get(void);
 extern unsigned clock_ticks(void);
 extern short g_mouse, g_mouse_col;

@@ -53,11 +53,9 @@ unsigned char g_dialogue_answer_text[1024];
 #include <stddef.h>
 #include <string.h>
 /* not declared by a header (lane 4.H): */
-extern int g_dialogue_script_base;                       /* int: gamedata.c's short declaration is lane 4.S18's */
 extern int res_file_read(void *, unsigned, int);
 extern unsigned clock_ticks(void);
 extern int rng_next(void);
-extern unsigned char g_ui_screen;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;     /* the mouse record's x, y and buttons (objects of their own, B400) */
 /* the script as 16-bit words (g_dialogue_script is declared as its 4096 bytes) */
 #define script_words ((unsigned short *)g_dialogue_script)
@@ -391,7 +389,6 @@ void npc_store_template(int slot)
 }
 
 /* party_drop_pack: drop every item of party slot `slot` (all inventory slots except item 0xa6) at the party position. */
-extern int g_party_x, g_party_y;   /* 16.16 positions: the cell in the high half */
 void party_drop_pack(int slot)
 {
     int k;

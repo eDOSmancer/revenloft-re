@@ -82,4 +82,6 @@ extern int member_add_strength(int,int);
 extern int party_find_npc(const char*);
 /* 4.T3c: the starting spells a new mage loses, per spell level (gamedata.c) */
 extern signed char g_newparty_mage_clear_spells[5][4];
+/* 4.H: the party position, 16.16 (x the column, y the row: the cell in the high half), defined in interact_data.c */
+extern int g_party_x, g_party_y;
 #endif

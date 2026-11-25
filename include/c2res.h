@@ -99,4 +99,6 @@ extern void *res_get(int, int);
 extern void *g_sintab_block_a;
 extern void *g_sintab_block_b;
 extern unsigned char g_sintab_table_400[1024];
+/* 4.H: the first resource number of the HUD sprites (res_load_game_data; defined in interact_data.c) */
+extern int g_res_base_hud;
 #endif

@@ -94,7 +94,7 @@ extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, 
 #include "world.h"
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
-extern unsigned char g_ui_screen, g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
+extern unsigned char g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
 #include <string.h>
 #include "world.h"
 extern struct draw_entry g_view_draw_list[2][400];

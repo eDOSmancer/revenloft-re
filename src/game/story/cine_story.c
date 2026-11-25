@@ -22,7 +22,6 @@
 #include "story.h"
 void level_remove_story_door(void);
 #define MUSIC_SCENE_OWN        (-2)     /* scene started its own music (group value of cine_end) */
-extern int g_party_x, g_party_y;        /* party position x (column), y (row), 16.16 */
 #define PARTY_AT(cell, frac)   ((cell) << 16 | (frac))   /* a 16.16 position: cell and fraction */
 
 int cine_story_may_play(int scene)

@@ -45,8 +45,6 @@ extern char g_save_name_edit[80];
 #include <ctype.h>
 #include "res_svc.h"
 int rng_next(void);
-extern int g_res_base_hud;
-extern int g_party_x, g_party_y;
 extern short g_detect_undead_count, g_detect_enemies_count, g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_held_item_flag, g_level_save_inhibit, g_spellpanel_open_1;
 extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;

@@ -39,8 +39,6 @@ extern char g_spell_list[33];
 #include "records.h"
 #include "chars.h"
 #include "world.h"
-extern int g_res_base_hud;
-extern int g_party_x, g_party_y, g_snd_base_world;
 
 /* Level of party member `member` in class `class_id` (one of the member's three class slots); 1 when the member
    does not have the class. */

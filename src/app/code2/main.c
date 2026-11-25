@@ -34,8 +34,6 @@ extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c 
 #include "chars.h"
 #include "world.h"
 int rng_next(void);
-extern int g_res_base_hud;
-extern unsigned char g_ui_screen;
 extern struct game_config *g_cfg;
 /* @fragment CODE2:m2c0c0:16 */
 

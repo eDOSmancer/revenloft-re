@@ -162,4 +162,6 @@ struct click_event { short x, y, flags; };
 struct click_ring { unsigned char tail, head; struct click_event q[CLICK_RING_SIZE]; };
 #pragma pack()
 extern struct click_ring g_click_queue;
+/* 4.H: the screen the game shows (SCREEN_* of codes.h; defined in interact_data.c) */
+extern unsigned char g_ui_screen;
 #endif

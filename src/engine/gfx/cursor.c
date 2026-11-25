@@ -110,7 +110,7 @@ void cursor_set_held_item(short item, unsigned char identified)
     cursor_show();
 }
 /* @modular CODE2 */
-extern unsigned char g_ui_screen; extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
+extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 int mouse_get_clamped(short *out_x, short *out_y, short *out_buttons);
 /* @fragment CODE2:m29c80:7 */
 

@@ -36,8 +36,6 @@
 #define SCREEN_WIDTH        400
 #define SCREEN_HEIGHT       0x140
 #define AMMO_IN_HAND        99          /* item_fire_sling: the ammunition is the loose stone held in the other hand */
-extern int g_snd_base_world;               /* first sound number of the world sounds (res_load_game_data) */
-extern int g_party_x, g_party_y;           /* the party position, 16.16 */
 
 #include "world.h"
 #include "chars.h"
@@ -339,7 +337,6 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
-extern int g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {

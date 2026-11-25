@@ -63,7 +63,6 @@ extern unsigned char g_ui_colour_map[256];
 #include "records.h"
 #include "chars.h"
 #include "world.h"
-extern int g_res_base_hud;
 extern short g_mouse, g_mouse_col;     /* the mouse position (x, y) as the game files read it; one struct mouse_state with 4.A1 */
 extern void *eng_mem_alloc(int);
 extern void gfx_sprite_remap(int, void *, void *);

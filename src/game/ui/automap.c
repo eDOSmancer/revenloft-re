@@ -17,6 +17,7 @@ extern int g_automap_origin_row;
 #include "c2items.h"
 #include "c2level.h"
 #include "c2mon.h"
+#include "c2party.h"
 #include "c2svc.h"
 #include "c2spell.h"
 #include "c2text.h"
@@ -54,9 +55,6 @@ extern int g_automap_origin_row;
 #include <stdio.h>
 /* the party position, the monster types and the resource base of the HUD pictures; their one declaration in a
    header is lane 4.H's (docs/refactor/phase4-lanes.md, "After wave A") */
-extern int g_party_x, g_party_y;                /* 16.16: the high half is the map column (x) / row (y) */
-extern struct monster_type *g_monster_types;
-extern int g_res_base_hud;
 
 /* the map cell of a 16.16 position (its high half) and the position inside the cell (its low half) */
 #define POS_CELL(v) ((v) >> 16)
@@ -1236,7 +1234,7 @@ void automap_scroll(void)
    saved-level fixture table and restores the game clock (unused is not read).
    Also fills g_text_buf with the identity table 0..255. */
 #include "world.h"
-extern unsigned char g_ui_screen; extern short g_mouse_buttons;
+extern short g_mouse_buttons;
 void automap_screen(int unused)
 {
     int i;

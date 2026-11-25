@@ -12,6 +12,7 @@ extern short g_cell_ring2[16];
 #include "c2gfx.h"
 #include "c2level.h"
 #include "c2mon.h"
+#include "c2party.h"
 #include "c2res.h"
 #include "c2spell.h"
 #include "c2story.h"
@@ -30,12 +31,11 @@ extern short g_cell_ring2[16];
 #include "codes.h"
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
-extern struct draw_entry g_view_draw_list[2][400]; extern struct monster_type *g_monster_types;
+extern struct draw_entry g_view_draw_list[2][400];
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 extern int view_sprite_screen_box(struct draw_entry *, int);
 int rng_next(void);
 
-  extern int g_party_x, g_party_y;
 
 /* True for the fixture types that react to a click in the 3D view (a short list of type numbers: 0x52, 0x6e, 0x71, 0x91). */
 int fixture_type_is_clickable(int type)
@@ -80,7 +80,6 @@ int mon_type_is_bystander(int type)
     return 0;
 }
 
-extern unsigned char g_ui_screen;
 
 struct DE2 { short column; unsigned short dist; unsigned short image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 #pragma pack(1)
@@ -451,7 +450,7 @@ int view_label_row(int d)
 
 #define MONSTER_GLOW 0x08                /* monster flags (+8): drawn with a halo (item_use sets it) */
 #define MTYPE_NO_LABEL 0x01              /* struct monster_type.flags_31: no Detect Undead label */
-extern short g_detect_undead_count, g_detect_enemies_count; extern int g_res_base_hud;
+extern short g_detect_undead_count, g_detect_enemies_count;
 #include <string.h>
 
 /* Builds and draws the sprite part of the 3D view for the current page: clears the draw list, collects monsters,

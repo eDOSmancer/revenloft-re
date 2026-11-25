@@ -41,9 +41,6 @@ extern unsigned char g_monster_dir_rank[1216];
 #pragma intrinsic(abs)
 int rng_next(void);
 extern void move_step_vector(int *, int *, int, int);
-extern struct monster_type *g_monster_types;
-extern int g_party_x, g_party_y;        /* party position x (column), y (row), 16.16; the cells are the high halves */
-extern int g_snd_base_monster;
 extern void combat_monster_attack(struct monster *, unsigned char *, int);
 extern void missile_step(struct placed_object *, int), missile_hit_party(struct placed_object *, int);
 extern int thrown_item_step(struct placed_object *, int), missile_hit_monsters(struct placed_object *, int);

@@ -8,6 +8,7 @@ extern unsigned char g_decal_far_valid[32];
 extern unsigned char g_decal_near_valid[32];
 /* @fragment CODE2:m44bb0:2 */
 #include "c2menu.h"
+#include "c2party.h"
 #include "c2res.h"
 #include "c2view.h"
 #include "c2world.h"
@@ -67,7 +68,6 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct cell_object *
 
 union fixed_16_16 { int whole; struct { unsigned short frac; short integer; } part; };
 extern struct decal_corner g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
-extern int g_party_x, g_party_y; 
 #include <string.h>
 /* step 3.12: the cell records are the game's (src/game/level/scene_ops.c: level_find_cell_object) */
 struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type); };

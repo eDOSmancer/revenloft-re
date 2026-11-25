@@ -29,8 +29,7 @@
 
 #include <stdlib.h>
 #include "world.h"
-extern int g_missile_count, g_party_x, g_party_y; extern unsigned char g_world_active;
-extern struct monster_type *g_monster_types;
+extern int g_missile_count; extern unsigned char g_world_active;
 extern void missile_step(struct placed_object *, int);
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`

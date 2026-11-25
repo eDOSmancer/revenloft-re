@@ -35,7 +35,6 @@ extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page;
 /* 16.16 map position: i = cell index, f = fraction inside the cell */
 union FX { int v; struct { unsigned short f; short i; } s; };
 #define MAPC ((struct map_cell *)&g->level_map)
-extern int g_party_x, g_party_y;
 extern void move_step_vector(int *, int *, int, int);
 
 
@@ -104,7 +103,6 @@ int rest_blocked(void)
 struct monster_rec { union FX y, x; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, state : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
 #pragma pack()
-extern int g_party_x, g_party_y;
 
 
 /* While resting outdoors: looks (for each of the three wandering monster types listed in the level header) for a

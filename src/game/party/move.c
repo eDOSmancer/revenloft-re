@@ -41,7 +41,6 @@ extern int g_party_prev_row;
 /* facing angles are in degrees */
 #include "keys.h"
 #include "world.h"
-extern struct monster_type *g_monster_types;
 /* True if the point (row, col) lies within reach of a living monster (not monster skip; -1 skips none): inside the
    square of side 2 * (the type's radius + 1000) around the monster, positions in 16.16. */
 int move_hits_monster(unsigned row, unsigned col, int skip)
@@ -79,7 +78,6 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
     return 0;
 }
 
-extern int g_party_x, g_party_y;
 /* True if the point (row, col) is within 0x8fa0 (about 0.56 cell) of the party position on both axes. */
 int move_point_near_party(unsigned row, unsigned col)
 {
@@ -567,14 +565,12 @@ void party_spot_secret_door(int cell)
 #undef cell_view
 #define MK T15_MK
 #define cell_view ((struct map_cell *)(*(struct map_cell (*)[])&g->level_map))
-#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
 
- extern char *g_snd_base_world;
 /* Moves the party by (d_row, d_col) in 16.16 units.  Tries the full move, then each axis alone (sliding along walls),
    using move_can_stand_at; a teleport marker stops the process.  When the party enters a new cell: looks for secret
    doors, restores/clears the marked cell's word (plays the world sound), and runs the marker object of the cell it
@@ -658,7 +654,6 @@ void party_move(int d_row, int d_col)
 #undef party_col_fx
 #undef party_row_fx
 #undef level_find_cell_object
-#undef snd_sfx_queue
 #undef MK
 union FX { int v; struct { unsigned short f; short i; } s; };
 extern unsigned char g_opt_step_movement; extern struct sintab_masks g_sintab_block_a_part;
