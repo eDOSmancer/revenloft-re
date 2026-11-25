@@ -28,6 +28,7 @@ void kbd_held_add(int k) { add(" down(%x)", k, 0, 0); }
 int pf_ticks(void) { return clock_; }
 int mouse_is_swift(void) { return swift; }
 void move_reset_limits(void) { add(" reset_limits", 0, 0, 0); }   /* the end of a held click (step 3.12: a game hook; logged, not a stub) */
+int view_target_at_cursor(int row, int col) { add(" target_at(%d,%d)", row, col, 0); return 0; }   /* pointer.c's other hook (not reached: the cursor is a stub); a fake, so that its object (src/game/monster/kinds.c since lane 4.M1) and the game state it reads stay out of the test */
 
 static void ev(const char *name, int e, int btn, int cx, int dx, short *p)
 {

@@ -55,7 +55,7 @@ chgen1    1     game/chargen/t_chgen1.c   link=game/chargen/p_kd.c,game/chargen/
 # twin tests of the shared library (T5)
 mres 1,2 engine/core/t_mres.c link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
 mlib1 1,2 engine/audio/t_mlib1.c link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c,src/platform/dos/file.c,src/engine/audio/music.c,src/engine/audio/sfx.c,src/platform/dos/irq.c,src/engine/gfx/draw.c stubs
-mlib2 1,2 platform/dos/t_mlib2.c link=src/platform/dos/vga_modex.asm,src/platform/dos/mouse.c stubs
+mlib2 1,2 platform/dos/t_mlib2.c link=src/platform/dos/vga_modex.asm,src/platform/dos/mouse.c,mouse_wait_release stubs
 script    2     game/script/t_script.c   link=src/game/script/trigger.c stubs
 trig1     2     game/script/t_trig1.c    link=src/game/script/trigger.c,game/script/trigcase.c stubs
 trig2     2     game/script/t_trig2.c    link=src/game/script/trigops.c,src/game/script/trigger.c,game/script/trigcase.c stubs modular-only
@@ -74,14 +74,14 @@ comb2     2     game/combat/t_comb2.c    link=src/game/combat/combat.c,src/game/
 cdm1      2     game/combat/t_cdm1.c     link=src/game/combat/combat.c,game/combat/cdmcase.c stubs timeout=60
 cdm2      2     game/combat/t_cdm2.c     link=src/game/combat/damage.c,game/combat/cdmcase.c stubs modular-only
 spl2      2     game/spells/t_spl2.c     link=fix/adj_pf.asm,src/game/spells/cast.c,src/game/combat/missile.c stubs span=g_missiles:g_level_header timeout=180 stubcrc=g_monster_types,g_item_types
-dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
+dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c,gfx_draw_text_wrapped,snd_play_voice stubs timeout=60
 dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs span=g_portrait_dirty:g_portrait_dirty_3,g_spellpanel_open:g_spellpanel_open_1,g_spellpanel_member:g_spellpanel_member_1 timeout=60
 cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c newlink=src/game/story/cine_story.c stubs timeout=60
 inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=60
 inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=90
 clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
 mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs span=g_party_x:g_level_header timeout=60
-ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
+ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c,party_init_new stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
 story1   2     game/ui/t_story1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
 snd       1,2   engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audio/sfx.c,src/engine/audio/music.c stubs
@@ -95,7 +95,7 @@ inter     2     game/world/t_inter.c    link=src/game/world/interact.c stubs tim
 ldrs     1,2   res/t_ldrs.c     link=src/res/soundblk.c,src/res/packed.c stubs
 shade    2     engine/view/t_shade.c    link=src/engine/view/sky.c stubs
 pal2     1,2   engine/gfx/t_pal2.c     link=src/engine/gfx/palette.c stubs
-strm     1,2   res/t_strm.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
+strm     1,2   res/t_strm.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c,gfx_grab_sprite stubs
 sprdat   1,2   res/t_sprdat.c   link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c,src/res/x86/lzss.asm stubs data timeout=300
 text     1,2   engine/gfx/t_text.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 mdraw    1,2   engine/gfx/t_mdraw.c    link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c stubs
@@ -115,7 +115,7 @@ chgen5    1     game/chargen/t_chgen5.c   link=game/chargen/f_chgen.c,game/charg
 chgen6    1     game/chargen/t_chgen6.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=90
 sted1     1     game/chargen/t_sted1.c    link=game/chargen/f_chgen.c,game/chargen/fchgen.c,game/chargen/stedcase.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=60
 sted2     1     game/chargen/t_sted2.c    link=src/game/chargen/statedit.c,src/game/chargen/chargen.c,src/app/code1/main.c,game/chargen/stedcase.c stubs modular-only
-text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
+text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c,gfx_grab_sprite stubs
 sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/game/chargen/esc_hook.c stubs
 # mode X module a39922 / a19ca0 read back from the emulated VGA (round 3, U2)
 vga1     1,2   platform/dos/t_vga1.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
@@ -127,7 +127,7 @@ vgapx1   1     platform/dos/t_vgapx.c   link=platform/dos/vgahw.c,src/platform/d
 vgapx2   2     platform/dos/t_vgapx.c   link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs
 # assembler routines without a test yet (test round 3, lane U3; docs/REFACTOR.md 4.7 and step 3.9)
 strips    2     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm stubs
-strips1   1     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm,src/app/code1/exit_hook.c stubs
+strips1   1     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm,app_exit_hook stubs
 vmath     2     engine/view/x86/t_vmath.c   link=src/thirdparty/ail/ail.asm stubs timeout=60
 misc      2     engine/gfx/x86/t_misc.c   link=vgat.c,src/engine/gfx/x86/misc.asm stubs timeout=300
 scale     1     engine/gfx/x86/t_scale.c   link=vgat.c,src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm stubs timeout=300
@@ -141,7 +141,7 @@ rstep1    2     program           backend=fake fakes=fake/script/script.c,fake/s
 curs2     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/curs_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/curs2.txt exit=4d report=DUMP.TXT runs=2 data timeout=300
 move2     2     game/party/t_move2.c    link=src/game/party/move.c,src/thirdparty/ail/ail.asm stubs timeout=60
 mon2      2     game/monster/t_mon2.c     link=src/game/monster/monster.c stubs timeout=60
-inter2    2     game/world/t_inter2.c   link=src/game/world/interact.c stubs timeout=120 stubcrc=g_container_types
+inter2    2     game/world/t_inter2.c   link=src/game/world/interact.c,view_sprite_screen_box,ui_click_push stubs timeout=120 stubcrc=g_container_types
 # test round 3: lane U5
 mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/platform/dos/services.c,src/game/ui/pointer.c stubs timeout=60
 amap3     2     game/ui/t_amap3.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=60
@@ -165,7 +165,7 @@ ring1     2     program           backend=fake fakes=fake/script/script.c,fake/s
 front1    2     game/ui/t_front1.c   link=src/game/ui/frontend.c stubs timeout=60
 mem1      1,2   platform/dos/t_mem1.c   link=src/platform/dos/mem.c stubs
 lx1       1     thirdparty/t_lx1.c   link=src/thirdparty/ail/lx.c stubs
-scale1    1     engine/gfx/t_scale1.c   link=src/engine/gfx/scale.c,src/app/code1/tick_hook.c,src/app/code1/exit_hook.c stubs
+scale1    1     engine/gfx/t_scale1.c   link=src/engine/gfx/scale.c,src/app/code1/tick_hook.c,app_exit_hook stubs
 # test round 3, lane U1: the DOS file wrappers on real files, the real-mode mouse call, the type-7 blob routines, the leave routine of character creation
 pfile     1,2   platform/dos/t_pfile.c     link=src/platform/dos/file.c stubs
 mouse3    1,2   platform/dos/t_mouse3.c    link=src/platform/dos/mouse.c stubs
