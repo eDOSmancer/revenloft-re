@@ -18,6 +18,21 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: automap_note_mode CODE2 (4.V4)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (notemode.<tag>: the scripts sc[] of t_amap3.c, the note button at
+ *   x 168 .. 228, y 248 .. 280 ("button rects"), the window x 8 .. 0x188, y 4 .. 0xce)
+ *   loop#1  while (mouse_poll_buttons()) (the release): body notemode.release; exit at once notemode.button
+ *   loop#2  for (;;): left by the break at the button notemode.button notemode.release notemode.click, notemode.clicks notemode.window notemode2.column; no other exit
+ *   loop#3  while (!mouse_poll_buttons()) (the press): body notemode2.column (a second poll 0); exit at once notemode.button
+ *   if#1    the button (x >= x0 && x < x1 && y >= y0 && y < y1): taken (break) notemode.button; x < x0 notemode.release (100, 50) notemode.clicks (7, 60);
+ *           x >= x1 notemode.click, (0x170, 60); y < y0 notemode2.column (200, 60); y >= y1 notemode2.column (200, 290)
+ *   if#2    the window (x >= 8 && x <= 0x188 && y >= 4 && y <= 0xce): taken notemode.release (100, 50) notemode.window (8, 4; 0x188, 0xce); x < 8 notemode.clicks (7, 60);
+ *           x > 0x188 notemode.clicks (0x189, 60); y < 4 notemode.clicks (100, 3); y > 0xce notemode.clicks (100, 0xcf) notemode2.column (200, 290)
+ *   if#3    max_lines == 0 (no room for a line): taken notemode.click, (0x183, 0x188: 1 line, then none); not taken notemode.release
+ *   if#4    max_lines > 4: taken notemode.release (100: 24 lines, 4 kept); not taken notemode.click, (0x170: 2 lines)
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   cases added: notemode2.column (4.V4)
+ */
 /* branch-review: automap_edit_note CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt
  *   if#1    first record's length != 0 (the inline walk to the tail): taken edit.after edit.buffer edit.no; not taken edit.esc edit.text
@@ -35,6 +50,7 @@
  *           three edit.non (7, 0x7f, 1, 0x1f); buffer full edit.buffer; width limit edit.width
  *   if#11   note->len == 0 (empty note removed): taken edit.esc edit.backspace; not taken edit.text edit.enter
  *   mutate-branches: 17 of 17 killed (CONFIG=reference)
+ *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: automap_delete_note_mode CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (each script ends with a click on the delete button)
@@ -173,6 +189,14 @@ int main(void)
             exhausted = 0; fk_reset(); automap_delete_note_mode(); sprintf(s, "delmode.%s polls=%d", sc[i].tag, ppos); rep(s);
             { char *t = g_automap_notes; int n = 0; while (*(short *)(t + 4) && n < 6) { t_line("   rec x=%d y=%d len=%d", *(short *)t, *(short *)(t + 2), *(short *)(t + 4)); t += 6 + *(short *)(t + 4); n++; } }
         }
+    }
+    /* ---- cases added by lane 4.V4: the note mode with clicks in the button's column range above it (inside the window: a note edited) and below it */
+    {
+        static const short p4[5][3] = { { 0, 0, 0 }, { 0, 0, 0 }, { 1, 200, 60 }, { 1, 200, 290 }, { 1, -1, -1 } };
+        int j; clearnotes(); note(40, 20, "old"); g_automap_origin_col = 0; g_automap_origin_row = 0; g_draw_page = 0; g_gfx_show_page = 1;
+        npolls = 5; ppos = 0; for (j = 0; j < npolls; j++) { polls[j][0] = p4[j][0]; polls[j][1] = p4[j][1]; polls[j][2] = p4[j][2]; if (polls[j][1] == -1) { polls[j][1] = (short)bx; polls[j][2] = (short)by; } }
+        nkeys = 1; kpos = 0; keys[0] = 27;
+        exhausted = 0; fk_reset(); automap_note_mode(); sprintf(s, "notemode2.column polls=%d keys=%d", ppos, kpos); rep(s);
     }
     t_stub_report();
     t_check("scripted input ran out", total_exh, 0);

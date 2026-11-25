@@ -28,8 +28,9 @@
  *   if#8    isspace(key) | isalnum(key) | ispunct(key): isspace plan.er.* (' '); isalnum plan.r.*; ispunct plan.er.* ('?', '!'); none plan.lr.* (key 1)
  *   if#9    !strcmp(typed, answer): taken plan.r.* plan.wr.* plan.lr.*; not taken plan.w* plan.lr.* (first attempt)
  *   if#10   attempts == 3: taken plan.www.* (exit -1); not taken plan.r.*
- *   mutate-branches: 16 of 16 killed (CONFIG=modular: the phase 3 code, allow.txt step 3.4)
+ *   mutate-branches: 18 of 18 killed (CONFIG=modular, lane 4.V4: the code at refactor-int, with 4.V2's key read as an engine event; at tag phase3 16 of 16: the phase 3 code, allow.txt step 3.4)
  *   cases added: plan.lr.* (4.S12; the first attempt edits the line to empty and beyond, then the second is right)
+ *   4.V4: the drawing calls gfx_fill_rect, gfx_blit -> gfx_rect_fill, gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* covers: front_manual_word_check */
 struct QZ { int page; char *heading, *ordinal, *answer; };

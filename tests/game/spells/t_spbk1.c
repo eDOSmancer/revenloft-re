@@ -36,12 +36,14 @@
  *           loop#1 left the map the identity except entries 0 and 0x1b, the pass k = 0 restores entry 0 and the remap
  *           writes 0x1b = 0xf1 again; nothing between the loops writes the map)
  *   cases added: drawlist.text.* (4.S4)
+ *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: spellbook_leave_palette CODE2 (4.S4)
  *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (leave: two maps and palettes)
  *   loop#1  k < 256 (identity before the remap): exit at the bound leave (map crc at gfx_remap_sprite); no early exit
  *   loop#2  k < 256 (identity after): exit at the bound leave (map crc); no early exit
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: spellbook_adjust_count CODE2 (4.S4)
  *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (adjust.ch0 / adjust.ch1: clicks

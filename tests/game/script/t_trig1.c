@@ -24,6 +24,7 @@
  *   no label (TRIG_DONE, undefined opcodes): trig.crc (script: trig.t0.o1 .. the rule cases, trig.random.s0)
  *   mutate-branches: 21 of 21 killed (CONFIG=reference); script alone: 19 of 21 (+0x3ac jne, +0x3b5 je - the mouse waits
  *           of the text page: its fixed button script ends each loop at the same poll under the mutant; trig1's sequence kills both)
+ *   4.V4: the drawing calls gfx_copy_page -> gfx_page_duplicate (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 #include <stdio.h>
 #include <string.h>

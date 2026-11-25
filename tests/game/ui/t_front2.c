@@ -36,6 +36,7 @@
  *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/front2.txt
  *   loop#1  for colour < 256: exit at the bound recolour (the map CRC and its entries) menu.quit; no early exit
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: cursor_reload_shapes CODE2 (4.S12)
  *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/front2.txt

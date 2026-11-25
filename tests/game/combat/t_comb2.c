@@ -11,6 +11,18 @@
    listed in covers: where this test is their only observer, and their results show in the log and the state.
    Per group the CRC of all results plus the first cases in full and counters of the branches seen (so a branch that is never reached
    shows as a zero).  What the functions do is recorded, not judged: oddities are in the report. */
+/* branch-review: gfx_wipe_random_rows CODE2 (4.V4)
+ *   source: src/game/combat/combat.c at phase3 (now src/engine/gfx/wipe.c, lane 4.M1); case ids of tests/expected/code2/comb2.txt (wipe.page0.seed1,
+ *   wipe.page1.seed2: the whole wipe of 400 strips, its drawing calls counted - calls=96001: one page select, then three calls per 4-pixel step,
+ *   80 steps for each of the 400 strips - and chained into crc=; gameover.page0 runs it inside game_over_sequence, wipe_calls=96011)
+ *   loop#1  for (k = 0; k < 400; k++) (the strips' delays): exit at the bound wipe.page0.seed1 wipe.page1.seed2; no early exit
+ *   loop#2  do .. while (finished != 400): repeated and left when the last strip is done wipe.page0.seed1 wipe.page1.seed2 (calls=96001)
+ *   loop#3  do .. while (k < 400) (one pass over the strips): repeated and exit at the bound wipe.page0.seed1 wipe.page1.seed2
+ *   if#1    strip[8] == 0 (the strip not done): taken wipe.page0.seed1; not taken wipe.page0.seed1 (finished strips skipped while others run: calls=96001, not more)
+ *   if#2    the strip's delay == 0: taken wipe.page0.seed1 (a step: page, copy, page); not taken wipe.page0.seed1 (the delay counted down: rand_next= after the run)
+ *   if#3    x >= 0x140 (the strip done): taken at each strip's 80th step wipe.page0.seed1; not taken its steps 1 .. 79
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
 /* branch-review: combat_monster_attack CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1500 seeded cases with a sky,
  *           CRC mattack.d550; 600 without, CRC nosky.d550)

@@ -34,6 +34,15 @@
  *   if#11   live && party col == col && party row == row: all objects.2 objects.3 objects.6; party elsewhere objects.7; not live objects.0
  *   mutate-branches: 24 of 24 killed (CONFIG=reference)
  */
+/* branch-review: automap_draw_facing_marker CODE2 (4.V4)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap2.txt (marker.N: row N of ang / px / py in t_amap2.c; the step vector of the
+ *   fake: dx = (90 - facing) * 0x300, dy = (facing - 180) * 0x400, eight steps added)
+ *   loop#1  for (k = 0; k < 8; k++): exit at the bound marker.0 .. marker.9 marker2.*; no early exit
+ *   if#1    px.h.hi >= 0 && py.h.hi >= 0 && px.h.hi <= 0x18f: all true marker.0 marker.2 marker.3 (390, 383: inside); px < 0 marker2.0 (2 - 8);
+ *           py < 0 marker.1 marker.4 marker.6; px > 0x18f marker2.1 (395 + 8)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   cases added: marker2.0 marker2.1 (4.V4)
+ */
 /* covers: automap_draw_overlay_frame automap_draw_backdrop automap_draw_facing_marker automap_draw_notes automap_draw_cell_objects automap_redraw_window */
 extern void automap_draw_overlay_frame(void), automap_draw_backdrop(void), automap_draw_facing_marker(int x, int y), automap_draw_notes(int a, int b), automap_draw_cell_objects(int x, int y, int px, int py),
             automap_redraw_window(int x0, int y0, int w, int h, int t);
@@ -122,6 +131,12 @@ int main(void)
         g_automap_saved_fixture_count = 0; g_party_x = (2 << 16); g_party_y = (1 << 16); g_party_facing = 0; fk_reset(); before = snap(ex, 3);
         automap_redraw_window(win[k][0], win[k][1], win[k][2], win[k][3], win[k][4]); after = snap(ex, 3); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
         sprintf(s, "window.%d", k); rep(s); t_line("  title=[%s]", (char *)g_automap_title);
+    }
+    /* ---- cases added by lane 4.V4: the facing marker's line end left of the map (x < 0) and right of it (x > 0x18f) */
+    for (k = 0; k < 2; k++) {
+        static const int ang[2] = { 180, 0 }, px[2] = { 2, 395 }, py[2] = { 100, 100 };
+        g_party_facing = ang[k]; fk_reset(); before = snap(ex, 3); automap_draw_facing_marker(px[k], py[k]); after = snap(ex, 3); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
+        sprintf(s, "marker2.%d", k); rep(s);
     }
     (void)x; (void)y;
     t_stub_report();

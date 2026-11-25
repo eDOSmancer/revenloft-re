@@ -7,6 +7,14 @@
    list) is a fixture set through data stubs of other modules.  Per case: the changed state, the ordered call log and the
    CRC of everything else the fixture knows ("nothing else changed", except the objects the function may write).
    covers: story_end_game hud_clear_hand hud_set_hand_cooldown ui_magnifier_save_rect ui_magnifier_run item_read_with_glass item_read_document item_shoot_bow item_fire_sling story_use_tome_of_evil story_use_special_scroll story_use_golden_dust spell_cast_from_scroll story_dig_with_pick item_potion_heal */
+/* branch-review: item_read_with_glass CODE2 (4.V4)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (read_with_glass k=0 .. 11: the picture width by k & 1 / k & 2, the
+ *   height by k & 4, the saved music group 4 for k & 8, else -1)
+ *   if#1    pic_x < 0: taken read_with_glass (k=2: 506 columns); not taken read_with_glass (k=0)
+ *   if#2    pic_y < 0: taken read_with_glass (k=4: 720 rows); not taken read_with_glass (k=0)
+ *   if#3    saved_group != -1: taken read_with_glass (k=8: snd_music_play at the end); not taken read_with_glass (k=0)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* branch-review: item_read_document CODE2 (4.V4)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (read_document k=0 .. 47: picture 2 / 5 by k & 1, caption 0 / 3 / 6 by
  *   (k >> 1) % 3, the picture header by k & 16 / k & 32, quest flags by bits of k, the key script for k & 8, music group -1 for k % 5 == 0)

@@ -16,6 +16,14 @@
 #include <string.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: options_drag_click_speed CODE2 (4.V4)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt (the three drag.speed runs: nine mouse steps over the columns 0x80 .. 0x120, 0x10 from three starts)
+ *   loop#1  while (mouse_poll_buttons()): body drag.speed; exit (released after the nine steps) drag.speed
+ *   if#1    value < 0: taken drag.speed (column 0x80: -1, 0x10: -12); not taken drag.speed (0x9a: 1)
+ *   if#2    value > 9: taken drag.speed (column 0x120: 14); not taken drag.speed (0xe0: 8)
+ *   if#3    value == g_opt_double_click_speed (continue): taken drag.speed (0x90 / 0x95 after 0x80: 0 again); not taken drag.speed (0x9a: 1, the strip redrawn)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 /* branch-review: options_drag_palette CODE2 (4.S12)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt (the three drag.palette runs: nine mouse steps over the columns 0x80 .. 0x120 from three starts)
  *   loop#1  while (mouse_poll_buttons()): body drag.palette; exit (released) drag.palette drag.palette.far
@@ -24,6 +32,7 @@
  *   if#3    value == g_opt_palette_intensity (continue): taken drag.palette (0x90 after 0x80: 0 again) drag.palette.far (0x130 twice); not taken drag.palette
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  *   cases added: drag.palette.far (4.S12)
+ *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: options_drag_distancing CODE2 (4.S12)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt (the three drag.distance runs, fog_range 110 / 120 / 130)
@@ -32,6 +41,7 @@
  *   if#2    value > 0x80: taken drag.distance (column 0x120: 0x90); not taken drag.distance (0xc0)
  *   if#3    value != g_opt_distancing: taken drag.distance; not taken drag.distance (0 again after a clamp to 0)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: options_save CODE2 (4.V1)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt

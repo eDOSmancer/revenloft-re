@@ -1,4 +1,4 @@
-# amap3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ded5d2492711
+# amap3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5e4f2e2221c4
 button rects note 168..229 x 248..281, delete 243..270 x 245..286
 frame.0 sky=ff calls=461 crc=13159f29 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
   seeds floor=12345 border=12345 rand next=3524
@@ -70,5 +70,6 @@ delmode.last note polls=3 calls=36 crc=c0af6332 head: mouse_poll_buttons() mouse
 delmode.overlap and edges polls=6 calls=60 crc=7b8ed2a2 head: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,3) mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,3) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_ | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
 delmode.two in a row polls=4 calls=68 crc=3e7f6332 head: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,5) text_width_n(1,1,3) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip( | origin=0,0 page=0 notes crc=5826dc09 used=9 exh=0
    rec x=105 y=52 len=3
+notemode2.column polls=5 keys=1 calls=253 crc=90c20968 head: mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(10,0,16,1053,0) gfx_draw_res(5,384,16,1053,0) gfx_draw_res(9,0, | origin=0,0 page=0 notes crc=174c8ba4 used=9 exh=0
 scripted input ran out                       0
 PASSED

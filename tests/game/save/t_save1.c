@@ -32,6 +32,7 @@
  *   if#8    isalnum(key) || isspace(key) || ispunct(key): isalnum edit.0 ('a') edit.4 ('M', '9'); isspace edit.4 (' '); ispunct edit.4 ('!'); none edit.4 (0x7f, 1)
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
  *   cases added: edit_wide.0 (4.V4)
+ *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* branch-review: save_write CODE2 (4.V1)
  *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame1.txt
