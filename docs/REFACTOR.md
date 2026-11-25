@@ -3213,7 +3213,7 @@ pass once the runner can lay them out.
   front_title_menu, front_intro_and_title; automap_build_cells is a rule function already.
 - *Done* (list link/modular/phase4/4.U4.txt, 11 functions, all CODE.2, every one on an earlier list: rule 2a - 4.U4
   lines in the existing blocks and modular mutation runs on the earlier lanes' code, committed before each change; all
-  conditional jumps killed, 182 of 182).  New rule files of the game layer, declarations in include/c2scrn.h:
+  conditional jumps killed, 190 of 190).  New rule files of the game layer, declarations in include/c2scrn.h:
   src/game/items/invrules.c (member_insert_quest_piece, member_slot_store, member_equipment_changed,
   member_doll_slot_for_item, container_window_accepts, container_exchange_fits, container_slot_store,
   container_put_slot), src/game/spells/scribe.c (member_scribe_check, member_learn_spell), src/game/party/order.c
