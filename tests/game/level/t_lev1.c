@@ -29,6 +29,23 @@
  *           it, the others speak: level=0; flag37=0 all patterns crc)
  *   mutate-branches: 23 of 23 killed (CONFIG=reference)
  */
+/* branch-review: level_write_checked CODE2 (4.V1)
+ *   source: src/game/level/load.c at phase3; case ids of tests/expected/code2/lev1.txt
+ *   if#1    write != length: taken write_checked (mode=1: the short write, FATAL logged); not taken write_checked (mode=0)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: level_save_work CODE2 (4.V1)
+ *   source: src/game/level/load.c at phase3; case ids of tests/expected/code2/lev1.txt (every line of the level_save_work cases starts "save")
+ *   if#1    level_no == -1 || g_level_save_inhibit: level_no == -1 save (save level -1: nothing called); g_level_save_inhibit save (save inhibited); neither save (save level=3 as 0 ...)
+ *   if#2    file == -1: taken save (save open fails: FATAL logged, the writes go on with the handle -1); not taken save (save level=3 as 0)
+ *   loop#1  for col < width (wall object lists): body and exit at the bound save (save level=3 .. 27: every column)
+ *   if#3    g_level_col_wall_objects[col]: taken save (the columns with a list: offsets / file CRC); not taken save (the empty columns)
+ *   loop#2  while (kind || flags & 0x10): kind non-zero save (save level=3 ...); kind 0 with flag 0x10 save (the CRC of the column lists); exit at kind 0 without 0x10 save
+ *   loop#3  for col < width (door lists): body and exit at the bound save (save level=3 .. 27)
+ *   if#4    g_level_col_doors[col]: taken save (the columns with doors); not taken save (the others)
+ *   loop#4  while (kind): body save (doors counted); exit at kind 0 save
+ *   mutate-branches: 39 of 39 killed (CONFIG=reference; +0x191 je, +0x1c9 je killed by a hang: the column list count loops)
+ */
 /* covers: level_init_neighbour_offsets level_write_checked level_save_work story_possessed_speaks level_set_monster_presence level_enter */
 extern void level_init_neighbour_offsets(void), level_write_checked(void *, int, int), level_save_work(int), story_possessed_speaks(void), level_set_monster_presence(void), level_enter(int);
 extern unsigned char g_level_header[676];

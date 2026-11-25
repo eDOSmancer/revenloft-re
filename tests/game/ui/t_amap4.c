@@ -110,6 +110,11 @@
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
  *   cases added: screen.4 (4.S8)
  */
+/* branch-review: automap_save_file CODE2 (4.V1)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt
+ *   if#1    file == -1: taken save.5 (sys_beep, nothing written); not taken save.0 save.1 save.2 save.3 save.4 (automap_print to the file, closed)
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
 /* covers: automap_print_note_list automap_print automap_save_file automap_load_level automap_click automap_scroll automap_screen */
 extern void automap_print_note_list(FILE *fp, FILE *out, int tofile), automap_print(FILE *fp, FILE *out, int tofile), automap_save_file(int l), automap_click(int x, int y, int b), automap_scroll(void), automap_screen(int u);
 extern int automap_load_level(int l);
