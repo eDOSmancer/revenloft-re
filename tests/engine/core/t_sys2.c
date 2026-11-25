@@ -19,6 +19,75 @@
 #ifdef TEST_MODULAR
 #include "pf_host.h"                       /* step 3.13: the engine's fatal error registered with the platform (as sys_register_hooks does) */
 #endif
+/* branch-review: ui_msgbox CODE1 (4.V2)
+ *   source: src/engine/ui/msgbox.c at phase3; case ids of tests/expected/code1/sys2.txt (`msgbox` rows named by
+ *           their mode= / pages=draw/show / ans= / split= columns; all printed rows have font=3 msg=1)
+ *   if#1    g_vmode_mode != VMODE_TEXT: taken msgbox (mode=00, mode=05); not taken msgbox (mode=ff: P(Hello box) -> 0)
+ *   if#2    g_vmode_mode != 5 && g_vmode_draw_page != g_vmode_show_page: both msgbox (mode=00 pages=0/1: DP1 first;
+ *           mode=00 pages=1/0: DP0 first); mode 5 msgbox (mode=05 pages=0/1); pages equal msgbox (mode=00 pages=1/1:
+ *           no DP before A3840)
+ *   if#3    else if (g_vmode_mode == 5): taken msgbox (mode=05: DP0, lines to 311); not taken msgbox (mode=00 pages=1/1)
+ *   loop#1  for k < g_vmode_msgbox_rows: body and exit at the bound msgbox (mode=00: L0 .. L11, 12 rows)
+ *   if#4    g_ui_font_index != -1 && msg: both msgbox (font=3 msg=1: TW3;TS3); font -1: msgbox.all (crc only, ft=0
+ *           rows of cases=324); msg null: msgbox.all (crc only, mg=0 rows), see GAPS
+ *   if#5    g_vmode_mode == 5 && g_vmode_show_page: both msgbox (mode=05 pages=0/1, pages=1/1); mode not 5 msgbox
+ *           (mode=00: no SR); show page 0 msgbox (mode=05 pages=1/0: no SR)
+ *   if#6    g_vmode_split_row > SCREEN_ROWS - g_vmode_msgbox_rows: taken msgbox (mode=05 pages=0/1 split=199: SR188);
+ *           not taken msgbox (mode=05 pages=0/1 split=150: no SR188)
+ *   if#7    mode > 1: taken msgbox (ans=7: no key read); not taken msgbox (ans=0, ans=1)
+ *   if#8    else if (mode == 1): taken msgbox (ans=1: K09;K53 -> 89); not taken msgbox (ans=0: K09;K20 -> 32)
+ *   loop#2  do key = pf_key_get() (mode 1): body repeated msgbox (ans=1: K09 refused) msgbox.key (4f: reads=2)
+ *   loop#3  while (key != 'N' && key != 'Y' && key != 'S'): exit on N msgbox.key (4e mode=1 -> 4e); on Y msgbox.key
+ *           (59 -> 59); on S msgbox.key (53 -> 59) msgbox (ans=1); continue msgbox.key (4f, then 59)
+ *           (loop#2 / loop#3 are one brace-less do-while, counted as a `do` and a `while (` by phase4check)
+ *   if#9    key == 'S': taken msgbox.key (53 -> 59) msgbox (ans=1 -> 89); not taken msgbox.key (4e -> 4e, 59 -> 59)
+ *   loop#4  do key = pf_key_get() (mode 0): body repeated msgbox (ans=0: K09 refused, then K20)
+ *   loop#5  while (key != ' ' && key != 'T'): exit on space msgbox.key (20 mode=0 -> 20) msgbox (ans=0 -> 32); on T
+ *           msgbox.key (54 mode=0 -> 54); continue msgbox (ans=0: K09)
+ *           (loop#4 / loop#5: one brace-less do-while, as above)
+ *   if#10   g_vmode_mode == 5 && saved_split_row != 0xff && g_vmode_show_page: all three msgbox (mode=05 pages=0/1
+ *           split=150: SR150 at the end; split=199: SR199); mode not 5 msgbox (mode=00); saved 0xff msgbox (mode=05
+ *           pages=1/0: if#5 not taken, no SR); show page 0 with saved != 0xff: unreached: saved_split_row != 0xff only
+ *           after if#5 took its body with g_vmode_show_page != 0, and nothing between (sys_wait_ticks, pf_key_get,
+ *           gfx_put_block, gfx_set_draw_page) writes g_vmode_show_page - a redundant operand
+ *   unreached: the result of a timed box (mode > 1) is the unassigned local key - masked by the driver (r = -1,
+ *           CODE.1 leftover 2), not a branch; B760 (pinned: key stays unassigned there)
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ */
+/* branch-review: ui_msgbox CODE2 (4.V2)
+ *   source: src/engine/ui/msgbox.c at phase3; case ids of tests/expected/code2/sys2.txt (`msgbox` rows named by
+ *           their mode= / pages=draw/show / ans= / split= columns; all printed rows have font=3 msg=1)
+ *   if#1    g_gfx_mode != 0xff: taken msgbox (mode=00, mode=05); not taken msgbox (mode=ff: P(Hello box) -> 0)
+ *   if#2    g_gfx_mode != 5 && g_gfx_draw_page != g_gfx_show_page: both msgbox (mode=00 pages=0/1: DP1; mode=00
+ *           pages=1/0: DP0); mode 5 msgbox (mode=05 pages=0/1); pages equal msgbox (mode=00 pages=1/1: no DP first)
+ *   if#3    else if (g_gfx_mode == 5): taken msgbox (mode=05: DP0, width 0x140 - 8 - 1 = 311); not taken msgbox
+ *           (mode=00 pages=1/1)
+ *   loop#1  for row < g_gfx_msgbox_rows: body and exit at the bound msgbox (mode=00: L0 .. L11)
+ *   if#4    g_ui_font_index != -1 && msg: both msgbox (font=3 msg=1: TW3;TS3); font -1: msgbox.all (crc only, ft=0
+ *           rows of cases=324); msg null: msgbox.all (crc only, mg=0 rows), see GAPS
+ *   if#5    g_gfx_mode == 5 && g_gfx_show_page: both msgbox (mode=05 pages=0/1, pages=1/1); mode not 5 msgbox
+ *           (mode=00: no SR); show page 0 msgbox (mode=05 pages=1/0: no SR)
+ *   if#6    g_gfx_split_row > max_split_row: taken msgbox (mode=05 pages=0/1 split=199: SR188); not taken msgbox
+ *           (mode=05 pages=0/1 split=150)
+ *   if#7    mode > 1: taken msgbox (ans=7: no key read); not taken msgbox (ans=0, ans=1)
+ *   if#8    else if (mode == 1): taken msgbox (ans=1: K09;K53 -> 89); not taken msgbox (ans=0: K09;K20 -> 32)
+ *   loop#2  do key = pf_key_get() (mode 1): body repeated msgbox (ans=1: K09 refused) msgbox.key (4f: reads=2)
+ *   loop#3  while (key != 0x4e && key != 0x59 && key != 0x53): exit on 0x4e msgbox.key (4e mode=1 -> 4e); on 0x59
+ *           msgbox.key (59 -> 59); on 0x53 msgbox.key (53 -> 59) msgbox (ans=1); continue msgbox.key (4f, then 59)
+ *           (loop#2 / loop#3 are one brace-less do-while, counted as a `do` and a `while (` by phase4check)
+ *   if#9    key == 0x53: taken msgbox.key (53 -> 59) msgbox (ans=1 -> 89); not taken msgbox.key (4e -> 4e, 59 -> 59)
+ *   loop#4  do key = pf_key_get() (mode 0): body repeated msgbox (ans=0: K09 refused, then K20)
+ *   loop#5  while (key != 0x20 && key != 0x54): exit on 0x20 msgbox.key (20 mode=0 -> 20) msgbox (ans=0 -> 32); on
+ *           0x54 msgbox.key (54 mode=0 -> 54); continue msgbox (ans=0: K09)
+ *           (loop#4 / loop#5: one brace-less do-while, as above)
+ *   if#10   g_gfx_mode == 5 && saved_split_row != 0xff && g_gfx_show_page: all three msgbox (mode=05 pages=0/1
+ *           split=150: SR150; split=199: SR199); mode not 5 msgbox (mode=00); saved 0xff msgbox (mode=05 pages=1/0);
+ *           show page 0 with saved != 0xff: unreached: saved_split_row != 0xff only after if#5 took its body with
+ *           g_gfx_show_page != 0, and nothing between writes g_gfx_show_page - a redundant operand
+ *   unreached: the result of a timed box (mode > 1) is the unassigned local key - masked by the driver (r = -1,
+ *           CODE.2 leftover 1), not a branch; B760 (pinned: key stays unassigned there)
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ */
 /* covers: ui_msgbox sys_poll_quit sys_request_quit sys_shutdown_devices sys_shutdown sys_exit sys_fatal sys_init */
 extern int ui_msgbox(char *msg, int mode);
 extern void sys_poll_quit(void), sys_request_quit(void), sys_shutdown_devices(void), sys_shutdown(int), sys_exit(int), sys_fatal(char *), sys_init(int a, int b), sys_set_idle_hook(void (*)(void));

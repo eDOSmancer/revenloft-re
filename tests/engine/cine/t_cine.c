@@ -24,6 +24,23 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+/* branch-review: cine_play_frames CODE2 (4.V2)
+ *   source: src/engine/cine/player.c at phase3; case ids of tests/expected/code2/cine.txt (`play_frames.N` lines)
+ *   loop#1  for frame < frame_count: no pass play_frames.0 (0 frames); exit at the bound play_frames.1 (2 frames)
+ *           play_frames.2 (3) play_frames.5 play_frames.6 play_frames.7; early exit (Esc break) play_frames.3
+ *           (second frame) play_frames.4 (first frame)
+ *   loop#2  for cmd_index < cmd_count: no pass play_frames.3 play_frames.4 (count 0) play_frames.2 (frame 2); exit
+ *           at the bound after commands play_frames.1 (2, then 1) play_frames.5 (3) play_frames.7 (1)
+ *   if#1    g_cine_caption_on: taken play_frames.2 (all three frames: fill + gfx_draw_text_wrapped); not taken
+ *           play_frames.1 play_frames.6 (on at the start, turned off by command 7 of frame 0: no text drawn)
+ *   if#2    g_cine_palette_dirty: taken play_frames.1 (frame 1: gfx_set_palette after snd_sfx_flush_queue); not taken
+ *           play_frames.1 (frame 0) play_frames.3
+ *   if#3    g_cine_timed (delay): taken play_frames.5 (sys_wait_ticks(6,0), header delay 0) play_frames.2 (frame 0:
+ *           delta picture, 6 for delay 4); not taken play_frames.1 (sys_wait_ticks(7,0)) play_frames.2 (frames 1, 2: 4)
+ *   if#4    pf_key_peek() == KEY_ESCAPE: taken play_frames.3 (peek 27 -> ret=1) play_frames.4; not taken
+ *           play_frames.3 (peek 65 first: next frame) play_frames.1 (peek 0)
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
 /* covers: level_remove_story_door cine_stream_pos cine_read_u8 cine_read_u16 cine_read_u32 cine_read_bytes cine_read_palette cine_decode_rle_frame cine_draw_delta_picture cine_step_sequence cine_run_command cine_play_frames cine_open_file cine_begin cine_end cine_play */
 extern void level_remove_story_door(void), cine_read_bytes(void *, int), cine_read_palette(void), cine_decode_rle_frame(void), cine_draw_delta_picture(int),
     cine_step_sequence(void), cine_run_command(void), cine_end(int, int, int, int, int), cine_begin(int *, int *, int *, int *, int *);

@@ -10,6 +10,48 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: sys_wait_ticks CODE2 (4.V2)
+ *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code2/mdraw.txt (`wait` rows named by their
+ *           f= / t= / key@ / mouse columns; mouse0 = no mouse, mouse1 = button 2 down on the first three reads)
+ *   if#1    g_frame_mark_tick (mark set): taken wait.all (crc only: the mk=1 half of cases=576, mark 100, tick 98 -
+ *           counts once its mutant is killed, see GAPS); not taken wait (every printed row: mark=0, ticks=3 for t=5)
+ *   if#2    flags & 4 (clear it): taken wait (f=4: polls=2 -> 0, not 0x1f0; f=7 t=5 key@0 mouse0 -> 0); not taken
+ *           wait (f=1, f=2, f=3)
+ *   if#3    (flags & 1) && pf_key_pending(): flag 1 clear wait (f=2: keypend=0; f=4 key@1 -> 0); not pending wait
+ *           (f=1 t=5 key@0 mouse0: keypend=2 -> 0); both wait (f=1 key@1 -> 28, keyget=1)
+ *   if#4    (flags & 2) && mouse_present(): flag 2 clear wait (f=1 key@0 mouse1: mouse=0); mouse_present() false wait
+ *           (f=2 key@0 mouse0: mouse=0 -> 0) no (no mouse -> 0 mouse calls=0); both wait (f=2 mouse1) click
+ *   if#5    *status: taken wait (f=2 t=5 key@0 mouse1 -> 506, mouse=4) click (-> 506); not taken click (first poll
+ *           status 0: polls=2, mouse calls=5)
+ *   if#6    flags & 4 (return 0x1f0): not taken every wait row (f=4, f=7 included) click no; unreached: taken - flag 4
+ *           is cleared by if#2 before the loop (B096, original behaviour)
+ *   loop#1  do ... while (clock_ticks() < deadline): exit at the bound wait (f=1 t=5 key@0 mouse0: ticks=3 -> 0) no
+ *           (ticks=6); body repeated wait (t=40 key@0 mouse0: polls=14); early exit by return wait (key@1 -> 28) wait
+ *           (f=2 mouse1 -> 506)
+ *   loop#2  while (*mouse_read_status()) (release): body wait (f=2 mouse1: reads 2, 3 nonzero) click (mouse calls=5);
+ *           exit wait (f=2 mouse1: read 4 is 0, mouse=4)
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: sys_wait_ticks CODE1 (4.V2)
+ *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code1/mdraw.txt (`wait` rows named by their
+ *           f= / t= / key@ / mouse columns; mouse0 = no mouse, mouse1 = button 2 down on the first three reads)
+ *   if#1    g_frame_mark_tick (mark set): taken wait.all (crc only: the mk=1 half of cases=576 - counts with its
+ *           mutant killed); not taken wait (every printed row: mark=0, ticks=3 for t=5)
+ *   if#2    flags & WAIT_RETURN (clear it): taken wait (f=4: polls=2 -> 0, not 0x1f0); not taken wait (f=1, f=2, f=3)
+ *   if#3    (flags & WAIT_KEY) && pf_key_pending(): flag clear wait (f=2: keypend=0); not pending wait (f=1 t=5
+ *           key@0 mouse0: keypend=2 -> 0); both wait (f=1 key@1 -> 28, keyget=1)
+ *   if#4    (flags & WAIT_MOUSE) && mouse_present() && *status: flag clear wait (f=1 key@0 mouse1: mouse=0);
+ *           mouse_present() false wait (f=2 key@0 mouse0: mouse=0 -> 0) no (no mouse -> 0 mouse calls=0); status 0
+ *           click (first poll status 0: polls=2, mouse calls=5); all three wait (f=2 t=5 key@0 mouse1 -> 506) click
+ *   if#5    flags & WAIT_RETURN (return 0x1f0): not taken every wait row (f=4 included) click no; unreached: taken -
+ *           WAIT_RETURN is cleared by if#2 before the loop (B021, original behaviour)
+ *   loop#1  do ... while (clock_ticks() < deadline): exit at the bound wait (f=1 t=5 key@0 mouse0: ticks=3 -> 0) no
+ *           (ticks=6); body repeated wait (t=40 key@0 mouse0: polls=14); early exit by return wait (key@1 -> 28) wait
+ *           (f=2 mouse1 -> 506)
+ *   loop#2  while (*mouse_read_status()) (release): body wait (f=2 mouse1: reads 2, 3 nonzero) click (mouse calls=5);
+ *           exit wait (f=2 mouse1: read 4 is 0, mouse=4)
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
 /* covers: gfx_draw_frame gfx_remap_picture gfx_draw_picture_part_clip gfx_draw_picture_clip gfx_draw_picture_part gfx_draw_picture sys_wait_ticks sys_beep */
 extern void gfx_draw_frame(int x, int y, int w, int h, unsigned char col), gfx_remap_picture(int a, char *p);
 extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img), gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);

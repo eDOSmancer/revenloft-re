@@ -47,6 +47,20 @@
  *   if#7    overlay mode 2: view picture 0x14 and the frame redraw (k=2 5); other modes redraw (k=0 1 3 4 6 7)
  *   mutate-branches: 7 of 7 killed (CONFIG=reference)
  */
+/* branch-review: game_pause CODE2 (4.V2)
+ *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/hud2.txt (pause (k=N) = row N of the key script sc[] in t_hud2.c, peek values in the log)
+ *   loop#1  while (pf_key_peek() == 0x50) (wait for the release of P): exit at once pause (k=1: peek=0; k=2: peek=11); body pause (k=0: peek=50 twice, exit at peek=0)
+ *   loop#2  while (pf_key_peek() != 0x50) (wait for P again): exit at once pause (k=0: peek=50 after the release; k=2: peek=50); body pause (k=1: peek=0, exit at peek=50)
+ *   none:   no if / case / ?: - the rest is straight-line code
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: sys_check_disk_space CODE2 (4.V2)
+ *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/hud2.txt (disk (<tag>) = the line "disk <tag> exit=..")
+ *   if#1    pf_disk_free(&free) == 0: taken disk (below 2 MB) disk (plenty) and the other five; not taken disk (dos call fails: U1..U7, keyget)
+ *   if#2    free < 0x200000: taken disk (below 2 MB: LOW1..3, exit(1)) disk (0x1fe000, just under 2 MB); not taken disk (exactly 2 MB (0x200000): the warning)
+ *   if#3    free < 0x306000: taken disk (exactly 2 MB (0x200000)) disk (0x304000, under 0x306000: W1..W6, ANYKEY, keyget); not taken disk (exactly 0x306000: nothing printed) disk (plenty)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: ui_draw_stone_frame hud_draw_view_frame gfx_present_page hud_draw_hand_button hud_draw_party_panels view_set_palette_set view_redraw_screen view_render_frame snd_update_ambient game_pause gfx_clear_both_pages sys_check_disk_space game_exit */
 extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_view_frame(void), gfx_present_page(void), hud_draw_hand_button(int i, int h, int st), hud_draw_party_panels(int flip),
             view_set_palette_set(int m), view_redraw_screen(void), view_render_frame(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);

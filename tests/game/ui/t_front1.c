@@ -16,6 +16,34 @@
 #include <string.h>
 #include <setjmp.h>
 #include "t.h"
+/* branch-review: front_intro_and_title CODE2 (4.V2)
+ *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/front1.txt (every result line of this function has the id intro; the line's tag follows in quotes)
+ *   if#1    !g_cfg[0x72]: taken intro ("intro played", "intro cine0 skipped"); not taken intro ("intro asked": nothing played, straight to the title menu)
+ *   if#2    !skipped after cine_play(0): taken intro ("intro cine12 skipped": page(0) .. cine(12)); not taken intro ("intro cine0 skipped": cine(0)=1, straight to the fade out)
+ *   if#3    !skipped (card 0): taken intro ("intro played", "intro esc card0"); not taken intro ("intro cine12 skipped": cine(12)=1, no music(44))
+ *   loop#1  while (deadline > clock_ticks()) card 0: exit at the deadline intro ("intro played": 1001 .. 1121); early exit (break) intro ("intro esc card0": 1064; "intro esc at once": 1002)
+ *   if#4    eng_key_peek() == KEY_ESCAPE (card 0): taken intro ("intro esc card0", "intro esc at once"); not taken intro ("intro played")
+ *   if#5    !skipped (card 1): taken intro ("intro played", "intro esc card1"); not taken intro ("intro esc card0": no pic(138,36,80,0))
+ *   loop#2  while (deadline > clock_ticks()) card 1: exit at the deadline intro ("intro played": 1122 .. 1228); early exit intro ("intro esc card1": 1184)
+ *   if#6    eng_key_peek() == KEY_ESCAPE (card 1): taken intro ("intro esc card1"); not taken intro ("intro played")
+ *   if#7    !skipped (card 2): taken intro ("intro played", "intro esc card2"); not taken intro ("intro esc card1": no palload(..,9,..))
+ *   loop#3  while (deadline > clock_ticks()) card 2: exit at the deadline intro ("intro played": 1229 .. 1350); early exit intro ("intro esc card2": 1296)
+ *   if#8    eng_key_peek() == KEY_ESCAPE (card 2): taken intro ("intro esc card2"); not taken intro ("intro played")
+ *   if#9    !skipped (title background): taken intro ("intro played", "intro esc card3"); not taken intro ("intro esc card2": no pic(0,0,82,0))
+ *   loop#4  while (deadline > clock_ticks()) title background: exit at the deadline intro ("intro played": 1351 .. 1406); early exit intro ("intro esc card3": 1368)
+ *   if#10   eng_key_peek() == KEY_ESCAPE (background): taken intro ("intro esc card3"); not taken intro ("intro played")
+ *   if#11   !skipped -> front_animate_title_logo: taken intro ("intro played": the strips animation); not taken intro ("intro esc card3", "intro cine0 skipped": music_stop)
+ *   mutate-branches: 15 of 15 killed (CONFIG=reference)
+ */
+/* branch-review: front_play_title_animation CODE2 (4.V2)
+ *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/front1.txt (every result line of this function has the id animation; the line's tag follows in quotes)
+ *   loop#1  for (frame = 0; frame < 0x52; frame++): exit at the bound animation ("animation all frames returned=0", calls=332); early exit (if (skipped) break) animation ("animation esc frame 0", "animation esc frame 3")
+ *   if#1    frame == 0: taken animation ("animation all frames": blit 0:00, wait(18,0), fadein); not taken animation ("animation all frames": frames 1.., blit n:ff)
+ *   loop#2  while (frame_end > clock_ticks()): exit at the frame end animation ("animation all frames": 5001 .. 5019 ..); early exit (break on Esc) animation ("animation esc frame 0": clock 5005; "animation esc frame 3")
+ *   if#2    eng_key_peek() == KEY_ESCAPE: taken animation ("animation esc frame 0", "animation esc frame 3"); not taken animation ("animation all frames")
+ *   if#3    skipped (break): taken animation ("animation esc frame 0", "animation esc frame 3" returned=1); not taken animation ("animation all frames" returned=0)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
 /* covers: front_intro_and_title front_play_title_animation front_animate_title_logo */
 extern void front_intro_and_title(void); extern int front_play_title_animation(void);
 extern unsigned char *g_cfg, g_palette[768], g_opt_music, g_opt_sound;

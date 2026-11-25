@@ -8,6 +8,33 @@
    first (one slot per kind); the bits of g_sys_flags the queue does not own stay as they are.  The handlers
    themselves (posting at interrupt time) are certified by irq / irqint / kbdev / kbdev2 / onmse2 / swift2.
    Output: one line per case with the globals after the drain; goldens from the phase 3 build (CONFIG=phase3). */
+/* branch-review: input_drain CODE1 (4.V2)
+ *   source: src/engine/input/queue.c at phase3; case ids of tests/expected/code1/queue.txt
+ *   if#1    f & Q_QUIT: taken quit (sys_flags=01) all_kept_bits (87) if_1 if_3; not taken none space hotkey if_0 if_2
+ *   if#2    f & Q_KEY (Esc bit): taken hotkey (sys_flags=02) all_kept_bits (0x84 | 1 | 2 = 87); not taken none quit space
+ *   if#3    f & Q_SPACE: taken space (space=1) all_kept_bits; not taken none quit hotkey
+ *   device: pushfd / pop eax / cli (input_irq_off) - read q_flags - q_flags = 0 - push eax / popfd (input_irq_restore):
+ *           kept: the bracket becomes a call pair pf_irq_disable / pf_irq_restore of src/platform/dos, same order;
+ *           shown by if_0 .. if_3 (the interrupt flag after the drain is the one before it, enabled and disabled)
+ *           and quit_again (the slot is cleared inside the bracket: a second drain applies nothing); q_flags stays
+ *           volatile (the keyboard handler sets its bits)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular)
+ */
+/* branch-review: input_drain CODE2 (4.V2)
+ *   source: src/engine/input/queue.c at phase3; case ids of tests/expected/code2/queue.txt
+ *   if#1    f & Q_QUIT: taken quit (sys_flags=01) all_kept_bits (85) if_1 if_3; not taken none space hotkey if_0 if_2
+ *   if#2    f & Q_KEY (pause): taken hotkey (pause=1) all_kept_bits; not taken none quit space
+ *   if#3    m (movement intent): taken move_48 move_47 move_49 move_4b move_4d move_50 move_replaced
+ *           move_other_key_kept; not taken none move_19 move_4c (move=85,85 unchanged)
+ *   cond#1  (m - 1) & 1 ? 1 : -1: 1 move_49 move_4d move_50 move_replaced; -1 move_48 move_47 move_4b
+ *           move_other_key_kept
+ *   if#4    f & Q_SPACE: taken space (space=1) all_kept_bits; not taken none quit hotkey
+ *   device: pushfd / pop eax / cli (input_irq_off) - read q_flags, q_move - q_flags = 0, q_move = 0 - push eax /
+ *           popfd (input_irq_restore): kept: the bracket becomes a call pair pf_irq_disable / pf_irq_restore of
+ *           src/platform/dos, same order; shown by if_0 .. if_3 (interrupt flag restored, enabled and disabled) and
+ *           quit_again (taken once); q_flags / q_move stay volatile (the keyboard handler writes them)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular)
+ */
 /* covers: input_drain input_post_quit input_post_space input_post_esc input_post_pause input_post_move input_irq_off input_irq_restore */
 #include <stdio.h>
 #include <conio.h>
