@@ -1510,7 +1510,8 @@ def header(t, prog):
     return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
         t.name, prog, sha(reference.exe('CODE.1')), sha(reference.exe('CODE.2')), src)
 
-REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?', re.S)
+REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?|^#[ \t]*branch-review:[^\n]*(?:\n#[^\n]*)*\n?', re.S | re.M)
+# (the second form: a review block in an integration test's script, its run of `#` lines - lane 4.X3)
 
 KEY_EXEMPT = ('serial', 'stubpack', 'timeout')          # manifest options that are not part of files_key (below)
 
