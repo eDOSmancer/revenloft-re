@@ -13,9 +13,29 @@ RULES = [  # first match wins; the words of the marker comments
     ('dead read', r'\bdead\b|unused|never (read|used)|scratch|discarded|dropped|no effect|redundant|initiali[sz]er'),
     ('register tie', r'\bties?\b|\bslot|register|allocat|declaration order|live range|weight|\border\b|block-local|block locals|inner block|temporar|volatile|goto|loop|spell(ing|ed)|statement|stored first|named|split|closes the block|same code|computed|byte-wise|ahead of|before the'),
 ]
+DEAD = 'dead read'
+START = [  # the documented keywords a marker comment starts with (`STANDIN: view of ...`, `STANDIN: dead reads ...`)
+    ('view', r'(?:(?:cast|byte|PF|record|member)\s+)?views?\b'),
+    ('retyping cast macro', r'(?:prototype\s+|retyping\s+)?casts?\b|retypes?\b|local re-?typing|prototype|scalar declaration|byte-argument'),
+    ('copy chain', r'cop(?:y|ies|ied)\b'),
+    ('alignment', r'filler|align|padding'),
+    ('register tie', r'declaration order|volatile|(?:register )?ties?\b'),
+    ('duplicate struct', r'duplicate'),
+]
+DEAD_HEAD = r'\b(?:dead|redundant|unused)\b'
 def kind(t):
+    """the class of a marker, from its text behind the STANDIN mark: dead read when its first clause (up to the first
+    ; : ( or ' - ') says dead / redundant / unused (`STANDIN: dead reads of ...`, `STANDIN: two dead stores into the
+    helper`); else the class of the documented keyword it starts with (START); else the first rule of RULES whose words
+    stand anywhere in the comment - except dead read, which only the first clause gives: a comment that explains a
+    register store as 'never read' or mentions a dead reset in passing is no dead read (lane 4.X2)"""
+    i = t.find('STANDIN')
+    h = re.sub(r'^[\s:(\-]+', '', t[i + 7:]) if i >= 0 else ''
+    if re.search(DEAD_HEAD, re.split(r'[;:(]| - ', h, maxsplit=1)[0], re.I): return DEAD
+    for k, rx in START:
+        if re.match(rx, h, re.I): return k
     for k, rx in RULES:
-        if re.search(rx, t, re.I): return k
+        if k != DEAD and re.search(rx, t, re.I): return k
     return 'other'
 rows = []
 files = [os.path.join(ROOT, f) for f in fragments.source_files()] + sorted(glob.glob(os.path.join(ROOT, 'include/*.h')))
@@ -26,18 +46,25 @@ for path in files:
     # function per offset: C by brace depth over code segments, asm by the last label / proc
     funcs = []
     if lang == 'c':
-        depth = 0; last = ''; cur = ''
+        depth = 0; last = ''; cur = ''; head_ = ''          # head_: the code at depth 0 since the last ; or }
         for k, a, b in segs:
             if k != 'code': continue
-            for m in re.finditer(r'[A-Za-z_]\w*(?=\s*\()|[{}]', s[a:b]):
+            pos = 0
+            for m in re.finditer(r'[A-Za-z_]\w*(?=\s*\()|[{};]', s[a:b]):
                 t = m.group(0)
+                if depth == 0: head_ += s[a + pos:a + m.start()]
+                pos = m.end()
                 if t == '{':
-                    if depth == 0: cur = last; funcs.append((a + m.start(), cur))
+                    if depth == 0:                       # a struct / union / enum body or an initialiser is no function
+                        cur = '' if re.search(r'\b(struct|union|enum)\s*\w*\s*$|=\s*$', head_) else last
+                        funcs.append((a + m.start(), cur))
                     depth += 1
                 elif t == '}':
                     depth -= 1
-                    if depth == 0: funcs.append((a + m.start() + 1, ''))
-                elif depth == 0: last = t
+                    if depth == 0: funcs.append((a + m.start() + 1, '')); head_ = ''
+                elif t == ';':
+                    if depth == 0: head_ = ''
+                elif depth == 0: last = t; head_ += t
     else:
         for m in re.finditer(r'^(\w+)(?::|\s+proc\b)', s, re.M): funcs.append((m.start(), m.group(1)))
     def func_at(o):
