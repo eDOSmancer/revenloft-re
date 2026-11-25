@@ -2977,6 +2977,10 @@ pass-throughs; the file pass-throughs without callers stay (golden policy).
   section 4 allows no change of an expected file but added lines, and svc's expected files check them; a rule is
   proposed in the lane report.  res_file_write (automap_print / automap_print_note_list) and pf_printer_put wait for
   the tools lane's test-configuration macro.
+- *Rule 2a* (arrived with the merge of refactor-int after the change): the 14 switched callers already on earlier lists
+  had their `4.V4:` review lines committed before the change, but their mutation runs were on the reference; the
+  modular runs were made afterwards on the code the switch starts from (the switch taken out of the working tree for
+  the runs) and recorded in their blocks (one survivor, spellbook_draw_list's known equivalent one).
 - *Original defects*: none new (B840-B859 unused).
 
 ### 6.6 Phase 5 - portability (gate e)
