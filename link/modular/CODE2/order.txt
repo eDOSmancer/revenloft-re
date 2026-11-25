@@ -149,6 +149,7 @@ c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
 c    pfhost   src/platform/dos/pfhost.c                    -3s -ox -oe -ot -w0
 c    mousedrv src/platform/dos/mousedrv.c                  -3s -ox -oe -oa -ot -w0
 c    criterr  src/platform/dos/criterr.c                   -3s -ox -oe -oa -ot -w0
+c    vpage    src/platform/dos/vpage.c                     -3s -ox -oe -ot -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
 cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0

@@ -10,7 +10,11 @@
    the prototypes here are the stack's view - every argument one dword, the result in EAX - so that the compiler
    re-pushes the argument words as they are; for that reason the file includes no header.  Compiled with -3s -ox -s.
    gfx_page_copy_region, gfx_hline / gfx_vline and the image drawers of the engine take other arguments or clip:
-   using them changes the callers (phase 4). */
+   using them changes the callers (phase 4).  Lane 4.V3: the straight lines of the game (chargen_flip_cards,
+   credits_draw_lines) are drawn with gfx_hline / gfx_vline; gfx_draw_line stays for the automap's free line (CODE.1
+   has no caller left; the test svc keeps it).  The other forwards stay: the engine has no fill, page copy, blit,
+   mirror or remap of its own with the same behaviour (its copies and image drawers move the cursor or call the idle
+   hook), so these are the engine's drawing interface for them. */
 extern void pf_video_fill_rect(int col, int row, int cols, int rows, int colour);
 extern void pf_video_copy_page(int page);
 extern void pf_video_copy_rect(int a, int b, int c, int d, int e, int f, int g);

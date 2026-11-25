@@ -15,3 +15,12 @@ int pf_printer_ready(void)
     if ((regs.h.ah & 0x80) && !(regs.h.ah & 0x20) && (regs.h.ah & 0x10) && !(regs.h.ah & 8)) return 1;
     return 0;
 }
+/* @modular CODE2 */
+
+/* The stream that writes to the first printer (lane 4.V3): the C library's stdprn (DOS device PRN), which the
+   automap printout writes with fputc / fflush.  A backend without a printer may hand out a file. */
+#include "pf_sys.h"
+FILE *pf_printer_stream(void)
+{
+    return stdprn;
+}

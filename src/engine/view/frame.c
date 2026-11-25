@@ -16,6 +16,7 @@
 #include "c2mon.h"
 #include "c2party.h"
 #include "c2pf.h"
+#include "pf_video.h"
 #include "c2res.h"
 #include "c2save.h"
 #include "c2script.h"
@@ -67,7 +68,7 @@ void view_render_scene(void)
 {
     int c, b;
     gfx_set_draw_page(g_draw_page);
-    g_view_page_base = (g_draw_page << 15) + 0xa0000;
+    g_view_page_base = pf_video_page_base(g_draw_page);
     view_cast();
     g_view_subcell_row = (g_party_y & 0xffff) >> 8;     /* the top 8 bits of the fractions (16.16) */
     g_view_subcell_col = (g_party_x & 0xffff) >> 8;

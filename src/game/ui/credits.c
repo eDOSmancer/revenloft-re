@@ -54,7 +54,7 @@ void credits_draw_lines(int scroll, int draw)
             x = 0xa0 - half_width;
             y = 0x52 - scroll % 16 + k * 16;
             text_draw_at(y, x, g_credits_lines[k], 5);
-            if (g_credits_underline[line % 0xc0]) gfx_draw_line(y + 12, x, y + 12, 0xa0 + half_width, 0x1b);
+            if (g_credits_underline[line % 0xc0]) gfx_vline(y + 12, x, half_width * 2 + 1, 0x1b);
         }
     }
 }

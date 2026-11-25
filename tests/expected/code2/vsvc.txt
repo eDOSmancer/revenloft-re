@@ -1,0 +1,17 @@
+# vsvc CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 0294555b4090, CODE.2 b99dc160adb4); driver 7dec47a20dc9
+page.0 base=000a0000
+page base is the phase 3 expression (page << 15) + 0xa0000 655360
+page.1 base=000a8000
+page base is the phase 3 expression (page << 15) + 0xa0000 688128
+page.2 base=000b0000
+page base is the phase 3 expression (page << 15) + 0xa0000 720896
+page.3 base=000b8000
+page base is the phase 3 expression (page << 15) + 0xa0000 753664
+page.-1 base=00098000
+page base is the phase 3 expression (page << 15) + 0xa0000 622592
+page 0 at 0xa0000                            655360
+page 1 at 0xa8000                            688128
+printer stream=stdprn 1 engine=platform 1
+the platform's printer stream is stdprn      1
+the engine hands out the platform's stream   1
+PASSED

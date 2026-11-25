@@ -3,11 +3,15 @@
    from the sources): the symbol database gives each of their names an original per program, and a header both
    programs include may only hold names that mean one symbol (names.py check); this header declares the portable
    functions made in phase 3.  Present wrappers: pf_dos_print,
-   pf_printer_ready. */
+   pf_printer_ready; phase 4 (lane 4.V3) adds the printer's stream, pf_printer_stream. */
 #ifndef PF_SYS_H
 #define PF_SYS_H
 
 extern void pf_irq_disable(void);                          /* a section the mouse callback must not enter */
 extern void pf_irq_enable(void);
+
+/* lane 4.V3 (src/platform/dos/printer.c): the printer as a C stream; pf_printer_ready (c2pf.h) says whether it can print */
+#include <stdio.h>
+extern FILE *pf_printer_stream(void);
 
 #endif

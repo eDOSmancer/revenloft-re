@@ -53,6 +53,8 @@ int pf_video_blit(int a, int b2, int c, int d) { int v[8]; v[0] = a; v[1] = b2; 
 int gfx_remap_sprite(int a, int b2, int c) { int v[8]; v[0] = a; v[1] = b2; v[2] = c; return rec(30, 3, v); }
 int pf_boot_ticks(void) { int v[8];  return rec(31, 0, v); }
 int pf_printer_ready(void) { int v[8];  return rec(32, 0, v); }
+/* lane 4.V3: syssvc.c also holds eng_printer_stream (no pass-through of the call map; t_vsvc checks it); its callee, unused here */
+void *pf_printer_stream(void) { return 0; }
 #endif
 /* the pass-throughs, as the stack sees them */
 extern int res_file_open_read(int), res_file_open_rw(int), res_file_create(int), res_file_delete(int), res_file_close(int);

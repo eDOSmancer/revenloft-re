@@ -21,3 +21,10 @@ extern int pf_boot_ticks(void), pf_printer_ready(void);
 
 int clock_boot_ticks(void) { return pf_boot_ticks(); }
 int eng_printer_ready(void) { return pf_printer_ready(); }
+/* @modular CODE2 */
+/* lane 4.V3: the printer's stream for the automap printout (the game wrote to the C library's DOS stream stdprn
+   itself); include/eng_prn.h */
+#include <stdio.h>
+extern FILE *pf_printer_stream(void);
+
+FILE *eng_printer_stream(void) { return pf_printer_stream(); }

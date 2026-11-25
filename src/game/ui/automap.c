@@ -53,6 +53,7 @@ extern int g_automap_origin_row;
 #include <string.h>
 #include <ctype.h>
 #include <stdio.h>
+#include "eng_prn.h"
 /* the party position, the monster types and the resource base of the HUD pictures; their one declaration in a
    header is lane 4.H's (docs/refactor/phase4-lanes.md, "After wave A") */
 
@@ -1158,7 +1159,7 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
             gfx_set_draw_page(g_draw_page);
             gfx_draw_res(3, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
-            automap_print(stdprn, 0, 0);
+            automap_print(eng_printer_stream(), 0, 0);
             gfx_draw_res(2, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         }

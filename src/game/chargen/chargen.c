@@ -281,7 +281,7 @@ void chargen_flip_cards(int lo, int hi)
                 y_mid = y + 0x18;
                 if (card_phase == 6) {
                     gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);
-                    gfx_draw_line(x, y_mid, x + 0x79, y_mid, g_card_edge_colour[0]);
+                    gfx_hline(x, y_mid, 0x7a, g_card_edge_colour[0]);
                 } else if (card_phase > 6 && card_phase < 12) {
                     scale = 6 - (12 - card_phase);
                     gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);

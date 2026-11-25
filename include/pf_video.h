@@ -8,8 +8,12 @@
    pf_video_set_draw_page, pf_video_show_page, pf_video_set_split_row, pf_video_set_palette, pf_video_copy_page,
    pf_video_copy_rect, pf_video_read_rect, pf_video_write_rect, pf_video_fill_rect, pf_video_draw_line,
    pf_video_put_pixel, pf_video_blit, pf_video_blit_clip, pf_video_blit_remap, pf_video_blit_shaded,
-   pf_video_scroll_cols, pf_video_scroll_rows.  No function of this topic was made in phase 3 step 3.1. */
+   pf_video_scroll_cols, pf_video_scroll_rows.  No function of this topic was made in phase 3 step 3.1; phase 4 (lane 4.V3)
+   adds the address of a display page for the engine's planar view code. */
 #ifndef PF_VIDEO_H
 #define PF_VIDEO_H
+
+/* lane 4.V3 (src/platform/dos/vpage.c) */
+extern unsigned long pf_video_page_base(int page);   /* the linear address of display page `page` (mode X: 0xa0000 + page * 0x8000) */
 
 #endif

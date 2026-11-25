@@ -190,3 +190,4 @@ front2    2     game/ui/t_front2.c       link=src/game/ui/frontend.c stubs span=
 queue     1,2   engine/input/t_queue.c   link=src/engine/input/queue.c modular-only
 vscene    2     engine/view/t_vscene.c   link=src/engine/view/frame.c stubs modular-only
 vdraw     2     engine/view/t_vdraw.c    link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
+vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platform/dos/printer.c,src/engine/core/syssvc.c stubs modular-only

@@ -1,0 +1,6 @@
+# Phase 4 list of lane 4.V3 (drawing, allocator and printer services; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:view_render_scene               4.V3  vscene    # the draw page's address from the platform (pf_video_page_base) instead of 0xa0000 + page << 15
+CODE2:credits_draw_lines              4.V3  cred1     # the underline through the engine's gfx_vline (length 2 * half width + 1) instead of the platform line pass-through
+CODE1:chargen_flip_cards              4.V3  chgen4    # the card's middle line through the engine's gfx_hline (0x7a pixels) instead of the platform line pass-through
+CODE2:automap_click                   4.V3  amap4     # the printout goes to the platform's printer stream (eng_printer_stream) instead of the C library's stdprn
