@@ -1,0 +1,24 @@
+# Phase 4 list of lane 4.V1 (file services: res readers / writers per file kind, save / level behind the codecs, the save-slot directory service; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:options_save                    4.V1   opts1    # GAME.OPT through res_options_write (src/res/gamefile.c)
+CODE2:options_load                    4.V1   opts1    # GAME.OPT through res_options_read
+CODE2:save_write                      4.V1   svgame1  # SAVE.DAT replaced / closed by the codec's file functions (src/res/fmtfile.c: save_fmt_create, save_fmt_close)
+CODE2:save_read                       4.V1   svgame4  # SAVE.DAT opened / closed by the codec (save_fmt_open, save_fmt_close); the review block of 4.S12 (svgame4)
+CODE2:save_list_slots                 4.V1   svgame1  # the slot names through save_fmt_read_name
+CODE2:save_delete_dir_files           4.V1   svgame3  # the delete request built and handed over by res_dir_delete_files (src/res/slotdir.c)
+CODE2:save_copy_dir                   4.V1   svgame3  # the copy is the slot service's res_slot_copy
+CODE2:save_quick_save                 4.V1   svgame3  # SAVE00 made and emptied by res_slot_prepare (result codes instead of the chdir calls)
+CODE2:save_quick_load                 4.V1   svgame3  # SAVE00 checked (res_slot_check), the work directory emptied (res_slot_clear)
+CODE2:save_screen_save                4.V1   svgame3  # SAVEnn made and emptied by res_slot_prepare
+CODE2:save_screen_load                4.V1   svgame3  # the work directory emptied by res_slot_clear
+CODE2:level_write_checked             4.V1   lev1     # the write through level_fmt_write
+CODE2:level_save_work                 4.V1   lev1     # the work file replaced / closed by the codec (level_fmt_create, level_fmt_close)
+CODE2:automap_save_file               4.V1   amap4    # AUTOnnn.MAP replaced / closed through res_automap_create / res_automap_close
+CODE2:automap_load_level              4.V1   amap4    # the work file's fixtures and automap section read by the level codec (level_fmt_get_work_*); review block of 4.S8
+CODE2:party_load_chars                4.V1   ldr1     # CHARS through chars_fmt_load (src/res/fmtfile.c)
+CODE2:dialogue_load_script            4.V1   dlg1     # the script read by res_script_load
+CODE1:chargen_text_load               4.V1   chgen2   # the text of T read and decoded by res_text_load (src/res/initread.c)
+CODE1:chargen_load_init               4.V1   chgen6   # INIT / T opened and closed through res_init_open / res_init_close / res_text_open
+CODE1:chargen_load_item_types         4.V1   chgen6   # OBJECTS.DAT through res_item_types_load
+CODE1:chargen_write_chars             4.V1   chgen6   # CHARS replaced and written by chars_fmt_save; review block of 4.S14
+CODE1:chargen_finish_and_exit         4.V1   chfin    # the text file closed through res_text_close

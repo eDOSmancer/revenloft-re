@@ -16,6 +16,7 @@
 #include "c1snd.h"
 #include "c1text.h"
 #include "res_fmt.h"
+#include "resfiles.h"
 #define CHARGEN_STEP_CLASS 3
 #define CHARGEN_STEP_PORTRAIT 5
 #define CHARGEN_STEP_REVIEW 6
@@ -43,7 +44,6 @@
 #define PORTRAITS_OFFERED 0x12 /* three pages */
 #define TEXT_CLICK_ACCEPT 0x2b /* replaced by the built-in string g_msg_click_accept */
 #define TEXT_STAT_LABEL 0x2f /* first of the labels of the stat panel (six abilities, age, armour class, level(s), hit points) */
-#define CHARGEN_TEXT_XOR 0xdc /* the texts are stored xor-ed with this byte */
 #define STARTING_XP 35004 /* experience points of a new character, shared by its classes */
 #define XP_TABLE_UNIT 1000 /* g_class_xp_table holds thousands of experience points */
 #define CLASS_LEVEL_COUNT 20 /* levels in a row of g_class_xp_table */
@@ -68,22 +68,11 @@
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 /* @fragment CODE1:m10010:3 */
 
-/* Loads text number `text_index` of the file T into `buf` as a NUL terminated string.  The file has a 4-byte header, then one
-   4-byte offset per text; a text is a 16-bit length followed by the bytes, each xor-ed with CHARGEN_TEXT_XOR. */
+/* Loads text number `text_index` of the file T (open: g_chargen_text_fd) into `buf` as a NUL terminated string
+   (res_text_load: the file's layout and encoding). */
 void chargen_text_load(char *buf, int text_index)
 {
-    int offset;
-    unsigned short length;
-    res_file_seek(text_index * 4 + 4, 0, g_chargen_text_fd);
-    res_file_read(&offset, 4, g_chargen_text_fd);
-    res_file_seek(offset, 0, g_chargen_text_fd);
-    res_file_read(&length, 2, g_chargen_text_fd);
-    res_file_read(buf, length, g_chargen_text_fd);
-    buf[length] = 0;
-    while (length) {
-        buf[length - 1] ^= CHARGEN_TEXT_XOR;
-        length--;
-    }
+    res_text_load(g_chargen_text_fd, text_index, buf);
 }
 
 /* Draws the caption `text` on the card whose top left corner is (x, y) and whose width is `width`; `field_width` is the width
@@ -1676,29 +1665,24 @@ void chargen_build_grey_tables(void)
    fatal. */
 void chargen_load_init(void)
 {
-    int fd = res_file_open_read("INIT");
+    int fd = res_init_open("INIT");
     if (fd == -1) sys_fatal(g_err_open_init);
     g_cursor_res_base = res_init_read_entry(0, fd);
     g_face_res_base = res_init_read_entry(2, fd);
     g_sfx_base = res_init_read_entry(0xb, fd);
-    res_file_close(fd);
-    fd = res_file_open_read("T");
+    res_init_close(fd);
+    fd = res_text_open("T");
     if (fd == -1) sys_fatal(g_err_open_text);
     snd_music_set_res_type(5);
     snd_sfx_set_res_type(6);
     g_chargen_text_fd = fd;
 }
 
-/* Reads the item type table from OBJECTS.DAT (a count, then ITEM_TYPE_SIZE bytes per type) into g_chargen_item_types. */
+/* Reads the item type table from OBJECTS.DAT (res_item_types_load: a count, then ITEM_TYPE_SIZE bytes per type) into
+   g_item_type_count and g_chargen_item_types. */
 void chargen_load_item_types(void)
 {
-    int fd = res_file_open_read("OBJECTS.DAT");
-    res_file_read(&g_item_type_count, 4, fd);
-    if (g_item_type_count) {
-        g_chargen_item_types = eng_mem_alloc(g_item_type_count * ITEM_TYPE_SIZE);
-        res_file_read(g_chargen_item_types, g_item_type_count * ITEM_TYPE_SIZE, fd);
-        res_file_close(fd);
-    }
+    res_item_types_load("OBJECTS.DAT", &g_item_type_count, &g_chargen_item_types);
 }
 
 /* Initialises the program: system and resources ("RES"), message box style, item types and INIT / T files, graphics mode 3,
@@ -1742,7 +1726,7 @@ void chargen_init(void)
    ones, and the caster flags follow the classes (cleric: priest, mage: mage). */
 void chargen_write_chars(void)
 {
-    int k, member, fd;
+    int k, member;
     for (member = 0; member < 2; member++) {
         struct party_member *p = &g_chargen_party[member];
         memset(p->hand_cooldown, 0, (char *)&g_chargen_party[member + 1] - (char *)p->hand_cooldown);
@@ -1753,11 +1737,7 @@ void chargen_write_chars(void)
         if (p->cls[0] == CLASS_CLERIC || p->cls[1] == CLASS_CLERIC || p->cls[2] == CLASS_CLERIC) p->caster |= CASTER_PRIEST;
         if (p->cls[0] == CLASS_MAGE || p->cls[1] == CLASS_MAGE || p->cls[2] == CLASS_MAGE) p->caster |= CASTER_MAGE;
     }
-    res_file_delete("CHARS");
-    res_file_close(res_file_create("CHARS"));
-    fd = res_file_open_rw("CHARS");
-    chars_fmt_write(fd, g_chargen_party);
-    res_file_close(fd);
+    chars_fmt_save("CHARS", g_chargen_party);
 }
 
 /* Leaves character creation: fades the music out and exits with `exit_code`.  Code CHARGEN_EXIT_PLAY_KEEP is treated as
@@ -1769,7 +1749,7 @@ void chargen_finish_and_exit(int exit_code)
     snd_music_fade_out(0x9c4);
     snd_music_wait_fade();
     if (exit_code != CHARGEN_EXIT_PLAY_KEEP) {
-        res_file_close(g_chargen_text_fd);
+        res_text_close(g_chargen_text_fd);
         cursor_shutdown();
         sys_shutdown_devices();
     } else exit_code = CHARGEN_EXIT_PLAY;

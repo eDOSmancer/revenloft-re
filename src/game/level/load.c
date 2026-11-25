@@ -80,7 +80,7 @@ void level_init_neighbour_offsets(void)
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
 {
-    if (res_file_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
+    if (level_fmt_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
 }
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
@@ -100,9 +100,7 @@ void level_save_work(int level_no)
     g_level_work_path[8] = level_no / 100 + '0';      /* the three digits of the level number in the file name */
     g_level_work_path[10] = level_no % 10 + '0';
     g_level_work_path[9] = (level_no - level_no / 100 * 100) / 10 + '0';
-    res_file_delete(g_level_work_path);
-    res_file_close(res_file_create(g_level_work_path));
-    file = res_file_open_rw(g_level_work_path);
+    file = level_fmt_create(g_level_work_path);
     if (file == -1) sys_fatal(g_msg_work_open_error);
     level_fmt_begin(&writer, file, level_write_checked);
     level_fmt_put_header(&writer, &g_level_header);
@@ -130,7 +128,7 @@ void level_save_work(int level_no)
     count = automap_notes_size();
     level_fmt_put_notes(&writer, g_automap_notes, count);
     level_fmt_end(&writer);
-    res_file_close(file);
+    level_fmt_close(file);
 }
 
 /* Daily check, run from level_set_monster_presence: every living member that is possessed by Strahd (and

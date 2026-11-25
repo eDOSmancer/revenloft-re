@@ -11,6 +11,7 @@
 #include "codes.h"
 #include "records.h"
 #include "res_fmt.h"
+#include "resfiles.h"
 
 /* Clears the starting spells of a new mage, member i: for each spell level row of g_newparty_mage_clear_spells the listed
    spell indices (4 per row, -1 = none) have both nibbles of their slot in the mage spell area cleared. */
@@ -82,8 +83,6 @@ void party_init_new(void)
    initialises it (party_init_new). */
 void party_load_chars(void)
 {
-    int handle = res_file_open_read("CHARS");
-    chars_fmt_read(handle, g->party);
-    res_file_close(handle);
+    chars_fmt_load("CHARS", g->party);
     party_init_new();
 }

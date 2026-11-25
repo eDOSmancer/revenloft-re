@@ -67,5 +67,11 @@ extern struct save_image save_fmt_image;    /* the one image the game uses */
 extern int save_fmt_write(int fd, const struct save_image *img, int first, int end);
 /* blocks first .. end - 1 over the image's present values (SAVE_NAME: skipped with a seek) */
 extern void save_fmt_read(int fd, struct save_image *img, int first, int end);
+/* the file (lane 4.V1): replaced for writing / opened for reading (the handle, or -1), closed; the slot name of a
+   save file (0, or -1 when the file does not exist) */
+extern int save_fmt_create(const char *path);
+extern int save_fmt_open(const char *path);
+extern void save_fmt_close(int fd);
+extern int save_fmt_read_name(const char *path, unsigned char *name);
 
 #endif

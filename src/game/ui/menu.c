@@ -28,6 +28,7 @@ extern char g_save_name_edit[80];
 #include "c2view.h"
 #include "c2world.h"
 #include "c2res.h"
+#include "resfiles.h"
 #include "keys.h"
 #include "spells.h"
 #define OPT_CLICK_SPEED     0          /* option rows of the options screen (slider 0..9) */
@@ -112,31 +113,22 @@ void spellbook_palette_dim(int palette_res)
 /* @modular CODE2 */
 /* @fragment CODE2:m13a78:8 */
 
-/* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file; shows an error
-   message box (g_options_save_failed) when the file cannot be reopened for writing. */
+/* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file (res_options_write);
+   shows an error message box (g_options_save_failed) when the file cannot be reopened for writing. */
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
-    int file;
-    res_file_delete(g_game_opt_name);
-    res_file_close(res_file_create(g_game_opt_name));
-    file = res_file_open_rw(g_game_opt_name);
-    if (file == -1) { ui_msgbox(g_options_save_failed, 0x36); return; }
-    res_file_write(&g_opt_double_click_speed, 0xe, file);
-    res_file_close(file);
+    if (res_options_write(g_game_opt_name, &g_opt_double_click_speed) == -1) ui_msgbox(g_options_save_failed, 0x36);
 }
 
-/* Reads the 14 option bytes from GAME.OPT (if the file exists) and applies them: the palette intensity (copied to
+/* Reads the 14 option bytes from GAME.OPT (if the file exists; res_options_read) and applies them: the palette intensity (copied to
    g_cfg->brightness; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
    when the file does not exist (the defaults stay). */
 extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern unsigned char g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set;
 void options_load(void)
 {
-    int file = res_file_open_read(g_game_opt_name);
-    if (file != -1) {
-        res_file_read(&g_opt_double_click_speed, 0xe, file);
-        res_file_close(file);
+    if (res_options_read(g_game_opt_name, &g_opt_double_click_speed)) {
         g_cfg->brightness = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
