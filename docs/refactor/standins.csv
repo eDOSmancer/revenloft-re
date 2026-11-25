@@ -1,8 +1,8 @@
 file,function,line,kind,text
-src/app/code1/main_data.c,"(file scope, before HIT_NONE)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/app/code1/main_data.c,"(file scope, before HIT_NONE)",100,alignment,STANDIN: two bytes the original has before the next object (alignment filler: leftover compiler buffer contents)
-src/app/code2/main.c,"(file scope, before gfx_clear_both_pages)",360,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
-src/app/code2/main.c,"(file scope, before game_exit)",452,other,"STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node fo"
+src/app/code1/main_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/app/code1/main_data.c,(file scope),100,alignment,STANDIN: two bytes the original has before the next object (alignment filler: leftover compiler buffer contents)
+src/app/code2/main.c,"(file scope, before gfx_clear_both_pages)",352,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
+src/app/code2/main.c,"(file scope, before game_exit)",444,other,"STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node fo"
 src/app/code2/main_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/app/code2/main_data.c,(file scope),145,alignment,the original: compiler buffer contents; STANDIN)
 src/app/code2/main_data.c,(file scope),148,alignment,the original: compiler buffer contents; STANDIN)
@@ -10,29 +10,29 @@ src/app/code2/main_data.c,(file scope),156,alignment,the original: compiler buff
 src/app/code2/main_data.c,(file scope),159,alignment,the original: compiler buffer contents; STANDIN)
 src/engine/audio/music_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/audio/music_data.c,(file scope),7,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/engine/audio/music_data.c,(file scope),64,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/audio/music_data.c,(file scope),66,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
-src/engine/audio/music_data.c,(file scope),68,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/engine/audio/music_data.c,(file scope),73,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/audio/music_data.c,(file scope),75,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
-src/engine/audio/music_data.c,(file scope),77,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/engine/audio/music_data.c,(file scope),84,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/audio/music_data.c,(file scope),86,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
-src/engine/audio/music_data.c,(file scope),88,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/audio/sfx_data.c,(file scope),50,alignment,STANDIN: two filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents)
 src/engine/audio/sfx_data.c,(file scope),52,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/cine/player_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/cine/player_data.c,(file scope),32,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
 src/engine/cine/player_data.c,(file scope),36,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
-src/engine/core/sys.c,"(file scope, before sys_critical_error_handler)",247,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
-src/engine/core/sys_data.c,"(file scope, before void)",3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/engine/core/sys_data.c,"(file scope, before void)",6,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/engine/core/sys_data.c,"(file scope, before void)",134,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
-src/engine/core/sys_data.c,"(file scope, before void)",136,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
-src/engine/core/sys_data.c,"(file scope, before void)",151,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
-src/engine/core/sys_data.c,"(file scope, before void)",153,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
+src/engine/core/sys.c,"(file scope, before sys_critical_error_handler)",246,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
+src/engine/core/sys_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/engine/core/sys_data.c,(file scope),6,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/engine/core/sys_data.c,(file scope),131,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/engine/core/sys_data.c,(file scope),133,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
+src/engine/core/sys_data.c,(file scope),148,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/engine/core/sys_data.c,(file scope),150,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
 src/engine/gfx/colormatch_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/cursor_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/engine/gfx/draw.c,"(file scope, before rng_seed_from_ticks)",55,alignment,STANDIN: the 16-bit fields of this module's data block are declared as their bytes (the compiler does not align them) and read through a cast; the macros below exist only to reproduce the original code generation.
-src/engine/gfx/draw.c,"(file scope, before gfx_draw_res_strips)",584,retyping cast macro,"STANDIN: local re-typing of res_get (result as int), to reproduce the original code generation"
-src/engine/gfx/draw.c,"(file scope, before gfx_draw_image_mono_clipped)",643,retyping cast macro,"STANDIN: local re-typing of gfx_draw_image_mono_clip (image as int, the type of gfx_draw_image_mono_clipped's parameter), to reproduce the original code generation"
+src/engine/gfx/draw.c,"(file scope, before rng_seed_from_ticks)",54,alignment,STANDIN: the 16-bit fields of this module's data block are declared as their bytes (the compiler does not align them) and read through a cast; the macros below exist only to reproduce the original code generation.
+src/engine/gfx/draw.c,"(file scope, before gfx_draw_res_strips)",582,retyping cast macro,"STANDIN: local re-typing of res_get (result as int), to reproduce the original code generation"
+src/engine/gfx/draw.c,"(file scope, before gfx_draw_image_mono_clipped)",641,retyping cast macro,"STANDIN: local re-typing of gfx_draw_image_mono_clip (image as int, the type of gfx_draw_image_mono_clipped's parameter), to reproduce the original code generation"
 src/engine/gfx/draw_data.c,(file scope),16,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/draw_data.c,(file scope),27,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/draw_data.c,(file scope),43,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
@@ -43,68 +43,64 @@ src/engine/gfx/text_data.c,(file scope),2,alignment,ions run from the highest ad
 src/engine/gfx/text_data.c,(file scope),5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/text_data.c,(file scope),89,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/text_data.c,(file scope),91,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
-src/engine/input/mouse.c,"(file scope, before mouse_event_callback)",119,view,"STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400)"
+src/engine/input/mouse.c,"(file scope, before mouse_event_callback)",117,view,"STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400)"
 src/engine/input/mouse_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/input/mouse_data.c,(file scope),84,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
 src/engine/input/mouse_data.c,(file scope),90,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
-src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",181,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
-src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",186,alignment, prints msg in text mode and returns 0. STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa.
+src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",178,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
+src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",183,alignment, prints msg in text mode and returns 0. STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa.
 src/engine/view/decal_data.c,(file scope),4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/view/sky_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/view/sky_data.c,(file scope),26,alignment,STANDIN: bytes before the next name: filler bytes that exist only to reproduce the data image
 src/engine/view/sprites_data.c,(file scope),5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/chargen/chargen.c,chargen_pick_card_anim,438,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
-src/game/chargen/chargen.c,"(file scope, before chargen_apply_limits)",1174,view,"ors, the others), indexed by the score. STANDIN: view, g_chargen_buttons + 0 as int [2][19]: the table's first entry is g_chargen_buttons, the int before g_con_hp_adjust (main_data.c; the scores are 3 and more, so entry 0 is not used)"
-src/game/chargen/chargen.c,"(file scope, before chargen_init_text_map)",1640,other,"ty (every text colour draws as itself). STANDIN: the map is 256 bytes, of which the declaration names the first 8 (g_text_colour_map_hi follows: main_data.c)"
-src/game/chargen/chargen.c,res_init_read_entry,1683,other,STANDIN: the entry is read over the file parameter itself (the high half of the handle stays: chgen6 load_init.s1 reads with the handle -1)
-src/game/combat/combat.c,"(file scope, before party_select_next_hand)",33,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
-src/game/combat/combat.c,"(file scope, before combat_damage_member)",267,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
-src/game/combat/missile.c,missile_launch,50,view,"STANDIN: view, +8 is the missile's direction (struct placed_object keeps the four bytes of the level file there; 4.H)"
-src/game/items/use.c,"(file scope, before spell_cast_from_scroll)",684,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
+src/game/chargen/chargen.c,chargen_pick_card_anim,431,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
+src/game/chargen/chargen.c,"(file scope, before chargen_apply_limits)",1167,view,"ors, the others), indexed by the score. STANDIN: view, g_chargen_buttons + 0 as int [2][19]: the table's first entry is g_chargen_buttons, the int before g_con_hp_adjust (main_data.c; the scores are 3 and more, so entry 0 is not used)"
+src/game/chargen/chargen.c,"(file scope, before chargen_init_text_map)",1633,other,"ty (every text colour draws as itself). STANDIN: the map is 256 bytes, of which the declaration names the first 8 (g_text_colour_map_hi follows: main_data.c)"
+src/game/chargen/chargen.c,res_init_read_entry,1676,other,STANDIN: the entry is read over the file parameter itself (the high half of the handle stays: chgen6 load_init.s1 reads with the handle -1)
+src/game/combat/combat.c,"(file scope, before party_select_next_hand)",34,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
+src/game/combat/combat.c,"(file scope, before combat_damage_member)",265,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
+src/game/items/use.c,"(file scope, before spell_cast_from_scroll)",679,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
 src/game/monster/monster_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/party/move.c,"(file scope, before move_hits_monster)",31,view,"ove, move_can_stand_at, party_teleport. STANDIN (whole file): every external has one declaration; where a function below sees a symbol with another type, it reads it through a cast view of that one symbol (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for cal"
-src/game/party/move.c,"(file scope, before story_finale_enter)",114,view,"STANDIN: view, g_party + 0x10"
-src/game/party/move.c,"(file scope, before move_can_stand_at)",421,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
-src/game/party/move.c,"(file scope, before move_can_stand_at)",422,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
-src/game/party/move.c,"(file scope, before party_elf_vision)",517,view,"STANDIN: view, g_party + 0x14"
+src/game/party/move.c,"(file scope, before story_finale_enter)",112,view,"STANDIN: view, g_party + 0x10"
+src/game/party/move.c,"(file scope, before move_can_stand_at)",414,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
+src/game/party/move.c,"(file scope, before move_can_stand_at)",415,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
+src/game/party/move.c,"(file scope, before party_elf_vision)",509,view,"STANDIN: view, g_party + 0x14"
 src/game/party/move_data.c,(file scope),4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/save/save.c,"(file scope, before save_delete_dir_files)",287,alignment,"t) and hands it to res_file_delete_fcb. STANDIN: the request is built here, not in the platform, because its literal belongs to this object's constants (moving it shifts the data layout of the program)."
-src/game/save/save.c,"(file scope, before save_quick_save)",380,retyping cast macro,"STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation"
+src/game/save/save.c,"(file scope, before save_delete_dir_files)",280,alignment,"t) and hands it to res_file_delete_fcb. STANDIN: the request is built here, not in the platform, because its literal belongs to this object's constants (moving it shifts the data layout of the program)."
 src/game/script/dialogue.c,"(file scope, before dialogue_load_script)",4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/script/dialogue.c,"(file scope, before dialogue_start_encounter)",1074,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
-src/game/script/dialogue.c,"(file scope, before dialogue_start_encounter)",1092,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/game/script/dialogue.c,(file scope),1068,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/game/script/dialogue.c,(file scope),1086,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
 src/game/spells/cast.c,"(file scope, before spell_effect_expire)",56,other,"STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its "
-src/game/spells/cast.c,"(file scope, before spell_ray_fan)",856,view,"STANDIN: view, the monster's flag word at +8 (MONSTER_*): struct monster has no member for it (4.H)"
-src/game/spells/cast.c,"(file scope, before spell_ray_fan)",857,view,"STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H)"
+src/game/spells/cast.c,"(file scope, before spell_ray_fan)",851,view,"STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H)"
 src/game/spells/cast_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/ui/automap_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/ui/automap_data.c,(file scope),59,alignment,"STANDIN: bytes before the next name; alignment filler in the original (compiler buffer contents), reproduced only to keep the data layout"
 src/game/ui/credits_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/ui/frontend_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/ui/inventory.c,"(file scope, before inventory_close_container_anim)",785,view,"STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400)"
-src/game/ui/inventory.c,"(file scope, before inventory_redraw_member)",829,view,"STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array"
+src/game/ui/inventory.c,"(file scope, before inventory_close_container_anim)",780,view,"STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400)"
+src/game/ui/inventory.c,"(file scope, before inventory_redraw_member)",824,view,"STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array"
 src/game/ui/inventory_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/ui/inventory_data.c,(file scope),118,alignment,STANDIN: one filler byte before the next name (alignment in the original: compiler buffer contents)
+src/game/ui/inventory_data.c,(file scope),116,alignment,STANDIN: one filler byte before the next name (alignment in the original: compiler buffer contents)
 src/game/ui/menu_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/ui/spellpanel.c,"(file scope, before missile_step)",56,view,"STANDIN: view, +8 is the direction (struct placed_object keeps the four bytes of the level file there; 4.H)"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",98,view,"STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",99,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",100,view,"STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows)"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",101,alignment,"STANDIN: view, the two panels' lists (the fitted BSS objects g_spell_list and g_spell_list_tail) as struct spellpanel_line [2][90]"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",179,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",180,view,"STANDIN: view, the redraw flags of portraits 1..3 as an array"
+src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",95,view,"STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array"
+src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",96,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
+src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",97,view,"STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows)"
+src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",98,view,"STANDIN: view, the two panels' lists (the fitted BSS objects g_spell_list and g_spell_list_tail) as struct spellpanel_line [2][90]"
+src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",176,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
+src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",177,view,"STANDIN: view, the redraw flags of portraits 1..3 as an array"
 src/game/ui/spellpanel_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/world/interact.c,view_sprite_screen_box,663,view,STANDIN: the draw list entry (struct draw_entry) through this function's view of it
-src/game/world/interact.c,"(file scope, before interact_click_sprites)",910,view,"STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H)"
+src/game/world/interact.c,view_sprite_screen_box,657,view,STANDIN: the draw list entry (struct draw_entry) through this function's view of it
+src/game/world/interact.c,"(file scope, before interact_click_sprites)",902,view,"STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H)"
 src/game/world/interact_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/world/interact_data.c,(file scope),116,alignment,STANDIN: alignment filler: bytes between two names of the original image (the compiler's buffer contents)
+src/game/world/interact_data.c,(file scope),115,alignment,STANDIN: alignment filler: bytes between two names of the original image (the compiler's buffer contents)
 src/platform/dos/file.c,"(file scope, before pf_dos_print)",39,other,"r the call and with 0 again afterwards. STANDIN: the load of the string address is coded as raw bytes in the pragma (the original has the 32-bit displacement form, which the pragma assembler does not produce from ""mov edx, [ebp+8]"")."
 src/platform/dos/file.c,"(file scope, before pf_dos_print)",55,register tie,"STANDIN: the inline code below reads the string pointer from its frame slot ([ebp+0xc], coded as bytes for the 32-bit displacement); ""modify [esp]"" makes the compiler set up the ebp frame the original has."
 src/platform/dos/file_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/platform/dos/irq_data.c,"(file scope, before void)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/platform/dos/irq_data.c,"(file scope, before void)",5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/platform/dos/irq_data.c,"(file scope, before void)",55,alignment,STANDIN: three filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents)
-src/platform/dos/irq_data.c,"(file scope, before void)",57,alignment,STANDIN: filler bytes before the next object (compiler buffer contents in the original; they exist only to reproduce the data image)
+src/platform/dos/irq_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/platform/dos/irq_data.c,(file scope),5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/platform/dos/irq_data.c,(file scope),55,alignment,STANDIN: three filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents)
+src/platform/dos/irq_data.c,(file scope),57,alignment,STANDIN: filler bytes before the next object (compiler buffer contents in the original; they exist only to reproduce the data image)
 src/platform/dos/mem_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/platform/dos/mouse.c,"(file scope, before pf_rm_int33)",49,alignment, and receives the registers on return). STANDIN: the far pointer object is what makes this file's _BSS paragraph-aligned (docs/BSS.md).
 src/platform/dos/mouse.c,"(file scope, before mouse_reset)",87,register tie,"STANDIN: the driver calls below are inline machine code (#pragma aux); the moves between the driver's registers and the C parameters / locals are coded as raw bytes (ebp-relative with 32-bit displacements, a form the pragma assembler does n"
@@ -113,54 +109,7 @@ src/platform/dos/mouse.c,"(file scope, before mouse_read_status)",231,retyping c
 src/platform/dos/mouse_data.c,(file scope),4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/platform/dos/xib.asm,(file scope),2,alignment,xib.asm - STANDIN: an empty paragraph-aligned XIB segment.
 src/platform/dos/xib.asm,(file scope),12,alignment,xib.asm - STANDIN: an empty paragraph-aligned XIB segment.
-src/res/font.c,"(file scope, before res_font_load)",26,retyping cast macro,"ed; it is read uninitialised otherwise. STANDIN: the resource entry copy is a raw 12 byte buffer written through casts, and quit_was_enabled is volatile, only to reproduce the original code generation."
-src/res/font.c,"(file scope, before res_font_load)",75,retyping cast macro,ed; it is read uninitialised otherwise. STANDIN: the macros cast sys_fatal and mem_alloc to prototypes with char pointer parameters/result as the original code does; the width table is copied by a loop that steps the source pointer.
-src/res/font.c,"(file scope, before res_font_free)",97,copy chain,"et it points to, then the block itself. STANDIN: the block pointer is copied to a second local before it is read, to reproduce the original code generation."
-src/res/gamedata.c,"(file scope, before res_load_monster_types)",8,copy chain,"data, party_load_chars, party_init_new. STANDIN (res_load_game_data): the copy chains t0 = ...; t1 = t0; ... leave no code; they exist only to move the compiler's internal instruction numbering, which decides where the scheduler cuts the long block of inlined res_init_read_entry "
-src/res/gamedata.c,"(file scope, before res_load_sky_sets)",70,register tie,"STANDIN: c2view.h's types, declared here (the header ahead of res_load_game_data changes its code)"
-src/res/gamedata.c,"(file scope, before party_clear_start_spells)",107,view,"STANDIN: view, g_party + 0x6a"
-src/res/gamedata.c,"(file scope, before party_clear_start_spells)",108,register tie,STANDIN: c2party.h's declaration; no area header may come ahead of res_load_game_data (it changes its code)
-src/res/gamedata.c,"(file scope, before party_init_new)",124,view,"STANDIN: view, g_party + 0x10b"
-src/res/gamedata.c,"(file scope, before party_init_new)",125,view,"STANDIN: view, g_party + 0x353"
-src/res/gamedata.c,"(file scope, before res_load_game_data)",204,register tie,"STANDIN: declared here, not by c2view.h (the header ahead of res_load_game_data changes its register choice)"
-src/res/gamedata.c,res_load_game_data,217,copy chain,"STANDIN: copy chain (2 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts)"
-src/res/gamedata.c,res_load_game_data,218,other,"int t0 = res_init_read_entry(0, fd); /* STANDIN */"
-src/res/gamedata.c,res_load_game_data,219,copy chain,copy: int t1 = t0; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,220,copy chain,copy: g_res_base_hud = t1; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,234,copy chain,"STANDIN: copy chain (14 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts)"
-src/res/gamedata.c,res_load_game_data,235,other,"int t0 = res_init_read_entry(13, fd); /* STANDIN */"
-src/res/gamedata.c,res_load_game_data,236,copy chain,copy: int t1 = t0; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,237,copy chain,copy: int t2 = t1; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,238,copy chain,copy: int t3 = t2; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,239,copy chain,copy: int t4 = t3; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,240,copy chain,copy: int t5 = t4; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,241,copy chain,copy: int t6 = t5; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,242,copy chain,copy: int t7 = t6; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,243,copy chain,copy: int t8 = t7; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,244,copy chain,copy: int t9 = t8; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,245,copy chain,copy: int t10 = t9; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,246,copy chain,copy: int t11 = t10; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,247,copy chain,copy: int t12 = t11; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,248,copy chain,copy: int t13 = t12; /* STANDIN */
-src/res/gamedata.c,res_load_game_data,249,copy chain,copy: g_snd_base_script = t13; /* STANDIN */
-src/res/resfile.c,"(file scope, before res_read_info)",77,register tie,"l path string. A missing file is fatal. STANDIN: path_len is volatile, only to reproduce the original code generation."
-src/res/resfile.c,"(file scope, before res_read_entry)",289,view,"ad non-resource file: <index>/<group>"". STANDIN: the data is read through the data pointer fetched at its raw offset (+5), as the original does."
-src/res/resfile.c,"(file scope, before res_load)",442,other,"t of range or an unknown type is fatal. STANDIN: types 6 and 7 call the same address under two names (g_res_load_packed_blob_alt, an object-level alias set by #pragma aux), so that the compiler keeps the two cases apart as the original does."
-src/res/resfile.c,"(file scope, before res_release)",525,register tie,"e entry and counts it out of the group. STANDIN: type 7 frees through g_res_free_packed_blob_alt, an alias of res_free_packed_blob, and the data variable is declared in an inner block after the first test, as in the original."
-src/res/sintab.c,"(file scope, before sintab_load)",33,view,"STANDIN: view of the second word of the tile pointer table, exists only to reproduce the original code generation"
-src/res/sprite.c,"(file scope, before stream_get_byte)",114,duplicate struct,"ream (refilling the buffer when empty). STANDIN: stream_refill is expanded inline here, which leaves its test duplicated (one -oa module)."
-src/res/sprite.c,"(file scope, before stream_get_rle_byte)",234,other,. The current run is kept in g_rle_run. STANDIN: c is an unsigned char so the second stream read is narrowed to a byte.
-src/res/sprite.c,"(file scope, before stream_read_raw)",275,register tie,"into dst (one sprite of w x 8h pixels). STANDIN: the loop body is stream_get_byte expanded one level, so its nested stream_refill call stays a call."
-src/res/sprite.c,"(file scope, before res_sprite_load)",362,other,ag is merged (res_sprite_merge_strips). STANDIN: the int variable sprite_mode (not the literal 1) is passed to lzss_unpack_start so that the call is not folded by the optimiser.
-src/thirdparty/ail/lx.c,"(file scope, before lx_read)",14,dead read,"STANDIN: the 4-byte initialiser of the signature buffer used by lx_image_size sits between lx_read and lx_image_size in the code segment, as in the original image"
-src/thirdparty/ail/lx.c,"(file scope, before lx_image_size)",24,other,"STANDIN: the sound library's C modules declare their entry points (this one included) as clobbering ebx, so the function neither saves nor uses it"
-src/thirdparty/ail/lx.c,"(file scope, before lx_image_size)",53,alignment,STANDIN: the tags of the structures below are renamed by macros because struct lx_object and struct lx_header_head above use the same tags with other layouts in the same file
 include/bssalign.h,(file scope),1,alignment,"bssalign.h - STANDIN (layout, inferred), the neutral form of farproc.h for the game's files (docs/REFACTOR.md 6.4 step 3.13: game includes no platform header). WCC386 starts the _BSS segment of a file on a paragraph boundary when the file declares a far"
 include/c2world.h,(file scope),94,view,STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node)
 include/c2world.h,(file scope),97,other,STANDIN: an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (inventory.c)
-include/c2xref.h,(file scope),115,view,"STANDIN: view: the C references read the run masks at their byte offsets (+4, +0x24, +0x44)"
-include/chars.h,(file scope),12,view,"STANDIN: view, g_party + 0x20"
-include/chars.h,(file scope),13,view,"STANDIN: view, g_party + 0x33"
-include/chars.h,(file scope),14,view,"STANDIN: view, g_party + 0x3f"
-include/chars.h,(file scope),15,view,"STANDIN: view, g_party + 0x15"
 include/farproc.h,(file scope),2,alignment," type, typedef void (__far *FARPROC)(): STANDIN (inferred) - no code of the game uses the name; its effect is that WCC386 starts the file's _BSS segment on a paragraph boundary (docs/BSS.md, ""Paragraph alignment""), which it does for a file that declares a far pointer or a double "
