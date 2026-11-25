@@ -1,0 +1,23 @@
+# strike1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 8a3268c8780b); driver 8ac24ee7b0a4
+ray.s0 a=103..107 range=5 mark=1 kind=11 fired=1 records=5 left=2 step(39) near=0 dmgmon(5,t8,5,0,0) dmgmon(2,t8,2,0,0) door(526)=1 step(40) near=0 door(526)=1 step(41) near=0 door(526)=1 step(42) near=0 door(526)=1 step(43) near=0 door(526)=1 remove(2) remove(2) remove(2)
+ray.s1 a=-358..-357 range=3 mark=0 kind=11 fired=1 records=8 left=2 step(19) near=0 door(532)=1 step(20) near=0 door(532)=1 remove(2) remove(2) remove(2) remove(2) remove(2) remove(2)
+ray.s2 a=-146..-144 range=6 mark=0 kind=0 fired=1 records=21 left=0 step(6) near=1 near=1 near=0 door(558)=0 step(7) near=0 step(8) near=0 remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0) remove(0)
+ray.s3 a=264..264 range=3 mark=1 kind=11 fired=1 records=2 left=1 step(195) near=1 near=1 near=0 door(409)=1 remove(1)
+ray.s4 a=344..345 range=1 mark=0 kind=11 fired=1 records=0 left=0 step(218) near=0 door(491)=1 step(219) near=0 door(491)=1
+ray.s5 a=315..318 range=3 mark=1 kind=11 fired=1 records=7 left=2 step(84) near=1 near=1 near=0 door(318)=0 step(85) near=0 door(256)=0 step(86) near=0 door(256)=0 step(87) near=0 door(256)=0 remove(2) remove(2) remove(2) remove(2) remove(2)
+ray.crc=8f84d6d4
+flame.s0 mi=2 count=1 d(6,8,0,0)=44
+flame.s1 mi=1 count=3 d(6,8,0,0)=16
+flame.s2 mi=5 count=2 d(6,8,0,0)=22
+flame.s3 mi=4 count=1 d(6,8,0,0)=26
+flame.s4 mi=1 count=3 d(6,8,0,0)=6
+flame.s5 mi=1 count=1 d(6,8,0,0)=40
+flame.crc=2fcdbf1d
+death.s0 col=0 row=27 kills=0 host(3)=0 host(14)=1 host(1e)=1 host(f)=1 host(6)=1
+death.s1 col=9 row=0 kills=1 host(1d)=1 dmgmon(0,t29,0,13,0) host(0)=1 host(8)=0 host(8)=0 host(2)=1 host(1d)=1 host(0)=1 host(8)=0 host(8)=0 host(2)=1
+death.s2 col=22 row=27 kills=6 host(10)=1 dmgmon(0,t16,0,11,0) host(b)=1 host(13)=1 host(5)=1 host(10)=1 host(b)=1 dmgmon(1,t11,1,11,0) host(13)=1 host(5)=1 host(10)=1 host(b)=1 host(13)=1 host(5)=1 host(10)=1 host(b)=1 host(13)=1 host(5)=1 dmgmon(3,t5,3,16,0)
+death.s3 col=22 row=1 kills=4 host(b)=1 host(3)=1 host(4)=0 host(5)=1 host(8)=1 host(11)=1 dmgmon(5,t17,5,20,0) host(b)=1 host(3)=1 host(4)=0 host(5)=1 host(8)=1 host(11)=1 host(b)=1 host(3)=1 host(4)=0 host(5)=1 host(8)=1 host(11)=1 host(b)=1 host(3)=1 dmgmon(1,t3,1,10,0) host(4)=0 host(5)=1 host(8)=1 host(11)=1
+death.s4 col=2 row=6 kills=12 host(d)=1 host(5)=0 host(8)=1 host(d)=1 host(5)=0 host(8)=1 host(d)=1 host(5)=0 host(8)=1 host(d)=1 host(5)=0 host(8)=1
+death.s5 col=0 row=0 kills=10 host(8)=1 host(14)=1 host(2)=1 host(8)=1
+death.crc=96d131a4
+PASSED

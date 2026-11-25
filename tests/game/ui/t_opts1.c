@@ -44,6 +44,9 @@
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 5 of 5 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.U4: reviewed on the text as 4.S12 / 4.V4 left it: loop#1, if#1 .. if#3 above, with the same cases; the limit
+ *           computed after the drag (straight-line) goes to view_fog_limit_for (src/game/level/fog.c); mutation run again (rule 2a)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: options_save CODE2 (4.V1)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt

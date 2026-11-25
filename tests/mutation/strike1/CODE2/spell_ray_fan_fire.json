@@ -1,0 +1,174 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "a1b236073ed984f7359a35ebbca1af8fe21b0ad5",
+ "function": "spell_ray_fan_fire",
+ "killed": 32,
+ "object": "STRIKE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x17",
+   "jg 0x2e1",
+   "killed"
+  ],
+  [
+   "+0x33",
+   "jge 0x3e",
+   "killed"
+  ],
+  [
+   "+0x3c",
+   "jl 0x35",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "jl 0x4c",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "je 0x99",
+   "killed (hang)"
+  ],
+  [
+   "+0xa9",
+   "jg 0xbd",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jle 0xc4",
+   "killed"
+  ],
+  [
+   "+0xd9",
+   "jl 0x2cf",
+   "killed"
+  ],
+  [
+   "+0x10b",
+   "jge 0x2bd",
+   "killed"
+  ],
+  [
+   "+0x121",
+   "jge 0x2bd",
+   "killed"
+  ],
+  [
+   "+0x13a",
+   "je 0x14c",
+   "killed"
+  ],
+  [
+   "+0x148",
+   "je 0x15d",
+   "killed"
+  ],
+  [
+   "+0x153",
+   "je 0x15d",
+   "killed"
+  ],
+  [
+   "+0x162",
+   "jne 0x2cf",
+   "killed"
+  ],
+  [
+   "+0x16d",
+   "je 0x198",
+   "killed"
+  ],
+  [
+   "+0x178",
+   "jle 0x19d",
+   "killed"
+  ],
+  [
+   "+0x18c",
+   "je 0x19d",
+   "killed"
+  ],
+  [
+   "+0x194",
+   "jl 0x183",
+   "killed (hang)"
+  ],
+  [
+   "+0x1a3",
+   "jne 0x2bd",
+   "killed"
+  ],
+  [
+   "+0x1b8",
+   "je 0x1d3",
+   "killed"
+  ],
+  [
+   "+0x1ff",
+   "jne 0x21d",
+   "killed"
+  ],
+  [
+   "+0x233",
+   "jne 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x23f",
+   "jne 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x249",
+   "je 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x250",
+   "je 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x257",
+   "jne 0x286",
+   "killed"
+  ],
+  [
+   "+0x260",
+   "jne 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x269",
+   "jg 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x297",
+   "jne 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x2b7",
+   "jle 0x22f",
+   "killed"
+  ],
+  [
+   "+0x2c9",
+   "jle 0xec",
+   "killed (hang)"
+  ],
+  [
+   "+0x2db",
+   "jle 0x1d",
+   "killed (hang)"
+  ]
+ ],
+ "test": "strike1",
+ "time": 1795602348,
+ "total": 32
+}

@@ -1,0 +1,129 @@
+# amnr CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 f13b8ee88a5e); driver b949fca12a4d
+start.0 -> 666 notes=0996bea3 used=666
+room.0 -> 1 notes=0996bea3 used=666
+end.0 -> 0 notes=d8a3abab used=666
+start.1 -> 141 notes=4d4f1d35 used=141
+room.1 -> 1 notes=4d4f1d35 used=141
+end.1 -> 1 notes=18316023 used=148
+start.2 -> 171 notes=c48c1441 used=171
+room.2 -> 1 notes=c48c1441 used=171
+end.2 -> 0 notes=495d4eb8 used=171
+start.3 -> 38 notes=859a50ab used=38
+room.3 -> 1 notes=859a50ab used=38
+end.3 -> 1 notes=a25b6788 used=45
+start.4 -> 392 notes=045415fb used=392
+room.4 -> 1 notes=045415fb used=392
+end.4 -> 0 notes=e6334bad used=392
+start.5 -> 63 notes=64234330 used=63
+room.5 -> 1 notes=64234330 used=63
+end.5 -> 1 notes=141cf067 used=70
+start.6 -> 513 notes=0f036b7d used=513
+room.6 -> 1 notes=0f036b7d used=513
+end.6 -> 0 notes=69c72a6b used=513
+start.7 -> 0 notes=7a5dab79 used=0
+room.7 -> 1 notes=7a5dab79 used=0
+end.7 -> 1 notes=48327833 used=7
+start.8 -> 341 notes=7daaea31 used=341
+room.8 -> 1 notes=7daaea31 used=341
+end.8 -> 0 notes=16e38d85 used=341
+start.9 -> 782 notes=9775f35f used=782
+room.9 -> 1 notes=9775f35f used=782
+end.9 -> 1 notes=56e7c886 used=789
+start.10 -> 312 notes=0c26f894 used=312
+end.10 -> 0 notes=dd5664af used=312
+start.11 -> 379 notes=efe110a9 used=379
+end.11 -> 1 notes=d007f10f used=386
+start.12 -> 872 notes=04f588e6 used=872
+end.12 -> 0 notes=80a019d3 used=872
+start.13 -> 114 notes=ff6700ba used=114
+end.13 -> 1 notes=c1e7149d used=121
+start.14 -> 182 notes=643f7d45 used=182
+end.14 -> 0 notes=47c89998 used=182
+start.15 -> 202 notes=01ca8924 used=202
+end.15 -> 1 notes=4e56b784 used=209
+start.16 -> 413 notes=2768935d used=413
+end.16 -> 0 notes=706fca1a used=413
+start.17 -> 24 notes=d01fff89 used=24
+end.17 -> 1 notes=7fb647d6 used=31
+start.18 -> 704 notes=8b050be5 used=704
+end.18 -> 0 notes=3679363e used=704
+start.19 -> 306 notes=d15dbe34 used=306
+end.19 -> 1 notes=e4a7aa86 used=313
+start.20 -> 288 notes=6a7da5ca used=288
+start.21 -> 159 notes=155fc9a5 used=159
+start.22 -> 55 notes=9dab0b91 used=55
+start.23 -> 0 notes=191a194b used=0
+start.24 -> 568 notes=c2338df2 used=568
+start.25 -> 220 notes=e71f0dec used=220
+start.26 -> 326 notes=916f860c used=326
+start.27 -> 141 notes=a6401db7 used=141
+start.28 -> 63 notes=c28fac9a used=63
+start.29 -> 373 notes=63567d97 used=373
+remove.0 -> 408 notes=e2179a20 used=177
+remove.1 -> 3 notes=fc4af352 used=24
+remove.2 -> 208 notes=b3d756c2 used=228
+remove.3 -> 107 notes=640ee2a7 used=171
+remove.4 -> 511 notes=bad59111 used=230
+remove.5 -> 205 notes=7c1d5834 used=133
+remove.6 -> 206 notes=01a2734c used=149
+remove.7 -> 112 notes=e7193b3e used=319
+remove.8 -> 610 notes=b447c3e7 used=227
+remove.9 -> 304 notes=3866a9bc used=88
+remove.10 -> 1 notes=f1e8ba9e used=0
+remove.11 -> 207 notes=a0462f38 used=168
+remove.12 -> 408 notes=97d1a57a used=172
+remove.13 -> 1 notes=f1e8ba9e used=0
+remove.14 -> 406 notes=c6ef1b7d used=178
+remove.15 -> 105 notes=c368a3d7 used=101
+remove.16 -> 1 notes=f1e8ba9e used=0
+remove.17 -> 305 notes=bb18b711 used=117
+remove.18 -> 1 notes=f1e8ba9e used=0
+remove.19 -> 306 notes=5abf0f7f used=131
+remove.20 -> 2 notes=e1b523ed used=15
+remove.21 -> 810 notes=364e3c40 used=159
+remove.22 -> 911 notes=35cfcf2f used=324
+remove.23 -> 4 notes=1ed13775 used=94
+remove.24 -> 105 notes=45d2176b used=116
+remove.25 -> 912 notes=2315c6c8 used=327
+remove.26 -> 1 notes=f1e8ba9e used=0
+remove.27 -> 3 notes=c17bced1 used=51
+remove.28 -> 103 notes=3398f409 used=29
+remove.29 -> 405 notes=08fad62f used=91
+stash.0 -> 206 notes=e9e8e112 used=206
+stash2.0 -> 206 notes=e9e8e112 used=206
+restore.0 -> 0 notes=e9e8e112 used=206
+stash.1 -> 287 notes=dd477739 used=287
+restore.1 -> 0 notes=dd477739 used=287
+stash.2 -> 550 notes=46458be5 used=550
+restore.2 -> 0 notes=46458be5 used=550
+stash.3 -> 155 notes=d08ba602 used=155
+stash2.3 -> 155 notes=d08ba602 used=155
+restore.3 -> 0 notes=d08ba602 used=155
+stash.4 -> 38 notes=5c59c27d used=38
+restore.4 -> 0 notes=5c59c27d used=38
+stash.5 -> 309 notes=00789f39 used=309
+restore.5 -> 0 notes=00789f39 used=309
+stash.6 -> 0 notes=f1e8ba9e used=0
+restore.6 -> 0 notes=f1e8ba9e used=0
+stash.7 -> 14 notes=c29b7fee used=14
+restore.7 -> 0 notes=c29b7fee used=14
+stash.8 -> 539 notes=55031b72 used=539
+restore.8 -> 0 notes=55031b72 used=539
+stash.9 -> 411 notes=5236c491 used=411
+restore.9 -> 0 notes=5236c491 used=411
+allocations                                  100
+frees                                        100
+start in an empty chain: the first record    0
+start: x                                     17
+start: y                                     23
+start: empty                                 0
+an empty note is removed: x                  0
+room in an empty chain                       1
+remove the first: the second moves up        2003
+remove the first: the chain ends behind it   0
+remove the first: the freed bytes cleared    0
+0x7ee bytes used: no room                    0
+0x7ee bytes used: no note started            1
+0x7ed bytes used: room                       1
+amnr.crc=e29d8329
+PASSED

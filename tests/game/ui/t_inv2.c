@@ -29,6 +29,10 @@
  *   if#3    known == maximum: taken scribe.24; not taken scribe.0
  *   if#4    else cell unknown (0xf): taken scribe.0; not taken scribe.12
  *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ *   4.U4: reviewed on the text as 4.S2 left it (the party_member pointer, no named temporaries): loop#1, if#1 .. if#4 and
+ *           loop#2 above, with the same cases; the decision and the learning go to member_scribe_check / member_learn_spell
+ *           (src/game/spells/scribe.c), the quest flag and the message stay; mutation run again on that code (rule 2a)
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: inventory_swap_hand_slot CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
@@ -48,6 +52,10 @@
  *   cases added: swap_hand_slot.30, swap_hand_slot.31, swap_hand_slot.N.event (4.S2)
  *   4.V4: the drawing calls gfx_fill_rect -> gfx_rect_fill (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 26 of 26 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.U4: reviewed on the text as 4.S2 / 4.V4 left it: if#1 .. if#11 above, with the same cases; the quest piece (if#4),
+ *           the store into the slot and the after-effects (if#10, if#11) go to the rules of src/game/items/invrules.c, the
+ *           drawing, the description and the cursor stay; mutation run again on that code (rule 2a)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: inventory_click_container CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_container.K.I: K the kind, I the held item
@@ -76,6 +84,11 @@
  *   if#18   old item != -1 (cursor): taken click_container2.0.0; not taken click_container2.0.1; the inlined scroll test: click_container2.0.7 (event=58), click_container2.0.0 (event=0)
  *   mutate-branches: 28 of 28 killed (CONFIG=reference)
  *   cases added: click_container2.0.0 .. click_container2.1.10 (4.S2)
+ *   4.U4: reviewed on the text as 4.S2 left it (the container_type pointer, the slot computed after the row test): if#1 ..
+ *           if#18 and case#1 .. case#4 above, with the same cases; the class / kind / grip rules (if#3 .. if#9, case#*), the
+ *           weight (if#13 .. if#17) and the store go to container_window_accepts / container_exchange_fits /
+ *           container_slot_store (src/game/items/invrules.c), the hit test and the drawing stay; mutation run again (rule 2a)
+ *   mutate-branches: 28 of 28 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: inventory_click_doll CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_doll.N: held items by class at y 0x10 / 0x35,
@@ -104,6 +117,10 @@
  *   if#14   glove slot: taken click_doll2.4 (dex gloves taken off: dex=3); not taken click_doll.0
  *   mutate-branches: 38 of 38 killed (CONFIG=reference)
  *   cases added: click_doll2.0 .. click_doll2.4 (4.S2)
+ *   4.U4: reviewed on the text as 4.S2 left it (struct party_member / item_type / container_type): if#1 .. if#14,
+ *           case#1 .. case#7 and loop#1 above, with the same cases; the slot for an item from the hand (case#*, if#3 ..
+ *           if#7) goes to member_doll_slot_for_item (src/game/items/invrules.c); mutation run again on that code (rule 2a)
+ *   mutate-branches: 38 of 38 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: party_swap_members CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
@@ -119,6 +136,10 @@
  *   if#5    else floor item owner == other: taken swap_members.1; not taken swap_members.1
  *   mutate-branches: 11 of 11 killed (CONFIG=reference)
  *   cases added: swap_members.N.open (4.S2)
+ *   4.U4: reviewed on the text as 4.S2 left it (whole-record swaps, no byte loop: loop#3 is gone): loop#1, loop#2, if#1,
+ *           loop#4, loop#5, if#2 .. if#5 above, with the same cases; the record exchange and the owner loops (loop#4,
+ *           loop#5, if#2 .. if#5) go to party_members_swap (src/game/party/order.c); mutation run again (rule 2a)
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: inventory_loop CODE2 (4.V4)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt

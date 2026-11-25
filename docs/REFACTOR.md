@@ -3218,6 +3218,144 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   4.G3's file).
 - *Original defects*: B900.
 
+**Status: 4.U2 (branch `refactor-4u2`): rule / UI split of the combat resolution and the item uses.**  The four CODE.2
+functions of 3.11's "not done" list for this lane keep their names and places as the UI halves; their rules are 17 new
+functions in two files of the game layer with no data (`@modular`, order.txt behind hands; prototypes in c2rules.h).
+- *Combat* (src/game/combat/combrule.c).  combat_monster_attack -> combat_monster_strike (kind of attack, reach,
+  target by facing with the clock-seeded generator, the target search, the Vladislav lookup, the attack roll, the damage
+  dice, ward and level-drain decision: MSTRIKE_* plus a `struct monster_blow`), combat_monster_slays (type 0xf),
+  combat_monster_afflict (strength drain, paralysis with the panel close, poison, disease, the wound test),
+  combat_ward_damage / combat_ward_spent; combat_damage_monster -> combat_monster_take_damage (flee, timer, hit
+  points, hostility, the death effects of the types: MDMG_*), combat_monster_remove (respawn or absent); party_attack
+  -> party_attack_resolve (target, invisibility, reach, roll, damage: `struct member_blow`), party_attack_recovery
+  (Vampiric Touch, recovery, ready time).  The "damage result as a request" that 3.11 asked for is the return code: the
+  wrapper plays the sounds and messages and calls what draws or posts itself - combat_damage_member,
+  combat_damage_monster, missile_launch (it renders the view when the missile hits at once), advance_drain_level (its
+  message; the strike rule stops at the drain decision so that the afflictions after it still follow it),
+  party_award_xp, party_check_all_down, the scripts and music of type 8, the redraw and encounter of a revival.
+- *Item uses* (src/game/items/itemrule.c).  item_charge_left / item_charge_spend, item_wand_missile (the three wand arms
+  and the three potion arms of the dispatch are one arm each now), member_detect_enemies, item_staff_hold,
+  item_potion_drink, member_ointment_helps (B083 kept at the site), item_relics_complete (story event 0x35).  The
+  pickers, missiles, hand buttons, sounds, messages and screens stay in item_use_hand; documents, scrolls and the story
+  items were calls already.
+- *Order of calls.*  Unchanged by construction and by the tests: comb2 and items3 (reference goldens) are unchanged; a
+  sabotaged rule DIFFs both.  Two orders were made explicit: the potions roll their dice before the clock read (read
+  from the reference object; items3 does not log the clock), and the strength drain's `clock_game_ticks() +
+  dice_roll(..) * K` leaves the order to the compiler - the host build of crule1 called the clock first, Watcom the
+  dice: two statements now.  The original combat.c / use.c expressions of that kind outside this lane remain (phase 5).
+- *Procedure.*  Rule 2a for all four (lists 4.S9 / 4.S5): 4.U2 lines in their blocks (combat_damage_monster: cond#1 for
+  4.S9's `mode ? 1 : 2`), modular mutation records 49 / 49, 22 / 22, 34 / 36 (the two B057 charge tests survive, as on
+  the reference), 90 / 90, committed before the change.  The rules are new (not listed); their unit tests crule1 /
+  irule1 (modular-only, every callee a logging fake, no UI linked; expected files from the modular build at the split,
+  as no reference can express them) run natively (tests/host.txt).
+- *Left.*  The rules still call two functions that post a message of their own (combat_monster_attack_roll through
+  spell_effect_expire when a Stoneskin is used up; spell_apply_cure is called by the dispatch, not by a rule); 0x73's
+  ray fan is 4.U1's spell_ray_fan.  No CODE.1 twin.  Original defects: none new (B940-B959 unused).
+
+**Status: 4.U3 (branch `refactor-4u3`): rule / UI split of the dialogue interpreter, the story events and the level
+change.**  4 functions changed (CODE.2; no CODE.1 twins: the three live in CODE.2 only), each under rule 2a (their
+earlier lanes 4.S6, 4.S10, 4.V1): the `4.U3:` part in the existing block, a modular mutation record on the earlier
+lane's code, committed with the test before the change; list link/modular/phase4/4.U3.txt.  The rules are new functions
+in an `@modular` region at the end of the function's own file (so that no test's link line and no other lane's
+mutation record changes), declared in include/c2rules.h.
+- *script_step* (dlg2, dlgop): `script_dialogue_op(op)` performs the operations that change only the dialogue and game
+  state (bases, answer slots, the jumps on items, the fifteen pieces, quest and local flags, the flags, timers, the floor
+  drop, the monster hiding with B510, the stop codes) and returns the step result or SCRIPT_OP_UI; script_step keeps
+  the abort test, the opcode read and what is shown, played, asked or loaded (the spoken line, the NPC join, the cursor
+  item given / taken, the answer texts read through res_string_get, the pictures, the page, the sub-script call, sound,
+  music, cinematic).  Each opcode lies wholly on one side, so no call moved.  New test dlgop (golden from the
+  reference: the driver runs script_step there and the rule on the phase 4 build, rules 2b; 3000 seeded instructions),
+  on tests/host.txt (natively ok).
+- *party_npc_join* (dlg2), a dialogue opcode: the free slot and the replacement after the player's choice are the
+  rules party_npc_join_free_slot / party_npc_replace; the choice and the spell panel stay.
+- *story_event_dispatch* (story1, natively ok as before): the switch is the rule `story_event_plan(event, steps)`,
+  which tests the flags, items and members, rolls the random lines, sets the flags set before anything is said and
+  returns at most two ordered steps (remark, the line of event 51, the elf vision, a flag set after its remark - events
+  10 / 28 / 56, whose flag is the remark's own one-shot flag, so it must follow it); the dispatch plays them.  The
+  relics test of event 47 is logged after the first remark, so it is made when its remark is played
+  (story_relics_line) - the one place where the decision stays interleaved with the presentation.
+- *level_enter* (lev1; levels1, levels2): ordered steps, as the music fade sits between the header and the map reads
+  and the possession between the arrival rules: level_entry_flags, level_open (path, file through the level codec,
+  header), level_read (map, lists, records, scripts, automap, close), the record rules level_place_monster / _fixture
+  / _floor_item (plain record in, state out), level_settle (clock pop, missiles, fog), level_arrival_events,
+  level_arrival_quests; level_enter keeps the music, shading, sky, palette, possession, party-down check and the order.
+- *Left*: dialogue_say_line (presentation; its rule, dialogue_select_variant, is a function already; the reply-voice
+  choice is four lines inside the voice wait), dialogue_choose_member_to_drop (the greying and the hand-over are
+  interleaved with the click loop and the farewell, which speaks), party_give_item / party_remove_item (the cursor item:
+  items lane), the answer-text operations (dialogue_add_answer / _remove_answer / op 4 reload texts through
+  res_string_get: kept with the wrapper as resource loading).  No host test of the level steps: lev1 ends by signal
+  natively (exit -11, as before this lane) and a golden of the steps alone would have no reference; lev1 certifies them.
+- *Original defects*: none new (B510 kept in the rule).
+
+**Status: 4.U4 (branch `refactor-4u4`): the screens - rule / UI splits of the inventory, options and automap.**
+- *Inventory of the row* (CODE.2 src/game/ui/inventory.c, menu.c, automap.c, frontend.c; CODE.1 has none of these
+  screens - its screens are character generation's, chargen_edit_attributes split in 3.11), the functions that change
+  game state between drawing, input and waits, by benefit over cost: (1) the item and equipment rules of the inventory
+  clicks - inventory_swap_hand_slot, inventory_click_container, inventory_click_doll, member_scribe_scroll,
+  party_swap_members (inv2) and container_put_item (item, a rule function that set the draw page itself); (2) the note
+  chain of the automap - automap_edit_note, automap_delete_note_mode (amap3), the copy of the live notes in
+  automap_load_level / automap_screen (amap4); (3) the view distance computed by options_drag_distancing (opts1);
+  (4) low: game_menu's level-save bracket around level_save_work, front_manual_word_check's answer compare (copy
+  protection, config flag only).  UI only, nothing to split: inventory_enter, inventory_toggle_sheet (panel modes),
+  inventory_panel_click, inventory_show_effects / _load / _ailments (read through the existing queries),
+  debug_pick_item, inventory_loop (the drop key already calls the rule floor_item_drop), options_screen and the other
+  sliders (the option bytes are the settings themselves; the sound switches are presentation), automap_click /
+  automap_scroll / automap_note_mode (the automap's view state), ui_confirm_dialogue, ui_msg_panel,
+  front_title_menu, front_intro_and_title; automap_build_cells is a rule function already.
+- *Done* (list link/modular/phase4/4.U4.txt, 11 functions, all CODE.2, every one on an earlier list: rule 2a - 4.U4
+  lines in the existing blocks and modular mutation runs on the earlier lanes' code, committed before each change; all
+  conditional jumps killed, 190 of 190).  New rule files of the game layer, declarations in include/c2scrn.h:
+  src/game/items/invrules.c (member_insert_quest_piece, member_slot_store, member_equipment_changed,
+  member_doll_slot_for_item, container_window_accepts, container_exchange_fits, container_slot_store,
+  container_put_slot), src/game/spells/scribe.c (member_scribe_check, member_learn_spell), src/game/party/order.c
+  (party_members_swap), src/game/level/fog.c (view_fog_limit_for), src/game/level/amnotes.c (automap_note_start,
+  automap_notes_have_room, automap_note_end, automap_note_remove, automap_notes_stash, automap_notes_restore; struct
+  automap_note moved there from automap.c).  The screen functions keep their names, the hit tests, the drawing, the
+  description bar and the cursor, and call the rules where the state changed: the logged calls keep their order, no
+  expected line changed.  Two orders of plain stores moved: party_swap_members exchanges the missile and floor item
+  owners before redrawing the two panels (which read neither), automap_load_level clears the size of the notes copy
+  after the free.  Each new rule was broken once and its screen test DIFFed (inv2, item, opts1, amap3, amap4).
+- *Tests.*  invr (invrules.c, scribe.c, order.c, fog.c) and amnr (amnotes.c), modular-only, with logging fakes of the
+  game callees only: seeded cases plus hand-computed checks; goldens from the modular build after the split, certified
+  by the unchanged screen tests (reference -> inv2 / item / opts1 / amap3 / amap4 -> invr / amnr); ok in PERTURB=1,
+  IMPL=c and natively (both in tests/host.txt); mutate-branches of the rules 68 of 68 killed.
+- *Left*: the low items of (4) and the UI-only functions above.  Original defects: none new (B980-B999 unused); B063
+  (an unset spell index for a scroll above 201) stays pinned, now in member_scribe_check.
+
+**Status: 4.U1 (branch `refactor-4u1`): rule / UI split of the rest and the damage spells.**  Four of the five CODE.2
+functions of the row are split (rest_party, spell_ray_fan, spell_flame_strike, spell_death_spell, and rest_cast_cure with
+rest_party); they keep their names and places as the UI side, their rules are 16 new functions in two files of the game
+layer with no data (`@modular`, order.txt behind 4.U2's files; prototypes in the new include/c2rest.h and
+include/c2strike.h).
+- *Rest* (src/game/party/restrule.c).  Ordered steps over `struct rest_state` (rest_party's former locals): rest_begin
+  (paralysis, the counts), rest_heal_prompt_due, rest_finished, rest_step_time (ten minutes, the daily refresh, expiry,
+  the wandering monster), rest_step_affliction (poison / disease up to the next prompt), rest_heal_next / rest_heal_cured
+  (one cure cell at a time, as a request), rest_step_recover (hourly Lay on Hands, daily hit points), rest_relearn_next
+  (one relearned spell at a time); the cure itself rest_cure_begin / rest_cure_cast / rest_cure_cast_done, the panels drawn
+  between cast and done as before.  A step that stops for the UI keeps its cursor in the state and goes on at the next
+  call, so every prompt, panel redraw, announcement and key event stays where it was; whether a member is alive is still
+  decided once before its poison, and the mage relearning gate is still tested once, after the priests.  B035 kept:
+  rs.heal_wanted is assigned only when the prompt was asked (rest1's stack pattern reaches the member as it reached the
+  local).
+- *Damage spells* (src/game/spells/strike.c).  spell_ray_fan_fire (the rays, records and damage; 0 for a ray that starts
+  off the map, B200 / the n_monsters + 1 loop kept), spell_missiles_remove_kind, spell_flame_strike_hit (record, 6d8,
+  damage), spell_death_spell_strike (the cells around the party with the kill count as input: the 4d20 roll comes before
+  the spell's sound, so it stays in the UI side).  The sounds, the four frames, the step movement switch and Flame
+  Strike's record removal stay in cast.c.  The damage still goes through combat_damage_monster, 4.U2's UI wrapper (its
+  messages, experience, game end): switching these rules to 4.U2's combat_monster_take_damage request is a follow-up.
+- *Not split: spell_turn_undead.*  It has no drawing, sound, message, wait or input call of its own (dice, the class
+  level, the turning table, flags and combat_damage_monster): the function is the rule already; unchanged.
+- *Procedure.*  Rule 2a for all five (lists 4.S11, 4.V2, 4.S3): 4.U1 lines in the rest1 / spl2 blocks and modular mutation
+  runs on the code the split starts from, committed first (102/102, 10/10, 13/13, 39/39, 1/1 killed); list
+  link/modular/phase4/4.U1.txt (5 entries).  Gate b4 names no other function (spell_cast and turn undead unchanged).
+  rest1 and spl2 unchanged, and every test linking rest.c (spells, view, opts1, spbk1, ui1, svgame1 / 3 / 4).
+- *Rule tests* (modular-only, in tests/host.txt: both pass natively with gcc -m32).  rest2 links restrule.c alone and does
+  what the UI side does between the steps on rest1's 27 cases plus two of its own; golden chain: the clock, time of day,
+  hit points, status and party CRC of each of rest1's cases equal rest1's expected file (reference), checked by script.
+  strike1 links strike.c alone with seeded cases as spl2's.  Every conditional jump of the 16 rule functions killed
+  (two rest2 cases added for three survivors: the second and third cure cell, the relearning level bound).
+- *Original defects*: none new (B920 - B939 unused).
+
 **Status: 4.G4 (branch `refactor-4g4`): engine -> game data references through a scene description - partly: the
 C side of the renderer reads the game's world through g_view_scene; the assembler, the view tables in g_game and the
 non-view engine users are left.**

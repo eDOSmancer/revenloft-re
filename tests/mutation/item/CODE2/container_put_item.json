@@ -1,0 +1,129 @@
+{
+ "base": "a95986e0e33b51c86023e7c67f76660edf0801da",
+ "config": "modular",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "container_put_item",
+ "killed": 23,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x48",
+   "je 0x23fe",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "ja 0x23fe",
+   "killed"
+  ],
+  [
+   "+0x6e",
+   "je 0x23fe",
+   "killed"
+  ],
+  [
+   "+0x7c",
+   "je 0x23fe",
+   "killed"
+  ],
+  [
+   "+0x8a",
+   "je 0x23fe",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "jne 0x2571",
+   "killed"
+  ],
+  [
+   "+0xa5",
+   "jge 0x2424",
+   "killed"
+  ],
+  [
+   "+0xaa",
+   "je 0x2424",
+   "killed"
+  ],
+  [
+   "+0xbe",
+   "jne 0x2571",
+   "killed"
+  ],
+  [
+   "+0xc7",
+   "je 0x246a",
+   "killed"
+  ],
+  [
+   "+0xdf",
+   "jne 0x246a",
+   "killed"
+  ],
+  [
+   "+0xe4",
+   "je 0x246a",
+   "killed"
+  ],
+  [
+   "+0x104",
+   "je 0x2573",
+   "killed"
+  ],
+  [
+   "+0x111",
+   "jne 0x2497",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "je 0x2571",
+   "killed"
+  ],
+  [
+   "+0x125",
+   "je 0x2571",
+   "killed"
+  ],
+  [
+   "+0x131",
+   "je 0x2571",
+   "killed"
+  ],
+  [
+   "+0x145",
+   "je 0x24b2",
+   "killed"
+  ],
+  [
+   "+0x150",
+   "jl 0x249f",
+   "killed"
+  ],
+  [
+   "+0x157",
+   "je 0x2571",
+   "killed"
+  ],
+  [
+   "+0x186",
+   "je 0x251d",
+   "killed"
+  ],
+  [
+   "+0x198",
+   "jne 0x2509",
+   "killed"
+  ],
+  [
+   "+0x1c5",
+   "jg 0x2571",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795600862,
+ "total": 23
+}

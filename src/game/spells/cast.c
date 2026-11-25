@@ -39,7 +39,6 @@ extern int g_ui_saved_panel_left;
 #define CLICK_AREA_MID_Y              0xa0
 #define PARTY_HIT_RADIUS        0x8fa0  /* 16.16: distance within which a missile can hurt the party */
 #define TEN_CELLS               0xa0000 /* 16.16 */
-#define RAY_STEP                0xa000  /* 16.16: step of a spell ray */
 #define WIZARD_EYE_STEP         0x5000  /* 16.16: step of the Wizard Eye view */
 /* spell numbers (see MAGE_SPELL / PRIEST_SPELL in codes.h) of the spells this module handles by number */
 
@@ -812,158 +811,56 @@ void spell_wizard_eye(void)
 }
 
 #include "world.h"
-/* Death Spell: rolls 4d20, the number of monsters it may kill. On the 2x2 map cells ending at the party's cell every live hostile monster
-   (except type 8 and types flagged unkillable) is struck with its hit points + 1 damage, one count used per kill, until the count is
-   used up. The caster `who` is not used. */
+#include "c2strike.h"
+/* Death Spell (the UI side; the rule is spell_death_spell_strike, include/c2strike.h): rolls 4d20, the number of monsters
+   it may kill, plays its sound and strikes the 2x2 map cells ending at the party's cell. The caster `who` is not used. */
 void spell_death_spell(int who)
 {
-    int mon, row_off, col_off, cell_x, cell_y, first_x, first_y, kills_left, cell_index;
-    struct monster *m;
-
+    int kills_left;
     kills_left = dice_roll(4, 20, 0, 0);
-    first_x = (g_party_x >> 16) - 1;      /* the party's map column and row (high halves of the 16.16 positions) */
-    first_y = (g_party_y >> 16) - 1;
     snd_sfx_queue(g_snd_base_combat + 0x12, 0xff, 0, 1);
-    for (row_off = 0; row_off < 2; row_off++) {
-        if (first_y + row_off >= 0 && first_y + row_off < g_level_header.height) {
-            cell_y = first_y + row_off;
-            for (col_off = 0; col_off < 2; col_off++) {
-                cell_x = first_x + col_off;
-                if (cell_x >= 0 && cell_x < g_level_header.width) {
-                    cell_index = g_level_header.width * cell_y + cell_x;
-                    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
-                        m = &g->monsters[mon];
-                        if (!m->absent && mon_type_is_hostile(m->type) && m->type != 8 && m->cell == cell_index) {
-                            if (kills_left <= 0) return;
-                            if (!(g_monster_types[m->type].flags_31 & 0x80)) {      /* not proof against Death Spell */
-                                kills_left--;
-                                combat_damage_monster(m, &g_monster_types[m->type], mon, m->hp + 1, 0);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    spell_death_spell_strike(kills_left);
 }
 
 #define MAP_CELLS ((struct map_cell *)g->level_map)
 #define MONSTER_TYPE_DWORD_31(t) (*(int *)&(t)->flags_31) /* STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H) */
-/* Fires rays for the damage spells: one ray per degree from `angle_first` to `angle_last` (relative to the party facing), each
-   starting at (origin_x, origin_y) (16.16 positions, first leaving the party's own area) and marching in steps of 0xa000 for up to `range`
-   steps, stopping at a wall or a closed door. Every cell a ray enters gets a temporary record of type `kind` in g_missiles (with
-   `mark_cells` set only one per cell, shared by all rays), and every active monster in that cell takes `damage` unless its immunity bits
-   match `immunity_mask` (the mask is pre-shifted by 8: it is tested against the dword at +0x31 of the monster type); kind 0xb only
-   hurts type 8 monsters with 10 hit points or fewer (2 points). Afterwards plays the sound (a fixed one for kinds 0 and 8, else `sound`),
-   redraws the view four times and removes the records of that kind again. Step movement is switched off meanwhile.
-   NOTE (original behaviour): records are added without checking the 150 record limit; the monster loop runs one monster past
-   n_monsters; a ray starting outside the map returns at once, leaving the records unremoved and the view undrawn. */
+/* Fires rays for the damage spells (the UI side; the rule is spell_ray_fan_fire, include/c2strike.h): the rays from
+   `angle_first` to `angle_last` (relative to the party facing) leave temporary records of type `kind` in g_missiles and
+   damage the monsters they reach (`range`, `damage`, `immunity_mask`, `mark_cells`, the origin: see the rule).
+   Afterwards plays the sound (a fixed one for kinds 0 and 8, else `sound`), redraws the view four times and removes the
+   records of that kind again. Step movement is switched off meanwhile.
+   NOTE (original behaviour): a ray starting outside the map ends the spell at once, leaving the records unremoved and the
+   view undrawn. */
 void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int immunity_mask, int mark_cells, int kind, int sound, int origin_x, int origin_y)
 {
-    int pos_x, pos_y, step, angle, cell_index, saved_step_mode, dx, dy, done, rec, mon, face_frame, heading, blocked;
-    struct placed_object *ray; struct monster *m;
-
+    int saved_step_mode;
     saved_step_mode = g_opt_step_movement;
     g_opt_step_movement = 0;
-    for (angle = angle_first; angle <= angle_last; angle++) {
-        face_frame = (unsigned)rng_next() * 3 >> 15;
-        heading = g_party_facing + angle;
-        while (heading < 0) heading += DEG_360;
-        while (heading >= DEG_360) heading -= DEG_360;
-        move_step_vector(&dx, &dy, RAY_STEP, heading);
-        pos_y = origin_y;
-        pos_x = origin_x;
-        while (move_point_near_party(pos_y, pos_x)) {
-            pos_y += dy;
-            pos_x += dx;
-        }
-        if ((pos_y >> 16) > g_level_header.height || (pos_x >> 16) > g_level_header.width) {
-            g_opt_step_movement = saved_step_mode;
-            return;
-        }
-        blocked = 0;
-        for (step = 0; step <= range; step++) {
-            pos_y += dy;
-            pos_x += dx;
-            if ((pos_y >> 16) >= g_level_header.height || (pos_x >> 16) >= g_level_header.width) continue;
-            cell_index = (pos_y >> 16) * g_level_header.width + (pos_x >> 16);
-            if (MAP_CELLS[cell_index].door) {
-                if (level_door_open_state(cell_index)) blocked = 1;
-            } else if (MAP_CELLS[cell_index].wall) blocked = 1;
-            if (blocked) break;
-            if (mark_cells) {
-                for (rec = 0; rec < g_missile_count; rec++)
-                    if (g_missiles[rec].cell == cell_index) break;
-            } else rec = g_missile_count;
-            if (rec == g_missile_count) {
-                ray = &g_missiles[rec];
-                if (mark_cells) {                       /* in the middle of the cell */
-                    ray->col = (pos_x & ~0xffff) | 0x8000;
-                    ray->row = (pos_y & ~0xffff) | 0x8000;
-                } else {
-                    ray->col = pos_x;
-                    ray->row = pos_y;
-                }
-                ray->cell = cell_index;
-                ray->type = kind;
-                ray->frame = face_frame;
-                if (kind == 8) ray->frame = (unsigned)rng_next() * 3 >> 15;
-                g_missile_count++;
-                for (mon = 0; mon <= g_level_header.n_monsters; mon++) {
-                    m = &g->monsters[mon];
-                    if (!(MONSTER_FLAG_WORD(m) & MONSTER_ABSENT) && m->cell == cell_index && (MONSTER_FLAG_WORD(m) & MONSTER_HUNTING) && m->hp != 0) {
-                        if (kind == 0xb) {
-                            if (m->type == 8 && m->hp <= 10) {
-                                m->hp -= 2;
-                                combat_damage_monster(m, &g_monster_types[m->type], mon, 0, 0);
-                            }
-                        } else if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[m->type]) & immunity_mask))
-                            combat_damage_monster(m, &g_monster_types[m->type], mon, damage, 0);
-                    }
-                }
-            }
-        }
+    if (spell_ray_fan_fire(angle_first, angle_last, range, damage, immunity_mask, mark_cells, kind, origin_x, origin_y)) {
+        if (kind == 8 || kind == 0) snd_sfx_queue(g_snd_base_world + 0x19, 0xff, 0, 1);
+        else snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
+        view_render_frame();
+        gfx_present_page();
+        snd_sfx_flush_queue();
+        view_render_frame();
+        gfx_present_page();
+        view_render_frame();
+        gfx_present_page();
+        view_render_frame();
+        gfx_present_page();
+        spell_missiles_remove_kind(kind);
     }
-    if (kind == 8 || kind == 0) snd_sfx_queue(g_snd_base_world + 0x19, 0xff, 0, 1);
-    else snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
-    view_render_frame();
-    gfx_present_page();
-    snd_sfx_flush_queue();
-    view_render_frame();
-    gfx_present_page();
-    view_render_frame();
-    gfx_present_page();
-    view_render_frame();
-    gfx_present_page();
-    done = 0;
-    do {
-        for (rec = 0; rec < g_missile_count; rec++) {
-            if (g_missiles[rec].type == kind) {
-                missile_remove(rec);
-                break;
-            }
-        }
-        if (rec == g_missile_count) done = 1;
-    } while (!done);
     g_opt_step_movement = saved_step_mode;
 }
 
 
 #include "dice.h"
 
-/* Flame Strike on monster `monster`: puts an explosion record (missile type 10) at its position, deals 6d8 damage unless its immunity bits
-   0x21 cover it, plays two sounds over four redrawn frames and removes the record again. */
+/* Flame Strike on monster `monster` (the UI side; the rule is spell_flame_strike_hit, include/c2strike.h): the explosion
+   record at its position and the 6d8 damage, then two sounds over four redrawn frames; the record is removed again. */
 void spell_flame_strike(int monster)
 {
-    int damage; struct placed_object *blast; struct monster *m = &g->monsters[monster];
-    blast = &g_missiles[g_missile_count];
-    blast->type = 10;
-    blast->col = m->col;
-    blast->row = m->row;
-    blast->cell = m->cell;
-    g_missile_count++;
-    damage = dice_roll(6, 8, 0, 0);
-    if (!(g_monster_types[m->type].immunity & 0x21)) combat_damage_monster(m, &g_monster_types[m->type], monster, damage, 0);
+    spell_flame_strike_hit(monster);
     snd_sfx_queue(g_snd_base_combat + 0x20, 0xff, 0, 1);
     view_render_frame();
     gfx_present_page();

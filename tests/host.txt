@@ -71,3 +71,10 @@ cstory    2
 cred1     2
 front2    2
 vscene    2
+crule1    2
+irule1    2
+dlgop     2
+invr      2
+amnr      2
+rest2     2
+strike1   2

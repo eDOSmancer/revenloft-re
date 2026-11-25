@@ -99,6 +99,12 @@
  *   if#34   party_has_all_item_pieces(): taken enter (6 -> 0xa pieces=1: d1=1); not taken enter (pieces=0: pending=51)
  *   if#35   level_no == 0xc: taken enter (6 -> 0xc: pending=e) enter-dat (level=12: pending=14); not taken enter-dat
  *   mutate-branches: 54 of 54 killed (CONFIG=reference)
+ *   4.U3: the split into ordered steps starts from the code 4.V1 left (the branches above are its branches): level_enter keeps
+ *         if#3, the music (if#6, if#26), the shading (if#24), the palette (if#27) and the possession (if#31); the steps are
+ *         level_entry_flags (if#1, if#2), level_open (if#4, if#5), level_read (loop#1-13, if#7-23 with the record rules
+ *         level_place_monster / _fixture / _floor_item: if#16-19), level_settle (if#25), level_arrival_events (if#28-30),
+ *         level_arrival_quests (if#32-35); every call stays in its place in the order the log shows
+ *   mutate-branches: 54 of 54 killed (CONFIG=modular, rule 2a: the code 4.V1 left)
  */
 /* covers: level_init_neighbour_offsets level_write_checked level_save_work story_possessed_speaks level_set_monster_presence level_enter */
 extern void level_init_neighbour_offsets(void), level_write_checked(void *, int, int), level_save_work(int), story_possessed_speaks(void), level_set_monster_presence(void), level_enter(int);

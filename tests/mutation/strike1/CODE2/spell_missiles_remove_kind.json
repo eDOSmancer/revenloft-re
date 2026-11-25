@@ -1,0 +1,39 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "a1b236073ed984f7359a35ebbca1af8fe21b0ad5",
+ "function": "spell_missiles_remove_kind",
+ "killed": 5,
+ "object": "STRIKE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x12",
+   "jle 0x32b",
+   "killed (hang)"
+  ],
+  [
+   "+0x26",
+   "jne 0x323",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jl 0x30d",
+   "killed (hang)"
+  ],
+  [
+   "+0x41",
+   "jne 0x338",
+   "killed (hang)"
+  ],
+  [
+   "+0x4a",
+   "je 0x2f9",
+   "killed (hang)"
+  ]
+ ],
+ "test": "strike1",
+ "time": 1795602454,
+ "total": 5
+}

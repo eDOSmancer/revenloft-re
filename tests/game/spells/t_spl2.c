@@ -173,6 +173,9 @@
  *   if#4    no kill left: return deathspell.s0 (d=0); kills left deathspell.s1
  *   if#5    type proof against the spell (bit 7 of +0x31): skipped deathspell.crc; not deathspell.s1 (dmgmon)
  *   mutate-branches: 13 of 13 killed (CONFIG=reference)
+ *   4.U1: the split (spell_death_spell_strike of strike.c takes the cell loops) starts from 4.S3's code above; its
+ *           branches are those above with their cases, reviewed again on it
+ *   mutate-branches: 13 of 13 killed (CONFIG=modular, the code the 4.U1 split starts from)
  */
 /* branch-review: spell_ray_fan CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (700 seeded cases, CRC rayfan.crc; kinds 8, 0, 9,
@@ -207,11 +210,18 @@
  *   if#18   a record of the kind: removed rayfan.s0; not rayfan.crc
  *   if#19   rec == count: done rayfan.s0; not (one removed) rayfan.s0
  *   mutate-branches: 39 of 39 killed (CONFIG=reference)
+ *   4.U1: the split (spell_ray_fan_fire / spell_missiles_remove_kind of strike.c; the sound and frames between them)
+ *           starts from 4.S3's code above (the angle loop a plain for: if#1 is its exit test); its branches are those
+ *           above with their cases, reviewed again on it
+ *   mutate-branches: 39 of 39 killed (CONFIG=modular, the code the 4.U1 split starts from)
  */
 /* branch-review: spell_flame_strike CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (300 calls in 600 seeded cases, CRC flame.crc)
  *   if#1    immunity bits 0x21 clear: damage flame.s3 (dmgmon); immune flame.s1
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ *   4.U1: the split (spell_flame_strike_hit of strike.c; the sounds, frames and the record removal stay) starts from
+ *           4.S3's code above; its branch is the one above with its cases, reviewed again on it
+ *   mutate-branches: 1 of 1 killed (CONFIG=modular, the code the 4.U1 split starts from)
  */
 /* branch-review: spell_turn_undead CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC turn.crc; hit dice 1..5)

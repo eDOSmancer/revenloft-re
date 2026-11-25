@@ -195,3 +195,10 @@ mwait     1,2   engine/core/t_mwait.c    link=src/platform/dos/mouse.c,mouse_wai
 eprims    1,2   engine/gfx/t_eprims.c    link=src/engine/gfx/prims.c modular-only
 eout      2     engine/core/t_eout.c     link=src/engine/core/textout.c stubs modular-only
 vflr      2     engine/view/t_vflr.c   link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
+invr      2     game/items/t_invr.c      link=src/game/items/invrules.c,src/game/spells/scribe.c,src/game/party/order.c,src/game/level/fog.c stubs modular-only
+amnr      2     game/level/t_amnr.c      link=src/game/level/amnotes.c stubs modular-only
+rest2     2     game/party/t_rest2.c     link=src/game/party/restrule.c stubs modular-only
+strike1   2     game/spells/t_strike.c   link=src/game/spells/strike.c stubs modular-only
+crule1    2     game/combat/t_crule.c    link=src/game/combat/combrule.c stubs modular-only
+irule1    2     game/items/t_irule.c     link=src/game/items/itemrule.c stubs modular-only
+dlgop     2     game/script/t_dlgop.c    link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60

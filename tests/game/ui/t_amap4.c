@@ -101,6 +101,10 @@
  *   4.V5: rerun after amap4's driver changed (phase4-rules 2b), code unchanged: 6 of 6 - the +0x1ec of the line above
  *          is gone, the bytes behind the function's ret are others now (the next function's code moved)
  *   mutate-branches: 6 of 6 killed (CONFIG=modular)
+ *   4.U4: reviewed on the text as 4.V1 / 4.V5 left it: if#1 .. if#4 above, with the same cases; the copy of the live
+ *           notes (if#1) and their return for the live level (if#2 taken) go to automap_notes_stash /
+ *           automap_notes_restore (src/game/level/amnotes.c); mutation run again on that code (rule 2a)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: automap_click CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (click.bB: a click at button B's corner, B = 12 none; left, right
@@ -163,6 +167,9 @@
  *   if#7    saved fixtures: taken screen.2 screen.3; not taken screen.0 screen.1
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
  *   cases added: screen.4 (4.S8)
+ *   4.U4: reviewed on the text as 4.S8 left it: loop#1, loop#2, if#1 .. if#7 above, with the same cases; the return of
+ *           the live notes (if#6 taken) goes to automap_notes_restore (src/game/level/amnotes.c); mutation run (rule 2a)
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: automap_save_file CODE2 (4.V1)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt

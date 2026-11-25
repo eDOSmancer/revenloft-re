@@ -1,0 +1,24 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "function": "rest_cure_cast_done",
+ "killed": 2,
+ "object": "RESTRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x25",
+   "je 0xb78",
+   "killed"
+  ],
+  [
+   "+0x2d",
+   "jne 0xb78",
+   "killed"
+  ]
+ ],
+ "test": "rest2",
+ "time": 1795602975,
+ "total": 2
+}

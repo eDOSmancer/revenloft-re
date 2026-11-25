@@ -1,0 +1,74 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "a63f5c8a71e2c993b9a4390e3cec9597844152df",
+ "function": "container_window_accepts",
+ "killed": 12,
+ "object": "INVRULES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8",
+   "je 0x261",
+   "killed"
+  ],
+  [
+   "+0x18",
+   "ja 0x261",
+   "killed (hang)"
+  ],
+  [
+   "+0x37",
+   "je 0x261",
+   "killed"
+  ],
+  [
+   "+0x4b",
+   "je 0x261",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "je 0x261",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "jne 0x2c1",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jge 0x289",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "je 0x289",
+   "killed"
+  ],
+  [
+   "+0x9b",
+   "jae 0x2c1",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "je 0x2ba",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "jne 0x2ba",
+   "killed"
+  ],
+  [
+   "+0xcc",
+   "je 0x2c1",
+   "killed"
+  ]
+ ],
+ "test": "invr",
+ "time": 1795601597,
+ "total": 12
+}

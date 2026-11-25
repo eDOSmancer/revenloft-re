@@ -1,0 +1,104 @@
+{
+ "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "config": "modular",
+ "files": "a86d3ea702960b17f718b50f4b1f68668f70f3d5",
+ "function": "automap_delete_note_mode",
+ "killed": 18,
+ "object": "AUTOMAP.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "jne 0x1acf",
+   "killed (hang)"
+  ],
+  [
+   "+0x17",
+   "je 0x1ad8",
+   "killed (hang)"
+  ],
+  [
+   "+0x30",
+   "jl 0x1b1f",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "jge 0x1b1f",
+   "killed (hang)"
+  ],
+  [
+   "+0x46",
+   "jl 0x1b1f",
+   "killed (hang)"
+  ],
+  [
+   "+0x51",
+   "jl 0x1c4d",
+   "killed (hang)"
+  ],
+  [
+   "+0x5a",
+   "jl 0x1ad8",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jg 0x1ad8",
+   "killed"
+  ],
+  [
+   "+0x66",
+   "jl 0x1ad8",
+   "killed"
+  ],
+  [
+   "+0x6e",
+   "jg 0x1ad8",
+   "killed"
+  ],
+  [
+   "+0xa4",
+   "je 0x1bb0",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "jge 0x1ba8",
+   "killed"
+  ],
+  [
+   "+0xce",
+   "jle 0x1ba8",
+   "killed"
+  ],
+  [
+   "+0xd3",
+   "jge 0x1ba8",
+   "killed"
+  ],
+  [
+   "+0xda",
+   "jle 0x1ba8",
+   "killed"
+  ],
+  [
+   "+0xed",
+   "je 0x1ad8",
+   "killed"
+  ],
+  [
+   "+0x10b",
+   "je 0x1be5",
+   "killed"
+  ],
+  [
+   "+0x11b",
+   "jne 0x1bd5",
+   "killed"
+  ]
+ ],
+ "test": "amap3",
+ "time": 1795599554,
+ "total": 18
+}

@@ -1,0 +1,29 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "function": "rest_finished",
+ "killed": 3,
+ "object": "RESTRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x7",
+   "jne 0x313",
+   "killed"
+  ],
+  [
+   "+0xd",
+   "jne 0x313",
+   "killed"
+  ],
+  [
+   "+0x13",
+   "jne 0x313",
+   "killed"
+  ]
+ ],
+ "test": "rest2",
+ "time": 1795602873,
+ "total": 3
+}

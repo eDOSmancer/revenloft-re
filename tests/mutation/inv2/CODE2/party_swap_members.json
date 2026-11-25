@@ -1,0 +1,64 @@
+{
+ "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "config": "modular",
+ "files": "f9d64681105c07aae937854f7de0fd617bedd893",
+ "function": "party_swap_members",
+ "killed": 10,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x55",
+   "jne 0x3432",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "je 0x343b",
+   "killed"
+  ],
+  [
+   "+0x8d",
+   "jne 0x3498",
+   "killed"
+  ],
+  [
+   "+0x1ca",
+   "jle 0x3611",
+   "killed"
+  ],
+  [
+   "+0x1fd",
+   "jne 0x35f3",
+   "killed"
+  ],
+  [
+   "+0x212",
+   "jne 0x360a",
+   "killed"
+  ],
+  [
+   "+0x22b",
+   "jl 0x35d0",
+   "killed"
+  ],
+  [
+   "+0x25b",
+   "jne 0x3651",
+   "killed"
+  ],
+  [
+   "+0x270",
+   "jne 0x3668",
+   "killed"
+  ],
+  [
+   "+0x291",
+   "jl 0x362e",
+   "killed"
+  ]
+ ],
+ "test": "inv2",
+ "time": 1795599482,
+ "total": 10
+}

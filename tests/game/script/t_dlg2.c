@@ -73,6 +73,11 @@
  *   no label (falls out with STEP_CONTINUE): step (op99 unknown, op42 unknown)
  *   mutate-branches: 20 of 20 killed (CONFIG=reference)
  *   cases added: step (op18 call script, two operations) (4.S6)
+ *   4.U3: the rule / UI split starts from the code 4.S6 left (the branches above are its branches): the abort test and the
+ *         opcode read stay here, the state operations (case#1-7, 9, 12, 18-32, 39 with if#2-9) go to the rule
+ *         script_dialogue_op, the others stay (case#8, 10, 11, 13-17, 33-38, 40-42, if#10-13, loop#3, the unknown opcodes:
+ *         both switches fall out); every case also in dlgop (the rule alone on the phase 4 build, script_step elsewhere)
+ *   mutate-branches: 20 of 20 killed (CONFIG=modular, rule 2a: the code 4.S6 left)
  */
 /* branch-review: dialogue_speak_answer CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
@@ -92,6 +97,13 @@
  *           right panel, its member npc_join.3 (closed, portraits 2 / 3); open on the other member npc_join.4 npc_join.5; closed npc_join.1
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  *   cases added: npc_join.3 npc_join.4 npc_join.5 (4.S6; manifest span= for the panel and portrait objects that lie together)
+ *   4.U3: the split starts from the code 4.S6 left (the branches above are its branches): loop#1 / if#1 (the free slot taken)
+ *         go to the rule party_npc_join_free_slot, the replacement after the player's choice (dispel, template, items) to
+ *         the rule party_npc_replace; the choice and if#2 / if#3 (the spell panel closed) stay here.  The text 4.S6 left
+ *         writes if#3 as two tests under the pair test:
+ *   if#4    replaced / 2 == 0 (the left panel's pair): taken npc_join.1 npc_join.2 npc_join.5; not taken npc_join.3 npc_join.4
+ *   if#5    g_spellpanel_open_1 && replaced == g_spellpanel_member_1 (right panel): its member npc_join.3; another member npc_join.4
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, rule 2a: the code 4.S6 left)
  */
 /* branch-review: dialogue_choose_member_to_drop CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
