@@ -1,0 +1,19 @@
+{
+ "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "config": "modular",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "spell_flame_strike",
+ "killed": 1,
+ "object": "CAST.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x5c",
+   "jne 0x1ee7",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795599744,
+ "total": 1
+}

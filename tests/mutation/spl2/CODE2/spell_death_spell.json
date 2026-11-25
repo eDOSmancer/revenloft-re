@@ -1,0 +1,79 @@
+{
+ "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "config": "modular",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "spell_death_spell",
+ "killed": 13,
+ "object": "CAST.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x58",
+   "jl 0x1aab",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "jle 0x1aab",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "jl 0x1a99",
+   "killed"
+  ],
+  [
+   "+0x9a",
+   "jle 0x1a99",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "jne 0x1a8a",
+   "killed"
+  ],
+  [
+   "+0xc9",
+   "je 0x1a8a",
+   "killed"
+  ],
+  [
+   "+0xd2",
+   "je 0x1a8a",
+   "killed"
+  ],
+  [
+   "+0xda",
+   "jne 0x1a8a",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "jle 0x1abb",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "jne 0x1a8a",
+   "killed"
+  ],
+  [
+   "+0x117",
+   "jl 0x1a34",
+   "killed"
+  ],
+  [
+   "+0x125",
+   "jl 0x1a04",
+   "killed"
+  ],
+  [
+   "+0x135",
+   "jl 0x19d4",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795599799,
+ "total": 13
+}
