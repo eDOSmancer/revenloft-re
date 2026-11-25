@@ -50,7 +50,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
         missile->type = type;
         missile->timer = 0;
         missile->frame = 0;
-        missile->unk_bit9 = 0;
+        missile->flying = 0;
         missile->owner = caster;
         if (type == 8) missile->count = ((unsigned)rng_next() * 10 >> 15) + 0x14;
         g_missile_count++;
@@ -202,7 +202,7 @@ void missile_hit_party(struct placed_object *missile, int is_spell)
             if (g->party[kind_or_owner].cls[2] == CLASS_MAGE) level_mult = g->party[kind_or_owner].level[2];
         }
     } else if (missile->type == 0x59 || missile->type == 0x57) {
-        missile->unk_bit9 = 0;
+        missile->flying = 0;
         return;
     }
     x_lo -= PARTY_HIT_RADIUS;
@@ -235,7 +235,7 @@ void missile_hit_party(struct placed_object *missile, int is_spell)
             if (ITEMS[missile->type].dmg_dice) damage = dice_roll(ITEMS[missile->type].dmg_dice, ITEMS[missile->type].dmg_sides, ITEMS[missile->type].dmg_add, 0);
             else damage = dice_roll(1, 2, 0, 0);
             combat_damage_member(member, damage);
-            missile->unk_bit9 = 0;
+            missile->flying = 0;
         }
     }
 }

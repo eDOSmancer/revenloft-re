@@ -241,10 +241,6 @@ void view_pick_sprite_frame(void *object_ptr, void *entry_ptr, int kind, int typ
 #pragma pack(1)
 struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char unk_b0 : 1, absent : 1, big : 1, has_frame_table : 1, unk_b4 : 4; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2; };
 #pragma pack()
-#pragma pack(1)
-struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };
-#pragma pack()
-#define g_monster_types (*(struct TY **)&g_monster_types)
 /* Adds the visible monsters (alive, on a seen cell, nearer than the fog limit) to the draw list of the page being drawn,
    from entry count on, and returns the new count (capped at 400).  The image number is the type's image base plus
    the frame for the state (attack states use the rows after the walking frames; state 3 picks a random frame, seeded
@@ -253,7 +249,7 @@ struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char
    columns (view_add_light_source). */
 int view_collect_monsters(int count)
 {
-    int unused_zero, i; unsigned char *frames; struct DE *entry; struct OC *monster; struct TY *mtype;
+    int unused_zero, i; unsigned char *frames; struct DE *entry; struct OC *monster; struct monster_type *mtype;
     unused_zero = 0;
     for (i = 0; i < g_level_header.n_monsters; i++) {
         if (((struct OC *)g->monsters)[i].absent) continue;
@@ -278,20 +274,20 @@ int view_collect_monsters(int count)
                     break;
                 }
             } else if (monster->state == 3) {
-                entry->image += mtype->unk_19 * mtype->dir_frames;
+                entry->image += mtype->frames * mtype->dir_frames;
                 rng_seed(i);
                 entry->image += ((unsigned)rng_next() * 2 >> 15) * (mtype->unk_1a + 1);
                 entry->image += mtype->unk_1a;
                 entry->image += g_view_sprite_base[0];
                 rng_seed(pf_ticks());
             } else if (monster->state) {
-                entry->image += mtype->unk_19 * mtype->dir_frames;
-                entry->image += (mtype->unk_1a + mtype->unk_1c) * (monster->state - 1);
+                entry->image += mtype->frames * mtype->dir_frames;
+                entry->image += (mtype->unk_1a + mtype->flee) * (monster->state - 1);
             } else if (monster->has_frame_table) {
-                frames = mtype->frame_table;
+                frames = MTYPE_FRAME_SEQ(mtype);
                 entry->image += frames[monster->frame] * mtype->dir_frames;
             } else if (monster->big) {
-                if (monster->type == 0x51) entry->image += (mtype->unk_19 * monster->top + monster->frame);
+                if (monster->type == 0x51) entry->image += (mtype->frames * monster->top + monster->frame);
                 else entry->image += mtype->dir_frames * monster->frame;
             } else entry->image += mtype->dir_frames * monster->frame;
             view_project_point(monster->row, monster->col, &entry->column, &entry->dist);
@@ -304,7 +300,7 @@ int view_collect_monsters(int count)
                 entry->box_x1 = 0;
                 entry->box_y0 = 0;
                 entry->box_y1 = 0;
-                entry->unk_0c = mtype->unk_27;
+                entry->unk_0c = mtype->lift;
                 if (entry->dist != 0) {
                     if (count != DRAW_LIST_MAX) count++;
                     if (monster->state != 3) view_pick_sprite_frame(monster, entry, 0, monster->type, mtype->dir_frames);
@@ -322,7 +318,6 @@ int view_collect_monsters(int count)
     }
     return count;
 }
-#undef g_monster_types
 
 /* Adds the visible fixtures (doors and wall objects on a seen cell, nearer than the fog limit) to the draw list from entry
    count on and returns the new count (capped at 400).  Image number = type's image base + frame * frames per
@@ -494,11 +489,11 @@ void view_draw_sprites(void)
         } else {
             if (entry->kind == SPRITE_KIND_FIXTURE && fixture_type_is_two_layer(g_fixtures[entry->index].type))
                 view_draw_scaled_sprite(entry->col, entry->image + 8, entry->distance, (unsigned short)entry->unk_c, 0x58, entry->distance);
-            if (entry->kind == SPRITE_KIND_FLOOR_ITEM && g->floor_items[entry->index].unk_bit9)
+            if (entry->kind == SPRITE_KIND_FLOOR_ITEM && g->floor_items[entry->index].flying)
                 view_draw_scaled_sprite(entry->col, entry->image, entry->distance, (unsigned short)entry->unk_c, 0x3c, entry->distance);
             else view_draw_scaled_sprite(entry->col, entry->image, entry->distance, (unsigned short)entry->unk_c, 0, entry->distance);
         }
-        if (entry->kind == SPRITE_KIND_MONSTER && (monster->unk_8 & MONSTER_GLOW))
+        if (entry->kind == SPRITE_KIND_MONSTER && (monster->flags & MONSTER_GLOW))
             view_draw_scaled_sprite(entry->col, g_view_sprite_base[SPRITE_KIND_MISSILE] + 0x41, entry->distance, (unsigned short)entry->unk_c, 0, entry->distance);
         if (detect && entry->kind == SPRITE_KIND_MONSTER && monster->type < MON_TYPE_HOSTILE_BELOW
             && (g_detect_enemies_count || !(g_monster_types[monster->type].flags_31 & MTYPE_NO_LABEL)))

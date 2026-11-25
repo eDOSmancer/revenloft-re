@@ -85,23 +85,41 @@ struct item_type {
 /* monster type: 0x45 bytes each in the block g_monster_types points to (NPCS.DAT; the pointer is a scalar; files declare
    it char * / unsigned char * / void *) */
 struct monster_type {
-    char name[0x16];                    /* +0x00 */
+    char name[0x14];                    /* +0x00 */
+    unsigned short image_base;          /* +0x14 first sprite image (4.S17: view_collect_monsters) */
     unsigned short radius;              /* +0x16 */
-    char unk_18;                        /* +0x18 direction frames */
+    char dir_frames;                    /* +0x18 images per direction */
     unsigned char frames;               /* +0x19 animation frames (4.S10) */
-    char unk_1a[3];                     /* +0x1b light, +0x1c flee threshold (state 3) */
+    unsigned char unk_1a;               /* +0x1a images of the attack states (view_collect_monsters) */
+    unsigned char light;                /* +0x1b light it gives the view columns */
+    unsigned char flee;                 /* +0x1c flee threshold (state 3); view_collect_monsters: images of state 3 */
     unsigned char hit_dice;             /* +0x1d (4.S3: turn undead; 4.S10: mon_cannot_see_party) */
-    char unk_1e[7];                     /* +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16) */
+    unsigned char attack_count, attack_sides, attack_add;   /* +0x1e..+0x20 attack dice: count d sides + add */
+    signed char ac;                     /* +0x21 armour class */
+    unsigned char to_hit;               /* +0x22 */
+    unsigned short xp;                  /* +0x23 xp award */
     short wait;                         /* +0x25 ticks between actions (4.S10) */
-    char unk_27[0xa];                   /* +0x27 u16 (draw list unk_0c), +0x28.. frame table, +0x29 step length per frame
-                                           (u16, mon_move); not split yet (perfile s2, s6) */
-    unsigned char flags_31;             /* +0x31 bit 7: Death Spell cannot slay it (4.S3); spell_ray_fan, spell_cast and
-                                           spell_turn_undead read the dword at +0x31, which overlaps immunity */
+    unsigned short lift;                /* +0x27 vertical offset of the sprite (draw list unk_c) */
+    unsigned short step[4];             /* +0x29 step length per frame (mon_move); for a type with a frame table the
+                                           bytes from +0x29 are its frame sequence instead (MTYPE_FRAME_SEQ) */
+    unsigned char flags_31;             /* +0x31 bit 7: Death Spell cannot slay it (4.S3); MTYPE_WORD_31: the dword
+                                           spell_ray_fan, spell_cast and spell_turn_undead read (overlaps immunity) */
     int immunity;                       /* +0x32 bits per attack kind */
-    char unk_36[4];
+    unsigned char unk_36[3];            /* +0x35..+0x38 (from +0x35: MTYPE_MONSTER_FLAGS, the flag word of a new monster) */
+    unsigned char unk_39 : 6, opens_doors : 1, ghost : 1;   /* +0x39 (move.c); MTYPE_WORD_39: the dword
+                                           combat_monster_attack tests (bit 0 poison, bit 5) */
     int flags;                          /* +0x3a MTYPE_UNDEAD 0x20 */
-    char unk_3e[7];
+    unsigned char unk_3e;               /* +0x3e (with the top byte of flags: MTYPE_GROWL, the growl sound at +0x3d) */
+    unsigned short snd_attack;          /* +0x3f sound of its attack (+ g_snd_base_monster) */
+    unsigned short snd_hurt;            /* +0x41 sound when it is hurt (+ g_snd_base_monster) */
+    unsigned short snd_death;           /* +0x43 sound of its death (+ g_snd_base_world; 0 none) */
 };
+/* 4.H: the fields of the monster type that overlap others (the code reads them so; one definition here, not per file) */
+#define MTYPE_GROWL(t)          (*(unsigned short *)((char *)(t) + 0x3d))   /* +0x3d growl sound (monster.c) */
+#define MTYPE_WORD_31(t)        (*(unsigned *)&(t)->flags_31)               /* the dword at +0x31 */
+#define MTYPE_MONSTER_FLAGS(t)  (*(int *)((char *)(t) + 0x35))              /* the flag word +8 of a new struct monster */
+#define MTYPE_WORD_39(t)        (*(int *)((char *)(t) + 0x39))              /* the dword at +0x39 */
+#define MTYPE_FRAME_SEQ(t)      ((unsigned char *)(t)->step)                /* the frame sequence bytes at +0x29 */
 
 /* container type: 10 bytes each at g_container_types */
 struct container_type {
@@ -118,14 +136,16 @@ struct open_container { signed char kind, type, state, item; };
    the code compares the high half at +2 with a row and the one at +6 with a column (lane notes c2a). */
 struct monster {
     int row, col;                       /* +0x00 +0x04 16.16 */
-    unsigned char unk_8, unk_9, unk_a;  /* +0x08 */
+    unsigned char flags, unk_9, unk_a;  /* +0x08 flags: MONSTER_GLOW 0x08, MONSTER_FLEES 0x10, MONSTER_SLOW 0x80 (codes.h); the
+                                           int at +8 is the flag word (MONSTER_FLAG_WORD) */
     unsigned char unk_b0 : 1, absent : 1, ambient : 1, unk_b3 : 1, ai : 2, erratic : 1, unk_b7 : 1;  /* +0x0b; absent = MONSTER_ABSENT of the flag word +8 (ambient, erratic: MONSTER_AMBIENT, _ERRATIC, 4.S10); ai 1: aggressive
                                            (combat_damage_monster), bit 0: a target for the party (combat_find_target_on_side) */
     unsigned short cell, type;          /* +0x0c map cell, +0x0e type (index of struct monster_type) */
     short timer, hp;                    /* +0x10, +0x12 */
-    unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2;    /* +0x14 the cut of struct placed_object:
+    unsigned short move_pending : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2;    /* +0x14 the cut of struct placed_object:
                                            state 3 flees (combat_damage_monster), face 0..7, top: type 8's mode (2 shoots) */
 };
+#define MONSTER_FLAG_WORD(m)    (*(int *)&(m)->flags)   /* 4.H: the flag word +8..+0xb (MONSTER_*; set from MTYPE_MONSTER_FLAGS) */
 
 /* screen column: 256 records of 7 ints (28 bytes) at g_view_columns, filled by the ray caster (a42620.asm) per screen
    column: interact_wall_hit_far reads tex_wall, tex_col and the cell, view_add_light_source cell and shade */
@@ -149,7 +169,9 @@ struct placed_object {
     unsigned char unk_8, unk_9, unk_a, unk_b;   /* +0x08 */
     unsigned short cell, type;          /* +0x0c, +0x0e */
     short timer, count;                 /* +0x10, +0x12 */
-    unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bit9 : 1, unk_bit10 : 1, owner : 3, top : 2;   /* +0x14 */
+    unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, flying : 1, identified : 1, owner : 3, top : 2;   /* +0x14
+                                           flying: a missile or thrown item in flight; identified: the item is; top: a
+                                           returning weapon's return state */
 };
 
 /* sorted draw list: 2 lists (one per page) of 400 entries of 0x16 bytes at g_view_draw_list (0x2260 per list) */

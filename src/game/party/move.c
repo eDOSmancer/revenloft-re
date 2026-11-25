@@ -162,14 +162,12 @@ void story_finale_enter(void)
 #define SO T5_SO
 #pragma pack(1)
 struct SO { int a, b; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
-struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned char rest[0x45 - 0x3a]; };
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
 
 extern unsigned char *g_fixture_types;
 #define fixture_table ((struct SO *)g_fixtures)
 #define monster_table ((struct O *)g->monsters)
-#define g_monster_types (*(struct MT **)&g_monster_types)
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
 
@@ -229,7 +227,6 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
 }
 
 #undef monster_table
-#undef g_monster_types
 #undef fixture_table
 #undef party_col_fx
 #undef party_row_fx
@@ -412,9 +409,7 @@ struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, 
 #pragma pack(1)
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
-struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; unsigned char rest[0xb]; };
 #define monster_table ((struct O *)g->monsters)
-#define g_monster_types (*(struct TY **)&g_monster_types)
 
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define door_try_toggle ((void (*)(int, int, struct MK *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
@@ -449,7 +444,7 @@ short move_can_stand_at(int row, int col, int who)
                 if (door) {
                     if (marker && marker->kind != 8) {
                         if (door == 0x8000) {
-                            if (marker->on && !marker->lock && (who >= 0 && who < MOVER_MISSILE) && g_monster_types[monster_table[who].type].open) {
+                            if (marker->on && !marker->lock && (who >= 0 && who < MOVER_MISSILE) && g_monster_types[monster_table[who].type].opens_doors) {
                                 if (!marker->a7) {
                                     saved_on = marker->on;
                                     marker->on = 1;
@@ -510,7 +505,6 @@ short move_can_stand_at(int row, int col, int who)
 }
 
 #undef monster_table
-#undef g_monster_types
 #undef O
 #define g_member0_race ((unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
  

@@ -503,7 +503,6 @@ void hud_click_hand(int member, int hand, int flags)
 #undef ITEM_TYPE
 #include "world.h"
 #include <string.h>
-#define FLOOR_ITEM_IDENTIFIED(item) ((item)->unk_bit10)       /* bit 10 of the word +0x14: the item is identified */
 extern int item_is_elven_chain(int), quest_flag_test(int);
  extern short g_held_item;
 /* Picks up floor item `index`: it becomes the held item (with its identified flag), is cut out of the floor item
@@ -514,7 +513,7 @@ extern int item_is_elven_chain(int), quest_flag_test(int);
 void floor_item_take(int index)
 {
     struct placed_object *item = &g->floor_items[index];
-    cursor_set_held_item(item->type, FLOOR_ITEM_IDENTIFIED(item));
+    cursor_set_held_item(item->type, item->identified);
     memmove(item, item + 1, (g_level_header.n_floor_items - 1 - index) * sizeof *item);
     g_level_header.n_floor_items--;
     if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
@@ -610,7 +609,7 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
     item->cell = cell;
     item->face = 0;                     /* bits 3-8 of the word +0x14 (face, frame) cleared */
     item->frame = 0;
-    FLOOR_ITEM_IDENTIFIED(item) = identified;
+    item->identified = identified;
     g_level_header.n_floor_items++;
     if (redraw) cursor_set_held_item(-1, 0);
     if (item_type == ITEM_PUZZLE_MARKER) story_check_seed_puzzle();

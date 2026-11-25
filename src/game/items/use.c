@@ -1008,7 +1008,7 @@ void item_use_hand(int member, int hand, int target)
                 mon = spell_pick_monster();
                 if (mon != -1) {
                     if (g->monsters[mon].type != 8) {
-                        g->monsters[mon].unk_8 |= 8;
+                        g->monsters[mon].flags |= 8;
                         g->monsters[mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
                     }
                     if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);

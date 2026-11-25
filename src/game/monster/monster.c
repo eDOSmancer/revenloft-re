@@ -20,9 +20,9 @@ extern unsigned char g_monster_dir_rank[1216];
    mon_move and mon_move_ambient (move it), mon_pick_heading (rank the four compass headings towards a target).
    A monster record (22 bytes, struct monster in records.h): position as 16.16 fixed point row and column (the cell
    is the high half), the flag bits copied from the monster type (members of the top byte: ai - bit 0 hunting, bit 1
-   waiting -, erratic, ambient, absent; the low byte unk_8 is tested with the low masks MONSTER_FLEES, MONSTER_SLOW, 8),
+   waiting -, erratic, ambient, absent; the low byte flags is tested with the low masks MONSTER_FLEES, MONSTER_SLOW, 8),
    the cell index, type, a timer that counts down between actions, the hit points (an erratic monster's step
-   counter) and the state bits: unk_bit0 (a move is pending), state (the attack phase: 0 none, 1 attack starts,
+   counter) and the state bits: move_pending (a move is pending), state (the attack phase: 0 none, 1 attack starts,
    2 attack finished), face (the heading 0..7, 45 degree steps), frame (animation frame), top (a small counter /
    mode).  Headings 0, 2, 4, 6 are the compass directions: 0 = row + 1, 2 = column + 1, 4 = row - 1, 6 = column - 1. */
 #define NO_MONSTER 0x190                /* monster index larger than any real one: nothing is ignored */
@@ -30,13 +30,6 @@ extern unsigned char g_monster_dir_rank[1216];
 #define NEAR_DISTANCE 0xa0000           /* 10 cells in 16.16: the monster notices the party */
 #define FAR_DISTANCE 0xd0000            /* 13 cells: it loses it again */
 #define ATTACK_DISTANCE 0x15000         /* about 1.3 cells: close enough to attack */
-/* two fields of the monster type record that struct monster_type (records.h) does not name yet: the step length of
-   each animation frame (u16 per frame from +0x29) and the growl sound (u16 at +0x3d, over the top byte of the flag
-   word as records.h has it) */
-#define MTYPE_OFS_STEP           0x29
-#define MTYPE_OFS_SOUND          0x3d
-#define MTYPE_STEP(t, frame)     (*(unsigned short *)((char *)(t) + MTYPE_OFS_STEP + (frame) * 2))
-#define MTYPE_SOUND(t)           (*(unsigned short *)((char *)(t) + MTYPE_OFS_SOUND))
 #include <stdlib.h>
 #include <string.h>
 #pragma intrinsic(abs)
@@ -126,23 +119,23 @@ void mon_think_type8_stalker(struct monster *monster, int monster_index)
     cells_col = abs((monster->col >> 16) - (g_party_x >> 16));
     cells_row = abs((monster->row >> 16) - (g_party_y >> 16));
     monster->face = mon_pick_heading(to_party_col, to_party_row, monster->face, 0);
-    monster->unk_bit0 = 1;
+    monster->move_pending = 1;
     if (monster->top == 3) {
         mon_wander_next_target(monster, monster_index);
-        monster->unk_bit0 = 0;
+        monster->move_pending = 0;
     } else if ((int)((unsigned)(rng_next() * 100) >> 15) > 0x5f) {
         monster->top = 3;
-        monster->unk_bit0 = 0;
+        monster->move_pending = 0;
         monster->frame = 0;
     } else if (cells_col <= 1 && cells_row <= 1) {
         monster->state = 1;
-        monster->unk_bit0 = 0;
+        monster->move_pending = 0;
         monster->top = 0;
         if ((int)((unsigned)(rng_next() * 100) >> 15) > 0x5a) monster->top = 1;
     } else if ((int)((unsigned)(rng_next() * 100) >> 15) < 0x19) {
         monster->state = 1;
         monster->top = 2;
-        monster->unk_bit0 = 0;
+        monster->move_pending = 0;
     }
 }
 
@@ -197,12 +190,12 @@ void mon_step_toward_party(int *out_col, int *out_row, struct monster *monster)
 void mon_move_ambient(struct monster *monster, struct monster_type *monster_type, int monster_index)
 {
     int speed, angle, cells_col, cells_row, new_row, new_col, step_col, step_row;
-    if (!monster->unk_bit0) {
+    if (!monster->move_pending) {
         if (g->level_map[monster->cell] & CELL_IN_VIEW) {
             cells_col = abs((monster->col >> 16) - (g_party_x >> 16));
             cells_row = abs((monster->row >> 16) - (g_party_y >> 16));
             if (cells_col <= 4 && cells_row <= 4) {
-                monster->unk_bit0 = 1;
+                monster->move_pending = 1;
                 monster->frame = 0;
                 if (monster->type == 0x4c) snd_sfx_queue(0x30, 0xff, 0, 1);
                 else if (monster->type == 0x4b) snd_sfx_queue(0x2e, 0xff, 0, 1);
@@ -279,7 +272,7 @@ void mon_think(struct monster *monster, int monster_index, int choice)
     }
     if (monster->erratic) {
         monster->face = (unsigned)(rng_next() * 8) >> 15;
-        monster->unk_bit0 = 1;
+        monster->move_pending = 1;
         monster->hp = (unsigned)(rng_next() * 25) >> 15;
         return;
     }
@@ -294,18 +287,18 @@ void mon_think(struct monster *monster, int monster_index, int choice)
         drow = ((g_party_y >> 16) - (monster->row >> 16)) << 16;
     }
     want = mon_pick_heading(dcol, drow, monster->face, choice);
-    if (monster->unk_8 & MONSTER_FLEES) want = (want + 4) % 8;
+    if (monster->flags & MONSTER_FLEES) want = (want + 4) % 8;
     if (mon_cannot_see_party(monster->type)) want = (want + 4) % 8;
     if (dcol == 0 || drow == 0) monster->top = 0;
     if (abs(dcol) <= NEAR_DISTANCE && abs(drow) <= NEAR_DISTANCE) {
         if (monster->ai & 2) {
             monster->ai = 1;
         }
-        monster->unk_bit0 = 1;
-        if (!(monster->unk_8 & MONSTER_FLEES)) {
+        monster->move_pending = 1;
+        if (!(monster->flags & MONSTER_FLEES)) {
             monster->top = 0;
             if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(MTYPE_SOUND(&g_monster_types[monster->type]) + g_snd_base_monster, 0xff, 0, 1);
+                snd_sfx_queue(MTYPE_GROWL(&g_monster_types[monster->type]) + g_snd_base_monster, 0xff, 0, 1);
             if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->face == want) {
                 monster->state = 1;
                 monster->ai = 1;
@@ -315,37 +308,37 @@ void mon_think(struct monster *monster, int monster_index, int choice)
     } else if (abs(dcol) >= FAR_DISTANCE || abs(drow) >= FAR_DISTANCE) {
         if (monster->ai & 1) {
             monster->ai = 2;
-            monster->unk_bit0 = 0;
+            monster->move_pending = 0;
         }
-    } else monster->unk_bit0 = 1;
+    } else monster->move_pending = 1;
     if (monster->type == 9 && (monster->col >> 16) == 0x18 && (monster->row >> 16) == 7 && monster->face != want) monster->face = want;
     if (monster->top) {
-        monster->unk_bit0 = 1;
+        monster->move_pending = 1;
         monster->top--;
         return;
     }
     if (choice && monster->type != 0x21) {
         monster->face = want;
         monster->top = ((unsigned)(rng_next() * 2) >> 15) + 1;
-        monster->unk_bit0 = 1;
+        monster->move_pending = 1;
     }
     if (monster->type == 0x21) {
         want = monster->face;
-        monster->unk_bit0 = 0;
+        monster->move_pending = 0;
     }
     if (monster->face != want) {
         if (monster->type == 9) monster->face = want;
         else {
             monster->face = (monster->face + g_monster_turn_step[(monster->face + 8 - want) % 8]) % 8;
-            monster->unk_bit0 = 0;
+            monster->move_pending = 0;
         }
     } else if (!mon_cannot_see_party(monster->type)) {
-        if (!monster->unk_bit0) {
+        if (!monster->move_pending) {
             if (choice == 0 && monster->ai) {
                 monster->state = 1;
                 monster->ai = 1;
             }
-        } else if (monster->ai & 2) monster->unk_bit0 = 0;
+        } else if (monster->ai & 2) monster->move_pending = 0;
     }
     rng_seed_from_ticks((unsigned short)clock_boot_ticks());
 }
@@ -363,10 +356,10 @@ void mon_move(struct monster *monster, struct monster_type *monster_type, int mo
         if (monster->hp == 0) mon_think(monster, monster_index, 1);
         else {
             monster->hp--;
-            monster->unk_bit0 = 1;
+            monster->move_pending = 1;
         }
     } else mon_think(monster, monster_index, tries);
-    while (monster->unk_bit0) {
+    while (monster->move_pending) {
         if (monster->type == 9) {
             if ((monster->col >> 16) != 0x18 || (monster->row >> 16) != 7) {
                 monster->col += 0x10000;
@@ -374,7 +367,7 @@ void mon_move(struct monster *monster, struct monster_type *monster_type, int mo
             }
         } else {
             if (!g_opt_step_movement || !(monster->frame & 1)) {
-                speed = MTYPE_STEP(monster_type, monster->frame);
+                speed = monster_type->step[monster->frame];
                 angle = (8 - monster->face) * DEG_45;
                 if (angle >= DEG_360) angle -= DEG_360;
                 move_step_vector(&step_col, &step_row, speed, angle);
@@ -392,17 +385,17 @@ void mon_move(struct monster *monster, struct monster_type *monster_type, int mo
             } else if (monster->type == 8) {
                 monster->top = 3;
                 monster->frame = 0;
-                monster->unk_bit0 = 0;
+                monster->move_pending = 0;
             } else if (tries < 3) {
                 tries++;
                 monster->top = 0;
                 mon_think(monster, monster_index, tries);
                 continue;
             } else {
-                monster->unk_8 &= ~MONSTER_FLEES;
+                monster->flags &= ~MONSTER_FLEES;
             }
         }
-        monster->unk_bit0 = 0;
+        monster->move_pending = 0;
     }
 }
 
@@ -421,18 +414,18 @@ void world_step(void)
             type = &g_monster_types[monster->type];
             if (monster->absent) continue;
             if (monster->timer == 0) {
-                if (monster->unk_8 & 8) monster->unk_8 &= ~8;
+                if (monster->flags & 8) monster->flags &= ~8;
                 switch (monster->state) {
                 case 1:
                     monster->state = 2;
                     combat_monster_attack(monster, (unsigned char *)type, i);
                     monster->timer = type->wait;
-                    if (monster->unk_8 & MONSTER_SLOW) monster->timer *= 3;
+                    if (monster->flags & MONSTER_SLOW) monster->timer *= 3;
                     break;
                 case 2:
                     monster->timer = 7;
                     monster->state = 0;
-                    if (monster->unk_8 & MONSTER_SLOW) monster->timer *= 3;
+                    if (monster->flags & MONSTER_SLOW) monster->timer *= 3;
                     break;
                 case 3:
                     monster->state = 0;
@@ -441,7 +434,7 @@ void world_step(void)
                     else if (monster->ambient) mon_move_ambient(monster, type, i);
                     else if (type->frames) monster->frame = (monster->frame + 1) % type->frames;
                     monster->timer = type->wait;
-                    if (monster->unk_8 & MONSTER_SLOW) monster->timer *= 3;
+                    if (monster->flags & MONSTER_SLOW) monster->timer *= 3;
                     break;
                 }
             } else monster->timer--;
@@ -456,7 +449,7 @@ void world_step(void)
     }
     for (i = 0; i < g_level_header.n_floor_items; i++) {
         obj = &g->floor_items[i];
-        if (obj->unk_bit9 && thrown_item_step(obj, 1)) {      /* unk_bit9: the item is in flight (thrown) */
+        if (obj->flying && thrown_item_step(obj, 1)) {      /* the item is in flight (thrown) */
             memmove(&g->floor_items[i], &g->floor_items[i + 1], (g_level_header.n_floor_items - 1 - i) * sizeof g->floor_items[0]);
             i--;
             g_level_header.n_floor_items--;

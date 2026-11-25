@@ -282,8 +282,8 @@ void member_give_item(int item, int identified, int member)
     } else floor_item_drop(0x80, item, identified, g_party_x, g_party_y, 1, 0);
 }
 
-/* A flying thrown item is a floor item (struct placed_object): count is the range left in steps, unk_bit9 the flying
-   bit, unk_bit10 the identified bit, owner the thrower, top the return state of a returning weapon. */
+/* A flying thrown item is a floor item (struct placed_object): count is the range left in steps, flying the flying
+   bit, identified the identified bit, owner the thrower, top the return state of a returning weapon. */
 
 /* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
    cannot be stood on: (from a world step only) the item hurts the party unless it is a returning weapon; if it is
@@ -307,23 +307,23 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
         if (move_can_stand_at(item->row, item->col, 0x190) == 0) {
             hit = 0;
             if (from_world_step && item->type != ITEM_RETURNING_DAGGER && item->type != ITEM_RETURNING_AXE) missile_hit_party(item, result);
-            if (item->unk_bit9) {
+            if (item->flying) {
                 hit = missile_hit_monsters(item, 0) == 0;
                 if (hit) {
                     party_break_invisibility(item->owner);
-                    item->unk_bit9 = 0;
+                    item->flying = 0;
                 }
             }
             if (((struct map_cell *)g->level_map)[item->cell].wall) {
                 item->row -= d_row;
                 row_offset = (short)((item->row >> 16) * g_level_header.width);
                 item->col -= d_col;
-                item->unk_bit9 = 0;
+                item->flying = 0;
                 item->cell = row_offset + (short)(item->col >> 16);
             }
             if ((from_world_step || hit) && item->type == ITEM_FIERY_OIL) {
                 result = 1;
-                item->unk_bit9 = 0;
+                item->flying = 0;
                 missile_launch(8, 0, -1, item->row, item->col);
             }
             if ((item->type == 0x58 || item->type == 0x5a) && hit && item->top == 1) {   /* types 0x58 / 0x5a: the item ids next to the returning weapons, meaning not established */
@@ -332,8 +332,8 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
             }
         }
         item->count--;
-    } else item->unk_bit9 = 0;
-    if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->unk_bit9) {
+    } else item->flying = 0;
+    if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->flying) {
         if (item->top) {
             facing = (OBJECT_DIR(item) + DEG_180) % DEG_360;
             OBJECT_DIR(item) = facing;
@@ -345,9 +345,9 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
             item->count /= 2;
             if (item->count < 0) item->count = 0;
             item->count = (item->count * g->party[item->owner].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
-            item->unk_bit9 = 1;
+            item->flying = 1;
         } else {
-            member_give_item(item->type, item->unk_bit10, item->owner);
+            member_give_item(item->type, item->identified, item->owner);
             result = 1;
             g_portrait_dirty[item->owner] = 1;
         }
@@ -374,7 +374,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     entry->timer = 0;
     OBJECT_DIR(entry) = angle;
     entry->frame = 0;
-    entry->unk_bit10 = identified;
+    entry->identified = identified;
     entry->type = item;
     entry->owner = thrower;
     if (item == ITEM_RETURNING_DAGGER || item == ITEM_RETURNING_AXE) entry->top = 1;
@@ -386,7 +386,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     if (g_item_types[item].cls == ITEM_CLASS_ARROW || g_item_types[item].cls == ITEM_CLASS_BULLET) entry->count = 0x7fff;
     g_level_header.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
-    entry->unk_bit9 = 1;
+    entry->flying = 1;
     if (angle >= DEG_360) angle -= DEG_360;
     entry->face = 8 - angle / DEG_45;
     if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || g_item_types[item].cls == ITEM_CLASS_ARROW)
@@ -397,7 +397,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
             g_level_header.n_floor_items--;
             break;
         }
-    } while (entry->unk_bit9);
+    } while (entry->flying);
     snd_sfx_queue(g_snd_base_world + 1, 0xff, 1, 3);
 }
 
