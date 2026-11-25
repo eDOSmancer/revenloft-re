@@ -45,7 +45,7 @@ int g_ray_aux_x;
 struct placed_object g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
 unsigned char *g_missile_types;
 struct monster_type *g_monster_types;
-int g_msgline_saved_rect;
+void *g_msgline_saved_rect;
 int g_unused_72228;   /* no code references it */
 int g_text_fd;
 int g_ray_max_depth;

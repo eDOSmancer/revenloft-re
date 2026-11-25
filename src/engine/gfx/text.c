@@ -107,7 +107,7 @@ void text_draw_char(int c, int font)
 {
     g_text_font = res_get(font, 0);
     if (g_text_colour) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
-    else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(int *)g_text_font);
+    else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(void **)g_text_font);
     g_text_col += g_text_font[(signed char)c + FONT_WIDTHS_OFFSET];
 }
 /* @fragment CODE1:m172d0:33 */
@@ -123,7 +123,7 @@ void text_draw_string(signed char *s, int font)
     g_text_font = res_get(font, 0);
     if (s) while (*s) {
         if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
         g_text_col += g_text_font[*s + FONT_WIDTHS_OFFSET];
         s++;
     }
@@ -150,7 +150,7 @@ void text_draw_string_n(signed char *s, int font, int max_chars)
     g_text_font = res_get(font, 0);
     if (s) while (*s && max_chars) {
         if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
         g_text_col += g_text_font[*s + FONT_WIDTHS_OFFSET];
         s++;
         max_chars--;
@@ -253,7 +253,7 @@ void text_draw_clipped(int y, int x, unsigned char *s, int font, int room)
     room -= g_text_font[*s + FONT_WIDTHS_OFFSET];
     while (*s && room > 0) {
         if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
         g_text_col += g_text_font[*s + FONT_WIDTHS_OFFSET];
         room -= g_text_font[s[1] + FONT_WIDTHS_OFFSET];
         s++;

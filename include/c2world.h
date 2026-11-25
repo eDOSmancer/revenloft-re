@@ -43,7 +43,7 @@ extern short g_move_intent_a;
 extern short g_move_intent_b;
 extern char*g_msg_stepping_off;
 extern char*g_msg_stepping_on;
-extern int g_msgline_saved_rect;
+extern void *g_msgline_saved_rect;
 extern unsigned char g_pad_5d683[1];
 extern int g_party_cell_saved;
 extern int g_party_facing;

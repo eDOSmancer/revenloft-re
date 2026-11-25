@@ -110,7 +110,7 @@ void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *im
     strip = first;
     advance = img[2];
     for (; strip < last; strip++) {
-        gfx_draw_image(strip, y, x, (int)img);
+        gfx_draw_image(strip, y, x, img);
         y += advance;
     }
 }

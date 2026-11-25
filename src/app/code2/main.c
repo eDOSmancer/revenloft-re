@@ -137,13 +137,13 @@ void view_redraw_screen(void)
     res_release(g_res_base_hud + 2 + g_palette_set * 3, 0);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
-            res_sprite_free((void *)g_frame_strip_left);
-            res_sprite_free((void *)g_frame_strip_right);
-            res_sprite_free((void *)g_msgline_saved_rect);
+            res_sprite_free(g_frame_strip_left);
+            res_sprite_free(g_frame_strip_right);
+            res_sprite_free(g_msgline_saved_rect);
         }
-        g_frame_strip_left = (int)gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
-        g_frame_strip_right = (int)gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
-        g_msgline_saved_rect = (int)gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
+        g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
+        g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
+        g_msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;

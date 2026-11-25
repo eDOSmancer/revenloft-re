@@ -29,11 +29,11 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;
 #include <stdlib.h>
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
+extern unsigned char g_msg_pending; extern int g_draw_page; extern void *g_msgline_saved_rect; 
  extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
+extern int g_msg_expire_tick; extern int g_draw_page; extern void *g_msgline_saved_rect;
  extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
+extern int g_msg_expire_tick; extern int g_draw_page; extern void *g_msgline_saved_rect;
 #include "chars.h"
 extern void gfx_page_show_back(void);
 extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);

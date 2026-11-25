@@ -541,7 +541,7 @@ void game_menu(void)
         }
     }
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_image(0, 0, 0, (int)menu_strip);
+    gfx_draw_image(0, 0, 0, menu_strip);
     res_sprite_free(menu_strip);
     gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
     ui_click_flush();

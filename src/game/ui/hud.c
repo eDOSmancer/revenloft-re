@@ -33,7 +33,7 @@
 
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_draw_page, g_msgline_saved_rect;
+extern int g_draw_page; extern void *g_msgline_saved_rect;
 /* Posts a one-line message: copies it to the message buffer, sets its expiry 90 ticks ahead and marks it
    pending. */
 void hud_msg_post(const char *text)
@@ -165,7 +165,7 @@ void hud_expire_spell_panels(void)
 /* @fragment CODE2:m2c0c0:15 */
 
 
-extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
+extern void *g_frame_strip_left, *g_frame_strip_right; extern int g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
 void hud_draw_view_frame(void)
@@ -174,7 +174,7 @@ void hud_draw_view_frame(void)
     gfx_draw_image(0, 0, 0x20, g_frame_strip_left);
     gfx_draw_image(0, 0x104, 0x20, g_frame_strip_right);
     for (k = 0; k < 12; k++)
-        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], (int)res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
+        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
 }
 /* @modular CODE2 */
 /* @fragment CODE2:m2c0c0:17 */

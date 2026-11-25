@@ -79,7 +79,7 @@ extern void gfx_draw_image_clipped(int,int,int,void*);
 extern void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*);
 extern void gfx_draw_picture_part(int,int,int,int,unsigned short*);
 extern void gfx_draw_picture(int,int,void*);
-extern void gfx_draw_image(int,int,int,int);
+extern void gfx_draw_image(int,int,int,void*);
 extern void gfx_draw_res_remap(int,int,int,int,int,unsigned char*);
 extern void gfx_get_block(void*,int,int,int,int);
 extern void gfx_put_block(void*,int,int,int,int);

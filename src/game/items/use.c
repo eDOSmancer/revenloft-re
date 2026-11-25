@@ -358,7 +358,7 @@ void ui_magnifier_run(void)
         gfx_set_draw_page(g_draw_page);
         lens_x = mouse_x;
         if (warmup == 0) {
-            gfx_draw_image(0, saved_x[g_draw_page], saved_y[g_draw_page], saved_sprite[g_draw_page]);
+            gfx_draw_image(0, saved_x[g_draw_page], saved_y[g_draw_page], (void *)saved_sprite[g_draw_page]);
             res_sprite_free((void *)saved_sprite[g_draw_page]);
         } else warmup--;
         saved_sprite[g_draw_page] = ui_magnifier_save_rect(lens_x, lens_y, &saved_x[g_draw_page], &saved_y[g_draw_page], &saved_w[g_draw_page], &saved_h[g_draw_page]);

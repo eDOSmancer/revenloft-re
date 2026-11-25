@@ -257,10 +257,10 @@ void gfx_draw_image(int sprite_no, int row, int col, int img) { if (img) { pf_vi
 
 
 /* Draw sprite number `sprite_no` of picture `img` at (row, col) on the draw page; nothing when `img` is 0. */
-void gfx_draw_image(int sprite_no, int row, int col, int img)
+void gfx_draw_image(int sprite_no, int row, int col, void *img)
 {
     if (!img) return;
-    pf_video_blit(sprite_no, row, col, (unsigned char *)img);
+    pf_video_blit(sprite_no, row, col, img);
     sys_idle();
 }
 /* @fragment CODE1:m164b0:15 */
