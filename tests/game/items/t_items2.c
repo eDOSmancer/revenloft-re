@@ -7,6 +7,14 @@
    list) is a fixture set through data stubs of other modules.  Per case: the changed state, the ordered call log and the
    CRC of everything else the fixture knows ("nothing else changed", except the objects the function may write).
    covers: story_end_game hud_clear_hand hud_set_hand_cooldown ui_magnifier_save_rect ui_magnifier_run item_read_with_glass item_read_document item_shoot_bow item_fire_sling story_use_tome_of_evil story_use_special_scroll story_use_golden_dust spell_cast_from_scroll story_dig_with_pick item_potion_heal */
+/* branch-review: spell_cast_from_scroll CODE2 (4.H1)
+ *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (spell_from_scroll: k=0..15, the result
+ *   of the faked spell_cast 1 / 0 / -2 / 3, members 0..3, both hands; each line shows the hands, the dirty flag and the text)
+ *   if#1    result == 1: taken spell_from_scroll (k=0..3, "CASTS"); not taken spell_from_scroll (k=4..15)
+ *   if#2    result == 0: taken spell_from_scroll (k=4..7, no text: the failure message); not taken spell_from_scroll (k=8..15)
+ *   if#3    result == -2: taken spell_from_scroll (k=8..11, "CASTS"); not taken spell_from_scroll (k=12..15: item restored, hands=-1,45..48)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* branch-review: story_dig_with_pick CODE2 (4.S5)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items2.txt (the dig sweep: levels 10 .. 12, columns 1 .. 5, rows 0x75 .. 0x7b,
  *   quest flag 0x40 clear / set; the nine hits are printed, the rest is in the sweep CRC)
