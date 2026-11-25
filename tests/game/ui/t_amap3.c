@@ -35,6 +35,11 @@
  *           three edit.non (7, 0x7f, 1, 0x1f); buffer full edit.buffer; width limit edit.width
  *   if#11   note->len == 0 (empty note removed): taken edit.esc edit.backspace; not taken edit.text edit.enter
  *   mutate-branches: 17 of 17 killed (CONFIG=reference)
+ *   4.V2: the key read as an engine event (eng_next_event with ENG_EVENT_WAIT, key = ev.code; no branch at the
+ *           call).  The text as 4.S8 left it (the walks to the tail in automap_notes_tail, if#3 deleted) has if#2
+ *           (the early return), loop#2 and if#4 .. if#11 above, with the same cases; 4.V2 added or removed none
+ *           (reviewed after the change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   mutate-branches: 18 of 18 killed (CONFIG=modular, 4.V2's code)
  */
 /* branch-review: automap_delete_note_mode CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (each script ends with a click on the delete button)
