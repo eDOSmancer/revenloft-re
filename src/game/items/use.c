@@ -315,9 +315,9 @@ void hud_set_hand_cooldown(int member, int hand, int button_state, int duration)
 /* Computes the screen rectangle of the magnifier lens (0x55 x 0xa0 pixels around the mouse position, clipped to the
    screen, top aligned to 4 rows and height to 8 rows), grabs the picture behind it into a sprite and returns the
    sprite handle; the rectangle is stored through out_x, out_y, out_w, out_h. */
-int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int *out_w, int *out_h)
+void *ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int *out_w, int *out_h)
 {
-    int left = mouse_x - 7, top = mouse_y - 0x1d, width = 0x55, height = 0xa0, adjust, sprite;
+    int left = mouse_x - 7, top = mouse_y - 0x1d, width = 0x55, height = 0xa0, adjust; void *sprite;
     if (left < 0) { width += left; left = 0; }
     if (top < 0) { height += top; top = 0; }
     if (top & 3) { adjust = top & 3; top &= ~3; height += adjust; }
@@ -326,7 +326,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
     if (top + height > SCREEN_HEIGHT) height = SCREEN_HEIGHT - top;
     if (height & 7) { top -= height & 7; height = (height + 7) & ~7; }
     gfx_set_draw_page(g_draw_page);
-    sprite = (int)gfx_grab_sprite(left, top, width, height, 0xff);
+    sprite = gfx_grab_sprite(left, top, width, height, 0xff);
     *out_x = left;
     *out_y = top;
     *out_w = width;
@@ -341,7 +341,7 @@ extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {
     void **column_sprites; int k;
-    int clip[4], saved_sprite[2], saved_x[2], page_used[2], saved_w[2], saved_y[2], saved_h[2];
+    int clip[4]; void *saved_sprite[2]; int saved_x[2], page_used[2], saved_w[2], saved_y[2], saved_h[2];
     int warmup, i, mouse_y, mouse_x, lens_x, lens_y;
     column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(void *));
     gfx_set_draw_page(g_draw_page);
@@ -358,8 +358,8 @@ void ui_magnifier_run(void)
         gfx_set_draw_page(g_draw_page);
         lens_x = mouse_x;
         if (warmup == 0) {
-            gfx_draw_image(0, saved_x[g_draw_page], saved_y[g_draw_page], (void *)saved_sprite[g_draw_page]);
-            res_sprite_free((void *)saved_sprite[g_draw_page]);
+            gfx_draw_image(0, saved_x[g_draw_page], saved_y[g_draw_page], saved_sprite[g_draw_page]);
+            res_sprite_free(saved_sprite[g_draw_page]);
         } else warmup--;
         saved_sprite[g_draw_page] = ui_magnifier_save_rect(lens_x, lens_y, &saved_x[g_draw_page], &saved_y[g_draw_page], &saved_w[g_draw_page], &saved_h[g_draw_page]);
         page_used[g_draw_page] = 1;
@@ -382,8 +382,8 @@ void ui_magnifier_run(void)
         sys_poll_quit();
     }
     *(int *)&g_cursor_shapes_enabled = 1;   /* B210 */
-    if (page_used[0]) res_sprite_free((void *)saved_sprite[0]);
-    if (page_used[1]) res_sprite_free((void *)saved_sprite[1]);
+    if (page_used[0]) res_sprite_free(saved_sprite[0]);
+    if (page_used[1]) res_sprite_free(saved_sprite[1]);
     for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(column_sprites[i]);
     eng_mem_free(column_sprites);
 }

@@ -12,7 +12,7 @@ extern void hud_clear_hand(int,int);
 extern void hud_draw_caster_icon(int,int);
 extern void hud_set_hand_cooldown(int,int,int,int);
 extern void ui_magnifier_run(void);
-extern int ui_magnifier_save_rect(int,int,int*,int*,int*,int*);
+extern void *ui_magnifier_save_rect(int,int,int*,int*,int*,int*);
 extern void ui_show_picture(int);
 extern char*g_fmt_time_of_day;
 extern char*g_msg_game_paused;
