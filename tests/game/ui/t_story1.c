@@ -144,6 +144,12 @@
  *           same flag: when the first is false the second is too - an equivalent test, kept as found)
  *   mutate-branches: 136 of 136 killed (CONFIG=reference)
  *   cases added: event56 (4.S10)
+ *   4.U3: the rule / UI split starts from the code 4.S10 left (the branches above are its branches): the switch with its
+ *         tests becomes the rule story_event_plan, which returns the steps (remarks, the line of event 51, the vision of
+ *         event 32, the one-shot flags of events 10 / 28 / 56 set after their remark); the second remark of event 47
+ *         looks for the relics when it is made (if#14 in story_relics_line, after the first remark as before: the log
+ *         of event 47 shows the hasitem calls after the first says); this function plays the steps and clears the event
+ *   mutate-branches: 135 of 135 killed (CONFIG=modular, rule 2a: the code 4.S10 left)
  */
 /* branch-review: party_poison_disease_tick CODE2 (4.S11)
  *   source: src/game/party/party.c at phase3; case ids of tests/expected/code2/story1.txt (72 seeded cases, CRC line
