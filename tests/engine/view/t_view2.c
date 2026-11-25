@@ -29,6 +29,26 @@
  *           other operands hits.crc
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
  */
+/* branch-review: move_step_vector CODE2 (4.M1)
+ *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/view2.txt (step.m0: the table mode, 14
+ *           distances x angles -360 .. 719, a CRC per distance; step.m1: the step mode, angles -1000 .. 1999; step.unit,
+ *           step.fixed: one angle per 45-degree sector)
+ *   if#1    ang >= DEG_360: taken step.m0 (angles 360 .. 719) step.m1; not taken step.unit step.fixed
+ *   if#2    ang < 0: taken step.m0 (angles -360 .. -1) step.m1; not taken step.unit step.fixed
+ *   if#3    !g_opt_step_movement: taken step.m0 step.unit; not taken step.m1 step.fixed
+ *   if#4    dist.s.i >= 0: taken step.m0 (dist=0 .. dist=7fff0000); not taken step.m0 (dist=ffffffff, ffff8000, ffff0000, fffe7fff)
+ *   if#5    dist.s.i == 0 && dist.s.f >= 0xb000: taken step.m0 (dist=b000, dist=ffff: the CRC of dist=afff); first operand
+ *           false step.m0 (dist=10000); second false step.m0 (dist=8000, dist=afff)
+ *   case#1  0: step.fixed (ang=7)
+ *   case#2  1: step.fixed (ang=52)
+ *   case#3  2: step.fixed (ang=97)
+ *   case#4  3: step.fixed (ang=142)
+ *   case#5  4: step.fixed (ang=187)
+ *   case#6  5: step.fixed (ang=232)
+ *   case#7  6: step.fixed (ang=277)
+ *   case#8  7: step.fixed (ang=322); no case (angles still outside 0 .. 359 after one correction): step.m1 (untouched=26264)
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
 /* branch-review: move_cell_has_exit_gate CODE2 (4.S11)
  *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/view2.txt (50 seeded fixture sets, CRC gate.crc)
  *   loop#1  fixtures 0 .. n_fixtures - 1: exit at the bound gate.empty (no fixture: 0) gate.axes (0); early return gate.axes (1)
