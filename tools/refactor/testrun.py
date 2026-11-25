@@ -66,7 +66,9 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               `src/...` or for the file that defines a function / object name (the configuration
                               selects the objects: --config=exact (default; CONFIG=... in the environment, make test
                               CONFIG=modular) links the original module objects that hold the file's fragments,
-                              build/<PROG>/cc/*.OBJ; modular the file's own object and the definitions objects of
+                              build/<PROG>/cc/*.OBJ (a name an assembler routine and its C reference share: the
+                              assembler file, which brings the C reference along with IMPL=c); modular the file's own
+                              object and the definitions objects of
                               its modules, build/modular/<PROG>/cc/*.OBJ - link_objects below; in modular,
                               an object of a file made in phase 3 that defines a symbol the linked game objects
                               import is linked too: the logic half split out of a linked handler follows it),
@@ -105,10 +107,16 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               that depends on real time; t_measure() makes that unnecessary: its output says only "within lo..hi",
               the measured value goes to MEASURE.LOG, which the runner prints and never compares);  timeout=S  seconds this test may take (default 30)
 Every test executable is linked with the program's own linker and C library (CODE.1: 9.5b with the patch libraries
-of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2 (and -dTEST_MODULAR in the modular configuration: wiring
+of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2 (and -dTEST_MODULAR in the modular configurations - with CONFIG=phase3 also TEST_PHASE3, defined by a first line of
+every test-side C file, docs/refactor/phase4-rules.md 2b: wiring
 that exists only there, such as registering a hook with the engine clock), bound with the game's DOS/4GW
 Professional loader (build.cfg LOADER) and run under it.  All tests of a program are compiled and linked in ONE
 DOSBox-X session and run in a second one; a test that hangs is reported and the rest run in a new session.
+What a test program can write (lane 4.X3): in the run session D: is, for each test in turn, a wrapper directory
+build/test/<PROG>[/jobs/<k>]/_W<NAME>/ that holds only the test's directory (moved there for the run; D:\\NAME as
+before), the batch lies in build/dos/ mounted read-only as X:, C: (the compiler) and G: (the game data) are
+read-only: a wild delete or a `..` too many (a mutant) reaches its own wrapper only.  Integration runs
+(relink.py): D: is the test's run directory, a copy; the game's CD image is E:.
 Every test also links tests/t.c and the generated STUBS.C, which holds the stub table (names for failure messages)
 and the data regions of the linked modules for t_region() (from docs/refactor/globals.csv)."""
 import sys, os, re, csv, shutil, struct, time, hashlib, json, threading
@@ -210,7 +218,12 @@ def _defining_file(prog, name):
     key = ('defs', prog, CONFIG if CONFIG in ('reference', 'phase3') else '')
     if key not in _cache:
         idx = {}
-        for f in fragments.source_files():
+        # a C reference of an assembler routine (a `cref` line of order.txt) defines the routine's name too: the name
+        # resolves to the assembler file, whose link brings the C references along with IMPL=c (link_objects:
+        # impl_crefs) together with the assembler data they read (lane 4.X3; the C file alone links neither)
+        crefs = cref_files(prog)
+        srcs = fragments.source_files(); srcs = [f for f in srcs if f not in crefs] + [f for f in srcs if f in crefs]
+        for f in srcs:
             if PDIR[prog] not in fragments.file_progs(f): continue
             if f.endswith('.asm'):
                 for n in re.findall(r'^\s*public\s+(\w+)', fragments.modular_text(PDIR[prog], f), re.M | re.I): idx.setdefault(n.lstrip('_'), f)
@@ -224,6 +237,13 @@ def _defining_file(prog, name):
         back = {v: k for k, v in orig.items()}
         name = back.get(name, name)
     return idx.get(name)
+
+def cref_files(prog):
+    """the source files of the `cref` lines of link/modular/<PROG>/order.txt of the tree whose objects the configuration
+    links (tag phase3's for CONFIG=phase3; none in the reference)"""
+    f = os.path.join(tree_root(), 'link', 'modular', PDIR[prog], 'order.txt')
+    if CONFIG == 'reference' or not os.path.exists(f): return set()
+    return {l.split()[2] for l in open(f) if l.split('#')[0].split()[:1] == ['cref'] and len(l.split()) >= 3}
 
 NEW_FILES = ('src/core/rng.c',)          # files made in phase 3 (no fragment markers): the modular configuration's own object
 
@@ -524,6 +544,10 @@ def defined_in_source(text):
     return out
 
 # ---------------------------------------------------------------- one unit test: files and DOS commands
+# CONFIG=phase3: the first line of every test-side C file (driver, its link= C files; relink.py: the fakes), so that a
+# driver can call a function whose signature phase 4 changed with the signature of tag phase3 (docs/refactor/phase4-rules.md
+# section 2b).  A line, not a -d option: the DOS command line has 127 characters, and the tool cache keys the text.
+PHASE3_LINE = '#define TEST_PHASE3 1   /* testrun.py: CONFIG=phase3, the objects of tag phase3 */\n'
 def prepare(t, prog, cfg, root, libs):
     """writes the test's directory; returns the DOS commands of the build session"""
     P = build.PROGRAMS[prog]; tr, mods = translator(prog, t.twin); N = t.name.upper(); d = os.path.join(root, N)
@@ -533,14 +557,15 @@ def prepare(t, prog, cfg, root, libs):
     def copy(src, dst):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
-        open(os.path.join(d, dst), 'w').write(txt); return txt
+        open(os.path.join(d, dst), 'w').write(PHASE3_LINE + txt if CONFIG == 'phase3' and dst.endswith('.C') else txt); return txt
     define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG in MOD else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG in MOD else '') + (' -dTEST_IMPL_C' if IMPL else ''))
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']; ref_srcs = list(srcs)
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
     if 'stubcrc' in t.opt:                            # the whole stub region's CRC before the PASSED line (tests/tstub.c): the
         # driver's t_done is t_done_stubcrc (a first line of TEST.C, not a -d option: the DOS command line has 127 characters)
-        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + srcs[0])
+        body_ = open(os.path.join(d, 'TEST.C')).read()           # as copy() wrote it (CONFIG=phase3: with PHASE3_LINE)
+        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + body_)
         shutil.copy(os.path.join(TESTS, 'tstub.c'), os.path.join(d, 'TSTUB.C')); compile_.append('%s TSTUB.C > TSTUB.LOG' % cc); files.append('TSTUB.OBJ')
     asmpub = set(); modobjs = []; ends = []; srcs_asm = []          # ends: (item, number of files after it) - where PERTURB may cut
     for item in t.link + (t.newlink if CONFIG in MOD else []):
@@ -1157,13 +1182,19 @@ class Session:
     def __init__(self, dt, ended): self.dt, self.ended = dt, ended
     def __float__(self): return self.dt
 
-def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None, boost=False):
+def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None, boost=False, ctl=False):
     """watch: [(done file, seconds)] in the order the batch writes the done files; the session is killed when the
     first unfinished item takes longer than its seconds (counted from the previous item; the DOSBox-X start counts
-    for the first).  The times (seconds from the start, 1 s resolution) at which the done files were seen are left in Session.times."""
+    for the first).  The times (seconds from the start, 1 s resolution) at which the done files were seen are left in Session.times.
+    ctl: the batch lies outside the work directory, in build/dos/<tag>/ mounted read-only as X: (the run session of
+    the unit tests, whose programs - mutants among them - must not reach it: _run_unit)"""
     pre = []
-    if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> MOUNT%s.LOG' % (l, os.path.abspath(p), o, l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
-    tag = 'R%05d%s' % (os.getpid() % 100000, _wid()); bat = os.path.join(root, tag + '.BAT'); mark = os.path.join(root, tag + '.END')
+    tag = 'R%05d%s' % (os.getpid() % 100000, _wid()); mark = os.path.join(root, tag + '.END')
+    if ctl:
+        cd = os.path.join(dos.CONFDIR, tag + '-%d' % threading.get_ident()); os.makedirs(cd, exist_ok=True)
+        mounts = list(mounts) + [('x', cd, '-ro ')]; bat = os.path.join(cd, tag + '.BAT')
+    else: bat = os.path.join(root, tag + '.BAT')
+    if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> %s' % (l, os.path.abspath(p), o, 'NUL' if l == 'x' else 'MOUNT%s.LOG' % l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
     drives = {'C': cfg[build.PROGRAMS[prog]['cc']], 'D': root}; drives.update({l.upper(): p for l, p, o in mounts})
     cmds, pending = cache.filter_batch(cmds, drives, {'C': drives['C'], **({'E': drives['E']} if 'E' in drives else {})}, 'test', ('D', root))
     if not watch and not cache.busy(cmds):               # every tool run came from the cache: no DOSBox-X needed
@@ -1177,13 +1208,14 @@ def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None, boost=False):
             m = time.time(); times.append(m - st['t0']); st['last'] = m; st['k'] += 1      # seen by the poll (the done files' own mtimes are too coarse)
         if watch and st['k'] < len(watch) and time.time() - st['last'] > watch[st['k']][1] + (10 if st['k'] == 0 else 0): st['hung'] = True; return True
         return False
-    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call D:\\%s.BAT' % tag], name='T%d%s' % (os.getpid(), _wid()), timeout=timeout, stop=stop if watch else None, boost=boost)
+    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call %s:\\%s.BAT' % ('X' if ctl else 'D', tag)], name='T%d%s' % (os.getpid(), _wid()), timeout=timeout, stop=stop if watch else None, boost=boost)
     finally:
         ended = os.path.exists(mark)
         if ended and pending: cache.store_pending('test', pending)    # only what a session that reached its end wrote
         if watch: stop()
         for f in (bat, mark) + tuple(w[0] for w in watch or ()):
             if os.path.exists(f): os.remove(f)
+        if ctl and os.path.isdir(os.path.dirname(bat)): os.rmdir(os.path.dirname(bat))
     s = Session(time.time() - (dos.started() or st['t0']), ended); s.times = times; s.hung = st['hung']
     if not ended and not s.hung and s.dt < timeout - 1: print('  %s: the DOSBox-X session ended after %.1f s without reaching the end of its batch (did not start, or a program exited DOSBox-X)' % (prog, s.dt))
     return s
@@ -1237,7 +1269,7 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
     cmds = []
     for t in tests: cmds += prepare(t, prog, cfg, root, libs)
-    mounts = [('e', cfg[build.ASM], '')] if prog == 'CODE.1' else []
+    mounts = [('e', cfg[build.ASM], '-ro ')] if prog == 'CODE.1' else []
     blimit = int((60 + 5 * len(tests)) * slowdown())
     ss = session(cfg, prog, root, cmds, blimit, mounts); dt = ss.dt
     print('  %s: %d tests compiled and linked in one DOSBox-X session, %.1f s' % (prog, len(tests), dt))
@@ -1251,12 +1283,29 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     todo = runnable
     while todo:
         mounts = [('g', cfg['GAMEDIR'], '-ro ')] if any(t.data for t in todo) and cfg['GAMEDIR'] else []
+        # each test runs with D: its own wrapper directory root/_W<NAME>, which holds only its directory (moved there for the
+        # run): a program that deletes or writes with a wildcard or past its directory (a mutant: `..` then the FCB
+        # delete of save_quick_load) reaches only that wrapper, never the batch (X:, read-only), the other tests or
+        # the session's files; the paths it sees (D:\\NAME) are those of before.  C: and G: are read-only.
+        wrap = {t.name: os.path.join(root, '_W' + t.name.upper()) for t in todo}
+        zpath = 'set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'
+        remount = lambda p: [zpath, 'X:', 'mount -u d > NUL', 'mount d "%s" > NUL' % os.path.abspath(p), 'set PATH=C:\\BIN', 'D:']
         cmds = []
-        for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
+        for t in todo: cmds += remount(wrap[t.name]) + ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
+        cmds += remount(root) + ['cd \\']
         limit = int((20 + sum(t.timeout for t in todo)) * slowdown())     # TEST_SLOWDOWN (make gates' calibration): at most 4 x
         if budgets: limit = max(limit, 20 + int(sum(budgets[t.name] for t in todo)))   # a mutant's hang is seen by its budget, not cut short by the session limit
-        watch = [(os.path.join(root, t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
-        ss = session(cfg, prog, root, cmds, limit, mounts, watch, boost=all(t.slow for t in todo)); dt = ss.dt   # hardware-timed: dos.run boost
+        watch = [(os.path.join(wrap[t.name], t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
+        for t in todo:
+            if os.path.isdir(wrap[t.name]): shutil.rmtree(wrap[t.name])     # left by an interrupted run
+            os.makedirs(wrap[t.name]); os.rename(os.path.join(root, t.name.upper()), os.path.join(wrap[t.name], t.name.upper()))
+        try: ss = session(cfg, prog, root, cmds, limit, mounts, watch, boost=all(t.slow for t in todo), ctl=True); dt = ss.dt   # hardware-timed: dos.run boost
+        finally:
+            for t in todo:                            # back; what a program left in its wrapper (beside its directory) goes
+                w = os.path.join(wrap[t.name], t.name.upper())
+                if os.path.isdir(w): os.rename(w, os.path.join(root, t.name.upper()))
+                else: os.makedirs(os.path.join(root, t.name.upper()), exist_ok=True)   # removed by the program itself
+                shutil.rmtree(wrap[t.name], ignore_errors=True)
         if times is not None:
             prev = 0.0
             for t, x in zip(todo, ss.times): times[t.name] = x - prev; prev = x
@@ -1462,7 +1511,8 @@ def header(t, prog):
     return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
         t.name, prog, sha(reference.exe('CODE.1')), sha(reference.exe('CODE.2')), src)
 
-REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?', re.S)
+REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?|^#[ \t]*branch-review:[^\n]*(?:\n#[^\n]*)*\n?', re.S | re.M)
+# (the second form: a review block in an integration test's script, its run of `#` lines - lane 4.X3)
 
 KEY_EXEMPT = ('serial', 'stubpack', 'timeout')          # manifest options that are not part of files_key (below)
 
