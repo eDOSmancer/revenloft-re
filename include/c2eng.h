@@ -179,4 +179,7 @@ extern void input_post_space(void);
 /* 4.H: the configuration block (sys_data.c; records.h; also in snd.h) */
 struct game_config;
 extern struct game_config *g_cfg;
+/* 4.V2: the waits of src/engine/core/wait.c (moved from the platform by 4.M1) */
+extern void mouse_wait_click_or_key(void);
+extern void mouse_wait_release(void);
 #endif

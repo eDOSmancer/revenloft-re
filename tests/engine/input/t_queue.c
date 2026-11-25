@@ -14,7 +14,7 @@
  *   if#2    f & Q_KEY (Esc bit): taken hotkey (sys_flags=02) all_kept_bits (0x84 | 1 | 2 = 87); not taken none quit space
  *   if#3    f & Q_SPACE: taken space (space=1) all_kept_bits; not taken none quit hotkey
  *   device: pushfd / pop eax / cli (input_irq_off) - read q_flags - q_flags = 0 - push eax / popfd (input_irq_restore):
- *           kept: the bracket becomes a call pair pf_irq_disable / pf_irq_restore of src/platform/dos, same order;
+ *           kept: the bracket becomes a call pair pf_irq_save / pf_irq_restore of src/platform/dos, same order;
  *           shown by if_0 .. if_3 (the interrupt flag after the drain is the one before it, enabled and disabled)
  *           and quit_again (the slot is cleared inside the bracket: a second drain applies nothing); q_flags stays
  *           volatile (the keyboard handler sets its bits)
@@ -30,7 +30,7 @@
  *           move_other_key_kept
  *   if#4    f & Q_SPACE: taken space (space=1) all_kept_bits; not taken none quit hotkey
  *   device: pushfd / pop eax / cli (input_irq_off) - read q_flags, q_move - q_flags = 0, q_move = 0 - push eax /
- *           popfd (input_irq_restore): kept: the bracket becomes a call pair pf_irq_disable / pf_irq_restore of
+ *           popfd (input_irq_restore): kept: the bracket becomes a call pair pf_irq_save / pf_irq_restore of
  *           src/platform/dos, same order; shown by if_0 .. if_3 (interrupt flag restored, enabled and disabled) and
  *           quit_again (taken once); q_flags / q_move stay volatile (the keyboard handler writes them)
  *   mutate-branches: 5 of 5 killed (CONFIG=modular)

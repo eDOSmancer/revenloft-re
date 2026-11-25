@@ -51,4 +51,7 @@ extern void mouse_on_event(int,int,int,int,short*);
 extern void input_post_esc(void);
 extern void input_post_quit(void);
 extern void input_post_space(void);
+/* 4.V2: the waits of src/engine/core/wait.c (moved from the platform by 4.M1) */
+extern void mouse_wait_click_or_key(void);
+extern void mouse_wait_release(void);
 #endif

@@ -32,19 +32,34 @@ int pf_shift_state(int m) { return g_kbd_shift & m; }
 int kbd_take_space(void) { int v = g_kbd_space_flag; g_kbd_space_flag = 0; return v; }
 static int pending(void) { return fk_next() == FK_KEY; }
 int pf_key_pending(void) { sys_poll_quit(); if (!pending()) fk_stall(); return pending(); }
-int pf_key_get(void)                      /* wait for a key, return its code */
+/* The key events of the fake keyboard (include/pf_input.h, lane 4.V2): the platform's event source of the modular
+   game (src/engine/input/inputsvc.c eng_next_event; the DOS backend's src/platform/dos/keyev.c is taken out by
+   src/platform/fake/keyev.c).  A peek runs the quit check and reports the script's key (it stays); a wait runs the
+   quit check until the script's next event is a key and takes it, advancing the virtual clock while it waits. */
+int pf_input_poll(struct pf_event *ev, int how)
 {
-    int c;
-    for (;;) {
+    int c = 0;
+    if (how == PF_INPUT_WAIT) {
+        for (;;) {
+            sys_poll_quit();
+            if (pending()) { c = fk_arg(0); fk_pop(); break; }
+            if (fk_next() == FK_END) fk_fail(3, "key wanted, script exhausted");
+            fk_stall(); ++fk_clock;
+        }
+    } else {
         sys_poll_quit();
-        if (pending()) { c = fk_arg(0); fk_pop(); return c; }
-        if (fk_next() == FK_END) fk_fail(3, "key wanted, script exhausted");
-        fk_stall(); ++fk_clock;
+        if (pending()) c = fk_arg(0); else fk_stall();
     }
+    ev->code = c;
+    ev->type = c ? PF_EVENT_KEY : PF_EVENT_NONE;
+    return ev->type;
 }
+/* The key readers of the DOS interface, for the configurations whose game still calls them (tags phase2 and phase3;
+   make test CONFIG=reference / phase3): the same events.  The modular game of phase 4 asks pf_input_poll only. */
+int pf_key_get(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
 void kbd_clear_held(void) { }
 void kbd_restore_last_key(void) { g_kbd_key = 0; }
-int pf_key_peek(void) { sys_poll_quit(); if (pending()) return fk_arg(0); fk_stall(); return 0; }
+int pf_key_peek(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_PEEK); return ev.code; }
 void __interrupt __far irq_divide_handler(void) { }
 void irq_install(void) { g_irq_installed = 1; fk_cmd_ok = 1; fk_log("irq fake: install (nothing hooked)"); }
 void irq_restore(void) { g_irq_installed = 0; }

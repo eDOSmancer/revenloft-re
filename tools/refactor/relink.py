@@ -142,6 +142,11 @@ def backend(t, prog):
         if not f.endswith(('.c', '.asm')) or testrun.PDIR[prog] not in fragments.file_progs(rel): continue
         m = re.search(r'backend fake: replaces (src/\S+)', fragments.read(os.path.join(ROOT, rel)))
         if not m: raise SystemExit('%s: no line "backend fake: replaces src/..."' % rel)
+        if testrun.CONFIG == 'reference':
+            import reference; tree = reference.SRC
+        else: tree = testrun.tree_root()
+        if not os.path.exists(os.path.join(tree, m.group(1))): continue   # lane 4.V2: the DOS file is younger than the
+        # configuration's tag (src/platform/dos/keyev.c, phase 4): nothing to replace there, its fake is not linked
         out.append((rel, m.group(1)))
     return out
 
