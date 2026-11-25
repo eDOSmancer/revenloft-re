@@ -194,3 +194,4 @@ vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platf
 mwait     1,2   engine/core/t_mwait.c    link=src/platform/dos/mouse.c,mouse_wait_click_or_key stubs
 eprims    1,2   engine/gfx/t_eprims.c    link=src/engine/gfx/prims.c modular-only
 eout      2     engine/core/t_eout.c     link=src/engine/core/textout.c stubs modular-only
+dlgop     2     game/script/t_dlgop.c    link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60

@@ -73,6 +73,11 @@
  *   no label (falls out with STEP_CONTINUE): step (op99 unknown, op42 unknown)
  *   mutate-branches: 20 of 20 killed (CONFIG=reference)
  *   cases added: step (op18 call script, two operations) (4.S6)
+ *   4.U3: the rule / UI split starts from the code 4.S6 left (the branches above are its branches): the abort test and the
+ *         opcode read stay here, the state operations (case#1-7, 9, 12, 18-32, 39 with if#2-9) go to the rule
+ *         script_dialogue_op, the others stay (case#8, 10, 11, 13-17, 33-38, 40-42, if#10-13, loop#3, the unknown opcodes:
+ *         both switches fall out); every case also in dlgop (the rule alone on the phase 4 build, script_step elsewhere)
+ *   mutate-branches: 20 of 20 killed (CONFIG=modular, rule 2a: the code 4.S6 left)
  */
 /* branch-review: dialogue_speak_answer CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
