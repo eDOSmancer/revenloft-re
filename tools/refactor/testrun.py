@@ -109,6 +109,11 @@ of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_
 that exists only there, such as registering a hook with the engine clock), bound with the game's DOS/4GW
 Professional loader (build.cfg LOADER) and run under it.  All tests of a program are compiled and linked in ONE
 DOSBox-X session and run in a second one; a test that hangs is reported and the rest run in a new session.
+What a test program can write (lane 4.X3): in the run session D: is, for each test in turn, a wrapper directory
+build/test/<PROG>[/jobs/<k>]/_W<NAME>/ that holds only the test's directory (moved there for the run; D:\\NAME as
+before), the batch lies in build/dos/ mounted read-only as X:, C: (the compiler) and G: (the game data) are
+read-only: a wild delete or a `..` too many (a mutant) reaches its own wrapper only.  Integration runs
+(relink.py): D: is the test's run directory, a copy; the game's CD image is E:.
 Every test also links tests/t.c and the generated STUBS.C, which holds the stub table (names for failure messages)
 and the data regions of the linked modules for t_region() (from docs/refactor/globals.csv)."""
 import sys, os, re, csv, shutil, struct, time, hashlib, json, threading
@@ -1157,13 +1162,19 @@ class Session:
     def __init__(self, dt, ended): self.dt, self.ended = dt, ended
     def __float__(self): return self.dt
 
-def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None, boost=False):
+def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None, boost=False, ctl=False):
     """watch: [(done file, seconds)] in the order the batch writes the done files; the session is killed when the
     first unfinished item takes longer than its seconds (counted from the previous item; the DOSBox-X start counts
-    for the first).  The times (seconds from the start, 1 s resolution) at which the done files were seen are left in Session.times."""
+    for the first).  The times (seconds from the start, 1 s resolution) at which the done files were seen are left in Session.times.
+    ctl: the batch lies outside the work directory, in build/dos/<tag>/ mounted read-only as X: (the run session of
+    the unit tests, whose programs - mutants among them - must not reach it: _run_unit)"""
     pre = []
-    if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> MOUNT%s.LOG' % (l, os.path.abspath(p), o, l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
-    tag = 'R%05d%s' % (os.getpid() % 100000, _wid()); bat = os.path.join(root, tag + '.BAT'); mark = os.path.join(root, tag + '.END')
+    tag = 'R%05d%s' % (os.getpid() % 100000, _wid()); mark = os.path.join(root, tag + '.END')
+    if ctl:
+        cd = os.path.join(dos.CONFDIR, tag + '-%d' % threading.get_ident()); os.makedirs(cd, exist_ok=True)
+        mounts = list(mounts) + [('x', cd, '-ro ')]; bat = os.path.join(cd, tag + '.BAT')
+    else: bat = os.path.join(root, tag + '.BAT')
+    if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> %s' % (l, os.path.abspath(p), o, 'NUL' if l == 'x' else 'MOUNT%s.LOG' % l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
     drives = {'C': cfg[build.PROGRAMS[prog]['cc']], 'D': root}; drives.update({l.upper(): p for l, p, o in mounts})
     cmds, pending = cache.filter_batch(cmds, drives, {'C': drives['C'], **({'E': drives['E']} if 'E' in drives else {})}, 'test', ('D', root))
     if not watch and not cache.busy(cmds):               # every tool run came from the cache: no DOSBox-X needed
@@ -1177,13 +1188,14 @@ def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None, boost=False):
             m = time.time(); times.append(m - st['t0']); st['last'] = m; st['k'] += 1      # seen by the poll (the done files' own mtimes are too coarse)
         if watch and st['k'] < len(watch) and time.time() - st['last'] > watch[st['k']][1] + (10 if st['k'] == 0 else 0): st['hung'] = True; return True
         return False
-    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call D:\\%s.BAT' % tag], name='T%d%s' % (os.getpid(), _wid()), timeout=timeout, stop=stop if watch else None, boost=boost)
+    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call %s:\\%s.BAT' % ('X' if ctl else 'D', tag)], name='T%d%s' % (os.getpid(), _wid()), timeout=timeout, stop=stop if watch else None, boost=boost)
     finally:
         ended = os.path.exists(mark)
         if ended and pending: cache.store_pending('test', pending)    # only what a session that reached its end wrote
         if watch: stop()
         for f in (bat, mark) + tuple(w[0] for w in watch or ()):
             if os.path.exists(f): os.remove(f)
+        if ctl and os.path.isdir(os.path.dirname(bat)): os.rmdir(os.path.dirname(bat))
     s = Session(time.time() - (dos.started() or st['t0']), ended); s.times = times; s.hung = st['hung']
     if not ended and not s.hung and s.dt < timeout - 1: print('  %s: the DOSBox-X session ended after %.1f s without reaching the end of its batch (did not start, or a program exited DOSBox-X)' % (prog, s.dt))
     return s
@@ -1237,7 +1249,7 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
     cmds = []
     for t in tests: cmds += prepare(t, prog, cfg, root, libs)
-    mounts = [('e', cfg[build.ASM], '')] if prog == 'CODE.1' else []
+    mounts = [('e', cfg[build.ASM], '-ro ')] if prog == 'CODE.1' else []
     blimit = int((60 + 5 * len(tests)) * slowdown())
     ss = session(cfg, prog, root, cmds, blimit, mounts); dt = ss.dt
     print('  %s: %d tests compiled and linked in one DOSBox-X session, %.1f s' % (prog, len(tests), dt))
@@ -1251,12 +1263,29 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     todo = runnable
     while todo:
         mounts = [('g', cfg['GAMEDIR'], '-ro ')] if any(t.data for t in todo) and cfg['GAMEDIR'] else []
+        # each test runs with D: its own wrapper directory root/_W<NAME>, which holds only its directory (moved there for the
+        # run): a program that deletes or writes with a wildcard or past its directory (a mutant: `..` then the FCB
+        # delete of save_quick_load) reaches only that wrapper, never the batch (X:, read-only), the other tests or
+        # the session's files; the paths it sees (D:\\NAME) are those of before.  C: and G: are read-only.
+        wrap = {t.name: os.path.join(root, '_W' + t.name.upper()) for t in todo}
+        zpath = 'set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'
+        remount = lambda p: [zpath, 'X:', 'mount -u d > NUL', 'mount d "%s" > NUL' % os.path.abspath(p), 'set PATH=C:\\BIN', 'D:']
         cmds = []
-        for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
+        for t in todo: cmds += remount(wrap[t.name]) + ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
+        cmds += remount(root) + ['cd \\']
         limit = int((20 + sum(t.timeout for t in todo)) * slowdown())     # TEST_SLOWDOWN (make gates' calibration): at most 4 x
         if budgets: limit = max(limit, 20 + int(sum(budgets[t.name] for t in todo)))   # a mutant's hang is seen by its budget, not cut short by the session limit
-        watch = [(os.path.join(root, t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
-        ss = session(cfg, prog, root, cmds, limit, mounts, watch, boost=all(t.slow for t in todo)); dt = ss.dt   # hardware-timed: dos.run boost
+        watch = [(os.path.join(wrap[t.name], t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
+        for t in todo:
+            if os.path.isdir(wrap[t.name]): shutil.rmtree(wrap[t.name])     # left by an interrupted run
+            os.makedirs(wrap[t.name]); os.rename(os.path.join(root, t.name.upper()), os.path.join(wrap[t.name], t.name.upper()))
+        try: ss = session(cfg, prog, root, cmds, limit, mounts, watch, boost=all(t.slow for t in todo), ctl=True); dt = ss.dt   # hardware-timed: dos.run boost
+        finally:
+            for t in todo:                            # back; what a program left in its wrapper (beside its directory) goes
+                w = os.path.join(wrap[t.name], t.name.upper())
+                if os.path.isdir(w): os.rename(w, os.path.join(root, t.name.upper()))
+                else: os.makedirs(os.path.join(root, t.name.upper()), exist_ok=True)   # removed by the program itself
+                shutil.rmtree(wrap[t.name], ignore_errors=True)
         if times is not None:
             prev = 0.0
             for t, x in zip(todo, ss.times): times[t.name] = x - prev; prev = x
