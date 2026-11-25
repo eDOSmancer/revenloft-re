@@ -17,6 +17,7 @@
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2rules.h"
 /* Level loading and saving.  Entry points: level_enter (switch to another level), level_save_work (write the
    live level to its work file), level_set_monster_presence (daily show/hide of monsters),
    story_possessed_speaks (Strahd speaks through a possessed member) and level_init_neighbour_offsets.
@@ -263,32 +264,90 @@ extern int g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase
 extern int snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void);
 void level_enter(int level_no)
 {
-    int fixture_group; short count; unsigned char *door_scratch; int saved_world_active; int old_level; int file; int k; char levels_file_name[11] = "levels.dat"; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; int from_levels_dat; unsigned char *cursor; int door_count; int out_off;
-    if (level_no == 0x1a) quest_flag_set(0x1d);
-    if (level_no == 0xb) quest_flag_set(0x1e);
+    int saved_world_active; int old_level; int file; int from_levels_dat;
+    level_entry_flags(level_no);
     old_level = g_level;
     if (old_level == level_no) return;
     level_save_work(old_level);
     clock_state_push(0);
     saved_world_active = g_world_active;
+    file = level_open(level_no, &from_levels_dat);
+    if (snd_music_get_group() != g_level_header.music || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
+    level_read(file, from_levels_dat);
+    if (g_level_header.sky_set == 0xff) {
+        shade_set_ambient(g_level_env_light[level_no * 3]);
+        shade_set_boost(g_level_env_param3[level_no * 3]);
+    }
+    g_sky_last_hour = -1;
+    sky_hourly_update();
+    level_settle();
+    if (snd_music_get_group() != g_level_header.music || snd_music_get_song() != 1) {
+        snd_music_wait_fade();
+        snd_music_play_fade(g_level_header.music, 1, MUSIC_FADE_TIME);
+    }
+    if (!g_level_env_table[level_no * 3] && !g_palette_set) g_palette_set = -1;
+    view_set_palette_set(g_level_env_table[level_no * 3]);
+    level_arrival_events(level_no);
+    g_world_active = saved_world_active;
+    if (level_no == 8 && quest_flag_test(0x20)) {
+        story_possess_member();
+        quest_flag_clear(0x20);
+    }
+    level_arrival_quests(level_no, old_level);
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
+    g_timed_script_phase = 0;
+    g_timed_script_mark = 0;
+    party_check_all_down();
+}
+/* @modular CODE2 */
+/* The steps of level_enter (lane 4.U3): level_enter keeps the order, what is played or shown (the music, the shading
+   and sky of the level, the palette set), the possession of level 8 and the end of the game when the party is down;
+   the file is read through the level codec of the res layer (lev_fmt.h) by level_open / level_read, and the state the
+   level starts with is set up by the rules below.  Made in phase 4: no original, no row in the symbol database. */
+
+/* level_entry_flags: the quest flags set by entering level level_no (also when it is the current one). */
+void level_entry_flags(int level_no)
+{
+    if (level_no == 0x1a) quest_flag_set(0x1d);
+    if (level_no == 0xb) quest_flag_set(0x1e);
+}
+
+/* level_open: open the file of level level_no - its work file when the party has been there (*from_levels_dat 0), else
+   levels.dat at the level's entry (1; a missing levels.dat is fatal) - with the world inactive, make it the current
+   level and read its header.  Returns the file. */
+int level_open(int level_no, int *from_levels_dat)
+{
+    int file; char levels_file_name[11] = "levels.dat";
     g_level_work_path[8] = level_no / 100 + '0';
     g_level_work_path[10] = level_no % 10 + '0';
     g_level_work_path[9] = (level_no - level_no / 100 * 100) / 10 + '0';
     g_world_active = 0;
     file = level_fmt_open(g_level_work_path);
     if (file != -1) {
-        from_levels_dat = 0;
+        *from_levels_dat = 0;
         level_fmt_seek_work(file);
     } else {
         file = level_fmt_open(levels_file_name);
         if (file == -1) sys_fatal(g_msg_no_levels_dat);
         level_fmt_seek_pristine(file, level_no);
-        from_levels_dat = 1;
+        *from_levels_dat = 1;
     }
     g_level = level_no;
     level_fmt_get_header(file, &g_level_header);
-    j = g_level_header.music;
-    if (snd_music_get_group() != j || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
+    return file;
+}
+
+/* level_read: read the rest of the level from file (from levels.dat when from_levels_dat is 1, else its work file):
+   the map, the wall-object and door lists per column, the monsters, fixtures and floor items, the trigger scripts,
+   the automap and its notes, then close the file.  The records of levels.dat are expanded by level_place_monster /
+   _fixture / _floor_item; the monster presence is decided (and the monsters are snapped to the grid in step
+   movement). */
+void level_read(int file, int from_levels_dat)
+{
+    short count; unsigned char *door_scratch; int k; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; unsigned char *cursor; int door_count; int out_off;
     level_init_neighbour_offsets();
     memset(level_map_words, 0, MAP_BYTES);
     for (k = 0; k < g_level_header.height; k++) level_fmt_get_map_row(file, (unsigned short *)level_map_words + g_level_header.width * k, g_level_header.width);
@@ -350,48 +409,15 @@ void level_enter(int level_no)
         eng_mem_free(door_scratch);
         for (k = 0; g_level_header.n_monsters > k; k++) {
             level_fmt_get_record(file, &rec);
-            monster_table[k].col_cell = rec.col_cell;
-            monster_table[k].col_frac = rec.col_frac;
-            monster_table[k].row_cell = rec.row_cell;
-            monster_table[k].row_frac = rec.row_frac;
-            monster_table[k].type = rec.type;
-            monster_table[k].flags = MTYPE_MONSTER_FLAGS(&g_monster_types[rec.type]);
-            monster_table[k].facing = rec.facing;
-            monster_table[k].timer = 0;
-            monster_table[k].state = 0;
-            monster_table[k].frame = 0;
-            monster_table[k].mode = 0;
-            monster_table[k].cell = monster_table[k].row_cell * g_level_header.width + monster_table[k].col_cell;
-            if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(g_monster_types[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
-            else monster_table[k].hp = 0;
-            if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
+            level_place_monster(k, &rec);
         }
         for (k = 0; k < g_level_header.n_fixtures; k++) {
             level_fmt_get_record(file, &rec);
-            fixture_table[k].col_cell = rec.col_cell;
-            fixture_table[k].col_frac = rec.col_frac;
-            fixture_table[k].row_cell = rec.row_cell;
-            fixture_table[k].row_frac = rec.row_frac;
-            fixture_table[k].type = rec.type;
-            fixture_table[k].timer = 0;
-            fixture_table[k].facing = rec.facing;
-            fixture_table[k].frame = 0;
-            fixture_group = (rec.type - 2) / 3;
-            if (fixture_group >= 0 && fixture_group < 10) g_view_group_fixture[fixture_group] = k;
-            fixture_table[k].cell = fixture_table[k].row_cell * g_level_header.width + fixture_table[k].col_cell;
+            level_place_fixture(k, &rec);
         }
         for (k = 0; k < g_level_header.n_floor_items; k++) {
             level_fmt_get_record(file, &rec);
-            if (rec.type == 0x54) rec.type = 0x58;
-            floor_item_table[k].col_cell = rec.col_cell;
-            floor_item_table[k].col_frac = rec.col_frac;
-            floor_item_table[k].row_cell = rec.row_cell;
-            floor_item_table[k].row_frac = rec.row_frac;
-            floor_item_table[k].type = rec.type;
-            floor_item_table[k].timer = 0;
-            floor_item_table[k].facing = 0;
-            floor_item_table[k].frame = 0;
-            floor_item_table[k].cell = floor_item_table[k].row_cell * g_level_header.width + floor_item_table[k].col_cell;
+            level_place_floor_item(k, &rec);
         }
     } else {
         for (k = door_count; k < g_level_header.width; k++) {
@@ -426,31 +452,85 @@ void level_enter(int level_no)
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     if (k < 0x7ff) level_fmt_get_notes(file, g_automap_notes, k);
     level_fmt_close(file);
-    if (g_level_header.sky_set == 0xff) {
-        shade_set_ambient(g_level_env_light[level_no * 3]);
-        shade_set_boost(g_level_env_param3[level_no * 3]);
-    }
-    g_sky_last_hour = -1;
-    sky_hourly_update();
+}
+
+/* level_place_monster: monster k of a level read from levels.dat, from its record: position, type, the type's flags
+   and facing, its cell; hit points rolled (hit dice of the type, d8) when the flags say so, 0x37 for type 8. */
+void level_place_monster(int k, const struct level_file_record *rec)
+{
+    monster_table[k].col_cell = rec->col_cell;
+    monster_table[k].col_frac = rec->col_frac;
+    monster_table[k].row_cell = rec->row_cell;
+    monster_table[k].row_frac = rec->row_frac;
+    monster_table[k].type = rec->type;
+    monster_table[k].flags = MTYPE_MONSTER_FLAGS(&g_monster_types[rec->type]);
+    monster_table[k].facing = rec->facing;
+    monster_table[k].timer = 0;
+    monster_table[k].state = 0;
+    monster_table[k].frame = 0;
+    monster_table[k].mode = 0;
+    monster_table[k].cell = monster_table[k].row_cell * g_level_header.width + monster_table[k].col_cell;
+    if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(g_monster_types[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
+    else monster_table[k].hp = 0;
+    if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
+}
+
+/* level_place_fixture: fixture k of a level read from levels.dat, from its record; a fixture of types 2 .. 31
+   registers in g_view_group_fixture (its group (type - 2) / 3). */
+void level_place_fixture(int k, const struct level_file_record *rec)
+{
+    int fixture_group;
+    fixture_table[k].col_cell = rec->col_cell;
+    fixture_table[k].col_frac = rec->col_frac;
+    fixture_table[k].row_cell = rec->row_cell;
+    fixture_table[k].row_frac = rec->row_frac;
+    fixture_table[k].type = rec->type;
+    fixture_table[k].timer = 0;
+    fixture_table[k].facing = rec->facing;
+    fixture_table[k].frame = 0;
+    fixture_group = (rec->type - 2) / 3;
+    if (fixture_group >= 0 && fixture_group < 10) g_view_group_fixture[fixture_group] = k;
+    fixture_table[k].cell = fixture_table[k].row_cell * g_level_header.width + fixture_table[k].col_cell;
+}
+
+/* level_place_floor_item: floor item k of a level read from levels.dat, from its record (type 0x54 becomes 0x58). */
+void level_place_floor_item(int k, const struct level_file_record *rec)
+{
+    short type = rec->type;
+    if (rec->type == 0x54) type = 0x58;
+    floor_item_table[k].col_cell = rec->col_cell;
+    floor_item_table[k].col_frac = rec->col_frac;
+    floor_item_table[k].row_cell = rec->row_cell;
+    floor_item_table[k].row_frac = rec->row_frac;
+    floor_item_table[k].type = type;
+    floor_item_table[k].timer = 0;
+    floor_item_table[k].facing = 0;
+    floor_item_table[k].frame = 0;
+    floor_item_table[k].cell = floor_item_table[k].row_cell * g_level_header.width + floor_item_table[k].col_cell;
+}
+
+/* level_settle: after the level is read: the game clock popped, no missiles, the fog distance from the header's fog
+   range (at least 1) and the distance option. */
+void level_settle(void)
+{
     clock_state_pop();
     g_missile_count = 0;
     if (!g_level_header.fog_range) g_level_header.fog_range = 1;
     g_view_fog_limit = 0x80 - ((0x80 - g_level_header.fog_range) * g_opt_distancing + 0x40) / 0x80;
-    j = g_level_header.music;
-    if (snd_music_get_group() != j || snd_music_get_song() != 1) {
-        snd_music_wait_fade();
-        snd_music_play_fade(g_level_header.music, 1, MUSIC_FADE_TIME);
-    }
-    if (!g_level_env_table[level_no * 3] && !g_palette_set) g_palette_set = -1;
-    view_set_palette_set(g_level_env_table[level_no * 3]);
+}
+
+/* level_arrival_events: the story event pending on arrival in levels 0x17, 0x15 and 0xb. */
+void level_arrival_events(int level_no)
+{
     if (level_no == 0x17) g_pending_story_event = 4;
     if (level_no == 0x15) g_pending_story_event = 0xc;
     if (level_no == 0xb) g_pending_story_event = 0x3d;
-    g_world_active = saved_world_active;
-    if (level_no == 8 && quest_flag_test(0x20)) {
-        story_possess_member();
-        quest_flag_clear(0x20);
-    }
+}
+
+/* level_arrival_quests: leaving level 6: for level 0xa quest flag 0xc2 and the door fixture at 0x31, 0x5e opened;
+   flag 0xd1 with all fifteen pieces of item 0x75, else story event 0x51.  Arriving in level 0xc: story event 0xe. */
+void level_arrival_quests(int level_no, int old_level)
+{
     if (6 == old_level) {
         if (level_no == 0xa) {
             quest_flag_set(0xc2);
@@ -460,11 +540,4 @@ void level_enter(int level_no)
         else g_pending_story_event = 0x51;
     }
     if (level_no == 0xc) g_pending_story_event = 0xe;
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
-    g_timed_script_phase = 0;
-    g_timed_script_mark = 0;
-    party_check_all_down();
 }

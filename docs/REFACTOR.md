@@ -3099,11 +3099,35 @@ mechanism of CODE.2's g_game (3.10).
 - *Original defects*: B800 (the fifth fade table lies in g_card_edge_colour; found by chgen6 when the first member order
   had the two apart: the two members stay adjacent, in that order).
 
-**Status: 4.G3 (branch `refactor-4g3`): the m307e8 tables and the CODE.2 scalars - not made; the design, what it changes
-and what blocks it, measured.**  No source change is committed: every variant that moves an object of m307e8 out of
-src/game/world/interact_data.c breaks unit tests under the present test runner (below), and the full move changes 70
-functions.  The experiments (built, gated, tested, not committed) are listed so that the lane can be finished in one
-pass once the runner can lay them out.
+**Status: 4.G3 (branch `refactor-4g3`): the m307e8 tables and the CODE.2 scalars - partly: the runner lays out state
+objects inside a span, m307e8 is three files in the original order, the view camera is the engine state object g_camera.**
+- *Done (second pass, after the owner authorised the runner change).*  (1) tools/refactor/testrun.py and tools/port/hosttest.py:
+  `span_states` - a state object whose members lie contiguous in the reference map at the addresses of the originals
+  they stand for, and which a span= range of the test covers, is written into the stub region (the object's label at its
+  first member, the members as data stubs with state_asm's content rule) instead of a segment of its own;
+  `span_skip_objects` - a phase 3 / 4 object of uninitialised data only that defines an object inside a span is not
+  linked automatically, its objects are stubs there.  No-ops on a tree without such objects; with them spl2 and mon1
+  differ without the change and pass with it (the evidence: the commit of g_camera).  stateconv.py skips a struct without
+  an object of its own.  The 64 KB refusal of state_asm stays (three small objects).  (2) interact_data.c keeps
+  0x72220 - 0x755e0 (globals); src/engine/view/camera.c defines `struct view_camera g_camera` (include/c2state.h, 13
+  members, 0x755e0 - 0x75614, `cam->view_cos`; raycast.asm / ail.asm equ lines); src/game/world/world_data.c holds the
+  tail 0x75614 - 0x75900 (globals, the fitted declaration order); linked one behind the other; adjacent.txt pairs
+  g_fixture_types / g_view_param_a and g_ray_aux_offset / g_snd_base_dialogue (B200 across the boundaries).  Code: b4
+  equivalent but `main` (4.G3.txt, world1: its 4.X3 review block).  layers.py --data: engine -> game 124 / 42 -> 100 / 30,
+  thirdparty -> game 12 / 7 -> 0.  (3) frontend.c's dead `#pragma aux gfx_sprite_remap` removed (after lane 4.V5).
+- *Left, measured on this tree (b4 through the state maps against the build before).*  g_world_data (the tail, with the
+  level header): 35 functions change - 12 on no list (dialogue_say_line, save_draw_slot_screen, spell_lock_door,
+  automap_draw_cell, front_animate_title_logo, ui_draw_stone_frame, inventory_show_effects, inventory_show_ailments,
+  ui_confirm_dialogue, mouse_click_move, spellpanel_draw, interact_click_switch), 23 on lists (2a: script_step,
+  dialogue_speak_answer, dialogue_draw_party_panel, res_load_game_data, view_render_scene, combat_monster_attack,
+  combat_damage_monster, party_attack, missile_play_sound, member_hand_can_attack, member_hand_usable, mon_think,
+  spellbook_draw_list, spell_conjure_hand_item, spell_ray_fan, spell_cast, automap_draw_cell_objects,
+  options_drag_palette, options_drag_distancing, game_menu, thrown_item_launch, door_play_sound, game_main_loop); the
+  conversion is build/lane/tail-world_data.patch of the worktree (not committed).  g_world (the head: fixtures, missiles,
+  the party position, the type pointers) the rest of the 70 functions below.  The scattered change-free objects (shade
+  table, type counts, text_fd, the message rectangle, ray_aux_x / _y) can only be members with the object they lie in:
+  a state object covers its range without a gap.
+- *First pass (the measurements that decided the design; the blocking runner behaviour is fixed above).*
 - *Design (the target).*  m307e8's BSS (0x72220 - 0x75900) as three state objects of include/c2state.h in the original
   order, each in a file of its own, linked one directly behind the other: `struct world_state g_world` (game; 0x72220 -
   0x755e0: ray_max_depth, the string file handle, the HUD's saved message rectangle, the type table pointers, fixtures,
@@ -3150,8 +3174,6 @@ pass once the runner can lay them out.
 - *CODE.2 scalars outside m307e8* (g_level, g_party_facing, g_time_of_day, g_game_clock, the movement speeds, ...): not
   attempted.  They are initialised data of m2c0c0 / m29c80 (g_level = -1; g_game_clock written by the timer handler,
   isr_shared.csv), so their object is initialised data as g_chargen, and they are -oa scalars of the same kind.
-- *Tool.*  tools/refactor/stateconv.py stops at a struct of c2state.h without an object of its own (lane 4.G2's
-  view_state): `members()` needs `if sm.group(1) not in objs: continue` (used in the experiments, not committed).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B880-B899 unused).
 
 **Status: 4.V5 (branch `refactor-4v5`): leftovers of the service and state waves, tool fixes.**
@@ -3195,6 +3217,75 @@ pass once the runner can lay them out.
   one line with pf_printer_stream, which pf_printer_put uses); frontend.c's `#pragma aux gfx_sprite_remap` (no code;
   4.G3's file).
 - *Original defects*: B900.
+
+**Status: 4.U2 (branch `refactor-4u2`): rule / UI split of the combat resolution and the item uses.**  The four CODE.2
+functions of 3.11's "not done" list for this lane keep their names and places as the UI halves; their rules are 17 new
+functions in two files of the game layer with no data (`@modular`, order.txt behind hands; prototypes in c2rules.h).
+- *Combat* (src/game/combat/combrule.c).  combat_monster_attack -> combat_monster_strike (kind of attack, reach,
+  target by facing with the clock-seeded generator, the target search, the Vladislav lookup, the attack roll, the damage
+  dice, ward and level-drain decision: MSTRIKE_* plus a `struct monster_blow`), combat_monster_slays (type 0xf),
+  combat_monster_afflict (strength drain, paralysis with the panel close, poison, disease, the wound test),
+  combat_ward_damage / combat_ward_spent; combat_damage_monster -> combat_monster_take_damage (flee, timer, hit
+  points, hostility, the death effects of the types: MDMG_*), combat_monster_remove (respawn or absent); party_attack
+  -> party_attack_resolve (target, invisibility, reach, roll, damage: `struct member_blow`), party_attack_recovery
+  (Vampiric Touch, recovery, ready time).  The "damage result as a request" that 3.11 asked for is the return code: the
+  wrapper plays the sounds and messages and calls what draws or posts itself - combat_damage_member,
+  combat_damage_monster, missile_launch (it renders the view when the missile hits at once), advance_drain_level (its
+  message; the strike rule stops at the drain decision so that the afflictions after it still follow it),
+  party_award_xp, party_check_all_down, the scripts and music of type 8, the redraw and encounter of a revival.
+- *Item uses* (src/game/items/itemrule.c).  item_charge_left / item_charge_spend, item_wand_missile (the three wand arms
+  and the three potion arms of the dispatch are one arm each now), member_detect_enemies, item_staff_hold,
+  item_potion_drink, member_ointment_helps (B083 kept at the site), item_relics_complete (story event 0x35).  The
+  pickers, missiles, hand buttons, sounds, messages and screens stay in item_use_hand; documents, scrolls and the story
+  items were calls already.
+- *Order of calls.*  Unchanged by construction and by the tests: comb2 and items3 (reference goldens) are unchanged; a
+  sabotaged rule DIFFs both.  Two orders were made explicit: the potions roll their dice before the clock read (read
+  from the reference object; items3 does not log the clock), and the strength drain's `clock_game_ticks() +
+  dice_roll(..) * K` leaves the order to the compiler - the host build of crule1 called the clock first, Watcom the
+  dice: two statements now.  The original combat.c / use.c expressions of that kind outside this lane remain (phase 5).
+- *Procedure.*  Rule 2a for all four (lists 4.S9 / 4.S5): 4.U2 lines in their blocks (combat_damage_monster: cond#1 for
+  4.S9's `mode ? 1 : 2`), modular mutation records 49 / 49, 22 / 22, 34 / 36 (the two B057 charge tests survive, as on
+  the reference), 90 / 90, committed before the change.  The rules are new (not listed); their unit tests crule1 /
+  irule1 (modular-only, every callee a logging fake, no UI linked; expected files from the modular build at the split,
+  as no reference can express them) run natively (tests/host.txt).
+- *Left.*  The rules still call two functions that post a message of their own (combat_monster_attack_roll through
+  spell_effect_expire when a Stoneskin is used up; spell_apply_cure is called by the dispatch, not by a rule); 0x73's
+  ray fan is 4.U1's spell_ray_fan.  No CODE.1 twin.  Original defects: none new (B940-B959 unused).
+
+**Status: 4.U3 (branch `refactor-4u3`): rule / UI split of the dialogue interpreter, the story events and the level
+change.**  4 functions changed (CODE.2; no CODE.1 twins: the three live in CODE.2 only), each under rule 2a (their
+earlier lanes 4.S6, 4.S10, 4.V1): the `4.U3:` part in the existing block, a modular mutation record on the earlier
+lane's code, committed with the test before the change; list link/modular/phase4/4.U3.txt.  The rules are new functions
+in an `@modular` region at the end of the function's own file (so that no test's link line and no other lane's
+mutation record changes), declared in include/c2rules.h.
+- *script_step* (dlg2, dlgop): `script_dialogue_op(op)` performs the operations that change only the dialogue and game
+  state (bases, answer slots, the jumps on items, the fifteen pieces, quest and local flags, the flags, timers, the floor
+  drop, the monster hiding with B510, the stop codes) and returns the step result or SCRIPT_OP_UI; script_step keeps
+  the abort test, the opcode read and what is shown, played, asked or loaded (the spoken line, the NPC join, the cursor
+  item given / taken, the answer texts read through res_string_get, the pictures, the page, the sub-script call, sound,
+  music, cinematic).  Each opcode lies wholly on one side, so no call moved.  New test dlgop (golden from the
+  reference: the driver runs script_step there and the rule on the phase 4 build, rules 2b; 3000 seeded instructions),
+  on tests/host.txt (natively ok).
+- *party_npc_join* (dlg2), a dialogue opcode: the free slot and the replacement after the player's choice are the
+  rules party_npc_join_free_slot / party_npc_replace; the choice and the spell panel stay.
+- *story_event_dispatch* (story1, natively ok as before): the switch is the rule `story_event_plan(event, steps)`,
+  which tests the flags, items and members, rolls the random lines, sets the flags set before anything is said and
+  returns at most two ordered steps (remark, the line of event 51, the elf vision, a flag set after its remark - events
+  10 / 28 / 56, whose flag is the remark's own one-shot flag, so it must follow it); the dispatch plays them.  The
+  relics test of event 47 is logged after the first remark, so it is made when its remark is played
+  (story_relics_line) - the one place where the decision stays interleaved with the presentation.
+- *level_enter* (lev1; levels1, levels2): ordered steps, as the music fade sits between the header and the map reads
+  and the possession between the arrival rules: level_entry_flags, level_open (path, file through the level codec,
+  header), level_read (map, lists, records, scripts, automap, close), the record rules level_place_monster / _fixture
+  / _floor_item (plain record in, state out), level_settle (clock pop, missiles, fog), level_arrival_events,
+  level_arrival_quests; level_enter keeps the music, shading, sky, palette, possession, party-down check and the order.
+- *Left*: dialogue_say_line (presentation; its rule, dialogue_select_variant, is a function already; the reply-voice
+  choice is four lines inside the voice wait), dialogue_choose_member_to_drop (the greying and the hand-over are
+  interleaved with the click loop and the farewell, which speaks), party_give_item / party_remove_item (the cursor item:
+  items lane), the answer-text operations (dialogue_add_answer / _remove_answer / op 4 reload texts through
+  res_string_get: kept with the wrapper as resource loading).  No host test of the level steps: lev1 ends by signal
+  natively (exit -11, as before this lane) and a golden of the steps alone would have no reference; lev1 certifies them.
+- *Original defects*: none new (B510 kept in the rule).
 
 ### 6.6 Phase 5 - portability (gate e)
 

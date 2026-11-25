@@ -1,0 +1,6 @@
+# Phase 4 list of lane 4.U3 (rule / UI split of script_step, story_event_dispatch, level_enter; docs/refactor/phase4-rules.md section 7).
+# NAME  STEP  TESTS  # what changed
+CODE2:script_step                     4.U3  dlg2     # the state operations moved to the rule script_dialogue_op (same file, @modular region); the opcode read, the abort test and the shown / played / asked operations stay
+CODE2:story_event_dispatch            4.U3  story1   # the switch made the rule story_event_plan (same file, @modular region) returning the steps in order; this function plays them (remarks, the line of event 51, the elf vision, the flags set after a remark; the relics of event 47 looked for by story_relics_line when the remark is made)
+CODE2:level_enter                     4.U3  lev1     # split into ordered steps: level_entry_flags, level_open / level_read (the res codec), the record rules level_place_monster / _fixture / _floor_item, level_settle, level_arrival_events / _quests (same file, @modular region); music, shading, sky, palette, possession and the party-down check stay here in their place
+CODE2:party_npc_join                  4.U3  dlg2     # the party changes made the rules party_npc_join_free_slot / party_npc_replace (same file, @modular region); the choice and the spell panel stay

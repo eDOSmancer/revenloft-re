@@ -772,7 +772,9 @@ void item_potion_heal(int member, int hand, short amount)
    use), potions (healing, extra healing, fire resistance, giant strength, speed, keoghtom's ointment), the bow and
    slings, documents and letters (item_read_document, with the magnifying glass 0x7a in the other hand
    item_read_with_glass), the story items (rod of rebirth, tome of evil, golden dust, pick) and the item that
-   completes the game when the party holds all five relics (item 0x79). */
+   completes the game when the party holds all five relics (item 0x79).  The rules of the item uses are in itemrule.c
+   (lane 4.U2: charges, potions, detect enemies, the staff, the ointment's test, the relics); here the dispatch, the
+   hand buttons, sounds, messages, pickers, missiles and screens. */
 #include <stdio.h>
 #include "records.h"
 #include "world.h"
@@ -781,7 +783,7 @@ void item_potion_heal(int member, int hand, short amount)
 
 void item_use_hand(int member, int hand, int target)
 {
-    int id, cls, direction, mon, cured, duration;
+    int id, cls, direction, mon, cured;
     clock_state_push(0);
     if (g->party[member].hand_cooldown[hand]) return;   /* B520: returns with the clock state still pushed */
     id = g->party[member].inv[SLOT_HAND0 + hand];
@@ -874,12 +876,12 @@ void item_use_hand(int member, int hand, int target)
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
-        case 0x4c: case 0x14a: case 0x14b: case 0x14c: case 0x14d:
-            /* charged item: fires missile kind 0 in a direction the player picks */
-            if (g_item_charges[ITEMS[id].sub]) {
+        case 0x4c: case 0x14a: case 0x14b: case 0x14c: case 0x14d: case 0x4e: case 0x4d: case 0x14e: case 0x14f:
+            /* charged wand: fires its missile (item_wand_missile: kind 0, 6 or 3) in a direction the player picks */
+            if (item_charge_left(id)) {
                 direction = spell_pick_direction(1);
-                missile_launch(0, direction, member, g_party_y, g_party_x);
-                if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
+                missile_launch(item_wand_missile(id), direction, member, g_party_y, g_party_x);
+                if (item_charge_spend(id)) hud_clear_hand(member, hand);
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
             break;
@@ -912,14 +914,14 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0x79:
             /* the ending: needs all five relics (items 0x74, 0x5c, 0x76, 0x8b, 0x77), else story event 0x35 */
-            if (party_has_item(0x74) && party_has_item(0x5c) && party_has_item(0x76) && party_has_item(0x8b) && party_has_item(0x77)) {
+            if (item_relics_complete()) {
                 g_world_active = 0;  /* story_end_game, expanded in line in the original */
                 view_render_frame();
                 gfx_present_page();
                 snd_sfx_flush_queue();
                 cine_play(0xa);
                 game_exit(0xc);
-            } else g_pending_story_event = 0x35;
+            }
             break;
         case 0x113:
             item_read_document(0xe, 0xf, 0x20, 0x1e, 0xe);
@@ -973,71 +975,28 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0x4b:
             /* charged item: detect enemies (effect lasts 0x708 ticks, shows the map) */
-            if (g_item_charges[ITEMS[id].sub]) {
-                g->party[member].effects |= EFFECT_DETECT_ENEMY;
-                g->party[member].effect_timer[25] = clock_game_ticks() + 0x708;
-                g_detect_enemies_count++;
-                if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
+            if (item_charge_left(id)) {
+                member_detect_enemies(member);
+                if (item_charge_spend(id)) hud_clear_hand(member, hand);
                 automap_screen(0);
-            }
-            hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
-            break;
-        case 0x4e:
-            /* charged item: fires missile kind 6 in a direction the player picks */
-            if (g_item_charges[ITEMS[id].sub]) {
-                direction = spell_pick_direction(1);
-                missile_launch(6, direction, member, g_party_y, g_party_x);
-                if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
-            }
-            hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
-            break;
-        case 0x4d: case 0x14e: case 0x14f:
-            /* charged item: fires missile kind 3 in a direction the player picks */
-            if (g_item_charges[ITEMS[id].sub]) {
-                direction = spell_pick_direction(1);
-                missile_launch(3, direction, member, g_party_y, g_party_x);
-                if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
             break;
         case 0x4f:
             /* charged item: the player picks a monster; unless it is of type 8 its flag 8 is set and its timer gets 0 .. 4 * 180 ticks */
-            if (g_item_charges[ITEMS[id].sub]) {
+            if (item_charge_left(id)) {
                 mon = spell_pick_monster();
                 if (mon != -1) {
-                    if (g->monsters[mon].type != 8) {
-                        g->monsters[mon].flags |= 8;
-                        g->monsters[mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
-                    }
-                    if (!--g_item_charges[ITEMS[id].sub]) hud_clear_hand(member, hand);
+                    item_staff_hold(mon);
+                    if (item_charge_spend(id)) hud_clear_hand(member, hand);
                 }
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
             break;
-        case 0x3d:
-            /* potion of fire resistance */
+        case 0x3d: case 0x3e: case 0x40:
+            /* the potions of fire resistance, giant strength and speed (item_potion_drink) */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            g->party[member].effects |= EFFECT_FIRE_RESIST;
-            g->party[member].effect_timer[19] = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS + clock_game_ticks();
-            hud_clear_hand(member, hand);
-            g_portrait_dirty[member] = 1;
-            break;
-        case 0x3e:
-            /* potion of giant strength: strength raised by member_add_strength(.., 0x14), saved to be taken back */
-            snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            g->party[member].giant_strength_saved = member_add_strength(member, 0x14);
-            g->party[member].effects |= EFFECT_GIANT_STR;
-            duration = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS;
-            g->party[member].effect_timer[23] = duration + clock_game_ticks();
-            hud_clear_hand(member, hand);
-            g_portrait_dirty[member] = 1;
-            break;
-        case 0x40:
-            /* potion of speed */
-            snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            g->party[member].effects |= EFFECT_SPEED;
-            duration = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS;
-            g->party[member].effect_timer[24] = duration + clock_game_ticks();
+            item_potion_drink(member, id);
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
@@ -1050,13 +1009,11 @@ void item_use_hand(int member, int hand, int target)
             item_potion_heal(member, hand, dice_roll(3, 8, 3, 0));
             break;
         case 0x42:
-            /* keoghtom's ointment: cures when the member is hurt or has no disease / poison bit */
-            cured = 0;
-            /* NOTE (original behaviour): the second test is inverted; the ointment is used up exactly when the member is NOT diseased or poisoned (or is hurt) */
-            if (g->party[member].hp != g->party[member].hp_max || !(g->party[member].status & (MEMBER_DISEASED | MEMBER_POISONED))) {   /* B083 */
+            /* keoghtom's ointment: cures when the member is hurt or has no disease / poison bit (member_ointment_helps: B083) */
+            cured = member_ointment_helps(member);
+            if (cured) {
                 hud_clear_hand(member, hand);
                 spell_apply_cure(-1, member, member);
-                cured = 1;
                 g_portrait_dirty[member] = 1;
             }
             if (cured) sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);

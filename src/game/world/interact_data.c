@@ -2,39 +2,6 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 #include "records.h"
-short g_move_intent_b;
-short g_move_intent_a;
-int g_res_base_textures;
-int g_monster_type_count;
-int g_missile_type_count;
-int g_res_base_view_pics;
-int g_item_type_count;
-int g_res_base_portraits;
-int g_fixture_type_count;
-int g_res_base_hud;
-int g_res_base_item_icons[1];
-int g_snd_base_combat;
-int g_snd_base_ui;
-int g_res_base_dialogue;
-int g_snd_base_script;
-unsigned short *g_shade_table;
-int g_snd_base_monster;
-int g_snd_base_world;
-struct level_header g_level_header;
-int g_snd_base_dialogue;
-int g_ray_aux_offset;
-int g_view_scale;
-int g_ray_step_c;
-int g_ray_step_b;
-int g_ray_step_a;
-int g_view_sin;
-int g_view_cos;
-int g_ray_origin_x;
-int g_ray_y;
-int g_ray_origin_y;
-int g_ray_x;
-int g_ray_column_base;
-int g_view_param_a;
 unsigned char *g_fixture_types;
 struct item_type *g_item_types;
 int g_party_y;

@@ -78,9 +78,12 @@ unsigned char g_level_header[0x2a4];
 int g_party_x, g_party_y, g_party_facing;
 unsigned char g_doors_moving[4];               /* a byte object; the caster compares a dword */
 unsigned char g_gfx_draw_page;
-int g_view_cos, g_view_sin, g_view_scale, g_view_param_a;
-int g_ray_x, g_ray_y, g_ray_origin_x, g_ray_origin_y, g_ray_aux_x, g_ray_aux_y, g_ray_aux_offset, g_ray_step_a, g_ray_step_b, g_ray_step_c;
-int g_ray_max_depth, g_ray_column_base;
+T_STATEDEF int g_view_cos, g_view_sin, g_view_scale, g_view_param_a;     /* members of g_camera in modular (lane 4.G3) */
+T_STATEDEF int g_ray_x, g_ray_y, g_ray_origin_x, g_ray_origin_y;
+int g_ray_aux_x, g_ray_aux_y;
+T_STATEDEF int g_ray_aux_offset, g_ray_step_a, g_ray_step_b, g_ray_step_c;
+int g_ray_max_depth;
+T_STATEDEF int g_ray_column_base;
 unsigned char g_pad_0005bf34[4];
 unsigned char g_view_scratch_c6f4[60];
 T_STATEDEF int g_view_columns[256 * 7];

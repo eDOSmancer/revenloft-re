@@ -23,6 +23,8 @@ c    pfregs   src/platform/dos/regs_data.c                 -3s -ox -oe -oa -ot -
 c    d2af90   src/game/monster/monster_data.c              -3s -ox -oe -oa -ot -w0
 c    d2c0c0   src/app/code2/main_data.c                    -3s -ox -oe -oa -ot -w0
 c    d307e8   src/game/world/interact_data.c               -3s -ox -oe -oa -ot -w0
+c    camera   src/engine/view/camera.c                     -3s -ox -oe -oa -ot -w0
+c    d307e8b  src/game/world/world_data.c                  -3s -ox -oe -oa -ot -w0
 c    d32e40   src/game/ui/spellpanel_data.c                -3s -ox -oe -oa -ot -w0
 c    d33df0   src/game/items/use_data.c                    -3s -ox -oe -ot -w0
 asm  a373e7   src/engine/gfx/x86/misc.asm                  -3p -mf -c
@@ -249,6 +251,8 @@ c    damage   src/game/combat/damage.c                     -3s -ox -oe -ot -w0
 c    boost    src/game/spells/boost.c                      -3s -ox -oe -ot -w0
 c    memtgt   src/game/spells/memtgt.c                     -3s -ox -oe -ot -w0
 c    hands    src/game/items/hands.c                       -3s -ox -oe -ot -w0
+c    combrule src/game/combat/combrule.c                   -3s -ox -oe -ot -w0
+c    itemrule src/game/items/itemrule.c                    -3s -ox -oe -ot -w0
 c    restrule src/game/party/restrule.c                  -3s -ox -oe -ot -j -w0
 c    strike   src/game/spells/strike.c                     -3s -ox -oe -ot -w0
 c    kinds    src/game/monster/kinds.c                     -3s -ot -d2 -oe -s -w0

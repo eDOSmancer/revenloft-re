@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* vmath.c - C reference implementation of the fixed-point and projection helpers in the non-AIL part of
    src/thirdparty/ail/ail.asm (CODE.2 a45680): fixed_mul_trig, fixed_mul_frac, math_abs, view_hit_column_height,
    view_project_point.  Compiled and linked only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C
@@ -28,9 +29,9 @@ int math_abs(int v) { return v < 0 ? (int)(0UL - (unsigned long)v) : v; }
 /* depth along the view of the ray hit, at least 0x1680; the projected height is param_a / (depth >> 8), 16 bits */
 unsigned int view_hit_column_height(void)
 {
-    int d = fixed_mul_trig(g_ray_y - g_ray_origin_y, g_view_cos) - fixed_mul_trig(g_ray_x - g_ray_origin_x, g_view_sin);
+    int d = fixed_mul_trig(cam->ray_y - cam->ray_origin_y, cam->view_cos) - fixed_mul_trig(cam->ray_x - cam->ray_origin_x, cam->view_sin);
     if (d < 0x1680) d = 0x1680;
-    return ((unsigned long)g_view_param_a / ((unsigned long)d >> 8)) & 0xffffUL;
+    return ((unsigned long)cam->view_param_a / ((unsigned long)d >> 8)) & 0xffffUL;
 }
 
 /* (a * b) / d with a 64-bit product and the truncating signed division of imul / idiv; the quotient must fit in 32
@@ -60,10 +61,10 @@ static long muldiv64(long a, long b, long d)
    (16 bits), size = param_a / (d >> 8).  No result (the assembler returns with eax as it came). */
 void view_project_point(int a, int b, short *col, unsigned short *size)
 {
-    int da = a - g_ray_origin_y, db = b - g_ray_origin_x, d, l;
-    d = fixed_mul_trig(da, g_view_cos) - fixed_mul_trig(db, g_view_sin) - 0x2000;
-    l = fixed_mul_trig(da, g_view_sin) + fixed_mul_trig(db, g_view_cos);
+    int da = a - cam->ray_origin_y, db = b - cam->ray_origin_x, d, l;
+    d = fixed_mul_trig(da, cam->view_cos) - fixed_mul_trig(db, cam->view_sin) - 0x2000;
+    l = fixed_mul_trig(da, cam->view_sin) + fixed_mul_trig(db, cam->view_cos);
     if (d < 0x5800) { *size = 0; return; }
     *col = (short)(g_sintab_param3 + muldiv64(g_sintab_param7, l, d));
-    *size = (unsigned short)(g_view_param_a / (d >> 8));
+    *size = (unsigned short)(cam->view_param_a / (d >> 8));
 }
