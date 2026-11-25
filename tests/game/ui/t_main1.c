@@ -22,6 +22,54 @@
 #include <dos.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: game_main_loop CODE2 (4.V2)
+ *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/main1.txt (loop (i=N) = row N of sc[], the key on the first iteration only)
+ *   loop#1  for (;;): body loop (i=0..27) loop mouse look*; exit unreached - endless loop, the driver leaves it by longjmp from kbd_take_space
+ *   case#1  0x53: loop (i=20: quick_save)
+ *   case#2  0x149: loop (i=6, 7, 8)
+ *   if#1    pf_key_is_down(0x48) [0x149]: taken loop (i=7: downs=2, intent 4,1, vel4=19); not taken loop (i=6, 8)
+ *   if#2    pf_key_is_down(0x50) [0x149]: taken loop (extra 0: downs=200, intent 5,1, vel5=15); not taken loop (i=6, 8: plain turn, vel1=11)
+ *   case#3  0x147: loop (i=9, 10, 11)
+ *   if#3    pf_key_is_down(0x48) [0x147]: taken loop (i=10: downs=2, intent 4,-1, vel4=-18); not taken loop (i=9, 11)
+ *   if#4    pf_key_is_down(0x50) [0x147]: taken loop (extra 1: downs=200, intent 5,-1, vel5=-15); not taken loop (i=9, 11: plain turn, vel1=-11)
+ *   case#4  0x148: loop (i=0, 1, 2)
+ *   if#5    pf_key_is_down(0x47) [0x148]: taken loop (i=1: intent 4,-1, vel4=-19); not taken loop (i=0, 2)
+ *   if#6    pf_key_is_down(0x49) [0x148]: taken loop (i=2: intent 4,1, vel4=18); not taken loop (i=0: intent 0,-1, vel0=-6)
+ *   case#5  0x150: loop (i=3, 4, 5)
+ *   if#7    pf_key_is_down(0x47) [0x150]: taken loop (i=4: intent 5,-1, vel5=-15); not taken loop (i=3, 5)
+ *   if#8    pf_key_is_down(0x49) [0x150]: taken loop (i=5: intent 5,1, vel5=15); not taken loop (i=3: intent 0,1, vel0=5)
+ *   case#6  0x14d: loop (i=12: vel2=12)
+ *   case#7  0x151: loop (i=13: vel2=12)
+ *   case#8  0x14b: loop (i=14: vel2=-12)
+ *   case#9  0x14f: loop (i=15: vel2=-12)
+ *   case#10 0x14c: loop (i=16: velocities cleared, intent -1)
+ *   case#11 0x52: loop (i=17, 18)
+ *   if#9    pf_shift_state(3): taken loop (i=18: quick_load); not taken loop (i=17)
+ *   case#12 0x54: loop (i=19: text TIME 18-19, msgpending=1)
+ *   (no default label; a key of no case: loop (i=21: key 1), loop (i=22..27: key 0))
+ *   if#10   g_pause_requested: taken loop (i=24: game_pause, msg_draw msg_expire at the head); not taken loop (i=0)
+ *   if#11   g_move_intent_a > -1: taken loop (i=0, first iteration); not taken loop (i=21: unknown key), loop (i=0, iterations 2-3)
+ *   if#12   g_move_intent_a == 4 && g_move_vel[4] == 0: both loop (i=1: vel4 = abs(vel0)*b = -5); intent != 4 loop (i=0); intent 4 with vel4 != 0 loop (extra 2: preset vel4=7)
+ *   if#13   g_move_intent_a == 5 && g_move_vel[5] == 0: both loop (i=4); intent != 5 loop (i=0); intent 5 with vel5 != 0 loop (extra 3: preset vel5=7) - its body is a no-op, B761
+ *   if#14   g_move_intent_a == 4: taken loop (i=1: vel0=-19, vel1=-19); not taken loop (i=0)
+ *   if#15   g_move_intent_a == 5: taken loop (i=4: vel0=15, vel1=-15); not taken loop (i=0)
+ *   loop#2  for (; i < 5; i++): exit at the bound loop (i=0); body loop (i=0); entered at i=2 (axes 0, 1 skipped) loop (i=1, 4); no early exit
+ *   if#16   i != g_move_intent_a || g_move_intent_b * g_move_vel[i] < 0: first operand loop (i=21: intent -1); second operand loop (extra 4: key 0x148, b=-1 against vel0=20, decelerated); neither loop (i=0: axis 0 = intent 0, b*vel0 = 6)
+ *   if#17   g_move_vel[i] > 0: taken loop (i=21: axis 3, vel3=2); not taken loop (i=21: axis 0, vel0=-5)
+ *   if#18   g_move_vel[i] < 0 (after -= decel): taken loop (i=21: axis 3, 2-6 -> 0); not taken loop (i=22: axis 0, 4-3 = 1)
+ *   if#19   else if g_move_vel[i] < 0: taken loop (i=21: axis 0, -5 -> -2); not taken loop (i=21: axis 1, vel 0)
+ *   if#20   g_move_vel[i] > 0 (after += decel): taken loop (i=21, iteration 2: axis 0, -2+3 -> 0); not taken loop (i=21, iteration 1: -5+3 = -2)
+ *   if#21   g_move_forward || g_move_turn || g_move_strafe: forward loop mouse look forward=40 (motion 100); turn loop mouse look turn=-24 (motion -30); strafe loop mouse look strafe=16; none loop (i=0)
+ *   if#22   g_pending_story_event: taken loop (i=26: story_event(77)); not taken loop (i=0)
+ *   if#23   g_menu_request: taken loop (i=25: game_menu); not taken loop (i=0)
+ *   if#24   g_view_spin: taken loop (i=22, 23); not taken loop (i=0: facing 100)
+ *   if#25   g_opt_step_movement: taken loop (i=23: facing 10, +90 x3); not taken loop (i=22: facing 145, +15 x3)
+ *   if#26   g_mouse_toggle_request || kbd_take_space(): request operand loop (i=27: toggle_capture, no space call on iteration 1); space operand loop (i=5, 6: kbd_take_space returns 1 at its 7th call, calls=169 = 12x14+1); neither loop (i=0)
+ *   unreached: loop#1 exit - for (;;) has no exit; the game leaves it only through exit paths of its callees (game_menu quit)
+ *   mutate-branches: 50 of 51 killed (CONFIG=reference); survivors: +0x3ba jne (if#13 intent == 5: an equivalent
+ *           mutant - the body stores abs(g_move_vel[5]) * b into g_move_vel[5] when it is 0, i.e. 0 again: B761)
+ *   cases added: loop (extra 0 .. 4, extra time: the message text of the time key, which kills the inline strcpy) (4.V2)
+ */
 /* covers: game_init game_main_loop */
 extern void game_init(int arg), game_main_loop(void);
 extern int g_draw_page, g_palette_set, g_res_base_hud, g_text_fd, g_clock_running, g_game_clock, g_view_param_a, g_view_scale, g_view_cos, g_view_sin, g_ray_origin_x, g_ray_origin_y, g_ray_column_base, g_ray_step_a, g_ray_step_c,
@@ -151,6 +199,24 @@ int main(void)
             clear_state(); limit_iter = 4; mv_f = i == 0 ? 40 : 0; mv_t = i == 1 ? -24 : 0; mv_s = i == 2 ? 16 : 0; g_move_vel[1] = 8; g_move_vel[2] = 3; g_move_vel[3] = 5; g_move_vel[0] = 1;
             armed = 1; L[0] = 0; ln = 0; lcrc = 0; if (!setjmp(jb)) game_main_loop(); armed = 0;
             { char t[60]; sprintf(t, "loop mouse look forward=%d turn=%d strafe=%d", mv_f, mv_t, mv_s); emit(t, 450); }
+        }
+        /* cases added by lane 4.V2 (branch review of game_main_loop): the diagonal turns with 0x50 (keypad 2) held, an
+           intent of axis 4 / 5 whose velocity is not 0 yet, and a key pressed against its axis' velocity */
+        {
+            static const struct { int key, downs, axis, vel; } ex[] = {
+                { 0x149, 1 << 9, 0, 0 }, { 0x147, 1 << 9, 0, 0 }, { 0x149, 1 << 1, 4, 7 }, { 0x150, 1 << 0, 5, 7 }, { 0x148, 0, 0, 20 },
+            };
+            for (i = 0; i < (int)(sizeof ex / sizeof ex[0]); i++) {
+                clear_state(); limit_iter = 3; for (k = 0; k < 6; k++) { g_move_accel[k] = (short)(10 + k); g_move_decel[k] = (short)(3 + k); }
+                keyseq[0] = ex[i].key; keyseq[1] = 0; keyseq[2] = 0x50; nkey = 1; downs = ex[i].downs; g_party_facing = 100; g_time_of_day = 0x120000;
+                g_move_vel[ex[i].axis] = (short)ex[i].vel;
+                armed = 1; L[0] = 0; ln = 0; lcrc = 0; if (!setjmp(jb)) game_main_loop(); armed = 0;
+                { char t[100]; sprintf(t, "loop extra %d key=%x downs=%x preset vel%d=%d facing=%d", i, ex[i].key, ex[i].downs, ex[i].axis, ex[i].vel, g_party_facing); emit(t, 520); }
+            }
+            /* the time key: the message text it copies (over a line of X) */
+            clear_state(); limit_iter = 3; memset(g_msg_text, 'X', 40); g_msg_text[40] = 0; keyseq[0] = 0x54; keyseq[1] = 0; nkey = 1; g_time_of_day = 0x120000;
+            armed = 1; L[0] = 0; ln = 0; lcrc = 0; if (!setjmp(jb)) game_main_loop(); armed = 0;
+            { char t[100]; sprintf(t, "loop extra time msg=[%.40s]", g_msg_text); emit(t, 520); }
         }
     }
     (void)dummy; t_stub_report(); t_check("stub report above", 1, 1);
