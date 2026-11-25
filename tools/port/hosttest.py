@@ -170,7 +170,7 @@ class Host:
         # step 3.10: the state objects this test needs, generated with a label per member under the original global's
         # name (testrun.state_asm): what the game objects import or the test-side files name
         smap = T.state_map(prog); toks = set(re.findall(r'[A-Za-z_]\w*', ''.join(srcs)))
-        states = sorted(o for o in T.state_objects(prog) if o in dos or any(m in toks for m, (oo, off, z) in smap.items() if oo == o))
+        states = [o for o in T.state_objects(prog) if o in dos or any(m in toks for m, (oo, off, z) in smap.items() if oo == o)]   # statemap order
         have |= set(states) | {m for m, (oo, off, z) in smap.items() if oo in states}
         libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
         os.makedirs(os.path.join(ROOT, 'build', 'test', P), exist_ok=True)
@@ -280,8 +280,9 @@ class Host:
             f.write('.globl t_stubdata_hi\nt_stubdata_hi:\n')
             # step 3.10: the state objects (testrun.state_asm): one block each, a label per member, zero bytes or the
             # reference image's for the members named in init=
-            for o in states:
-                f.write('.balign 16\n.globl %s\n%s:\n' % (o, o))
+            # in the order of the state map, each directly behind the one ahead of it (g_view ahead of g_game, B203)
+            for k, o in enumerate(states):
+                f.write(('.balign 16\n' if k == 0 else '') + '.globl %s\n%s:\n' % (o, o))
                 for off, z, m in sorted((off, z, m) for m, (oo, off, z) in smap.items() if oo == o):
                     b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if (m in init or '*' in init) and m in refmap else None
                     f.write('.globl %s\n%s:\n' % (m, m) + (''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)) if b else '    .zero %d\n' % z))
