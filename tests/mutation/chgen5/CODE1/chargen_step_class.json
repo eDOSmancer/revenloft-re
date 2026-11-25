@@ -1,0 +1,138 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_step_class",
+ "killed": 25,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x2d",
+   "jl 0x2673",
+   "killed"
+  ],
+  [
+   "+0x47",
+   "je 0x288b",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "je 0x26c2",
+   "killed"
+  ],
+  [
+   "+0x72",
+   "jl 0x26ab",
+   "killed"
+  ],
+  [
+   "+0x78",
+   "je 0x27a2",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "je 0x26f2",
+   "killed"
+  ],
+  [
+   "+0xab",
+   "je 0x2737",
+   "killed"
+  ],
+  [
+   "+0xaf",
+   "jne 0x2725",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "jl 0x26f4",
+   "killed"
+  ],
+  [
+   "+0x182",
+   "jne 0x27d7",
+   "killed"
+  ],
+  [
+   "+0x192",
+   "je 0x2821",
+   "killed"
+  ],
+  [
+   "+0x199",
+   "je 0x2821",
+   "killed"
+  ],
+  [
+   "+0x1a0",
+   "je 0x286f",
+   "killed"
+  ],
+  [
+   "+0x1cc",
+   "jne 0x283a",
+   "killed"
+  ],
+  [
+   "+0x1d0",
+   "je 0x283a",
+   "killed"
+  ],
+  [
+   "+0x1e2",
+   "jne 0x286f",
+   "killed"
+  ],
+  [
+   "+0x1e6",
+   "je 0x2865",
+   "killed"
+  ],
+  [
+   "+0x200",
+   "jl 0x2846",
+   "killed"
+  ],
+  [
+   "+0x215",
+   "je 0x27e2",
+   "killed"
+  ],
+  [
+   "+0x220",
+   "jge 0x288b",
+   "killed"
+  ],
+  [
+   "+0x225",
+   "je 0x288b",
+   "killed"
+  ],
+  [
+   "+0x229",
+   "je 0x2694",
+   "killed"
+  ],
+  [
+   "+0x233",
+   "je 0x28aa",
+   "killed"
+  ],
+  [
+   "+0x23c",
+   "je 0x28aa",
+   "killed"
+  ],
+  [
+   "+0x267",
+   "jne 0x28ca",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585343,
+ "total": 25
+}

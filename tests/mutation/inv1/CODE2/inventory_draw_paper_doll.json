@@ -1,0 +1,73 @@
+{
+ "config": "modular",
+ "files": "0c0cb0c788d8ea509938b6300ec28f08da43f1c6",
+ "function": "inventory_draw_paper_doll",
+ "killed": 12,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x4d",
+   "jl 0x1c11",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jl 0x1c48",
+   "killed"
+  ],
+  [
+   "+0xb5",
+   "jl 0x1c82",
+   "killed"
+  ],
+  [
+   "+0xef",
+   "jl 0x1cbc",
+   "killed"
+  ],
+  [
+   "+0x129",
+   "jl 0x1d56",
+   "killed"
+  ],
+  [
+   "+0x1c3",
+   "jl 0x1da7",
+   "killed"
+  ],
+  [
+   "+0x214",
+   "jl 0x1df8",
+   "killed"
+  ],
+  [
+   "+0x265",
+   "jl 0x1e59",
+   "killed"
+  ],
+  [
+   "+0x27c",
+   "je 0x1e2d",
+   "killed"
+  ],
+  [
+   "+0x2c6",
+   "jl 0x1f29",
+   "killed"
+  ],
+  [
+   "+0x2e1",
+   "je 0x1e91",
+   "killed"
+  ],
+  [
+   "+0x308",
+   "je 0x1ebe",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795587427,
+ "total": 12
+}

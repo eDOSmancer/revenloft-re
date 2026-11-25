@@ -1,0 +1,48 @@
+{
+ "config": "modular",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_allowed_alignments",
+ "killed": 7,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x29",
+   "jl 0x24fd",
+   "killed"
+  ],
+  [
+   "+0x2f",
+   "jne 0x2534",
+   "killed"
+  ],
+  [
+   "+0x50",
+   "je 0x2546",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "je 0x2546",
+   "killed"
+  ],
+  [
+   "+0x5c",
+   "jne 0x254f",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "je 0x255b",
+   "killed"
+  ],
+  [
+   "+0x71",
+   "jne 0x2579",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795588142,
+ "total": 7
+}

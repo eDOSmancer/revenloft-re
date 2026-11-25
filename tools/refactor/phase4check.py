@@ -20,7 +20,7 @@ the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entrie
               - every such line names a case of the test (the first token of a line of the test's expected file; a token
                 ending in `*` names every case with that prefix), or says `unreached:` with a reason;
               - a `mutate-branches:` line `K of N killed` (`make mutate-branches F=NAME T=TEST`); when
-                build/test/mutate-branches.json has the run, K and N must be those of the run with the test's current
+                tests/mutation/ has the run (tools/refactor/mutrec.py), K and N must be those of the run with the test's current
                 files, and each surviving site (`+0x..`) must be named in the block with its reason
   3. history  (git; not with --no-history) the block was committed before the entry: the first commit that has the
               entry line is a descendant of, and not the same as, the first commit whose test file has the block - or
@@ -400,13 +400,14 @@ def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mut
     else: notes.append('%s: no current file defines it: the %s review not compared with its text' % (name, step))
     if not mut: (errs if strict or transition else notes).append('no mutation run on record for the %s review (make mutate-branches F=%s T=%s CONFIG=modular)' % (step, name, t.name))
     else:
-        if transition and ce and mut.get('time', 0) < commit_time(ce):
+        import mutrec
+        if transition and ce and not mutrec.made_after(mut, ce, commit_time):
             errs.append('the mutation run on record for %s is older than the change of %s (commit %s): a transition entry needs a run on the changed code (CONFIG=modular)' % (name, step, ce[:10]))
         if not str(mut.get('config', '')).startswith('modular'):
             errs.append('the mutation run on record for %s is CONFIG=%s: after %s it must mutate the working tree\'s code (CONFIG=modular)' % (name, mut.get('config'), s1))
-        if mut.get('time', 0) < commit_time(c1):
+        if not mutrec.made_after(mut, c1, commit_time):
             errs.append('the mutation run on record for %s (%s) is older than the change of %s (commit %s): rerun make mutate-branches CONFIG=modular' % (
-                name, __import__('time').strftime('%Y-%m-%d %H:%M', __import__('time').localtime(mut.get('time', 0))), s1, c1[:10]))
+                name, mutrec.when(mut), s1, c1[:10]))
     return errs, notes
 
 def listed_at(commit, P, names_):
@@ -426,7 +427,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
     import testrun, coverage, names, reference, phase3ref
     tests = {t.name: t for t in testrun.manifest()}
     res = {c: json.load(open(testrun.results_path(c))) if os.path.exists(testrun.results_path(c)) else {} for c in ('reference', 'phase3')}
-    mp = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); mutdb = json.load(open(mp)) if os.path.exists(mp) else {}
+    import mutrec; mutdb = mutrec.load()          # the committed mutation records, tests/mutation/ (lane 4.V5)
     rows = {P: names.load(P) for P in ('CODE1', 'CODE2')}
     n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
     fr, ci = p3_tools()

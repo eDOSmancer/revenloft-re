@@ -1,0 +1,103 @@
+{
+ "config": "modular",
+ "files": "3a71f24663be6724aebf72beea63c0858e849e0a",
+ "function": "front_manual_word_check",
+ "killed": 18,
+ "object": "FRONTEND.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "je 0x432",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "jl 0x88",
+   "killed"
+  ],
+  [
+   "+0xbf",
+   "jl 0x84",
+   "killed"
+  ],
+  [
+   "+0x11b",
+   "jl 0xc4",
+   "killed"
+  ],
+  [
+   "+0x175",
+   "jl 0x124",
+   "killed"
+  ],
+  [
+   "+0x26d",
+   "je 0x32d",
+   "killed"
+  ],
+  [
+   "+0x275",
+   "jne 0x2ab",
+   "killed"
+  ],
+  [
+   "+0x343",
+   "je 0x3d1",
+   "killed"
+  ],
+  [
+   "+0x34c",
+   "jne 0x37a",
+   "killed"
+  ],
+  [
+   "+0x35c",
+   "jbe 0x3d1",
+   "killed"
+  ],
+  [
+   "+0x389",
+   "jae 0x3d1",
+   "killed"
+  ],
+  [
+   "+0x3a0",
+   "jne 0x3bd",
+   "killed"
+  ],
+  [
+   "+0x3ac",
+   "jne 0x3bd",
+   "killed"
+  ],
+  [
+   "+0x3bb",
+   "je 0x3d1",
+   "killed"
+  ],
+  [
+   "+0x3d4",
+   "jne 0x26b",
+   "killed (hang)"
+  ],
+  [
+   "+0x3f6",
+   "je 0x407",
+   "killed"
+  ],
+  [
+   "+0x401",
+   "jl 0x210",
+   "killed"
+  ],
+  [
+   "+0x426",
+   "jne 0x432",
+   "killed"
+  ]
+ ],
+ "test": "fmw",
+ "time": 1795584814,
+ "total": 18
+}

@@ -1,0 +1,83 @@
+{
+ "config": "modular",
+ "files": "d026fe2b6ce024b138e073d2f4e807976a50a90b",
+ "function": "script_run_trigger",
+ "killed": 14,
+ "object": "M10010.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x9",
+   "je 0x4c8",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jl 0x2b9",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "ja 0x4b9",
+   "killed"
+  ],
+  [
+   "+0xa6",
+   "jl 0x2b9",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "jne 0x35b",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "jl 0x2b9",
+   "killed"
+  ],
+  [
+   "+0xd2",
+   "je 0x36e",
+   "killed"
+  ],
+  [
+   "+0xf0",
+   "jl 0x2b9",
+   "killed"
+  ],
+  [
+   "+0x116",
+   "jl 0x2b9",
+   "killed"
+  ],
+  [
+   "+0x149",
+   "jl 0x2b9",
+   "killed"
+  ],
+  [
+   "+0x1f4",
+   "jne 0x479",
+   "killed"
+  ],
+  [
+   "+0x1fd",
+   "je 0x482",
+   "killed"
+  ],
+  [
+   "+0x206",
+   "jne 0x48b",
+   "killed"
+  ],
+  [
+   "+0x236",
+   "jl 0x2b9",
+   "killed (hang)"
+  ]
+ ],
+ "test": "trig1",
+ "time": 1795587224,
+ "total": 14
+}

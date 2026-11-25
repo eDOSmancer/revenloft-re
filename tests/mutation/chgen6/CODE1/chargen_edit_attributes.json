@@ -1,0 +1,178 @@
+{
+ "config": "reference",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_edit_attributes",
+ "killed": 33,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x67",
+   "jne 0x3cbb",
+   "killed"
+  ],
+  [
+   "+0x8a",
+   "jne 0x3e51",
+   "killed"
+  ],
+  [
+   "+0x97",
+   "je 0x3fb4",
+   "killed"
+  ],
+  [
+   "+0xa4",
+   "jge 0x3de2",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "jne 0x3db8",
+   "killed"
+  ],
+  [
+   "+0xbe",
+   "je 0x3d8d",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "jne 0x3d77",
+   "killed"
+  ],
+  [
+   "+0xee",
+   "je 0x3d62",
+   "killed"
+  ],
+  [
+   "+0x101",
+   "je 0x3d62",
+   "killed"
+  ],
+  [
+   "+0x114",
+   "jne 0x3e06",
+   "killed"
+  ],
+  [
+   "+0x177",
+   "je 0x3dd9",
+   "killed"
+  ],
+  [
+   "+0x1a1",
+   "jne 0x3e06",
+   "killed"
+  ],
+  [
+   "+0x1aa",
+   "je 0x3dfd",
+   "killed"
+  ],
+  [
+   "+0x202",
+   "jne 0x3e43",
+   "killed"
+  ],
+  [
+   "+0x20c",
+   "jne 0x3ed5",
+   "killed"
+  ],
+  [
+   "+0x22a",
+   "jl 0x3e79",
+   "killed"
+  ],
+  [
+   "+0x22f",
+   "jl 0x3e7e",
+   "killed"
+  ],
+  [
+   "+0x234",
+   "jne 0x3e85",
+   "killed"
+  ],
+  [
+   "+0x286",
+   "jne 0x3ec7",
+   "killed"
+  ],
+  [
+   "+0x290",
+   "jne 0x3fb4",
+   "killed"
+  ],
+  [
+   "+0x29d",
+   "je 0x3fb4",
+   "killed"
+  ],
+  [
+   "+0x2aa",
+   "jge 0x3f4a",
+   "killed"
+  ],
+  [
+   "+0x2b3",
+   "jne 0x3f30",
+   "killed"
+  ],
+  [
+   "+0x2bc",
+   "je 0x3f20",
+   "killed"
+  ],
+  [
+   "+0x2c5",
+   "jne 0x3f39",
+   "killed"
+  ],
+  [
+   "+0x2ce",
+   "je 0x3f39",
+   "killed"
+  ],
+  [
+   "+0x2ef",
+   "je 0x3f41",
+   "killed"
+  ],
+  [
+   "+0x309",
+   "jne 0x3f6e",
+   "killed"
+  ],
+  [
+   "+0x312",
+   "je 0x3f65",
+   "killed"
+  ],
+  [
+   "+0x36a",
+   "jne 0x3fab",
+   "killed"
+  ],
+  [
+   "+0x36e",
+   "je 0x3ca6",
+   "killed"
+  ],
+  [
+   "+0x3cd",
+   "je 0x402f",
+   "killed"
+  ],
+  [
+   "+0x3ee",
+   "je 0x4050",
+   "killed"
+  ]
+ ],
+ "test": "chgen6",
+ "time": 1795585462,
+ "total": 33
+}

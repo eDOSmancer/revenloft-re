@@ -1,0 +1,12 @@
+{
+ "config": "modular",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_load_item_types",
+ "killed": 0,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [],
+ "test": "chgen6",
+ "time": 1795588365,
+ "total": 0
+}

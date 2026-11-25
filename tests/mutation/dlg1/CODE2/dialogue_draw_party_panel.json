@@ -1,0 +1,38 @@
+{
+ "config": "modular",
+ "files": "27f8d8a49a5f9d1f3c75a4fe7da662d4f36cbd94",
+ "function": "dialogue_draw_party_panel",
+ "killed": 5,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x34",
+   "jge 0x1ddf",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "je 0x22a4",
+   "killed"
+  ],
+  [
+   "+0x7b",
+   "je 0x22bb",
+   "killed"
+  ],
+  [
+   "+0xb9",
+   "jne 0x1ddf",
+   "killed"
+  ],
+  [
+   "+0x102",
+   "jle 0x1dba",
+   "killed"
+  ]
+ ],
+ "test": "dlg1",
+ "time": 1795587208,
+ "total": 5
+}

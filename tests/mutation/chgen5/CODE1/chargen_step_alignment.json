@@ -1,0 +1,38 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_step_alignment",
+ "killed": 5,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x21",
+   "je 0x29b0",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "jl 0x2999",
+   "killed"
+  ],
+  [
+   "+0x75",
+   "je 0x2a2c",
+   "killed"
+  ],
+  [
+   "+0x7c",
+   "je 0x2a47",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "je 0x29ee",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585364,
+ "total": 5
+}

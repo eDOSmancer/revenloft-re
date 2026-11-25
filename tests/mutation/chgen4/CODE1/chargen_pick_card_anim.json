@@ -1,0 +1,98 @@
+{
+ "config": "reference",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_pick_card_anim",
+ "killed": 17,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x25",
+   "je 0x16de",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "je 0x16de",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "jne 0x161b",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jne 0x1642",
+   "killed"
+  ],
+  [
+   "+0xae",
+   "jl 0x16b2",
+   "killed"
+  ],
+  [
+   "+0xbf",
+   "jle 0x16b2",
+   "killed"
+  ],
+  [
+   "+0x142",
+   "jl 0x15c2",
+   "killed"
+  ],
+  [
+   "+0x161",
+   "jl 0x15b0",
+   "killed"
+  ],
+  [
+   "+0x186",
+   "je 0x1760",
+   "killed"
+  ],
+  [
+   "+0x196",
+   "je 0x1760",
+   "killed"
+  ],
+  [
+   "+0x1c4",
+   "jl 0x1723",
+   "killed"
+  ],
+  [
+   "+0x1c8",
+   "jne 0x1777",
+   "killed"
+  ],
+  [
+   "+0x1ef",
+   "jge 0x1711",
+   "killed"
+  ],
+  [
+   "+0x1f5",
+   "je 0x19e9",
+   "killed"
+  ],
+  [
+   "+0x300",
+   "jl 0x1903",
+   "killed"
+  ],
+  [
+   "+0x315",
+   "jle 0x1903",
+   "killed"
+  ],
+  [
+   "+0x3e7",
+   "jle 0x1844",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795584982,
+ "total": 17
+}

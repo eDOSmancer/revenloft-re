@@ -1,0 +1,128 @@
+{
+ "config": "modular",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_class_combo",
+ "killed": 23,
+ "object": "EQUIPMEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1a",
+   "jne 0x23",
+   "killed"
+  ],
+  [
+   "+0x2a",
+   "jne 0xbc",
+   "killed"
+  ],
+  [
+   "+0x33",
+   "jne 0x4d",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jne 0x3d",
+   "killed"
+  ],
+  [
+   "+0x41",
+   "jne 0x45",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "jne 0x4d",
+   "killed"
+  ],
+  [
+   "+0x50",
+   "jne 0x6a",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "jne 0x5a",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "jne 0x62",
+   "killed"
+  ],
+  [
+   "+0x66",
+   "jne 0x6a",
+   "killed"
+  ],
+  [
+   "+0x6d",
+   "jne 0x71",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jne 0x96",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jne 0x7e",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jne 0x86",
+   "killed"
+  ],
+  [
+   "+0x8a",
+   "jne 0x8e",
+   "killed"
+  ],
+  [
+   "+0x92",
+   "jne 0x96",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "jne 0xda",
+   "killed"
+  ],
+  [
+   "+0x9f",
+   "jne 0xa3",
+   "killed"
+  ],
+  [
+   "+0xa7",
+   "jne 0xab",
+   "killed"
+  ],
+  [
+   "+0xaf",
+   "jne 0xda",
+   "killed"
+  ],
+  [
+   "+0xbf",
+   "je 0xcd",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "je 0xcd",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "jne 0xd8",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795588382,
+ "total": 23
+}

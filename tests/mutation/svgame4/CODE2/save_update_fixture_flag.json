@@ -1,0 +1,128 @@
+{
+ "config": "modular",
+ "files": "1ce1c09b0924327f34652c469275ff13ad9649f4",
+ "function": "save_update_fixture_flag",
+ "killed": 18,
+ "object": "SAVE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x26",
+   "je 0x3b2",
+   "SURVIVED"
+  ],
+  [
+   "+0x2e",
+   "jne 0x3b2",
+   "SURVIVED"
+  ],
+  [
+   "+0x34",
+   "je 0x3b2",
+   "SURVIVED"
+  ],
+  [
+   "+0x3a",
+   "je 0x3b2",
+   "SURVIVED"
+  ],
+  [
+   "+0xb1",
+   "je 0x431",
+   "killed"
+  ],
+  [
+   "+0x198",
+   "jge 0x50a",
+   "killed"
+  ],
+  [
+   "+0x1a8",
+   "jle 0x51d",
+   "SURVIVED"
+  ],
+  [
+   "+0x1f1",
+   "jne 0x5cb",
+   "killed"
+  ],
+  [
+   "+0x201",
+   "jne 0x575",
+   "killed"
+  ],
+  [
+   "+0x213",
+   "je 0x599",
+   "killed"
+  ],
+  [
+   "+0x21f",
+   "je 0x599",
+   "killed"
+  ],
+  [
+   "+0x22b",
+   "jne 0x5a0",
+   "killed"
+  ],
+  [
+   "+0x23e",
+   "je 0x5c4",
+   "killed"
+  ],
+  [
+   "+0x24a",
+   "je 0x5c4",
+   "killed"
+  ],
+  [
+   "+0x256",
+   "jne 0x5cb",
+   "killed"
+  ],
+  [
+   "+0x269",
+   "jne 0x54c",
+   "killed"
+  ],
+  [
+   "+0x2ef",
+   "je 0x694",
+   "killed"
+  ],
+  [
+   "+0x325",
+   "jl 0x66f",
+   "killed (hang)"
+  ],
+  [
+   "+0x350",
+   "jne 0x650",
+   "killed"
+  ],
+  [
+   "+0x35d",
+   "jne 0x6e0",
+   "killed"
+  ],
+  [
+   "+0x3c2",
+   "jne 0x73f",
+   "killed"
+  ],
+  [
+   "+0x3e4",
+   "jne 0x724",
+   "killed"
+  ],
+  [
+   "+0x3f1",
+   "jne 0x774",
+   "killed"
+  ]
+ ],
+ "test": "svgame4",
+ "time": 1795584696,
+ "total": 23
+}

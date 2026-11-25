@@ -1,0 +1,33 @@
+{
+ "config": "modular",
+ "files": "91c82b20d5f7028ee946a62d8595f4319b7b84c2",
+ "function": "chargen_finish_and_exit",
+ "killed": 4,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x19",
+   "je 0x46f9",
+   "killed"
+  ],
+  [
+   "+0x40",
+   "je 0x4715",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "je 0x4731",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "je 0x4731",
+   "killed"
+  ]
+ ],
+ "test": "chfin",
+ "time": 1795588378,
+ "total": 4
+}

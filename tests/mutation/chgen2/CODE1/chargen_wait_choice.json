@@ -1,0 +1,53 @@
+{
+ "config": "modular",
+ "files": "47fb9c4116cae32fa41a3845c34fb84811fedc73",
+ "function": "chargen_wait_choice",
+ "killed": 8,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xd",
+   "jne 0x36a",
+   "killed"
+  ],
+  [
+   "+0x16",
+   "jne 0x3cc",
+   "killed"
+  ],
+  [
+   "+0x1f",
+   "jne 0x373",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "je 0x3a8",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jne 0x3a8",
+   "killed"
+  ],
+  [
+   "+0x54",
+   "je 0x373",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jne 0x373",
+   "killed"
+  ],
+  [
+   "+0x8e",
+   "jl 0x373",
+   "killed"
+  ]
+ ],
+ "test": "chgen2",
+ "time": 1795587918,
+ "total": 8
+}

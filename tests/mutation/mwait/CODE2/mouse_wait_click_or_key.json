@@ -1,0 +1,43 @@
+{
+ "config": "reference",
+ "files": "2c66aaf068faf0562cf083a8756357960febdcc3",
+ "function": "mouse_wait_click_or_key",
+ "killed": 6,
+ "object": "M43AA0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8",
+   "je 0x336",
+   "killed"
+  ],
+  [
+   "+0x1a",
+   "jne 0x2e2",
+   "killed (hang)"
+  ],
+  [
+   "+0x23",
+   "jne 0x30f",
+   "killed"
+  ],
+  [
+   "+0x2e",
+   "jne 0x30f",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "je 0x324",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "jne 0x324",
+   "killed"
+  ]
+ ],
+ "test": "mwait",
+ "time": 1795583737,
+ "total": 6
+}

@@ -1,0 +1,63 @@
+{
+ "config": "reference",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_deal_cards",
+ "killed": 10,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x42",
+   "jne 0x10e8",
+   "killed"
+  ],
+  [
+   "+0xb5",
+   "jl 0x1127",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "je 0x115d",
+   "killed"
+  ],
+  [
+   "+0xe2",
+   "jl 0x10bf",
+   "killed"
+  ],
+  [
+   "+0x130",
+   "je 0x1425",
+   "killed"
+  ],
+  [
+   "+0x186",
+   "jl 0x123d",
+   "killed"
+  ],
+  [
+   "+0x1c4",
+   "je 0x1265",
+   "killed"
+  ],
+  [
+   "+0x24f",
+   "je 0x12f0",
+   "killed"
+  ],
+  [
+   "+0x2c4",
+   "jl 0x1207",
+   "killed"
+  ],
+  [
+   "+0x398",
+   "jl 0x11b3",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795584965,
+ "total": 10
+}

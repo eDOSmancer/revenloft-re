@@ -1,0 +1,63 @@
+{
+ "config": "reference",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_draw_cards",
+ "killed": 10,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x15",
+   "je 0x745",
+   "killed"
+  ],
+  [
+   "+0x22",
+   "jne 0x68b",
+   "killed"
+  ],
+  [
+   "+0x2b",
+   "jne 0x68b",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "jne 0x6c1",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "je 0x6c1",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "jl 0x71f",
+   "killed"
+  ],
+  [
+   "+0xa8",
+   "jle 0x71f",
+   "killed"
+  ],
+  [
+   "+0x10d",
+   "jl 0x643",
+   "killed"
+  ],
+  [
+   "+0x11a",
+   "je 0x78d",
+   "killed"
+  ],
+  [
+   "+0x158",
+   "je 0x7cb",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795584954,
+ "total": 10
+}

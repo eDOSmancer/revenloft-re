@@ -1,0 +1,48 @@
+{
+ "config": "reference",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_build_grey_tables",
+ "killed": 7,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x98",
+   "jg 0x4ba8",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "jl 0x4b8a",
+   "killed"
+  ],
+  [
+   "+0xae",
+   "jl 0x4b13",
+   "killed"
+  ],
+  [
+   "+0x11b",
+   "jg 0x4c30",
+   "killed"
+  ],
+  [
+   "+0x126",
+   "jb 0x4c0a",
+   "killed"
+  ],
+  [
+   "+0x142",
+   "jl 0x4bc3",
+   "killed"
+  ],
+  [
+   "+0x14c",
+   "jl 0x4bc1",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795584944,
+ "total": 7
+}

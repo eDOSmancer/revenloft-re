@@ -1,0 +1,78 @@
+{
+ "config": "modular",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_edit_name",
+ "killed": 13,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x48",
+   "je 0x2c04",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "jne 0x2aee",
+   "killed (hang)"
+  ],
+  [
+   "+0xbb",
+   "jae 0x2a8a",
+   "killed"
+  ],
+  [
+   "+0xdd",
+   "je 0x2acb",
+   "killed"
+  ],
+  [
+   "+0x144",
+   "jne 0x2b62",
+   "killed"
+  ],
+  [
+   "+0x148",
+   "je 0x2bc3",
+   "killed"
+  ],
+  [
+   "+0x17d",
+   "jl 0x2b6c",
+   "killed"
+  ],
+  [
+   "+0x182",
+   "jle 0x2b7b",
+   "killed"
+  ],
+  [
+   "+0x187",
+   "je 0x2b7b",
+   "killed"
+  ],
+  [
+   "+0x18c",
+   "jl 0x2bc3",
+   "killed"
+  ],
+  [
+   "+0x191",
+   "jg 0x2bc3",
+   "killed"
+  ],
+  [
+   "+0x196",
+   "jge 0x2bc3",
+   "killed"
+  ],
+  [
+   "+0x1c7",
+   "jge 0x2bc3",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795588166,
+ "total": 13
+}

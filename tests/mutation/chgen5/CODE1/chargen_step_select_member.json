@@ -1,0 +1,58 @@
+{
+ "config": "modular",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_step_select_member",
+ "killed": 9,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x11",
+   "je 0x1af4",
+   "killed"
+  ],
+  [
+   "+0x1a",
+   "je 0x1af4",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "jbe 0x1b81",
+   "killed"
+  ],
+  [
+   "+0x54",
+   "jb 0x1b90",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "ja 0x1b90",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "je 0x1b44",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "je 0x1b18",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "je 0x1bb5",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "je 0x1bd6",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795588015,
+ "total": 9
+}

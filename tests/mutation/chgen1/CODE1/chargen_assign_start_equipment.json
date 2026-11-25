@@ -1,0 +1,43 @@
+{
+ "config": "modular",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_assign_start_equipment",
+ "killed": 6,
+ "object": "EQUIPMEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x67",
+   "jl 0x138",
+   "killed"
+  ],
+  [
+   "+0x6d",
+   "jl 0xec",
+   "killed"
+  ],
+  [
+   "+0x87",
+   "jne 0x1ae",
+   "killed"
+  ],
+  [
+   "+0x94",
+   "jne 0x1ae",
+   "killed"
+  ],
+  [
+   "+0xbc",
+   "jne 0x1a8",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jl 0x181",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795588399,
+ "total": 6
+}

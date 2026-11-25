@@ -1,0 +1,53 @@
+{
+ "config": "modular",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_write_chars",
+ "killed": 8,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x51",
+   "jl 0x4659",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "je 0x4680",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "je 0x4680",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "jne 0x4687",
+   "killed"
+  ],
+  [
+   "+0x77",
+   "je 0x4699",
+   "killed"
+  ],
+  [
+   "+0x7d",
+   "je 0x4699",
+   "killed"
+  ],
+  [
+   "+0x83",
+   "jne 0x46a0",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "jl 0x461b",
+   "killed"
+  ]
+ ],
+ "test": "chgen6",
+ "time": 1795588370,
+ "total": 8
+}

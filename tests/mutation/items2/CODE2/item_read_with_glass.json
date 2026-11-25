@@ -1,0 +1,28 @@
+{
+ "config": "reference",
+ "files": "8fd755afc41226000ca3f6b4cb820e665cc811a6",
+ "function": "item_read_with_glass",
+ "killed": 3,
+ "object": "M33DF0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x90",
+   "jge 0x1204",
+   "killed"
+  ],
+  [
+   "+0x96",
+   "jge 0x120a",
+   "killed"
+  ],
+  [
+   "+0x225",
+   "je 0x13a7",
+   "killed"
+  ]
+ ],
+ "test": "items2",
+ "time": 1795585326,
+ "total": 3
+}
