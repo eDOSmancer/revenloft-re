@@ -90,17 +90,14 @@ void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned shor
 void gfx_draw_picture_clip(int y, int x, void *img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
 /* @fragment CODE2:m3e340:13 */
 
-#define gfx_draw_picture_part_clip ((void (*)(int, int, int, int, int))gfx_draw_picture_part_clip)
- 
-/* Draws the whole picture img at (x, y) with clipping (STANDIN: the macro casts the callee to take an int image pointer). */
-void gfx_draw_picture_clip(int y, int x, int img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
+/* Draws the whole picture img at (x, y) with clipping. */
+void gfx_draw_picture_clip(int y, int x, void *img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
 /* @fragment CODE1:m184d0:12 */
 
 /* Like gfx_draw_picture_part_clip, but without clipping (gfx_draw_image). */
 void gfx_draw_picture_part(int y, int x, int first, int count, unsigned short *img) { int k, advance; if (count == -1) count = img[1]; else count += first; for (k = first, advance = img[2]; k < count; k++, y += advance) gfx_draw_image(k, y, x, (int)img); }
 /* @fragment CODE2:m3e340:14 */
 
-#undef gfx_draw_picture_part_clip
 /* Like gfx_draw_picture_part_clip, but without clipping and drawing the masked images (gfx_draw_image). */
 void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img)
 {

@@ -77,7 +77,7 @@ extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_h
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
 
-extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+extern unsigned char *g_text_font, *g_text_colour; extern int g_text_col, g_text_row;
 /* @fragment CODE2:m3f960:44 */
 
 unsigned char g_stream_buf[1024] = { 0 };
@@ -99,6 +99,6 @@ unsigned char g_rle_run[132] = { 0 };
 unsigned char g_rle_run_tail[131] = { 0 };
 /* @fragment CODE1:m172d0:49 CODE2:m3f960:49 */
 int g_stream_fd = 0;
-int g_text_colour = 0;
+unsigned char *g_text_colour = 0;
 /* @fragment CODE1:m172d0:50 */
 unsigned char g_pad_0003290c[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */

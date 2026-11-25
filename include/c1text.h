@@ -14,7 +14,7 @@ extern void text_set_pos(int,int);
 extern int text_width_n(signed char*,int,int);
 extern int g_text_col;
 extern int g_stream_fd;
-extern int g_text_colour;
+extern unsigned char *g_text_colour;
 extern int g_text_row;
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern int text_width(signed char*,int);

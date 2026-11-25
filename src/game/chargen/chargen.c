@@ -429,11 +429,11 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
         for (k = 0; k < 9; k++) {
             if (k == picked || g_card_state[k].next_sprite == -1) continue;
             /* STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H) */
-            if (!g_chargen_step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (int)g_card_sprites[k], (int)(g_fade_tables + frame * 256));
-            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (int)g_card_sprite_name, (int)(g_fade_tables + frame * 256));
+            if (!g_chargen_step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (void *)g_card_sprites[k], g_fade_tables + frame * 256);
+            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (void *)g_card_sprite_name, g_fade_tables + frame * 256);
             else if (IS_FACE_SPRITE(g_card_state[k].next_sprite)) {
                 gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, 0x14, 7, g_fade_tables + frame * 256);
-                gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, (int)res_get(g_card_state[k].next_sprite, 1), (int)(g_grey_tables + frame * 256));
+                gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, res_get(g_card_state[k].next_sprite, 1), g_grey_tables + frame * 256);
             } else gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, g_card_state[k].next_sprite, 7, g_fade_tables + frame * 256);
         }
         cursor_flip_page(DRAW_PAGE);

@@ -5,8 +5,8 @@
 #define _C1GFX_H
 extern void gfx_draw_frame(int,int,int,int,unsigned char);
 extern void gfx_draw_image(int,int,int,int);
-extern void gfx_draw_image_mono(int,int,int,int,unsigned char);
-extern int gfx_draw_image_mono_clipped(int,int,int,int,unsigned char);
+extern void gfx_draw_image_mono(int,int,int,unsigned char*,unsigned char);
+extern int gfx_draw_image_mono_clipped(int,int,int,unsigned char*,unsigned char);
 extern void gfx_draw_picture(int,int,int);
 extern void gfx_draw_res(int,int,int,int,int);
 extern void gfx_draw_res_mono(int,int,int,int,int,unsigned char);
@@ -22,7 +22,7 @@ extern void gfx_scroll_rows_b(int);
 extern void gfx_set_clip(int,int,int,int);
 extern void gfx_set_colour_map(unsigned char*);
 extern void gfx_set_mode(int);
-extern void gfx_set_palette_range(int,int,int);
+extern void gfx_set_palette_range(int,int,unsigned char*);
 extern void pal_apply_brightness(unsigned char*);
 extern void pal_blackout(void);
 extern void pal_blend_toward(unsigned char*,int,int,int,int,unsigned char*);
@@ -73,7 +73,7 @@ extern int gfx_draw_image_clipped(int,int,int,void*);
 extern void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*);
 extern void gfx_draw_picture_part(int,int,int,int,unsigned short*);
 extern void gfx_draw_picture_clip(int,int,void*);
-extern void gfx_draw_image_remap(int,int,int,int,int);
+extern void gfx_draw_image_remap(int,int,int,void*,unsigned char*);
 extern void gfx_draw_res_remap(int,int,int,int,int,unsigned char*);
 extern void gfx_get_block(void*,int,int,int,int);
 extern void gfx_put_block(void*,int,int,int,int);

@@ -163,11 +163,11 @@ void gfx_set_palette(unsigned char *palette) { pf_video_set_palette(palette, 0, 
 /* @fragment CODE1:m164b0:7 */
 
 /* Load `count` palette entries (3 bytes each) from `palette` starting at colour `first`. */
-void gfx_set_palette_range(int first, int count, int palette) { pf_video_set_palette((void *)palette, first, count * 2 + count); }
+void gfx_set_palette_range(int first, int count, unsigned char *palette) { pf_video_set_palette(palette, first, count * 2 + count); }
 /* @fragment CODE2:m390d0:7 */
 
 /* Load `count` palette entries (3 bytes each) from `palette` starting at colour `first`. */
-void gfx_set_palette_range(int first, int count, int palette) { pf_video_set_palette((unsigned char *)palette, first, count * 2 + count); }
+void gfx_set_palette_range(int first, int count, unsigned char *palette) { pf_video_set_palette(palette, first, count * 2 + count); }
 /* @fragment CODE1:m164b0:8 */
 
 /* Scroll the screen contents by `offset` rows (variant a). */
@@ -266,29 +266,29 @@ void gfx_draw_image(int sprite_no, int row, int col, void *img)
 /* @fragment CODE1:m164b0:15 */
 
 /* Like gfx_draw_image, but draws the sprite shaded by `shade` palette steps (see pf_video_blit_shaded). */
-void gfx_draw_image_mono(int sprite_no, int row, int col, int img, unsigned char shade) { if (img) { pf_video_blit_shaded(sprite_no, row, col, (unsigned char *)img, shade); sys_idle(); } }
+void gfx_draw_image_mono(int sprite_no, int row, int col, unsigned char *img, unsigned char shade) { if (img) { pf_video_blit_shaded(sprite_no, row, col, img, shade); sys_idle(); } }
 /* @fragment CODE2:m390d0:15 */
 
 
 /* Like gfx_draw_image, but draws the sprite shaded by `shade` palette steps (see pf_video_blit_shaded). */
-void gfx_draw_image_mono(int sprite_no, int row, int col, int img, unsigned char shade)
+void gfx_draw_image_mono(int sprite_no, int row, int col, unsigned char *img, unsigned char shade)
 {
     if (!img) return;
-    pf_video_blit_shaded(sprite_no, row, col, (unsigned char *)img, shade);
+    pf_video_blit_shaded(sprite_no, row, col, img, shade);
     sys_idle();
 }
 /* @fragment CODE1:m164b0:16 */
 
 /* Like gfx_draw_image, but every colour goes through the colour remap table `remap`. */
-void gfx_draw_image_remap(int sprite_no, int row, int col, int img, int remap) { if (img) { pf_video_blit_remap(sprite_no, row, col, (void *)img, (unsigned char *)remap); sys_idle(); } }
+void gfx_draw_image_remap(int sprite_no, int row, int col, void *img, unsigned char *remap) { if (img) { pf_video_blit_remap(sprite_no, row, col, img, remap); sys_idle(); } }
 /* @fragment CODE2:m390d0:16 */
 
 
 /* Like gfx_draw_image, but every colour goes through the colour remap table `remap`. */
-void gfx_draw_image_remap(int sprite_no, int row, int col, int img, int remap)
+void gfx_draw_image_remap(int sprite_no, int row, int col, void *img, unsigned char *remap)
 {
     if (!img) return;
-    pf_video_blit_remap(sprite_no, row, col, (unsigned char *)img, (unsigned char *)remap);
+    pf_video_blit_remap(sprite_no, row, col, img, remap);
     sys_idle();
 }
 /* @fragment CODE1:m164b0:17 */
@@ -635,20 +635,17 @@ void gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int 
 
 /* Draw sprite `sprite_no` of picture `img` at (row, col) shaded by `shade` palette steps and clipped to the clip
    window, with the next free clip record of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_mono_clip. */
-int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, (unsigned char *)img, shade, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
+int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, unsigned char *img, unsigned char shade) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, img, shade, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:27 */
 
-/* STANDIN: local re-typing of gfx_draw_image_mono_clip (image as int, the type of gfx_draw_image_mono_clipped's parameter), to reproduce the original code generation */
-#define gfx_draw_image_mono_clip ((int (*)(int, int, int, int, unsigned char, struct CLIP_INFO *))gfx_draw_image_mono_clip)
 /* Draw sprite `sprite_no` of picture `img` at (row, col) shaded by `shade` palette steps and clipped to the clip
    window, with the next free clip record of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_mono_clip. */
-int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade)
+int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, unsigned char *img, unsigned char shade)
 {
     int result = gfx_draw_image_mono_clip(sprite_no, row, col, img, shade, &g_clip_rec_stack[g_clip_rec_depth++]);
     g_clip_rec_depth--;
     return result;
 }
-#undef gfx_draw_image_mono_clip
 /* @fragment CODE1:m164b0:28 */
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
