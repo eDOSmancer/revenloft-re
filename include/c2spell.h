@@ -5,7 +5,7 @@
 #define _C2SPELL_H
 extern void party_expire_effects(void);
 extern int party_give_item_or_drop(int,int,int,int,int,int);
-extern void spell_cast_from_scroll(char*,int,int);
+extern void spell_cast_from_scroll(int,int,int);   /* 4.H: the scroll's spell number */
 extern int spell_cast_on_member(int,int,int,int,int,int,int,int);
 extern int spell_conjure_hand_item(int,int,int,int,int,int,int);
 extern void spell_death_spell(int);

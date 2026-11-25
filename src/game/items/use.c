@@ -676,27 +676,26 @@ void story_use_golden_dust(int member, int hand)
    redraw. */
 #include <string.h>
 #include <stdio.h>
-#define res_string_get ((void (*)(char *, char *))res_string_get)   /* the spell name's string id is the char * spell + 0x42 (see spell_cast_from_scroll's prototype in c2spell.h) */
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-void spell_cast_from_scroll(char *spell, int member, int hand)
+void spell_cast_from_scroll(int spell, int member, int hand)
 {
-    int saved_identified; char *member_name; char *spell_name; int saved_item; int result;
+    int saved_identified; char *member_name; int name_string; int saved_item; int result;
     saved_item = g->party[member].inv[SLOT_HAND0 + hand];
     saved_identified = party_slot_identified(member, hand + 0xe);
     g->party[member].inv[SLOT_HAND0 + hand] = -1;
     party_set_slot_identified(member, hand + 0xe, 0);
-    result = spell_cast((unsigned)spell, member);   /* the scroll's spell number, carried in a char * */
-    spell_name = spell + 0x42;
+    result = spell_cast(spell, member);
+    name_string = spell + 0x42;
     member_name = g->party[member].name;
     if (result == 1) {
         sprintf(g_text_buf, g_spell_msg_casts, member_name);
-        res_string_get(g_text_buf + strlen(g_text_buf), spell_name);
+        res_string_get((unsigned char *)g_text_buf + strlen(g_text_buf), name_string);
         hud_msg_post(g_text_buf);
     } else if (result == 0) {
         hud_msg_post(g_spell_msg_fails);
     } else if (result == -2) {
         sprintf(g_text_buf, g_spell_msg_casts, member_name);
-        res_string_get(g_text_buf + strlen(g_text_buf), spell_name);
+        res_string_get((unsigned char *)g_text_buf + strlen(g_text_buf), name_string);
         hud_msg_post(g_text_buf);
     } else {
         hud_msg_post(g_spell_msg_aborted);
@@ -706,7 +705,6 @@ void spell_cast_from_scroll(char *spell, int member, int hand)
     g_portrait_dirty[member] = 1;
 }
 
-#undef res_string_get
 
 /* Digging with the pick: on level 11 (0xb), standing at map column 2 .. 4 and row 0x77 .. 0x79 and while quest flag 0x40
    is clear, unearths a floor item (item 0x71) at the party position and sets quest flags 0x40 and 0x9d. */
