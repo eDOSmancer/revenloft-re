@@ -57,6 +57,11 @@
  *   mutate-branches: 18 of 18 killed (CONFIG=modular, 4.V2's code)
  *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 18 of 18 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.U4: reviewed on the text as 4.S8 / 4.V2 / 4.V4 left it: if#2, loop#2, if#4 .. if#11 above, with the same cases; the
+ *           start of the note (if#2), the room tests (if#8, the second operand of if#10) and the removal of an empty note
+ *           (if#11) go to automap_note_start / automap_notes_have_room / automap_note_end (src/game/level/amnotes.c), the
+ *           keys and the drawing stay; mutation run again on that code (rule 2a)
+ *   mutate-branches: 18 of 18 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* branch-review: automap_delete_note_mode CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (each script ends with a click on the delete button)
@@ -70,6 +75,10 @@
  *   if#4    x and y inside the note's text box: taken delmode.first delmode.last delmode.overlap; not taken delmode.hit delmode.overlap (edges 100,55 / 111,55 / 110,50 / 110,59)
  *   if#5    found: taken delmode.first delmode.last delmode.two; not taken delmode.hit
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   4.U4: reviewed on the text as 4.S8 left it (the same text as at tag phase3): loop#1 .. loop#4, if#1 .. if#5 above, with
+ *           the same cases; the cut of the note found (if#5 taken) goes to automap_note_remove (src/game/level/amnotes.c),
+ *           the hit test and the drawing stay; mutation run (rule 2a)
+ *   mutate-branches: 18 of 18 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 /* covers: automap_draw_screen_frame automap_redraw_page automap_edit_note automap_note_mode automap_delete_note_mode */
 extern void automap_draw_screen_frame(void), automap_redraw_page(int t), automap_edit_note(int x, int y, int ml, void *img), automap_note_mode(void), automap_delete_note_mode(void);
