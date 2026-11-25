@@ -17,6 +17,7 @@
 #include "c2spbook.h"
 #include "c2story.h"
 #include "c2world.h"
+#include "c2scrn.h"
 /* Inventory screen: the paper doll and item grid of the four party members, the open container windows, the item
    cursor, moving items between hand, pack, equipment slots and containers, carried weight and encumbrance, armour
    class, and the item helper predicates (keys, elven chain, thief armour, rings).
@@ -928,32 +929,23 @@ int container_put_item(int member, int slot, int item, int identified)
    with "you do not understand this spell to scribe it." when the member already knows as many spells of that level
    as the intelligence allows (g_mage_max_spells_by_int), and with "that spell is already in your spell book." when
    the spell is known; otherwise the spell is learned (its cell becomes 0 memorised, 0 casts) and the spell name
-   plus " SPELL SCRIBED." is shown for 0x36 ticks. Sets quest flag 0xba on every reading. Returns 1 when learned. */
+   plus " SPELL SCRIBED." is shown for 0x36 ticks. Sets quest flag 0xba on every reading. Returns 1 when learned.
+   Lane 4.U4: the decision and the learning are the rules member_scribe_check / member_learn_spell (src/game/spells/
+   scribe.c); this function keeps the quest flag and the message. */
 int member_scribe_scroll(int member, int scroll)
 {
-    int scroll_range[6][2] = { { 173, 167 }, { 179, 174 }, { 189, 180 }, { 193, 190 }, { 195, 194 }, { 201, 196 } }; /* per spell level: last and first scroll item */
-    struct party_member *pm = &g->party[member];
-    int spell_level, k, known_count, index, max_spells;
-    for (spell_level = 0; spell_level < 6; spell_level++) {
-        if (scroll <= scroll_range[spell_level][0]) {
-            index = scroll - scroll_range[spell_level][1];
-            break;
-        }
-    }
+    int spell_level, index, outcome;
     quest_flag_set(0xba);
-    for (known_count = k = 0; k < 10; k++)
-        if (pm->mage_spell[spell_level][k].memorised != 0xf) known_count++;
-    max_spells = g_mage_max_spells_by_int[pm->ability[ABIL_INT][AB_CUR]];
-    if (known_count == max_spells) {
+    outcome = member_scribe_check(member, scroll, &spell_level, &index);   /* the rule (src/game/spells/scribe.c, lane 4.U4) */
+    if (outcome == SCRIBE_NOT_UNDERSTOOD) {
         sprintf(g_text_buf, g_scribe_not_understood);
-    } else if (pm->mage_spell[spell_level][index].memorised == 0xf) {
+    } else if (outcome == SCRIBE_NEW) {
         res_string_get(g_text_buf, 0x42 + spell_level * 10 + index);   /* spell names: strings 0x42 + level * 10 + index */
         strcat(g_text_buf, g_spell_scribed);
         g_desc_msg_active = 1;
         g_desc_msg_until = clock_ticks() + 0x36;
         inventory_describe_item(g_held_item, g_held_item_flag);
-        pm->mage_spell[spell_level][index].memorised = 0;
-        pm->mage_spell[spell_level][index].left = 0;
+        member_learn_spell(member, spell_level, index);
         return 1;
     } else {
         sprintf(g_text_buf, g_spell_already_known);
@@ -976,7 +968,8 @@ int member_scribe_scroll(int member, int scroll)
    the items 0x61 .. 0x64 (sets the quest flag of that number: the four pieces of a quest item are inserted); the spell
    items 0x7e .. 0x86 never leave their slot. Redraws the slot, the doll, the armour class badge and the description.
    Afterwards: removing the ring 0x48 refits the mage's spell slots, and holding item 0x67 in a hand sets effect
-   bit 0x400000 (cleared otherwise). */
+   bit 0x400000 (cleared otherwise). Lane 4.U4: the quest piece, the store into the slot and the after-effects are the
+   rules of src/game/items/invrules.c; this function keeps the drawing, the description and the cursor. */
 void inventory_swap_hand_slot(int member, int slot, int mode)
 {
     unsigned slot_item, held_item;
@@ -995,8 +988,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
         }
         return;
     }
-    if (slot_item == 0x35 && held_item >= 0x61 && held_item <= 0x64) {
-        quest_flag_set(held_item - 0x61);
+    if (member_insert_quest_piece(slot_item, held_item)) {
         cursor_set_held_item(-1, 0);
         inventory_describe_item(-1, 0);
         return;
@@ -1009,8 +1001,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
             inventory_show_item_cursor(-1, 0);
             return;
         }
-        pm->inv[slot] = held_item;
-        party_set_slot_identified(member, slot, held_identified);
+        member_slot_store(member, slot, held_item, held_identified);
         if (slot < PACK_SLOTS) {
             x = slot / 4 * 0x22 + 0x129;
             y = g_panel_y + 5 + slot % 4 * 0x12;
@@ -1022,10 +1013,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
         if (slot_item != -1) inventory_show_item_cursor(slot_item, slot_identified);
         else inventory_show_item_cursor(-1, 0);
     }
-    if (!party_wears_ring(member, ITEM_RING_SPELL_SLOTS) && had_ring == 1 && spell_caster_slot(1, member))
-        spellbook_fit_mage_slots(member, pm->level[spell_caster_slot(1, member)]);
-    if (pm->inv[SLOT_HAND0] == 0x67 || pm->inv[SLOT_HAND1] == 0x67) pm->effects |= 0x400000;
-    else pm->effects &= ~0x400000;
+    member_equipment_changed(member, had_ring);
 }
 
 
@@ -1068,56 +1056,33 @@ int inventory_mode_no_right_click(int mode) { return (mode & CLICK_RIGHT) == 0; 
    window (even when nothing was done), 0 when it did not apply (right button, or the panel shows the character
    sheet). Refused (nothing changes) when the held item does not fit the container kind (bullets / scrolls / keys /
    arrows), is a two-handed item in a kind below 2, is a container of the same kind, or when the weight limit
-   would be exceeded after the exchange. */
+   would be exceeded after the exchange. Lane 4.U4: these rules and the store are container_window_accepts,
+   container_exchange_fits and container_slot_store (src/game/items/invrules.c); this function keeps the hit test of
+   the click and the drawing. */
 int inventory_click_container(int member, int x, int y, int mode)
 {
-    int held, old_identified, row, slot, type, weight, held_identified, old_item;
-    short *slots;
+    int held, old_identified, row, slot, type, held_identified, old_item;
     struct container_type *ct;
     if ((mode & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
     type = g_open_container[member].type;
     ct = &g_container_types[type];
-    slots = ct->slots;
     if (y >= ct->slot_y0 && y <= ct->slot_y0 + ct->slots_per_col * 0x12) {
         held_identified = g_cursor.held_identified;
         held = g_cursor.held_item;
-        if (held != -1) {
-            switch (ct->kind) {
-            case CONTAINER_KIND_BULLETS: if (g_item_types[held].cls != ITEM_CLASS_BULLET) return 1; break;
-            case CONTAINER_KIND_SCROLLS: if (g_item_types[held].cls != ITEM_CLASS_SCROLL) return 1; break;
-            case CONTAINER_KIND_KEYS: if (g_item_types[held].cls != ITEM_CLASS_KEY) return 1; break;
-            case CONTAINER_KIND_ARROWS: if (g_item_types[held].cls != ITEM_CLASS_ARROW) return 1; break;
-            }
-        }
-        if (ct->kind >= 2 || held == -1 || g_item_types[held].grip < 2) {
-            if (held == -1 || g_item_types[held].cls != ITEM_CLASS_CONTAINER || g_container_types[g_item_types[held].sub].kind != ct->kind) {
-                row = (y - ct->slot_y0) / 0x12;
-                if (row < ct->slots_per_col) {
-                    slot = (x - 0xdb) / 0x22 * ct->slots_per_col + row;
-                    if (slot < ct->capacity) {
-                        old_item = slots[slot];
-                        old_identified = container_slot_identified(type, slot);
-                        if (held != -1 || old_item != -1) {
-                            weight = item_container_weight(type);
-                            weight -= g_item_types[g_open_container[member].item].weight;
-                            if (old_item != -1) {
-                                if (g_item_types[old_item].cls == ITEM_CLASS_CONTAINER) weight -= item_container_weight(g_item_types[old_item].sub);
-                                weight -= g_item_types[old_item].weight;
-                            }
-                            if (held != -1) {
-                                if (g_item_types[held].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(g_item_types[held].sub);
-                                weight += g_item_types[held].weight;
-                            }
-                            if (weight <= ct->max_weight * 2) {
-                                gfx_set_draw_page(g_draw_page);
-                                slots[slot] = held;
-                                container_set_slot_identified(type, slot, held_identified);
-                                inventory_draw_paper_doll(member);
-                                inventory_describe_item(old_item, old_identified);
-                                if (old_item != -1) inventory_show_item_cursor(old_item, old_identified);
-                                else inventory_show_item_cursor(-1, 0);
-                            }
-                        }
+        if (container_window_accepts(ct->kind, held)) {
+            row = (y - ct->slot_y0) / 0x12;
+            if (row < ct->slots_per_col) {
+                slot = (x - 0xdb) / 0x22 * ct->slots_per_col + row;
+                if (slot < ct->capacity) {
+                    old_item = ct->slots[slot];
+                    old_identified = container_slot_identified(type, slot);
+                    if ((held != -1 || old_item != -1) && container_exchange_fits(type, g_open_container[member].item, old_item, held)) {
+                        gfx_set_draw_page(g_draw_page);
+                        container_slot_store(type, slot, held, held_identified);
+                        inventory_draw_paper_doll(member);
+                        inventory_describe_item(old_item, old_identified);
+                        if (old_item != -1) inventory_show_item_cursor(old_item, old_identified);
+                        else inventory_show_item_cursor(-1, 0);
                     }
                 }
             }
@@ -1212,7 +1177,7 @@ extern short g_held_item;
    the container window; the glove slot applies the glove effects. Returns 1 when a slot was used, 0 otherwise.
    NOTE (original behaviour): with an empty hand `held` is -1 and the container test after the swap reads the item
    table at index -1 (and the glove effects get -1 as the new item); the container test is only reached for the
-   off hand slot. */
+   off hand slot. Lane 4.U4: the slot for an item from the hand is the rule member_doll_slot_for_item. */
 int inventory_click_doll(int member, int x, int y, int click)
 {
     struct party_member *pm = &g->party[member];
@@ -1220,24 +1185,8 @@ int inventory_click_doll(int member, int x, int y, int click)
     slot = -1;
     if ((click & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
     held = g_held_item;
-    if (held != -1) {
-        switch (g_item_types[held].cls) {
-        case ITEM_CLASS_HELM: slot = SLOT_HEAD; break;
-        case ITEM_CLASS_ARMOUR:
-            slot = SLOT_BODY;
-            if (pm->cls[0] == CLASS_MAGE && pm->cls[1] == CLASS_NONE) slot = -1;
-            if (member_has_class(member, CLASS_THIEF) && !item_is_thief_armour(held)) slot = -1;
-            break;
-        case ITEM_CLASS_CLOAK: slot = SLOT_BODY; break;
-        case ITEM_CLASS_AMULET: slot = SLOT_AMULET; break;
-        case ITEM_CLASS_GLOVES: slot = SLOT_GLOVES; break;
-        case ITEM_CLASS_RING: if (y <= 0x28) slot = SLOT_RING0; else slot = SLOT_RING1; break;
-        default:
-            if (y <= 0x28) { slot = SLOT_HAND0; if (item_is_key(held)) slot = SLOT_KEY; }
-            else slot = SLOT_HAND1;
-            break;
-        }
-    } else {
+    if (held != -1) slot = member_doll_slot_for_item(member, held, y);   /* the rule (src/game/items/invrules.c, lane 4.U4) */
+    else {
         for (k = 0; k < 10; k++) {
             if (x >= g_doll_hotspots[k].x0 && x <= g_doll_hotspots[k].x1 && y >= g_doll_hotspots[k].y0 && y <= g_doll_hotspots[k].y1 && (click & g_doll_hotspots[k].mask)
                 && pm->inv[g_doll_hotspots[k].slot] != -1) {
@@ -1271,12 +1220,14 @@ extern short g_mouse_col;
    selects the other member (by the panel row under the mouse) and the two records swap places completely - the
    0x248-byte records, the sheet / pack mode, the open container windows - and both panels are redrawn. Clicking the
    same panel cancels. The owner field of every missile in flight and every floor item is swapped too, so thrown
-   objects stay attributed to the right member. Closes the spell panel. */
+   objects stay attributed to the right member. Closes the spell panel. Lane 4.U4: the exchange of the records and of
+   the owners is the rule party_members_swap (src/game/party/order.c), made before the panels are redrawn (they do not
+   read the missiles or the floor items); this function keeps the selection, the panel modes, the open container
+   windows and the drawing. */
 void party_swap_members(int member)
 {
-    struct party_member *scratch;
     struct open_container open;
-    int other, k, mode;
+    int other, mode;
     gfx_set_draw_page(g_draw_page);
     g_panel_selected = member;
     inventory_redraw_member(member);
@@ -1291,11 +1242,7 @@ void party_swap_members(int member)
     } else {
         g_spellpanel_open = 0;
         g_spellpanel_open_1 = 0;
-        scratch = eng_mem_alloc(MEMBER_SIZE);
-        memmove(scratch, &g->party[member], MEMBER_SIZE);
-        memmove(&g->party[member], &g->party[other], MEMBER_SIZE);
-        memmove(&g->party[other], scratch, MEMBER_SIZE);
-        eng_mem_free(scratch);
+        party_members_swap(member, other);   /* the rule (src/game/party/order.c, lane 4.U4): records, missile and floor item owners */
         mode = g_member_sheet_mode[member];
         g_member_sheet_mode[member] = g_member_sheet_mode[other];
         g_member_sheet_mode[other] = mode;
@@ -1308,15 +1255,6 @@ void party_swap_members(int member)
         g_panel_y = other * 0x50;
         inventory_redraw_member(other);
         gfx_page_copy_region(g_draw_page, 0, other * 0x50, 0x190, 0x50);
-        /* thrown objects stay attributed to the member who threw them */
-        for (k = 0; k < g_missile_count; k++) {
-            if (g_missiles[k].owner == member) g_missiles[k].owner = other;
-            else if (g_missiles[k].owner == other) g_missiles[k].owner = member;
-        }
-        for (k = 0; k < g_level_header.n_floor_items; k++) {
-            if (g->floor_items[k].owner == member) g->floor_items[k].owner = other;
-            else if (g->floor_items[k].owner == other) g->floor_items[k].owner = member;
-        }
     }
     ui_click_flush();
 }

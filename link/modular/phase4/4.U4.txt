@@ -1,0 +1,7 @@
+# Phase 4 lane 4.U4 (docs/refactor/phase4-lanes.md): the screens - rule / UI splits of the inventory, options and automap
+# functions (rules section 7; the rule functions themselves are new: include/c2scrn.h).
+CODE2:member_scribe_scroll            4.U4   inv2     # the decision and the learning to the rules member_scribe_check / member_learn_spell (spells/scribe.c)
+CODE2:inventory_swap_hand_slot        4.U4   inv2     # the quest piece, the slot store and the after-effects to the rules of items/invrules.c
+CODE2:inventory_click_container       4.U4   inv2     # the class / kind / grip and weight rules and the store to items/invrules.c
+CODE2:inventory_click_doll            4.U4   inv2     # the equipment slot of an item from the hand to member_doll_slot_for_item (items/invrules.c)
+CODE2:party_swap_members              4.U4   inv2     # the record and owner exchange to party_members_swap (party/order.c), before the redraw
