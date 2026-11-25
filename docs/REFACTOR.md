@@ -3287,6 +3287,40 @@ mutation record changes), declared in include/c2rules.h.
   natively (exit -11, as before this lane) and a golden of the steps alone would have no reference; lev1 certifies them.
 - *Original defects*: none new (B510 kept in the rule).
 
+**Status: 4.U1 (branch `refactor-4u1`): rule / UI split of the rest and the damage spells.**  Four of the five CODE.2
+functions of the row are split (rest_party, spell_ray_fan, spell_flame_strike, spell_death_spell, and rest_cast_cure with
+rest_party); they keep their names and places as the UI side, their rules are 16 new functions in two files of the game
+layer with no data (`@modular`, order.txt behind 4.U2's files; prototypes in the new include/c2rest.h and
+include/c2strike.h).
+- *Rest* (src/game/party/restrule.c).  Ordered steps over `struct rest_state` (rest_party's former locals): rest_begin
+  (paralysis, the counts), rest_heal_prompt_due, rest_finished, rest_step_time (ten minutes, the daily refresh, expiry,
+  the wandering monster), rest_step_affliction (poison / disease up to the next prompt), rest_heal_next / rest_heal_cured
+  (one cure cell at a time, as a request), rest_step_recover (hourly Lay on Hands, daily hit points), rest_relearn_next
+  (one relearned spell at a time); the cure itself rest_cure_begin / rest_cure_cast / rest_cure_cast_done, the panels drawn
+  between cast and done as before.  A step that stops for the UI keeps its cursor in the state and goes on at the next
+  call, so every prompt, panel redraw, announcement and key event stays where it was; whether a member is alive is still
+  decided once before its poison, and the mage relearning gate is still tested once, after the priests.  B035 kept:
+  rs.heal_wanted is assigned only when the prompt was asked (rest1's stack pattern reaches the member as it reached the
+  local).
+- *Damage spells* (src/game/spells/strike.c).  spell_ray_fan_fire (the rays, records and damage; 0 for a ray that starts
+  off the map, B200 / the n_monsters + 1 loop kept), spell_missiles_remove_kind, spell_flame_strike_hit (record, 6d8,
+  damage), spell_death_spell_strike (the cells around the party with the kill count as input: the 4d20 roll comes before
+  the spell's sound, so it stays in the UI side).  The sounds, the four frames, the step movement switch and Flame
+  Strike's record removal stay in cast.c.  The damage still goes through combat_damage_monster, 4.U2's UI wrapper (its
+  messages, experience, game end): switching these rules to 4.U2's combat_monster_take_damage request is a follow-up.
+- *Not split: spell_turn_undead.*  It has no drawing, sound, message, wait or input call of its own (dice, the class
+  level, the turning table, flags and combat_damage_monster): the function is the rule already; unchanged.
+- *Procedure.*  Rule 2a for all five (lists 4.S11, 4.V2, 4.S3): 4.U1 lines in the rest1 / spl2 blocks and modular mutation
+  runs on the code the split starts from, committed first (102/102, 10/10, 13/13, 39/39, 1/1 killed); list
+  link/modular/phase4/4.U1.txt (5 entries).  Gate b4 names no other function (spell_cast and turn undead unchanged).
+  rest1 and spl2 unchanged, and every test linking rest.c (spells, view, opts1, spbk1, ui1, svgame1 / 3 / 4).
+- *Rule tests* (modular-only, in tests/host.txt: both pass natively with gcc -m32).  rest2 links restrule.c alone and does
+  what the UI side does between the steps on rest1's 27 cases plus two of its own; golden chain: the clock, time of day,
+  hit points, status and party CRC of each of rest1's cases equal rest1's expected file (reference), checked by script.
+  strike1 links strike.c alone with seeded cases as spl2's.  Every conditional jump of the 16 rule functions killed
+  (two rest2 cases added for three survivors: the second and third cure cell, the relearning level bound).
+- *Original defects*: none new (B920 - B939 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
