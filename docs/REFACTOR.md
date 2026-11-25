@@ -2834,6 +2834,40 @@ primitives, and the pointers the gfx interfaces carried in `int` are typed where
   the assembler, so a pointer type is a rewrite of the reference, not a retype).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B780-B799 unused).
 
+**Status: 4.X3 (branch `refactor-4x3`): tools for the later lanes.**  No source change; tools, test infrastructure and
+docs only.
+- *Test configuration macro.*  `TEST_PHASE3`: with `CONFIG=phase3` every test-side C file (drivers, link= C files, the
+  fakes of integration tests) gets `#define TEST_PHASE3 1` as its first line (testrun.PHASE3_LINE; not a -d option:
+  127-character DOS command line, and the tool cache keys the text).  phase4-rules 2b: the macro table and the form of
+  a signature change (the old call under `!defined(TEST_MODULAR) || defined(TEST_PHASE3)`, the expected file
+  unchanged) - what 4.V3 lacked for a put-a-byte printer interface.
+- *A function changed by a second lane* (phase4-rules 2a, phase4check.later_lane_check): the later entry needs a
+  `STEP:` line in the block (or a `(STEP)` block) first committed after the earlier entry's commit and before its own,
+  on the text the change starts from, and a mutation record (when there is one) of a modular configuration made after
+  the earlier change; entries on parallel lines of history or in one commit fail.  210 entries: 0 failing before and
+  after (the four 4.V3 entries pass as "reviewed again for 4.V3").
+- *Runner fixes.*  hosttest.py: a modular-only test with state objects no longer names the Watcom objects' statics in its
+  stub view (onmse2 without its fake: BUILD-FAIL before, ok after).  testrun.py: `link=NAME` of an assembler routine
+  with a C reference resolves to the assembler file in every configuration (IMPL=c adds the C reference as for a path
+  link; the C file alone, as before, also missed the assembler data it reads).  A script's `#` review block is left
+  out of the files key as a C block is.
+- *Harness safety* (lane 4.V1's mutant +0x24 of save_quick_load, svgame3: `..` then the FCB wildcard delete in D:\
+  removed the DOSBox-X configuration, and dos.py aborted).  The configuration lies in build/dos/, which no drive
+  mounts; C: (the compilers) is read-only; in the unit tests' run session each test has D: remounted to a wrapper
+  directory that holds only its own directory (D:\NAME as before), the batch on a read-only X:.  What a DOS program
+  can write: unit tests - its wrapper build/test/<PROG>[/jobs/<k>]/_W<NAME>/ (its own directory inside); data tests
+  the same, the game data on G: read-only; integration runs - its run directory build/test/<PROG>/run/<NAME>/ (a copy
+  of the game files), the CD image on E: read-only; the build sessions run only the compilers, D: their work
+  directory, C: and CODE.1's E: (9.5 tools) read-only.  The mutant now gets its verdict: 5 of 5 killed.
+- *Rules for pass-through switches* (phase4-rules 4): gate b4 unchanged; the rules have no reduced form - full review
+  and mutation evidence of the caller, a test that logs the call, a target fake writing the old log line.
+- *main.*  Review blocks for CODE.1 main (chars1) and CODE.2 main (world1, which now declares it): one `if` each, 1 of 1
+  killed (reference and modular).
+- *layout.csv* is the phase 2 record; no tool reads it (README, 6.3, relayout.py say so).  *phase4-status* runs the
+  probe when its data is absent or stale (PROBE=0: never, and the total line says what is then not counted): the totals
+  were 639 without diags.txt and 665 with it on the same tree; now 665.
+- *Gates* at the last commit: see the lane report (make gates J=4).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
