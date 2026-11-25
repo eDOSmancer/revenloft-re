@@ -32,3 +32,9 @@ keys CD
 enter
 # back on the menu: CHARS written, exit 10
 click 337 292
+# branch-review: main CODE1 (4.X3)
+#   source: src/app/code1/main.c at phase3; case ids of tests/expected-local/code1/chars1.txt
+#   if#1    argc != 2: not taken exit (the relinked game is started by the launcher with its one argument: exit=0a,
+#           character creation ran) file (CHARS written); taken unreached: - an error exit that ends the program
+#           (the DOS message, exit 1) when CODE.1 is started without the launcher's argument
+#   mutate-branches: 1 of 1 killed (CONFIG=reference; CONFIG=modular, the phase 3 code: 1 of 1 killed too)

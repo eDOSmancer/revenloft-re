@@ -216,7 +216,11 @@ class Host:
                         for nm_ in {m, back.get(m, m)}: ent.setdefault((nm_, seg), '{ "%s.%s", &%s, &%s + %d }' % (nm_, seg, lo, hi, z))
             if states and 'stubs' in t.opt:
                 if t.modonly:
-                    rs = [n for n in dict.fromkeys(dos) if n not in have or n in states]
+                    # as testrun.prepare: what the linked objects import and nothing linked defines - the DOS objects'
+                    # own publics count as defined, their static symbols (LPUBDEF / LEXTDEF) included, which nm of the
+                    # host objects does not list and no stub may name (lane 4.X3)
+                    dospub = set().union(*pubs.values()) if pubs else set()
+                    rs = [n for n in dict.fromkeys(dos) if (n not in have and n not in dospub) or n in states]
                     rs = [x for n in rs for x in ([n] if n not in states else T.state_refs(prog, [os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ') for o, mm in modobjs], n))]
                 else: rs = T.ref_stubs(t, prog, self.cfg, libs, set(), ref_srcs)
                 rs = sorted(rs, key=lambda n: mi.get(n, (2, 1 << 30, 0))[1]); late = []

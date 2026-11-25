@@ -3,8 +3,11 @@
 per program, file, function and class, with the tests that cover the function, its branch review and its lane.
 
 usage: tools/refactor/phase4work.py write             docs/refactor/phase4-work.csv (`make phase4-work`)
-       tools/refactor/phase4work.py status [--probe]   what remains, from a fresh inventory (`make phase4-status [PROBE=1]`;
-                                                       --probe first runs tools/port/probe.py --no-write)
+       tools/refactor/phase4work.py status [--probe | --no-probe]   what remains, from a fresh inventory (`make
+                                                       phase4-status [PROBE=1 | PROBE=0]`; --probe first runs
+                                                       tools/port/probe.py --no-write; by default it runs when
+                                                       build/port/probe/diags.txt is absent or older than the sources,
+                                                       --no-probe never: the total line says which)
 
 docs/refactor/phase4-work.csv, one row per (prog, file, function, class), sorted by these four:
   prog      CODE1 / CODE2 / both: the programs of the region (tools/fragments.py) the construct lies in; a header of
@@ -447,16 +450,35 @@ def listfile(path):
         p, _, n = w[0].rpartition(':'); out.append((p or 'both', n, w[1] if len(w) > 1 else ''))
     return out
 
+def probe_state():
+    """'fresh', 'stale' or 'absent': build/port/probe/diags.txt against the newest file of src/, include/ and tools/port/
+    (the sources it diagnoses and the probe's own headers and code)"""
+    if not os.path.exists(DIAGS): return 'absent'
+    t = os.path.getmtime(DIAGS)
+    for top in ('src', 'include', os.path.join('tools', 'port')):
+        for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
+            if any(os.path.getmtime(os.path.join(dp, f)) > t for f in fn): return 'stale'
+    return 'fresh'
+
 def status(probe):
-    t0 = time.time()
-    if probe:
+    """probe: True (PROBE=1) runs tools/port/probe.py first; None (default) runs it when its diagnostics are absent or
+    older than the sources (probe_state), so that the totals always count the probe classes (ptr-int, and
+    incomplete-array from the gcc32 diagnostics) and are comparable from run to run; False (PROBE=0) never - the
+    total line then says what it does not count (lane 4.X3)"""
+    t0 = time.time(); st = probe_state(); ran = False
+    if probe or (probe is None and st != 'fresh'):
         r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'port', 'probe.py'), '--no-write'], capture_output=True, text=True)
-        print('probe (tools/port/probe.py --no-write): exit %d in %.0f s' % (r.returncode, time.time() - t0))
+        print('probe (tools/port/probe.py --no-write, %s): exit %d in %.0f s' % ('PROBE=1' if probe else 'diagnostics %s' % st, r.returncode, time.time() - t0))
+        ran = True; st = probe_state()
+    when = lambda: time.strftime('%Y-%m-%d %H:%M', time.localtime(os.path.getmtime(DIAGS))) if os.path.exists(DIAGS) else '?'
+    probe_note = {'fresh': 'probe classes counted: build/port/probe/diags.txt %s' % ('written now' if ran else 'of ' + when()),
+                  'stale': 'probe data STALE (older than the sources; PROBE=0): ptr-int / incomplete-array as of %s - not comparable' % when(),
+                  'absent': 'NO probe data (PROBE=0): ptr-int not counted, incomplete-array by regex scan - not comparable'}[st]
     inv, notes = inventory()
     cls = collections.Counter(); lay = collections.defaultdict(collections.Counter)
     for (p, f, fn, c), n in inv.items(): cls[c] += n; lay[layer(f)][c] += n
     print('\nremaining marks per class (fresh inventory):')
-    print('  ' + ', '.join('%s %d' % (k, cls[k]) for k in CLASSES if cls[k]) + '   total %d' % sum(cls.values()))
+    print('  ' + ', '.join('%s %d' % (k, cls[k]) for k in CLASSES if cls[k]) + '   total %d   (%s)' % (sum(cls.values()), probe_note))
     for k, v in sorted(notes.items()): print('  %s: %s' % (k, v))
     AB = {'multitype': 'multi', 'name-view': 'nview', 'cross-object': 'xobj', 'incomplete-array': 'incarr', 'packing': 'pack',
           'open-flags': 'open', 'inline-pragma': 'pragma', 'absolute-address': 'abs', 'ptr-int': 'ptrint', 'libc-decl': 'libc',
@@ -490,9 +512,9 @@ def status(probe):
         if not os.path.exists(sp): print('  %s: not run' % arch); continue
         ls = open(sp).read().splitlines(); st = collections.Counter(l.split()[0] for l in ls if l.strip() and not l.startswith('host tests'))
         print('  %s (last run, %s): %s' % (arch, time.strftime('%Y-%m-%d %H:%M', time.localtime(os.path.getmtime(sp))), ', '.join('%s %d' % kv for kv in sorted(st.items()))))
-    src = os.path.join(ROOT, 'build', 'port', 'probe', 'summary.md') if probe else os.path.join(D, 'port-probe.csv')
+    src = os.path.join(ROOT, 'build', 'port', 'probe', 'summary.md') if ran else os.path.join(D, 'port-probe.csv')
     print('\nsyntax pass per configuration (%s): ok / warn / error units' % rel(src))
-    if probe:
+    if ran:
         for l in open(src):
             m = re.match(r'\| (\S+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$', l.strip())
             if m: print('  %-16s %s / %s / %s  of %s' % (m.group(1), m.group(3), m.group(4), m.group(5), m.group(2)))
@@ -508,5 +530,5 @@ def status(probe):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a == ['write']: write()
-    elif a[:1] == ['status'] and set(a[1:]) <= {'--probe'}: status('--probe' in a)
+    elif a[:1] == ['status'] and set(a[1:]) <= {'--probe', '--no-probe'} and len(a) <= 2: status(True if '--probe' in a else False if '--no-probe' in a else None)
     else: print(__doc__); sys.exit(2)
