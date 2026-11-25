@@ -46,6 +46,60 @@
  *   loop#4  while (kind): body save (doors counted); exit at kind 0 save
  *   mutate-branches: 39 of 39 killed (CONFIG=reference; +0x191 je, +0x1c9 je killed by a hang: the column list count loops)
  */
+/* branch-review: level_enter CODE2 (4.V1)
+ *   source: src/game/level/load.c at phase3; case ids of tests/expected/code2/lev1.txt (enter: the same level and 6 -> 0xa / 0xc; enter-dat: from
+ *           LEVELS.DAT with old level -1, every level 0 .. 31 (full lines for 0-2, 8, 11, 12, 21, 23, 26, 31, state CRC lines for the others);
+ *           trip: 3, 5 from LEVELS.DAT, then 3, 5 from their work files, 6, 3)
+ *   if#1    level_no == 0x1a: taken enter (same level 1a: qset(1d)) enter-dat (level=26); not taken enter (same level 5)
+ *   if#2    level_no == 0xb: taken enter (same level b: qset(1e)) enter-dat (level=11); not taken enter (same level 5)
+ *   if#3    old_level == level_no: taken enter (same level 5: nothing else); not taken enter-dat trip
+ *   if#4    file != -1 (the work file): taken trip (3 and 5 again: openr(work\lev003.dat)=10); not taken enter-dat trip (the first 3, 5, 6)
+ *   if#5    file == -1 (LEVELS.DAT): not taken enter-dat; unreached: taken - a missing LEVELS.DAT is fatal in the game (the fake returns and the function goes on with an unassigned offset; the driver's note)
+ *   if#6    snd_music_get_group() != j || snd_music_get_song() != 1 (fade out): group differs enter-dat (level=1: fadeout); group equal, song not 1 enter-dat (the CRC lines of the levels with group = music, song 2); neither enter-dat (level=0, level=12: no fadeout)
+ *   loop#1  for k < height (the map rows): body and exit at the bound enter-dat trip
+ *   loop#2  for k < MAX_MAP_WIDTH (the wall lists freed): body and exit at the bound enter-dat trip
+ *   if#7    g_level_col_wall_objects[k]: taken trip (the lists of the level before freed); not taken enter-dat (level=0: none before)
+ *   loop#3  for k < MAX_MAP_WIDTH (the door lists freed): body and exit at the bound enter-dat trip
+ *   if#8    g_level_col_doors[k]: taken trip; not taken enter-dat (level=0)
+ *   if#9    g_level_trigger_scripts: taken trip (freed); not taken enter-dat (level=0)
+ *   if#10   from_levels_dat == 1: taken enter-dat; not taken trip (from the work file)
+ *   loop#4  for k < width (the columns of LEVELS.DAT): body and exit at the bound enter-dat
+ *   if#11   count (a column with objects): taken enter-dat (level=1: alloc(20)); not taken enter-dat (the empty columns)
+ *   loop#5  for j < count: body and exit at the bound enter-dat
+ *   if#12   entry[0] == 1 (a door, to the scratch list): taken enter-dat (doors crc); not taken enter-dat (walls crc)
+ *   loop#6  for k < width (the door lists): body and exit at the bound enter-dat
+ *   loop#7  for j < door_count: body and exit at the bound enter-dat
+ *   if#13   scratch[5] == k: taken enter-dat (doors crc); not taken enter-dat
+ *   if#14   count (a column with doors): taken enter-dat; not taken enter-dat
+ *   loop#8  for j < count (cursor over the scratch list): body and exit at the bound enter-dat
+ *   if#15   cursor[5] == k: taken enter-dat; not taken enter-dat (doors of other columns passed over)
+ *   loop#9  for k < n_monsters: body enter-dat (level=1: mon=1); exit at the bound enter-dat (level=0: mon=0) and after the records
+ *   if#16   flags & 0x30000000 (hit dice rolled): taken enter-dat (mon crc); not taken enter-dat
+ *   if#17   type == 8 (hp 0x37): taken enter-dat (mon crc); not taken enter-dat
+ *   loop#10 for k < n_fixtures: body and exit at the bound enter-dat
+ *   if#18   fixture_group >= 0 && fixture_group < 10: both enter-dat (groupfix=0000.ffff.ffff); group < 0 enter-dat (types 0, 1); group >= 10 enter-dat (groupfix ffff)
+ *   loop#11 for k < n_floor_items: body and exit at the bound enter-dat
+ *   if#19   rec.type == 0x54 (made 0x58): taken enter-dat (items crc); not taken enter-dat
+ *   loop#12 for k < width (the work file's wall lists): body and exit at the bound trip
+ *   if#20   count: taken trip; not taken trip (empty columns)
+ *   loop#13 for k < width (the work file's door lists): body and exit at the bound trip
+ *   if#21   count: taken trip; not taken trip
+ *   if#22   g_opt_step_movement (mon_snap_to_grid): taken enter-dat (levels 2, 3, 6, 7, ...); not taken enter-dat (level=0)
+ *   if#23   notes length < 0x7ff: taken enter-dat trip (notes crc); not taken enter-dat (the CRC lines)
+ *   if#24   g_level_header.sky_set == 0xff: taken enter-dat (level=0: sky=ff); not taken enter-dat (level=1)
+ *   if#25   !g_level_header.fog_range: taken enter-dat (level=0: fog=1); not taken enter-dat (level=1: fog=41)
+ *   if#26   snd_music_get_group() != j || snd_music_get_song() != 1 (start the music): as if#6 enter-dat
+ *   if#27   !g_level_env_table[level_no * 3] && !g_palette_set: both enter-dat (level=29: palette=-1); the table non-zero enter-dat; g_palette_set non-zero enter-dat (level=0: palette=5)
+ *   if#28   level_no == 0x17: taken enter-dat (level=23: pending=4); not taken enter-dat
+ *   if#29   level_no == 0x15: taken enter-dat (level=21: pending=12); not taken enter-dat
+ *   if#30   level_no == 0xb: taken enter-dat (level=11: pending=61); not taken enter-dat
+ *   if#31   level_no == 8 && quest_flag_test(0x20): both enter-dat (level=8, flag 0x20 set); level_no not 8 enter-dat
+ *   if#32   6 == old_level: taken enter (6 -> 0xa, 6 -> 0xc); not taken enter-dat
+ *   if#33   level_no == 0xa: taken enter (6 -> 0xa: qset(c2)); not taken enter (6 -> 0xc)
+ *   if#34   party_has_all_item_pieces(): taken enter (6 -> 0xa pieces=1: d1=1); not taken enter (pieces=0: pending=51)
+ *   if#35   level_no == 0xc: taken enter (6 -> 0xc: pending=e) enter-dat (level=12: pending=14); not taken enter-dat
+ *   mutate-branches: 54 of 54 killed (CONFIG=reference)
+ */
 /* covers: level_init_neighbour_offsets level_write_checked level_save_work story_possessed_speaks level_set_monster_presence level_enter */
 extern void level_init_neighbour_offsets(void), level_write_checked(void *, int, int), level_save_work(int), story_possessed_speaks(void), level_set_monster_presence(void), level_enter(int);
 extern unsigned char g_level_header[676];
