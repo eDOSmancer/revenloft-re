@@ -13,5 +13,8 @@ extern void pf_irq_enable(void);
 /* lane 4.V3 (src/platform/dos/printer.c): the printer as a C stream; pf_printer_ready (c2pf.h) says whether it can print */
 #include <stdio.h>
 extern FILE *pf_printer_stream(void);
+/* lane 4.V5 (printer.c): the printer byte by byte, as the engine's text output (include/eng_out.h) prints */
+extern void pf_printer_put(int c);
+extern void pf_printer_flush(void);
 
 #endif

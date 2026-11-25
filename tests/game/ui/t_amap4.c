@@ -46,6 +46,7 @@
  *          write each, if#6 stays (CR LF / LF ends a note): printer notelist.1 notelist.2, file notelist.5 notelist.6; the
  *          branches are those above, the text as 4.S8 left it
  *   mutate-branches: 12 of 12 killed (CONFIG=modular, the code before 4.V5)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular, 4.V5's code: the arms merged, rerun after the driver's 2b form)
  */
 /* branch-review: automap_print CODE2 (4.V5)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (print.0-3 and 6 to the printer stream, 4, 5 and 7 to
@@ -97,6 +98,9 @@
  *   mutate-branches: 7 of 7 killed (CONFIG=modular, 4.V1's code: if#1 .. if#4, the two jumps of the inline
  *           tail walk of automap_notes_tail under if#1, and +0x1ec, bytes behind the function's ret that the linear
  *           sweep decodes as je)
+ *   4.V5: rerun after amap4's driver changed (phase4-rules 2b), code unchanged: 6 of 6 - the +0x1ec of the line above
+ *          is gone, the bytes behind the function's ret are others now (the next function's code moved)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular)
  */
 /* branch-review: automap_click CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (click.bB: a click at button B's corner, B = 12 none; left, right
@@ -169,7 +173,21 @@
  *   mutate-branches: 1 of 1 killed (CONFIG=modular, the code before 4.V5)
  */
 /* covers: automap_print_note_list automap_print automap_save_file automap_load_level automap_click automap_scroll automap_screen */
-extern void automap_print_note_list(FILE *fp, FILE *out, int tofile), automap_print(FILE *fp, FILE *out, int tofile), automap_save_file(int l), automap_click(int x, int y, int b), automap_scroll(void), automap_screen(int u);
+extern void automap_save_file(int l), automap_click(int x, int y, int b), automap_scroll(void), automap_screen(int u);
+#if !defined(TEST_MODULAR) || defined(TEST_PHASE3)     /* reference and tag phase3: the signatures automap_print / _note_list had there */
+extern void automap_print_note_list(FILE *fp, FILE *out, int tofile), automap_print(FILE *fp, FILE *out, int tofile);
+static void notes_to(FILE *fp) { if (fp) automap_print_note_list(fp, 0, 0); else automap_print_note_list(0, (FILE *)5, 1); }
+static void map_to(FILE *fp) { if (fp) automap_print(fp, 0, 0); else automap_print(0, (FILE *)5, 1); }
+#else                                                    /* phase 4 (lane 4.V5): one engine text output (eng_out.h), the printer */
+#include "eng_out.h"                                     /* through the platform's pf_printer_put / pf_printer_flush, faked here */
+extern void automap_print_note_list(struct eng_out *out), automap_print(struct eng_out *out);
+static FILE *prn;                                        /* the stream the faked printer writes to (PRNOUT.TMP) */
+void pf_printer_put(int c) { fputc(c, prn); }
+void pf_printer_flush(void) { fflush(prn); }
+static void out_to(struct eng_out *o, FILE *fp) { if (fp) { prn = fp; eng_out_printer(o); } else eng_out_file(o, 5); }
+static void notes_to(FILE *fp) { struct eng_out o; out_to(&o, fp); automap_print_note_list(&o); }
+static void map_to(FILE *fp) { struct eng_out o; out_to(&o, fp); automap_print(&o); }
+#endif
 extern int automap_load_level(int l);
 extern char *automap_notes_tail(void);
 extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live; extern unsigned char g_automap_show_notes, g_automap_scroll_cmd, g_crlf[], g_text_buf[], g_ui_screen;
@@ -267,8 +285,8 @@ int main(void)
         if (k == 2 || k == 6) { note(10, 10, "two\rlines"); note(20, 20, "\r\rx"); }
         if (k == 3 || k == 7) for (i = 0; i < 30; i++) { char t[4]; t[0] = (char)('a' + i % 26); t[1] = 0; note(i, i, t); }
         caplen = 0; fk_reset();
-        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); automap_print_note_list(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
-        else { automap_print_note_list(0, (FILE *)5, 1); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
+        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); notes_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
+        else { notes_to(0); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.200s calls=%d", fk_lg, fk_calls);
     }
     /* ---- the map print */
@@ -282,8 +300,8 @@ int main(void)
         *(unsigned short *)(g_fixtures + 0x42 + 14) = 0x3b; *(short *)(g_fixtures + 0x42 + 6) = 0; *(short *)(g_fixtures + 0x42 + 2) = 0;
         note(8, 5, "ab"); note(16, 10, "c\rd"); note(24, 0, "e");
         ready = k != 0; g_level_header.height = (short)(k == 2 || k == 5 ? 0x51 : k == 1 ? 0x50 : 3); caplen = 0; fk_reset();
-        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); automap_print(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
-        else { automap_print(0, (FILE *)5, 1); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
+        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); map_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
+        else { map_to(0); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.300s calls=%d", fk_lg, fk_calls);
     }
     ready = 0;
@@ -376,8 +394,8 @@ int main(void)
         if (k == 9) for (i = 0; i < 55; i++) note(i, i, "a");
         note(60, 60, "end\r");
         caplen = 0; fk_reset();
-        if (k == 8) { fp = fopen("PRNOUT.TMP", "wb"); automap_print_note_list(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
-        else { automap_print_note_list(0, (FILE *)5, 1); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
+        if (k == 8) { fp = fopen("PRNOUT.TMP", "wb"); notes_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
+        else { notes_to(0); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.200s calls=%d", fk_lg, fk_calls);
     }
     /* case added in lane 4.S8: dispatches that leave the scroll command alone (-1), so that only the released button clears it:
@@ -396,8 +414,8 @@ int main(void)
         map(4, 3, 1); g_automap_cells[1] = 0x20; g_automap_cells[4] = '/'; g_automap_cells[5] = 3;
         note(8, 5, "f");
         ready = 1; g_level_header.height = 3; caplen = 0; fk_reset();
-        if (k == 6) { fp = fopen("PRNOUT.TMP", "wb"); automap_print(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
-        else { automap_print(0, (FILE *)5, 1); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
+        if (k == 6) { fp = fopen("PRNOUT.TMP", "wb"); map_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
+        else { map_to(0); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.300s calls=%d", fk_lg, fk_calls);
     }
     ready = 0;

@@ -201,6 +201,7 @@ c    mousesvc src/engine/input/mousesvc.c                  -3s -ox -s -w0
 c    gfxsvc   src/engine/gfx/gfxsvc.c                      -3s -ox -s -w0
 c    eprims   src/engine/gfx/prims.c                       -3s -ox -s -w0
 c    syssvc   src/engine/core/syssvc.c                     -3s -ox -s -w0
+c    textout  src/engine/core/textout.c                    -3s -ox -s -w0
 c    engwait  src/engine/core/wait.c                       -3s -ox -oe -ot -w0
 c    gfxgrab  src/engine/gfx/grab.c                        -3s -ox -oe -oa -ot -w0
 c    txtwrap  src/engine/gfx/textwrap.c                    -3s -ox -oe -oa -ot -j -w0

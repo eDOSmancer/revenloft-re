@@ -56,6 +56,7 @@ extern int g_automap_origin_row;
 #include <ctype.h>
 #include <stdio.h>
 #include "eng_prn.h"
+#include "eng_out.h"
 /* the party position, the monster types and the resource base of the HUD pictures; their one declaration in a
    header is lane 4.H's (docs/refactor/phase4-lanes.md, "After wave A") */
 
@@ -808,16 +809,17 @@ int automap_note_label_at(int col, int row, char *out)
     return found;
 }
 
-/* Prints the list of all notes: one text line per note of at most 79 characters, "<label>:" followed by the
-   note text, a carriage return inside a note starts a new line (indented to the text column); an empty line
-   ends each note and a final one ends the list.  With tofile clear the lines go to the stdio stream fp (the
-   printer) with CR LF endings; otherwise they are written to the DOS file out. */
-void automap_print_note_list(FILE *fp, int out, int tofile)
+/* Prints the list of all notes to `out`: one text line per note of at most 79 characters, "<label>:" followed by the
+   note text, a carriage return inside a note starts a new line (indented to the text column); the lines end in CR LF.
+   An empty line ends each note on the printer (CR LF), a bare LF in a file; a final CR LF ends the list.  Lane 4.V5:
+   the printer stream and the DOS file are one engine text output (include/eng_out.h); the two arms that wrote the same
+   bytes, the one through fputc and the other through res_file_write, are one write. */
+void automap_print_note_list(struct eng_out *out)
 {
     unsigned char *line, *s;
     char *note, *next;
     unsigned char second_letter, first_letter;
-    int i, k, col, has_text;
+    int i, col, has_text;
     first_letter = 'A';
     second_letter = ' ';
     next = g_automap_notes;
@@ -839,16 +841,9 @@ void automap_print_note_list(FILE *fp, int out, int tofile)
         col = 4;
         for (i = 0, s = next; i < *(short *)(note + 4); i++, s++) {
             if (*s == '\r') {
-                if (!tofile) {
-                    for (k = 0; k < 0x4f; k++) fputc(line[k], fp);
-                    fputc(g_crlf[0], fp);
-                    fputc(g_crlf[1], fp);
-                    has_text = 0;
-                } else {
-                    res_file_write(line, 0x4f, out);
-                    res_file_write(g_crlf, 2, out);
-                    has_text = 0;
-                }
+                eng_out_write(out, line, 0x4f);
+                eng_out_write(out, g_crlf, 2);
+                has_text = 0;
                 memset(line, ' ', 0x4f);
                 col = 4;
             } else {
@@ -856,32 +851,22 @@ void automap_print_note_list(FILE *fp, int out, int tofile)
                 has_text = 1;
             }
         }
-        if (!tofile) {
-            if (has_text) {
-                for (k = 0; k < 0x4f; k++) fputc(line[k], fp);
-                fputc(g_crlf[0], fp);
-                fputc(g_crlf[1], fp);
-            }
-            fputc(g_crlf[0], fp);
-            fputc(g_crlf[1], fp);
-        } else {
-            if (has_text) {
-                res_file_write(line, 0x4f, out);
-                res_file_write(g_crlf, 2, out);
-            }
+        if (has_text) {
+            eng_out_write(out, line, 0x4f);
+            eng_out_write(out, g_crlf, 2);
+        }
+        if (out->kind != ENG_OUT_FILE) eng_out_write(out, g_crlf, 2);
+        else {
             line[0] = '\n';
-            res_file_write(line, 1, out);
+            eng_out_write(out, line, 1);
         }
         next += *(short *)(note + 4);
     }
-    if (!tofile) {
-        fputc(g_crlf[0], fp);
-        fputc(g_crlf[1], fp);
-    } else res_file_write(g_crlf, 2, out);
+    eng_out_write(out, g_crlf, 2);
     eng_mem_free(line);
 }
 
-/* Prints the automap as text, either to the printer stream fp (tofile clear) or to the DOS file out (tofile set).
+/* Prints the automap as text to `out`, the printer or a file (lane 4.V5: one engine text output, include/eng_out.h).
    The map is printed rotated: every map column becomes one text line of one character per map row.  Per
    column three lines are built: lines[1] the cell glyphs (walls chosen with automap_pick_wall_tile, glyph
    tables for the fixed tiles 0x20-0x33), lines[2] a mark for each fixture on a cell ('*' for fixture types
@@ -896,17 +881,18 @@ void automap_print_note_list(FILE *fp, int out, int tofile)
 
 #define MAP_COLS g_automap_width
 #define MAP_ROWS g_automap_height
-void automap_print(FILE *fp, int out, int tofile)
+void automap_print(struct eng_out *out)
 {
     unsigned char *lines[3]; char label[2];
     unsigned char *merge_dst, *label_src, *cursor, *label_cursor;
     int col, row, cell_class, cell_index, fixture;
+    int tofile = out->kind == ENG_OUT_FILE;
     if (!tofile) {
         if (!eng_printer_ready()) {
             sys_beep();
             return;
         }
-        if (g_level_header.height > 0x50) fputc(0xf, fp);
+        if (g_level_header.height > 0x50) eng_out_put(out, 0xf);
     }
     label[0] = 'A';
     label[1] = ' ';
@@ -946,26 +932,25 @@ void automap_print(FILE *fp, int out, int tofile)
                 label_cursor += 2;
             }
         if (!tofile) {
-            for (row = 0, cursor = lines[1]; row < MAP_ROWS; row++) fputc(*cursor++, fp);
-            fputc('\r', fp);
-            for (row = 0, cursor = lines[2]; row < MAP_ROWS; row++) fputc(*cursor++, fp);
-            fputc('\r', fp);
-            for (row = 0, cursor = lines[0]; row < MAP_ROWS; row++) fputc(*cursor++, fp);
-            fputc(g_crlf[0], fp);
-            fputc(g_crlf[1], fp);
+            eng_out_write(out, lines[1], MAP_ROWS);
+            eng_out_put(out, '\r');
+            eng_out_write(out, lines[2], MAP_ROWS);
+            eng_out_put(out, '\r');
+            eng_out_write(out, lines[0], MAP_ROWS);
+            eng_out_write(out, g_crlf, 2);
         } else {
             for (row = 0, cursor = lines[2], label_src = lines[0], merge_dst = lines[1]; row < MAP_ROWS; cursor++, label_src++, merge_dst++, row++) {
                 if (*cursor != ' ') *merge_dst = *cursor;
                 if (*label_src != ' ') *merge_dst = *label_src;
             }
-            res_file_write(lines[1], MAP_ROWS, out);
-            res_file_write(g_crlf, 2, out);
+            eng_out_write(out, lines[1], MAP_ROWS);
+            eng_out_write(out, g_crlf, 2);
         }
     }
-    automap_print_note_list(fp, out, tofile);
+    automap_print_note_list(out);
     if (!tofile) {
-        fputc(0xc, fp);
-        fflush(fp);
+        eng_out_put(out, 0xc);
+        eng_out_flush(out);
     }
     eng_mem_free(lines[1]);
     eng_mem_free(lines[2]);
@@ -981,13 +966,15 @@ void automap_print(FILE *fp, int out, int tofile)
 extern void sys_beep(void);
 void automap_save_file(int level)
 {
+    struct eng_out text;
     int file;
     g_automap_file_name[0xd] = level / 100 + '0';
     g_automap_file_name[0xe] = level % 10 + '0';
     g_automap_file_name[0xf] = (level - level / 100 * 100) / 10 + '0';
     file = res_automap_create(g_automap_file_name);
     if (file == -1) { sys_beep(); return; }
-    automap_print(0, file, 1);
+    eng_out_file(&text, file);
+    automap_print(&text);
     res_automap_close(file);
 }
 
@@ -1147,7 +1134,7 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
             gfx_set_draw_page(g_draw_page);
             gfx_draw_res(3, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
-            automap_print(eng_printer_stream(), 0, 0);
+            { struct eng_out printer; eng_out_printer(&printer); automap_print(&printer); }
             gfx_draw_res(2, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         }

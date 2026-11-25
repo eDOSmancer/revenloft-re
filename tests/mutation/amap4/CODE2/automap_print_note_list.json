@@ -1,74 +1,49 @@
 {
- "base": "dc068864905d47437acc24ac68e5fdfa3035934f",
+ "base": "256470aad04be1084f8ae32d69df3e5193702c15",
  "config": "modular",
- "files": "cad21efa8107c0c79c2fc6641295a2bb3250aad5",
+ "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
  "function": "automap_print_note_list",
- "killed": 12,
+ "killed": 7,
  "object": "AUTOMAP.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x3e",
-   "je 0x1f34",
+   "+0x42",
+   "je 0x1e64",
    "killed"
   ],
   [
-   "+0x70",
-   "jne 0x1da6",
+   "+0x6e",
+   "jne 0x1da4",
    "killed"
   ],
   [
-   "+0x7f",
-   "jne 0x1da0",
+   "+0x7d",
+   "jne 0x1d9e",
    "killed"
   ],
   [
-   "+0xaf",
-   "jne 0x1e4e",
+   "+0xa3",
+   "jne 0x1df5",
    "killed"
   ],
   [
-   "+0xba",
-   "jne 0x1e10",
+   "+0xf8",
+   "jl 0x1db5",
    "killed"
   ],
   [
-   "+0xd0",
-   "jne 0x1dd8",
+   "+0xfe",
+   "je 0x1e34",
    "killed"
   ],
   [
-   "+0x15d",
-   "jg 0x1dc0",
-   "killed"
-  ],
-  [
-   "+0x168",
-   "jne 0x1ee4",
-   "killed"
-  ],
-  [
-   "+0x16c",
-   "je 0x1ec0",
-   "killed"
-  ],
-  [
-   "+0x184",
-   "jne 0x1e8c",
-   "killed"
-  ],
-  [
-   "+0x1ce",
-   "je 0x1f0d",
-   "killed"
-  ],
-  [
-   "+0x221",
-   "jne 0x1f5f",
+   "+0x120",
+   "je 0x1e44",
    "killed"
   ]
  ],
  "test": "amap4",
- "time": 1795593413,
- "total": 12
+ "time": 1795593821,
+ "total": 7
 }

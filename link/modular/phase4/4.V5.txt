@@ -6,3 +6,7 @@ CODE1:chargen_edit_attributes          4.V5  chgen6  # the card fill through gfx
 CODE1:chargen_step_review              4.V5  chgen6  # the card fills through gfx_rect_fill, the message bar copies through gfx_rect_copy (pass-throughs gfx_fill_rect / gfx_copy_rect)
 CODE1:chargen_draw_title_sign          4.V5  chgen6  # the sign mirrored through gfx_image_mirror instead of the pass-through gfx_sprite_mirror
 CODE1:chargen_title_animation          4.V5  chgen6  # the page copy through gfx_page_duplicate instead of the pass-through gfx_copy_page
+CODE2:automap_print                    4.V5  amap4   # writes to one engine text output (struct eng_out: printer or file) instead of the stdio stream / DOS handle pair
+CODE2:automap_print_note_list          4.V5  amap4   # the same; the arms that wrote the same bytes to the printer and the file are one write
+CODE2:automap_save_file                4.V5  amap4   # hands the file to automap_print as an engine text output (eng_out_file)
+CODE2:automap_click                    4.V5  amap4   # hands the printer to automap_print as the engine's printer output (eng_out_printer)
