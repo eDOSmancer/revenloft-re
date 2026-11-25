@@ -1,0 +1,43 @@
+{
+ "config": "modular",
+ "files": "0c0cb0c788d8ea509938b6300ec28f08da43f1c6",
+ "function": "inventory_draw_open_container",
+ "killed": 6,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2b",
+   "jb 0x1b90",
+   "killed"
+  ],
+  [
+   "+0x34",
+   "jbe 0x1ab4",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "je 0x1ad7",
+   "killed"
+  ],
+  [
+   "+0x9a",
+   "jl 0x1b18",
+   "killed"
+  ],
+  [
+   "+0xf3",
+   "je 0x1b85",
+   "killed"
+  ],
+  [
+   "+0x11a",
+   "jl 0x1b18",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795587419,
+ "total": 6
+}

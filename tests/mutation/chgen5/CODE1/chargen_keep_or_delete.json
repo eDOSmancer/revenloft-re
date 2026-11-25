@@ -1,0 +1,33 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_keep_or_delete",
+ "killed": 4,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x53",
+   "jb 0x31e6",
+   "killed"
+  ],
+  [
+   "+0x55",
+   "jbe 0x3186",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "je 0x31b8",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "je 0x315d",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585376,
+ "total": 4
+}

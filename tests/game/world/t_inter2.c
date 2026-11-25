@@ -639,6 +639,14 @@ static void t_switch(void)
     }
     /* no switch texture: the scan runs past the -1 entry (matches 0xfffe / 0xffff) into the door sound table */
     { static const int ov[][3] = { { 0xffff, 0xff, 0xff }, { 0xfffe, 0xff, 0xff }, { 0xffff, 0xfe, 0xff }, { 0x195, 0, 0x10 }, { 0x196, 0, 0x0e }, { 0x195, 1, 0x10 }, { 0x195, 0, 0x21 } };
+      /* B900 (lane 4.V5): texture 0xfffe matches no word of the program behind the table, so the scan (B139) ran on
+         through the whole address space, wrapped at 4 GB and stopped in DOS's memory below 1 MB (linear 0x4030 in a
+         run alone: fe ff 80 00 80 81, a miss), whose contents depend on what ran before in the DOSBox session: in two
+         full gate runs a word there hit (1, bits=05).  The test's own guard entry ends the scan: texture 0xfffe with
+         an empty rectangle (a miss, as in the run alone), at the first 6-byte step from the table inside guard[]
+         (the driver's BSS lies behind the module's data; nothing between them matches). */
+      static unsigned char guard[12];
+      if ((unsigned long)guard > (unsigned long)tab) { unsigned char *g = guard + (6 - ((unsigned long)guard - (unsigned long)tab) % 6) % 6; g[0] = 0xfe; g[1] = 0xff; }
       for (k = 0; k < 7; k++) {
           reset(); D.sw[1] = 0x04; nex = 0; exn(D.sw, sizeof D.sw); begin();
           r = interact_click_switch(ov[k][1], ov[k][2], ov[k][0], D.sw);

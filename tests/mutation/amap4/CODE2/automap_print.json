@@ -1,0 +1,149 @@
+{
+ "base": "256470aad04be1084f8ae32d69df3e5193702c15",
+ "config": "reference",
+ "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
+ "function": "automap_print",
+ "killed": 27,
+ "object": "M106C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x10",
+   "jne 0x2064",
+   "killed"
+  ],
+  [
+   "+0x19",
+   "jne 0x204d",
+   "killed"
+  ],
+  [
+   "+0x2f",
+   "jle 0x2064",
+   "killed"
+  ],
+  [
+   "+0xee",
+   "je 0x2156",
+   "killed"
+  ],
+  [
+   "+0xf3",
+   "jge 0x2145",
+   "killed"
+  ],
+  [
+   "+0x103",
+   "jl 0x213c",
+   "killed"
+  ],
+  [
+   "+0x108",
+   "jg 0x213c",
+   "killed"
+  ],
+  [
+   "+0x11d",
+   "jl 0x2156",
+   "killed"
+  ],
+  [
+   "+0x122",
+   "jg 0x2156",
+   "killed"
+  ],
+  [
+   "+0x13c",
+   "jl 0x20fd",
+   "killed"
+  ],
+  [
+   "+0x15d",
+   "je 0x21c5",
+   "killed"
+  ],
+  [
+   "+0x16e",
+   "je 0x21c5",
+   "killed"
+  ],
+  [
+   "+0x17d",
+   "jl 0x21b1",
+   "killed"
+  ],
+  [
+   "+0x182",
+   "jg 0x21b1",
+   "killed"
+  ],
+  [
+   "+0x19b",
+   "jne 0x2198",
+   "killed"
+  ],
+  [
+   "+0x1a8",
+   "jl 0x216e",
+   "killed"
+  ],
+  [
+   "+0x1c2",
+   "je 0x21fc",
+   "killed"
+  ],
+  [
+   "+0x1df",
+   "jl 0x21d9",
+   "killed"
+  ],
+  [
+   "+0x1e6",
+   "jne 0x22b3",
+   "killed"
+  ],
+  [
+   "+0x20c",
+   "jl 0x221c",
+   "killed"
+  ],
+  [
+   "+0x239",
+   "jl 0x2249",
+   "killed"
+  ],
+  [
+   "+0x265",
+   "jl 0x2275",
+   "killed"
+  ],
+  [
+   "+0x2a0",
+   "je 0x22ce",
+   "killed"
+  ],
+  [
+   "+0x2ac",
+   "je 0x22da",
+   "killed"
+  ],
+  [
+   "+0x2bf",
+   "jl 0x22c2",
+   "killed"
+  ],
+  [
+   "+0x2ef",
+   "jl 0x20b0",
+   "killed"
+  ],
+  [
+   "+0x30b",
+   "jne 0x2349",
+   "killed"
+  ]
+ ],
+ "test": "amap4",
+ "time": 1795593807,
+ "total": 27
+}

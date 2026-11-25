@@ -1,0 +1,18 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_slide_card",
+ "killed": 1,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x172",
+   "jle 0x259f",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585338,
+ "total": 1
+}

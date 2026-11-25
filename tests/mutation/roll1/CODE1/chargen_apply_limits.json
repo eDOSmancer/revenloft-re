@@ -1,0 +1,183 @@
+{
+ "config": "modular",
+ "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
+ "function": "chargen_apply_limits",
+ "killed": 34,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x5b",
+   "jge 0x2fdf",
+   "killed"
+  ],
+  [
+   "+0xa9",
+   "jle 0x302d",
+   "killed"
+  ],
+  [
+   "+0xc1",
+   "jl 0x2f8f",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "jne 0x3046",
+   "killed"
+  ],
+  [
+   "+0xd1",
+   "jne 0x3046",
+   "killed"
+  ],
+  [
+   "+0xda",
+   "jb 0x3083",
+   "killed"
+  ],
+  [
+   "+0xe0",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0xe6",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0xf2",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0xf8",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0xfe",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0x104",
+   "je 0x307d",
+   "killed"
+  ],
+  [
+   "+0x111",
+   "je 0x3087",
+   "killed"
+  ],
+  [
+   "+0x123",
+   "je 0x30bb",
+   "killed"
+  ],
+  [
+   "+0x140",
+   "jae 0x30bb",
+   "killed"
+  ],
+  [
+   "+0x14f",
+   "jl 0x308b",
+   "killed"
+  ],
+  [
+   "+0x155",
+   "jl 0x3089",
+   "killed"
+  ],
+  [
+   "+0x163",
+   "je 0x30da",
+   "killed"
+  ],
+  [
+   "+0x171",
+   "je 0x30e4",
+   "killed"
+  ],
+  [
+   "+0x18c",
+   "jl 0x3107",
+   "killed"
+  ],
+  [
+   "+0x1ba",
+   "jge 0x3133",
+   "killed"
+  ],
+  [
+   "+0x1d9",
+   "jl 0x311a",
+   "killed"
+  ],
+  [
+   "+0x1ee",
+   "jge 0x3166",
+   "killed"
+  ],
+  [
+   "+0x1f9",
+   "jl 0x3107",
+   "killed (hang)"
+  ],
+  [
+   "+0x208",
+   "jge 0x317c",
+   "killed"
+  ],
+  [
+   "+0x20f",
+   "jl 0x3171",
+   "killed"
+  ],
+  [
+   "+0x219",
+   "jne 0x3190",
+   "killed"
+  ],
+  [
+   "+0x24f",
+   "jge 0x31c3",
+   "killed"
+  ],
+  [
+   "+0x271",
+   "jge 0x31ed",
+   "killed"
+  ],
+  [
+   "+0x287",
+   "jge 0x3203",
+   "killed"
+  ],
+  [
+   "+0x29d",
+   "jle 0x3219",
+   "killed"
+  ],
+  [
+   "+0x2ae",
+   "jne 0x3226",
+   "killed"
+  ],
+  [
+   "+0x2ba",
+   "jbe 0x3230",
+   "killed"
+  ]
+ ],
+ "test": "roll1",
+ "time": 1795588278,
+ "total": 34
+}

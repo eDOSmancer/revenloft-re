@@ -1,0 +1,19 @@
+{
+ "base": "256470aad04be1084f8ae32d69df3e5193702c15",
+ "config": "modular",
+ "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
+ "function": "level_fmt_get_work_automap",
+ "killed": 1,
+ "object": "FMTFILE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x88",
+   "jge 0x1db",
+   "killed"
+  ]
+ ],
+ "test": "amap4",
+ "time": 1795593894,
+ "total": 1
+}

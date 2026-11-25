@@ -1,65 +1,17 @@
-# svc CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 df7880efd167, CODE.2 9f2993851bef); driver adee4fd7779c
+# svc CODE.2: expected output of a modular-only test, written from the phase 3 build (tag phase3) (CODE.1 c0efa0613dec, CODE.2 81fc1b0b5987); driver 3e9392685849
 struct res_find: size of struct pf_find      43
 struct res_find: name at the offset of pf_find's 30
 struct res_find: name size                   13
-res_file_open_read(W(1)): result 5a000001 calls f1(81828381)
-res_file_open_read(W(1))                     1
-res_file_open_rw(W(2)): result 5a000002 calls f2(81828382)
-res_file_open_rw(W(2))                       1
-res_file_create(W(3)): result 5a000003 calls f3(81828383)
-res_file_create(W(3))                        1
-res_file_delete(W(4)): result 5a000004 calls f4(81828384)
-res_file_delete(W(4))                        1
-res_file_close(W(5)): result 5a000005 calls f5(81828385)
-res_file_close(W(5))                         1
-res_file_read(W(1), W(2), W(3)): result 5a000006 calls f6(81828381,81828382,81828383)
-res_file_read(W(1), W(2), W(3))              1
-res_file_seek(W(4), W(5), W(6)): result 5a000007 calls f7(81828384,81828385,81828386)
-res_file_seek(W(4), W(5), W(6))              1
-eng_key_peek(): result 5a000008 calls f8()
-eng_key_peek()                               1
-eng_key_get(): result 5a000009 calls f9()
-eng_key_get()                                1
-gfx_fill_rect(W(1), W(2), W(3), W(4), W(5)): result 5a00000a calls f10(81828381,81828382,81828383,81828384,81828385)
-gfx_fill_rect(W(1), W(2), W(3), W(4), W(5))  1
-gfx_copy_page(W(6)): result 5a00000b calls f11(81828386)
-gfx_copy_page(W(6))                          1
-gfx_copy_rect(W(1), W(2), W(3), W(4), W(5), W(6), W(7)): result 5a00000c calls f12(81828381,81828382,81828383,81828384,81828385,81828386,81828387)
-gfx_copy_rect(W(1), W(2), W(3), W(4), W(5), W(6), W(7)) 1
-gfx_draw_line(W(7), W(6), W(5), W(4), W(3)): result 5a00000d calls f13(81828387,81828386,81828385,81828384,81828383)
-gfx_draw_line(W(7), W(6), W(5), W(4), W(3))  1
-gfx_sprite_mirror(W(8), W(9)): result 5a00000e calls f14(81828388,81828389)
-gfx_sprite_mirror(W(8), W(9))                1
 eng_mem_alloc(W(10)): result 5a00000f calls f15(8182838a)
 eng_mem_alloc(W(10))                         1
 eng_mem_free(W(11)): result 5a000010 calls f16(8182838b)
 eng_mem_free(W(11))                          1
 clock_ticks(): result 5a000011 calls f17()
 clock_ticks()                                1
-res_file_write(W(1), W(2), W(3)): result 5a000012 calls f19(81828381,81828382,81828383)
-res_file_write(W(1), W(2), W(3))             1
-res_file_size(W(4)): result 5a000013 calls f20(81828384)
-res_file_size(W(4))                          1
-res_file_seek_entry(W(5), W(6)): result 5a000014 calls f21(81828385,81828386)
-res_file_seek_entry(W(5), W(6))              1
-res_dir_make(W(7)): result 5a000015 calls f22(81828387)
-res_dir_make(W(7))                           1
-res_dir_change(W(8)): result 5a000016 calls f23(81828388)
-res_dir_change(W(8))                         1
-res_find_open(W(9), W(10)): result 5a000017 calls f24(81828389,8182838a)
-res_find_open(W(9), W(10))                   1
-res_find_more(W(11)): result 5a000018 calls f25(8182838b)
-res_find_more(W(11))                         1
-res_file_delete_fcb(W(12)): result 5a000019 calls f26(8182838c)
-res_file_delete_fcb(W(12))                   1
 eng_mouse_read_status(): result 5a00001a calls f27()
 eng_mouse_read_status()                      1
 eng_mouse_get_motion(W(13), W(14)): result 5a00001b calls f28(8182838d,8182838e)
 eng_mouse_get_motion(W(13), W(14))           1
-gfx_blit(W(1), W(2), W(3), W(4)): result 5a00001c calls f29(81828381,81828382,81828383,81828384)
-gfx_blit(W(1), W(2), W(3), W(4))             1
-gfx_sprite_remap(W(5), W(6), W(7)): result 5a00001d calls f30(81828385,81828386,81828387)
-gfx_sprite_remap(W(5), W(6), W(7))           1
 clock_boot_ticks(): result 5a00001e calls f31()
 clock_boot_ticks()                           1
 eng_printer_ready(): result 5a00001f calls f32()

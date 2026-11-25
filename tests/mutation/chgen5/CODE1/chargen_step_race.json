@@ -1,0 +1,23 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_step_race",
+ "killed": 2,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x2f",
+   "je 0x1eac",
+   "killed"
+  ],
+  [
+   "+0x75",
+   "je 0x1e7a",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585332,
+ "total": 2
+}

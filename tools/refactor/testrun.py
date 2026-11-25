@@ -1040,9 +1040,11 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
     prepare(); an integration test (`program`): the object is copied into the relinked game's directory, mutated and
     linked there in place of the build's (relink.build_program), each mutant one run of the test with its own
     options (runs=, timeout=: a run that hangs is killed after the test's timeout= and its result differs).  Every
-    named test gets a line: its result, or why it was not mutated.  Results in build/test/mutate-branches.json"""
+    named test gets a line: its result, or why it was not mutated.  Results: one file per test, program and function
+    under tests/mutation/ (tools/refactor/mutrec.py; committed with the test)"""
     t0 = time.time(); summary = {}; rc = 0; told = set()
     obj, target = mutation_target(func)
+    import mutrec; base = mutrec.head()            # the commit the run was made on (rule 2a: "after the change")
     for t in tests:
         for prog in t.progs:
             if only and prog != only: continue
@@ -1084,7 +1086,7 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
             for k, (off, txt, _) in enumerate(sites):
                 m = Test(' '.join(['b%03d' % k, ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (kk, v) if v is not True else kk for kk, v in t.opt.items()]), 0)
                 m.mutate = n; m.mutate_k = k; m.mutate_obj = ob; m.parent = t; ms.append(m)
-            rec = dict(files=files_key(t, reviews=False), config=CONFIG + (' IMPL=%s' % IMPL if IMPL else ''), object=ob, time=int(time.time()))
+            rec = dict(files=files_key(t, reviews=False), config=CONFIG + (' IMPL=%s' % IMPL if IMPL else ''), object=ob, time=int(time.time()), base=base)
             keys = [func] + ([target] if obj and isinstance(target, str) else [])
             if not ms:                               # nothing to invert: recorded as 0 of 0 (phase4check --strict accepts it)
                 print('%-8s %s  %s in %s: no conditional jump: 0 of 0 conditional jumps killed (recorded)' % (t.name, prog, label, ob))
@@ -1108,15 +1110,10 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
             print('%-8s %s  %s in %s: %d of %d conditional jumps killed' % (t.name, prog, label, ob, k, len(rows)))
             for r in rows: print('    %-8s %-28s %s' % r)
             for key in keys: summary.setdefault(t.name, {}).setdefault(P, {})[key] = dict(rec, killed=k, total=len(rows), sites=rows)
-    p = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); d = {}
-    if os.path.exists(p):
-        try: d = json.load(open(p))
-        except ValueError: d = {}
-    for tn, v in summary.items():
-        for P, fs in v.items(): d.setdefault(tn, {}).setdefault(P, {}).update(fs)
-    os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, 'w'), indent=1, sort_keys=True)
+    import mutrec                                  # the committed record store tests/mutation/ (lane 4.V5)
+    written = [mutrec.write(tn, P, key, r) for tn, v in sorted(summary.items()) for P, fs in sorted(v.items()) for key, r in sorted(fs.items())]
     if not summary: print('\nbranch mutation of %s: nothing mutated (see the lines above)' % func); return 1
-    print('\nbranch mutation of %s in %.0f s (results: %s)' % (func, time.time() - t0, os.path.relpath(p, ROOT)))
+    print('\nbranch mutation of %s in %.0f s (records, to commit with the test: %s)' % (func, time.time() - t0, ' '.join(os.path.relpath(p, ROOT) for p in written)))
     return 1 if rc else 0
 
 def run_program_mutants(t, ms, prog, cfg):

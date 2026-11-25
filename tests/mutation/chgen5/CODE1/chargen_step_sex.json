@@ -1,0 +1,33 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_step_sex",
+ "killed": 4,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x31",
+   "jbe 0x1e2d",
+   "killed"
+  ],
+  [
+   "+0x36",
+   "jb 0x1e48",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "ja 0x1e48",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "je 0x1df0",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585327,
+ "total": 4
+}

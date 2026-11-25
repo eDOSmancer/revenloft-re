@@ -1,0 +1,143 @@
+{
+ "config": "modular",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_step_portrait",
+ "killed": 26,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x2f",
+   "jne 0x29dd",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "jne 0x26b1",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "jl 0x269d",
+   "killed"
+  ],
+  [
+   "+0x7c",
+   "jne 0x26f9",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "je 0x26f9",
+   "killed"
+  ],
+  [
+   "+0x95",
+   "jne 0x26f9",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "jne 0x271b",
+   "killed"
+  ],
+  [
+   "+0xe9",
+   "jl 0x26b3",
+   "killed"
+  ],
+  [
+   "+0xf3",
+   "je 0x2788",
+   "killed"
+  ],
+  [
+   "+0x14b",
+   "jne 0x2794",
+   "killed"
+  ],
+  [
+   "+0x15b",
+   "jne 0x2909",
+   "killed"
+  ],
+  [
+   "+0x17e",
+   "je 0x27a4",
+   "killed"
+  ],
+  [
+   "+0x192",
+   "jle 0x286f",
+   "killed"
+  ],
+  [
+   "+0x19e",
+   "je 0x286f",
+   "killed"
+  ],
+  [
+   "+0x1a9",
+   "je 0x286f",
+   "killed"
+  ],
+  [
+   "+0x223",
+   "jle 0x2901",
+   "killed"
+  ],
+  [
+   "+0x230",
+   "je 0x2901",
+   "killed"
+  ],
+  [
+   "+0x23e",
+   "je 0x2901",
+   "killed"
+  ],
+  [
+   "+0x2d6",
+   "jl 0x279f",
+   "killed"
+  ],
+  [
+   "+0x2dc",
+   "je 0x297d",
+   "killed"
+  ],
+  [
+   "+0x2e3",
+   "je 0x297d",
+   "killed"
+  ],
+  [
+   "+0x2ea",
+   "je 0x29cf",
+   "killed"
+  ],
+  [
+   "+0x334",
+   "jne 0x29ae",
+   "killed"
+  ],
+  [
+   "+0x352",
+   "je 0x279f",
+   "killed"
+  ],
+  [
+   "+0x362",
+   "jne 0x29cf",
+   "killed"
+  ],
+  [
+   "+0x381",
+   "je 0x279f",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795588150,
+ "total": 26
+}

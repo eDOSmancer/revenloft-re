@@ -1,0 +1,33 @@
+{
+ "config": "reference",
+ "files": "2172b6536947575462fa6398d266396e6e115606",
+ "function": "chargen_review_member",
+ "killed": 4,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x82",
+   "jb 0x1c7d",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "jbe 0x1c78",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "jne 0x1c7d",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "je 0x1c3e",
+   "killed"
+  ]
+ ],
+ "test": "chgen5",
+ "time": 1795585322,
+ "total": 4
+}

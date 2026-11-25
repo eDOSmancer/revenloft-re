@@ -41,6 +41,42 @@
  *   if#9    !tofile (the list end): printer notelist.0 notelist.1; file notelist.4 notelist.5
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
  *   cases added: notelist.8 notelist.9 (4.S8)
+ *   4.V5: the printer stream and the file are one engine text output (include/eng_out.h: eng_out_write); the arms that
+ *          wrote the same bytes (if#5 the line at a carriage return, if#9 the list end; if#7 / if#8 the last line) are one
+ *          write each, if#6 stays (CR LF / LF ends a note): printer notelist.1 notelist.2, file notelist.5 notelist.6; the
+ *          branches are those above, the text as 4.S8 left it
+ *   mutate-branches: 12 of 12 killed (CONFIG=modular, the code before 4.V5)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular, 4.V5's code: the arms merged, rerun after the driver's 2b form)
+ */
+/* branch-review: automap_print CODE2 (4.V5)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (print.0-3 and 6 to the printer stream, 4, 5 and 7 to
+ *           the file; a 4 x 3 map, cell k at column k % 4, row k / 4: 1 a wall, 0x20 / 0x33 / 0x2e glyph tiles, 0x34 none, 0xff not shown)
+ *   if#1    !tofile (the printer checks): taken print.0 print.1; not taken print.4
+ *   if#2    !eng_printer_ready(): taken print.0 (beep, nothing written); not taken print.1
+ *   if#3    height > 0x50 (the condensed print byte 0x0f): taken print.2; not taken print.1 (0x50) print.3
+ *   loop#1  for col < width: exit at the width print.1 print.4; no early exit
+ *   loop#2  for row (the glyph line): exit at the height print.1; no early exit (continue only)
+ *   if#4    class != 0xff (shown): taken print.1; not taken print.1 (cell 5)
+ *   if#5    class < 0x20 (a wall: automap_pick_wall_tile): taken print.1 (cells 0, 4, 6, 8 - 11); not taken print.1 (cells 1, 2, 3, 7)
+ *   if#6    picked tile 0x20 .. 0x33 (its glyph): taken print.6 print.7 (cell 5, class 3 beside open floor: 0x21); not taken
+ *           print.1 (the solid block)
+ *   if#7    class 0x20 .. 0x33 (its glyph): taken print.1 (cells 1, 2, 7); not taken print.1 (cell 3: 0x34, a space)
+ *   loop#3  for row (the fixture marks): exit at the height print.1
+ *   if#8    the cell shown: taken print.1; not taken print.1 (cell 5)
+ *   loop#4  for fixture (automap_find_fixture_at until -1): a fixture at the cell print.1; none print.6
+ *   if#9    fixture type 0x3c .. 0x41: '*' print.1 (types 0x3c, 0x41); the block print.1 (types 0x42, 0x3b)
+ *   loop#5  for row (the note labels): exit at the height print.1
+ *   if#10   a note label at the cell: taken print.1 (A, B, C); not taken print.1
+ *   if#11   !tofile (the three lines over each other / one merged line): printer print.1; file print.4
+ *   loop#6  the glyph line to the printer: exit at the height print.1
+ *   loop#7  the mark line to the printer: exit at the height print.1
+ *   loop#8  the label line to the printer: exit at the height print.1
+ *   loop#9  the merge of the file line: exit at the height print.4
+ *   if#12   mark != ' ': taken print.4 ('*'); not taken print.4
+ *   if#13   label != ' ': taken print.4 ('A'); not taken print.4
+ *   if#14   !tofile (form feed, flush): taken print.1; not taken print.4
+ *   mutate-branches: 27 of 27 killed (CONFIG=reference)
+ *   cases added: print.6 print.7 (4.V5)
  */
 /* branch-review: automap_load_level CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (load.K: level 3 the live one for K = 0, level 11 missing for K = 4,
@@ -62,6 +98,9 @@
  *   mutate-branches: 7 of 7 killed (CONFIG=modular, 4.V1's code: if#1 .. if#4, the two jumps of the inline
  *           tail walk of automap_notes_tail under if#1, and +0x1ec, bytes behind the function's ret that the linear
  *           sweep decodes as je)
+ *   4.V5: rerun after amap4's driver changed (phase4-rules 2b), code unchanged: 6 of 6 - the +0x1ec of the line above
+ *          is gone, the bytes behind the function's ret are others now (the next function's code moved)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular)
  */
 /* branch-review: automap_click CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (click.bB: a click at button B's corner, B = 12 none; left, right
@@ -105,6 +144,9 @@
  *   mutate-branches: 27 of 27 killed (CONFIG=reference)
  *   4.V3: the printer stream (if#16) asked of the platform (pf_printer_stream through the engine's eng_printer_stream),
  *           faked in the driver as stdprn; the branches are those above
+ *   4.V5: the printer (if#16) handed to automap_print as the engine's printer output (eng_out_printer) instead of
+ *          eng_printer_stream's C stream: taken click.b9 (printer not ready: the beep); the branches are those above
+ *   mutate-branches: 27 of 27 killed (CONFIG=modular, the code before 4.V5)
  */
 /* branch-review: automap_screen CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (screen.K: K & 1 saved notes, K & 2 saved fixtures, K = 3 no dispatch;
@@ -126,9 +168,26 @@
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt
  *   if#1    file == -1: taken save.5 (sys_beep, nothing written); not taken save.0 save.1 save.2 save.3 save.4 (automap_print to the file, closed)
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ *   4.V5: the file handed to automap_print as an engine text output (eng_out_file) instead of the handle and the
+ *          tofile flag; the branches are those above (save.0 .. save.5)
+ *   mutate-branches: 1 of 1 killed (CONFIG=modular, the code before 4.V5)
  */
 /* covers: automap_print_note_list automap_print automap_save_file automap_load_level automap_click automap_scroll automap_screen */
-extern void automap_print_note_list(FILE *fp, FILE *out, int tofile), automap_print(FILE *fp, FILE *out, int tofile), automap_save_file(int l), automap_click(int x, int y, int b), automap_scroll(void), automap_screen(int u);
+extern void automap_save_file(int l), automap_click(int x, int y, int b), automap_scroll(void), automap_screen(int u);
+#if !defined(TEST_MODULAR) || defined(TEST_PHASE3)     /* reference and tag phase3: the signatures automap_print / _note_list had there */
+extern void automap_print_note_list(FILE *fp, FILE *out, int tofile), automap_print(FILE *fp, FILE *out, int tofile);
+static void notes_to(FILE *fp) { if (fp) automap_print_note_list(fp, 0, 0); else automap_print_note_list(0, (FILE *)5, 1); }
+static void map_to(FILE *fp) { if (fp) automap_print(fp, 0, 0); else automap_print(0, (FILE *)5, 1); }
+#else                                                    /* phase 4 (lane 4.V5): one engine text output (eng_out.h), the printer */
+#include "eng_out.h"                                     /* through the platform's pf_printer_put / pf_printer_flush, faked here */
+extern void automap_print_note_list(struct eng_out *out), automap_print(struct eng_out *out);
+static FILE *prn;                                        /* the stream the faked printer writes to (PRNOUT.TMP) */
+void pf_printer_put(int c) { fputc(c, prn); }
+void pf_printer_flush(void) { fflush(prn); }
+static void out_to(struct eng_out *o, FILE *fp) { if (fp) { prn = fp; eng_out_printer(o); } else eng_out_file(o, 5); }
+static void notes_to(FILE *fp) { struct eng_out o; out_to(&o, fp); automap_print_note_list(&o); }
+static void map_to(FILE *fp) { struct eng_out o; out_to(&o, fp); automap_print(&o); }
+#endif
 extern int automap_load_level(int l);
 extern char *automap_notes_tail(void);
 extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live; extern unsigned char g_automap_show_notes, g_automap_scroll_cmd, g_crlf[], g_text_buf[], g_ui_screen;
@@ -226,8 +285,8 @@ int main(void)
         if (k == 2 || k == 6) { note(10, 10, "two\rlines"); note(20, 20, "\r\rx"); }
         if (k == 3 || k == 7) for (i = 0; i < 30; i++) { char t[4]; t[0] = (char)('a' + i % 26); t[1] = 0; note(i, i, t); }
         caplen = 0; fk_reset();
-        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); automap_print_note_list(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
-        else { automap_print_note_list(0, (FILE *)5, 1); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
+        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); notes_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
+        else { notes_to(0); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.200s calls=%d", fk_lg, fk_calls);
     }
     /* ---- the map print */
@@ -241,8 +300,8 @@ int main(void)
         *(unsigned short *)(g_fixtures + 0x42 + 14) = 0x3b; *(short *)(g_fixtures + 0x42 + 6) = 0; *(short *)(g_fixtures + 0x42 + 2) = 0;
         note(8, 5, "ab"); note(16, 10, "c\rd"); note(24, 0, "e");
         ready = k != 0; g_level_header.height = (short)(k == 2 || k == 5 ? 0x51 : k == 1 ? 0x50 : 3); caplen = 0; fk_reset();
-        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); automap_print(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
-        else { automap_print(0, (FILE *)5, 1); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
+        if (k < 4) { fp = fopen("PRNOUT.TMP", "wb"); map_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
+        else { map_to(0); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.300s calls=%d", fk_lg, fk_calls);
     }
     ready = 0;
@@ -335,8 +394,8 @@ int main(void)
         if (k == 9) for (i = 0; i < 55; i++) note(i, i, "a");
         note(60, 60, "end\r");
         caplen = 0; fk_reset();
-        if (k == 8) { fp = fopen("PRNOUT.TMP", "wb"); automap_print_note_list(fp, 0, 0); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
-        else { automap_print_note_list(0, (FILE *)5, 1); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
+        if (k == 8) { fp = fopen("PRNOUT.TMP", "wb"); notes_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "notelist.%d printer", k); out(s, d, n); }
+        else { notes_to(0); sprintf(s, "notelist.%d file", k); out(s, cap, caplen); }
         t_line("  log:%.200s calls=%d", fk_lg, fk_calls);
     }
     /* case added in lane 4.S8: dispatches that leave the scroll command alone (-1), so that only the released button clears it:
@@ -347,6 +406,19 @@ int main(void)
     ndisp = 4; dpos = 0; disp[0][0] = -1; disp[0][1] = 1; disp[0][2] = 4; disp[1][0] = -1; disp[1][1] = 0; disp[1][2] = 4; disp[2][0] = -1; disp[2][1] = 0; disp[2][2] = 4; disp[3][0] = -1; disp[3][1] = 0; disp[3][2] = 5;
     fk_reset(); automap_screen(4); rep("screen.4");
     t_line("  size=%dx%d level=%d live=%d scroll=%d dispatches=%d screen=%d", g_automap_width, g_automap_height, g_automap_level, g_automap_live, g_automap_scroll_cmd, dpos, g_ui_screen);
+    /* cases added in lane 4.V5: a wall cell whose picked tile is one of the glyph tiles 0x20..0x33 (every wall cell of
+       print.0-5 picks a tile outside them: the solid block) - a door cell without an object (class 3) with open floor
+       ('/') on its left only picks 0x21; to the printer (print.6) and to the file (print.7) */
+    for (k = 6; k < 8; k++) {
+        clearnotes(); memset(g_fixtures, 0, sizeof g_fixtures); g_level_header.n_fixtures = 0;
+        map(4, 3, 1); g_automap_cells[1] = 0x20; g_automap_cells[4] = '/'; g_automap_cells[5] = 3;
+        note(8, 5, "f");
+        ready = 1; g_level_header.height = 3; caplen = 0; fk_reset();
+        if (k == 6) { fp = fopen("PRNOUT.TMP", "wb"); map_to(fp); fclose(fp); d = readfile("PRNOUT.TMP", &n); sprintf(s, "print.%d printer ready=%d height=%d", k, ready, g_level_header.height); out(s, d, n); }
+        else { map_to(0); sprintf(s, "print.%d file", k); out(s, cap, caplen); }
+        t_line("  log:%.300s calls=%d", fk_lg, fk_calls);
+    }
+    ready = 0;
     t_stub_report();
     t_check("scripted input ran out", total_exh, 0);
     return t_done();

@@ -1,0 +1,93 @@
+{
+ "config": "modular",
+ "files": "f0be194ee96ec7a5e9a9993a38fd90d119287613",
+ "function": "chargen_hit_test",
+ "killed": 16,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x11",
+   "jne 0x2af",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "jl 0x2f4",
+   "killed"
+  ],
+  [
+   "+0x46",
+   "jle 0x2f4",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "jl 0x2f4",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "jle 0x2f4",
+   "killed"
+  ],
+  [
+   "+0x67",
+   "jl 0x2b8",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jl 0x31f",
+   "killed"
+  ],
+  [
+   "+0x79",
+   "jge 0x31f",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jl 0x31f",
+   "killed"
+  ],
+  [
+   "+0x8b",
+   "jge 0x31f",
+   "killed"
+  ],
+  [
+   "+0xa1",
+   "je 0x33c",
+   "killed"
+  ],
+  [
+   "+0xaa",
+   "jne 0x35b",
+   "killed"
+  ],
+  [
+   "+0xaf",
+   "jg 0x35b",
+   "killed"
+  ],
+  [
+   "+0xb7",
+   "jle 0x35b",
+   "killed"
+  ],
+  [
+   "+0xbc",
+   "jg 0x35b",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "jle 0x35b",
+   "killed"
+  ]
+ ],
+ "test": "chgen3",
+ "time": 1795587908,
+ "total": 16
+}

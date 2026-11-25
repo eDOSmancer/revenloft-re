@@ -1,0 +1,283 @@
+{
+ "config": "modular",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_flip_cards",
+ "killed": 54,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x3b",
+   "jl 0x7cf",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jne 0x77f",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "je 0x7cf",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "jne 0x78e",
+   "killed"
+  ],
+  [
+   "+0x5c",
+   "jne 0x7cf",
+   "killed"
+  ],
+  [
+   "+0x71",
+   "jl 0x7be",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jle 0x7be",
+   "killed"
+  ],
+  [
+   "+0xa3",
+   "jl 0x75d",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jne 0x813",
+   "killed"
+  ],
+  [
+   "+0xce",
+   "jge 0x813",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "jg 0x82c",
+   "killed (hang)"
+  ],
+  [
+   "+0xfa",
+   "jl 0x818",
+   "killed (hang)"
+  ],
+  [
+   "+0x134",
+   "je 0xd96",
+   "killed"
+  ],
+  [
+   "+0x13c",
+   "jne 0x8e3",
+   "killed"
+  ],
+  [
+   "+0x146",
+   "jne 0x894",
+   "killed"
+  ],
+  [
+   "+0x14b",
+   "je 0x894",
+   "killed"
+  ],
+  [
+   "+0x16d",
+   "jl 0x8ca",
+   "killed"
+  ],
+  [
+   "+0x17a",
+   "jle 0x8ca",
+   "killed"
+  ],
+  [
+   "+0x1c2",
+   "jne 0x990",
+   "killed"
+  ],
+  [
+   "+0x1cf",
+   "jne 0x91d",
+   "killed"
+  ],
+  [
+   "+0x1d5",
+   "jne 0x91d",
+   "killed"
+  ],
+  [
+   "+0x1f6",
+   "jl 0x963",
+   "killed"
+  ],
+  [
+   "+0x203",
+   "jle 0x963",
+   "killed"
+  ],
+  [
+   "+0x237",
+   "jne 0x986",
+   "killed"
+  ],
+  [
+   "+0x23d",
+   "je 0x986",
+   "killed"
+  ],
+  [
+   "+0x260",
+   "jle 0xb13",
+   "killed"
+  ],
+  [
+   "+0x269",
+   "jge 0xb13",
+   "killed"
+  ],
+  [
+   "+0x292",
+   "jne 0xa03",
+   "killed"
+  ],
+  [
+   "+0x298",
+   "jne 0xa03",
+   "killed"
+  ],
+  [
+   "+0x2dc",
+   "jl 0xa85",
+   "killed"
+  ],
+  [
+   "+0x2e9",
+   "jle 0xa85",
+   "killed"
+  ],
+  [
+   "+0x359",
+   "jne 0xac4",
+   "killed"
+  ],
+  [
+   "+0x35f",
+   "je 0xac4",
+   "killed"
+  ],
+  [
+   "+0x3f2",
+   "jne 0xb4e",
+   "killed"
+  ],
+  [
+   "+0x41e",
+   "jle 0xcf9",
+   "killed"
+  ],
+  [
+   "+0x427",
+   "jge 0xcf9",
+   "killed"
+  ],
+  [
+   "+0x456",
+   "jne 0xbcd",
+   "killed"
+  ],
+  [
+   "+0x45b",
+   "jne 0xbcd",
+   "killed"
+  ],
+  [
+   "+0x4a1",
+   "jne 0xc23",
+   "killed"
+  ],
+  [
+   "+0x4a6",
+   "je 0xc23",
+   "killed"
+  ],
+  [
+   "+0x4f9",
+   "jl 0xca7",
+   "killed"
+  ],
+  [
+   "+0x509",
+   "jle 0xca7",
+   "killed"
+  ],
+  [
+   "+0x5cc",
+   "jl 0xd96",
+   "killed"
+  ],
+  [
+   "+0x5d9",
+   "jne 0xd2b",
+   "killed"
+  ],
+  [
+   "+0x5de",
+   "jne 0xd2b",
+   "killed"
+  ],
+  [
+   "+0x5ff",
+   "jne 0xd4a",
+   "killed"
+  ],
+  [
+   "+0x604",
+   "je 0xd4a",
+   "killed"
+  ],
+  [
+   "+0x620",
+   "jl 0xd87",
+   "killed"
+  ],
+  [
+   "+0x62c",
+   "jle 0xd87",
+   "killed"
+  ],
+  [
+   "+0x66f",
+   "jl 0x837",
+   "killed"
+  ],
+  [
+   "+0x679",
+   "jge 0xe4c",
+   "killed"
+  ],
+  [
+   "+0x686",
+   "je 0xded",
+   "killed"
+  ],
+  [
+   "+0x6c4",
+   "je 0xe2b",
+   "killed"
+  ],
+  [
+   "+0x73c",
+   "jne 0x7e1",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795587935,
+ "total": 54
+}

@@ -183,7 +183,7 @@ hooks3    1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/
 hooks3e   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=e modular-only
 hooks3f   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=f modular-only
 hooks4    2     engine/view/t_hooks4.c   link=src/engine/view/scenehk.c modular-only
-svc       1,2   engine/core/t_svc.c      link=engine/core/svcchk.c newlink=src/res/filesvc.c,src/res/slotsvc.c,src/engine/input/inputsvc.c,src/engine/input/mousesvc.c,src/engine/gfx/gfxsvc.c,src/engine/core/syssvc.c,src/engine/core/engclock.c modular-only
+svc       1,2   engine/core/t_svc.c      link=engine/core/svcchk.c newlink=src/engine/input/mousesvc.c,src/engine/core/syssvc.c,src/engine/core/engclock.c modular-only
 cstory    2     game/story/t_cstory.c    link=src/game/story/cine_story.c stubs modular-only
 cred1     2     game/ui/t_cred1.c        link=src/game/ui/credits.c stubs
 front2    2     game/ui/t_front2.c       link=src/game/ui/frontend.c stubs span=g_text_buf:g_automap_text_buf
@@ -193,3 +193,4 @@ vdraw     2     engine/view/t_vdraw.c    link=src/engine/view/sprites.c newlink=
 vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platform/dos/printer.c,src/engine/core/syssvc.c stubs modular-only
 mwait     1,2   engine/core/t_mwait.c    link=src/platform/dos/mouse.c,mouse_wait_click_or_key stubs
 eprims    1,2   engine/gfx/t_eprims.c    link=src/engine/gfx/prims.c modular-only
+eout      2     engine/core/t_eout.c     link=src/engine/core/textout.c stubs modular-only

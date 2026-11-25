@@ -1,0 +1,28 @@
+{
+ "config": "modular",
+ "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
+ "function": "chargen_roll_hit_points",
+ "killed": 3,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x27",
+   "je 0x3268",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "je 0x3274",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "jl 0x327b",
+   "killed"
+  ]
+ ],
+ "test": "roll1",
+ "time": 1795588326,
+ "total": 3
+}

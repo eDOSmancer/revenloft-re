@@ -3,36 +3,12 @@
 # through the layers below it.  `[CODE1:|CODE2:]E P`, names new or original.  Gate b (tools/refactor/lediff.py
 # --callmap) first verifies from B's linked code that E is a pure pass-through to P (`jmp P`, or k x `push dword
 # [esp+4k]`, `call P`, `add esp,4k`, `ret`), then counts a direct call or jump to E as one to P; names verify
-# (tools/names.py) reads an identifier E as P.  Sorted by family, then name; one line per pair.
-# file (src/res/filesvc.c; the save-slot directory calls: slotsvc.c)
-res_file_close          pf_file_close
-res_file_create         pf_file_create
-res_file_delete         pf_file_delete
-res_file_open_read      pf_file_open_read
-res_file_open_rw        pf_file_open_rw
-res_file_read           pf_file_read
-res_file_seek           pf_file_seek
-CODE2:res_dir_change    pf_dir_change
-CODE2:res_dir_make      pf_dir_make
-CODE2:res_file_delete_fcb pf_file_delete_fcb
-CODE2:res_file_seek_entry pf_file_seek_entry
-CODE2:res_file_size     pf_file_size
-CODE2:res_file_write    pf_file_write
-CODE2:res_find_more     pf_find_more
-CODE2:res_find_open     pf_find_open
-# keyboard and mouse (src/engine/input/inputsvc.c, mousesvc.c)
-eng_key_get             pf_key_get
-eng_key_peek            pf_key_peek
+# (tools/names.py) reads an identifier E as P.  Sorted by family, then name; one line per pair.  Lane 4.V5 deleted the
+# pass-throughs no function called any more (src/res/filesvc.c, slotsvc.c, src/engine/input/inputsvc.c, src/engine/gfx/gfxsvc.c)
+# with their lines (phase4-rules, "Deleting a pass-through").
+# mouse (src/engine/input/mousesvc.c)
 CODE2:eng_mouse_get_motion pf_mouse_get_motion
 CODE2:eng_mouse_read_status mouse_read_status
-# video (src/engine/gfx/gfxsvc.c)
-gfx_copy_page           pf_video_copy_page
-gfx_copy_rect           pf_video_copy_rect
-gfx_draw_line           pf_video_draw_line
-gfx_fill_rect           pf_video_fill_rect
-gfx_sprite_mirror       gfx_mirror_sprite
-CODE2:gfx_blit          pf_video_blit
-CODE2:gfx_sprite_remap  gfx_remap_sprite
 # time (src/engine/core/engclock.c, syssvc.c)
 clock_ticks             pf_ticks
 clock_ticks_set         pf_ticks_set

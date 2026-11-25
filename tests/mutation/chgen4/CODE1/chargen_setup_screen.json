@@ -1,0 +1,63 @@
+{
+ "config": "reference",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_setup_screen",
+ "killed": 10,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x15",
+   "jl 0x145a",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "jne 0x14d2",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jne 0x14ea",
+   "killed"
+  ],
+  [
+   "+0xc3",
+   "je 0x155c",
+   "killed"
+  ],
+  [
+   "+0xcc",
+   "jle 0x155c",
+   "killed"
+  ],
+  [
+   "+0xda",
+   "jl 0x154b",
+   "killed"
+  ],
+  [
+   "+0xeb",
+   "jle 0x154b",
+   "killed"
+  ],
+  [
+   "+0x10c",
+   "jl 0x1509",
+   "killed"
+  ],
+  [
+   "+0x115",
+   "jge 0x1571",
+   "killed"
+  ],
+  [
+   "+0x124",
+   "je 0x158c",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795584973,
+ "total": 10
+}

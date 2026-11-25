@@ -1,0 +1,23 @@
+{
+ "config": "modular",
+ "files": "df11d1b83e6d05ec83c1a27f976df099a795dd54",
+ "function": "spellbook_leave_palette",
+ "killed": 2,
+ "object": "BOOK.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x41",
+   "jl 0x930",
+   "killed"
+  ],
+  [
+   "+0xed",
+   "jl 0x9dc",
+   "killed"
+  ]
+ ],
+ "test": "spbk1",
+ "time": 1795587295,
+ "total": 2
+}

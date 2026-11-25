@@ -1,0 +1,43 @@
+{
+ "config": "modular",
+ "files": "0c0cb0c788d8ea509938b6300ec28f08da43f1c6",
+ "function": "inventory_draw_portrait_box",
+ "killed": 6,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x69",
+   "je 0x1086",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "jne 0x1122",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "jle 0x1100",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "jle 0x1113",
+   "killed"
+  ],
+  [
+   "+0x11d",
+   "je 0x1150",
+   "killed"
+  ],
+  [
+   "+0x146",
+   "je 0x1179",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795587409,
+ "total": 6
+}

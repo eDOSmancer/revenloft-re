@@ -1,0 +1,23 @@
+{
+ "config": "reference",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_build_fade_tables",
+ "killed": 2,
+ "object": "M10010.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xdc",
+   "jl 0x4a16",
+   "killed"
+  ],
+  [
+   "+0xe6",
+   "jl 0x4a14",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795584936,
+ "total": 2
+}

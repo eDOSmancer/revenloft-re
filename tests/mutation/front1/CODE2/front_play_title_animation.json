@@ -1,0 +1,43 @@
+{
+ "config": "modular",
+ "files": "91eccd80906f187af496662792db3b114f2d3e68",
+ "function": "front_play_title_animation",
+ "killed": 6,
+ "object": "FRONTEND.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x53",
+   "jne 0xa84",
+   "killed"
+  ],
+  [
+   "+0xab",
+   "jbe 0xacb",
+   "killed"
+  ],
+  [
+   "+0xbd",
+   "je 0xaa4",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "jne 0xaa4",
+   "killed"
+  ],
+  [
+   "+0xcd",
+   "jne 0xad9",
+   "killed"
+  ],
+  [
+   "+0xd3",
+   "jl 0xa30",
+   "killed"
+  ]
+ ],
+ "test": "front1",
+ "time": 1795587402,
+ "total": 6
+}

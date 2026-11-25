@@ -1,0 +1,73 @@
+{
+ "config": "reference",
+ "files": "a86d3ea702960b17f718b50f4b1f68668f70f3d5",
+ "function": "automap_note_mode",
+ "killed": 12,
+ "object": "M106C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x9",
+   "jne 0x19be",
+   "killed"
+  ],
+  [
+   "+0x2b",
+   "je 0x19e0",
+   "killed (hang)"
+  ],
+  [
+   "+0x3a",
+   "jl 0x1a1d",
+   "killed (hang)"
+  ],
+  [
+   "+0x43",
+   "jge 0x1a1d",
+   "killed (hang)"
+  ],
+  [
+   "+0x52",
+   "jl 0x1a1d",
+   "killed (hang)"
+  ],
+  [
+   "+0x5b",
+   "jl 0x1b06",
+   "killed (hang)"
+  ],
+  [
+   "+0x6b",
+   "jl 0x19e0",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "jg 0x19e0",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "jl 0x19e0",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "jg 0x19e0",
+   "killed"
+  ],
+  [
+   "+0xce",
+   "jne 0x1a9b",
+   "killed"
+  ],
+  [
+   "+0xe2",
+   "jle 0x1aa5",
+   "killed"
+  ]
+ ],
+ "test": "amap3",
+ "time": 1795585653,
+ "total": 12
+}

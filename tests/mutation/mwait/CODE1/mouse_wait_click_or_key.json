@@ -1,0 +1,43 @@
+{
+ "config": "reference",
+ "files": "2c66aaf068faf0562cf083a8756357960febdcc3",
+ "function": "mouse_wait_click_or_key",
+ "killed": 6,
+ "object": "M1CEF0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xb",
+   "je 0x2ed",
+   "killed"
+  ],
+  [
+   "+0x1d",
+   "jne 0x299",
+   "killed (hang)"
+  ],
+  [
+   "+0x26",
+   "jne 0x2c6",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "jne 0x2c6",
+   "killed"
+  ],
+  [
+   "+0x41",
+   "je 0x2db",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jne 0x2db",
+   "killed"
+  ]
+ ],
+ "test": "mwait",
+ "time": 1795583689,
+ "total": 6
+}

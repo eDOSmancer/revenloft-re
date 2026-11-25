@@ -1,0 +1,38 @@
+{
+ "config": "modular",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_main_loop",
+ "killed": 5,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x45",
+   "jne 0x4165",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "jne 0x4171",
+   "killed"
+  ],
+  [
+   "+0x6d",
+   "jne 0x4152",
+   "killed"
+  ],
+  [
+   "+0x76",
+   "je 0x419e",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "je 0x419e",
+   "killed"
+  ]
+ ],
+ "test": "chgen6",
+ "time": 1795588352,
+ "total": 5
+}

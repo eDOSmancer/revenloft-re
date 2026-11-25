@@ -183,6 +183,11 @@
  *           name.s1.keys8 && length < max_chars (not: name.s3.keys17): taken name.s0.keys4; not taken name.s1.keys8
  *   if#6    it fits the field: stored name.s0.keys4; too wide name.s6.keys10
  *   mutate-branches: 13 of 13 killed (CONFIG=modular, 4.V2's code)
+ *   4.V5: the five fills (the cursor, both blink states, the field cleared after a Backspace and before the name is
+ *          drawn) through the engine's gfx_rect_fill (include/engdraw.h) instead of the pass-through gfx_fill_rect;
+ *          the same platform call (pf_video_fill_rect, logged: name.s0.keys4 name.s1.keys8 name.s7.keys8); the text as
+ *          4.G1 left it (cg->party, cg->slot), the branches are those above
+ *   mutate-branches: 13 of 13 killed (CONFIG=modular, the code before 4.V5)
  */
 #include <stdio.h>
 #include <string.h>

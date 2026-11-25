@@ -1,0 +1,38 @@
+{
+ "config": "reference",
+ "files": "f9d64681105c07aae937854f7de0fd617bedd893",
+ "function": "inventory_loop",
+ "killed": 5,
+ "object": "M1EEE0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2a",
+   "jne 0x4298",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "jne 0x42d4",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x42d4",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "je 0x4313",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "jbe 0x4313",
+   "killed"
+  ]
+ ],
+ "test": "inv2",
+ "time": 1795583479,
+ "total": 5
+}

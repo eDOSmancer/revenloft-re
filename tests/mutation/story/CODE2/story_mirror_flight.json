@@ -1,0 +1,48 @@
+{
+ "config": "modular",
+ "files": "dd0f8bbaa1baeebc60033140f6152a1bbc47ddc5",
+ "function": "story_mirror_flight",
+ "killed": 7,
+ "object": "MOVE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x35",
+   "jl 0x6f8",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jl 0x719",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "jle 0x71e",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "je 0x776",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "je 0x778",
+   "killed"
+  ],
+  [
+   "+0xca",
+   "jne 0x7a8",
+   "killed"
+  ],
+  [
+   "+0x107",
+   "jg 0x7e5",
+   "killed"
+  ]
+ ],
+ "test": "story",
+ "time": 1795585601,
+ "total": 7
+}

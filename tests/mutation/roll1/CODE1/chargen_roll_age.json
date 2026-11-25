@@ -1,0 +1,12 @@
+{
+ "config": "modular",
+ "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
+ "function": "chargen_roll_age",
+ "killed": 0,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [],
+ "test": "roll1",
+ "time": 1795588271,
+ "total": 0
+}

@@ -1,0 +1,93 @@
+{
+ "config": "reference",
+ "files": "55512d8a110be6237e1c6902ccce3fc7d867bf0a",
+ "function": "save_edit_slot_name",
+ "killed": 16,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x27",
+   "je 0x3b95",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "jne 0x3b7d",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "je 0x3c07",
+   "killed"
+  ],
+  [
+   "+0xb6",
+   "jne 0x3c1b",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "je 0x3cf5",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "jne 0x3c60",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "jbe 0x3cf3",
+   "killed"
+  ],
+  [
+   "+0x116",
+   "jae 0x3cf3",
+   "killed"
+  ],
+  [
+   "+0x130",
+   "jge 0x3cf3",
+   "killed"
+  ],
+  [
+   "+0x134",
+   "je 0x3ca3",
+   "killed"
+  ],
+  [
+   "+0x159",
+   "jne 0x3cd6",
+   "killed"
+  ],
+  [
+   "+0x169",
+   "jne 0x3cd6",
+   "killed"
+  ],
+  [
+   "+0x178",
+   "je 0x3cf3",
+   "killed"
+  ],
+  [
+   "+0x19d",
+   "jne 0x3bb4",
+   "killed (hang)"
+  ],
+  [
+   "+0x1b3",
+   "je 0x3d21",
+   "killed"
+  ],
+  [
+   "+0x1c3",
+   "jne 0x3d09",
+   "killed"
+  ]
+ ],
+ "test": "svgame1",
+ "time": 1795585336,
+ "total": 16
+}
