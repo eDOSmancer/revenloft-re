@@ -843,7 +843,7 @@ void dialogue_draw_party_panel(void)
     for (k = 0; k < PARTY_SIZE; k++) {
         m = &g->party[k];
         if (m->status >= MEMBER_GONE) continue;
-        portrait = g_res_base_portraits + m->sex * 0x17 + (signed char)m->face;
+        portrait = g_res_base_portraits + m->sex * 0x17 + m->face;
         if (m->status & MEMBER_POSSESSED) portrait += 0x2e;
         tint = party_status_icon(k);
         if (g_dialogue_member_greyed[k]) tint = 0;

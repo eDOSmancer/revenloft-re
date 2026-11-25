@@ -36,7 +36,6 @@
 #define MEMBER_AILMENTS     0x1f00
 /* Equipment slots of struct party_member.inv[] beyond those of codes.h. */
 /* Record layout of the item table (struct item_type, records.h) and the container kinds of struct container_type.kind. */
-#define ITEM_OFS_UNK_32     0x32        /* short; non-zero for magic items (with the enchantment) */
 /* Items this module treats specially. */
 
 /* Views of the first record of g_container_types (record of 10 bytes: container kind +4, slot list pointer +5,
@@ -198,8 +197,7 @@ extern void gfx_draw_res(int, int, int, int, int);
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
     if (g_detect_magic_count) {
-        unsigned char *record = ((unsigned char *)g_item_types) + item * ITEM_TYPE_SIZE;
-        if (record[ITEM_OFS_ENCHANT] || *(short *)(record + ITEM_OFS_UNK_32)) { gfx_draw_res_remap(0, x, y, sprite, 1, g_status_tint_5); return; }
+        if (g_item_types[item].enchantment || g_item_types[item].magic) { gfx_draw_res_remap(0, x, y, sprite, 1, g_status_tint_5); return; }
     }
     gfx_draw_res(0, x, y, sprite, 1);
 }
@@ -501,7 +499,7 @@ void inventory_draw_portrait_box(int member)
     gfx_draw_resource_picture(0, g_panel_y, 0, 2);
     text_draw_centred(2, g_panel_y, 0x50, (signed char *)pm->name, 1);
     status_icon = party_status_icon(member);
-    portrait = pm->sex * 0x17 + g_res_base_portraits + (signed char)pm->face;   /* the face byte read signed, as the original */
+    portrait = pm->sex * 0x17 + g_res_base_portraits + pm->face;
     if (pm->status & MEMBER_POSSESSED) portrait += 0x2e;
     gfx_draw_res_remap(0, 0x10, g_panel_y + 3, portrait, 1, g_status_tint_0_2 + status_icon * 0x100);
     if (!(pm->status & MEMBER_DEAD)) {

@@ -601,10 +601,10 @@ int mon_respawn_random_cell(int monster)
         (*(struct monster_view (*)[])&g->monsters)[monster].col.part.frac = 0x8000;
         (*(struct monster_view (*)[])&g->monsters)[monster].row.part.whole = row;
         (*(struct monster_view (*)[])&g->monsters)[monster].cell = cell;
-        (*(struct monster_view (*)[])&g->monsters)[monster].hp = dice_roll(((unsigned char *)g_monster_types)[(*(struct monster_view (*)[])&g->monsters)[monster].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 6, 0, 0);
+        (*(struct monster_view (*)[])&g->monsters)[monster].hp = dice_roll(g_monster_types[(*(struct monster_view (*)[])&g->monsters)[monster].type].hit_dice, 6, 0, 0);
         (*(struct monster_view (*)[])&g->monsters)[monster].b1 = 0;
         (*(struct monster_view (*)[])&g->monsters)[monster].b6 = 0;
-        (*(struct monster_view (*)[])&g->monsters)[monster].ai = *(struct monster_ai *)((unsigned char *)g_monster_types + (*(struct monster_view (*)[])&g->monsters)[monster].type * MONSTER_TYPE_SIZE + 0x35);
+        (*(struct monster_view (*)[])&g->monsters)[monster].ai = *(struct monster_ai *)&MTYPE_MONSTER_FLAGS(&g_monster_types[(*(struct monster_view (*)[])&g->monsters)[monster].type]);
         (*(struct monster_view (*)[])&g->monsters)[monster].timer = 0;
         return 1;
     }

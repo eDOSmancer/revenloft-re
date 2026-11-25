@@ -20,7 +20,7 @@ struct spell_cell { unsigned char memorised : 4, left : 4; };
 struct party_member {
     char name[0x10];                    /* +0x00 */
     unsigned short status;              /* +0x10 MEMBER_* state bits (chars.h): 0x8000 slot empty, 0x4000 dead, ... */
-    unsigned char face, sex, race;      /* +0x12 portrait index, +0x13 SEX_*, +0x14 RACE_* */
+    signed char face; unsigned char sex, race;   /* +0x12 portrait index (read signed), +0x13 SEX_*, +0x14 RACE_* */
     signed char cls[3];                 /* +0x15 CLASS_* per class slot, -1 none */
     unsigned short age;                 /* +0x18 age in years (CODE.1 rolls it) */
     unsigned char alignment;            /* +0x1a ALIGN_* */
@@ -73,7 +73,7 @@ struct item_type {
     short icon;                         /* +0x2d inventory icon */
     unsigned char cls, weight;          /* +0x2f ITEM_CLASS_* (chars.h), +0x30 weight in half pounds (also the throw range) */
     signed char sub;                    /* +0x31 container type (index of g_container_types) or charges */
-    unsigned char unk_32, unk_33;       /* +0x32 */
+    short magic;                        /* +0x32 non-zero for a magic item (with the enchantment: Detect Magic) */
     signed char ac_bonus;               /* +0x34 armour class bonus (shown negated) */
     unsigned short grip : 2, speed : 4, unk_35_6 : 10;  /* +0x35 grip 2 = two-handed; speed * 9 ticks between blows */
     unsigned char enchantment, dmg_dice, dmg_sides, dmg_add, dmg_large_dice, dmg_large_sides, dmg_large_add, unk_3e[3];   /* +0x3b..+0x3d: damage against large
@@ -99,7 +99,7 @@ struct monster_type {
     unsigned char to_hit;               /* +0x22 */
     unsigned short xp;                  /* +0x23 xp award */
     short wait;                         /* +0x25 ticks between actions (4.S10) */
-    unsigned short lift;                /* +0x27 vertical offset of the sprite (draw list unk_c) */
+    unsigned short lift;                /* +0x27 vertical offset of the sprite (the draw list entry's lift) */
     unsigned short step[4];             /* +0x29 step length per frame (mon_move); for a type with a frame table the
                                            bytes from +0x29 are its frame sequence instead (MTYPE_FRAME_SEQ) */
     unsigned char flags_31;             /* +0x31 bit 7: Death Spell cannot slay it (4.S3); MTYPE_WORD_31: the dword
@@ -182,7 +182,7 @@ struct draw_entry {
     unsigned short index;               /* +0x06 index in the table of its kind */
     short kind;                         /* +0x08 0 monster, 1 fixture, 2 floor item, 3 missile */
     unsigned short order;               /* +0x0a draw order */
-    short unk_c;                        /* +0x0c vertical offset */
+    unsigned short lift;                /* +0x0c vertical offset of the sprite (the type's lift; read unsigned) */
     unsigned short top, bottom, left, right;    /* +0x0e click box: rows top .. bottom - 1, columns left .. right - 1 */
 };
 

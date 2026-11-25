@@ -454,7 +454,7 @@ extern short g_detect_undead_count, g_detect_enemies_count;
    B630 (original): only the first 200 entries (0x1130 bytes) of the page's list are cleared although a page holds
    400; the fields a collector does not write (the missiles' click box) keep an older frame's values there.
    B631 (original, pinned): best_index stays unassigned when no undrawn entry is below the 0x7d00 bias (a projected
-   distance of 0x7d00 or more, which view_project_point does not give).  The vertical offset (unk_c, the type's word
+   distance of 0x7d00 or more, which view_project_point does not give).  The vertical offset (lift, the type's word
    at +0x27) is passed zero-extended, as the original reads it here. */
 void view_draw_sprites(void)
 {
@@ -484,17 +484,17 @@ void view_draw_sprites(void)
         entry = &g_view_draw_list[g_draw_page][best_index];
         monster = &g->monsters[entry->index];
         if (entry->kind == SPRITE_KIND_MONSTER && monster->type == 8) {
-            view_draw_scaled_sprite(entry->col, entry->image + 0x12, (entry->distance * 0x78 + 0x6c) / 0xd8, (unsigned short)entry->unk_c, 0x58, entry->distance);
-            view_draw_scaled_sprite(entry->col, entry->image, (entry->distance * 0x78 + 0x6c) / 0xd8, (unsigned short)entry->unk_c, 0, entry->distance);
+            view_draw_scaled_sprite(entry->col, entry->image + 0x12, (entry->distance * 0x78 + 0x6c) / 0xd8, entry->lift, 0x58, entry->distance);
+            view_draw_scaled_sprite(entry->col, entry->image, (entry->distance * 0x78 + 0x6c) / 0xd8, entry->lift, 0, entry->distance);
         } else {
             if (entry->kind == SPRITE_KIND_FIXTURE && fixture_type_is_two_layer(g_fixtures[entry->index].type))
-                view_draw_scaled_sprite(entry->col, entry->image + 8, entry->distance, (unsigned short)entry->unk_c, 0x58, entry->distance);
+                view_draw_scaled_sprite(entry->col, entry->image + 8, entry->distance, entry->lift, 0x58, entry->distance);
             if (entry->kind == SPRITE_KIND_FLOOR_ITEM && g->floor_items[entry->index].flying)
-                view_draw_scaled_sprite(entry->col, entry->image, entry->distance, (unsigned short)entry->unk_c, 0x3c, entry->distance);
-            else view_draw_scaled_sprite(entry->col, entry->image, entry->distance, (unsigned short)entry->unk_c, 0, entry->distance);
+                view_draw_scaled_sprite(entry->col, entry->image, entry->distance, entry->lift, 0x3c, entry->distance);
+            else view_draw_scaled_sprite(entry->col, entry->image, entry->distance, entry->lift, 0, entry->distance);
         }
         if (entry->kind == SPRITE_KIND_MONSTER && (monster->flags & MONSTER_GLOW))
-            view_draw_scaled_sprite(entry->col, g_view_sprite_base[SPRITE_KIND_MISSILE] + 0x41, entry->distance, (unsigned short)entry->unk_c, 0, entry->distance);
+            view_draw_scaled_sprite(entry->col, g_view_sprite_base[SPRITE_KIND_MISSILE] + 0x41, entry->distance, entry->lift, 0, entry->distance);
         if (detect && entry->kind == SPRITE_KIND_MONSTER && monster->type < MON_TYPE_HOSTILE_BELOW
             && (g_detect_enemies_count || !(g_monster_types[monster->type].flags_31 & MTYPE_NO_LABEL)))
             gfx_draw_res_clip(0, view_label_row(entry->distance), entry->col + 0x18, g_res_base_hud + 0x48, 0);

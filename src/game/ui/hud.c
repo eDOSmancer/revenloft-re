@@ -126,7 +126,7 @@ void hud_party_say(int member, int string_no)
     dialogue_expand_alternatives(g_text_buf, text, 0x800);
     lines = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
     lines++;
-    portrait = g->party[member].sex * 0x17 + g_res_base_portraits + (signed char)g->party[member].face;
+    portrait = g->party[member].sex * 0x17 + g_res_base_portraits + g->party[member].face;
     if (g->party[member].status & 0x100) portrait += 0x2e;
     ui_draw_stone_frame(g_draw_page, 0x20, 0x50, lines * 0xc + 0x5e, 0xa0);
     gfx_draw_res(0, 0x24, 0x86, portrait, 1);
@@ -196,7 +196,7 @@ void hud_draw_hand_button(int i, int h, int st)
     }
     if (g_detect_magic_count && g->party[i].inv[SLOT_HAND0 + h] != -1) {
         if (g_item_types[g->party[i].inv[SLOT_HAND0 + h]].enchantment) st = 5;
-        if (*(short *)(((char *)g_item_types) + g->party[i].inv[SLOT_HAND0 + h] * ITEM_TYPE_SIZE + 0x32)) st = 5;
+        if (g_item_types[g->party[i].inv[SLOT_HAND0 + h]].magic) st = 5;
     }
     if (!member_hand_usable(i, h)) st = 0;
     it = g->party[i].inv[SLOT_HAND0 + h];
@@ -205,7 +205,7 @@ void hud_draw_hand_button(int i, int h, int st)
         gfx_draw_res_remap(0, 0x114, y, g_item_types[it].icon, 1, g_status_tint_0_2 + st * 0x100);
         if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(g_item_types[it].icon, 1));
     } else {
-        glyph = (g_hand_glyph_mask[g->party[i].sex] & 1 << (signed char)g->party[i].face) != 0;
+        glyph = (g_hand_glyph_mask[g->party[i].sex] & 1 << g->party[i].face) != 0;
         if (h == 1) gfx_sprite_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
         gfx_draw_res_remap(glyph, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
         if (h == 1) gfx_sprite_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
@@ -245,7 +245,7 @@ void hud_draw_party_panels(int flip)
         } else {
             if (vis) {
                 r = party_status_icon(k);
-                face = (signed char)g->party[k].face + (g->party[k].sex * 0x17 + g_res_base_portraits);
+                face = g->party[k].face + (g->party[k].sex * 0x17 + g_res_base_portraits);
                 if (g->party[k].status & 0x100) face += 0x2e;
                 gfx_draw_res(0, 0x136, y + 1, g_res_base_hud + 0x24 + g_palette_set, 0);
                 gfx_draw_res_remap(0, 0x138, y + 4, face, 1, g_status_tint_0_2 + r * 0x100);
