@@ -19,4 +19,11 @@
 #else
 #define T_STATEDEF
 #endif
+/* T_STATEDEF4: the same for a global that became a state member in phase 4 (lane 4.G3: g_camera, g_world_data) - a
+   global of its own in the reference and in the phase 3 build (TEST_PHASE3), a member in the working tree's build */
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+#define T_STATEDEF4 extern
+#else
+#define T_STATEDEF4
+#endif
 #endif
