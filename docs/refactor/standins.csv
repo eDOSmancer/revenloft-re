@@ -1,8 +1,7 @@
 file,function,line,kind,text
 src/app/code1/main_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/app/code1/main_data.c,(file scope),100,alignment,STANDIN: two bytes the original has before the next object (alignment filler: leftover compiler buffer contents)
-src/app/code2/main.c,"(file scope, before gfx_clear_both_pages)",352,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
-src/app/code2/main.c,"(file scope, before game_exit)",444,other,"STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node fo"
+src/app/code2/main.c,"(file scope, before game_exit)",433,other,"STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node fo"
 src/app/code2/main_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/app/code2/main_data.c,(file scope),145,alignment,the original: compiler buffer contents; STANDIN)
 src/app/code2/main_data.c,(file scope),148,alignment,the original: compiler buffer contents; STANDIN)
@@ -21,7 +20,7 @@ src/engine/audio/sfx_data.c,(file scope),52,alignment,"STANDIN: filler bytes (al
 src/engine/cine/player_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/cine/player_data.c,(file scope),32,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
 src/engine/cine/player_data.c,(file scope),36,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
-src/engine/core/sys.c,"(file scope, before sys_critical_error_handler)",246,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
+src/engine/core/sys.c,"(file scope, before sys_init)",234,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
 src/engine/core/sys_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/core/sys_data.c,(file scope),6,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/core/sys_data.c,(file scope),131,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
@@ -43,10 +42,10 @@ src/engine/gfx/text_data.c,(file scope),2,alignment,ions run from the highest ad
 src/engine/gfx/text_data.c,(file scope),5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/text_data.c,(file scope),89,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/text_data.c,(file scope),91,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
-src/engine/input/mouse.c,"(file scope, before mouse_event_callback)",117,view,"STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400)"
+src/engine/input/mouse.c,"(file scope, before mouse_install_handler)",109,view,"STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400)"
 src/engine/input/mouse_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/engine/input/mouse_data.c,(file scope),84,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
-src/engine/input/mouse_data.c,(file scope),90,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
+src/engine/input/mouse_data.c,(file scope),83,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
+src/engine/input/mouse_data.c,(file scope),87,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
 src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",178,alignment,STANDIN: the short in the unaligned 2-byte object (c2gfx.h)
 src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",183,alignment, prints msg in text mode and returns 0. STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa.
 src/engine/view/decal_data.c,(file scope),4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
@@ -56,9 +55,8 @@ src/engine/view/sprites_data.c,(file scope),5,alignment,ions run from the highes
 src/game/chargen/chargen.c,chargen_pick_card_anim,431,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
 src/game/chargen/chargen.c,"(file scope, before chargen_apply_limits)",1167,view,"ors, the others), indexed by the score. STANDIN: view, g_chargen_buttons + 0 as int [2][19]: the table's first entry is g_chargen_buttons, the int before g_con_hp_adjust (main_data.c; the scores are 3 and more, so entry 0 is not used)"
 src/game/chargen/chargen.c,"(file scope, before chargen_init_text_map)",1633,other,"ty (every text colour draws as itself). STANDIN: the map is 256 bytes, of which the declaration names the first 8 (g_text_colour_map_hi follows: main_data.c)"
-src/game/chargen/chargen.c,res_init_read_entry,1676,other,STANDIN: the entry is read over the file parameter itself (the high half of the handle stays: chgen6 load_init.s1 reads with the handle -1)
 src/game/combat/combat.c,"(file scope, before party_select_next_hand)",34,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
-src/game/combat/combat.c,"(file scope, before combat_damage_member)",265,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
+src/game/combat/combat.c,"(file scope, before combat_damage_member)",231,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
 src/game/items/use.c,"(file scope, before spell_cast_from_scroll)",679,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
 src/game/monster/monster_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/party/move.c,"(file scope, before move_hits_monster)",31,view,"ove, move_can_stand_at, party_teleport. STANDIN (whole file): every external has one declaration; where a function below sees a symbol with another type, it reads it through a cast view of that one symbol (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for cal"
@@ -69,8 +67,8 @@ src/game/party/move.c,"(file scope, before party_elf_vision)",509,view,"STANDIN:
 src/game/party/move_data.c,(file scope),4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/save/save.c,"(file scope, before save_delete_dir_files)",280,alignment,"t) and hands it to res_file_delete_fcb. STANDIN: the request is built here, not in the platform, because its literal belongs to this object's constants (moving it shifts the data layout of the program)."
 src/game/script/dialogue.c,"(file scope, before dialogue_load_script)",4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/script/dialogue.c,(file scope),1068,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
-src/game/script/dialogue.c,(file scope),1086,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/game/script/dialogue.c,(file scope),1019,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/game/script/dialogue.c,(file scope),1037,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
 src/game/spells/cast.c,"(file scope, before spell_effect_expire)",56,other,"STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its "
 src/game/spells/cast.c,"(file scope, before spell_ray_fan)",851,view,"STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H)"
 src/game/spells/cast_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
@@ -90,8 +88,7 @@ src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",98,view,"STANDIN
 src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",176,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
 src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",177,view,"STANDIN: view, the redraw flags of portraits 1..3 as an array"
 src/game/ui/spellpanel_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/world/interact.c,view_sprite_screen_box,657,view,STANDIN: the draw list entry (struct draw_entry) through this function's view of it
-src/game/world/interact.c,"(file scope, before interact_click_sprites)",902,view,"STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H)"
+src/game/world/interact.c,"(file scope, before interact_click_sprites)",859,view,"STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H)"
 src/game/world/interact_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/game/world/interact_data.c,(file scope),115,alignment,STANDIN: alignment filler: bytes between two names of the original image (the compiler's buffer contents)
 src/platform/dos/file.c,"(file scope, before pf_dos_print)",39,other,"r the call and with 0 again afterwards. STANDIN: the load of the string address is coded as raw bytes in the pragma (the original has the 32-bit displacement form, which the pragma assembler does not produce from ""mov edx, [ebp+8]"")."

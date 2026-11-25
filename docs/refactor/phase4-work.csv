@@ -5,10 +5,10 @@ CODE1,src/app/code1/main_data.c,app,(file scope),standin-align,2,,,4.A1
 CODE1,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,ok,4.S16
 CODE1,src/engine/audio/music_data.c,engine,(file scope),standin-align,4,,,4.A1
 CODE1,src/engine/audio/sfx_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",dos-construct,3,mres,,4.S16
+CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16
 CODE1,src/engine/core/sys_data.c,engine,(file scope),standin-align,3,,,4.A1
 CODE1,src/engine/gfx/colormatch_data.c,engine,(file scope),standin-align,1,,,4.A1
-CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),dos-construct,4,,,4.S15
+CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),dos-construct,1,,,4.S15
 CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),standin-align,1,,,4.A1
 CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image)",ptr-int,1,gfx,,4.S15
 CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_mono)",ptr-int,1,gfx,,4.S15
@@ -29,7 +29,7 @@ CODE1,src/game/chargen/chargen.c,game,chargen_pick_card_anim,ptr-int,3,chgen4,,4
 CODE1,src/game/chargen/chargen.c,game,chargen_pick_card_anim,standin-other,1,chgen4,,4.S14
 CODE1,src/game/chargen/chargen.c,game,g_card_sprite_name,name-view,1,,,4.S14
 CODE1,src/game/chargen/chargen.c,game,g_card_sprites,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,res_init_read_entry,standin-other,1,chgen6,,4.S14
+CODE1,src/platform/dos/criterr.c,platform,"(file scope, before sys_critical_error_handler)",dos-construct,2,mres,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,3,mlib1,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_dir_make)",ptr-int,1,pfile,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_dos_print)",standin-other,1,mlib1,,4.D
@@ -76,6 +76,7 @@ CODE1,src/platform/dos/mouse.c,platform,ms_yrange,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,5,mouse3,,4.D
 CODE1,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D
+CODE1,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D
 CODE1,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D
 CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
@@ -99,17 +100,16 @@ CODE2,include/c2world.h,include,(file scope),standin-view,1,,,4.H
 CODE2,include/farproc.h,include,(file scope),standin-align,1,,,4.A1
 CODE2,include/snd.h,include,(file scope),libc-decl,1,,,4.H
 CODE2,src/app/code2/main.c,app,"(file scope, before game_exit)",standin-other,1,hud2,,4.S13
-CODE2,src/app/code2/main.c,app,"(file scope, before gfx_clear_both_pages)",standin-align,1,hud2,,4.A1
-CODE2,src/app/code2/main.c,app,g_gfx_rows,name-view,1,,,4.S13
 CODE2,src/app/code2/main_data.c,app,(file scope),standin-align,5,,,4.A1
 CODE2,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,recorded,4.S16
 CODE2,src/engine/audio/music_data.c,engine,(file scope),standin-align,4,,,4.A1
 CODE2,src/engine/audio/sfx_data.c,engine,(file scope),standin-align,1,,,4.A1
 CODE2,src/engine/cine/player_data.c,engine,(file scope),standin-align,3,,,4.A1
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",dos-construct,3,mres,,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_critical_error_handler)",standin-align,1,mres,,4.A1
+CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16
+CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_init)",standin-align,1,sys2,,4.A1
 CODE2,src/engine/core/sys.c,engine,g_gfx_unknown_182,name-view,1,,,4.S16
 CODE2,src/engine/core/sys_data.c,engine,(file scope),standin-align,3,,,4.A1
+CODE2,src/engine/gfx/clear.c,engine,g_gfx_rows,name-view,1,,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image_mono_clipped)",standin-cast,1,gfx,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_res_strips)",standin-cast,1,gfx,,4.S15
 CODE2,src/engine/gfx/draw.c,engine,"(file scope, before gfx_set_palette_range)",ptr-int,1,gfx,,4.S15
@@ -141,11 +141,11 @@ CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,absolute-address,1,misc,,4
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,dos-construct,2,misc,,4.S15
 CODE2,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture_clip)",standin-cast,1,mdraw,,4.S15
 CODE2,src/engine/gfx/text_data.c,engine,(file scope),standin-align,2,,,4.A1
-CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_event_callback)",standin-view,1,mhand2 swift2,,4.S16
+CODE2,src/engine/input/mouse.c,engine,"(file scope, before mouse_install_handler)",standin-view,1,mou3,,4.S16
 CODE2,src/engine/input/mouse.c,engine,g_cursor_save_rects,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse.c,engine,g_last_clip_row,name-view,1,,,4.S16
 CODE2,src/engine/input/mouse.c,engine,g_mouse,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,(file scope),dos-construct,4,,,4.S16
+CODE2,src/engine/input/mouse_data.c,engine,(file scope),dos-construct,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,(file scope),standin-align,3,,,4.A1
 CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_1,multitype,1,,,4.S16
@@ -179,18 +179,15 @@ CODE2,src/game/items/use.c,game,g_mouse_col,multitype,1,,,4.S5
 CODE2,src/game/items/use.c,game,g_portrait_dirty,name-view,1,,,4.S5
 CODE2,src/game/items/use.c,game,ui_magnifier_run,ptr-int,4,items2,,4.S5
 CODE2,src/game/items/use.c,game,ui_magnifier_save_rect,ptr-int,1,items2,,4.S5
-CODE2,src/game/monster/monster.c,game,move_step_vector,multitype,1,view2,,4.S10
 CODE2,src/game/monster/monster_data.c,game,(file scope),standin-align,1,,,4.A1
 CODE2,src/game/party/move.c,game,"(file scope, before move_can_stand_at)",standin-view,2,move2,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before move_hits_monster)",standin-view,1,view2,ok,4.S11
+CODE2,src/game/party/move.c,game,"(file scope, before move_hits_monster)",standin-view,1,view2,incomplete: no test of the entry passed on the reference with its current files (make test CONFIG=reference T=...),4.S11
 CODE2,src/game/party/move.c,game,"(file scope, before party_elf_vision)",standin-view,1,story,,4.S11
 CODE2,src/game/party/move.c,game,"(file scope, before story_finale_enter)",standin-view,1,story,ok,4.S11
 CODE2,src/game/party/move.c,game,g_member0_flags,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,g_member0_race,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,level_find_cell_object,name-view,2,mapq,,4.S11
-CODE2,src/game/party/move.c,game,move_step_vector,multitype,1,view2,,4.S11
 CODE2,src/game/party/move_data.c,game,(file scope),standin-align,1,,,4.A1
-CODE2,src/game/party/rest.c,game,move_step_vector,multitype,1,view2,,4.S11
 CODE2,src/game/save/save.c,game,"(file scope, before save_delete_dir_files)",standin-align,1,svgame3,,4.A1
 CODE2,src/game/script/dialogue.c,game,(file scope),standin-align,2,,,4.A1
 CODE2,src/game/script/dialogue.c,game,"(file scope, before dialogue_load_script)",standin-align,1,dlg1,,4.A1
@@ -205,13 +202,11 @@ CODE2,src/game/spells/cast.c,game,"(file scope, before spell_ray_fan)",standin-v
 CODE2,src/game/spells/cast.c,game,g_mouse,multitype,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_mouse_buttons,multitype,1,,,4.S3
 CODE2,src/game/spells/cast.c,game,g_mouse_col,multitype,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,move_step_vector,multitype,1,view2,,4.S3
 CODE2,src/game/spells/cast_data.c,game,(file scope),standin-align,1,,,4.A1
 CODE2,src/game/story/events.c,game,"(file scope, before story_party_remark)",libc-decl,1,story1,,4.S10
 CODE2,src/game/ui/automap.c,game,g_mouse,multitype,1,,,4.S8
 CODE2,src/game/ui/automap.c,game,g_mouse_buttons,multitype,1,,,4.S8
 CODE2,src/game/ui/automap.c,game,g_mouse_col,multitype,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,move_step_vector,multitype,1,view2,,4.S8
 CODE2,src/game/ui/automap_data.c,game,(file scope),standin-align,2,,,4.A1
 CODE2,src/game/ui/credits_data.c,game,(file scope),standin-align,1,,,4.A1
 CODE2,src/game/ui/frontend.c,game,g_mouse,multitype,1,,,4.S12
@@ -232,16 +227,14 @@ CODE2,src/game/ui/spellpanel.c,game,g_portrait_dirty_1,name-view,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_busy_until,name-view,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_member,name-view,1,,,4.S4
 CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_open,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,move_step_vector,multitype,1,view2,,4.S4
 CODE2,src/game/ui/spellpanel_data.c,game,(file scope),standin-align,1,,,4.A1
 CODE2,src/game/world/interact.c,game,"(file scope, before interact_click_sprites)",standin-view,1,inter2,incomplete: no test of the entry passed on the reference with its current files (make test CONFIG=reference T=...),4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects,multitype,1,,,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects_1,multitype,1,,,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects_2,multitype,1,,,4.S7
 CODE2,src/game/world/interact.c,game,g_cursor_save_rects_3,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,move_step_vector,multitype,1,view2,,4.S7
-CODE2,src/game/world/interact.c,game,view_sprite_screen_box,standin-view,1,inter2,incomplete: no test of the entry passed on the reference with its current files (make test CONFIG=reference T=...),4.S7
 CODE2,src/game/world/interact_data.c,game,(file scope),standin-align,2,,,4.A1
+CODE2,src/platform/dos/criterr.c,platform,"(file scope, before sys_critical_error_handler)",dos-construct,2,mres,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_dos_print)",standin-tie,1,mlib1,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_drive_get)",dos-construct,2,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_close)",libc-decl,1,pfile,,4.D
@@ -303,6 +296,7 @@ CODE2,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.
 CODE2,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D
 CODE2,src/platform/dos/printer.c,platform,"(file scope, before pf_printer_ready)",dos-construct,1,prn1 prn2,,4.D
 CODE2,src/platform/dos/printer.c,platform,pf_printer_ready,dos-construct,2,prn1 prn2,,4.D
+CODE2,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D
 CODE2,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D
 CODE2,src/platform/dos/services.c,platform,fcb_delete,inline-pragma,1,,,4.D
 CODE2,src/platform/dos/services.c,platform,motion_read,inline-pragma,1,,,4.D
@@ -315,12 +309,13 @@ CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before fk_count)",dos-co
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev kbdev2,,4.D
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/res/sprite.c,res,lzss_put_byte,ptr-int,1,evict1 sprdat strm,ok,4.S18
-CODE2,src/res/sprite.c,res,res_sprite_load,ptr-int,1,evict1 sprdat strm,ok,4.S18
+CODE2,src/res/sprite.c,res,lzss_put_byte,ptr-int,1,evict1 sprdat strm,incomplete: no test of the entry passed on the reference with its current files (make test CONFIG=reference T=...),4.S18
+CODE2,src/res/sprite.c,res,res_sprite_load,ptr-int,1,evict1 sprdat strm,incomplete: no test of the entry passed on the reference with its current files (make test CONFIG=reference T=...),4.S18
 both,include/bssalign.h,include,(file scope),standin-align,1,,,4.A1
 both,src/engine/gfx/text.c,engine,"(file scope, before text_set_colour)",ptr-int,1,mlib1,,4.S15
 both,src/engine/input/queue.c,engine,input_irq_off,inline-pragma,1,,,4.S16
 both,src/engine/input/queue.c,engine,input_irq_restore,inline-pragma,1,,,4.S16
+both,src/platform/dos/criterr.c,platform,"(file scope, before sys_critical_error_handler)",dos-construct,1,mres,,4.D
 both,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,6,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,"(file scope, before save_vga)",dos-construct,1,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,cb_eax,inline-pragma,1,,,4.D
@@ -338,6 +333,7 @@ both,src/platform/dos/mouse_cb.c,platform,cb_save_ss,inline-pragma,1,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,restore_vga,dos-construct,5,,,4.D
 both,src/platform/dos/mouse_cb.c,platform,save_vga,dos-construct,8,,,4.D
 both,src/platform/dos/mouse_data.c,platform,(file scope),standin-align,1,,,4.A1
+both,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,1,,,4.D
 both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_get_motion)",dos-construct,5,,,4.D
 both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,1,,,4.D
 both,src/platform/dos/services.c,platform,pf_mouse_install_callback,dos-construct,2,,,4.D
