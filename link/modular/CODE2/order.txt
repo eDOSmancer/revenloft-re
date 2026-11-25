@@ -146,6 +146,8 @@ c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
 c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
 c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
 c    pfhost   src/platform/dos/pfhost.c                    -3s -ox -oe -ot -w0
+c    mousedrv src/platform/dos/mousedrv.c                  -3s -ox -oe -oa -ot -w0
+c    criterr  src/platform/dos/criterr.c                   -3s -ox -oe -oa -ot -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
 cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
@@ -190,6 +192,14 @@ c    inpsvc   src/engine/input/inputsvc.c                  -3s -ox -s -w0
 c    mousesvc src/engine/input/mousesvc.c                  -3s -ox -s -w0
 c    gfxsvc   src/engine/gfx/gfxsvc.c                      -3s -ox -s -w0
 c    syssvc   src/engine/core/syssvc.c                     -3s -ox -s -w0
+c    engwait  src/engine/core/wait.c                       -3s -ox -oe -ot -w0
+c    gfxgrab  src/engine/gfx/grab.c                        -3s -ox -oe -oa -ot -w0
+c    txtwrap  src/engine/gfx/textwrap.c                    -3s -ox -oe -oa -ot -j -w0
+c    sndvoice src/engine/audio/voice.c                     -3s -ox -oe -oa -ot -j -w0
+c    sprbox   src/engine/view/sprbox.c                     -3s -ox -oe -oa -ot -w0
+c    clickq   src/engine/input/clickq.c                    -3s -ox -oe -oa -ot -w0
+c    gfxclear src/engine/gfx/clear.c                       -3s -ox -oe -oa -ot -w0
+c    gfxwipe  src/engine/gfx/wipe.c                        -3s -ox -oe -oa -ot -w0
 asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s
@@ -233,5 +243,8 @@ c    damage   src/game/combat/damage.c                     -3s -ox -oe -ot -w0
 c    boost    src/game/spells/boost.c                      -3s -ox -oe -ot -w0
 c    memtgt   src/game/spells/memtgt.c                     -3s -ox -oe -ot -w0
 c    hands    src/game/items/hands.c                       -3s -ox -oe -ot -w0
+c    kinds    src/game/monster/kinds.c                     -3s -ot -d2 -oe -s -w0
+c    wframe   src/game/world/frame.c                       -3s -ox -oe -oa -ot -w0
+c    newparty src/game/party/newparty.c                    -3s -ox -oe -oa -ot -w0
 c    state2   src/game/state.c                             -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0

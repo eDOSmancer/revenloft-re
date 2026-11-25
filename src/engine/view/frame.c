@@ -59,27 +59,7 @@ void view_render_scene(void), view_render_finish(void);
 
 
   extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
-/* Step and render (step 3.6 of docs/REFACTOR.md 6.4): draws one 3D frame and runs the world step at the point of the
-   frame where the original ran it, between the scene (rays, walls, sky / ceiling, floor, decals) and the sprite pass.
-   Before the step the game applies the cells the cast crossed to its map (bits 6 and 10, step 3.7): the original's
-   cast wrote them itself, and nothing between the cast and this point reads or writes them.
-   The game's redraw entry point: its 14 callers are unchanged; the renderer itself is view_render_scene,
-   view_draw_sprites and view_render_finish, which only draw.  Step 3.12: the game's parts of the frame are called here,
-   by the game, instead of by the renderer: the wall texture animation first (the original ran it at the start of the
-   scene, after setting the draw page and the page base, which it neither reads nor writes) and the HUD's view frame
-   between the sprite pass and the compass (where the original drew it).  The name is the original's; it is game code
-   in an engine file (docs/refactor/reclass.csv) until the fragment markers go (phase 4) and it can move to game/world
-   under a name of its own. */
-void view_render_frame(void)
-{
-    level_animate_wall_textures();
-    view_render_scene();
-    level_apply_view_cells();
-    world_step();
-    view_draw_sprites();
-    hud_draw_view_frame();
-    view_render_finish();
-}
+/* view_render_frame: src/game/world/frame.c (lane 4.M1) */
 /* @modular CODE2 */
 /* The first part of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations (the
    wall textures animated by the game before, step 3.12). */

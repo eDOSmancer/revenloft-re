@@ -79,19 +79,13 @@ extern unsigned g_frame_mark_tick;
 #define PAGE_STACK_SIZE 10
 #include <stdlib.h>
 extern int FUN_0001d2ad(char *);   /* a platform routine that no code calls; declared here only so that the symbol database has a declaration for it */
-/* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
-int mouse_present(void) { return *g_mouse_state; }
+/* mouse_present: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @fragment CODE2:m3e340:8 */
 
-/* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
-int mouse_present(void) { return *g_mouse_state; }
+/* mouse_present: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @fragment CODE1:m184d0:7 CODE2:m3e340:9 */
 
-/* True when the mouse driver answered the "swift" probe (third word of the mouse state). */
-int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
-
-/* Returns the number of mouse buttons (second word of the mouse state), 0 without a mouse. */
-int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
+/* mouse_is_swift, mouse_button_count: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @modular CODE1 */
 #include "records.h"
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
@@ -218,16 +212,10 @@ extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
 /* @fragment CODE1:m184d0:69 */
 
-/* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code (the database name of the 4 byte
-   object in front of g_vmode; it is the DOS error code) and ignores the error (returns 0). */
 #include <dos.h>
 
 extern int _argc; extern char **_argv;
-int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
-{
-    g_dos_error_code = errcode;
-    return 0;
-}
+/* sys_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
 /* @modular CODE2 */
 extern void pf_file_close(int);
 #include <string.h>
@@ -247,12 +235,7 @@ extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
-/* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code and ignores the error (returns 0). */
-int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
-{
-    g_dos_error_code = errcode;
-    return 0;
-}
+/* sys_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
 /* @fragment CODE1:m184d0:70 */
 
 /* Start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts, seeds

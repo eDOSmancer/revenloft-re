@@ -1669,13 +1669,7 @@ void chargen_build_grey_tables(void)
     gfx_set_colour_map(g_grey_tables);
 }
 
-/* Reads the 16-bit entry number `index` of the open table file `f` and returns it. */
-int res_init_read_entry(int index, int f)
-{
-    res_file_seek(index * 2, 0, f);
-    res_file_read((void *)&f, 2, f); /* STANDIN: the entry is read over the file parameter itself (the high half of the handle stays: chgen6 load_init.s1 reads with the handle -1) */
-    return f;
-}
+/* res_init_read_entry: src/res/initread.c (lane 4.M1) */
 
 /* Loads the resource bases from the file INIT (entries 0, 2 and 0xb: g_cursor_res_base, g_face_res_base, g_sfx_base), opens the
    text file T (g_chargen_text_fd) and selects the resource types of music (5) and sound effects (6).  Missing files are

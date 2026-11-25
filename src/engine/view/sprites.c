@@ -22,9 +22,9 @@ extern short g_cell_ring2[16];
 
 /* The 3D view's sprite list: collects the creatures, fixtures (doors and wall objects), floor items and missiles
    that are visible into the draw list of the current page, picks the animation frame for the viewing direction,
-   sorts and draws them farthest first (view_draw_sprites), and answers what the cursor points at in the 3D view
-   (view_target_at_cursor).  Also holds the type predicates used by the click and AI code (mon_type_is_*,
-   fixture_type_is_*).  A draw list entry (struct DE, 22 bytes; 400 per page, two pages) is: screen column, distance
+   sorts and draws them farthest first (view_draw_sprites).  Also holds the drawing predicate fixture_type_is_two_layer
+   (the game's type predicates and view_target_at_cursor, what the cursor points at in the 3D view, are in
+   src/game/monster/kinds.c since lane 4.M1).  A draw list entry (struct DE, 22 bytes; 400 per page, two pages) is: screen column, distance
    (depth), image number, index into the source table, kind (0 monster, 1 fixture, 2 floor item, 3 missile), draw
    order and the screen box of the sprite.  Entries with distance 0 are not visible. */
 
@@ -35,82 +35,10 @@ extern short g_cell_ring2[16];
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 
 
-/* True for the fixture types that react to a click in the 3D view (a short list of type numbers: 0x52, 0x6e, 0x71, 0x91). */
-int fixture_type_is_clickable(int type)
-{
-    if (type == 0x52) return 1;
-    if (type == 0x71) return 1;
-    if (type == 0x6e) return 1;
-    if (type == 0x91) return 1;
-    return 0;
-}
-
-/* True for monster types that attack the party: types below 0x22 and type 0x50. */
-int mon_type_is_hostile(int type)
-{
-    if (type < MON_TYPE_HOSTILE_BELOW) return 1;
-    if (type == 0x50) return 1;
-    return 0;
-}
-
-/* True for monster types the party can talk to (types 0x22 .. 0x46 except 0x3a, and 0x52).  Types 0x3b and 0x3c depend
-   on the story: they only count while quest flag 0x35 / 0x36 is set and quest flag 0x48 is not. */
-int mon_type_is_talk_target(int type)
-{
-    if (type == 0x3b) {
-        if (quest_flag_test(0x48)) return 0;
-        if (quest_flag_test(0x35)) return 1;
-    } else if (type == 0x3c) {
-        if (quest_flag_test(0x48)) return 0;
-        if (quest_flag_test(0x36)) return 1;
-    } else if (type == 0x3a) return 0;
-    else if (type >= 0x22 && type <= 0x46) return 1;
-    else if (type == 0x52) return 1;
-    return 0;
-}
-
-/* True for the harmless bystander monster types (0x48 .. 0x4a, 0x4d, 0x4f): clickable like talk targets. */
-int mon_type_is_bystander(int type)
-{
-    if (type >= 0x48 && type <= 0x4a) return 1;
-    if (type == 0x4d) return 1;
-    if (type == 0x4f) return 1;
-    return 0;
-}
+/* fixture_type_is_clickable, mon_type_is_hostile, mon_type_is_talk_target, mon_type_is_bystander: src/game/monster/kinds.c (lane 4.M1) */
 
 
-struct DE2 { short column; unsigned short dist; unsigned short image, idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
-#pragma pack(1)
-struct SO2 { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#pragma pack()
-/* Tells what the mouse cursor at screen position (x, y) points at in the 3D view, using the draw list of the page
-   shown (the one not being drawn): 2 = something to click or talk to (talk target / bystander monster, clickable
-   fixture), 1 = a hostile monster, 0 = nothing (also while a full-screen UI is open).  Hostile monsters that are
-   far away (depth beyond 0x39 steps after the bias) are skipped. */
-int view_target_at_cursor(int x, int y)
-{
-    int i, type; struct DE2 *entry;
-    if (g_ui_screen) return 0;
-    entry = (struct DE2 *)((char *)g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES);
-    for (i = 0; i < g_view_draw_count[g_draw_page ^ 1]; i++) {
-        if (entry[i].kind == 0) {
-            if (mon_type_is_hostile(g->monsters[entry[i].idx].type)) {
-                if ((int)(entry[i].dist - DIST_DRAWN) >> 3 < 0x39) continue;
-            }
-        }
-        if ((entry[i].box_x0 <= x && entry[i].box_x1 >= x) && (entry[i].box_y0 <= y && entry[i].box_y1 >= y)) {
-            if (entry[i].kind == 0) {
-                type = g->monsters[entry[i].idx].type;
-                if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) return 2;
-                if (mon_type_is_hostile(type)) return 1;
-            } else if (entry[i].kind == 1) {
-                type = g_fixtures[entry[i].idx].type;
-                if (fixture_type_is_clickable(type)) return 2;
-            }
-        }
-    }
-    return 0;
-}
+/* view_target_at_cursor: src/game/monster/kinds.c (lane 4.M1) */
 
 #include "records.h"
  extern short g_cell_ring2[16];
@@ -150,26 +78,7 @@ int fixture_type_is_two_layer(int type)
     return 0;
 }
 
-/* Returns the distance in cells (rounded, at most 15) to the nearest living hostile monster (type 8 excluded): the larger
-   of the row and column differences to the party. */
-int mon_nearest_hostile_dist(void)
-{
-    {
-        int i, nearest, dist;
-        nearest = 0xf;
-        for (i = 0; i < g_level_header.n_monsters; i++) {
-            if (g->monsters[i].absent) continue;
-            if (g->monsters[i].type == 8) continue;
-            if (mon_type_is_hostile(g->monsters[i].type)) {
-                dist = math_abs(g->monsters[i].col - g_party_x) > math_abs(g->monsters[i].row - g_party_y) ? math_abs(g->monsters[i].col - g_party_x) : math_abs(g->monsters[i].row - g_party_y);
-                dist += 0x8000;
-                dist >>= 16;
-                if (dist < nearest) nearest = dist;
-            }
-        }
-        return nearest;
-    }
-}
+/* mon_nearest_hostile_dist: src/game/monster/kinds.c (lane 4.M1) */
 
 #pragma pack(1)
 struct OB { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, unk_bits6 : 10; };

@@ -349,17 +349,7 @@ void game_main_loop(void)
     }
 }
 
-#define g_gfx_rows (*(short *)g_gfx_rows)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
-/* Fills both display pages with colour 0. */
-void gfx_clear_both_pages(void)
-{
-    pagestack_push(0);
-    gfx_set_draw_page(0);
-    pf_video_fill_rect(0, 0, g_gfx_rows, 0x140, 0);
-    gfx_set_draw_page(1);
-    pf_video_fill_rect(0, 0, g_gfx_rows, 0x140, 0);
-    pagestack_pop();
-}
+/* gfx_clear_both_pages: src/engine/gfx/clear.c (lane 4.M1) */
 
 #include "pf_file.h"
 
@@ -439,7 +429,6 @@ void game_init(int arg)
     g_clock_running = 1;
 }
 
-#undef g_gfx_rows
 struct party_pos_view { unsigned short frac; short cell; };
 /* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
 #define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))

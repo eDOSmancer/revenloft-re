@@ -69,55 +69,7 @@ void dialogue_load_script(int script)
     g_dialogue_pc = 0;
 }
 
-/* gfx_draw_text_wrapped: print `text` word-wrapped to max_width in `font`, one line after the other.  x is advanced by
-   line_step per line, y stays; with centred == 1 each line is
-   centred in the 0x140 wide screen instead.  The text is cut in place (a 0 is written at each line end and restored).
-   A byte 1 in the text ends a line like a 0 ends the text (B067).  Returns the number of lines printed. */
-int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_width, char *text, int font)
-{
-    int lines, space_width, line_width, word_width, line_done;
-    char *line_end, *scan, saved_char;
-    lines = 0; line_done = 0; space_width = 0;
-    if (*text) {
-        line_end = text;
-        for (;;) {
-            if (line_done) {
-                saved_char = *line_end;
-                *line_end = 0;
-                if (centred == 1) text_draw_centred(x, 0, 0x140, text, font);
-                else text_draw_at(x, y, text, font);
-                lines++;
-                if (saved_char == 0) break;
-                x += line_step;
-                line_done = 0;
-                space_width = 0;
-                *line_end = saved_char;
-                text = line_end + 1;
-                while (*text == ' ') text++;
-            }
-            line_width = word_width = 0;
-            scan = text;
-            for (;;) {
-                line_width += word_width;
-                line_end = scan;
-                word_width = space_width;
-                while (*scan != ' ' && *scan != 0 && *scan != 1) word_width += text_char_width(*scan++, font);
-                if (line_width + word_width > max_width) {
-                    line_end--;
-                    break;
-                }
-                if (*scan == 0 || *scan == 1) {
-                    line_end = scan;
-                    break;
-                }
-                space_width = text_char_width(' ', font);
-                scan++;
-            }
-            line_done = 1;
-        }
-    }
-    return lines;
-}
+/* gfx_draw_text_wrapped: src/engine/gfx/textwrap.c (lane 4.M1) */
 
 /* dialogue_expand_alternatives: copy the text src to dst (size bytes, cleared first) and resolve the groups [plural|singular]:
    with several living members (not dead, not gone) the first alternative is kept, with exactly one the second. */
@@ -249,8 +201,7 @@ int dialogue_select_variant(void)
 
 #undef HAS_CLASS
 #undef ABILITY
-/* snd_play_voice: play voice sample `sample` (sound resource type 10), then switch the sound resource type back to 6. */
-void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample); snd_sfx_set_res_type(6); }
+/* snd_play_voice: src/engine/audio/voice.c (lane 4.M1) */
 
 /* dialogue_say_line: script op 2: the next script word is the voice sample number, then select the text variant for the
    speaker (dialogue_select_variant), draw it in the speech box and wait for a click.  With sound on, the voice sample is

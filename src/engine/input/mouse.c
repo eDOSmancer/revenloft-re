@@ -23,15 +23,7 @@ extern short g_cursor_drawn_x;
 #define g_vmode_show_page (g_vmode.show_page)
 
 
-/* C entry of the INT 33h callback (step 3.2a: the driver half): called by the assembler stub mouse_callback_stub
-   (private stack, VGA state saved) with the event mask, the button state, y (the driver's horizontal coordinate,
-   0..0x27e) and x (the driver's vertical coordinate) and the position words of the SWIFT device; passes the event on
-   to mouse_on_event with the position in screen coordinates (row = x, col = y / 2), through the platform's host table
-   (pf_host_mouse, step 3.13: this is the platform's half; docs/refactor/reclass.csv). */
-void mouse_event_callback(int event, int buttons, int y, int x, short *swift_pos)
-{
-    pf_host_mouse(event, buttons, x, y >> 1, swift_pos);
-}
+/* mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @modular CODE1 */
 
 /* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c): with a SWIFT device (mouse_is_swift)
@@ -119,11 +111,7 @@ extern unsigned char g_mouse[2];
 extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 
 extern unsigned char g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
-#pragma aux mouse_event_callback modify exact [eax gs];
-void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_y, short *swift)
-{
-    pf_host_mouse(event_mask, buttons, driver_y, driver_x >> 1, swift);
-}
+/* mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @modular CODE2 */
 /* step 3.12: the end of a held click is the game's business too (src/game/ui/pointer.c: move_reset_limits) */
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
