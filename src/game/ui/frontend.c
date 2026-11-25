@@ -58,7 +58,7 @@ void front_manual_word_check(void)
     cursor_show();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    gfx_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    gfx_rect_fill(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + RES_PANEL_TILES, 0);
     for (y = 0; y < SCREEN_HEIGHT; y += 8) {
@@ -90,7 +90,7 @@ void front_manual_word_check(void)
                     palette_loaded = 1;
                 }
                 gfx_set_draw_page(g_draw_page);
-                gfx_blit(0, 0xa0, 0, panel_sprite);
+                gfx_image_blit(0, 0xa0, 0, panel_sprite);
                 text_draw_centred(0xaa, 0, 0x140, g_text_buf, 1);
                 text_draw_centred(0xbe, 0, 0x140, typed, 1);
                 text_draw_char(0x7c, 1);
@@ -188,7 +188,7 @@ void front_recolour_cursor(void)
     map[0x57] = 0x45;
     map[0x54] = 0x42;
     map[0x59] = 0x53;
-    gfx_sprite_remap(0, map, g_cursor_shapes);
+    gfx_image_remap(0, map, g_cursor_shapes);
 }
 
 /* Reload the cursor shape table (CURSOR_SHAPES_SIZE bytes) from its resource, undoing front_recolour_cursor. */
@@ -300,14 +300,14 @@ int front_play_title_animation(void)
         frame_end = clock_ticks() + 0x12;
         image = res_get(g_res_base_hud + RES_TITLE_ANIMATION + frame, 0);
         if (frame == 0) {
-            gfx_blit(0, 0, 0, image);
+            gfx_image_blit(0, 0, 0, image);
             sys_wait_ticks(0x12, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
         } else {
             image[8] = 0xff;
-            gfx_blit(0, 0, 0, image);
+            gfx_image_blit(0, 0, 0, image);
         }
-        gfx_copy_page(g_draw_page ^ 1);
+        gfx_page_duplicate(g_draw_page ^ 1);
         while (frame_end > clock_ticks()) {
             if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                 skipped = 1;

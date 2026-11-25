@@ -393,7 +393,7 @@ void ui_magnifier_run(void)
    text_dy), music `music` faded in; a second page shows the picture remapped with a tint, then ui_magnifier_run lets
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
-extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); 
+extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void);
  extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {
@@ -413,7 +413,7 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
     if (pic_y < 0) pic_y = 0;
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
     gfx_set_draw_page(g_draw_page);
-    gfx_fill_rect(0, 0, 0x190, SCREEN_HEIGHT, 0);
+    gfx_rect_fill(0, 0, 0x190, SCREEN_HEIGHT, 0);
     gfx_draw_picture(pic_x, pic_y, image);
     res_string_get(g_text_buf, caption + 0x360);
     gfx_draw_text_wrapped(0, text_x = text_dx + pic_x, text_y = text_dy + pic_y, 0x12, text_width = pic_height - text_dy * 2, g_text_buf, 4);
@@ -422,7 +422,7 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
     gfx_remap_picture(g_status_tint_5, image);
     text_set_colour(g_status_tint_5);
     gfx_set_draw_page(g_draw_page);
-    gfx_fill_rect(0, 0, 0x190, SCREEN_HEIGHT, 0);
+    gfx_rect_fill(0, 0, 0x190, SCREEN_HEIGHT, 0);
     gfx_draw_picture(pic_x, pic_y, image);
     gfx_draw_text_wrapped(0, text_x, text_y, 0x12, text_width, g_text_buf, 3);
     text_set_colour(0);

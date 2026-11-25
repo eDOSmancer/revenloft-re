@@ -299,7 +299,7 @@ int save_edit_slot_name(char *text, int slot)
     key = 0;
     while (key != KEY_ENTER) {
         if (redraw) {
-            gfx_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
+            gfx_image_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
             text_draw_at(strip_x, 0x64, g_save_name_edit, 1);
             text_draw_char(0x7c, 1);
             gfx_page_copy_region(g_draw_page, strip_x, 0x64, 0xa, 0xd8);

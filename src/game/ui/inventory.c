@@ -509,9 +509,9 @@ void inventory_draw_portrait_box(int member)
         hp_max = pm->hp_max;
         bar_len = (hp * 0x50 + (hp_max >> 1)) / hp_max;
         bar_x = g_panel_y + 0x2f;
-        if (bar_len > 0x50) gfx_fill_rect(0x10, bar_x, 0x50, 4, 0x1b);
-        else if (bar_len > 0x14) gfx_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x43);
-        else gfx_fill_rect(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x57);
+        if (bar_len > 0x50) gfx_rect_fill(0x10, bar_x, 0x50, 4, 0x1b);
+        else if (bar_len > 0x14) gfx_rect_fill(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x43);
+        else gfx_rect_fill(0x50 - bar_len + 0x10, bar_x, bar_len, 4, 0x57);
     }
     inventory_draw_ac_badge(member);
     if (pm->effects) gfx_draw_res(0, 0x2a, g_panel_y + 0x44, 0x13, 2);
@@ -671,7 +671,7 @@ void inventory_draw_open_container(int member, int part)
         for (k = 0; k < ct->capacity; k++) {
             x = k / ct->slots_per_col * 0x22 + 0xdb;
             y = member * 80 + ct->slot_y0 + k % ct->slots_per_col * 0x12;
-            gfx_fill_rect(x, y, 0x20, 0x10, 0);
+            gfx_rect_fill(x, y, 0x20, 0x10, 0);
             if (slots[k] != -1) inventory_draw_item_icon(x, y, g_item_types[slots[k]].icon, slots[k]);
         }
         break;
@@ -714,17 +714,17 @@ void inventory_draw_paper_doll(int member)
         sprite_data = res_get(sprite, 1);
         x = small_race * 0x12 + 0x72;
         inventory_draw_item_icon(x, g_panel_y, sprite, item);
-        gfx_sprite_mirror(0, sprite_data);
+        gfx_image_mirror(0, sprite_data);
         inventory_draw_item_icon(x, 0x50 - sprite_data[6] * 8 + g_panel_y, sprite, item);
-        gfx_sprite_mirror(0, sprite_data);
+        gfx_image_mirror(0, sprite_data);
     }
     if (pm->inv[SLOT_RING0] >= 0) {
-        gfx_fill_rect(0xf8, g_panel_y + 3, 0x20, 0x10, 0);
+        gfx_rect_fill(0xf8, g_panel_y + 3, 0x20, 0x10, 0);
         item = pm->inv[SLOT_RING0];
         inventory_draw_item_icon(0xf8, g_panel_y + 3, g_item_types[item].icon, item);
     }
     if (pm->inv[SLOT_RING1] >= 0) {
-        gfx_fill_rect(0xf8, g_panel_y + 0x3d, 0x20, 0x10, 0);
+        gfx_rect_fill(0xf8, g_panel_y + 0x3d, 0x20, 0x10, 0);
         item = pm->inv[SLOT_RING1];
         inventory_draw_item_icon(0xf8, g_panel_y + 0x3d, g_item_types[item].icon, item);
     }
@@ -748,9 +748,9 @@ void inventory_draw_paper_doll(int member)
                 sprite = g_item_types[item].icon + g_res_base_item_icons[0];
             }
             sprite_data = res_get(sprite, 1);
-            gfx_sprite_mirror(0, sprite_data);
+            gfx_image_mirror(0, sprite_data);
             inventory_draw_item_icon(small_race * 0x12 + 0x72, 0x4f - sprite_data[6] * 8 + g_panel_y, sprite, item);
-            gfx_sprite_mirror(0, sprite_data);
+            gfx_image_mirror(0, sprite_data);
         }
     }
 }
@@ -1014,7 +1014,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
         if (slot < PACK_SLOTS) {
             x = slot / 4 * 0x22 + 0x129;
             y = g_panel_y + 5 + slot % 4 * 0x12;
-            gfx_fill_rect(x, y, 0x20, 0x10, 0);
+            gfx_rect_fill(x, y, 0x20, 0x10, 0);
             if (held_item != -1) inventory_draw_item_icon(x, y, g_item_types[held_item].icon, pm->inv[slot]);
         } else inventory_draw_paper_doll(member);
         inventory_draw_ac_badge(member);

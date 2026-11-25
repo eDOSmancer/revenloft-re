@@ -5,8 +5,8 @@
 #include "c2gfx.h"
 #include "c2lib.h"
 #include "c2svc.h"
+#include "c2pf.h"
 extern int g_draw_page;
-extern void gfx_copy_rect(int, int, int, int, int, int, int);
 
 /* Screen transition used by the death sequence: 400 strips (9-byte records: x position, random delay, done flag) each
    wiped from the left edge to x = 320 in steps of 4 pixels, copying from the other video page after a random delay of up to
@@ -15,7 +15,7 @@ extern void gfx_copy_rect(int, int, int, int, int, int, int);
 void gfx_wipe_random_rows(void)
 {
     char *strips, *strip; int k, finished;
-    strips = eng_mem_alloc(3600);
+    strips = mem_alloc(3600);
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < WIPE_STRIP_COUNT; k++) {
         *(int *)(strips + k * 9) = 0;
@@ -30,7 +30,7 @@ void gfx_wipe_random_rows(void)
                 if (*(int *)(strip + 4) == 0) {
                     *(int *)(strip + 4) = (unsigned)(rng_next() * 5) >> 15;
                     gfx_set_draw_page(g_draw_page);
-                    gfx_copy_rect(g_draw_page ^ 1, k, *(int *)strip, k, *(int *)strip, 1, 4);
+                    gfx_rect_copy(g_draw_page ^ 1, k, *(int *)strip, k, *(int *)strip, 1, 4);
                     gfx_set_draw_page(g_draw_page ^ 1);
                     *(int *)strip += 4;
                     if (*(int *)strip >= 0x140) { finished++; strip[8] = 1; }
@@ -39,5 +39,5 @@ void gfx_wipe_random_rows(void)
             k++; strip += 9;
         } while (k < WIPE_STRIP_COUNT);
     } while (finished != WIPE_STRIP_COUNT);
-    eng_mem_free(strips);
+    mem_free(strips);
 }

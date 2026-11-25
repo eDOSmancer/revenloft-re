@@ -2904,6 +2904,45 @@ events; the platform has a key event source; the input queue's interrupt bracket
 - *Original defects*: B760 (the timed message box returns its unassigned key; pinned), B761 (the main loop's
   axis-5 velocity seed is a no-op).
 
+**Status: 4.V4 (branch `refactor-4v4`): the service leftovers of wave D.**  The last key reads of the game are engine
+events; the game's plain drawing goes through engine primitives with a contract of their own instead of the gfxsvc.c
+pass-throughs; the file pass-throughs without callers stay (golden policy).
+- *Input.*  inventory_loop, item_read_document, save_edit_slot_name, spell_pick_monster (CODE.2) and
+  mouse_wait_click_or_key (both programs, engine/core/wait.c) read and peek through eng_next_event.  Cases first: inv2
+  loop_due.0 (a description message not yet due), items2 read_document_held / read_document_late (the button held
+  after the press; the key at the third peek - it kills the key operand of the press wait, which survived), svgame1
+  edit_wide.0 (the width bound stops a name), tgt1 esc.0 .. esc.2 (the button held when the wait starts, Esc in either
+  wait), and the new twin test mwait: the mouse module's status read answered by a protected-mode int 33h handler of
+  the driver (DOS/4GW passes the software interrupt to it), so the release, the press and the click are seen on the
+  reference.  items2 / tgt1 keep the data stub region (through its view) around the added cases, so their stubcrc line
+  stays the earlier cases' state.  No game or engine function calls eng_key_peek / eng_key_get / pf_key_get /
+  pf_key_peek any more: inputsvc.c's two forwards and their callmap lines remain only for svc (for 4.R1, with
+  pf_key_pending as an event).
+- *Drawing.*  include/engdraw.h, src/engine/gfx/prims.c: gfx_rect_fill, gfx_page_duplicate, gfx_rect_copy, gfx_line,
+  gfx_image_mirror (both), gfx_image_blit, gfx_image_remap (CODE.2) - the operation of the platform's mode-X primitive
+  named in the header on the draw page or the picture, nothing clipped, no cursor handling, no idle hook, no null test
+  (what gfx_page_copy_region / gfx_page_show_back and the image drawers add); test eprims (twin, modular-only,
+  properties).  Switched (list 4.V4, reviews committed first, all jumps killed): the 22 CODE.2 callers -
+  item_read_with_glass, save_edit_slot_name, dialogue_draw_party_panel, script_run_trigger, spellbook_draw_list,
+  spellbook_leave_palette, automap_draw_facing_marker, automap_edit_note, automap_note_mode, credits_run,
+  front_manual_word_check, front_recolour_cursor, front_play_title_animation, hud_draw_hand_button,
+  hud_draw_party_panels, inventory_draw_portrait_box, inventory_draw_open_container, inventory_draw_paper_doll,
+  inventory_swap_hand_slot, options_drag_click_speed / _palette / _distancing - and the engine's
+  gfx_wipe_random_rows (also the platform heap instead of eng_mem_alloc / eng_mem_free).  Every switched call is
+  reached by its test: a sabotaged prims.c (each primitive's first argument moved) turned all their tests DIFF.  New
+  cases: amap2 marker2.*, amap3 notemode2.column, hud2 hand2.* / panels2.mid (hud2's eight-entry loop writes past
+  g_hand_glyph_mask, int [2], into g_active_hand, so its cs=9 never had the active hand - a test artefact, noted at
+  the new cases).  Left: the CODE.1 callers (chargen_deal_cards, chargen_edit_name, chargen_edit_attributes,
+  chargen_step_review, chargen_draw_title_sign, chargen_title_animation: reached by chgen4 / chgen5 / chgen6 / sted1,
+  but chargen.c is lane 4.G1's in this wave; three of them have no review block yet), so CODE.1's gfx_fill_rect /
+  gfx_copy_page / gfx_copy_rect / gfx_sprite_mirror forwards stay; CODE.2's seven forwards have no caller and stay
+  with their callmap lines for svc.
+- *Files.*  The pass-throughs of src/res/filesvc.c / slotsvc.c without a caller are not removed: phase4-rules
+  section 4 allows no change of an expected file but added lines, and svc's expected files check them; a rule is
+  proposed in the lane report.  res_file_write (automap_print / automap_print_note_list) and pf_printer_put wait for
+  the tools lane's test-configuration macro.
+- *Original defects*: none new (B840-B859 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build

@@ -188,7 +188,7 @@ void hud_draw_hand_button(int i, int h, int st)
 {
     int y, it, glyph;
     y = h * 0x21 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
-    gfx_fill_rect(0x114, y, 0x20, 0x10, 0);
+    gfx_rect_fill(0x114, y, 0x20, 0x10, 0);
     if (st == -1) {
         st = 2;
         if (g->party[i].hand_cooldown[h] || (g->party[i].status & 0xf240)) st = 0;
@@ -201,14 +201,14 @@ void hud_draw_hand_button(int i, int h, int st)
     if (!member_hand_usable(i, h)) st = 0;
     it = g->party[i].inv[SLOT_HAND0 + h];
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(g_item_types[it].icon, 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(g_item_types[it].icon, 1));
         gfx_draw_res_remap(0, 0x114, y, g_item_types[it].icon, 1, g_status_tint_0_2 + st * 0x100);
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_sprite_mirror(h, res_get(g_item_types[it].icon, 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(g_item_types[it].icon, 1));
     } else {
         glyph = (g_hand_glyph_mask[g->party[i].sex] & 1 << g->party[i].face) != 0;
-        if (h == 1) gfx_sprite_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
+        if (h == 1) gfx_image_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
         gfx_draw_res_remap(glyph, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
-        if (h == 1) gfx_sprite_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
+        if (h == 1) gfx_image_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
     }
     if (g_active_hand / 2 == i && g_active_hand % 2 == h) gfx_draw_frame(0x114, y, 0x20, 0x10, 0x43);
     if (g->party[i].hand_ready[h]) {
@@ -252,11 +252,11 @@ void hud_draw_party_panels(int flip)
                 if (g->party[k].status < 0x4000) {
                     pct = (party_effective_hp(k) * 0x50 + (g->party[k].hp_max >> 1)) / g->party[k].hp_max;
                     yy = y + 0x30;
-                    if (pct > 0x50) gfx_fill_rect(0x138, yy, 0x50, 4, 0x1b);
+                    if (pct > 0x50) gfx_rect_fill(0x138, yy, 0x50, 4, 0x1b);
                     else {
                         x = 0x50 - pct + 0x138;
-                        if (pct > 0x14) gfx_fill_rect(x, yy, pct, 4, 0x43);
-                        else gfx_fill_rect(x, yy, pct, 4, 0x57);
+                        if (pct > 0x14) gfx_rect_fill(x, yy, pct, 4, 0x43);
+                        else gfx_rect_fill(x, yy, pct, 4, 0x57);
                     }
                 }
                 if (g->party[k].effects) gfx_draw_frame(0x138, y + 4, 0x50, 0x30, 0x43);
