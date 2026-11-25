@@ -12,6 +12,7 @@ extern void res_free_packed_blob_t6(void *);
 extern void res_free_sound_block(void *);
 extern int res_group_count(int);
 extern int res_group_file(int);
+extern int res_init_read_entry(int,int);   /* src/res/initread.c (lane 4.M1; declaration moved here by 4.V1) */
 extern void res_load(int,int);
 extern int res_loaded_count(void);
 extern void res_lock(int,int);

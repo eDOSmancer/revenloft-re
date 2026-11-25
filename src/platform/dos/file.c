@@ -69,8 +69,8 @@ void pf_dos_print(signed char *s)
 }
 /* @fragment CODE1:m161c0:4 */
 
-/* Returns 1 if the file `path` (a string address) can be accessed with `mode` (C library access()), else 0. */
-int pf_file_exists(int path, unsigned short mode) { return access((char *)path, mode) == 0; }
+/* Returns 1 if the file `path` can be accessed with `mode` (C library access()), else 0. */
+int pf_file_exists(const char *path, unsigned short mode) { return access(path, mode) == 0; }
 /* @fragment CODE2:m411e0:3 */
 
 /* Returns 1 if the file path can be accessed with the access() mode word, else 0. */
@@ -80,7 +80,7 @@ int pf_file_exists(const char *path, unsigned short mode) { return access(path, 
 
 /* Starts a directory search for the pattern `pattern` (a string address) with the DOS attribute mask
    `attrib` (_dos_findfirst). Returns the name of the first match (in g_find_record), or 0 if none. */
-char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((char *)pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
+char *pf_find_first(const char *pattern, unsigned short attrib) { if (_dos_findfirst(pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
 /* @fragment CODE2:m411e0:4 */
 
 #include <dos.h>
@@ -284,8 +284,8 @@ int pf_chdir(signed char *path)
 }
 /* @fragment CODE1:m161c0:24 */
 
-/* Creates the directory `path` (a string address). */
-void pf_dir_make(int path) { mkdir((char *)path); }
+/* Creates the directory `path`. */
+void pf_dir_make(const char *path) { mkdir(path); }
 /* @fragment CODE2:m411e0:23 */
 
 /* Creates a directory; returns 0 on success. */

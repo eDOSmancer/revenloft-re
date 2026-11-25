@@ -51,7 +51,6 @@ extern void chargen_step_sex(void);
 extern void chargen_text_load(char*,int);
 extern void chargen_title_animation(void);
 extern void chargen_write_chars(void);
-extern int res_init_read_entry(int,int);
 extern unsigned char g_card_edge_colour[256];
 extern int g_card_sprite_name;
 extern int g_chargen_buttons;
