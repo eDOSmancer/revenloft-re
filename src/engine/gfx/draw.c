@@ -579,13 +579,11 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
 void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { pf_irq_disable(); g_clip_rec_depth++; pf_irq_enable(); gfx_draw_picture_clip(row, col, picture); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); } }
 /* @fragment CODE2:m390d0:23 */
 
-/* STANDIN: local re-typing of res_get (result as int), to reproduce the original code generation */
-#define res_get ((int (*)(int, int))res_get)
 /* Draw all sprites of the picture resource (res_id, res_group) stacked at (row, col), clipped (gfx_draw_picture_clip);
    one clip record of the nesting stack is reserved meanwhile. Nothing when the resource is not loaded. */
 void gfx_draw_res_strips(int row, int col, int res_id, int res_group)
 {
-    int picture = res_get(res_id, res_group);
+    void *picture = res_get(res_id, res_group);
     if (picture) { g_clip_rec_depth++; gfx_draw_picture_clip(row, col, picture); g_clip_rec_depth--; }
 }
 /* @fragment CODE1:m164b0:24 */
@@ -596,7 +594,6 @@ void gfx_draw_res_strips(int row, int col, int res_id, int res_group)
 int gfx_draw_image_clipped(int sprite_no, int row, int col, void *img) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:24 */
 
-#undef res_get
 /* Draw sprite `sprite_no` of picture `img` at (row, col) clipped to the clip window, with the next free clip record
    of the nesting stack (result ignored). */
 void gfx_draw_image_clipped(int sprite_no, int row, int col, void *img)
