@@ -145,6 +145,10 @@
  *   if#12   item a container: taken 21404.* (+mutation); not taken 21404.1
  *   if#13   over the weight limit: taken 21404.* (+mutation); not taken 21404.1
  *   mutate-branches: 23 of 23 killed (CONFIG=reference)
+ *   4.U4: reviewed on the text as 4.S2 left it (the container_type pointer): if#1 .. if#13, case#1 .. case#4 and loop#1
+ *           above, with the same cases; the rules (all of them) go to container_put_slot (src/game/items/invrules.c), which
+ *           returns the free slot or -1; the draw page and the store stay; mutation run again on that code (rule 2a)
+ *   mutate-branches: 23 of 23 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  */
 #include <stdio.h>
 #include <string.h>

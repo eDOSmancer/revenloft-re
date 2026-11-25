@@ -1,44 +1,49 @@
 {
- "base": "256470aad04be1084f8ae32d69df3e5193702c15",
+ "base": "a95986e0e33b51c86023e7c67f76660edf0801da",
  "config": "modular",
  "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
  "function": "automap_load_level",
- "killed": 6,
+ "killed": 7,
  "object": "AUTOMAP.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0xf",
-   "jne 0x2270",
+   "jne 0x21b0",
    "killed"
   ],
   [
    "+0x1e",
-   "je 0x2244",
+   "je 0x2184",
    "killed"
   ],
   [
    "+0x2e",
-   "jne 0x2234",
+   "jne 0x2174",
    "killed"
   ],
   [
    "+0xa1",
-   "jne 0x230d",
+   "jne 0x224d",
    "killed"
   ],
   [
    "+0x158",
-   "jne 0x2375",
+   "jne 0x22b5",
    "killed"
   ],
   [
    "+0x168",
-   "je 0x2396",
+   "je 0x22d6",
+   "killed"
+  ],
+  [
+   "+0x1ec",
+   "jl 0x236a",
    "killed"
   ]
  ],
  "test": "amap4",
- "time": 1795593887,
- "total": 6
+ "time": 1795600897,
+ "total": 7
 }
