@@ -99,9 +99,9 @@ static void draw_columns(unsigned char *pic, unsigned long shade)
     dst = (unsigned char *)((((unsigned long)g_gfx_draw_page * 0x800 + 0xa000) << 4)
                             + (unsigned long)(s_sprite_row_offset * 0x50 + g_sintab_param5 + (s_sprite_run_col >> 2)));
     k = (s_sprite_run_col & 3) * 8 + s_sprite_run_len;
-    s_run_mask_first = g_sintab_block_a_part[k + 0x04];
-    s_run_mask_mid = g_sintab_block_a_part[k + 0x24];
-    s_run_mask_last = g_sintab_block_a_part[k + 0x44];
+    s_run_mask_first = g_sintab_block_a_part.run_mask_first[k];
+    s_run_mask_mid = g_sintab_block_a_part.run_mask_mid[k];
+    s_run_mask_last = g_sintab_block_a_part.run_mask_last[k];
     while (*(short *)rec != 0) {
         end = b + *(unsigned short *)(b + *(short *)rec);
         keep = *end;

@@ -62,7 +62,7 @@ void party_select_next_hand(void)
 int party_strength_hit_bonus(int member)
 {
     int str_pct, strength;
-    strength = CH_STR(member); str_pct = CH_STR_PCT(member);
+    strength = g->party[member].ability[ABIL_STR][1]; str_pct = g->party[member].ability[ABIL_STR_PCT][1];
     if (strength != STRENGTH_EXCEPTIONAL || (strength == STRENGTH_EXCEPTIONAL && str_pct == 0)) return g_str_hit_adj[strength];
     if (str_pct <= 0x32) return 1;
     if (str_pct <= 0x63) return 2;
@@ -287,7 +287,7 @@ void combat_damage_member(int member, int dmg)
    NOTE (original behaviour): multi-class members are judged by their first class only. */
 int combat_saving_throw(int member)
 {
-    int target = *(int *)((char *)&g_save_death_table + CH_CLASS_S(member) * 0x5c + CH_LVLIDX(member) * 4);
+    int target = *(int *)((char *)&g_save_death_table + g->party[member].cls[0] * 0x5c + g->party[member].level[0] * 4);
     return dice_roll(1, 0x14, 0, 0) >= target;
 }
 
@@ -298,7 +298,7 @@ int combat_saving_throw(int member)
    the number to beat before the roll (first class slot only). */
 int combat_saving_throw_spell(int member, int modifier)
 {
-    int target = *(int *)((char *)&g_save_spell_table + CH_CLASS_S(member) * 0x5c + CH_LVLIDX(member) * 4);
+    int target = *(int *)((char *)&g_save_spell_table + g->party[member].cls[0] * 0x5c + g->party[member].level[0] * 4);
     target += modifier;
     return dice_roll(1, 0x14, 0, 0) >= target;
 }

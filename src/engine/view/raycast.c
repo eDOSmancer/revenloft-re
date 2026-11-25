@@ -396,35 +396,35 @@ static void draw_run(u32 *slot)
         *(unsigned char *)(t1c + off) = 0xc3;
         *slot = t1c;                                /* the edi the lookup and the thunk push */
         l20 = run_lookup(t1c, (long)l2c) + t1c;
-        pf_video_set_plane_mask(g_sintab_block_a_part[sel + 4]);
+        pf_video_set_plane_mask(g_sintab_block_a_part.run_mask_first[sel]);
         column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24);
         l24++;
-        m = g_sintab_block_a_part[sel + 0x24];
+        m = g_sintab_block_a_part.run_mask_mid[sel];
         if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
         l24++;
-        m = g_sintab_block_a_part[sel + 0x44];
+        m = g_sintab_block_a_part.run_mask_last[sel];
         if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
         off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
         *(unsigned char *)(t1c + off) = save;
         return;
     }
-    pf_video_set_plane_mask(g_sintab_block_a_part[sel + 4]);
+    pf_video_set_plane_mask(g_sintab_block_a_part.run_mask_first[sel]);
     if ((long)half > g_sintab_shade_max) {
         scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot);
         dst++;
-        m = g_sintab_block_a_part[sel + 0x24];
+        m = g_sintab_block_a_part.run_mask_mid[sel];
         if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
         dst++;
-        m = g_sintab_block_a_part[sel + 0x44];
+        m = g_sintab_block_a_part.run_mask_last[sel];
         if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
         return;
     }
     column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
     dst++;
-    m = g_sintab_block_a_part[sel + 0x24];
+    m = g_sintab_block_a_part.run_mask_mid[sel];
     if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst); }
     dst++;
-    m = g_sintab_block_a_part[sel + 0x44];
+    m = g_sintab_block_a_part.run_mask_last[sel];
     if (!m) return;
     pf_video_set_plane_mask(m);
     column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
