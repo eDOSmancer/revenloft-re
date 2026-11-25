@@ -18,6 +18,7 @@
 #include "res_fmt.h"
 #include "resfiles.h"
 #include "c1state.h"
+#include "engdraw.h"
 #define CHARGEN_STEP_CLASS 3
 #define CHARGEN_STEP_PORTRAIT 5
 #define CHARGEN_STEP_REVIEW 6
@@ -351,14 +352,14 @@ void chargen_deal_cards(int sheet_step)
             gfx_set_draw_page(g_draw_page[0]);
             if (j >= 2) gfx_put_block(save_buf[DRAW_PAGE], saved_x[DRAW_PAGE], saved_y[DRAW_PAGE], saved_w[DRAW_PAGE], saved_h[DRAW_PAGE]);
             sprite = res_get(g_flyer_frames[flyer_frame], 7);
-            if (g_flyer_flip[flyer_frame]) gfx_sprite_mirror(0, sprite);
+            if (g_flyer_flip[flyer_frame]) gfx_image_mirror(0, sprite);
             saved_x[DRAW_PAGE] = fly_x - sprite->width / 2;
             saved_y[DRAW_PAGE] = fly_y - sprite->height * 2;
             saved_w[DRAW_PAGE] = sprite->width;
             saved_h[DRAW_PAGE] = sprite->height * 8;
             gfx_get_block(save_buf[DRAW_PAGE], saved_x[DRAW_PAGE], saved_y[DRAW_PAGE], saved_w[DRAW_PAGE], saved_h[DRAW_PAGE]);
             gfx_draw_image_clipped(0, saved_x[DRAW_PAGE], saved_y[DRAW_PAGE], sprite);
-            if (g_flyer_flip[flyer_frame]) gfx_sprite_mirror(0, sprite);
+            if (g_flyer_flip[flyer_frame]) gfx_image_mirror(0, sprite);
             flyer_frame = (flyer_frame + 1) % 12;
             fly_y = start_y + ((target_y - start_y) * (j + 1) + 6) / 12;
             fly_x = start_x + ((target_x - start_x) * (j + 1) + 6) / 12;
@@ -1026,7 +1027,7 @@ void chargen_edit_name(int x, int max_chars)
     while (key != 0xd) {
         gfx_set_draw_page(g_draw_page[0]);
         col = text_get_col();
-        gfx_fill_rect(x, col, 10, 1, 0);
+        gfx_rect_fill(x, col, 10, 1, 0);
         blink_deadline = clock_ticks() + 9;
         cursor_flip_page_copy_rect(DRAW_PAGE, x, 0x88, 10, 0x30);
         g_draw_page[0] ^= 1;
@@ -1035,18 +1036,18 @@ void chargen_edit_name(int x, int max_chars)
             blink_deadline = clock_ticks() + 9;
             blink_on ^= 1;
             gfx_set_draw_page(g_draw_page[0]);
-            if (blink_on) gfx_fill_rect(x, col, 10, 1, 0); else gfx_fill_rect(x, col, 10, 1, 0x5f);
+            if (blink_on) gfx_rect_fill(x, col, 10, 1, 0); else gfx_rect_fill(x, col, 10, 1, 0x5f);
             cursor_flip_page(DRAW_PAGE);
             g_draw_page[0] ^= 1;
         }
         gfx_set_draw_page(g_draw_page[0]);
         blink_on = 0;
-        gfx_fill_rect(x, col, 10, 1, 0x5f);
+        gfx_rect_fill(x, col, 10, 1, 0x5f);
         eng_next_event(&ev, ENG_EVENT_WAIT);
         key = ev.code;
         if (key == 8) {
             if (length) {
-                gfx_fill_rect(x, 0x88, 10, 0x30, 0x5f);
+                gfx_rect_fill(x, 0x88, 10, 0x30, 0x5f);
                 cg->party[cg->slot].name[--length] = 0;
             }
         } else if ((key >= 'A' && key <= 'Z' || key == ' ' || key >= '0' && key <= '9') && length < max_chars) {
@@ -1056,7 +1057,7 @@ void chargen_edit_name(int x, int max_chars)
                 length++;
             }
         }
-        gfx_fill_rect(x, 0x88, 10, 0x30, 0x5f);
+        gfx_rect_fill(x, 0x88, 10, 0x30, 0x5f);
         text_draw_centred(x, 0x88, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
     }
 }
@@ -1361,7 +1362,7 @@ void chargen_edit_attributes(void)
     cg->stat_selected = -1;
     gfx_set_draw_page(g_draw_page[0]);
     saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
-    gfx_fill_rect(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
+    gfx_rect_fill(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
     chargen_draw_stat_panel(0, 0);
     if (g_card_sprites[0]) {
         res_sprite_free(g_card_sprites[0]);
@@ -1396,7 +1397,7 @@ void chargen_step_review(void)
     cg->stat_selected = -1;
     gfx_set_draw_page(g_draw_page[0]);
     saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
-    gfx_fill_rect(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
+    gfx_rect_fill(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
     chargen_draw_stat_panel(0, 0);
     g_card_sprite_name = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_draw_image(0, 0, 0, saved);
@@ -1426,7 +1427,7 @@ void chargen_step_review(void)
                 chargen_roll_character();
                 gfx_set_draw_page(g_draw_page[0]);
                 saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
-                gfx_fill_rect(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
+                gfx_rect_fill(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
                 chargen_draw_stat_panel(0, 0);
                 g_card_sprite_name = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
                 gfx_draw_image(0, 0, 0, saved);
@@ -1448,7 +1449,7 @@ void chargen_step_review(void)
                 gfx_draw_res(0, 5, 0, 0x2a, 7);
                 text_draw_centred(5, 0, 0x140, g_chargen_msg, 1);
                 cursor_hide();
-                gfx_copy_rect(DRAW_PAGE ^ 1, 5, 0, 5, 0, 0x14, 0x140);
+                gfx_rect_copy(DRAW_PAGE ^ 1, 5, 0, 5, 0, 0x14, 0x140);
                 cursor_show();
                 chargen_edit_attributes();
                 strcpy(g_chargen_msg, g_msg_click_accept);
@@ -1456,7 +1457,7 @@ void chargen_step_review(void)
                 gfx_draw_res(0, 5, 0, 0x2a, 7);
                 text_draw_centred(5, 0, 0x140, g_chargen_msg, 1);
                 cursor_hide();
-                gfx_copy_rect(DRAW_PAGE ^ 1, 5, 0, 5, 0, 0x14, 0x140);
+                gfx_rect_copy(DRAW_PAGE ^ 1, 5, 0, 5, 0, 0x14, 0x140);
                 cursor_show();
                 result = 1;
             }
@@ -1500,15 +1501,15 @@ void chargen_bounce_step(int *pos, int *vel)
 void chargen_draw_title_sign(int pos, int vel)
 {
     if (pos == 0x16) {
-        gfx_sprite_mirror(0, res_get(0x3d, 7));
+        gfx_image_mirror(0, res_get(0x3d, 7));
         gfx_draw_res_clip(0, 0xe5, pos - vel, 0x3d, 7);
-        gfx_sprite_mirror(0, res_get(0x3d, 7));
+        gfx_image_mirror(0, res_get(0x3d, 7));
     } else if (pos == -2) {
         gfx_draw_res_clip(0, 0xe5, pos - vel, 0x3d, 7);
     } else {
-        if (vel > 0) gfx_sprite_mirror(0, res_get(0x3c, 7));
+        if (vel > 0) gfx_image_mirror(0, res_get(0x3c, 7));
         gfx_draw_res_clip(0, 0xe5, pos, 0x3c, 7);
-        if (vel > 0) gfx_sprite_mirror(0, res_get(0x3c, 7));
+        if (vel > 0) gfx_image_mirror(0, res_get(0x3c, 7));
     }
     gfx_draw_res(0, 0xe5, 0, 0x3b, 7);
 }
@@ -1530,7 +1531,7 @@ void chargen_title_animation(void)
     cg->title_sprite = gfx_grab_sprite(0xe5, 0, 0xaa, 0x50, 0xff);
     chargen_draw_title_sign(0, 2);
     gfx_draw_res(0, 0x15f, 0x74, 0x31, 7);
-    gfx_copy_page(DRAW_PAGE ^ 1);
+    gfx_page_duplicate(DRAW_PAGE ^ 1);
     gfx_set_show_page(g_draw_page[0]);
     DRAW_PAGE ^= 1;
     for (j = 0x31; j <= 0x3d; j++) res_get(j, 7);
