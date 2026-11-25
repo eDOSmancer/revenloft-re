@@ -10,3 +10,4 @@ CODE2:automap_print                    4.V5  amap4   # writes to one engine text
 CODE2:automap_print_note_list          4.V5  amap4   # the same; the arms that wrote the same bytes to the printer and the file are one write
 CODE2:automap_save_file                4.V5  amap4   # hands the file to automap_print as an engine text output (eng_out_file)
 CODE2:automap_click                    4.V5  amap4   # hands the printer to automap_print as the engine's printer output (eng_out_printer)
+CODE1:res_init_read_entry              4.V5  chgen6  # the seek and the read through pf_file_seek / pf_file_read instead of the pass-throughs res_file_seek / res_file_read
