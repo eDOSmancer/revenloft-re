@@ -254,7 +254,11 @@ symbol may differ or be missing. Gate b against
 the reference (phase3-rules section 4) keeps running with the union of allow.txt and the phase 4 lists. So the byte
 gate keeps guarding everything no lane has touched, and its equivalent count (`make phase4-status`) goes down as
 phase 4 proceeds. A function made in phase 4 (new) is not listed. An entry that is still equivalent is reported by
-lediff ("on the allow-list but equivalent"): remove it.
+lediff ("on the allow-list but equivalent"): remove it.  Since gate b4's state-map rule (section 8) a data object
+moved into a state object is compared as the member of its original name, and a user whose code changes only in its
+relocations into the state object is equivalent: neither is listed, and a data object needs no review block (lane
+4.V5 removed 4.G1's 18 equivalent functions and 17 data objects; a function that differs from the phase 3 build
+because an earlier lane changed it keeps its entry).
 
 `make phase4-check` (= `coverage.py --since phase3`, tools/refactor/phase4check.py) checks, for every entry: the tests
 exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
