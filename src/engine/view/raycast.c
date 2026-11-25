@@ -74,16 +74,16 @@ static void column_fill(u32 height, u32 pos, u32 kind, u32 tex, u32 ext, const s
 /* L_00042f8c: a wall met in the x stepping loop */
 static void hit_x(void)
 {
-    u32 pos = ((u32)g_ray_x >> 4) & 0xfc0UL, p = pos, h, tex, ext = 0, kind, off;
-    if ((u32)g_ray_aux_offset == 0xffff0000UL) { p = 0xfc0UL - pos; SETHI(g_ray_y, HIU(g_ray_y) + 1); }
+    u32 pos = ((u32)cam->ray_x >> 4) & 0xfc0UL, p = pos, h, tex, ext = 0, kind, off;
+    if ((u32)cam->ray_aux_offset == 0xffff0000UL) { p = 0xfc0UL - pos; SETHI(cam->ray_y, HIU(cam->ray_y) + 1); }
     h = view_hit_column_height();
     tex = (u32)SCR(0xc);
     off = s_cast_cell_index << 1;
     mark_cell();
     kind = ((u32)MAPW(off) & 0xc000UL) >> 14;
     if (MAPW(off) & 0x100) {                       /* a frame: a door in the cell one row back */
-        off -= ((u32)HI(g_ray_aux_offset) * MAP_W) << 1;
-        SETHI(g_ray_aux_y, HIU(g_ray_x));
+        off -= ((u32)HI(cam->ray_aux_offset) * MAP_W) << 1;
+        SETHI(g_ray_aux_y, HIU(cam->ray_x));
         if (MAPW(off) & 0x80) { tex = (u32)MAPW(off) & 0x3fUL; p = pos; ext = 1; }
     }
     off = s_cast_cell_index << 1;
@@ -95,8 +95,8 @@ static void hit_x(void)
 /* L_00043124: a wall met in the y stepping loop (the mirroring the other way round) */
 static void hit_y(void)
 {
-    u32 pos = ((u32)g_ray_y >> 4) & 0xfc0UL, p = pos, h, tex, ext = 0, kind, off;
-    if ((u32)g_ray_step_b == 0xffff0000UL) SETHI(g_ray_x, HIU(g_ray_x) + 1);
+    u32 pos = ((u32)cam->ray_y >> 4) & 0xfc0UL, p = pos, h, tex, ext = 0, kind, off;
+    if ((u32)cam->ray_step_b == 0xffff0000UL) SETHI(cam->ray_x, HIU(cam->ray_x) + 1);
     else p = 0xfc0UL - pos;
     h = view_hit_column_height();
     tex = (u32)SCR(0xc);
@@ -104,8 +104,8 @@ static void hit_y(void)
     mark_cell();
     kind = ((u32)MAPW(off) & 0xc000UL) >> 14;
     if (MAPW(off) & 0x100) {                       /* a frame: a door in the cell one column back */
-        off -= (u32)HI(g_ray_step_b) << 1;
-        SETHI(g_ray_aux_x, HIU(g_ray_y));
+        off -= (u32)HI(cam->ray_step_b) << 1;
+        SETHI(g_ray_aux_x, HIU(cam->ray_y));
         if (MAPW(off) & 0x80) { tex = (u32)MAPW(off) & 0x3fUL; p = pos; ext = 1; }
     }
     off = s_cast_cell_index << 1;
@@ -171,28 +171,28 @@ next_col:
         if (a < 0xe10) goto q3;
         a -= 0xe10;                                 /* once only; then the first quadrant unchecked */
     }
-    g_ray_aux_offset = 0x10000; g_ray_step_b = (int)0xffff0000UL; xle = 1; yle = 0;
-    g_ray_step_c = (int)t[0x383 - a]; g_ray_step_a = (int)(0UL - (u32)t[a]);
+    cam->ray_aux_offset = 0x10000; cam->ray_step_b = (int)0xffff0000UL; xle = 1; yle = 0;
+    cam->ray_step_c = (int)t[0x383 - a]; cam->ray_step_a = (int)(0UL - (u32)t[a]);
     A = SCR(0x1c); B = SCR(0x10);
     goto setup;
-q1: g_ray_aux_offset = (int)0xffff0000UL; g_ray_step_b = (int)0xffff0000UL; xle = 1; yle = 1;
-    g_ray_step_c = (int)(0UL - (u32)t[a - 0x384]); g_ray_step_a = (int)(0UL - (u32)t[0x707 - a]);
+q1: cam->ray_aux_offset = (int)0xffff0000UL; cam->ray_step_b = (int)0xffff0000UL; xle = 1; yle = 1;
+    cam->ray_step_c = (int)(0UL - (u32)t[a - 0x384]); cam->ray_step_a = (int)(0UL - (u32)t[0x707 - a]);
     A = SCR(0x18); B = SCR(0x10);
     goto setup;
-q2: g_ray_aux_offset = (int)0xffff0000UL; g_ray_step_b = 0x10000; xle = 0; yle = 1;
-    g_ray_step_c = (int)(0UL - (u32)t[0xa8b - a]); g_ray_step_a = (int)t[a - 0x708];
+q2: cam->ray_aux_offset = (int)0xffff0000UL; cam->ray_step_b = 0x10000; xle = 0; yle = 1;
+    cam->ray_step_c = (int)(0UL - (u32)t[0xa8b - a]); cam->ray_step_a = (int)t[a - 0x708];
     A = SCR(0x18); B = SCR(0x14);
     goto setup;
-q3: g_ray_aux_offset = 0x10000; g_ray_step_b = 0x10000; xle = 0; yle = 0;
-    g_ray_step_c = (int)t[a - 0xa8c]; g_ray_step_a = (int)t[0xe0f - a];
+q3: cam->ray_aux_offset = 0x10000; cam->ray_step_b = 0x10000; xle = 0; yle = 0;
+    cam->ray_step_c = (int)t[a - 0xa8c]; cam->ray_step_a = (int)t[0xe0f - a];
     A = SCR(0x1c); B = SCR(0x14);
 setup:                                              /* L_00042b80 */
-    g_ray_y = fixed_mul_frac(g_ray_step_c, (int)B) + g_ray_origin_y;
-    cy = HI(g_ray_y);
-    g_ray_x = fixed_mul_frac(g_ray_step_a, (int)A) + g_ray_origin_x;
-    cx = HI(g_ray_x);
-    g_ray_aux_x = (int)(((u32)SCR(0x30) << 16) + (u32)g_ray_aux_offset);
-    g_ray_aux_y = (int)(((u32)SCR(0x2c) << 16) + (u32)g_ray_step_b);
+    cam->ray_y = fixed_mul_frac(cam->ray_step_c, (int)B) + cam->ray_origin_y;
+    cy = HI(cam->ray_y);
+    cam->ray_x = fixed_mul_frac(cam->ray_step_a, (int)A) + cam->ray_origin_x;
+    cx = HI(cam->ray_x);
+    g_ray_aux_x = (int)(((u32)SCR(0x30) << 16) + (u32)cam->ray_aux_offset);
+    g_ray_aux_y = (int)(((u32)SCR(0x2c) << 16) + (u32)cam->ray_step_b);
     xo = ((u32)HI(g_ray_aux_x) * MAP_W + (u32)cx) << 1;
     w = (u32)cy * MAP_W;
     yo = ((w & 0xffff0000UL) | ((w + HIU(g_ray_aux_y)) & 0xffffUL)) << 1;   /* add ax, word [g_ray_aux_y + 2] */
@@ -210,27 +210,27 @@ x_cell:                                             /* L_00042c1f */
     s_hit_see_through = (w & 0x200UL) >> 9;
     SCR(0xc) = (long)(w & 0x3fUL);
     if (MAPW(xo) & 0x80) goto x_door;
-    g_ray_y = (int)((u32)g_ray_aux_x & 0xffff0000UL);
+    cam->ray_y = (int)((u32)g_ray_aux_x & 0xffff0000UL);
     SETHI(g_ray_aux_y, cx);
     hit_x();
     goto next_col;
 x_pass:                                             /* L_00042c46 */
     mark_cell();
 x_step:                                             /* L_00042c4f */
-    g_ray_aux_x = (int)((u32)g_ray_aux_x + (u32)g_ray_aux_offset);
-    g_ray_x = (int)((u32)g_ray_x + (u32)g_ray_step_a);
-    cx = HI(g_ray_x);
+    g_ray_aux_x = (int)((u32)g_ray_aux_x + (u32)cam->ray_aux_offset);
+    cam->ray_x = (int)((u32)cam->ray_x + (u32)cam->ray_step_a);
+    cx = HI(cam->ray_x);
     w = (u32)HI(g_ray_aux_x) * MAP_W + (u32)cx;
     xo = w << 1;
     s_cast_cell_index = w;
     goto x_test;
 x_door:                                             /* L_00042de6: the leaf stands at the half step */
-    w = (u32)((long)g_ray_step_a >> 1) + (u32)g_ray_x;
+    w = (u32)((long)cam->ray_step_a >> 1) + (u32)cam->ray_x;
     if ((short)HI(w) != (short)cx) goto x_step;
     if (!door_meets(w)) goto x_step;
-    g_ray_x = (int)w;
-    g_ray_y = (int)(((u32)g_ray_aux_x & 0xffff0000UL) | 0x8000UL);
-    hit_door((u32)g_ray_x);
+    cam->ray_x = (int)w;
+    cam->ray_y = (int)(((u32)g_ray_aux_x & 0xffff0000UL) | 0x8000UL);
+    hit_door((u32)cam->ray_x);
     goto next_col;
 
 y_test:                                             /* L_00042cfc */
@@ -247,28 +247,28 @@ y_cell:                                             /* L_00042d09 */
     s_hit_see_through = (w & 0x200UL) >> 9;
     SCR(0xc) = (long)(w & 0x3fUL);
     if (MAPW(yo) & 0x80) goto y_door;
-    g_ray_x = (int)((u32)g_ray_aux_y & 0xffff0000UL);
+    cam->ray_x = (int)((u32)g_ray_aux_y & 0xffff0000UL);
     SETHI(g_ray_aux_x, cy);
     hit_y();
     goto next_col;
 y_pass:                                             /* L_00042d30 */
     mark_cell();
 y_step:                                             /* L_00042d39 */
-    g_ray_aux_y = (int)((u32)g_ray_aux_y + (u32)g_ray_step_b);
-    g_ray_y = (int)((u32)g_ray_y + (u32)g_ray_step_c);
-    cy = HI(g_ray_y);
+    g_ray_aux_y = (int)((u32)g_ray_aux_y + (u32)cam->ray_step_b);
+    cam->ray_y = (int)((u32)cam->ray_y + (u32)cam->ray_step_c);
+    cy = HI(cam->ray_y);
     w = (u32)cy * MAP_W;
     w = (w & 0xffff0000UL) | ((w + HIU(g_ray_aux_y)) & 0xffffUL);
     yo = w << 1;
     s_cast_cell_index = w;
     goto y_test;
 y_door:                                             /* L_00042e9d */
-    w = (u32)((long)g_ray_step_c >> 1) + (u32)g_ray_y;
+    w = (u32)((long)cam->ray_step_c >> 1) + (u32)cam->ray_y;
     if ((short)HI(w) != (short)cy) goto y_step;
     if (!door_meets(w)) goto y_step;
-    g_ray_y = (int)w;
-    g_ray_x = (int)(((u32)g_ray_aux_y & 0xffff0000UL) | 0x8000UL);
-    hit_door((u32)g_ray_y);
+    cam->ray_y = (int)w;
+    cam->ray_x = (int)(((u32)g_ray_aux_y & 0xffff0000UL) | 0x8000UL);
+    hit_door((u32)cam->ray_y);
     goto next_col;
 }
 
@@ -282,18 +282,18 @@ void view_cast(void)
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
     SCR(0x20) = (long)((u32)g_party_facing * 10UL);
-    g_view_sin = (int)((long *)g_sintab_block_a)[g_party_facing];
-    g_view_cos = (int)((long *)g_sintab_block_a)[g_party_facing + 0x5a];
-    d = fixed_mul_trig(g_view_scale, g_view_cos);
-    g_ray_origin_y = (int)((u32)g_party_y - (u32)d);
-    SCR(0x18) = (long)((u32)g_ray_origin_y & 0xffffUL);
+    cam->view_sin = (int)((long *)g_sintab_block_a)[g_party_facing];
+    cam->view_cos = (int)((long *)g_sintab_block_a)[g_party_facing + 0x5a];
+    d = fixed_mul_trig(cam->view_scale, cam->view_cos);
+    cam->ray_origin_y = (int)((u32)g_party_y - (u32)d);
+    SCR(0x18) = (long)((u32)cam->ray_origin_y & 0xffffUL);
     SCR(0x1c) = (long)(0UL - (u32)SCR(0x18));
-    d = fixed_mul_trig(g_view_scale, g_view_sin);
-    g_ray_origin_x = (int)((u32)g_party_x + (u32)d);
-    SCR(0x10) = (long)((u32)g_ray_origin_x & 0xffffUL);
+    d = fixed_mul_trig(cam->view_scale, cam->view_sin);
+    cam->ray_origin_x = (int)((u32)g_party_x + (u32)d);
+    SCR(0x10) = (long)((u32)cam->ray_origin_x & 0xffffUL);
     SCR(0x14) = (long)(0UL - (u32)SCR(0x10));
-    SCR(0x30) = HI(g_ray_origin_y);
-    SCR(0x2c) = HI(g_ray_origin_x);
+    SCR(0x30) = HI(cam->ray_origin_y);
+    SCR(0x2c) = HI(cam->ray_origin_x);
     SCR(0x28) = HI(g_party_y);
     SCR(0x24) = HI(g_party_x);
     SCR(0x38) = -1;
@@ -397,37 +397,37 @@ static void draw_run(u32 *slot)
         *slot = t1c;                                /* the edi the lookup and the thunk push */
         l20 = run_lookup(t1c, (long)l2c) + t1c;
         pf_video_set_plane_mask(g_sintab_block_a_part.run_mask_first[sel]);
-        column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24);
+        column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, (vbyte *)l24);
         l24++;
         m = g_sintab_block_a_part.run_mask_mid[sel];
-        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
+        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, (vbyte *)l24); }
         l24++;
         m = g_sintab_block_a_part.run_mask_last[sel];
-        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)g_ray_column_base, (vbyte *)l24); }
+        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, (vbyte *)l24); }
         off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
         *(unsigned char *)(t1c + off) = save;
         return;
     }
     pf_video_set_plane_mask(g_sintab_block_a_part.run_mask_first[sel]);
     if ((long)half > g_sintab_shade_max) {
-        scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot);
+        scale_direct(sh, (long)half, (u32)cam->ray_column_base, dst, slot);
         dst++;
         m = g_sintab_block_a_part.run_mask_mid[sel];
-        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
+        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, dst, slot); }
         dst++;
         m = g_sintab_block_a_part.run_mask_last[sel];
-        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)g_ray_column_base, dst, slot); }
+        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, dst, slot); }
         return;
     }
-    column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
+    column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, (vbyte *)dst);
     dst++;
     m = g_sintab_block_a_part.run_mask_mid[sel];
-    if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst); }
+    if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, (vbyte *)dst); }
     dst++;
     m = g_sintab_block_a_part.run_mask_last[sel];
     if (!m) return;
     pf_video_set_plane_mask(m);
-    column_scale((unsigned char *)tile, sh, (unsigned char *)g_ray_column_base, (vbyte *)dst);
+    column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, (vbyte *)dst);
 }
 
 /* two passes over the column records: pass 1 the see-through records (+0xc == 1) with their first texture (+4), pass
@@ -458,8 +458,8 @@ find1:                                              /* L_00043613 */
     SCR(4) = i;
     s_run_shade_val = (u32)rec[6];
     SCR(0xc) = rec[1];
-    g_ray_column_base = (int)((u32)rec[4] << 1);
-    g_ray_column_base = (int)((u32)g_ray_column_base + (u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+    cam->ray_column_base = (int)((u32)rec[4] << 1);
+    cam->ray_column_base = (int)((u32)cam->ray_column_base + (u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
     goto next1;
 loop1:                                              /* L_0004366c */
     if (rec[3] != 1) { draw_run(&slot); SCR(0) = 1; goto find1; }
@@ -470,8 +470,8 @@ loop1:                                              /* L_0004366c */
         SCR(4) = i;
         s_run_shade_val = (u32)rec[6];
         SCR(0xc) = rec[1];
-        g_ray_column_base = (int)((u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
-        g_ray_column_base = (int)((u32)g_ray_column_base + ((u32)rec[4] << 1));
+        cam->ray_column_base = (int)((u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+        cam->ray_column_base = (int)((u32)cam->ray_column_base + ((u32)rec[4] << 1));
     }
 next1:                                              /* L_000436e2 */
     i++; rec += 7;
@@ -484,8 +484,8 @@ pass2:                                              /* L_000436f7 */
     SCR(4) = 0;
     SCR(0xc) = rec[2];
     s_run_shade_val = (u32)rec[6];
-    g_ray_column_base = (int)((u32)rec[4] << 1);
-    g_ray_column_base = (int)((u32)g_ray_column_base + (u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+    cam->ray_column_base = (int)((u32)rec[4] << 1);
+    cam->ray_column_base = (int)((u32)cam->ray_column_base + (u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
     for (;;) {
         i++; rec += 7;                              /* L_000437b3 */
         if (i == g_sintab_param1) break;
@@ -495,8 +495,8 @@ pass2:                                              /* L_000436f7 */
         SCR(4) = i;
         s_run_shade_val = (u32)rec[6];
         SCR(0xc) = rec[2];
-        g_ray_column_base = (int)((u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
-        g_ray_column_base = (int)((u32)g_ray_column_base + ((u32)rec[4] << 1));
+        cam->ray_column_base = (int)((u32)res_get_slot((int)SCR(0xc), &slot) + 2UL);
+        cam->ray_column_base = (int)((u32)cam->ray_column_base + ((u32)rec[4] << 1));
     }
     draw_run(&slot);
 }

@@ -54,4 +54,32 @@ struct game_state {
 extern struct game_state g_game;
 #define g (&g_game)
 
+/* The engine's state (lane 4.G3): engine-owned objects are state objects of their own, not members of g_game, each
+   defined in a file of the engine and linked where the original's neighbours require it.  The camera of the view lies
+   in the middle of the original module m307e8 (0x755e0 - 0x75614), between the world tables ahead of it (g_missiles,
+   the party position, the type tables: game globals of src/game/world/interact_data.c) and the level header with the
+   resource bases behind it (src/game/world/world_data.c), so camera.c is linked between those two definitions files. */
+/* the camera of the first-person view: the facing's sine and cosine, the projection and the ray caster's per-column
+   values (engine view state, written by view_set_camera / the ray caster, read by the assembler of raycast.asm) */
+struct view_camera {
+    /* B200: spell_ray_fan's effect records past g_missiles run over the party position, the type tables, these 52 bytes
+     * and on into g_snd_base_dialogue and the level header (spl2: four records past the table): g_camera stays directly
+     * behind g_fixture_types and ahead of g_snd_base_dialogue (adjacent.txt; link/modular/CODE2/order.txt) */
+    int view_param_a;                   /* g_view_param_a: a view metric read from SINTAB */
+    int ray_column_base;                /* g_ray_column_base: the screen column base of the column loop */
+    int ray_x;                          /* g_ray_x: the ray's sample position x (16.16) */
+    int ray_origin_y;                   /* g_ray_origin_y: the ray origin's y offset (16.16) */
+    int ray_y;                          /* g_ray_y: the ray's sample position y (16.16) */
+    int ray_origin_x;                   /* g_ray_origin_x: the ray origin's x offset (16.16) */
+    int view_cos;                       /* g_view_cos: the cosine of the facing (16.16) */
+    int view_sin;                       /* g_view_sin: the sine of the facing (16.16) */
+    int ray_step_a;                     /* g_ray_step_a: the per-column ray direction from the sine table */
+    int ray_step_b;                     /* g_ray_step_b: zeroed at start, no C user */
+    int ray_step_c;                     /* g_ray_step_c: the per-column ray direction scaled by view_scale */
+    int view_scale;                     /* g_view_scale: the projection factor read from SINTAB */
+    int ray_aux_offset;                 /* g_ray_aux_offset: the offset added to the scaled coordinate */
+};
+extern struct view_camera g_camera;
+#define cam (&g_camera)
+
 #endif

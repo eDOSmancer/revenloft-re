@@ -1,0 +1,3 @@
+# Phase 4 lane 4.G3 (the m307e8 tables and the CODE.2 scalars as state members; docs/refactor/phase4-lanes.md): one line per
+# function or data object that differs from the phase 3 build (docs/refactor/phase4-rules.md section 7).
+CODE2:main                           4.G3  world1   # the camera scalars (g_view_*, g_ray_*) are members of g_camera: no -oa memory nodes, other registers for the start-up hook's values

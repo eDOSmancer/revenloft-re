@@ -25,7 +25,7 @@ char *sintab_pool_alloc(int size) { static int used = 0; char *addr = (char *)g_
    bitmaps.  The tile bitmaps are stored in the pool, one entry per tile (each prefixed by a 16-bit size);
    tile k (from 1) is g_tile_data_ptr[k] and its scale table entry 4 k; after a tile is read its pointer is
    advanced by 0x204 bytes (the meaning of that offset is not established); entry 0 repeats tile 1. */
-extern struct sintab_masks g_sintab_block_a_part; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size;
+extern struct sintab_masks g_sintab_block_a_part; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_sintab_param7, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size;
 void sintab_load(void)
 {
     int file, tile, size;
@@ -42,9 +42,9 @@ void sintab_load(void)
     pf_file_read(&g_sintab_param3, 4, file);
     pf_file_read(&g_sintab_param4, 4, file);
     pf_file_read(&g_sintab_param5, 4, file);
-    pf_file_read(&g_view_scale, 4, file);
+    pf_file_read(&cam->view_scale, 4, file);
     pf_file_read(&g_sintab_param7, 4, file);
-    pf_file_read(&g_view_param_a, 4, file);
+    pf_file_read(&cam->view_param_a, 4, file);
     pf_file_read(g_sintab_table_400, 0x400, file);
     pf_file_read(&g_sintab_tile_count, 4, file);
     pf_file_read(&g_sintab_shade_max, 4, file);

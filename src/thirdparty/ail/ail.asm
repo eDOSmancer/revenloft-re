@@ -1235,13 +1235,14 @@ extrn g_gfx_draw_page:byte
 g_view_columns equ g_game+001498h        ; state member g_game.view_columns (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_game:byte
 g_tile_data_ptr equ g_game+004a60h        ; state member g_game.tile_data_ptr (include/c2state.h; tools/refactor/statemap.py keeps the offset)
-extrn g_view_param_a:byte
-extrn g_ray_x:byte
-extrn g_ray_origin_y:byte
-extrn g_ray_y:byte
-extrn g_ray_origin_x:byte
-extrn g_view_cos:byte
-extrn g_view_sin:byte
+extrn g_camera:byte
+g_view_param_a equ g_camera+000000h        ; state member g_camera.view_param_a (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_x equ g_camera+000008h        ; state member g_camera.ray_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_origin_y equ g_camera+00000ch        ; state member g_camera.ray_origin_y (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_y equ g_camera+000010h        ; state member g_camera.ray_y (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_origin_x equ g_camera+000014h        ; state member g_camera.ray_origin_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_cos equ g_camera+000018h        ; state member g_camera.view_cos (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_sin equ g_camera+00001ch        ; state member g_camera.view_sin (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_shade_table:byte
 extrn g_sintab_block_a_part:byte
 CONST segment dword public use32 'DATA'

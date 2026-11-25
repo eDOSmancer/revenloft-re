@@ -11,6 +11,7 @@ CODE2:g_cursor_shown_count g_cursor_page B400   # struct mouse_state .on / .page
 CODE2:g_doors_moving g_pad_0005cf51 B330    # view_cast (raycast.asm, raycast.c) tests the one-byte door count as a dword: the 3 bytes behind it
 CODE2:g_encumbrance_limits g_cannot_find B162   # party_max_carry / party_encumbrance_level: rows past the 22-row table
 CODE2:g_encumbrance_limits g_drop_member_prompt B162   # (the same, the module after the next)
+CODE2:g_fixture_types g_view_param_a B200   # spell_ray_fan's records past g_missiles run on into g_camera (lane 4.G3: an object of its own behind interact_data.c)
 CODE2:g_held_item g_held_item_flag B400         # (the cursor record)
 CODE2:g_item_charges g_con_hp_bonus B149       # save_write / save_read copy 15 bytes of the 14-byte charge table
 CODE2:g_kbd_held_keys g_dos_find_buf B163      # kbd_held_add stores behind the 12-byte list
@@ -24,6 +25,7 @@ CODE2:g_mouse g_mouse_col B400                  # struct mouse_state over g_mous
 CODE2:g_mouse_buttons g_cursor_shown_count B400 # (the mouse record)
 CODE2:g_mouse_col g_mouse_buttons B400          # (the mouse record)
 CODE2:g_opt_step_movement g_opt_tail B260   # options_save / options_load move GAME.OPT's 14 bytes: the last 3 are g_opt_tail's first
+CODE2:g_ray_aux_offset g_snd_base_dialogue B200   # (the same: from g_camera on into world_data.c's level header)
 CODE2:g_sintab_block_a_part g_level B161        # view_draw_walls: the plane mask of a run longer than 8 columns
 CODE2:g_sintab_table_dl g_level_map B204   # spell_ray_fan reads (and may open) cells ahead of the map: struct game_state keeps tiles ahead of level_map (lane 4.G2)
 CODE2:g_view_columns g_floor_items B203   # view_draw_scaled_sprite reads columns 256..299 behind the 256 records: g_game.view stays ahead of floor_items (lane 4.G2)

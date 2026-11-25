@@ -18,4 +18,18 @@ STATE_CHECK(game_state, level_map, 0x5360, 0x8000);
 STATE_CHECK(game_state, party, 0xd360, 0x920);
 STATE_CHECK(game_state, quest_flags, 0xdc80, 0x20);
 STATE_SIZE(game_state, 0xdca0);
+STATE_CHECK(view_camera, view_param_a, 0x0, 0x4);
+STATE_CHECK(view_camera, ray_column_base, 0x4, 0x4);
+STATE_CHECK(view_camera, ray_x, 0x8, 0x4);
+STATE_CHECK(view_camera, ray_origin_y, 0xc, 0x4);
+STATE_CHECK(view_camera, ray_y, 0x10, 0x4);
+STATE_CHECK(view_camera, ray_origin_x, 0x14, 0x4);
+STATE_CHECK(view_camera, view_cos, 0x18, 0x4);
+STATE_CHECK(view_camera, view_sin, 0x1c, 0x4);
+STATE_CHECK(view_camera, ray_step_a, 0x20, 0x4);
+STATE_CHECK(view_camera, ray_step_b, 0x24, 0x4);
+STATE_CHECK(view_camera, ray_step_c, 0x28, 0x4);
+STATE_CHECK(view_camera, view_scale, 0x2c, 0x4);
+STATE_CHECK(view_camera, ray_aux_offset, 0x30, 0x4);
+STATE_SIZE(view_camera, 0x34);
 #endif
