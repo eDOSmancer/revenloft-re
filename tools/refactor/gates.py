@@ -40,7 +40,7 @@ GATES = [
     ('test',            ['test'],                                    True,  r'^tests \('),
     ('test reference',  ['test', 'CONFIG=reference'],                True,  r'^tests \('),
     ('coverage-gate',   ['coverage-gate'],                           False, r'^coverage gate '),
-    ('phase4-check',    ['phase4-check'],                            False, r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md)
+    ('phase4-check',    ['phase4-check', 'RUN=1'],                   True,  r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md)
     ('test PERTURB=1',  ['test', 'PERTURB=1'],                       True,  r'^tests \('),
     ('test IMPL=c',     ['test', 'IMPL=c'],                          True,  r'^tests \('),
     ('cref',            ['cref'],                                    False, r'^C references: '),
@@ -49,7 +49,7 @@ GATES = [
     ('warn',            ['warn'],                                    False, r'^warn: '),               # phase 4: no file gets more warnings
     ('host-test',       ['host-test'],                               False, r'^host tests '),  # phase 4: not worse than tests/host.txt
 ]
-JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn'}
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check'}
 
 def game_data():
     import testrun

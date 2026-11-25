@@ -833,7 +833,11 @@ def run_branch_mutation(tests, cfg, only, func):
             for k, (off, txt, _) in enumerate(sites):
                 m = Test(' '.join(['b%03d' % k, ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (kk, v) if v is not True else kk for kk, v in t.opt.items()]), 0)
                 m.mutate = n; m.mutate_k = k; m.parent = t; ms.append(m)
-            if not ms: print('%-8s %s  %s (%s): no conditional jump' % (t.name, prog, func, n)); continue
+            if not ms:                               # nothing to invert: recorded as 0 of 0 (phase4check --strict accepts it)
+                print('%-8s %s  %s (%s): no conditional jump: 0 of 0 conditional jumps killed (recorded)' % (t.name, prog, func, n))
+                summary.setdefault(t.name, {}).setdefault(P, {})[func] = dict(killed=0, total=0, sites=[], files=files_key(t, reviews=False),
+                                                                           config=CONFIG, time=int(time.time()))
+                continue
             pt = {}; run_unit([t], prog, cfg, False, times=pt)
             budgets = {m.name: 3 * max(1.0, pt.get(t.name, t.timeout)) + 5 for m in ms}
             res = run_mutants(ms, prog, cfg, budgets); a = body(open(expected_path(t, prog)).read()); rows = []

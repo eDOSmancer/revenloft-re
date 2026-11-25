@@ -56,7 +56,11 @@ For every function F the change will make differ from the phase 3 build (gate b4
    unreached branch - or the test gets a case (step 5). The runner records the run in
    build/test/mutate-branches.json, keyed by the test's files without the review blocks (writing the block afterwards
    keeps the record valid; any other edit of the test's files during or after the run stales it - do not edit them
-   while a run goes on); `make phase4-check` compares.
+   while a run goes on); `make phase4-check` compares.  The key (testrun.py files_key) also holds the test's manifest
+   options, as they change the program built or what is compared (link=, newlink=, stubs, init=, span=, args=, pre=,
+   fakes=, replace=, script=, setup=, ... - and a fake shared by two tests is a file of both), except `serial`,
+   `stubpack` and `timeout=` (lane 4.X2: raising a time limit leaves the records valid; a record written before
+   still counts while its timeout= is unchanged).
 5. **Missing cases first.** A branch without a case and without a valid `unreached:` reason gets a case: extend the
    test, take its golden from the reference (`make goldens T=test`) - or from the phase 3 build (`make goldens
    CONFIG=phase3 T=test`, modular-only tests only) - and check that only lines were **added** to the expected file
@@ -144,7 +148,8 @@ list `link/modular/phase4/<lane>.txt` (create it with a two-line header comment;
 
     [CODE1:|CODE2:]NAME  4.<lane>  TEST[,TEST...]   # what changed
 
-NAME as in allow.txt (new or original name), STEP the lane id (4.0, 4.T1, 4.S12, ...), the tests of section 2. The
+NAME as in allow.txt (new or original name), STEP the lane id (4.0, 4.T1, 4.S12, 4.T3b, or a lane letter alone: 4.D,
+4.H), the tests of section 2. The
 line goes into the commit that changes NAME; never into the test commit. Gate b4 (`make`, `make check-b4`) compares
 build/modular with the phase 3 build: every function, data object, uninitialised object and constant not on a phase 4
 list must be equivalent (gate b with the phase 3 build as A); a listed symbol may differ or be missing. Gate b against
