@@ -25,6 +25,10 @@
  *   if#2    a mage in cls[0] chars.s2.0 (member 0) || cls[1] chars.s2.0 (member 1) || cls[2] chars.s3.0 (member 1):
  *           mage flag chars.s2.0; none chars.s0.0
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ *   4.V1: CHARS replaced and written by chars_fmt_save (src/res/fmtfile.c: delete, create and close, open,
+ *           chars_fmt_write, close - no branch); no branch added or removed: loop#1, loop#2, if#1 and if#2 above with
+ *           the same cases (reviewed after the change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, 4.V1's code)
  *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
  */

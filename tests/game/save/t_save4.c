@@ -38,6 +38,16 @@
  *   mutate-branches: 6 of 7 killed (CONFIG=modular: the phase 3 code, allow.txt 3.5; FUN_00017938 holds the start: the inline strcpy / strcat of the path and if#1); survivors: +0x5d jne (the copy loop of the inline strcat of "\\": the mutant runs on into the literal behind it, but the terminator it copied first stays the end the next strcat finds - equivalent)
  *   the body in the extent of save_update_fixture_flag (allow.txt 3.5): make mutate-branches F=save_update_fixture_flag T=svgame4 CONFIG=modular: 18 of 23 killed; survivors there: +0x24 je, +0x2c jne, +0x32 je, +0x38 je (save_update_fixture_flag's own test, reviewed in view: svgame4's fake level_find_cell_object returns 0), +0x1a6 jle (cond#2: copying 150 records instead of n copies the image's records behind the n read, which save_image_collect took from g_missiles itself - equivalent)
  *   cases added: read.classes read.step read.noopen (4.S12)
+ *   4.V1: SAVE.DAT opened and closed by the codec (save_fmt_open / save_fmt_close, src/res/fmtfile.c: forwards to
+ *           pf_file_open_read / pf_file_close without a branch); no branch added or removed: if#1 .. if#10, cond#1,
+ *           cond#2 and loop#1 .. loop#4 are those above, taken and not taken by the same cases (reviewed after the
+ *           change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   mutate-branches: 6 of 7 killed (CONFIG=modular, 4.V1's code); survivors: +0x5d jne (the copy loop of the inline
+ *           strcat of "\\", as above - equivalent; lane 4.V1 saw the same jump as +0x5c on the reference, whose code
+ *           differs there by a byte: the record and this line are those of the modular run); the extent of
+ *           save_update_fixture_flag again (F=save_update_fixture_flag T=svgame4 CONFIG=modular): 18 of 23 killed,
+ *           survivors +0x26 je, +0x2e jne, +0x34 je, +0x3a je, +0x1a8 jle - the sites +0x24, +0x2c, +0x32, +0x38,
+ *           +0x1a6 above, the same instructions 2 bytes on, the same reasons
  */
 /* covers: save_write save_read save_update_fixture_flag save_image_collect */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];

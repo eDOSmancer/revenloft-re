@@ -161,6 +161,24 @@
  *   case#2  case 4 (deleted: not made, MEMBER_GONE): keep.s1.slot1 keep.s3.slot1; neither label: keep.s2.slot0
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  */
+/* branch-review: chargen_edit_name CODE1 (4.V2)
+ *   source: src/game/chargen/chargen.c as lane 4.S14 left it (the gotos of tag phase3 written as two loops: the
+ *           block above has one loop line) and as 4.V2 changed it; case ids of tests/expected/code1/chgen5.txt;
+ *           reviewed after the change, on 2026-11-25 (link/modular/transition-2a.txt)
+ *   loop#1  while (key != 0xd): another key name.s0.keys4; Enter ends name.s4.keys1
+ *   loop#2  while (!eng_next_event(&ev, ENG_EVENT_PEEK)) - 4.V2: the peek as an engine event, the same condition as
+ *           !eng_key_peek() (the event is a key when the code is not 0; no operand added): polls without a key
+ *           name.s7.keys8; a key waiting ends it name.s0.keys4 (the block above: if#1)
+ *   if#1    blink_deadline >= clock_ticks() (continue): taken name.s7.keys8; not taken (blink) name.s7.keys8
+ *   if#2    blink_on: cursor drawn name.s7.keys8 (second blink); cleared name.s7.keys8 (first blink)
+ *   if#3    key == 8 (Backspace; 4.V2: key = ev.code of a wait event, the code eng_key_get returned): taken
+ *           name.s1.keys8; not taken name.s0.keys4
+ *   if#4    length: a character deleted name.s1.keys8; nothing to delete name.s5.keys10
+ *   if#5    an allowed key: 'A'..'Z' name.s0.keys4 ('z' and '#' rejected name.s1.keys8), ' ' name.s1.keys8, '0'..'9'
+ *           name.s1.keys8 && length < max_chars (not: name.s3.keys17): taken name.s0.keys4; not taken name.s1.keys8
+ *   if#6    it fits the field: stored name.s0.keys4; too wide name.s6.keys10
+ *   mutate-branches: 13 of 13 killed (CONFIG=modular, 4.V2's code)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"

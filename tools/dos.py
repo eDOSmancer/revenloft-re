@@ -1,7 +1,8 @@
 """Run DOS tools of a Watcom installation under headless DOSBox-X.
 
-The installation directory is mounted as C: (WATCOM=C:\\, PATH=C:\\BIN, INCLUDE=C:\\H) and a work directory as D:
-(the current directory).  One DOSBox-X process per call; the commands are the lines of a generated AUTOEXEC section.
+The installation directory is mounted read-only as C: (WATCOM=C:\\, PATH=C:\\BIN, INCLUDE=C:\\H) and a work directory as D:
+(the current directory); the configuration file lies in build/dos/, which no drive mounts (lane 4.X3: a program under
+test cannot delete it).  One DOSBox-X process per call; the commands are the lines of a generated AUTOEXEC section.
 
 Headless and without dialogs: SDL's dummy video and audio drivers (no window), `quit warning = false` (DOSBox-X asks
 "You cannot quit DOSBox-X while running a program or game. Are you sure to quit anyway now?" - a kdialog / zenity
@@ -12,7 +13,7 @@ DOSBox-X's own `-time-limit` (a clean exit of the emulator, no signal); a sessio
 Several runs may go on at once (testrun.py -j, build.py -j): each has its own configuration file (`name`) and work
 directory; with hold(lock) a thread runs its Python under a lock that run() releases while DOSBox-X runs.
 """
-import os, subprocess, shutil, time, threading, contextlib
+import os, re, subprocess, shutil, time, threading, contextlib
 
 CONF = """[sdl]
 output=surface
@@ -35,7 +36,7 @@ pcspeaker=false
 tandy=off
 [autoexec]
 @echo off
-mount c "%(watcom)s"
+mount c "%(watcom)s" -ro
 mount d "%(work)s"
 set WATCOM=C:\\
 set INCLUDE=C:\\H
@@ -109,13 +110,26 @@ def parallel(fns):
     if err: raise err[0]
     return res
 
+CONFDIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'dos')   # never mounted
+
+def outside(path, mounts):
+    """is path inside none of the host directories `mounts` (a DOS program can write there)?"""
+    p = os.path.realpath(path)
+    return not any(p == m or p.startswith(m.rstrip(os.sep) + os.sep) for m in (os.path.realpath(x) for x in mounts))
+
 def run(watcom, work, commands, name='RUN', timeout=120, env=(), stop=None, boost=False):
-    """commands: DOS command lines, run in `work` (D:\\).  The configuration file is written to `work` and removed.
+    """commands: DOS command lines, run in `work` (D:\\).  The configuration file is written to build/dos/ (CONFDIR),
+    which no drive mounts: a DOS program under test (a mutant's wild FCB delete, a `..` too many) cannot delete or
+    overwrite it; C: (the Watcom installation) is mounted read-only.  A `mount X "path"` of the commands is checked the
+    same way (the configuration must lie outside every mounted directory).
     stop: optional callable polled once a second; when it returns true the DOSBox-X process is terminated (a hang watchdog).
     boost: the hardware-timed tests (testrun.py, `slow`): the process gets the best scheduling an unprivileged user may
     give it (_boost: a session and so an autogroup of its own, nice as low as RLIMIT_NICE allows), so that jobs of
     other worktrees on the machine take less of its real time."""
-    conf = os.path.join(work, 'dosbox-%s.conf' % name)
+    os.makedirs(CONFDIR, exist_ok=True)
+    conf = os.path.join(CONFDIR, 'dosbox-%d-%s-%s.conf' % (os.getpid(), threading.get_ident(), name))
+    mounted = [watcom, work] + re.findall(r'mount\s+\w\s+"([^"]+)"', '\n'.join(commands), re.I)
+    if not outside(conf, mounted): raise SystemExit('dos.run: the configuration %s lies in a mounted directory' % conf)
     with open(conf, 'w') as f:
         f.write(CONF % dict(watcom=os.path.abspath(watcom), work=os.path.abspath(work),
                             env='\n'.join('set ' + e for e in env), commands='\n'.join(commands)))
@@ -139,4 +153,5 @@ def run(watcom, work, commands, name='RUN', timeout=120, env=(), stop=None, boos
     finally:
         if SLOTS: SLOTS.release()
         if lock: lock.acquire()
-        os.remove(conf)
+        try: os.remove(conf)
+        except OSError: pass                       # (removed by hand: the run itself cannot reach it)

@@ -19,6 +19,14 @@
  *   if#4    key 0x14a (keypad -): returns 9 wait.step6.key14a; not taken wait.step6.key14b
  *   if#5    hit >= 0: returned wait.step0.card0; not taken (the click on nothing at 1,1 goes on waiting) wait.step0.card0
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.V2: the two keypad peeks as engine events: `eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x14e` (if#3)
+ *           and `... == 0x14a` (if#4) for `eng_key_peek() == ...`: one operand more on each line, each decided -
+ *           if#3: no key waiting wait.step6.card0 (the polls without a click); key 0x14e wait.step6.key14e; another
+ *           key wait.step6.key14a; if#4: key 0x14a wait.step6.key14a; another key wait.step6.key14b.  The other
+ *           branches (loop#1, loop#2, if#1, if#2, if#5) are those above with the same cases (reviewed after the
+ *           change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, 4.V2's code: the 6 sites of the block above and the two added
+ *           operands)
  *   4.G1: g_chargen_step now a member of the CODE.1 state object (include/c1state.h: cg->step); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
  */

@@ -164,6 +164,6 @@ host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 
 #                        docs/refactor/warn-baseline.csv; WRITE=1 lowers the baseline (integration branch only)
 warn: ; $(PYTHON) tools/refactor/warn.py -j $(J) $(if $(WRITE),--write)
 phase4-work: ; $(PYTHON) tools/refactor/phase4work.py write
-phase4-status: ; $(PYTHON) tools/refactor/phase4work.py status $(if $(PROBE),--probe)
+phase4-status: ; $(PYTHON) tools/refactor/phase4work.py status $(if $(filter 0,$(PROBE)),--no-probe,$(if $(PROBE),--probe))
 .PHONY: test test-slow goldens coverage coverage-gate phase4-check coverage-run mutate mutate-branches cref gates gates-quick phase4-work phase4-status warn host-test
 # --- end of tests ---------------------------------------------------------------------------------------------

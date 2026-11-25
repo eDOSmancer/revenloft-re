@@ -30,6 +30,10 @@
  *   if#10   attempts == 3: taken plan.www.* (exit -1); not taken plan.r.*
  *   mutate-branches: 16 of 16 killed (CONFIG=modular: the phase 3 code, allow.txt step 3.4)
  *   cases added: plan.lr.* (4.S12; the first attempt edits the line to empty and beyond, then the second is right)
+ *   4.V2: the key read as an engine event (eng_next_event with ENG_EVENT_WAIT, key = ev.code: the code eng_key_get
+ *           returned, no branch at the call); no branch added or removed: if#1 .. if#10 and loop#1 .. loop#6 above with
+ *           the same cases (reviewed after the change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   mutate-branches: 18 of 18 killed (CONFIG=modular, 4.V2's code: the text as 4.S12 left it has 18 jump sites)
  */
 /* covers: front_manual_word_check */
 struct QZ { int page; char *heading, *ordinal, *answer; };

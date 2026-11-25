@@ -52,6 +52,16 @@
  *   if#5    g_automap_saved_fixture_count: taken load.2 load.3; not taken load.1
  *   if#6    notes length < 0x7ff: taken load.7 load.1; not taken load.6
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.V1: the work file opened and closed by the level codec (level_fmt_open / level_fmt_close) and read by
+ *           level_fmt_get_work_fixtures / level_fmt_get_work_automap (src/res/fmtfile.c).  Left in the function:
+ *           if#1 .. if#4 above with the same cases.  Moved with the reads into the codec: if#5 (fixture count: taken
+ *           load.2 load.3, not taken load.1) and if#6 (notes length < LEVEL_NOTES_LIMIT, 0x7ff: taken load.7 load.1,
+ *           not taken load.6), still decided by those cases: F=level_fmt_get_work_fixtures T=amap4 CONFIG=modular
+ *           1 of 1 killed, F=level_fmt_get_work_automap T=amap4 CONFIG=modular 1 of 1 killed (reviewed after the
+ *           change, on 2026-11-25: link/modular/transition-2a.txt)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular, 4.V1's code: if#1 .. if#4, the two jumps of the inline
+ *           tail walk of automap_notes_tail under if#1, and +0x1ec, bytes behind the function's ret that the linear
+ *           sweep decodes as je)
  */
 /* branch-review: automap_click CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (click.bB: a click at button B's corner, B = 12 none; left, right

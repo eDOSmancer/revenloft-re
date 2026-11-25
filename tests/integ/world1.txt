@@ -1,6 +1,7 @@
 # CODE.2 new game from the CHARS of test chars1: 200 main-loop iterations without input, then the state dump
 # reaches: main game_init game_main_loop
 # (DUMP.TXT: state and screen CRCs), the level file and a save of the state, and exit 0x4d.
+# covers: main
 # two clicks: the game waits for a press and a release-press pair before the first frame (start-up messages)
 click 200 160
 click 200 160
@@ -9,3 +10,9 @@ call dump
 call savelevel
 call save -1
 call exit 77
+# branch-review: main CODE2 (4.X3)
+#   source: src/app/code2/main.c at phase3; case ids of tests/expected-local/code2/world1.txt
+#   if#1    getenv("ALSIU"): not taken dump.txt (the default start: level 22, pos 00048000,00048000 = the cell (4, 4)
+#           at its centre, facing 270) file (WORK/LEV022.DAT); taken unreached: - the developer start-up hook: the
+#           launcher sets none of the four variables (ALSIU, KHSSDKJ, CANLW, SEPVON) and no test does
+#   mutate-branches: 1 of 1 killed (CONFIG=reference; CONFIG=modular, the phase 3 code: 1 of 1 killed too)

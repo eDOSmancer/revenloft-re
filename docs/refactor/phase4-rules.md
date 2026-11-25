@@ -75,6 +75,71 @@ For every function F the change will make differ from the phase 3 build (gate b4
 Cases in a seeded loop are summarised in one CRC line (`mhitmon.crc=...`); such a line may be named for a branch when
 the mutation of that branch is killed (step 4) and a counter of the line shows that the branch was taken (`hit=270`).
 
+### 2a. A function changed by a second lane (lane 4.X3)
+
+A function already on an earlier lane's list (L1) that a later lane (L2) changes again starts from L1's code, not from
+tag phase3's: the review and the mutation evidence must be of that code.  The form, checked by `make phase4-check`
+for every entry whose function an earlier list names as well:
+
+1. **The review part of L2**, in the test commit (before L2's change): one or more lines `L2: ...` inside the existing
+   block (`*   4.V3: the underline (if#3) through gfx_vline ...; the branches are those above`) - or, where L1
+   changed the branch structure, an additional block whose header carries the step, `branch-review: NAME CODE2 (4.V3)`,
+   complete as section 3 (counts, cases, its own `mutate-branches:` line).  Other lanes' lines of the block are not
+   edited; L2 only adds.
+2. **Mutation evidence again**: `make mutate-branches F=NAME T=TEST CONFIG=modular` on the code as L1 left it (the
+   reference mutates the original code, not L1's).  When K or N change, the L2 part carries its own `mutate-branches:
+   K of N killed (CONFIG=modular)` line: the check compares the last such line of the block with the record.
+3. **What the check requires** (phase4check.later_lane_check): the entries of the two lanes lie on one line of history
+   (L1's entry commit an ancestor of L2's; two lanes that changed the function on parallel branches fail: neither
+   review saw the other's code; two entries in one commit fail); the first commit in which the block holds L2's part
+   (a `L2:` line or the `(L2)` block) is a descendant of L1's entry commit and an ancestor of, not the same as, L2's
+   entry commit; the function's text in that commit is its text just before L2's entry commit (the review saw the
+   code the change starts from); the block's `if#` / `case#` / `loop#` / `cond#` lines are at least as many as that
+   text has; and a mutation record of the test, when there is one with the test's current files, was made on a
+   modular configuration and after L1's entry commit (its time against the commit's).  Without a record the entry is
+   noted, as any other (`--strict`: fails).
+4. The rest is as for any entry: L2's test passed on the reference (or the phase 3 build) with its current files, the
+   list line in the commit of the change.
+5. **Transition (integrator's, pending owner confirmation).**  Entries of lanes 4.V1 / 4.V2 merged before this rule
+   existed (commit 681d2c6) are listed in link/modular/transition-2a.txt, reviewed after the fact on 2026-11-25; for
+   them the check waives only the order of point 3 (L2's part committed before the change): the part must be committed
+   after the change, on the text the change made, cover the branches before and after it, and a mutation record of a
+   modular configuration made after the change is required (also without `--strict`).  The list is closed: a line
+   whose change was committed after 681d2c6, or is not committed, is refused (a failing row of its own).
+
+### 2b. Test configuration macros; a signature change (lane 4.X3)
+
+Drivers and fakes (unit tests: testrun.py; the fakes of integration tests: relink.py) are compiled with
+`-dTEST_CODE1` / `-dTEST_CODE2`, plus:
+
+| configuration | TEST_MODULAR | TEST_PHASE3 | TEST_IMPL_C |
+|---|---|---|---|
+| reference (tag phase2), exact | - | - | - |
+| phase 3 build (`CONFIG=phase3`) | defined | defined | - |
+| the working tree's modular build (`make test`, PERTURB=) | defined | - | - |
+| the same with `IMPL=c`, and the host build (hosttest.py) | defined | - | defined |
+
+`TEST_PHASE3` is defined by a first line that the runner puts in front of every test-side C file it copies for the
+phase 3 build (testrun.PHASE3_LINE: not a -d option - the DOS command line has 127 characters, and the tool cache keys
+a compile by its text).  So `#if !defined(TEST_MODULAR) || defined(TEST_PHASE3)` selects the code of
+tag phase3 and before; `#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)` the phase 4 code.
+
+A change of a function's signature in phase 4 (a parameter type, a stream replaced by a handle, a pointer for an int)
+is tested so: the driver keeps the old call for the old configurations and makes the new one for phase 4,
+
+    #if !defined(TEST_MODULAR) || defined(TEST_PHASE3)     /* reference and tag phase3: the signature F had there */
+        r = F(fp, k);
+    #else                                                    /* phase 4: the new signature (lane 4.Xn) */
+        r = F(handle, k);
+    #endif
+
+and the **expected file stays unchanged**: both calls must give the same lines.  Order: the test commit (section 2,
+step 6) is made with the old call alone - the new one does not compile before the change; the commit of the change
+puts the call in the `#if` form (the only test edit in that commit, named in its message), and then the test is run
+again on the reference (or the phase 3 build: `make test CONFIG=phase3 T=...`) and in the modular configuration, and
+the mutation run is repeated (the driver's files changed, so the records of the test commit are stale; phase4-check
+asks for the runs).  A fake whose prototype changes is written the same way.
+
 ## 3. The branch review block
 
     /* branch-review: NAME [CODE1|CODE2] (STEP)
@@ -119,6 +184,24 @@ those calls - log it first (step 5).
 
 Not allowed in phase 4: a change of behaviour (phase 6), a new feature, a reformat of code you do not change, a
 change of a test's expected file except added lines for new cases (step 5).
+
+**A caller switched from a pass-through to the function it forwards to** (lane 4.X3; an engine function that calls
+`gfx_copy_rect` where the forward calls `pf_video_copy_rect` with the same arguments).  Behaviour is the same by
+construction, but the caller's code changes (its call's target), so gate b4 lists it and the procedure of section 2
+applies in full: these rules have no reduced form for it - the branch review covers all the caller's branches, not
+only the call, and the mutation evidence all its conditional jumps.  What it needs at the least:
+- a test of the caller that reaches the call site (`covers:` the caller) and **logs the call**: the fake of the
+  pass-through logs it, or the test reads back its effect; a test that neither logs nor sees the call does not
+  certify the switch (section 4, first paragraph: log it first, step 5);
+- the caller's review block (section 3; or, when the caller is already on an earlier list, the `L2:` lines of 2a)
+  and `make mutate-branches F=CALLER T=TEST` on record, committed with the test before the change;
+- where the test fakes the pass-through, a fake of the target at the new boundary that writes **the same log line**
+  (as lane 4.V3's fakes of gfx_vline / gfx_hline log the platform line they draw): the expected file stays unchanged;
+  the old fake stays for the configurations whose code still calls the pass-through (the phase 3 build; section 2b);
+- the list entry in the commit of the change; the call map line (link/modular/callmap.txt) goes when the pass-through
+  has no caller left.
+Behaviour proven equal by reading the two functions is not a substitute for the test: there is no exemption from b4
+for it.
 
 ## 5. Device code: timing and order
 
@@ -165,7 +248,7 @@ lediff ("on the allow-list but equivalent"): remove it.
 `make phase4-check` (= `coverage.py --since phase3`, tools/refactor/phase4check.py) checks, for every entry: the tests
 exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
 review block is complete (counts, case ids, mutation record and survivors); the block was committed before the entry
-and the function's text at that commit is its text at tag phase3. Where the text differs but no phase-4 list of that commit names the function, the check passes with a note: the type lanes of wave A changed text with identical code, and gate b4, which every commit passes, held such a function byte-equivalent to the phase 3 build, so the review was still made on unchanged code (owner's decision, 2026-11-24). `--strict` also fails a missing mutation record.
+and the function's text at that commit is its text at tag phase3. Where the text differs but no phase-4 list of that commit names the function, the check passes with a note: the type lanes of wave A changed text with identical code, and gate b4, which every commit passes, held such a function byte-equivalent to the phase 3 build, so the review was still made on unchanged code (owner's decision, 2026-11-24). An entry of a function that an earlier list names as well is also checked as section 2a says (the later lane's part of the review, its commit order and text, the mutation record's configuration and time). `--strict` also fails a missing mutation record.
 
 ## 8. Gates
 
@@ -251,4 +334,4 @@ is run once more, alone, with twice its time limit before it counts as killed by
 chargen_class_combo in 11 s (J=1: 71 s), spl2's 61 jumps in about 16 minutes; a hang
 costs three times its limit on the longest path, so a function with few jumps and one hang gains nothing
 (missile_play_sound, 6 jumps: 282 s) - start it in the background for the next function while reviewing this one; `make phase4-check` 2 s; `make warn` about 10 s;
-`make phase4-status` 2 s (`PROBE=1` 6 s); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).
+`make phase4-status` 2 s, 6 s when it runs the probe (lane 4.X3: whenever build/port/probe/diags.txt is absent or older than the sources, so that the totals count ptr-int and are comparable; `PROBE=1` always, `PROBE=0` never - the total line then says what is not counted); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).
