@@ -2735,6 +2735,64 @@ After this tag the exact build is no longer needed: no new golden is taken from 
   4.T4 instead of piloted; `make mutate-branches` runs the mutants of one function in one session, one after the
   other (a parallel version would cut the heavy tests' cost by J).
 
+**Status: 4.M1 (branch `refactor-4m1`): the moves.**  The functions of docs/refactor/reclass.csv, the two candidates of
+the phase 3 exit and the platform data the stand-in lanes handed over lie in files of their own layer; reclass.csv keeps
+two assembler routines.  36 functions and 6 data objects moved, 1 function rewritten (move_step_vector).
+- *Moved, code unchanged* (gate b4 equivalent, so no list entry): 36 function bodies (CODE.1 11, CODE.2 25), the text as
+  it was, each in a new file compiled with the options of the file it came from (one order.txt line in its layer group);
+  the fragment markers stay in the old file, with a comment naming the new one; the new files hold only `@modular`
+  regions, so the test runner links them where a linked object imports them (as the files made in phase 3).  CODE.2
+  engine/view/sprites.c -> game/monster/kinds.c (fixture_type_is_clickable, the three mon_type_is_* predicates,
+  view_target_at_cursor, mon_nearest_hostile_dist - one file in their order: WCC386 -oe expands fixture_type_is_clickable
+  and mon_type_is_hostile in line into the two that follow, so view_target_at_cursor stays behind them instead of going
+  to game/ui/target.c); game/script/dialogue.c -> engine/gfx/textwrap.c (gfx_draw_text_wrapped), engine/audio/voice.c
+  (snd_play_voice); game/world/interact.c -> engine/view/sprbox.c (view_sprite_screen_box), engine/input/clickq.c
+  (ui_click_push); app/code2/main.c -> engine/gfx/clear.c (gfx_clear_both_pages); game/combat/combat.c ->
+  engine/gfx/wipe.c (gfx_wipe_random_rows); engine/view/frame.c -> game/world/frame.c (view_render_frame, still under the
+  original's name: its own name and the render-without-step sites are left to the renames, 4.R1); res/gamedata.c ->
+  game/party/newparty.c (party_clear_start_spells, party_init_new, party_load_chars; their table
+  g_newparty_mage_clear_spells stays in gamedata.c's data, and res_load_game_data, behind them, kept its code).  CODE.1
+  game/chargen/chargen.c -> res/initread.c (res_init_read_entry); app/code1/exit_hook.c -> engine/core/exit_hook.c (the
+  whole module m1ede0: the file renamed, its fragment list follows).  Both programs: engine/core/sys.c and
+  engine/input/mouse.c -> platform/dos/mousedrv.c (mouse_present, mouse_is_swift, mouse_button_count,
+  mouse_event_callback with CODE.2's `#pragma aux`) and platform/dos/criterr.c (sys_critical_error_handler, `__far`,
+  installed by sys_init with _harderr); platform/dos/mouse.c -> engine/core/wait.c (mouse_wait_release,
+  mouse_wait_click_or_key); res/sprite.c -> engine/gfx/grab.c (gfx_grab_sprite, gfx_grab_sprite_into).  Two code-neutral
+  edits for the warnings gate, which counts a new file from 0: the handler's unused parameters are cast to void, and
+  CODE.1 gfx_grab_sprite returns `void *` as c1gfx.h declares it (one multi-type declaration less).  names/*.csv: the
+  `area` of the moved functions.
+- *Data moved*: the register blocks of the platform's int 386x calls (src/platform/dos/services.c) - CODE.1
+  g_mouse_sregs, g_mouse_regs_in, g_mouse_regs_out (from the fitted BSS block of engine/gfx/cursor_data.c) and CODE.2
+  g_dos_sregs, g_dos_regs_in, g_dos_regs_out (zero-initialised, engine/input/mouse_data.c) - to
+  src/platform/dos/regs_data.c, a data object of its own behind the one they came from.  Gate b4 compares by symbol:
+  equivalent; the data layout moves (CODE.1 9 BSS objects of m150c0, CODE.2 10 data objects of m29c80).  Every test
+  green in the modular, PERTURB=1, IMPL=c and IMPL=c PERTURB=1 configurations; no golden changed.
+- *Rewritten* (list link/modular/phase4/4.M1.txt): CODE.2 move_step_vector - the 16.16 distance as `int` instead of a
+  union by value (every caller already passed an int), the cap below one cell as one range test; view2 (review
+  committed first, 8 of 8 conditional jumps killed); 440 -> 428 bytes.  party_move_dir lost its cast of the function to
+  its own type (code unchanged).
+- *Left in reclass.csv*, with the reason in its note: CODE.2 pf_video_set_plane_mask (raycast.asm: step 3.7's helper
+  L_cast_mark_cell lies behind it in a42620 and view_cast and the hit routines call it by relative calls without a
+  fixup, so taking the routine out moves the helper and changes three functions) and view_draw_scaled_sprite (ail.asm:
+  its helpers L_000469d8 / L_00046b14 lie in math_abs's extent and it reads a45680's _DATA, so a move changes math_abs and
+  the AIL module's data layout).  Both go with their C references becoming the implementation, or with 4.A1.
+  `make layers`: 0 upward calls, 2 upward by file only (those two; before the lane 13 in CODE.1 and 29 in CODE.2).
+- *Tests.*  The unit tests whose drivers call a moved function link it by name (link=NAME resolves to the defining file
+  in the reference, the phase 3 build and the working tree alike): mlib2, dlg1, ldr1, strm, text1, inter2, and strips1 /
+  scale1 for app_exit_hook (they named the old path).  onmse2 gets a logged fake of view_target_at_cursor (pointer.c's
+  other hook, never reached there): without it the test links kinds.c and with it the game state block, and the host
+  build of a modular-only test with state objects then names the Watcom objects' static symbols (LPUBDEF / LEXTDEF) in
+  its stub-region view, which gcc cannot link (tools/port/hosttest.py; reported, not changed).  A name link does not
+  work for an assembler routine that has a C reference of the same name (testrun.py's index takes the .c file first, and
+  the cref object is linked only with IMPL=c).  Expected files: unchanged.
+- *Test artefact of tgt1 / som1* (lane 4.X2: the drivers wrote the buttons word through `(&g_mouse_col)[1]`, fixed with
+  `span=g_mouse:g_mouse_buttons`): not registered as an original defect - the original reads its mouse record within
+  the record (struct mouse_state at g_mouse: B400, no wrong behaviour while the objects lie together); the write past
+  g_mouse_col was the drivers' own.  Original defects: none new.
+- *Not done*: the integration-test mutation evidence for the two `main` functions (no review block names them yet);
+  docs/refactor/layout.csv (the phase 2 layout record) still names the old files.  For 4.H: the declarations of the moved
+  functions stay where they were (mouse_wait_* in c1pf.h / c2pf.h, CODE.1 res_init_read_entry in c1chgen.h).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
