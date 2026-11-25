@@ -564,7 +564,8 @@ def prepare(t, prog, cfg, root, libs):
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
     if 'stubcrc' in t.opt:                            # the whole stub region's CRC before the PASSED line (tests/tstub.c): the
         # driver's t_done is t_done_stubcrc (a first line of TEST.C, not a -d option: the DOS command line has 127 characters)
-        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + open(os.path.join(d, 'TEST.C')).read())
+        body_ = open(os.path.join(d, 'TEST.C')).read()           # as copy() wrote it (CONFIG=phase3: with PHASE3_LINE)
+        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + body_)
         shutil.copy(os.path.join(TESTS, 'tstub.c'), os.path.join(d, 'TSTUB.C')); compile_.append('%s TSTUB.C > TSTUB.LOG' % cc); files.append('TSTUB.OBJ')
     asmpub = set(); modobjs = []; ends = []; srcs_asm = []          # ends: (item, number of files after it) - where PERTURB may cut
     for item in t.link + (t.newlink if CONFIG in MOD else []):
