@@ -2793,7 +2793,7 @@ two assembler routines.  36 functions and 6 data objects moved, 1 function rewri
   docs/refactor/layout.csv (the phase 2 layout record) still names the old files.  For 4.H: the declarations of the moved
   functions stay where they were (mouse_wait_* in c1pf.h / c2pf.h, CODE.1 res_init_read_entry in c1chgen.h).
 
-**Status: 4.V2 (branch `refactor-4v2`): input events.**  The key reads and peeks of 17 functions are engine input
+**Status: 4.V2 (branch `refactor-4v2`): input events.**  The key reads and peeks of 17 functions (19 with the twins) are engine input
 events; the platform has a key event source; the input queue's interrupt bracket is a platform call pair.
 - *Interfaces.*  include/pf_input.h: `struct pf_event { type, code }`, `pf_input_poll(ev, how)` (PF_INPUT_PEEK: the
   poll hook once, the current key reported and left; PF_INPUT_WAIT: the poll hook until there is a key, which is
@@ -2805,7 +2805,7 @@ events; the platform has a key event source; the input queue's interrupt bracket
   pushfd / cli ... popfd, until now inline pragmas of queue.c).  include/engevent.h, src/engine/input/events.c:
   `struct eng_event { type, code }`, `eng_next_event(ev, ENG_EVENT_PEEK | ENG_EVENT_WAIT)` (4.4), included by
   c1svc.h / c2svc.h for the game.
-- *Changed* (list link/modular/phase4/4.V2.txt, 21 lines; every review committed before its entry, all conditional
+- *Changed* (list link/modular/phase4/4.V2.txt, 19 lines, 21 functions; every review committed before its entry, all conditional
   jumps killed except one equivalent mutant): input_drain (both; the bracket through the platform, device line in
   its review), and the key reads / peeks as events in ui_msg_box_wait, front_intro_and_title,
   front_play_title_animation, front_manual_word_check, credits_run, ui_show_picture, story_mirror_flight,
