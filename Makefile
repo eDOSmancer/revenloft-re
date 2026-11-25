@@ -117,7 +117,8 @@ T ?=
 #   make test CONFIG=phase3 [T="name ..."]   the present tests against the objects of the modular build of tag phase3
 #                        (make phase3ref; testrun.py --config=phase3; phase 4: where a function made in phase 3 must be green
 #                        before its change; without T= every test that can run there);  make goldens CONFIG=phase3
-#                        T="name ..."  expected files of modular-only tests from that build
+#                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
+#                        modular-only test that can run there)
 test:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
 test-slow:

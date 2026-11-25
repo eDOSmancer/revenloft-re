@@ -28,7 +28,8 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
   phase3      the objects of the phase 3 build, the modular build of tag phase3 (build/ref3/src/build/modular, `make
               phase3ref`) with the present tests (lane 4.X2): the manifest's files and names resolved with the export's
               fragment lists, OBJECTS.TXT and state map; a test that links what tag phase3 does not have is skipped with
-              the reason; goldens only for modular-only tests (`make goldens CONFIG=phase3 T=...`)
+              the reason; goldens only for modular-only tests (`make goldens CONFIG=phase3 T=...`; without T=
+              every modular-only test that can run there, lane 4.X4)
   --impl=c[:OBJ,...]  (with modular; `make test IMPL=c`) the objects of the IMPL=c build, build/modular-c/<PROG>
               (`make IMPL=c`): a test that links an assembler object also links the C references that replace
               routines of it (link/IMPL.TXT), so the same expected files check the C versions; verdicts in
@@ -1633,7 +1634,9 @@ def main():
             sel += more
         tests = [t for t in tests if t in sel]
     elif '--all' not in flags: tests = [t for t in tests if t.slow == ('--slow' in flags)]
-    if goldens and CONFIG in MOD:
+    if goldens and CONFIG == 'phase3' and not args:   # `make goldens CONFIG=phase3` without T=: every modular-only test that
+        tests = [t for t in manifest() if t.modonly]     # can run on the phase 3 build (the others are skipped with the reason)
+    elif goldens and CONFIG in MOD:
         bad = [t.name for t in tests if not t.modonly]
         if not args or bad: raise SystemExit('goldens from the modular build: only for tests marked modular-only, named on the command line%s' % (
             (' (not modular-only: %s)' % ' '.join(bad[:10])) if args and bad else ''))
