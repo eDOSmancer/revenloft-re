@@ -221,4 +221,4 @@ Lane 4.S17 (the 3D view, C side): 2 entries added (B630-B631; certain 1, likely 
 Lane 4.S12 (menus, front end, credits, hud, move panel, save): 1 entry added (B550; certain 1), found by the new test of the front end's title menu.
 Lane 4.S18 (resources): 1 entry added (B650; certain 1), found by the branch review of lx_load.
 Lane 4.H (header leftovers): 1 entry added (B700; certain 1), the 16-bit store of the dialogue script base, kept explicit when the symbol got one int declaration.
-Total: 184 entries (likely 103, certain 79, guess 2).
+Total: 185 entries (likely 103, certain 80, guess 2).
