@@ -27,8 +27,7 @@
 #include "c2res.h"
 #include "keys.h"
 #include "spells.h"
-#define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
-#define PRIEST_RELEARN_MINUTES 720     /* minutes a priest needs to relearn prayers */
+#include "c2rest.h"
 extern int mouse_poll_buttons(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 /* @fragment CODE2:m13a78:4 */
 
@@ -177,293 +176,80 @@ void rest_count_unlearned(int member, int *priest_pending, int *mage_pending)
 
 /* During a rest: party member `caster` casts the healing spell spell_id, kept in cell (spell_level_row, index) of
    its priest book, on every living party member who is hurt, one cast at a time, until the cell has no casts left or
-   the target is at full hit points (spell_apply_cure; the portrait and party panels are redrawn).  *hurt_count is
-   decremented for each target that ends at full hit points.  For every spell except Lay on Hands (PRIEST_SPELL(1, 7))
-   the timer *timer_slot is armed once, if it is still 0, to rest minute `minute` + 0xf0: from then on the caster's
-   spells count as used and are relearned after that minute.  Returns 1 when the timer was armed, else 0 (also at once
-   for a cell marked SPELL_NOT_KNOWN or without casts left). */
+   the target is at full hit points.  The UI side of the cure: the casts are the rule (rest_cure_cast, include/c2rest.h),
+   the party panels are redrawn after each.  *hurt_count is decremented for each target that ends at full hit points.
+   For every spell except Lay on Hands (PRIEST_SPELL(1, 7)) the timer *timer_slot is armed once, if it is still 0, to rest
+   minute `minute` + 0xf0: from then on the caster's spells count as used and are relearned after that minute.  Returns 1
+   when the timer was armed, else 0 (also at once for a cell marked SPELL_NOT_KNOWN or without casts left). */
 int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int *timer_slot, int *hurt_count, int minute)
 {
-    int armed, target;
-    struct spell_cell *cell;
-    cell = &g->party[caster].priest_spell[spell_level_row][index];
-    if (cell->memorised == SPELL_NOT_KNOWN) return 0;
-    if (!cell->left) return 0;
-    armed = 0;
-    for (target = 0; target < PARTY_SIZE; target++) {
-        if (!(g->party[target].status & (MEMBER_GONE | MEMBER_DEAD)) && g->party[target].hp != g->party[target].hp_max) {
-            while (cell->left && g->party[target].hp < g->party[target].hp_max) {
-                spell_apply_cure(spell_id, target, caster);
-                (&g_portrait_dirty)[target] = 1;
-                hud_draw_party_panels(1);
-                cell->left--;
-                if (spell_id != PRIEST_SPELL(1, 7) && *timer_slot == 0) {
-                    armed = 1;
-                    *timer_slot = minute + 0xf0;
-                }
-            }
-            if (g->party[target].hp == g->party[target].hp_max) (*hurt_count)--;
-        }
+    struct rest_cure cure;
+    if (!rest_cure_begin(&cure, caster, spell_level_row, index, spell_id, timer_slot, hurt_count, minute)) return 0;
+    while (rest_cure_cast(&cure)) {
+        hud_draw_party_panels(1);
+        rest_cure_cast_done(&cure);
     }
-    return armed;
+    return cure.armed;
 }
 
-/* The rest command (game menu entry "rest").  Refuses with a message when rest_blocked.  Otherwise simulates resting
-   in steps of 10 game minutes (each minute advances the time of day by TIME_OF_DAY_PER_MINUTE, but the game clock by
-   CLOCK_TICKS_PER_HOUR, a full clock hour: effect timers run out sixty times faster than the time of day) until nothing is left to recover or Escape is pressed.  First it counts what needs
-   recovering: hurt members (hurt_count; also members at full hit points who are poisoned or diseased), mage spell
-   uses to relearn (mage_pending) and priest casters whose prayers are used up (priest_pending, ready after
-   PRIEST_RELEARN_MINUTES of rest).  Per 10-minute step:
-     - when someone is hurt and a priest with a healing spell (or a paladin) is present the player is asked once
-       whether the casters should heal (heal_wanted); the healing spells are then cast (rest_cast_cure);
-     - a poisoned member loses 1 hit point and a diseased one 3, each with a one-time continue / stop prompt; a
-       member who would die is removed from the pending counts (rest_count_unlearned);
-     - members regain 3 hit points per 24 hours of rest, paladins regain Lay on Hands every hour, and at the start
-       of a time-of-day cycle priests and paladins get their daily abilities back (cells [0][7] and [0][8]);
-     - when the level has a sky, each step has a 4 per cent chance of a wandering monster (rest_wandering_monster),
-       which ends the rest;
-     - once REST_MINUTES_MAX (8 hours) of rest are over, spells are relearned: a priest caster gets all prayers back
-       when `minute` passes its priest_ready_minute, a mage regains one spell use per member and 10-minute step,
-       lowest spell level first; each relearned spell is announced.
-   At the end the time rested is reported (hours and minutes).
-   NOTE (original behaviour, B035): heal_wanted is only assigned when somebody qualifies for the healing prompt; otherwise
-   it is read uninitialised.  The test for the level 4, 5 and 6 healing cells ([3][0], [4][0], [5][0]) checks the
-   cell [0][1] again in its second half, and cell [5][0] is asked about but never cast.
- */
+/* The rest command (game menu entry "rest"), the UI side: the rules are the steps of include/c2rest.h
+   (src/game/party/restrule.c); this function asks, draws and announces between them, in the original order.  Refuses
+   with a message when rest_blocked.  Otherwise rests in steps of 10 game minutes until nothing is left to recover or
+   Escape is pressed: once at the start, when someone is hurt and a priest with a healing spell (or a paladin) is
+   present, the player is asked whether the casters should heal; per step, the first poisoning and the first disease
+   of the rest ask whether to go on (no: the rest ends), the healing casts redraw the panels after each cast, the
+   panels are redrawn at the end of the step, and each spell relearned once the rest time is up is announced.  A
+   wandering monster ends the rest at once.  At the end the spell panels are rebuilt (when spells were to be relearned)
+   and the time rested is reported (hours and minutes).
+   NOTE (original behaviour, B035): rs.heal_wanted is only assigned when the prompt was asked; otherwise it is read
+   uninitialised. */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
 void rest_party(void)
 {
+    struct rest_state rs;
+    struct rest_cure_req cure;
+    struct rest_learned learned;
     struct eng_event ev;
-    int told_poison;
-    int spell_level;
-    int hurt_count;
-    int mage_pending;
-    int priest_pending;
-    int priest_ready_minute[4];
-    int minute;
-    int told_disease;
-    int any_pending;
-    int member_index;
-    int heal_wanted;
-    int i;
-    int mage_levels_ready;
-    int mage_last_minute[4];
-    int time_up;
-    struct party_member *member;
-    time_up = 0;
+    int ask;
     if (rest_blocked()) {
         strcpy(g_text_buf, g_rest_too_many_monsters);
         hud_msg_post(g_text_buf);
         hud_msg_draw();
         return;
     }
-    priest_pending = mage_pending = hurt_count = 0;
-    memset(priest_ready_minute, 0, sizeof(priest_ready_minute));
-    for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-        if (g->party[member_index].status & MEMBER_PARALYSED) {
-            (&g_portrait_dirty)[member_index] = 1;
-            g->party[member_index].status &= ~MEMBER_PARALYSED;
-        }
-    }
-    told_poison = told_disease = 0;
-    for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-        member = &g->party[member_index];
-        if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && member->hp != member->hp_max) hurt_count++;
-        if (member->hp == member->hp_max && (member->status & (MEMBER_POISONED | MEMBER_DISEASED))) hurt_count++;
-        if (!(member->status & (MEMBER_GONE | MEMBER_DEAD))) {
-            for (spell_level = 0; spell_level < 8; spell_level++) {
-                for (i = 0; i < 10; i++) {
-                    if (member->caster & CASTER_MAGE) {
-                        if (member->mage_spell[spell_level][i].memorised != SPELL_NOT_KNOWN && member->mage_spell[spell_level][i].memorised != member->mage_spell[spell_level][i].left) {
-                            if (member->mage_spell[spell_level][i].left > member->mage_spell[spell_level][i].memorised) member->mage_spell[spell_level][i].left = member->mage_spell[spell_level][i].memorised;
-                            else mage_pending += member->mage_spell[spell_level][i].memorised - member->mage_spell[spell_level][i].left;
-                        }
-                    }
-                    if (member->caster & (CASTER_PRIEST | CASTER_PALADIN)) {
-                        if (member->priest_spell[spell_level][i].memorised != SPELL_NOT_KNOWN && member->priest_spell[spell_level][i].memorised != member->priest_spell[spell_level][i].left) {
-                            if (member->priest_spell[spell_level][i].left > member->priest_spell[spell_level][i].memorised) member->priest_spell[spell_level][i].left = member->priest_spell[spell_level][i].memorised;
-                            else priest_ready_minute[member_index] = PRIEST_RELEARN_MINUTES;
-                        }
-                    }
-                }
-            }
-        }
-        if (priest_ready_minute[member_index]) priest_pending++;
-    }
-    (&g_portrait_dirty)[0] = 1;
-    (&g_portrait_dirty)[1] = 1;
-    (&g_portrait_dirty)[2] = 1;
-    (&g_portrait_dirty)[3] = 1;
-    any_pending = priest_pending | mage_pending;
-    minute = 0;
-    mage_last_minute[0] = 0;
-    mage_last_minute[1] = 0;
-    mage_last_minute[2] = 0;
-    mage_last_minute[3] = 0;
-    if (hurt_count) {
-        for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-            if (!(g->party[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
-                if (spell_caster_slot(0, member_index) >= 0) {
-                    if ((g->party[member_index].priest_spell[0][1].memorised != SPELL_NOT_KNOWN && g->party[member_index].priest_spell[0][1].memorised)
-                        || (g->party[member_index].priest_spell[3][0].memorised != SPELL_NOT_KNOWN && g->party[member_index].priest_spell[0][1].memorised)
-                        || (g->party[member_index].priest_spell[4][0].memorised != SPELL_NOT_KNOWN && g->party[member_index].priest_spell[0][1].memorised)
-                        || (g->party[member_index].priest_spell[5][0].memorised != SPELL_NOT_KNOWN && g->party[member_index].priest_spell[0][1].memorised)) {
-                        heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
-                        break;
-                    }
-                } else if (member_has_class(member_index, CLASS_PALADIN)) {
-                    heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
-                    break;
-                }
-            }
-        }
-    }
+    rest_begin(&rs);
+    if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
     do {
-        if (!hurt_count && !mage_pending && !priest_pending) break;
-        for (i = 0; i < 10; i++) {
-            minute++;
-            g_game_clock += CLOCK_TICKS_PER_HOUR;
-            g_time_of_day += TIME_OF_DAY_PER_MINUTE;
-            sky_hourly_update();
-            if (!(g_time_of_day & 0xffff0000)) {
-                for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-                    if (!(g->party[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
-                        if (g->party[member_index].cls[0] == CLASS_PALADIN) {
-                            g->party[member_index].priest_spell[0][7].memorised = 1;
-                            g->party[member_index].priest_spell[0][7].left = 1;
-                        }
-                        if (spell_caster_slot(0, member_index) >= 0) {
-                            g->party[member_index].priest_spell[0][8].memorised = 1;
-                            g->party[member_index].priest_spell[0][8].left = 1;
-                        }
-                    }
-                }
-            }
-        }
-        if (minute >= REST_MINUTES_MAX) time_up = 1;
-        party_expire_effects();
-        if (g_level_header.sky_set != 0xff && (int)((unsigned)(rng_next() * 100) >> 15) > 0x5f && rest_wandering_monster()) {
+        if (rest_finished(&rs)) break;
+        if (rest_step_time(&rs) == REST_MONSTER) {
             clock_set(g_game_clock);
             return;
         }
-        for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-            if (g->party[member_index].status < MEMBER_DEAD) {
-                if (g->party[member_index].status & MEMBER_POISONED) {
-                    if (g->party[member_index].hp == 1) {
-                        hurt_count--;
-                        rest_count_unlearned(member_index, &priest_pending, &mage_pending);
-                    }
-                    combat_damage_member(member_index, 1);
-                    (&g_portrait_dirty)[member_index] = 1;
-                    if (told_poison == 0) {
-                        told_poison = 1;
-                        if (!ui_confirm_dialogue(g_rest_poisoned_prompt)) {
-                            clock_set(g_game_clock);
-                            return;
-                        }
-                    }
-                }
-                if (g->party[member_index].status & MEMBER_DISEASED) {
-                    if (g->party[member_index].hp <= 3) {
-                        hurt_count--;
-                        rest_count_unlearned(member_index, &priest_pending, &mage_pending);
-                    }
-                    combat_damage_member(member_index, 3);
-                    (&g_portrait_dirty)[member_index] = 1;
-                    if (told_disease == 0) {
-                        told_disease = 1;
-                        if (!ui_confirm_dialogue(g_rest_diseased_prompt)) {
-                            clock_set(g_game_clock);
-                            return;
-                        }
-                    }
-                }
+        while ((ask = rest_step_affliction(&rs)) != REST_NO_PROMPT) {
+            if (!ui_confirm_dialogue(ask == REST_ASK_POISON ? g_rest_poisoned_prompt : g_rest_diseased_prompt)) {
+                clock_set(g_game_clock);
+                return;
             }
         }
-        if (heal_wanted) {
-            for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-                if (!(g->party[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
-                    if (spell_caster_slot(0, member_index) >= 0) {
-                        priest_pending += rest_cast_cure(member_index, 0, 1, PRIEST_SPELL(1, 1), &priest_ready_minute[member_index], &hurt_count, minute);
-                        priest_pending += rest_cast_cure(member_index, 3, 0, PRIEST_SPELL(4, 0), &priest_ready_minute[member_index], &hurt_count, minute);
-                        priest_pending += rest_cast_cure(member_index, 4, 0, PRIEST_SPELL(5, 0), &priest_ready_minute[member_index], &hurt_count, minute);
-                    }
-                    if (member_has_class(member_index, CLASS_PALADIN)) rest_cast_cure(member_index, 0, 7, PRIEST_SPELL(1, 7), 0, &hurt_count, minute);
-                }
-            }
+        if (rs.heal_wanted) {
+            while (rest_heal_next(&rs, &cure))
+                rest_heal_cured(&rs, &cure, rest_cast_cure(cure.caster, cure.row, cure.index, cure.spell_id, cure.timer_slot, &rs.hurt_count, rs.minute));
         }
-        if (minute % MINUTES_PER_HOUR == 0) {
-            for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-                if (!(g->party[member_index].status & MEMBER_GONE) && g->party[member_index].cls[0] == CLASS_PALADIN) {
-                    g->party[member_index].priest_spell[0][7].memorised = 1;
-                    g->party[member_index].priest_spell[0][7].left = 1;
-                }
-            }
-        }
-        if (hurt_count && minute % MINUTES_PER_DAY == 0) {
-            for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-                member = &g->party[member_index];
-                if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && member->hp != member->hp_max) {
-                    member->hp += 3;
-                    if (member->hp >= member->hp_max) {
-                        member->hp = member->hp_max;
-                        hurt_count--;
-                    }
-                    (&g_portrait_dirty)[member_index] = 1;
-                }
-            }
-        }
+        rest_step_recover(&rs);
         hud_draw_party_panels(1);
-        if (time_up) {
-            if (priest_pending) {
-                for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-                    member = &g->party[member_index];
-                    if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && (member->caster & (CASTER_PRIEST | CASTER_PALADIN)) && priest_ready_minute[member_index] && minute > priest_ready_minute[member_index]) {
-                        priest_pending--;
-                        priest_ready_minute[member_index] = 0;
-                        for (spell_level = 0; spell_level < 8; spell_level++) {
-                            for (i = 0; i < 10; i++) {
-                                if (member->priest_spell[spell_level][i].memorised != SPELL_NOT_KNOWN && member->priest_spell[spell_level][i].left != member->priest_spell[spell_level][i].memorised) {
-                                    member->priest_spell[spell_level][i].left = member->priest_spell[spell_level][i].memorised;
-                                    sprintf(g_text_buf, g_rest_learned_fmt, member->name);
-                                    res_string_get(g_text_buf + strlen(g_text_buf), spell_level * 10 + STR_SPELL_NAMES_PRIEST + i);
-                                    hud_msg_post(g_text_buf);
-                                    hud_msg_draw();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (mage_pending) {
-                for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
-                    member = &g->party[member_index];
-                    if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && (member->caster & CASTER_MAGE)) {
-                        mage_levels_ready = (minute - mage_last_minute[member_index]) / 10;
-                        for (spell_level = 0; spell_level < mage_levels_ready && spell_level < 8; spell_level++) {
-                            for (i = 0; i < 10; i++) {
-                                if (member->mage_spell[spell_level][i].memorised != SPELL_NOT_KNOWN && member->mage_spell[spell_level][i].left != member->mage_spell[spell_level][i].memorised) {
-                                    member->mage_spell[spell_level][i].left++;
-                                    mage_last_minute[member_index] = minute;
-                                    sprintf(g_text_buf, g_rest_learned_fmt, member->name);
-                                    res_string_get(g_text_buf + strlen(g_text_buf), spell_level * 10 + STR_SPELL_NAMES_MAGE + i);
-                                    hud_msg_post(g_text_buf);
-                                    hud_msg_draw();
-                                    mage_pending--;
-                                    break;
-                                }
-                            }
-                            if (i != 10) break;
-                        }
-                    }
-                }
+        if (rs.time_up) {
+            while (rest_relearn_next(&rs, &learned)) {
+                sprintf(g_text_buf, g_rest_learned_fmt, g->party[learned.member].name);
+                res_string_get(g_text_buf + strlen(g_text_buf), learned.string_id);
+                hud_msg_post(g_text_buf);
+                hud_msg_draw();
             }
         }
     } while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != KEY_ESCAPE);
     if (eng_next_event(&ev, ENG_EVENT_PEEK)) eng_next_event(&ev, ENG_EVENT_WAIT);
-    if (any_pending) {
+    if (rs.any_pending) {
         if (g_spellpanel_open) {
             g_spellpanel_open = 2;
             spellpanel_build_list(g_spellpanel_member, (unsigned char)g->party[g_spellpanel_member].spell_level_shown);
@@ -473,8 +259,8 @@ void rest_party(void)
             spellpanel_build_list(g_spellpanel_member_1, (unsigned char)g->party[g_spellpanel_member_1].spell_level_shown);
         }
     }
-    if (minute / MINUTES_PER_HOUR) sprintf(g_text_buf, g_rest_hours_fmt, minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR);
-    else sprintf(g_text_buf, g_rest_minutes_fmt, minute % MINUTES_PER_HOUR);
+    if (rs.minute / MINUTES_PER_HOUR) sprintf(g_text_buf, g_rest_hours_fmt, rs.minute / MINUTES_PER_HOUR, rs.minute % MINUTES_PER_HOUR);
+    else sprintf(g_text_buf, g_rest_minutes_fmt, rs.minute % MINUTES_PER_HOUR);
     hud_msg_post(g_text_buf);
     hud_msg_draw();
     clock_set(g_game_clock);

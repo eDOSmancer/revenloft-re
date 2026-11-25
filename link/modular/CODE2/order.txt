@@ -249,6 +249,7 @@ c    damage   src/game/combat/damage.c                     -3s -ox -oe -ot -w0
 c    boost    src/game/spells/boost.c                      -3s -ox -oe -ot -w0
 c    memtgt   src/game/spells/memtgt.c                     -3s -ox -oe -ot -w0
 c    hands    src/game/items/hands.c                       -3s -ox -oe -ot -w0
+c    restrule src/game/party/restrule.c                  -3s -ox -oe -ot -j -w0
 c    kinds    src/game/monster/kinds.c                     -3s -ot -d2 -oe -s -w0
 c    wframe   src/game/world/frame.c                       -3s -ox -oe -oa -ot -w0
 c    newparty src/game/party/newparty.c                    -3s -ox -oe -oa -ot -w0
