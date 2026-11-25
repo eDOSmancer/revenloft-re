@@ -219,4 +219,4 @@ Lane 4.S5 (item use): 1 entry added (B520; likely 1), found by the branch review
 Lane 4.S17 (the 3D view, C side): 2 entries added (B630-B631; certain 1, likely 1), the sprite pass's partial clear and its unassigned pick index.
 Lane 4.S12 (menus, front end, credits, hud, move panel, save): 1 entry added (B550; certain 1), found by the new test of the front end's title menu.
 Lane 4.S18 (resources): 1 entry added (B650; certain 1), found by the branch review of lx_load.
-Total: 183 entries (likely 103, certain 78, guess 2).
+Total: 184 entries (likely 103, certain 79, guess 2).
