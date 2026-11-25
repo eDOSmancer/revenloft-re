@@ -18,6 +18,10 @@
  *   if#7    the member is made (name drawn): taken sheet.step5.s4; not taken sheet.step5.s1
  *   if#8    step >= 6 (stat panel): taken sheet.step6.s1; not taken sheet.step5.s1
  *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ *   4.G1: g_face_res_base, g_chargen_party, g_fade_tables, g_chargen_slot now members of the CODE.1 state object
+ *          (include/c1state.h: cg->face_res_base, cg->party, cg->fade_tables, cg->slot); the code is the same but for
+ *          the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_build_member_cards CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
@@ -26,6 +30,10 @@
  *   if#3    member 0 not made ("empty" text card): taken members.s0; not taken (portrait and name) members.s4
  *   if#4    member 1 not made: taken members.s0; not taken members.s4
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.G1: g_face_res_base, g_chargen_party, g_fade_tables, g_chargen_text_buf now members of the CODE.1 state object
+ *          (include/c1state.h: cg->face_res_base, cg->party, cg->fade_tables, cg->text_buf); the code is the same but
+ *          for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_draw_stat_panel CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
@@ -40,6 +48,10 @@
  *   if#8    g_stat_selected == 10 (hit points highlighted): taken stat.s12.sel10; not taken stat.s1.sel-1
  *   if#9    g_stat_selected == 10 (highlight off): taken stat.s12.sel10; not taken stat.s1.sel-1
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ *   4.G1: g_stat_selected, g_chargen_party, g_chargen_text_buf, g_chargen_slot now members of the CODE.1 state object
+ *          (include/c1state.h: cg->stat_selected, cg->party, cg->text_buf, cg->slot); the code is the same but for the
+ *          relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_flip_cards CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
@@ -97,6 +109,79 @@
  *   cases added: flip.x0.2-6 flip.x1.6-9 flip.x2.6-9 (4.S14)
  *   4.V3: the card's middle line (if#16, phase 6) through the engine's gfx_hline, faked in f_chgen.c as the platform line
  *           it draws (the logged pf_video_draw_line of flip.s0.2-4 is unchanged); the branches are those above
+ *   4.G1: g_card_edge_colour, g_fade_tables, g_grey_tables, g_chargen_text_buf, g_chargen_step, g_card_state now
+ *          members of the CODE.1 state object (include/c1state.h: cg->card_edge_colour, cg->fade_tables,
+ *          cg->grey_tables, cg->text_buf, cg->step, cg->card_state); the code is the same but for the relocations (gate
+ *          b with the state map), the branches are those above
+ *   mutate-branches: 54 of 54 killed (CONFIG=modular, the code before 4.G1)
+ */
+/* branch-review: chargen_draw_cards CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   loop#1  card < 9: exit at the bound cards.s0 (every case); no early exit (continue only)
+ *   if#1    next_sprite == -1: skipped cards.s0 (card 3); drawn cards.s0
+ *   if#2    step 0 cards.s0 (not: cards.s1, step 3) && next == 1 (not: cards.s0, card 1): the member card cards.s0
+ *           (card 0) cards.s3; not cards.s1 (card 6: sprite 1 at step 3)
+ *   if#3    card == 7 cards.s1 (not: cards.s0, card 4) && next != 0x14 (not: cards.s0, the name frame on card 7): the
+ *           name / stat sprite cards.s1; not cards.s0
+ *   if#4    next >= g_face_res_base (not: cards.s0, card 1: 0x3a) && base + FACE_COUNT > next: frame and grey face
+ *           cards.s0 (card 2: 0x60); not cards.s0 (card 1); unreached: base + FACE_COUNT > next false - the callers'
+ *           sprite ids lie below g_face_res_base or are portraits (chargen_setup_screen's callers, chargen_step_portrait)
+ *   if#5    bottom caption != -1: drawn cards.s1 cards.s3; not cards.s0
+ *   if#6    second caption != -1: drawn cards.s1 cards.s2; not cards.s0
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_deal_cards CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   loop#1  i < 2 (both pages): exit at the bound deal.s0; no early exit
+ *   if#1    !g_chargen_step (the background picture): taken deal.s1 (step 0); not taken deal.s0 (step 4)
+ *   loop#2  card_slot < 9 (the empty cards): exit at the bound deal.s0; no early exit
+ *   if#2    sheet_step (the sheet panels): taken deal.s1; not taken deal.s0 deal.s4
+ *   loop#3  k < 9 (the cards dealt): exit at the bound deal.s0; no early exit (continue only)
+ *   if#3    next_sprite == -1: skipped deal.s0 (card 0) deal.s5 (every card); dealt deal.s0
+ *   loop#4  j < 12 (the flight): exit at the bound deal.s0; no early exit
+ *   if#4    j >= 2 (the background behind the last frame put back): taken deal.s0 (j 2..11); not taken deal.s0 (j 0, 1)
+ *   if#5    g_flyer_flip[frame] (mirrored before drawing): taken deal.s0 (frames 4, 5, 10, 11); not taken deal.s0
+ *   if#6    g_flyer_flip[frame] (mirrored back): taken deal.s0; not taken deal.s0
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_setup_screen CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   loop#1  i < 11 (old sprites blank): exit at the bound setup.s0.step0; no early exit
+ *   if#1    text_index == -1 (message cleared): taken setup.s0.step0 setup.s5.step6; not taken setup.s1.step1
+ *   if#2    text_index == TEXT_CLICK_ACCEPT (the built-in string): taken setup.s1.step1 setup.s6.step5; not taken (the
+ *           text of T) setup.s2.step2
+ *   loop#2  k < 9 (resources): exit at the bound setup.s0.step0; no early exit
+ *   if#3    next != -1 (not: setup.s0.step0, card 0) && next > 10 (not: setup.s0.step0, card 1: sprite 0): loaded
+ *           setup.s0.step0 (cards 2, 5); not setup.s0.step0 (cards 0, 1)
+ *   if#4    next >= g_face_res_base (not: setup.s0.step0, card 2: 0xc) && base + FACE_COUNT > next: type 1 setup.s0.step0
+ *           (card 5: 0x60); type 7 setup.s0.step0 (card 2); unreached: base + FACE_COUNT > next false - as in
+ *           chargen_draw_cards (no caller passes a sprite id behind the portraits)
+ *   if#5    step < 2: cards 2..3 flipped setup.s0.step0 setup.s1.step1; not taken setup.s2.step2
+ *   if#6    step != CHARGEN_STEP_REVIEW: cards 0..5 setup.s2.step2; cards 6..8 setup.s4.step6
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_pick_card_anim CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt
+ *   loop#1  frame < 5 (fade out): exit at the bound pick.s0.sel-1; no early exit
+ *   loop#2  k < 9: exit at the bound pick.s0.sel-1; no early exit (continue only)
+ *   if#1    k == picked pick.s1.sel0 (card 0; not: pick.s0.sel-1) || next == -1 (pick.s0.sel-1, card 0): skipped
+ *           pick.s0.sel-1 pick.s1.sel0; drawn pick.s0.sel-1 (cards 1..8)
+ *   if#2    !g_chargen_step (the card images): taken pick.s0.sel-1; not taken pick.s1.sel0 (step 2)
+ *   if#3    k == 7 (the name / stat sprite): taken pick.s1.sel0; not taken pick.s1.sel0 (cards 1..5, 8)
+ *   if#4    next >= g_face_res_base (not: pick.s1.sel0, card 2) && base + FACE_COUNT > next: frame and grey face
+ *           pick.s1.sel0 (card 1); not pick.s1.sel0 (card 2); unreached: base + FACE_COUNT > next false - as in
+ *           chargen_draw_cards
+ *   loop#3  frame >= 0 (fade back to the backgrounds): exit at the bound pick.s0.sel-1; no early exit
+ *   loop#4  k < 9: exit at the bound pick.s0.sel-1; no early exit (continue only)
+ *   if#5    k == picked pick.s1.sel0 (card 0) || next == -1 pick.s0.sel-1 (card 0): skipped pick.s0.sel-1 pick.s1.sel0;
+ *           drawn pick.s0.sel-1
+ *   if#6    frame == 0: the page copied pick.s0.sel-1 (last frame); flipped pick.s0.sel-1 (frames 4..1)
+ *   if#7    picked == -1: returns pick.s0.sel-1 pick.s5.sel-1; the card slides pick.s1.sel0
+ *   loop#5  frame <= 8 (the slide): exit at the bound pick.s1.sel0; no early exit
+ *   if#8    the picked card is a portrait (next >= base pick.s2.sel4; not: pick.s1.sel0, 0x14 && base + FACE_COUNT >
+ *           next): frame and face pick.s2.sel4 pick.s6.sel7; the card image pick.s1.sel0; unreached: base + FACE_COUNT >
+ *           next false - as in chargen_draw_cards
+ *   mutate-branches: 17 of 17 killed (CONFIG=reference)
  */
 #include <stdio.h>
 #include <string.h>

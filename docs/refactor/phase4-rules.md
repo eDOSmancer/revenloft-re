@@ -361,3 +361,8 @@ chargen_class_combo in 11 s (J=1: 71 s), spl2's 61 jumps in about 16 minutes; a 
 costs three times its limit on the longest path, so a function with few jumps and one hang gains nothing
 (missile_play_sound, 6 jumps: 282 s) - start it in the background for the next function while reviewing this one; `make phase4-check` 2 s; `make warn` about 10 s;
 `make phase4-status` 2 s, 6 s when it runs the probe (lane 4.X3: whenever build/port/probe/diags.txt is absent or older than the sources, so that the totals count ptr-int and are comparable; `PROBE=1` always, `PROBE=0` never - the total line then says what is not counted); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).
+
+**Deleting a pass-through (approved by the owner on 2026-11-25).**  When a pass-through that no function calls any
+more is deleted together with its call-map line, its test cases may be deleted from the driver and from the expected
+file in the same commit, provided no remaining function is declared (`covers:`) in those cases.  This is the only
+case in which existing expected lines are removed; every other line of the file must stay unchanged.

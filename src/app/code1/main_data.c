@@ -1,24 +1,11 @@
 /* @fragment CODE1:m10010:1 */
 /* BSS: the uninitialised data of this module (docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 #include "records.h"
-int g_face_res_base;
 unsigned char g_draw_page[4];
 int g_cursor_res_base;
-void *g_title_sprite;
-int g_sfx_base;
-unsigned char *g_chargen_item_types;
-int g_stat_selected;
-int g_item_type_count;
-int g_hp_max;
-int g_hp_min;
-struct party_member g_chargen_party[4];   /* the four character records (file CHARS); the layout is that of CODE.2 (include/records.h) */
 unsigned char g_palette[768];
-unsigned char g_card_edge_colour[256];
-unsigned char g_fade_tables[1024];
-unsigned char g_grey_tables[1280];
 unsigned char g_text_colour_map_hi[248];
 char g_text_colour_map[8];
-char g_chargen_text_buf[1024];
 /* BSS end */
 #include "codes.h"
 #include "c1chgen.h"
@@ -98,12 +85,6 @@ char *g_err_open_text = "Error opening T";
 unsigned char g_chargen_made[1] = { 0 };
 unsigned char g_chargen_made_1 = 0;
 unsigned char g_pad_000304c6[2] = { 0x65, 0x66 };   /* STANDIN: two bytes the original has before the next object (alignment filler: leftover compiler buffer contents) */
-/* handle of the text file T, or -1 */
-int g_chargen_text_fd = -1;
-/* the member (0 or 1) being created, or -1 when the member selection screen was left */
-int g_chargen_slot = -1;
-/* the current screen, CHARGEN_STEP_* */
-int g_chargen_step = 0;
 /* mouse buttons of the last click on a card (bit 0 = left button); also entry 0 of CON_HP_TABLE, the table that follows */
 int g_chargen_buttons = 0;
 unsigned char g_con_hp_adjust[164] = { 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 1, 3, 1, 2 };   /* NOTE: g_chargen_buttons, the int before this table, is entry 0 of the same table: CON_HP_TABLE views both as 2 rows of 19 ints */
@@ -194,8 +175,6 @@ struct card_pos_entry g_card_pos[15] = {
     0x114, 0xd7,
     0x114, 0x10c
 };
-/* per card: sprite shown now, sprite to show next (-1 none); entries 9 and 10 hold the caption text indexes */
-struct card_slot g_card_state[12] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 int g_card_sprites[1] = { 0 };
 int g_card_sprite_name = 0;
 void *g_member_card_0 = 0;

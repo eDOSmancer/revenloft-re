@@ -18,11 +18,19 @@
  *           unreached: the exit at the bound - the share of STARTING_XP stays below the 20th threshold of every class
  *   if#3    share / 1000 < threshold: taken (break) roll.r0.c0.s1 at level 6; not taken roll.r0.c0.s1 for levels 0..5
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_roll_age CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
  *   none:   straight-line code (age = base + dice of the race row) - every roll.* case, e.g. roll.r0.c0.s1 roll.r5.c0.s1
  *   mutate-branches: 0 of 0 killed (CONFIG=reference; no conditional jump)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_roll_abilities CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -34,6 +42,10 @@
  *           chargen_step_class's chargen_order_classes) never has the fighter in a later slot (fighter pairs are put fighter
  *           first, triples fighter / mage / x)
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_roll_hit_points CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -41,6 +53,10 @@
  *   if#2    cls[2] != -1: taken roll.r0.c8.s1; not taken roll.r0.c6.s1
  *   loop#1  k < class_count: exit at the bound roll.r0.c0.s1 (1 class) roll.r0.c8.s1 (3); no early exit
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_apply_limits CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
@@ -77,6 +93,10 @@
  *   if#17   percentile > 100: capped limits.pct150; not roll.r0.c0.s2
  *   mutate-branches: 34 of 34 killed (CONFIG=reference)
  *   cases added: limits.* (4.S14)
+ *   4.G1: g_hp_max, g_hp_min, g_chargen_party, g_chargen_slot now members of the CODE.1 state object
+ *          (include/c1state.h: cg->hp_max, cg->hp_min, cg->party, cg->slot); the code is the same but for the
+ *          relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 34 of 34 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <stdlib.h>

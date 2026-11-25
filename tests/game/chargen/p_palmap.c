@@ -8,6 +8,24 @@
    Fixture: the palette g_palette (768 bytes) of several kinds, seeded; the whole uninitialised data of m10010 is
    marked first and shown unchanged outside the output tables (t_crc_except).  The tail bytes of both output tables beyond
    what the C source writes are looked at too (the 14a0c table is 5 x 256 bytes). */
+/* branch-review: chargen_build_fade_tables CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen1.txt
+ *   loop#1  level < 5: exit at the bound fade.k0.s1 (every case); no early exit
+ *   loop#2  colour < 0x100: exit at the bound fade.k0.s1; no early exit
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_build_grey_tables CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen1.txt
+ *   loop#1  colour < 0x100 (table 0): exit at the bound grey.k0.s1 (every case); no early exit
+ *   loop#2  k < GREY_RAMP_COUNT with the break at the first ramp entry brighter than the grey: early exit grey.k2.s1
+ *           grey.k4.s1; exit at the bound (no entry brighter) grey.k5.s1 grey.k1.s1
+ *   loop#3  k < 5 (tables 1..4): exit at the bound grey.k0.s1; no early exit
+ *   loop#4  colour < 0x100: exit at the bound grey.k0.s1; no early exit
+ *   loop#5  t < GREY_RAMP_COUNT with the break: early exit grey.k2.s1; exit at the bound grey.k1.s1 grey.k5.s1
+ *   if#1    g_palette[k * 3] > t (the break of loop#2): taken grey.k2.s1; not taken grey.k5.s1
+ *   if#2    g_palette[t * 3] > r (the break of loop#5): taken grey.k2.s1; not taken grey.k1.s1
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"

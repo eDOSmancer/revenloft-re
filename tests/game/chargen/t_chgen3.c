@@ -16,6 +16,9 @@
  *           edge.step3.k9 low=) && x < its right (false: edge.step3.k9 hi=) && y >= top (false: edge.step3) && y < bottom
  *           (false: edge.step3): HIT_ACCEPT edge.step3.k9 in=; not grid.step0 grid.step3
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   4.G1: g_chargen_step now a member of the CODE.1 state object (include/c1state.h: cg->step); the code is the same
+ *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include "t.h"

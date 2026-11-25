@@ -5,11 +5,11 @@
 #include "records.h"
 #include "codes.h"
 #include "c1rules.h"
-extern struct party_member g_chargen_party[4];
-extern int g_chargen_slot, g_stat_selected, g_chargen_buttons;
+#include "c1state.h"
+extern int g_chargen_buttons;
 extern void chargen_apply_limits(void);
-#define MEMBER (&g_chargen_party[g_chargen_slot])
-#define SCORE  MEMBER->ability[g_stat_selected][AB_ROLLED_COL]
+#define MEMBER (&cg->party[cg->slot])
+#define SCORE  MEMBER->ability[cg->stat_selected][AB_ROLLED_COL]
 #define STR_PCT MEMBER->ability[ABIL_STR_PCT][AB_ROLLED_COL]
 #define AB_ROLLED_COL 0
 
@@ -31,9 +31,9 @@ int chargen_stat_line_at(int col)
 int chargen_stat_adjust(int raise)
 {
     short *max_hp = &MEMBER->hp_max;
-    if (g_stat_selected == -1) return 0;
-    if (g_stat_selected < 6) {
-        if (g_stat_selected == 0) {
+    if (cg->stat_selected == -1) return 0;
+    if (cg->stat_selected < 6) {
+        if (cg->stat_selected == 0) {
             if (g_chargen_buttons & 1) {
                 if (SCORE == 18) {
                     if (raise) { if (MEMBER->cls[0] == CLASS_PALADIN || MEMBER->cls[0] == CLASS_RANGER || MEMBER->cls[0] == CLASS_FIGHTER) STR_PCT++; }
@@ -47,7 +47,7 @@ int chargen_stat_adjust(int raise)
             }
         } else if (g_chargen_buttons & 1) { if (raise) SCORE++; else SCORE--; }
         else SCORE = raise ? 20 : 0;
-    } else if (g_stat_selected == 10) {
+    } else if (cg->stat_selected == 10) {
         if (g_chargen_buttons & 1) { if (raise) (*max_hp)++; else (*max_hp)--; }
         else *max_hp = raise ? 1000 : 0;
     }

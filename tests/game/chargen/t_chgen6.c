@@ -13,6 +13,9 @@
  *   loop#1  member < 4: exit at the bound init.s0.0 (all four records marked gone, init.s0.party0); no early exit
  *   loop#2  k < 4 (the four run-time words): exit at the bound init.s0.0; no early exit
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
+ *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 1 of 1 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_write_chars CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -27,6 +30,9 @@
  *           chars_fmt_write, close - no branch); no branch added or removed: loop#1, loop#2, if#1 and if#2 above with
  *           the same cases (reviewed after the change, on 2026-11-25: link/modular/transition-2a.txt)
  *   mutate-branches: 8 of 8 killed (CONFIG=modular, 4.V1's code)
+ *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
+ *          but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_draw_title_sign CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -48,6 +54,10 @@
  *   if#4    pass 0 && j == 0xf (sound 0xc): taken title.s0.0; not taken (other frames, pass 1) title.s0.0
  *   loop#5  j = 0x34 .. 0x3a (release): exit at the bound title.s0.0; no early exit
  *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ *   4.G1: g_title_sprite, g_sfx_base now members of the CODE.1 state object (include/c1state.h: cg->title_sprite,
+ *          cg->sfx_base); the code is the same but for the relocations (gate b with the state map), the branches are
+ *          those above
+ *   mutate-branches: 11 of 11 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_main_loop CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -58,6 +68,12 @@
  *           main.s3.made2; 0 main.s1.made0
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  *   cases added: main.s6.made0 (4.S14)
+ *   4.G1: g_chargen_slot, g_chargen_step now members of the CODE.1 state object (include/c1state.h: cg->slot,
+ *          cg->step); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
+ *   loop#2 (4.G1, the text as 4.S14 left it) do .. while (slot != -1): the next screen main.s2.made1; the
+ *          selection left main.s0.made0 (if#2 above)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <string.h>
@@ -79,13 +95,134 @@ extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_
  *   if#1    fd == -1 (INIT): taken load_init.s1.0 (sys_fatal logged, the reads go on with the handle -1); not taken load_init.s0.0 load_init.s2.0
  *   if#2    fd == -1 (T): taken load_init.s2.0 (sys_fatal logged); not taken load_init.s0.0
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.G1: g_face_res_base, g_sfx_base, g_chargen_text_fd now members of the CODE.1 state object (include/c1state.h:
+ *          cg->face_res_base, cg->sfx_base, cg->text_fd); the code is the same but for the relocations (gate b with the
+ *          state map), the branches are those above
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular, the code before 4.G1)
  */
 /* branch-review: chargen_load_item_types CODE1 (4.V1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
  *   if#1    g_item_type_count: taken items.s0.0 (allocated, read, closed); not taken items.s1.0 (count 0: nothing more, the file stays open)
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ *   4.G1: g_chargen_item_types, g_item_type_count now members of the CODE.1 state object (include/c1state.h:
+ *          cg->item_types, cg->item_type_count); the code is the same but for the relocations (gate b with the state
+ *          map), the branches are those above
+ *   none:  (4.G1, the text as 4.V1 left it) straight-line code: one call of res_item_types_load
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code before 4.G1)
+ */
+/* branch-review: chargen_edit_attributes CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   loop#1  do .. while (!done): again after a raise / lower / panel click attr.s0.slot0; left by back attr.s0.slot0
+ *   if#1    !choice (back): taken attr.s0.slot0; not taken attr.s0.slot0 (the other clicks)
+ *   if#2    choice == 7 attr.s0.slot0 (not: attr.s0.slot0, the panel click 8) || choice == 9 attr.s0.slot0 (not: the
+ *           panel click): raise / lower attr.s0.slot0; not attr.s0.slot0
+ *   if#3    chargen_stat_adjust done something (the panel redrawn): taken attr.s0.slot0 (a line selected); not taken
+ *           attr.x0.slot0 attr.s0.slot0 (no line selected: the first raise, the columns of lines 6..9)
+ *   loop#2  while (cursor_poll_buttons()) after a raise / lower: a button still down attr.x0.slot0; exit attr.s0.slot0
+ *   if#4    choice == 8 (the stat panel: a line selected): taken attr.s0.slot0; unreached: not taken - on the review
+ *           screen the hit codes are 0 and 7..9 (chargen_hit_test, step 6), each handled before
+ *   loop#3  while (cursor_poll_buttons()) after the panel click: a button still down attr.x0.slot0; exit attr.s0.slot0
+ *   if#5    g_card_sprites[0] set (the old stat sprite freed): taken review.s6.slot0 (the editor after a reroll); not
+ *           taken attr.s0.slot0
+ *   if#6    g_card_sprite_name set (freed): taken review.s5.slot1; not taken attr.s0.slot0
+ *   mutate-branches: 33 of 33 killed (CONFIG=reference); the reference object holds the editing rules too
+ *           (chargen_stat_adjust since step 3.11): their jumps are counted here, attr.x1.slot0 decides them
+ *   cases added: attr.x0.slot0 attr.x1.slot0 (4.G1)
+ */
+/* branch-review: chargen_step_review CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
+ *   loop#1  do .. while (!--result): again after a reroll or an edit (result 1) review.s1.slot1 review.s5.slot1; left
+ *           (result 2) review.s0.slot0
+ *   loop#2  do .. while (!result): left at every choice review.s0.slot0; unreached: again - on the review screen the
+ *           hit codes are 0 and 7..9 (chargen_hit_test, step 6) and each sets result
+ *   if#1    choice == 0 (back, step - 1): taken review.s0.slot0; not taken review.s1.slot1
+ *   if#2    choice == 7 (reroll): taken review.s1.slot1; not taken review.s3.slot1
+ *   if#3    g_card_sprites[0] set (the roll before freed): taken review.s2.slot0 (the second reroll); not taken
+ *           review.s1.slot1
+ *   if#4    choice == 8 (accept: keep or delete, step + 1): taken review.s3.slot1 review.s4.slot0; not taken
+ *           review.s5.slot1
+ *   if#5    choice == 9 (the editor): taken review.s5.slot1; unreached: not taken - the hit codes 0, 7, 8 are handled
+ *           before (above)
+ *   if#6    g_card_sprites[0] set at the end (freed): taken review.s1.slot1; not taken review.s0.slot0
+ *   if#7    g_card_sprite_name set at the end (freed): taken review.s0.slot0; unreached: not taken - the stat sprite is
+ *           grabbed at the start and again after every reroll and edit (gfx_grab_sprite: mem_alloc does not return
+ *           without a block)
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* The data objects of the CODE.1 state object (4.G1): each original global below is a member of g_chargen now
+   (include/c1state.h, link/modular/statemap.txt), so the symbol is missing in gate b4's comparison with the phase 3
+   build (which has no state map); gate b compares the member with the original object (offset, size, initial content).
+   This test prints or hashes every one of them per case (report: the state line and the "rest" CRC). */
+/* branch-review: g_chargen_party CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->party, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_chargen_slot CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->slot, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_chargen_step CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->step, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_card_state CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->card_state, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_stat_selected CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->stat_selected, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_hp_min CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->hp_min, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_hp_max CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->hp_max, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_chargen_text_fd CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->text_fd, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_chargen_text_buf CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->text_buf, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_chargen_item_types CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->item_types, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_item_type_count CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->item_type_count, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_face_res_base CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->face_res_base, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_sfx_base CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->sfx_base, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_title_sprite CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->title_sprite, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_card_edge_colour CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->card_edge_colour, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_fade_tables CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->fade_tables, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
+ */
+/* branch-review: g_grey_tables CODE1 (4.G1)
+ *   none:   a data object, no code: now cg->grey_tables, the member of the state object g_chargen
+ *   mutate-branches: 0 of 0 killed (no code)
  */
 /* covers: res_init_read_entry chargen_load_init chargen_load_item_types chargen_init chargen_write_chars chargen_draw_title_sign chargen_title_animation chargen_edit_attributes chargen_step_review chargen_main_loop */
+/* covers: g_chargen_party g_chargen_slot g_chargen_step g_card_state g_stat_selected g_hp_min g_hp_max g_chargen_text_fd g_chargen_text_buf g_chargen_item_types g_item_type_count g_face_res_base g_sfx_base g_title_sprite g_card_edge_colour g_fade_tables g_grey_tables */
 extern int res_init_read_entry(int k, int f);
 extern void chargen_load_init(void), chargen_load_item_types(void), chargen_init(void), chargen_write_chars(void), chargen_title_animation(void);
 extern void chargen_draw_title_sign(int a, int b), chargen_edit_attributes(void), chargen_step_review(void);
@@ -230,6 +367,21 @@ int main(void)
         keyb[0] = 0x14b; nkeys = 1;     /* a key that the roll screen ignores: the idle polls of step 6 see it instead of nothing */
         e_choice(0); e_choice(0); RUN(chargen_edit_attributes(), "attr.s%d.slot%d", seed, seed & 1);
     }
+    /* attribute editor, more (4.G1): a raise before a line is selected (nothing done), the panel click with the button
+       still down once afterwards, a raise with the button still down once afterwards, back */
+    fixture(6, 0, 8); g_chargen_party[0].cls[0] = 0;
+    e_card(7, 1, 5); e_card(8, 1, 96 - g_card_pos[14] + 3); e_click(1, 1, 1); e_card(7, 1, 5); e_click(1, 1, 1);
+    keyb[0] = 0x14b; nkeys = 1;
+    e_choice(0); e_choice(0); RUN(chargen_edit_attributes(), "attr.x%d.slot%d", 0, 0);
+    /* attribute editor, more (4.G1): the rules the reference has inside the editor (step 3.11 moved them to
+       chargen_stat_adjust) with a hit point range that lets a step show - a ranger of strength 18 raising the percentile,
+       then the hit points raised twice and lowered once with the left button, and lowered to the minimum */
+    fixture(6, 0, 9); g_chargen_party[0].cls[0] = 2; g_chargen_party[0].ability[0][0] = g_chargen_party[0].ability[0][1] = 18;
+    g_chargen_party[0].ability[6][0] = 50; g_chargen_party[0].level[0] = 6; g_chargen_party[0].hp = g_chargen_party[0].hp_max = 20;
+    e_card(8, 1, 96 - g_card_pos[14] + 3); e_card(7, 1, 5);
+    e_card(8, 1, 96 + 100 - g_card_pos[14] + 3); e_card(7, 1, 5); e_card(7, 1, 5); e_card(9, 1, 5); e_card(9, 2, 5);
+    keyb[0] = 0x14b; nkeys = 1;
+    e_choice(0); e_choice(0); RUN(chargen_edit_attributes(), "attr.x%d.slot%d", 1, 0);
     /* the review screen: leave, reroll (the card flip), accept (keep or delete), rename (the editor), then leave */
     for (seed = 0; seed < 8; seed++) {
         static const int seq[8][5] = { {0,-1,-1,-1,-1}, {7,0,-1,-1,-1}, {7,7,0,-1,-1}, {8,3,-1,-1,-1}, {8,4,-1,-1,-1}, {9,0,0,-1,-1}, {7,9,8,3,-1}, {9,8,4,-1,-1} };

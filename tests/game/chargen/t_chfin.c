@@ -18,6 +18,9 @@
  *   if#2    exit_code != CHARGEN_EXIT_PLAY: taken case (case 5 code 0x4d, case 6 code 0: gfx_set_mode(0xff)); not taken case (case 1, case 2)
  *   if#3    g_chargen_made && g_chargen_made_1: taken case (case 1, case 2: equipment, CHARS written); g_chargen_made false case (case 4); g_chargen_made_1 false case (case 3)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.G1: g_chargen_text_fd now a member of the CODE.1 state object (include/c1state.h: cg->text_fd); the code is the
+ *          same but for the relocations (gate b with the state map), the branches are those above
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular, the code before 4.G1)
  */
 #include <stdio.h>
 #include <stdlib.h>

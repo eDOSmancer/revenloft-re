@@ -3068,6 +3068,36 @@ CONFIG=phase3, the do-while count; the g_view split not made.**
   whose bytes change otherwise still does.  The stub order follows the header.  A new state object must be defined in
   its own file linked at the place its neighbours require (one file per object: WCC386 orders a file's BSS itself).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none (B860-B869 unused).
+**Status: 4.G1 (branch `refactor-4g1`): the CODE.1 state object.**  The globals of character generation are members of
+one object, `struct chargen_state g_chargen` (include/c1state.h, `#define cg (&g_chargen)`, defined with its initial
+values in src/game/chargen/state.c, object `state1`; link/modular/statemap.txt and include/c1stchk.h by statemap.py), the
+mechanism of CODE.2's g_game (3.10).
+- *Members* (17, original globals): the party records, the member being made, the current screen, the card table, the
+  selected stat line, the hit point bounds, the text file handle and buffer, the item types and their count, the
+  portrait / sound bases, the title sprite, the fade tables, the card edge colour and the grey tables.  Scalars are
+  members too: chargen.c, equipment.c and statedit.c compile without -oa, so a member costs no register.  The users were
+  converted by stateconv.py (no views: the declared types agree); main_data.c's BSS block and data lose the moved objects.
+- *Left as they are* (4.A1, the data layout): g_chargen_made / g_chargen_made_1, g_card_sprites / g_card_sprite_name /
+  g_member_card_0 / _1, g_chargen_buttons (entry 0 of CON_HP_TABLE), g_text_colour_map / _hi, g_draw_page; engine
+  objects named by chargen: g_palette, g_cursor_res_base (cursor.c reads it), g_chargen_msg (cursor_data.c).
+- *Code.*  Every function that names a member is on the list link/modular/phase4/4.G1.txt (44 functions; the 17 data
+  objects too: gate b4, which has no state map, finds them missing).  Against the build before the change, compared
+  through the state map (lediff --statemap), 43 of them are the same bytes with their relocations into g_chargen;
+  chargen_step_select_member stores the step increment before the two cooldown stores instead of after them (one
+  object for the alias analysis; plain stores, no call between).  Gate b against the reference: equivalent but for the
+  lists, as before.
+- *Reviews.*  17 new branch review blocks (chgen1 / p_palmap.c, chgen4, chgen5, chgen6, sted2), a 4.G1 line in the 27
+  existing blocks, all mutation runs repeated: every conditional jump killed.  Cases added (lines only added): chgen5
+  sex.s5.first5, class.x0.race1, class.x1.race0; chgen6 attr.x0.slot0, attr.x1.slot0 (the reference's editor holds the
+  editing rules that 3.11 moved to chargen_stat_adjust; five of its jumps survived the old cases); sted2 sted.paths (path
+  counters of the seeded adjustments).  The 17 data entries have `none:` blocks in t_chgen6.c, which declares them
+  (covers:) and prints or hashes every one per case: phase4check.py checks list entries as functions.
+- *Test runner.*  testrun.state_asm gives a member whose original object had a non-zero initial content that content
+  (unit-test stubs; the relinked game's replacement object then is initialised data): before, the tests linked
+  main_data.c's definitions object and got it from there (chgen4's card CRCs differed with zeroed stubs).  c2state.h's
+  members are all zero: their stubs are generated as before.
+- *Original defects*: B800 (the fifth fade table lies in g_card_edge_colour; found by chgen6 when the first member order
+  had the two apart: the two members stay adjacent, in that order).
 
 ### 6.6 Phase 5 - portability (gate e)
 
