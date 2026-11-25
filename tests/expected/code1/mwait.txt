@@ -1,0 +1,7 @@
+# mwait CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver dbf6def36a0c
+nomouse status reads=0 idle=0 key-pending=0 key-wait=1 b1c=0 b2c=0 other=0
+wait.0 status reads=8 of 8 idle=7 key-pending=4 key-wait=0 b1c=0 b2c=0 other=0 buttons=0
+wait.1 status reads=2 of 2 idle=2 key-pending=3 key-wait=0 b1c=1 b2c=1 other=0 buttons=0
+wait.2 status reads=6 of 6 idle=5 key-pending=2 key-wait=0 b1c=0 b2c=0 other=0 buttons=0
+stubs hit total=0
+PASSED

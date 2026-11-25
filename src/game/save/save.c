@@ -290,7 +290,7 @@ int save_copy_dir(char *src, char *dst)
    returns 0 and leaves text unchanged. */
 int save_edit_slot_name(char *text, int slot)
 {
-    int key, strip_x, first_key, redraw;
+    int key, strip_x, first_key, redraw; struct eng_event ev;
     gfx_set_draw_page(g_draw_page);
     strcpy(g_save_name_edit, text);
     strip_x = slot * 0x25 + 0x1d;
@@ -299,13 +299,14 @@ int save_edit_slot_name(char *text, int slot)
     key = 0;
     while (key != KEY_ENTER) {
         if (redraw) {
-            gfx_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
+            gfx_image_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
             text_draw_at(strip_x, 0x64, g_save_name_edit, 1);
             text_draw_char(0x7c, 1);
             gfx_page_copy_region(g_draw_page, strip_x, 0x64, 0xa, 0xd8);
             redraw = 0;
         }
-        key = eng_key_get();
+        eng_next_event(&ev, ENG_EVENT_WAIT);
+        key = ev.code;
         if (key == KEY_ESCAPE) return 0;
         if (key != KEY_ENTER) {
             if (key == KEY_BACKSPACE) {

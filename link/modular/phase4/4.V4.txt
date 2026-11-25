@@ -1,0 +1,30 @@
+# Phase 4 list of lane 4.V4 (service leftovers of wave D: the last key reads as engine events, the engine's plain drawing primitives; docs/refactor/phase4-rules.md 7).
+# NAME  STEP  TESTS  # what changed
+CODE2:inventory_loop  4.V4  inv2   # the key peek as an engine event (eng_next_event) instead of the pass-through eng_key_peek
+CODE2:item_read_document  4.V4  items2   # the key peeks of the two waits as engine events
+CODE2:save_edit_slot_name  4.V4  svgame1   # the key read as an engine event (wait); the strip drawn with gfx_image_blit (engdraw.h) instead of the pass-through gfx_blit
+CODE2:spell_pick_monster  4.V4  tgt1   # the Esc peeks of the two waits as engine events
+CODE1:mouse_wait_click_or_key  4.V4  mwait   # the key read without a mouse as an engine event (was pf_key_get)
+CODE2:mouse_wait_click_or_key  4.V4  mwait   # the same
+CODE2:gfx_wipe_random_rows  4.V4  comb2   # the strip copies with gfx_rect_copy (engdraw.h) instead of the pass-through gfx_copy_rect; the strip table from the platform heap (mem_alloc / mem_free) instead of the game pass-throughs eng_mem_alloc / eng_mem_free
+CODE2:item_read_with_glass  4.V4  items2   # the screen fills with gfx_rect_fill (engdraw.h) instead of the pass-through gfx_fill_rect
+CODE2:dialogue_draw_party_panel  4.V4  dlg1   # the health bars with gfx_rect_fill instead of gfx_fill_rect
+CODE2:script_run_trigger  4.V4  trig1   # the page copy with gfx_page_duplicate instead of gfx_copy_page
+CODE2:spellbook_draw_list  4.V4  spbk1   # the cursor recolouring with gfx_image_remap instead of gfx_sprite_remap
+CODE2:spellbook_leave_palette  4.V4  spbk1   # the same
+CODE2:automap_draw_facing_marker  4.V4  amap2   # the free line with gfx_line instead of gfx_draw_line
+CODE2:automap_edit_note  4.V4  amap3   # the saved strip with gfx_image_blit instead of gfx_blit
+CODE2:automap_note_mode  4.V4  amap3   # the page copy with gfx_page_duplicate instead of gfx_copy_page
+CODE2:credits_run  4.V4  cred1   # fill, page copies and the scroll copy with gfx_rect_fill / gfx_page_duplicate / gfx_rect_copy
+CODE2:front_manual_word_check  4.V4  fmw   # the fill and the panel blit with gfx_rect_fill / gfx_image_blit
+CODE2:front_recolour_cursor  4.V4  front2   # the cursor recolouring with gfx_image_remap
+CODE2:front_play_title_animation  4.V4  front1   # the frame blits and page copy with gfx_image_blit / gfx_page_duplicate
+CODE2:hud_draw_hand_button  4.V4  hud2   # the button fill and the mirrors with gfx_rect_fill / gfx_image_mirror
+CODE2:hud_draw_party_panels  4.V4  hud2   # the health bars with gfx_rect_fill
+CODE2:inventory_draw_portrait_box  4.V4  inv1   # the health bars with gfx_rect_fill
+CODE2:inventory_draw_open_container  4.V4  inv1   # the slot fill with gfx_rect_fill
+CODE2:inventory_draw_paper_doll  4.V4  inv1   # fills and mirrors with gfx_rect_fill / gfx_image_mirror
+CODE2:inventory_swap_hand_slot  4.V4  inv2   # the slot fill with gfx_rect_fill
+CODE2:options_drag_click_speed  4.V4  opts1   # the slider strip with gfx_image_blit instead of gfx_blit
+CODE2:options_drag_palette  4.V4  opts1   # the same
+CODE2:options_drag_distancing  4.V4  opts1   # the same

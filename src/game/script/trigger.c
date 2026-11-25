@@ -155,7 +155,7 @@ void script_run_trigger(int script_id)
         case TRIG_SHOW_TEXT:
             gfx_set_draw_page(g_draw_page ^ 1);
             cursor_hide();
-            gfx_copy_page(g_draw_page);
+            gfx_page_duplicate(g_draw_page);
             cursor_show();
             gfx_set_draw_page(g_draw_page);
             ui_draw_stone_frame(g_draw_page, 0x10, 0x30, 0xc8, 0xc8);

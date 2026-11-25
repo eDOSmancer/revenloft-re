@@ -70,8 +70,8 @@ void credits_run(void)
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
     gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
-    gfx_fill_rect(0xec, 0x53, 0xa0, 0x78, 0);
-    gfx_copy_page(g_draw_page ^ 1);
+    gfx_rect_fill(0xec, 0x53, 0xa0, 0x78, 0);
+    gfx_page_duplicate(g_draw_page ^ 1);
     g_draw_page ^= 1;
     pal_load(g_palette, 0, 0xd, "COLORS", 0x100);
     pal_fill(g_palette, 0x90, 0, 0, 0, 0x6f);
@@ -80,7 +80,7 @@ void credits_run(void)
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
     gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
-    gfx_copy_page(g_draw_page ^ 1);
+    gfx_page_duplicate(g_draw_page ^ 1);
     g_draw_page ^= 1;
     snd_sfx_play(g_snd_base_ui + 0x11);
     pal_fade_in(g_palette, 0x90, 0xff, 0, 0, 0);
@@ -93,7 +93,7 @@ void credits_run(void)
         gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
         credits_draw_lines(scroll, 1);
         scroll++;
-        gfx_copy_rect(g_draw_page ^ 1, 0x52, 0, 0x52, 0, 0xec, 0x140);
+        gfx_rect_copy(g_draw_page ^ 1, 0x52, 0, 0x52, 0, 0xec, 0x140);
         scroll %= 0xc00;
         credits_draw_lines(scroll, 0);
         scroll++;

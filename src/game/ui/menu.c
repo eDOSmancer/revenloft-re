@@ -222,7 +222,7 @@ void options_drag_click_speed(void)
         g_opt_double_click_speed = value;
         value *= 10;
         gfx_set_draw_page(g_draw_page);
-        gfx_blit(0, 0xf, 0x78, g_ui_saved_strips[OPT_CLICK_SPEED]);
+        gfx_image_blit(0, 0xf, 0x78, g_ui_saved_strips[OPT_CLICK_SPEED]);
         gfx_draw_res(1, 0xf, value + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
@@ -240,7 +240,7 @@ void options_drag_palette(void)
         if (value == g_opt_palette_intensity) continue;
         g_opt_palette_intensity = value;
         gfx_set_draw_page(g_draw_page);
-        gfx_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
+        gfx_image_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
         gfx_draw_res(1, 0xff, value * 10 + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
         g_cfg->brightness = g_opt_palette_intensity;
@@ -264,7 +264,7 @@ void options_drag_distancing(void)
         if (value != g_opt_distancing) {
             g_opt_distancing = value;
             gfx_set_draw_page(g_draw_page);
-            gfx_blit(0, 0xa5, 0x78, g_ui_saved_strips[OPT_DISTANCING]);
+            gfx_image_blit(0, 0xa5, 0x78, g_ui_saved_strips[OPT_DISTANCING]);
             gfx_draw_res(1, 0xa5, value + 0x78, g_res_base_hud + 0x40, 0);
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }

@@ -1,4 +1,4 @@
-# tgt1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fc1705fa51cc
+# tgt1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1ffbb313177e
 dir.0 mode=1 step=1 facing=123 clicks=3 last=(170,280) -> 123
 ui.dir.0 polls=0
 dir.1 mode=0 step=1 facing=257 clicks=3 last=(248,81) -> 128
@@ -83,5 +83,11 @@ mon.23 page=0 count=2 clicks=2 -> -1
 ui.mon.23 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
 mon.crc=6395af47 picked=113
 ui.mon.crc=201795f4
+esc.0 buttons 1,0,0,0 keys 27,0,0 -> -1 polls=1 peeks=1
+ui.esc.0 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback poll=1 key=27 msgexp clickflush
+esc.1 buttons 1,0,0,0 keys 0,0,27 -> -1 polls=4 peeks=3
+ui.esc.1 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback poll=1 key=0 poll=0 poll=0 key=0 poll=0 key=27 msgexp clickflush
+esc.2 buttons 1,0,2,0 keys 0,0,0 -> -1 polls=3 peeks=1
+ui.esc.2 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback poll=1 key=0 poll=0 poll=2 msgexp clickflush
 stubdata.all crc=43c4d7d4 size=66493
 PASSED

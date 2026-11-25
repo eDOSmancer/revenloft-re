@@ -14,7 +14,10 @@
    credits_draw_lines) are drawn with gfx_hline / gfx_vline; gfx_draw_line stays for the automap's free line (CODE.1
    has no caller left; the test svc keeps it).  The other forwards stay: the engine has no fill, page copy, blit,
    mirror or remap of its own with the same behaviour (its copies and image drawers move the cursor or call the idle
-   hook), so these are the engine's drawing interface for them. */
+   hook), so these are the engine's drawing interface for them.  Lane 4.V4: the engine's plain primitives
+   (include/engdraw.h, prims.c) took their place in every CODE.2 caller and in gfx_wipe_random_rows; CODE.2's forwards
+   have no caller left and stay with their callmap lines for the test svc; CODE.1's chargen still calls gfx_fill_rect,
+   gfx_copy_page, gfx_copy_rect and gfx_sprite_mirror. */
 extern void pf_video_fill_rect(int col, int row, int cols, int rows, int colour);
 extern void pf_video_copy_page(int page);
 extern void pf_video_copy_rect(int a, int b, int c, int d, int e, int f, int g);

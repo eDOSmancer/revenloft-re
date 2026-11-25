@@ -137,6 +137,8 @@
  *           object range of dialogue_speak_answer (FUN_00025e38: +0x156 jle, +0x17d jl, +0x1b9 je, +0x1f2 jl): its run on dlg1
  *           (make mutate-branches F=dialogue_speak_answer T=dlg1) kills these four; its other five sites are speak_answer's
  *           own, which dlg1 does not call (dlg2 kills them)
+ *   4.V4: the drawing calls gfx_fill_rect -> gfx_rect_fill (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 #include <stdio.h>
 #include <string.h>

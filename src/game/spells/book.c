@@ -293,7 +293,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
     g_ui_colour_map[0x59] = 0xed;
     g_ui_colour_map[0xd] = 0xee;
     g_ui_colour_map[0xc] = 0xef;
-    gfx_sprite_remap(0, g_ui_colour_map, g_cursor_shapes);
+    gfx_image_remap(0, g_ui_colour_map, g_cursor_shapes);
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
@@ -327,7 +327,7 @@ void spellbook_leave_palette(void)
     g_ui_colour_map[0xed] = 0x59;
     g_ui_colour_map[0xee] = 0xd;
     g_ui_colour_map[0xef] = 0xc;
-    gfx_sprite_remap(0, g_ui_colour_map, g_cursor_shapes);
+    gfx_image_remap(0, g_ui_colour_map, g_cursor_shapes);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     text_set_colour(0);
 }

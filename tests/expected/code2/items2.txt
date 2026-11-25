@@ -1,4 +1,4 @@
-# items2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 939f6bf1dac1
+# items2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0a7d2f87747a
 region m33df0.data                           1
 story_end_game calls=5: view_render_frame() gfx_present_page() snd_sfx_flush_queue() cine_play(10) game_exit(12)
 hud_clear_hand who=0 s=0 page=0 inv=-1,115,116 calls=4: party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
@@ -1091,6 +1091,10 @@ potion_heal k=22 who=2 hp_max=20 n=58: hp=20 dirty=0 cd=0,0 text=GAMMA does not 
    log calls=1: hud_msg_post("GAMMA does not need healing.")
 potion_heal k=23 who=3 hp_max=20 n=61: hp=20 dirty=0 cd=0,0 text=DELTA does not need healing.
    log calls=1: hud_msg_post("DELTA does not need healing.")
+read_document_held k=0: mouse_polls=4 key_polls=1 polls=1 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) gfx_page_show(0) gfx_page_show_with_item(1,7,1) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,3)
+read_document_late k=0: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(1) res_get(14,9) gfx_draw_picture(92,80,1) gfx_page_show(1) gfx_page_show_with_item(0,7,1) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,4)
 stubs reached:
 stubdata.all crc=e454b8f0 size=67637
 PASSED

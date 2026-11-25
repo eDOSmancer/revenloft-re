@@ -35,6 +35,55 @@
 #include <dos.h>
 #include "world.h"
 #include "t.h"
+/* branch-review: hud_draw_hand_button CODE2 (4.V4)
+ *   source: src/game/ui/hud.c at phase3; case ids of tests/expected/code2/hud2.txt (hand: cs=C h=H item=I st=S - the loop over cs 0 .. 11 of t_hud2.c: status
+ *   0 / 0x40 / 0x2000 / 0x8000 / 0x200 (cs 0 .. 4), the state argument -1 / 0 / 3 / 5 / 1 (cs 5 .. 9), hand not usable (cs 10), detect magic (cs 11), the hand's
+ *   cooldown 100 (cs 3) / 500 (cs 8), items -1, 5, 0x7e, 0x85, 0x86; hand2.*: the cases added, with the active hand)
+ *   if#1    st == -1: taken hand (cs=0 st=-1); not taken hand (cs=6 st=0)
+ *   if#2    the hand's block word || status & 0xf240 (st 0): first operand hand (cs=4: word 9); second hand (cs=1: 0x40, cs=3: 0x8000); neither hand (cs=0, cs=2)
+ *   if#3    else status & 0x2000 (st 1): taken hand (cs=2); not taken hand (cs=0: st 2)
+ *   if#4    g_detect_magic_count && item != -1: both hand (cs=11 item=5); the count 0 hand (cs=0); item -1 hand (cs=11 item=ffff)
+ *   if#5    the item's enchantment byte (st 5): taken hand (cs=11 item=5, odd it); not taken hand (cs=11 item=7e)
+ *   if#6    the item's word +0x32 (st 5): taken hand (cs=11 item=7e, even it); not taken hand (cs=11 item=5)
+ *   if#7    !member_hand_usable (st 0): taken hand (cs=10); not taken hand (cs=0)
+ *   if#8    it != -1: taken hand (item=5); not taken hand (item=ffff)
+ *   if#9    h == 0 && it >= 0x7e && it < 0x86 (mirror before): all true hand (h=0 item=7e, 85); h 1 hand (h=1 item=7e); it < 0x7e hand (h=0 item=5); it >= 0x86 hand (h=0 item=86)
+ *   if#10   the same test (mirror back after the draw): all true hand (h=0 item=7e); h 1 hand (h=1 item=7e); it < 0x7e hand (h=0 item=5); it >= 0x86 hand (h=0 item=86)
+ *   if#11   h == 1 (the empty hand's glyph mirrored before): taken hand (h=1 item=ffff); not taken hand (h=0 item=ffff)
+ *   if#12   h == 1 (mirrored back): taken hand (h=1 item=ffff) hand2.other; not taken hand (h=0 item=ffff)
+ *   if#13   g_active_hand / 2 == i && g_active_hand % 2 == h: both hand2.same (the frame); member differs hand (cs=0: the hand 7 - see the note in the cases added);
+ *           the other hand of the member hand2.other
+ *   if#14   the hand's cooldown: taken hand (cs=3, cs=8); not taken hand (cs=0)
+ *   if#15   clock_game_ticks() > cooldown: taken hand (cs=3: 300 > 100, cleared: cool=0); not taken hand (cs=8: 500, the cooldown picture and count)
+ *   mutate-branches: 22 of 22 killed (CONFIG=reference)
+ *   cases added: hand2.other hand2.same (4.V4)
+ */
+/* branch-review: hud_draw_party_panels CODE2 (4.V4)
+ *   source: src/game/ui/hud.c at phase3; case ids of tests/expected/code2/hud2.txt (panels k=N: the loop over k 0 .. 13 of t_hud2.c - dirty members by (k + i) & 1, all
+ *   for k >= 8, none for k 0; spell panels open 1 (k 3, 4), 2 (k 5) / second 1 (k 6, 9), 2 (k 7); dead member 0 (k 8), 2 (k 9); possessed (k 10); marks (k 11); status
+ *   0x4000 (k 12); low health (k 13); panels2.mid: the added cases, health 10 and 5 of 20)
+ *   loop#1  for (k = 0; k < 4; k++): exit at the bound panels (k=1); no early exit
+ *   if#1    !g_portrait_dirty[k] (continue): taken panels (k=0, every member); not taken panels (k=1, members 0 and 2)
+ *   if#2    k < 2 && g_spellpanel_open[0]: both panels (k=3: members 0, 1 hidden); k >= 2 panels (k=8: members 2, 3); panel closed panels (k=1)
+ *   if#3    k >= 2 && g_spellpanel_open_1: both panels (k=6, k=9); k < 2 panels (k=8: members 0, 1); closed panels (k=8: members 2, 3)
+ *   if#4    status & 0x8000 (dead): taken panels (k=8: member 0, k=9: member 2); not taken panels (k=1)
+ *   if#5    vis (dead): taken panels (k=8: the picture); not taken panels (k=9: hidden, the picture part)
+ *   if#6    vis (alive): taken panels (k=1); not taken panels (k=3: only the caster icon and the hands)
+ *   if#7    status & 0x100 (possessed face): taken panels (k=10: member 1); not taken panels (k=1)
+ *   if#8    status < 0x4000 (the health bar): taken panels (k=1); not taken panels (k=12: 0x4000)
+ *   if#9    pct > 0x50: taken panels (k=1: 21 of 20); not taken panels (k=13) panels2.mid
+ *   if#10   pct > 0x14: taken panels2.mid (k=0: 40, colour 0x43); not taken panels (k=13: 12) panels2.mid (k=1: 20, colour 0x57)
+ *   if#11   the member's mark word +0x132: taken panels (k=11); not taken panels (k=1)
+ *   if#12   status & 0x1e00: taken panels (k=11); not taken panels (k=1)
+ *   if#13   the member's word +0x1a6 (the count picture): taken panels (k=11); not taken panels (k=1)
+ *   if#14   g_spellpanel_open[k / 2] && g_spellpanel_member[k / 2] == k: both panels (k=3: caster(0,4), k=4: caster(1,4)); closed panels (k=1); another member
+ *           panels (k=6: member 2, the panel's member 3)
+ *   if#15   flip: taken panels (k=1); not taken panels (k=2)
+ *   if#16   g_spellpanel_open[0] == 2: taken panels (k=5); not taken panels (k=3: 1)
+ *   if#17   g_spellpanel_open_1 == 2: taken panels (k=7); not taken panels (k=6: 1)
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ *   cases added: panels2.mid (4.V4)
+ */
 /* branch-review: view_redraw_screen CODE2 (4.S13)
  *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/hud2.txt (redraw k=0..7: recapture = k bit 1,
  *           strips held for k < 4, spell panels k & 1 / k >> 2 & 1, overlay k % 3; palette_set same=0 reaches it too)
@@ -265,6 +314,23 @@ int main(void)
         static const int codes[4] = { 10, 12, 0, -1 };
         exit_code = -999; armed = 1; if (!setjmp(jb)) game_exit(codes[k]); armed = 0;
         { char t[60]; sprintf(t, "game_exit code=%d exit=%d", codes[k], exit_code); emit(t, 300); }
+    }
+    /* ---- cases added by lane 4.V4: the hand button of the active member's other hand (no frame) and of the active hand (the frame), and the party
+       panels with a health bar between a fifth and the whole (the middle colour) */
+    for (i = 0; i < 2; i++) for (k = 0; k < 2; k++) {
+        party_reset(); usable = 0xff; g_detect_magic_count = 0; PW(1, 0x10) = 0; PS(1, 0x5c + k * 2) = -1; PS(1, 0x5c + (k ^ 1) * 2) = -1;
+        PI(1, 0x10b + k * 4) = 0; PI(1, 0x19e + k * 4) = 0; PI(1, 0x1aa + k * 4) = 42; PS(1, 0x12) = 2; PS(1, 0x13) = 1; clk = 300;
+        /* the object is int [2] (c2hud.h): the eight-entry loop of the cases above writes past it into g_active_hand (entry 2 = 7,
+           so their cs=9 never had the active hand); here only its two entries, and the active hand after them */
+        g_hand_glyph_mask[0] = 1; g_hand_glyph_mask[1] = 4; g_active_hand = (unsigned char)(i == 0 ? 2 + (k ^ 1) : 2 + k);
+        L[0] = 0; ln = 0; lcrc = 0; hud_draw_hand_button(1, k, -1);
+        { char t[100]; sprintf(t, "hand2.%s h=%d active=%d", i == 0 ? "other" : "same", k, g_active_hand); emit(t, 330); }
+    }
+    for (k = 0; k < 2; k++) {
+        party_reset(); usable = 0xff; clk = 10; g_draw_page = k; g_spellpanel_open = 0; g_spellpanel_open_1 = 0; g_spellpanel_member[0] = 0; g_spellpanel_member[1] = 3;
+        for (i = 0; i < 4; i++) { g_portrait_dirty[i] = (unsigned char)(i == 1 + k); PS(i, 0x1e) = 20; PW(i, 0x10) = 0; PS(i, 0x12) = (short)i; PS(i, 0x13) = (short)(i & 1); }
+        rets = k ? 5 : 10; g_palette_set = 1;
+        hud_draw_party_panels(k); { char t[60]; sprintf(t, "panels2.mid k=%d ehp=%d", k, rets); emit(t, 360); }
     }
     t_stub_report(); t_check("stub report above", 1, 1);
     return t_done();

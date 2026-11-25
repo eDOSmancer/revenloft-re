@@ -191,3 +191,5 @@ queue     1,2   engine/input/t_queue.c   link=src/engine/input/queue.c modular-o
 vscene    2     engine/view/t_vscene.c   link=src/engine/view/frame.c stubs modular-only
 vdraw     2     engine/view/t_vdraw.c    link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
 vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platform/dos/printer.c,src/engine/core/syssvc.c stubs modular-only
+mwait     1,2   engine/core/t_mwait.c    link=src/platform/dos/mouse.c,mouse_wait_click_or_key stubs
+eprims    1,2   engine/gfx/t_eprims.c    link=src/engine/gfx/prims.c modular-only

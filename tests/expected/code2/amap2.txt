@@ -1,4 +1,4 @@
-# amap2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 023e34828851
+# amap2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4dca1217d012
 region m106c0.data known                     1
 region m106c0.bss known                      1
 frame.0 calls=17 log: gfx_draw_res(0,0,103,1060,0) gfx_draw_res(1,368,103,1060,0) gfx_draw_res(0,164,0,1061,0) gfx_draw_res(1,164,228,1061,0) gfx_draw_res(0,8,117,1054,0) gfx_draw_res(1,378,117,1054,0) gfx_draw_res(2,192,4,1054,0) gfx_draw_res(3,192,233,1054,0) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip(0,200,0,1062,0) gfx_draw_res_clip(0,0,96,1062,0) gfx_draw_res_clip(0,200,96,1062,0) gfx_draw_res_clip(0,0,192,1062,0) gfx_draw_res_clip(0,200,192,1062,0) gfx_set_clip(0,0,399,319)
@@ -40,5 +40,7 @@ window.4 calls=19 log: gfx_set_clip(6,4,393,239) gfx_set_draw_page(1) gfx_draw_r
   title=[AREA628]
 window.5 calls=21 log: gfx_set_clip(6,4,393,239) gfx_set_draw_page(1) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip(0,200,0,1062,0) gfx_draw_res_clip(0,0,96,1062,0) gfx_draw_res_clip(0,200,96,1062,0) gfx_draw_res_clip(0,0,192,1062,0) gfx_draw_res_clip(0,200,192,1062,0) gfx_set_clip(0,0,399,319) gfx_draw_res(46,6,4,1052,0) gfx_draw_res(46,6,9,1052,0) res_string_get(1,629) text_draw_centred(38,4,236,1,1) gfx_draw_res(0,0,103,1060,0) gfx_draw_res(1,368,103,1060,0) gfx_draw_res(0,164,0,1061,0) gfx_draw_res(1,164,228,1061,0) gfx_draw_res(0,8,117,1054,0) gfx_draw_res(1,378,117,1054,0) gfx_draw_res(2,192,4,1054,0) gfx_draw_res(3,192,233,1054,0)
   title=[AREA629]
+marker2.0 calls=2 log: gfx_draw_res(52,0,100,1052,0) move_step_vector(1,1,65536,180)
+marker2.1 calls=2 log: gfx_draw_res(52,393,100,1052,0) move_step_vector(1,1,65536,0)
 property failures                            0
 PASSED

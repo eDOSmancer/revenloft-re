@@ -1,0 +1,30 @@
+# eprims CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 0654e5c6f2a9, CODE.2 e5597a95f8ab); driver 7950c5b1ed75
+rect_fill: calls=1 pf_video_fill_rect(11,22,33,44,55)
+rect_fill                                    1
+rect_fill.wide: calls=1 pf_video_fill_rect(-1,74565,0,239,256)
+rect_fill.wide                               1
+page_duplicate.1: calls=1 pf_video_copy_page(1)
+page_duplicate.1                             1
+page_duplicate.0: calls=1 pf_video_copy_page(0)
+page_duplicate.0                             1
+rect_copy: calls=1 pf_video_copy_rect(1,2,3,4,5,6,7)
+rect_copy                                    1
+rect_copy.wide: calls=1 pf_video_copy_rect(0,-2,65536,239,319,2147483647,-7)
+rect_copy.wide                               1
+line: calls=1 pf_video_draw_line(10,20,30,40,50)
+line                                         1
+line.wide: calls=1 pf_video_draw_line(-5,131072,6,-7,511)
+line.wide                                    1
+image_blit: calls=1 pf_video_blit(3,100,200,pic_a)
+image_blit                                   1
+image_blit.null: calls=1 pf_video_blit(65537,-1,0,null)
+image_blit.null                              1
+image_mirror: calls=1 gfx_mirror_sprite(2,pic_b)
+image_mirror                                 1
+image_mirror.0: calls=1 gfx_mirror_sprite(0,pic_a)
+image_mirror.0                               1
+image_remap: calls=1 gfx_remap_sprite(4,table,pic_a)
+image_remap                                  1
+image_remap.swapped: calls=1 gfx_remap_sprite(-1,pic_b,table)
+image_remap.swapped                          1
+PASSED
