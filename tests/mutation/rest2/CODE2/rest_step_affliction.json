@@ -1,0 +1,69 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "function": "rest_step_affliction",
+ "killed": 11,
+ "object": "RESTRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jge 0x522",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "jne 0x4ab",
+   "killed"
+  ],
+  [
+   "+0x34",
+   "jge 0x50e",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "je 0x4ab",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "jne 0x47d",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "jne 0x4ab",
+   "killed"
+  ],
+  [
+   "+0x9b",
+   "jne 0x50e",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "je 0x50e",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jg 0x4e0",
+   "killed"
+  ],
+  [
+   "+0xe7",
+   "jne 0x50e",
+   "killed"
+  ],
+  [
+   "+0x108",
+   "jl 0x42c",
+   "killed"
+  ]
+ ],
+ "test": "rest2",
+ "time": 1795602885,
+ "total": 11
+}

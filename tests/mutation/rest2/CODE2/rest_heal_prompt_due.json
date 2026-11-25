@@ -1,0 +1,79 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "function": "rest_heal_prompt_due",
+ "killed": 13,
+ "object": "RESTRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xa",
+   "je 0x2f0",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "jne 0x2e0",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jl 0x2c8",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "je 0x280",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "jne 0x2bf",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "je 0x295",
+   "killed"
+  ],
+  [
+   "+0x67",
+   "jne 0x2bf",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "je 0x2aa",
+   "killed"
+  ],
+  [
+   "+0x7c",
+   "jne 0x2bf",
+   "killed"
+  ],
+  [
+   "+0x88",
+   "je 0x2e0",
+   "killed"
+  ],
+  [
+   "+0x91",
+   "je 0x2e0",
+   "killed"
+  ],
+  [
+   "+0xa9",
+   "je 0x2e0",
+   "killed"
+  ],
+  [
+   "+0xbe",
+   "jl 0x243",
+   "killed"
+  ]
+ ],
+ "test": "rest2",
+ "time": 1795602865,
+ "total": 13
+}
