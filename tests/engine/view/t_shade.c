@@ -15,12 +15,24 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: sky_hourly_update CODE2 (4.G4)
+ *   source: src/engine/view/sky.c at phase3; case ids of tests/expected/code2/shade.txt (sky.SET.LAST.PIC: SET 2 = no sky
+ *           (0xff), LAST 1 = the hour unchanged, PIC 1 = no night picture yet; 16 hours each, 0xffff among them, in crc=)
+ *   if#1    hour 0xffff (becomes 23): sky.0.0.0 (crc); other hours sky.0.0.0 (h8)
+ *   if#2    the hour changed: sky.0.0.0; unchanged sky.0.1.0
+ *   if#3    the level has a sky: sky.0.0.0; 0xff sky.2.0.0
+ *   if#4    darkness < 10 (the sun): sky.0.0.0 (h8: 0018); night sky.0.0.1 (h22)
+ *   if#5    no night picture yet (picks the next, reseeds): sky.0.0.1 (h22: n0 p7); already one sky.0.0.0 (h22: p6)
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
 /* branch-review: light_party_boost CODE2 (4.S17)
  *   source: src/engine/view/sky.c at phase3; case ids of tests/expected/code2/shade.txt
  *   loop#1  the four members: exit at the bound boost.single boost.random; no early exit (a dead member continues)
  *   if#1    status >= 0x4000 (dead / empty: skipped): boost ("m3 light dead=0") boost.single (0x4000); living boost ("m3 light=8")
  *   if#2    effects & 0x402 (a light): boost ("m3 light=8") boost.single (0x400, 0x2, 0x402); no light boost.single (0, 0x1, 0xf000)
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   4.G4: the party records read through the scene description (g_view_scene; the driver registers its fixture in the
+ *           modular build); the branches are those above
  */
 /* covers: shade_build_indoor shade_build_table shade_build_fog light_party_boost shade_set_ambient shade_set_boost sky_hourly_update view_draw_sky */
 extern void shade_build_indoor(int), shade_build_table(int, int), shade_build_fog(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void), view_draw_sky(int);
@@ -57,11 +69,24 @@ static unsigned long fixcrc(int n)
 }
 static void clear(void) { memset(tbl, 0x55, sizeof tbl); memset(g_view_row_shade, 0x66, 256); memset(g_view_row_shade_rev, 0x77, 256); memset(g_view_row_shade_rev_mid, 0x78, 512); g_view_far_shade = 0xabcd; }
 
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+#include "viewscn.h"
+/* lane 4.G4: the game registers where its objects are (scene_ops_register); here the driver's fixtures */
+static void scene_register(void)
+{
+    static struct view_scene sc;
+    sc.level = (struct level_header *)g_level_header; sc.party = (struct party_member *)g_party;
+    view_set_scene(&sc);
+}
+#endif
 int main(void)
 {
     static const int dims[][2] = { { 128, 255 }, { 100, 200 }, { 90, 180 }, { 64, 127 }, { 200, 400 }, { 45, 100 }, { 160, 255 } };
     static const int dk[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12 };
     int d, l, k, i, j, bad = 0, n; unsigned long before, after, crc, c2; t_span ex[8]; char w[300];
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+    scene_register();
+#endif
     t_check("region m414b0.data known", t_region("m414b0.data", &dlo, &dhi), 1);
     t_check("region m414b0.bss known", t_region("m414b0.bss", &blo, &bhi), 1);
     g_shade_table = (char *)tbl;

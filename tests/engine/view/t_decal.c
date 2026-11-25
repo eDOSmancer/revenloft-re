@@ -12,6 +12,36 @@
    (clamped), all four combinations of the floors / ceiling options.  decal_draw_square directly: each corner
    invisible in turn (nothing drawn, the distances before it already divided), the clamp, floor and ceiling.
    covers: decal_draw_all decal_draw_square */
+/* branch-review: decal_draw_square CODE2 (4.G4)
+ *   source: src/engine/view/decal.c at phase3; case ids of tests/expected/code2/decal.txt
+ *   loop#1  the four corners: exit at the bound square.4; early exit (a corner without distance: return) square.0 .. square.3
+ *   if#1    distance > tile count (clamped): square.8; not square.9
+ *   if#2    the corner has a distance: square.4; 0 (nothing drawn, the distances before it divided) square.0 square.3
+ *   if#3    odd corner (the ceiling row mirrored): square.4 (corners 1, 3); even square.4 (corners 0, 2)
+ *   if#4    odd corner (the ceiling column mirrored): square.4; even square.4
+ *   if#5    !back (floor): square.4; ceiling square.5
+ *   if#6    floors option: square.4; off square.6
+ *   if#7    ceiling option: square.5; off square.7
+ *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ */
+/* branch-review: decal_draw_all CODE2 (4.G4)
+ *   source: src/engine/view/decal.c at phase3; case ids of tests/expected/code2/decal.txt
+ *   if#1    x_first < 0: corner.00; not mid
+ *   if#2    x_end > width: corner.w0 small; not mid
+ *   if#3    y_first < 0: corner.00; not mid
+ *   if#4    y_end > height: corner.0h; not mid
+ *   loop#1  cell_x: exit at the bound mid; no early exit
+ *   loop#2  cell_y: exit at the bound mid; no early exit (the kind-3 continue goes on with the next cell: run.broken)
+ *   if#5    a cell record: mid; none (ends the run) run.broken
+ *   if#6    the decal bit: mid; not (ends the run) run.broken
+ *   if#7    kind 3: run.broken; other kinds run.row
+ *   if#8    kind 3 without bit 3 (skipped, the run goes on): run.broken; with bit 3 run.broken
+ *   if#9    !in_run (a run starts): run.row; inside a run run.row
+ *   if#10   near corner k not cached: run.col; cached run.row
+ *   if#11   near corner k + 1 not cached: run.row; cached run.col
+ *   if#12   all four corners have a distance: mid; a hidden corner mid.hidden edge
+ *   mutate-branches: 17 of 17 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "world.h"

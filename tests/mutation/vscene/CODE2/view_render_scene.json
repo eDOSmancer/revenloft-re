@@ -1,0 +1,69 @@
+{
+ "base": "47ae3c79e2d531ad0d44e3b4fb8ffc613d934712",
+ "config": "modular",
+ "files": "798d78924bbb4272a5f6331b013ab9de219bb256",
+ "function": "view_render_scene",
+ "killed": 11,
+ "object": "FRAME.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x54",
+   "jne 0x5f",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "je 0x7b",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "je 0x7b",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "je 0xcb",
+   "killed"
+  ],
+  [
+   "+0xe3",
+   "je 0x12d",
+   "killed"
+  ],
+  [
+   "+0xef",
+   "jne 0x119",
+   "killed"
+  ],
+  [
+   "+0x120",
+   "je 0x12a",
+   "killed"
+  ],
+  [
+   "+0x134",
+   "je 0x181",
+   "killed"
+  ],
+  [
+   "+0x13d",
+   "jle 0x191",
+   "killed"
+  ],
+  [
+   "+0x198",
+   "je 0x1f2",
+   "killed"
+  ],
+  [
+   "+0x1ae",
+   "jle 0x202",
+   "killed"
+  ]
+ ],
+ "test": "vscene",
+ "time": 1795605339,
+ "total": 11
+}
