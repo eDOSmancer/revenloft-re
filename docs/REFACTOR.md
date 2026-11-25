@@ -1569,7 +1569,10 @@ configurations.
   module covered by fragments 1..n exactly once (every build checks it). `tools/refactor/relayout.py` applied
   `docs/refactor/layout-plan.txt` (module -> files, by function name) and checks that every module's text comes back
   byte for byte; `docs/refactor/layout.csv` maps all 1019 C functions, 853 data objects and the 13 assembler files
-  (module -> file -> fragment).
+  (module -> file -> fragment).  It is the record of this step, not a current index: no tool reads it (only
+  `relayout.py csv` writes it), and it is not rewritten when a function moves later (lane 4.M1's 36 functions are
+  still under their phase 2 files); where a function is now: the fragment markers (tools/fragments.py) and the
+  definitions found by the tools themselves (testrun.py `link=NAME`, phase4check).
 - *Tree.* `src/`: 102 C files (33 of them definitions files `*_data.c`) and 9 assembler files in core, platform/dos,
   res (+x86), engine/{core,gfx,gfx/x86,input,ui,audio,view,view/x86,cine}, thirdparty/ail, game/{chargen,clock,
   combat,items,level,monster,party,save,script,spells,story,ui,world}, app/{code1,code2}; 768 fragments, 146

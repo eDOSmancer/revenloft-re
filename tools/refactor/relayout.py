@@ -5,6 +5,8 @@
 usage: tools/refactor/relayout.py [--dry]     apply docs/refactor/layout-plan.txt to the tree
        tools/refactor/relayout.py csv         write docs/refactor/layout.csv (every function and data object:
                                               module, new file, fragment) from the tree as it is
+                                              (the phase 2 record: no tool reads it; not rerun in phase 4 - the
+                                              files made then hold @modular regions, which it does not list)
 
 The tool reads every planned module's text as the exact build puts it together (so it can be run again on a tree it
 wrote), cuts it into top-level items (tools/refactor/citems.py), and gives each item a file:

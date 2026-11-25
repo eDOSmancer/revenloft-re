@@ -287,7 +287,8 @@ Constructs that exist only because they reproduce the original bytes, not becaus
     src/core, platform/dos, res, engine/*, thirdparty/ail, game/*, app/code1, app/code2
                              the sources, by layer (docs/REFACTOR.md 4.1, 4.2): C files and assembler files (x86/),
                              each a sequence of fragments of the original modules; *_data.c: a module's definitions
-    docs/refactor/layout-plan.txt, layout.csv   where each module / function / object went
+    docs/refactor/layout-plan.txt, layout.csv   where each module / function / object went in phase 2 (a record; no tool
+                             reads it - current places: the fragment markers, tools/fragments.py, names/*.csv `area`)
     include/                 shared headers of the C modules
     link/CODE1, link/CODE2   order.txt, options.lnk, alignfix.csv
     tools/README.md          where the third-party tools go (tools/watcom, tools/dos4gw: not tracked)
