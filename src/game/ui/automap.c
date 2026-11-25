@@ -80,7 +80,7 @@ void automap_centre_on_party(void)
    being viewed. */
 int automap_find_fixture_at(int col, int row, int start)
 {
-    const struct placed_object *saved = (const struct placed_object *)g_automap_saved_fixtures;
+    const struct placed_object *saved = g_automap_saved_fixtures;
     int k;
     if (g_automap_live) {
         for (k = start; k < g_level_header.n_fixtures; k++)
@@ -264,7 +264,7 @@ void automap_draw_facing_marker(int x, int y)
    index automap_find_floor_item_at returns. */
 void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
 {
-    const struct placed_object *saved = (const struct placed_object *)g_automap_saved_fixtures;
+    const struct placed_object *saved = g_automap_saved_fixtures;
     const struct placed_object *f;
     const struct monster *m;
     int k, icon;

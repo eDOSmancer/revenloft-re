@@ -52,7 +52,8 @@ extern unsigned char g_automap_pad_4e[2];
 extern unsigned char g_automap_print_glyph_solid;
 extern unsigned char g_automap_print_glyphs[23];
 extern short g_automap_saved_fixture_count;
-extern char*g_automap_saved_fixtures;
+struct placed_object;
+extern struct placed_object*g_automap_saved_fixtures;   /* 4.H: the fixtures saved with the automap (records.h) */
 extern struct automap_notes g_automap_saved_notes;
 extern unsigned char g_automap_scroll_cmd;
 extern unsigned char g_automap_show_notes;

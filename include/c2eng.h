@@ -55,7 +55,7 @@ extern int ui_confirm_dialogue(char*);
 extern void ui_draw_stone_frame(int,int,int,int,int);
 extern void ui_hide_side_panels(void);
 extern void ui_msg_box_wait(char*,char*);
-extern void ui_msg_panel(int);
+extern void ui_msg_panel(char*);
 extern void ui_restore_side_panels(void);
 extern void ui_set_msgbox_style(char*,int,char);
 extern void view_redraw_screen(void);

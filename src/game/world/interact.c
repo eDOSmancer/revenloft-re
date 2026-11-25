@@ -49,18 +49,17 @@
 #define LEVEL_SEED_PUZZLE       16
 extern void move_step_vector(int *, int *, int, int);
 /* Step vector for monster `monster`: one step in the direction given by its facing (3-bit field, 45 degree units)
-   turned by `turn` eighths of a circle. The two results are stored through out_col / out_row (pointers handed in as
-   ints; mon_snap_to_grid casts the call); step_dist 0 asks move_step_vector for the unit step. */
-void mon_grid_step_vector(int monster, int turn, int out_row, int out_col)
+   turned by `turn` eighths of a circle. The two results are stored through out_col / out_row; step_dist 0 asks
+   move_step_vector for the unit step. */
+void mon_grid_step_vector(int monster, int turn, int *out_row, int *out_col)
 {
     int step_dist = 0;
     int angle = ((8 - g->monsters[monster].face + 4 + turn) & 7) * 45;
     if (angle >= DEG_360) angle -= DEG_360;
-    move_step_vector((int *)out_col, (int *)out_row, step_dist, angle);   /* the out pointers arrive as int (c2world.h) */
+    move_step_vector(out_col, out_row, step_dist, angle);
 }
 
 #include "world.h"
-#define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
 
 extern int mon_type_is_hostile(int); extern short move_can_stand_at(int, int, int); 
 #define MON_FLAGS(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xb))
@@ -99,7 +98,6 @@ void mon_snap_to_grid(void)
     }
 }
 
-#undef mon_grid_step_vector
 #undef MON_FLAGS
 #undef MON_TYPE
 #undef MON_ROW

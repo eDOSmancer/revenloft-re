@@ -20,7 +20,7 @@ extern int interact_talk_npc(int,int);
 extern void interact_toggle_step_mode(void);
 extern void interact_wall_hit_far(int,int,int,int*,int*,int*,int*,int*);
 extern void missile_remove(int);
-extern void mon_grid_step_vector(int,int,int,int);
+extern void mon_grid_step_vector(int,int,int*,int*);
 extern void mon_snap_to_grid(void);
 extern int move_cell_has_exit_gate(int,int);
 extern void party_find_thief(int*,int*);

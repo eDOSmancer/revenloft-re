@@ -381,13 +381,13 @@ int ui_confirm_dialogue(char *msg)
     }
 }
 
-/* Shows the message text `text` (a string pointer passed as int) in a small stone-framed panel, wrapped to the
+/* Shows the message text `text` in a small stone-framed panel, wrapped to the
    panel width, and flips the pages.  Used for the save / load failure messages. */
-void ui_msg_panel(int text)
+void ui_msg_panel(char *text)
 {
     gfx_page_show_back();
     ui_draw_stone_frame(g_draw_page, 0xf, 0x40, 0x32, 0xc0);
-    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, (char *)text, 1);
+    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, text, 1);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 }
@@ -500,7 +500,7 @@ void game_menu(void)
             automap_screen(0);
             break;
         case MENU_LOAD:
-            if (save_screen_load() == 1) ui_msg_panel((int)g_restore_failed);
+            if (save_screen_load() == 1) ui_msg_panel(g_restore_failed);
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
             res_sprite_free(menu_strip);
@@ -511,7 +511,7 @@ void game_menu(void)
             g_level_save_inhibit = 0;
             level_save_work(g_level);
             g_level_save_inhibit = 1;
-            if (save_screen_save() == 1) ui_msg_panel((int)g_save_no_space);
+            if (save_screen_save() == 1) ui_msg_panel(g_save_no_space);
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
             res_sprite_free(menu_strip);

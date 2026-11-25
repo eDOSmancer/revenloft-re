@@ -370,7 +370,6 @@ int save_edit_slot_name(char *text, int slot)
     return 1;
 }
 
-#define ui_msg_panel ((void (*)(char *))ui_msg_panel) /* STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation */
 /* Quick save (slot 0, directory SAVE00): saves the current level into the work directory, writes SAVE.DAT with
    save_write(0), then replaces the contents of SAVE00 by a copy of the work directory.  Posts a failure message
    when the directory or the copy fails, a "no space" panel when SAVE.DAT cannot be written.
@@ -394,7 +393,6 @@ void save_quick_save(void)
     } else ui_msg_panel(g_quick_save_no_space);
 }
 
-#undef ui_msg_panel
 /* Quick load: replaces the contents of the work directory by a copy of SAVE00 (reporting a failure message when
    SAVE00 or the work directory does not exist, and a fatal error when the copy runs out of space), then loads
    the game with save_read.
