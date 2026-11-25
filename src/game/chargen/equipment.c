@@ -1,4 +1,5 @@
 /* @fragment CODE1:m15d90:1 */
+#include "c1state.h"
 #include "c1chgen.h"
 #include "codes.h"
 /* Character creation: class combination index and starting equipment of the two new party members
@@ -13,7 +14,7 @@
    NOTE (original behaviour): an unsupported pair leaves the result unassigned (indeterminate; B011, B220). */
 int chargen_class_combo(int member)
 {
-    const signed char *cls = g_chargen_party[member].cls;
+    const signed char *cls = cg->party[member].cls;
     unsigned char combo;
 
     if (cls[1] == CLASS_NONE) combo = cls[0];
@@ -57,7 +58,7 @@ void chargen_assign_start_equipment(void)
     int member, slot;
 
     for (member = 0; member < 2; member++) {
-        pm = &g_chargen_party[member];
+        pm = &cg->party[member];
         start = &g_start_equipment[chargen_class_combo(member)][pm->race];
         pm->inv[SLOT_HAND0] = start->hand0;
         pm->inv[SLOT_HAND1] = start->hand1;
@@ -65,9 +66,9 @@ void chargen_assign_start_equipment(void)
         pm->inv[SLOT_HEAD] = start->head;
         for (slot = 0; slot < START_PACK_SLOTS; slot++) pm->inv[slot] = start->pack[slot];
     }
-    if (chargen_class_combo(0) == chargen_class_combo(1) && g_chargen_party[0].race == g_chargen_party[1].race) {
-        pm = &g_chargen_party[1];
+    if (chargen_class_combo(0) == chargen_class_combo(1) && cg->party[0].race == cg->party[1].race) {
+        pm = &cg->party[1];
         for (slot = 0; slot < START_PACK_SLOTS; slot++)
-            if (g_chargen_item_types[pm->inv[slot] * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) pm->inv[slot] = -1;
+            if (cg->item_types[pm->inv[slot] * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) pm->inv[slot] = -1;
     }
 }

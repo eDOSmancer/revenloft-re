@@ -2,6 +2,23 @@
 # global (new name) is the member of the state object at the offset, with the size of the original object.
 # Gate b (tools/refactor/lediff.py --statemap) compares the original by these bytes; docs/refactor/phase3-rules.md 4.
 # PROG:OLD  OBJECT  OFFSET  SIZE
+CODE1:g_chargen_party              g_chargen    0x00000  0x00920
+CODE1:g_chargen_slot               g_chargen    0x00920  0x00004
+CODE1:g_chargen_step               g_chargen    0x00924  0x00004
+CODE1:g_card_state                 g_chargen    0x00928  0x00060
+CODE1:g_stat_selected              g_chargen    0x00988  0x00004
+CODE1:g_hp_min                     g_chargen    0x0098c  0x00004
+CODE1:g_hp_max                     g_chargen    0x00990  0x00004
+CODE1:g_chargen_text_fd            g_chargen    0x00994  0x00004
+CODE1:g_chargen_text_buf           g_chargen    0x00998  0x00400
+CODE1:g_chargen_item_types         g_chargen    0x00d98  0x00004
+CODE1:g_item_type_count            g_chargen    0x00d9c  0x00004
+CODE1:g_face_res_base              g_chargen    0x00da0  0x00004
+CODE1:g_sfx_base                   g_chargen    0x00da4  0x00004
+CODE1:g_title_sprite               g_chargen    0x00da8  0x00004
+CODE1:g_fade_tables                g_chargen    0x00dac  0x00400
+CODE1:g_card_edge_colour           g_chargen    0x011ac  0x00100
+CODE1:g_grey_tables                g_chargen    0x012ac  0x00500
 CODE2:g_msg_text                   g_game       0x00000  0x00800
 CODE2:g_monsters                   g_game       0x00800  0x00898
 CODE2:g_view_scale_table           g_game       0x01098  0x00400

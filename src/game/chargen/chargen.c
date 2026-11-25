@@ -17,6 +17,7 @@
 #include "c1text.h"
 #include "res_fmt.h"
 #include "resfiles.h"
+#include "c1state.h"
 #define CHARGEN_STEP_CLASS 3
 #define CHARGEN_STEP_PORTRAIT 5
 #define CHARGEN_STEP_REVIEW 6
@@ -56,8 +57,7 @@
 #define CARD_CAPTION_SECOND 10
 #define CARD_ACCEPT 13 /* g_card_pos: the position of the accept card (its x) ... */
 #define CARD_ACCEPT_ROW 4 /* ... and the entry whose y is its y */
-#define IS_FACE_SPRITE(v) ((v) >= g_face_res_base && g_face_res_base + FACE_COUNT > (v))
-/* the current screen, CHARGEN_STEP_* (main_data.c) */
+#define IS_FACE_SPRITE(v) ((v) >= cg->face_res_base && cg->face_res_base + FACE_COUNT > (v))
 /* STANDIN: views of objects whose declared type (c1chgen.h, c1gfx.h) is not the type the code uses (lane 4.H):
    g_draw_page is an int (the page number 0 / 1; its first byte is what gfx_set_draw_page and the flips use),
    g_card_sprites / g_card_sprite_name hold sprite pointers (g_card_sprites[2..3] are g_member_card_0 / _1, which
@@ -72,7 +72,7 @@
    (res_text_load: the file's layout and encoding). */
 void chargen_text_load(char *buf, int text_index)
 {
-    res_text_load(g_chargen_text_fd, text_index, buf);
+    res_text_load(cg->text_fd, text_index, buf);
 }
 
 /* Draws the caption `text` on the card whose top left corner is (x, y) and whose width is `width`; `field_width` is the width
@@ -133,7 +133,7 @@ int chargen_hit_test(int x, int y)
 {
     int hit, card, card_end, accept_x, accept_y;
     hit = HIT_NONE;
-    if (g_chargen_step == CHARGEN_STEP_REVIEW) {
+    if (cg->step == CHARGEN_STEP_REVIEW) {
         card = 6;
         card_end = 9;
     } else {
@@ -144,7 +144,7 @@ int chargen_hit_test(int x, int y)
     if (x >= SHEET_X && x < 0x18e && y >= 0x10c && y < 0x13c) hit = HIT_BACK;
     accept_x = g_card_pos[CARD_ACCEPT].x;
     accept_y = g_card_pos[CARD_ACCEPT_ROW].y;
-    if ((g_chargen_step == CHARGEN_STEP_CLASS || g_chargen_step == CHARGEN_STEP_PORTRAIT) && x >= accept_x && accept_x + CARD_WIDTH > x && y >= accept_y && accept_y + CARD_HEIGHT > y) hit = HIT_ACCEPT;
+    if ((cg->step == CHARGEN_STEP_CLASS || cg->step == CHARGEN_STEP_PORTRAIT) && x >= accept_x && accept_x + CARD_WIDTH > x && y >= accept_y && accept_y + CARD_HEIGHT > y) hit = HIT_ACCEPT;
     return hit;
 }
 
@@ -158,7 +158,7 @@ int chargen_wait_choice(void)
     while (cursor_poll_buttons());
     for (;;) {
         if (!cursor_poll_buttons()) {
-            if (g_chargen_step != CHARGEN_STEP_REVIEW) continue;
+            if (cg->step != CHARGEN_STEP_REVIEW) continue;
             if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x14e) return 7; /* keypad + */
             if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x14a) return 9; /* keypad - */
             continue;
@@ -173,18 +173,18 @@ int chargen_wait_choice(void)
 void chargen_draw_sheet_panel(int step)
 {
     int k, class_code;
-    if (step >= 1) gfx_draw_res_remap(0, SHEET_X, SHEET_ROW_SEX, g_chargen_party[g_chargen_slot].sex + RES_SEX_ICON, 7, g_fade_tables);
-    if (step >= 2) gfx_draw_res_remap(0, SHEET_X, SHEET_ROW_RACE, g_chargen_party[g_chargen_slot].race, 7, g_fade_tables);
+    if (step >= 1) gfx_draw_res_remap(0, SHEET_X, SHEET_ROW_SEX, cg->party[cg->slot].sex + RES_SEX_ICON, 7, cg->fade_tables);
+    if (step >= 2) gfx_draw_res_remap(0, SHEET_X, SHEET_ROW_RACE, cg->party[cg->slot].race, 7, cg->fade_tables);
     if (step >= 3)
         for (k = 2; k >= 0; k--) {
-            class_code = g_chargen_party[g_chargen_slot].cls[k];
-            if (class_code != CLASS_NONE) gfx_draw_res_remap(0, SHEET_X - k * 0x14, SHEET_ROW_CLASS - k, class_code + RES_CLASS_ICON, 7, g_fade_tables);
+            class_code = cg->party[cg->slot].cls[k];
+            if (class_code != CLASS_NONE) gfx_draw_res_remap(0, SHEET_X - k * 0x14, SHEET_ROW_CLASS - k, class_code + RES_CLASS_ICON, 7, cg->fade_tables);
         }
-    if (step >= 4) gfx_draw_res_remap(0, SHEET_X, SHEET_ROW_ALIGNMENT, g_chargen_party[g_chargen_slot].alignment + RES_ALIGN_ICON, 7, g_fade_tables);
+    if (step >= 4) gfx_draw_res_remap(0, SHEET_X, SHEET_ROW_ALIGNMENT, cg->party[cg->slot].alignment + RES_ALIGN_ICON, 7, cg->fade_tables);
     if (step >= 5) {
         gfx_draw_res(0, SHEET_X, SHEET_ROW_PORTRAIT, 0x14, 7);
-        gfx_draw_res(0, SHEET_X + 0x15, SHEET_ROW_PORTRAIT, g_chargen_party[g_chargen_slot].sex * FACES_PER_SEX + g_face_res_base + g_chargen_party[g_chargen_slot].face, 1);
-        if (g_chargen_made[g_chargen_slot]) text_draw_centred(SHEET_X + 2, SHEET_ROW_PORTRAIT, NAME_FIELD_WIDTH, g_chargen_party[g_chargen_slot].name, 0);
+        gfx_draw_res(0, SHEET_X + 0x15, SHEET_ROW_PORTRAIT, cg->party[cg->slot].sex * FACES_PER_SEX + cg->face_res_base + cg->party[cg->slot].face, 1);
+        if (g_chargen_made[cg->slot]) text_draw_centred(SHEET_X + 2, SHEET_ROW_PORTRAIT, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
     }
     if (step >= 6) chargen_draw_stat_panel(SHEET_X, SHEET_ROW_STATS);
 }
@@ -196,21 +196,21 @@ void chargen_draw_cards(void)
 {
     int card;
     for (card = 0; card < 9; card++) {
-        if (g_card_state[card].next_sprite == -1) continue;
-        if (g_chargen_step == 0 && g_card_state[card].next_sprite == 1) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, g_card_sprites[card]);
-        else if (card == 7 && g_card_state[card].next_sprite != 0x14) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, g_card_sprite_name);
-        else if (IS_FACE_SPRITE(g_card_state[card].next_sprite)) {
+        if (cg->card_state[card].next_sprite == -1) continue;
+        if (cg->step == 0 && cg->card_state[card].next_sprite == 1) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, g_card_sprites[card]);
+        else if (card == 7 && cg->card_state[card].next_sprite != 0x14) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, g_card_sprite_name);
+        else if (IS_FACE_SPRITE(cg->card_state[card].next_sprite)) {
             gfx_draw_res(0, g_card_pos[card].x, g_card_pos[card].y, 0x14, 7);
-            gfx_draw_res_remap(0, g_card_pos[card].x + 0x15, g_card_pos[card].y, g_card_state[card].next_sprite, 1, g_grey_tables);
-        } else gfx_draw_res_remap(0, g_card_pos[card].x, g_card_pos[card].y, g_card_state[card].next_sprite, 7, g_fade_tables);
+            gfx_draw_res_remap(0, g_card_pos[card].x + 0x15, g_card_pos[card].y, cg->card_state[card].next_sprite, 1, cg->grey_tables);
+        } else gfx_draw_res_remap(0, g_card_pos[card].x, g_card_pos[card].y, cg->card_state[card].next_sprite, 7, cg->fade_tables);
     }
-    if (g_card_state[CARD_CAPTION_BOTTOM].next_sprite != -1) {
-        chargen_text_load(g_chargen_text_buf, g_card_state[CARD_CAPTION_BOTTOM].next_sprite);
-        chargen_draw_card_label(SHEET_X, SHEET_ROW_STATS, CARD_WIDTH, CARD_HEIGHT, g_chargen_text_buf, 0, g_fade_tables);
+    if (cg->card_state[CARD_CAPTION_BOTTOM].next_sprite != -1) {
+        chargen_text_load(cg->text_buf, cg->card_state[CARD_CAPTION_BOTTOM].next_sprite);
+        chargen_draw_card_label(SHEET_X, SHEET_ROW_STATS, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
     }
-    if (g_card_state[CARD_CAPTION_SECOND].next_sprite != -1) {
-        chargen_text_load(g_chargen_text_buf, g_card_state[CARD_CAPTION_SECOND].next_sprite);
-        chargen_draw_card_label(SHEET_X, SHEET_ROW_PORTRAIT, CARD_WIDTH, CARD_HEIGHT, g_chargen_text_buf, 0, g_fade_tables);
+    if (cg->card_state[CARD_CAPTION_SECOND].next_sprite != -1) {
+        chargen_text_load(cg->text_buf, cg->card_state[CARD_CAPTION_SECOND].next_sprite);
+        chargen_draw_card_label(SHEET_X, SHEET_ROW_PORTRAIT, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
     }
 }
 
@@ -226,41 +226,41 @@ void chargen_flip_cards(int lo, int hi)
     memset(phase, 0, 9);
     res_load(0x14, 7);
     for (k = lo; k < hi; k++) {
-        if (g_card_state[k].next_sprite < 0) continue;
-        if (!g_chargen_step && g_card_state[k].next_sprite == 1) continue;
-        if (k == 7 && g_card_state[k].next_sprite != 0x14) continue;
-        if (IS_FACE_SPRITE(g_card_state[k].next_sprite)) res_load(g_card_state[k].next_sprite, 1);
-        else res_load(g_card_state[k].next_sprite, 7);
+        if (cg->card_state[k].next_sprite < 0) continue;
+        if (!cg->step && cg->card_state[k].next_sprite == 1) continue;
+        if (k == 7 && cg->card_state[k].next_sprite != 0x14) continue;
+        if (IS_FACE_SPRITE(cg->card_state[k].next_sprite)) res_load(cg->card_state[k].next_sprite, 1);
+        else res_load(cg->card_state[k].next_sprite, 7);
     }
     for (frame = 0; phase[hi - 1] != 11; frame++) {
         gfx_set_draw_page(g_draw_page[0]);
-        if (!g_chargen_step && frame < 2) gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
+        if (!cg->step && frame < 2) gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
         for (k = lo; k - lo <= frame && k < hi; k++) phase[k]++;
         for (k = lo; k < hi; k++) {
             int card_phase, x, y, shown, next;
             card_phase = phase[k];
             x = g_card_pos[k].x;
             y = g_card_pos[k].y;
-            shown = g_card_state[k].old_sprite;
-            next = g_card_state[k].next_sprite;
+            shown = cg->card_state[k].old_sprite;
+            next = cg->card_state[k].next_sprite;
             if (next == -1) continue;
             if (next == shown) {
                 if (k == 7 && next != 0x14) gfx_draw_image(0, x, y, g_card_sprite_name);
                 else if (IS_FACE_SPRITE(shown)) {
                     gfx_draw_res(0, x, y, 0x14, 7);
-                    gfx_draw_res_remap(0, x + 0x15, y, next, 1, g_grey_tables);
-                } else gfx_draw_res_remap(0, x, y, next, 7, g_fade_tables);
+                    gfx_draw_res_remap(0, x + 0x15, y, next, 1, cg->grey_tables);
+                } else gfx_draw_res_remap(0, x, y, next, 7, cg->fade_tables);
             } else if (card_phase == 0) {
-                if (!g_chargen_step && shown == 1) gfx_draw_image(0, x, y, g_card_sprites[k]);
+                if (!cg->step && shown == 1) gfx_draw_image(0, x, y, g_card_sprites[k]);
                 else if (IS_FACE_SPRITE(shown)) {
                     gfx_draw_res(0, x, y, 0x14, 7);
-                    gfx_draw_res_remap(0, x + 0x15, y, shown, 1, g_grey_tables);
+                    gfx_draw_res_remap(0, x + 0x15, y, shown, 1, cg->grey_tables);
                 } else if (k == 7 && shown != 0x15) gfx_draw_image(0, x, y, g_card_sprites[0]);
                 else gfx_draw_res(0, x, y, shown, 7);
             } else if (card_phase > 0 && card_phase < 6) {
                 scale = 6 - card_phase;
                 gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);
-                if (!g_chargen_step && shown == 1) gfx_draw_sprite_scaled(0, scale, 10, 1, 1, g_card_sprites[k], x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
+                if (!cg->step && shown == 1) gfx_draw_sprite_scaled(0, scale, 10, 1, 1, g_card_sprites[k], x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
                 else if (IS_FACE_SPRITE(shown)) {
                     y = y + 0x18 - (scale * 48 + 3) / 6 / 2;
                     gfx_draw_sprite_scaled(0, scale, 10, 1, 1, res_get(0x14, 7), x, y);
@@ -271,34 +271,34 @@ void chargen_flip_cards(int lo, int hi)
                 y_mid = y + 0x18;
                 if (card_phase == 6) {
                     gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);
-                    gfx_hline(x, y_mid, 0x7a, g_card_edge_colour[0]);
+                    gfx_hline(x, y_mid, 0x7a, cg->card_edge_colour[0]);
                 } else if (card_phase > 6 && card_phase < 12) {
                     scale = 6 - (12 - card_phase);
                     gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);
-                    if (!g_chargen_step && next == 1) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, g_card_sprites[k], x, y_mid - (scale * 48 + 3) / 6 / 2);
+                    if (!cg->step && next == 1) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, g_card_sprites[k], x, y_mid - (scale * 48 + 3) / 6 / 2);
                     else if (k == 7 && next != 0x14) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, g_card_sprite_name, x, y_mid - (scale * 48 + 3) / 6 / 2);
                     else if (IS_FACE_SPRITE(next)) {
                         gfx_draw_sprite_scaled(0, scale, 6, 1, 1, res_get(0x14, 7), x, y_mid - (scale * 48 + 3) / 6 / 2);
                         gfx_draw_sprite_scaled(1, scale, 6, 1, 1, res_get(next, 1), x + 0x15, y_mid - (scale * 48 + 3) / 6 / 2);
                     } else gfx_draw_sprite_scaled(0, scale, 6, 1, 1, res_get(next, 7), x, y_mid - (scale * 48 + 3) / 6 / 2);
                 } else if (card_phase >= 12) {
-                    if (!g_chargen_step && next == 1) gfx_draw_image(0, x, y, g_card_sprites[k]);
+                    if (!cg->step && next == 1) gfx_draw_image(0, x, y, g_card_sprites[k]);
                     else if (k == 7 && next != 0x14) gfx_draw_image(0, x, y, g_card_sprite_name);
                     else if (IS_FACE_SPRITE(next)) {
                         gfx_draw_res(0, x, y, 0x14, 7);
-                        gfx_draw_res_remap(0, x + 0x15, y, next, 1, g_grey_tables);
+                        gfx_draw_res_remap(0, x + 0x15, y, next, 1, cg->grey_tables);
                     } else gfx_draw_res(0, x, y, next, 7);
                 }
             }
         }
         if (frame < 2) {
-            if (g_card_state[CARD_CAPTION_BOTTOM].next_sprite != -1) {
-                chargen_text_load(g_chargen_text_buf, g_card_state[CARD_CAPTION_BOTTOM].next_sprite);
-                chargen_draw_card_label(SHEET_X, SHEET_ROW_STATS, CARD_WIDTH, CARD_HEIGHT, g_chargen_text_buf, 0, g_fade_tables);
+            if (cg->card_state[CARD_CAPTION_BOTTOM].next_sprite != -1) {
+                chargen_text_load(cg->text_buf, cg->card_state[CARD_CAPTION_BOTTOM].next_sprite);
+                chargen_draw_card_label(SHEET_X, SHEET_ROW_STATS, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
             }
-            if (g_card_state[CARD_CAPTION_SECOND].next_sprite != -1) {
-                chargen_text_load(g_chargen_text_buf, g_card_state[CARD_CAPTION_SECOND].next_sprite);
-                chargen_draw_card_label(SHEET_X, SHEET_ROW_PORTRAIT, CARD_WIDTH, CARD_HEIGHT, g_chargen_text_buf, 0, g_fade_tables);
+            if (cg->card_state[CARD_CAPTION_SECOND].next_sprite != -1) {
+                chargen_text_load(cg->text_buf, cg->card_state[CARD_CAPTION_SECOND].next_sprite);
+                chargen_draw_card_label(SHEET_X, SHEET_ROW_PORTRAIT, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
             }
             cursor_copy_rect(DRAW_PAGE, 0xec, 0, 0xa4, 0x140);
         } else {
@@ -326,7 +326,7 @@ void chargen_deal_cards(int sheet_step)
     save_buf[1] = eng_mem_alloc(0x3540);
     for (i = 0; i < 2; i++) {
         gfx_set_draw_page(g_draw_page[0]);
-        if (!g_chargen_step) gfx_draw_resource_picture(0, 0, 0x18, 7);
+        if (!cg->step) gfx_draw_resource_picture(0, 0, 0x18, 7);
         gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
         gfx_draw_res(0, 5, 0, 0x2a, 7);
         text_draw_centred(5, 0, 0x140, g_chargen_msg, 1);
@@ -340,7 +340,7 @@ void chargen_deal_cards(int sheet_step)
     res_get(0x28, 7);
     res_get(0x29, 7);
     for (k = 0; k < 9; k++) {
-        if (g_card_state[k].next_sprite == -1) continue;
+        if (cg->card_state[k].next_sprite == -1) continue;
         fly_y = 0xa0;
         start_y = 0xa0;
         fly_x = -0x38;
@@ -388,21 +388,21 @@ void chargen_deal_cards(int sheet_step)
 void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, int card2_sprite, int card3_sprite, int card4_sprite, int card5_sprite, int card6_sprite, int card7_sprite, int card8_sprite, int bottom_caption, int second_caption, int text_index)
 {
     int i, k;
-    for (i = 0; i < 11; i++) g_card_state[i].old_sprite = CARD_BLANK;
-    g_card_state[0].next_sprite = card0_sprite; g_card_state[1].next_sprite = card1_sprite; g_card_state[2].next_sprite = card2_sprite; g_card_state[3].next_sprite = card3_sprite;
-    g_card_state[4].next_sprite = card4_sprite; g_card_state[5].next_sprite = card5_sprite; g_card_state[6].next_sprite = card6_sprite; g_card_state[7].next_sprite = card7_sprite;
-    g_card_state[8].next_sprite = card8_sprite; g_card_state[CARD_CAPTION_BOTTOM].next_sprite = bottom_caption; g_card_state[CARD_CAPTION_SECOND].next_sprite = second_caption;
+    for (i = 0; i < 11; i++) cg->card_state[i].old_sprite = CARD_BLANK;
+    cg->card_state[0].next_sprite = card0_sprite; cg->card_state[1].next_sprite = card1_sprite; cg->card_state[2].next_sprite = card2_sprite; cg->card_state[3].next_sprite = card3_sprite;
+    cg->card_state[4].next_sprite = card4_sprite; cg->card_state[5].next_sprite = card5_sprite; cg->card_state[6].next_sprite = card6_sprite; cg->card_state[7].next_sprite = card7_sprite;
+    cg->card_state[8].next_sprite = card8_sprite; cg->card_state[CARD_CAPTION_BOTTOM].next_sprite = bottom_caption; cg->card_state[CARD_CAPTION_SECOND].next_sprite = second_caption;
     if (text_index == -1) g_chargen_msg[0] = 0;
     else if (text_index == TEXT_CLICK_ACCEPT) strcpy(g_chargen_msg, g_msg_click_accept);
     else chargen_text_load(g_chargen_msg, text_index);
     chargen_deal_cards(sheet_step);
     for (k = 0; k < 9; k++)
-        if (g_card_state[k].next_sprite != -1 && g_card_state[k].next_sprite > 10) {
-            if (IS_FACE_SPRITE(g_card_state[k].next_sprite)) res_get(g_card_state[k].next_sprite, 1);
-            else res_get(g_card_state[k].next_sprite, 7);
+        if (cg->card_state[k].next_sprite != -1 && cg->card_state[k].next_sprite > 10) {
+            if (IS_FACE_SPRITE(cg->card_state[k].next_sprite)) res_get(cg->card_state[k].next_sprite, 1);
+            else res_get(cg->card_state[k].next_sprite, 7);
         }
-    if (g_chargen_step < 2) chargen_flip_cards(2, 4);
-    else if (g_chargen_step != CHARGEN_STEP_REVIEW) chargen_flip_cards(0, 6);
+    if (cg->step < 2) chargen_flip_cards(2, 4);
+    else if (cg->step != CHARGEN_STEP_REVIEW) chargen_flip_cards(0, 6);
     else chargen_flip_cards(6, 9);
 }
 
@@ -417,14 +417,14 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
     for (frame = 0; frame < 5; frame++) {
         gfx_set_draw_page(g_draw_page[0]);
         for (k = 0; k < 9; k++) {
-            if (k == picked || g_card_state[k].next_sprite == -1) continue;
+            if (k == picked || cg->card_state[k].next_sprite == -1) continue;
             /* STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H) */
-            if (!g_chargen_step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (void *)g_card_sprites[k], g_fade_tables + frame * 256);
-            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (void *)g_card_sprite_name, g_fade_tables + frame * 256);
-            else if (IS_FACE_SPRITE(g_card_state[k].next_sprite)) {
-                gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, 0x14, 7, g_fade_tables + frame * 256);
-                gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, res_get(g_card_state[k].next_sprite, 1), g_grey_tables + frame * 256);
-            } else gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, g_card_state[k].next_sprite, 7, g_fade_tables + frame * 256);
+            if (!cg->step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (void *)g_card_sprites[k], cg->fade_tables + frame * 256);
+            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, (void *)g_card_sprite_name, cg->fade_tables + frame * 256);
+            else if (IS_FACE_SPRITE(cg->card_state[k].next_sprite)) {
+                gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, 0x14, 7, cg->fade_tables + frame * 256);
+                gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, res_get(cg->card_state[k].next_sprite, 1), cg->grey_tables + frame * 256);
+            } else gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, cg->card_state[k].next_sprite, 7, cg->fade_tables + frame * 256);
         }
         cursor_flip_page(DRAW_PAGE);
         g_draw_page[0] ^= 1;
@@ -432,8 +432,8 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
     for (frame = 4; frame >= 0; frame--) {
         gfx_set_draw_page(g_draw_page[0]);
         for (k = 0; k < 9; k++) {
-            if (k == picked || g_card_state[k].next_sprite == -1) continue;
-            gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, k + RES_CARD_BACK, 7, g_fade_tables + frame * 256);
+            if (k == picked || cg->card_state[k].next_sprite == -1) continue;
+            gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, k + RES_CARD_BACK, 7, cg->fade_tables + frame * 256);
         }
         if (frame == 0) cursor_flip_page_copy(DRAW_PAGE);
         else cursor_flip_page(DRAW_PAGE);
@@ -456,10 +456,10 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
         prev_x[DRAW_PAGE] = x;
         prev_y[DRAW_PAGE] = y;
         gfx_get_block(save_buf[DRAW_PAGE], x, y, CARD_WIDTH, CARD_HEIGHT);
-        if (IS_FACE_SPRITE(g_card_state[picked].next_sprite)) {
+        if (IS_FACE_SPRITE(cg->card_state[picked].next_sprite)) {
             gfx_draw_image(0, prev_x[DRAW_PAGE], prev_y[DRAW_PAGE], res_get(0x14, 7));
-            gfx_draw_image(0, prev_x[DRAW_PAGE] + 0x15, prev_y[DRAW_PAGE], res_get(g_card_state[picked].next_sprite, 1));
-        } else gfx_draw_image(0, prev_x[DRAW_PAGE], prev_y[DRAW_PAGE], res_get(g_card_state[picked].next_sprite, 7));
+            gfx_draw_image(0, prev_x[DRAW_PAGE] + 0x15, prev_y[DRAW_PAGE], res_get(cg->card_state[picked].next_sprite, 1));
+        } else gfx_draw_image(0, prev_x[DRAW_PAGE], prev_y[DRAW_PAGE], res_get(cg->card_state[picked].next_sprite, 7));
         x = start_x + ((target_x - start_x) * (frame + 1) + 4) / 8;
         y = start_y + ((target_y - start_y) * (frame + 1) + 4) / 8;
         cursor_flip_page(DRAW_PAGE);
@@ -491,21 +491,21 @@ void chargen_build_member_cards(void)
     gfx_set_draw_page(g_draw_page[0]);
     screen_save = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     if (!g_chargen_made[0]) {
-        chargen_text_load(g_chargen_text_buf, 0);
-        chargen_draw_card_label(0, 0, CARD_WIDTH, CARD_HEIGHT, g_chargen_text_buf, 0, g_fade_tables);
+        chargen_text_load(cg->text_buf, 0);
+        chargen_draw_card_label(0, 0, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
     } else {
         gfx_draw_res(0, 0, 0, 0x14, 7);
-        gfx_draw_res(0, 0x15, 0, g_chargen_party[0].face + g_face_res_base + g_chargen_party[0].sex * FACES_PER_SEX, 1);
-        text_draw_centred(2, 0, NAME_FIELD_WIDTH, g_chargen_party[0].name, 0);
+        gfx_draw_res(0, 0x15, 0, cg->party[0].face + cg->face_res_base + cg->party[0].sex * FACES_PER_SEX, 1);
+        text_draw_centred(2, 0, NAME_FIELD_WIDTH, cg->party[0].name, 0);
     }
     g_member_card_0 = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     if (!g_chargen_made_1) {
-        chargen_text_load(g_chargen_text_buf, 0);
-        chargen_draw_card_label(0, 0, CARD_WIDTH, CARD_HEIGHT, g_chargen_text_buf, 0, g_fade_tables);
+        chargen_text_load(cg->text_buf, 0);
+        chargen_draw_card_label(0, 0, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
     } else {
         gfx_draw_res(0, 0, 0, 0x14, 7);
-        gfx_draw_res(0, 0x15, 0, g_chargen_party[1].face + g_face_res_base + g_chargen_party[1].sex * FACES_PER_SEX, 1);
-        text_draw_centred(2, 0, NAME_FIELD_WIDTH, g_chargen_party[1].name, 0);
+        gfx_draw_res(0, 0x15, 0, cg->party[1].face + cg->face_res_base + cg->party[1].sex * FACES_PER_SEX, 1);
+        text_draw_centred(2, 0, NAME_FIELD_WIDTH, cg->party[1].name, 0);
     }
     g_member_card_1 = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_draw_image(0, 0, 0, screen_save);
@@ -518,10 +518,10 @@ void chargen_build_member_cards(void)
 void chargen_review_member(void)
 {
     int done, choice;
-    g_card_state[2].old_sprite = g_card_state[2].next_sprite;
-    g_card_state[3].old_sprite = g_card_state[3].next_sprite;
-    g_card_state[2].next_sprite = 0x2f;
-    g_card_state[3].next_sprite = 0x30;
+    cg->card_state[2].old_sprite = cg->card_state[2].next_sprite;
+    cg->card_state[3].old_sprite = cg->card_state[3].next_sprite;
+    cg->card_state[2].next_sprite = 0x2f;
+    cg->card_state[3].next_sprite = 0x30;
     chargen_flip_cards(0, 6);
     gfx_set_draw_page(g_draw_page[0]);
     chargen_draw_sheet_panel(6);
@@ -532,18 +532,18 @@ void chargen_review_member(void)
         choice = chargen_wait_choice();
         switch (choice) {
         case 4:
-            g_chargen_party[g_chargen_slot].status = MEMBER_GONE;
-            g_chargen_made[g_chargen_slot] = 0;
-            g_card_state[CARD_CAPTION_BOTTOM].next_sprite = 2;
+            cg->party[cg->slot].status = MEMBER_GONE;
+            g_chargen_made[cg->slot] = 0;
+            cg->card_state[CARD_CAPTION_BOTTOM].next_sprite = 2;
             /* falls through: the card also closes the screen */
         case 3:
             done = 1;
         }
     } while (!done);
-    g_card_state[2].old_sprite = g_card_state[2].next_sprite;
-    g_card_state[3].old_sprite = g_card_state[3].next_sprite;
-    g_card_state[2].next_sprite = 1;
-    g_card_state[3].next_sprite = 1;
+    cg->card_state[2].old_sprite = cg->card_state[2].next_sprite;
+    cg->card_state[3].old_sprite = cg->card_state[3].next_sprite;
+    cg->card_state[2].next_sprite = 1;
+    cg->card_state[3].next_sprite = 1;
     chargen_build_member_cards();
     chargen_flip_cards(0, 6);
 }
@@ -565,19 +565,19 @@ void chargen_step_select_member(void)
         if (choice > 0) {
             if (choice >= 3 && choice <= 4) {
                 slot = choice - 3;
-                g_chargen_slot = slot;
+                cg->slot = slot;
                 if (g_chargen_made[slot]) chargen_review_member();
                 else {
                     chargen_pick_card_anim(-1, -1, -1, -1);
-                    g_chargen_step++;
-                    g_chargen_slot = slot;
-                    g_chargen_party[slot].hand_cooldown[0] = 0;
-                    g_chargen_party[slot].hand_cooldown[1] = 0;
+                    cg->step++;
+                    cg->slot = slot;
+                    cg->party[slot].hand_cooldown[0] = 0;
+                    cg->party[slot].hand_cooldown[1] = 0;
                     done = 1;
                 }
             }
         } else {
-            g_chargen_slot = -1;
+            cg->slot = -1;
             done = 1;
         }
     } while (!done);
@@ -603,13 +603,13 @@ void chargen_step_sex(void)
         choice = chargen_wait_choice();
         if (choice > 0) {
             if (choice >= 3 && choice <= 4) {
-                g_chargen_party[g_chargen_slot].sex = choice - 3;
-                g_chargen_step++;
+                cg->party[cg->slot].sex = choice - 3;
+                cg->step++;
                 chargen_pick_card_anim(choice - 1, SHEET_X, SHEET_ROW_SEX, 1);
                 done = 1;
             }
         } else {
-            g_chargen_step--;
+            cg->step--;
             chargen_pick_card_anim(-1, -1, -1, -1);
             done = 1;
         }
@@ -626,12 +626,12 @@ void chargen_step_race(void)
     do {
         choice = chargen_wait_choice();
         if (choice) {
-            g_chargen_party[g_chargen_slot].race = choice - 1;
-            g_chargen_step++;
+            cg->party[cg->slot].race = choice - 1;
+            cg->step++;
             chargen_pick_card_anim(choice - 1, SHEET_X, SHEET_ROW_RACE, 2);
             done = 1;
         } else {
-            g_chargen_step--;
+            cg->step--;
             chargen_pick_card_anim(-1, -1, -1, -1);
             done = 1;
         }
@@ -653,7 +653,7 @@ void chargen_swap_bytes(char *first, char *second)
    NOTE (original behaviour): a pair that matches no rule leaves `combo` unassigned. */
 void chargen_order_classes(void)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     signed char combo;
     if (member->cls[1] == -1) combo = member->cls[0];
     else if (member->cls[2] == -1) {
@@ -708,7 +708,7 @@ void chargen_order_classes(void)
    thief or cleric, thief / cleric ...) can have a third class; it completes the pair already chosen. */
 int chargen_allowed_classes(int *allowed, int slot)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int k, any;
     if (slot == 0) {
         for (k = 0; k < 6; k++) allowed[k] = g_race_class_allowed[member->race * 6 + k];
@@ -800,7 +800,7 @@ void chargen_slide_card(int card, int target_x, int target_y)
         prev_x[DRAW_PAGE] = x;
         prev_y[DRAW_PAGE] = y;
         gfx_get_block(save_buf[DRAW_PAGE], x, y, CARD_WIDTH, CARD_HEIGHT);
-        gfx_draw_image(0, prev_x[DRAW_PAGE], prev_y[DRAW_PAGE], res_get(g_card_state[card].next_sprite, 7));
+        gfx_draw_image(0, prev_x[DRAW_PAGE], prev_y[DRAW_PAGE], res_get(cg->card_state[card].next_sprite, 7));
         y += step_y;
         x += step_x;
         cursor_flip_page(DRAW_PAGE);
@@ -821,7 +821,7 @@ void chargen_step_class(void)
     choice = 0;
     result = 0;
     screen_shown = 0;
-    for (i = 0; i < 3; i++) g_chargen_party[g_chargen_slot].cls[i] = CLASS_NONE;
+    for (i = 0; i < 3; i++) cg->party[cg->slot].cls[i] = CLASS_NONE;
     pick_state = 0;
     for (slot = 0; slot < 3 && result != -1 && !pick_state; slot++) {
         if (!chargen_allowed_classes(class_sprite, slot)) break;
@@ -834,22 +834,22 @@ void chargen_step_class(void)
             for (j = 0; j < 6; j++) {
                 if (class_sprite[j] != CARD_BLANK) {
                     if (!slot) {
-                        g_card_state[j].old_sprite = g_card_state[j].next_sprite;
-                        g_card_state[j].next_sprite = class_sprite[j];
+                        cg->card_state[j].old_sprite = cg->card_state[j].next_sprite;
+                        cg->card_state[j].next_sprite = class_sprite[j];
                     } else {
-                        g_card_state[j].next_sprite = class_sprite[j];
-                        g_card_state[j].old_sprite = class_sprite[j];
+                        cg->card_state[j].next_sprite = class_sprite[j];
+                        cg->card_state[j].old_sprite = class_sprite[j];
                     }
                 } else {
-                    g_card_state[j].old_sprite = g_card_state[j].next_sprite;
-                    g_card_state[j].next_sprite = CARD_BLANK;
+                    cg->card_state[j].old_sprite = cg->card_state[j].next_sprite;
+                    cg->card_state[j].next_sprite = CARD_BLANK;
                 }
             }
             gfx_set_draw_page(g_draw_page[0]);
             gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
             chargen_draw_sheet_panel(3);
-            g_card_state[CARD_CAPTION_BOTTOM].next_sprite = 0xb;
-            g_card_state[CARD_CAPTION_SECOND].next_sprite = 3;
+            cg->card_state[CARD_CAPTION_BOTTOM].next_sprite = 0xb;
+            cg->card_state[CARD_CAPTION_SECOND].next_sprite = 3;
             chargen_flip_cards(0, 6);
         } else {
             chargen_setup_screen(3, class_sprite[0], class_sprite[1], class_sprite[2], class_sprite[3], class_sprite[4], class_sprite[5], -1, -1, -1, 0xa, -1, 0x28);
@@ -861,7 +861,7 @@ void chargen_step_class(void)
             choice = chargen_wait_choice();
             if (choice && choice != HIT_ACCEPT) {
                 if (class_sprite[choice - 1] != CARD_BLANK) {
-                    g_chargen_party[g_chargen_slot].cls[slot] = choice - 1;
+                    cg->party[cg->slot].cls[slot] = choice - 1;
                     result = 1;
                     pick_state = 1;
                 }
@@ -870,7 +870,7 @@ void chargen_step_class(void)
                 pick_state = 2;
             } else if (choice == 0) {
                 if (slot) {
-                    for (i = 0; i < 3; i++) g_chargen_party[g_chargen_slot].cls[i] = CLASS_NONE;
+                    for (i = 0; i < 3; i++) cg->party[cg->slot].cls[i] = CLASS_NONE;
                     slot = -1;
                 } else result = -1;
                 pick_state = 1;
@@ -880,7 +880,7 @@ void chargen_step_class(void)
     }
     if (choice && choice != HIT_ACCEPT) chargen_pick_card_anim(choice - 1, SHEET_X, SHEET_ROW_CLASS, 3);
     else chargen_pick_card_anim(-1, -1, -1, -1);
-    g_chargen_step += result;
+    cg->step += result;
     if (result == 1) chargen_order_classes();
 }
 
@@ -889,7 +889,7 @@ void chargen_step_class(void)
    are removed). */
 void chargen_allowed_alignments(int *allowed)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int k;
     for (k = 0; k < 6; k++) allowed[k] = 1;
     if (member->cls[0] == CLASS_PALADIN) {
@@ -922,13 +922,13 @@ void chargen_step_alignment(void)
         choice = chargen_wait_choice();
         if (choice) {
             if (sprite[choice - 1] != CARD_BLANK) {
-                g_chargen_party[g_chargen_slot].alignment = choice - 1;
-                g_chargen_step++;
+                cg->party[cg->slot].alignment = choice - 1;
+                cg->step++;
                 chargen_pick_card_anim(choice - 1, SHEET_X, SHEET_ROW_ALIGNMENT, 4);
                 done = 1;
             }
         } else {
-            g_chargen_step--;
+            cg->step--;
             chargen_pick_card_anim(-1, -1, -1, -1);
             done = 1;
         }
@@ -945,25 +945,25 @@ void chargen_step_portrait(void)
     first = 1;
     page = 0;
     state = 0;
-    sex = g_chargen_party[g_chargen_slot].sex;
+    sex = cg->party[cg->slot].sex;
     while (!state) {
         gfx_set_draw_page(g_draw_page[0]);
-        if (!first) for (k = 0; k < 6; k++) g_card_state[k].old_sprite = g_card_state[k].next_sprite;
+        if (!first) for (k = 0; k < 6; k++) cg->card_state[k].old_sprite = cg->card_state[k].next_sprite;
         for (k = 0; k < 6; k++) {
-            other = g_chargen_slot ^ 1;
-            if (g_chargen_party[other].sex == sex && g_chargen_made[other] && g_chargen_party[other].face == page + k) {
-                g_card_state[k].next_sprite = CARD_BLANK;
+            other = cg->slot ^ 1;
+            if (cg->party[other].sex == sex && g_chargen_made[other] && cg->party[other].face == page + k) {
+                cg->card_state[k].next_sprite = CARD_BLANK;
                 offered[k] = 0;
             } else if (page + k == 0x11) {
-                g_card_state[k].next_sprite = CARD_BLANK;
+                cg->card_state[k].next_sprite = CARD_BLANK;
                 offered[k] = 0;
             } else {
-                g_card_state[k].next_sprite = sex * FACES_PER_SEX + g_face_res_base + k + page;
+                cg->card_state[k].next_sprite = sex * FACES_PER_SEX + cg->face_res_base + k + page;
                 offered[k] = 1;
             }
         }
         if (first) {
-            chargen_setup_screen(4, g_card_state[0].next_sprite, g_card_state[1].next_sprite, g_card_state[2].next_sprite, g_card_state[3].next_sprite, g_card_state[4].next_sprite, g_card_state[5].next_sprite, -1, -1, -1, 0xd, 4, 0x2a);
+            chargen_setup_screen(4, cg->card_state[0].next_sprite, cg->card_state[1].next_sprite, cg->card_state[2].next_sprite, cg->card_state[3].next_sprite, cg->card_state[4].next_sprite, cg->card_state[5].next_sprite, -1, -1, -1, 0xd, 4, 0x2a);
             first = 0;
         } else chargen_flip_cards(0, 6);
         while (cursor_poll_buttons()) ;
@@ -976,12 +976,12 @@ void chargen_step_portrait(void)
                 gfx_set_draw_page(g_draw_page[0]);
                 if (prev > 0 && prev != HIT_ACCEPT && offered[prev - 1]) {
                     gfx_draw_res(0, g_card_pos[prev - 1].x, g_card_pos[prev - 1].y, 0x14, 7);
-                    gfx_draw_res_remap(0, g_card_pos[prev - 1].x + 0x15, g_card_pos[prev - 1].y, sex * FACES_PER_SEX + g_face_res_base + prev - 1 + page, 1, g_grey_tables);
+                    gfx_draw_res_remap(0, g_card_pos[prev - 1].x + 0x15, g_card_pos[prev - 1].y, sex * FACES_PER_SEX + cg->face_res_base + prev - 1 + page, 1, cg->grey_tables);
                     cursor_copy_rect(DRAW_PAGE, g_card_pos[prev - 1].x + 0x15, g_card_pos[prev - 1].y, 0x50, 0x30);
                 }
                 if (hit > 0 && hit != HIT_ACCEPT && offered[hit - 1]) {
                     gfx_draw_res(0, g_card_pos[hit - 1].x, g_card_pos[hit - 1].y, 0x14, 7);
-                    gfx_draw_res(0, g_card_pos[hit - 1].x + 0x15, g_card_pos[hit - 1].y, sex * FACES_PER_SEX + g_face_res_base + hit - 1 + page, 1);
+                    gfx_draw_res(0, g_card_pos[hit - 1].x + 0x15, g_card_pos[hit - 1].y, sex * FACES_PER_SEX + cg->face_res_base + hit - 1 + page, 1);
                     cursor_copy_rect(DRAW_PAGE, g_card_pos[hit - 1].x + 0x15, g_card_pos[hit - 1].y, 0x50, 0x30);
                 }
                 prev = hit;
@@ -990,16 +990,16 @@ void chargen_step_portrait(void)
             if (hit < 0) continue;
             if (hit != 0 && hit != HIT_ACCEPT) {
                 if (offered[hit - 1]) {
-                    g_chargen_party[g_chargen_slot].face = page + (hit - 1);
+                    cg->party[cg->slot].face = page + (hit - 1);
                     chargen_pick_card_anim(hit - 1, SHEET_X, SHEET_ROW_PORTRAIT, 5);
                     state = 2;
-                    g_chargen_step++;
+                    cg->step++;
                 }
             } else if (hit == HIT_ACCEPT) {
                 page = (page + PORTRAITS_PER_PAGE) % PORTRAITS_OFFERED;
                 state = 1;
             } else if (hit == 0) {
-                g_chargen_step--;
+                cg->step--;
                 chargen_pick_card_anim(-1, -1, -1, -1);
                 state = 2;
             }
@@ -1021,7 +1021,7 @@ void chargen_edit_name(int x, int max_chars)
     clock_ticks();
     key = 0;
     length = 0;
-    memset(g_chargen_party[g_chargen_slot].name, 0, sizeof g_chargen_party[0].name);
+    memset(cg->party[cg->slot].name, 0, sizeof cg->party[0].name);
     text_set_pos(x, 0xa0);
     while (key != 0xd) {
         gfx_set_draw_page(g_draw_page[0]);
@@ -1047,17 +1047,17 @@ void chargen_edit_name(int x, int max_chars)
         if (key == 8) {
             if (length) {
                 gfx_fill_rect(x, 0x88, 10, 0x30, 0x5f);
-                g_chargen_party[g_chargen_slot].name[--length] = 0;
+                cg->party[cg->slot].name[--length] = 0;
             }
         } else if ((key >= 'A' && key <= 'Z' || key == ' ' || key >= '0' && key <= '9') && length < max_chars) {
-            text_w = text_width(g_chargen_party[g_chargen_slot].name, 0);
+            text_w = text_width(cg->party[cg->slot].name, 0);
             if (text_char_width((signed char)key, 0) + text_w < NAME_FIELD_WIDTH) {
-                g_chargen_party[g_chargen_slot].name[length] = key;
+                cg->party[cg->slot].name[length] = key;
                 length++;
             }
         }
         gfx_fill_rect(x, 0x88, 10, 0x30, 0x5f);
-        text_draw_centred(x, 0x88, NAME_FIELD_WIDTH, g_chargen_party[g_chargen_slot].name, 0);
+        text_draw_centred(x, 0x88, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
     }
 }
 
@@ -1074,10 +1074,10 @@ void chargen_enter_name(void)
     if (g_card_sprite_name) res_sprite_free(g_card_sprite_name);
     gfx_set_draw_page(g_draw_page[0]);
     gfx_draw_res(0, 0x5b, 0x88, 0x14, 7);
-    text_draw_centred(0x93, 0x88, NAME_FIELD_WIDTH, g_chargen_party[g_chargen_slot].name, 0);
+    text_draw_centred(0x93, 0x88, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
     g_card_sprite_name = gfx_grab_sprite(0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT, 0xff);
-    g_card_state[7].old_sprite = 0;
-    g_card_state[7].next_sprite = 1;
+    cg->card_state[7].old_sprite = 0;
+    cg->card_state[7].next_sprite = 1;
     chargen_pick_card_anim(-1, -1, -1, -1);
 }
 
@@ -1088,27 +1088,27 @@ void chargen_enter_name(void)
 void chargen_keep_or_delete(void)
 {
     int done, saved_step, choice;
-    g_chargen_step++;
+    cg->step++;
     chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d);
     done = 0;
-    g_chargen_step--;
+    cg->step--;
     do {
-        saved_step = g_chargen_step;
-        g_chargen_step = 0;
+        saved_step = cg->step;
+        cg->step = 0;
         choice = chargen_wait_choice();
-        g_chargen_step = saved_step;
+        cg->step = saved_step;
         switch (choice) {
         case 3:
             chargen_pick_card_anim(-1, -1, -1, -1);
             chargen_enter_name();
-            g_chargen_made[g_chargen_slot] = 1;
-            g_chargen_party[g_chargen_slot].status = 0;
+            g_chargen_made[cg->slot] = 1;
+            cg->party[cg->slot].status = 0;
             done = 1;
             break;
         case 4:
             chargen_pick_card_anim(-1, -1, -1, -1);
-            g_chargen_made[g_chargen_slot] = 0;
-            g_chargen_party[g_chargen_slot].status |= MEMBER_GONE;
+            g_chargen_made[cg->slot] = 0;
+            cg->party[cg->slot].status |= MEMBER_GONE;
             done = 1;
             break;
         }
@@ -1120,7 +1120,7 @@ void chargen_keep_or_delete(void)
    reached: the party starts at an experience level well above 1. */
 void chargen_set_start_levels(void)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int class_count, k, level;
     class_count = 1;
     if (member->cls[1] != CLASS_NONE) class_count = 2;
@@ -1136,7 +1136,7 @@ void chargen_set_start_levels(void)
    (g_age_base, g_age_dice_count, g_age_dice_sides are interleaved: base age, number of dice, sides). */
 void chargen_roll_age(void)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int row = member->race * 3;
     member->age = g_age_base[row] + dice_roll(g_age_dice_count[row], g_age_dice_sides[row], 0, 0);
 }
@@ -1147,7 +1147,7 @@ void chargen_roll_age(void)
    unless the member is a halfling.  Both columns of ability[][] are cleared first. */
 void chargen_roll_abilities(void)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int k;
     memset(member->ability, 0, sizeof member->ability);
     for (k = 0; k < 6; k++) member->ability[k][AB_ROLLED] = dice_roll(3, 6, 0, 0) + 3;
@@ -1170,7 +1170,7 @@ void chargen_roll_abilities(void)
    the armour class base is reset to 10. */
 void chargen_apply_limits(void)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int k, j, class_count, max_level, race, cls, con_bonus;
     race = member->race;
     for (k = 0; k < 6; k++) {
@@ -1192,8 +1192,8 @@ void chargen_apply_limits(void)
     class_count = 1;
     if (member->cls[1] != CLASS_NONE) class_count = 2;
     if (member->cls[2] != CLASS_NONE) class_count++;
-    g_hp_max = 0;
-    g_hp_min = 99;
+    cg->hp_max = 0;
+    cg->hp_min = 99;
     for (k = 0; k < class_count; k++) {
         int class_id, die, hp_sum;
         class_id = member->cls[k];
@@ -1203,23 +1203,23 @@ void chargen_apply_limits(void)
             if (die < 1) die = 1;
             hp_sum += die;
         }
-        g_hp_max += hp_sum;
-        if (member->level[k] < g_hp_min) g_hp_min = member->level[k];
+        cg->hp_max += hp_sum;
+        if (member->level[k] < cg->hp_min) cg->hp_min = member->level[k];
     }
     max_level = 0;
     for (k = 0; k < class_count; k++)
         if (member->level[k] > max_level) max_level = member->level[k];
     cls = member->cls[0];
     if (member->cls[1] == CLASS_RANGER) cls = CLASS_RANGER;
-    g_hp_max /= class_count;
+    cg->hp_max /= class_count;
     con_bonus = CON_HP_TABLE[cls / 3][member->ability[ABIL_CON][AB_ROLLED]];
     if (con_bonus < 0) con_bonus = 0;
-    g_hp_max += con_bonus * max_level;
-    g_hp_min += con_bonus * max_level;
+    cg->hp_max += con_bonus * max_level;
+    cg->hp_min += con_bonus * max_level;
     member->ac_base = 10;
-    if (g_hp_max < g_hp_min) g_hp_max = g_hp_min;
-    if (member->hp_max < g_hp_min) member->hp_max = g_hp_min;
-    if (member->hp_max > g_hp_max) member->hp_max = g_hp_max;
+    if (cg->hp_max < cg->hp_min) cg->hp_max = cg->hp_min;
+    if (member->hp_max < cg->hp_min) member->hp_max = cg->hp_min;
+    if (member->hp_max > cg->hp_max) member->hp_max = cg->hp_max;
     if (member->hp_max == 0) member->hp_max = 1;
     if (member->ability[ABIL_STR_PCT][AB_ROLLED] > 100) member->ability[ABIL_STR_PCT][AB_ROLLED] = 100;
 }
@@ -1229,7 +1229,7 @@ void chargen_apply_limits(void)
    ranger as last class, row 1 for the others) which is indexed by the constitution score. */
 void chargen_roll_hit_points(void)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int class_count, hp_sum, cls, k;
     class_count = 1;
     if (member->cls[1] != CLASS_NONE) class_count = 2;
@@ -1262,58 +1262,58 @@ void chargen_roll_character(void)
    maximum hit points.  The line selected in g_stat_selected (0..5, 10 = hit points) is drawn highlighted. */
 void chargen_draw_stat_panel(int y, int x)
 {
-    struct party_member *member = &g_chargen_party[g_chargen_slot];
+    struct party_member *member = &cg->party[cg->slot];
     int k;
     gfx_draw_res(0, y, x, 0x14, 7);
     y += 4;
     for (k = 0; k < 6; k++, y += 10) {
-        if (k == g_stat_selected) {
+        if (k == cg->stat_selected) {
             g_text_colour_map_hi[0] = 0x5a;
             text_set_colour(g_text_colour_map);
         }
-        chargen_text_load(g_chargen_text_buf, k + TEXT_STAT_LABEL);
-        text_draw_at(y, x + 1, g_chargen_text_buf, 0);
-        if (k == ABIL_STR && member->ability[ABIL_STR_PCT][AB_ROLLED]) sprintf(g_chargen_text_buf, "%02d/%02d", member->ability[k][AB_ROLLED], member->ability[ABIL_STR_PCT][AB_ROLLED] % 100);
-        else sprintf(g_chargen_text_buf, "%02d", member->ability[k][AB_ROLLED]);
-        text_draw_right(y, x + 0x2f, g_chargen_text_buf, 0);
-        if (k == g_stat_selected) {
+        chargen_text_load(cg->text_buf, k + TEXT_STAT_LABEL);
+        text_draw_at(y, x + 1, cg->text_buf, 0);
+        if (k == ABIL_STR && member->ability[ABIL_STR_PCT][AB_ROLLED]) sprintf(cg->text_buf, "%02d/%02d", member->ability[k][AB_ROLLED], member->ability[ABIL_STR_PCT][AB_ROLLED] % 100);
+        else sprintf(cg->text_buf, "%02d", member->ability[k][AB_ROLLED]);
+        text_draw_right(y, x + 0x2f, cg->text_buf, 0);
+        if (k == cg->stat_selected) {
             g_text_colour_map_hi[0] = 8;
             text_set_colour(0);
         }
     }
     y += 10;
-    chargen_text_load(g_chargen_text_buf, k + TEXT_STAT_LABEL);
-    text_draw_at(y, x + 1, g_chargen_text_buf, 0);
+    chargen_text_load(cg->text_buf, k + TEXT_STAT_LABEL);
+    text_draw_at(y, x + 1, cg->text_buf, 0);
     text_draw_right(y, x + 0x2f, str_int_to_dec(member->age), 0);
     y += 10;
-    chargen_text_load(g_chargen_text_buf, ++k + TEXT_STAT_LABEL);
-    text_draw_at(y, x + 1, g_chargen_text_buf, 0);
+    chargen_text_load(cg->text_buf, ++k + TEXT_STAT_LABEL);
+    text_draw_at(y, x + 1, cg->text_buf, 0);
     text_draw_right(y, x + 0x2f, str_int_to_dec(member->ac_base + g_dex_ac_adjust[member->ability[ABIL_DEX][AB_ROLLED]]), 0);
     y += 10;
-    chargen_text_load(g_chargen_text_buf, ++k + TEXT_STAT_LABEL);
+    chargen_text_load(cg->text_buf, ++k + TEXT_STAT_LABEL);
     k++;
-    if (member->cls[1] != CLASS_NONE) chargen_text_load(g_chargen_text_buf, k + TEXT_STAT_LABEL);
-    text_draw_at(y, x + 1, g_chargen_text_buf, 0);
-    strcpy(g_chargen_text_buf, str_int_to_dec(member->level[0]));
+    if (member->cls[1] != CLASS_NONE) chargen_text_load(cg->text_buf, k + TEXT_STAT_LABEL);
+    text_draw_at(y, x + 1, cg->text_buf, 0);
+    strcpy(cg->text_buf, str_int_to_dec(member->level[0]));
     if (member->cls[1] != CLASS_NONE) {
-        strcat(g_chargen_text_buf, "/");
-        strcat(g_chargen_text_buf, str_int_to_dec(member->level[1]));
+        strcat(cg->text_buf, "/");
+        strcat(cg->text_buf, str_int_to_dec(member->level[1]));
     }
     if (member->cls[2] != CLASS_NONE) {
-        strcat(g_chargen_text_buf, "/");
-        strcat(g_chargen_text_buf, str_int_to_dec(member->level[2]));
+        strcat(cg->text_buf, "/");
+        strcat(cg->text_buf, str_int_to_dec(member->level[2]));
     }
-    text_draw_right(y, x + 0x2f, g_chargen_text_buf, 0);
+    text_draw_right(y, x + 0x2f, cg->text_buf, 0);
     y += 10;
     k++;
-    if (g_stat_selected == 10) {
+    if (cg->stat_selected == 10) {
         g_text_colour_map_hi[0] = 0x5a;
         text_set_colour(g_text_colour_map);
     }
-    chargen_text_load(g_chargen_text_buf, k + TEXT_STAT_LABEL);
-    text_draw_at(y, x + 1, g_chargen_text_buf, 0);
+    chargen_text_load(cg->text_buf, k + TEXT_STAT_LABEL);
+    text_draw_at(y, x + 1, cg->text_buf, 0);
     text_draw_right(y, x + 0x2f, str_int_to_dec(member->hp_max), 0);
-    if (g_stat_selected == 10) {
+    if (cg->stat_selected == 10) {
         g_text_colour_map_hi[0] = 8;
         text_set_colour(0);
     }
@@ -1329,15 +1329,15 @@ void chargen_edit_attributes(void)
 {
     int done, choice;
     void *saved;
-    g_card_state[6].old_sprite = g_card_state[6].next_sprite;
-    g_card_state[7].old_sprite = g_card_state[7].next_sprite;
-    g_card_state[8].old_sprite = g_card_state[8].next_sprite;
-    g_card_state[6].next_sprite = 0x2c;
-    g_card_state[8].next_sprite = 0x2d;
-    g_card_state[CARD_CAPTION_BOTTOM].next_sprite = 3;
+    cg->card_state[6].old_sprite = cg->card_state[6].next_sprite;
+    cg->card_state[7].old_sprite = cg->card_state[7].next_sprite;
+    cg->card_state[8].old_sprite = cg->card_state[8].next_sprite;
+    cg->card_state[6].next_sprite = 0x2c;
+    cg->card_state[8].next_sprite = 0x2d;
+    cg->card_state[CARD_CAPTION_BOTTOM].next_sprite = 3;
     chargen_flip_cards(6, 9);
     cursor_sync_pages();
-    g_stat_selected = -1;
+    cg->stat_selected = -1;
     done = 0;
     do {
         choice = chargen_wait_choice();
@@ -1351,14 +1351,14 @@ void chargen_edit_attributes(void)
                 while (cursor_poll_buttons());
             }
         } else if (choice == 8) { /* the stat panel itself: select the line under the cursor */
-            g_stat_selected = chargen_stat_line_at(g_cursor_drawn_x);
+            cg->stat_selected = chargen_stat_line_at(g_cursor_drawn_x);
             gfx_set_draw_page(g_draw_page[0]);
             chargen_draw_stat_panel(0x5b, 0x88);
             cursor_copy_rect(DRAW_PAGE, 0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT);
             while (cursor_poll_buttons());
         }
     } while (!done);
-    g_stat_selected = -1;
+    cg->stat_selected = -1;
     gfx_set_draw_page(g_draw_page[0]);
     saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_fill_rect(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
@@ -1375,12 +1375,12 @@ void chargen_edit_attributes(void)
     g_card_sprites[0] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_draw_image(0, 0, 0, saved);
     res_sprite_free(saved);
-    g_card_state[6].old_sprite = g_card_state[6].next_sprite;
-    g_card_state[7].old_sprite = g_card_state[7].next_sprite;
-    g_card_state[8].old_sprite = g_card_state[8].next_sprite;
-    g_card_state[6].next_sprite = 0x16;
-    g_card_state[8].next_sprite = 0x2e;
-    g_card_state[CARD_CAPTION_BOTTOM].next_sprite = 0xe;
+    cg->card_state[6].old_sprite = cg->card_state[6].next_sprite;
+    cg->card_state[7].old_sprite = cg->card_state[7].next_sprite;
+    cg->card_state[8].old_sprite = cg->card_state[8].next_sprite;
+    cg->card_state[6].next_sprite = 0x16;
+    cg->card_state[8].next_sprite = 0x2e;
+    cg->card_state[CARD_CAPTION_BOTTOM].next_sprite = 0xe;
     chargen_flip_cards(6, 9);
 }
 
@@ -1393,7 +1393,7 @@ void chargen_step_review(void)
     int result; void *saved; int choice;
     rng_seed(clock_ticks());
     chargen_roll_character();
-    g_stat_selected = -1;
+    cg->stat_selected = -1;
     gfx_set_draw_page(g_draw_page[0]);
     saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_fill_rect(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
@@ -1419,7 +1419,7 @@ void chargen_step_review(void)
             if (choice == 0) {
                 result = 2;
                 chargen_pick_card_anim(-1, -1, -1, -1);
-                g_chargen_step--;
+                cg->step--;
             } else if (choice == 7) {
                 if (g_card_sprites[0]) res_sprite_free(g_card_sprites[0]);
                 g_card_sprites[0] = g_card_sprite_name;
@@ -1431,17 +1431,17 @@ void chargen_step_review(void)
                 g_card_sprite_name = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
                 gfx_draw_image(0, 0, 0, saved);
                 res_sprite_free(saved);
-                g_card_state[6].old_sprite = g_card_state[6].next_sprite;
-                g_card_state[8].old_sprite = g_card_state[8].next_sprite;
-                g_card_state[7].old_sprite = g_card_state[7].next_sprite;
-                g_card_state[7].next_sprite ^= 1;
+                cg->card_state[6].old_sprite = cg->card_state[6].next_sprite;
+                cg->card_state[8].old_sprite = cg->card_state[8].next_sprite;
+                cg->card_state[7].old_sprite = cg->card_state[7].next_sprite;
+                cg->card_state[7].next_sprite ^= 1;
                 chargen_flip_cards(7, 8);
                 result = 1;
             } else if (choice == 8) {
                 chargen_pick_card_anim(-1, -1, -1, -1);
                 chargen_keep_or_delete();
                 result = 2;
-                g_chargen_step++;
+                cg->step++;
             } else if (choice == 9) {
                 chargen_text_load(g_chargen_msg, 0x2c);
                 gfx_set_draw_page(g_draw_page[0]);
@@ -1527,7 +1527,7 @@ void chargen_title_animation(void)
     gfx_set_draw_page(g_draw_page[0]);
     gfx_draw_resource_picture(0, 0, 0x1b, 7);
     gfx_draw_resource_picture(0xc8, 0, 0x1c, 7);
-    g_title_sprite = gfx_grab_sprite(0xe5, 0, 0xaa, 0x50, 0xff);
+    cg->title_sprite = gfx_grab_sprite(0xe5, 0, 0xaa, 0x50, 0xff);
     chargen_draw_title_sign(0, 2);
     gfx_draw_res(0, 0x15f, 0x74, 0x31, 7);
     gfx_copy_page(DRAW_PAGE ^ 1);
@@ -1535,7 +1535,7 @@ void chargen_title_animation(void)
     DRAW_PAGE ^= 1;
     for (j = 0x31; j <= 0x3d; j++) res_get(j, 7);
     gfx_set_draw_page(g_draw_page[0]);
-    gfx_draw_image(0, 0xe5, 0, g_title_sprite);
+    gfx_draw_image(0, 0xe5, 0, cg->title_sprite);
     backdrop = gfx_grab_sprite(0x96, 0x8c, 0xe2, 0x68, 0xff);
     for (pass = 0; pass < 2; pass++) {
         for (j = 0; j < 10; j++) {
@@ -1543,7 +1543,7 @@ void chargen_title_animation(void)
             gfx_set_draw_page(g_draw_page[0]);
             gfx_draw_image(0, 0x96, 0x8c, backdrop);
             gfx_draw_res(0, 0x96, 0x8c, logo_frames[pass * 5 + j / 2], 7);
-            gfx_draw_image(0, 0xe5, 0, g_title_sprite);
+            gfx_draw_image(0, 0xe5, 0, cg->title_sprite);
             chargen_draw_title_sign(sign_pos, sign_vel);
             gfx_set_show_page(g_draw_page[0]);
             DRAW_PAGE ^= 1;
@@ -1552,7 +1552,7 @@ void chargen_title_animation(void)
                 snd_music_play_fade(0x18, 1, 0x9c4);
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }
-            if (j == 1) snd_sfx_play(g_sfx_base + 0xd);
+            if (j == 1) snd_sfx_play(cg->sfx_base + 0xd);
             chargen_bounce_step(&sign_pos, &sign_vel);
         }
         for (j = 0; j < 0x19; j++) {
@@ -1561,13 +1561,13 @@ void chargen_title_animation(void)
             gfx_draw_image(0, 0x96, 0x8c, backdrop);
             if (pass == 0) gfx_draw_res(0, 0x15f, 0x95, 0x32, 7);
             else gfx_draw_res(0, 0x15f, 0xb2, 0x33, 7);
-            gfx_draw_image(0, 0xe5, 0, g_title_sprite);
+            gfx_draw_image(0, 0xe5, 0, cg->title_sprite);
             chargen_draw_title_sign(sign_pos, sign_vel);
             gfx_set_show_page(g_draw_page[0]);
             DRAW_PAGE ^= 1;
             sys_wait_ticks(2, 0);
             chargen_bounce_step(&sign_pos, &sign_vel);
-            if (pass == 0 && j == 0xf) snd_sfx_play(g_sfx_base + 0xc);
+            if (pass == 0 && j == 0xf) snd_sfx_play(cg->sfx_base + 0xc);
         }
         res_sprite_free(backdrop);
         backdrop = gfx_grab_sprite(0x96, 0x8c, 0xd8, 0x68, 0xff);
@@ -1576,7 +1576,7 @@ void chargen_title_animation(void)
     res_release(0x33, 7);
     for (j = 0x34; j <= 0x3a; j++) res_release(j, 7);
     res_sprite_free(backdrop);
-    res_sprite_free(g_title_sprite);
+    res_sprite_free(cg->title_sprite);
 }
 
 /* Runs character creation: the title animation, then the screens one after the other (g_step_table[g_chargen_step]) until
@@ -1584,23 +1584,24 @@ void chargen_title_animation(void)
    made, else 0.  After the last screen (CHARGEN_STEP_DONE) the step starts again at the member selection. */
 int chargen_main_loop(void)
 {
-    g_chargen_step = 0;
+    cg->step = 0;
     pal_load_colours(g_palette, 0, 8, "COLORS", 0x100);
     chargen_title_animation();
     g_cursor_save.pg = g_draw_page[0] ^ 1;
     cursor_show();
     do {
-        if (g_chargen_step == CHARGEN_STEP_DONE) g_chargen_step = 0;
-        (*g_step_table[g_chargen_step])();
+        if (cg->step == CHARGEN_STEP_DONE) cg->step = 0;
+        (*g_step_table[cg->step])();
         while (cursor_poll_buttons());
-    } while (g_chargen_slot != -1);
+    } while (cg->slot != -1);
     if (g_chargen_made[0] && g_chargen_made_1) return CHARGEN_EXIT_PLAY;
     return 0;
 }
 
-/* Builds g_fade_tables, five 256-byte remap tables for the card fades: after the colour matching tables (colormatch_build)
+/* Builds the fade tables, five 256-byte remap tables for the card fades: after the colour matching tables (colormatch_build)
    are made, table `level` maps every palette colour to the palette colour nearest to it lightened by level/4 of the way
-   to white (level 0 is the identity). */
+   to white (level 0 is the identity).  NOTE (original behaviour, B800): the fifth table lies behind cg->fade_tables, in
+   cg->card_edge_colour (include/c1state.h keeps the two members adjacent). */
 void chargen_build_fade_tables(void)
 {
     int level, g, r, colour, b, dr, dg, db;
@@ -1618,7 +1619,7 @@ void chargen_build_fade_tables(void)
         dr += r;
         dg += g;
         db += b;
-        g_fade_tables[level * 0x100 + colour] = colormatch_nearest(dr, dg, db, 0xf);
+        cg->fade_tables[level * 0x100 + colour] = colormatch_nearest(dr, dg, db, 0xf);
     }
 }
 
@@ -1647,18 +1648,18 @@ void chargen_build_grey_tables(void)
         t = g + r + b;
         for (k = 0; k < GREY_RAMP_COUNT; k++) if (g_palette[k * 3] > t) break;
         k--;
-        g_grey_tables[colour] = k;
+        cg->grey_tables[colour] = k;
     }
     for (k = 1; k < 5; k++) for (colour = 0; colour < 0x100; colour++) {
-        r = g_palette[g_grey_tables[colour] * 3];
+        r = g_palette[cg->grey_tables[colour] * 3];
         t = 0x3f - r;
         t = (t * k + 2) / 4;
         r += t;
         for (t = 0; t < GREY_RAMP_COUNT; t++) if (g_palette[t * 3] > r) break;
         t--;
-        g_grey_tables[k * 0x100 + colour] = t;
+        cg->grey_tables[k * 0x100 + colour] = t;
     }
-    gfx_set_colour_map(g_grey_tables);
+    gfx_set_colour_map(cg->grey_tables);
 }
 
 /* res_init_read_entry: src/res/initread.c (lane 4.M1) */
@@ -1671,21 +1672,21 @@ void chargen_load_init(void)
     int fd = res_init_open("INIT");
     if (fd == -1) sys_fatal(g_err_open_init);
     g_cursor_res_base = res_init_read_entry(0, fd);
-    g_face_res_base = res_init_read_entry(2, fd);
-    g_sfx_base = res_init_read_entry(0xb, fd);
+    cg->face_res_base = res_init_read_entry(2, fd);
+    cg->sfx_base = res_init_read_entry(0xb, fd);
     res_init_close(fd);
     fd = res_text_open("T");
     if (fd == -1) sys_fatal(g_err_open_text);
     snd_music_set_res_type(5);
     snd_sfx_set_res_type(6);
-    g_chargen_text_fd = fd;
+    cg->text_fd = fd;
 }
 
 /* Reads the item type table from OBJECTS.DAT (res_item_types_load: a count, then ITEM_TYPE_SIZE bytes per type) into
    g_item_type_count and g_chargen_item_types. */
 void chargen_load_item_types(void)
 {
-    res_item_types_load("OBJECTS.DAT", &g_item_type_count, &g_chargen_item_types);
+    res_item_types_load("OBJECTS.DAT", &cg->item_type_count, ((unsigned char **)&cg->item_types));
 }
 
 /* Initialises the program: system and resources ("RES"), message box style, item types and INIT / T files, graphics mode 3,
@@ -1713,13 +1714,13 @@ void chargen_init(void)
     gfx_set_draw_page(g_draw_page[0]);
     gfx_set_show_page(g_draw_page[0] ^ 1);
     cursor_init();
-    memset(g_chargen_party, -1, sizeof g_chargen_party);
+    memset(cg->party, -1, sizeof cg->party);
     for (member = 0; member < 4; member++) {
-        g_chargen_party[member].status |= MEMBER_GONE;
-        g_chargen_party[member].hand_cooldown[0] = 0;
-        g_chargen_party[member].hand_cooldown[1] = 0;
-        g_chargen_party[member].temp_hp = 0;
-        g_chargen_party[member].armour_absorb = 0;
+        cg->party[member].status |= MEMBER_GONE;
+        cg->party[member].hand_cooldown[0] = 0;
+        cg->party[member].hand_cooldown[1] = 0;
+        cg->party[member].temp_hp = 0;
+        cg->party[member].armour_absorb = 0;
     }
 }
 
@@ -1731,8 +1732,8 @@ void chargen_write_chars(void)
 {
     int k, member;
     for (member = 0; member < 2; member++) {
-        struct party_member *p = &g_chargen_party[member];
-        memset(p->hand_cooldown, 0, (char *)&g_chargen_party[member + 1] - (char *)p->hand_cooldown);
+        struct party_member *p = &cg->party[member];
+        memset(p->hand_cooldown, 0, (char *)&cg->party[member + 1] - (char *)p->hand_cooldown);
         p->ac_base = 10;
         p->hp = p->hp_max;
         for (k = 0; k < 7; k++) p->ability[k][1] = p->ability[k][AB_ROLLED];
@@ -1740,7 +1741,7 @@ void chargen_write_chars(void)
         if (p->cls[0] == CLASS_CLERIC || p->cls[1] == CLASS_CLERIC || p->cls[2] == CLASS_CLERIC) p->caster |= CASTER_PRIEST;
         if (p->cls[0] == CLASS_MAGE || p->cls[1] == CLASS_MAGE || p->cls[2] == CLASS_MAGE) p->caster |= CASTER_MAGE;
     }
-    chars_fmt_save("CHARS", g_chargen_party);
+    chars_fmt_save("CHARS", cg->party);
 }
 
 /* Leaves character creation: fades the music out and exits with `exit_code`.  Code CHARGEN_EXIT_PLAY_KEEP is treated as
@@ -1752,7 +1753,7 @@ void chargen_finish_and_exit(int exit_code)
     snd_music_fade_out(0x9c4);
     snd_music_wait_fade();
     if (exit_code != CHARGEN_EXIT_PLAY_KEEP) {
-        res_text_close(g_chargen_text_fd);
+        res_text_close(cg->text_fd);
         cursor_shutdown();
         sys_shutdown_devices();
     } else exit_code = CHARGEN_EXIT_PLAY;
