@@ -67,7 +67,7 @@ def gate(since, verbose=False):
         if not r: return 'not run'
         exp = testrun.expected_path(t, prog)
         cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
-        if r['files'] != testrun.files_key(t) or r['expected'] != cur: return 'stale (the test or its expected file changed since: rerun it)'
+        if r['files'] not in testrun.files_keys(t) or r['expected'] != cur: return 'stale (the test or its expected file changed since: rerun it)'
         return 'ok' if r['status'] in ('ok', 'written') else r['status']
     for P in ('CODE1', 'CODE2'):
         prog = 'CODE.' + P[-1]; rows = names.load(P); originals = {r['original'] for r in rows}; o2n = {r['original']: r['new'] for r in rows}

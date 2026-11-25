@@ -1226,10 +1226,18 @@ def header(t, prog):
 
 REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?', re.S)
 
-def files_key(t, reviews=True):
+KEY_EXEMPT = ('serial', 'stubpack', 'timeout')          # manifest options that are not part of files_key (below)
+
+def files_key(t, reviews=True, legacy=False):
     """SHA-1 over the test's own files (driver or script, test-side link files, fakes): what a recorded verdict depends
     on besides the objects; reviews=False: with the branch review comment blocks (docs/refactor/phase4-rules.md)
-    taken out, so that a mutation run recorded before the block was written still counts"""
+    taken out, so that a mutation run recorded before the block was written still counts.
+    The manifest options are in the key - every option that changes the program built or what is compared (link=,
+    newlink=, stubs, init=, span=, args=, pre=, data, verdict, slow, modular-only, replace=, fakes=, script=, backend=,
+    block=, setup=, clear=, freeze, exit=, files=, same=, cmp=, report=, runs=, ...) - except KEY_EXEMPT: serial (when
+    the test runs, not what), stubpack (PERTURB only) and timeout= (how long a run may take; a hang is a verdict of its
+    own and a longer limit does not change an ok).  legacy=True: the key as it was before timeout= left it (lane 4.X2),
+    so that records written then stay valid (files_keys)"""
     h = hashlib.sha1(); fs = [t.source] if not t.program else []
     for k in ('link', 'fakes', 'script'):
         v = t.opt.get(k)
@@ -1240,8 +1248,14 @@ def files_key(t, reviews=True):
     if t.opt.get('backend') == 'fake':                  # the fake platform backend, compiled from the working tree
         d = os.path.join(ROOT, 'src', 'platform', 'fake')
         for f in sorted(os.listdir(d)): h.update(f.encode() + b'\0' + open(os.path.join(d, f), 'rb').read())
-    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str) if kv[0] not in ('serial', 'stubpack')).encode())   # (serial: when, not what; stubpack: PERTURB only)
+    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str) if kv[0] not in (('serial', 'stubpack') if legacy else KEY_EXEMPT)).encode())
     return h.hexdigest()
+
+def files_keys(t, reviews=True):
+    """the keys a recorded verdict of t may carry and still be current: files_key and its legacy form (a record of an
+    older runner, with timeout= in the key: it is valid when timeout= is unchanged since, which its key then shows);
+    reviews=None: with and without the review blocks (mutation records)"""
+    return {files_key(t, r, lg) for r in ((True, False) if reviews is None else (reviews,)) for lg in (False, True)}
 
 def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s%s%s.json' % (config, '-c' if IMPL and config == 'modular' else '', '-perturb%s' % PERTURB if PERTURB else ''))
 

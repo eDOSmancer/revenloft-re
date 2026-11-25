@@ -201,7 +201,7 @@ def run(only=(), history=True, strict=False, verbose=False):
                 for cfg in (('reference',) if in_ref else ('phase3',)):
                     r = res[cfg].get(x, {}).get(prog); exp = testrun.expected_path(t, prog)
                     cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
-                    if r and r['files'] == testrun.files_key(t) and r['expected'] == cur and r['status'] in ('ok', 'written'): good.append((x, cfg))
+                    if r and r['files'] in testrun.files_keys(t) and r['expected'] == cur and r['status'] in ('ok', 'written'): good.append((x, cfg))
             if not good: errs.append('no test of the entry passed on the %s with its current files (make test CONFIG=%s T=...)' % (('reference', 'reference') if in_ref else ('phase 3 build', 'phase3')))
             # the review block
             blk = None
@@ -221,7 +221,7 @@ def run(only=(), history=True, strict=False, verbose=False):
                 counts = branch_counts(t3, ci) if t3 else {}
                 if not t3: notes.append('function text at phase3 not found: branch counts not checked')
                 mut = mutdb.get(t.name, {}).get(P, {}).get(name) or mutdb.get(t.name, {}).get(P, {}).get(new) or mutdb.get(t.name, {}).get(P, {}).get(orig)
-                if mut and mut.get('files') not in (testrun.files_key(t, reviews=False), testrun.files_key(t)): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
+                if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
                 if not mut: (errs if strict else notes).append('no mutation run on record (make mutate-branches F=%s T=%s CONFIG=%s)' % (name, t.name, 'reference' if in_ref else 'modular'))
                 errs += check_block(bl, counts, case_ids(t, prog), mut)
                 if history:
