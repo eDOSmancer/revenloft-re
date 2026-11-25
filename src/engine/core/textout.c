@@ -6,7 +6,7 @@
    before: the printer stream byte by byte, the file block by block.  Made in phase 4: no original. */
 #include "eng_out.h"
 extern void pf_printer_put(int c), pf_printer_flush(void);
-extern int pf_file_write(void *buf, int count, int fd);
+extern int pf_file_write(void *buf, unsigned count, int fd);   /* the type the platform and res give it */
 
 void eng_out_printer(struct eng_out *out) { out->kind = ENG_OUT_PRINTER; out->fd = -1; }
 void eng_out_file(struct eng_out *out, int fd) { out->kind = ENG_OUT_FILE; out->fd = fd; }
