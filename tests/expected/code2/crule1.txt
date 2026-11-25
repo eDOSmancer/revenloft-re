@@ -1,0 +1,88 @@
+# crule1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 8d810642132d); driver d9e72501c0c4
+slay.0 r=0 dmg=-1
+slay.1 r=1 dmg=23 save(1)=0
+slay.2 r=0 dmg=-1
+slay.3 r=0 dmg=-1
+slay.4 r=0 dmg=-1
+slay.5 r=0 dmg=-1 save(3)=1
+slay.crc=cad39514
+strike.0 type=8 r=4 tgt=1 ang=1515870810 vlad=0 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=ebb17c0b ticks seed(4321) rng=6444 untgt(0)=1 untgt(3)=1 untgt(2)=1 untgt(1)=0 npc(VLADISLAV)=-1 mroll(1)=0
+strike.1 type=4 r=5 tgt=3 ang=1515870810 vlad=0 dmg=610 ret=1 drain=0 wound=1 state=ca3e4010 ticks seed(4321) untgt(2)=1 untgt(3)=0 npc(VLADISLAV)=1 mroll(3)=1 d(146,201,57,0)=10 d(2,6,0,0)=6
+strike.2 type=20 r=3 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=e2494f4b ticks seed(4321) rng=17888 untgt(1)=1 untgt(0)=1
+strike.3 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=07d51b00
+strike.4 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=d4e7a2e3
+strike.5 type=8 r=3 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=c5593559 ticks seed(4321) rng=16185 untgt(0)=1 untgt(3)=1 untgt(2)=1 untgt(1)=1
+strike.6 type=8 r=0 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=b8af3dd8
+strike.7 type=20 r=5 tgt=1 ang=1515870810 vlad=0 dmg=2 ret=0 drain=0 wound=1 state=01b49757 ticks seed(4321) untgt(1)=0 npc(VLADISLAV)=-1 mroll(1)=1 d(162,57,209,0)=2 save(1)=1 save(1)=1
+strike.8 type=3 r=3 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=73aa5f3e ticks seed(4321) untgt(0)=1 untgt(1)=1
+strike.9 type=11 r=3 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=70a01cb9 ticks seed(4321) rng=19751 untgt(1)=1 untgt(0)=1
+strike.10 type=4 r=5 tgt=0 ang=1515870810 vlad=0 dmg=1207 ret=1 drain=0 wound=1 state=0339e5c8 ticks seed(4321) rng=16062 untgt(0)=0 npc(VLADISLAV)=-1 mroll(0)=1 d(146,201,57,0)=7 save(0)=0 d(2,6,0,0)=12
+strike.11 type=11 r=4 tgt=0 ang=1515870810 vlad=0 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=2f87ea56 ticks seed(4321) untgt(1)=1 untgt(0)=0 npc(VLADISLAV)=-1 mroll(0)=0
+strike.61 type=20 r=3 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=123a0064 ticks seed(4321) untgt(2)=1 untgt(3)=1
+strike.122 type=8 r=0 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=813816e1
+strike.183 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=76ede79e
+strike.244 type=20 r=5 tgt=1 ang=1515870810 vlad=0 dmg=8 ret=0 drain=1 wound=1 state=3d951f14 ticks seed(4321) untgt(1)=0 npc(VLADISLAV)=-1 mroll(1)=1 d(162,57,209,0)=8 save(1)=0 save(1)=1 save(1)=1 save(1)=0
+strike.305 type=11 r=0 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=ad7ba87d
+strike.366 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=765c46fc
+strike.427 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=a6e14d52
+strike.488 type=20 r=5 tgt=3 ang=1515870810 vlad=0 dmg=7 ret=0 drain=0 wound=1 state=82a33fc9 ticks seed(4321) untgt(0)=1 untgt(3)=0 npc(VLADISLAV)=0 mroll(3)=1 d(162,57,209,0)=7 save(3)=0
+strike.549 type=8 r=0 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=8a9b13bb
+strike.610 type=20 r=4 tgt=0 ang=1515870810 vlad=0 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=86ec661c ticks seed(4321) untgt(0)=0 npc(VLADISLAV)=-1 mroll(0)=0
+strike.671 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=2edce0dc
+strike.732 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=697d16a7
+strike.793 type=f r=1 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=b2b312a8
+strike.854 type=3 r=0 tgt=1515870810 ang=1515870810 vlad=1515870810 dmg=1515870810 ret=1515870810 drain=1515870810 wound=1515870810 state=21cffa7b
+strike.crc=0b4e8452
+mdmg.0 type=5 r=0 hp=8 state=5dde4d80 host(5)=0
+mdmg.1 type=50 r=1 hp=-17 state=c6886e1a host(50)=0 qs(43) respawn(2)=1
+mdmg.2 type=21 r=1 hp=-13 state=79112e78 host(21)=0 wall(44) respawn(2)=1
+mdmg.3 type=f r=1 hp=0 state=be01e6f3 host(f)=0
+mdmg.4 type=8 r=0 hp=6 state=8220367d host(8)=0
+mdmg.5 type=8 r=0 hp=2 state=272104da host(8)=0
+mdmg.6 type=9 r=1 hp=-10 state=8956ba10 host(9)=1 drop(6e,88,0,1064087,971423,1,0) drop(78,87,0,1064087,971423,1,0) drop(82,e9,0,1064087,971423,1,0) drop(8c,74,0,1064087,971423,1,0) respawn(2)=1
+mdmg.7 type=5 r=1 hp=-14 state=facd1eee host(5)=0 respawn(2)=0 respawn(2)=0
+mdmg.8 type=18 r=2 hp=8 state=83d1a7d7 host(18)=1 qt(3b)=0 company=0 d(1,3,0,0)=8 qs(3b)
+mdmg.9 type=21 r=1 hp=-4 state=33b51ead host(21)=0 wall(44) respawn(2)=1
+mdmg.47 type=8 r=0 hp=3 state=c943fbe0 host(8)=1
+mdmg.94 type=f r=0 hp=16 state=041bef80 host(f)=1
+mdmg.141 type=18 r=0 hp=2 state=e1c3f3e4 host(18)=0
+mdmg.188 type=9 r=1 hp=-10 state=3f8dedae host(9)=0 drop(6e,88,0,1041668,1143843,1,0) drop(78,87,0,1041668,1143843,1,0) drop(82,e9,0,1041668,1143843,1,0) drop(8c,74,0,1041668,1143843,1,0) respawn(2)=0
+mdmg.235 type=50 r=1 hp=-14 state=8c4caa8b host(50)=0 qs(43)
+mdmg.282 type=9 r=1 hp=-20 state=a6775870 host(9)=1 drop(6e,88,0,1071950,991909,1,0) drop(78,87,0,1071950,991909,1,0) drop(82,e9,0,1071950,991909,1,0) drop(8c,74,0,1071950,991909,1,0) respawn(2)=0
+mdmg.329 type=18 r=1 hp=0 state=3c398375 host(18)=0 qt(3b)=1 respawn(2)=1
+mdmg.376 type=9 r=1 hp=-17 state=0d6bec4c host(9)=1 drop(6e,88,0,1101908,977059,1,0) drop(78,87,0,1101908,977059,1,0) drop(82,e9,0,1101908,977059,1,0) drop(8c,74,0,1101908,977059,1,0)
+mdmg.423 type=18 r=1 hp=-3 state=2ba69553 host(18)=1 qt(3b)=1
+mdmg.470 type=8 r=0 hp=5 state=0f325ad7 host(8)=1
+mdmg.517 type=12 r=1 hp=-3 state=47a4d844 host(12)=0 qs(20) respawn(2)=1
+mdmg.564 type=f r=0 hp=17 state=8b1276bc host(f)=0
+mdmg.crc=034f2a92
+pattack.0 m=1 h=1 wpn=48 tgt=-1 mon=1 hit=0 dmg=0 sfx=-1 rec=27 state=85f4c306 pick(1)=1 uninvis(1) aroll(1,48,1)=0
+pattack.1 m=3 h=0 wpn=132 tgt=0 mon=0 hit=1 dmg=1 sfx=36 rec=9 state=8d37f2f6 uninvis(3) aroll(3,132,1)=1 has(3,1)=1 d(1,4,0,0)=12 resist(0,132) clock
+pattack.2 m=0 h=0 wpn=133 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=9 state=b0145208 pick(0)=-1 uninvis(0)
+pattack.3 m=2 h=1 wpn=-1 tgt=0 mon=0 hit=1 dmg=10 sfx=-1 rec=9 state=ca30dbdf uninvis(2) aroll(2,-1,1)=1 d(1,2,0,0)=11 resist(11,-1) clock
+pattack.4 m=1 h=1 wpn=222 tgt=-1 mon=3 hit=1 dmg=6 sfx=-1 rec=58 state=67816c17 pick(1)=3 uninvis(1) aroll(1,222,1)=1 has(1,1)=0 has(1,5)=1 d(147,64,169,5)=7 resist(7,222) clock
+pattack.5 m=0 h=1 wpn=126 tgt=-1 mon=0 hit=0 dmg=0 sfx=-1 rec=9 state=94c83ee9 pick(0)=0 uninvis(0) aroll(0,126,1)=0
+pattack.6 m=1 h=1 wpn=131 tgt=-1 mon=0 hit=1 dmg=1 sfx=9 rec=18 state=08675ea9 pick(1)=0 uninvis(1) aroll(1,131,1)=1 d(3,8,3,0)=2 resist(2,131) clock
+pattack.7 m=1 h=0 wpn=74 tgt=4 mon=4 hit=1 dmg=6 sfx=-1 rec=54 state=1f770ccf uninvis(1) aroll(1,74,1)=1 has(1,1)=1 d(137,128,148,3)=6 d(2,8,6,0)=6 clock
+pattack.8 m=0 h=1 wpn=133 tgt=-1 mon=1 hit=1 dmg=10 sfx=-1 rec=9 state=f4cca002 pick(0)=1 uninvis(0) aroll(0,133,1)=1 d(1,4,4,2)=11 resist(11,133) clock
+pattack.9 m=0 h=0 wpn=126 tgt=3 mon=3 hit=1 dmg=9 sfx=-1 rec=9 state=38644f59 uninvis(0) aroll(0,126,1)=1 d(1,4,0,0)=10 resist(10,126) clock
+pattack.10 m=1 h=0 wpn=314 tgt=2 mon=2 hit=0 dmg=0 sfx=-1 rec=18 state=7430e66a uninvis(1) aroll(1,314,1)=0
+pattack.11 m=2 h=1 wpn=134 tgt=-1 mon=5 hit=1 dmg=3 sfx=-1 rec=9 state=84583f71 pick(2)=5 uninvis(2) aroll(2,134,1)=1 d(1,10,0,0)=4 resist(4,134) clock
+pattack.53 m=1 h=0 wpn=60 tgt=-1 mon=2 hit=1 dmg=9 sfx=-1 rec=13 state=f69f3cf2 pick(1)=2 uninvis(1) aroll(1,60,1)=1 has(1,1)=0 has(1,5)=0 has(1,0)=1 d(239,54,69,3)=10 resist(10,60) clock
+pattack.106 m=3 h=1 wpn=127 tgt=4 mon=-1 hit=0 dmg=0 sfx=-1 rec=18 state=cfd08364 uninvis(3)
+pattack.159 m=0 h=1 wpn=-1 tgt=1 mon=1 hit=0 dmg=0 sfx=-1 rec=9 state=414d88dd uninvis(0) aroll(0,-1,1)=0
+pattack.212 m=1 h=0 wpn=-1 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=9 state=9bb38119 pick(1)=-1 uninvis(1)
+pattack.265 m=2 h=1 wpn=132 tgt=4 mon=4 hit=0 dmg=0 sfx=-1 rec=18 state=4ca91f7e uninvis(2) aroll(2,132,1)=0
+pattack.318 m=2 h=1 wpn=-1 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=9 state=3db87ceb pick(2)=1 uninvis(2)
+pattack.371 m=2 h=1 wpn=80 tgt=0 mon=0 hit=1 dmg=1 sfx=-1 rec=45 state=aed0fe0d uninvis(2) aroll(2,80,1)=1 d(146,122,215,-1)=1 resist(1,80) clock
+pattack.424 m=1 h=0 wpn=126 tgt=4 mon=4 hit=1 dmg=3 sfx=-1 rec=9 state=aa7ccec9 uninvis(1) aroll(1,126,1)=1 has(1,1)=0 has(1,5)=1 d(1,4,0,0)=4 resist(4,126) clock
+pattack.477 m=0 h=1 wpn=132 tgt=2 mon=2 hit=0 dmg=0 sfx=-1 rec=9 state=6aa243d3 uninvis(0) aroll(0,132,1)=0
+pattack.530 m=1 h=0 wpn=99 tgt=-1 mon=3 hit=0 dmg=0 sfx=-1 rec=13 state=279f1a12 pick(1)=3 uninvis(1) aroll(1,99,1)=0
+pattack.583 m=2 h=0 wpn=130 tgt=2 mon=-1 hit=0 dmg=0 sfx=-1 rec=9 state=a8bec5a7 uninvis(2)
+pattack.636 m=3 h=0 wpn=259 tgt=3 mon=-1 hit=0 dmg=0 sfx=-1 rec=22 state=d20417d3 uninvis(3)
+pattack.689 m=1 h=1 wpn=128 tgt=2 mon=2 hit=1 dmg=1 sfx=12 rec=18 state=90e1da93 uninvis(1) aroll(1,128,1)=1 has(1,1)=0 has(1,5)=1 d(2,6,0,0)=1 resist(1,128) clock
+pattack.742 m=0 h=0 wpn=74 tgt=-1 mon=1 hit=1 dmg=10 sfx=-1 rec=54 state=a5003958 pick(0)=1 uninvis(0) aroll(0,74,1)=1 has(0,1)=0 has(0,5)=1 d(137,128,148,3)=7 d(2,8,6,0)=10 clock
+pattack.795 m=2 h=0 wpn=80 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=45 state=92f8e73a pick(2)=2 uninvis(2)
+pattack.848 m=2 h=0 wpn=130 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=9 state=5934dac5 pick(2)=-1 uninvis(2)
+pattack.crc=96de2669
+PASSED

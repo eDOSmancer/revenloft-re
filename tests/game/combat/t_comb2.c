@@ -69,6 +69,10 @@
  *   if#30   retaliation: 2d6 to the monster, ward ended mattack.d550 (counter2d6=123); none mattack.s3
  *   mutate-branches: 53 of 53 killed (CONFIG=reference)
  *   cases added: nosky.* (4.S9)
+ *   4.U2: the code as lane 4.S9 left it (combat.c at the 4.U2 test commit) has the branches above, if#1 .. if#30, case#1 ..
+ *         case#4, loop#1, loop#2 (the specials' ward / saving-throw arms as listed, the type 8 strength drain nested as
+ *         if#19 - if#22); the rule / UI split keeps every call comb2 logs in its order: mattack.* and nosky.* lines decide it
+ *   mutate-branches: 49 of 49 killed (CONFIG=modular)
  */
 /* branch-review: combat_damage_monster CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1500 seeded cases, CRC dmon.e1c4;
@@ -96,6 +100,11 @@
  *   if#19   no respawn (k == 3): marked absent dmon.s0; respawned dmon2.e1c4
  *   mutate-branches: 24 of 24 killed (CONFIG=reference)
  *   cases added: dmon2.* (4.S9)
+ *   4.U2: the code as lane 4.S9 left it (combat.c at the 4.U2 test commit): the timer if#1 is the conditional expression
+ *         cond#1 (if#1 - if#3 above: the timer and the flee state); the other branches as above; the split keeps every
+ *         logged call in its order: dmon.* and dmon2.* lines decide it
+ *   cond#1  mode ? 1 : 2 (4.U2): timer 1 dmon.s3; timer 2 dmon.s0
+ *   mutate-branches: 22 of 22 killed (CONFIG=modular)
  */
 /* branch-review: party_attack CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1800 seeded cases, CRC pattack.e5f0)
@@ -136,6 +145,11 @@
  *   if#22   hit: ready time and last damage stored pattack.s4 (ready=2013 last=15); miss pattack.s0
  *   mutate-branches: 34 of 36 killed (CONFIG=reference); survivors: +0x302 je (the charge test of if#17, inside the
  *           true arm of if#16 that no result reaches: B057), +0x342 je (the charge operand of if#18, behind 0x14 == result: B057)
+ *   4.U2: the code as lane 4.S9 left it (combat.c at the 4.U2 test commit) has the branches above, if#1 .. if#22 and case#1 ..
+ *         case#9; the split keeps every logged call in its order (the spell item's sound after the damage dice: no call
+ *         of the staff rules or the resistance lies between them): the pattack.* lines decide it
+ *   mutate-branches: 34 of 36 killed (CONFIG=modular); survivors: +0x30f je (the charge test of if#17, inside the true arm
+ *           of if#16 that no result reaches: B057), +0x34f je (the charge operand of if#18, behind 0x14 == result: B057)
  */
 #include <stdio.h>
 #include <stdlib.h>

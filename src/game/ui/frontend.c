@@ -44,7 +44,6 @@
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 #include "records.h"
 extern short g_mouse, g_mouse_col;
-#pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 
 void front_manual_word_check(void)
 {

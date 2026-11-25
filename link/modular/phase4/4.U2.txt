@@ -1,0 +1,6 @@
+# Phase 4 list of lane 4.U2: rule / UI splits of the combat resolution and the item uses (docs/refactor/phase4-rules.md 7)
+# the rules are new functions of src/game/combat/combrule.c and src/game/items/itemrule.c (not listed)
+CODE2:combat_monster_attack          4.U2  comb2   # UI half: rules combat_monster_strike / _slays / _afflict, the ward's (combrule.c); STANDIN panel views gone
+CODE2:combat_damage_monster          4.U2  comb2   # UI half: rules combat_monster_take_damage, combat_monster_remove (combrule.c)
+CODE2:party_attack                   4.U2  comb2   # UI half: rules party_attack_resolve, party_attack_recovery (combrule.c)
+CODE2:item_use_hand                  4.U2  items3  # the item uses' rules in itemrule.c (charges, potions, detect, staff, ointment, relics); wand and potion arms merged

@@ -30,3 +30,16 @@ CODE2:g_sintab_table_dl            g_game       0x050e0  0x00280
 CODE2:g_level_map                  g_game       0x05360  0x08000
 CODE2:g_party                      g_game       0x0d360  0x00920
 CODE2:g_quest_flags                g_game       0x0dc80  0x00020
+CODE2:g_view_param_a               g_camera     0x00000  0x00004
+CODE2:g_ray_column_base            g_camera     0x00004  0x00004
+CODE2:g_ray_x                      g_camera     0x00008  0x00004
+CODE2:g_ray_origin_y               g_camera     0x0000c  0x00004
+CODE2:g_ray_y                      g_camera     0x00010  0x00004
+CODE2:g_ray_origin_x               g_camera     0x00014  0x00004
+CODE2:g_view_cos                   g_camera     0x00018  0x00004
+CODE2:g_view_sin                   g_camera     0x0001c  0x00004
+CODE2:g_ray_step_a                 g_camera     0x00020  0x00004
+CODE2:g_ray_step_b                 g_camera     0x00024  0x00004
+CODE2:g_ray_step_c                 g_camera     0x00028  0x00004
+CODE2:g_view_scale                 g_camera     0x0002c  0x00004
+CODE2:g_ray_aux_offset             g_camera     0x00030  0x00004

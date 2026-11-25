@@ -52,18 +52,19 @@ extrn g_ray_aux_x:byte
 extrn g_ray_aux_y:byte
 extrn g_party_x:byte
 extrn g_party_y:byte
-extrn g_ray_column_base:byte
-extrn g_ray_x:byte
-extrn g_ray_origin_y:byte
-extrn g_ray_y:byte
-extrn g_ray_origin_x:byte
-extrn g_view_cos:byte
-extrn g_view_sin:byte
-extrn g_ray_step_a:byte
-extrn g_ray_step_b:byte
-extrn g_ray_step_c:byte
-extrn g_view_scale:byte
-extrn g_ray_aux_offset:byte
+extrn g_camera:byte
+g_ray_column_base equ g_camera+000004h        ; state member g_camera.ray_column_base (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_x equ g_camera+000008h        ; state member g_camera.ray_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_origin_y equ g_camera+00000ch        ; state member g_camera.ray_origin_y (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_y equ g_camera+000010h        ; state member g_camera.ray_y (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_origin_x equ g_camera+000014h        ; state member g_camera.ray_origin_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_cos equ g_camera+000018h        ; state member g_camera.view_cos (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_sin equ g_camera+00001ch        ; state member g_camera.view_sin (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_step_a equ g_camera+000020h        ; state member g_camera.ray_step_a (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_step_b equ g_camera+000024h        ; state member g_camera.ray_step_b (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_step_c equ g_camera+000028h        ; state member g_camera.ray_step_c (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_scale equ g_camera+00002ch        ; state member g_camera.view_scale (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_aux_offset equ g_camera+000030h        ; state member g_camera.ray_aux_offset (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_level_header:byte
 extrn g_shade_table:byte
 extrn g_sintab_block_a_part:byte

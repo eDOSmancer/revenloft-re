@@ -22,7 +22,6 @@ extern int fixed_mul_frac(int a, int b);
 extern int math_abs(int v);
 extern unsigned int view_hit_column_height(void);
 extern void view_project_point(int a, int b, short *col, unsigned short *size);
-extern int g_ray_x, g_ray_y, g_ray_origin_x, g_ray_origin_y, g_view_cos, g_view_sin, g_view_param_a;
 extern int g_sintab_param3, g_sintab_param7;
 
 /* src/engine/gfx/x86/misc.asm (CODE.2 a373e7) */
@@ -108,14 +107,13 @@ extern unsigned short view_scene_door_state(int cell), view_scene_object_facing(
 extern unsigned char g_doors_moving;   /* c2level.h; the cast reads it as a dword (B330) */
 extern unsigned char g_pad_0005bf34[4];
 extern int g_party_x, g_party_y;
-extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_b, g_ray_step_c, g_ray_max_depth, g_ray_column_base;
+extern int g_ray_aux_x, g_ray_aux_y, g_ray_max_depth;
 extern int g_see_illusions_count;
 extern unsigned short *g_shade_table;   /* c2world.h */
 extern struct sintab_masks g_sintab_block_a_part;   /* 4.T4: records.h */
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
 extern unsigned long g_view_cast_cells[];
 extern unsigned short g_view_far_shade;
-extern int g_view_scale;
 extern unsigned char g_view_scratch_c6f4[60];
 extern unsigned char g_opt_sprite_dither;
 extern unsigned long s_wall_pass, s_hit_see_through, s_cast_unused_a, s_cast_cell_index, s_door_edge_lo, s_door_edge_hi;

@@ -181,6 +181,10 @@
  *   case#127 case 0x73: item (id=73)
  *   mutate-branches: 90 of 90 killed (CONFIG=reference; 89 of 90 before the cases pick / unlabelled: +0x927 je, the 0x65 arm, survived)
  *   cases added: pick, unlabelled (4.S5)
+ *   4.U2: the code as lane 4.S5 left it (use.c at the 4.U2 test commit) has the branches above, if#1 .. if#22 and case#1 ..
+ *         case#127; the split of the item uses (charges, potions, detect enemies, the staff, the ointment's test, the
+ *         relics) keeps every call items3 logs in its order: the charged*, staff*, ointment*, ending* and item lines decide it
+ *   mutate-branches: 90 of 90 killed (CONFIG=modular)
  */
 #include "lg.h"
 #include "records.h"
