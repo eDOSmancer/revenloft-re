@@ -62,6 +62,7 @@ void view_render_scene(void), view_render_finish(void);
   extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
 /* view_render_frame: src/game/world/frame.c (lane 4.M1) */
 /* @modular CODE2 */
+#include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
 /* The first part of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations (the
    wall textures animated by the game before, step 3.12). */
 void view_render_scene(void)
@@ -70,8 +71,8 @@ void view_render_scene(void)
     gfx_set_draw_page(g_draw_page);
     g_view_page_base = pf_video_page_base(g_draw_page);
     view_cast();
-    g_view_subcell_row = (g_party_y & 0xffff) >> 8;     /* the top 8 bits of the fractions (16.16) */
-    g_view_subcell_col = (g_party_x & 0xffff) >> 8;
+    g_view_subcell_row = (*g_view_scene.party_y & 0xffff) >> 8;     /* the top 8 bits of the fractions (16.16) */
+    g_view_subcell_col = (*g_view_scene.party_x & 0xffff) >> 8;
     if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != g_party_facing) {
         g_sky_last_facing = g_party_facing;
         view_build_plane_table();
@@ -83,33 +84,33 @@ void view_render_scene(void)
         g_plane_row_count = 0x80;
         b = 0;
     }
-    c = g_level_header.sky_set;
+    c = g_view_scene.level->sky_set;
     if (c != 0xff) {
-        if (g_level_header.ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
+        if (g_view_scene.level->ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
         else if (g_opt_sky) view_draw_sky(c);
-        else view_fill_ceiling(g_level_header.ceiling_tex);
+        else view_fill_ceiling(g_view_scene.level->ceiling_tex);
     } else if (g_opt_ceiling) {
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(g_level_header.scenery_right + g_res_base_textures, 4);
+            g_view_side_image = res_get(g_view_scene.level->scenery_right + *g_view_scene.res_base_textures, 4);
             g_plane_direction = 1;
             g_plane_row_step = 0x50;
             g_plane_start_offset = 0x148;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_ceiling(g_level_header.ceiling_tex);
+        view_fill_ceiling(g_view_scene.level->ceiling_tex);
     }
     if (g_opt_floors) {
         g_plane_row_count = 0x100 - (b + g_plane_row_count);
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(g_level_header.scenery_left + g_res_base_textures, 4);
+            g_view_side_image = res_get(g_view_scene.level->scenery_left + *g_view_scene.res_base_textures, 4);
             g_plane_direction = -1;
             g_plane_row_step = -0x50;
             g_plane_start_offset = 0x50f8;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_floor(g_level_header.floor_tex);
+        view_fill_floor(g_view_scene.level->floor_tex);
     }
     decal_draw_all();
 }

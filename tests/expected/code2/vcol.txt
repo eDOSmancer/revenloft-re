@@ -1,4 +1,4 @@
-# vcol CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 9364f74ebb34
+# vcol CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 40beeda03af3
 mon.0 n=2 count 398 -> 400 crc=f7de6e72 proj=2 box=2 next=28322
 mis.0 n=4 count 1 -> 1 crc=71205296 proj=2 next=908
 mon.1 n=8 count 5 -> 8 crc=a9c20a5b proj=5 box=3 next=19661
@@ -240,5 +240,6 @@ mis.118 n=2 count 2 -> 4 crc=fe7e1416 proj=2 next=6805
 mon.119 n=1 count 2 -> 2 crc=b74c0945 proj=0 box=0 next=31569
 mis.119 n=2 count 1 -> 2 crc=0007889c proj=2 next=25461
 all crc=e2d8e1ad
+lights crc=72fac144
 calls to the fakes happened                  1
 PASSED

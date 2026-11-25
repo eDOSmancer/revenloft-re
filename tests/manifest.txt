@@ -93,7 +93,7 @@ hnd2      2     game/items/t_hnd2.c      link=src/game/items/hands.c,game/items/
 inter     2     game/world/t_inter.c    link=src/game/world/interact.c stubs timeout=120 stubcrc=g_level_col_doors
 # twin tests of the library modules, round 2 (T6)
 ldrs     1,2   res/t_ldrs.c     link=src/res/soundblk.c,src/res/packed.c stubs
-shade    2     engine/view/t_shade.c    link=src/engine/view/sky.c stubs
+shade    2     engine/view/t_shade.c    link=src/engine/view/sky.c newlink=src/engine/view/scene.c stubs
 pal2     1,2   engine/gfx/t_pal2.c     link=src/engine/gfx/palette.c stubs
 strm     1,2   res/t_strm.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c,gfx_grab_sprite stubs
 sprdat   1,2   res/t_sprdat.c   link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c,src/res/x86/lzss.asm stubs data timeout=300
@@ -133,7 +133,7 @@ misc      2     engine/gfx/x86/t_misc.c   link=vgat.c,src/engine/gfx/x86/misc.as
 scale     1     engine/gfx/x86/t_scale.c   link=vgat.c,src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm stubs timeout=300
 vsprite   2     engine/view/x86/t_vsprite.c   link=vgat.c,src/thirdparty/ail/ail.asm stubs init=DAT_0005c664 timeout=300
 # the 3D view (U4)
-view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/party/move.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/thirdparty/ail/ail.asm stubs timeout=60
+view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/party/move.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/thirdparty/ail/ail.asm newlink=src/game/level/scene_ops.c stubs timeout=60
 cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src/thirdparty/ail/ail.asm,fix/planemask.asm newlink=src/game/level/viewmark.c stubs timeout=60
 floor     2     engine/view/t_floor.c   link=src/engine/view/x86/floor.asm stubs timeout=60
 view1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/view1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
@@ -159,7 +159,7 @@ pbf1      2     game/spells/t_pbf1.c     link=src/game/spells/cast.c,game/spells
 pbf2      2     game/spells/t_pbf2.c     link=src/game/spells/boost.c,game/spells/pbfcase.c stubs modular-only
 spl3      2     game/spells/t_spl3.c     link=fix/adj_pf.asm,src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60 stubcrc=g_monster_types,g_item_types
 items3   2     game/items/t_items3.c   link=src/game/items/use.c stubs timeout=120 stubcrc=g_item_types,g_container_types,g_spell_msg_casts,g_spell_msg_fails,g_spell_msg_aborted
-hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
+hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c,src/game/level/scene_ops.c stubs timeout=60
 main1     2     game/ui/t_main1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
 ring1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/idle/idle_c2.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/ring1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
 front1    2     game/ui/t_front1.c   link=src/game/ui/frontend.c stubs timeout=60
@@ -173,7 +173,7 @@ ldrs1     1     res/t_ldrs1.c              link=src/res/packed.c stubs
 chfin     1     game/chargen/t_chfin.c     link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
 rng1      1,2   core/t_rng1.c
 rng2      1,2   core/t_rng2.c    link=src/core/rng.c modular-only
-vcol      2     engine/view/t_vcol.c   link=src/engine/view/sprites.c stubs
+vcol      2     engine/view/t_vcol.c   link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
 vfix      2     engine/view/t_vfix.c   link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
 decal     2     engine/view/t_decal.c  link=src/engine/view/decal.c newlink=src/game/level/scene_ops.c stubs
 fmw       2     game/ui/t_fmw.c        link=src/game/ui/frontend.c stubs
@@ -188,12 +188,13 @@ cstory    2     game/story/t_cstory.c    link=src/game/story/cine_story.c stubs 
 cred1     2     game/ui/t_cred1.c        link=src/game/ui/credits.c stubs
 front2    2     game/ui/t_front2.c       link=src/game/ui/frontend.c stubs span=g_text_buf:g_automap_text_buf
 queue     1,2   engine/input/t_queue.c   link=src/engine/input/queue.c modular-only
-vscene    2     engine/view/t_vscene.c   link=src/engine/view/frame.c stubs modular-only
+vscene    2     engine/view/t_vscene.c   link=src/engine/view/frame.c newlink=src/game/level/scene_ops.c stubs modular-only
 vdraw     2     engine/view/t_vdraw.c    link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
 vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platform/dos/printer.c,src/engine/core/syssvc.c stubs modular-only
 mwait     1,2   engine/core/t_mwait.c    link=src/platform/dos/mouse.c,mouse_wait_click_or_key stubs
 eprims    1,2   engine/gfx/t_eprims.c    link=src/engine/gfx/prims.c modular-only
 eout      2     engine/core/t_eout.c     link=src/engine/core/textout.c stubs modular-only
+vflr      2     engine/view/t_vflr.c   link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
 invr      2     game/items/t_invr.c      link=src/game/items/invrules.c,src/game/spells/scribe.c,src/game/party/order.c,src/game/level/fog.c stubs modular-only
 amnr      2     game/level/t_amnr.c      link=src/game/level/amnotes.c stubs modular-only
 rest2     2     game/party/t_rest2.c     link=src/game/party/restrule.c stubs modular-only

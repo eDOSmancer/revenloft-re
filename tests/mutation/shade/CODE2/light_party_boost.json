@@ -1,0 +1,29 @@
+{
+ "base": "47ae3c79e2d531ad0d44e3b4fb8ffc613d934712",
+ "config": "reference",
+ "files": "9707c4f69fe763f3ced6d805f04461d008cbc636",
+ "function": "light_party_boost",
+ "killed": 3,
+ "object": "M414B0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1e",
+   "jl 0x9ee",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "jge 0x9e6",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "je 0xa1c",
+   "killed"
+  ]
+ ],
+ "test": "shade",
+ "time": 1795605357,
+ "total": 3
+}

@@ -1,0 +1,14 @@
+# Phase 4 lane 4.G4 (engine -> game data references through the scene description, include/viewscn.h; docs/refactor/phase4-lanes.md):
+# one line per function or data object that differs from the phase 3 build (docs/refactor/phase4-rules.md section 7).
+CODE2:view_collect_monsters          4.G4  vcol         # the level, map, monsters and monster types through g_view_scene
+CODE2:view_collect_fixtures          4.G4  vfix         # the level, map, fixtures and fixture types through g_view_scene
+CODE2:view_collect_floor_items       4.G4  vflr         # the level, map, floor items and item types through g_view_scene
+CODE2:view_collect_missiles          4.G4  vcol         # the missile count, map, missiles and missile types through g_view_scene
+CODE2:view_pick_sprite_frame         4.G4  view2        # the group's fixture through g_view_scene
+CODE2:view_draw_sprites              4.G4  vdraw        # monsters, fixtures, floor items, monster types and the HUD base through g_view_scene
+CODE2:scene_ops_register             4.G4  vfix         # also registers the scene description (view_set_scene)
+CODE2:decal_draw_square              4.G4  decal        # the texture base through g_view_scene
+CODE2:decal_draw_all                 4.G4  decal        # the party position and the level size through g_view_scene
+CODE2:view_render_scene              4.G4  vscene       # the party position, the level header and the texture base through g_view_scene
+CODE2:light_party_boost              4.G4  shade        # the party records through g_view_scene
+CODE2:sky_hourly_update              4.G4  shade        # the level's sky set through g_view_scene

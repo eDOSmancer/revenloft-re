@@ -1,4 +1,4 @@
-# view2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b642d0e278a7
+# view2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 28471cdb13e6
 region m3ac80.data                           1
 region m3ac80.bss                            1
 region m2c0c0.data                           1
@@ -74,6 +74,7 @@ pick.s5600 k=1 t=1 nf=8 st=1 face=4 type=4d facing=49 param3=1375 f0=144 -> h=87
 pick.crc cases=6000 crc=37fc17ff
 pick.base k=0 h=1010
 pick.base k=1 h=1009
+pick.layer cases=400 crc=1ece17d1 nonzero=352
 cursor.s0 ui=3 page=1 n=1 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
 cursor.s1 ui=0 page=0 n=2 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
 cursor.s2 ui=0 page=1 n=4 at(0,0)=0 (17,23)=0 (34,46)=2 (51,69)=0

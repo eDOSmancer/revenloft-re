@@ -6,11 +6,52 @@
    and the distance), pf_ticks (a counter).  Per case: the returned count, a CRC of the draw list entries written,
    and the generator's next value, which pins how many values were drawn and the final reseeding.  The records are
    random (t_rand) but fixed: the cases are the input space of the original (types, states, frames, seen bit, fog). */
+/* branch-review: view_collect_monsters CODE2 (4.G4)
+ *   source: src/engine/view/sprites.c at phase3; case ids of tests/expected/code2/vcol.txt (120 seeded cases mon.*, a CRC
+ *           of the draw list and the generator's next value each; the lights in `lights`)
+ *   loop#1  i < n_monsters: exit at the bound mon.*; no early exit
+ *   if#1    the record's absent bit (first test): skipped mon.* (absent 1 in 8); present mon.0
+ *   if#2    the cell's in_view bit: seen mon.0; not seen mon.5 (proj=0)
+ *   if#3    absent (second test, the same bit): not taken mon.0; unreached: taken - the first test already skipped
+ *           the record with the same bit set (the jump is killed: inverted, every present monster is skipped)
+ *   if#4    type 8: mon.* (type 8 one of 8 types); other types mon.0
+ *   if#5    top == 3 (type 8): mon.*; the switch otherwise mon.*
+ *   case#1  state 3 (type 8, random frame): mon.* (next= pins the draw)
+ *   case#2  state 1: mon.*
+ *   case#3  state 2: mon.*
+ *   case#4  state 0: mon.*
+ *   if#6    state 3 (other types: reseeded from the monster number, then the ticks): mon.* (next=); not mon.0
+ *   if#7    state 1 / 2: mon.*; state 0 mon.*
+ *   if#8    has_frame_table: mon.*; not mon.*
+ *   if#9    big: mon.*; not mon.*
+ *   if#10   type 0x51 (big): mon.*; other big types mon.*
+ *   if#11   dist > fog limit: mon.0; not (fog 20 every 7th seed) mon.7 mon.14
+ *   if#12   dist != 0: mon.0; dist 0 (row & 7 == 7) mon.*
+ *   if#13   count != 400: mon.0 (398 -> 400); at 400 (stays) mon.0
+ *   if#14   state != 3 (frame by angle): mon.*; state 3 mon.*
+ *   if#15   the type's light: lights (column records); no light mon.*
+ *   mutate-branches: 20 of 20 killed (CONFIG=reference)
+ *   cases added: lights (4.G4)
+ */
+/* branch-review: view_collect_missiles CODE2 (4.G4)
+ *   source: src/engine/view/sprites.c at phase3; case ids of tests/expected/code2/vcol.txt (120 seeded cases mis.*)
+ *   loop#1  i < g_missile_count: exit at the bound mis.*; no early exit
+ *   if#1    the cell's in_view bit: seen mis.1; not seen mis.*
+ *   if#2    dist != 0 && dist > fog limit: dist mis.1, fog (every 7th seed) mis.7; dist 0 mis.*
+ *   if#3    count != 400: mis.1 (399 -> 400); at 400 mis.1
+ *   if#4    type 0 || 3 || 4 || 7 (flames): one operand per type mis.* (flame types drawn half the time); other types mis.*
+ *   if#5    the image is the flame base + 4: mis.* (frame 4 half the time); other frames mis.*
+ *   if#6    the generator's value > 5 (switch to + 8 / + 9): mis.* (next= pins the draws); not mis.*
+ *   if#7    the type's light: lights; no light mis.*
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   cases added: lights (4.G4)
+ */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
 #include "codes.h"
+#include "records.h"
 #include "t.h"
 /* covers: view_collect_monsters view_collect_missiles */
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
@@ -25,6 +66,7 @@ extern unsigned short g_level_map[];
 extern unsigned char *g_monster_types, *g_missile_types, g_view_fog_limit;
 extern int g_draw_page, g_missile_count, g_party_facing, g_sintab_param3;
 extern short g_view_sprite_base[4];
+extern struct view_column g_view_columns[256];   /* lane 4.G4: the lights (view_add_light_source) */
 
 static unsigned tk, nproj, nbox;
 unsigned pf_ticks(void) { return tk; }
@@ -43,10 +85,14 @@ void view_sprite_screen_box(void *e, int n)
 
 static struct TY types[0x60]; static unsigned char mtypes[16 * OBJECT_TYPE_SIZE];
 
+extern void scene_ops_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
-    int s, i, k, n, count, c0, nrand = 0; unsigned long crc, all; struct OC *m; struct MO *q; struct TY *ty;
+    int s, i, k, n, count, c0, nrand = 0; unsigned long crc, all, lights = 0; struct OC *m; struct MO *q; struct TY *ty;
     static const int dirs[] = { 1, 2, 4, 8, 16 }, flame[] = { 0, 3, 4, 7 }; static const int mt[] = { 0, 1, 2, 5, 8, 0x10, 0x21, 0x51 };
+#ifdef TEST_MODULAR
+    scene_ops_register();   /* the game registers its scene with the engine at start-up (lane 4.G4: also the scene description) */
+#endif
     g_monster_types = (unsigned char *)types; g_missile_types = mtypes;
     all = 0;
     for (s = 0; s < 120; s++) {
@@ -73,6 +119,7 @@ int main(void)
         count = s % 5 == 0 ? 398 : (int)t_rand_n(6); c0 = count; tk = 1000 + s * 17; nproj = nbox = 0;
         srand(s * 3 + 1);
         count = view_collect_monsters(count);
+        lights = t_crc(lights, g_view_columns, sizeof g_view_columns);
         crc = t_crc(0, g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES, (count + 2) * 22);
         k = rand(); nrand += k & 1;
         t_line("mon.%d n=%d count %d -> %d crc=%08lx proj=%u box=%u next=%d", s, n, c0, count, crc, nproj, nbox, k);
@@ -89,12 +136,14 @@ int main(void)
         count = s % 5 == 1 ? 399 : (int)t_rand_n(4); c0 = count; nproj = 0;
         srand(s * 5 + 2);
         count = view_collect_missiles(count);
+        lights = t_crc(lights, g_view_columns, sizeof g_view_columns);
         crc = t_crc(0, g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES, (count + 2) * 22);
         k = rand(); nrand += k & 1;
         t_line("mis.%d n=%d count %d -> %d crc=%08lx proj=%u next=%d", s, n, c0, count, crc, nproj, k);
         all ^= crc;
     }
     t_line("all crc=%08lx", all);
+    t_line("lights crc=%08lx", lights);   /* lane 4.G4: the column records the monsters' and missiles' lights wrote */
     t_check("calls to the fakes happened", nproj != 0 && nrand != 0, 1);
     return t_done();
 }

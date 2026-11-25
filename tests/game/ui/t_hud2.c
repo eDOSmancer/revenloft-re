@@ -214,9 +214,13 @@ static void party_reset(void)
     for (i = 0; i < 4; i++) { for (k = 0; k < 21; k++) PS(i, 0x40 + k * 2) = -1; PS(i, 0x1e) = 20; PS(i, 0x5c) = -1; PS(i, 0x5e) = -1; }
 }
 
+extern void scene_ops_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int i, j, k, n;
+#ifdef TEST_MODULAR
+    scene_ops_register();   /* the game registers its scene with the engine at start-up (lane 4.G4: also the scene description view_render_scene reads) */
+#endif
     t_stub_counting = 1; g_res_base_hud = 1000; g_item_types = (struct item_type *)itab; g_res_base_portraits = 3000;
     for (i = 0; i < (int)sizeof itab; i++) itab[i] = 0;
     for (i = 0; i < 0x90; i++) { *(short *)(itab + i * 0x41 + 0x2d) = (short)(200 + i); *(short *)(itab + i * 0x41 + 0x32) = 0; }

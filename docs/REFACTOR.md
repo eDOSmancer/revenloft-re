@@ -3362,6 +3362,49 @@ include/c2strike.h).
   (two rest2 cases added for three survivors: the second and third cure cell, the relearning level bound).
 - *Original defects*: none new (B920 - B939 unused).
 
+**Status: 4.G4 (branch `refactor-4g4`): engine -> game data references through a scene description - partly: the
+C side of the renderer reads the game's world through g_view_scene; the assembler, the view tables in g_game and the
+non-view engine users are left.**
+- *Interface.*  include/viewscn.h: `struct view_scene` (pointers into the game's objects: the level header, the map,
+  monsters, fixtures, floor items, missiles and their count, a pointer to each type table pointer, the party position
+  and records, the HUD / texture / interface-sound bases - pointers, not copies, so the engine always sees the current
+  values and the type pointers and bases set later by res_load_game_data), `g_view_scene` and `view_set_scene` in
+  src/engine/view/scene.c (engine; copied on registration, as g_view_scene_ops).  The game fills it: scene_ops_register
+  (src/game/level/scene_ops.c, first thing in game_init) holds the description as a static initialised table and hands
+  it over with the hooks.  Unit tests register it as the program does: vcol, view2, vflr, vscene and hud2 link
+  scene_ops.c and call scene_ops_register in the modular build (vfix, vdraw, decal did already); shade registers its
+  own fixtures with view_set_scene in the phase 4 configuration (newlink of scene.c).  An experiment with the
+  unregistered description poisoned (every pointer 0x7ff00000; not committed) showed hud2 as the only further test
+  that reaches the changed code without registering.
+- *Done (12 CODE.2 functions, list 4.G4.txt, every one tested first, all mutants killed).*  view_collect_monsters /
+  _fixtures / _floor_items / _missiles, view_pick_sprite_frame, view_draw_sprites (2a, 4.S17), decal_draw_square,
+  decal_draw_all, view_render_scene (2a, 4.S17 / 4.V3), light_party_boost, sky_hourly_update, scene_ops_register.
+  Tests added: vflr (view_collect_floor_items had none); cases added: vcol `lights` (both light branches survived),
+  view2 `pick.layer` (the two-layer fixtures were never reached).
+- *Numbers* (layers.py --data, CODE.2 engine -> game): 100 references to 30 symbols before, 69 to 22 after; gone
+  completely: g_fixtures, g_fixture_types, g_floor_items, g_monsters, g_monster_types, g_missiles, g_missile_types,
+  g_res_base_textures (and engine -> app g_missile_count).  Gate b4 CODE2 equivalent 753 -> 743.
+- *Inventory of what is left (22 symbols), by benefit over cost.*  (1) Engine state defined in game files (a
+  relocation would do): g_ray_max_depth, g_ray_aux_x / _y (interact_data.c), g_shade_table (world_data.c) - left to
+  4.G3's state objects, as the brief asks (their m307e8 neighbours and B200 span keep them where they are); the view
+  tables g->view (columns, scale_table) and g->tiles (tile_data, floor_hm / floor_dl) inside g_game - the g_view split
+  of "Status: 4.X4" (three objects {msg_text, monsters} | g_view | g_game) changes the text of 162 uses of
+  g->monsters / g->msg_text in 17 files, most of them in the 4.U lanes' functions: after their merge; g_pause_requested
+  (m2af90's BSS in src/game/monster/monster_data.c): tried, b4 equivalent, but mon1 / mon2 snapshot m2af90's BSS region
+  and differ (2 lines each) - needs those drivers' regions changed first; g_text_buf (inventory_data.c): the 256-byte
+  fills of B261 / B550 and B120 overrun into its neighbours, which must move with it; g_ui_screen (interact_data.c, read
+  by the mouse callback mouse_on_event: device rules).  (2) Read-only through the description, code to change:
+  cine_begin (g_party), cine_run_command (g_snd_base_ui; a large switch), mouse_init_cursor (g_res_base_hud),
+  cursor_set_held_item / gfx_page_copy_region_with_item / gfx_page_show_with_item (g_item_types; test mou3) - not
+  renderer code: they belong to a cursor / cine description (or the pointer and cine hook tables) rather than the view
+  scene; input_drain writes the game's movement intent g_move_intent_a / _b (an event for the game, not a read).  (3) The
+  assembler (raycast.asm view_cast, view_draw_walls, view_pick_wall_point, the hit routines; floor.asm
+  view_build_plane_table; the scaled sprite drawer; misc.asm view_draw_compass) addresses g_level_header, the map, the
+  party position, the view tables, g_tile_data_ptr and g_shade_table directly; an equ / extern line cannot turn an
+  absolute operand into a load through a pointer without changing the code, so nothing there is behaviour-neutral -
+  they go with the C references (IMPL=c) or with the objects becoming engine state.
+- *Gates* at the last commit: see the lane report (make gates J=3).  Original defects: none (B1000-B1019 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build

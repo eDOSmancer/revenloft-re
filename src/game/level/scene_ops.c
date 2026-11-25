@@ -11,8 +11,20 @@
      object_facing      the same: the facing bits of a cell's wall object (level_cell_object_facing)
    The table is the engine's (src/engine/view/scenehk.c); game_init registers these hooks first thing
    (scene_ops_register; step 3.9z - in 3.12 the table was defined here, a stand-in in the code segment).  Made in
-   phase 3. */
+   phase 3.
+   Lane 4.G4: registers the scene description too (include/viewscn.h): where the game's objects are that the
+   renderer reads - the level header, the map, monsters, fixtures, floor items and missiles with their type tables, the
+   party position and records, the resource and sound bases.  The game owns the objects; the engine reads them only
+   through g_view_scene. */
 #include "c2level.h"
+#include "records.h"
+#include "world.h"
+#include "c2state.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2world.h"
+#include "c2res.h"
+#include "viewscn.h"
 extern int fixture_type_is_clickable(int type);
 extern unsigned short level_cell_object_facing(int pos);
 struct view_scene_ops {
@@ -21,4 +33,9 @@ struct view_scene_ops {
 };
 static const struct view_scene_ops view_scene_ops = { level_find_cell_object, fixture_type_is_clickable, level_door_open_state, level_cell_object_facing };
 extern void view_set_scene_ops(const struct view_scene_ops *);
-void scene_ops_register(void) { view_set_scene_ops(&view_scene_ops); }
+static const struct view_scene view_scene = {
+    &g_level_header, g_game.level_map, g_game.monsters, &g_monster_types, g_fixtures, &g_fixture_types,
+    g_game.floor_items, &g_item_types, g_missiles, &g_missile_count, &g_missile_types, &g_party_x, &g_party_y,
+    g_game.party, &g_res_base_hud, &g_res_base_textures, &g_snd_base_ui
+};
+void scene_ops_register(void) { view_set_scene_ops(&view_scene_ops); view_set_scene(&view_scene); }

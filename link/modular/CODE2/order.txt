@@ -194,6 +194,7 @@ c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
 c    cinehook src/engine/cine/cinehook.c                   -3s -ox -oe -ot -w0
 c    ptrhook  src/engine/input/ptrhook.c                   -3s -ox -oe -ot -w0
 c    scenehk  src/engine/view/scenehk.c                    -3s -ox -oe -ot -w0
+c    viewscn  src/engine/view/scene.c                      -3s -ox -oe -ot -w0
 c    hostreg  src/engine/core/hostreg.c                    -3s -ox -oe -ot -w0
 c    inevent  src/engine/input/events.c                    -3s -ox -s -w0
 c    mousesvc src/engine/input/mousesvc.c                  -3s -ox -s -w0

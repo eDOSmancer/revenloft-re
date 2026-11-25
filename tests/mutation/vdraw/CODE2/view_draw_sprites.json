@@ -1,0 +1,119 @@
+{
+ "base": "b5ede7c9ab65efff81ab6b6a0845e67eb3040dd2",
+ "config": "modular",
+ "files": "6e464af5b08ed624dc983a8c591e941613eb4a1d",
+ "function": "view_draw_sprites",
+ "killed": 21,
+ "object": "SPRITES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xfa",
+   "je 0x158e",
+   "killed"
+  ],
+  [
+   "+0x108",
+   "jne 0x11b0",
+   "killed"
+  ],
+  [
+   "+0x112",
+   "je 0x11b9",
+   "killed"
+  ],
+  [
+   "+0x12e",
+   "je 0x11ee",
+   "killed"
+  ],
+  [
+   "+0x16a",
+   "jg 0x1215",
+   "killed"
+  ],
+  [
+   "+0x198",
+   "jg 0x1240",
+   "killed"
+  ],
+  [
+   "+0x1be",
+   "jge 0x127c",
+   "killed"
+  ],
+  [
+   "+0x218",
+   "jne 0x12c2",
+   "killed"
+  ],
+  [
+   "+0x224",
+   "je 0x12c7",
+   "killed"
+  ],
+  [
+   "+0x2c3",
+   "jne 0x137f",
+   "killed"
+  ],
+  [
+   "+0x2e1",
+   "jne 0x1381",
+   "killed"
+  ],
+  [
+   "+0x323",
+   "jne 0x13d4",
+   "killed"
+  ],
+  [
+   "+0x336",
+   "jne 0x13d6",
+   "killed"
+  ],
+  [
+   "+0x3a6",
+   "jne 0x1453",
+   "killed"
+  ],
+  [
+   "+0x3b5",
+   "jne 0x1455",
+   "killed"
+  ],
+  [
+   "+0x3f1",
+   "je 0x1499",
+   "killed"
+  ],
+  [
+   "+0x3fb",
+   "je 0x149b",
+   "killed"
+  ],
+  [
+   "+0x409",
+   "jl 0x14a9",
+   "killed"
+  ],
+  [
+   "+0x415",
+   "jne 0x14d1",
+   "killed"
+  ],
+  [
+   "+0x433",
+   "jne 0x14d3",
+   "killed"
+  ],
+  [
+   "+0x4d8",
+   "je 0x158e",
+   "killed"
+  ]
+ ],
+ "test": "vdraw",
+ "time": 1795603818,
+ "total": 21
+}

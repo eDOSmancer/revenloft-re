@@ -6,7 +6,23 @@
    projections and of screen boxes (only the clickable types 0x52, 0x6e, 0x71, 0x91 get one).  The records are random
    (t_rand) but fixed: fixture types drawn from the clickable ones, the two-layer ones (0x3c .. 0x43), the grouped
    pieces (2 .. 31) and others; seen bit, fog limit, distance 0, light, a full draw list (count 399 / 400).
-   covers: view_collect_fixtures */
+   covers: view_collect_fixtures scene_ops_register */
+/* branch-review: view_collect_fixtures CODE2 (4.G4)
+ *   source: src/engine/view/sprites.c at phase3; case ids of tests/expected/code2/vfix.txt (100 seeded cases fix.*)
+ *   loop#1  i < n_fixtures: exit at the bound fix.*; no early exit
+ *   if#1    the cell's in_view bit: seen fix.0; not seen fix.*
+ *   if#2    dist != 0 && dist > fog limit: dist fix.0, fog 30 (every 6th seed) fix.6; dist 0 fix.*
+ *   if#3    the game's fixture_has_box (clickable types): box fix.0 (box=1); not fix.1 (box=0)
+ *   if#4    count != 400: fix.0 (398 -> 399); at 400 fix.9 (398 -> 400)
+ *   if#5    the type's light: cols= (column records); no light fix.*
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ */
+/* branch-review: scene_ops_register CODE2 (4.G4)
+ *   source: src/game/level/scene_ops.c at phase3; case ids of tests/expected/code2/vfix.txt
+ *   none:   straight-line code (the registration the driver makes first; every fix.* case reads the game's hooks
+ *           through it, since lane 4.G4 also the scene description)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "world.h"

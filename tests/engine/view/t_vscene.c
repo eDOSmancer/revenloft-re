@@ -27,6 +27,9 @@
  *   mutate-branches: 11 of 11 killed (CONFIG=modular)
  *   4.V3: the page base comes from the platform (pf_video_page_base, faked below with the mode X address and no log
  *           entry: the base= field of every case shows it); the branches are those above
+ *   4.G4: the party position, the level header and the texture base read through the scene description (g_view_scene,
+ *           registered by scene_ops_register, which the driver calls); the branches are those above
+ *   mutate-branches: 11 of 11 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>
@@ -62,10 +65,12 @@ void decal_draw_all(void) { R("decals"); }
 /* lane 4.V3: the platform's address of a video page (mode X: 0xa0000 + page * 0x8000); unused by the code of tag phase3 */
 unsigned long pf_video_page_base(int page) { return 0xa0000UL + ((unsigned long)page << 15); }
 
+extern void scene_ops_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     static const unsigned fr[6] = { 0, 0x00ff, 0x0100, 0x7fff, 0x8000, 0xffff };
     int cs, i;
+    scene_ops_register();   /* the game registers its scene with the engine at start-up (lane 4.G4: also the scene description) */
     for (i = 0; i < 256; i++) g_view_scale_table[i] = i * 3;
     for (i = 0; i < 12; i++) g_sky_fill_by_light[i] = (unsigned char)(i + 100);
     g_res_base_textures = 600;

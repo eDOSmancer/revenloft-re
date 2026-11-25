@@ -1,0 +1,69 @@
+{
+ "base": "b5ede7c9ab65efff81ab6b6a0845e67eb3040dd2",
+ "config": "reference",
+ "files": "e26b8ac6bbbe754bbeacd807155c49e6b25f3d71",
+ "function": "view_collect_fixtures",
+ "killed": 11,
+ "object": "M3AC80.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jg 0xf5c",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "je 0x116e",
+   "killed"
+  ],
+  [
+   "+0x10a",
+   "je 0x104e",
+   "killed"
+  ],
+  [
+   "+0x11c",
+   "jg 0x1053",
+   "killed"
+  ],
+  [
+   "+0x137",
+   "jne 0x1072",
+   "killed"
+  ],
+  [
+   "+0x146",
+   "jne 0x1081",
+   "killed"
+  ],
+  [
+   "+0x155",
+   "jne 0x1090",
+   "killed"
+  ],
+  [
+   "+0x167",
+   "jne 0x10a2",
+   "killed"
+  ],
+  [
+   "+0x17d",
+   "je 0x10dd",
+   "killed"
+  ],
+  [
+   "+0x1b4",
+   "je 0x10ec",
+   "killed"
+  ],
+  [
+   "+0x202",
+   "je 0x115b",
+   "killed"
+  ]
+ ],
+ "test": "vfix",
+ "time": 1795603474,
+ "total": 11
+}

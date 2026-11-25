@@ -9,6 +9,30 @@
    move_hits_monster and move_point_in_hostile compare the FIRST parameter (named y by the source) with the monster's
    row and the second with its column - the names in the source are y, x but the 16.16 coordinates are (row, col);
    view_pick_sprite_frame for t < 2 divides negatives (group 0, s = -2 / -1). */
+/* branch-review: view_pick_sprite_frame CODE2 (4.G4)
+ *   source: src/engine/view/sprites.c at phase3; case ids of tests/expected/code2/view2.txt (6000 seeded cases in
+ *           pick.crc, 24 + 9 of them printed pick.s*; the two-layer fixtures in pick.layer)
+ *   if#1    group 0 .. 9 (type 2 .. 31): pick.s1 (t=12: group 3); outside pick.s3 (t=38: group 12)
+ *   if#2    kind 1 && in group && slot > 0 (the group's facing): pick.s1 (t=12: slot 1); kind 0 pick.s0; out of the
+ *           groups pick.s16 (t=41); slot 0 pick.s22 (t=29)
+ *   if#3    kind 1 && in group && slot 0 (sets the group's direction): pick.s22 (g_view_group_dir in pick.crc); kind 0
+ *           pick.s0, slot 1 pick.s1
+ *   if#4    16 direction frames: pick.s0; other counts pick.s1
+ *   loop#1  angle >= 360 (16 frames): pick.crc; not pick.s0
+ *   loop#2  angle < 0 (16 frames): pick.crc; not pick.s0
+ *   if#5    kind 1 && two-layer type: pick.layer; kind 0 pick.s0, kind 1 other type pick.s18
+ *   if#6    angle < 8 (two-layer): pick.layer (nonzero=352: both halves); the rest pick.layer
+ *   if#7    2 direction frames: pick.s3; others pick.s2
+ *   loop#3  angle >= 360 (2 frames): pick.crc; not pick.s3
+ *   loop#4  angle < 0 (2 frames): pick.crc; not pick.s3
+ *   loop#5  angle >= 360 (1 / 4 / 8 frames): pick.crc; not pick.s2
+ *   loop#6  angle < 0 (1 / 4 / 8 frames): pick.crc; not pick.s2
+ *   if#8    state 1 || 2: state 1 pick.s9, state 2 pick.s6; state 0 / 3 pick.s4
+ *   if#9    kind != 0 || type != 0x21: kind 1 pick.s9, kind 0 other type pick.s6; kind 0 type 0x21 pick.s21
+ *   if#10   state 0: pick.s4; state 3 pick.s2
+ *   mutate-branches: 24 of 24 killed (CONFIG=reference)
+ *   cases added: pick.layer (4.G4)
+ */
 /* branch-review: move_hits_monster CODE2 (4.S11)
  *   source: src/game/party/move.c at phase3; case ids of tests/expected/code2/view2.txt (120 seeded monster sets, CRC hits.crc;
  *           the exact box edges hits.edge.*, hits.low, the skip and the dead monster)
@@ -118,10 +142,14 @@ static void setmon(int i, int row, int col, int dead, int type, int cell)
     memset(m, 0, 0x16); W32(m, 0, row); W32(m, 4, col); m[0xb] = (unsigned char)(dead ? 2 : 0); W16(m, 0xc, cell); W16(m, 0xe, type);
 }
 
+extern void scene_ops_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int s, i, j, k, t, n, nf, r, c; unsigned long crc, before, after; t_span ex[8];
     unsigned char saved[100];
+#ifdef TEST_MODULAR
+    scene_ops_register();   /* the game registers its scene with the engine at start-up (lane 4.G4: also the scene description) */
+#endif
     t_check("region m3ac80.data", t_region("m3ac80.data", &d1, &e1), 1); t_check("region m3ac80.bss", t_region("m3ac80.bss", &b1, &f1), 1);
     t_region("m3c800.data", &d2, &e2); t_region("m3c800.bss", &b2, &f2);   /* (m3c800 has bss only; absent regions stay empty) */
     t_check("region m2c0c0.data", t_region("m2c0c0.data", &d3, &e3), 1); t_check("region m2c0c0.bss", t_region("m2c0c0.bss", &b3, &f3), 1);
@@ -208,6 +236,19 @@ int main(void)
         { extern short g_view_sprite_base[4]; for (k = 0; k < 2; k++) { unsigned char o2[0x16], e2b[22]; short sv = g_view_sprite_base[k];
             memset(o2, 0, sizeof o2); W16(o2, 0xe, 5); memset(e2b, 0, sizeof e2b); W16(e2b, 0, 100); W16(e2b, 4, 3); g_view_sprite_base[k] = 1000; g_sintab_param3 = 1000; g_party_facing = 7;
             view_pick_sprite_frame(o2, e2b, k, 9, 8); t_line("pick.base k=%d h=%d", k, R16(e2b, 4)); g_view_sprite_base[k] = sv; } }
+        /* lane 4.G4: the two-layer fixtures (types 0x3c .. 0x43, 16 direction frames): the second half of the angles
+           counts down (7 - angle % 8) */
+        { unsigned long cl = 0; unsigned char o3[0x16], e3[22]; int up = 0;
+          for (s = 0; s < 400; s++) {
+            t_seed(8800 + s);
+            memset(o3, 0, sizeof o3); W16(o3, 0xe, 0x3c + s % 8); W16(o3, 0x14, t_rand_n(8) << 3);
+            memset(e3, 0, sizeof e3); W16(e3, 0, t_rand_n(360)); W16(e3, 4, 0);
+            g_sintab_param3 = (int)t_rand_n(2900); g_party_facing = (int)t_rand_n(360);
+            view_pick_sprite_frame(o3, e3, 1, 0x3c + s % 8, 16);
+            if (R16(e3, 4) != 0) up++;
+            cl = t_crc_long(cl, R16(e3, 4));
+          }
+          t_line("pick.layer cases=400 crc=%08lx nonzero=%d", cl, up); }
     }
 
     /* view_target_at_cursor: two draw lists, kinds 0 (monster) 1 (fixture) 2 (other), distances at the 0x7fc8 threshold */
