@@ -44,6 +44,13 @@
  *   mutate-branches: 15 of 15 killed (CONFIG=reference)
  *   cases added: gamemenu.load.0 gamemenu.load.1 gamemenu.save.2 gamemenu.save.3 gamemenu.save.4 gamemenu.rest.5 gamemenu.pray.6 gamemenu.memorize.7 (4.S12)
  */
+/* branch-review: ui_msg_box_wait CODE2 (4.V2)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/ui1.txt
+ *   loop#1  while (mouse_poll_buttons()): exit at once msgbox.0 msgbox.1 msgbox.3; body msgbox.2 (the button held at the start); exit after the release msgbox.2
+ *   loop#2  while (!mouse_poll_buttons() && !eng_key_peek()): body msgbox.2 msgbox.3; the mouse operand ends it msgbox.0 msgbox.2; the key operand ends it msgbox.1 msgbox.3
+ *   loop#3  while (mouse_poll_buttons() || eng_key_peek()): the mouse operand keeps it msgbox.2 msgbox.3; the key operand keeps it msgbox.1 msgbox.3; exit (both false) msgbox.0 msgbox.1 msgbox.2 msgbox.3
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
 /* covers: ui_msg_box_wait ui_msg_panel ui_confirm_dialogue game_menu */
 extern struct party_member g_party[4];
 extern void ui_msg_box_wait(char *a, char *b), ui_msg_panel(int a), game_menu(void); extern int ui_confirm_dialogue(char *msg);

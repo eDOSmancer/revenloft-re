@@ -8,6 +8,7 @@ extern int g_frame_mark_tick;
 #include "c1gfx.h"
 #include "c1lib.h"
 #include "c1pf.h"
+#include "engevent.h"
 #include "c1res.h"
 #include "c1snd.h"
 #include "c1text.h"
@@ -45,6 +46,7 @@ extern unsigned g_frame_mark_tick;
 #include "c2gfx.h"
 #include "c2lib.h"
 #include "c2pf.h"
+#include "engevent.h"
 #include "c2res.h"
 #include "c2snd.h"
 #include "c2text.h"
@@ -109,7 +111,7 @@ void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
    NOTE (original behaviour): WAIT_RETURN is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 
-int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; return pf_key_get(); } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
+int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; struct eng_event ev; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; eng_next_event(&ev, ENG_EVENT_WAIT); return ev.code; } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
 /* @fragment CODE2:m3e340:22 */
 
 extern int pf_key_pending(void); 
@@ -120,7 +122,7 @@ extern int pf_key_pending(void);
    NOTE (original behaviour): flag 4 is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
 int sys_wait_ticks(unsigned ticks, int flags)
 {
-    unsigned deadline; int buttons; short *status;
+    unsigned deadline; int buttons; short *status; struct eng_event ev;
     if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks;
     else deadline = ticks + clock_ticks();
     if (flags & 4) flags &= ~4;
@@ -128,7 +130,8 @@ int sys_wait_ticks(unsigned ticks, int flags)
         sys_poll_quit();
         if ((flags & 1) && pf_key_pending()) {
             g_frame_mark_tick = 0;
-            return pf_key_get();
+            eng_next_event(&ev, ENG_EVENT_WAIT);
+            return ev.code;
         }
         if ((flags & 2) && mouse_present()) {
             status = mouse_read_status();

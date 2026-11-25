@@ -27,8 +27,6 @@ extern int mouse_query_swift(void);
 extern void mouse_set_pos(int,int);
 extern void mouse_set_range_x(int,int);
 extern void mouse_set_range_y(int,int);
-extern void mouse_wait_click_or_key(void);
-extern void mouse_wait_release(void);
 extern int pf_boot_ticks(void);
 extern int pf_chdir(signed char*);
 extern void pf_cwd_save(void);

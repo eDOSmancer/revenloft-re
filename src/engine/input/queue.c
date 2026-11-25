@@ -25,10 +25,8 @@
    the requests drain immediately before they read (sys_poll_quit, kbd_take_space, the main loop before its pause and
    movement tests). */
 #include "keys.h"
-unsigned input_irq_off(void);           /* pushfd; pop eax; cli: the previous flags, interrupts disabled */
-#pragma aux input_irq_off = 0x9c 0x58 0xfa value [eax];
-void input_irq_restore(unsigned);       /* push eax; popfd: the flags (interrupt flag) as they were */
-#pragma aux input_irq_restore = 0x50 0x9d parm [eax];
+#include "pf_input.h"                   /* pf_irq_save / pf_irq_restore: the interrupt flag (src/platform/dos/intflag.c;
+                                           until lane 4.V2 inline pragmas here, input_irq_off / input_irq_restore) */
 #define Q_QUIT  1                       /* bits of q_flags: the pending requests */
 #define Q_SPACE 2
 #define Q_KEY   4                       /* the program's hot key: CODE.1 Esc, CODE.2 P */
@@ -45,10 +43,10 @@ void input_drain(void)
 {
     unsigned fl;
     int f;
-    fl = input_irq_off();
+    fl = pf_irq_save();
     f = q_flags;
     q_flags = 0;
-    input_irq_restore(fl);
+    pf_irq_restore(fl);
     if (f & Q_QUIT) g_sys_flags |= SYS_FLAG_QUIT;
     if (f & Q_KEY) g_sys_flags |= SYS_FLAG_ESC;
     if (f & Q_SPACE) g_kbd_space_flag = 1;
@@ -82,10 +80,10 @@ void input_drain(void)
 {
     unsigned fl;
     int f, m;
-    fl = input_irq_off();
+    fl = pf_irq_save();
     f = q_flags; m = q_move;
     q_flags = 0; q_move = 0;
-    input_irq_restore(fl);
+    pf_irq_restore(fl);
     if (f & Q_QUIT) g_sys_flags |= SYS_FLAG_QUIT;
     if (f & Q_KEY) g_pause_requested = 1;
     if (m) { g_move_intent_a = (m - 1) >> 1; g_move_intent_b = (m - 1) & 1 ? 1 : -1; }

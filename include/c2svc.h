@@ -11,6 +11,7 @@ extern int res_dir_make(char*);
 extern void res_file_close(int);
 extern void res_file_seek_entry(int,int);
 extern int eng_key_peek(void);
+#include "engevent.h"              /* 4.V2: the input events (eng_next_event); eng_key_peek / eng_key_get stay for the callers not on them */
 extern void eng_mouse_get_motion(int*,int*);
 extern int eng_printer_ready(void);
 extern void gfx_copy_rect(int,int,int,int,int,int,int);

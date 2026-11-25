@@ -64,7 +64,7 @@ int kbd_take_space(void)                      /* Space latch: once per main-loop
     return 0;
 }
 int pf_key_pending(void) { fk_count(2); sys_poll_quit(); return key_now() != 0; }
-int pf_key_get(void)                      /* wait for a key */
+static int key_wait(void)                      /* wait for a key */
 {
     int c;
     for (;;) {
@@ -84,7 +84,20 @@ extern short *mouse_read_status(void);
 /* the key peek is also where mouse events arrive between the game's own polls: loops of the game that wait on the
    click ring and the keyboard only (the inventory, inventory_loop) get the script's clicks as the driver's interrupt
    would deliver them (src/platform/fake/mouse_c2.c) */
-int pf_key_peek(void) { fk_count(1); sys_poll_quit(); mouse_read_status(); return key_now(); }
+static int key_peek(void) { fk_count(1); sys_poll_quit(); mouse_read_status(); return key_now(); }
+/* The key events of the fake keyboard (include/pf_input.h, lane 4.V2): the platform's event source of the modular
+   game (src/engine/input/inputsvc.c eng_next_event; the DOS backend's src/platform/dos/keyev.c is taken out by
+   src/platform/fake/keyev.c): a peek is the key peek above (the script's key, which stays), a wait the key wait. */
+int pf_input_poll(struct pf_event *ev, int how)
+{
+    ev->code = how == PF_INPUT_WAIT ? key_wait() : key_peek();
+    ev->type = ev->code ? PF_EVENT_KEY : PF_EVENT_NONE;
+    return ev->type;
+}
+/* The key readers of the DOS interface, for the configurations whose game still calls them (tags phase2 and phase3;
+   make test CONFIG=reference / phase3) and for the callers not yet on the events: the same events. */
+int pf_key_get(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
+int pf_key_peek(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_PEEK); return ev.code; }
 void __interrupt __far irq_divide_handler(void) { }
 void irq_install(void) { g_irq_installed = 1; fk_clock = 1; fk_log("irq fake: install (nothing hooked)"); }
 void irq_restore(void) { g_irq_installed = 0; }

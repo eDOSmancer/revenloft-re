@@ -142,6 +142,8 @@ int spawnl(int mode, const char *path, const char *arg0, ...)
    their caller's frame (mov [ebp-n], ...): no host equivalent - they do nothing here. */
 unsigned input_irq_off(void) { shim_calls[8]++; return 0x200; }
 void input_irq_restore(unsigned flags) { (void)flags; shim_calls[8]++; }
+unsigned flags_save_cli(void) { shim_calls[8]++; return 0x200; }                   /* 4.V2: src/platform/dos/intflag.c */
+void flags_load(unsigned flags) { (void)flags; shim_calls[8]++; }
 unsigned motion_read(void) { shim_calls[8]++; return 0; }
 void fcb_delete(const char *fcb) { (void)fcb; shim_calls[8]++; }
 unsigned bios_video(unsigned ax) { shim_calls[8]++; return ax; }
