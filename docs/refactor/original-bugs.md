@@ -224,4 +224,4 @@ Lane 4.S12 (menus, front end, credits, hud, move panel, save): 1 entry added (B5
 Lane 4.S18 (resources): 1 entry added (B650; certain 1), found by the branch review of lx_load.
 Lane 4.H (header leftovers): 1 entry added (B700; certain 1), the 16-bit store of the dialogue script base, kept explicit when the symbol got one int declaration.
 Lane 4.V1 (file services): 2 entries added (B740-B741; certain 2), the unassigned offset word of the automap's work file reader and the CODE.1 twin of B069.
-Total: 185 entries (likely 103, certain 80, guess 2).
+Total: 187 entries (likely 103, certain 82, guess 2).

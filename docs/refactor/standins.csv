@@ -30,14 +30,10 @@ src/engine/core/sys_data.c,(file scope),150,alignment,bytes before the next name
 src/engine/gfx/colormatch_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/cursor_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/draw.c,"(file scope, before rng_seed_from_ticks)",54,alignment,STANDIN: the 16-bit fields of this module's data block are declared as their bytes (the compiler does not align them) and read through a cast; the macros below exist only to reproduce the original code generation.
-src/engine/gfx/draw.c,"(file scope, before gfx_draw_res_strips)",582,retyping cast macro,"STANDIN: local re-typing of res_get (result as int), to reproduce the original code generation"
-src/engine/gfx/draw.c,"(file scope, before gfx_draw_image_mono_clipped)",641,retyping cast macro,"STANDIN: local re-typing of gfx_draw_image_mono_clip (image as int, the type of gfx_draw_image_mono_clipped's parameter), to reproduce the original code generation"
 src/engine/gfx/draw_data.c,(file scope),16,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/draw_data.c,(file scope),27,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/draw_data.c,(file scope),43,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
 src/engine/gfx/draw_data.c,(file scope),49,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
-src/engine/gfx/picture.c,"(file scope, before gfx_draw_picture_clip)",95,retyping cast macro,"le picture img at (x, y) with clipping (STANDIN: the macro casts the callee to take an int image pointer)."
-src/engine/gfx/picture.c,"(file scope, before gfx_draw_picture)",119,retyping cast macro,"Draws the whole picture img at (y, x). STANDIN: img is declared int, as the original passes it."
 src/engine/gfx/text_data.c,(file scope),2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/text_data.c,(file scope),5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/gfx/text_data.c,(file scope),89,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
@@ -52,9 +48,9 @@ src/engine/view/decal_data.c,(file scope),4,alignment,ions run from the highest 
 src/engine/view/sky_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
 src/engine/view/sky_data.c,(file scope),26,alignment,STANDIN: bytes before the next name: filler bytes that exist only to reproduce the data image
 src/engine/view/sprites_data.c,(file scope),5,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/chargen/chargen.c,chargen_pick_card_anim,431,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
-src/game/chargen/chargen.c,"(file scope, before chargen_apply_limits)",1167,view,"ors, the others), indexed by the score. STANDIN: view, g_chargen_buttons + 0 as int [2][19]: the table's first entry is g_chargen_buttons, the int before g_con_hp_adjust (main_data.c; the scores are 3 and more, so entry 0 is not used)"
-src/game/chargen/chargen.c,"(file scope, before chargen_init_text_map)",1633,other,"ty (every text colour draws as itself). STANDIN: the map is 256 bytes, of which the declaration names the first 8 (g_text_colour_map_hi follows: main_data.c)"
+src/game/chargen/chargen.c,chargen_pick_card_anim,420,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
+src/game/chargen/chargen.c,"(file scope, before chargen_apply_limits)",1156,view,"ors, the others), indexed by the score. STANDIN: view, g_chargen_buttons + 0 as int [2][19]: the table's first entry is g_chargen_buttons, the int before g_con_hp_adjust (main_data.c; the scores are 3 and more, so entry 0 is not used)"
+src/game/chargen/chargen.c,"(file scope, before chargen_init_text_map)",1622,other,"ty (every text colour draws as itself). STANDIN: the map is 256 bytes, of which the declaration names the first 8 (g_text_colour_map_hi follows: main_data.c)"
 src/game/combat/combat.c,"(file scope, before party_select_next_hand)",34,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
 src/game/combat/combat.c,"(file scope, before combat_damage_member)",231,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
 src/game/items/use.c,"(file scope, before spell_cast_from_scroll)",679,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
@@ -65,10 +61,9 @@ src/game/party/move.c,"(file scope, before move_can_stand_at)",414,view,STANDIN:
 src/game/party/move.c,"(file scope, before move_can_stand_at)",415,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
 src/game/party/move.c,"(file scope, before party_elf_vision)",509,view,"STANDIN: view, g_party + 0x14"
 src/game/party/move_data.c,(file scope),4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/save/save.c,"(file scope, before save_delete_dir_files)",280,alignment,"t) and hands it to res_file_delete_fcb. STANDIN: the request is built here, not in the platform, because its literal belongs to this object's constants (moving it shifts the data layout of the program)."
 src/game/script/dialogue.c,"(file scope, before dialogue_load_script)",4,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
-src/game/script/dialogue.c,(file scope),1019,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
-src/game/script/dialogue.c,(file scope),1037,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/game/script/dialogue.c,(file scope),1015,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/game/script/dialogue.c,(file scope),1033,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
 src/game/spells/cast.c,"(file scope, before spell_effect_expire)",56,other,"STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its "
 src/game/spells/cast.c,"(file scope, before spell_ray_fan)",851,view,"STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H)"
 src/game/spells/cast_data.c,(file scope),3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
