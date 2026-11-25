@@ -77,8 +77,8 @@ void res_release(int a, int b) { ln += sprintf(lg + ln, "REL%d,%d;", a, b); }
 void sys_frame_mark(void) { ln += sprintf(lg + ln, "FM;"); }
 void gfx_set_draw_page(int p) { ln += sprintf(lg + ln, "DPG%d;", p); }
 void sys_wait_ticks(unsigned t, int f) { ln += sprintf(lg + ln, "WT%u,%d;", t, f); }
-static int key_at_call = -1;
-int pf_key_peek(void) { int k = key_i == key_at_call ? 0x1b : 0; key_i++; return k; }
+static int key_at_call = -1, other_from = -1, other_to = -1;      /* other_from .. other_to - 1: the key 65 ('A') waits (4.V2 review) */
+int pf_key_peek(void) { int k = key_i == key_at_call ? 0x1b : key_i >= other_from && key_i < other_to ? 0x41 : 0; key_i++; return k; }
 
 static void clear(void) { ln = 0; lg[0] = 0; dice_i = 0; key_i = 0; }
 #define MS 0x248
@@ -185,5 +185,10 @@ int main(void)
         story_mirror_flight(); state(st);
         t_line("flight.esc%d overlay=%d %s len=%d crc=%08lx head=%.70s tail=%.90s", esc[k], g_view_overlay_mode, st, ln, t_crc(0, lg, ln), lg, lg + (ln > 90 ? ln - 90 : 0));
     }
+    /* the flight with another key waiting: 'A' (65) at the peeks of frames 2 .. 6, then Esc at frame 20 (4.V2 review) */
+    fixture(3010); g_party_prev_col = 0x11; g_party_prev_row = 0x22; g_res_base_view_pics = 200; g_draw_page = 1; clear();
+    dice_n = 0; key_at_call = 20; other_from = 2; other_to = 7; g_view_overlay_mode = 9;
+    story_mirror_flight(); state(st); other_from = other_to = -1;
+    t_line("flight.key65.esc20 overlay=%d %s len=%d crc=%08lx head=%.70s tail=%.90s", g_view_overlay_mode, st, ln, t_crc(0, lg, ln), lg, lg + (ln > 90 ? ln - 90 : 0));
     return t_done();
 }

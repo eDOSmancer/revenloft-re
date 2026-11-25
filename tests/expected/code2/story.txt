@@ -1,4 +1,4 @@
-# story CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 05aa621e216b
+# story CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 418c7e8d0d8c
 vladislav.k-1.able pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=1000,4994,ac21,273a party=28be1a6c q=2a46c164 log=N(VLADISLAV);ALLDOWN;
 irmgarde.k-1.able pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=1000,ca7a,ad8b,5ac9 party=98196747 q=3221c15e log=N(IRMGARDE);ALLDOWN;
 vladislav.k-1.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=4001,4994,ac21,273a party=7e86d6bb q=2a46c164 log=N(VLADISLAV);ALLDOWN;
@@ -50,4 +50,5 @@ flight.esc14 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=9845
 flight.esc15 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=9c0d,6889,3d41,2a87 party=5eea1ccd q=0d968558 len=727 crc=762e110e head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=;DPG1;PIC4,32,214,9;REL214,9;HF;PP;WT6,0;LVL11;FM;DPG1;PIC4,32,215,9;REL215,9;HF;PP;WT6,0;
 flight.esc30 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=7bf3,ada6,8ba7,4647 party=bcce5038 q=0d968558 len=1372 crc=7b3348fd head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=6,0;FM;DPG1;PIC4,32,229,9;REL229,9;HF;PP;WT6,0;FM;DPG1;PIC4,32,230,9;REL230,9;HF;PP;WT6,0;
 flight.esc100 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=acdf,f39f,021d,10dd party=fb03d4fe q=0d968558 len=3098 crc=3e440d12 head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=;DPG1;RF;PIC4,32,269,9;REL269,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,270,9;REL270,9;HF;PP;WT6,0;
+flight.key65.esc20 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=c733,c97b,083b,414f party=0cfb58c2 q=0d968558 len=942 crc=3091ab44 head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=6,0;FM;DPG1;PIC4,32,219,9;REL219,9;HF;PP;WT6,0;FM;DPG1;PIC4,32,220,9;REL220,9;HF;PP;WT6,0;
 PASSED

@@ -134,10 +134,10 @@ static unsigned long snap(const t_span *ex, int n)
 { return t_crc_except(dlo, dhi, ex, n) ^ t_crc_except(blo, bhi, ex, n) ^ t_crc_except(t_stubdata_lo, t_stubdata_hi, ex, n); }
 
 typedef struct { int r, row, col; } ms_t;
-static ms_t script[16]; static int nscript, pos; static int nkeys, kcalls;
+static ms_t script[16]; static int nscript, pos; static int nkeys, kcalls, other_from, other_to;
 static int h_poll(int a, int b, int c, int d, int e, int f) { ms_t *m; if (pos >= nscript) return 0; m = &script[pos++]; *(short *)g_mouse = (short)m->row; *(short *)g_mouse_col = (short)m->col; return m->r; }
 static void ms(int r, int row, int col) { script[nscript].r = r; script[nscript].row = row; script[nscript++].col = col; }
-static int h_key(int a, int b, int c, int d, int e, int f) { kcalls++; return kcalls > nkeys ? 0x1b : 0; }     /* nkeys idle polls, then ESC for good */
+static int h_key(int a, int b, int c, int d, int e, int f) { kcalls++; return kcalls > nkeys ? 0x1b : kcalls >= other_from && kcalls < other_to ? 0x41 : 0; }     /* nkeys idle polls (key 65 at polls other_from .. other_to - 1: case 26), then ESC for good */
 static int curebonus;
 static int h_cure(int spell, int k, int caster, int d, int e, int f) { g_party[k].hp = (short)(g_party[k].hp + curebonus); if (g_party[k].hp > g_party[k].hp_max) g_party[k].hp = g_party[k].hp_max; return 0; }
 static int h_dmg(int k, int dmg, int c, int d, int e, int f) { g_party[k].hp = (short)(g_party[k].hp - dmg); if (g_party[k].hp < 1) g_party[k].hp = 1; return 0; }
@@ -205,9 +205,9 @@ int main(void)
         { unsigned long c = 0; c = t_crc(0, g_monsters, 4 * 0x16); sprintf(s, "wander.%d", k); rep(s); t_line("  returned %d stand calls %d monsters crc=%08lx st=%d,%d,%d,%d", r, stand_calls, c, (g_monsters[11] >> 4) & 3, (g_monsters[0x16 + 11] >> 4) & 3, (g_monsters[0x2c + 11] >> 4) & 3, (g_monsters[0x42 + 11] >> 4) & 3); }
         if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
     }
-    /* ---- rest_party (cases 12 .. 25 added by lane 4.S11 for the branch review) */
-    for (k = 0; k < 26; k++) {
-        healthy_party(); stand_mask = 0; stand_calls = 0; curebonus = 6; nkeys = 3; kcalls = 0; nscript = 0; pos = 0; srand(77 + k); g_level_header.n_monsters = 0; memset(g_level_map, 0, 64);
+    /* ---- rest_party (cases 12 .. 25 added by lane 4.S11 for the branch review; 26 for the 4.V2 review) */
+    for (k = 0; k < 27; k++) {
+        healthy_party(); stand_mask = 0; stand_calls = 0; curebonus = 6; nkeys = 3; kcalls = 0; other_from = other_to = -1; nscript = 0; pos = 0; srand(77 + k); g_level_header.n_monsters = 0; memset(g_level_map, 0, 64);
         g_portrait_dirty = 0; warrior_k = k == 11 ? 3 : -1;
         switch (k) {
         case 0: g_level = 0x1d; g_party_x = 0x50 << 16; break;                                       /* blocked: message only */
@@ -258,6 +258,8 @@ int main(void)
         case 25:                                                                                    /* a paladin heals with Lay on Hands, regained every hour */
             warrior_k = 2; curebonus = 1; g_party[0].cls[0] = CLASS_CLERIC; g_party[0].caster = CASTER_PRIEST; g_party[0].level[0] = 3; g_party[0].priest_spell[0][1].memorised = 1; g_party[0].priest_spell[0][1].left = 1;
             g_party[2].cls[0] = CLASS_PALADIN; g_party[2].priest_spell[0][7].memorised = 1; g_party[2].priest_spell[0][7].left = 1; g_party[1].hp = 5; nkeys = 30; ms(0, 0, 0); ms(1, 0xd0, 0xb0); break;
+        case 26:                                                                                    /* hurt, no casters: the key 65 waits at polls 3 .. 6 (no Esc: the rest goes on), Esc at poll 11 (4.V2) */
+            g_party[0].hp = 5; g_party[1].hp = 3; nkeys = 10; other_from = 3; other_to = 7; break;
         }
         ex[11].n = k == 20 ? 0x16 : 0;                  /* case 20 moves the wandering monster */
         fk_reset(); before = snap(ex, 12);
