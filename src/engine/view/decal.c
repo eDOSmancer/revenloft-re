@@ -13,6 +13,7 @@ extern unsigned char g_decal_near_valid[32];
 /* Floor and ceiling decals of the 3D view: textured quads laid on the floor or the ceiling of map cells that carry a
    decal marker.  Entry points: decal_draw_all (called once per frame by the renderer) and decal_draw_square. */
 #include "world.h"
+#include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
 
 /* rows of the 3D window used as the clip range of the quad drawer */
 #define DECAL_FLOOR_FIRST_ROW    0x84
@@ -49,14 +50,14 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct cell_object *
     }
     if (!marker->back) {
         if (g_opt_floors) {
-            g_quad_texture = res_get(marker->pic + g_res_base_textures, 4);
+            g_quad_texture = res_get(marker->pic + *g_view_scene.res_base_textures, 4);
             g_quad_texture += 2;
             g_quad_clip_row_min = DECAL_FLOOR_FIRST_ROW;
             g_quad_clip_row_max = DECAL_FLOOR_LAST_ROW;
             view_draw_decal_quad(floor_quad);
         }
     } else if (g_opt_ceiling) {
-        g_quad_texture = res_get(marker->pic + g_res_base_textures, 4);
+        g_quad_texture = res_get(marker->pic + *g_view_scene.res_base_textures, 4);
         g_quad_texture += 2;
         g_quad_clip_row_min = DECAL_CEILING_FIRST_ROW;
         g_quad_clip_row_max = DECAL_CEILING_LAST_ROW;
@@ -86,14 +87,14 @@ void decal_draw_all(void)
     memset(g_decal_near_valid, 0, 0x20);
     memset(g_decal_far_valid, 0, 0x20);
     proj_a.part.frac = proj_b.part.frac = 0;
-    x_first = ((short *)&g_party_x)[1] - DECAL_WINDOW_RADIUS;
-    x_end = ((short *)&g_party_x)[1] + DECAL_WINDOW_RADIUS;
-    y_first = ((short *)&g_party_y)[1] - DECAL_WINDOW_RADIUS;
-    y_end = ((short *)&g_party_y)[1] + DECAL_WINDOW_RADIUS;
+    x_first = ((short *)g_view_scene.party_x)[1] - DECAL_WINDOW_RADIUS;
+    x_end = ((short *)g_view_scene.party_x)[1] + DECAL_WINDOW_RADIUS;
+    y_first = ((short *)g_view_scene.party_y)[1] - DECAL_WINDOW_RADIUS;
+    y_end = ((short *)g_view_scene.party_y)[1] + DECAL_WINDOW_RADIUS;
     if (x_first < 0) x_first = 0;
-    if (x_end > g_level_header.width) x_end = g_level_header.width;
+    if (x_end > g_view_scene.level->width) x_end = g_view_scene.level->width;
     if (y_first < 0) y_first = 0;
-    if (y_end > g_level_header.height) y_end = g_level_header.height;
+    if (y_end > g_view_scene.level->height) y_end = g_view_scene.level->height;
     for (cell_x = x_first; cell_x < x_end; cell_x++) {
         in_run = 0;
         for (cell_y = y_first, k = 0; cell_y < y_end; cell_y++, k++) {

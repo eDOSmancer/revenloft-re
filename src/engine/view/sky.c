@@ -16,6 +16,7 @@
    Entry points: view_draw_sky, shade_set_ambient, shade_set_boost, sky_hourly_update. */
 #include "codes.h"
 #include "world.h"
+#include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
   extern int g_party_facing; extern unsigned char g_shade_level;
 
 /* Draws the outdoor sky for sky set sky_set into the top band of the 3D window (rows 4 .. 0x83): first the cloud band, 32
@@ -208,8 +209,8 @@ int light_party_boost(void)
     int i, boost;
     boost = 0;
     for (i = 0; i < 4; i++) {
-        if (g->party[i].status >= 0x4000) continue;
-        if (g->party[i].effects & 0x402) boost = 8;
+        if (g_view_scene.party[i].status >= 0x4000) continue;
+        if (g_view_scene.party[i].effects & 0x402) boost = 8;
     }
     return boost;
 }
@@ -251,8 +252,8 @@ void sky_hourly_update(void)
     hour = hour % 0x18;
     g_time_of_day = ((unsigned)hour << 16) + (g_time_of_day & 0xffff);
     if (hour != g_sky_last_hour) {
-        if (g_level_header.sky_set != 0xff) {
-            sky_object = ((unsigned short **)g_sky_sets)[g_level_header.sky_set];
+        if (g_view_scene.level->sky_set != 0xff) {
+            sky_object = ((unsigned short **)g_sky_sets)[g_view_scene.level->sky_set];
             if (g_hour_darkness[hour] < 10) {
                 sky_object[0] = SKY_PIC_SUN;
                 g_sky_night_picture = -1;
