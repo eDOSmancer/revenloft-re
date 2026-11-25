@@ -34,7 +34,7 @@ unsigned g_frame_mark_tick;
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 extern int g_res_group_count;
-extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
+extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
 void sys_idle(void);
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
@@ -70,7 +70,7 @@ void res_lock(int index, int group);
 void res_unlock(int index, int group);
 extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
-extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
@@ -138,7 +138,7 @@ struct res_group *g_res_groups = 0;
 /* @fragment CODE2:m3e340:91 */
 struct res_group *g_res_groups = 0;
 /* @fragment CODE1:m184d0:87 */
-int g_game_title = 0;
+char *g_game_title = 0;
 /* @fragment CODE2:m3e340:92 */
 char *g_game_title = 0;
 /* @fragment CODE1:m184d0:88 CODE2:m3e340:93 */
@@ -149,11 +149,11 @@ unsigned char g_pad_00032b15[3] = { 0, 0, 0x66 };   /* STANDIN: filler bytes (al
 /* @fragment CODE2:m3e340:94 */
 unsigned char g_sys_pad_f0c5[3] = { 0, 0, 0x5f };   /* bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image */
 /* @fragment CODE1:m184d0:90 */
-int g_sys_idle_hook = 0;
+void (*g_sys_idle_hook)(void) = 0;
 /* @fragment CODE2:m3e340:95 */
 void (*g_sys_idle_hook)(void) = 0;
 /* @fragment CODE1:m184d0:91 */
-int g_res_load_hook = 0;
+void (*g_res_load_hook)(int, int) = 0;
 /* @fragment CODE2:m3e340:96 */
 void (*g_res_load_hook)(int, int) = 0;
 /* @fragment CODE1:m184d0:92 CODE2:m3e340:97 */

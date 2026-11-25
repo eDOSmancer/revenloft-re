@@ -27,7 +27,7 @@
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 extern int g_res_group_count;
-extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
+extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
@@ -66,8 +66,8 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 
 /* Selects the UI font (resource `font_index` of group 0, locked while in use; the previous one is unlocked), the game
    title shown in the quit prompt and the colour of message boxes. */
-extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
-void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = (int)title; g_msgbox_colour = colour; }
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
+void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = title; g_msgbox_colour = colour; }
 /* @modular CODE2 */
 #include "farproc.h"
 #include "c2ail.h"

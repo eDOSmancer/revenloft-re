@@ -163,11 +163,11 @@ extern int g_res_group_count;
 #include "pf_audio.h"
 void sys_beep(void) { pf_speaker_on(0x416); sys_wait_ticks(6, 0); pf_speaker_off(); }
 /* @modular CODE1 */
-extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
+extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
 /* @fragment CODE1:m184d0:27 */
 
 /* Installs the idle / redraw hook that sys_idle and sys_poll_quit call. */
-void sys_set_idle_hook(int hook) { g_sys_idle_hook = hook; }
+void sys_set_idle_hook(void (*hook)(void)) { g_sys_idle_hook = hook; }
 /* @fragment CODE2:m3e340:31 */
 
 /* Installs the idle / redraw hook that sys_idle and sys_poll_quit call. */
@@ -175,7 +175,7 @@ void sys_set_idle_hook(void (*hook)(void)) { g_sys_idle_hook = hook; }
 /* @fragment CODE1:m184d0:28 */
 
 /* Calls the idle hook if one is installed. */
-void sys_idle(void) { if (((void (*)(void))g_sys_idle_hook)) (*((void (*)(void))g_sys_idle_hook))(); }
+void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 /* @fragment CODE2:m3e340:32 */
 
 /* Calls the idle hook if one is installed. */
@@ -341,7 +341,7 @@ void sys_init(char *res_name, int res_count)
     if (res_name) res_open_files(res_name, res_count);
 }
 /* @modular CODE1 */
-extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
 /* @fragment CODE1:m184d0:72 */
 
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
@@ -497,7 +497,7 @@ void sys_poll_quit(void)
         g_sys_quit_prompt_busy = 1;
         g_sys_flags = 0;
         strcpy(buf, "Quit ");
-        if (((char *)g_game_title)) strcat(buf, ((char *)g_game_title));
+        if (g_game_title) strcat(buf, g_game_title);
         strcat(buf, " (Y/N) ?");
         if (ui_msgbox(buf, 1) == 'Y') sys_shutdown(1);
         g_sys_quit_prompt_busy = 0;

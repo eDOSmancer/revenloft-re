@@ -16,7 +16,7 @@ int g_sintab_pool_size = 0;
 
 /* Bump allocator inside the SINTAB pool: returns the address pool + used_bytes and advances the
    running total by size bytes.  Nothing is ever freed individually.  (The address is returned as an int: c2res.h.) */
-int sintab_pool_alloc(int size) { static int used = 0; int addr = (int)((char *)g_sintab_pool + used); used += size; return addr; }
+char *sintab_pool_alloc(int size) { static int used = 0; char *addr = (char *)g_sintab_pool + used; used += size; return addr; }
 
 /* Note: sintab_pool_alloc is called, not expanded inline, because its counter is a block-scope static
    (the compiler does not inline functions that declare a static variable).
@@ -57,7 +57,7 @@ void sintab_load(void)
     for (tile = 1; tile <= g_sintab_tile_count; tile++) {
         size = 0;
         pf_file_read(&size, 2, file);
-        g->tile_data_ptr[tile] = (char *)sintab_pool_alloc(size);
+        g->tile_data_ptr[tile] = sintab_pool_alloc(size);
         g->view_scale_table[tile] = tile * 4;
         pf_file_read(g->tile_data_ptr[tile], size, file);
         g->tile_data_ptr[tile] += 0x204;

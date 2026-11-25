@@ -162,7 +162,7 @@ void lzss_put_byte(int value)
    sprites, header is the sprite file header (its count and key colour decide where it ends), buffer is the row
    buffer and row_len the bytes per sprite; plain mode: buffer is the destination and row_len the number of bytes
    to unpack. Runs the unpacker (lzss_unpack) to completion. */
-void lzss_unpack_start(int sprite_set, int header, int buffer, int row_len, unsigned char sprite_mode) { g_lzss_sprite_mode = sprite_mode; g_lzss_done = 0; g_lzss_sprite_hdr = (unsigned char *)header; g_lzss_row_fill = 0; g_lzss_sprite_index = 0; g_lzss_row_len = row_len; g_lzss_sprite_set = sprite_set; if (g_lzss_sprite_mode) g_lzss_row_buf = (char *)buffer; else g_lzss_dst = (char *)buffer; lzss_unpack(); }
+void lzss_unpack_start(int sprite_set, void *header, void *buffer, int row_len, unsigned char sprite_mode) { g_lzss_sprite_mode = sprite_mode; g_lzss_done = 0; g_lzss_sprite_hdr = header; g_lzss_row_fill = 0; g_lzss_sprite_index = 0; g_lzss_row_len = row_len; g_lzss_sprite_set = sprite_set; if (g_lzss_sprite_mode) g_lzss_row_buf = buffer; else g_lzss_dst = buffer; lzss_unpack(); }
 /* @fragment CODE2:m3f960:13 */
 
 extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
@@ -170,13 +170,13 @@ extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_h
    header is the sprite file header (its count and key colour decide where it ends) and buffer is the row buffer, row_len the
    bytes per sprite; plain mode: buffer is the destination and row_len the number of bytes to unpack.  Runs the
    unpacker (lzss_unpack) to completion. */
-void lzss_unpack_start(int sprite_set, int header, int buffer, int row_len, unsigned char sprite_mode)
+void lzss_unpack_start(int sprite_set, void *header, void *buffer, int row_len, unsigned char sprite_mode)
 {
     g_lzss_sprite_mode = sprite_mode; g_lzss_done = 0;
-    g_lzss_sprite_hdr = (unsigned char *)header; g_lzss_row_fill = 0;
+    g_lzss_sprite_hdr = header; g_lzss_row_fill = 0;
     g_lzss_sprite_index = 0; g_lzss_row_len = row_len;
     g_lzss_sprite_set = sprite_set;
-    if (sprite_mode) g_lzss_row_buf = (unsigned char *)buffer; else g_lzss_dst = (unsigned char *)buffer;
+    if (sprite_mode) g_lzss_row_buf = buffer; else g_lzss_dst = buffer;
     lzss_unpack();
 }
 /* @fragment CODE1:m172d0:15 */
@@ -326,7 +326,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
         pf_host_fatal("Can't read LZW, not active");
         break;
     case COMPRESSION_LZSS:
-        lzss_unpack_start((int)set, (int)header, (int)sprite_buf, sprite_bytes, 1);
+        lzss_unpack_start((int)set, header, sprite_buf, sprite_bytes, 1);
         break;
     default:
         pf_host_fatal("Unknown compression in sprite file");
@@ -380,7 +380,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
         pf_host_fatal("Can't read LZW, not active");
         break;
     case 3:
-        lzss_unpack_start((int)set, (int)header, (int)sprite_buf, sprite_bytes, 1);
+        lzss_unpack_start((int)set, header, sprite_buf, sprite_bytes, 1);
         break;
     default:
         pf_host_fatal("Unknown compression in sprite file");

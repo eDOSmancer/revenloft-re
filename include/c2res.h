@@ -5,7 +5,7 @@
 #define _C2RES_H
 extern void lzss_put_byte(int);
 extern void lzss_unpack(void);
-extern void lzss_unpack_start(int,int,int,int,unsigned char);
+extern void lzss_unpack_start(int,void*,void*,int,unsigned char);
 extern void res_close_files(void);
 extern int res_evict_lru(int);
 extern int res_group_count(int);
@@ -31,7 +31,7 @@ extern void res_unlock(int,int);
 extern void res_unlock_all_but_font(void);
 extern void sintab_free(void);
 extern void sintab_load(void);
-extern int sintab_pool_alloc(int);
+extern char*sintab_pool_alloc(int);
 extern unsigned short sprite_set_size(unsigned short*);
 extern void stream_begin(void);
 extern unsigned short stream_get_byte(void);

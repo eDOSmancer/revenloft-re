@@ -35,8 +35,8 @@ char *str_long_to_dec(int value);
 
 /* Installs the hook that res_load calls with (index, group) before it loads a resource that is not resident.
    (The hook objects hold function addresses as ints.) */
-extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-void res_set_load_hook(int hook) { g_res_load_hook = hook; }
+extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
+void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
 /* @modular CODE2 */
 #include "farproc.h"
 extern struct res_header g_res_header;
@@ -343,7 +343,7 @@ void res_load(int index, int group)
         pf_host_fatal(buf);
     }
     if (!g_res_groups[group].entries[index].state) {
-        if (g_res_load_hook) ((void (*)(int, int))g_res_load_hook)(index, group);
+        if (g_res_load_hook) g_res_load_hook(index, group);
         res_read_entry(&header, index, g_res_groups[group].fh, group);
         switch (header.type) {
         case RES_TYPE_SPRITE_SET: g_res_groups[group].entries[index].data = res_sprite_load(&header, g_res_groups[group].fh); break;
@@ -426,9 +426,9 @@ void res_release(int index, int group)
     case RES_TYPE_FONT: res_font_free(data); break;
     case RES_TYPE_MUSIC: res_host_music_free(data); break;
     case RES_TYPE_SFX: res_host_sfx_free(data); break;
-    case RES_TYPE_SOUND: res_free_sound_block((int)data); break;
-    case RES_TYPE_BLOB6: if (entry->state == 1) res_free_packed_blob_t6((int)data); break;
-    case RES_TYPE_BLOB7: if (entry->state == 1) res_free_packed_blob((int)data); break;
+    case RES_TYPE_SOUND: res_free_sound_block(data); break;
+    case RES_TYPE_BLOB6: if (entry->state == 1) res_free_packed_blob_t6(data); break;
+    case RES_TYPE_BLOB7: if (entry->state == 1) res_free_packed_blob(data); break;
     }
     entry->state = 0;
     entry->last_used = 0;

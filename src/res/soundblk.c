@@ -43,7 +43,7 @@ void *res_load_sound_block(struct res_header *entry, int fd)
 /* @fragment CODE1:m1e0d0:2 */
 
 /* Free routine for type 5: releases the block. */
-void res_free_sound_block(int block) { mem_free((void *)block); }
+void res_free_sound_block(void *block) { mem_free(block); }
 /* @fragment CODE2:m474e0:2 */
 
 /* Releases a block made by res_load_sound_block. */

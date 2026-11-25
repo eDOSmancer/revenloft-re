@@ -85,7 +85,7 @@ void *res_font_load(struct res_header *res, int fd)
 /* @fragment CODE1:m172d0:26 */
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself. */
-void res_font_free(int *font) { res_sprite_free((void *)*font); mem_free(font); }
+void res_font_free(void **font) { res_sprite_free(*font); mem_free(font); }
 /* @fragment CODE2:m3f960:25 */
 
 #pragma pack()
