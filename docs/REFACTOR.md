@@ -2822,7 +2822,8 @@ events; the platform has a key event source; the input queue's interrupt bracket
   DOSBox-X's driver, and the function has no caller).  pf_key_pending (is a key waiting) is not an event yet: the
   fakes answer it.
 - *Tests.*  main1: 6 cases added (goldens from the reference, lines only added).  Tools: tools/refactor/relink.py
-  links no fake for a DOS file that the configuration's tree lacks (keyev.c in the reference and phase 3 builds).
+  links no fake for a DOS file that the configuration's tree lacks (keyev.c in the reference and phase 3 builds).  tools/port/host/dosshim.c: host stand-ins of intflag.c's two
+  inline helpers (as for the old pragmas).
   Declarations: mouse_wait_release / mouse_wait_click_or_key in c1eng.h / c2eng.h (src/engine/core/wait.c).
 - *Original defects*: B760 (the timed message box returns its unassigned key; pinned), B761 (the main loop's
   axis-5 velocity seed is a no-op).
