@@ -9,6 +9,55 @@
    Data words that hold pointers (the table pointers) are never printed: the entries are printed as bytes, with the data word read as an id.
    Recorded as found: res_load's last-use stamp is the tick count shifted right by 5; res_release_all clears the lock bit of every
    entry whose state byte is non-zero before releasing it (so even locked entries go). */
+/* branch-review: res_release CODE1 (4.S18)
+ *   source: src/res/resfile.c at phase3; case ids of tests/expected/code1/res2.txt (release.tTYPE.g1 / .g2 / .locked: one entry of each type, state 1 / 2 / locked)
+ *   if#1    locked || !state: locked release.t1.locked (nothing freed, entry kept); state 0 release.empty (nothing freed, count kept); neither release.t1.g1
+ *   case#1  RES_TYPE_SPRITE_SET: release.t1.g1 (f1)
+ *   case#2  RES_TYPE_FONT: release.t2.g1 release.t2.g2 (f2 in both states)
+ *   case#3  RES_TYPE_MUSIC: release.t3.g1 (f3)
+ *   case#4  RES_TYPE_SFX: release.t4.g1 (f4)
+ *   case#5  RES_TYPE_SOUND: release.t5.g1 (f5)
+ *   case#6  RES_TYPE_BLOB6: release.t6.g1 (f6)
+ *   case#7  RES_TYPE_BLOB7: release.t7.g1 (f6: CODE.1's own free routine is faked with the same log)
+ *           no default label: type 8 release.t8.g1 (nothing freed, the entry still cleared)
+ *   if#2    state == 1 (type 1): taken release.t1.g1; not taken release.t1.g2 (state 2: no free)
+ *   if#3    state == 1 (type 6): taken release.t6.g1; not taken release.t6.g2
+ *   if#4    state == 1 (type 7): taken release.t7.g1; not taken release.t7.g2
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: res_release CODE2 (4.S18)
+ *   source: src/res/resfile.c at phase3; case ids of tests/expected/code2/res2.txt (release.tTYPE.g1 / .g2 / .locked)
+ *   if#1    locked || !state: locked release.t1.locked; state 0 release.empty; neither release.t1.g1
+ *   case#1  1: release.t1.g1 (f1)
+ *   case#2  2: release.t2.g1 release.t2.g2 (f2)
+ *   case#3  3: release.t3.g1 (f3)
+ *   case#4  4: release.t4.g1 (f4)
+ *   case#5  5: release.t5.g1 (f5)
+ *   case#6  6: release.t6.g1 (f6)
+ *   case#7  7: release.t7.g1 (f6: the alias of res_free_packed_blob)
+ *           no default label: type 8 release.t8.g1 (nothing freed, the entry still cleared)
+ *   if#2    state == 1 (type 1): taken release.t1.g1; not taken release.t1.g2
+ *   if#3    state == 1 (type 6): taken release.t6.g1; not taken release.t6.g2
+ *   if#4    state == 1 (type 7): taken release.t7.g1; not taken release.t7.g2
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: res_load CODE2 (4.S18)
+ *   source: src/res/resfile.c at phase3; case ids of tests/expected/code2/res2.txt (load.N: index, group, header type 1 + N % 8; load.t3)
+ *   if#1    idx < 0 || idx >= count: idx < 0 load.0 (fatal out-of-range -1/0); idx >= count load.1 (4/0) load.10 load.11; neither load.2 load.3
+ *   if#2    !state: taken load.3 load.4 (read and built); not taken load.2 (resident: only the use stamp)
+ *   if#3    g_res_load_hook: taken load.3 (H1,0 logged first); not taken load.4 (no H)
+ *   case#1  1: load.8 (L1)
+ *   case#2  2: load.9 (L2)
+ *   case#3  3: load.t3 (L3, the music loader of the host table) - case added
+ *   case#4  4: load.3 (L4)
+ *   case#5  5: load.4 (L5)
+ *   case#6  6: load.5 (L6)
+ *   case#7  7: load.6 (L6: the alias of res_load_packed_blob)
+ *   case#8  default: load.7 (type 8: fatal "Unknown resource type")
+ *   if#4    g_res_header.data: taken load.4 (length 4: A4 then F); not taken load.3 (length 0: no free)
+ *   mutate-branches: 10 of 12 killed (CONFIG=reference); survivors: +0x8b jne, +0xbd jne (equivalent: the second-byte tests of the inline strcat copies of "/" and of the group number in the out-of-range message; inverted, the copy runs on past the terminator it has already stored, and the message is read only up to that terminator)
+ *   cases added: load.t3 (4.S18)
+ */
 #include <stdio.h>
 #include <string.h>
 #include <setjmp.h>
@@ -223,6 +272,15 @@ int main(void)
             try_load(idx, gg);
             if (gg < 2) { dump(2, cs, d); } else d[0] = 0;
             t_line("load.%d idx=%d grp=%d fatal=%d msg=%s log=%s allocs=%s%s", k, idx, gg, nfatal, fatal_msg, lg, alog, d);
+        }
+        /* a resource of type 3 (music block): the cases above reach every other type (lane 4.S18) */
+        {
+            static const unsigned char hd[5] = { 'E', 'H', 3, 0, 0 };
+            setup(2, cs, ld); ent(0, 0, 1, 0, 1, 11, 301);
+            memset(vfile[1], 0, 200); vlen[1] = 200; vpos[1] = 0; memcpy(vfile[1], hd, 5);
+            tickv = 0x777; clear_logs(); nextid = 0; res_set_load_hook(0);
+            try_load(2, 0); dump(2, cs, d);
+            t_line("load.t3 idx=2 grp=0 fatal=%d msg=%s log=%s allocs=%s%s", nfatal, fatal_msg, lg, alog, d);
         }
         res_set_load_hook(0);
         /* res_get: loaded entry in state 1 returns its data, any other state 0; the load is only the stamp */

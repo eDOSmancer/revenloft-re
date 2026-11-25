@@ -9,8 +9,7 @@
 #include "vmode.h"
 #include "rescodes.h"
 #define SPRITE_FILE_HEADER_SIZE 8  /* header of a sprite file (and of the trailer of a packed font) */
-#define RES_ENTRY_LEN_OFFSET 3     /* resource entry: +3 data length (16 bit), +5 data pointer; 9 bytes */
-void *memcpy(void *, const void *, unsigned);
+#include <string.h>
 #pragma pack()
 extern void sys_fatal(char *);
 #include "records.h"
@@ -21,14 +20,12 @@ extern void sys_fatal(char *);
    bytes for the sprite set pointer, then the width table; the glyph sprites are loaded from file handle `fd`
    through res_sprite_load, using a copy of the resource entry that points at the trailer. The quit key is disabled
    while loading when it was enabled (through the host table of include/res_host.h, step 3.13: the engine's switch).
-   NOTE (original behaviour): quit_was_enabled is only set when the quit key was enabled; it is read uninitialised
-   otherwise.
-   STANDIN: the resource entry copy is a raw 12 byte buffer written through casts, and quit_was_enabled is volatile,
-   only to reproduce the original code generation. */
+   NOTE (original behaviour, B017): quit_was_enabled is only set when the quit key was enabled; it is read
+   uninitialised otherwise. */
 extern int res_host_quit_enabled(void); extern void res_host_quit_disable(void), res_host_quit_enable(void);   /* step 3.13: include/res_host.h */
 void *res_font_load(struct res_header *res, int fd)
 {
-    char trailer_res[12]; volatile char quit_was_enabled; short *trailer; unsigned char *block; char *src; int i;
+    struct res_header trailer_res; char quit_was_enabled; short *trailer; unsigned char *block; char *src; int i;
     if (res_host_quit_enabled()) {
         quit_was_enabled = 1;
         res_host_quit_disable();
@@ -36,10 +33,10 @@ void *res_font_load(struct res_header *res, int fd)
     trailer = (short *)(res->data + res->len - SPRITE_FILE_HEADER_SIZE);
     block = mem_alloc(*trailer + FONT_WIDTHS_OFFSET);
     for (i = 0, src = res->data; i < *trailer; i++, src++) block[i + FONT_WIDTHS_OFFSET] = *src;
-    memcpy(trailer_res, res, RES_ENTRY_SIZE);
-    *(short *)(trailer_res + RES_ENTRY_LEN_OFFSET) = SPRITE_FILE_HEADER_SIZE;
-    *(short **)(trailer_res + RES_ENTRY_DATA_OFFSET) = trailer;
-    *(int *)block = (int)res_sprite_load((struct res_header *)trailer_res, fd);
+    trailer_res = *res;
+    trailer_res.len = SPRITE_FILE_HEADER_SIZE;
+    trailer_res.data = (char *)trailer;
+    *(struct sprite_set **)block = res_sprite_load(&trailer_res, fd);
     if (quit_was_enabled) res_host_quit_enable();
     return block;
 }
@@ -59,21 +56,15 @@ void *res_font_load(struct res_header *res, int fd)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
 
-#define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 /* @fragment CODE2:m3f960:24 */
 
-#undef gfx_get_block
-#include <string.h>
-#define sys_fatal ((void (*)(char *))sys_fatal)
-#define mem_alloc ((char *(*)(int))mem_alloc)
 extern int res_host_quit_enabled(void); extern void res_host_quit_disable(void), res_host_quit_enable(void);   /* step 3.13: include/res_host.h */
 /* Resource loader for fonts (resource type 2).  The packed resource res holds the glyph width table followed by an 8-byte
    sprite file header (the "trailer" at data + len - 8, whose first word is the width table size).  Builds a new block:
    4 bytes for the sprite set pointer, then the width table; the glyph sprites are loaded from file handle fd through
    res_sprite_load, using a copy of res that points at the trailer.  The quit key is disabled while loading when it was enabled.
-   NOTE (original behaviour): flag is only set when the quit key was enabled; it is read uninitialised otherwise.
-   STANDIN: the macros cast sys_fatal and mem_alloc to prototypes with char pointer parameters/result as the original
-   code does; the width table is copied by a loop that steps the source pointer. */
+   NOTE (original behaviour, B097): quit_was_enabled is only set when the quit key was enabled; it is read
+   uninitialised otherwise. */
 void *res_font_load(struct res_header *res, int fd)
 {
     char *block; char *src; char quit_was_enabled; int i; short *trailer; struct res_header trailer_res;
@@ -84,21 +75,19 @@ void *res_font_load(struct res_header *res, int fd)
     trailer = (short *)(res->len + res->data - 8);
     block = mem_alloc(*trailer + 4);
     src = res->data; for (i = 0; i < *trailer; i++, src++) block[i + 4] = *src;
-    memcpy(&trailer_res, res, sizeof(trailer_res));
+    trailer_res = *res;
     trailer_res.len = 8;
     trailer_res.data = (char *)trailer;
-    *(int *)block = (int)res_sprite_load(&trailer_res, fd);
+    *(struct sprite_set **)block = res_sprite_load(&trailer_res, fd);
     if (quit_was_enabled) res_host_quit_enable();
     return block;
 }
 /* @fragment CODE1:m172d0:26 */
 
-/* Frees a font block: the glyph sprite set it points to, then the block itself.
-   STANDIN: the block pointer is copied to a second local before it is read, to reproduce the original code generation. */
-void res_font_free(int *font) { int *copy = font; res_sprite_free((void *)*copy); mem_free(font); }
+/* Frees a font block: the glyph sprite set it points to, then the block itself. */
+void res_font_free(int *font) { res_sprite_free((void *)*font); mem_free(font); }
 /* @fragment CODE2:m3f960:25 */
 
-#undef mem_alloc
 #pragma pack()
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself. */

@@ -10,6 +10,29 @@
    party_clear_start_spells  the cleared bytes for each member (table g_newparty_mage_clear_spells)
    party_init_new            all 64 x 64 class combinations of members 0 and 1, the changed byte ranges for samples
    party_load_chars          read of CHARS and init */
+/* branch-review: party_clear_start_spells CODE2 (4.S18)
+ *   source: src/res/gamedata.c at phase3; case ids of tests/expected/code2/ldr1.txt
+ *   loop#1  for (level_row < 5): exit at the bound clear_spells (members 0 .. 3: the cleared bytes of rows 0 .. 4); no early exit
+ *   loop#2  for (j < 4): exit at the bound clear_spells (four table entries per row); no early exit
+ *   if#1    table entry != -1: taken clear_spells (13 slots cleared per member); not taken clear_spells (the -1 entries of rows 1 .. 4: 7 of 20)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: party_init_new CODE2 (4.S18)
+ *   source: src/res/gamedata.c at phase3; case ids of tests/expected/code2/ldr1.txt (init_new: samples with the changed ranges, then CRC lines over the 64 x 64 class combinations of members 0 and 1)
+ *   loop#1  for (member < 4): exit at the bound init_new (every sample clears the tables of all four members); no early exit (continue only, if#1)
+ *   if#1    status & 0x8000: taken init_new (members 2 and 3, status 8000 set by the function: no thac0 call for them in the log); not taken init_new (members 0 and 1: thac0(0), thac0(1))
+ *   if#2    cls[0] == 1 (paladin): taken init_new (m0 classes 1,..: paladin(0,..) in the log); not taken init_new (m0 classes -1 / 3 / 4)
+ *   if#3    cls[0] == 4 || cls[1] == 4 || cls[2] == 4 (mage): first init_new (m0 classes 4,..); second init_new (classes x,4,..); third init_new (classes x,y,4); none init_new (m0 classes -1,-1,-1 x 64)
+ *   if#4    cls[0] == 3: taken init_new (m0 classes 3,..: cleric(0,..)); not taken init_new (classes 1,..)
+ *   if#5    cls[1] == 3: taken init_new (classes x,3,..); not taken init_new (classes x,4,..)
+ *   if#6    cls[2] == 3: taken init_new (classes x,y,3); not taken init_new (classes x,y,1)
+ *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ */
+/* branch-review: res_load_game_data CODE2 (4.S18)
+ *   source: src/res/gamedata.c at phase3; case ids of tests/expected/code2/ldr1.txt (game_data: three INIT variants, the log of every call and every base read)
+ *   none:   straight-line code (the copy chains of phase 3 leave no branch; the called loaders' branches are their own)
+ *   mutate-branches: 0 of 0 killed (no conditional jump: the run records none) (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>

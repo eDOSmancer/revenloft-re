@@ -1,4 +1,4 @@
-# lx1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 7b40aea7b6c2
+# lx1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 7db10d698b5e
 lx1 start
 lx_read memory off=3c n=4 -> 40
    out=40000000eeeeeeeeeeeeeeee
@@ -167,5 +167,19 @@ load missing file -> null
    log calls=0
 load missing file with alloc -> null
    block=99999999
+   log calls=0
+close.memory mode=0 -> dst close-error=0
+close.memory mode=1 -> null close-error=0
+close.memory mode=2 -> null close-error=0
+close.memory mode=3 -> null close-error=0
+close.memory mode=5 -> null close-error=1
+close.file mode=0 -> dst next fd=first+0
+close.file mode=1 -> null next fd=first+0
+close.file mode=2 -> null next fd=first+0
+close.file mode=3 -> null next fd=first+0
+close.file mode=5 -> null next fd=first+0
+close.file alloc fails -> null next fd=first+0
+load memory mode=8 dst aligned flags 1 -> dst
+   block=0104070a0c0000f0191c1f2225282b2e3134373a3d404346494c4f5255585b5e6164676a6d707376797c7f8285888b8e0104070a0d101316330000f025282b2e000000000000000000000000000000999999999999999999
    log calls=0
 PASSED

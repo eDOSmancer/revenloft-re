@@ -9,6 +9,51 @@
    The LZSS state words are not printed (their roles differ between the twins; the effect shows in the stores and the destination).
    Known quirks recorded as found: res_font_load leaves its flag variable uninitialised when the quit flag is off (that case is not
    driven); res_sprite_load divides by the sprite count after the check that sys_fatal would stop (count 0 is driven through the longjmp). */
+/* branch-review: res_font_load CODE1 (4.S18)
+ *   source: src/res/font.c at phase3; case ids of tests/expected/code1/strm.txt
+ *   if#1    res_host_quit_enabled(): taken fontload.* (quit flag on: quit=101, the disable then the enable); unreached: not taken - the flag variable is then read uninitialised (B017, pinned: not probed)
+ *   loop#1  for (i < *trailer): exit at the bound fontload.* (2, 3, 4 width bytes copied: head= CRC); no early exit
+ *   if#2    quit_was_enabled: taken fontload.* (the enable: quit=101); unreached: not taken - only on the uninitialised path of if#1 (B017)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: res_font_load CODE2 (4.S18)
+ *   source: src/res/font.c at phase3; case ids of tests/expected/code2/strm.txt
+ *   if#1    res_host_quit_enabled(): taken fontload.* (quit flag on: quit=101); unreached: not taken - quit_was_enabled is then read uninitialised (B097, pinned: not probed)
+ *   loop#1  for (i < *trailer): exit at the bound fontload.* (2, 3, 4 width bytes: head= CRC); no early exit
+ *   if#2    quit_was_enabled: taken fontload.* (quit=101); unreached: not taken - only on the uninitialised path of if#1 (B097)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: lzss_put_byte CODE2 (4.S18)
+ *   source: src/res/sprite.c at phase3; case ids of tests/expected/code2/strm.txt
+ *   if#1    g_lzss_sprite_mode: taken lzss.m1.* put.sprite; not taken lzss.m0.* put.plain
+ *   if#2    g_lzss_done (sprite mode): taken lzss.m1.len1.cnt40 (bytes after the second sprite: two stores only) put.sprite; not taken lzss.m1.len32.cnt3
+ *   if#3    next_fill >= g_lzss_row_len: taken lzss.m1.len4.cnt40 (stores S0, S1, polls=2); not taken lzss.m1.len32.cnt3 (no store)
+ *   if#4    g_lzss_sprite_index < count: taken lzss.m1.len32.cnt40 (one of two sprites: done=0); not taken lzss.m1.len4.cnt40 (done=1)
+ *   if#5    g_lzss_done (plain mode): taken lzss.m0.len4.cnt40 (bytes after the fourth: dst unchanged) put.plain; not taken lzss.m0.len4.cnt3
+ *   if#6    next_fill < g_lzss_row_len: taken lzss.m0.len32.cnt3 (done=0, polls=0); not taken lzss.m0.len4.cnt40 (done=1, polls=1)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: stream_read_raw CODE2 (4.S18)
+ *   source: src/res/sprite.c at phase3; case ids of tests/expected/code2/strm.txt
+ *   loop#1  for (k < byte_count): exit at the bound raw.read (w3 h2: 48 bytes; across refill: 200 bytes, reads R24 then R1024); zero passes raw.read (empty: w 0); no early exit
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: res_sprite_load CODE2 (4.S18)
+ *   source: src/res/sprite.c at phase3; case ids of tests/expected/code2/strm.txt (sprload.cCOMP.nCOUNT.fKEY.frMERGE; sprload zero sprites / big frame)
+ *   if#1    header->count == 0: taken sprload (zero sprites: fatal "Sprite file has no sprites in it"); not taken sprload.c0*
+ *   if#2    !sprite_buf: taken sprload (big frame: fatal "Sprites in file too large to load"); not taken sprload.c0*
+ *   case#1  0: sprload.c0* (raw: stores of 48 bytes, one poll per sprite)
+ *   case#2  1: sprload.c1* (run-length)
+ *   case#3  2: sprload.c2* (fatal "Can't read LZW, not active")
+ *   case#4  3: sprload.c3* (unpack=1: the LZSS stores)
+ *   case#5  default: sprload.c4* (fatal "Unknown compression in sprite file")
+ *   loop#1  for (i < header->count) (raw): exit at the bound sprload.c0.n1* sprload.c0.n2* sprload.c0.n5*; no early exit
+ *   loop#2  for (j < pixel_count) (raw bytes): exit at the bound sprload.c0* (48 bytes per sprite: reads and CRCs); no early exit
+ *   loop#3  for (k < header->count) (run-length): exit at the bound sprload.c1.n1* sprload.c1.n2* sprload.c1.n5*; no early exit
+ *   loop#4  for (j < pixel_count) (run-length bytes): exit at the bound sprload.c1*; no early exit
+ *   if#3    header->merge_strips: taken sprload.c1.n2.f07.fr1 (M0; merge=1); not taken sprload.c1.n2.f07.fr0 (merge=0)
+ *   mutate-branches: 12 of 13 killed (CONFIG=reference); survivors: +0x250 je (the sprite-mode test of lzss_unpack_start, expanded inline into case 3: sprite_mode is 1 there, so the plain-mode arm is unreached from this caller; the mutant leaves g_lzss_row_buf at its previous value, which is the same arena block in these cases)
+ */
 #include <stdio.h>
 #include <string.h>
 #include <setjmp.h>

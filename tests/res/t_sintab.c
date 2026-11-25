@@ -10,6 +10,12 @@
    bump arena of the driver) and mem_free; each logs its arguments.  Pointers are printed as offsets from the arena or the pool.
    Per case: the log, CRCs of every object the loader wrote and the property "nothing else changed" (all data stubs without the
    objects the loader may write). */
+/* branch-review: sintab_load CODE2 (4.S18)
+ *   source: src/res/sintab.c at phase3; case ids of tests/expected/code2/sintab.txt
+ *   if#1    g_sintab_tile_count > 0: taken load.s1 load.s2 load.s3 load.s4 (1, 2, 17, 100 tiles); not taken load.s0 (0 tiles) load.s5 (-3 tiles: tileptr[0], scale[1] untouched)
+ *   loop#1  do ... while (tile < g_sintab_tile_count): exit at the bound load.s1 (one pass) load.s2 load.s3 load.s4 (tileptr list, scale[1..3]); no early exit
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
