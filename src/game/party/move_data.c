@@ -24,8 +24,7 @@ int g_party_prev_row;
 #include "c2world.h"
 #include "keys.h"
 #include "world.h"
-union FX { int v; struct { unsigned short f; short i; } s; };
-void move_step_vector(int *col_step, int *row_step, union FX dist, int ang);
+void move_step_vector(int *col_step, int *row_step, int dist, int ang);
 #define FX T17_FX
 union FX { int v; struct { short f, i; } s; };
 /* @fragment CODE2:m3c800:3 */

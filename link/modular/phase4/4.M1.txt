@@ -1,0 +1,3 @@
+# Phase 4 list of lane 4.M1 (moves per docs/refactor/reclass.csv and the leftover move_step_vector; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE2:move_step_vector                4.M1   view2    # the 16.16 distance as an int (union FX dist gone); the cap below one cell as one range test
