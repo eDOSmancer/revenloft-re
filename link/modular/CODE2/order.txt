@@ -19,6 +19,7 @@ c    m26810   src/res/gamedata.c                           -3s -ox -oe -oa -ot -
 c    d270ac   src/game/level/load_data.c                   -3s -ox -oe -ot -w0
 c    d28d90   src/game/ui/frontend_data.c                  -3s -ox -oe -oa -ot -j -w0
 c    d29c80   src/engine/input/mouse_data.c                -3s -ox -oe -oa -ot -w0
+c    pfregs   src/platform/dos/regs_data.c                 -3s -ox -oe -oa -ot -w0
 c    d2af90   src/game/monster/monster_data.c              -3s -ox -oe -oa -ot -w0
 c    d2c0c0   src/app/code2/main_data.c                    -3s -ox -oe -oa -ot -w0
 c    d307e8   src/game/world/interact_data.c               -3s -ox -oe -oa -ot -w0

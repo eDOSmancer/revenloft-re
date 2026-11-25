@@ -6,9 +6,6 @@ short g_cursor_drawn_buttons;
 short g_cursor_drawn_y;
 short g_cursor_drawn_x;
 struct MCUR g_cursor;
-struct SREGS g_mouse_sregs;
-union REGS g_mouse_regs_in;
-union REGS g_mouse_regs_out;
 struct CSAVE g_cursor_clip_save;
 char g_chargen_msg[56];
 /* BSS end */
