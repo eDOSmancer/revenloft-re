@@ -207,6 +207,7 @@ void game_pause(void)
    applied by input_drain right before the loop reads or overwrites them (the key reads apply them too). */
 void game_main_loop(void)
 {
+    struct eng_event ev;
     int i;
 
     input_drain();
@@ -226,7 +227,8 @@ void game_main_loop(void)
         g_move_turn = 0;
         g_move_strafe = 0;
         mouse_poll_move_input();
-        switch ((unsigned short)pf_key_peek()) {
+        eng_next_event(&ev, ENG_EVENT_PEEK);
+        switch ((unsigned short)ev.code) {
         case 0x53:
             save_quick_save();
             break;

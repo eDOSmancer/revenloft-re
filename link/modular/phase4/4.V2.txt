@@ -18,3 +18,4 @@ CODE2:game_pause  4.V2  hud2   # the P peeks and the key read as engine events (
 CODE2:sys_check_disk_space  4.V2  hud2   # the key reads as engine events (were pf_key_get)
 sys_wait_ticks  4.V2  mdraw   # the key read as an engine event (was pf_key_get)
 ui_msgbox  4.V2  sys2   # the key reads as engine events (were pf_key_get); B760 kept (key unassigned in a timed box)
+CODE2:game_main_loop  4.V2  main1   # the key peek of the loop as an engine event (was pf_key_peek)
