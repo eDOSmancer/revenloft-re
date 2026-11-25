@@ -1,0 +1,15 @@
+# Transition list of rule 2a (docs/refactor/phase4-rules.md section 2a; tools/refactor/phase4check.py, TRANSITION).
+# Integrator's transition, pending owner confirmation.  The entries below are functions changed by a second lane
+# (4.V1, 4.V2) whose change was made and merged before rule 2a existed (commit 681d2c6): their review part could not
+# be committed before the change.  They were reviewed after the fact on 2026-11-25 (a `STEP:` line or a `(STEP)` block
+# in the review block, committed after the change) with a modular mutation run on the changed code.  For these lines
+# the check waives only the order "review part committed before the change"; everything else of 2a holds.  The list
+# is closed: phase4check refuses a line whose change was committed after 681d2c6 (or is not committed).
+# PROG   function                  STEP
+CODE2    save_read                 4.V1
+CODE2    automap_load_level        4.V1
+CODE1    chargen_write_chars       4.V1
+CODE2    front_manual_word_check   4.V2
+CODE2    automap_edit_note         4.V2
+CODE1    chargen_wait_choice       4.V2
+CODE1    chargen_edit_name         4.V2

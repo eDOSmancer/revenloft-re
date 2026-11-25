@@ -33,7 +33,8 @@ the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entrie
               after the earlier entry's commit and before its own, on the code as it was just before its own commit
               (text and branch counts), and a mutation record (if any) of a modular configuration made after the
               earlier entry's commit; entries on parallel lines of history, or in one commit, fail
-              (later_lane_check; docs/refactor/phase4-rules.md section 2a)
+              (later_lane_check; docs/refactor/phase4-rules.md section 2a); an entry on link/modular/transition-2a.txt
+              (made before rule 2a, reviewed after the fact; a closed list) is waived only the order "before its own"
 
 The branch review block (a C comment in the driver; in a script file the same lines behind its comment character):
 
@@ -249,7 +250,34 @@ def text_at(commit, path, names_):
     fs = functions_in(t, p3_tools()[1])
     return next((fs[n] for n in names_ if n in fs), None)
 
-def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mutdb, strict):
+# ------------------------------------------------------------------ the transition list of rule 2a
+TRANSITION = os.path.join(ROOT, 'link', 'modular', 'transition-2a.txt')
+RULE_2A = '681d2c6'          # the commit that introduced rule 2a (later_lane_check); the transition list is closed at it
+
+def transition_lines():
+    """[(line number, PROG, name, STEP)] of link/modular/transition-2a.txt (`PROG name STEP`, `#` comments), and
+    [(line number, problem)] of the lines not in that form"""
+    out, bad = [], []
+    if not os.path.exists(TRANSITION): return out, bad
+    for k, l in enumerate(open(TRANSITION).read().splitlines(), 1):
+        w = l.split('#')[0].split()
+        if not w: continue
+        if len(w) != 3 or w[0] not in ('CODE1', 'CODE2') or not re.fullmatch(r'4\.[A-Za-z0-9]+', w[2]): bad.append((k, 'not `PROG name STEP`: %s' % l.strip()))
+        else: out.append((k, w[0], w[1], w[2]))
+    return out, bad
+
+def transition_refusal(where, earlier_found):
+    """None if an entry (list place `where`) may be on the transition list, else the reason it may not: the list holds
+    only entries of a function of two lanes whose later change was committed before rule 2a existed (commit RULE_2A:
+    not a descendant of it, and not after it in time)"""
+    if not earlier_found: return 'not a function changed by a second lane (rule 2a does not apply to it)'
+    ce = entry_commit(where)
+    if not ce: return 'the entry is not committed: a change made now follows rule 2a'
+    if is_ancestor(RULE_2A, ce) or commit_time(ce) > commit_time(RULE_2A):
+        return 'the change (commit %s) is not older than rule 2a (commit %s): the list is closed, the change follows rule 2a' % (ce[:10], RULE_2A)
+    return None
+
+def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mutdb, strict, transition=False):
     """(errors, notes) for an entry of a function that an earlier lane's list names as well (phase4-rules section 2,
     "A function changed by a second lane").  earlier: (list place, STEP, commit) of the latest earlier entry, whose
     commit is an ancestor of this entry's.  The review of the code as the earlier lane left it: a block of this test
@@ -257,7 +285,12 @@ def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mut
     block, first committed after the earlier entry's commit and before this entry's; the function's text at that
     commit is its text just before this entry's commit; the block's lines cover the branches of that text; the mutation
     run on record (if any) was made after the earlier entry's commit and on a modular configuration (the reference
-    mutates the original code, not the earlier lane's)"""
+    mutates the original code, not the earlier lane's).
+    transition: the entry is on link/modular/transition-2a.txt (made before rule 2a existed, reviewed after the fact).
+    Waived is only the order "the review part committed before the change": the part must then be committed after the
+    change, the function's text at that commit be its text as the change left it, the block's lines cover the
+    branches of the text before and after the change, and a mutation record of a modular configuration made after the
+    change's commit must exist (also without --strict)"""
     import testrun
     errs, notes = [], []; w1, s1, c1 = earlier; ce = entry_commit(where)
     found = None
@@ -280,24 +313,37 @@ def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mut
     if not c: return ['the %s part of the review of %s (tests/%s) is not committed (commit the test first)' % (step, name, f)], notes
     if c == c1 or not is_ancestor(c1, c):
         errs.append('the %s review of %s (commit %s) is not after the change of the earlier lane %s (commit %s): review the code that lane left' % (step, name, c[:10], s1, c1[:10]))
-    if ce and (ce == c or not is_ancestor(c, ce)):
+    if transition:
+        if not ce or ce == c or not is_ancestor(ce, c):
+            errs.append('%s is on the transition list (%s): its %s review (commit %s) must be committed after the change (commit %s)' % (
+                name, os.path.relpath(TRANSITION, ROOT), step, c[:10], ce[:10] if ce else '-'))
+    elif ce and (ce == c or not is_ancestor(c, ce)):
         errs.append('the %s review of %s (commit %s) is not committed before the entry (commit %s): the test first' % (step, name, c[:10], ce[:10]))
     mut = next((mutdb.get(t.name, {}).get(P, {}).get(n) for n in names_ if mutdb.get(t.name, {}).get(P, {}).get(n)), None)
     if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): mut = None
     cf = current_file(P, names_)
     if cf:
         tc = text_at(c, cf, names_); tb = text_at((ce + '^') if ce else 'HEAD', cf, names_)
+        ta = text_at(ce, cf, names_) if transition and ce else None      # the text as the change left it
         ci = p3_tools()[1]
-        if tc is None or tb is None: notes.append('%s: %s not found at the %s review commit or before the change: text not compared' % (cf, name, step))
+        if tc is None or tb is None or (transition and ta is None): notes.append('%s: %s not found at the %s review commit or before the change: text not compared' % (cf, name, step))
         else:
-            if ci.mask(tc).split() != ci.mask(tb).split():
-                errs.append('%s changed between the %s review commit %s and the change %s: the review must see the code the change starts from' % (name, step, c[:10], ce[:10] if ce else 'in the working tree'))
-            counts = branch_counts(tc, ci)
+            if transition:
+                if ci.mask(tc).split() != ci.mask(ta).split():
+                    errs.append('%s changed between the change %s and the after-the-fact %s review commit %s: the review must see the code the change made' % (name, ce[:10], step, c[:10]))
+                cb, ca = branch_counts(tb, ci), branch_counts(ta, ci)
+                counts = {k: max(cb[k], ca[k]) for k in KINDS}
+            else:
+                if ci.mask(tc).split() != ci.mask(tb).split():
+                    errs.append('%s changed between the %s review commit %s and the change %s: the review must see the code the change starts from' % (name, step, c[:10], ce[:10] if ce else 'in the working tree'))
+                counts = branch_counts(tc, ci)
             for e in check_block(bl, counts, case_ids(t, prog), mut if own else None):
                 if re.match(r'\d+ \w+ line\(s\) for|no branch:', e) or own: errs.append('%s review: %s (the text at %s)' % (step, e, c[:10]))
     else: notes.append('%s: no current file defines it: the %s review not compared with its text' % (name, step))
-    if not mut: (errs if strict else notes).append('no mutation run on record for the %s review (make mutate-branches F=%s T=%s CONFIG=modular)' % (step, name, t.name))
+    if not mut: (errs if strict or transition else notes).append('no mutation run on record for the %s review (make mutate-branches F=%s T=%s CONFIG=modular)' % (step, name, t.name))
     else:
+        if transition and ce and mut.get('time', 0) < commit_time(ce):
+            errs.append('the mutation run on record for %s is older than the change of %s (commit %s): a transition entry needs a run on the changed code (CONFIG=modular)' % (name, step, ce[:10]))
         if not str(mut.get('config', '')).startswith('modular'):
             errs.append('the mutation run on record for %s is CONFIG=%s: after %s it must mutate the working tree\'s code (CONFIG=modular)' % (name, mut.get('config'), s1))
         if mut.get('time', 0) < commit_time(c1):
@@ -347,6 +393,18 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                 elif c1 and c2 and not is_ancestor(c2, c1): unordered.setdefault((key, w), []).append(
                     'also changed by %s (%s, commit %s) on a parallel line of history: neither review saw the other lane\'s code' % (s1, w1, c1[:10]))
             if pre: earlier[key, w] = next(p for p in pre if all(q[2] == p[2] or is_ancestor(q[2], p[2]) for q in pre))
+    # the transition list of rule 2a (link/modular/transition-2a.txt): entries made before the rule existed, reviewed
+    # after the fact; a line the list may not hold is refused (a failing row of its own) and waives nothing
+    trans = {}
+    if history:
+        tlines, tbad = transition_lines(); tw = os.path.relpath(TRANSITION, ROOT)
+        for k, msg in tbad: report.append((False, '%s:%d' % (tw, k), '-', 'transition', [msg]))
+        for k, TP, tn, ts in tlines:
+            to = n2o[TP].get(tn, tn)
+            hit = [w for w, pfx, n, s, tl in entries() if s == ts and pfx in ('', None, TP) and n2o[TP].get(n, n) == to]
+            why = transition_refusal(hit[0], ((TP, to), hit[0]) in earlier) if hit else 'no entry %s %s %s on a phase-4 list' % (TP, tn, ts)
+            if why: report.append((False, '%s:%d' % (tw, k), TP, tn, ['transition list (rule 2a): refused - ' + why]))
+            else: trans[(TP, to), hit[0]] = k
     for where, pfx, name, step, tl in entries(only):
         for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
             orig = n2o[P].get(name, name); new = o2n[P].get(orig, name); prog = 'CODE.' + P[-1]
@@ -418,8 +476,10 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                         else: notes.append('%s not in the review commit (moved?): text not compared' % f3)
                     errs += unordered.get(((P, orig), where), [])
                     if ((P, orig), where) in earlier:
-                        e2, n2 = later_lane_check(P, name, (name, new, orig), step, where, tl, tests, prog, earlier[(P, orig), where], mutdb, strict)
+                        e2, n2 = later_lane_check(P, name, (name, new, orig), step, where, tl, tests, prog, earlier[(P, orig), where], mutdb, strict,
+                                                  transition=((P, orig), where) in trans)
                         errs += e2; notes += n2
+                        if ((P, orig), where) in trans: notes.append('on the transition list of rule 2a (%s:%d): reviewed after the change' % (os.path.relpath(TRANSITION, ROOT), trans[(P, orig), where]))
                         notes.append('changed after %s (%s): reviewed again for %s' % (earlier[(P, orig), where][1], earlier[(P, orig), where][0], step))
             st = 'ok' if not errs else 'incomplete: ' + errs[0]
             status[P, orig] = st
@@ -427,7 +487,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
             report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
     for good, where, P, name, msgs in report:
         print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
-    n = len(report)
+    n = len(report); ok_all = ok_all and all(r[0] for r in report)     # a refused transition line fails as well
     for cfg, ts in sorted(missing.items()):              # what to run for the entries whose tests have no current pass here
         print('no current pass on the %s for %d test(s); run:  make test CONFIG=%s T="%s"%s' % (
             'reference' if cfg == 'reference' else 'phase 3 build', len(ts), cfg, ' '.join(sorted(ts)),

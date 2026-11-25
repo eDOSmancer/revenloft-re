@@ -100,6 +100,12 @@ for every entry whose function an earlier list names as well:
    noted, as any other (`--strict`: fails).
 4. The rest is as for any entry: L2's test passed on the reference (or the phase 3 build) with its current files, the
    list line in the commit of the change.
+5. **Transition (integrator's, pending owner confirmation).**  Entries of lanes 4.V1 / 4.V2 merged before this rule
+   existed (commit 681d2c6) are listed in link/modular/transition-2a.txt, reviewed after the fact on 2026-11-25; for
+   them the check waives only the order of point 3 (L2's part committed before the change): the part must be committed
+   after the change, on the text the change made, cover the branches before and after it, and a mutation record of a
+   modular configuration made after the change is required (also without `--strict`).  The list is closed: a line
+   whose change was committed after 681d2c6, or is not committed, is refused (a failing row of its own).
 
 ### 2b. Test configuration macros; a signature change (lane 4.X3)
 
