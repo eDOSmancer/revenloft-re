@@ -269,10 +269,34 @@ static void ent(int i, int type, int cell, int fl) { *(int *)(ENT(i) + 0xb) = fl
 #define ENT_FL(i) (*(int *)(ENT(i) + 0xb))
 
 /* lane 4.V4: the cases added at the end keep the data stub region as the earlier cases left it (the stubcrc line at the end
-   hashes that state): a copy before them, written back after them */
+   hashes that state): a copy before them, written back after them - the region the stubcrc line hashes, through its view
+   where the configuration has one (the modular build's state members, PERTURB's gaps: tests/tstub.c, t.c) */
+struct t_viewseg { const unsigned char *p; unsigned n; };
+struct t_viewdef { const unsigned char *lo, *hi; const struct t_viewseg *seg; };
+extern const struct t_viewdef t_views[];
+extern const unsigned char *const t_stubfull_key[2];
 extern unsigned char t_stubdata_lo[]; extern const unsigned long t_stubdata_total;
-static unsigned char *stub_keep(void) { unsigned char *k = malloc(t_stubdata_total); if (!k) { t_line("no memory for the stub copy\nFAILED"); exit(1); } memcpy(k, t_stubdata_lo, t_stubdata_total); return k; }
-static void stub_restore(unsigned char *k) { memcpy(t_stubdata_lo, k, t_stubdata_total); free(k); }
+static const struct t_viewseg *stub_segs(void)
+{
+    static struct t_viewseg raw[2]; const struct t_viewdef *v;
+    if (t_stubfull_key[0]) for (v = t_views; v->lo; v++) if (v->lo == t_stubfull_key[0] && v->hi == t_stubfull_key[1]) return v->seg;
+    raw[0].p = t_stubdata_lo; raw[0].n = (unsigned)t_stubdata_total; raw[1].p = 0; raw[1].n = 0;
+    return raw;
+}
+static unsigned char *stub_keep(void)
+{
+    const struct t_viewseg *s; unsigned long n = 0; unsigned char *k, *q;
+    for (s = stub_segs(); s->n; s++) if (s->p) n += s->n;
+    k = q = malloc(n ? n : 1); if (!k) { t_line("no memory for the stub copy\nFAILED"); exit(1); }
+    for (s = stub_segs(); s->n; s++) if (s->p) { memcpy(q, s->p, s->n); q += s->n; }
+    return k;
+}
+static void stub_restore(unsigned char *k)
+{
+    const struct t_viewseg *s; unsigned char *q = k;
+    for (s = stub_segs(); s->n; s++) if (s->p) { memcpy((void *)s->p, q, s->n); q += s->n; }
+    free(k);
+}
 int main(void)
 {
     int i, j, k, m, a, b, c, n, s, w, x, y; char id[120]; unsigned long before; t_span ex[10];
