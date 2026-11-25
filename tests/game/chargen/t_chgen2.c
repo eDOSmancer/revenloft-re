@@ -19,6 +19,8 @@
  *   if#4    key 0x14a (keypad -): returns 9 wait.step6.key14a; not taken wait.step6.key14b
  *   if#5    hit >= 0: returned wait.step0.card0; not taken (the click on nothing at 1,1 goes on waiting) wait.step0.card0
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.G1: g_chargen_step now a member of the CODE.1 state object (include/c1state.h: cg->step); the code is the same
+ *          but for the relocations (gate b with the state map), the branches are those above
  */
 #include <stdio.h>
 #include <string.h>
@@ -41,6 +43,8 @@ extern int ftext_w;                                                           /*
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen2.txt
  *   loop#1  while (length): body text.k1 text.k2 text.k3 (each byte xor-ed); exit at the bound text.k0 (length 0: not entered) text.k1 text.k2 text.k3
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ *   4.G1: g_chargen_text_fd now a member of the CODE.1 state object (include/c1state.h: cg->text_fd); the code is the
+ *          same but for the relocations (gate b with the state map), the branches are those above
  */
 /* covers: chargen_text_load chargen_draw_card_label chargen_wait_choice */
 extern void chargen_text_load(char *buf, int k);

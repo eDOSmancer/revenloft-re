@@ -1,4 +1,4 @@
-# sted2 CODE.1: expected output of a modular-only test, written from the modular build (CODE.1 54de2a7fa1ab, CODE.2 3fdc2b4cabff); driver e189cff60502
+# sted2 CODE.1: expected output of a modular-only test, written from the phase 3 build (tag phase3) (CODE.1 c0efa0613dec, CODE.2 81fc1b0b5987); driver 03d02b5194c2
 sted.0 slot=1 race=5 cls=3,-1,-1 x=212 acts=2 -> str=10/4 abil=17,4,5,17,4 hpmax=39 sel=-1 state=9f3d4a03
 sted.1 slot=1 race=2 cls=0,1,-1 x=106 acts=5 -> str=12/0 abil=8,15,18,13,17 hpmax=11 sel=-1 state=ca0621cc
 sted.2 slot=1 race=5 cls=3,-1,-1 x=180 acts=2 -> str=18/72 abil=9,16,12,3,11 hpmax=17 sel=-1 state=fb04360b
@@ -60,4 +60,5 @@ sted.57 slot=0 race=3 cls=2,-1,-1 x=187 acts=3 -> str=18/1 abil=11,18,8,16,18 hp
 sted.58 slot=0 race=4 cls=0,2,0 x=136 acts=4 -> str=18/100 abil=13,14,15,18,8 hpmax=10 sel=-1 state=767a092b
 sted.59 slot=1 race=3 cls=3,0,5 x=143 acts=2 -> str=18/38 abil=9,13,7,17,3 hpmax=3 sel=-1 state=cfacef29
 sted.crc=3a529daa
+sted.paths none=374 str.left18.raise=14,8,14,11 str.left18.lower=46,4 str.left=58,61 str.other=38,30 abil.left=309,300 abil.other=101,109 hp.left=120,145 hp.other=37,48
 PASSED

@@ -22,6 +22,11 @@
  *   if#6    g_member_card_1 set: freed select.s0.made0; unreached: not set - as if#5
  *   mutate-branches: 9 of 9 killed (CONFIG=reference)
  *   cases added: select.s8.made0 (4.S14)
+ *   4.G1: g_chargen_party, g_chargen_slot, g_chargen_step now members of the CODE.1 state object (include/c1state.h:
+ *          cg->party, cg->slot, cg->step); the code differs in one place: when a slot is started, the increment of
+ *          the step (one instruction now) is stored before the two hand cooldowns instead of after them - plain stores
+ *          to different members with no call between (select.s0.made0 shows the state after them); the branches are
+ *          those above
  */
 /* branch-review: chargen_step_portrait CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
@@ -50,6 +55,10 @@
  *   if#13   state set: leave the poll loop face.s0.slot0; stay face.s3.slot1 (a blank card)
  *   mutate-branches: 26 of 26 killed (CONFIG=reference)
  *   cases added: face.x0.slot0 face.x1.slot1 (4.S14)
+ *   4.G1: g_face_res_base, g_chargen_party, g_grey_tables, g_chargen_slot, g_chargen_step, g_card_state now members of
+ *          the CODE.1 state object (include/c1state.h: cg->face_res_base, cg->party, cg->grey_tables, cg->slot,
+ *          cg->step, cg->card_state); the code is the same but for the relocations (gate b with the state map), the
+ *          branches are those above
  */
 /* branch-review: chargen_edit_name CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
@@ -64,6 +73,93 @@
  *   if#7    it fits the field: stored name.s0.keys4; too wide name.s6.keys10
  *   mutate-branches: 13 of 13 killed (CONFIG=reference)
  *   cases added: name.s6.keys10 name.s7.keys8 (4.S14)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
+ */
+/* branch-review: chargen_review_member CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  do .. while (!done): again after the back card, which is no button select.s7.made3 (the review reached from
+ *           the member selection); left at the first button review.s0.pick3 review.s2.pick4
+ *   case#1  case 4 (the member deleted; falls through into case 3): review.s2.pick4 review.s3.pick4
+ *   case#2  case 3 (kept): review.s0.pick3 review.s1.pick3; neither label: select.s7.made3
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_step_sex CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  do .. while (!done): again after a card that is no sex card sex.s2.first1 sex.s5.first5; left sex.s0.first3
+ *   if#1    choice > 0: a card sex.s0.first3; back (step - 1) sex.s4.first0
+ *   if#2    choice >= 3 (not: sex.s2.first1, card 1) && choice <= 4 (not: sex.s5.first5, card 5): the sex stored, step + 1
+ *           sex.s0.first3 sex.s1.first4; ignored sex.s2.first1 sex.s5.first5
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   cases added: sex.s5.first5 (4.G1)
+ */
+/* branch-review: chargen_step_race CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  do .. while (!done): left after the first choice race.s0.pick0 race.s1.pick1; unreached: again - both arms of
+ *           if#1 set done
+ *   if#1    choice (a race card): the race stored, step + 1 race.s1.pick1; back (step - 1) race.s0.pick0
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_slide_card CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  k <= 8 (nine steps): exit at the bound slide.s0.card0; no early exit
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_step_class CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  i < 3 (the classes cleared): exit at the bound class.s0.race0 class.x1.race0 (the classes of an earlier
+ *           pass); no early exit
+ *   loop#2  slot < 3 (false: class.s7.race1, three slots) && result != -1 (false: class.s5.race5, back at the first slot)
+ *           && !pick_state (false: class.s2.race2, accepted): the next slot class.s2.race2; early exit (break, if#1)
+ *           class.s0.race0
+ *   if#1    no class allowed in the slot: break class.s0.race0 (a human has no second class); not taken class.s0.race0
+ *           (slot 0)
+ *   loop#3  m < 6 (the class cards): exit at the bound class.s0.race0; no early exit
+ *   if#2    allowed: the class icon class.s1.race1; a blank card class.s1.race1
+ *   if#3    screen_shown (a later slot): the cards flipped class.s2.race2; the screen set up class.s0.race0
+ *   if#4    slot (the picked card slides to the sheet): taken class.s2.race2; not taken class.s16.race4 (slot 0 again
+ *           after back at a later slot)
+ *   loop#4  j < 6: exit at the bound class.s2.race2; no early exit
+ *   if#5    class_sprite[j] != CARD_BLANK: taken class.s2.race2; not taken class.s2.race2
+ *   if#6    !slot: old = next class.s16.race4; both the new sprite class.s2.race2
+ *   loop#5  while (cursor_poll_buttons()): a button still down class.x0.race1; exit class.s0.race0
+ *   loop#6  do .. while (!pick_state): again after a blank card class.s1.race1; left class.s0.race0
+ *   if#7    choice (false: class.s5.race5, back) && choice != HIT_ACCEPT (false: class.s2.race2): a class card
+ *           class.s0.race0; not class.s5.race5 class.s2.race2
+ *   if#8    class_sprite[choice - 1] != CARD_BLANK: the class picked class.s0.race0; a blank card class.s1.race1
+ *   if#9    choice == HIT_ACCEPT (false: class.s5.race5) && slot (false: class.x0.race1, accept at slot 0): accepted
+ *           class.s2.race2; not class.s5.race5 class.x0.race1
+ *   if#10   choice == 0 (back): taken class.s5.race5; not taken (accept at slot 0: the loop asks again) class.x0.race1
+ *   if#11   slot (back at a later slot: the picks cleared, start over): taken class.s16.race4; not taken (leave, result
+ *           -1) class.s5.race5
+ *   loop#7  i < 3 (the picks cleared after back at a later slot): exit at the bound class.s16.race4; no early exit
+ *   if#12   choice (false: class.s5.race5) && choice != HIT_ACCEPT (false: class.s2.race2): the pick animation of the card
+ *           class.s0.race0; without a card class.s5.race5 class.s2.race2
+ *   if#13   result == 1: the classes ordered class.s0.race0; not class.s5.race5
+ *   mutate-branches: 25 of 25 killed (CONFIG=reference)
+ *   cases added: class.x0.race1 class.x1.race0 (4.G1)
+ */
+/* branch-review: chargen_step_alignment CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  i < 6 (the alignment cards): exit at the bound align.s0.cls0; no early exit
+ *   if#1    allowed: the alignment icon align.s0.cls0; a blank card align.s1.cls1 (a paladin: lawful good only)
+ *   loop#2  do .. while (!done): again after a blank card align.s1.cls1; left align.s0.cls0
+ *   if#2    choice: a card align.s0.cls0; back (step - 1) align.s1.cls1
+ *   if#3    sprite[choice - 1] != CARD_BLANK: the alignment stored, step + 1 align.s0.cls0; a blank card align.s1.cls1
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_enter_name CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   if#1    g_card_sprite_name set (the old sprite freed): taken entername.s1.0; not taken entername.s0.0
+ *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ */
+/* branch-review: chargen_keep_or_delete CODE1 (4.G1)
+ *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen5.txt
+ *   loop#1  do .. while (!done): again after a card that is no button keep.s2.slot0; left keep.s0.slot0
+ *   case#1  case 3 (kept: the name asked, made, status cleared): keep.s0.slot0 keep.s2.slot0
+ *   case#2  case 4 (deleted: not made, MEMBER_GONE): keep.s1.slot1 keep.s3.slot1; neither label: keep.s2.slot0
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  */
 #include <stdio.h>
 #include <string.h>
@@ -188,8 +284,8 @@ int main(void)
         RUN(chargen_review_member(), "review.s%d.pick%d", seed, seed & 2 ? 4 : 3);
     }
     /* sex: either card, a card that does nothing first, back */
-    for (seed = 0; seed < 5; seed++) {
-        static const int c[5][2] = { {3,-1}, {4,-1}, {1,3}, {2,4}, {0,-1} };
+    for (seed = 0; seed < 6; seed++) {       /* s5: card 5 is no sex card (4.G1) */
+        static const int c[6][2] = { {3,-1}, {4,-1}, {1,3}, {2,4}, {0,-1}, {5,3} };
         fixture(0, seed & 1, seed); e_choice(c[seed][0]); if (c[seed][1] >= 0) e_choice(c[seed][1]); e_pad(); RUN(chargen_step_sex(), "sex.s%d.first%d", seed, c[seed][0]);
     }
     /* race: the six cards and back */
@@ -202,6 +298,15 @@ int main(void)
         for (i = 0; i < 4 && seq[seed % 10][i] >= 0; i++) e_choice(seq[seed % 10][i]);
         e_pad(); RUN(chargen_step_class(), "class.s%d.race%d", seed, race);
     }
+    /* class, more (4.G1): the accept card at the first slot (ignored: the loop asks again), then fighter, a button still
+       down when the cards of the second slot are shown, mage, and accept at the third slot (a half-elf) */
+    fixture(3, 0, 30); g_chargen_party[0].race = 1; g_chargen_party[0].cls[0] = 3;
+    e_choice(0xff); e_choice(1); e_click(1, 1, 1); e_choice(5); e_choice(0xff);
+    e_pad(); RUN(chargen_step_class(), "class.x%d.race%d", 0, 1);
+    /* class, more (4.G1): classes left in the record from an earlier pass (the step clears all three first), a human
+       picks one class */
+    fixture(3, 0, 31); g_chargen_party[0].race = 0; g_chargen_party[0].cls[0] = 3; g_chargen_party[0].cls[1] = 4; g_chargen_party[0].cls[2] = 5;
+    e_choice(1); e_pad(); RUN(chargen_step_class(), "class.x%d.race%d", 1, 0);
     /* alignment: allowed set depends on the classes: single class, thief, ranger, paladin-like and multiples */
     for (seed = 0; seed < 14; seed++) {
         static const int cl[7][3] = { {0,-1,-1}, {1,-1,-1}, {2,-1,-1}, {3,-1,-1}, {4,-1,-1}, {5,-1,-1}, {0,3,-1} };

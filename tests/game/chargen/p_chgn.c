@@ -54,6 +54,9 @@
  *     three act alike (no swap), the same as a pair for which the later blocks assign the combo; an inverted jump only
  *     moves a fighter pair onto the unassigned path of B220 (not probed), where the reference build's leftover value
  *     selects no label either - equivalent on every supported pair
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
  */
 /* branch-review: chargen_allowed_classes CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen1.txt
@@ -96,6 +99,9 @@
  *   mutate-branches: 34 of 35 killed (CONFIG=reference); survivors: +0x56 jl (the back jump of loop#2, slot 0: every
  *     race row of g_race_class_allowed allows the fighter, element 0, so `any` is 1 after the first pass - an
  *     equivalent mutant on the table data; perm.m0.r0.c0,0 .. perm.m0.r5.c0,0 all have f[0] = 1)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
  */
 /* branch-review: chargen_allowed_alignments CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen1.txt (all 343 class triples)
@@ -105,6 +111,9 @@
  *   if#3    a ranger in cls[0] open.2,-1,-1 || cls[1] open.0,2,-1: neutrals removed; none open.0,-1,-1 open.0,0,2 (cls[2] is
  *           not looked at)
  *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ *   4.G1: g_chargen_party, g_chargen_slot now members of the CODE.1 state object (include/c1state.h: cg->party,
+ *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
+ *          above
  */
 #include <stdio.h>
 #include <string.h>
