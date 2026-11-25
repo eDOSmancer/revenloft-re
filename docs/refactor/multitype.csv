@@ -1,24 +1,17 @@
 program,symbol,why,type,declared at
-CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,module:m307e8:1140
-CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],module:m29c80:108 module:m29c80:559
-CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,module:m307e8:1140
-CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],module:m29c80:560
-CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,module:m307e8:1140
-CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],module:m29c80:561
-CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,module:m307e8:1140
-CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],module:m29c80:562
-CODE2,g_dialogue_script_base,types,int g_dialogue_script_base,module:m23f70:1075 module:m23f70:55
-CODE2,g_dialogue_script_base,types,short g_dialogue_script_base,module:m26810:203
-CODE2,g_monster_types,types,struct monster_type*g_monster_types,module:m106c0:55 module:m186c4:161 module:m1c704:437 module:m2af90:49 module:m307e8:46 module:m3ac80:34 module:m3c800:43
-CODE2,g_monster_types,types,unsigned char*g_monster_types,module:m270ac:169
-CODE2,g_monster_types,types,void*g_monster_types,module:m26810:15
-CODE2,g_mouse,types,short g_mouse,module:m106c0:688 module:m13a78:72 module:m186c4:396 module:m23f70:60 module:m28d90:53 module:m33df0:342
-CODE2,g_mouse,types,unsigned char g_mouse[2],module:m29c80:564 module:m29c80:80
-CODE2,g_mouse_buttons,types,short g_mouse_buttons,module:m106c0:1246 module:m186c4:440 module:m23f70:60 module:m33df0:342
-CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],module:m29c80:566
-CODE2,g_mouse_col,types,short g_mouse_col,module:m106c0:688 module:m13a78:72 module:m186c4:396 module:m1eee0:1275 module:m1eee0:1521 module:m23f70:60 module:m28d90:53 module:m33df0:342
-CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],module:m29c80:565
-CODE2,g_snd_base_world,types,char*g_snd_base_world,module:m3c800:576
-CODE2,g_snd_base_world,types,int g_snd_base_world,module:m186c4:1080 module:m1c704:438 module:m26810:200 module:m307e8:21 module:m32e40:41 module:m33df0:38
-CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",module:m106c0:236 module:m13a78:232 module:m186c4:1018 module:m2af90:48 module:m307e8:94 module:m32e40:55
-CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",module:m3c800:668
+CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,module:m307e8:1135
+CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],module:m29c80:108 module:m29c80:558
+CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,module:m307e8:1135
+CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],module:m29c80:559
+CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,module:m307e8:1135
+CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],module:m29c80:560
+CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,module:m307e8:1135
+CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],module:m29c80:561
+CODE2,g_mouse,types,short g_mouse,module:m106c0:681 module:m13a78:71 module:m186c4:394 module:m23f70:55 module:m28d90:48 module:m33df0:339
+CODE2,g_mouse,types,unsigned char g_mouse[2],module:m29c80:563 module:m29c80:80
+CODE2,g_mouse_buttons,types,short g_mouse_buttons,module:m106c0:1234 module:m186c4:436 module:m23f70:55 module:m33df0:339
+CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],module:m29c80:565
+CODE2,g_mouse_col,types,short g_mouse_col,module:m106c0:681 module:m13a78:71 module:m186c4:394 module:m1eee0:1267 module:m1eee0:1511 module:m23f70:55 module:m28d90:48 module:m33df0:339
+CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],module:m29c80:564
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",module:m106c0:234 module:m13a78:228 module:m186c4:1013 module:m2af90:41 module:m307e8:94 module:m32e40:52
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",module:m3c800:657
