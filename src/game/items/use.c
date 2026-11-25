@@ -443,7 +443,7 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
    Waits for a click or key, then restores the previous music. */
 void item_read_document(int picture, int caption, int text_dx, int text_dy, int music)
 {
-    int saved_song, saved_group, pic_x, pic_y, pic_height, text_lines; unsigned char *image;
+    int saved_song, saved_group, pic_x, pic_y, pic_height, text_lines; unsigned char *image; struct eng_event ev;
     saved_group = snd_music_get_group();
     saved_song = snd_music_get_song();
     snd_music_fade_out(0x9c4);
@@ -473,8 +473,8 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons()) sys_poll_quit();
-    while (!mouse_poll_buttons() && !eng_key_peek()) sys_poll_quit();
-    while (mouse_poll_buttons() || eng_key_peek()) sys_poll_quit();
+    while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) sys_poll_quit();
+    while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK)) sys_poll_quit();
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     ui_click_flush();

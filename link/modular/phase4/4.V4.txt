@@ -1,0 +1,8 @@
+# Phase 4 list of lane 4.V4 (service leftovers of wave D: the last key reads as engine events, the engine's plain drawing primitives; docs/refactor/phase4-rules.md 7).
+# NAME  STEP  TESTS  # what changed
+CODE2:inventory_loop  4.V4  inv2   # the key peek as an engine event (eng_next_event) instead of the pass-through eng_key_peek
+CODE2:item_read_document  4.V4  items2   # the key peeks of the two waits as engine events
+CODE2:save_edit_slot_name  4.V4  svgame1   # the key read as an engine event (wait)
+CODE2:spell_pick_monster  4.V4  tgt1   # the Esc peeks of the two waits as engine events
+CODE1:mouse_wait_click_or_key  4.V4  mwait   # the key read without a mouse as an engine event (was pf_key_get)
+CODE2:mouse_wait_click_or_key  4.V4  mwait   # the same

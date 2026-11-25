@@ -219,7 +219,7 @@ extern short g_mouse_buttons;
    Escape or the right button cancels. Returns the monster index, or -1 when none is visible or the choice was cancelled. */
 int spell_pick_monster(void)
 {
-    int picked, cancelled;
+    int picked, cancelled; struct eng_event ev;
     if (!spell_view_has_monster()) {
         hud_msg_post(g_cast_no_monsters);
         hud_msg_draw();
@@ -232,11 +232,11 @@ int spell_pick_monster(void)
     gfx_page_show_back();
     do {
         while (mouse_poll_buttons()) {
-            if (eng_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
+            if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
         while (!mouse_poll_buttons()) {
-            if (eng_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
+            if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
         if (g_mouse_buttons & 2) break;
