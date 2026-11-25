@@ -3099,6 +3099,48 @@ mechanism of CODE.2's g_game (3.10).
 - *Original defects*: B800 (the fifth fade table lies in g_card_edge_colour; found by chgen6 when the first member order
   had the two apart: the two members stay adjacent, in that order).
 
+**Status: 4.V5 (branch `refactor-4v5`): leftovers of the service and state waves, tool fixes.**
+- *Mutation records in the repository (tools).*  `make mutate-branches` writes one file per test, program and function,
+  tests/mutation/<test>/<CODE1|CODE2>/<F>.json (tools/refactor/mutrec.py; sorted keys, no shared file, so lanes merge
+  without conflict), with the commit HEAD named at the run (`base`); phase4check reads the store, and rule 2a's "made
+  after commit C" is decided by `base` (C an ancestor of it; a record without `base`, imported, by its time as before).
+  The 79 records of the integration tree imported; phase4-check 343 entries, 0 failing before and after; a record of
+  other test files is still refused, a base before the earlier change fails (phase4-rules 2 step 4, 2a).  A list entry
+  `# deleted: ...` (a pass-through deleted with its call-map line) is checked by phase4check.deleted_check.
+- *inter2 (B900).*  Case sw.overrun tex=fffe: the switch table scan of B139 finds no match in the program, runs through
+  the whole address space, wraps at 4 GB and stopped in DOS's memory below 1 MB (linear 0x4030 alone), whose contents
+  depend on what ran before in the DOSBox session - the DIFF of two full gate runs.  The driver puts a guard entry (a
+  miss, the result of the run alone) in its own BSS at the first 6-byte step of the scan; expected file unchanged.
+- *List 4.G1.*  With b4's state-map rule its 18 functions and 17 data objects that b4 reported "on the list but
+  equivalent" are no longer listed (chgen6's data blocks stay, unchecked); the 26 functions that differ from the phase 3
+  build through earlier lanes keep their entries.  Rules section 7: a moved data object and a user changed only in its
+  relocations are not listed.
+- *CODE.1 drawing (list 4.V5).*  chargen_deal_cards, chargen_edit_name, chargen_edit_attributes, chargen_step_review,
+  chargen_draw_title_sign, chargen_title_animation draw through include/engdraw.h (gfx_image_mirror, gfx_rect_fill,
+  gfx_rect_copy, gfx_page_duplicate); 4.V5 lines in their blocks and modular mutation runs first (all jumps killed);
+  every switched call reached (a sabotaged prims.c: chgen4 / chgen5 / chgen6 / sted1 DIFF).  res_init_read_entry
+  (CODE.1 res) calls pf_file_seek / pf_file_read itself (it was the last caller of res_file_seek / res_file_read).
+- *Automap printout.*  include/eng_out.h, src/engine/core/textout.c: `struct eng_out` (printer or file),
+  eng_out_printer / eng_out_file / eng_out_write / eng_out_put / eng_out_flush; the printer byte by byte through the
+  platform's new pf_printer_put / pf_printer_flush (printer.c, over pf_printer_stream: PRN stays in the platform), a
+  file one pf_file_write per block - the platform sees the calls the game made.  automap_print / automap_print_note_list
+  take the output (the arms of the note list that wrote the same bytes are one write), automap_save_file and
+  automap_click hand it over.  amap4 in the 2b form (old signature for the reference / tag phase3, eng_out for phase 4,
+  fakes of pf_printer_put / flush), expected file unchanged; automap_print got its first review block and cases
+  print.6 / print.7 (a picked wall tile among the glyph tiles: if#6 taken had no case).  Test eout (modular-only,
+  properties).  res_file_write had no caller left.
+- *Deleted pass-throughs* (no call, jump or relocation in the linked programs; owner's rule "Deleting a
+  pass-through"): src/res/filesvc.c, slotsvc.c, src/engine/input/inputsvc.c, src/engine/gfx/gfxsvc.c - both programs
+  res_file_open_read / _open_rw / _create / _delete / _close / _read / _seek, eng_key_peek / eng_key_get, gfx_fill_rect,
+  gfx_copy_page, gfx_copy_rect, gfx_draw_line, gfx_sprite_mirror; CODE.2 res_file_write / _size / _seek_entry,
+  res_dir_make, res_dir_change, res_find_open / _more, res_file_delete_fcb, gfx_blit, gfx_sprite_remap - with their
+  order.txt and call-map lines, declarations and svc cases (the counter skips their numbers: no other line changed).
+  Left: eng_mem_alloc / eng_mem_free (callers in both games), the mouse forwards (move panel), clock_* and
+  eng_printer_ready (callers); eng_printer_stream (no caller now, but not a call-map pass-through and vsvc checks it in
+  one line with pf_printer_stream, which pf_printer_put uses); frontend.c's `#pragma aux gfx_sprite_remap` (no code;
+  4.G3's file).
+- *Original defects*: B900.
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
