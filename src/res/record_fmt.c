@@ -105,12 +105,12 @@ void chars_fmt_write(int fd, const struct party_member *party)
 }
 
 /* @modular CODE2 */
-/* the placed object record: position, four bytes of flags, cell, type, timer, count and the state word, whose bit
+/* the placed object record: position, direction, cell, type, timer, count and the state word, whose bit
    fields are allocated from bit 0 up (unk_bit0, state, face, frame, flying, identified, owner, top) */
 void fmt_object_encode(const struct placed_object *o, unsigned char *out)
 {
     fmt_put32(out + 0x00, (unsigned long)o->row); fmt_put32(out + 0x04, (unsigned long)o->col);
-    out[0x08] = o->unk_8; out[0x09] = o->unk_9; out[0x0a] = o->unk_a; out[0x0b] = o->unk_b;
+    fmt_put32(out + 0x08, (unsigned long)o->dir);
     fmt_put16(out + 0x0c, o->cell); fmt_put16(out + 0x0e, o->type);
     fmt_put16(out + 0x10, (unsigned short)o->timer); fmt_put16(out + 0x12, (unsigned short)o->count);
     fmt_put16(out + 0x14, o->unk_bit0 | o->state << 1 | o->face << 3 | o->frame << 6 | o->flying << 9 | o->identified << 10 | o->owner << 11 | o->top << 14);
@@ -120,7 +120,7 @@ void fmt_object_decode(const unsigned char *in, struct placed_object *o)
 {
     unsigned w = fmt_get16(in + 0x14);
     o->row = (int)fmt_get32(in + 0x00); o->col = (int)fmt_get32(in + 0x04);
-    o->unk_8 = in[0x08]; o->unk_9 = in[0x09]; o->unk_a = in[0x0a]; o->unk_b = in[0x0b];
+    o->dir = (int)fmt_get32(in + 0x08);
     o->cell = (unsigned short)fmt_get16(in + 0x0c); o->type = (unsigned short)fmt_get16(in + 0x0e);
     o->timer = (short)fmt_get16(in + 0x10); o->count = (short)fmt_get16(in + 0x12);
     o->unk_bit0 = w & 1; o->state = w >> 1 & 3; o->face = w >> 3 & 7; o->frame = w >> 6 & 7;

@@ -1,0 +1,5 @@
+# Phase 4 list of lane 4.H (header leftovers and the shared declarations / record members; docs/refactor/phase4-rules.md
+# section 7).  One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.
+# STEP is written 4.H1: the list line format (tools/refactor/lediff.py ALLOW_LINE) takes 4.<letter><digits> only.
+CODE2:fmt_object_encode              4.H1  fmt1   # struct placed_object +0x08 is int dir: fmt_put32 instead of four byte copies (same bytes)
+CODE2:fmt_object_decode              4.H1  fmt1   # the same: fmt_get32 for the direction

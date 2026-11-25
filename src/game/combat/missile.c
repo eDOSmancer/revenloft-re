@@ -45,7 +45,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
         missile = &g_missiles[g_missile_count];
         missile->row = row;
         missile->col = col;
-        *(int *)&missile->unk_8 = dir;  /* STANDIN: view, +8 is the missile's direction (struct placed_object keeps the four bytes of the level file there; 4.H) */
+        missile->dir = dir;
         missile->cell = (row >> 16) * g_level_header.width + (col >> 16);
         missile->type = type;
         missile->timer = 0;

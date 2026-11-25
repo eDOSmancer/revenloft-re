@@ -166,7 +166,7 @@ struct view_column {
    their own view of the record (docs/TYPES.md). */
 struct placed_object {
     int row, col;                       /* +0x00 +0x04 16.16 */
-    unsigned char unk_8, unk_9, unk_a, unk_b;   /* +0x08 */
+    int dir;                            /* +0x08 direction of a missile / thrown item (degrees) */
     unsigned short cell, type;          /* +0x0c, +0x0e */
     short timer, count;                 /* +0x10, +0x12 */
     unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, flying : 1, identified : 1, owner : 3, top : 2;   /* +0x14

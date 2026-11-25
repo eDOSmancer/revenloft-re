@@ -51,7 +51,6 @@ int party_class_level(int class_id, int member)
 }
 
 /* the direction of a missile or a flying thrown item (degrees) is the int at +0x08 of its record */
-#define OBJECT_DIR(o) (*(int *)&(o)->unk_8)   /* STANDIN: view, +8 is the direction (struct placed_object keeps the four bytes of the level file there; 4.H) */
 extern void move_step_vector(int *, int *, int, int);
 
 /* Move missile `missile` one step (0xc000 = 0.75 cell) along its direction and update its map cell. When the new
@@ -61,7 +60,7 @@ extern void move_step_vector(int *, int *, int, int);
 void missile_step(struct placed_object *missile, int hits_party)
 {
     int d_row, d_col; short row_offset;
-    move_step_vector(&d_col, &d_row, 0xc000, OBJECT_DIR(missile));
+    move_step_vector(&d_col, &d_row, 0xc000, missile->dir);
     missile->row += d_row;
     row_offset = (short)((missile->row >> 16) * g_level_header.width);
     missile->col += d_col;
@@ -299,7 +298,7 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
     short row_offset;
     result = 0;
     if (item->count) {
-        move_step_vector(&d_col, &d_row, 0xc000, OBJECT_DIR(item));
+        move_step_vector(&d_col, &d_row, 0xc000, item->dir);
         item->row += d_row;
         row_offset = (short)((item->row >> 16) * g_level_header.width);
         item->col += d_col;
@@ -335,8 +334,8 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
     } else item->flying = 0;
     if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->flying) {
         if (item->top) {
-            facing = (OBJECT_DIR(item) + DEG_180) % DEG_360;
-            OBJECT_DIR(item) = facing;
+            facing = (item->dir + DEG_180) % DEG_360;
+            item->dir = facing;
             item->top = 0;
             facing += ANGLE_HALF_SECTOR;
             if (facing >= DEG_360) facing -= DEG_360;
@@ -372,7 +371,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     entry->col = col;
     entry->cell = (short)((row >> 16) * g_level_header.width) + (short)(col >> 16);
     entry->timer = 0;
-    OBJECT_DIR(entry) = angle;
+    entry->dir = angle;
     entry->frame = 0;
     entry->identified = identified;
     entry->type = item;
