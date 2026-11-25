@@ -1,0 +1,108 @@
+{
+ "config": "modular",
+ "files": "ea4b91095dcd7d75402ed4881d68caf249b5e87c",
+ "function": "chargen_stat_adjust",
+ "killed": 19,
+ "object": "STATEDIT.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1f",
+   "jne 0x58",
+   "killed"
+  ],
+  [
+   "+0x2f",
+   "jge 0x1cd",
+   "killed"
+  ],
+  [
+   "+0x45",
+   "jne 0x170",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "je 0x118",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "jne 0x179",
+   "killed"
+  ],
+  [
+   "+0x69",
+   "je 0xe3",
+   "killed"
+  ],
+  [
+   "+0x72",
+   "je 0xce",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "je 0xce",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "jne 0x21d",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "je 0x102",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "je 0x125",
+   "killed"
+  ],
+  [
+   "+0x113",
+   "je 0x14c",
+   "killed"
+  ],
+  [
+   "+0x147",
+   "je 0x195",
+   "killed"
+  ],
+  [
+   "+0x14d",
+   "je 0x102",
+   "killed"
+  ],
+  [
+   "+0x169",
+   "je 0x1a2",
+   "killed"
+  ],
+  [
+   "+0x1a4",
+   "jne 0x21d",
+   "killed"
+  ],
+  [
+   "+0x1ad",
+   "je 0x20b",
+   "killed"
+  ],
+  [
+   "+0x1b3",
+   "je 0x1f8",
+   "killed"
+  ],
+  [
+   "+0x1df",
+   "je 0x218",
+   "killed"
+  ]
+ ],
+ "test": "sted2",
+ "time": 1795585675,
+ "total": 19
+}

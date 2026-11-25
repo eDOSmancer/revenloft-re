@@ -1,0 +1,49 @@
+{
+ "base": "256470aad04be1084f8ae32d69df3e5193702c15",
+ "config": "modular",
+ "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
+ "function": "automap_print_note_list",
+ "killed": 7,
+ "object": "AUTOMAP.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x42",
+   "je 0x1e64",
+   "killed"
+  ],
+  [
+   "+0x6e",
+   "jne 0x1da4",
+   "killed"
+  ],
+  [
+   "+0x7d",
+   "jne 0x1d9e",
+   "killed"
+  ],
+  [
+   "+0xa3",
+   "jne 0x1df5",
+   "killed"
+  ],
+  [
+   "+0xf8",
+   "jl 0x1db5",
+   "killed"
+  ],
+  [
+   "+0xfe",
+   "je 0x1e34",
+   "killed"
+  ],
+  [
+   "+0x120",
+   "je 0x1e44",
+   "killed"
+  ]
+ ],
+ "test": "amap4",
+ "time": 1795593821,
+ "total": 7
+}

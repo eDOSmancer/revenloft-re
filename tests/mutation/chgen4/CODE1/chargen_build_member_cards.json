@@ -1,0 +1,33 @@
+{
+ "config": "modular",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_build_member_cards",
+ "killed": 4,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xb",
+   "je 0x1829",
+   "killed"
+  ],
+  [
+   "+0x2c",
+   "je 0x184a",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jne 0x18a7",
+   "killed"
+  ],
+  [
+   "+0x115",
+   "jne 0x1948",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795588010,
+ "total": 4
+}

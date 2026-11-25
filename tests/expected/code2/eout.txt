@@ -1,0 +1,25 @@
+# eout CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 28b1b2f004ad, CODE.2 eaddebc3da25); driver 53fddfe381d8
+printer: kind                                0
+printer write 5: calls=5 put(61) put(0) put(ff) put(d) put(80)
+printer write 5                              1
+printer write 0: calls=0
+printer write 0                              1
+printer write -3: calls=0
+printer write -3                             1
+printer put 0x10c (a byte): calls=1 put(c)
+printer put 0x10c (a byte)                   1
+printer flush: calls=1 flush
+printer flush                                1
+file: kind                                   1
+file: handle                                 74565
+file write 3: calls=1 write(block+2,3,74565)
+file write 3                                 1
+file write 0: calls=1 write(block,0,74565)
+file write 0                                 1
+file write -1: calls=1 write(block,-1,74565)
+file write -1                                1
+file put: calls=1 write(other,1,74565)
+file put                                     1
+file flush: calls=0
+file flush                                   1
+PASSED

@@ -1,0 +1,148 @@
+{
+ "config": "modular",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_order_classes",
+ "killed": 23,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1a",
+   "jne 0x1d50",
+   "killed"
+  ],
+  [
+   "+0x2b",
+   "jne 0x1de7",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jne 0x1d7b",
+   "SURVIVED"
+  ],
+  [
+   "+0x3b",
+   "jne 0x1d6b",
+   "SURVIVED"
+  ],
+  [
+   "+0x43",
+   "jne 0x1d73",
+   "SURVIVED"
+  ],
+  [
+   "+0x4b",
+   "jne 0x1d7b",
+   "SURVIVED"
+  ],
+  [
+   "+0x53",
+   "jne 0x1d99",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "jne 0x1d89",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0x1d91",
+   "killed"
+  ],
+  [
+   "+0x69",
+   "jne 0x1d99",
+   "killed"
+  ],
+  [
+   "+0x71",
+   "jne 0x1da1",
+   "killed"
+  ],
+  [
+   "+0x79",
+   "jne 0x1dc7",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "jne 0x1daf",
+   "killed"
+  ],
+  [
+   "+0x87",
+   "jne 0x1db7",
+   "killed"
+  ],
+  [
+   "+0x8f",
+   "jne 0x1dbf",
+   "killed"
+  ],
+  [
+   "+0x97",
+   "jne 0x1dc7",
+   "killed"
+  ],
+  [
+   "+0x9f",
+   "jne 0x1dff",
+   "killed"
+  ],
+  [
+   "+0xa5",
+   "jne 0x1dd5",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jne 0x1ddd",
+   "killed"
+  ],
+  [
+   "+0xb5",
+   "jne 0x1dff",
+   "killed"
+  ],
+  [
+   "+0xbf",
+   "je 0x1df9",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "je 0x1df9",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "jne 0x1dfd",
+   "killed"
+  ],
+  [
+   "+0xd9",
+   "ja 0x1e78",
+   "killed (hang)"
+  ],
+  [
+   "+0xee",
+   "je 0x1e78",
+   "killed"
+  ],
+  [
+   "+0x106",
+   "je 0x1e78",
+   "killed"
+  ],
+  [
+   "+0x11e",
+   "je 0x1e78",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795588027,
+ "total": 27
+}

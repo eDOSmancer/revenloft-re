@@ -60,9 +60,17 @@ For every function F the change will make differ from the phase 3 build (gate b4
    the result line in the block (`mutate-branches: K of N killed`). Every surviving site (`+0x2a jne ...`) is named in
    the block with its reason: an equivalent mutant (the two arms do the same, a bound that cannot be reached), or an
    unreached branch - or the test gets a case (step 5). The runner records the run in
-   build/test/mutate-branches.json, keyed by the test's files without the review blocks (writing the block afterwards
-   keeps the record valid; any other edit of the test's files during or after the run stales it - do not edit them
-   while a run goes on); `make phase4-check` compares.  The key (testrun.py files_key) also holds the test's manifest
+   tests/mutation/<test>/<CODE1|CODE2>/<F>.json (one file per test, program and F; `:` of F written `@`), keyed by
+   the test's files without the review blocks (writing the block afterwards keeps the record valid; any other edit of
+   the test's files during or after the run stales it - do not edit them while a run goes on); `make phase4-check`
+   compares.  The records are part of the repository (lane 4.V5; tools/refactor/mutrec.py): **commit the record files
+   with the test** (step 6; a rerun after a change of the test files with the commit that changes them), so that they
+   travel with the lane's branch and merge with other lanes' without conflict (a conflict is two runs of one test and
+   function: keep the one whose `files` is the test's current key, or run again).  A record carries the commit HEAD
+   named when it was run (`base`) besides its time; "made after commit C" (2a point 3, the transition of 2a point 5)
+   means C is an ancestor of, or the same as, `base` - a record without `base` (imported from a worktree's
+   build/test/mutate-branches.json of before 4.V5: `python3 tools/refactor/mutrec.py import FILE`) is decided by its
+   time against C's commit time.  `python3 tools/refactor/mutrec.py list [TEST]` lists them.  The key (testrun.py files_key) also holds the test's manifest
    options, as they change the program built or what is compared (link=, newlink=, stubs, init=, span=, args=, pre=,
    fakes=, replace=, script=, setup=, ... - and a fake shared by two tests is a file of both), except `serial`,
    `stubpack` and `timeout=` (lane 4.X2: raising a time limit leaves the records valid; a record written before
@@ -98,7 +106,7 @@ for every entry whose function an earlier list names as well:
    entry commit; the function's text in that commit is its text just before L2's entry commit (the review saw the
    code the change starts from); the block's `if#` / `case#` / `loop#` / `cond#` lines are at least as many as that
    text has; and a mutation record of the test, when there is one with the test's current files, was made on a
-   modular configuration and after L1's entry commit (its time against the commit's).  Without a record the entry is
+   modular configuration and after L1's entry commit (on a tree holding it: the record's `base`, step 4).  Without a record the entry is
    noted, as any other (`--strict`: fails).
 4. The rest is as for any entry: L2's test passed on the reference (or the phase 3 build) with its current files, the
    list line in the commit of the change.
@@ -246,7 +254,11 @@ symbol may differ or be missing. Gate b against
 the reference (phase3-rules section 4) keeps running with the union of allow.txt and the phase 4 lists. So the byte
 gate keeps guarding everything no lane has touched, and its equivalent count (`make phase4-status`) goes down as
 phase 4 proceeds. A function made in phase 4 (new) is not listed. An entry that is still equivalent is reported by
-lediff ("on the allow-list but equivalent"): remove it.
+lediff ("on the allow-list but equivalent"): remove it.  Since gate b4's state-map rule (section 8) a data object
+moved into a state object is compared as the member of its original name, and a user whose code changes only in its
+relocations into the state object is equivalent: neither is listed, and a data object needs no review block (lane
+4.V5 removed 4.G1's 18 equivalent functions and 17 data objects; a function that differs from the phase 3 build
+because an earlier lane changed it keeps its entry).
 
 `make phase4-check` (= `coverage.py --since phase3`, tools/refactor/phase4check.py) checks, for every entry: the tests
 exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
@@ -366,3 +378,10 @@ costs three times its limit on the longest path, so a function with few jumps an
 more is deleted together with its call-map line, its test cases may be deleted from the driver and from the expected
 file in the same commit, provided no remaining function is declared (`covers:`) in those cases.  This is the only
 case in which existing expected lines are removed; every other line of the file must stay unchanged.
+The form (lane 4.V5): "no caller" is shown from the build, not by grep (the linked program has no call, jump or
+relocation to it); in the same commit the source, its order.txt line and its declarations go, and the function gets
+one list line per program, `CODE1:NAME  STEP  TEST  # deleted: ...` (prefixed: gate b4 then allows it to be missing),
+which phase4-check checks instead of the review (phase4check.deleted_check: a pass-through of tag phase3's call map,
+no call-map line and no definition in the modular build now, the entry in the commit that took the line out).  A
+counter the deleted cases advanced is advanced by the driver in their place (t_svc.c `SKIP(n)`), so that the lines
+left stay as they are.

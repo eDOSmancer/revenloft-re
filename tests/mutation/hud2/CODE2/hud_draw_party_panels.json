@@ -1,0 +1,118 @@
+{
+ "config": "reference",
+ "files": "cb8f6b162db1561a503214d33d7bf6404a7e8a54",
+ "function": "hud_draw_party_panels",
+ "killed": 21,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x22",
+   "je 0x36a4",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "jge 0x343c",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "je 0x343c",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "jl 0x344c",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "je 0x344c",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "je 0x34ad",
+   "killed"
+  ],
+  [
+   "+0x9f",
+   "je 0x348b",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "je 0x3637",
+   "killed"
+  ],
+  [
+   "+0x117",
+   "je 0x34f0",
+   "killed"
+  ],
+  [
+   "+0x16e",
+   "jge 0x35a5",
+   "killed"
+  ],
+  [
+   "+0x19c",
+   "jle 0x3580",
+   "killed"
+  ],
+  [
+   "+0x1bc",
+   "jle 0x3596",
+   "killed"
+  ],
+  [
+   "+0x1d8",
+   "je 0x35c5",
+   "killed"
+  ],
+  [
+   "+0x202",
+   "je 0x35ef",
+   "killed"
+  ],
+  [
+   "+0x222",
+   "je 0x3637",
+   "killed"
+  ],
+  [
+   "+0x275",
+   "je 0x3658",
+   "killed"
+  ],
+  [
+   "+0x27e",
+   "jne 0x3658",
+   "killed"
+  ],
+  [
+   "+0x2b6",
+   "je 0x36a4",
+   "killed"
+  ],
+  [
+   "+0x2da",
+   "jl 0x33ef",
+   "killed"
+  ],
+  [
+   "+0x2ea",
+   "jne 0x36ce",
+   "killed"
+  ],
+  [
+   "+0x304",
+   "jne 0x36e8",
+   "killed"
+  ]
+ ],
+ "test": "hud2",
+ "time": 1795585799,
+ "total": 21
+}

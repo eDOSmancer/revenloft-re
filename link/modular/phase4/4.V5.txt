@@ -1,0 +1,51 @@
+# Phase 4 list of lane 4.V5 (leftovers of the service and state waves; docs/refactor/phase4-rules.md section 7).
+# One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
+CODE1:chargen_deal_cards               4.V5  chgen4  # the flyer mirrored through gfx_image_mirror (include/engdraw.h) instead of the pass-through gfx_sprite_mirror
+CODE1:chargen_edit_name                4.V5  chgen5  # the cursor and field fills through gfx_rect_fill instead of the pass-through gfx_fill_rect
+CODE1:chargen_edit_attributes          4.V5  chgen6  # the card fill through gfx_rect_fill instead of the pass-through gfx_fill_rect
+CODE1:chargen_step_review              4.V5  chgen6  # the card fills through gfx_rect_fill, the message bar copies through gfx_rect_copy (pass-throughs gfx_fill_rect / gfx_copy_rect)
+CODE1:chargen_draw_title_sign          4.V5  chgen6  # the sign mirrored through gfx_image_mirror instead of the pass-through gfx_sprite_mirror
+CODE1:chargen_title_animation          4.V5  chgen6  # the page copy through gfx_page_duplicate instead of the pass-through gfx_copy_page
+CODE2:automap_print                    4.V5  amap4   # writes to one engine text output (struct eng_out: printer or file) instead of the stdio stream / DOS handle pair
+CODE2:automap_print_note_list          4.V5  amap4   # the same; the arms that wrote the same bytes to the printer and the file are one write
+CODE2:automap_save_file                4.V5  amap4   # hands the file to automap_print as an engine text output (eng_out_file)
+CODE2:automap_click                    4.V5  amap4   # hands the printer to automap_print as the engine's printer output (eng_out_printer)
+CODE1:res_init_read_entry              4.V5  chgen6  # the seek and the read through pf_file_seek / pf_file_read instead of the pass-throughs res_file_seek / res_file_read
+CODE1:res_file_open_read               4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_open_read               4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:res_file_open_rw                 4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_open_rw                 4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:res_file_create                  4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_create                  4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:res_file_delete                  4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_delete                  4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:res_file_close                   4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_close                   4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:res_file_read                    4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_read                    4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:res_file_seek                    4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_seek                    4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE1:eng_key_peek                     4.V5  svc     # deleted: a pass-through of inputsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:eng_key_peek                     4.V5  svc     # deleted: a pass-through of inputsvc.c without a caller (its call-map line and svc cases with it)
+CODE1:eng_key_get                      4.V5  svc     # deleted: a pass-through of inputsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:eng_key_get                      4.V5  svc     # deleted: a pass-through of inputsvc.c without a caller (its call-map line and svc cases with it)
+CODE1:gfx_fill_rect                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_fill_rect                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE1:gfx_copy_page                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_copy_page                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE1:gfx_copy_rect                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_copy_rect                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE1:gfx_draw_line                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_draw_line                    4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE1:gfx_sprite_mirror                4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_sprite_mirror                4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_write                   4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_size                    4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_seek_entry              4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_dir_make                     4.V5  svc     # deleted: a pass-through of filesvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_dir_change                   4.V5  svc     # deleted: a pass-through of slotsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_find_open                    4.V5  svc     # deleted: a pass-through of slotsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_find_more                    4.V5  svc     # deleted: a pass-through of slotsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:res_file_delete_fcb              4.V5  svc     # deleted: a pass-through of slotsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_blit                         4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)
+CODE2:gfx_sprite_remap                 4.V5  svc     # deleted: a pass-through of gfxsvc.c without a caller (its call-map line and svc cases with it)

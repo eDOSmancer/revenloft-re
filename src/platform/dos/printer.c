@@ -24,3 +24,16 @@ FILE *pf_printer_stream(void)
 {
     return stdprn;
 }
+
+/* The printer byte by byte (lane 4.V5; docs/REFACTOR.md 4.3 pf_printer_put): the engine's text output
+   (src/engine/core/textout.c) prints through these - a byte to the printer's stream, and the stream flushed at the
+   end of a printout.  The game no longer sees the stream. */
+void pf_printer_put(int c)
+{
+    fputc(c, pf_printer_stream());
+}
+
+void pf_printer_flush(void)
+{
+    fflush(pf_printer_stream());
+}

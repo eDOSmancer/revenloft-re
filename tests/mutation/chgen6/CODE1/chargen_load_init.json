@@ -1,0 +1,23 @@
+{
+ "config": "modular",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_load_init",
+ "killed": 2,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x16",
+   "jne 0x443e",
+   "killed"
+  ],
+  [
+   "+0x71",
+   "jne 0x4499",
+   "killed"
+  ]
+ ],
+ "test": "chgen6",
+ "time": 1795588359,
+ "total": 2
+}

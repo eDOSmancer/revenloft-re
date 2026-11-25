@@ -1,0 +1,93 @@
+{
+ "config": "reference",
+ "files": "45bb07a0ab17c6199a5adfc3f243fdb34d3f7a03",
+ "function": "spell_pick_monster",
+ "killed": 16,
+ "object": "M186C4.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x21",
+   "je 0xf53",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "jle 0xf32",
+   "killed"
+  ],
+  [
+   "+0x46",
+   "jne 0xf83",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "je 0xfba",
+   "killed"
+  ],
+  [
+   "+0x93",
+   "jne 0xfa2",
+   "killed"
+  ],
+  [
+   "+0x9c",
+   "jne 0x1031",
+   "killed"
+  ],
+  [
+   "+0xa9",
+   "jne 0xfda",
+   "killed"
+  ],
+  [
+   "+0xb3",
+   "jne 0xfc2",
+   "killed"
+  ],
+  [
+   "+0xbc",
+   "jne 0x1031",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "jne 0x1031",
+   "killed (hang)"
+  ],
+  [
+   "+0xde",
+   "jl 0x1028",
+   "killed"
+  ],
+  [
+   "+0xe6",
+   "jge 0x1028",
+   "killed"
+  ],
+  [
+   "+0xeb",
+   "jl 0x1028",
+   "killed"
+  ],
+  [
+   "+0xf2",
+   "jge 0x1028",
+   "killed"
+  ],
+  [
+   "+0x106",
+   "jne 0x1031",
+   "killed"
+  ],
+  [
+   "+0x10b",
+   "je 0xfa2",
+   "killed"
+  ]
+ ],
+ "test": "tgt1",
+ "time": 1795584495,
+ "total": 16
+}

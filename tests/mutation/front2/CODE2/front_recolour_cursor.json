@@ -1,0 +1,18 @@
+{
+ "config": "modular",
+ "files": "0c6012ad3aca04f59e6bf2181c8b2f02e6d8ad80",
+ "function": "front_recolour_cursor",
+ "killed": 1,
+ "object": "FRONTEND.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x16",
+   "jl 0x600",
+   "killed"
+  ]
+ ],
+ "test": "front2",
+ "time": 1795587398,
+ "total": 1
+}

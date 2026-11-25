@@ -1,0 +1,69 @@
+{
+ "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
+ "config": "modular",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_title_animation",
+ "killed": 11,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xd2",
+   "jle 0x3e53",
+   "killed"
+  ],
+  [
+   "+0x1c7",
+   "jne 0x3f84",
+   "killed"
+  ],
+  [
+   "+0x1cb",
+   "jne 0x3f84",
+   "killed"
+  ],
+  [
+   "+0x1f7",
+   "jne 0x3f9a",
+   "killed"
+  ],
+  [
+   "+0x21e",
+   "jl 0x3eaf",
+   "killed"
+  ],
+  [
+   "+0x252",
+   "jne 0x3ff5",
+   "killed"
+  ],
+  [
+   "+0x2d9",
+   "jne 0x4081",
+   "killed"
+  ],
+  [
+   "+0x2de",
+   "jne 0x4081",
+   "killed"
+  ],
+  [
+   "+0x2f5",
+   "jl 0x3fb6",
+   "killed"
+  ],
+  [
+   "+0x328",
+   "jl 0x3ead",
+   "killed"
+  ],
+  [
+   "+0x35a",
+   "jle 0x40db",
+   "killed"
+  ]
+ ],
+ "test": "chgen6",
+ "time": 1795592685,
+ "total": 11
+}

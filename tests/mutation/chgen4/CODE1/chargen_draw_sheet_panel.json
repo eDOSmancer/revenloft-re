@@ -1,0 +1,58 @@
+{
+ "config": "modular",
+ "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "function": "chargen_draw_sheet_panel",
+ "killed": 9,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x8",
+   "jl 0x433",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "jl 0x463",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "jl 0x4b4",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "je 0x4af",
+   "killed"
+  ],
+  [
+   "+0xb6",
+   "jge 0x470",
+   "killed"
+  ],
+  [
+   "+0xbc",
+   "jl 0x4ea",
+   "killed"
+  ],
+  [
+   "+0xf2",
+   "jl 0x577",
+   "killed"
+  ],
+  [
+   "+0x157",
+   "je 0x577",
+   "killed"
+  ],
+  [
+   "+0x17f",
+   "jl 0x58f",
+   "killed"
+  ]
+ ],
+ "test": "chgen4",
+ "time": 1795587926,
+ "total": 9
+}

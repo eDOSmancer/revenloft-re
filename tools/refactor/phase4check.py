@@ -20,7 +20,7 @@ the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entrie
               - every such line names a case of the test (the first token of a line of the test's expected file; a token
                 ending in `*` names every case with that prefix), or says `unreached:` with a reason;
               - a `mutate-branches:` line `K of N killed` (`make mutate-branches F=NAME T=TEST`); when
-                build/test/mutate-branches.json has the run, K and N must be those of the run with the test's current
+                tests/mutation/ has the run (tools/refactor/mutrec.py), K and N must be those of the run with the test's current
                 files, and each surviving site (`+0x..`) must be named in the block with its reason
   3. history  (git; not with --no-history) the block was committed before the entry: the first commit that has the
               entry line is a descendant of, and not the same as, the first commit whose test file has the block - or
@@ -35,6 +35,10 @@ the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entrie
               earlier entry's commit; entries on parallel lines of history, or in one commit, fail
               (later_lane_check; docs/refactor/phase4-rules.md section 2a); an entry on link/modular/transition-2a.txt
               (made before rule 2a, reviewed after the fact; a closed list) is waived only the order "before its own"
+  5. deleted  an entry whose note starts with `deleted` (phase4-rules, "Deleting a pass-through"; lane 4.V5): instead of
+              1-4, NAME is a pass-through of tag phase3's call map, the call map has no line for it now, the modular
+              build does not define it, its tests are in the manifest, and (history) the entry came in the commit that
+              took the call-map line out (deleted_check)
 
 The branch review block (a C comment in the driver; in a script file the same lines behind its comment character):
 
@@ -400,13 +404,14 @@ def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mut
     else: notes.append('%s: no current file defines it: the %s review not compared with its text' % (name, step))
     if not mut: (errs if strict or transition else notes).append('no mutation run on record for the %s review (make mutate-branches F=%s T=%s CONFIG=modular)' % (step, name, t.name))
     else:
-        if transition and ce and mut.get('time', 0) < commit_time(ce):
+        import mutrec
+        if transition and ce and not mutrec.made_after(mut, ce, commit_time):
             errs.append('the mutation run on record for %s is older than the change of %s (commit %s): a transition entry needs a run on the changed code (CONFIG=modular)' % (name, step, ce[:10]))
         if not str(mut.get('config', '')).startswith('modular'):
             errs.append('the mutation run on record for %s is CONFIG=%s: after %s it must mutate the working tree\'s code (CONFIG=modular)' % (name, mut.get('config'), s1))
-        if mut.get('time', 0) < commit_time(c1):
+        if not mutrec.made_after(mut, c1, commit_time):
             errs.append('the mutation run on record for %s (%s) is older than the change of %s (commit %s): rerun make mutate-branches CONFIG=modular' % (
-                name, __import__('time').strftime('%Y-%m-%d %H:%M', __import__('time').localtime(mut.get('time', 0))), s1, c1[:10]))
+                name, mutrec.when(mut), s1, c1[:10]))
     return errs, notes
 
 def listed_at(commit, P, names_):
@@ -422,11 +427,51 @@ def listed_at(commit, P, names_):
             if n in names_ and pfx in ('', P): return True
     return False
 
+def list_note(where):
+    """the note (the text after '#') of the list line at `where`"""
+    lf, k = where.rsplit(':', 1)
+    line = open(os.path.join(ROOT, lf)).read().splitlines()[int(k) - 1]
+    return line.split('#', 1)[1].strip() if '#' in line else ''
+
+def callmap_names(text, P):
+    """the pass-through names E of a link/modular/callmap.txt text for program P"""
+    out = set()
+    for l in (text or '').splitlines():
+        w = l.split('#')[0].split()
+        if len(w) < 2: continue
+        pfx, _, e = w[0].rpartition(':')
+        if pfx in ('', P): out.add(e)
+    return out
+
+def deleted_check(P, name, where, tl, tests, history):
+    """(errors, notes) for an entry `# deleted: ...` (phase4-rules, "Deleting a pass-through"; lane 4.V5): NAME is a
+    pass-through of tag phase3's call map for program P, the working tree's call map no longer has its line, the
+    working tree's modular build (its map) no longer defines it, and its tests are tests of the manifest (the test
+    whose cases went with it); with history, the commit of the entry is the one that took the call-map line out"""
+    errs, notes = [], []
+    if name not in callmap_names(git('show', 'phase3:link/modular/callmap.txt'), P):
+        errs.append('%s is not a pass-through of the call map at tag phase3 (only those are deleted with this note)' % name)
+    cur = open(os.path.join(ROOT, 'link', 'modular', 'callmap.txt')).read()
+    if name in callmap_names(cur, P): errs.append('the call map (link/modular/callmap.txt) still has the line of %s' % name)
+    mp = os.path.join(ROOT, 'build', 'modular', 'CODE' + P[-1], 'link', 'CODE.MAP')
+    if not os.path.exists(mp): notes.append('no modular build (make): the map not checked')
+    elif re.search(r'^000[12]:[0-9a-f]{8}[*+]?\s+%s\s*$' % re.escape(name), open(mp, errors='replace').read(), re.M):
+        errs.append('%s is still defined in the modular build (%s)' % (name, os.path.relpath(mp, ROOT)))
+    for x in tl:
+        if x not in tests: errs.append('test %s is not in tests/manifest.txt' % x)
+    if history:
+        ce = entry_commit(where)
+        if ce:
+            if name in callmap_names(git('show', '%s:link/modular/callmap.txt' % ce), P) or name not in callmap_names(git('show', '%s^:link/modular/callmap.txt' % ce), P):
+                errs.append('the entry (commit %s) is not in the commit that deleted the call-map line of %s' % (ce[:10], name))
+    notes.append('deleted with its call-map line (no caller left); its cases of %s went with it' % ','.join(tl))
+    return errs, notes
+
 def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
     import testrun, coverage, names, reference, phase3ref
     tests = {t.name: t for t in testrun.manifest()}
     res = {c: json.load(open(testrun.results_path(c))) if os.path.exists(testrun.results_path(c)) else {} for c in ('reference', 'phase3')}
-    mp = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); mutdb = json.load(open(mp)) if os.path.exists(mp) else {}
+    import mutrec; mutdb = mutrec.load()          # the committed mutation records, tests/mutation/ (lane 4.V5)
     rows = {P: names.load(P) for P in ('CODE1', 'CODE2')}
     n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
     fr, ci = p3_tools()
@@ -467,6 +512,11 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
         for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
             orig = n2o[P].get(name, name); new = o2n[P].get(orig, name); prog = 'CODE.' + P[-1]
             in_ref = orig in o2n[P]                       # a database name: it exists in the reference
+            if list_note(where).startswith('deleted'):    # a pass-through deleted without a caller (lane 4.V5)
+                errs, notes = deleted_check(P, name, where, tl, tests, history)
+                ok_all = ok_all and not errs; status[P, orig] = 'ok' if not errs else 'incomplete: ' + errs[0]
+                report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
+                continue
             f3, t3 = p3_function(P, [new, orig, name])
             if not in_ref and not t3:
                 if pfx: report.append((False, where, P, name, ['not a function of the reference nor of the phase 3 build']))

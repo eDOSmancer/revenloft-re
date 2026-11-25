@@ -41,6 +41,10 @@
  *   if#3    vel > 0 (mirror before): taken sign.a0.b2; not taken sign.a6.b-2 sign.a16.b0
  *   if#4    vel > 0 (mirror back): taken sign.a0.b2; not taken sign.a6.b-2
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.V5: the four mirrors (if#1 twice, if#3, if#4) through the engine's gfx_image_mirror (include/engdraw.h) instead
+ *          of the pass-through gfx_sprite_mirror; the same platform call (gfx_mirror_sprite, logged: sign.a22.b-2
+ *          sign.a0.b2); the text as 4.S14 left it, the branches are those above
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular, the code before 4.V5)
  */
 /* branch-review: chargen_title_animation CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -58,6 +62,10 @@
  *          cg->sfx_base); the code is the same but for the relocations (gate b with the state map), the branches are
  *          those above
  *   mutate-branches: 11 of 11 killed (CONFIG=modular, the code before 4.G1)
+ *   4.V5: the page copy after the first picture through the engine's gfx_page_duplicate (include/engdraw.h) instead
+ *          of the pass-through gfx_copy_page; the same platform call (pf_video_copy_page, logged: title.s0.0); the text
+ *          as 4.G1 left it, the branches are those above
+ *   mutate-branches: 11 of 11 killed (CONFIG=modular, the code before 4.V5)
  */
 /* branch-review: chargen_main_loop CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -90,6 +98,14 @@ void fscript_file(const char *name, const unsigned char *img, unsigned n);
 void fscript_file2(const char *name, const unsigned char *img, unsigned n);
 void fset_res(int w, int h); void fpool_reset(void);
 extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_n;
+/* branch-review: res_init_read_entry CODE1 (4.V5)
+ *   source: src/game/chargen/chargen.c at phase3 (src/res/initread.c since 4.M1); case ids of tests/expected/code1/chgen6.txt
+ *   none:   straight-line code - the seek to entry index * 2 and the 2-byte read over the handle parameter, logged as
+ *           seek(..) read(2, ..) by the platform fakes: load_init.s0.0 load_init.s2.0, with the handle -1 load_init.s1.0
+ *   4.V5:   the seek and the read through the platform's pf_file_seek / pf_file_read (res calls the platform; the
+ *           pass-throughs res_file_seek / res_file_read forwarded to them)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular)
+ */
 /* branch-review: chargen_load_init CODE1 (4.V1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
  *   if#1    fd == -1 (INIT): taken load_init.s1.0 (sys_fatal logged, the reads go on with the handle -1); not taken load_init.s0.0 load_init.s2.0
@@ -128,6 +144,11 @@ extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_
  *   mutate-branches: 33 of 33 killed (CONFIG=reference); the reference object holds the editing rules too
  *           (chargen_stat_adjust since step 3.11): their jumps are counted here, attr.x1.slot0 decides them
  *   cases added: attr.x0.slot0 attr.x1.slot0 (4.G1)
+ *   4.V5: the card cleared before the stat panel is grabbed through the engine's gfx_rect_fill (include/engdraw.h)
+ *          instead of the pass-through gfx_fill_rect; the same platform call (pf_video_fill_rect, logged: attr.s0.slot0);
+ *          the branches are those above
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code before 4.V5; the stat adjustment is a function of
+ *           its own there, chargen_stat_adjust)
  */
 /* branch-review: chargen_step_review CODE1 (4.G1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
@@ -148,6 +169,11 @@ extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_
  *           grabbed at the start and again after every reroll and edit (gfx_grab_sprite: mem_alloc does not return
  *           without a block)
  *   mutate-branches: 9 of 9 killed (CONFIG=reference)
+ *   4.V5: the two card fills (start, if#2 reroll) through gfx_rect_fill and the two message bar copies (if#5, the
+ *          editor) through gfx_rect_copy (include/engdraw.h) instead of the pass-throughs gfx_fill_rect / gfx_copy_rect;
+ *          the same platform calls (pf_video_fill_rect, pf_video_copy_rect, logged: review.s0.slot0 review.s1.slot1
+ *          review.s5.slot1); the branches are those above
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular, the code before 4.V5)
  */
 /* The data objects of the CODE.1 state object (4.G1): each original global below is a member of g_chargen now
    (include/c1state.h, link/modular/statemap.txt), so the symbol is missing in gate b4's comparison with the phase 3

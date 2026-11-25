@@ -1,0 +1,28 @@
+{
+ "config": "modular",
+ "files": "f610b661640b3c5eca2beb12948bb48075ac02a9",
+ "function": "credits_run",
+ "killed": 3,
+ "object": "CREDITS.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x173",
+   "jne 0x3c5",
+   "killed (hang)"
+  ],
+  [
+   "+0x189",
+   "jne 0x3c5",
+   "killed"
+  ],
+  [
+   "+0x250",
+   "jne 0x3c8",
+   "killed"
+  ]
+ ],
+ "test": "cred1",
+ "time": 1795587350,
+ "total": 3
+}

@@ -1,0 +1,188 @@
+{
+ "config": "modular",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_allowed_classes",
+ "killed": 34,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x18",
+   "jne 0x1ee0",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "jl 0x1e9c",
+   "killed"
+  ],
+  [
+   "+0x4e",
+   "je 0x1ed5",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "jl 0x1ec1",
+   "SURVIVED"
+  ],
+  [
+   "+0x64",
+   "jne 0x1f45",
+   "killed"
+  ],
+  [
+   "+0x9d",
+   "jl 0x1ee8",
+   "killed"
+  ],
+  [
+   "+0xb0",
+   "je 0x1f37",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jl 0x1f23",
+   "killed"
+  ],
+  [
+   "+0xc9",
+   "jne 0x20d0",
+   "killed"
+  ],
+  [
+   "+0xe5",
+   "jne 0x1fd8",
+   "killed"
+  ],
+  [
+   "+0xef",
+   "jne 0x1f91",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "jne 0x1f81",
+   "killed"
+  ],
+  [
+   "+0x105",
+   "jne 0x1f91",
+   "killed"
+  ],
+  [
+   "+0x115",
+   "jne 0x1fb6",
+   "killed"
+  ],
+  [
+   "+0x11b",
+   "jne 0x1fa7",
+   "killed"
+  ],
+  [
+   "+0x12b",
+   "jne 0x1fb6",
+   "killed"
+  ],
+  [
+   "+0x13a",
+   "jne 0x20b4",
+   "killed"
+  ],
+  [
+   "+0x144",
+   "jne 0x20a4",
+   "killed"
+  ],
+  [
+   "+0x15c",
+   "jne 0x20b4",
+   "killed"
+  ],
+  [
+   "+0x166",
+   "jne 0x2022",
+   "killed"
+  ],
+  [
+   "+0x16c",
+   "jne 0x2002",
+   "killed"
+  ],
+  [
+   "+0x186",
+   "jne 0x2012",
+   "killed"
+  ],
+  [
+   "+0x196",
+   "jne 0x2022",
+   "killed"
+  ],
+  [
+   "+0x1a6",
+   "jne 0x2060",
+   "killed"
+  ],
+  [
+   "+0x1ac",
+   "jne 0x2042",
+   "killed"
+  ],
+  [
+   "+0x1c6",
+   "jne 0x2051",
+   "killed"
+  ],
+  [
+   "+0x1d5",
+   "jne 0x2060",
+   "killed"
+  ],
+  [
+   "+0x1e4",
+   "jne 0x208f",
+   "killed"
+  ],
+  [
+   "+0x1ea",
+   "jne 0x2075",
+   "killed"
+  ],
+  [
+   "+0x1f9",
+   "jne 0x208f",
+   "killed"
+  ],
+  [
+   "+0x213",
+   "jne 0x20b4",
+   "killed"
+  ],
+  [
+   "+0x219",
+   "jne 0x20a4",
+   "killed"
+  ],
+  [
+   "+0x228",
+   "jne 0x20b4",
+   "killed"
+  ],
+  [
+   "+0x243",
+   "je 0x20ca",
+   "killed"
+  ],
+  [
+   "+0x24e",
+   "jl 0x20b6",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795588119,
+ "total": 35
+}

@@ -1,0 +1,123 @@
+{
+ "config": "reference",
+ "files": "cb8f6b162db1561a503214d33d7bf6404a7e8a54",
+ "function": "hud_draw_hand_button",
+ "killed": 22,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x57",
+   "jne 0x2a79",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "jne 0x2a54",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "je 0x2a5e",
+   "killed"
+  ],
+  [
+   "+0x9f",
+   "je 0x2a79",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "je 0x2adb",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "je 0x2adb",
+   "killed"
+  ],
+  [
+   "+0xd7",
+   "je 0x2ab1",
+   "killed"
+  ],
+  [
+   "+0x101",
+   "je 0x2adb",
+   "killed"
+  ],
+  [
+   "+0x117",
+   "jne 0x2aed",
+   "killed"
+  ],
+  [
+   "+0x12e",
+   "je 0x2bac",
+   "killed"
+  ],
+  [
+   "+0x136",
+   "jne 0x2b3b",
+   "killed"
+  ],
+  [
+   "+0x13b",
+   "jb 0x2b3b",
+   "killed"
+  ],
+  [
+   "+0x143",
+   "jae 0x2b3b",
+   "killed"
+  ],
+  [
+   "+0x1a3",
+   "jne 0x2c3b",
+   "killed"
+  ],
+  [
+   "+0x1ac",
+   "jb 0x2c3b",
+   "killed"
+  ],
+  [
+   "+0x1b8",
+   "jae 0x2c3b",
+   "killed"
+  ],
+  [
+   "+0x203",
+   "jne 0x2bf2",
+   "killed"
+  ],
+  [
+   "+0x24c",
+   "jne 0x2c3b",
+   "killed"
+  ],
+  [
+   "+0x27f",
+   "jne 0x2c77",
+   "killed"
+  ],
+  [
+   "+0x291",
+   "jne 0x2c77",
+   "killed"
+  ],
+  [
+   "+0x2bd",
+   "je 0x2ce4",
+   "killed"
+  ],
+  [
+   "+0x2ca",
+   "jle 0x2ca8",
+   "killed"
+  ]
+ ],
+ "test": "hud2",
+ "time": 1795585782,
+ "total": 22
+}

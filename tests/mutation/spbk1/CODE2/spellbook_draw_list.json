@@ -1,0 +1,63 @@
+{
+ "config": "modular",
+ "files": "df11d1b83e6d05ec83c1a27f976df099a795dd54",
+ "function": "spellbook_draw_list",
+ "killed": 9,
+ "object": "BOOK.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x35",
+   "jl 0x52c",
+   "killed"
+  ],
+  [
+   "+0x8f",
+   "je 0x5a5",
+   "killed"
+  ],
+  [
+   "+0x9f",
+   "jl 0x5f2",
+   "killed"
+  ],
+  [
+   "+0xc9",
+   "jne 0x5d9",
+   "killed"
+  ],
+  [
+   "+0xff",
+   "jl 0x590",
+   "killed"
+  ],
+  [
+   "+0x1e9",
+   "je 0x779",
+   "killed"
+  ],
+  [
+   "+0x27d",
+   "je 0x78e",
+   "killed"
+  ],
+  [
+   "+0x296",
+   "jg 0x6e7",
+   "killed"
+  ],
+  [
+   "+0x2b2",
+   "jl 0x627",
+   "killed"
+  ],
+  [
+   "+0x319",
+   "jl 0x810",
+   "SURVIVED"
+  ]
+ ],
+ "test": "spbk1",
+ "time": 1795587272,
+ "total": 10
+}

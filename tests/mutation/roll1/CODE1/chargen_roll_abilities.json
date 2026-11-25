@@ -1,0 +1,53 @@
+{
+ "config": "modular",
+ "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
+ "function": "chargen_roll_abilities",
+ "killed": 8,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x44",
+   "jl 0x2f0b",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "jb 0x2f67",
+   "killed"
+  ],
+  [
+   "+0x50",
+   "je 0x2f67",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "je 0x2f54",
+   "killed"
+  ],
+  [
+   "+0x5c",
+   "je 0x2f54",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "je 0x2f54",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "je 0x2f54",
+   "killed"
+  ],
+  [
+   "+0x6e",
+   "jne 0x2f67",
+   "killed"
+  ]
+ ],
+ "test": "roll1",
+ "time": 1795588272,
+ "total": 8
+}

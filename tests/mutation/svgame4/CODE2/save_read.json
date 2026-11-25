@@ -1,0 +1,48 @@
+{
+ "config": "modular",
+ "files": "1ce1c09b0924327f34652c469275ff13ad9649f4",
+ "function": "save_read",
+ "killed": 6,
+ "object": "SAVE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x26",
+   "je 0xec0",
+   "killed"
+  ],
+  [
+   "+0x36",
+   "jne 0xea8",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "je 0xee7",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jne 0xecf",
+   "SURVIVED"
+  ],
+  [
+   "+0x74",
+   "je 0xf0e",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "jne 0xef6",
+   "killed"
+  ],
+  [
+   "+0xa1",
+   "jne 0x3b3",
+   "killed"
+  ]
+ ],
+ "test": "svgame4",
+ "time": 1795584643,
+ "total": 7
+}

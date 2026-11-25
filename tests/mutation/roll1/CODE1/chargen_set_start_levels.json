@@ -1,0 +1,43 @@
+{
+ "config": "modular",
+ "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
+ "function": "chargen_set_start_levels",
+ "killed": 6,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x25",
+   "je 0x2e20",
+   "killed"
+  ],
+  [
+   "+0x33",
+   "je 0x2e2a",
+   "killed"
+  ],
+  [
+   "+0x3a",
+   "jl 0x2e38",
+   "killed"
+  ],
+  [
+   "+0x81",
+   "jl 0x2e7d",
+   "killed"
+  ],
+  [
+   "+0x87",
+   "jl 0x2e4a",
+   "killed"
+  ],
+  [
+   "+0x91",
+   "jl 0x2e38",
+   "killed (hang)"
+  ]
+ ],
+ "test": "roll1",
+ "time": 1795588222,
+ "total": 6
+}

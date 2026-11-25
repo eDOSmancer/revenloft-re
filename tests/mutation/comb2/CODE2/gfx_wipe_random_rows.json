@@ -1,0 +1,43 @@
+{
+ "config": "reference",
+ "files": "2077bfbf498853a8d06a8ae02d7c16c20d0daf34",
+ "function": "gfx_wipe_random_rows",
+ "killed": 6,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x50",
+   "jne 0x42c",
+   "killed (hang)"
+  ],
+  [
+   "+0x5c",
+   "jne 0x4c0",
+   "killed (hang)"
+  ],
+  [
+   "+0x62",
+   "jne 0x4bd",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "jl 0x4c0",
+   "killed"
+  ],
+  [
+   "+0xce",
+   "jl 0x454",
+   "killed (hang)"
+  ],
+  [
+   "+0xd6",
+   "jne 0x450",
+   "killed"
+  ]
+ ],
+ "test": "comb2",
+ "time": 1795585809,
+ "total": 6
+}

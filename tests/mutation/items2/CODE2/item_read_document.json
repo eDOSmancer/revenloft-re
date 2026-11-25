@@ -1,0 +1,93 @@
+{
+ "config": "reference",
+ "files": "8fd755afc41226000ca3f6b4cb820e665cc811a6",
+ "function": "item_read_document",
+ "killed": 16,
+ "object": "M33DF0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8a",
+   "jge 0x143e",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "jge 0x1444",
+   "killed"
+  ],
+  [
+   "+0xcc",
+   "je 0x1483",
+   "killed"
+  ],
+  [
+   "+0xd1",
+   "jne 0x148b",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "je 0x14cc",
+   "killed"
+  ],
+  [
+   "+0x121",
+   "jne 0x1555",
+   "killed"
+  ],
+  [
+   "+0x133",
+   "je 0x14f5",
+   "killed"
+  ],
+  [
+   "+0x151",
+   "je 0x1513",
+   "killed"
+  ],
+  [
+   "+0x16f",
+   "je 0x1534",
+   "killed"
+  ],
+  [
+   "+0x190",
+   "je 0x1555",
+   "killed"
+  ],
+  [
+   "+0x1c1",
+   "je 0x157a",
+   "killed (hang)"
+  ],
+  [
+   "+0x1d1",
+   "jne 0x1593",
+   "killed"
+  ],
+  [
+   "+0x1da",
+   "jne 0x1593",
+   "killed"
+  ],
+  [
+   "+0x1ea",
+   "jne 0x15a5",
+   "killed (hang)"
+  ],
+  [
+   "+0x1f3",
+   "je 0x15ac",
+   "killed (hang)"
+  ],
+  [
+   "+0x23d",
+   "je 0x15fe",
+   "killed"
+  ]
+ ],
+ "test": "items2",
+ "time": 1795584415,
+ "total": 16
+}

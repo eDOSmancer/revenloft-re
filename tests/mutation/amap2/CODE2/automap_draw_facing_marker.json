@@ -1,0 +1,33 @@
+{
+ "config": "reference",
+ "files": "3dd20c072f77e356fb9c27f0e2617dc3fcc0f130",
+ "function": "automap_draw_facing_marker",
+ "killed": 4,
+ "object": "M106C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x76",
+   "jl 0x59f",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jl 0x5ec",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "jl 0x5ec",
+   "killed"
+  ],
+  [
+   "+0x92",
+   "jg 0x5ec",
+   "killed"
+  ]
+ ],
+ "test": "amap2",
+ "time": 1795585304,
+ "total": 4
+}
