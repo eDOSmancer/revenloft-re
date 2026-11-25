@@ -98,12 +98,70 @@ def p3_function(P, names_):
         if n in _defs[P]: return _defs[P][n]
     return None, None
 
+def _ws(s, i):
+    while i < len(s) and s[i].isspace(): i += 1
+    return i
+
+def _group(s, i):
+    """the index behind the bracket group that opens at s[i] ( `(`, `[` or `{` )"""
+    if i >= len(s) or s[i] not in '([{': raise ValueError('no group at %d' % i)
+    d = 0
+    while i < len(s):
+        if s[i] in '([{': d += 1
+        elif s[i] in ')]}':
+            d -= 1
+            if d == 0: return i + 1
+        i += 1
+    raise ValueError('unclosed group')
+
+def _statement_end(s, i):
+    """the index behind the C statement that starts at s[i] (masked text): a compound statement, do ... while (...);,
+    if (...) S [else S], for / while / switch (...) S, a labelled statement, or an expression / declaration up to its
+    `;` (brackets balanced)"""
+    i = _ws(s, i)
+    if i >= len(s): raise ValueError('end of text')
+    if s[i] == '{': return _group(s, i)
+    m = re.match(r'(do|if|for|while|switch)\b', s[i:])
+    if m:
+        kw = m.group(1); j = _ws(s, i + len(kw))
+        if kw == 'do':
+            j = _ws(s, _statement_end(s, j))
+            if not re.match(r'while\b', s[j:]): raise ValueError('do without while')
+            j = _ws(s, _group(s, _ws(s, j + 5)))
+            return j + 1 if j < len(s) and s[j] == ';' else j
+        j = _statement_end(s, _group(s, j))
+        if kw == 'if':
+            k = _ws(s, j)
+            if re.match(r'else\b', s[k:]): j = _statement_end(s, k + 4)
+        return j
+    m = re.match(r'(?:case\b[^:;{}]*|default|[A-Za-z_]\w*)\s*:(?!:)', s[i:])
+    if m: return _statement_end(s, i + m.end())
+    while i < len(s) and s[i] != ';':
+        if s[i] in '([{': i = _group(s, i)
+        elif s[i] in ')]}': raise ValueError('unbalanced')
+        else: i += 1
+    return i + 1
+
+def do_while_terminators(body):
+    """how many `while (...)` of the masked text end a `do` statement (those are not loops of their own): the while
+    behind each do's body statement, braced or not (lane 4.X4: `do x; while (c);` without braces counted as two loops
+    before - only a `} while (` was recognised)"""
+    n = 0
+    for m in re.finditer(r'\bdo\b', body):
+        try:
+            j = _ws(body, _statement_end(body, m.end()))
+            if re.match(r'while\b', body[j:]): n += 1
+        except ValueError:                               # not parsable here: the old rule for this do (a `}` ahead of the while)
+            n += bool(re.match(r'[^;]*?\}\s*while\s*\(', body[m.end():], re.S))
+    return n
+
 def branch_counts(text, citems):
-    """{'if': n, 'case': n, 'loop': n, 'cond': n} of a function's text (comments and literals masked)"""
+    """{'if': n, 'case': n, 'loop': n, 'cond': n} of a function's text (comments and literals masked); a loop is a `for`,
+    a `while` that does not end a do statement, or a `do`"""
     m = citems.mask(text); body = m[m.find('{'):] if '{' in m else m
     body = re.sub(r'^\s*#.*$', '', body, flags=re.M)
     return {'if': len(re.findall(r'\bif\s*\(', body)), 'case': len(re.findall(r'\bcase\b', body)) + len(re.findall(r'\bdefault\s*:', body)),
-            'loop': len(re.findall(r'\b(?:for|while)\s*\(', body)) - len(re.findall(r'\}\s*while\s*\(', body)) + len(re.findall(r'\bdo\b', body)),
+            'loop': len(re.findall(r'\b(?:for|while)\s*\(', body)) - do_while_terminators(body) + len(re.findall(r'\bdo\b', body)),
             'cond': body.count('?')}
 
 # ------------------------------------------------------------------ review blocks

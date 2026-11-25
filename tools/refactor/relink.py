@@ -80,7 +80,7 @@ def build_program(t, prog, cfg):
             pub = testrun.names(os.path.join(testrun.bdir(prog), 'cc', o.upper() + '.OBJ'))[0] & set(testrun.state_objects(prog))
             if pub:
                 n = 'STATE%d' % len(states); states[o.upper() + '.OBJ'] = n + '.OBJ'
-                open(os.path.join(d, n + '.ASM'), 'w').write(testrun.state_asm(prog, sorted(pub), bss=True))
+                open(os.path.join(d, n + '.ASM'), 'w').write(testrun.state_asm(prog, [x for x in testrun.state_objects(prog) if x in pub], bss=True))
                 cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s.ASM > %s.LOG' % (n, n)] + (['set PATH=C:\\BIN'] if asm10 else [])
     lines = []; placed = False; lnk = os.path.join(testrun.bdir(prog), 'link', 'LINK.LNK')
     for l in open(lnk):

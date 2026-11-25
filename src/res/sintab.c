@@ -35,8 +35,8 @@ void sintab_load(void)
     g_sintab_block_a_part.cos_table = (int *)((char *)g_sintab_block_a + 0x168);
     g_sintab_block_b = mem_alloc(0xe10);
     pf_file_read(g_sintab_block_b, 0xe10, file);
-    pf_file_read(g->sintab_table_dl, 0x100, file);
-    pf_file_read(g->sintab_table_hm, 0x100, file);
+    pf_file_read(g->tiles.floor_dl, 0x100, file);
+    pf_file_read(g->tiles.floor_hm, 0x100, file);
     pf_file_read(&g_sintab_param1, 4, file);
     pf_file_read(&g_sintab_param2, 4, file);
     pf_file_read(&g_sintab_param3, 4, file);
@@ -53,15 +53,15 @@ void sintab_load(void)
     pf_file_read(g_shade_table, (g_sintab_shade_max + 1) * 2, file);
     pf_file_read(&g_sintab_pool_size, 4, file);
     g_sintab_pool = mem_alloc(g_sintab_pool_size);
-    g->view_scale_table[0] = 0;
+    g->view.scale_table[0] = 0;
     for (tile = 1; tile <= g_sintab_tile_count; tile++) {
         size = 0;
         pf_file_read(&size, 2, file);
-        g->tile_data_ptr[tile] = sintab_pool_alloc(size);
-        g->view_scale_table[tile] = tile * 4;
-        pf_file_read(g->tile_data_ptr[tile], size, file);
-        g->tile_data_ptr[tile] += 0x204;
+        g->tiles.tile_data[tile] = sintab_pool_alloc(size);
+        g->view.scale_table[tile] = tile * 4;
+        pf_file_read(g->tiles.tile_data[tile], size, file);
+        g->tiles.tile_data[tile] += 0x204;
     }
-    g->tile_data_ptr[0] = g->tile_data_ptr[1];
+    g->tiles.tile_data[0] = g->tiles.tile_data[1];
     pf_file_close(file);
 }

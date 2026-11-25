@@ -13,7 +13,9 @@ Two references:
 - the **phase 3 build** = the modular build of tag `phase3` (`make phase3ref`, build/ref3/src/build/modular;
   tools/refactor/phase3ref.py): the goldens of functions made in phase 3 (they have no reference) come from it
   (`CONFIG=phase3`: the present tests, runner and manifest with that build's objects; without T= every test that can
-  run there - lane 4.X2: all 212 ok), and it is the base of gate **b4**.
+  run there - lane 4.X2: all 212 ok; `make goldens CONFIG=phase3` without T= rewrites the expected files of every
+  modular-only test that can run there, lane 4.X4: on an unchanged tree only their header lines change), and it is the
+  base of gate **b4**.
 
 ## 0. Set-up (once per worktree)
 
@@ -239,7 +241,8 @@ NAME as in allow.txt (new or original name), STEP the lane id (4.0, 4.T1, 4.S12,
 4.H), the tests of section 2. The
 line goes into the commit that changes NAME; never into the test commit. Gate b4 (`make`, `make check-b4`) compares
 build/modular with the phase 3 build: every function, data object, uninitialised object and constant not on a phase 4
-list must be equivalent (gate b with the phase 3 build as A); a listed symbol may differ or be missing. Gate b against
+list must be equivalent (gate b with the phase 3 build as A, the state map read on both sides: section 8); a listed
+symbol may differ or be missing. Gate b against
 the reference (phase3-rules section 4) keeps running with the union of allow.txt and the phase 4 lists. So the byte
 gate keeps guarding everything no lane has touched, and its equivalent count (`make phase4-status`) goes down as
 phase 4 proceeds. A function made in phase 4 (new) is not listed. An entry that is still equivalent is reported by
@@ -281,6 +284,29 @@ plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
                        @modular part, already at tag phase3).  The exact build of record is the reference (`make
                        reference`, tag phase2); `Code-tokens: certified by SHA-1` commits (names verify) need `make
                        exact` and are therefore not available in phase 4 - gate b4 replaces them.
+
+**Gate b4's state-map rule (lane 4.X4; gate change mirroring gate b; approved by the owner on 2026-11-25).**  Gate b4 reads the state map on both sides, as gate b reads it on side B (phase3-rules section 4):
+side A (the build of tag phase3) by tag phase3's link/modular/statemap.txt, its new names translated to the original
+ones through tag phase3's names/<PROG>.csv; side B (build/modular) by the working tree's statemap.txt and names table
+(tools/refactor/phase3ref.py b4, lediff.py `--statemap-a`).  On each side every state object is replaced by one symbol
+per member, named as the original global the member stands for (column `original` of the names database), at the
+object's address + the member's offset.  So:
+- a relocation that points at member M + k on side A and at M + k on side B is equal - whichever state object holds M
+  on either side, at whatever offset in it, in whatever order (a member inserted or removed ahead of M, M moved to
+  another state object such as g_view);
+- an object that is a member on one side and a global of its own on the other (a scalar moved into a state object in
+  phase 4) is the same object exactly when its original name is the same: identity is the name in the names database,
+  never the address; its users are compared as above and the object itself by size (uninitialised) or bytes;
+- everything else stays as gate b decides it: another member, another offset inside the member, a relocation on one
+  side only, and any byte outside a relocated field differ - another instruction, operand size, or addressing form (a
+  base register + disp8 in place of an absolute disp32 has other bytes and another length: different, as in gate b);
+- an address computed ahead of a member (`tbl[k - 1]`) is equal when it lies the same distance ahead of the same
+  member on both sides (gate b's rule of step 3.10, unchanged);
+- the members must cover each state object without a gap on both sides, and a member name that is also a symbol of
+  its own in the same build is an error (`state objects: BROKEN`, b4 and gate b fail).
+Assembler users (`g_x equ g_game+0XXXXh ; state member`) give the same relocations as C users and are compared by the
+same rule.  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
+in every b4 (`make`, `make check-b4`; a failing case fails b4).
 
 Logs: every log and output file of your runs goes under build/ of your own worktree (make gates writes build/gates/),
 never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each

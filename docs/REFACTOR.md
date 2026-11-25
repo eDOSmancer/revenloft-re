@@ -2982,6 +2982,92 @@ pass-throughs; the file pass-throughs without callers stay (golden policy).
   modular runs were made afterwards on the code the switch starts from (the switch taken out of the working tree for
   the runs) and recorded in their blocks (one survivor, spellbook_draw_list's known equivalent one).
 - *Original defects*: none new (B840-B859 unused).
+**Status: 4.G2 (branch `refactor-4g2`): struct view_state, partly - a type inside the game state, not an object of its own.**
+The view's five tables of the m2c0c0 block are two structs of include/c2state.h, nested in `struct game_state` at the
+places their tables had: `struct view_state view` (scale_table = g_view_scale_table, columns = g_view_columns) and
+`struct view_tiles tiles` (tile_data = g_tile_data_ptr; floor_hm / floor_dl = g_sintab_table_hm / _dl, now `short [320]`,
+as every user reads them).  Users: `g->view.columns[i]`, `g->tiles.floor_dl[k]` (frame.c, decal.c, sprites.c, cast.c,
+interact.c, sintab.c and the C references raycast.c, sprscale.c, floor.c - floor.c without its two short views).  The
+assembler keeps its `g_name equ g_game+0XXXXh` operands (statemap.txt is unchanged).  Code: gate b4 equivalent for every
+function (CODE.2 791 equivalent before and after), so no phase-4 list entry, no review block, no test commit.
+- *Tool.*  tools/refactor/statemap.py reads a member `struct TAG name;` of a struct of the header that has no object of
+  its own as that struct's members (`name.member`); statemap.txt is the same, c2stchk.h checks the nested members with
+  STATE_CHECKM.
+- *Adjacency.*  link/modular/adjacent.txt gets the two reads across that the nesting keeps but no line guarded:
+  g_view_columns / g_floor_items (B203) and g_sintab_table_dl / g_level_map (B204); the comments at the members of
+  struct game_state name B201 - B204.
+- *Why not an object of its own (what blocks it).*  (1) Layout: the original reads across the view tables at run time,
+  in both directions - monsters -> scale table (B201), column records -> floor items (B203, assembler:
+  view_draw_scaled_sprite, observable: vsprite), map -> the tables ahead of it (B204: a fan ray reaches up to `range`
+  steps ahead of the map, through floor_dl, floor_hm, the tile pointers into the floor items; observable: spl2; also
+  automap_cells' relocations ahead of the map).  The order mon | scale cols | floor | tiles | map is the only one that
+  keeps all of them; a contiguous view object cannot sit between both pairs.  The one split that keeps B203 and B204
+  is g_view {scale_table, columns} directly ahead of g_game {floor_items, tiles, level_map, party, quest_flags,
+  msg_text, monsters} (an adjacent.txt pair across the two objects, as B200), which gives up only B201 - unreachable in
+  the program: n_monsters is set only from the level files and the 32 levels of LEVELS.DAT have at most 90 monsters,
+  so record n_monsters always lies inside the 100-record table.  (2) Gate b4 compares the phase 3 build's g_game by
+  offset (lediff without a state map on either side): removing the two tables from g_game moves every member behind
+  them, and 197 functions (C and assembler) refer to those members - all of them would leave the b4 set for an address
+  change only.  Gate b against the reference has the state-map rule for this (a relocation into a member is compared as
+  the original global); b4 would need the same with tag phase3's statemap.txt for A and the current one for B
+  (phase3ref.py b4 / lediff.main).  That is a gate tool change, not made here (the lane briefs forbid editing gate
+  tools): an owner's decision.  (3) The test runner orders the state objects of a unit test by name
+  (testrun.state_asm, hosttest.py: `sorted`); g_view must lie directly ahead of g_game in the stub region as in the
+  program (vsprite), so the order would have to follow statemap.txt.
+- *For 4.G3 / 4.G4.*  struct view_state is the home of the view's scalars (g_ray_*, g_view_*, camera), but it cannot grow
+  while it is nested: anything added moves floor_items and everything behind it (b4, as above).  With the b4 change, the
+  split of (1) is mechanical: struct view_state ahead in c2state.h, `extern struct view_state g_view;` defined in an
+  engine file linked directly ahead of game/state.c (or in state.c), the users switched from `g->view.` to
+  `g_view.` (12 functions: cast.c spell_lock_door / spell_knock, interact.c interact_wall_hit_far / interact_click,
+  sprites.c view_add_light_source, frame.c view_render_scene, decal.c decal_draw_square, sintab.c sintab_load, and the assembler routines of a42620 / a45680, whose
+  equ lines statemap.py rewrites; extrn g_view in raycast.asm and ail.asm), the adjacent.txt pair
+  g_monsters / g_view_scale_table replaced by a B201 pin, the members of g_game reordered as in (1).  The SINTAB tables
+  (tiles) stay ahead of the map in g_game in every layout (B204), so 4.G4's scene description has to hand them to
+  the engine (or the engine owns g_game's tiles member by reference).
+- *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B820-B839 unused).
+
+**Status: 4.X4 (branch `refactor-4x4`, tools lane): gate b4's state-map rule, state stubs in map order, goldens
+CONFIG=phase3, the do-while count; the g_view split not made.**
+- *Gate b4 state-map rule (gate change mirroring gate b; approved by the owner on 2026-11-25).*  phase3ref.py b4 reads
+  the state map on both sides (lediff.py `--statemap-a`): A by tag phase3's statemap.txt and names table, B by the
+  working tree's.  A relocation into a member compares as its original global (names database, column original) + the
+  offset inside it, whatever object holds it, at whatever offset; a member on one side and a global of its own of the
+  same original name on the other are the same object.  Everything else differs as in gate b (another member or offset,
+  any byte outside a relocated field: instruction, operand size, addressing form such as base + disp8 for an absolute
+  disp32); gate b's `tbl[k - 1]` rule (the same distance ahead of the same member) applies unchanged; a member name that
+  is also a symbol of its own is an error.  Text: docs/refactor/phase4-rules.md section 8.  Self-test
+  tools/refactor/b4rule.py (23 cases, run first by every b4).  Evidence (throw-away experiments, not committed):
+  today's tree unchanged (functions CODE1 428 / CODE2 791 equivalent, 38 / 200 allowed; CODE2's uninitialised count
+  142 -> 152, g_game now compared member by member); a dummy 16-byte member behind msg_text: old rule 124 functions
+  different (+1 allowed), new 0, counts as before; the uses of floor_hm / floor_dl swapped in floor.asm's FUN_00044998:
+  different under both; an offset inside a member changed (raycast.asm LAB_00042620 +4, decal_draw_square index + 1):
+  different under both; g_piece_count moved into g_game: its users equivalent, nothing else changed.  The g_view split
+  of the recipe below (built, not committed): old rule 126 functions different, new 0, gate b PASS with the B203 pair.
+- *Stubs.*  testrun.state_objects gives the statemap.txt order (not by name); state_asm puts consecutive objects in one
+  segment while they fit in 64 KB, relink.py and hosttest.py take that order, the host stub aligns only the first: a
+  second object lies directly behind the one ahead of it.  Today's STATEDAT / STATEn are byte-identical.
+- *Goldens.*  `make goldens CONFIG=phase3` without T= writes every modular-only test that can run there (32 written,
+  vsvc skipped; the committed files differ in their header line only).
+- *phase4check.*  A brace-less `do x; while (c);` is one loop (the while that ends a do is found by skipping the do's
+  statement); also a `while` loop directly behind a block now counts.  Required loop lines changed for ui_msgbox
+  (CODE1 / CODE2) 5 -> 3, automap_draw_cell_objects 6 -> 5, game_menu 3 -> 4, options_drag_distancing 0 -> 1; every
+  block already had enough.
+- *Why the g_view split is not made.*  The recipe of "Status: 4.G2" (g_view {scale_table, columns} ahead of g_game
+  {floor_items, tiles, level_map, party, quest_flags, msg_text, monsters}) builds, passes gate b and b4 (0 different)
+  and keeps vsprite, spl2, sintab ok, but breaks move2 (modular: 328 lines differ): t_move2 probes movers up to 399
+  (monster_table[who] in move_fixture_blocks / the door code) and defines 400 monster records, 6600 bytes more than the
+  member; in the original those bytes are g_view's tables, after the recipe they lie past g_game (in the unit test the
+  init tables TIB / XI and the BSS behind the state segment).  A test that relies on what lies behind the monster table
+  in the same way as B201, which the recipe gives up; its expected lines cannot change.  Variant that keeps everything
+  (tried, not committed): three objects in the original order, {msg_text, monsters} | g_view | g_game {floor_items,
+  tiles, level_map, party, quest_flags}: gate b PASS with all pairs (B201 kept, no pin), b4 0 different, vsprite / move2
+  / spl2 / sintab ok; it changes 162 uses of g->monsters / g->msg_text in 17 files and adds a game-state object of its
+  own - a design decision for the owner / 4.G3 / 4.G4, not made here.
+- *For 4.G3 / 4.G4 / 4.G1.*  Moving members within or between state objects, or a scalar into one, no longer takes a
+  function out of the b4 set when its code changes only in the relocation (the users need no list entry); a function
+  whose bytes change otherwise still does.  The stub order follows the header.  A new state object must be defined in
+  its own file linked at the place its neighbours require (one file per object: WCC386 orders a file's BSS itself).
+- *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none (B860-B869 unused).
 
 ### 6.6 Phase 5 - portability (gate e)
 

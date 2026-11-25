@@ -9,7 +9,11 @@ usage: tools/refactor/phase3ref.py build [-j N]       export tag phase3 (git arc
        tools/refactor/phase3ref.py b4 [--list] [PROG] gate b4: every function, data object, uninitialised object and
                                                       constant of the phase 3 build is equivalent in the working tree's
                                                       modular build (build/modular, `make`) except the symbols of the
-                                                      phase 4 lists link/modular/phase4/*.txt; writes build/gates/b4.json
+                                                      phase 4 lists link/modular/phase4/*.txt; writes build/gates/b4.json.
+                                                      The state map of gate b on both sides (lane 4.X4): A's state objects
+                                                      by tag phase3's statemap.txt, B's by the working tree's - a
+                                                      relocation into a member compares as its original global + the
+                                                      offset inside it (lediff.py --statemap-a; self-test b4rule.py first)
        tools/refactor/phase3ref.py test [--goldens] [-j N] [TEST ...]
                                                       run the tests (all that can run there without names) against the
                                                       phase 3 build: the working tree's runner, manifest and tests with
@@ -97,15 +101,24 @@ def b4(progs=('CODE1', 'CODE2'), verbose=False):
     """gate b4; returns 0 if it holds for every program"""
     import lediff, io, contextlib
     require()
-    out = {}; ok = True
+    import b4rule                                        # the state-map rule's own cases first (lane 4.X4): a broken rule fails b4
+    bad, n = b4rule.run()
+    for l in bad: print('  FAIL ' + l)
+    print('gate b4 state-map rule self-test: %s (%d cases, tools/refactor/b4rule.py)' % ('OK' if not bad else 'FAILED', n))
+    out = {}; ok = not bad
     for P in progs:
         prog = 'CODE.' + P[-1]
         b_exe = os.path.join(ROOT, 'build', 'modular', prog); b_map = os.path.join(ROOT, 'build', 'modular', P, 'link', 'CODE.MAP')
         if not os.path.exists(b_exe): raise SystemExit('%s missing: run make' % os.path.relpath(b_exe, ROOT))
         allow = lediff.read_allow(LISTS, P) if os.path.isdir(LISTS) else set()
+        # the state-map rule of gate b on both sides (lane 4.X4): A's state objects by tag phase3's statemap.txt and names
+        # table, B's by the working tree's; a relocation into a member compares as its original global + the offset
+        # inside it (lediff.py --statemap-a / --statemap)
+        sm_a = lediff.read_statemap(os.path.join(SRC, 'link', 'modular', 'statemap.txt'), P, os.path.join(SRC, 'names', P + '.csv'))
+        sm_b = lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), P)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            r = lediff.main(exe(prog), map_path(prog), b_exe, b_map, verbose=verbose, allow=allow)
+            r = lediff.main(exe(prog), map_path(prog), b_exe, b_map, verbose=verbose, allow=allow, statemap=sm_b, statemap_a=sm_a)
         txt = buf.getvalue()
         print('gate b4 %s (A = tag %s modular build, B = build/modular; allowed: the phase 4 lists, %d symbols)' % (P, TAG, len(allow)))
         for l in txt.splitlines():

@@ -38,7 +38,17 @@ options:
                        into a member is compared as OLD + the offset inside the member, a member's bytes / size as OLD's.
                        So a function whose bytes are the same and whose relocations agree after the map is equivalent, and
                        a member is compared with the original object as any data object is (same size; initial contents)
-  --callmap FILE       the platform pass-throughs of step 3.14 (link/modular/callmap.txt: `[CODE1:|CODE2:]E P`, names
+  --statemap-a FILE [--names-csv-a CSV]
+                       the same for side A (gate b4, lane 4.X4: A = the build of tag phase3 with tag phase3's statemap.txt,
+                       its new names read through tag phase3's names table CSV): A's state objects stand for their members
+                       as B's do.  A member's identity is its original name (names database, column original); a relocation
+                       is equal when it points at the same original + the same offset inside it on both sides - whichever
+                       state object holds the member, at which offset, or whether it is a member on one side and a global
+                       of its own on the other.  Nothing else changes: another member or another offset inside it, any
+                       byte outside a relocated field (another instruction, operand size, addressing form - a base
+                       register with a disp8 instead of an absolute disp32 changes the bytes and the length) differs.
+                       A member name that is also a symbol of its own in the same build is an error (state objects BROKEN)
+  --callmap FILE      the platform pass-throughs of step 3.14 (link/modular/callmap.txt: `[CODE1:|CODE2:]E P`, names
                        new or original): in B the function E of the engine or res layer stands for the platform function
                        P of A.  The gate first verifies each entry from B's linked code: E must be a pure pass-through
                        to P - its bytes (alignment filler trimmed) are `jmp P`, or, for a function of k > 0 stack
@@ -267,14 +277,16 @@ def passthrough(B, e, p):
         return 'not push x %d, call, add esp,%d, ret' % (k, 4 * k)
     return None if target(n + 1) == (p, 0) and a0 + n + 1 not in B.rel else 'call to %s+%x, not %s' % (*target(n + 1), p)
 
-def read_statemap(path, prog=None):
-    """{old original name: (object, offset, size)} of a state map (link/modular/statemap.txt) for prog"""
+def read_statemap(path, prog=None, names_csv=None):
+    """{old original name: (object, offset, size)} of a state map (link/modular/statemap.txt) for prog; the new names
+    are translated to the original ones through names_csv (default: this tree's names/<PROG>.csv; gate b4 reads tag
+    phase3's map through tag phase3's table, tools/refactor/phase3ref.py)"""
     out = {}
     if not path or not os.path.exists(path): return out
     n2o = {}
     if prog:
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(root, 'names', prog + '.csv'), newline=''))}
+        n2o = {r['new']: r['original'] for r in csv.DictReader(open(names_csv or os.path.join(root, 'names', prog + '.csv'), newline=''))}
     for k, l in enumerate(open(path), 1):
         l = l.split('#')[0].split()
         if not l: continue
@@ -289,13 +301,7 @@ class Build:
         self.le = LE(exe); self.mem, self.rel = self.le.memory(); objs = self.le.objs; ren = names or {}
         self.replaced, hide = impl_file(mp)
         self.syms = [(objs[s - 1][1] + o, ren.get(n, n), m) for s, o, n, m in readmap(mp) if n not in hide]
-        self.states = {}                                  # state object -> (address, [(member old name, offset, size)])
-        if statemap:                                      # step 3.10: a state object stands for its members (--statemap)
-            at = {n: (a, m) for a, n, m in self.syms}
-            for old, (obj, off, size) in sorted(statemap.items(), key=lambda x: (x[1][0], x[1][1])):
-                if obj in at: self.states.setdefault(obj, (at[obj][0], at[obj][1], []))[2].append((old, off, size))
-            for obj, (a, m, mem) in self.states.items():
-                self.syms = [x for x in self.syms if x[1] != obj] + [(a + off, old, m) for old, off, size in mem]
+        self.map_states(statemap)
         self.segs = mapsegments(mp); start = {n: objs[o - 1][1] + off for n, (o, off, size) in self.segs.items()}
         have = {a for a, _, _ in self.syms}
         self.syms += [(a, ren.get(n, n), m) for a, n, m in local_symbols(os.path.dirname(mp), objs, start) if a not in have]
@@ -342,15 +348,35 @@ class Build:
             # irq_install sets the divide-error vector to irq_divide_handler right behind it; step 3.13)
             if F != S and S in nxt and nxt[S][1] == F and tgt != self.byname[S]: self.cut[S] = min(self.cut.get(S, tgt), tgt)
         self.alias = {}                                   # step 3.14: (E, 0) -> (P, 0) of the verified call map
-        self.state_errors = []
+        self.check_states()
+        ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
+        self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
+    def map_states(self, statemap):
+        """step 3.10 (--statemap, gate b4: --statemap-a as well): each state object of the map that is a symbol of this
+        build is replaced by one symbol per member, named as the original global the member stands for (its original
+        name, through the names table the map was read with), at the object's address + the member's offset.  So a
+        relocation into a member resolves to (original name, offset inside the member) whether the original is a
+        member here or a global of its own on the other side, and whichever object, offset or order the member has"""
+        self.states = {}                                  # state object -> (address, module, [(member old name, offset, size)])
+        self.dup_members = []
+        if not statemap: return
+        at = {n: (a, m) for a, n, m in self.syms}
+        for old, (obj, off, size) in sorted(statemap.items(), key=lambda x: (x[1][0], x[1][1])):
+            if obj in at: self.states.setdefault(obj, (at[obj][0], at[obj][1], []))[2].append((old, off, size))
+        for obj, (a, m, mem) in self.states.items():
+            # a member whose original name is also a symbol of its own in this build: two objects would carry one name
+            # (the identity of a member is its name) - an error of the map, not a choice between the two
+            self.dup_members += ['%s: member %s is also a symbol of its own at %08x' % (obj, old, at[old][0]) for old, off, size in mem if old in at]
+            self.syms = [x for x in self.syms if x[1] != obj] + [(a + off, old, m) for old, off, size in mem]
+    def check_states(self):
+        """the members cover each state object without a gap or overlap, and no member name is a symbol of its own"""
+        self.state_errors = list(self.dup_members)
         for obj, (a, m, mem) in self.states.items():                   # the members cover the object: offsets and sizes add up
             e = self.extent(mem[-1][0])[1]; pos = 0
             for old, off, size in mem:
                 if off != pos: self.state_errors.append('%s: member %s at +0x%x, expected +0x%x' % (obj, old, off, pos))
                 pos = off + size
             if a + pos != e: self.state_errors.append('%s: the members end at +0x%x, the object at +0x%x' % (obj, pos, e - a))
-        ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
-        self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
     def incode(self, addr, end):
         """data in the code (not inside any function) by content: a table of relocated dwords as the symbols it points
         to (a switch table), else the bytes up to and with the first NUL (a local array initialiser)"""
@@ -467,7 +493,7 @@ def compare_symbol(A, B, name):
             if ra is None or rb is None: return 'relocation at +0x%x on one side only' % i
             sa = A.target(ra, name); sb = B.target(rb, name)
             if len(sa) == 4 and len(sb) == 4 and (sa[:3] == sb[:3] or sa[3] is not None and sa[3] == sb[3]): sa = sb   # data in the code
-            if sa != sb and B.states and A.ahead(ra) is not None and A.ahead(ra) == B.ahead(rb): sa = sb   # tbl - k (3.10)
+            if sa != sb and (B.states or A.states) and A.ahead(ra) is not None and A.ahead(ra) == B.ahead(rb): sa = sb   # tbl - k (3.10)
             if sa != sb and not (sa[0] == name and sb[0] == name and ra - a0 == rb - b0): return 'relocation at +0x%x: %s -> %s' % (i, show(sa), show(sb))
             i += 4; continue
         if x[i] != y[i]:
@@ -552,10 +578,10 @@ def read_allow(path, prog=None):
         elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
     return out
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None):
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None, statemap_a=None):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
-    A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b, statemap); la, lb = A.le, B.le
+    A = Build(a_exe, a_map, names_a, statemap_a); B = Build(b_exe, b_map, names_b, statemap); la, lb = A.le, B.le
     callmap_errors = []
     for e, p in sorted((callmap or {}).items()):                 # step 3.14: verify the pass-throughs first
         r = passthrough(B, e, p)
@@ -624,7 +650,10 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
         if da is None or da != db: bad_adj.append('%s -> %s (%s): %s in A, %s in B' % (label(f), label(g), d, da, db))
     res['adjacent'] = not bad_adj
     if adjacent: print('    adjacent:       %s  (%d pairs the original reads across at run time%s)' % ('KEPT' if not bad_adj else 'BROKEN', len(adjacent), '' if not bad_adj else ': ' + '; '.join(bad_adj[:cut])))
-    res['statemap'] = not B.state_errors
+    res['statemap'] = not B.state_errors and not A.state_errors
+    if A.states or statemap_a:                       # gate b4: tag phase3's state objects on side A (--statemap-a)
+        print('    state objects A: %s  (%s)' % ('MAPPED' if not A.state_errors else 'BROKEN', '; '.join('%s: %d members, %d bytes' % (o, len(mem), sum(z for _, _, z in mem)) for o, (a, m, mem) in sorted(A.states.items())) or 'none in A'))
+        for e in A.state_errors: print('      A: ' + e)
     if B.states or statemap:
         print('    state objects:  %s  (%s)' % ('MAPPED' if not B.state_errors else 'BROKEN', '; '.join('%s: %d members, %d bytes' % (o, len(mem), sum(z for _, _, z in mem)) for o, (a, m, mem) in sorted(B.states.items())) or 'none in B'))
         for e in B.state_errors: print('      ' + e)
@@ -665,7 +694,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]; opts = {}; args = []
     while argv:
         x = argv.pop(0)
-        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--callmap'):
+        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--statemap-a', '--names-csv-a', '--callmap'):
             if not argv: print(__doc__); sys.exit(2)
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
@@ -681,5 +710,6 @@ if __name__ == '__main__':
     r = main(*args, verbose='--list' in opts, names_a=load_names(opts.get('--names-a')), names_b=load_names(opts.get('--names-b')),
              allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts,
              adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')), statemap=read_statemap(opts.get('--statemap'), opts.get('--prog')),
-             callmap=read_callmap(opts.get('--callmap'), opts.get('--prog')))
+             callmap=read_callmap(opts.get('--callmap'), opts.get('--prog')),
+             statemap_a=read_statemap(opts.get('--statemap-a'), opts.get('--prog'), opts.get('--names-csv-a')))
     sys.exit(0 if r[2] else 1)

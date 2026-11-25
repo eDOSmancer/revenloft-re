@@ -37,7 +37,7 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct cell_object *
         corner_dists[i] >>= 3;
         if (corner_dists[i] > g_sintab_tile_count) corner_dists[i] = g_sintab_tile_count;
         if (corner_dists[i]) {
-            half_width = g->view_scale_table[corner_dists[i]];
+            half_width = g->view.scale_table[corner_dists[i]];
             centre = half_width / 8 + 0x80;
             floor_quad[i].y = corner_rows[i];
             if (i & 1) ceiling_quad[i ^ 2].y = corner_rows[i];
