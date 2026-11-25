@@ -228,7 +228,6 @@ void party_check_all_down(void)
     if ((g->party[0].status & MEMBER_DOWN_MASK) && (g->party[1].status & MEMBER_DOWN_MASK) && (g->party[2].status & MEMBER_DOWN_MASK) && (g->party[3].status & MEMBER_DOWN_MASK)) game_over_sequence();
 }
 
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #include "c2rules.h"
 #include "c2lib.h"
 /* Party member `member` takes `dmg` points of damage (the UI half; the rules are combat_member_absorb_damage,
@@ -289,7 +288,6 @@ int combat_member_untargetable(int member, struct monster_type *monster_type)
 
 #include <stdlib.h>
 #include "records.h"
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 
 /* A monster (instance `monster`, type record `monster_type`, table index `monster_index`) attacks the party. Type 0xf kills every
    member that fails a saving throw; type 8 in state 2 shoots a missile instead (angle from its facing). Otherwise the
@@ -302,111 +300,44 @@ int combat_member_untargetable(int member, struct monster_type *monster_type)
    (+0x39 bit 0x20, not against elves for type 0x11, not with item 0x86 in a hand or ring 0x45, unless the member saves) and poison
    (+0x39 bit 1). A target holding effect bit 0x4000 (a ward that is spent when it triggers) is spared the undead, level drain and
    strength drain attacks of those monsters: the monster takes 2d6 instead and the effect ends. Damage is applied (Vladislav is never
-   brought below 10 hit points) and the party-down check follows. A miss posts a message and plays the miss sound. */
+   brought below 10 hit points) and the party-down check follows. A miss posts a message and plays the miss sound.
+   The UI half (lane 4.U2): the rules are combat_monster_strike, combat_monster_slays, combat_monster_afflict and the
+   ward's (combrule.c); here the sounds, the message, the missile, the level drain, the damage to the member and the
+   monster and the party-down check. */
 void combat_monster_attack(struct monster *monster, struct monster_type *monster_type, int monster_index)
 {
-    int angle, damage, k, first_target, target, panel, dy, dx, retaliate, is_vladislav;
-    struct party_member *pm;
-    if (monster->type == 0xf) {
+    struct monster_blow blow;
+    int k, damage;
+    switch (combat_monster_strike(monster, monster_type, &blow)) {
+    case MSTRIKE_NONE:
+        return;
+    case MSTRIKE_SLAY:
         for (k = 0; k < 4; k++)
-            if (g->party[k].status < MEMBER_DEAD && !combat_saving_throw(k))
-                combat_damage_member(k, g->party[k].hp + g->party[k].absorb_extra + g->party[k].temp_hp);
+            if (combat_monster_slays(k, &damage)) combat_damage_member(k, damage);
         snd_sfx_queue(monster_type->snd_attack + g_snd_base_monster, 0xff, 0, 1);
         return;
-    }
-    if (monster->type == 8 && monster->top == 2) {
-        angle = (8 - monster->face) * 45;
-        if (angle >= 360) angle -= 360;
-        missile_launch(0, angle, -1, monster->row, monster->col);
+    case MSTRIKE_SHOOT:
+        missile_launch(0, blow.angle, -1, monster->row, monster->col);
         return;
-    }
-    dx = g_party_x - monster->col;
-    dy = g_party_y - monster->row;
-    if (abs(dx) > 0x15000) return;
-    if (abs(dy) > 0x15000) return;
-    target = g_monster_target_by_dir[(g_party_facing / 45 + monster->face) & 7];
-    rng_seed(clock_ticks());
-    switch (target) {
-    case 5: case 7: target = (unsigned)rng_next() * 2 >> 15; break;
-    case 4: case 6: target = ((unsigned)rng_next() * 2 >> 15) + 1; break;
-    }
-    first_target = target;
-    if (g_level_header.sky_set != 0xff) {
-        while (combat_member_untargetable(target, monster_type)) {
-            target = (target + 3) % 4;
-            if (target == first_target) {
-                snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
-                return;
-            }
-        }
-    } else {
-        if (g->party[0].status >= 0x4000 && g->party[1].status >= 0x4000 && target < 2) target += 2;
-        if (combat_member_untargetable(target, monster_type)) {
-            k = target ^ 1;
-            if (combat_member_untargetable(k, monster_type)) {
-                snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
-                return;
-            }
-            target = k;
-        }
-    }
-    is_vladislav = party_find_npc("VLADISLAV") == target;
-    if (!combat_monster_attack_roll(target, monster_type, monster)) {
+    case MSTRIKE_MISSED:
         sprintf(g_text_buf, g_fmt_monster_misses, g_monster_types[monster->type].name);
         hud_msg_post(g_text_buf);
+        /* fall through: the miss sound */
+    case MSTRIKE_NOBODY:
         snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
         return;
     }
-    pm = &g->party[target];
-    damage = dice_roll(monster_type->attack_count, monster_type->attack_sides, monster_type->attack_add, 0);
-    retaliate = 0;
-    if ((monster_type->flags & MTYPE_UNDEAD) && (pm->effects & 0x4000)) retaliate = 1;
-    if (!is_vladislav) {
-        if (monster_type->flags & 2) {
-            if (pm->effects & 0x4000) retaliate = 1;
-            else if (!combat_saving_throw(target)) advance_drain_level(target);
-        }
-        if (monster_type->flags & 4) {
-            if (monster->type == 8) {
-                if (monster->top == 1) {
-                    if (pm->effects & 0x4000) retaliate = 1;
-                    else if (!combat_saving_throw(target)) {
-                        member_add_strength(target, -1);
-                        pm->str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
-                    }
-                }
-            } else if (pm->effects & 0x4000) retaliate = 1;
-            else if (!combat_saving_throw(target)) {
-                member_add_strength(target, -1);
-                pm->str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
-            }
-        }
-        if ((MTYPE_WORD_39(monster_type) & 0x20) && (monster->type != 0x11 || pm->race != RACE_ELF)
-            && pm->inv[SLOT_HAND0] != 0x86 && pm->inv[SLOT_HAND1] != 0x86
-            && !party_wears_ring(target, 0x45) && !combat_saving_throw(target)) {
-            pm->status |= MEMBER_PARALYSED;
-            panel = target / 2;
-            if (g_spellpanel_open[panel] && target == g_spellpanel_member[panel]) {
-                g_portrait_dirty[panel * 2] = 1;
-                g_spellpanel_open[panel] = 0;
-                g_portrait_dirty[panel * 2 + 1] = 1;
-            }
-        }
-        if ((MTYPE_WORD_39(monster_type) & 1) && !combat_saving_throw(target)) pm->status |= MEMBER_POISONED;
-        if ((monster_type->flags & 0x10) && pm->cls[0] != CLASS_PALADIN && !combat_saving_throw(target)) pm->status |= MEMBER_DISEASED;
+    if (blow.drain) advance_drain_level(blow.target);
+    combat_monster_afflict(monster, monster_type, &blow);
+    if (blow.wound) combat_damage_member(blow.target, blow.damage);
+    if (blow.retaliate) {
+        combat_damage_monster(monster, monster_type, monster_index, combat_ward_damage(), 0);
+        combat_ward_spent(blow.target);
     }
-    if (!is_vladislav || pm->hp - damage > 10) combat_damage_member(target, damage);
-    if (retaliate) {
-        combat_damage_monster(monster, monster_type, monster_index, dice_roll(2, 6, 0, 0), 0);
-        pm->effect_timer[14] = 0;
-        pm->effects &= ~0x4000;
-    }
-    g_portrait_dirty[target] = 1;
+    g_portrait_dirty[blow.target] = 1;
     snd_sfx_queue(monster_type->snd_attack + g_snd_base_monster, 0xff, 0, 1);
     party_check_all_down();
 }
-
-#undef g_spellpanel_open
 
 extern int g_draw_page;
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
@@ -589,62 +520,36 @@ int mon_respawn_random_cell(int monster)
    (level_open_wall_by_monster); 0x12 sets quest flag 0x20; type 9 drops four items and queues story event 1; 0x50 sets flag
    0x43; type 8 sets flag 0x51, drops an item, runs scripts 0x1f..0x21 and changes the music. Then the death sound plays,
    the monster is marked done unless it respawns elsewhere (up to three types of the level header), and the type's
-   experience (+0x23) is awarded to the party. */
+   experience (+0x23) is awarded to the party.  The UI half (lane 4.U2): the rules are combat_monster_take_damage and
+   combat_monster_remove (combrule.c); here the sounds, the redraw and encounter of a revival, the scripts and music of
+   type 8, and the experience award (party_award_xp posts its messages). */
 void combat_damage_monster(struct monster *monster, struct monster_type *monster_type, int monster_index, int damage, int mode)
 {
-    int k;
     struct monster_type *type_rec;
-    if (monster_type->flee) monster->state = 3;
-    monster->timer = mode ? 1 : 2;
-    if (monster->type != 0xf) {
-        if (monster->type == 8) {
-            if (monster->top != 3 && monster->hp > 10) {
-                monster->hp -= damage;
-                if (monster->hp <= 0) monster->hp = 10;
-            }
-        } else monster->hp -= damage;
-    }
-    if (mon_type_is_hostile(monster->type)) monster->ai = 1;
-    if (monster->hp > 0) {
+    switch (combat_monster_take_damage(monster, monster_type, damage, mode)) {
+    case MDMG_HURT:
         snd_sfx_queue(monster_type->snd_hurt + g_snd_base_monster, 0xff, 0, 1);
         return;
-    }
-    if (monster->type == 0x18) {
-        if (!quest_flag_test(0x3b) && g_level == 0x19 && !mon_type18_has_company()) {
-            monster->hp = dice_roll(1, 3, 0, 0);
-            quest_flag_set(0x3b);
-            g_world_active = 0;
-            view_render_frame();
-            gfx_present_page();
-            g_world_active = 1;
-            dialogue_start_encounter(1);
-            return;
-        }
-    } else if (monster->type == 0x21) level_open_wall_by_monster(monster);
-    else if (monster->type == 0x12) quest_flag_set(0x20);
-    else if (monster->type == 9) {
-        floor_item_drop(0x6e, 0x88, 0, monster->col, monster->row, 1, 0);
-        floor_item_drop(0x78, 0x87, 0, monster->col, monster->row, 1, 0);
-        floor_item_drop(0x82, 0xe9, 0, monster->col, monster->row, 1, 0);
-        floor_item_drop(0x8c, 0x74, 0, monster->col, monster->row, 1, 0);
-        g_pending_story_event = 1;
-    } else if (monster->type == 0x50) quest_flag_set(0x43);
-    else if (monster->type == 8) {
-        quest_flag_set(0x51);
-        floor_item_drop(0x80, 0x74, 0, monster->col, monster->row, 1, 0);
+    case MDMG_REVIVED:
+        g_world_active = 0;
+        view_render_frame();
+        gfx_present_page();
+        g_world_active = 1;
+        dialogue_start_encounter(1);
+        return;
+    case MDMG_TYPE8_DEAD:
         script_run_trigger(0x1f);
         script_run_trigger(0x20);
         script_run_trigger(0x21);
         snd_music_fade_out(0x9c4);
         snd_music_wait_fade();
         snd_music_play_fade(g_level_header.music, 1, 0x9c4);
+        break;
     }
     type_rec = &g_monster_types[monster->type];
     if (type_rec->snd_death) snd_sfx_queue(type_rec->snd_death + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
-    for (k = 0; k < 3; k++)
-        if (monster->type == g_level_header.respawn_types[k] && mon_respawn_random_cell(monster_index)) break;
-    if (k == 3) monster->absent = 1;
+    combat_monster_remove(monster, monster_index);
     party_award_xp(monster_type->xp);
 }
 
@@ -679,79 +584,25 @@ void party_break_invisibility(int member)
    hand cooldown display; on a hit the hand's ready time and last damage are stored in the member record. Returns the hit result.
    NOTE (original behaviour, B057): the tests against a natural 20 for item 0x4a compare the result of combat_member_attack_roll (0 or 1)
    with 0x14, so its special effects (kill with a charge, triple damage) can never trigger; against monster types 0x17 and 0x1f
-   it always deals 2d8+6. */
+   it always deals 2d8+6.  The UI half (lane 4.U2): the rules are party_attack_resolve and party_attack_recovery
+   (combrule.c); here the spell item's sound, the damage (combat_damage_monster), the miss message and sound and the
+   hand's cooldown display. */
 int party_attack(int member, int hand, unsigned weapon, int target)
 {
-    int hit, damage, recovery, strength, str_pct, str_dmg_adj, target_mon, sfx;
-    struct party_member *pm; struct monster *mon; struct monster_type *mon_type;
-    pm = &g->party[member];
-    if (target == -1) target_mon = combat_pick_target(member);
-    else target_mon = target;
-    party_break_invisibility(member);
-    if (g_level_header.sky_set == SKY_NONE && target_mon != -1 && (member & 2) && (weapon == -1 || ITEMS[weapon].grip != ITEM_GRIP_TWO_HANDED)) target_mon = -1;
-    hit = 0;
-    if (target_mon != -1) {
-        mon = &g->monsters[target_mon];
-        sfx = -1;
-        mon_type = &g_monster_types[mon->type];
-        hit = combat_member_attack_roll(member, mon, mon_type, weapon, 1);
-        if (hit) {
-            strength = pm->ability[ABIL_STR][1];
-            str_pct = pm->ability[ABIL_STR_PCT][1];
-            if (strength == STRENGTH_EXCEPTIONAL && (member_has_class(member, CLASS_PALADIN) || member_has_class(member, CLASS_THIEF) || member_has_class(member, CLASS_FIGHTER) || member_has_class(member, CLASS_RANGER))) {
-                if (str_pct <= 0x4b) str_dmg_adj = 3;
-                else if (str_pct <= 0x5a) str_dmg_adj = 4;
-                else if (str_pct <= 0x63) str_dmg_adj = 5;
-                else str_dmg_adj = 6;
-            } else str_dmg_adj = g_str_dmg_adj[strength];
-            if (weapon == -1) damage = dice_roll(1, 2, 0, 0);
-            else if (weapon >= ITEM_SPELL_FIRST && weapon <= ITEM_SPELL_LAST) {
-                switch (weapon) {
-                case 0x81: damage = dice_roll(1, 8, 0, 0); break;
-                case 0x82: damage = dice_roll(2, 8, 1, 0); sfx = 9; break;
-                case 0x83: damage = dice_roll(3, 8, 3, 0); sfx = 9; break;
-                case 0x7e: damage = dice_roll(1, 4, 0, 0); break;
-                case 0x85: damage = dice_roll(1, 4, 4, 2); break;
-                case 0x80: sfx = 0xc; damage = dice_roll(2, 6, 0, 0); break;
-                case 0x84:
-                    damage = dice_roll(1, 4, 0, 0);
-                    sfx = 0x24;
-                    if (mon->hp > damage) mon->hp = damage;
-                    damage = 0;
-                    break;
-                case 0x86: damage = dice_roll(1, 10, 0, 0); break;
-                case 0x7f: damage = dice_roll(party_class_level(4, member) / 2 + 1, 6, 0, 0); break;
-                }
-            } else damage = dice_roll(ITEMS[weapon].dmg_dice, ITEMS[weapon].dmg_sides, ITEMS[weapon].dmg_add, str_dmg_adj);
-            if (sfx != -1) snd_sfx_queue(g_snd_base_combat + sfx, 0xff, 0, 0);
-            if (weapon == 0x4a) {
-                if (mon->type == 0x17 || mon->type == 0x1f) {
-                    if (hit == 0x14) {
-                        if (g_item_charges[ITEMS[weapon].sub]) {
-                            damage = mon->hp;
-                            g_item_charges[ITEMS[weapon].sub]--;
-                        }
-                    } else damage = dice_roll(2, 8, 6, 0);
-                } else if (hit == 0x14 && g_item_charges[ITEMS[weapon].sub]) {
-                    g_item_charges[ITEMS[weapon].sub]--;
-                    damage *= 3;
-                }
-            } else damage = combat_apply_resistance(damage, mon_type, weapon);
-            combat_damage_monster(mon, mon_type, target_mon, damage, 0);
-            if (weapon == 0x7f) pm->temp_hp = damage;
-        } else {
-            sprintf(g_text_buf, g_fmt_member_misses, pm->name, g_monster_types[mon->type].name);
+    struct member_blow blow;
+    struct monster *mon;
+    party_attack_resolve(member, weapon, target, &blow);
+    if (blow.hit) {
+        mon = &g->monsters[blow.monster];
+        if (blow.sfx != -1) snd_sfx_queue(g_snd_base_combat + blow.sfx, 0xff, 0, 0);
+        combat_damage_monster(mon, &g_monster_types[mon->type], blow.monster, blow.damage, 0);
+    } else {
+        if (blow.monster != -1) {
+            sprintf(g_text_buf, g_fmt_member_misses, g->party[member].name, g_monster_types[g->monsters[blow.monster].type].name);
             hud_msg_post(g_text_buf);
         }
+        snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
     }
-    if (!hit) snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
-    if (weapon == -1 || (weapon >= ITEM_SPELL_FIRST && weapon <= ITEM_SPELL_LAST)) recovery = 0x12;
-    else recovery = ITEMS[weapon].speed * 9;
-    if (pm->effects & (EFFECT_HASTE | EFFECT_SPEED)) recovery /= 2;
-    if (hit) {
-        pm->hand_ready[hand] = clock_game_ticks() + recovery / 2;
-        pm->last_damage[hand] = damage;
-    }
-    hud_set_hand_cooldown(member, hand, 0, recovery);
-    return hit;
+    hud_set_hand_cooldown(member, hand, 0, party_attack_recovery(member, hand, weapon, &blow));
+    return blow.hit;
 }

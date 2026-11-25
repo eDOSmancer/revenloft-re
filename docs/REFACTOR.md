@@ -3218,6 +3218,40 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   4.G3's file).
 - *Original defects*: B900.
 
+**Status: 4.U2 (branch `refactor-4u2`): rule / UI split of the combat resolution and the item uses.**  The four CODE.2
+functions of 3.11's "not done" list for this lane keep their names and places as the UI halves; their rules are 17 new
+functions in two files of the game layer with no data (`@modular`, order.txt behind hands; prototypes in c2rules.h).
+- *Combat* (src/game/combat/combrule.c).  combat_monster_attack -> combat_monster_strike (kind of attack, reach,
+  target by facing with the clock-seeded generator, the target search, the Vladislav lookup, the attack roll, the damage
+  dice, ward and level-drain decision: MSTRIKE_* plus a `struct monster_blow`), combat_monster_slays (type 0xf),
+  combat_monster_afflict (strength drain, paralysis with the panel close, poison, disease, the wound test),
+  combat_ward_damage / combat_ward_spent; combat_damage_monster -> combat_monster_take_damage (flee, timer, hit
+  points, hostility, the death effects of the types: MDMG_*), combat_monster_remove (respawn or absent); party_attack
+  -> party_attack_resolve (target, invisibility, reach, roll, damage: `struct member_blow`), party_attack_recovery
+  (Vampiric Touch, recovery, ready time).  The "damage result as a request" that 3.11 asked for is the return code: the
+  wrapper plays the sounds and messages and calls what draws or posts itself - combat_damage_member,
+  combat_damage_monster, missile_launch (it renders the view when the missile hits at once), advance_drain_level (its
+  message; the strike rule stops at the drain decision so that the afflictions after it still follow it),
+  party_award_xp, party_check_all_down, the scripts and music of type 8, the redraw and encounter of a revival.
+- *Item uses* (src/game/items/itemrule.c).  item_charge_left / item_charge_spend, item_wand_missile (the three wand arms
+  and the three potion arms of the dispatch are one arm each now), member_detect_enemies, item_staff_hold,
+  item_potion_drink, member_ointment_helps (B083 kept at the site), item_relics_complete (story event 0x35).  The
+  pickers, missiles, hand buttons, sounds, messages and screens stay in item_use_hand; documents, scrolls and the story
+  items were calls already.
+- *Order of calls.*  Unchanged by construction and by the tests: comb2 and items3 (reference goldens) are unchanged; a
+  sabotaged rule DIFFs both.  Two orders were made explicit: the potions roll their dice before the clock read (read
+  from the reference object; items3 does not log the clock), and the strength drain's `clock_game_ticks() +
+  dice_roll(..) * K` leaves the order to the compiler - the host build of crule1 called the clock first, Watcom the
+  dice: two statements now.  The original combat.c / use.c expressions of that kind outside this lane remain (phase 5).
+- *Procedure.*  Rule 2a for all four (lists 4.S9 / 4.S5): 4.U2 lines in their blocks (combat_damage_monster: cond#1 for
+  4.S9's `mode ? 1 : 2`), modular mutation records 49 / 49, 22 / 22, 34 / 36 (the two B057 charge tests survive, as on
+  the reference), 90 / 90, committed before the change.  The rules are new (not listed); their unit tests crule1 /
+  irule1 (modular-only, every callee a logging fake, no UI linked; expected files from the modular build at the split,
+  as no reference can express them) run natively (tests/host.txt).
+- *Left.*  The rules still call two functions that post a message of their own (combat_monster_attack_roll through
+  spell_effect_expire when a Stoneskin is used up; spell_apply_cure is called by the dispatch, not by a rule); 0x73's
+  ray fan is 4.U1's spell_ray_fan.  No CODE.1 twin.  Original defects: none new (B940-B959 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build

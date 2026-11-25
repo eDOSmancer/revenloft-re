@@ -45,4 +45,5 @@ extern void missile_hit_party(struct placed_object*,int);
 extern void missile_play_sound(struct placed_object*);
 extern void combat_damage_monster(struct monster*,struct monster_type*,int,int,int);
 extern void combat_monster_attack(struct monster*,struct monster_type*,int);
+extern void level_open_wall_by_monster(struct monster*);   /* 4.U2: combat.c, called by the rules of combrule.c */
 #endif

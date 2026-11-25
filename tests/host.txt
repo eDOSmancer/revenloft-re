@@ -71,3 +71,5 @@ cstory    2
 cred1     2
 front2    2
 vscene    2
+crule1    2
+irule1    2
