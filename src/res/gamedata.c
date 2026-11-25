@@ -3,7 +3,11 @@
 #include "c2state.h"
 #include "c2world.h"
 #include "c2pf.h"
+#include "c2mon.h"
 #include "c2party.h"
+#include "c2res.h"
+#include "c2script.h"
+#include "c2snd.h"
 #include "c2spbook.h"
 #include "c2view.h"
 #include "codes.h"
@@ -15,11 +19,6 @@
    (OBJECTS.DAT), the tables read from the INIT file (fixture, missile and sky types and the base resource numbers of
    every resource family), the initial state of a new party, and loading of CHARS.  Entry points: res_load_game_data,
    party_load_chars, party_init_new. */
-extern struct monster_type *g_monster_types;
-extern int g_res_base_hud, g_snd_base_monster, g_snd_base_world;
-/* the dialogue script base is defined int (dialogue.c); res_load_game_data stores only its low 16 bits, which leaves
-   the high half as it was (test ldr1 sees it): declared short here until that store is decided */
-extern short g_dialogue_script_base;
 extern int res_file_open_read(const char *); extern void res_file_close(int);
 
 /* Loads NPCS.DAT: a 32-bit count, then count monster type records of 0x45 bytes, into a new block (g_monster_types).
@@ -203,7 +202,7 @@ void res_load_game_data(void)
     g_res_base_view_pics = res_init_read_entry(14, fd);
     g_res_base_dialogue = res_init_read_entry(15, fd);
     g_snd_base_dialogue = res_init_read_entry(16, fd);
-    g_dialogue_script_base = res_init_read_entry(17, fd);
+    *(short *)&g_dialogue_script_base = res_init_read_entry(17, fd);   /* B700: only the low 16 bits (the high half stays) */
     res_load_fixture_types(fd);
     res_load_missile_types(fd);
     res_load_sky_sets(fd);
