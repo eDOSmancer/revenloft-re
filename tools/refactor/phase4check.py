@@ -28,6 +28,12 @@ the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entrie
               text at tag phase3 (the review was made on the unchanged function) - or, where the text differs, no
               phase-4 list of the block's commit names the function: its code was then still byte-equivalent to the
               phase 3 build by gate b4 (the type lanes changed text with identical code), which is noted
+  4. later    (git; lane 4.X3) a function on the lists of two lanes: the later entry needs the later lane's part of the
+              review - a line `STEP: ...` in the block or a block `branch-review: NAME CODE2 (STEP)` - first committed
+              after the earlier entry's commit and before its own, on the code as it was just before its own commit
+              (text and branch counts), and a mutation record (if any) of a modular configuration made after the
+              earlier entry's commit; entries on parallel lines of history, or in one commit, fail
+              (later_lane_check; docs/refactor/phase4-rules.md section 2a)
 
 The branch review block (a C comment in the driver; in a script file the same lines behind its comment character):
 
@@ -40,7 +46,9 @@ The branch review block (a C comment in the driver; in a script file the same li
      *   cases added: <case ids> (commit message names them)        -- optional
      */
 
-The block ends at the end of its comment (`*/`) or at the next `branch-review:` line.  Exit status 0 if every
+The block ends at the end of its comment (`*/`) or at the next `branch-review:` line; in a script (an integration test's
+`#` comments) at the first line that is not a comment.  A `mutate-branches:` line that appears more than once (a later
+lane's run) counts by its last one.  Exit status 0 if every
 entry passes; --strict also fails an entry whose mutation run is not on record (default: reported; a function without a
 conditional jump is on record as `0 of 0` once make mutate-branches ran for it).  An entry whose tests have no current
 pass on its configuration in this worktree (the entries of other lanes after a merge) is listed with the exact command
@@ -98,17 +106,30 @@ def branch_counts(text, citems):
             'cond': body.count('?')}
 
 # ------------------------------------------------------------------ review blocks
+def blocks_full(text):
+    """[(name, prog or None, step or None, header line, [lines])] of the branch review blocks of a test file's text
+    (step: the `(STEP)` of the header line, `branch-review: NAME CODE2 (4.V3)`).  A C block ends at its `*/` or at the
+    next `branch-review:` line; a block in a script (its header line a `#` comment) at the first line that is not a
+    `#` comment"""
+    out = []; cur = None; script = False
+    for l in text.splitlines():
+        m = re.search(r'branch-review:\s*([A-Za-z_]\w*)(?:\s+(CODE[12]))?(?:\s*\((4\.[A-Za-z0-9]+)\))?', l)
+        if m:
+            cur = (m.group(1), m.group(2), m.group(3), l.strip(), []); out.append(cur); script = l.lstrip().startswith('#'); continue
+        if cur is not None:
+            if script and not l.lstrip().startswith('#'): cur = None; continue     # a script's block: its run of `#` lines
+            if '*/' in l: cur[4].append(l.split('*/')[0]); cur = None; continue
+            cur[4].append(l)
+    return out
+
 def blocks(text):
     """[(name, prog or None, [lines])] of the branch review blocks of a test file's text"""
-    out = []; cur = None
-    for l in text.splitlines():
-        m = re.search(r'branch-review:\s*([A-Za-z_]\w*)(?:\s+(CODE[12]))?', l)
-        if m:
-            cur = (m.group(1), m.group(2), []); out.append(cur); continue
-        if cur is not None:
-            if '*/' in l: cur[2].append(l.split('*/')[0]); cur = None; continue
-            cur[2].append(l)
-    return out
+    return [(n, p, ls) for n, p, s, h, ls in blocks_full(text)]
+
+def step_line(lines, step):
+    """the first line of a block that starts with `STEP:` (a later lane's part of the block: `*   4.V3: ...`), or None"""
+    rx = re.compile(r'^\s*(?:\*|#|;|//)?\s*%s:' % re.escape(step))
+    return next((l.strip() for l in lines if rx.match(l)), None)
 
 def case_ids(t, prog):
     import testrun
@@ -159,7 +180,7 @@ def check_block(lines, counts, ids, mut):
     for k in KINDS:
         if have[k] < counts.get(k, 0): errs.append('%d %s line(s) for %d in the function' % (have[k], k, counts[k]))
     if not sum(counts.values()) and not re.search(r'^\s*(\*|#|;|//)?\s*none:', text, re.M): errs.append('no branch: a `none:` line is expected')
-    mm = re.search(r'mutate-branches:\s*(\d+)\s+of\s+(\d+)\s+killed', text)
+    mm = ([None] + list(re.finditer(r'mutate-branches:\s*(\d+)\s+of\s+(\d+)\s+killed', text)))[-1]   # the last one: a later lane's run
     if not mm: errs.append('no `mutate-branches: K of N killed` line')
     elif mut:
         if (int(mm.group(1)), int(mm.group(2))) != (mut['killed'], mut['total']):
@@ -187,6 +208,103 @@ def first_commit_with(path, text):
         if t is not None and text in t: return c
     return None
 
+_ec = {}
+def entry_commit(where):
+    """the first commit that has the list line at `where` (`link/modular/phase4/<lane>.txt:<line>`), or None (not committed)"""
+    if where not in _ec:
+        lf = where.rsplit(':', 1)[0]; line = open(os.path.join(ROOT, lf)).read().splitlines()[int(where.rsplit(':', 1)[1]) - 1].split('#')[0].strip()
+        _ec[where] = first_commit_with(lf, line)
+    return _ec[where]
+
+def is_ancestor(a, b): return subprocess.run(['git', 'merge-base', '--is-ancestor', a, b], cwd=ROOT).returncode == 0
+
+def commit_time(c): return int(git('show', '-s', '--format=%ct', c).strip())
+
+def first_commit_block(path, names_, P, pred):
+    """the oldest commit (in HEAD's history) whose version of path has a review block for one of names_ (program P)
+    for which pred(step, lines) holds, or None"""
+    for c in (git('log', '--format=%H', '--reverse', '--', path) or '').split():
+        t = git('show', '%s:%s' % (c, path))
+        if t is not None and any(bn in names_ and bp in (None, P) and pred(bs, bl) for bn, bp, bs, bh, bl in blocks_full(t)): return c
+    return None
+
+_cur = {}
+def current_file(P, names_):
+    """the working tree's file that defines the first of names_ for program P (tools/fragments.py: a function moved in
+    phase 4 is found where it is now), or None"""
+    if P not in _cur:
+        import fragments, citems
+        idx = {}
+        for f in fragments.source_files():
+            if f.endswith('.c') and P in fragments.file_progs(f):
+                for n in functions_in(fragments.modular_text(P, f), citems): idx.setdefault(n, f)
+        _cur[P] = idx
+    return next((_cur[P][n] for n in names_ if n in _cur[P]), None)
+
+def text_at(commit, path, names_):
+    """the text of the first of names_ defined in path at commit (a commit or `HASH^`), or None when the file or the
+    function is not there"""
+    t = git('show', '%s:%s' % (commit, path))
+    if t is None: return None
+    fs = functions_in(t, p3_tools()[1])
+    return next((fs[n] for n in names_ if n in fs), None)
+
+def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mutdb, strict):
+    """(errors, notes) for an entry of a function that an earlier lane's list names as well (phase4-rules section 2,
+    "A function changed by a second lane").  earlier: (list place, STEP, commit) of the latest earlier entry, whose
+    commit is an ancestor of this entry's.  The review of the code as the earlier lane left it: a block of this test
+    whose header carries this STEP (`branch-review: NAME CODE2 (4.V3)`) or a line `STEP: ...` inside the existing
+    block, first committed after the earlier entry's commit and before this entry's; the function's text at that
+    commit is its text just before this entry's commit; the block's lines cover the branches of that text; the mutation
+    run on record (if any) was made after the earlier entry's commit and on a modular configuration (the reference
+    mutates the original code, not the earlier lane's)"""
+    import testrun
+    errs, notes = [], []; w1, s1, c1 = earlier; ce = entry_commit(where)
+    found = None
+    for x in tl:
+        t = tests.get(x)
+        if not t or prog not in t.progs: continue
+        for f in own_files(t):
+            p = os.path.join(testrun.TESTS, f)
+            if not os.path.exists(p): continue
+            for bn, bp, bs, bh, bl in blocks_full(open(p, errors='replace').read()):
+                if bn in names_ and bp in (None, P) and (bs == step or step_line(bl, step)): found = (t, f, bs == step, bl); break
+            if found: break
+        if found: break
+    if not found:
+        return ['on the list of %s before (%s): the review needs a line `%s: ...` in the block of %s, or a block `branch-review: %s %s (%s)`, '
+                'committed before this change (phase4-rules section 2a)' % (s1, w1, step, name, name, P, step)], notes
+    t, f, own, bl = found
+    pred = lambda bs, lines: bs == step or bool(step_line(lines, step))
+    c = first_commit_block('tests/' + f, names_, P, pred)
+    if not c: return ['the %s part of the review of %s (tests/%s) is not committed (commit the test first)' % (step, name, f)], notes
+    if c == c1 or not is_ancestor(c1, c):
+        errs.append('the %s review of %s (commit %s) is not after the change of the earlier lane %s (commit %s): review the code that lane left' % (step, name, c[:10], s1, c1[:10]))
+    if ce and (ce == c or not is_ancestor(c, ce)):
+        errs.append('the %s review of %s (commit %s) is not committed before the entry (commit %s): the test first' % (step, name, c[:10], ce[:10]))
+    mut = next((mutdb.get(t.name, {}).get(P, {}).get(n) for n in names_ if mutdb.get(t.name, {}).get(P, {}).get(n)), None)
+    if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): mut = None
+    cf = current_file(P, names_)
+    if cf:
+        tc = text_at(c, cf, names_); tb = text_at((ce + '^') if ce else 'HEAD', cf, names_)
+        ci = p3_tools()[1]
+        if tc is None or tb is None: notes.append('%s: %s not found at the %s review commit or before the change: text not compared' % (cf, name, step))
+        else:
+            if ci.mask(tc).split() != ci.mask(tb).split():
+                errs.append('%s changed between the %s review commit %s and the change %s: the review must see the code the change starts from' % (name, step, c[:10], ce[:10] if ce else 'in the working tree'))
+            counts = branch_counts(tc, ci)
+            for e in check_block(bl, counts, case_ids(t, prog), mut if own else None):
+                if re.match(r'\d+ \w+ line\(s\) for|no branch:', e) or own: errs.append('%s review: %s (the text at %s)' % (step, e, c[:10]))
+    else: notes.append('%s: no current file defines it: the %s review not compared with its text' % (name, step))
+    if not mut: (errs if strict else notes).append('no mutation run on record for the %s review (make mutate-branches F=%s T=%s CONFIG=modular)' % (step, name, t.name))
+    else:
+        if not str(mut.get('config', '')).startswith('modular'):
+            errs.append('the mutation run on record for %s is CONFIG=%s: after %s it must mutate the working tree\'s code (CONFIG=modular)' % (name, mut.get('config'), s1))
+        if mut.get('time', 0) < commit_time(c1):
+            errs.append('the mutation run on record for %s (%s) is older than the change of %s (commit %s): rerun make mutate-branches CONFIG=modular' % (
+                name, __import__('time').strftime('%Y-%m-%d %H:%M', __import__('time').localtime(mut.get('time', 0))), s1, c1[:10]))
+    return errs, notes
+
 def listed_at(commit, P, names_):
     """True if a phase-4 list (link/modular/phase4/*.txt) of `commit` names one of names_ for program P"""
     d = os.path.relpath(LISTS, ROOT).replace(os.sep, '/')
@@ -209,6 +327,26 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
     n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
     fr, ci = p3_tools()
     ok_all = True; report = []; status = {}; missing = {}     # missing: {config: tests without a current pass there}
+    # a function on the lists of two lanes: the later entry (its commit a descendant of the earlier's) is checked
+    # against the code the earlier lane left (later_lane_check); two entries in no such order cannot both be reviewed
+    group = collections.defaultdict(list)
+    for where, pfx, name, step, tl in entries():
+        for P in ([pfx] if pfx else ['CODE1', 'CODE2']): group[P, n2o[P].get(name, name)].append((where, step))
+    earlier = {}; unordered = {}
+    for key, es in group.items():
+        if len({w.rsplit(':', 1)[0] for w, s in es}) < 2 or not history: continue
+        cs = {w: entry_commit(w) for w, s in es}
+        for w, s in es:
+            pre = []
+            for w1, s1 in es:
+                if w1.rsplit(':', 1)[0] == w.rsplit(':', 1)[0]: continue
+                c1, c2 = cs[w1], cs[w]
+                if c1 and (c2 is None or (c1 != c2 and is_ancestor(c1, c2))): pre.append((w1, s1, c1))
+                elif c1 and c1 == c2: unordered.setdefault((key, w), []).append('%s (%s) came in the same commit %s: one lane after the other, each review before its change' % (s1, w1, c1[:10]))
+                elif c1 is None and c2 is None: unordered.setdefault((key, w), []).append('%s (%s) is not committed either: commit the earlier lane\'s change first' % (s1, w1))
+                elif c1 and c2 and not is_ancestor(c2, c1): unordered.setdefault((key, w), []).append(
+                    'also changed by %s (%s, commit %s) on a parallel line of history: neither review saw the other lane\'s code' % (s1, w1, c1[:10]))
+            if pre: earlier[key, w] = next(p for p in pre if all(q[2] == p[2] or is_ancestor(q[2], p[2]) for q in pre))
     for where, pfx, name, step, tl in entries(only):
         for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
             orig = n2o[P].get(name, name); new = o2n[P].get(orig, name); prog = 'CODE.' + P[-1]
@@ -258,8 +396,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                     m = re.search(r'branch-review:\s*%s\b[^\n]*' % re.escape(next(n for n in (name, new, orig) if re.search(r'branch-review:\s*%s\b' % re.escape(n), src))), src)
                     mark = m.group(0).strip()
                     cb = first_commit_with(tf, mark)
-                    lf = where.rsplit(':', 1)[0]; line = open(os.path.join(ROOT, lf)).read().splitlines()[int(where.rsplit(':', 1)[1]) - 1].split('#')[0].strip()
-                    ce = first_commit_with(lf, line)
+                    ce = entry_commit(where)
                     if not cb: errs.append('the review block of %s is not committed (commit the test first)' % name)
                     elif ce:
                         if ce == cb: errs.append('entry and review block came in the same commit %s (the test first, in its own commit)' % ce[:10])
@@ -279,6 +416,11 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                                 else:
                                     notes.append('text at the review commit %s differs from tag phase3; on no phase-4 list there (gate b4: code unchanged)' % cb[:10])
                         else: notes.append('%s not in the review commit (moved?): text not compared' % f3)
+                    errs += unordered.get(((P, orig), where), [])
+                    if ((P, orig), where) in earlier:
+                        e2, n2 = later_lane_check(P, name, (name, new, orig), step, where, tl, tests, prog, earlier[(P, orig), where], mutdb, strict)
+                        errs += e2; notes += n2
+                        notes.append('changed after %s (%s): reviewed again for %s' % (earlier[(P, orig), where][1], earlier[(P, orig), where][0], step))
             st = 'ok' if not errs else 'incomplete: ' + errs[0]
             status[P, orig] = st
             ok_all = ok_all and not errs

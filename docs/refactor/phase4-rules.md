@@ -75,6 +75,32 @@ For every function F the change will make differ from the phase 3 build (gate b4
 Cases in a seeded loop are summarised in one CRC line (`mhitmon.crc=...`); such a line may be named for a branch when
 the mutation of that branch is killed (step 4) and a counter of the line shows that the branch was taken (`hit=270`).
 
+### 2a. A function changed by a second lane (lane 4.X3)
+
+A function already on an earlier lane's list (L1) that a later lane (L2) changes again starts from L1's code, not from
+tag phase3's: the review and the mutation evidence must be of that code.  The form, checked by `make phase4-check`
+for every entry whose function an earlier list names as well:
+
+1. **The review part of L2**, in the test commit (before L2's change): one or more lines `L2: ...` inside the existing
+   block (`*   4.V3: the underline (if#3) through gfx_vline ...; the branches are those above`) - or, where L1
+   changed the branch structure, an additional block whose header carries the step, `branch-review: NAME CODE2 (4.V3)`,
+   complete as section 3 (counts, cases, its own `mutate-branches:` line).  Other lanes' lines of the block are not
+   edited; L2 only adds.
+2. **Mutation evidence again**: `make mutate-branches F=NAME T=TEST CONFIG=modular` on the code as L1 left it (the
+   reference mutates the original code, not L1's).  When K or N change, the L2 part carries its own `mutate-branches:
+   K of N killed (CONFIG=modular)` line: the check compares the last such line of the block with the record.
+3. **What the check requires** (phase4check.later_lane_check): the entries of the two lanes lie on one line of history
+   (L1's entry commit an ancestor of L2's; two lanes that changed the function on parallel branches fail: neither
+   review saw the other's code; two entries in one commit fail); the first commit in which the block holds L2's part
+   (a `L2:` line or the `(L2)` block) is a descendant of L1's entry commit and an ancestor of, not the same as, L2's
+   entry commit; the function's text in that commit is its text just before L2's entry commit (the review saw the
+   code the change starts from); the block's `if#` / `case#` / `loop#` / `cond#` lines are at least as many as that
+   text has; and a mutation record of the test, when there is one with the test's current files, was made on a
+   modular configuration and after L1's entry commit (its time against the commit's).  Without a record the entry is
+   noted, as any other (`--strict`: fails).
+4. The rest is as for any entry: L2's test passed on the reference (or the phase 3 build) with its current files, the
+   list line in the commit of the change.
+
 ## 3. The branch review block
 
     /* branch-review: NAME [CODE1|CODE2] (STEP)
@@ -165,7 +191,7 @@ lediff ("on the allow-list but equivalent"): remove it.
 `make phase4-check` (= `coverage.py --since phase3`, tools/refactor/phase4check.py) checks, for every entry: the tests
 exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
 review block is complete (counts, case ids, mutation record and survivors); the block was committed before the entry
-and the function's text at that commit is its text at tag phase3. Where the text differs but no phase-4 list of that commit names the function, the check passes with a note: the type lanes of wave A changed text with identical code, and gate b4, which every commit passes, held such a function byte-equivalent to the phase 3 build, so the review was still made on unchanged code (owner's decision, 2026-11-24). `--strict` also fails a missing mutation record.
+and the function's text at that commit is its text at tag phase3. Where the text differs but no phase-4 list of that commit names the function, the check passes with a note: the type lanes of wave A changed text with identical code, and gate b4, which every commit passes, held such a function byte-equivalent to the phase 3 build, so the review was still made on unchanged code (owner's decision, 2026-11-24). An entry of a function that an earlier list names as well is also checked as section 2a says (the later lane's part of the review, its commit order and text, the mutation record's configuration and time). `--strict` also fails a missing mutation record.
 
 ## 8. Gates
 
