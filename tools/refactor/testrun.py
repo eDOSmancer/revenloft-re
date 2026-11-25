@@ -66,7 +66,9 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               `src/...` or for the file that defines a function / object name (the configuration
                               selects the objects: --config=exact (default; CONFIG=... in the environment, make test
                               CONFIG=modular) links the original module objects that hold the file's fragments,
-                              build/<PROG>/cc/*.OBJ; modular the file's own object and the definitions objects of
+                              build/<PROG>/cc/*.OBJ (a name an assembler routine and its C reference share: the
+                              assembler file, which brings the C reference along with IMPL=c); modular the file's own
+                              object and the definitions objects of
                               its modules, build/modular/<PROG>/cc/*.OBJ - link_objects below; in modular,
                               an object of a file made in phase 3 that defines a symbol the linked game objects
                               import is linked too: the logic half split out of a linked handler follows it),
@@ -216,7 +218,12 @@ def _defining_file(prog, name):
     key = ('defs', prog, CONFIG if CONFIG in ('reference', 'phase3') else '')
     if key not in _cache:
         idx = {}
-        for f in fragments.source_files():
+        # a C reference of an assembler routine (a `cref` line of order.txt) defines the routine's name too: the name
+        # resolves to the assembler file, whose link brings the C references along with IMPL=c (link_objects:
+        # impl_crefs) together with the assembler data they read (lane 4.X3; the C file alone links neither)
+        crefs = cref_files(prog)
+        srcs = fragments.source_files(); srcs = [f for f in srcs if f not in crefs] + [f for f in srcs if f in crefs]
+        for f in srcs:
             if PDIR[prog] not in fragments.file_progs(f): continue
             if f.endswith('.asm'):
                 for n in re.findall(r'^\s*public\s+(\w+)', fragments.modular_text(PDIR[prog], f), re.M | re.I): idx.setdefault(n.lstrip('_'), f)
@@ -230,6 +237,13 @@ def _defining_file(prog, name):
         back = {v: k for k, v in orig.items()}
         name = back.get(name, name)
     return idx.get(name)
+
+def cref_files(prog):
+    """the source files of the `cref` lines of link/modular/<PROG>/order.txt of the tree whose objects the configuration
+    links (tag phase3's for CONFIG=phase3; none in the reference)"""
+    f = os.path.join(tree_root(), 'link', 'modular', PDIR[prog], 'order.txt')
+    if CONFIG == 'reference' or not os.path.exists(f): return set()
+    return {l.split()[2] for l in open(f) if l.split('#')[0].split()[:1] == ['cref'] and len(l.split()) >= 3}
 
 NEW_FILES = ('src/core/rng.c',)          # files made in phase 3 (no fragment markers): the modular configuration's own object
 
