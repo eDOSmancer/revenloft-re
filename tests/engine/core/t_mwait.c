@@ -14,6 +14,7 @@
  *   loop#2  while (!pf_key_pending() && !*mouse_read_status()): body wait.0 (two idles); the key operand ends it wait.1; the button operand ends it wait.0 wait.2
  *   if#2    pf_key_pending(): taken wait.1 (kbd_clear_held, kbd_restore_last_key); not taken wait.0 wait.2
  *   loop#3  do sys_idle(); while (*mouse_read_status()) (the click waited out): repeated wait.0 (1, then 0) wait.2 (4, 4, then 0); exit wait.0 wait.2
+ *   loop#4  the `while` of loop#3's single-statement do (the text count sees it as a loop of its own; the same branch): repeated wait.0 wait.2; exit wait.0 wait.2
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
  */
 /* branch-review: mouse_wait_click_or_key CODE2 (4.V4)
@@ -23,6 +24,7 @@
  *   loop#2  while (!pf_key_pending() && !*mouse_read_status()): body wait.0 (two idles); the key operand ends it wait.1; the button operand ends it wait.0 wait.2
  *   if#2    pf_key_pending(): taken wait.1 (kbd_clear_held, kbd_restore_last_key); not taken wait.0 wait.2
  *   loop#3  do sys_idle(); while (*mouse_read_status()) (the click waited out): repeated wait.0 (1, then 0) wait.2 (4, 4, then 0); exit wait.0 wait.2
+ *   loop#4  the `while` of loop#3's single-statement do (the text count sees it as a loop of its own; the same branch): repeated wait.0 wait.2; exit wait.0 wait.2
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
  */
 #include <stdio.h>
