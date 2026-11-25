@@ -232,10 +232,10 @@ void view_build_plane_table(void)
     c4 = plane_sin(a, tab);
     e = s_plane_row_table;
     for (i = 0; i < 0x80; i++) {
-        e[5] = (unsigned char)plane_mul13(c1, (*(short (*)[])&g->sintab_table_hm)[i]);
-        e[4] = (unsigned char)plane_mul13(c2, (*(short (*)[])&g->sintab_table_hm)[i]);
-        *(unsigned short *)(e + 2) = plane_mul13(c3, (*(short (*)[])&g->sintab_table_dl)[i]);
-        *(unsigned short *)e = plane_mul13(c4, (*(short (*)[])&g->sintab_table_dl)[i]);
+        e[5] = (unsigned char)plane_mul13(c1, g->tiles.floor_hm[i]);
+        e[4] = (unsigned char)plane_mul13(c2, g->tiles.floor_hm[i]);
+        *(unsigned short *)(e + 2) = plane_mul13(c3, g->tiles.floor_dl[i]);
+        *(unsigned short *)e = plane_mul13(c4, g->tiles.floor_dl[i]);
         e += 6;
     }
 }
