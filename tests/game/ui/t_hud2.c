@@ -48,9 +48,9 @@
  *   if#7    !member_hand_usable (st 0): taken hand (cs=10); not taken hand (cs=0)
  *   if#8    it != -1: taken hand (item=5); not taken hand (item=ffff)
  *   if#9    h == 0 && it >= 0x7e && it < 0x86 (mirror before): all true hand (h=0 item=7e, 85); h 1 hand (h=1 item=7e); it < 0x7e hand (h=0 item=5); it >= 0x86 hand (h=0 item=86)
- *   if#10   the same test (mirror back after the draw): the same cases
+ *   if#10   the same test (mirror back after the draw): all true hand (h=0 item=7e); h 1 hand (h=1 item=7e); it < 0x7e hand (h=0 item=5); it >= 0x86 hand (h=0 item=86)
  *   if#11   h == 1 (the empty hand's glyph mirrored before): taken hand (h=1 item=ffff); not taken hand (h=0 item=ffff)
- *   if#12   h == 1 (mirrored back): the same cases
+ *   if#12   h == 1 (mirrored back): taken hand (h=1 item=ffff) hand2.other; not taken hand (h=0 item=ffff)
  *   if#13   g_active_hand / 2 == i && g_active_hand % 2 == h: both hand2.same (the frame); member differs hand (cs=0: the hand 7 - see the note in the cases added);
  *           the other hand of the member hand2.other
  *   if#14   the hand's cooldown: taken hand (cs=3, cs=8); not taken hand (cs=0)
