@@ -43,5 +43,52 @@ void member_hand_clear(int who, int hand);                          /* slot -1, 
 void member_hand_cooldown(int member, int hand, int duration);      /* unusable for `duration` ticks (0: nothing) */
 int member_needs_healing(int member);
 void member_heal(int member, int amount);                           /* capped at the maximum */
+/* 4.U2: src/game/combat/combrule.c: the combat resolution (combat_monster_attack, combat_damage_monster, party_attack;
+   combat.c keeps the sounds, messages, redraws, scripts and the functions that draw or post themselves) */
+struct monster; struct monster_type;
+#define MSTRIKE_NONE    0                                           /* out of reach: nothing happens */
+#define MSTRIKE_SLAY    1                                           /* type 0xf: combat_monster_slays for each member */
+#define MSTRIKE_SHOOT   2                                           /* type 8 shoots: missile_launch at blow.angle */
+#define MSTRIKE_NOBODY  3                                           /* no member can be attacked: the miss sound */
+#define MSTRIKE_MISSED  4                                           /* the attack roll failed: message, miss sound */
+#define MSTRIKE_HIT     5                                           /* a hit: drain, combat_monster_afflict, damage */
+struct monster_blow {
+    int target;                                                     /* the member attacked (NOBODY: not set) */
+    int angle;                                                      /* SHOOT: the missile's direction */
+    int vladislav;                                                  /* the target is Vladislav: no special attacks */
+    int damage;                                                     /* HIT: the damage roll */
+    int retaliate;                                                  /* the target's ward strikes back */
+    int drain;                                                      /* the target loses a level (advance_drain_level) */
+    int wound;                                                      /* the damage is applied (combat_monster_afflict) */
+};
+int combat_monster_slays(int member, int *damage);                  /* 1: the member is slain by `*damage` */
+int combat_monster_strike(struct monster *monster, struct monster_type *monster_type, struct monster_blow *blow);   /* MSTRIKE_* */
+void combat_monster_afflict(struct monster *monster, struct monster_type *monster_type, struct monster_blow *blow);
+int combat_ward_damage(void);                                       /* 2d6 */
+void combat_ward_spent(int member);
+#define MDMG_HURT       0                                           /* hit points left: the pain sound */
+#define MDMG_DEAD       1                                           /* dead: death sound, combat_monster_remove, experience */
+#define MDMG_REVIVED    2                                           /* type 0x18 rises again: the view redrawn, encounter 1 */
+#define MDMG_TYPE8_DEAD 3                                           /* type 8 dead: its scripts and the music, then as DEAD */
+int combat_monster_take_damage(struct monster *monster, struct monster_type *monster_type, int damage, int mode);  /* MDMG_* */
+void combat_monster_remove(struct monster *monster, int monster_index);   /* respawned or absent */
+struct member_blow {
+    int monster;                                                    /* the monster attacked, -1 none in reach */
+    int hit;                                                        /* the attack roll's result */
+    int damage;                                                     /* a hit: the damage dealt */
+    int sfx;                                                        /* a hit: the spell item's sound (g_snd_base_combat +), -1 */
+};
+void party_attack_resolve(int member, unsigned weapon, int target, struct member_blow *blow);
+int party_attack_recovery(int member, int hand, unsigned weapon, const struct member_blow *blow);   /* the hand's cooldown */
+/* 4.U2: src/game/items/itemrule.c: the item uses of item_use_hand (use.c keeps the buttons, sounds, messages, pickers,
+   missiles and screens) */
+int item_charge_left(int id);                                       /* a charge left */
+int item_charge_spend(int id);                                      /* 1: the last charge was used */
+int item_wand_missile(int id);                                      /* the missile kind of a charged wand */
+void member_detect_enemies(int member);
+void item_staff_hold(int mon);
+void item_potion_drink(int member, int id);                         /* 0x3d, 0x3e, 0x40 */
+int member_ointment_helps(int member);                              /* B083 */
+int item_relics_complete(void);                                     /* 0: story event 0x35 queued */
 
 #endif
