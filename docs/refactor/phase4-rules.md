@@ -328,4 +328,4 @@ is run once more, alone, with twice its time limit before it counts as killed by
 chargen_class_combo in 11 s (J=1: 71 s), spl2's 61 jumps in about 16 minutes; a hang
 costs three times its limit on the longest path, so a function with few jumps and one hang gains nothing
 (missile_play_sound, 6 jumps: 282 s) - start it in the background for the next function while reviewing this one; `make phase4-check` 2 s; `make warn` about 10 s;
-`make phase4-status` 2 s (`PROBE=1` 6 s); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).
+`make phase4-status` 2 s, 6 s when it runs the probe (lane 4.X3: whenever build/port/probe/diags.txt is absent or older than the sources, so that the totals count ptr-int and are comparable; `PROBE=1` always, `PROBE=0` never - the total line then says what is not counted); `make gates` about 14 minutes (the phase 3 list plus warn and host-test).
