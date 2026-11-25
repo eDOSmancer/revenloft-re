@@ -1,0 +1,74 @@
+{
+ "base": "b5ede7c9ab65efff81ab6b6a0845e67eb3040dd2",
+ "config": "reference",
+ "files": "c7d9f16907fe9987c57773c1a2879b32059f4778",
+ "function": "view_collect_missiles",
+ "killed": 12,
+ "object": "M3AC80.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1c",
+   "jl 0x13a7",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "je 0x15ac",
+   "killed"
+  ],
+  [
+   "+0xe4",
+   "je 0x1474",
+   "killed"
+  ],
+  [
+   "+0xf6",
+   "jg 0x1479",
+   "killed"
+  ],
+  [
+   "+0x104",
+   "je 0x1488",
+   "killed"
+  ],
+  [
+   "+0x145",
+   "je 0x14cf",
+   "killed"
+  ],
+  [
+   "+0x151",
+   "jne 0x14d1",
+   "killed"
+  ],
+  [
+   "+0x15f",
+   "jne 0x14df",
+   "killed"
+  ],
+  [
+   "+0x16d",
+   "jne 0x155b",
+   "killed"
+  ],
+  [
+   "+0x199",
+   "jne 0x155b",
+   "killed"
+  ],
+  [
+   "+0x1a9",
+   "jle 0x155b",
+   "killed"
+  ],
+  [
+   "+0x1f4",
+   "je 0x1599",
+   "killed"
+  ]
+ ],
+ "test": "vcol",
+ "time": 1795603938,
+ "total": 12
+}

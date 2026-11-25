@@ -1,0 +1,114 @@
+{
+ "base": "b5ede7c9ab65efff81ab6b6a0845e67eb3040dd2",
+ "config": "reference",
+ "files": "c7d9f16907fe9987c57773c1a2879b32059f4778",
+ "function": "view_collect_monsters",
+ "killed": 20,
+ "object": "M3AC80.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x24",
+   "jg 0xa93",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "jne 0xa8b",
+   "killed"
+  ],
+  [
+   "+0x8d",
+   "je 0xf1c",
+   "killed"
+  ],
+  [
+   "+0x9a",
+   "jne 0xa8b",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "jne 0xc04",
+   "killed"
+  ],
+  [
+   "+0xca",
+   "jne 0xb55",
+   "killed"
+  ],
+  [
+   "+0x10b",
+   "jb 0xb80",
+   "killed"
+  ],
+  [
+   "+0x112",
+   "jbe 0xbaa",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "je 0xb89",
+   "killed"
+  ],
+  [
+   "+0x125",
+   "je 0xbe8",
+   "killed"
+  ],
+  [
+   "+0x1b4",
+   "jne 0xc93",
+   "killed"
+  ],
+  [
+   "+0x23a",
+   "je 0xcf0",
+   "killed"
+  ],
+  [
+   "+0x297",
+   "je 0xd31",
+   "killed"
+  ],
+  [
+   "+0x2d8",
+   "je 0xdb4",
+   "killed"
+  ],
+  [
+   "+0x2e8",
+   "jne 0xd87",
+   "killed"
+  ],
+  [
+   "+0x3d1",
+   "jle 0xf1c",
+   "killed"
+  ],
+  [
+   "+0x411",
+   "je 0xf1c",
+   "killed"
+  ],
+  [
+   "+0x41e",
+   "je 0xe86",
+   "killed"
+  ],
+  [
+   "+0x436",
+   "je 0xeba",
+   "killed"
+  ],
+  [
+   "+0x461",
+   "je 0xedb",
+   "killed"
+  ]
+ ],
+ "test": "vcol",
+ "time": 1795603925,
+ "total": 20
+}

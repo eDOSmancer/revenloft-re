@@ -34,6 +34,9 @@
  *   unreached: best_index unassigned (B631) - every rank finds an undrawn entry below 0x7d00: the projection gives
  *           distances below 0x7d00 (view_project_point, at most 0xff in this test), so the pinned path is not probed
  *   mutate-branches: 24 of 24 killed (CONFIG=reference)
+ *   4.G4: the monsters, fixtures, floor items, the monster types and the HUD base read through the scene description
+ *           (g_view_scene, registered by scene_ops_register, which the driver calls); the branches are those above
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>
