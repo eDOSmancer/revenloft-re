@@ -1,58 +1,59 @@
 {
- "config": "reference",
+ "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
+ "config": "modular",
  "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
  "function": "chargen_step_review",
  "killed": 9,
- "object": "M10010.OBJ",
+ "object": "CHARGEN.OBJ",
  "program": "CODE1",
  "sites": [
   [
    "+0x168",
-   "jne 0x4276",
+   "jne 0x3a1e",
    "killed"
   ],
   [
    "+0x18d",
-   "jne 0x4355",
+   "jne 0x3afd",
    "killed"
   ],
   [
    "+0x19a",
-   "je 0x4296",
+   "je 0x3a3e",
    "killed"
   ],
   [
    "+0x26c",
-   "jne 0x437f",
+   "jne 0x3b27",
    "killed"
   ],
   [
    "+0x296",
-   "jne 0x447a",
+   "jne 0x3c22",
    "killed"
   ],
   [
    "+0x390",
-   "je 0x424d",
+   "je 0x39f5",
    "killed"
   ],
   [
    "+0x397",
-   "je 0x41a9",
+   "je 0x3951",
    "killed"
   ],
   [
    "+0x3a4",
-   "je 0x44aa",
+   "je 0x3c52",
    "killed"
   ],
   [
    "+0x3c5",
-   "je 0x44cb",
+   "je 0x3c73",
    "killed"
   ]
  ],
  "test": "chgen6",
- "time": 1795585481,
+ "time": 1795592668,
  "total": 9
 }

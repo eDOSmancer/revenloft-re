@@ -143,6 +143,10 @@
  *   if#5    g_flyer_flip[frame] (mirrored before drawing): taken deal.s0 (frames 4, 5, 10, 11); not taken deal.s0
  *   if#6    g_flyer_flip[frame] (mirrored back): taken deal.s0; not taken deal.s0
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ *   4.V5: the two mirrors (if#5, if#6) through the engine's gfx_image_mirror (include/engdraw.h) instead of the
+ *          pass-through gfx_sprite_mirror; the same platform call (gfx_mirror_sprite, logged in deal.s0's call log CRC);
+ *          the text as 4.G1 left it, the branches are those above
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code before 4.V5)
  */
 /* branch-review: chargen_setup_screen CODE1 (4.G1)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen4.txt

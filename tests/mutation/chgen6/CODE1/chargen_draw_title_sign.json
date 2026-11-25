@@ -1,0 +1,34 @@
+{
+ "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
+ "config": "modular",
+ "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "function": "chargen_draw_title_sign",
+ "killed": 4,
+ "object": "CHARGEN.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x7",
+   "jne 0x3cf8",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jne 0x3d1a",
+   "killed"
+  ],
+  [
+   "+0x66",
+   "jle 0x3d37",
+   "killed"
+  ],
+  [
+   "+0x9a",
+   "jle 0x3d6b",
+   "killed"
+  ]
+ ],
+ "test": "chgen6",
+ "time": 1795592679,
+ "total": 4
+}
