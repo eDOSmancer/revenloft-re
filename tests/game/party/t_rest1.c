@@ -24,6 +24,9 @@
  *   if#5    target healed: count down cure.4 (f=1); still hurt cure.0 (f=3)
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
  *   cases added: cure.empty (4.S11)
+ *   4.U1: the split (rest_cure_begin / rest_cure_cast / rest_cure_cast_done of restrule.c, the panels between them)
+ *           starts from 4.S11's code above; its branches are those above with their cases, reviewed again on it
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code the 4.U1 split starts from)
  */
 /* branch-review: rest_party CODE2 (4.S11)
  *   source: src/game/party/rest.c at phase3; case ids of tests/expected/code2/rest1.txt (rest.0 .. rest.25; 12 .. 25 added)
@@ -116,6 +119,10 @@
  *           link/modular/transition-2a.txt)
  *   cases added: rest.26 (4.V2 review, after the fact)
  *   mutate-branches: 102 of 102 killed (CONFIG=modular, 4.V2's code: the 101 sites above and the added operand)
+ *   4.U1: the rule / UI split starts from 4.V2's code above (the steps of include/c2rest.h take the rules, rest_party
+ *           keeps the prompts, panels, announcements and key events in their order); its branches are those above with
+ *           their cases, reviewed again on that code (loop#6 / if#51 in the 4.V2 form)
+ *   mutate-branches: 102 of 102 killed (CONFIG=modular, the code the 4.U1 split starts from)
  */
 #include <stdio.h>
 #include <stdlib.h>

@@ -76,3 +76,5 @@ irule1    2
 dlgop     2
 invr      2
 amnr      2
+rest2     2
+strike1   2

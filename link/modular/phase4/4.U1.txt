@@ -1,0 +1,7 @@
+# Phase 4 list of lane 4.U1 (rule / UI splits: rest_party, the damage spells; docs/refactor/phase4-rules.md section 7)
+# NAME  STEP  TESTS  # what changed
+CODE2:rest_party                      4.U1   rest1    # the UI side of the rest: the rules are the steps of restrule.c (c2rest.h); prompts, panels, announcements, key events in the original order
+CODE2:rest_cast_cure                  4.U1   rest1    # the UI side of a cure: rest_cure_begin / rest_cure_cast / rest_cure_cast_done, the panels between the casts
+CODE2:spell_death_spell               4.U1   spl2     # the UI side: 4d20 and the sound; the cells struck by spell_death_spell_strike (strike.c)
+CODE2:spell_ray_fan                   4.U1   spl2     # the UI side: step movement off, sound and frames; the rays spell_ray_fan_fire, the removal spell_missiles_remove_kind (strike.c)
+CODE2:spell_flame_strike              4.U1   spl2     # the UI side: sounds and frames; the record and damage spell_flame_strike_hit (strike.c)

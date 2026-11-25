@@ -1,0 +1,54 @@
+{
+ "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "config": "modular",
+ "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "function": "rest_cure_cast",
+ "killed": 8,
+ "object": "RESTRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x9",
+   "jge 0xb2e",
+   "killed"
+  ],
+  [
+   "+0x13",
+   "jne 0xabe",
+   "killed"
+  ],
+  [
+   "+0x2d",
+   "jne 0xb21",
+   "killed"
+  ],
+  [
+   "+0x41",
+   "je 0xb21",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "je 0xafe",
+   "killed"
+  ],
+  [
+   "+0x66",
+   "jge 0xafe",
+   "killed"
+  ],
+  [
+   "+0xa6",
+   "jne 0xb21",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "jl 0xa83",
+   "killed"
+  ]
+ ],
+ "test": "rest2",
+ "time": 1795602967,
+ "total": 8
+}

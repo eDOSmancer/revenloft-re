@@ -1,0 +1,61 @@
+# rest2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 8a3268c8780b); driver 83d5c1fc71e5
+rest.0 calls=0 log:
+  end=0 minute=0 clock=1000 tod=20064 keys=0 answers 0 of 0 left=0,0,0,0 hp 20/20 21/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=63d48db2
+rest.1 calls=0 log:
+  end=0 minute=0 clock=1000 tod=20064 keys=0 answers 0 of 0 left=0,0,0,0 hp 20/20 21/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=63d48db2
+rest.2 calls=1971 crc=eb09ac7f head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky s
+  end=0 minute=1510 clock=1631800 tod=1b2f62 keys=151 answers 0 of 0 left=2,0,0,0 hp 8/20 6/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=ab345c6e
+rest.3 calls=99 crc=9754175a head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire dmg(1,1) ask(1)=1 slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class
+  end=0 minute=40 clock=44200 tod=2ab2c keys=4 answers 1 of 1 left=0,0,0,0 hp 9/20 1/21 22/22 23/23 status 0 800 0 0 dirty=1111 party crc=be24d4f1
+rest.4 calls=21 log: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire dmg(1,1) ask(1)=0
+  end=2 minute=10 clock=11800 tod=22b16 keys=0 answers 1 of 1 left=2,0,0,0 hp 9/20 2/21 22/22 23/23 status 0 800 0 0 dirty=1111 party crc=a0003e08
+rest.5 calls=55 log: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire unlearned(2,0,0) dmg(2,3) ask(2)=1 slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels peek sky sky sky sky sky sky sky sky sky sky expire unlearned(2,0,0) dmg(2,3) slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 1 of 1 left=0,0,0,0 hp 20/20 21/21 1/22 9/23 status 0 0 400 0 dirty=1111 party crc=b4e67ee9
+rest.6 calls=22 log: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire unlearned(2,0,0) dmg(2,3) ask(2)=0
+  end=2 minute=10 clock=11800 tod=22b16 keys=0 answers 1 of 1 left=1,0,0,0 hp 20/20 21/21 1/22 9/23 status 0 0 400 0 dirty=1111 party crc=b4e67ee9
+rest.7 calls=92 crc=a81232a5 head: slot(0,0)=0 ask(0)=1 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 cure(51,1,0) panels cure(51,1,0) panels cure(51,1,0) panels class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels p
+  end=0 minute=40 clock=44200 tod=2ab2c keys=4 answers 1 of 1 left=1,0,1,0 hp 20/20 21/21 22/22 8/23 status 0 0 0 0 dirty=1111 party crc=f58ee038
+rest.8 calls=54 log: slot(0,0)=0 ask(0)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek
+  end=0 minute=40 clock=44200 tod=2ab2c keys=4 answers 1 of 1 left=2,0,0,0 hp 20/20 6/21 22/22 8/23 status 0 0 0 0 dirty=1111 party crc=ccb37b01
+rest.9 calls=1292 crc=99e462eb head: slot(0,0)=0 ask(0)=1 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 cure(51,1,0) panels cure(51,1,0) panels cure(51,1,0) panels class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels p
+  end=0 minute=610 clock=659800 tod=c2cce keys=61 answers 1 of 1 left=1,0,1,3 hp 20/20 21/21 22/22 8/23 status 0 0 0 0 dirty=1111 party crc=667369e6
+rest.10 calls=1170 crc=876a69fe head: slot(0,0)=0 ask(0)=1 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 cure(51,1,0) panels cure(51,1,0) panels cure(51,1,0) panels class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 panels peek sky sky sky sky sky sk
+  end=0 minute=610 clock=659800 tod=c2cce keys=61 answers 1 of 1 left=0,0,1,3 hp 20/20 21/21 22/22 8/23 status 0 0 0 4000 dirty=1111 party crc=0fdc5be0
+rest.11 calls=1292 crc=b13ce0f3 head: slot(0,0)=0 ask(0)=1 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 cure(51,1,0) panels cure(51,1,0) panels cure(51,1,0) panels class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=1 panels p
+  end=0 minute=610 clock=659800 tod=c2cce keys=61 answers 1 of 1 left=1,0,1,3 hp 20/20 21/21 22/22 8/23 status 0 0 0 0 dirty=1111 party crc=667369e6
+rest.12 calls=325 crc=ff341cd9 head: slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=0 sky slot(0,1)=-1 slot(0,2)=-1 slot(0,3)=0 sky slot(0,1)=-1 slot(0,2)=-1 slot(0,3)=0 sky slot(0,1)=-1 slot(0,2)=-1 slot(0,3)=0 sky slot(0,1)=-1 slot(0,2)=-1 slot(0,3)=0 sky slo
+  end=0 minute=110 clock=119800 tod=1d6a6 keys=11 answers 0 of 0 left=1,0,0,0 hp 20/20 3/21 22/22 23/23 status 4000 0 0 0 dirty=1111 party crc=f7def68a
+rest.13 calls=187 crc=f86d67bf head: slot(0,0)=-1 class(0,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire dmg(0,1) ask(1)=1 slot(0,0)=-1 class(0,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels peek sky sk
+  end=0 minute=90 clock=98200 tod=380a6 keys=9 answers 1 of 1 left=1,0,0,0 hp 11/20 4/21 22/22 23/23 status 800 8000 0 0 dirty=1111 party crc=290d6ae8
+rest.14 calls=28 log: slot(0,0)=0 ask(0)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 1 of 1 left=1,0,1,1 hp 20/20 5/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=c35d6aef
+rest.15 calls=49 log: slot(0,0)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels peek sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 0 of 1 left=1,0,0,0 hp 20/20 5/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=1e833b9c
+rest.16 calls=33 log: slot(0,0)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 0 of 1 left=1,0,0,0 hp 20/20 5/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=bbde99aa
+rest.17 calls=28 log: slot(0,0)=0 ask(0)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 1 of 1 left=1,0,1,1 hp 20/20 5/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=3609ecba
+rest.18 calls=28 log: slot(0,0)=0 ask(0)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 1 of 1 left=1,0,1,1 hp 20/20 5/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=01b82347
+rest.19 calls=28 log: slot(0,0)=0 ask(0)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek
+  end=0 minute=20 clock=22600 tod=255c8 keys=2 answers 1 of 1 left=1,0,0,0 hp 20/20 5/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=66da549f
+rest.20 calls=462 crc=c608ac3b head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky s
+  end=1 minute=350 clock=379000 tod=7d6ba keys=34 answers 0 of 0 left=1,0,0,0 hp 20/20 3/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=48883f0f
+rest.21 calls=2317 crc=b6f6488f head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 panels peek sky sky sky sky sky sky
+  end=0 minute=1210 clock=1307800 tod=162e86 keys=121 answers 0 of 0 left=1,0,0,12 hp 20/20 7/21 22/22 23/23 status 0 0 0 4000 dirty=1111 party crc=2c44a745
+rest.22 calls=951 crc=33a688d5 head: sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky
+  end=0 minute=730 clock=789400 tod=e2d26 keys=73 answers 0 of 0 left=0,0,0,2 hp 20/20 21/21 22/22 23/23 status 0 0 0 4000 dirty=1111 party crc=7bc6943f
+rest.23 calls=184 crc=10bfdec0 head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire unlearned(0,1,2) dmg(0,1) ask(1)=1 unlearned(1,1,2) dmg(1,3) ask(2)=1 slot(0,0)=-1 class(0,1)=0 slot(0
+  end=0 minute=70 clock=76600 tod=32b42 keys=7 answers 2 of 2 left=-12,2,1,3 hp 1/20 1/21 22/22 23/23 status 800 400 0 0 dirty=1111 party crc=90ab2d7f
+rest.24 calls=6519 crc=56e94640 head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky exp
+  end=0 minute=5010 clock=5411800 tod=558ebe keys=501 answers 0 of 0 left=1,0,0,0 hp 11/20 21/21 3/22 23/23 status 0 0 4000 0 dirty=1111 party crc=5ff2a150
+rest.25 calls=667 crc=3eac61c2 head: slot(0,0)=0 ask(0)=1 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 cure(51,1,0) panels class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=1 cure(57,1,2) panels slot(0,3)=-1 class(3,1)=0 panels peek sky sky sky sky
+  end=0 minute=310 clock=335800 tod=72bf2 keys=31 answers 1 of 1 left=1,0,1,0 hp 20/20 12/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=ff68b003
+rest.26 calls=151 crc=aea4a1ae head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky sky sky sky sky sky sky expire panels peek sky sky sky sky s
+  end=0 minute=110 clock=119800 tod=3d60a keys=11 answers 0 of 0 left=2,0,0,0 hp 5/20 3/21 22/22 23/23 status 0 0 0 0 dirty=1111 party crc=198d6ba4
+rest.27 calls=2594 crc=5396a8f5 head: slot(0,0)=0 ask(0)=1 sky sky sky sky sky sky sky sky sky sky expire slot(0,0)=0 cure(51,1,0) panels cure(6e,1,0) panels cure(6e,1,0) panels cure(78,1,0) panels cure(78,1,0) panels class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2
+  end=0 minute=1210 clock=1307800 tod=162e86 keys=121 answers 1 of 1 left=1,0,1,2 hp 20/20 21/21 22/22 4/23 status 0 0 0 0 dirty=1111 party crc=99df1b42
+rest.28 calls=1826 crc=b60209b7 head: slot(0,0)=-1 class(0,1)=0 slot(0,1)=-1 class(1,1)=0 slot(0,2)=-1 class(2,1)=0 slot(0,3)=-1 class(3,1)=0 sky sky sky sky sky sky sky sky sky sky expire unlearned(0,0,2) dmg(0,1) ask(1)=1 panels peek sky sky sky sky sky sky sky sky sky sky e
+  end=0 minute=1210 clock=1307800 tod=162e86 keys=121 answers 1 of 1 left=-119,0,0,2 hp 1/20 3/21 22/22 23/23 status 800 0 0 0 dirty=1111 party crc=475301ac
+rest.crc=b8ffd9b4
+PASSED
