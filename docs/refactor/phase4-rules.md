@@ -179,6 +179,24 @@ those calls - log it first (step 5).
 Not allowed in phase 4: a change of behaviour (phase 6), a new feature, a reformat of code you do not change, a
 change of a test's expected file except added lines for new cases (step 5).
 
+**A caller switched from a pass-through to the function it forwards to** (lane 4.X3; an engine function that calls
+`gfx_copy_rect` where the forward calls `pf_video_copy_rect` with the same arguments).  Behaviour is the same by
+construction, but the caller's code changes (its call's target), so gate b4 lists it and the procedure of section 2
+applies in full: these rules have no reduced form for it - the branch review covers all the caller's branches, not
+only the call, and the mutation evidence all its conditional jumps.  What it needs at the least:
+- a test of the caller that reaches the call site (`covers:` the caller) and **logs the call**: the fake of the
+  pass-through logs it, or the test reads back its effect; a test that neither logs nor sees the call does not
+  certify the switch (section 4, first paragraph: log it first, step 5);
+- the caller's review block (section 3; or, when the caller is already on an earlier list, the `L2:` lines of 2a)
+  and `make mutate-branches F=CALLER T=TEST` on record, committed with the test before the change;
+- where the test fakes the pass-through, a fake of the target at the new boundary that writes **the same log line**
+  (as lane 4.V3's fakes of gfx_vline / gfx_hline log the platform line they draw): the expected file stays unchanged;
+  the old fake stays for the configurations whose code still calls the pass-through (the phase 3 build; section 2b);
+- the list entry in the commit of the change; the call map line (link/modular/callmap.txt) goes when the pass-through
+  has no caller left.
+Behaviour proven equal by reading the two functions is not a substitute for the test: there is no exemption from b4
+for it.
+
 ## 5. Device code: timing and order
 
 Class 4 functions (docs/refactor/testability.csv: `device`, `handler`, `callback`) and everything that touches ports,
