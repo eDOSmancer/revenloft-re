@@ -90,10 +90,12 @@ the functions that use it.
 failure and prints one table (gate, result, counts, seconds; logs in build/gates/): `make`, `make PERTURB=1`,
 `make IMPL=c`, `make IMPL=c PERTURB=1` (each a build with gate b), `make names-check`, `make layers`, `make test`,
 `make test CONFIG=reference`, `make coverage-gate`, `make test PERTURB=1`, `make test IMPL=c`, `make cref`,
-`make test IMPL=c PERTURB=1`, `make test-slow` (`tools/refactor/gates.py --list`; `--from GATE` resumes).
+`make test IMPL=c PERTURB=1`, `make test-slow` (`tools/refactor/gates.py --list`; `make gates FROM='GATE'` resumes at a
+gate - a failure prints that command - and `ONLY='GATE,GATE'` runs only those).
 About 12 minutes with J=6 (one after the other, J=1: about 90). `make gates-quick [SINCE=commit]` is the
-per-commit subset while working: `make` (build + gate b) and the tests the files changed since SINCE (default HEAD)
-reach (their own files, the sources they link, the functions of their `covers:` lines, the headers these include;
+per-commit subset while working: `make` (build + gate b) and the tests the files changed since SINCE reach (default
+since lane 4.X2: the merge-base of HEAD with the branch's upstream or with refactor-int - every change of the lane,
+committed or not, also after a merge; `SINCE=HEAD`: the uncommitted changes only; the output names the range) (their own files, the sources they link, the functions of their `covers:` lines, the headers these include;
 a change under tools/, names/, link/ or of the framework: all tests); the last commit of a step runs `make gates`.
 The verdicts of `J=N` are those of J=1 (the runner gives every DOSBox-X its own directory; tests marked `serial`
 in the manifest run alone); `CACHE=0` bypasses the tool cache build/cache.

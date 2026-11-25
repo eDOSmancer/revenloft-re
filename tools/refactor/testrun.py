@@ -45,6 +45,9 @@ Every run records its verdicts in build/test/results-<config>.json (coverage.py 
               link of a build session whose inputs (sources, every header it may include, options, the tool's files)
               are those of an earlier run is not run again, its outputs are copied from the cache; a session with
               nothing left to run is not started
+  --calibrate one run of the fixed tiny unit test CALIB_TEST, twice: prints its slowdown against the shortest time measured
+              in this worktree (make gates sets TEST_SLOWDOWN from it);  TEST_SLOWDOWN=k (environment, 1 .. 4): the unit-test
+              build and run session limits are multiplied by k (a loaded machine; a hang is still caught, k times later)
   --mutate    a mutant that hangs is killed after 3 x its test's normal run time + 5 s (the normal times are measured in a first
               run of the unmutated tests; the runner polls once a second) and counts as "killed (hang)", instead of waiting for the
               session limit (20 s + the tests' timeout= values)
@@ -1033,9 +1036,10 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     cmds = []
     for t in tests: cmds += prepare(t, prog, cfg, root, libs)
     mounts = [('e', cfg[build.ASM], '')] if prog == 'CODE.1' else []
-    ss = session(cfg, prog, root, cmds, 60 + 5 * len(tests), mounts); dt = ss.dt
+    blimit = int((60 + 5 * len(tests)) * slowdown())
+    ss = session(cfg, prog, root, cmds, blimit, mounts); dt = ss.dt
     print('  %s: %d tests compiled and linked in one DOSBox-X session, %.1f s' % (prog, len(tests), dt))
-    if not ss.ended: print('  %s: the build session did not finish (%.1f s of %d s allowed): the tests below have no executable' % (prog, dt, 60 + 5 * len(tests)))
+    if not ss.ended: print('  %s: the build session did not finish (%.1f s of %d s allowed): the tests below have no executable' % (prog, dt, blimit))
     out = {}; runnable = []
     for t in tests:
         d = os.path.join(root, t.name.upper()); exe = os.path.join(d, 'TEST.EXE'); bad = logs(d)
@@ -1047,7 +1051,7 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
         mounts = [('g', cfg['GAMEDIR'], '-ro ')] if any(t.data for t in todo) and cfg['GAMEDIR'] else []
         cmds = []
         for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
-        limit = 20 + sum(t.timeout for t in todo)
+        limit = int((20 + sum(t.timeout for t in todo)) * slowdown())     # TEST_SLOWDOWN (make gates' calibration): at most 4 x
         if budgets: limit = max(limit, 20 + int(sum(budgets[t.name] for t in todo)))   # a mutant's hang is seen by its budget, not cut short by the session limit
         watch = [(os.path.join(root, t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
         ss = session(cfg, prog, root, cmds, limit, mounts, watch, boost=all(t.slow for t in todo)); dt = ss.dt   # hardware-timed: dos.run boost
@@ -1065,10 +1069,37 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
             if finished(txt): out[t.name] = (txt, [])
             elif ss.ended or (dt < limit - 1 and not ss.hung): out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
             else:                                       # the session was killed: the first test without an end hung it
-                out[t.name] = (txt, ['hang: no PASSED / FAILED line within %.0f s (3 x the normal run time + 5 s)' % budgets[t.name]] if ss.hung else ['timeout: no PASSED / FAILED line after %.0f s of the session (limit %d s = 20 + the tests\' timeout= values; output so far kept: %d lines)' % (dt, limit, len((txt or '').splitlines()))])
+                out[t.name] = (txt, ['hang: no PASSED / FAILED line within %.0f s (3 x the normal run time + 5 s)' % budgets[t.name]] if ss.hung else ['timeout: no PASSED / FAILED line after %.0f s of the session (limit %d s = 20 + the tests\' timeout= values%s; output so far kept: %d lines)' % (dt, limit, ' x %.2f (TEST_SLOWDOWN)' % slowdown() if slowdown() > 1 else '', len((txt or '').splitlines()))])
                 rest = todo[k + 1:]; break
         todo = rest
     return out
+
+def slowdown():
+    """the factor of the unit-test session limits: TEST_SLOWDOWN in the environment (make gates sets it from its
+    calibration run, calibrate() below), between 1 and 4; 1 without it.  A real hang is still caught: at most 4 x the limit"""
+    try: return min(4.0, max(1.0, float(os.environ.get('TEST_SLOWDOWN') or 1)))
+    except ValueError: return 1.0
+
+CALIB_TEST = 'rng1'                                           # a fixed tiny unit test (no game objects, no data)
+CALIB = os.path.join(ROOT, 'build', 'test', 'calibrate.json')
+
+def calibrate(cfg):
+    """--calibrate: run CALIB_TEST (CODE.2, reference configuration) twice and take the shorter run time (from the
+    DOSBox-X start to its done file); its baseline is the shortest time this worktree ever measured (build/test/
+    calibrate.json; the first run sets it).  Prints and returns k = time / baseline (the slowdown of the machine now)"""
+    global CONFIG
+    t = next(x for x in manifest() if x.name == CALIB_TEST); CONFIG = 'reference'; ts = []
+    for _ in range(2):
+        tm = {}; r = run_unit([t], 'CODE.2', cfg, False, times=tm)
+        if r.get(t.name, (None, ['?']))[1] or t.name not in tm: raise SystemExit('calibration: %s did not run: %s' % (t.name, r.get(t.name)))
+        ts.append(tm[t.name])
+    x = max(0.05, min(ts)); d = {}
+    try: d = json.load(open(CALIB))
+    except (OSError, ValueError): pass
+    base = min(x, d.get('base', x)); k = x / base
+    os.makedirs(os.path.dirname(CALIB), exist_ok=True); json.dump({'base': base, 'last': x, 'time': int(time.time())}, open(CALIB, 'w'))
+    print('calibration: %s ran in %.2f s (baseline %.2f s): slowdown %.2f' % (t.name, x, base, k))
+    return k
 
 def run_mutants(tests, prog, cfg, budgets, times=None):
     """run_unit for the mutation runs (--mutate, --mutate-branches) with -j N: the tests (mutants, or the unmutated tests
@@ -1299,7 +1330,9 @@ def main():
     if CONFIG not in CONFIGS: raise SystemExit('--config=' + '|'.join(CONFIGS))
     if goldens and CONFIG == 'exact': raise SystemExit('make goldens: expected files come from the reference (--config=reference), not from the working tree\'s exact build')
     only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
-    cfg = config(); tests = manifest()
+    cfg = config()
+    if '--calibrate' in flags: reference.require(); calibrate(cfg); return 0
+    tests = manifest()
     mb = next((a.split('=', 1)[1] for a in flags if a.startswith('--mutate-branches=')), None)
     if mb:
         if not args: raise SystemExit('--mutate-branches=FUNC: name the tests')

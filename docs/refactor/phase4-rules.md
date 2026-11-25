@@ -199,6 +199,11 @@ Logs: every log and output file of your runs goes under build/ of your own workt
 never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each
 other's files there.
 
+Machine load (lane 4.X2): `make gates` and `make gates-quick` note under the table when the load average at the start
+exceeded the number of cores, and before the first test gate they time a fixed tiny unit test (`testrun.py --calibrate`:
+rng1, twice, against the shortest time the worktree measured, build/test/calibrate.json); with a slowdown k of 1.25 or
+more the unit-test session limits of the following test gates are multiplied by min(k, 4) (TEST_SLOWDOWN in the
+environment; also usable by hand, `TEST_SLOWDOWN=2 make test`) - a real hang is still caught, at most four times later.
 The slow interrupt tests (irqauto, irqhw) can fail under load: `make gates` reruns a failing one twice more alone and
 reports a pass in a rerun as "flaky under load (n of 3)" (PASS), a DIFF in all three as a failure (phase3-rules
 section 7); outside the gates rerun `make test-slow` alone before believing a red.  `make gates` ends with the summary

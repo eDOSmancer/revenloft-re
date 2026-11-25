@@ -19,14 +19,16 @@
 #                   "C references of assembler routines"); `make cref` lists which routines have a C reference that
 #                   passed its tests (docs/refactor/cref.csv)
 #   make gates     every gate of docs/refactor/phase3-rules.md section 4 in order, stopping at the first failure, one
-#                  summary table (tools/refactor/gates.py; needs GAMEDIR / GAMEISO);  make gates-quick [SINCE=commit]
-#                  the product build + gate b (and b4) + names-check + the tests the files changed since SINCE (default HEAD) reach
+#                  summary table (tools/refactor/gates.py; needs GAMEDIR / GAMEISO); FROM='GATE' resumes at a gate (the
+#                  failure prints the command), ONLY='GATE,GATE' runs these only;  make gates-quick [SINCE=commit]
+#                  the product build + gate b (and b4) + names-check + the tests the files changed since SINCE reach (default:
+#                  the merge-base with the branch's upstream or refactor-int, so every change of the lane; SINCE=HEAD: uncommitted only)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
 PYTHON ?= python3
 J ?= 6
-SINCE ?= HEAD
+SINCE ?=
 export CACHE
 ALLOW ?= link/modular/allow.txt
 REFBUILD = build/ref/src/build
@@ -152,7 +154,7 @@ mutate-branches:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
-gates: ; $(PYTHON) tools/refactor/gates.py -j $(J)
+gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
 host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)
 #   make phase4-work     the work list of phase 4: docs/refactor/phase4-work.csv (tools/refactor/phase4work.py)
