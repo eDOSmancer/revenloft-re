@@ -25,6 +25,7 @@
  *   mutate-branches: 21 of 21 killed (CONFIG=reference); script alone: 19 of 21 (+0x3ac jne, +0x3b5 je - the mouse waits
  *           of the text page: its fixed button script ends each loop at the same poll under the mutant; trig1's sequence kills both)
  *   4.V4: the drawing calls gfx_copy_page -> gfx_page_duplicate (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 14 of 14 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 #include <stdio.h>
 #include <string.h>

@@ -44,6 +44,7 @@
  *   loop#2  for k < 0x11 (the frees): exit at the bound run.click0 run.click3 run.key2 run.click144
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_fill_rect, gfx_copy_page, gfx_copy_rect -> gfx_rect_fill, gfx_page_duplicate, gfx_rect_copy (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* covers: credits_alloc_lines credits_free_lines credits_scroll_in_line credits_draw_lines credits_run */
 extern void credits_alloc_lines(void), credits_free_lines(void), credits_scroll_in_line(int), credits_draw_lines(int, int), credits_run(void);

@@ -44,6 +44,7 @@
  *   if#3    skipped (break): taken animation ("animation esc frame 0", "animation esc frame 3" returned=1); not taken animation ("animation all frames" returned=0)
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_blit, gfx_copy_page -> gfx_image_blit, gfx_page_duplicate (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* covers: front_intro_and_title front_play_title_animation front_animate_title_logo */
 extern void front_intro_and_title(void); extern int front_play_title_animation(void);

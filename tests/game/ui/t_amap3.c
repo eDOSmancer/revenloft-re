@@ -56,6 +56,7 @@
  *           (reviewed after the change, on 2026-11-25: link/modular/transition-2a.txt)
  *   mutate-branches: 18 of 18 killed (CONFIG=modular, 4.V2's code)
  *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 18 of 18 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* branch-review: automap_delete_note_mode CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (each script ends with a click on the delete button)

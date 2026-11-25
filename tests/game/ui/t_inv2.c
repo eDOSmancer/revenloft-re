@@ -47,6 +47,7 @@
  *   mutate-branches: 26 of 26 killed (CONFIG=reference)
  *   cases added: swap_hand_slot.30, swap_hand_slot.31, swap_hand_slot.N.event (4.S2)
  *   4.V4: the drawing calls gfx_fill_rect -> gfx_rect_fill (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* branch-review: inventory_click_container CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_container.K.I: K the kind, I the held item

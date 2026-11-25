@@ -57,6 +57,7 @@
  *   if#6    ailment bits: taken portrait_box.0.1 (1f00); not taken portrait_box.0.2
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_fill_rect -> gfx_rect_fill (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* branch-review: inventory_draw_character_sheet CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt (make_party: second class when (m + seed) is
@@ -89,6 +90,7 @@
  *   if#1    slot != -1: taken open_container.1.3; not taken open_container.* (empty slots, +mutation)
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_fill_rect -> gfx_rect_fill (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* branch-review: inventory_draw_paper_doll CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt (seed % 3 == 1: no key slot item, keys in
@@ -107,6 +109,7 @@
  *   if#12   off hand is a key: taken pack_grid.2.0; not taken paper_doll.3.0
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_fill_rect, gfx_sprite_mirror -> gfx_rect_fill, gfx_image_mirror (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 12 of 12 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* branch-review: inventory_open_container_anim CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt

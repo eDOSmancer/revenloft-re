@@ -37,6 +37,7 @@
  *           writes 0x1b = 0xf1 again; nothing between the loops writes the map)
  *   cases added: drawlist.text.* (4.S4)
  *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 9 of 10 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out; survivor +0x319 jl: the survivor named above, at its modular offset)
  */
 /* branch-review: spellbook_leave_palette CODE2 (4.S4)
  *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (leave: two maps and palettes)
@@ -44,6 +45,7 @@
  *   loop#2  k < 256 (identity after): exit at the bound leave (map crc); no early exit
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
 /* branch-review: spellbook_adjust_count CODE2 (4.S4)
  *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (adjust.ch0 / adjust.ch1: clicks
