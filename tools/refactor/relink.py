@@ -64,6 +64,7 @@ def build_program(t, prog, cfg):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if base + '.OBJ' in fake_objs: base = (os.path.basename(os.path.dirname(item))[:3] + base)[:8].upper()
         src = testrun.original_names(item, fake_text(item, prog), prog)
+        if testrun.CONFIG == 'phase3' and not item.endswith('.asm'): src = testrun.PHASE3_LINE + src   # phase4-rules 2b
         open(os.path.join(d, base + ('.ASM' if item.endswith('.asm') else '.C')), 'w').write(src)
         if item.endswith('.asm'):
             cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base)] + (['set PATH=C:\\BIN'] if asm10 else [])

@@ -101,6 +101,39 @@ for every entry whose function an earlier list names as well:
 4. The rest is as for any entry: L2's test passed on the reference (or the phase 3 build) with its current files, the
    list line in the commit of the change.
 
+### 2b. Test configuration macros; a signature change (lane 4.X3)
+
+Drivers and fakes (unit tests: testrun.py; the fakes of integration tests: relink.py) are compiled with
+`-dTEST_CODE1` / `-dTEST_CODE2`, plus:
+
+| configuration | TEST_MODULAR | TEST_PHASE3 | TEST_IMPL_C |
+|---|---|---|---|
+| reference (tag phase2), exact | - | - | - |
+| phase 3 build (`CONFIG=phase3`) | defined | defined | - |
+| the working tree's modular build (`make test`, PERTURB=) | defined | - | - |
+| the same with `IMPL=c`, and the host build (hosttest.py) | defined | - | defined |
+
+`TEST_PHASE3` is defined by a first line that the runner puts in front of every test-side C file it copies for the
+phase 3 build (testrun.PHASE3_LINE: not a -d option - the DOS command line has 127 characters, and the tool cache keys
+a compile by its text).  So `#if !defined(TEST_MODULAR) || defined(TEST_PHASE3)` selects the code of
+tag phase3 and before; `#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)` the phase 4 code.
+
+A change of a function's signature in phase 4 (a parameter type, a stream replaced by a handle, a pointer for an int)
+is tested so: the driver keeps the old call for the old configurations and makes the new one for phase 4,
+
+    #if !defined(TEST_MODULAR) || defined(TEST_PHASE3)     /* reference and tag phase3: the signature F had there */
+        r = F(fp, k);
+    #else                                                    /* phase 4: the new signature (lane 4.Xn) */
+        r = F(handle, k);
+    #endif
+
+and the **expected file stays unchanged**: both calls must give the same lines.  Order: the test commit (section 2,
+step 6) is made with the old call alone - the new one does not compile before the change; the commit of the change
+puts the call in the `#if` form (the only test edit in that commit, named in its message), and then the test is run
+again on the reference (or the phase 3 build: `make test CONFIG=phase3 T=...`) and in the modular configuration, and
+the mutation run is repeated (the driver's files changed, so the records of the test commit are stale; phase4-check
+asks for the runs).  A fake whose prototype changes is written the same way.
+
 ## 3. The branch review block
 
     /* branch-review: NAME [CODE1|CODE2] (STEP)

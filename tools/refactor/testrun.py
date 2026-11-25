@@ -105,7 +105,8 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               that depends on real time; t_measure() makes that unnecessary: its output says only "within lo..hi",
               the measured value goes to MEASURE.LOG, which the runner prints and never compares);  timeout=S  seconds this test may take (default 30)
 Every test executable is linked with the program's own linker and C library (CODE.1: 9.5b with the patch libraries
-of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2 (and -dTEST_MODULAR in the modular configuration: wiring
+of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2 (and -dTEST_MODULAR in the modular configurations - with CONFIG=phase3 also TEST_PHASE3, defined by a first line of
+every test-side C file, docs/refactor/phase4-rules.md 2b: wiring
 that exists only there, such as registering a hook with the engine clock), bound with the game's DOS/4GW
 Professional loader (build.cfg LOADER) and run under it.  All tests of a program are compiled and linked in ONE
 DOSBox-X session and run in a second one; a test that hangs is reported and the rest run in a new session.
@@ -529,6 +530,10 @@ def defined_in_source(text):
     return out
 
 # ---------------------------------------------------------------- one unit test: files and DOS commands
+# CONFIG=phase3: the first line of every test-side C file (driver, its link= C files; relink.py: the fakes), so that a
+# driver can call a function whose signature phase 4 changed with the signature of tag phase3 (docs/refactor/phase4-rules.md
+# section 2b).  A line, not a -d option: the DOS command line has 127 characters, and the tool cache keys the text.
+PHASE3_LINE = '#define TEST_PHASE3 1   /* testrun.py: CONFIG=phase3, the objects of tag phase3 */\n'
 def prepare(t, prog, cfg, root, libs):
     """writes the test's directory; returns the DOS commands of the build session"""
     P = build.PROGRAMS[prog]; tr, mods = translator(prog, t.twin); N = t.name.upper(); d = os.path.join(root, N)
@@ -538,14 +543,14 @@ def prepare(t, prog, cfg, root, libs):
     def copy(src, dst):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
-        open(os.path.join(d, dst), 'w').write(txt); return txt
+        open(os.path.join(d, dst), 'w').write(PHASE3_LINE + txt if CONFIG == 'phase3' and dst.endswith('.C') else txt); return txt
     define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG in MOD else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG in MOD else '') + (' -dTEST_IMPL_C' if IMPL else ''))
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']; ref_srcs = list(srcs)
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
     if 'stubcrc' in t.opt:                            # the whole stub region's CRC before the PASSED line (tests/tstub.c): the
         # driver's t_done is t_done_stubcrc (a first line of TEST.C, not a -d option: the DOS command line has 127 characters)
-        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + srcs[0])
+        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + open(os.path.join(d, 'TEST.C')).read())
         shutil.copy(os.path.join(TESTS, 'tstub.c'), os.path.join(d, 'TSTUB.C')); compile_.append('%s TSTUB.C > TSTUB.LOG' % cc); files.append('TSTUB.OBJ')
     asmpub = set(); modobjs = []; ends = []; srcs_asm = []          # ends: (item, number of files after it) - where PERTURB may cut
     for item in t.link + (t.newlink if CONFIG in MOD else []):
