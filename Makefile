@@ -149,9 +149,11 @@ mutate:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate --config=$(CONFIG) $(T)
 #   make mutate-branches F=FUNC T="name ..." [CONFIG=reference]   every conditional jump of FUNC inverted in turn in the
 #                        tests' link (phase 4 branch review, docs/refactor/phase4-rules.md); survivors are listed;
+#                        unit and integration tests (the relinked game with the mutated object); FUNC a public or static
+#                        function, OBJ:NAME, or OBJ:A-B (a code range of OBJ); IMPL=c: also the C references (link/IMPL.TXT);
 #                        J=N (also make mutate): N mutants built and run at once, the verdicts of J=1
 mutate-branches:
-	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')

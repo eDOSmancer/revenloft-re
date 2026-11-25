@@ -50,7 +50,10 @@ For every function F the change will make differ from the phase 3 build (gate b4
    never passes them - say which caller; an error exit that ends the program; a defect path pinned elsewhere).
 4. **Mutation evidence.** `make mutate-branches F=F T="test" CONFIG=reference` (or `CONFIG=modular` for a phase 3
    function: the phase 3 build's objects are not linked by the runner; the modular build is the same code until your
-   change): every conditional jump of F's machine code inverted in turn, the test run against each mutant. Record
+   change): every conditional jump of F's machine code inverted in turn, the test run against each mutant (a unit
+   test, or an integration test: the object is mutated before the relink and each mutant is one run of the test with
+   its own runs= / timeout=; F may be a static function, `OBJ:NAME` when several linked objects have the name, or
+   `OBJ:A-B`, a code range of OBJ; `IMPL=c` reaches the C references linked through link/IMPL.TXT). Record
    the result line in the block (`mutate-branches: K of N killed`). Every surviving site (`+0x2a jne ...`) is named in
    the block with its reason: an equivalent mutant (the two arms do the same, a bound that cannot be reached), or an
    unreached branch - or the test gets a case (step 5). The runner records the run in

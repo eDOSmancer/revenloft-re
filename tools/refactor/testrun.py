@@ -516,10 +516,7 @@ def prepare(t, prog, cfg, root, libs):
                 if not os.path.exists(src): raise SystemExit('%s: no object %s (run %s first)' % (t.name, src, MAKE[CONFIG]))
                 if base + '.OBJ' in files: continue
                 shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append((o, m))
-                if getattr(t, 'mutate', None):
-                    if getattr(t, 'mutate_k', None) is not None:     # --mutate-branches: invert the k-th conditional jump
-                        if branch_mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate, t.mutate_k): t.mutated = True
-                    elif mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate): t.mutated = True
+                mutate_copy(t, os.path.join(d, base + '.OBJ'))
                 files.append(base + '.OBJ')
             ends.append((item, len(files), True))
             continue
@@ -541,6 +538,7 @@ def prepare(t, prog, cfg, root, libs):
             if not add: break
             for o in add:
                 shutil.copy(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'), os.path.join(d, o.upper() + '.OBJ'))
+                mutate_copy(t, os.path.join(d, o.upper() + '.OBJ'))
                 modobjs.append((o, None)); files.append(o.upper() + '.OBJ')
     # stubs, stub table, regions
     have = libpublics(prog, cfg, libs) | asmpub; want = []
@@ -757,20 +755,47 @@ def _obj_records(b):
         n = struct.unpack_from('<H', b, o + 1)[0]; recs.append((b[o], o + 3, o + 3 + n - 1)); o += 3 + n
     return recs
 
-def function_code(path, sym):
-    """(segment image {offset: file position}, start, end) of public function sym in an OMF object: its bytes run from
-    its public offset to the next public symbol of the segment or the end of the segment's data; None if not there"""
-    b = bytearray(open(path, 'rb').read()); recs = _obj_records(b); pubs = {}; where = None
+def mutate_copy(t, path):
+    """apply the mutation of a mutant test t (--mutate: the function's first byte RET; --mutate-branches: the k-th
+    conditional jump of its code inverted) to the copy `path` of a linked object; with t.mutate_obj only to that
+    object (a static function named in several objects, an address range).  Sets t.mutated when done"""
+    if not getattr(t, 'mutate', None): return
+    if getattr(t, 'mutate_obj', None) and os.path.basename(path).upper() != t.mutate_obj.upper(): return
+    if getattr(t, 'mutate_k', None) is not None:
+        if branch_mutate_obj(path, t.mutate, t.mutate_k): t.mutated = True
+    elif mutate_obj(path, t.mutate): t.mutated = True
+
+def _obj_syms(b, recs):
+    """[(record type, segment index, name, offset)] of the PUBDEF (public) and LPUBDEF (static: Watcom writes one for a
+    static function) records of an OMF object"""
+    out = []
     for t, a, e in recs:
         if t in (0x90, 0x91, 0xb6, 0xb7):
             d = b[a:e]; g, p = objdiff.idx(d, 0); si, p = objdiff.idx(d, p)
             if si == 0: p += 2
             while p + 1 < len(d):
                 nm = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]
+                if p + (4 if t & 1 else 2) > len(d): break          # a record of another layout (a library object): no more names
                 off = struct.unpack_from('<I' if t & 1 else '<H', d, p)[0]; p += 4 if t & 1 else 2
+                if p >= len(d): out.append((t, si, nm, off)); break
                 _, p = objdiff.idx(d, p)
-                pubs.setdefault(si, []).append(off)
-                if nm == sym and t in (0x90, 0x91): where = (si, off)
+                out.append((t, si, nm, off))
+    return out
+
+def function_code(path, sym):
+    """(object bytes, segment image {offset: (file position, record start, record end)}, start, end) of function sym in
+    an OMF object: a public function (PUBDEF) or a static one (LPUBDEF); its bytes run from its offset to the next
+    symbol of the segment or the end of the segment's data.  sym may also be a code range (A, B) of the object's first
+    segment (the code segment of a C object: _TEXT).  None if not there"""
+    b = bytearray(open(path, 'rb').read()); recs = _obj_records(b); pubs = {}; where = None
+    syms = _obj_syms(b, recs)
+    for t, si, nm, off in syms:
+        pubs.setdefault(si, []).append(off)
+    if isinstance(sym, tuple): where = (1, sym[0])
+    else:
+        hit = [(si, off) for t, si, nm, off in syms if nm == sym and t in (0x90, 0x91)] or \
+              [(si, off) for t, si, nm, off in syms if nm == sym and t in (0xb6, 0xb7)]
+        where = hit[0] if hit else None
     if not where: return None
     pos = {}
     for t, a, e in recs:
@@ -779,13 +804,17 @@ def function_code(path, sym):
             start = struct.unpack_from('<I' if t & 1 else '<H', b, p)[0]; p += 4 if t & 1 else 2
             if si == where[0]:
                 for k in range(e - p): pos[start + k] = (p + k, a - 3, e)
+    if isinstance(sym, tuple):
+        if not all(o in pos for o in range(sym[0], sym[1])) or sym[1] <= sym[0]: return None
+        return b, pos, sym[0], sym[1]
     nxt = [o for o in pubs.get(where[0], []) if o > where[1]]
     end = min(nxt) if nxt else (max(pos) + 1 if pos else where[1])
     return b, pos, where[1], end
 
 def branch_sites(path, sym):
     """[(offset in the function, instruction text, (file position of the condition byte, record start, record end))]:
-    every conditional jump (jcc short / near, loop*, jecxz) of public function sym in an OMF object, linear sweep"""
+    every conditional jump (jcc short / near, loop*, jecxz) of function sym (a name or a code range, function_code) in
+    an OMF object, linear sweep"""
     import capstone
     r = function_code(path, sym)
     if not r: return None
@@ -809,51 +838,104 @@ def branch_mutate_obj(path, sym, k):
     b[fp] ^= 1; b[e] = (-sum(b[a:e])) & 0xff
     open(path, 'wb').write(bytes(b)); return True
 
-def run_branch_mutation(tests, cfg, only, func):
-    """--mutate-branches=F: for each named unit test that links F, one mutant per conditional jump of F (its condition
+def mutation_target(func):
+    """the --mutate-branches=F argument: (object base name or None, name or code range (A, B)):  NAME (a public or static
+    function; its new or original name), OBJ:NAME (NAME in the object OBJ only: a static name several objects have), or
+    OBJ:A-B (the bytes A up to B of OBJ's code segment, hexadecimal offsets: code without a symbol of its own)"""
+    obj, _, rest = func.rpartition(':')
+    m = re.fullmatch(r'(?:0x)?([0-9a-fA-F]+)-(?:0x)?([0-9a-fA-F]+)', rest)
+    if m:
+        if not obj: raise SystemExit('--mutate-branches=%s: a code range needs its object: OBJ:A-B' % func)
+        return obj.upper(), (int(m.group(1), 16), int(m.group(2), 16))
+    if not re.fullmatch(r'[A-Za-z_]\w*', rest): raise SystemExit('--mutate-branches=%s: NAME, OBJ:NAME or OBJ:A-B' % func)
+    return (obj.upper() or None), rest
+
+def _find_code(paths, obj, n, what):
+    """the one object of paths that holds n (or the given object); SystemExit when n is in several of them"""
+    hit = [p for p in paths if (not obj or os.path.splitext(os.path.basename(p))[0].upper() == obj) and os.path.exists(p) and function_code(p, n)]
+    hit = list(dict.fromkeys(hit))
+    if len(hit) > 1:
+        raise SystemExit('--mutate-branches: %s is in %d objects %s links (%s): name the object, F=OBJ:%s' % (
+            n if isinstance(n, str) else 'the range', len(hit), what, ', '.join(os.path.basename(p) for p in hit), n))
+    return hit[0] if hit else None
+
+def run_branch_mutation(tests, cfg, only, func, named=()):
+    """--mutate-branches=F: for each named test that links F, one mutant per conditional jump of F (its condition
     inverted); each must be killed (DIFF, FAILED, crash, hang).  A survivor is a branch the test does not decide - the
     branch review of docs/refactor/phase4-rules.md lists it with its reason (equivalent mutant, unreachable) or the test
-    gets a case.  Results in build/test/mutate-branches.json"""
-    t0 = time.time(); summary = {}; rc = 0
+    gets a case.  F: NAME, OBJ:NAME or OBJ:A-B (mutation_target; static functions included; with --impl=c the C
+    references the test links through link/IMPL.TXT too).  A unit test: the mutated object copy is linked by
+    prepare(); an integration test (`program`): the object is copied into the relinked game's directory, mutated and
+    linked there in place of the build's (relink.build_program), each mutant one run of the test with its own
+    options (runs=, timeout=: a run that hangs is killed after the test's timeout= and its result differs).  Every
+    named test gets a line: its result, or why it was not mutated.  Results in build/test/mutate-branches.json"""
+    t0 = time.time(); summary = {}; rc = 0; told = set()
+    obj, target = mutation_target(func)
+    for t in tests:
+        for prog in t.progs:
+            if only and prog != only: continue
+            if not os.path.exists(expected_path(t, prog)):
+                print('%-8s %s  not mutated: no expected file %s%s' % (t.name, prog, os.path.relpath(expected_path(t, prog), ROOT),
+                      ' (a data test: make goldens with GAMEDIR set)' if t.data else '')); told.add(t.name); rc = 1; continue
+            if (t.data or t.program) and not cfg['GAMEDIR']:
+                print('%-8s %s  not mutated: needs the game data (GAMEDIR%s)' % (t.name, prog, ' and GAMEISO' if t.program else '')); told.add(t.name); rc = 1; continue
+            if t.modonly and CONFIG != 'modular':
+                print('%-8s %s  not mutated: modular-only (its targets are not in the %s configuration; CONFIG=modular)' % (t.name, prog, CONFIG)); told.add(t.name); rc = 1; continue
+    tw = twins.mapping()
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
-        mine = [t for t in tests if prog in t.progs and not t.program and os.path.exists(expected_path(t, prog))]
+        mine = [t for t in tests if prog in t.progs and t.name not in told]
         if not mine: continue
-        P = PDIR[prog]; tw = twins.mapping()
+        P = PDIR[prog]
         for t in mine:
-            n = names_lookup(prog, func)
-            if prog == 'CODE.1' and t.twin: n = tw.get(n, n)
-            objpath = None
-            for item in t.link:
-                if item.startswith('src/') or not item.endswith(('.c', '.asm')):
-                    try:
-                        for o, m in link_objects(item, prog):
-                            f = os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ')
-                            if os.path.exists(f) and function_code(f, n): objpath = f
-                    except SystemExit: pass
-            if not objpath: print('%-8s %s  %s is not in an object the test links' % (t.name, prog, func)); continue
+            n = names_lookup(prog, target) if isinstance(target, str) else target
+            if prog == 'CODE.1' and t.twin and isinstance(n, str): n = tw.get(n, n)
+            if t.program:
+                import relink
+                paths = relink.linked_objects(t, prog)
+                objpath = _find_code(paths, obj, n, 'the relinked game of %s' % t.name)
+            else:
+                paths = []
+                for item in t.link + (t.newlink if CONFIG == 'modular' else []):
+                    if item.startswith('src/') or not item.endswith(('.c', '.asm')):
+                        try: paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, m in link_objects(item, prog)]
+                        except SystemExit: pass
+                paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, f in phase3_objects(prog)] if CONFIG == 'modular' else []
+                objpath = _find_code(paths, obj, n, t.name)
+            label = '%s (%s)' % (func, n) if isinstance(n, str) else func
+            if not objpath:
+                why = 'not in an object the relinked game links (a module replace= / backend= takes out?)' if t.program else \
+                      'not in an object the test links' + ('' if IMPL else ' (a C reference of an assembler routine: IMPL=c)')
+                print('%-8s %s  %s %s' % (t.name, prog, label, why)); rc = 1; continue
             sites = branch_sites(objpath, n); ms = []
+            ob = os.path.basename(objpath).upper()
             for k, (off, txt, _) in enumerate(sites):
                 m = Test(' '.join(['b%03d' % k, ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (kk, v) if v is not True else kk for kk, v in t.opt.items()]), 0)
-                m.mutate = n; m.mutate_k = k; m.parent = t; ms.append(m)
+                m.mutate = n; m.mutate_k = k; m.mutate_obj = ob; m.parent = t; ms.append(m)
+            rec = dict(files=files_key(t, reviews=False), config=CONFIG + (' IMPL=%s' % IMPL if IMPL else ''), object=ob, time=int(time.time()))
+            keys = [func] + ([target] if obj and isinstance(target, str) else [])
             if not ms:                               # nothing to invert: recorded as 0 of 0 (phase4check --strict accepts it)
-                print('%-8s %s  %s (%s): no conditional jump: 0 of 0 conditional jumps killed (recorded)' % (t.name, prog, func, n))
-                summary.setdefault(t.name, {}).setdefault(P, {})[func] = dict(killed=0, total=0, sites=[], files=files_key(t, reviews=False),
-                                                                           config=CONFIG, time=int(time.time()))
+                print('%-8s %s  %s in %s: no conditional jump: 0 of 0 conditional jumps killed (recorded)' % (t.name, prog, label, ob))
+                for key in keys: summary.setdefault(t.name, {}).setdefault(P, {})[key] = dict(rec, killed=0, total=0, sites=[])
                 continue
-            pt = {}; run_unit([t], prog, cfg, False, times=pt)
-            budgets = {m.name: 3 * max(1.0, pt.get(t.name, t.timeout)) + 5 for m in ms}
-            res = run_mutants(ms, prog, cfg, budgets); a = body(open(expected_path(t, prog)).read()); rows = []
+            a = body(open(expected_path(t, prog)).read())
+            if t.program: res = run_program_mutants(t, ms, prog, cfg)
+            else:
+                pt = {}; run_unit([t], prog, cfg, False, times=pt)
+                budgets = {m.name: 3 * max(1.0, pt.get(t.name, t.timeout)) + 5 for m in ms}
+                res = run_mutants(ms, prog, cfg, budgets)
+            if res is None: rc = 1; continue
+            rows = []
             for m, (off, txt, _) in zip(ms, sites):
                 out, problems = res.get(m.name, (None, ['not run']))
+                hang = (problems[:1] and problems[0].startswith('hang')) or (t.program and out is not None and 'killed after' in out)
                 st = 'NOT-PATCHED' if not getattr(m, 'mutated', False) else 'NOT-RUN' if out is None and problems[:1] in (['no executable'], ['not run']) else \
-                     'SURVIVED' if (out is not None and not problems and body(out) == a) else 'killed (hang)' if problems[:1] and problems[0].startswith('hang') else 'killed'
+                     'SURVIVED' if (out is not None and not problems and body(out) == a) else 'killed (hang)' if hang else 'killed'
                 rows.append(('+0x%x' % off, txt, st))
             k = sum(1 for r in rows if r[2].startswith('killed')); rc |= k != len(rows)
-            print('%-8s %s  %s (%s): %d of %d conditional jumps killed' % (t.name, prog, func, n, k, len(rows)))
+            print('%-8s %s  %s in %s: %d of %d conditional jumps killed' % (t.name, prog, label, ob, k, len(rows)))
             for r in rows: print('    %-8s %-28s %s' % r)
-            summary.setdefault(t.name, {}).setdefault(P, {})[func] = dict(killed=k, total=len(rows), sites=rows, files=files_key(t, reviews=False),
-                                                                       config=CONFIG, time=int(time.time()))
+            for key in keys: summary.setdefault(t.name, {}).setdefault(P, {})[key] = dict(rec, killed=k, total=len(rows), sites=rows)
     p = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); d = {}
     if os.path.exists(p):
         try: d = json.load(open(p))
@@ -861,8 +943,47 @@ def run_branch_mutation(tests, cfg, only, func):
     for tn, v in summary.items():
         for P, fs in v.items(): d.setdefault(tn, {}).setdefault(P, {}).update(fs)
     os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, 'w'), indent=1, sort_keys=True)
+    if not summary: print('\nbranch mutation of %s: nothing mutated (see the lines above)' % func); return 1
     print('\nbranch mutation of %s in %.0f s (results: %s)' % (func, time.time() - t0, os.path.relpath(p, ROOT)))
     return 1 if rc else 0
+
+def run_program_mutants(t, ms, prog, cfg):
+    """the mutants ms of integration test t, each a relinked game with the mutated object (relink.run_test), JOBS at
+    once (dos.SLOTS, Python under HOST as in run_jobs); first the unmutated test, which must be ok.  Returns {mutant
+    name: (result text, problems)}, or None when the unmutated test is not ok.  The mutants' directories (relink/Bnnn,
+    run/Bnnn) are removed afterwards"""
+    import relink
+    base, probs = relink.run_test(t, prog, cfg)
+    if probs or base is None or body(base) != body(open(expected_path(t, prog)).read()):
+        print('%-8s %s  not mutated: the unmutated test is not ok here (%s)' % (t.name, prog, '; '.join(probs) or 'its result differs from the expected file'))
+        return None
+    res = {}; lock = threading.Lock(); todo = list(ms); err = []
+    def worker(wid):
+        threading.current_thread().wid = wid
+        while True:
+            with lock:
+                if not todo or err: return
+                m = todo.pop(0)
+            try:
+                with dos.hold(HOST): r = relink.run_test(m, prog, cfg)
+            except BaseException as e:
+                with lock: err.append(e)
+                return
+            with lock: res[m.name] = r
+    dos.SLOTS = threading.Semaphore(max(1, JOBS))
+    try:
+        ts = [threading.Thread(target=worker, args=('p%s' % chr(ord('a') + k),), daemon=True) for k in range(max(1, min(JOBS, len(ms))))]
+        for x in ts: x.start()
+        for x in ts: x.join()
+    finally:
+        dos.SLOTS = None
+        for m in ms:
+            for d in (os.path.join(ROOT, 'build', 'test', PDIR[prog], 'relink', m.name.upper()), relink.run_dir(m, prog)):
+                if os.path.isdir(d): shutil.rmtree(d)
+            f = relink.run_dir(m, prog) + '.TXT'
+            if os.path.exists(f): os.remove(f)
+    if err: raise err[0]
+    return res
 
 def names_lookup(prog, n):
     """the original name of n (new or original) for prog"""
@@ -1336,6 +1457,9 @@ def main():
     mb = next((a.split('=', 1)[1] for a in flags if a.startswith('--mutate-branches=')), None)
     if mb:
         if not args: raise SystemExit('--mutate-branches=FUNC: name the tests')
+        unknown = [a for a in args if a not in {t.name for t in tests}]
+        if unknown: raise SystemExit('--mutate-branches: unknown test(s) %s (names of tests/manifest.txt)' % ' '.join(unknown))
+        if IMPL and goldens: raise SystemExit('--impl=c: no goldens')
         return run_branch_mutation([t for t in tests if t.name in args], cfg, only, mb)
     if '--mutate' in flags:
         if args: tests = [t for t in tests if t.name in args]

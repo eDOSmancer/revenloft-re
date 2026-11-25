@@ -26,6 +26,8 @@ Options (besides those of tools/refactor/testrun.py):
   runs=N          run N times (fresh copy each time) and require identical results: the determinism proof; with
                   testrun.py -j the runs go side by side, run k < N-1 in build/test/<PROG>/run/<NAME>.<k> (removed
                   afterwards), the last one in run/<NAME>, where other tests' setup= find its files (not for `serial`)
+With testrun.py --mutate-branches=F (a mutant of an integration test): the object that holds F is copied into the work
+directory, its k-th conditional jump inverted, and linked there instead of the build's (testrun.mutate_copy).
 With testrun.py --perturb=N (`make test PERTURB=N`, the layout-independence gate) two perturbation objects
 (tools/build.py perturb_sources) are linked into the relinked program: one ahead of the game's first object, one in the
 data spine (tools/build.py perturb_positions); the result must not change.
@@ -70,7 +72,7 @@ def build_program(t, prog, cfg):
         fake_objs.append(base + '.OBJ')
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
     cmds += ['set PATH=%sBIN' % ('E:\\' if asm10 else 'C:\\'), 'wasm LAUNCH.ASM > LAUNCHA.LOG', 'wlink format dos com name LAUNCH file LAUNCH > LAUNCHL.LOG', 'set PATH=C:\\BIN']
-    replace = {o.upper() + '.OBJ' for item in lst(t, 'replace') + [r for f, r in be] for o, m in testrun.link_objects(item, prog, replacing=True)}
+    replace = replaced_objects(t, prog, be)
     states = {}                            # step 3.10: the objects that define state objects -> a generated equivalent with member labels
     if testrun.CONFIG == 'modular' and testrun.state_objects(prog):
         for o, f in testrun.phase3_objects(prog):
@@ -86,6 +88,11 @@ def build_program(t, prog, cfg):
             if not placed: lines += ['file ' + f for f in fake_objs]; placed = True
             continue
         if m and m.group(1) in states: lines.append('file ' + states[m.group(1)]); continue   # the same uninitialised object, with labels
+        if m and getattr(t, 'mutate', None) and m.group(1).upper() == (getattr(t, 'mutate_obj', None) or '').upper():
+            # testrun.py --mutate-branches: this object mutated, a copy in the work directory linked in its place
+            shutil.copy(os.path.join(testrun.bdir(prog), 'link', m.group(1)), os.path.join(d, m.group(1)))
+            testrun.mutate_copy(t, os.path.join(d, m.group(1)))
+            lines.append('file ' + m.group(1)); continue
         if m: l = 'file F:\\' + m.group(1)
         if l.startswith('option stub='): l = 'option stub=F:\\STUB.EXE'
         lines.append(l.replace('option map', 'option map=RELINK.MAP'))
@@ -110,6 +117,17 @@ def build_program(t, prog, cfg):
         return None, ['relink failed'] + bad[:10]
     testrun.bind(exe, cfg)
     return d, ['build %.1f s' % dt] + [b for b in bad if 'W1027' not in b][:6]
+
+def replaced_objects(t, prog, be=None):
+    """the object file names (X.OBJ) of the build's link that the test takes out: replace= and the fake backend"""
+    be = backend(t, prog) if be is None else be
+    return {o.upper() + '.OBJ' for item in lst(t, 'replace') + [r for f, r in be] for o, m in testrun.link_objects(item, prog, replacing=True)}
+
+def linked_objects(t, prog):
+    """the paths of the build's objects the relinked game of t links (LINK.LNK without the replaced ones; the state
+    objects' definitions included, though generated anew: they hold no code)"""
+    rep = replaced_objects(t, prog); ld = os.path.join(testrun.bdir(prog), 'link')
+    return [os.path.join(ld, m.group(1)) for m in (re.match(r'file (\S+)$', l.rstrip('\r\n')) for l in open(os.path.join(ld, 'LINK.LNK'))) if m and m.group(1) not in rep]
 
 def backend(t, prog):
     """[(fake file, the DOS file it replaces)] of the fake platform backend for prog (manifest `backend=fake`): the files
