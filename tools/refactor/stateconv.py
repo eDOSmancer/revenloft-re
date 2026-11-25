@@ -35,6 +35,7 @@ def members(prog):
     accs = {o: a for a, o in re.findall(r'#define\s+(\w+)\s+\(&(\w+)\)', text)}
     objs = {t: o for t, o in re.findall(r'extern\s+struct\s+(\w+)\s+(\w+)\s*;', text)}
     for sm in re.finditer(r'struct\s+(\w+)\s*\{(.*?)\n\};', text, re.S):
+        if sm.group(1) not in objs: continue          # a struct without an object of its own (nested: lane 4.G2's view_state)
         acc = accs[objs[sm.group(1)]]
         for l in sm.group(2).split('\n'):
             m = re.match(r'\s*([A-Za-z_][\w ]*?[\w*])\s*\b([A-Za-z_]\w*)((?:\[[^\]]*\])*)\s*;\s*/\*\s*(g_\w+)', l)

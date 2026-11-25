@@ -622,6 +622,7 @@ def prepare(t, prog, cfg, root, libs):
         # its own fakes of the engine functions, which must not bring the engine's objects along)
         p3 = [(o, names(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'))[0]) for o, f in phase3_objects(prog)]
         p3 = [(o, pub) for o, pub in p3 if not pub & set(state_objects(prog))]   # the state objects: a generated stub (below)
+        p3 = span_skip_objects(t, prog, p3)          # lane 4.G3: a data-only definitions object inside a span: stubs there
         own = set().union(*(defined_in_source(x) for x in srcs))
         while True:
             pub_, ext_ = set(), set()
@@ -655,10 +656,13 @@ def prepare(t, prog, cfg, root, libs):
     smap = state_map(prog) if CONFIG in MOD else {}; sobj = set(state_objects(prog)) if CONFIG in MOD else set()
     init = set(str(t.opt.get('init', '')).split(','))
     states = []                                       # step 3.10: the state objects this test needs (stubs with member labels)
+    inline = {}                                       # lane 4.G3: first member -> state object laid out in the stub region (span_states)
     if sobj:
         toks = set(re.findall(r'[A-Za-z_]\w*', ''.join(srcs)))
         states = [o for o in state_objects(prog) if o in want or any(m in toks for m, (oo, off, z) in smap.items() if oo == o)]   # statemap order (state_asm)
         have |= set(states) | {m for m, (oo, off, z) in smap.items() if oo in states}
+        states, inline, idata = span_states(t, prog, states, cfg, init)   # lane 4.G3: a state object inside a span lies there
+        data += idata
     if 'stubs' in t.opt:
         mi = mapinfo(prog)
         for n in dict.fromkeys(want):
@@ -786,6 +790,7 @@ def prepare(t, prog, cfg, root, libs):
         for n, z, b in sorted(data, key=lambda x: stub_addr(x[0])):
             b = b if b is not None else bytes(z)
             if n in gap_at: f.write('    db 16 dup(0a5h)\n')          # PERTURB: not contiguous with the stub ahead in the map
+            if n in inline: f.write('public %s\n%s label byte\n' % (inline[n], inline[n]))   # span_states: the object at its first member
             f.write('public %s\n%s label byte\n' % (n, n) + ''.join('    db %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)))
         f.write('public t_stubdata_hi\nt_stubdata_hi label byte\n_DATA ends\nend\n')
     if states:                                        # step 3.10: the state objects as data stubs with a label per member
@@ -844,6 +849,42 @@ def span_fills(t, prog, present):
             pos = max(pos, e_)
         if pos < hi: out.append((pos, hi - pos))
     return out
+
+def span_skip_objects(t, prog, p3):
+    """span= (lane 4.G3): the objects of p3 ([(object, publics)]: phase 3 / 4 objects that the link would add because
+    they define a symbol the linked objects import) less those that hold only uninitialised data and define an object
+    inside one of the test's span ranges.  Such a definitions file (src/engine/view/camera.c: the original's bytes in
+    the middle of module m307e8) is not linked: its objects become data stubs, which the span lays out at their map
+    addresses as the reference's stubs (zero bytes, as its uninitialised objects)"""
+    if t.opt.get('span') in (None, True): return p3
+    mi = mapinfo(prog, reference.map_path(prog)); rng = span_ranges(t, prog)
+    def bss_only(o):
+        sg = objdiff.load(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'))['segs']
+        return not any(v for k, v in sg.items() if not k.endswith('@attr') and k != '_BSS')
+    return [(o, pub) for o, pub in p3 if not (any(n in mi and mi[n][0] == 2 and any(lo <= mi[n][1] < hi for lo, hi in rng) for n in pub) and bss_only(o))]
+
+def span_states(t, prog, states, cfg, init):
+    """span= (lane 4.G3): the state objects of `states` that lie inside one of the test's span ranges - every member at
+    the map address of the original global it stands for, one behind the other in member order (the object is the
+    original's objects, contiguous in the reference map) - are laid out in the stub region, where the span puts the
+    reference's stubs, instead of in a segment of their own (state_asm): ([states left], {first member: object},
+    [(member, size, bytes or None)] - the data stubs of the members, with the reference image's content as state_asm
+    gives it)"""
+    if t.opt.get('span') in (None, True) or not states: return states, {}, []
+    smap = state_map(prog); mi = mapinfo(prog, reference.map_path(prog)); rng = span_ranges(t, prog)
+    left, first, data = [], {}, []
+    for o in states:
+        mem = sorted((off, z, m) for m, (oo, off, z) in smap.items() if oo == o)
+        ok = all(m in mi and mi[m][0] == 2 for off, z, m in mem)
+        base = mi[mem[0][2]][1] - mem[0][0] if ok else 0
+        if not (ok and all(mi[m][1] == base + off for off, z, m in mem) and
+                any(lo < base + mem[-1][0] + mem[-1][1] and base < hi for lo, hi in rng)):
+            left.append(o); continue
+        first[mem[0][2]] = o
+        for off, z, m in mem:
+            b = image_bytes(prog, cfg, mi[m][0], mi[m][1], z)
+            data.append((m, z, b if any(b) or m in init or '*' in init else None))
+    return left, first, data
 
 def mutate_obj(path, sym):
     """replace the first byte of public function sym in an OMF object by RET (C3); True if sym is defined there"""

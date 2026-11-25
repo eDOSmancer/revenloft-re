@@ -125,6 +125,7 @@ class Host:
         # phase 3 objects that define what the linked game objects import (testrun.prepare does the same)
         p3 = [(o, T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]) for o, f in T.phase3_objects(prog)]
         p3 = [(o, pub) for o, pub in p3 if not pub & set(T.state_objects(prog))]   # the state objects: generated (below)
+        p3 = T.span_skip_objects(t, prog, p3)        # lane 4.G3: a data-only definitions object inside a span: stubs there
         own = set().union(*(T.defined_in_source(x) for x in srcs))
         while True:
             pub_, ext_ = set(), set()
@@ -172,6 +173,8 @@ class Host:
         smap = T.state_map(prog); toks = set(re.findall(r'[A-Za-z_]\w*', ''.join(srcs)))
         states = [o for o in T.state_objects(prog) if o in dos or any(m in toks for m, (oo, off, z) in smap.items() if oo == o)]   # statemap order
         have |= set(states) | {m for m, (oo, off, z) in smap.items() if oo in states}
+        states, inline, idata = T.span_states(t, prog, states, self.cfg, init)   # lane 4.G3: a state object inside a span lies there
+        data += idata
         libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
         os.makedirs(os.path.join(ROOT, 'build', 'test', P), exist_ok=True)
         lib = T.libpublics(prog, self.cfg, libs)            # the Watcom C library's names: the host C library / dosshim.c has them
@@ -276,6 +279,7 @@ class Host:
                 inmap = n in mi or n in fill_at
                 if self.gaps and inmap and end is not None and addr(n) != end: f.write('    .fill 16,1,0xa5\n')
                 end = addr(n) + z if inmap else None
+                if n in inline: f.write('.globl %s\n%s:\n' % (inline[n], inline[n]))   # testrun.span_states: the object at its first member
                 f.write('.globl %s\n%s:\n' % (n, n) + ''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)))
             f.write('.globl t_stubdata_hi\nt_stubdata_hi:\n')
             # step 3.10: the state objects (testrun.state_asm): one block each, a label per member, zero bytes or the
