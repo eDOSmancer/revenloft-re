@@ -2793,6 +2793,44 @@ two assembler routines.  36 functions and 6 data objects moved, 1 function rewri
   docs/refactor/layout.csv (the phase 2 layout record) still names the old files.  For 4.H: the declarations of the moved
   functions stay where they were (mouse_wait_* in c1pf.h / c2pf.h, CODE.1 res_init_read_entry in c1chgen.h).
 
+**Status: 4.V3 (branch `refactor-4v3`): drawing, allocator and printer services.**  The engine view no longer knows the
+video address, the game no longer names the DOS printer device, two straight lines go through the engine's line
+primitives, and the pointers the gfx interfaces carried in `int` are typed where that is type only.
+- *Services made* (phase 4, no original; test `vsvc`, modular-only, properties, expected file from the modular build):
+  `pf_video_page_base(page)` (src/platform/dos/vpage.c, include/pf_video.h: mode X, 0xa0000 + page * 0x8000), called by
+  view_render_scene instead of computing the address; `pf_printer_stream()` (src/platform/dos/printer.c,
+  include/pf_sys.h: the C library's stdprn) and the engine's `eng_printer_stream()` (src/engine/core/syssvc.c,
+  include/eng_prn.h with eng_printer_ready), on which automap_click prints.  The printer stays a C stream rather than
+  4.3's `pf_printer_put`: automap_print / automap_print_note_list write the printout and the text file with the same
+  stdio calls, and their test amap4 (reference) calls them with a stream; a put-a-byte interface changes their
+  signature, which a driver run on the reference cannot follow (no configuration macro tells the phase 4 build from
+  tag phase3's).  What the game lost is the DOS device (`stdprn` is a Watcom / DOS name, not standard C).
+- *Changed* (link/modular/phase4/4.V3.txt; all four were on earlier lanes' lists): CODE.2 view_render_scene (vscene),
+  credits_draw_lines (underline through gfx_vline, cred1), automap_click (amap4); CODE.1 chargen_flip_cards (card line
+  through gfx_hline, chgen4).  The test commit came first: fakes at the new boundary that the old code never calls
+  (vscene's pf_video_page_base answers the mode X address without a log entry; cred1 / f_chgen's gfx_vline / gfx_hline
+  log the platform line they draw; amap4's pf_printer_stream returns stdprn), a 4.V3 line in each review block, the
+  mutation runs again: 11 / 11, 4 / 4, 55 / 55, 27 / 27 killed.  Expected files unchanged.
+- *Type only* (gate b4 equivalent, no list entry): both programs gfx_draw_image_mono, gfx_draw_image_mono_clipped,
+  gfx_draw_image_remap, gfx_set_palette_range (pointers), g_text_colour (`unsigned char *`, same four zero bytes);
+  CODE.2 gfx_draw_picture_clip, gfx_draw_res_strips (two STANDIN cast macros and one res_get macro deleted); CODE.1
+  gfx_draw_picture, gfx_draw_sprite_scaled_x; ui_magnifier_save_rect / ui_magnifier_run (the lens picture as void *).
+- *Left, with the reason.*  The other gfxsvc.c forwards (gfx_fill_rect, gfx_copy_page, gfx_copy_rect, gfx_blit,
+  gfx_sprite_mirror, gfx_sprite_remap, and gfx_draw_line for the automap's free line): the engine has no primitive of
+  the same behaviour - gfx_page_copy_region / gfx_page_show_back carry the cursor along, the image drawers test for a
+  null image and call the idle hook, nothing in the engine fills - so the forwards are the engine's interface for
+  these; using the cursor-aware or idle-calling ones would change behaviour where the tests do not look.  CODE.1
+  gfx_draw_line has no caller left; it stays because svc's expected file checks it.  The allocator: eng_mem_alloc /
+  eng_mem_free stay forwards to the checked heap - res allocates through the same heap and the reclaim hook is res's
+  (step 3.8), so the heap cannot move up into the engine, which res may not call; the platform's mem_alloc / mem_free
+  get pf_ names with 4.R1.  The engine's own callers of the forwards (gfx_wipe_random_rows: gfx_copy_rect,
+  eng_mem_alloc / free) are unchanged: gate b4 does not use the call map, so switching them is a reviewed change behind
+  comb2, not done.  For 4.A1: CODE.1 gfx_draw_image (int image; chargen passes g_card_sprites / g_card_sprite_name, ints
+  of the data layout, also cast at gfx_draw_image_remap's three calls), CODE.1 g_draw_page (`unsigned char [4]`).  For
+  4.G4: g_ray_column_base (int; the C reference raycast.c treats it as an address register in u32 arithmetic beside
+  the assembler, so a pointer type is a rewrite of the reference, not a retype).
+- *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: none new (B780-B799 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
