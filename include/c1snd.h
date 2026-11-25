@@ -87,4 +87,7 @@ extern void snd_music_init(char*,int,int,int,int);
 extern void snd_sfx_init(char*,int,int,int,int);
 extern void*snd_music_read_block(void*,int);
 extern void*snd_sfx_read_block(void*,int);
+/* 4.H: the configuration block of the sound system (music_data.c; records.h) */
+struct game_config;
+extern struct game_config *g_snd_cfg;
 #endif

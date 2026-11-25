@@ -35,4 +35,6 @@ extern struct placed_object g_fixtures[450];   /* doors and fixtures */
 extern struct placed_object g_missiles[150];   /* missiles and spell effects (B200: spell_ray_fan writes behind it) */
 /* 4.H: the cells the ray cast saw, applied to the map (viewmark.c) */
 extern void level_apply_view_cells(void);
+/* 4.H: the registration of the scene operations of the view (scene_ops.c) */
+extern void scene_ops_register(void);
 #endif

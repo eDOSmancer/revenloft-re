@@ -1,7 +1,5 @@
 /* @modular CODE1 */
-extern void clock_set_tick_hook(void (*)(void)), app_tick_hook(void);   /* the engine clock: src/engine/core/engtick.c */
-extern void chargen_register_esc(void);   /* step 3.9z: src/game/chargen/esc_hook.c */
-extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c */
+extern void app_tick_hook(void);   /* the engine clock: src/engine/core/engtick.c */
 #include <stdlib.h>
 #include "records.h"
 #include "codes.h"

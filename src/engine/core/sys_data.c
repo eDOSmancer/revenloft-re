@@ -70,9 +70,8 @@ void res_lock(int index, int group);
 void res_unlock(int index, int group);
 extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
-extern struct game_config *g_cfg;
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index, g_game_title; extern unsigned char g_msgbox_colour;
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern struct game_config *g_cfg; extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 extern void pf_dos_print(char *);
@@ -105,12 +104,10 @@ extern struct res_group *g_res_groups; extern int g_res_group_count;
  extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
 #include <stdlib.h>
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern struct game_config *g_cfg;
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern struct game_config *g_cfg;
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 #include "snd.h"
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups; extern struct game_config *g_cfg;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups;
 #include <string.h>
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;

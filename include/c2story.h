@@ -28,4 +28,6 @@ extern void story_use_tome_of_evil(void);
 extern void story_vladislav_leaves(void);
 /* 4.T3a: multi-type symbols of the story, one declaration each (docs/refactor/phase4-lanes.md) */
 extern int g_pending_story_event;   /* the story event story_event_dispatch runs next (0: none) */
+/* 4.H: the registration of the story operations of the cut scene player (cine_story.c) */
+extern void cine_story_register(void);
 #endif

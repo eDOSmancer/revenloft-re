@@ -5,9 +5,6 @@
 #include "c2state.h"
 #include "c2svc.h"
 #include "c2lib.h"
-extern void clock_set_tick_hook(void (*)(void));   /* the engine clock: src/engine/core/engtick.c */
-extern void cine_story_register(void), pointer_register(void), scene_ops_register(void);   /* step 3.9z: src/game/story/cine_story.c, src/game/ui/pointer.c, src/game/level/scene_ops.c */
-extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c */
 #include "farproc.h"
 #include "records.h"
 #include "codes.h"
@@ -35,7 +32,6 @@ extern void sys_register_hooks(void);   /* step 3.13: src/engine/core/hostreg.c 
 #include "c2world.h"
 #include "chars.h"
 #include "world.h"
-extern struct game_config *g_cfg;
 /* @fragment CODE2:m2c0c0:16 */
 
 extern void gfx_page_show(int); extern int g_draw_page;

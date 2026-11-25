@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern void mouse_on_event(int event, int buttons, int row, int col, short *extra);   /* the logic half, below */
 extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_y;
@@ -69,7 +68,6 @@ void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
     }
 }
 /* @modular CODE2 */
-extern void mouse_on_event(int event, int buttons, int row, int col, short *extra);   /* the logic half, below */
 extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
 #include "farproc.h"
 #include "c2clock.h"
@@ -130,7 +128,6 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
 /* step 3.12: the end of a held click is the game's business too (src/game/ui/pointer.c: move_reset_limits) */
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
 extern struct pointer_game_ops g_pointer_game_ops;
-extern void input_post_move(int);   /* step 3.2b: a SWIFT axis key requests its movement intent (src/engine/input/queue.c) */
 extern unsigned clock_ticks(void);  /* step 3.3: the engine clock (src/engine/core/engclock.c) */
 
 /* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c), position in screen coordinates (row

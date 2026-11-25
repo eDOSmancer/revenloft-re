@@ -58,7 +58,6 @@
 #define CARD_ACCEPT_ROW 4 /* ... and the entry whose y is its y */
 #define IS_FACE_SPRITE(v) ((v) >= g_face_res_base && g_face_res_base + FACE_COUNT > (v))
 /* the current screen, CHARGEN_STEP_* (main_data.c) */
-extern int g_chargen_step;
 /* STANDIN: views of objects whose declared type (c1chgen.h, c1gfx.h) is not the type the code uses (lane 4.H):
    g_draw_page is an int (the page number 0 / 1; its first byte is what gfx_set_draw_page and the flips use),
    g_card_sprites / g_card_sprite_name hold sprite pointers (g_card_sprites[2..3] are g_member_card_0 / _1, which

@@ -1,5 +1,4 @@
 /* @modular CODE1 */
-extern struct game_config *g_snd_cfg;
 /* @fragment CODE1:m1b060:3 */
 #include "c1ail.h"
 #include "c1eng.h"
@@ -24,7 +23,6 @@ extern struct game_config *g_snd_cfg;
 #include <string.h>
 /* @modular CODE2 */
 #include "farproc.h"
-extern struct game_config *g_snd_cfg;
 /* @fragment CODE2:m38210:3 */
 #include "c2ail.h"
 #include "c2eng.h"
@@ -91,7 +89,6 @@ extern struct ail_driver_info *ail_describe_driver(int);   /* struct ail_driver_
 extern void pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
 /* @fragment CODE1:m1b060:10 CODE2:m38210:10 */
 /* @fragment CODE1:m1b060:11 */
-extern struct game_config *g_cfg, *g_snd_cfg;
 /* Load the music driver file `name`, initialise the sound card (io_addr, irq, dma, drq from the setup program),
    allocate the DOS-memory sequence buffer, one state buffer per song slot and the timbre cache, and load SAMPLE.AD
    when the configured device needs a timbre bank (device not 0 and not 3). Sets g_snd_music_ready on success; on
@@ -164,7 +161,6 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
     g_snd_music_ready = 1;
 }
 /* @fragment CODE2:m38210:11 */
-extern struct game_config *g_cfg;
 #pragma aux (cdecl) ail_lx_load;
 #pragma aux (cdecl) ail_startup;
 #pragma aux (cdecl) ail_shutdown;
@@ -414,7 +410,6 @@ void snd_music_load_song(int k)
 
 
 
-extern struct game_config *g_cfg;
 
 /* Give the sequence handle of song slot `k` back to the driver. */
 void snd_music_release_song(int k)

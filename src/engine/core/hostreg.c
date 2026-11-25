@@ -10,7 +10,6 @@
 #include "pf_host.h"
 #include "res_host.h"
 
-extern void clock_on_tick(void), kbd_on_key(int), mouse_on_event(int, int, int, int, short *);
 extern void sys_poll_quit(void), gfx_set_mode(int), sys_exit(int), sys_fatal(char *);
 extern void snd_sfx_shutdown(void), snd_music_shutdown(void);
 extern int sys_quit_enabled(void); extern void sys_quit_disable(void), sys_quit_enable(void);

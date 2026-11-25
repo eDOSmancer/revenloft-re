@@ -12,7 +12,6 @@
    to 0..63; 0 leaves the palette alone). Each colour is first raised towards full intensity by
    (0x3f - peak) * level / 0x3f, then its components are rescaled so that its hue is kept. */
 #include "records.h"
-extern struct game_config *g_cfg;
 void pal_apply_brightness(unsigned char *pal) { int peak; unsigned char *comp; int entry; int val; int c; int level; unsigned char *row; int j; level = g_cfg->brightness; if (level > 0x3f) level = 0x3f; if (level < 0) level = 0; if (level) for (entry = 0; entry <= 0xff; entry++) { peak = 0; row = pal + entry * 3; for (j = 0; j < 3; j++) { val = row[j]; if (val > peak) peak = val; } val = 0x3f - peak; j = (val * level + 0x1f) / 0x3f + peak; for (c = 0; c < 3; c++) if (j && *(comp = row + c)) *comp = (*comp * j + (peak >> 1)) / peak; } }
 /* @fragment CODE2:m42150:1 */
 #include "farproc.h"
@@ -27,7 +26,6 @@ void pal_apply_brightness(unsigned char *pal) { int peak; unsigned char *comp; i
    block, clamped to 0..63; 0 leaves the palette alone).  For every entry the brightest component max is raised
    towards 63 by level/63 of the gap and the other components are scaled by the same factor, which keeps the hue. */
 #include "records.h"
-extern struct game_config *g_cfg;
 void pal_apply_brightness(unsigned char *pal)
 {
     int level, entry, comp, brightest, new_brightest, half; unsigned char *rgb;

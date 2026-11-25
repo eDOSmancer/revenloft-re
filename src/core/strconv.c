@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "farproc.h"
-extern char g_numstr_buf[34];
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -15,7 +14,6 @@ extern char g_numstr_buf[34];
 /* @fragment CODE2:m3e340:25 */
 
 /* @modular CODE1 */
-extern char g_numstr_buf[34];
 #include "c1ail.h"
 #include "c1app.h"
 #include "c1chgen.h"

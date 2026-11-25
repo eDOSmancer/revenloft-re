@@ -130,7 +130,7 @@ void options_save(void)
    g_cfg->brightness; the palette is reloaded and installed), sound effects on / off and music on / off.  Does nothing
    when the file does not exist (the defaults stay). */
 extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern unsigned char g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set; extern struct game_config *g_cfg;
+extern unsigned char g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set;
 void options_load(void)
 {
     int file = res_file_open_read(g_game_opt_name);

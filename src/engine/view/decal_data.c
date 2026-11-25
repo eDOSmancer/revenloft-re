@@ -13,4 +13,4 @@ unsigned char g_decal_near_valid[32];
 #include "c2view.h"
 #include "c2world.h"
 #include "world.h"
-extern struct decal_corner g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
+extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];

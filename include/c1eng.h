@@ -38,4 +38,17 @@ extern int ui_msgbox(char*,int);
 extern void ui_set_msgbox_style(char*,int,unsigned char);
 /* 4.H: the input queue flush (queue.c) */
 extern void input_drain(void);
+/* 4.H: the configuration block (sys_data.c; records.h) and the hooks of step 3.13 (engtick.c, hostreg.c, sysesc.c,
+   hwevent.c, mouse.c, queue.c) */
+struct game_config;
+extern struct game_config *g_cfg;
+extern void clock_set_tick_hook(void (*)(void));
+extern void clock_on_tick(void);
+extern void sys_register_hooks(void);
+extern void sys_set_esc_hook(void (*)(int));
+extern void kbd_on_key(int);
+extern void mouse_on_event(int,int,int,int,short*);
+extern void input_post_esc(void);
+extern void input_post_quit(void);
+extern void input_post_space(void);
 #endif

@@ -15,4 +15,6 @@ extern unsigned short rng_seed_from_ticks(unsigned short);
 /* 4.H: the random generator (src/core/rng.c) */
 extern void rng_seed(unsigned);
 extern int rng_next(void);
+/* 4.H: the number conversion buffer (sys_data.c) */
+extern char g_numstr_buf[34];
 #endif

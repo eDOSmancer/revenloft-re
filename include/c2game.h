@@ -26,4 +26,6 @@ extern unsigned char g_pad_0005cf69[3];
 /* 4.H: the screen box of a draw list entry (interact.c; struct draw_entry: records.h) */
 struct draw_entry;
 extern int view_sprite_screen_box(struct draw_entry*,int);
+/* 4.H: the registration of the pointer operations (pointer.c) */
+extern void pointer_register(void);
 #endif

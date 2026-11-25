@@ -166,4 +166,17 @@ extern struct click_ring g_click_queue;
 extern unsigned char g_ui_screen;
 /* 4.H: the input queue flush (queue.c) */
 extern void input_drain(void);
+/* 4.H: the hooks of step 3.13 (engtick.c, hostreg.c, hwevent.c, mouse.c, queue.c) */
+extern void clock_set_tick_hook(void (*)(void));
+extern void clock_on_tick(void);
+extern void sys_register_hooks(void);
+extern void kbd_on_key(int);
+extern void mouse_on_event(int,int,int,int,short*);
+extern void input_post_move(int);
+extern void input_post_pause(void);
+extern void input_post_quit(void);
+extern void input_post_space(void);
+/* 4.H: the configuration block (sys_data.c; records.h; also in snd.h) */
+struct game_config;
+extern struct game_config *g_cfg;
 #endif

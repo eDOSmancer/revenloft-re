@@ -108,4 +108,8 @@ extern signed char g_race_class2_allowed[216];
 extern signed char g_race_class_allowed[36];
 extern void (*g_step_table[8])(void);
 extern char g_text_colour_map[8];
+/* 4.H: the step of character creation (main_data.c; int: not interrupt-shared, docs/refactor/isr_shared.csv) and the
+   registration of its Esc hook (esc_hook.c) */
+extern int g_chargen_step;
+extern void chargen_register_esc(void);
 #endif
