@@ -3115,18 +3115,24 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   g_fixture_types / g_view_param_a and g_ray_aux_offset / g_snd_base_dialogue (B200 across the boundaries).  Code: b4
   equivalent but `main` (4.G3.txt, world1: its 4.X3 review block).  layers.py --data: engine -> game 124 / 42 -> 100 / 30,
   thirdparty -> game 12 / 7 -> 0.  (3) frontend.c's dead `#pragma aux gfx_sprite_remap` removed (after lane 4.V5).
-- *Left, measured on this tree (b4 through the state maps against the build before).*  g_world_data (the tail, with the
-  level header): 35 functions change - 12 on no list (dialogue_say_line, save_draw_slot_screen, spell_lock_door,
-  automap_draw_cell, front_animate_title_logo, ui_draw_stone_frame, inventory_show_effects, inventory_show_ailments,
-  ui_confirm_dialogue, mouse_click_move, spellpanel_draw, interact_click_switch), 23 on lists (2a: script_step,
-  dialogue_speak_answer, dialogue_draw_party_panel, res_load_game_data, view_render_scene, combat_monster_attack,
+- *Left (third pass, on the tree after wave F, adf73f5; b4 through the state maps against that build).*  g_world_data
+  (the tail with the level header) changes 32 functions - 12 on no list (dialogue_say_line, save_draw_slot_screen,
+  spell_lock_door, automap_draw_cell, front_animate_title_logo, ui_draw_stone_frame, inventory_show_effects,
+  inventory_show_ailments, ui_confirm_dialogue, mouse_click_move, spellpanel_draw, interact_click_switch), 20 on lists
+  (2a: script_step, dialogue_speak_answer, dialogue_draw_party_panel, res_load_game_data, view_render_scene,
   combat_damage_monster, party_attack, missile_play_sound, member_hand_can_attack, member_hand_usable, mon_think,
-  spellbook_draw_list, spell_conjure_hand_item, spell_ray_fan, spell_cast, automap_draw_cell_objects,
-  options_drag_palette, options_drag_distancing, game_menu, thrown_item_launch, door_play_sound, game_main_loop); the
-  conversion is build/lane/tail-world_data.patch of the worktree (not committed).  g_world (the head: fixtures, missiles,
-  the party position, the type pointers) the rest of the 70 functions below.  The scattered change-free objects (shade
-  table, type counts, text_fd, the message rectangle, ray_aux_x / _y) can only be members with the object they lie in:
-  a state object covers its range without a gap.
+  spellbook_draw_list, spell_conjure_hand_item, spell_cast, automap_draw_cell_objects, options_drag_palette, game_menu,
+  thrown_item_launch, door_play_sound, game_main_loop).  Prepared and checked, not committed (the procedure for the 32 is
+  not done): the conversion (worktree build/lane/g_world_data-conv.patch, made by build/lane/mkobj.py g_world_data) and
+  its test side (build/lane/g_world_data-tests.patch).  With both, the whole modular suite and the edited tests on the
+  reference and the phase 3 build are ok.  What it took: (1) the header declarations that stateconv removes stay for the
+  test drivers under `#ifdef TEST_CODE2` (about 45 drivers name g_level_header and the bases through world.h /
+  c2world.h; the game code does not see them); (2) T_STATEDEF4 (tests/state.h, committed) at the fixtures' own
+  definitions in t_kbdev, t_queue, t_onkey, t_irq (CODE.2 only: CODE.1 keeps the plain definition), t_shade, t_cast,
+  t_story, t_mfix, t_move2 - these edits go into the commit of the change (they do not link before it), and story's
+  record story_mirror_flight is then stale (rerun).  The level header's party position views (PARTY_X / PARTY_Y,
+  `&g_level_header - 0x48`) reach g_party_x across the objects: gate b's rule for addresses ahead of a member holds
+  them, the adjacency of the three files keeps them (for 4.A1).  g_world (the head) after it.
 - *First pass (the measurements that decided the design; the blocking runner behaviour is fixed above).*
 - *Design (the target).*  m307e8's BSS (0x72220 - 0x75900) as three state objects of include/c2state.h in the original
   order, each in a file of its own, linked one directly behind the other: `struct world_state g_world` (game; 0x72220 -
