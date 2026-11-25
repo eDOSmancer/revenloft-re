@@ -1,0 +1,29 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "a63f5c8a71e2c993b9a4390e3cec9597844152df",
+ "function": "member_insert_quest_piece",
+ "killed": 3,
+ "object": "INVRULES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x9",
+   "jne 0x27",
+   "killed"
+  ],
+  [
+   "+0xe",
+   "jl 0x27",
+   "killed"
+  ],
+  [
+   "+0x13",
+   "jg 0x27",
+   "killed"
+  ]
+ ],
+ "test": "invr",
+ "time": 1795601562,
+ "total": 3
+}

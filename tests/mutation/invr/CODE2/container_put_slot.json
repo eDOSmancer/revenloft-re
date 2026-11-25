@@ -1,0 +1,129 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "a63f5c8a71e2c993b9a4390e3cec9597844152df",
+ "function": "container_put_slot",
+ "killed": 23,
+ "object": "INVRULES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x16",
+   "je 0x45e",
+   "killed"
+  ],
+  [
+   "+0x23",
+   "ja 0x45e",
+   "killed (hang)"
+  ],
+  [
+   "+0x45",
+   "je 0x45e",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "je 0x45e",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "je 0x45e",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "jne 0x58c",
+   "killed"
+  ],
+  [
+   "+0x91",
+   "jge 0x484",
+   "killed"
+  ],
+  [
+   "+0x96",
+   "je 0x484",
+   "killed"
+  ],
+  [
+   "+0xaa",
+   "jne 0x58c",
+   "killed"
+  ],
+  [
+   "+0xb3",
+   "je 0x4ca",
+   "killed"
+  ],
+  [
+   "+0xcb",
+   "jne 0x4ca",
+   "killed"
+  ],
+  [
+   "+0xd0",
+   "je 0x4ca",
+   "killed"
+  ],
+  [
+   "+0xf0",
+   "je 0x58c",
+   "killed"
+  ],
+  [
+   "+0xfd",
+   "jne 0x4f7",
+   "killed"
+  ],
+  [
+   "+0x105",
+   "je 0x58c",
+   "killed"
+  ],
+  [
+   "+0x111",
+   "je 0x58c",
+   "killed"
+  ],
+  [
+   "+0x11d",
+   "je 0x58c",
+   "killed"
+  ],
+  [
+   "+0x133",
+   "je 0x514",
+   "killed"
+  ],
+  [
+   "+0x13e",
+   "jl 0x4fd",
+   "killed"
+  ],
+  [
+   "+0x145",
+   "je 0x58c",
+   "killed"
+  ],
+  [
+   "+0x170",
+   "je 0x57b",
+   "killed"
+  ],
+  [
+   "+0x182",
+   "jne 0x567",
+   "killed"
+  ],
+  [
+   "+0x1af",
+   "jg 0x58c",
+   "killed"
+  ]
+ ],
+ "test": "invr",
+ "time": 1795601697,
+ "total": 23
+}

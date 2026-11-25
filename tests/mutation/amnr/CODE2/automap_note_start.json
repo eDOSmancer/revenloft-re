@@ -1,0 +1,19 @@
+{
+ "base": "b2fe8407167ee3d5e29d773de7fe36a29baaf4bd",
+ "config": "modular",
+ "files": "1284e075f1c60f00accc530d02231b096e84fc97",
+ "function": "automap_note_start",
+ "killed": 1,
+ "object": "AMNOTES.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "jl 0x18",
+   "killed"
+  ]
+ ],
+ "test": "amnr",
+ "time": 1795601818,
+ "total": 1
+}
