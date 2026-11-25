@@ -59,4 +59,17 @@ struct story_step { int kind; int arg[9]; };
 int story_event_plan(int event, struct story_step *steps);          /* the number of steps */
 int story_relics_line(void);                                        /* 79: the five relics held, else 80 */
 
+/* lane 4.U3: src/game/level/load.c: the steps of level_enter (it keeps the order, the music, shading, sky, palette, the
+   possession of level 8 and the end of the game when the party is down) */
+struct level_file_record;
+void level_entry_flags(int level_no);                               /* quest flags of entering levels 0x1a, 0xb */
+int level_open(int level_no, int *from_levels_dat);                 /* the level file, positioned behind its header */
+void level_read(int file, int from_levels_dat);                     /* the rest of the level; the file closed */
+void level_place_monster(int k, const struct level_file_record *rec);       /* a record of levels.dat */
+void level_place_fixture(int k, const struct level_file_record *rec);
+void level_place_floor_item(int k, const struct level_file_record *rec);
+void level_settle(void);                                            /* clock, missiles, fog distance */
+void level_arrival_events(int level_no);                            /* the story event of arriving */
+void level_arrival_quests(int level_no, int old_level);             /* leaving level 6; arriving in level 0xc */
+
 #endif
