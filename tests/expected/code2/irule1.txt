@@ -1,0 +1,58 @@
+# irule1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 8d810642132d); driver f0f158dd25b5
+charge.0 id=4c left=1 last=1 kind=0 state=d7bd0950
+charge.1 id=14a left=1 last=0 kind=0 state=a8dbba05
+charge.2 id=14b left=1 last=1 kind=0 state=7db44ee2
+charge.3 id=14c left=0 last=-1 kind=0 state=dfbc0c8b
+charge.4 id=14d left=1 last=0 kind=0 state=e37e4aca
+charge.5 id=4e left=1 last=1 kind=6 state=b61dee8d
+charge.6 id=4d left=0 last=-1 kind=3 state=62e55bc9
+charge.7 id=14e left=1 last=0 kind=3 state=233d2941
+charge.8 id=14f left=1 last=1 kind=3 state=8739d084
+charge.9 id=4b left=1 last=1 kind=0 state=8b146a36
+charge.10 id=4f left=1 last=0 kind=0 state=8ee785a6
+charge.11 id=30 left=1 last=0 kind=0 state=9bf430a0
+charge.12 id=4c left=1 last=1 kind=0 state=888f16c6
+charge.13 id=14a left=1 last=1 kind=0 state=c4be5113
+charge.14 id=14b left=1 last=1 kind=0 state=6c71b1a1
+charge.15 id=14c left=1 last=1 kind=0 state=61a818be
+charge.16 id=14d left=1 last=1 kind=0 state=655efdcf
+charge.17 id=4e left=1 last=0 kind=6 state=55a54d26
+charge.18 id=4d left=1 last=1 kind=3 state=986a13d6
+charge.19 id=14e left=0 last=-1 kind=3 state=2c6921d1
+charge.20 id=14f left=1 last=0 kind=3 state=3bb7d799
+charge.21 id=4b left=1 last=1 kind=0 state=2f657763
+charge.22 id=4f left=1 last=1 kind=0 state=6854df04
+charge.23 id=30 left=1 last=1 kind=0 state=f87f7f48
+charge.crc=82955f89
+detect.0 m=3 mon=3 eff=02000070 t25=8800 det=2 mon=7bccaa55 clock
+detect.1 m=3 mon=3 eff=02000067 t25=8800 det=2 mon=7bccaa55 clock
+detect.2 m=2 mon=4 eff=02000086 t25=8800 det=1 mon=7c86bafd clock rng=31809
+detect.3 m=3 mon=2 eff=02000030 t25=8800 det=2 mon=7bccaa55 clock
+detect.4 m=0 mon=3 eff=0200007b t25=8800 det=1 mon=7bccaa55 clock
+detect.5 m=1 mon=0 eff=020000d1 t25=8800 det=1 mon=7bccaa55 clock
+detect.6 m=2 mon=1 eff=02000001 t25=8800 det=3 mon=7bccaa55 clock
+detect.7 m=2 mon=0 eff=020000db t25=8800 det=3 mon=7bccaa55 clock
+detect.crc=56c95baf
+potion.0 id=3d m=3 eff=000800ac t19=28600 t23=0 t24=0 giant=0 d(1,4,0,4)=2 clock
+potion.1 id=3e m=2 eff=0080001b t19=0 t23=50200 t24=0 giant=17 str(2,20) d(1,4,0,4)=4 clock
+potion.2 id=40 m=2 eff=01000086 t19=0 t23=0 t24=17800 giant=0 d(1,4,0,4)=1 clock
+potion.3 id=3f m=3 eff=000000e7 t19=0 t23=0 t24=0 giant=0
+potion.4 id=3d m=3 eff=00080092 t19=17800 t23=0 t24=0 giant=0 d(1,4,0,4)=1 clock
+potion.5 id=3e m=3 eff=0080005e t19=0 t23=50200 t24=0 giant=17 str(3,20) d(1,4,0,4)=4 clock
+potion.6 id=40 m=3 eff=0100009a t19=0 t23=0 t24=39400 giant=0 d(1,4,0,4)=3 clock
+potion.7 id=3f m=3 eff=00000041 t19=0 t23=0 t24=0 giant=0
+potion.crc=56a351b8
+ointment.0 m=0 hp=1/5 status=0400 helps=1 relics=1 pend=0 has(74)=1 has(5c)=1 has(76)=1 has(8b)=1 has(77)=1
+ointment.1 m=2 hp=8/8 status=0800 helps=0 relics=0 pend=53 has(74)=0
+ointment.2 m=3 hp=0/9 status=0400 helps=1 relics=0 pend=53 has(74)=1 has(5c)=0
+ointment.3 m=3 hp=5/10 status=0000 helps=1 relics=0 pend=53 has(74)=1 has(5c)=1 has(76)=0
+ointment.4 m=3 hp=8/8 status=0400 helps=0 relics=0 pend=53 has(74)=1 has(5c)=1 has(76)=1 has(8b)=0
+ointment.5 m=2 hp=12/12 status=0000 helps=1 relics=0 pend=53 has(74)=1 has(5c)=1 has(76)=1 has(8b)=1 has(77)=0
+ointment.6 m=0 hp=16/16 status=0c00 helps=0 relics=1 pend=0 has(74)=1 has(5c)=1 has(76)=1 has(8b)=1 has(77)=1
+ointment.7 m=0 hp=10/10 status=0c00 helps=0 relics=0 pend=53 has(74)=0
+ointment.8 m=0 hp=13/15 status=0c00 helps=1 relics=0 pend=53 has(74)=1 has(5c)=0
+ointment.9 m=0 hp=14/14 status=0000 helps=1 relics=0 pend=53 has(74)=1 has(5c)=1 has(76)=0
+ointment.10 m=1 hp=20/20 status=0000 helps=1 relics=0 pend=53 has(74)=1 has(5c)=1 has(76)=1 has(8b)=0
+ointment.11 m=2 hp=13/13 status=0800 helps=0 relics=0 pend=53 has(74)=1 has(5c)=1 has(76)=1 has(8b)=1 has(77)=0
+ointment.crc=716dca2f
+PASSED
