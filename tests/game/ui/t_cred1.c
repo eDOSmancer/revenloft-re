@@ -35,6 +35,8 @@
  *   loop#1  for k < 17: exit at the bound draw.0.1 draw.5.1 draw.af0.1 draw.bff.1 (line numbers wrap past 192 in draw.bf0.1 draw.bff.1); no early exit
  *   if#3    g_credits_underline[line % 0xc0]: taken draw.0.1 (line 0, 4) draw.bf0.1; not taken draw.0.1 (line 1) draw.af0.1
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.V3: the underline (if#3) through the engine's gfx_vline, faked in the driver as the platform line it draws (the
+ *           logged line(...) of draw.0.1 is unchanged); the branches are those above
  */
 /* branch-review: credits_run CODE2 (4.S12)
  *   source: src/game/ui/credits.c at phase3; case ids of tests/expected/code2/cred1.txt
@@ -69,6 +71,9 @@ void res_string_get(char *dst, int id) { R("str(%d,%d)", bufno(dst), id); sprint
 int text_width(char *s, int font) { int w = (int)strlen(s) * 7 + font; R("w(%s,%d)=%d", s, font, w); return w; }
 void text_draw_at(int y, int x, char *s, int font) { R("t(%d,%d,%s,%d)", y, x, s, font); }
 void pf_video_draw_line(int a, int b, int c, int d, int e) { R("line(%d,%d,%d,%d,%d)", a, b, c, d, e); }
+/* lane 4.V3: the engine's line along the second coordinate (src/engine/gfx/draw.c; the test gfx checks it) as the platform
+   line it draws; the code of the reference calls pf_video_draw_line itself */
+void gfx_vline(int a, int b, int n, unsigned char c) { pf_video_draw_line(a, b, a, b + n - 1, c); }
 /* the screen loop */
 static int frames, frames_to_click, by_key;
 void gfx_set_draw_page(int p) { R("page(%d)", p); }

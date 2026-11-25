@@ -93,6 +93,8 @@
  *   if#16   print: live: taken click.b9 (live=1; printer not ready); not taken click.b9 (live=0)
  *   if#17   save: live: taken click.b10 (live=1); not taken click.b10 (live=0)
  *   mutate-branches: 27 of 27 killed (CONFIG=reference)
+ *   4.V3: the printer stream (if#16) asked of the platform (pf_printer_stream through the engine's eng_printer_stream),
+ *           faked in the driver as stdprn; the branches are those above
  */
 /* branch-review: automap_screen CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (screen.K: K & 1 saved notes, K & 2 saved fixtures, K = 3 no dispatch;
@@ -129,6 +131,8 @@ extern int fk_ret_pf_file_open_rw, fk_ret_pf_file_create, fk_ret_pf_ticks;
 
 static int ready;
 int pf_printer_ready(void) { return ready; }
+/* lane 4.V3: the printer's stream comes from the platform (the code of tag phase3 names stdprn itself) */
+FILE *pf_printer_stream(void) { return stdprn; }
 
 /* in-memory files */
 static unsigned char cap[6000]; static int caplen;                 /* what pf_file_write was given */

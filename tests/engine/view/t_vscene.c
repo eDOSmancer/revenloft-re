@@ -25,6 +25,8 @@
  *   if#8    floors option: textured floor scene.4; off (floor fill) scene.0
  *   if#9    floor rows > 0: drawn scene.4 (128); not scene.68 (-3)
  *   mutate-branches: 11 of 11 killed (CONFIG=modular)
+ *   4.V3: the page base comes from the platform (pf_video_page_base, faked below with the mode X address and no log
+ *           entry: the base= field of every case shows it); the branches are those above
  */
 #include <stdio.h>
 #include <string.h>
@@ -57,6 +59,8 @@ void view_draw_textured_plane(void)
     R(t);
 }
 void decal_draw_all(void) { R("decals"); }
+/* lane 4.V3: the platform's address of a video page (mode X: 0xa0000 + page * 0x8000); unused by the code of tag phase3 */
+unsigned long pf_video_page_base(int page) { return 0xa0000UL + ((unsigned long)page << 15); }
 
 int main(void)
 {

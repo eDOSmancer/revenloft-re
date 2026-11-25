@@ -95,6 +95,8 @@
  *   if#30   second caption != -1: drawn flip.s3.0-9; not flip.s0.2-4
  *   mutate-branches: 55 of 55 killed (CONFIG=reference)
  *   cases added: flip.x0.2-6 flip.x1.6-9 flip.x2.6-9 (4.S14)
+ *   4.V3: the card's middle line (if#16, phase 6) through the engine's gfx_hline, faked in f_chgen.c as the platform line
+ *           it draws (the logged pf_video_draw_line of flip.s0.2-4 is unchanged); the branches are those above
  */
 #include <stdio.h>
 #include <string.h>
