@@ -419,18 +419,15 @@ void party_receive_handed_items(int member)
 /* party_npc_join: script op 5: an NPC companion joins the party.  It takes the first empty party slot; if the party is
    full the player chooses a member to leave (dialogue_choose_member_to_drop), that member's magic is dispelled, the NPC
    template is loaded into its slot, the handed-over items are given to the NPC, and the spell panel is closed if it
-   showed the replaced member (the left panel serves members 0 / 1 and their portraits, the right one 2 / 3). */
+   showed the replaced member (the left panel serves members 0 / 1 and their portraits, the right one 2 / 3).  Lane 4.U3:
+   the party changes are the rules party_npc_join_free_slot and party_npc_replace (below); this function asks the player
+   and closes the spell panel. */
 void party_npc_join(void)
 {
-    int slot, replaced;
-    for (slot = 0; slot < PARTY_SIZE; slot++) {
-        if (g->party[slot].status & MEMBER_GONE) { party_load_npc_template(slot); break; }
-    }
-    if (slot == PARTY_SIZE) {
+    int replaced;
+    if (!party_npc_join_free_slot()) {
         replaced = dialogue_choose_member_to_drop();
-        spell_dispel_magic(replaced);
-        party_load_npc_template(replaced);
-        party_receive_handed_items(replaced);
+        party_npc_replace(replaced);
         if (replaced / 2 == 0) {
             if (g_spellpanel_open && replaced == g_spellpanel_member) {
                 g_portrait_dirty = 1;
@@ -1069,3 +1066,26 @@ int script_dialogue_op(int op)
     return STEP_CONTINUE;
 }
 #undef NEXT_WORD
+
+/* party_npc_join_free_slot: the NPC of the next script word joins in the first empty party slot (lane 4.U3, the rule
+   part of party_npc_join).  Returns 0 (nothing done) when the party is full. */
+int party_npc_join_free_slot(void)
+{
+    int slot;
+    for (slot = 0; slot < PARTY_SIZE; slot++) {
+        if (g->party[slot].status & MEMBER_GONE) {
+            party_load_npc_template(slot);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* party_npc_replace: the NPC of the next script word takes party slot `replaced`, chosen by the player (lane 4.U3, the
+   rule part of party_npc_join): the member's magic is dispelled, the template loaded, the handed-over items given. */
+void party_npc_replace(int replaced)
+{
+    spell_dispel_magic(replaced);
+    party_load_npc_template(replaced);
+    party_receive_handed_items(replaced);
+}

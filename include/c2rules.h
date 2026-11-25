@@ -47,6 +47,8 @@ void member_heal(int member, int amount);                           /* capped at
 /* lane 4.U3: src/game/script/dialogue.c: the state operations of a dialogue script instruction (script_step) */
 #define SCRIPT_OP_UI (-1)                                           /* the operation is script_step's: nothing done */
 int script_dialogue_op(int op);                                     /* STEP_* (story.h), or SCRIPT_OP_UI */
+int party_npc_join_free_slot(void);                                 /* party_npc_join: 0 when the party is full */
+void party_npc_replace(int replaced);                               /* party_npc_join: after the player's choice */
 
 /* lane 4.U3: src/game/story/events.c: the steps of a story event (story_event_dispatch plays them in this order) */
 #define STORY_STEPS          2                                      /* at most */
