@@ -44,4 +44,8 @@ void member_hand_cooldown(int member, int hand, int duration);      /* unusable 
 int member_needs_healing(int member);
 void member_heal(int member, int amount);                           /* capped at the maximum */
 
+/* lane 4.U3: src/game/script/dialogue.c: the state operations of a dialogue script instruction (script_step) */
+#define SCRIPT_OP_UI (-1)                                           /* the operation is script_step's: nothing done */
+int script_dialogue_op(int op);                                     /* STEP_* (story.h), or SCRIPT_OP_UI */
+
 #endif

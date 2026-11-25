@@ -13,8 +13,11 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
-/* covers: script_step */
+/* covers: script_step script_dialogue_op */
 extern int script_step(void);
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+#include "c2rules.h"
+#endif
 
 extern struct party_member g_party[4];
 extern struct monster g_monsters[100];
@@ -32,7 +35,13 @@ extern unsigned long fk_crc; extern unsigned char fk_flags[256];
 /* one instruction at the program counter */
 static int step(void)
 {
+#if !defined(TEST_MODULAR) || defined(TEST_PHASE3)     /* reference and tag phase3: script_step */
     return script_step();
+#else                                                    /* phase 4 (lane 4.U3): the rule, the opcode read as script_step reads it */
+    int op = SW(g_dialogue_pc);
+    g_dialogue_pc++;
+    return script_dialogue_op(op);
+#endif
 }
 
 static void reset(void)

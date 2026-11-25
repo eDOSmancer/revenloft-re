@@ -30,6 +30,7 @@ unsigned char g_dialogue_answer_text[1024];
 #include "c2text.h"
 #include "c2world.h"
 #include "c2lib.h"
+#include "c2rules.h"
 
 #define DIALOGUE_ANSWER_SLOTS   4
 #define ANSWER_TEXT_SIZE        0x100   /* bytes of one expanded answer text */
@@ -584,35 +585,24 @@ int party_has_all_item_pieces(void)
 
 /* script_step: execute the instruction at the program counter g_dialogue_pc of the dialogue script and advance.
    Returns STEP_CONTINUE, or a stop code: STEP_RETURN (op 7), STEP_MENU (op 14), STEP_END (op 27, op 36, or the abort flag).
-   The opcodes and their operands: OP_* (story.h). */
+   The opcodes and their operands: OP_* (story.h).  Lane 4.U3: the operations that change only the dialogue and game
+   state are the rule script_dialogue_op (below); this function reads the opcode and does what is shown, played, asked
+   or loaded: the spoken line, the NPC that joins (the player may choose whom it replaces), the item given to or taken
+   from the party (the cursor item), the answer texts, the pictures, the page shown, the sub-script call, the sound,
+   the music and the cinematic. */
 #define NEXT_WORD() (script_words[g_dialogue_pc++])
 #define RND(n) ((unsigned)((n) * rng_next()) >> 15)
 int script_step(void)
 {
-    int count, k, word, return_pc; char *picture;
+    int op, step, k, word, return_pc; char *picture;
     if (g_dialogue_abort) return STEP_END;
-    switch (NEXT_WORD()) {
-    case OP_END: return STEP_END;
-    case OP_SET_TEXT_BASE: g_dialogue_text_base = NEXT_WORD(); break;
-    case OP_SET_PICTURE_BASE: g_dialogue_picture_base = NEXT_WORD(); break;
-    case OP_SET_VOICE_BASE: g_dialogue_voice_base = NEXT_WORD(); break;
-    case OP_SET_ANSWER_TEXTS:
-        g_dialogue_answer_count = NEXT_WORD();
-        for (k = 0; k < g_dialogue_answer_count; k++) g_dialogue_answers[k].text_id = NEXT_WORD();
-        break;
-    case OP_SET_ANSWER_TARGETS:
-        count = NEXT_WORD();
-        for (k = 0; k < count; k++) g_dialogue_answers[k].script_pc = NEXT_WORD();
-        break;
-    case OP_RETURN: return STEP_RETURN;
+    op = NEXT_WORD();
+    step = script_dialogue_op(op);
+    if (step != SCRIPT_OP_UI) return step;
+    switch (op) {
     case OP_SAY_LINE: dialogue_say_line(); break;
-    case OP_SET_ANSWER_TARGET:
-        word = NEXT_WORD();
-        g_dialogue_answers[NEXT_WORD()].script_pc = word;
-        break;
     case OP_NPC_JOIN: party_npc_join(); break;
     case OP_GIVE_ITEM: party_give_item(NEXT_WORD()); break;
-    case OP_DROP_ITEM: floor_item_drop(0x80, NEXT_WORD(), 0, g_party_x, g_party_y, 1, 0); break;
     case OP_REMOVE_ITEM: party_remove_item(NEXT_WORD()); break;
     case OP_SET_ANSWER_TEXT:
         word = NEXT_WORD();
@@ -622,48 +612,6 @@ int script_step(void)
     case OP_ADD_ANSWER: dialogue_add_answer(0); break;
     case OP_ADD_ANSWER_FIRST: dialogue_add_answer(1); break;
     case OP_REMOVE_ANSWER: dialogue_remove_answer(); break;
-    case OP_HIDE_MONSTERS: dialogue_hide_monsters(); break;
-    case OP_MENU: return STEP_MENU;
-    case OP_IF_HAS_ITEM:
-        if (script_words[g_dialogue_pc] == 0xffff) {
-            g_dialogue_pc++;
-            if (party_has_all_item_pieces()) g_dialogue_pc = script_words[g_dialogue_pc];
-            else g_dialogue_pc++;
-            break;
-        }
-        if (party_has_item(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
-        else g_dialogue_pc++;
-        break;
-    case OP_JUMP: g_dialogue_pc = script_words[g_dialogue_pc]; break;
-    case OP_IF_FLAG:
-        if (quest_flag_test(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
-        else g_dialogue_pc++;
-        break;
-    case OP_IF_NOT_FLAG:
-        if (!quest_flag_test(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
-        else g_dialogue_pc++;
-        break;
-    case OP_IF_LOCAL:
-        if (g_dialogue_local_flags & 1 << NEXT_WORD()) g_dialogue_pc = script_words[g_dialogue_pc];
-        else g_dialogue_pc++;
-        break;
-    case OP_IF_NOT_LOCAL:
-        if (!(g_dialogue_local_flags & 1 << NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
-        else g_dialogue_pc++;
-        break;
-    case OP_SET_FLAG: quest_flag_set(NEXT_WORD()); break;
-    case OP_CLEAR_FLAG: quest_flag_clear(NEXT_WORD()); break;
-    case OP_TOGGLE_FLAG: quest_flag_toggle(NEXT_WORD()); break;
-    case OP_SET_LOCAL: g_dialogue_local_flags |= 1 << NEXT_WORD(); break;
-    case OP_CLEAR_LOCAL: g_dialogue_local_flags &= ~(1 << NEXT_WORD()); break;
-    case OP_TOGGLE_LOCAL: g_dialogue_local_flags ^= 1 << NEXT_WORD(); break;
-    case OP_START_TIMER:
-        k = NEXT_WORD();
-        g_dialogue_timers[k].script = NEXT_WORD();
-        g_dialogue_timers[k].period = NEXT_WORD();
-        g_dialogue_timers[k].due = clock_ticks() + g_dialogue_timers[k].period;
-        if (g_dialogue_timers[k].script == 0xffff) g_dialogue_timers[k].script = -1;
-        break;
     case OP_DRAW_PICTURE:
         gfx_set_draw_page(g_draw_page);
         gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
@@ -714,10 +662,9 @@ int script_step(void)
         g_dialogue_in_call = 0;
         g_dialogue_pc = return_pc;
         break;
-    case OP_FINISH: g_dialogue_done = 1; break;
     case OP_PLAY_SOUND:
-        count = NEXT_WORD();
-        if (count != 3 && count != 0x88) snd_sfx_play(g_snd_base_script + count);
+        word = NEXT_WORD();
+        if (word != 3 && word != 0x88) snd_sfx_play(g_snd_base_script + word);
         break;
     case OP_PLAY_MUSIC:
         if (g_dialogue_id != 0x1a) {
@@ -1043,4 +990,82 @@ struct named_npc g_named_npc_table[10] = {
     "VLADISLAV", 0x20f, 0,
     "FHALKEN", 0x148, 0x2b
 };
-
+/* @modular CODE2 */
+/* script_dialogue_op: the rule part of the dialogue script interpreter (lane 4.U3; script_step above reads the opcode
+   `op` and calls it).  Performs the operations that change only the dialogue and game state, reading their operands
+   at the program counter: the text, picture and voice bases, the answer slots (text ids and targets), the jumps on a
+   party item, on all fifteen pieces of item 0x75, on a quest flag or a local flag, the quest and local flags, the
+   timers, the floor drop at the party position, the monster hiding (B510), the stop codes.  Returns STEP_CONTINUE or
+   the stop code, or SCRIPT_OP_UI when the operation is the caller's (nothing done, the program counter unchanged).
+   Draws, plays, asks and waits for nothing.  Made in phase 4: no original, no row in the symbol database. */
+#define NEXT_WORD() (script_words[g_dialogue_pc++])
+int script_dialogue_op(int op)
+{
+    int count, k, word;
+    switch (op) {
+    case OP_END: return STEP_END;
+    case OP_SET_TEXT_BASE: g_dialogue_text_base = NEXT_WORD(); break;
+    case OP_SET_PICTURE_BASE: g_dialogue_picture_base = NEXT_WORD(); break;
+    case OP_SET_VOICE_BASE: g_dialogue_voice_base = NEXT_WORD(); break;
+    case OP_SET_ANSWER_TEXTS:
+        g_dialogue_answer_count = NEXT_WORD();
+        for (k = 0; k < g_dialogue_answer_count; k++) g_dialogue_answers[k].text_id = NEXT_WORD();
+        break;
+    case OP_SET_ANSWER_TARGETS:
+        count = NEXT_WORD();
+        for (k = 0; k < count; k++) g_dialogue_answers[k].script_pc = NEXT_WORD();
+        break;
+    case OP_RETURN: return STEP_RETURN;
+    case OP_SET_ANSWER_TARGET:
+        word = NEXT_WORD();
+        g_dialogue_answers[NEXT_WORD()].script_pc = word;
+        break;
+    case OP_DROP_ITEM: floor_item_drop(0x80, NEXT_WORD(), 0, g_party_x, g_party_y, 1, 0); break;
+    case OP_HIDE_MONSTERS: dialogue_hide_monsters(); break;
+    case OP_MENU: return STEP_MENU;
+    case OP_IF_HAS_ITEM:
+        if (script_words[g_dialogue_pc] == 0xffff) {
+            g_dialogue_pc++;
+            if (party_has_all_item_pieces()) g_dialogue_pc = script_words[g_dialogue_pc];
+            else g_dialogue_pc++;
+            break;
+        }
+        if (party_has_item(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
+        break;
+    case OP_JUMP: g_dialogue_pc = script_words[g_dialogue_pc]; break;
+    case OP_IF_FLAG:
+        if (quest_flag_test(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
+        break;
+    case OP_IF_NOT_FLAG:
+        if (!quest_flag_test(NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
+        break;
+    case OP_IF_LOCAL:
+        if (g_dialogue_local_flags & 1 << NEXT_WORD()) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
+        break;
+    case OP_IF_NOT_LOCAL:
+        if (!(g_dialogue_local_flags & 1 << NEXT_WORD())) g_dialogue_pc = script_words[g_dialogue_pc];
+        else g_dialogue_pc++;
+        break;
+    case OP_SET_FLAG: quest_flag_set(NEXT_WORD()); break;
+    case OP_CLEAR_FLAG: quest_flag_clear(NEXT_WORD()); break;
+    case OP_TOGGLE_FLAG: quest_flag_toggle(NEXT_WORD()); break;
+    case OP_SET_LOCAL: g_dialogue_local_flags |= 1 << NEXT_WORD(); break;
+    case OP_CLEAR_LOCAL: g_dialogue_local_flags &= ~(1 << NEXT_WORD()); break;
+    case OP_TOGGLE_LOCAL: g_dialogue_local_flags ^= 1 << NEXT_WORD(); break;
+    case OP_START_TIMER:
+        k = NEXT_WORD();
+        g_dialogue_timers[k].script = NEXT_WORD();
+        g_dialogue_timers[k].period = NEXT_WORD();
+        g_dialogue_timers[k].due = clock_ticks() + g_dialogue_timers[k].period;
+        if (g_dialogue_timers[k].script == 0xffff) g_dialogue_timers[k].script = -1;
+        break;
+    case OP_FINISH: g_dialogue_done = 1; break;
+    default: return SCRIPT_OP_UI;
+    }
+    return STEP_CONTINUE;
+}
+#undef NEXT_WORD
