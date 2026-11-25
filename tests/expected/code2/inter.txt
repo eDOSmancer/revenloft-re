@@ -840,4 +840,5 @@ door_anim_step.settle k=2: moving=0 d0=0/0 d1=0/0 d2=8/0 d3=0/0
 door_anim_step.settle k=3: moving=0 d0=8/0 d1=0/0 d2=8/0 d3=0/0
    log calls=0
 stubs reached:
+stubdata.all crc=d0115c89 size=70180
 PASSED

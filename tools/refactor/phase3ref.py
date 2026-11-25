@@ -10,13 +10,13 @@ usage: tools/refactor/phase3ref.py build [-j N]       export tag phase3 (git arc
                                                       constant of the phase 3 build is equivalent in the working tree's
                                                       modular build (build/modular, `make`) except the symbols of the
                                                       phase 4 lists link/modular/phase4/*.txt; writes build/gates/b4.json
-       tools/refactor/phase3ref.py test [--goldens] [-j N] TEST ...
-                                                      run tests (by name) against the phase 3 build: the working tree's
-                                                      tests/ is copied into the export and the export's own runner runs
-                                                      them in its modular configuration; verdicts go to
-                                                      build/test/results-phase3.json; --goldens (only tests marked
-                                                      modular-only, by name) writes their expected files from the
-                                                      phase 3 build and copies them back into tests/expected(-local)
+       tools/refactor/phase3ref.py test [--goldens] [-j N] [TEST ...]
+                                                      run the tests (all that can run there without names) against the
+                                                      phase 3 build: the working tree's runner, manifest and tests with
+                                                      the phase 3 build's objects (testrun.py --config=phase3, lane
+                                                      4.X2); verdicts go to build/test/results-phase3.json; --goldens
+                                                      (only tests marked modular-only, by name) writes their expected
+                                                      files from the phase 3 build
 
 Why: phase 4 changes functions without byte equivalence, certified by tests (docs/REFACTOR.md 6.5).  Goldens of
 everything that existed at tag phase2 still come from the reference (`make reference`, tools/refactor/reference.py);
@@ -28,9 +28,12 @@ functions goes down as phase 4 proceeds.
 
 The export is pristine (the tag's files); its `build/ref` is a symbolic link to the working tree's reference
 (build/ref, `make reference`), which its own tools require.  Tool locations come from the working tree's build.cfg
-and environment (as for the reference).  A test run there uses the export's runner, fakes and sources: a driver run
-in CONFIG=phase3 must compile against tag phase3's include/ and use names that tag phase3's names/*.csv knows (a
-function renamed in phase 4 is written there with its phase 3 name: the rename lanes come last).
+and environment (as for the reference).  A test run there (CONFIG=phase3) is the present test - the working tree's runner,
+manifest, drivers, fakes, headers, expected files and names (translated to the original names, which both builds'
+objects use) - linked with the objects of the phase 3 build: the manifest's source files and names are resolved with the
+export's fragment lists, OBJECTS.TXT and state map (the objects' own); a test that links a file or names a function
+made in phase 4 is skipped there with the reason.  (Until lane 4.X2 the export's own runner ran a copy of tests/: it
+lacked the later runner options, span= among them.)
 """
 import sys, os, json, shutil, subprocess, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -126,40 +129,12 @@ def b4(progs=('CODE1', 'CODE2'), verbose=False):
     return 0 if ok else 1
 
 def test(names, goldens=False, jobs=6):
-    import testrun
+    """the present tests against the phase 3 build: the working tree's runner, manifest, drivers, fakes and expected files
+    with the objects of the phase 3 build (tools/refactor/testrun.py --config=phase3; verdicts in
+    build/test/results-phase3.json, which testrun.py writes itself); --goldens only for tests marked modular-only"""
     require()
-    tests = {t.name: t for t in testrun.manifest()}
-    bad = [n for n in names if n not in tests]
-    if bad: raise SystemExit('unknown test(s): ' + ' '.join(bad))
-    if not names: raise SystemExit('phase3ref test: name the tests (T=...)')
-    if goldens:
-        nm = [n for n in names if not tests[n].modonly]
-        if nm: raise SystemExit('goldens from the phase 3 build: only for tests marked modular-only (their targets were made in phase 3): %s' % ' '.join(nm))
-    dst = os.path.join(SRC, 'tests')
-    if os.path.isdir(dst): shutil.rmtree(dst)
-    shutil.copytree(testrun.TESTS, dst, symlinks=True, ignore=shutil.ignore_patterns('expected-local'))
-    if os.path.isdir(os.path.join(testrun.TESTS, 'expected-local')):
-        shutil.copytree(os.path.join(testrun.TESTS, 'expected-local'), os.path.join(dst, 'expected-local'))
-    cmd = [sys.executable, os.path.join(SRC, 'tools', 'refactor', 'testrun.py'), '-j', str(jobs), '--config=modular'] + (['--goldens'] if goldens else []) + names
-    r = subprocess.run(cmd, cwd=SRC, env=env())
-    rp = os.path.join(SRC, 'build', 'test', 'results-modular.json')
-    res = json.load(open(rp)) if os.path.exists(rp) else {}
-    mine = testrun.results_path('phase3'); d = json.load(open(mine)) if os.path.exists(mine) else {}
-    for n in names:
-        t = tests[n]
-        for prog in t.progs:
-            v = res.get(n, {}).get(prog)
-            if not v: continue
-            if goldens and v.get('status') == 'written':  # the expected file the export wrote -> the working tree
-                rel = os.path.relpath(testrun.expected_path(t, prog), testrun.TESTS)
-                os.makedirs(os.path.dirname(testrun.expected_path(t, prog)), exist_ok=True)
-                shutil.copy(os.path.join(dst, rel), testrun.expected_path(t, prog))
-                print('phase3ref: %s written from the phase 3 build' % os.path.relpath(testrun.expected_path(t, prog), ROOT))
-            exp = testrun.expected_path(t, prog)
-            d.setdefault(n, {})[prog] = dict(status=v['status'], files=testrun.files_key(t), time=v.get('time'),
-                                            expected=hashlib.sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None)
-    os.makedirs(os.path.dirname(mine), exist_ok=True); json.dump(d, open(mine, 'w'), indent=1, sort_keys=True)
-    return r.returncode
+    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'refactor', 'testrun.py'), '-j', str(jobs), '--config=phase3'] + (['--goldens'] if goldens else []) + list(names)
+    return subprocess.run(cmd, cwd=ROOT).returncode
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['build']; jobs = 6

@@ -872,4 +872,5 @@ click.view near k=3 tc=32 obj=1 held=18 held=18,0 step=0 obj=05,00,00,21 n=4
    log calls=4: view_pick_wall_point(64,96,96) level_find_cell_object(9,11,1) snd_sfx_queue(303,255,1,2) script_run_trigger(33)
 click.box 19 step on->off held=-1,0 step=0 obj=00,00,00,00 n=4
    log calls=1: hud_msg_post("Stepping Mode Off")
+stubdata.all crc=d1a6c8d9 size=70180
 PASSED

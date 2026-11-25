@@ -1,14 +1,26 @@
 #!/usr/bin/env python3
 """All gates in one run (`make gates`, `make gates-quick`; docs/refactor/phase3-rules.md section 4).
 
-usage: tools/refactor/gates.py [-j N] [--from GATE] [--list]      the full list, in order, stopping at the first failure
+usage: tools/refactor/gates.py [-j N] [--from GATE | --only GATE[,GATE...]] [--list]
+                                                                   the full list, in order, stopping at the first failure
+                                                                   (`make gates [FROM=GATE | ONLY=GATE,GATE]`); on a failure
+                                                                   it prints the command that resumes at that gate
        tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
                                                                    (and b4), names-check and the tests affected by the files changed since
-                                                                   commit SINCE (default HEAD: the uncommitted changes)
+                                                                   commit SINCE (default: the merge-base of HEAD with the branch's
+                                                                   upstream, else with refactor-int - every change of the lane, committed
+                                                                   or not, also after a merge; `make gates-quick SINCE=HEAD`: the
+                                                                   uncommitted changes only); it prints the range it used
 Every gate is the `make` target that section 4 names, run as a separate process (make -j1 ..., with J=N for the
 targets that take it); its output goes to the terminal and to build/gates/<gate>.log.  At the end one table: gate,
 result, the counts the gate printed, seconds.  The test gates need the game data (GAMEDIR and GAMEISO, build.cfg
-[tests] or the environment): without them nothing is run.  --from GATE starts at that gate (after a fix).
+[tests] or the environment): without them nothing is run.  --from GATE starts at that gate (after a fix), --only
+GATE,... runs these gates only (in list order).
+Machine load: the load average at the start is reported under the table when it exceeds the number of cores; before
+the first test gate a calibration run of a fixed tiny unit test (testrun.py --calibrate: rng1, twice) measures the
+slowdown k against the shortest time this worktree measured, and the unit-test session limits of the test gates are
+multiplied by min(k, 4) (TEST_SLOWDOWN; a factor below 1.25 is not applied); a real hang is still caught, at most four
+times later.
 The gates run one after the other, so test-slow (irqauto, irqhw: real timer and keyboard) never runs beside another
 job of this worktree; its DOSBox-X gets the best scheduling an unprivileged process may have (tools/dos.py _boost), and
 on a DIFF / FAIL each failing slow test is run twice more alone (slow_rerun): DIFF in 3 of 3 is a failure, a pass in a
@@ -40,7 +52,7 @@ GATES = [
     ('test',            ['test'],                                    True,  r'^tests \('),
     ('test reference',  ['test', 'CONFIG=reference'],                True,  r'^tests \('),
     ('coverage-gate',   ['coverage-gate'],                           False, r'^coverage gate '),
-    ('phase4-check',    ['phase4-check'],                            False, r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md)
+    ('phase4-check',    ['phase4-check', 'RUN=1'],                   True,  r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md)
     ('test PERTURB=1',  ['test', 'PERTURB=1'],                       True,  r'^tests \('),
     ('test IMPL=c',     ['test', 'IMPL=c'],                          True,  r'^tests \('),
     ('cref',            ['cref'],                                    False, r'^C references: '),
@@ -49,7 +61,7 @@ GATES = [
     ('warn',            ['warn'],                                    False, r'^warn: '),               # phase 4: no file gets more warnings
     ('host-test',       ['host-test'],                               False, r'^host tests '),  # phase 4: not worse than tests/host.txt
 ]
-JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn'}
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check'}
 
 def game_data():
     import testrun
@@ -89,6 +101,18 @@ def table(rows):
     print('%-*s  %-6s  %7.0f' % (w, 'total', 'PASS' if all(r[1] in ('PASS', 'skip') for r in rows) else 'FAIL', sum(r[3] for r in rows)))
 
 # ------------------------------------------------------------------ --quick: the tests the changes reach
+def default_since():
+    """(commit, description) of the default SINCE of --quick: the merge-base of HEAD with the branch's upstream, else
+    with refactor-int, else HEAD"""
+    def git(*a):
+        r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else None
+    for ref in (git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'), 'refactor-int'):
+        if not ref or not git('rev-parse', '-q', '--verify', ref + '^{commit}'): continue
+        mb = git('merge-base', 'HEAD', ref)
+        if mb: return mb, 'merge-base of HEAD and %s, %s' % (ref, mb[:10])
+    return 'HEAD', 'HEAD (no upstream, no refactor-int)'
+
 def changed_files(since):
     r = subprocess.run(['git', 'diff', '--name-only', since, '--'], cwd=ROOT, capture_output=True, text=True)
     if r.returncode: raise SystemExit('git diff %s failed: %s' % (since, r.stderr.strip()))
@@ -131,7 +155,7 @@ def affected(since):
     import testrun, relink, coverage, names
     ch = changed_files(since); tests = testrun.manifest()
     if not ch: return [], ch, 'no files changed since %s' % since
-    everything = [f for f in ch if f.startswith(('tools/', 'names/', 'link/')) or f in ('tests/t.c', 'tests/t.h', 'Makefile', 'build.cfg')
+    everything = [f for f in ch if f.startswith(('tools/', 'names/', 'link/')) or f in ('tests/t.c', 'tests/t.h', 'tests/tstub.c', 'Makefile', 'build.cfg')
                   or f.startswith('tests/include/') or f.startswith('tests/launch/')]
     if everything: return [t.name for t in tests], ch, 'all tests: %s changed' % ', '.join(everything[:4])
     old = subprocess.run(['git', 'show', '%s:tests/manifest.txt' % since], cwd=ROOT, capture_output=True, text=True).stdout
@@ -197,42 +221,92 @@ def main():
         return 0
     rows = []; t0 = time.time()
     if '--quick' in a:
-        i = a.index('--quick'); since = a[i + 1] if i + 1 < len(a) else 'HEAD'
+        i = a.index('--quick'); since = a[i + 1] if i + 1 < len(a) and not a[i + 1].startswith('-') else ''
+        if since: srange = '%s (SINCE)' % since
+        else: since, srange = default_since()
+        print('gates-quick: changes since %s, uncommitted ones included' % srange, flush=True)
+        load_note()
         rc, c, dt, log = run('build', ['all'], jobs, GATES[0][3]); rows.append(('build', 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # names-check too: in phase 4 it reads gate b4's fresh verdicts
             g = next(x for x in GATES if x[0] == 'names-check')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)
-            print('changed since %s: %d files; tests affected: %d%s' % (since, len(ch), len(ts), (' (%s)' % note) if note else ''))
+            print('changed since %s: %d files; tests affected: %d%s' % (srange, len(ch), len(ts), (' (%s)' % note) if note else ''))
             for x in ts:
                 if isinstance(x, tuple): print('  %-8s %s' % x)
             names_ = [x[0] if isinstance(x, tuple) else x for x in ts]
             if names_:
                 if not game_data(): print('the test gates need GAMEDIR and GAMEISO (build.cfg [tests] or the environment)'); rows.append(('test (affected)', 'FAIL', 'no game data', 0.0))
                 else:
+                    calibrate(jobs)
                     rc, c, dt, log = run('test (affected)', ['test'], jobs, r'^tests \(', ['T=' + ' '.join(names_)])
                     rows.append(('test (%d affected)' % len(names_), 'PASS' if rc == 0 else 'FAIL', c, time.time() - t1))
             else: rows.append(('test (affected)', 'skip', 'none affected', time.time() - t1))
-        table(rows); status_lines(); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
-    start = None
+        table(rows); print('range: changes since %s' % srange); machine_lines(); status_lines(); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
+    start = None; only = None; names_ = [g[0] for g in GATES]
     if '--from' in a:
-        i = a.index('--from'); start = a[i + 1]
-        if start not in [g[0] for g in GATES]: raise SystemExit('--from: one of %s' % ', '.join(repr(g[0]) for g in GATES))
-    if any(d for n, m, d, rx in GATES) and not game_data():
+        i = a.index('--from'); start = a[i + 1] if i + 1 < len(a) else ''
+        if start not in names_: raise SystemExit('--from: one of %s' % ', '.join(repr(g) for g in names_))
+    if '--only' in a:
+        i = a.index('--only'); only = [x.strip() for x in (a[i + 1] if i + 1 < len(a) else '').split(',') if x.strip()]
+        bad = [x for x in only if x not in names_]
+        if bad or not only: raise SystemExit('--only: gate names, comma-separated, of %s (unknown: %s)' % (', '.join(repr(g) for g in names_), ', '.join(bad) or 'none named'))
+        if start: raise SystemExit('--from and --only: one of them')
+    sel = [g for g in GATES if (only is None or g[0] in only)]
+    if start: sel = sel[names_.index(start):]
+    if any(d for n, m, d, rx in sel) and not game_data():
         raise SystemExit('make gates: the test gates need the game data - set GAMEDIR and GAMEISO (build.cfg [tests] or the environment)')
-    go = start is None; failed = False
-    for n, margs, data, rx in GATES:
-        go = go or n == start
-        if not go: continue
+    load_note(); failed = False
+    for k, (n, margs, data, rx) in enumerate(sel):
+        if margs[0] in ('test', 'test-slow') or n == 'phase4-check': calibrate(jobs)
         rc, c, dt, log = run(n, margs, jobs, rx)
         if rc and n == 'test-slow':                      # hardware-timed: a DIFF that does not repeat is load, not a defect
             rc, c, dt = slow_rerun(log, jobs, rx, rc, c, dt)
         rows.append((n, 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc: print('\n%s FAILED (exit %d); log: %s' % (n, rc, log)); failed = True; break
+        if rc:
+            print('\n%s FAILED (exit %d); log: %s' % (n, rc, log)); failed = True
+            rest = [g[0] for g in sel[k:]]
+            resume = ('make gates J=%d FROM=\'%s\'' % (jobs, n)) if only is None else ('make gates J=%d ONLY=\'%s\'' % (jobs, ','.join(rest)))
+            print('resume at this gate after the fix:  %s' % resume)
+            break
     table(rows)
+    if failed: print('resume: %s' % resume)
+    machine_lines()
     status_lines()
     return 1 if failed else 0
+
+# ------------------------------------------------------------------ machine load (docs/refactor/phase4-rules.md 8)
+MACHINE = {}
+def load_note():
+    """the load average at the start; noted under the table when it exceeds the number of cores"""
+    if 'load' in MACHINE: return
+    try: la = os.getloadavg()[0]
+    except OSError: la = None
+    MACHINE['load'] = la; MACHINE['cores'] = os.cpu_count() or 1
+
+def calibrate(jobs):
+    """once, before the first test gate: testrun.py --calibrate; TEST_SLOWDOWN = min(k, 4) for the following gates
+    when k is at least 1.25 (below that the limits stay as they are)"""
+    if 'k' in MACHINE: return
+    MACHINE['k'] = None
+    env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MAKELEVEL', 'MFLAGS', 'TEST_SLOWDOWN')}
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'refactor', 'testrun.py'), '--calibrate'], cwd=ROOT, env=env,
+                       capture_output=True, text=True, errors='replace')
+    m = re.search(r'^calibration: .*slowdown ([0-9.]+)$', r.stdout, re.M)
+    if not m: print('calibration: not measured (%s)' % ((r.stdout + r.stderr).strip().splitlines() or ['no output'])[-1]); return
+    k = float(m.group(1)); MACHINE['k'] = k; MACHINE['line'] = m.group(0)
+    print(m.group(0), flush=True)
+    if k >= 1.25: os.environ['TEST_SLOWDOWN'] = '%.2f' % min(k, 4.0)
+
+def machine_lines():
+    la, n = MACHINE.get('load'), MACHINE.get('cores', 1)
+    if la is not None and la > n:
+        print('machine: load average %.1f at the start, above the %d cores: timing-sensitive tests (spl2, irqauto, irqhw) may '
+              'be slow or flaky - rerun a red one alone before believing it' % (la, n))
+    if MACHINE.get('k') is not None:
+        f = os.environ.get('TEST_SLOWDOWN')
+        print('machine: %s; unit-test session limits %s' % (MACHINE['line'], ('x %s (TEST_SLOWDOWN)' % f) if f else 'unchanged'))
 
 RESULT = re.compile(r'^(ok|DIFF|FAIL|NO-EXPECTED)\s+(\S+)\s+(CODE\.\d)\b', re.M)
 

@@ -81,4 +81,5 @@ boost.39 dex member=3 -> 1 state=256a9160 lvl(3,3)=2 clock=17006 lvl(3,3)=2
 ui.boost.39 sfxq(255,0,1) panels1 mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark copy
 boost.crc=a6ad90a8
 ui.boost.crc=5121b61e
+stubdata.all crc=28e38c8e size=66491
 PASSED

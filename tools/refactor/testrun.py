@@ -25,6 +25,10 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
               drivers, fakes and scripts are the working tree's (their names are translated to the original ones,
               which the reference uses); tests marked modular-only are skipped
   exact       the objects of the working tree's exact configuration (build/<PROG>, `make exact`): diagnostic only
+  phase3      the objects of the phase 3 build, the modular build of tag phase3 (build/ref3/src/build/modular, `make
+              phase3ref`) with the present tests (lane 4.X2): the manifest's files and names resolved with the export's
+              fragment lists, OBJECTS.TXT and state map; a test that links what tag phase3 does not have is skipped with
+              the reason; goldens only for modular-only tests (`make goldens CONFIG=phase3 T=...`)
   --impl=c[:OBJ,...]  (with modular; `make test IMPL=c`) the objects of the IMPL=c build, build/modular-c/<PROG>
               (`make IMPL=c`): a test that links an assembler object also links the C references that replace
               routines of it (link/IMPL.TXT), so the same expected files check the C versions; verdicts in
@@ -45,6 +49,9 @@ Every run records its verdicts in build/test/results-<config>.json (coverage.py 
               link of a build session whose inputs (sources, every header it may include, options, the tool's files)
               are those of an earlier run is not run again, its outputs are copied from the cache; a session with
               nothing left to run is not started
+  --calibrate one run of the fixed tiny unit test CALIB_TEST, twice: prints its slowdown against the shortest time measured
+              in this worktree (make gates sets TEST_SLOWDOWN from it);  TEST_SLOWDOWN=k (environment, 1 .. 4): the unit-test
+              build and run session limits are multiplied by k (a loaded machine; a hang is still caught, k times later)
   --mutate    a mutant that hangs is killed after 3 x its test's normal run time + 5 s (the normal times are measured in a first
               run of the unmutated tests; the runner polls once a second) and counts as "killed (hang)", instead of waiting for the
               session limit (20 s + the tests' timeout= values)
@@ -76,6 +83,13 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               as in the program: the stubs in it at their distances, zero filler for the bytes no stub
                               covers (span_fills; for a test whose function reads or writes across the objects of the
                               range: a table overrun, a record transferred from its first member on - lane 4.X0)
+              stubcrc[=X,...] (lane 4.X2) one more line before PASSED / FAILED: `stubdata.all crc=... size=...`, the CRC of
+                              the whole data stub region at the end of the run (tests/tstub.c; the driver's t_done is
+                              t_done_stubcrc) - t_crc_stubdata() covers only (size mod 64 KB) bytes of a region over 64 KB
+                              (WASM's 16-bit PUBDEF offset of t_stubdata_hi); through a view of the region where the modular
+                              configuration has one (the reference's size and order, PERTURB's gaps left out); the objects
+                              X,... (new or original names) are left out: pointers the test stores there (heap or data
+                              addresses: layout, not behaviour)
               stubpack        the test measures the packing of the data stubs itself (init): PERTURB puts no gaps
                               between its stubs (--perturb below)
               args=TEXT       command line of the test (`_` for a space);  pre=TEXT  a DOS command run just before it
@@ -107,7 +121,8 @@ PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
 AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
 CONFIG = os.environ.get('CONFIG', 'modular') or 'modular'     # the build configuration whose objects the tests link
 IMPL = None                                                   # --impl=c: the modular configuration with the C references
-CONFIGS = ('modular', 'reference', 'exact')
+CONFIGS = ('modular', 'reference', 'exact', 'phase3')
+MOD = ('modular', 'phase3')                                   # the modular configurations: the working tree's, tag phase3's
 PERTURB = None                                                # --perturb=N: the layout-independence gate (perturb_files below)
 JOBS = 6                                                      # -j N: DOSBox-X runs at once (run_jobs below)
 HOST = threading.Lock()                                       # held by a job except while its DOSBox-X runs (dos.hold)
@@ -117,12 +132,14 @@ def perturb_files(d, variant):
     out = []
     for n, txt in build.perturb_sources(variant): open(os.path.join(d, n + '.C'), 'w').write(txt); out.append(n)
     return out
-MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact'}
+MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact', 'phase3': 'make phase3ref'}
 
 def bdir(prog, config=None):
     """the work directory of a configuration's build of prog (build/modular/CODEn, build/ref/src/build/CODEn, build/CODEn)"""
     config = config or CONFIG
     if config == 'reference': return reference.prog_dir(prog)
+    if config == 'phase3':
+        import phase3ref; return phase3ref.prog_dir(prog)
     return os.path.join(ROOT, 'build', *(['modular' + ('-c' if IMPL else '')] if config == 'modular' else []), PDIR[prog])
 
 def impl_crefs(prog):
@@ -134,6 +151,31 @@ def impl_crefs(prog):
             w = l.split('#')[0].split()
             if len(w) >= 3 and w[0] != '-': out.setdefault(w[1], []).append(w[0])
     return out
+
+def p3_tools():
+    """(fragments, citems, names rows) of tag phase3's export (build/ref3/src, make phase3ref): CONFIG=phase3 resolves the
+    manifest's source files and names to the phase 3 build's objects with them, as the reference does with ref_tools"""
+    if 'p3tools' not in _cache:
+        import importlib.util, phase3ref
+        def load(name, path):
+            sp = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+        fr = load('p3_fragments', os.path.join(phase3ref.SRC, 'tools', 'fragments.py'))
+        ci = load('p3_citems', os.path.join(phase3ref.SRC, 'tools', 'refactor', 'citems.py'))
+        rows = {P: list(csv.DictReader(open(os.path.join(phase3ref.SRC, 'names', P + '.csv'), newline=''))) for P in ('CODE1', 'CODE2')}
+        _cache['p3tools'] = (fr, ci, rows)
+    return _cache['p3tools']
+
+def tree_fragments():
+    """the fragments module of the tree whose objects the configuration links: tag phase3's for CONFIG=phase3, else
+    the working tree's (tools/fragments.py)"""
+    if CONFIG == 'phase3': return p3_tools()[0]
+    import fragments
+    return fragments
+
+def tree_root():
+    if CONFIG == 'phase3':
+        import phase3ref; return phase3ref.SRC
+    return ROOT
 
 def ref_tools():
     """(fragments, citems, names rows) of the reference's own tree: the modules of the export (build/ref/src),
@@ -161,11 +203,11 @@ def _defining_file(prog, name):
     """the source file (repository-relative) that defines the function or object `name` (a database name) for prog;
     in the reference configuration the file of the reference's tree"""
     import fragments, citems
-    if CONFIG == 'reference':
-        fragments, citems, rows = ref_tools()
+    if CONFIG in ('reference', 'phase3'):
+        fragments, citems, rows = ref_tools() if CONFIG == 'reference' else p3_tools()
         o = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}.get(name, name)     # the working tree's name -> original
-        name = {r['original']: r['new'] for r in rows[PDIR[prog]]}.get(o, o)                         # -> the name the reference's sources use
-    key = ('defs', prog, CONFIG == 'reference')
+        name = {r['original']: r['new'] for r in rows[PDIR[prog]]}.get(o, o)                         # -> the name that tree's sources use
+    key = ('defs', prog, CONFIG if CONFIG in ('reference', 'phase3') else '')
     if key not in _cache:
         idx = {}
         for f in fragments.source_files():
@@ -178,7 +220,7 @@ def _defining_file(prog, name):
         _cache[key] = idx
     idx = _cache[key]
     if name not in idx and CONFIG != 'reference':
-        orig = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}
+        orig = {r['new']: r['original'] for r in (p3_tools()[2][PDIR[prog]] if CONFIG == 'phase3' else __import__('names').load(PDIR[prog]))}
         back = {v: k for k, v in orig.items()}
         name = back.get(name, name)
     return idx.get(name)
@@ -194,8 +236,7 @@ def link_objects(item, prog, replacing=False):
     the selected configuration: exact - the original module objects holding the file's fragments (or the name's
     definition); modular - the file's own object plus the definitions objects of its modules (with `replacing`: only
     of the modules whose code fragments all lie in the file)"""
-    import fragments
-    P = PDIR[prog]
+    fragments = tree_fragments(); P = PDIR[prog]
     f = item if item.startswith('src/') else _defining_file(prog, item)
     if CONFIG == 'reference':                                # the original module objects of the reference's own tree
         if f is None or not os.path.exists(os.path.join(reference.SRC, f)):
@@ -203,10 +244,11 @@ def link_objects(item, prog, replacing=False):
                              'or mark the test modular-only' % (prog, item, reference.TAG, P))
         mods = ref_tools()[0].file_modules(f, P)
         return [(m, m) for m in mods]
-    if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
+    if f is None or not os.path.exists(os.path.join(tree_root(), f)):
+        raise SystemExit('%s: no source file or symbol %r for %s%s' % (prog, item, P, ' at tag phase3 (made in phase 4?)' if CONFIG == 'phase3' else ''))
     mods = fragments.file_modules(f, P)
     if not mods and f in NEW_FILES: return rng_objects(prog) if f == 'src/core/rng.c' else []     # made in phase 3: no fragments, its own object only
-    if not mods and (CONFIG != 'modular' or P not in fragments.file_progs(f)): return []   # a file of the other program (twin tests name both)
+    if not mods and (CONFIG not in MOD or P not in fragments.file_progs(f)): return []   # a file of the other program (twin tests name both)
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
@@ -228,7 +270,7 @@ def state_map(prog):
     """{original name of a global: (state object, offset, size)} of link/modular/statemap.txt (step 3.10)"""
     if ('smap', prog) not in _cache:
         import lediff
-        _cache['smap', prog] = lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), PDIR[prog])
+        _cache['smap', prog] = lediff.read_statemap(os.path.join(tree_root(), 'link', 'modular', 'statemap.txt'), PDIR[prog])   # phase3: the tag's
     return _cache['smap', prog]
 
 def state_objects(prog): return sorted({o for o, off, z in state_map(prog).values()})
@@ -310,7 +352,7 @@ def state_refs(prog, objs, obj):
 def phase3_objects(prog):
     """[(object, source file)] of the modular link whose source file was made in phase 3 (it holds no fragment of
     either program: only @modular regions)"""
-    import fragments
+    fragments = tree_fragments()
     return [(o, src[0]) for o, k, src in _objects_txt(prog)
             if k in ('c', 'asm') and len(src) == 1 and src[0] not in NEW_FILES and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
     # (NEW_FILES: src/core/rng.c is linked by prepare() itself, last, where the generator is used: step 3.4)
@@ -492,12 +534,16 @@ def prepare(t, prog, cfg, root, libs):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
         open(os.path.join(d, dst), 'w').write(txt); return txt
-    define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG == 'modular' else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG == 'modular' else '') + (' -dTEST_IMPL_C' if IMPL else ''))
+    define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG in MOD else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG in MOD else '') + (' -dTEST_IMPL_C' if IMPL else ''))
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']; ref_srcs = list(srcs)
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
+    if 'stubcrc' in t.opt:                            # the whole stub region's CRC before the PASSED line (tests/tstub.c): the
+        # driver's t_done is t_done_stubcrc (a first line of TEST.C, not a -d option: the DOS command line has 127 characters)
+        open(os.path.join(d, 'TEST.C'), 'w').write('#define t_done t_done_stubcrc   /* testrun.py: manifest stubcrc (tests/tstub.c) */\n' + srcs[0])
+        shutil.copy(os.path.join(TESTS, 'tstub.c'), os.path.join(d, 'TSTUB.C')); compile_.append('%s TSTUB.C > TSTUB.LOG' % cc); files.append('TSTUB.OBJ')
     asmpub = set(); modobjs = []; ends = []; srcs_asm = []          # ends: (item, number of files after it) - where PERTURB may cut
-    for item in t.link + (t.newlink if CONFIG == 'modular' else []):
+    for item in t.link + (t.newlink if CONFIG in MOD else []):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if item.startswith('src/'): pass                                      # the game's code: below
         elif item.endswith('.asm'):
@@ -513,15 +559,12 @@ def prepare(t, prog, cfg, root, libs):
                 if not os.path.exists(src): raise SystemExit('%s: no object %s (run %s first)' % (t.name, src, MAKE[CONFIG]))
                 if base + '.OBJ' in files: continue
                 shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append((o, m))
-                if getattr(t, 'mutate', None):
-                    if getattr(t, 'mutate_k', None) is not None:     # --mutate-branches: invert the k-th conditional jump
-                        if branch_mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate, t.mutate_k): t.mutated = True
-                    elif mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate): t.mutated = True
+                mutate_copy(t, os.path.join(d, base + '.OBJ'))
                 files.append(base + '.OBJ')
             ends.append((item, len(files), True))
             continue
         files.append(base + '.OBJ'); ends.append((item, len(files), False))
-    if CONFIG == 'modular':
+    if CONFIG in MOD:
         # code that phase 3 moved out of a linked function into a file of its own (the logic half of a handler) goes
         # with it: a phase 3 object that defines a symbol the linked game objects import is linked as well (the
         # manifest names only what the reference has, so it cannot name such a file)
@@ -538,6 +581,7 @@ def prepare(t, prog, cfg, root, libs):
             if not add: break
             for o in add:
                 shutil.copy(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'), os.path.join(d, o.upper() + '.OBJ'))
+                mutate_copy(t, os.path.join(d, o.upper() + '.OBJ'))
                 modobjs.append((o, None)); files.append(o.upper() + '.OBJ')
     # stubs, stub table, regions
     have = libpublics(prog, cfg, libs) | asmpub; want = []
@@ -548,7 +592,7 @@ def prepare(t, prog, cfg, root, libs):
     # rand, i.e. when something calls the generator (its 4 bytes of data then replace the library seed's: the addresses stay)
     uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
         n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in names(os.path.join(d, o.upper() + '.OBJ'))[1])
-    if CONFIG == 'modular' and uses_rng:
+    if CONFIG in MOD and uses_rng:
         for o, m in rng_objects(prog):
             src = os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ')
             if not os.path.exists(src): raise SystemExit('%s: no object %s (run %s first)' % (t.name, src, MAKE[CONFIG]))
@@ -558,7 +602,7 @@ def prepare(t, prog, cfg, root, libs):
     for o, m in modobjs:
         pub, ext = names(os.path.join(d, o.upper() + '.OBJ')); pubs[o] = pub; have |= pub; want += ext
     code, data = [], []
-    smap = state_map(prog) if CONFIG == 'modular' else {}; sobj = set(state_objects(prog)) if CONFIG == 'modular' else set()
+    smap = state_map(prog) if CONFIG in MOD else {}; sobj = set(state_objects(prog)) if CONFIG in MOD else set()
     init = set(str(t.opt.get('init', '')).split(','))
     states = []                                       # step 3.10: the state objects this test needs (stubs with member labels)
     if sobj:
@@ -573,6 +617,7 @@ def prepare(t, prog, cfg, root, libs):
             if s == 1: code.append(n)
             else: data.append((n, z, image_bytes(prog, cfg, s, o, z) if (n in init or '*' in init) and n in mapinfo(prog, reference.map_path(prog)) else None))
     gap_at = set()                                    # PERTURB: the stubs that get a gap ahead of them (STUBDATA.ASM below)
+    full = None                                       # the stub region's view without the 64 KB cut (stubcrc, below)
     fill_at = {}                                      # span=: filler label -> map address (span_fills)
     def stub_addr(n): return fill_at[n] if n in fill_at else mapinfo(prog).get(n, (2, 1 << 30, 0))[1]
     def add_fills():
@@ -589,7 +634,7 @@ def prepare(t, prog, cfg, root, libs):
         for o, m in modobjs:
             for seg, (lo, hi, z) in sorted(reg.get(m, {}).items()):
                 objs = region_objects(prog).get(m, {}).get(seg, [])
-                if CONFIG == 'modular' and objs and all(n in known for n, z_ in objs) and not same_layout(os.path.join(d, o.upper() + '.OBJ'), objs):
+                if CONFIG in MOD and objs and all(n in known for n, z_ in objs) and not same_layout(os.path.join(d, o.upper() + '.OBJ'), objs):
                     # modular: the region as the reference's sequence of its objects, each where it is now (the
                     # definitions object may order them otherwise, a member of a state object lies in its stub)
                     k = len(views); views.append(('&t_viewkey[%d]' % (2 * k), '&t_viewkey[%d]' % (2 * k + 1), objs))
@@ -598,7 +643,7 @@ def prepare(t, prog, cfg, root, libs):
                     f.write('extern unsigned char %s, %s;\n' % (lo, hi) if lo != hi else 'extern unsigned char %s;\n' % lo)
                     for nm in sorted({m, back.get(m, m)}): ent.setdefault((nm, seg), '{ "%s.%s", &%s, &%s + %d }' % (nm, seg, lo, hi, z))
         ent = list(ent.values())
-        if CONFIG == 'modular':
+        if CONFIG in MOD:
             if states and 'stubs' in t.opt:
                 if t.modonly:                         # no reference link: the modular stubs, a state object as the members its importers reach
                     rs = [n for n in dict.fromkeys(want) if n not in have or n in states]
@@ -616,11 +661,16 @@ def prepare(t, prog, cfg, root, libs):
                 testdef = {x.strip() for l in ''.join(srcs_asm).splitlines() for x in (re.match(r'\s*public\s+(.*)', l, re.I).group(1).split(',') if re.match(r'\s*public\s+', l, re.I) else [])}
                 add_fills()                           # span=: the filler between the stubs of a span lies in the stub region too
                 segs = [(None if n in testdef else n, mi.get(n, (2, 0, 4))[2]) for n in rs if mi.get(n, (2, 0, 4))[0] != 1]
-                if fill_at:                           # the filler in address order between the reference's stubs
+                # span=: a stub of this link inside a span range that the reference's stub list lacks (its bytes are
+                # filler there: the reference's objects do not import it) stands where the reference has its filler
+                inspan = [(n, z) for n, z, b in data if n not in fill_at and n not in rs and n in mi and mi[n][0] != 1 and
+                          any(lo_ <= mi[n][1] < hi_ for lo_, hi_ in span_ranges(t, prog))] if fill_at or t.opt.get('span') not in (None, True) else []
+                if fill_at or inspan:                 # the filler in address order between the reference's stubs
                     at = [mi.get(n, (2, 1 << 30, 0))[1] for n in rs if mi.get(n, (2, 0, 4))[0] != 1]
                     segs = [x for a_, k_, x in sorted([(a_, k_, x) for k_, (a_, x) in enumerate(zip(at, segs))] +
-                                                      [(fill_at[n], -1, (n, z)) for n, z, b in data if n in fill_at])]
-                tot = sum(z for n, z in segs)
+                                                      [(fill_at[n], -1, (n, z)) for n, z, b in data if n in fill_at] +
+                                                      [(mi[n][1], -1, (n, z)) for n, z in inspan])]
+                tot = sum(z for n, z in segs); full = list(segs)
                 if tot > 0xffff:
                     # WASM writes the stubs' PUBDEF offsets in 16 bits: in a stub region of more than 64 KB the label
                     # t_stubdata_hi lies at its offset modulo 64 KB (no stub label lies that far in any test), so the
@@ -646,7 +696,7 @@ def prepare(t, prog, cfg, root, libs):
                 end = stub_addr(n) + z if inmap else None
             if gap_at and not any(v[0] == 't_stubdata_lo' for v in views):
                 segs = [(n, z) for n, z, b in sorted(data, key=lambda x: stub_addr(x[0]))]
-                tot = sum(z for n, z in segs)
+                tot = sum(z for n, z in segs); full = list(segs)
                 if tot > 0xffff:                      # the 16-bit PUBDEF offset of t_stubdata_hi, as above
                     cut = tot & 0xffff; out = []
                     for n, z in segs:
@@ -654,6 +704,20 @@ def prepare(t, prog, cfg, root, libs):
                         out.append((n, min(z, cut))); cut -= z
                     segs = out
                 views.append(('t_stubdata_lo', 't_stubdata_hi', segs))
+        # the whole stub region (manifest `stubcrc`, tests/tstub.c): its size as in the reference, and - where the region
+        # is read through a view (above) - a view of all of it, without the 64 KB cut and without PERTURB's gaps
+        t.stubtotal = sum(z for n, z in full) if full is not None else sum(z for n, z, b in data)
+        if 'stubcrc' in t.opt:
+            if full is not None:
+                k = len(views); views.append(('&t_viewkey[%d]' % (2 * k), '&t_viewkey[%d]' % (2 * k + 1), full))
+            f.write('const unsigned long t_stubdata_total = %dUL;\nextern unsigned char t_viewkey[];\n' % t.stubtotal)
+            f.write('const unsigned char *const t_stubfull_key[2] = { %s };\n' % ('&t_viewkey[%d], &t_viewkey[%d]' % (2 * k, 2 * k + 1) if full is not None else '0, 0'))
+            ex = [names_lookup(prog, x) for x in str(t.opt['stubcrc']).split(',') if x] if t.opt['stubcrc'] is not True else []
+            mi = mapinfo(prog)
+            for x in ex:
+                if x not in mi or mi[x][0] == 1: raise SystemExit('%s: stubcrc=%s: not a data object of the %s map' % (t.name, x, prog))
+            f.write(''.join('extern unsigned char %s;\n' % x for x in ex) + 'struct t_stubex { const void *p; unsigned n; };\n')
+            f.write('const struct t_stubex t_stubcrc_ex[] = { %s{ 0, 0 } };\nconst int t_stubcrc_nex = %d;\n' % (''.join('{ &%s, %d }, ' % (x, mi[x][2]) for x in ex), len(ex)))
         for lo_, hi_, objs in views:
             for n, z in objs:
                 if n: f.write('extern unsigned char %s;\n' % n)
@@ -704,6 +768,14 @@ def prepare(t, prog, cfg, root, libs):
     return cmds + compile_ + ['wlink @TEST.LNK > LINK.LOG', 'cd \\']
 
 # ---------------------------------------------------------------- mutation (break it once)
+def span_ranges(t, prog):
+    """[(lo, hi)]: the map address ranges of the test's span=A:B,... (span_fills)"""
+    mi = mapinfo(prog); out = []
+    for pair in str(t.opt['span']).split(','):
+        a, _, b = pair.partition(':'); a = names_lookup(prog, a); b = names_lookup(prog, b or a)
+        if a in mi and b in mi: out.append((mi[a][1], mi[b][1] + mi[b][2]))
+    return out
+
 def span_fills(t, prog, present):
     """span=A:B,... (manifest): [(map address, size)] of the bytes of the program's map range from object A to the end of
     object B that no data stub of the test covers (present: [(name, size)]).  prepare() writes them as zero filler
@@ -754,20 +826,57 @@ def _obj_records(b):
         n = struct.unpack_from('<H', b, o + 1)[0]; recs.append((b[o], o + 3, o + 3 + n - 1)); o += 3 + n
     return recs
 
-def function_code(path, sym):
-    """(segment image {offset: file position}, start, end) of public function sym in an OMF object: its bytes run from
-    its public offset to the next public symbol of the segment or the end of the segment's data; None if not there"""
-    b = bytearray(open(path, 'rb').read()); recs = _obj_records(b); pubs = {}; where = None
+def phase3_unlinkable(t, prog):
+    """why test t cannot be linked against the phase 3 build (CONFIG=phase3), or None: a link= / newlink= / replace=
+    item that tag phase3 does not have (a file or function made in phase 4)"""
+    import relink
+    items = [x for x in t.link + t.newlink if x.startswith('src/') or not x.endswith(('.c', '.asm'))] + relink.lst(t, 'replace')
+    for item in items:
+        try: link_objects(item, prog, replacing=item in relink.lst(t, 'replace'))
+        except SystemExit as e: return str(e)
+    return None
+
+def mutate_copy(t, path):
+    """apply the mutation of a mutant test t (--mutate: the function's first byte RET; --mutate-branches: the k-th
+    conditional jump of its code inverted) to the copy `path` of a linked object; with t.mutate_obj only to that
+    object (a static function named in several objects, an address range).  Sets t.mutated when done"""
+    if not getattr(t, 'mutate', None): return
+    if getattr(t, 'mutate_obj', None) and os.path.basename(path).upper() != t.mutate_obj.upper(): return
+    if getattr(t, 'mutate_k', None) is not None:
+        if branch_mutate_obj(path, t.mutate, t.mutate_k): t.mutated = True
+    elif mutate_obj(path, t.mutate): t.mutated = True
+
+def _obj_syms(b, recs):
+    """[(record type, segment index, name, offset)] of the PUBDEF (public) and LPUBDEF (static: Watcom writes one for a
+    static function) records of an OMF object"""
+    out = []
     for t, a, e in recs:
         if t in (0x90, 0x91, 0xb6, 0xb7):
             d = b[a:e]; g, p = objdiff.idx(d, 0); si, p = objdiff.idx(d, p)
             if si == 0: p += 2
             while p + 1 < len(d):
                 nm = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]
+                if p + (4 if t & 1 else 2) > len(d): break          # a record of another layout (a library object): no more names
                 off = struct.unpack_from('<I' if t & 1 else '<H', d, p)[0]; p += 4 if t & 1 else 2
+                if p >= len(d): out.append((t, si, nm, off)); break
                 _, p = objdiff.idx(d, p)
-                pubs.setdefault(si, []).append(off)
-                if nm == sym and t in (0x90, 0x91): where = (si, off)
+                out.append((t, si, nm, off))
+    return out
+
+def function_code(path, sym):
+    """(object bytes, segment image {offset: (file position, record start, record end)}, start, end) of function sym in
+    an OMF object: a public function (PUBDEF) or a static one (LPUBDEF); its bytes run from its offset to the next
+    symbol of the segment or the end of the segment's data.  sym may also be a code range (A, B) of the object's first
+    segment (the code segment of a C object: _TEXT).  None if not there"""
+    b = bytearray(open(path, 'rb').read()); recs = _obj_records(b); pubs = {}; where = None
+    syms = _obj_syms(b, recs)
+    for t, si, nm, off in syms:
+        pubs.setdefault(si, []).append(off)
+    if isinstance(sym, tuple): where = (1, sym[0])
+    else:
+        hit = [(si, off) for t, si, nm, off in syms if nm == sym and t in (0x90, 0x91)] or \
+              [(si, off) for t, si, nm, off in syms if nm == sym and t in (0xb6, 0xb7)]
+        where = hit[0] if hit else None
     if not where: return None
     pos = {}
     for t, a, e in recs:
@@ -776,13 +885,17 @@ def function_code(path, sym):
             start = struct.unpack_from('<I' if t & 1 else '<H', b, p)[0]; p += 4 if t & 1 else 2
             if si == where[0]:
                 for k in range(e - p): pos[start + k] = (p + k, a - 3, e)
+    if isinstance(sym, tuple):
+        if not all(o in pos for o in range(sym[0], sym[1])) or sym[1] <= sym[0]: return None
+        return b, pos, sym[0], sym[1]
     nxt = [o for o in pubs.get(where[0], []) if o > where[1]]
     end = min(nxt) if nxt else (max(pos) + 1 if pos else where[1])
     return b, pos, where[1], end
 
 def branch_sites(path, sym):
     """[(offset in the function, instruction text, (file position of the condition byte, record start, record end))]:
-    every conditional jump (jcc short / near, loop*, jecxz) of public function sym in an OMF object, linear sweep"""
+    every conditional jump (jcc short / near, loop*, jecxz) of function sym (a name or a code range, function_code) in
+    an OMF object, linear sweep"""
     import capstone
     r = function_code(path, sym)
     if not r: return None
@@ -806,47 +919,104 @@ def branch_mutate_obj(path, sym, k):
     b[fp] ^= 1; b[e] = (-sum(b[a:e])) & 0xff
     open(path, 'wb').write(bytes(b)); return True
 
-def run_branch_mutation(tests, cfg, only, func):
-    """--mutate-branches=F: for each named unit test that links F, one mutant per conditional jump of F (its condition
+def mutation_target(func):
+    """the --mutate-branches=F argument: (object base name or None, name or code range (A, B)):  NAME (a public or static
+    function; its new or original name), OBJ:NAME (NAME in the object OBJ only: a static name several objects have), or
+    OBJ:A-B (the bytes A up to B of OBJ's code segment, hexadecimal offsets: code without a symbol of its own)"""
+    obj, _, rest = func.rpartition(':')
+    m = re.fullmatch(r'(?:0x)?([0-9a-fA-F]+)-(?:0x)?([0-9a-fA-F]+)', rest)
+    if m:
+        if not obj: raise SystemExit('--mutate-branches=%s: a code range needs its object: OBJ:A-B' % func)
+        return obj.upper(), (int(m.group(1), 16), int(m.group(2), 16))
+    if not re.fullmatch(r'[A-Za-z_]\w*', rest): raise SystemExit('--mutate-branches=%s: NAME, OBJ:NAME or OBJ:A-B' % func)
+    return (obj.upper() or None), rest
+
+def _find_code(paths, obj, n, what):
+    """the one object of paths that holds n (or the given object); SystemExit when n is in several of them"""
+    hit = [p for p in paths if (not obj or os.path.splitext(os.path.basename(p))[0].upper() == obj) and os.path.exists(p) and function_code(p, n)]
+    hit = list(dict.fromkeys(hit))
+    if len(hit) > 1:
+        raise SystemExit('--mutate-branches: %s is in %d objects %s links (%s): name the object, F=OBJ:%s' % (
+            n if isinstance(n, str) else 'the range', len(hit), what, ', '.join(os.path.basename(p) for p in hit), n))
+    return hit[0] if hit else None
+
+def run_branch_mutation(tests, cfg, only, func, named=()):
+    """--mutate-branches=F: for each named test that links F, one mutant per conditional jump of F (its condition
     inverted); each must be killed (DIFF, FAILED, crash, hang).  A survivor is a branch the test does not decide - the
     branch review of docs/refactor/phase4-rules.md lists it with its reason (equivalent mutant, unreachable) or the test
-    gets a case.  Results in build/test/mutate-branches.json"""
-    t0 = time.time(); summary = {}; rc = 0
+    gets a case.  F: NAME, OBJ:NAME or OBJ:A-B (mutation_target; static functions included; with --impl=c the C
+    references the test links through link/IMPL.TXT too).  A unit test: the mutated object copy is linked by
+    prepare(); an integration test (`program`): the object is copied into the relinked game's directory, mutated and
+    linked there in place of the build's (relink.build_program), each mutant one run of the test with its own
+    options (runs=, timeout=: a run that hangs is killed after the test's timeout= and its result differs).  Every
+    named test gets a line: its result, or why it was not mutated.  Results in build/test/mutate-branches.json"""
+    t0 = time.time(); summary = {}; rc = 0; told = set()
+    obj, target = mutation_target(func)
+    for t in tests:
+        for prog in t.progs:
+            if only and prog != only: continue
+            if not os.path.exists(expected_path(t, prog)):
+                print('%-8s %s  not mutated: no expected file %s%s' % (t.name, prog, os.path.relpath(expected_path(t, prog), ROOT),
+                      ' (a data test: make goldens with GAMEDIR set)' if t.data else '')); told.add(t.name); rc = 1; continue
+            if (t.data or t.program) and not cfg['GAMEDIR']:
+                print('%-8s %s  not mutated: needs the game data (GAMEDIR%s)' % (t.name, prog, ' and GAMEISO' if t.program else '')); told.add(t.name); rc = 1; continue
+            if t.modonly and CONFIG not in MOD:
+                print('%-8s %s  not mutated: modular-only (its targets are not in the %s configuration; CONFIG=modular)' % (t.name, prog, CONFIG)); told.add(t.name); rc = 1; continue
+    tw = twins.mapping()
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
-        mine = [t for t in tests if prog in t.progs and not t.program and os.path.exists(expected_path(t, prog))]
+        mine = [t for t in tests if prog in t.progs and t.name not in told]
         if not mine: continue
-        P = PDIR[prog]; tw = twins.mapping()
+        P = PDIR[prog]
         for t in mine:
-            n = names_lookup(prog, func)
-            if prog == 'CODE.1' and t.twin: n = tw.get(n, n)
-            objpath = None
-            for item in t.link:
-                if item.startswith('src/') or not item.endswith(('.c', '.asm')):
-                    try:
-                        for o, m in link_objects(item, prog):
-                            f = os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ')
-                            if os.path.exists(f) and function_code(f, n): objpath = f
-                    except SystemExit: pass
-            if not objpath: print('%-8s %s  %s is not in an object the test links' % (t.name, prog, func)); continue
+            n = names_lookup(prog, target) if isinstance(target, str) else target
+            if prog == 'CODE.1' and t.twin and isinstance(n, str): n = tw.get(n, n)
+            if t.program:
+                import relink
+                paths = relink.linked_objects(t, prog)
+                objpath = _find_code(paths, obj, n, 'the relinked game of %s' % t.name)
+            else:
+                paths = []
+                for item in t.link + (t.newlink if CONFIG in MOD else []):
+                    if item.startswith('src/') or not item.endswith(('.c', '.asm')):
+                        try: paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, m in link_objects(item, prog)]
+                        except SystemExit: pass
+                paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, f in phase3_objects(prog)] if CONFIG in MOD else []
+                objpath = _find_code(paths, obj, n, t.name)
+            label = '%s (%s)' % (func, n) if isinstance(n, str) else func
+            if not objpath:
+                why = 'not in an object the relinked game links (a module replace= / backend= takes out?)' if t.program else \
+                      'not in an object the test links' + ('' if IMPL else ' (a C reference of an assembler routine: IMPL=c)')
+                print('%-8s %s  %s %s' % (t.name, prog, label, why)); rc = 1; continue
             sites = branch_sites(objpath, n); ms = []
+            ob = os.path.basename(objpath).upper()
             for k, (off, txt, _) in enumerate(sites):
                 m = Test(' '.join(['b%03d' % k, ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (kk, v) if v is not True else kk for kk, v in t.opt.items()]), 0)
-                m.mutate = n; m.mutate_k = k; m.parent = t; ms.append(m)
-            if not ms: print('%-8s %s  %s (%s): no conditional jump' % (t.name, prog, func, n)); continue
-            pt = {}; run_unit([t], prog, cfg, False, times=pt)
-            budgets = {m.name: 3 * max(1.0, pt.get(t.name, t.timeout)) + 5 for m in ms}
-            res = run_mutants(ms, prog, cfg, budgets); a = body(open(expected_path(t, prog)).read()); rows = []
+                m.mutate = n; m.mutate_k = k; m.mutate_obj = ob; m.parent = t; ms.append(m)
+            rec = dict(files=files_key(t, reviews=False), config=CONFIG + (' IMPL=%s' % IMPL if IMPL else ''), object=ob, time=int(time.time()))
+            keys = [func] + ([target] if obj and isinstance(target, str) else [])
+            if not ms:                               # nothing to invert: recorded as 0 of 0 (phase4check --strict accepts it)
+                print('%-8s %s  %s in %s: no conditional jump: 0 of 0 conditional jumps killed (recorded)' % (t.name, prog, label, ob))
+                for key in keys: summary.setdefault(t.name, {}).setdefault(P, {})[key] = dict(rec, killed=0, total=0, sites=[])
+                continue
+            a = body(open(expected_path(t, prog)).read())
+            if t.program: res = run_program_mutants(t, ms, prog, cfg)
+            else:
+                pt = {}; run_unit([t], prog, cfg, False, times=pt)
+                budgets = {m.name: 3 * max(1.0, pt.get(t.name, t.timeout)) + 5 for m in ms}
+                res = run_mutants(ms, prog, cfg, budgets)
+            if res is None: rc = 1; continue
+            rows = []
             for m, (off, txt, _) in zip(ms, sites):
                 out, problems = res.get(m.name, (None, ['not run']))
+                hang = (problems[:1] and problems[0].startswith('hang')) or (t.program and out is not None and 'killed after' in out)
                 st = 'NOT-PATCHED' if not getattr(m, 'mutated', False) else 'NOT-RUN' if out is None and problems[:1] in (['no executable'], ['not run']) else \
-                     'SURVIVED' if (out is not None and not problems and body(out) == a) else 'killed (hang)' if problems[:1] and problems[0].startswith('hang') else 'killed'
+                     'SURVIVED' if (out is not None and not problems and body(out) == a) else 'killed (hang)' if hang else 'killed'
                 rows.append(('+0x%x' % off, txt, st))
             k = sum(1 for r in rows if r[2].startswith('killed')); rc |= k != len(rows)
-            print('%-8s %s  %s (%s): %d of %d conditional jumps killed' % (t.name, prog, func, n, k, len(rows)))
+            print('%-8s %s  %s in %s: %d of %d conditional jumps killed' % (t.name, prog, label, ob, k, len(rows)))
             for r in rows: print('    %-8s %-28s %s' % r)
-            summary.setdefault(t.name, {}).setdefault(P, {})[func] = dict(killed=k, total=len(rows), sites=rows, files=files_key(t, reviews=False),
-                                                                       config=CONFIG, time=int(time.time()))
+            for key in keys: summary.setdefault(t.name, {}).setdefault(P, {})[key] = dict(rec, killed=k, total=len(rows), sites=rows)
     p = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); d = {}
     if os.path.exists(p):
         try: d = json.load(open(p))
@@ -854,8 +1024,47 @@ def run_branch_mutation(tests, cfg, only, func):
     for tn, v in summary.items():
         for P, fs in v.items(): d.setdefault(tn, {}).setdefault(P, {}).update(fs)
     os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, 'w'), indent=1, sort_keys=True)
+    if not summary: print('\nbranch mutation of %s: nothing mutated (see the lines above)' % func); return 1
     print('\nbranch mutation of %s in %.0f s (results: %s)' % (func, time.time() - t0, os.path.relpath(p, ROOT)))
     return 1 if rc else 0
+
+def run_program_mutants(t, ms, prog, cfg):
+    """the mutants ms of integration test t, each a relinked game with the mutated object (relink.run_test), JOBS at
+    once (dos.SLOTS, Python under HOST as in run_jobs); first the unmutated test, which must be ok.  Returns {mutant
+    name: (result text, problems)}, or None when the unmutated test is not ok.  The mutants' directories (relink/Bnnn,
+    run/Bnnn) are removed afterwards"""
+    import relink
+    base, probs = relink.run_test(t, prog, cfg)
+    if probs or base is None or body(base) != body(open(expected_path(t, prog)).read()):
+        print('%-8s %s  not mutated: the unmutated test is not ok here (%s)' % (t.name, prog, '; '.join(probs) or 'its result differs from the expected file'))
+        return None
+    res = {}; lock = threading.Lock(); todo = list(ms); err = []
+    def worker(wid):
+        threading.current_thread().wid = wid
+        while True:
+            with lock:
+                if not todo or err: return
+                m = todo.pop(0)
+            try:
+                with dos.hold(HOST): r = relink.run_test(m, prog, cfg)
+            except BaseException as e:
+                with lock: err.append(e)
+                return
+            with lock: res[m.name] = r
+    dos.SLOTS = threading.Semaphore(max(1, JOBS))
+    try:
+        ts = [threading.Thread(target=worker, args=('p%s' % chr(ord('a') + k),), daemon=True) for k in range(max(1, min(JOBS, len(ms))))]
+        for x in ts: x.start()
+        for x in ts: x.join()
+    finally:
+        dos.SLOTS = None
+        for m in ms:
+            for d in (os.path.join(ROOT, 'build', 'test', PDIR[prog], 'relink', m.name.upper()), relink.run_dir(m, prog)):
+                if os.path.isdir(d): shutil.rmtree(d)
+            f = relink.run_dir(m, prog) + '.TXT'
+            if os.path.exists(f): os.remove(f)
+    if err: raise err[0]
+    return res
 
 def names_lookup(prog, n):
     """the original name of n (new or original) for prog"""
@@ -1029,9 +1238,10 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
     cmds = []
     for t in tests: cmds += prepare(t, prog, cfg, root, libs)
     mounts = [('e', cfg[build.ASM], '')] if prog == 'CODE.1' else []
-    ss = session(cfg, prog, root, cmds, 60 + 5 * len(tests), mounts); dt = ss.dt
+    blimit = int((60 + 5 * len(tests)) * slowdown())
+    ss = session(cfg, prog, root, cmds, blimit, mounts); dt = ss.dt
     print('  %s: %d tests compiled and linked in one DOSBox-X session, %.1f s' % (prog, len(tests), dt))
-    if not ss.ended: print('  %s: the build session did not finish (%.1f s of %d s allowed): the tests below have no executable' % (prog, dt, 60 + 5 * len(tests)))
+    if not ss.ended: print('  %s: the build session did not finish (%.1f s of %d s allowed): the tests below have no executable' % (prog, dt, blimit))
     out = {}; runnable = []
     for t in tests:
         d = os.path.join(root, t.name.upper()); exe = os.path.join(d, 'TEST.EXE'); bad = logs(d)
@@ -1043,7 +1253,7 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
         mounts = [('g', cfg['GAMEDIR'], '-ro ')] if any(t.data for t in todo) and cfg['GAMEDIR'] else []
         cmds = []
         for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
-        limit = 20 + sum(t.timeout for t in todo)
+        limit = int((20 + sum(t.timeout for t in todo)) * slowdown())     # TEST_SLOWDOWN (make gates' calibration): at most 4 x
         if budgets: limit = max(limit, 20 + int(sum(budgets[t.name] for t in todo)))   # a mutant's hang is seen by its budget, not cut short by the session limit
         watch = [(os.path.join(root, t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
         ss = session(cfg, prog, root, cmds, limit, mounts, watch, boost=all(t.slow for t in todo)); dt = ss.dt   # hardware-timed: dos.run boost
@@ -1061,10 +1271,37 @@ def _run_unit(tests, prog, cfg, verbose, budgets, times, root, home):
             if finished(txt): out[t.name] = (txt, [])
             elif ss.ended or (dt < limit - 1 and not ss.hung): out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
             else:                                       # the session was killed: the first test without an end hung it
-                out[t.name] = (txt, ['hang: no PASSED / FAILED line within %.0f s (3 x the normal run time + 5 s)' % budgets[t.name]] if ss.hung else ['timeout: no PASSED / FAILED line after %.0f s of the session (limit %d s = 20 + the tests\' timeout= values; output so far kept: %d lines)' % (dt, limit, len((txt or '').splitlines()))])
+                out[t.name] = (txt, ['hang: no PASSED / FAILED line within %.0f s (3 x the normal run time + 5 s)' % budgets[t.name]] if ss.hung else ['timeout: no PASSED / FAILED line after %.0f s of the session (limit %d s = 20 + the tests\' timeout= values%s; output so far kept: %d lines)' % (dt, limit, ' x %.2f (TEST_SLOWDOWN)' % slowdown() if slowdown() > 1 else '', len((txt or '').splitlines()))])
                 rest = todo[k + 1:]; break
         todo = rest
     return out
+
+def slowdown():
+    """the factor of the unit-test session limits: TEST_SLOWDOWN in the environment (make gates sets it from its
+    calibration run, calibrate() below), between 1 and 4; 1 without it.  A real hang is still caught: at most 4 x the limit"""
+    try: return min(4.0, max(1.0, float(os.environ.get('TEST_SLOWDOWN') or 1)))
+    except ValueError: return 1.0
+
+CALIB_TEST = 'rng1'                                           # a fixed tiny unit test (no game objects, no data)
+CALIB = os.path.join(ROOT, 'build', 'test', 'calibrate.json')
+
+def calibrate(cfg):
+    """--calibrate: run CALIB_TEST (CODE.2, reference configuration) twice and take the shorter run time (from the
+    DOSBox-X start to its done file); its baseline is the shortest time this worktree ever measured (build/test/
+    calibrate.json; the first run sets it).  Prints and returns k = time / baseline (the slowdown of the machine now)"""
+    global CONFIG
+    t = next(x for x in manifest() if x.name == CALIB_TEST); CONFIG = 'reference'; ts = []
+    for _ in range(2):
+        tm = {}; r = run_unit([t], 'CODE.2', cfg, False, times=tm)
+        if r.get(t.name, (None, ['?']))[1] or t.name not in tm: raise SystemExit('calibration: %s did not run: %s' % (t.name, r.get(t.name)))
+        ts.append(tm[t.name])
+    x = max(0.05, min(ts)); d = {}
+    try: d = json.load(open(CALIB))
+    except (OSError, ValueError): pass
+    base = min(x, d.get('base', x)); k = x / base
+    os.makedirs(os.path.dirname(CALIB), exist_ok=True); json.dump({'base': base, 'last': x, 'time': int(time.time())}, open(CALIB, 'w'))
+    print('calibration: %s ran in %.2f s (baseline %.2f s): slowdown %.2f' % (t.name, x, base, k))
+    return k
 
 def run_mutants(tests, prog, cfg, budgets, times=None):
     """run_unit for the mutation runs (--mutate, --mutate-branches) with -j N: the tests (mutants, or the unmutated tests
@@ -1218,30 +1455,45 @@ def body(txt): return [l.rstrip() for l in txt.replace('\r\n', '\n').splitlines(
 def header(t, prog):
     sha = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()[:12]
     src = 'program' if t.program else sha(os.path.join(TESTS, t.source))
-    if CONFIG == 'modular':
-        return '# %s %s: expected output of a modular-only test, written from the modular build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
-            t.name, prog, sha(os.path.join(bdir('CODE.1'), '..', 'CODE.1')), sha(os.path.join(bdir('CODE.2'), '..', 'CODE.2')), src)
+    if CONFIG in MOD:
+        return '# %s %s: expected output of a modular-only test, written from the %s (CODE.1 %s, CODE.2 %s); driver %s\n' % (
+            t.name, prog, 'phase 3 build (tag phase3)' if CONFIG == 'phase3' else 'modular build',
+            sha(os.path.join(bdir('CODE.1'), '..', 'CODE.1')), sha(os.path.join(bdir('CODE.2'), '..', 'CODE.2')), src)
     return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
         t.name, prog, sha(reference.exe('CODE.1')), sha(reference.exe('CODE.2')), src)
 
 REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?', re.S)
 
-def files_key(t, reviews=True):
+KEY_EXEMPT = ('serial', 'stubpack', 'timeout')          # manifest options that are not part of files_key (below)
+
+def files_key(t, reviews=True, legacy=False):
     """SHA-1 over the test's own files (driver or script, test-side link files, fakes): what a recorded verdict depends
     on besides the objects; reviews=False: with the branch review comment blocks (docs/refactor/phase4-rules.md)
-    taken out, so that a mutation run recorded before the block was written still counts"""
+    taken out, so that a mutation run recorded before the block was written still counts.
+    The manifest options are in the key - every option that changes the program built or what is compared (link=,
+    newlink=, stubs, init=, span=, args=, pre=, data, verdict, slow, modular-only, replace=, fakes=, script=, backend=,
+    block=, setup=, clear=, freeze, exit=, files=, same=, cmp=, report=, runs=, ...) - except KEY_EXEMPT: serial (when
+    the test runs, not what), stubpack (PERTURB only) and timeout= (how long a run may take; a hang is a verdict of its
+    own and a longer limit does not change an ok).  legacy=True: the key as it was before timeout= left it (lane 4.X2),
+    so that records written then stay valid (files_keys)"""
     h = hashlib.sha1(); fs = [t.source] if not t.program else []
     for k in ('link', 'fakes', 'script'):
         v = t.opt.get(k)
         if v not in (None, True): fs += [x for x in str(v).split(',') if x and not x.startswith('src/') and x.endswith(('.c', '.asm', '.h', '.txt'))]
-    for f in fs + ['t.c', 't.h']:
+    for f in fs + ['t.c', 't.h'] + (['tstub.c'] if 'stubcrc' in t.opt else []):
         p = os.path.join(TESTS, f)
         if os.path.exists(p): h.update(f.encode() + b'\0' + (open(p, 'rb').read() if reviews else REVIEW_BLOCK.sub(b'', open(p, 'rb').read())))
     if t.opt.get('backend') == 'fake':                  # the fake platform backend, compiled from the working tree
         d = os.path.join(ROOT, 'src', 'platform', 'fake')
         for f in sorted(os.listdir(d)): h.update(f.encode() + b'\0' + open(os.path.join(d, f), 'rb').read())
-    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str) if kv[0] not in ('serial', 'stubpack')).encode())   # (serial: when, not what; stubpack: PERTURB only)
+    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str) if kv[0] not in (('serial', 'stubpack') if legacy else KEY_EXEMPT)).encode())
     return h.hexdigest()
+
+def files_keys(t, reviews=True):
+    """the keys a recorded verdict of t may carry and still be current: files_key and its legacy form (a record of an
+    older runner, with timeout= in the key: it is valid when timeout= is unchanged since, which its key then shows);
+    reviews=None: with and without the review blocks (mutation records)"""
+    return {files_key(t, r, lg) for r in ((True, False) if reviews is None else (reviews,)) for lg in (False, True)}
 
 def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s%s%s.json' % (config, '-c' if IMPL and config == 'modular' else '', '-perturb%s' % PERTURB if PERTURB else ''))
 
@@ -1274,6 +1526,9 @@ def main():
     if PERTURB and goldens: raise SystemExit('--perturb: a check against the expected files, no goldens from it')
     if PERTURB: build.perturb_sources(PERTURB)        # checks the variant
     IMPL = next((a.split('=', 1)[1] for a in flags if a.startswith('--impl=')), None) or None
+    if CONFIG == 'phase3' and PERTURB: raise SystemExit('--config=phase3: no PERTURB (the layout gate runs on the working tree\'s build)')
+    if CONFIG == 'phase3':
+        import phase3ref; phase3ref.require()
     if IMPL and (CONFIG != 'modular' or goldens): raise SystemExit('--impl=c: only with --config=modular, and no goldens (expected files come from the reference)')
     if IMPL: build.impl_selection(IMPL); MAKE['modular'] = 'make IMPL=%s' % IMPL
     sys.modules.setdefault('testrun', sys.modules[__name__])   # relink.py imports `testrun`: this module, not a second copy with
@@ -1281,10 +1536,15 @@ def main():
     if CONFIG not in CONFIGS: raise SystemExit('--config=' + '|'.join(CONFIGS))
     if goldens and CONFIG == 'exact': raise SystemExit('make goldens: expected files come from the reference (--config=reference), not from the working tree\'s exact build')
     only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
-    cfg = config(); tests = manifest()
+    cfg = config()
+    if '--calibrate' in flags: reference.require(); calibrate(cfg); return 0
+    tests = manifest()
     mb = next((a.split('=', 1)[1] for a in flags if a.startswith('--mutate-branches=')), None)
     if mb:
         if not args: raise SystemExit('--mutate-branches=FUNC: name the tests')
+        unknown = [a for a in args if a not in {t.name for t in tests}]
+        if unknown: raise SystemExit('--mutate-branches: unknown test(s) %s (names of tests/manifest.txt)' % ' '.join(unknown))
+        if IMPL and goldens: raise SystemExit('--impl=c: no goldens')
         return run_branch_mutation([t for t in tests if t.name in args], cfg, only, mb)
     if '--mutate' in flags:
         if args: tests = [t for t in tests if t.name in args]
@@ -1309,19 +1569,23 @@ def main():
             sel += more
         tests = [t for t in tests if t in sel]
     elif '--all' not in flags: tests = [t for t in tests if t.slow == ('--slow' in flags)]
-    if goldens and CONFIG == 'modular':
+    if goldens and CONFIG in MOD:
         bad = [t.name for t in tests if not t.modonly]
         if not args or bad: raise SystemExit('goldens from the modular build: only for tests marked modular-only, named on the command line%s' % (
             (' (not modular-only: %s)' % ' '.join(bad[:10])) if args and bad else ''))
     reference.require()                                  # data stub sizes and contents, goldens: the reference's
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(bdir(p), 'link', 'CODE.MAP')): raise SystemExit('%s missing: run %s first' % (os.path.relpath(bdir(p), ROOT), MAKE[CONFIG]))
-    t0 = time.time(); res = {}; skipped = []; modskip = []; plan = []
+    t0 = time.time(); res = {}; skipped = []; modskip = []; plan = []; p3skip = []
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
         mine = [t for t in tests if prog in t.progs]
-        if CONFIG != 'modular':
+        if CONFIG not in MOD:
             modskip += [(t, prog) for t in mine if t.modonly]; mine = [t for t in mine if not t.modonly]
+        if CONFIG == 'phase3':                           # the present tests against the phase 3 build: a test that links a
+            for t in list(mine):                         # file or names a function made in phase 4 cannot run there
+                why = phase3_unlinkable(t, prog)
+                if why: p3skip.append((t, prog, why)); mine.remove(t)
         for t in mine:
             if t.data and not cfg['GAMEDIR']: skipped.append((t, prog))
         mine = [t for t in mine if not (t.data and not cfg['GAMEDIR'])]
@@ -1369,6 +1633,8 @@ def main():
             print('%-12s %-8s %s%s' % (status, t.name, prog, ('  ' + '; '.join(problems)) if problems else ''))
     for t, prog in skipped:
         print('%-12s %-8s %s  needs the game files: set GAMEDIR in build.cfg [tests]' % ('SKIPPED', t.name, prog)); counts['SKIPPED'] = counts.get('SKIPPED', 0) + 1
+    for t, prog, why in p3skip:
+        print('%-12s %-8s %s  not in the phase 3 build: %s' % ('SKIPPED', t.name, prog, why)); counts['SKIPPED phase 4 only'] = counts.get('SKIPPED phase 4 only', 0) + 1
     for t, prog in modskip:
         print('%-12s %-8s %s  modular-only: its targets do not exist in the %s configuration (run it with CONFIG=modular)' % ('SKIPPED', t.name, prog, CONFIG))
         counts['SKIPPED modular-only'] = counts.get('SKIPPED modular-only', 0) + 1

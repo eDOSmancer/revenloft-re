@@ -298,4 +298,5 @@ mlaunch.near3 dcol=-9 count=1 unvis(4) sfxq(354,255,0,1) near=0
 mlaunch.near4 dcol=-10 count=1 unvis(4) near=0
 mlaunch.near5 dcol=65536 count=1 unvis(4) near=0
 property failures                            0
+stubdata.all crc=7d63b66f size=66549
 PASSED

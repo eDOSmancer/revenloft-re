@@ -507,13 +507,13 @@ def read_adjacent(path, prog=None):
         out.append((n2o.get(m.group(2), m.group(2)), n2o.get(m.group(3), m.group(3)), m.group(4)))
     return out
 
-ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?|4\.0|4\.[A-Z][0-9]+[a-z]?)\s+(\S.*)$')
+ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?|4\.0|4\.[A-Z][0-9]*[a-z]?)\s+(\S.*)$')
 PHASE4_DIR = 'phase4'                                # link/modular/phase4/<lane>.txt: the phase 4 lists (docs/refactor/phase4-rules.md)
 
 def allow_files(path):
     """the files an allow-list path stands for: a directory -> its *.txt files (sorted); link/modular/allow.txt ->
     itself plus the phase 4 lists of the directory phase4/ next to it (one file per lane, same line format, STEP
-    4.0 or 4.<lane>), so that gate b against the reference, names verify and the coverage gate see the union"""
+    4.0 or 4.<lane>: 4.S12, 4.T3b, or a lane letter alone, 4.D / 4.H), so that gate b against the reference, names verify and the coverage gate see the union"""
     if not path: return []
     if os.path.isdir(path): return [os.path.join(path, f) for f in sorted(os.listdir(path)) if f.endswith('.txt')]
     out = [path] if os.path.exists(path) else []
@@ -530,7 +530,7 @@ def allow_entries(path, where=False):
             l = l.split('#')[0].strip()
             if not l: continue
             m = ALLOW_LINE.match(l)
-            if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]NAME STEP TEST[,TEST...]` (STEP like 3.4, 3.2a, 4.0, 4.S12): %r' % (f, k, l))
+            if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]NAME STEP TEST[,TEST...]` (STEP like 3.4, 3.2a, 4.0, 4.S12, 4.D): %r' % (f, k, l))
             tests = [t for t in re.split(r'[\s,]+', m.group(4)) if t]
             out.append(('%s:%d' % (os.path.relpath(f), k) if where else k, m.group(1), m.group(2), m.group(3), tests))
     return out

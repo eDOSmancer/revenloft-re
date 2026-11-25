@@ -26,7 +26,7 @@ def verdict(t, prog, res):
     if not r: return 'not run'
     exp = testrun.expected_path(t, prog)
     cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
-    if r['files'] != testrun.files_key(t) or r['expected'] != cur: return 'stale'
+    if r['files'] not in testrun.files_keys(t) or r['expected'] != cur: return 'stale'
     return r['status']
 
 def state():

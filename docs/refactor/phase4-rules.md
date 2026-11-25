@@ -12,7 +12,8 @@ Two references:
   anything that existed at tag phase2 comes from it, as in phase 3;
 - the **phase 3 build** = the modular build of tag `phase3` (`make phase3ref`, build/ref3/src/build/modular;
   tools/refactor/phase3ref.py): the goldens of functions made in phase 3 (they have no reference) come from it
-  (`CONFIG=phase3`), and it is the base of gate **b4**.
+  (`CONFIG=phase3`: the present tests, runner and manifest with that build's objects; without T= every test that can
+  run there - lane 4.X2: all 212 ok), and it is the base of gate **b4**.
 
 ## 0. Set-up (once per worktree)
 
@@ -50,13 +51,20 @@ For every function F the change will make differ from the phase 3 build (gate b4
    never passes them - say which caller; an error exit that ends the program; a defect path pinned elsewhere).
 4. **Mutation evidence.** `make mutate-branches F=F T="test" CONFIG=reference` (or `CONFIG=modular` for a phase 3
    function: the phase 3 build's objects are not linked by the runner; the modular build is the same code until your
-   change): every conditional jump of F's machine code inverted in turn, the test run against each mutant. Record
+   change): every conditional jump of F's machine code inverted in turn, the test run against each mutant (a unit
+   test, or an integration test: the object is mutated before the relink and each mutant is one run of the test with
+   its own runs= / timeout=; F may be a static function, `OBJ:NAME` when several linked objects have the name, or
+   `OBJ:A-B`, a code range of OBJ; `IMPL=c` reaches the C references linked through link/IMPL.TXT). Record
    the result line in the block (`mutate-branches: K of N killed`). Every surviving site (`+0x2a jne ...`) is named in
    the block with its reason: an equivalent mutant (the two arms do the same, a bound that cannot be reached), or an
    unreached branch - or the test gets a case (step 5). The runner records the run in
    build/test/mutate-branches.json, keyed by the test's files without the review blocks (writing the block afterwards
    keeps the record valid; any other edit of the test's files during or after the run stales it - do not edit them
-   while a run goes on); `make phase4-check` compares.
+   while a run goes on); `make phase4-check` compares.  The key (testrun.py files_key) also holds the test's manifest
+   options, as they change the program built or what is compared (link=, newlink=, stubs, init=, span=, args=, pre=,
+   fakes=, replace=, script=, setup=, ... - and a fake shared by two tests is a file of both), except `serial`,
+   `stubpack` and `timeout=` (lane 4.X2: raising a time limit leaves the records valid; a record written before
+   still counts while its timeout= is unchanged).
 5. **Missing cases first.** A branch without a case and without a valid `unreached:` reason gets a case: extend the
    test, take its golden from the reference (`make goldens T=test`) - or from the phase 3 build (`make goldens
    CONFIG=phase3 T=test`, modular-only tests only) - and check that only lines were **added** to the expected file
@@ -144,7 +152,8 @@ list `link/modular/phase4/<lane>.txt` (create it with a two-line header comment;
 
     [CODE1:|CODE2:]NAME  4.<lane>  TEST[,TEST...]   # what changed
 
-NAME as in allow.txt (new or original name), STEP the lane id (4.0, 4.T1, 4.S12, ...), the tests of section 2. The
+NAME as in allow.txt (new or original name), STEP the lane id (4.0, 4.T1, 4.S12, 4.T3b, or a lane letter alone: 4.D,
+4.H), the tests of section 2. The
 line goes into the commit that changes NAME; never into the test commit. Gate b4 (`make`, `make check-b4`) compares
 build/modular with the phase 3 build: every function, data object, uninitialised object and constant not on a phase 4
 list must be equivalent (gate b with the phase 3 build as A); a listed symbol may differ or be missing. Gate b against
@@ -194,6 +203,11 @@ Logs: every log and output file of your runs goes under build/ of your own workt
 never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each
 other's files there.
 
+Machine load (lane 4.X2): `make gates` and `make gates-quick` note under the table when the load average at the start
+exceeded the number of cores, and before the first test gate they time a fixed tiny unit test (`testrun.py --calibrate`:
+rng1, twice, against the shortest time the worktree measured, build/test/calibrate.json); with a slowdown k of 1.25 or
+more the unit-test session limits of the following test gates are multiplied by min(k, 4) (TEST_SLOWDOWN in the
+environment; also usable by hand, `TEST_SLOWDOWN=2 make test`) - a real hang is still caught, at most four times later.
 The slow interrupt tests (irqauto, irqhw) can fail under load: `make gates` reruns a failing one twice more alone and
 reports a pass in a rerun as "flaky under load (n of 3)" (PASS), a DIFF in all three as a failure (phase3-rules
 section 7); outside the gates rerun `make test-slow` alone before believing a red.  `make gates` ends with the summary
@@ -206,7 +220,12 @@ the stub list (B202-B204, B210) differs there.  The fix is in the test, with the
 pin the neighbour with a tests/fix fixture, or - when the function reads or writes across objects that lie together
 in the program - `span=A:B` in the manifest, which lays the map range from A to the end of B out in the stub region as
 in the program (the stubs at their distances, zero filler between; it stays inside the region t_crc_stubdata covers,
-which a fixture would leave).  `stubpack` exempts a test that measures the packing itself (init).  The expected file
+which a fixture would leave).  In a stub region of more than 64 KB (14 tests) t_crc_stubdata covers only its first (size
+mod 64 KB) bytes - WASM writes 16-bit PUBDEF offsets, so t_stubdata_hi lies there; manifest `stubcrc[=X,...]` (lane
+4.X2, tests/tstub.c) adds one line before PASSED, `stubdata.all crc=... size=...`, the CRC of the whole region at the
+end of the run (X: objects left out, pointers the test stores into a stub: g_item_types, g_monster_types,
+g_level_col_doors, g_container_types, g_spell_msg_*); the 14 tests carry it, so a write anywhere in their stub region
+shows.  `stubpack` exempts a test that measures the packing itself (init).  The expected file
 is then regenerated from the reference and the changed lines explained in the commit; `make mutate T=...` must kill
 as many mutants as before.
 

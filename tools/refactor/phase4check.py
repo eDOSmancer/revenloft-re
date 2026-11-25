@@ -2,7 +2,7 @@
 """The phase 4 gate "tested and reviewed before changed" (docs/refactor/phase4-rules.md; `make phase4-check`, also
 `coverage.py --since phase3`).
 
-usage: tools/refactor/phase4check.py [--no-history] [--strict] [-v] [NAME ...]
+usage: tools/refactor/phase4check.py [--no-history] [--strict] [--run-missing [-j N]] [-v] [NAME ...]
 
 For every entry of the phase 4 lists link/modular/phase4/*.txt (`[CODE1:|CODE2:]NAME STEP TEST[,TEST...]  # note`,
 the format of link/modular/allow.txt; STEP 4.0 or 4.<lane>) - or only the entries naming NAME - it checks:
@@ -41,7 +41,11 @@ The branch review block (a C comment in the driver; in a script file the same li
      */
 
 The block ends at the end of its comment (`*/`) or at the next `branch-review:` line.  Exit status 0 if every
-entry passes; --strict also fails an entry whose mutation run is not on record (default: reported).
+entry passes; --strict also fails an entry whose mutation run is not on record (default: reported; a function without a
+conditional jump is on record as `0 of 0` once make mutate-branches ran for it).  An entry whose tests have no current
+pass on its configuration in this worktree (the entries of other lanes after a merge) is listed with the exact command
+(`make test CONFIG=reference|phase3 T="..."`); --run-missing (`make phase4-check RUN=1`, and `make gates` in its
+phase4-check row) runs those commands first and checks again.
 
 review_status() (imported by tools/refactor/phase4work.py): {(PROG, original name): 'ok' | 'incomplete: ...'} for
 every function a block names.
@@ -112,16 +116,38 @@ def case_ids(t, prog):
     if not os.path.exists(p): return set()
     return {l.split()[0].split('=')[0] for l in testrun.body(open(p).read()) if l.split() and l not in ('PASSED', 'FAILED')}   # `case.crc=1234` names the case `case.crc`
 
+PUNCT = '.,;:()[]`\'"'
+
 def names_case(tok, ids):
-    tok = tok.strip('.,;:()[]`\'"')
-    if tok.endswith('*') and len(tok) > 1: return any(i.startswith(tok[:-1]) for i in ids)
-    return tok in ids
+    """does the token of a review line name a case: the first token of an expected line, both taken without the
+    punctuation around them (a case id `left,` - its line `left, 3 ...` - is named `left,` or `left`)"""
+    tok = tok.strip(PUNCT)
+    if not tok: return False
+    idn = {i.strip(PUNCT) for i in ids} | set(ids)
+    if tok.endswith('*') and len(tok) > 1: return any(i.startswith(tok[:-1]) for i in idn)
+    return tok in idn
+
+ITEM = re.compile(r'(?:(?:if|case|loop|cond)#\d|none:|mutate-branches:|source:|unreached:|cases added:|device:)')
+
+def review_lines(lines):
+    """the block's lines with each wrapped continuation joined to the line it continues: a line whose text starts
+    further right than the block's items (the column of its first `if#` / `none:` / `mutate-branches:` / `source:` ...
+    line) belongs to the line above, whatever it starts with (`*           loop#1 left the map ...` inside a survivor's
+    reason is no loop line)"""
+    pre = lambda l: re.match(r'^\s*(\*|#|;|//)?\s*', l).end()
+    cols = [pre(l) for l in lines if ITEM.match(l[pre(l):])]
+    base = min(cols) if cols else None; out = []
+    for l in lines:
+        k = pre(l); txt = l[k:].rstrip()
+        if not txt: continue
+        if out and base is not None and k > base: out[-1] = out[-1] + ' ' + txt
+        else: out.append(txt)
+    return out
 
 def check_block(lines, counts, ids, mut):
     """[problems] of one block against the branch counts, the test's case ids and the mutation record (or None)"""
     errs = []; have = collections.Counter(); text = '\n'.join(lines)
-    for l in lines:
-        s = re.sub(r'^\s*(\*|#|;|//)?\s*', '', l)
+    for s in review_lines(lines):
         m = re.match(r'(if|case|loop|cond)#(\d+)\b(.*)$', s)
         if not m: continue
         have[m.group(1)] += 1
@@ -174,7 +200,7 @@ def listed_at(commit, P, names_):
             if n in names_ and pfx in ('', P): return True
     return False
 
-def run(only=(), history=True, strict=False, verbose=False):
+def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
     import testrun, coverage, names, reference, phase3ref
     tests = {t.name: t for t in testrun.manifest()}
     res = {c: json.load(open(testrun.results_path(c))) if os.path.exists(testrun.results_path(c)) else {} for c in ('reference', 'phase3')}
@@ -182,7 +208,7 @@ def run(only=(), history=True, strict=False, verbose=False):
     rows = {P: names.load(P) for P in ('CODE1', 'CODE2')}
     n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
     fr, ci = p3_tools()
-    ok_all = True; report = []; status = {}
+    ok_all = True; report = []; status = {}; missing = {}     # missing: {config: tests without a current pass there}
     for where, pfx, name, step, tl in entries(only):
         for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
             orig = n2o[P].get(name, name); new = o2n[P].get(orig, name); prog = 'CODE.' + P[-1]
@@ -191,17 +217,19 @@ def run(only=(), history=True, strict=False, verbose=False):
             if not in_ref and not t3:
                 if pfx: report.append((False, where, P, name, ['not a function of the reference nor of the phase 3 build']))
                 continue                                  # a shared line for a name this program does not have
-            errs = []; notes = []; good = []
+            errs = []; notes = []; good = []; cand = []
             for x in tl:
                 t = tests.get(x)
                 if not t: errs.append('test %s is not in tests/manifest.txt' % x); continue
                 if prog not in t.progs: continue
                 if orig not in coverage.targets(t, P, {r['original'] for r in rows[P]} | {name, new}) and name not in coverage.targets(t, P, {name, new}):
                     errs.append('test %s does not declare %s (covers:)' % (x, name)); continue
+                cand.append(x)
                 for cfg in (('reference',) if in_ref else ('phase3',)):
                     r = res[cfg].get(x, {}).get(prog); exp = testrun.expected_path(t, prog)
                     cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
-                    if r and r['files'] == testrun.files_key(t) and r['expected'] == cur and r['status'] in ('ok', 'written'): good.append((x, cfg))
+                    if r and r['files'] in testrun.files_keys(t) and r['expected'] == cur and r['status'] in ('ok', 'written'): good.append((x, cfg))
+            if not good and cand: missing.setdefault('reference' if in_ref else 'phase3', set()).update(cand)
             if not good: errs.append('no test of the entry passed on the %s with its current files (make test CONFIG=%s T=...)' % (('reference', 'reference') if in_ref else ('phase 3 build', 'phase3')))
             # the review block
             blk = None
@@ -221,7 +249,7 @@ def run(only=(), history=True, strict=False, verbose=False):
                 counts = branch_counts(t3, ci) if t3 else {}
                 if not t3: notes.append('function text at phase3 not found: branch counts not checked')
                 mut = mutdb.get(t.name, {}).get(P, {}).get(name) or mutdb.get(t.name, {}).get(P, {}).get(new) or mutdb.get(t.name, {}).get(P, {}).get(orig)
-                if mut and mut.get('files') not in (testrun.files_key(t, reviews=False), testrun.files_key(t)): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
+                if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
                 if not mut: (errs if strict else notes).append('no mutation run on record (make mutate-branches F=%s T=%s CONFIG=%s)' % (name, t.name, 'reference' if in_ref else 'modular'))
                 errs += check_block(bl, counts, case_ids(t, prog), mut)
                 if history:
@@ -258,8 +286,24 @@ def run(only=(), history=True, strict=False, verbose=False):
     for good, where, P, name, msgs in report:
         print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
     n = len(report)
+    for cfg, ts in sorted(missing.items()):              # what to run for the entries whose tests have no current pass here
+        print('no current pass on the %s for %d test(s); run:  make test CONFIG=%s T="%s"%s' % (
+            'reference' if cfg == 'reference' else 'phase 3 build', len(ts), cfg, ' '.join(sorted(ts)),
+            '' if run_missing else '   (or make phase4-check RUN=1: runs them, then checks again)'))
+    run.missing = missing
     print('phase 4 check: %s (%d entries checked, %d failing)' % ('OK' if ok_all else 'FAILED', n, sum(1 for r in report if not r[0])))
     return 0 if ok_all else 1, status
+
+def run_missing_tests(missing, jobs):
+    """make test CONFIG=<config> T=... for the tests phase4check found without a current pass (--run-missing):
+    the entries of other lanes after a merge, whose tests this worktree has not run on that configuration"""
+    rc = 0
+    for cfg, ts in sorted(missing.items()):
+        cmd = ['make', '-j1', '--no-print-directory', 'test', 'CONFIG=%s' % cfg, 'T=%s' % ' '.join(sorted(ts)), 'J=%d' % jobs]
+        print('==== phase4-check: %s' % ' '.join(cmd[3:]), flush=True)
+        env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MAKELEVEL', 'MFLAGS', 'CONFIG', 'T')}
+        rc |= subprocess.run(cmd, cwd=ROOT, env=env).returncode
+    return rc
 
 def review_status():
     """{(PROG, original name): status} of every function named by a branch review block in a test's own files"""
@@ -280,7 +324,18 @@ def review_status():
                     out.setdefault((P, o), 'recorded')
     return out
 
-if __name__ == '__main__':
-    a = sys.argv[1:]
-    rc, _ = run([x for x in a if not x.startswith('-')], history='--no-history' not in a, strict='--strict' in a, verbose='-v' in a)
-    sys.exit(rc)
+def main(a):
+    """--run-missing [-j N]: the tests without a current pass on the configuration an entry needs are run first (make
+    test CONFIG=... T=...), then the check runs again"""
+    jobs = 6
+    if '-j' in a: i = a.index('-j'); jobs = int(a[i + 1]); del a[i:i + 2]
+    kw = dict(only=[x for x in a if not x.startswith('-')], history='--no-history' not in a, strict='--strict' in a, verbose='-v' in a)
+    rm = '--run-missing' in a
+    rc, _ = run(run_missing=rm, **kw)
+    if rc and rm and getattr(run, 'missing', None):
+        run_missing_tests(run.missing, jobs)
+        print('==== phase4-check: again, with the results of these runs', flush=True)
+        rc, _ = run(run_missing=rm, **kw)
+    return rc
+
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

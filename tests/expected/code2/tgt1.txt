@@ -83,4 +83,5 @@ mon.23 page=0 count=2 clicks=2 -> -1
 ui.mon.23 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
 mon.crc=6395af47 picked=113
 ui.mon.crc=201795f4
+stubdata.all crc=43c4d7d4 size=66493
 PASSED

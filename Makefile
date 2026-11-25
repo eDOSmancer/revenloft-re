@@ -19,14 +19,16 @@
 #                   "C references of assembler routines"); `make cref` lists which routines have a C reference that
 #                   passed its tests (docs/refactor/cref.csv)
 #   make gates     every gate of docs/refactor/phase3-rules.md section 4 in order, stopping at the first failure, one
-#                  summary table (tools/refactor/gates.py; needs GAMEDIR / GAMEISO);  make gates-quick [SINCE=commit]
-#                  the product build + gate b (and b4) + names-check + the tests the files changed since SINCE (default HEAD) reach
+#                  summary table (tools/refactor/gates.py; needs GAMEDIR / GAMEISO); FROM='GATE' resumes at a gate (the
+#                  failure prints the command), ONLY='GATE,GATE' runs these only;  make gates-quick [SINCE=commit]
+#                  the product build + gate b (and b4) + names-check + the tests the files changed since SINCE reach (default:
+#                  the merge-base with the branch's upstream or refactor-int, so every change of the lane; SINCE=HEAD: uncommitted only)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
 PYTHON ?= python3
 J ?= 6
-SINCE ?= HEAD
+SINCE ?=
 export CACHE
 ALLOW ?= link/modular/allow.txt
 REFBUILD = build/ref/src/build
@@ -112,20 +114,17 @@ layers:
 #                        target of a test that passed on the reference (coverage.py --since phase2)
 CONFIG ?= modular
 T ?=
-#   make test CONFIG=phase3 T="name ..."   these tests against the modular build of tag phase3 (tools/refactor/phase3ref.py;
-#                        phase 4: where a function made in phase 3 must be green before its change);  make goldens
-#                        CONFIG=phase3 T="name ..."  expected files of modular-only tests from that build
+#   make test CONFIG=phase3 [T="name ..."]   the present tests against the objects of the modular build of tag phase3
+#                        (make phase3ref; testrun.py --config=phase3; phase 4: where a function made in phase 3 must be green
+#                        before its change; without T= every test that can run there);  make goldens CONFIG=phase3
+#                        T="name ..."  expected files of modular-only tests from that build
 test:
-ifeq ($(CONFIG),phase3)
-	$(PYTHON) tools/refactor/phase3ref.py test -j $(J) $(T)
-else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
-endif
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(T)
 goldens:
 ifeq ($(CONFIG),phase3)
-	$(PYTHON) tools/refactor/phase3ref.py test --goldens -j $(J) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --config=phase3 $(T)
 else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --all --config=reference $(T)
 endif
@@ -136,8 +135,10 @@ coverage-gate:
 #   make phase4-check    phase 4 (docs/refactor/phase4-rules.md): every entry of link/modular/phase4/*.txt has tests that
 #                        passed before the change and a complete branch review committed before the entry
 #                        (coverage.py --since phase3 = tools/refactor/phase4check.py)
+#                        RUN=1: the tests of an entry without a current pass on its configuration in this worktree (other
+#                        lanes' entries after a merge) are run first (make test CONFIG=reference|phase3 T=...), then the check
 phase4-check:
-	$(PYTHON) tools/refactor/coverage.py --since phase3
+	$(if $(RUN),$(PYTHON) tools/refactor/phase4check.py --run-missing -j $(J),$(PYTHON) tools/refactor/coverage.py --since phase3)
 coverage-run:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --cover --config=$(CONFIG)
 	$(PYTHON) tools/refactor/coverage.py
@@ -145,12 +146,14 @@ mutate:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate --config=$(CONFIG) $(T)
 #   make mutate-branches F=FUNC T="name ..." [CONFIG=reference]   every conditional jump of FUNC inverted in turn in the
 #                        tests' link (phase 4 branch review, docs/refactor/phase4-rules.md); survivors are listed;
+#                        unit and integration tests (the relinked game with the mutated object); FUNC a public or static
+#                        function, OBJ:NAME, or OBJ:A-B (a code range of OBJ); IMPL=c: also the C references (link/IMPL.TXT);
 #                        J=N (also make mutate): N mutants built and run at once, the verdicts of J=1
 mutate-branches:
-	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
-gates: ; $(PYTHON) tools/refactor/gates.py -j $(J)
+gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
 host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)
 #   make phase4-work     the work list of phase 4: docs/refactor/phase4-work.csv (tools/refactor/phase4work.py)

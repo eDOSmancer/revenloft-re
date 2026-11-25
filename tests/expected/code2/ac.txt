@@ -1539,4 +1539,5 @@ ac.hist 130..134: 2
 ac.hist 145..149: 1
 ac.hist 150..154: 1
 cases that changed state                     0
+stubdata.all crc=f626f61d size=77546
 PASSED

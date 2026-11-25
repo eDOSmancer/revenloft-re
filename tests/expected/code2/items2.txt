@@ -1092,4 +1092,5 @@ potion_heal k=22 who=2 hp_max=20 n=58: hp=20 dirty=0 cd=0,0 text=GAMMA does not 
 potion_heal k=23 who=3 hp_max=20 n=61: hp=20 dirty=0 cd=0,0 text=DELTA does not need healing.
    log calls=1: hud_msg_post("DELTA does not need healing.")
 stubs reached:
+stubdata.all crc=e454b8f0 size=67637
 PASSED

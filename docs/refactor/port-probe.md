@@ -104,7 +104,27 @@ twice the same. `--gaps` (new): 16 filler bytes between two data stubs that do n
 changes only init (its line that prints the stub generator's packing, by design) - and it caught items3 before its fix
 (B210).
 
-Why the others do not pass:
+Update, tree of `refactor-int` at 3f3a06b (after the stand-in wave, lanes 4.S1 - 4.S18; lane 4.X2): `--all`: **83 ok**,
+25 DIFF, 27 FAIL, 37 BUILD-FAIL, 21 SKIP (193 units; with GAMEDIR set). The 64 of the list pass, and 18 more, each ok in
+seven runs, are now in tests/host.txt: dice1, chgen1, chgen3, gfx (CODE.1), kbd2 (1,2; the cross-object view of irq.c
+is gone), view, view2, cdm1, ldr1, text, front1, front2, decal, fmw, cstory, cred1, vscene (CODE.2); sprdat CODE.2 is ok
+too but a data test (not listed: `make host-test` runs without GAMEDIR). `make host-test`: 82 ok in about 80 s.
+hosttest.py now also lays out `span=` ranges (filler between the stubs, as testrun.py) and builds the `stubcrc`
+line (tests/tstub.c). What blocks the rest now (`hosttest.py --all -v`):
+
+| verdict | units | cause |
+|---|---|---|
+| BUILD-FAIL | 10 | a game source does not compile: conflicting declarations - `FUN_00017868` in sprite.c (CODE.1: mlib1, strm, sprdat, text, text1), `eng_mem_alloc` in automap.c (amap1 - amap4), `res_file_seek` in load.c (lev1) |
+| BUILD-FAIL | 15 | test-side C (unchanged): `t_fk13a78.c` calls a function pointer with 7 arguments, declared with 6 (opts1, spbk1, ui1, rest1, svgame1, svgame3, svgame4); `fchgen.c` `static put` after a non-static declaration (chgen2, chgen4 - 6, sted1, chfin); `t_mem1.c` defines `int386` with `const` (mem1, 2) |
+| BUILD-FAIL | 12 | no host function: `_harderr` (mres, mdraw, res2: 1,2; sys1), `pixcall` (vgapx1, vgapx2), the mouse callback glue of a373e7 (misc: `__GETDS`, `cb_*`), `t_flags` (queue 1,2: a test-side object the host build does not make) |
+| SKIP | 21 | an assembler fixture of tests/fix (WASM syntax), as before |
+| FAIL | 14 | absolute DOS addresses, as before: vga1 - vga5 (both programs), scale, vsprite, floor (0xa0000 / scaler code); mlib2 CODE.1 (the `ms_status` pragma: the wait loop never ends) |
+| FAIL | 13 | a signal, not classified one by one: drop, sndq (1,2: the zero data stub read), comb (SIGFPE), ac, mlib1 CODE.2, comb2, dlg2, inv2, strm CODE.2, sys2 (1,2), inter2 (B139: the scan past the table) |
+| DIFF | 9 | DOS service stood in or the library heap, as before: mouse3 (1,2), pfile (1,2), prn1, prn2, mou3, hud2, cursor CODE.1 |
+| DIFF | 3 | unspecified evaluation order in drivers (two generator calls in one expression): spb1, spb2, items |
+| DIFF | 13 | not classified one by one (outputs differ in places): roll1, sted2 (CODE.1); spells, trig1 (its last CRC line), fmt2, dlg1, cine, inv1, mon1, gfx, spanel, move2, vdraw (CODE.2) |
+
+Why the others did not pass (tree at afebcbb):
 
 | verdict | units | cause |
 |---|---|---|
