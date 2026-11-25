@@ -22,7 +22,7 @@
 
 #define LINE(b, k) (*(unsigned short *)((b) + 2 * (k)))             /* offset from B of the code of line k */
 #define SCALE(b, k) (*(unsigned short *)((b) + 0x102 + 2 * (k)))    /* rows of line k, columns of column k */
-#define HEIGHT(c) ((*(int (*)[])&g->view_columns)[(c) * 7])                         /* wall height of screen column c */
+#define HEIGHT(c) ((*(int (*)[])&g->view.columns)[(c) * 7])                         /* wall height of screen column c */
 
 /* L_00046b9c: from the last line backwards, the 16-bit sum of the line heights; the line after the first one at
    which the sum exceeds over, at most 0x7f (so the last line is cut even when it alone does not reach over) */
@@ -181,7 +181,7 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
     else s_sprite_shade_word = shade = g_shade_table[k];
     if (shade > 0x808) s_sprite_shade_word = 0x808;
     rows = t << 2;
-    s_sprite_scaler_table = (*(unsigned char *(*)[])&g->tile_data_ptr)[t];
+    s_sprite_scaler_table = (*(unsigned char *(*)[])&g->tiles.tile_data)[t];
     if (cut == 0) {
         top = s_sprite_row_offset + ((int)(0x100 - rows) >> 1) + (int)(rows >> 3);
         n = 0x80;

@@ -13,7 +13,9 @@ usage: tools/refactor/statemap.py [--check]
                                       member, size of every struct; check.h style: an extern array of size 1 or -1),
                                       included by the file that defines the objects - the compiler confirms the map
   The members follow each other without padding (WCC386's default packing is one byte), so the offsets are the sums of
-  the sizes; a struct's object is named in the header by `extern struct TAG OBJECT;`.
+  the sizes; a struct's object is named in the header by `extern struct TAG OBJECT;`.  A member `struct TAG name;` of a
+  struct of the same header that has no object (lane 4.G2: struct view_state inside struct game_state) stands for that
+  struct's members, at their offsets: the map names the originals as before, the checks name `name.member`.
   --check  write nothing; exit 1 if the files are not what the headers give
 """
 import os, re, sys, csv
@@ -29,19 +31,28 @@ def sizes(prog):
 
 
 def parse(prog):
-    """[(struct tag, object, [(member, old global)])] of include/c<n>state.h"""
+    """[(struct tag, object, [(member, old global)])] of include/c<n>state.h; a member that is itself a struct of the
+    header (`struct TAG name;`, a struct without an object of its own: lane 4.G2's struct view_state inside the game
+    state) stands for that struct's members, named `name.member`, at their offsets inside it"""
     h = os.path.join(ROOT, 'include', 'c%sstate.h' % prog[-1])
     if not os.path.exists(h): return []
-    text = open(h).read(); out = []
+    text = open(h).read(); out = []; structs = {}; order = []; nested = set()
     for m in re.finditer(r'struct\s+(\w+)\s*\{(.*?)\n\};', text, re.S):
         tag = m.group(1); mem = []
         for l in m.group(2).split('\n'):
+            n = re.match(r'\s*struct\s+(\w+)\s+([A-Za-z_]\w*)\s*;', l)
             x = re.match(r'\s*[A-Za-z_][\w ]*?[\w*]\s*\b([A-Za-z_]\w*)((?:\[[^\]]*\])*)\s*;\s*/\*\s*(g_\w+)', l)
-            if x: mem.append((x.group(1), x.group(3)))
+            if n and n.group(1) in structs:
+                nested.add(n.group(1)); mem += [('%s.%s' % (n.group(2), a), old) for a, old in structs[n.group(1)]]
+            elif x: mem.append((x.group(1), x.group(3)))
             elif l.strip() and not l.strip().startswith(('/*', '*', '//')): raise SystemExit('%s: struct %s: member line without the original global: %r' % (h, tag, l))
+        structs[tag] = mem; order.append(tag)
+    for tag in order:
         obj = re.search(r'extern\s+struct\s+%s\s+(\w+)\s*;' % tag, text)
-        if not obj: raise SystemExit('%s: no object of struct %s' % (h, tag))
-        out.append((tag, obj.group(1), mem))
+        if not obj:
+            if tag in nested: continue
+            raise SystemExit('%s: no object of struct %s' % (h, tag))
+        out.append((tag, obj.group(1), structs[tag]))
     return out
 
 
@@ -57,12 +68,15 @@ def generate():
                                  '#define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]',
                                  '#define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]']
         if not parse(prog): continue
+        if any('.' in m for tag, obj, mem in parse(prog) for m, old in mem):    # a member inside a nested struct
+            chk.append('#define STATE_CHECKM(tag, id, m, off, n) extern char state_check_##tag##_##id[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]')
         for tag, obj, mem in parse(prog):
             off = 0
             for m, old in mem:
                 if old not in sz: raise SystemExit('%s: %s is no object of globals.csv' % (prog, old))
                 lines.append('%s:%-28s %-12s 0x%05x  0x%05x' % (prog, old, obj, off, sz[old]))
-                chk.append('STATE_CHECK(%s, %s, 0x%x, 0x%x);' % (tag, m, off, sz[old])); off += sz[old]
+                chk.append(('STATE_CHECKM(%s, %s, %s, 0x%x, 0x%x);' % (tag, m.replace('.', '_'), m, off, sz[old])) if '.' in m else
+                           'STATE_CHECK(%s, %s, 0x%x, 0x%x);' % (tag, m, off, sz[old])); off += sz[old]
             chk.append('STATE_SIZE(%s, 0x%x);' % (tag, off))
         chk.append('#endif')
         files[os.path.join(ROOT, 'include', 'c%sstchk.h' % prog[-1])] = '\n'.join(chk) + '\n'

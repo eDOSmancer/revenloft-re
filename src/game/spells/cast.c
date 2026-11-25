@@ -718,7 +718,7 @@ int spell_dexterity_boost(int member)
    NOTE (original behaviour): the cell's coordinates are computed as pos % width and pos % height; the row should be pos / width. */
 void spell_lock_door(int column)
 {
-    int cell_index = g->view_columns[column].cell;
+    int cell_index = g->view.columns[column].cell;
     int cell_x, cell_y;
     struct cell_object *object;
     cell_x = cell_index % g_level_header.width;
@@ -736,7 +736,7 @@ extern void script_run_trigger(int), hud_party_say(int, int);  extern int intera
    NOTE (original behaviour): the cell's coordinates are computed as pos % width and pos % height; the row should be pos / width. */
 void spell_knock(int column)
 {
-    int cell_index = g->view_columns[column].cell;
+    int cell_index = g->view.columns[column].cell;
     int cell_x, cell_y, saved_open; struct cell_object *object;
     cell_x = cell_index % g_level_header.width;
     cell_y = cell_index % g_level_header.height;
