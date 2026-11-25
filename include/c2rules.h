@@ -48,4 +48,15 @@ void member_heal(int member, int amount);                           /* capped at
 #define SCRIPT_OP_UI (-1)                                           /* the operation is script_step's: nothing done */
 int script_dialogue_op(int op);                                     /* STEP_* (story.h), or SCRIPT_OP_UI */
 
+/* lane 4.U3: src/game/story/events.c: the steps of a story event (story_event_dispatch plays them in this order) */
+#define STORY_STEPS          2                                      /* at most */
+#define STORY_REMARK         1                                      /* story_party_remark(arg[0] .. arg[8]) */
+#define STORY_REMARK_RELICS  2                                      /* story_party_remark(-1, 33, story_relics_line(), -1 ...) */
+#define STORY_SAY            3                                      /* hud_party_say(arg[0], arg[1]) */
+#define STORY_VISION         4                                      /* party_elf_vision() */
+#define STORY_FLAG           5                                      /* quest_flag_set(arg[0]) */
+struct story_step { int kind; int arg[9]; };
+int story_event_plan(int event, struct story_step *steps);          /* the number of steps */
+int story_relics_line(void);                                        /* 79: the five relics held, else 80 */
+
 #endif
