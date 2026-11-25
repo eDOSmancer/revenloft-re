@@ -29,7 +29,7 @@
 #include "spells.h"
 #define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
 #define PRIEST_RELEARN_MINUTES 720     /* minutes a priest needs to relearn prayers */
-extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int mouse_poll_buttons(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 /* @fragment CODE2:m13a78:4 */
 
 #include "world.h"
@@ -235,6 +235,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #include "records.h"
 void rest_party(void)
 {
+    struct eng_event ev;
     int told_poison;
     int spell_level;
     int hurt_count;
@@ -460,8 +461,8 @@ void rest_party(void)
                 }
             }
         }
-    } while (eng_key_peek() != KEY_ESCAPE);
-    if (eng_key_peek()) eng_key_get();
+    } while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != KEY_ESCAPE);
+    if (eng_next_event(&ev, ENG_EVENT_PEEK)) eng_next_event(&ev, ENG_EVENT_WAIT);
     if (any_pending) {
         if (g_spellpanel_open) {
             g_spellpanel_open = 2;

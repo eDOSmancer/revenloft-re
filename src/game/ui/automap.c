@@ -602,6 +602,7 @@ int gfx_string_width(unsigned char *text, int font)
    removed again. */
 void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_image)
 {
+    struct eng_event ev;
     struct automap_note *note;
     char *text;
     int key, redraw, lines;
@@ -623,7 +624,8 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
             redraw = 0;
             gfx_page_copy_region(g_draw_page, screen_x, screen_y, max_lines * 12, 0x140 - screen_y);
         }
-        key = eng_key_get();
+        eng_next_event(&ev, ENG_EVENT_WAIT);
+        key = ev.code;
         if (key == '\b') {
             if (note->len != 0) {
                 note->len--;

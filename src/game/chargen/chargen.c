@@ -164,13 +164,14 @@ int chargen_hit_test(int x, int y)
    and lower an ability. */
 int chargen_wait_choice(void)
 {
+    struct eng_event ev;
     int hit;
     while (cursor_poll_buttons());
     for (;;) {
         if (!cursor_poll_buttons()) {
             if (g_chargen_step != CHARGEN_STEP_REVIEW) continue;
-            if (eng_key_peek() == 0x14e) return 7; /* keypad + */
-            if (eng_key_peek() == 0x14a) return 9; /* keypad - */
+            if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x14e) return 7; /* keypad + */
+            if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x14a) return 9; /* keypad - */
             continue;
         }
         g_chargen_buttons = g_cursor_drawn_buttons;
@@ -1024,6 +1025,7 @@ void chargen_step_portrait(void)
    underscore cursor blinks every nine timer ticks; both pages are kept up to date. */
 void chargen_edit_name(int x, int max_chars)
 {
+    struct eng_event ev;
     int blink_on, key, col, length, text_w;
     unsigned blink_deadline;
     blink_on = 1;
@@ -1039,7 +1041,7 @@ void chargen_edit_name(int x, int max_chars)
         blink_deadline = clock_ticks() + 9;
         cursor_flip_page_copy_rect(DRAW_PAGE, x, 0x88, 10, 0x30);
         g_draw_page[0] ^= 1;
-        while (!eng_key_peek()) {
+        while (!eng_next_event(&ev, ENG_EVENT_PEEK)) {
             if (blink_deadline >= clock_ticks()) continue;
             blink_deadline = clock_ticks() + 9;
             blink_on ^= 1;
@@ -1051,7 +1053,8 @@ void chargen_edit_name(int x, int max_chars)
         gfx_set_draw_page(g_draw_page[0]);
         blink_on = 0;
         gfx_fill_rect(x, col, 10, 1, 0x5f);
-        key = eng_key_get();
+        eng_next_event(&ev, ENG_EVENT_WAIT);
+        key = ev.code;
         if (key == 8) {
             if (length) {
                 gfx_fill_rect(x, 0x88, 10, 0x30, 0x5f);

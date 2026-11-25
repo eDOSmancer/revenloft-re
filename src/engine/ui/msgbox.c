@@ -6,6 +6,7 @@
 #include "c1gfx.h"
 #include "c1lib.h"
 #include "c1pf.h"
+#include "engevent.h"
 #include "c1res.h"
 #include "c1snd.h"
 #include "c1text.h"
@@ -75,6 +76,7 @@ void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if
 #include "c2gfx.h"
 #include "c2lib.h"
 #include "c2pf.h"
+#include "engevent.h"
 #include "c2res.h"
 #include "c2snd.h"
 #include "c2text.h"
@@ -120,6 +122,7 @@ extern void pf_dos_print(char *);
 
 int ui_msgbox(char *msg, int mode)
 {
+    struct eng_event ev;
     unsigned char saved_split_row; int saved_col; int k; void *saved_pixels; int saved_row; int width; unsigned char saved_page; int key;
     if (g_vmode_mode != VMODE_TEXT) {
         saved_split_row = 0xff;
@@ -145,10 +148,10 @@ int ui_msgbox(char *msg, int mode)
         }
         if (mode > 1) sys_wait_ticks(mode, 0);
         else if (mode == 1) {
-            do key = pf_key_get(); while (key != 'N' && key != 'Y' && key != 'S');
+            do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 'N' && key != 'Y' && key != 'S');
             if (key == 'S') key = 'Y';
         } else {
-            do key = pf_key_get(); while (key != ' ' && key != 'T');
+            do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != ' ' && key != 'T');
         }
         gfx_put_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
         mem_free(saved_pixels);
@@ -183,6 +186,7 @@ extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_
    STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa. */
 int ui_msgbox(char *msg, int mode)
 {
+    struct eng_event ev;
     int saved_col; unsigned char saved_page; int saved_row; int key, width, row, max_split_row; unsigned char saved_split_row; void *saved_pixels;
     if (g_gfx_mode != 0xff) {
     saved_split_row = 0xff;
@@ -210,10 +214,10 @@ int ui_msgbox(char *msg, int mode)
     }
     if (mode > 1) sys_wait_ticks(mode, 0);
     else if (mode == 1) {
-        do key = pf_key_get(); while (key != 0x4e && key != 0x59 && key != 0x53);
+        do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x4e && key != 0x59 && key != 0x53);
         if (key == 0x53) key = 0x59;
     } else {
-        do key = pf_key_get(); while (key != 0x20 && key != 0x54);
+        do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x20 && key != 0x54);
     }
     gfx_put_block(saved_pixels, 0, 0, g_gfx_msgbox_rows, 0x140);
     mem_free(saved_pixels);

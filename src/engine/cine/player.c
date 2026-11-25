@@ -9,6 +9,7 @@ extern int g_cine_timed_delay;
 #include "c2level.h"
 #include "c2party.h"
 #include "c2pf.h"
+#include "engevent.h"
 #include "c2snd.h"
 #include "c2story.h"
 #include "c2world.h"
@@ -256,6 +257,7 @@ extern void pf_video_copy_page(int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 int cine_play_frames(void)
 {
+    struct eng_event ev;
     unsigned short frame_count, cmd_count, frame, cmd_index; int aborted;
     aborted = 0;
     g_cine_frame_delay = 0;
@@ -284,7 +286,7 @@ int cine_play_frames(void)
         }
         if (g_cine_timed) sys_wait_ticks(g_cine_timed_delay, 0); else sys_wait_ticks(g_cine_frame_delay, 0);
         sys_poll_quit();
-        if (pf_key_peek() == KEY_ESCAPE) {
+        if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
             aborted = 1;
             break;
         }

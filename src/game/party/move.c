@@ -233,12 +233,13 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
 #undef O
 #undef SO
 
-extern void hud_draw_view_frame(void), gfx_present_page(void), level_enter(int); extern int eng_key_peek(void);
+extern void hud_draw_view_frame(void), gfx_present_page(void), level_enter(int);
 /* The closing mirror flight: plays the 0x47 pictures of the flight (Esc skips the rest), rendering the view for the
    first and last few, moves the party to the castle gate area (column 0xd, row 0x23, level 0x11) at picture 0xe or, if
    that was skipped, afterwards. */
 void story_mirror_flight(void)
 {
+    struct eng_event ev;
     int i;
     g_view_overlay_mode = 2;
     g_party_x = g_party_prev_col;
@@ -252,7 +253,7 @@ void story_mirror_flight(void)
         hud_draw_view_frame();
         gfx_present_page();
         sys_wait_ticks(6, 0);
-        if (eng_key_peek() == KEY_ESCAPE) break;
+        if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) break;
         if (i == 0xe) {
             g_party_x = 0xd << 16 | CELL_CENTRE;
             g_party_y = 0x23 << 16 | CELL_CENTRE;

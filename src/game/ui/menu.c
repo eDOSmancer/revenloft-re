@@ -62,6 +62,7 @@ extern unsigned char g_held_item_flag;
    and released; the page then shows the game screen again (with the held item). */
 void ui_msg_box_wait(char *line1, char *line2)
 {
+    struct eng_event ev;
     gfx_set_draw_page(g_draw_page);
     ui_draw_stone_frame(g_draw_page, 0x50, 0x50, 0xf0, 0xa0);
     text_draw_centred(0xc4, 0x50, 0xa0, line1, 1);
@@ -69,8 +70,8 @@ void ui_msg_box_wait(char *line1, char *line2)
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons());
-    while (!mouse_poll_buttons() && !eng_key_peek());
-    while (mouse_poll_buttons() || eng_key_peek());
+    while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK));
+    while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK));
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
 }

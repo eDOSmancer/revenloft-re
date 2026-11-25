@@ -657,6 +657,7 @@ extern unsigned char g_held_item_flag, g_mouse_toggle_request; extern int g_draw
    with the held item and the click ring is flushed. */
 void ui_show_picture(int picture_id)
 {
+    struct eng_event ev;
     unsigned char *picture; int old_screen, height, width, x, y;
     old_screen = g_ui_screen;
     g_ui_screen = UI_SCREEN_PICTURE;
@@ -677,8 +678,8 @@ void ui_show_picture(int picture_id)
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons()) ;
-    while (!mouse_poll_buttons() && !eng_key_peek()) ;
-    while (mouse_poll_buttons() || eng_key_peek()) ;
+    while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) ;
+    while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK)) ;
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     ui_click_flush();
     g_draw_page ^= 1;

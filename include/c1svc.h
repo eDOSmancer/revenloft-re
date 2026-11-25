@@ -12,6 +12,7 @@ extern void res_file_delete(char*);
 extern int res_file_open_read(char*);
 extern int res_file_open_rw(char*);
 extern int eng_key_peek(void);
+#include "engevent.h"              /* 4.V2: the input events (eng_next_event); eng_key_peek / eng_key_get stay for the callers not on them */
 extern unsigned clock_ticks(void);
 extern void gfx_copy_page(int);
 extern void gfx_copy_rect(int,int,int,int,int,int,int);

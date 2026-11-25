@@ -181,6 +181,7 @@ void view_redraw_screen(void)
    pressed again. */
 void game_pause(void)
 {
+    struct eng_event ev;
     char *s;
     g_world_active = 0;
     clock_state_push(0);
@@ -189,9 +190,9 @@ void game_pause(void)
     strcpy(g->msg_text, s);
     g_msg_pending = 1;
     hud_msg_draw();
-    while (pf_key_peek() == 0x50) ;
-    while (pf_key_peek() != 0x50) ;
-    pf_key_get();
+    while (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x50) ;
+    while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != 0x50) ;
+    eng_next_event(&ev, ENG_EVENT_WAIT);
     g_msg_expire_tick = clock_ticks() - 1;
     hud_msg_expire();
     clock_state_pop();
@@ -356,6 +357,7 @@ void game_main_loop(void)
 /* At start-up checks the free disk space (pf_disk_free) and prints a warning (or exits when under 2 MB) through DOS. */
 void sys_check_disk_space(void)
 {
+    struct eng_event ev;
     unsigned free;
     if (pf_disk_free(&free) == 0) {
         if (free < 0x200000) {
@@ -372,7 +374,7 @@ void sys_check_disk_space(void)
             pf_dos_print(g_msg_disk_warn_5);
             pf_dos_print(g_msg_disk_warn_6);
             pf_dos_print(g_msg_press_any_key);
-            pf_key_get();
+            eng_next_event(&ev, ENG_EVENT_WAIT);
         }
     } else {
         pf_dos_print(g_msg_disk_unknown_1);
@@ -382,7 +384,7 @@ void sys_check_disk_space(void)
         pf_dos_print(g_msg_disk_unknown_5);
         pf_dos_print(g_msg_disk_unknown_6);
         pf_dos_print(g_msg_disk_unknown_7);
-        pf_key_get();
+        eng_next_event(&ev, ENG_EVENT_WAIT);
     }
 }
 

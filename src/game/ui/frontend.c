@@ -48,6 +48,7 @@ extern short g_mouse, g_mouse_col;
 
 void front_manual_word_check(void)
 {
+    struct eng_event ev;
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
     if (g_cfg->intro_done == 1) return;
     g_cfg->intro_done = 1;
@@ -96,7 +97,8 @@ void front_manual_word_check(void)
                 gfx_page_copy_region(g_draw_page, 0xa0, 0, 0x50, 0x140);
                 redraw = 0;
             }
-            key = eng_key_get();
+            eng_next_event(&ev, ENG_EVENT_WAIT);
+            key = ev.code;
             if (key != KEY_ENTER) {
                 if (key == KEY_BACKSPACE) {
                     if (strlen(typed) > 0) {
@@ -288,6 +290,7 @@ void front_title_menu(void)
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
 int front_play_title_animation(void)
 {
+    struct eng_event ev;
     int frame, skipped; unsigned frame_end; unsigned char *image;
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
@@ -306,7 +309,7 @@ int front_play_title_animation(void)
         }
         gfx_copy_page(g_draw_page ^ 1);
         while (frame_end > clock_ticks()) {
-            if (eng_key_peek() == KEY_ESCAPE) {
+            if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                 skipped = 1;
                 break;
             }
@@ -321,6 +324,7 @@ int front_play_title_animation(void)
    waits (Esc skips the rest of the sequence), and the title logo animation; finally run the title menu. */
 void front_intro_and_title(void)
 {
+    struct eng_event ev;
     int skipped;
     unsigned deadline;
     sys_quit_enable();
@@ -358,7 +362,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
             while (deadline > clock_ticks())
-                if (eng_key_peek() == KEY_ESCAPE) {
+                if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -371,7 +375,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
             while (deadline > clock_ticks())
-                if (eng_key_peek() == KEY_ESCAPE) {
+                if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -385,7 +389,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             while (deadline > clock_ticks())
-                if (eng_key_peek() == KEY_ESCAPE) {
+                if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -399,7 +403,7 @@ void front_intro_and_title(void)
             gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             while (deadline > clock_ticks())
-                if (eng_key_peek() == KEY_ESCAPE) {
+                if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
