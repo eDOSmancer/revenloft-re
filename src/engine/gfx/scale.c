@@ -6,7 +6,7 @@ extern void FUN_0001da18(void), FUN_0001da1a(void);
 
 /* Draws a sprite scaled horizontally by num/den. Equal numbers (no scaling) draw the plain picture;
    otherwise keyed != 0 selects the transparent-key blit, else the opaque blit. */
-void gfx_draw_sprite_scaled_x(int keyed, int num, int den, int d, int e, int f) { if (num == den) { gfx_draw_picture(e, f, d); return; } if (keyed) gfx_blit_scaled_x_mapped_keyed(num, den, (unsigned char *)d, e, f); else gfx_blit_scaled_x_keyed(num, den, (unsigned char *)d, e, f); }
+void gfx_draw_sprite_scaled_x(int keyed, int num, int den, unsigned char *sprite, int e, int f) { if (num == den) { gfx_draw_picture(e, f, sprite); return; } if (keyed) gfx_blit_scaled_x_mapped_keyed(num, den, sprite, e, f); else gfx_blit_scaled_x_keyed(num, den, sprite, e, f); }
 
 /* Draws a sprite scaled by (a/b, c/d) at a position; opaque if `opaque` is non-zero, else keyed. */
 void gfx_draw_sprite_scaled(int opaque, int a, int b, int c, int d, unsigned char *e, int g, int h) { if (opaque) gfx_blit_scaled_xy_mapped(a, b, c, d, e, g, h); else gfx_blit_scaled_xy_keyed(a, b, c, d, e, g, h); }

@@ -113,8 +113,8 @@ void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *im
 }
 /* @fragment CODE1:m184d0:13 */
 
-/* Draws the whole picture img at (y, x). STANDIN: img is declared int, as the original passes it. */
-void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, (unsigned short *)img); }
+/* Draws the whole picture img at (y, x). */
+void gfx_draw_picture(int y, int x, void *img) { gfx_draw_picture_part(y, x, 0, -1, img); }
 /* @fragment CODE2:m3e340:15 */
 
 
