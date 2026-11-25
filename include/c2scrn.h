@@ -13,6 +13,7 @@ int member_doll_slot_for_item(int member, int held, int y);         /* the equip
 int container_window_accepts(int kind, int held);                   /* may the open container window take the item? */
 int container_exchange_fits(int type, int container_item, int old_item, int held);   /* within the weight limit? */
 void container_slot_store(int type, int slot, int item, int identified);
+int container_put_slot(int type, int item);                         /* the rules of container_put_item: the free slot, or -1 */
 
 /* src/game/spells/scribe.c: a mage scroll scribed into the spell book (member_scribe_scroll) */
 #define SCRIBE_NOT_UNDERSTOOD 0                                     /* the book holds as many spells of the level as allowed */
@@ -38,5 +39,7 @@ struct automap_note *automap_note_start(int map_x, int map_y);     /* the new em
 int automap_notes_have_room(void);                                  /* room for one more character? */
 void automap_note_end(struct automap_note *note);                   /* an empty note is removed again */
 void automap_note_remove(struct automap_note *note);                /* cut out of the chain */
+void automap_notes_stash(void);                                     /* a copy of the live notes (automap_load_level) */
+void automap_notes_restore(void);                                   /* the live notes back, the copy freed */
 
 #endif

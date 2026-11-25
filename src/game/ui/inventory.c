@@ -880,42 +880,17 @@ int container_accepts_kind(unsigned outer_kind, int inner_kind)
    0x115 and 0x128, no free slot, or the contents would exceed the weight limit (twice max_weight, in half pounds).
    Passing item -1 empties the slot instead (a dry run of the rules). Redraws on the current draw page.
    NOTE (original behaviour): the weight check subtracts ITEMS[type].weight, the weight of the item whose number
-   equals the container type, not of the container item itself. */
+   equals the container type, not of the container item itself. Lane 4.U4: the rules are container_put_slot
+   (src/game/items/invrules.c); this function sets the draw page and stores. */
 int container_put_item(int member, int slot, int item, int identified)
 {
-    int type, index, weight;
-    short *slots;
-    struct container_type *ct;
+    int type, index;
     type = g_item_types[g->party[member].inv[slot]].sub;
-    ct = &g_container_types[type];
-    slots = ct->slots;
-    if (item != -1) {
-        switch (ct->kind) {
-        case CONTAINER_KIND_BULLETS: if (g_item_types[item].cls != ITEM_CLASS_BULLET) return 0; break;
-        case CONTAINER_KIND_SCROLLS: if (g_item_types[item].cls != ITEM_CLASS_SCROLL) return 0; break;
-        case CONTAINER_KIND_KEYS: if (g_item_types[item].cls != ITEM_CLASS_KEY) return 0; break;
-        case CONTAINER_KIND_ARROWS: if (g_item_types[item].cls != ITEM_CLASS_ARROW) return 0; break;
-        }
-    }
-    if (ct->kind >= 2 || item == -1 || !g_item_types[item].grip) {
-        if (item != -1 && g_item_types[item].cls == ITEM_CLASS_CONTAINER && item != 0x50 && !container_accepts_kind(ct->kind, g_container_types[g_item_types[item].sub].kind)) return 0;
-        if (ct->kind == CONTAINER_KIND_SCROLLS && (item == 0x114 || item == 0x115 || item == 0x128)) return 0;
-        for (index = 0; index < ct->capacity; index++)
-            if (slots[index] == -1) break;
-        if (index == ct->capacity) return 0;
-        weight = item_container_weight(type);
-        weight -= g_item_types[type].weight;
-        if (item != -1) {
-            if (g_item_types[item].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(g_item_types[item].sub);
-            weight += g_item_types[item].weight;
-        }
-        if (weight > ct->max_weight * 2) return 0;
-        gfx_set_draw_page(g_draw_page);
-        slots[index] = item;
-        container_set_slot_identified(type, index, identified);
-        return 1;
-    }
-    return 0;
+    index = container_put_slot(type, item);   /* the rules (src/game/items/invrules.c, lane 4.U4) */
+    if (index == -1) return 0;
+    gfx_set_draw_page(g_draw_page);
+    container_slot_store(type, index, item, identified);
+    return 1;
 }
 
 

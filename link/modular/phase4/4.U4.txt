@@ -8,3 +8,6 @@ CODE2:party_swap_members              4.U4   inv2     # the record and owner exc
 CODE2:options_drag_distancing         4.U4   opts1    # the depth-shading limit to the rule view_fog_limit_for (level/fog.c)
 CODE2:automap_edit_note               4.U4   amap3    # the start, the room tests and the end of a note to the rules of level/amnotes.c
 CODE2:automap_delete_note_mode        4.U4   amap3    # the cut of the note found to automap_note_remove (level/amnotes.c)
+CODE2:container_put_item              4.U4   item     # the rules to container_put_slot (items/invrules.c); the draw page and the store stay
+CODE2:automap_load_level              4.U4   amap4    # the copy of the live notes and its return to automap_notes_stash / _restore (level/amnotes.c)
+CODE2:automap_screen                  4.U4   amap4    # the return of the live notes to automap_notes_restore (level/amnotes.c)

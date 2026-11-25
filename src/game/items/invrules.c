@@ -114,3 +114,42 @@ void container_slot_store(int type, int slot, int item, int identified)
     g_container_types[type].slots[slot] = item;
     container_set_slot_identified(type, slot, identified);
 }
+
+/* May the item `item` (with -1: the slot is emptied, a dry run of the rules) go into a container of type `type` carried
+   in an inventory slot?  The kind takes only bullets / scrolls / keys / arrows (CONTAINER_KIND_*); a two-handed item
+   (grip below 2 is allowed only in kinds 2 and up); a container inside a container the kind table refuses
+   (container_accepts_kind; item 0x50 always fits); the scroll case refuses items 0x114, 0x115 and 0x128; there must be a
+   free slot and the contents must stay within the weight limit (twice max_weight, in half pounds).  Returns the free
+   slot the item goes to, or -1 when a rule forbids it.  (The rules of container_put_item; the open container window
+   has its own, container_window_accepts.)
+   NOTE (original behaviour): the weight check subtracts g_item_types[type].weight, the weight of the item whose number
+   equals the container type, not of the container item itself. */
+int container_put_slot(int type, int item)
+{
+    int index, weight;
+    struct container_type *ct = &g_container_types[type];
+    if (item != -1) {
+        switch (ct->kind) {
+        case CONTAINER_KIND_BULLETS: if (g_item_types[item].cls != ITEM_CLASS_BULLET) return -1; break;
+        case CONTAINER_KIND_SCROLLS: if (g_item_types[item].cls != ITEM_CLASS_SCROLL) return -1; break;
+        case CONTAINER_KIND_KEYS: if (g_item_types[item].cls != ITEM_CLASS_KEY) return -1; break;
+        case CONTAINER_KIND_ARROWS: if (g_item_types[item].cls != ITEM_CLASS_ARROW) return -1; break;
+        }
+    }
+    if (ct->kind >= 2 || item == -1 || !g_item_types[item].grip) {
+        if (item != -1 && g_item_types[item].cls == ITEM_CLASS_CONTAINER && item != 0x50 && !container_accepts_kind(ct->kind, g_container_types[g_item_types[item].sub].kind)) return -1;
+        if (ct->kind == CONTAINER_KIND_SCROLLS && (item == 0x114 || item == 0x115 || item == 0x128)) return -1;
+        for (index = 0; index < ct->capacity; index++)
+            if (ct->slots[index] == -1) break;
+        if (index == ct->capacity) return -1;
+        weight = item_container_weight(type);
+        weight -= g_item_types[type].weight;
+        if (item != -1) {
+            if (g_item_types[item].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(g_item_types[item].sub);
+            weight += g_item_types[item].weight;
+        }
+        if (weight > ct->max_weight * 2) return -1;
+        return index;
+    }
+    return -1;
+}

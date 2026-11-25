@@ -976,21 +976,13 @@ void automap_save_file(int level)
 int automap_load_level(int level)
 {
     int file, hundreds, hundreds_char;
-    if (g_automap_saved_notes.data == 0) {
-        g_automap_saved_notes.size = automap_notes_tail() - g_automap_notes;
-        g_automap_saved_notes.data = eng_mem_alloc(g_automap_saved_notes.size);
-        memmove(g_automap_saved_notes.data, g_automap_notes, g_automap_saved_notes.size);
-    }
+    automap_notes_stash();   /* the live notes kept (src/game/level/amnotes.c, lane 4.U4) */
     memset(g_automap_cells, AUTOMAP_CLASS_NONE, 0x4000);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     res_string_get(g_automap_title, level + 0x26d);
     if (level == g_level) {
         automap_build_cells();
-        memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
-        memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
-        g_automap_saved_notes.size = 0;
-        eng_mem_free(g_automap_saved_notes.data);
-        g_automap_saved_notes.data = 0;
+        automap_notes_restore();
     } else {
         hundreds = level / 100;
         hundreds_char = hundreds + '0';
@@ -1217,13 +1209,7 @@ void automap_screen(int unused)
         if (g_mouse_buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
-    if (g_automap_saved_notes.data) {
-        memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
-        memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
-        eng_mem_free(g_automap_saved_notes.data);
-        g_automap_saved_notes.data = 0;
-        g_automap_saved_notes.size = 0;
-    }
+    if (g_automap_saved_notes.data) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */
     if (g_automap_saved_fixtures) {
         eng_mem_free(g_automap_saved_fixtures);
         g_automap_saved_fixtures = 0;
