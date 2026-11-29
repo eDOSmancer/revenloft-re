@@ -27,6 +27,9 @@
  *   4.U1: the split (rest_cure_begin / rest_cure_cast / rest_cure_cast_done of restrule.c, the panels between them)
  *           starts from 4.S11's code above; its branches are those above with their cases, reviewed again on it
  *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code the 4.U1 split starts from)
+ *   4.V6: rerun on the code 4.U1 left after the driver gained the prompt.* lines (rest1's files changed): the loop
+ *         over the casts and the begin test of 4.U1's form, cure.0 .. cure.7, cure.empty
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular, the code 4.U1 left)
  */
 /* branch-review: rest_party CODE2 (4.S11)
  *   source: src/game/party/rest.c at phase3; case ids of tests/expected/code2/rest1.txt (rest.0 .. rest.25; 12 .. 25 added)
@@ -123,6 +126,16 @@
  *           keeps the prompts, panels, announcements and key events in their order); its branches are those above with
  *           their cases, reviewed again on that code (loop#6 / if#51 in the 4.V2 form)
  *   mutate-branches: 102 of 102 killed (CONFIG=modular, the code the 4.U1 split starts from)
+ *   4.V6: the code 4.U1 left (the steps of c2rest.h; the branches are those above, the prompt choice now one ?:);
+ *         the change: rest_step_time / party_expire_effects here / rest_step_wander (the expiry between the minutes and
+ *         the wandering monster, as before) and the poison / disease damage dealt here on REST_DAMAGE (combat_damage_member,
+ *         then the rule goes on) - the logged calls in their order: rest.3 .. rest.6, rest.13, rest.23 (poison, disease),
+ *         rest.20 (monster), rest.2 rest.24 (time)
+ *   cond#1  ask == REST_ASK_POISON ? poisoned : diseased prompt: poisoned prompt.3 prompt.4 prompt.13; diseased prompt.5 prompt.6;
+ *           both prompt.23
+ *   cases added: prompt.* (4.V6: the text the confirmation dialogue shows; the survivor +0xb9 jne of the first run, the
+ *           ?: above, is killed by them)
+ *   mutate-branches: 20 of 20 killed (CONFIG=modular, the code 4.U1 left)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -141,7 +154,7 @@ extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
 extern int (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_pf_key_peek)(int, int, int, int, int, int), (*fk_fn_spell_apply_cure)(int, int, int, int, int, int),
            (*fk_fn_combat_damage_member)(int, int, int, int, int, int), (*fk_fn_move_can_stand_at)(int, int, int, int, int, int), (*fk_fn_member_has_class)(int, int, int, int, int, int),
-           (*fk_fn_clock_set)(int, int, int, int, int, int);
+           (*fk_fn_clock_set)(int, int, int, int, int, int), (*fk_fn_text_draw_centred)(int, int, int, int, int, int);
 extern void fk_L(const char *fmt, ...);
 
 static unsigned char *dlo, *dhi, *blo, *bhi;
@@ -159,6 +172,18 @@ static int h_dmg(int k, int dmg, int c, int d, int e, int f) { g_party[k].hp = (
 static unsigned stand_mask; static int stand_calls;
 static int h_stand(int y, int x, int who, int d, int e, int f) { int r = (int)((stand_mask >> stand_calls) & 1); stand_calls++; fk_L("[stand %d]", r); return r; }
 static int warrior_k = -1;
+/* the texts the confirmation dialogue shows (text_draw_centred), per rest_party case: which prompt was asked (lane 4.V6;
+   the fake's log line has only `msg != 0`) - printed after the cases, so that their lines stay as they were */
+static char prompts[27][120];
+static int prompt_case = -1;
+static int h_text(int x, int y, int w, int msg, int e, int f)
+{
+    char *p;
+    if (prompt_case < 0 || !msg) return 0;
+    p = prompts[prompt_case];
+    if (strlen(p) + 40 < sizeof prompts[0]) sprintf(p + strlen(p), " [%.30s]", (char *)msg);
+    return 0;
+}
 static int h_class(int k, int cls, int c, int d, int e, int f) { return k == warrior_k && cls == 1; }
 static void rep(const char *tag)
 {
@@ -279,11 +304,13 @@ int main(void)
         ex[11].n = k == 20 ? 0x16 : 0;                  /* case 20 moves the wandering monster */
         fk_reset(); before = snap(ex, 12);
         poison(k % 2 ? -1 : 0);              /* behind snap(): its frames would leave their own values in the slot (step 3.10) */
-        rest_party(); after = snap(ex, 12); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
+        prompt_case = k; fk_fn_text_draw_centred = h_text;
+        rest_party(); fk_fn_text_draw_centred = 0; prompt_case = -1; after = snap(ex, 12); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
         hps(t2); sprintf(s, "rest.%d", k); rep(s);
         t_line("  clock=%d tod=%x keys=%d script used %d of %d text=[%s] hp%s status %x %x %x %x spellopen=%d,%d party crc=%08lx", g_game_clock, g_time_of_day, kcalls, pos, nscript, g_text_buf, t2,
                g_party[0].status, g_party[1].status, g_party[2].status, g_party[3].status, g_spellpanel_open, g_spellpanel_open_1, t_crc(0, g_party, sizeof g_party));
     }
+    for (k = 0; k < 27; k++) if (prompts[k][0]) t_line("prompt.%d%s", k, prompts[k]);      /* 4.V6 */
     t_stub_report();
     t_check("property failures", bad, 0);
     return t_done();
