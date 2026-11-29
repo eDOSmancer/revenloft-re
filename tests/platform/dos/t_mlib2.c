@@ -85,9 +85,9 @@ static int present, idle, k_ad8, k_aec, k_b1c, k_b2c, ad8_ret;
 int mouse_present(void) { return present; }
 void sys_idle(void) { idle++; }
 int pf_key_pending(void) { k_ad8++; return ad8_ret; }
-int pf_key_get(void) { k_aec++; return 0; }
-void kbd_clear_held(void) { k_b1c++; }
-void kbd_restore_last_key(void) { k_b2c++; }
+int pf_key_wait(void) { k_aec++; return 0; }
+void pf_key_clear_held(void) { k_b1c++; }
+void pf_key_restore_last(void) { k_b2c++; }
 
 static void part_mmouse(void)
 {

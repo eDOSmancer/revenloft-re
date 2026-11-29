@@ -81,7 +81,7 @@ place of the names themselves.
 | 1 | `gfx_grab_sprite_into` | func | m172d0 | Like gfx_grab_sprite but fills a caller-supplied header block (size n, one sprite) from a screen rectangle. |
 | 1 | `str_shift_chars` | func | m172d0 | Adds k to every character of a string in place (string obfuscation) and returns it. |
 | 1 | `text_font_height` | func | m172d0 | Height of the font's glyph sprites (the sprite set's w member). |
-| 1 | `kbd_restore_last_key` | func | m17f50 | Makes the last held cursor key the current key again and clears the Space flag. |
+| 1 | `pf_key_restore_last` | func | m17f50 | Makes the last held cursor key the current key again and clears the Space flag. |
 | 1 | `gfx_mirror_picture` | func | m184d0 | Flips every sprite of a picture left to right in place. |
 | 1 | `gfx_flip_picture` | func | m184d0 | Flips every sprite of a picture top to bottom in place. |
 | 1 | `res_stamp_loaded` | func | m184d0 | Sets the last-use stamp of every loaded resource entry to c >> 5. |
@@ -220,7 +220,7 @@ place of the names themselves.
 | 2 | `gfx_grab_sprite_into` | func | m3f960 | Like gfx_grab_sprite but fills a caller-supplied header block (size n, one sprite) from a screen rectangle. |
 | 2 | `str_shift_chars` | func | m3f960 | Adds k to every character of a string in place (string obfuscation) and returns it. |
 | 2 | `text_font_height` | func | m3f960 | Height of the font's glyph sprites (the sprite set's w member). |
-| 2 | `kbd_restore_last_key` | func | m40700 | Makes the last held cursor key the current key again and clears the Space flag. |
+| 2 | `pf_key_restore_last` | func | m40700 | Makes the last held cursor key the current key again and clears the Space flag. |
 | 2 | `ail_register_sound_buffer` | asm | a45680 | Digital-sound driver function 0x7b with (driver, buffer, size, -1): hands the prepared sample buffer to the driver before playback is started. |
 | 2 | `ail_format_voc_file` | asm | a45680 | Digital-sound driver function 0x85 with (driver, voc data, -1): prepares a VOC sound (block -1 = from the first block) for playback. |
 | 2 | `res_load_sound_block` | func | m474e0 | Resource loader of type 5: copies the 0x1c-byte header the resource points to into a new block of 0x1b + size bytes and reads the data after it from the file. |

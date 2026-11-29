@@ -18,9 +18,9 @@
    of the two modules is stubbed.  The lookup is driven with entry bytes above 127 on purpose (it compares
    signed chars with the unsigned argument).
    --   [mkbd]  the keyboard buffer helpers of the timer / keyboard module m40700 (CODE.1: m17f50): clear
-   (kbd_clear_held: the buffered-key flag g_kbd_held_count and the last key g_kbd_last_move_key become 0), accept
-   (kbd_restore_last_key: the key byte g_kbd_key takes the last key, the click flag g_kbd_space_flag is cleared) and the
-   empty function kbd_empty_stub.  State fixture: the module's data bytes 0x5f570 .. 0x5f575 and g_kbd_held_count set
+   (pf_key_clear_held: the buffered-key flag g_kbd_held_count and the last key g_kbd_last_move_key become 0), accept
+   (pf_key_restore_last: the key byte g_kbd_key takes the last key, the click flag g_kbd_space_flag is cleared) and the
+   empty function pf_key_empty_stub.  State fixture: the module's data bytes 0x5f570 .. 0x5f575 and g_kbd_held_count set
    to a marker pattern per case; the printed bytes show what changed.
    --   [mvid]  the video-state helpers of m390d0 (CODE.1: m164b0) that do no drawing: random seeding rng_seed_from_ticks
    (a non-zero seed is returned and seeds rand; seed 0 takes the BIOS tick: only a property), page selectors
@@ -173,8 +173,8 @@ static void part_msnd(void)
 }
 
 
-/* covers: kbd_clear_held kbd_restore_last_key kbd_empty_stub */
-extern void kbd_clear_held(void), kbd_restore_last_key(void), kbd_empty_stub(void);
+/* covers: pf_key_clear_held pf_key_restore_last pf_key_empty_stub */
+extern void pf_key_clear_held(void), pf_key_restore_last(void), pf_key_empty_stub(void);
 extern volatile unsigned char g_kbd_port61, g_kbd_last_move_key, g_kbd_key, g_kbd_shift, g_kbd_space_flag, g_irq_installed, g_kbd_held_count;
 
 static void set(int m)
@@ -192,8 +192,8 @@ static void part_mkbd(void)
     int m;
     t_stub_counting = 1;
     t_line("== mkbd");
-    for (m = 0; m < 3; m++) { set(m); kbd_clear_held(); dump("clear", m); set(m); kbd_restore_last_key(); dump("accept", m); set(m); kbd_empty_stub(); dump("empty", m); }
-    set(0xff - 0x70); g_kbd_last_move_key = 0; kbd_restore_last_key(); dump("accept0", 0);
+    for (m = 0; m < 3; m++) { set(m); pf_key_clear_held(); dump("clear", m); set(m); pf_key_restore_last(); dump("accept", m); set(m); pf_key_empty_stub(); dump("empty", m); }
+    set(0xff - 0x70); g_kbd_last_move_key = 0; pf_key_restore_last(); dump("accept0", 0);
     t_line("stubs hit total=%d", t_stub_report());
     return;
 }

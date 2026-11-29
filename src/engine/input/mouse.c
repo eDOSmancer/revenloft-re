@@ -109,7 +109,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 extern unsigned char g_last_clip_row[2];
 #define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400) */
 extern unsigned char g_mouse[2]; 
-extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), pf_key_held_remove(int), pf_key_held_add(int), gfx_set_clip(int, int, int, int);
 
 extern unsigned char g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 /* mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
@@ -152,22 +152,22 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
     if (g_mouse_pointer_mode == 1 && (event_mask & 0xa)) ui_click_push(row, col, buttons);
     if (event_mask & 0xff80) {
         if (event_mask & 0x1000) {
-            kbd_held_remove(SCAN_UP);
-            kbd_held_remove(SCAN_DOWN);
-            if (swift[3] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_UP); input_post_move(SCAN_UP); }
-            if (swift[3] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_DOWN); input_post_move(SCAN_DOWN); }
+            pf_key_held_remove(SCAN_UP);
+            pf_key_held_remove(SCAN_DOWN);
+            if (swift[3] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_UP); input_post_move(SCAN_UP); }
+            if (swift[3] > SWIFT_THRESHOLD) { pf_key_held_add(SCAN_DOWN); input_post_move(SCAN_DOWN); }
         }
         if (event_mask & 0x4000) {
-            kbd_held_remove(SCAN_HOME);
-            kbd_held_remove(SCAN_PAGE_UP);
-            if (swift[5] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_PAGE_UP); input_post_move(SCAN_PAGE_UP); }
-            if (swift[5] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_HOME); input_post_move(SCAN_HOME); }
+            pf_key_held_remove(SCAN_HOME);
+            pf_key_held_remove(SCAN_PAGE_UP);
+            if (swift[5] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_PAGE_UP); input_post_move(SCAN_PAGE_UP); }
+            if (swift[5] > SWIFT_THRESHOLD) { pf_key_held_add(SCAN_HOME); input_post_move(SCAN_HOME); }
         }
         if (event_mask & 0x2000) {
-            kbd_held_remove(SCAN_END);
-            kbd_held_remove(SCAN_PAGE_DOWN);
-            if (swift[4] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_END); input_post_move(SCAN_END); }
-            if (swift[4] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_PAGE_DOWN); input_post_move(SCAN_PAGE_DOWN); }
+            pf_key_held_remove(SCAN_END);
+            pf_key_held_remove(SCAN_PAGE_DOWN);
+            if (swift[4] > SWIFT_THRESHOLD) { pf_key_held_add(SCAN_END); input_post_move(SCAN_END); }
+            if (swift[4] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_PAGE_DOWN); input_post_move(SCAN_PAGE_DOWN); }
         }
     }
     if (MOUSE_REC.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {

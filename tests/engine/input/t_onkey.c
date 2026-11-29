@@ -15,7 +15,7 @@
 
 extern void clock_on_tick(void), kbd_on_key(int);
 extern int pf_ticks(void); extern void pf_ticks_set(int);
-extern int pf_key_is_down(int), pf_shift_state(int), kbd_take_space(void), pf_key_peek(void);
+extern int pf_key_is_down(int), pf_shift_state(int), pf_key_take_space(void), pf_key_peek(void);
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_last_move_key;
 
 /* fakes: what irq.c and hwevent.c import from the rest of the game (as in t_irq.c) */
@@ -70,7 +70,7 @@ int main(void)
     key(0xb8); t_check("Alt up: shift bits", pf_shift_state(0xf), 0);
     key(0x2a); key(0x1d); t_check("LShift+Ctrl: shift bits", pf_shift_state(0xf), 9); key(0xaa); key(0x9d);
     key(0x19); t_check("P: pause request", g_pause_requested, V(0, 1)); t_check("P: key stays", g_kbd_key, 0x19);
-    key(0x39); t_check("Space: latch", kbd_take_space(), 1); t_check("Space: latch cleared by read", kbd_take_space(), 0);
+    key(0x39); t_check("Space: latch", pf_key_take_space(), 1); t_check("Space: latch cleared by read", pf_key_take_space(), 0);
     key(0x43); t_check("F9: swallowed", g_kbd_key, 0);
     g_sys_flags = 0; key(0x01); t_check("Esc: quit request bits", g_sys_flags, V(2, 0)); t_check("Esc: key stays", g_kbd_key, 1);
     key(0x52); t_check("keypad Ins (52): held count", g_kbd_held_count, 0); key(0xd2);
@@ -82,7 +82,7 @@ int main(void)
     g_sys_flags = 0; g_pause_requested = 0; g_move_intent_a = g_move_intent_b = 0;
     for (k = 1; k < 256; k++) {
         key(k);
-        t_line("kb %02x: %02x %02x %x %d %d %d %d %x %d", k, g_kbd_key, g_kbd_last_move_key, pf_shift_state(0xff), g_kbd_held_count, g_move_intent_a, g_move_intent_b, g_pause_requested, g_sys_flags, kbd_take_space());
+        t_line("kb %02x: %02x %02x %x %d %d %d %d %x %d", k, g_kbd_key, g_kbd_last_move_key, pf_shift_state(0xff), g_kbd_held_count, g_move_intent_a, g_move_intent_b, g_pause_requested, g_sys_flags, pf_key_take_space());
     }
     { static const unsigned char e0[] = { 0xe0, 0x48, 0xe0, 0xc8, 0xe0, 0x1d, 0xe0, 0x9d, 0xe0, 0x38, 0xe0, 0xb8, 0xe0, 0x2a, 0xe0, 0x47, 0xe0, 0xc7, 0xe0, 0xaa };
       for (k = 0; k < (int)sizeof e0; k++) { key(e0[k]); t_line("kb e0 seq %02x: %02x %02x %x %d", e0[k], g_kbd_key, g_kbd_last_move_key, pf_shift_state(0xff), g_kbd_held_count); } }

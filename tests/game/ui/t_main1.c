@@ -1,7 +1,7 @@
 /* Class 3 / 4 unit test (driver-side fakes with a log), CODE.2 (docs/REFACTOR.md, section 5.5): the start-up, the entry point and the main loop of
    m2c0c0 (src/app/code2/main.c; unmodified objects, same link as t_hud2).  Everything outside the module is a driver-side fake that logs its
    arguments; the functions of the module that these call (the clock, the hud, the drawing and sound calls of t_hud2, the story events, the
-   movement clamp, the timed scripts) are the real ones.  The loops are left by a jump back: the key-space latch kbd_take_space, which the loop calls once
+   movement clamp, the timed scripts) are the real ones.  The loops are left by a jump back: the key-space latch pf_key_take_space, which the loop calls once
    at the end of every iteration, counts the iterations and jumps back after the scripted number.
    game_init           the option block (g_cfg[0x72]: disk check skipped / run), CHARS present (the party is loaded, the cursor shown, the level entered) or absent
                        (the intro and the title); the order of the start-up calls
@@ -24,7 +24,7 @@
 #include "t.h"
 /* branch-review: game_main_loop CODE2 (4.V2)
  *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/main1.txt (loop (i=N) = row N of sc[], the key on the first iteration only)
- *   loop#1  for (;;): body loop (i=0..27) loop mouse look*; exit unreached - endless loop, the driver leaves it by longjmp from kbd_take_space
+ *   loop#1  for (;;): body loop (i=0..27) loop mouse look*; exit unreached - endless loop, the driver leaves it by longjmp from pf_key_take_space
  *   case#1  0x53: loop (i=20: quick_save)
  *   case#2  0x149: loop (i=6, 7, 8)
  *   if#1    pf_key_is_down(0x48) [0x149]: taken loop (i=7: downs=2, intent 4,1, vel4=19); not taken loop (i=6, 8)
@@ -64,7 +64,7 @@
  *   if#23   g_menu_request: taken loop (i=25: game_menu); not taken loop (i=0)
  *   if#24   g_view_spin: taken loop (i=22, 23); not taken loop (i=0: facing 100)
  *   if#25   g_opt_step_movement: taken loop (i=23: facing 10, +90 x3); not taken loop (i=22: facing 145, +15 x3)
- *   if#26   g_mouse_toggle_request || kbd_take_space(): request operand loop (i=27: toggle_capture, no space call on iteration 1); space operand loop (i=5, 6: kbd_take_space returns 1 at its 7th call, calls=169 = 12x14+1); neither loop (i=0)
+ *   if#26   g_mouse_toggle_request || pf_key_take_space(): request operand loop (i=27: toggle_capture, no space call on iteration 1); space operand loop (i=5, 6: pf_key_take_space returns 1 at its 7th call, calls=169 = 12x14+1); neither loop (i=0)
  *   unreached: loop#1 exit - for (;;) has no exit; the game leaves it only through exit paths of its callees (game_menu quit)
  *   mutate-branches: 50 of 51 killed (CONFIG=reference); survivors: +0x3ba jne (if#13 intent == 5: an equivalent
  *           mutant - the body stores abs(g_move_vel[5]) * b into g_move_vel[5] when it is 0, i.e. 0 again: B761)
@@ -131,7 +131,7 @@ unsigned _dos_getdiskfree(unsigned drive, struct diskfree_t *d) { R("getdiskfree
 void gfx_page_show_with_item(int p, int i, int f) { R("show_item(%d)", p); }
 void ui_click_flush(void) { R("clickflush"); }
 void sys_poll_quit(void) { }
-void kbd_restore_last_key(void) { }
+void pf_key_restore_last(void) { }
 void save_quick_save(void) { R("quick_save"); }
 void save_quick_load(void) { R("quick_load"); }
 static int downs, shift, mv_f, mv_t, mv_s;
@@ -139,7 +139,7 @@ int pf_key_is_down(int k) { return (downs >> (k - 0x47)) & 1; }
 int pf_shift_state(int m) { R("shift(%d)", m); return shift & m; }
 static int keyseq[64], nkey, kpos;
 int pf_key_peek(void) { int v = kpos < nkey ? keyseq[kpos++] : 0; if (v == 0xffff) { g_pause_requested = 1; return 0; } return v; }
-int pf_key_get(void) { return 0; }
+int pf_key_wait(void) { return 0; }
 void mouse_poll_move_input(void) { g_move_forward = mv_f; g_move_turn = mv_t; g_move_strafe = mv_s; }
 void sys_frame_mark(void) { }
 void party_expire_effects(void) { R("expire_effects"); }
@@ -150,7 +150,7 @@ void sys_wait_ticks(unsigned t, int f) { R("wait(%u,%d)", t, f); }
 void game_menu(void) { R("game_menu"); g_menu_request = 0; }
 void ui_click_dispatch(void) { R("click_dispatch"); }
 void mouse_toggle_capture(void) { R("toggle_capture"); }
-int kbd_take_space(void) { iterations++; R("space"); if (iterations >= limit_iter && armed) { armed = 0; longjmp(jb, 1); } return iterations == 7; }
+int pf_key_take_space(void) { iterations++; R("space"); if (iterations >= limit_iter && armed) { armed = 0; longjmp(jb, 1); } return iterations == 7; }
 void view_render_frame(void) { R("render"); }
 void snd_update_ambient(void) { R("ambient"); }
 void hud_draw_party_panels(int f) { R("panels(%d)", f); }

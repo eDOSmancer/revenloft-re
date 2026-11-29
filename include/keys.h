@@ -3,7 +3,7 @@
 #ifndef _KEYS_H
 #define _KEYS_H
 
-/* character codes returned by pf_key_get / pf_key_peek */
+/* character codes returned by pf_key_wait / pf_key_peek */
 #define KEY_BACKSPACE            8
 #define KEY_ENTER                0x0d
 #define KEY_ESCAPE               0x1b

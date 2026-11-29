@@ -4,7 +4,7 @@
    the picture header) and the wrappers gfx_draw_picture_clip / gfx_draw_picture, and sys_wait_ticks (wait up to t ticks, counted from
    the frame mark when set, for a key / a mouse button; returns the key, 0x1f8 + button or 0) and sys_beep.
    Fakes (logging): gfx_vline / gfx_hline / gfx_remap_sprite / gfx_draw_image / gfx_draw_image_clipped, the timer pf_ticks (a script: 3 ticks per
-   call), pf_key_pending / pf_key_get / mouse_read_status (scripted by call number), the C library's sound / nosound (logged, no
+   call), pf_key_pending / pf_key_wait / mouse_read_status (scripted by call number), the C library's sound / nosound (logged, no
    hardware), and an idle hook that counts the polls of sys_poll_quit (real, same object) made by the wait loop.  The mouse
    record g_mouse_state is the driver's. */
 #include <stdio.h>
@@ -79,7 +79,7 @@ static unsigned tick, tick_step; static int nticks, nkeypend, nkeyget, nmouse, p
 static int key_at, key_val, m_first, m_len, m_btn;
 unsigned pf_ticks(void) { nticks++; tick += tick_step; return tick; }
 int pf_key_pending(void) { nkeypend++; return key_at && nkeypend >= key_at; }
-int pf_key_get(void) { nkeyget++; return key_val; }
+int pf_key_wait(void) { nkeyget++; return key_val; }
 static short mst;
 short *mouse_read_status(void) { nmouse++; mst = (short)((m_first && nmouse >= m_first && nmouse < m_first + m_len) ? m_btn : 0); return &mst; }
 static void hook(void) { polls++; }

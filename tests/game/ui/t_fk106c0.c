@@ -351,7 +351,7 @@ int pf_ticks(void)
 
 int (*fk_fn_pf_key_get)(int, int, int, int, int, int);
 int fk_ret_pf_key_get;
-int pf_key_get(void)
+int pf_key_wait(void)
 {
     fk_L(" pf_key_get()");
     return (int)(long)(fk_fn_pf_key_get ? fk_fn_pf_key_get(0, 0, 0, 0, 0, 0) : fk_ret_pf_key_get);

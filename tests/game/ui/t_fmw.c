@@ -66,7 +66,7 @@ unsigned short rng_seed_from_ticks(unsigned short s) { if (!s) s = 1; srand(s); 
 
 static const char *plan; static int attempt, phase, pos, cur = -1, nkeys;
 static const char *junk = "?!x 7";
-int pf_key_get(void)
+int pf_key_wait(void)
 {
     int q, k; char t[200];
     nkeys++;

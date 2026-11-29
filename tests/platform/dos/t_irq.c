@@ -19,12 +19,12 @@
 #include <i86.h>
 #include "t.h"
 #include "hw.h"                             /* tests/hw.c: PIC, keyboard controller, RTC, PIT */
-/* covers: pf_ticks pf_ticks_set pf_irq_install pf_irq_uninstall pf_irq_installed pf_key_is_down pf_shift_state kbd_take_space pf_key_peek pf_irq_timer_handler pf_irq_keyboard_handler kbd_held_remove kbd_held_add pf_irq_divide_handler */
+/* covers: pf_ticks pf_ticks_set pf_irq_install pf_irq_uninstall pf_irq_installed pf_key_is_down pf_shift_state pf_key_take_space pf_key_peek pf_irq_timer_handler pf_irq_keyboard_handler pf_key_held_remove pf_key_held_add pf_irq_divide_handler */
 
 extern int pf_ticks(void); extern void pf_ticks_set(int);                 /* ticks, set ticks */
 extern void pf_irq_install(void), pf_irq_uninstall(void); extern int pf_irq_installed(void);   /* install, restore, installed? */
-extern void kbd_held_add(int), kbd_held_remove(int);
-extern int pf_key_is_down(int), pf_shift_state(int), kbd_take_space(void), pf_key_peek(void);
+extern void pf_key_held_add(int), pf_key_held_remove(int);
+extern int pf_key_is_down(int), pf_shift_state(int), pf_key_take_space(void), pf_key_peek(void);
 extern void __interrupt __far pf_irq_timer_handler(void);
 extern void __interrupt __far pf_irq_keyboard_handler(void);
 extern void __interrupt __far pf_irq_divide_handler(void);
@@ -156,7 +156,7 @@ int main(int argc, char **argv)
     key(0xb8); t_check("Alt up: shift bits", pf_shift_state(0xf), 0);
     key(0x2a); key(0x1d); t_check("LShift+Ctrl: shift bits", pf_shift_state(0xf), 9); key(0xaa); key(0x9d);
     key(0x19); t_check("P: pause request", g_pause_requested, V(0, 1)); t_check("P: key stays", g_kbd_key, 0x19);
-    key(0x39); t_check("Space: latch", kbd_take_space(), 1); t_check("Space: latch cleared by read", kbd_take_space(), 0);
+    key(0x39); t_check("Space: latch", pf_key_take_space(), 1); t_check("Space: latch cleared by read", pf_key_take_space(), 0);
     key(0x43); t_check("F9: swallowed", g_kbd_key, 0);
     g_sys_flags = 0; key(0x01); t_check("Esc: quit request bits", g_sys_flags, V(2, 0)); t_check("Esc: key stays", g_kbd_key, 1);
     key(0x52); t_check("keypad Ins (52): held count", g_kbd_held_count, 0); key(0xd2);
@@ -169,16 +169,16 @@ int main(int argc, char **argv)
     g_sys_flags = 0; g_pause_requested = 0; g_move_intent_a = g_move_intent_b = 0;
     for (k = 1; k < 256; k++) {
         key(k);
-        t_line("kb %02x: %02x %02x %x %d %d %d %d %x %d", k, g_kbd_key, g_kbd_last_move_key, pf_shift_state(0xff), g_kbd_held_count, g_move_intent_a, g_move_intent_b, g_pause_requested, g_sys_flags, kbd_take_space());
+        t_line("kb %02x: %02x %02x %x %d %d %d %d %x %d", k, g_kbd_key, g_kbd_last_move_key, pf_shift_state(0xff), g_kbd_held_count, g_move_intent_a, g_move_intent_b, g_pause_requested, g_sys_flags, pf_key_take_space());
     }
     { static const unsigned char e0[] = { 0xe0, 0x48, 0xe0, 0xc8, 0xe0, 0x1d, 0xe0, 0x9d, 0xe0, 0x38, 0xe0, 0xb8, 0xe0, 0x2a, 0xe0, 0x47, 0xe0, 0xc7, 0xe0, 0xaa };
       for (k = 0; k < (int)sizeof e0; k++) { key(e0[k]); t_line("kb e0 seq %02x: %02x %02x %x %d", e0[k], g_kbd_key, g_kbd_last_move_key, pf_shift_state(0xff), g_kbd_held_count); } }
     printf("-- held-key list overflow: 14 distinct keys added through FUN_000407f0 (the mouse callback's path; the list has 12 bytes)\n");
     { unsigned char save[20]; memcpy(save, g_kbd_held_keys, sizeof save); g_kbd_held_count = 0;
-      for (k = 0; k < 14; k++) kbd_held_add(0x60 + k);
+      for (k = 0; k < 14; k++) pf_key_held_add(0x60 + k);
       t_line("count after 14 adds %d", g_kbd_held_count); t_hex("list and the 8 bytes behind it", g_kbd_held_keys, 20);
       t_check("FUN_000408bc finds the 13th key (beyond the list)", pf_key_is_down(0x6c), 1);
-      for (k = 13; k >= 0; k--) kbd_held_remove(0x60 + k);
+      for (k = 13; k >= 0; k--) pf_key_held_remove(0x60 + k);
       t_line("count after removing them %d, current key %02x", g_kbd_held_count, g_kbd_key);
       memcpy(g_kbd_held_keys, save, sizeof save); g_kbd_held_count = 0; g_kbd_key = 0; }
 

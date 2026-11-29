@@ -1,7 +1,7 @@
 {
  "base": "256470aad04be1084f8ae32d69df3e5193702c15",
  "config": "modular",
- "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
+ "files": "4c6839da599a0ccf778a523cb3c552d86eddf028",
  "function": "automap_save_file",
  "killed": 1,
  "object": "AUTOMAP.OBJ",

@@ -5,24 +5,24 @@
    inline pragma ms_status); the driver installs a protected-mode handler of the vector for the run that answers function
    3 from a script (the buttons word in bx, 0 after the script's end; cx = dx = 0) and counts any other function.  The
    previous handler is restored before the end.  The presence flag (mouse_present), the idle hook (sys_idle) and the key
-   helpers (pf_key_pending scripted, then 1; pf_key_get; kbd_clear_held; kbd_restore_last_key) are counting fakes.
+   helpers (pf_key_pending scripted, then 1; pf_key_wait; pf_key_clear_held; pf_key_restore_last) are counting fakes.
    Per case: the status reads, idles and helper calls, and the buttons word the module kept. */
 /* branch-review: mouse_wait_click_or_key CODE1 (4.V4)
  *   source: src/engine/core/wait.c at phase3; case ids of tests/expected/code1/mwait.txt
- *   if#1    mouse_present(): taken wait.0 wait.1 wait.2; not taken nomouse (pf_key_get, no status read)
+ *   if#1    mouse_present(): taken wait.0 wait.1 wait.2; not taken nomouse (pf_key_wait, no status read)
  *   loop#1  do .. while (*status) (the release): body again wait.0 (1, 1, 0: three reads) wait.2 (2, 0); exit at the first read wait.1
  *   loop#2  while (!pf_key_pending() && !*mouse_read_status()): body wait.0 (two idles); the key operand ends it wait.1; the button operand ends it wait.0 wait.2
- *   if#2    pf_key_pending(): taken wait.1 (kbd_clear_held, kbd_restore_last_key); not taken wait.0 wait.2
+ *   if#2    pf_key_pending(): taken wait.1 (pf_key_clear_held, pf_key_restore_last); not taken wait.0 wait.2
  *   loop#3  do sys_idle(); while (*mouse_read_status()) (the click waited out): repeated wait.0 (1, then 0) wait.2 (4, 4, then 0); exit wait.0 wait.2
  *   loop#4  the `while` of loop#3's single-statement do (the text count sees it as a loop of its own; the same branch): repeated wait.0 wait.2; exit wait.0 wait.2
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
  */
 /* branch-review: mouse_wait_click_or_key CODE2 (4.V4)
  *   source: src/engine/core/wait.c at phase3; case ids of tests/expected/code2/mwait.txt
- *   if#1    mouse_present(): taken wait.0 wait.1 wait.2; not taken nomouse (pf_key_get, no status read)
+ *   if#1    mouse_present(): taken wait.0 wait.1 wait.2; not taken nomouse (pf_key_wait, no status read)
  *   loop#1  do .. while (*buttons) (the release): body again wait.0 (1, 1, 0: three reads) wait.2 (2, 0); exit at the first read wait.1
  *   loop#2  while (!pf_key_pending() && !*mouse_read_status()): body wait.0 (two idles); the key operand ends it wait.1; the button operand ends it wait.0 wait.2
- *   if#2    pf_key_pending(): taken wait.1 (kbd_clear_held, kbd_restore_last_key); not taken wait.0 wait.2
+ *   if#2    pf_key_pending(): taken wait.1 (pf_key_clear_held, pf_key_restore_last); not taken wait.0 wait.2
  *   loop#3  do sys_idle(); while (*mouse_read_status()) (the click waited out): repeated wait.0 (1, then 0) wait.2 (4, 4, then 0); exit wait.0 wait.2
  *   loop#4  the `while` of loop#3's single-statement do (the text count sees it as a loop of its own; the same branch): repeated wait.0 wait.2; exit wait.0 wait.2
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
@@ -40,9 +40,9 @@ static int present, idle, k_pend, k_get, k_clear, k_restore, kp_n, kp_v[8];
 int mouse_present(void) { return present; }
 void sys_idle(void) { idle++; }
 int pf_key_pending(void) { k_pend++; return k_pend <= kp_n ? kp_v[k_pend - 1] : 1; }
-int pf_key_get(void) { k_get++; return 0; }
-void kbd_clear_held(void) { k_clear++; }
-void kbd_restore_last_key(void) { k_restore++; }
+int pf_key_wait(void) { k_get++; return 0; }
+void pf_key_clear_held(void) { k_clear++; }
+void pf_key_restore_last(void) { k_restore++; }
 
 static int st_n, st_i, st_v[12], st_other;
 static void __interrupt __far fake_int33(union INTPACK r)

@@ -4,7 +4,7 @@ CODE2:inventory_loop  4.V4  inv2   # the key peek as an engine event (eng_next_e
 CODE2:item_read_document  4.V4  items2   # the key peeks of the two waits as engine events
 CODE2:save_edit_slot_name  4.V4  svgame1   # the key read as an engine event (wait); the strip drawn with gfx_image_blit (engdraw.h) instead of the pass-through gfx_blit
 CODE2:spell_pick_monster  4.V4  tgt1   # the Esc peeks of the two waits as engine events
-CODE1:mouse_wait_click_or_key  4.V4  mwait   # the key read without a mouse as an engine event (was pf_key_get)
+CODE1:mouse_wait_click_or_key  4.V4  mwait   # the key read without a mouse as an engine event (was pf_key_wait)
 CODE2:mouse_wait_click_or_key  4.V4  mwait   # the same
 CODE2:gfx_wipe_random_rows  4.V4  comb2   # the strip copies with gfx_rect_copy (engdraw.h) instead of the pass-through gfx_copy_rect; the strip table from the platform heap (mem_alloc / mem_free) instead of the game pass-throughs eng_mem_alloc / eng_mem_free
 CODE2:item_read_with_glass  4.V4  items2   # the screen fills with gfx_rect_fill (engdraw.h) instead of the pass-through gfx_fill_rect

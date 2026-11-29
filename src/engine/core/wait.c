@@ -25,7 +25,7 @@ void mouse_wait_click_or_key(void)
     if (mouse_present()) {
         do { status = mouse_read_status(); sys_idle(); } while (*status);
         while (!pf_key_pending() && !*mouse_read_status()) sys_idle();
-        if (pf_key_pending()) { kbd_clear_held(); kbd_restore_last_key(); }
+        if (pf_key_pending()) { pf_key_clear_held(); pf_key_restore_last(); }
         else do sys_idle(); while (*mouse_read_status());
     } else eng_next_event(&ev, ENG_EVENT_WAIT);
 }
@@ -59,8 +59,8 @@ void mouse_wait_click_or_key(void)
         } while (*buttons);
         while (!pf_key_pending() && !*mouse_read_status()) sys_idle();
         if (pf_key_pending()) {
-            kbd_clear_held();
-            kbd_restore_last_key();
+            pf_key_clear_held();
+            pf_key_restore_last();
         } else {
             do sys_idle(); while (*mouse_read_status());
         }

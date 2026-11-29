@@ -3,7 +3,7 @@
    The video state words of the drawing module that these functions read and write are the driver's (CODE.2: separate objects
    g_gfx_mode .. g_gfx_flag68; CODE.1: the record VID_000323d4, offsets mode 0, message rows 2, split row 0xb, draw page 0x11, show page 0x12,
    word 0x17 (0x182), flag 0x2c: the macros GFX_* below), as are the sound-ready flags.  Fakes (all logging): the drawing and text calls
-   (get / put block, draw line, set text position, text width, draw string - the string is kept - , set draw page, split row), the key source pf_key_get
+   (get / put block, draw line, set text position, text width, draw string - the string is kept - , set draw page, split row), the key source pf_key_wait
    (a script per case; when it runs out the case's fallback key ends the loop), the device calls (mouse, sound, music, interrupts, rng seed),
    the file calls of sound.cfg, the allocator (bump), the video mode call, pf_dos_print, app_exit_hook and the C library's exit (it longjmps
    back to the driver while a case has it armed, so every path that ends in exit() can be seen), _harderr (logs whether the handler is the module's),
@@ -36,19 +36,19 @@
  *           not taken msgbox (mode=05 pages=0/1 split=150: no SR188)
  *   if#7    mode > 1: taken msgbox (ans=7: no key read); not taken msgbox (ans=0, ans=1)
  *   if#8    else if (mode == 1): taken msgbox (ans=1: K09;K53 -> 89); not taken msgbox (ans=0: K09;K20 -> 32)
- *   loop#2  do key = pf_key_get() (mode 1): body repeated msgbox (ans=1: K09 refused) msgbox.key (4f: reads=2)
+ *   loop#2  do key = pf_key_wait() (mode 1): body repeated msgbox (ans=1: K09 refused) msgbox.key (4f: reads=2)
  *   loop#3  while (key != 'N' && key != 'Y' && key != 'S'): exit on N msgbox.key (4e mode=1 -> 4e); on Y msgbox.key
  *           (59 -> 59); on S msgbox.key (53 -> 59) msgbox (ans=1); continue msgbox.key (4f, then 59)
  *           (loop#2 / loop#3 are one brace-less do-while, counted as a `do` and a `while (` by phase4check)
  *   if#9    key == 'S': taken msgbox.key (53 -> 59) msgbox (ans=1 -> 89); not taken msgbox.key (4e -> 4e, 59 -> 59)
- *   loop#4  do key = pf_key_get() (mode 0): body repeated msgbox (ans=0: K09 refused, then K20)
+ *   loop#4  do key = pf_key_wait() (mode 0): body repeated msgbox (ans=0: K09 refused, then K20)
  *   loop#5  while (key != ' ' && key != 'T'): exit on space msgbox.key (20 mode=0 -> 20) msgbox (ans=0 -> 32); on T
  *           msgbox.key (54 mode=0 -> 54); continue msgbox (ans=0: K09)
  *           (loop#4 / loop#5: one brace-less do-while, as above)
  *   if#10   g_vmode_mode == 5 && saved_split_row != 0xff && g_vmode_show_page: all three msgbox (mode=05 pages=0/1
  *           split=150: SR150 at the end; split=199: SR199); mode not 5 msgbox (mode=00); saved 0xff msgbox (mode=05
  *           pages=1/0: if#5 not taken, no SR); show page 0 with saved != 0xff: unreached: saved_split_row != 0xff only
- *           after if#5 took its body with g_vmode_show_page != 0, and nothing between (sys_wait_ticks, pf_key_get,
+ *           after if#5 took its body with g_vmode_show_page != 0, and nothing between (sys_wait_ticks, pf_key_wait,
  *           gfx_put_block, gfx_set_draw_page) writes g_vmode_show_page - a redundant operand
  *   unreached: the result of a timed box (mode > 1) is the unassigned local key - masked by the driver (r = -1,
  *           CODE.1 leftover 2), not a branch; B760 (pinned: key stays unassigned there)
@@ -71,12 +71,12 @@
  *           (mode=05 pages=0/1 split=150)
  *   if#7    mode > 1: taken msgbox (ans=7: no key read); not taken msgbox (ans=0, ans=1)
  *   if#8    else if (mode == 1): taken msgbox (ans=1: K09;K53 -> 89); not taken msgbox (ans=0: K09;K20 -> 32)
- *   loop#2  do key = pf_key_get() (mode 1): body repeated msgbox (ans=1: K09 refused) msgbox.key (4f: reads=2)
+ *   loop#2  do key = pf_key_wait() (mode 1): body repeated msgbox (ans=1: K09 refused) msgbox.key (4f: reads=2)
  *   loop#3  while (key != 0x4e && key != 0x59 && key != 0x53): exit on 0x4e msgbox.key (4e mode=1 -> 4e); on 0x59
  *           msgbox.key (59 -> 59); on 0x53 msgbox.key (53 -> 59) msgbox (ans=1); continue msgbox.key (4f, then 59)
  *           (loop#2 / loop#3 are one brace-less do-while, counted as a `do` and a `while (` by phase4check)
  *   if#9    key == 0x53: taken msgbox.key (53 -> 59) msgbox (ans=1 -> 89); not taken msgbox.key (4e -> 4e, 59 -> 59)
- *   loop#4  do key = pf_key_get() (mode 0): body repeated msgbox (ans=0: K09 refused, then K20)
+ *   loop#4  do key = pf_key_wait() (mode 0): body repeated msgbox (ans=0: K09 refused, then K20)
  *   loop#5  while (key != 0x20 && key != 0x54): exit on 0x20 msgbox.key (20 mode=0 -> 20) msgbox (ans=0 -> 32); on
  *           0x54 msgbox.key (54 mode=0 -> 54); continue msgbox (ans=0: K09)
  *           (loop#4 / loop#5: one brace-less do-while, as above)
@@ -149,7 +149,7 @@ void text_set_pos(int a, int b) { ln += sprintf(lg + ln, "TP%d,%d;", a, b); }
 int text_width(char *s, int f) { ln += sprintf(lg + ln, "TW%d;", f); return s ? 2 * (int)strlen(s) : 0; }
 void text_draw_string(char *s, int f) { strncpy(title_seen, s, 99); title_seen[99] = 0; ln += sprintf(lg + ln, "TS%d(%.28s);", f, s); }
 void pf_video_set_split_row(int r) { ln += sprintf(lg + ln, "SR%d;", r); }
-int pf_key_get(void) { int k = keyi < nkeys ? keys[keyi] : key_fallback; keyi++; ln += sprintf(lg + ln, "K%02x;", k); return k; }
+int pf_key_wait(void) { int k = keyi < nkeys ? keys[keyi] : key_fallback; keyi++; ln += sprintf(lg + ln, "K%02x;", k); return k; }
 int pf_key_pending(void) { return 0; }
 unsigned pf_ticks(void) { tickv += 50; return tickv; }
 short *mouse_read_status(void) { return &mst; }

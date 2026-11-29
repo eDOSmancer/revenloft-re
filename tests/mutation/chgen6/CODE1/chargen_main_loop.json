@@ -1,6 +1,6 @@
 {
  "config": "modular",
- "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "files": "0b40e68da3ba2bbbca7e45564c3dded6a691b7f7",
  "function": "chargen_main_loop",
  "killed": 5,
  "object": "CHARGEN.OBJ",

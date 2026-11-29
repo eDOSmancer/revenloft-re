@@ -1,7 +1,7 @@
 {
  "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
  "config": "modular",
- "files": "3193a3cb40ba8c2aa0d485310619db370ba51d9c",
+ "files": "7205819cc46bd42d99f17b052d148714cfa6922f",
  "function": "chargen_deal_cards",
  "killed": 10,
  "object": "CHARGEN.OBJ",

@@ -173,7 +173,7 @@ void view_redraw_screen(void)
     ui_click_flush();
     g_ui_screen = 0;
     sys_poll_quit();
-    kbd_restore_last_key();
+    pf_key_restore_last();
     g_frame_recapture = 0;
 }
 
@@ -345,7 +345,7 @@ void game_main_loop(void)
             else g_party_facing = (g_party_facing + 0xf) % 360;
         }
         script_run_timed_triggers();
-        if (g_mouse_toggle_request || kbd_take_space()) {
+        if (g_mouse_toggle_request || pf_key_take_space()) {
             mouse_toggle_capture();
             g_mouse_toggle_request = 0;
         }

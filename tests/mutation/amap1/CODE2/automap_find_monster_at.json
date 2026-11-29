@@ -1,7 +1,7 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "modular",
- "files": "aefa73fcd3e189c1fc607cabc9831f7c9ea2cf3f",
+ "files": "ba7933a5c45eb6209de7214df649a65f033db685",
  "function": "automap_find_monster_at",
  "killed": 11,
  "object": "AUTOMAP.OBJ",

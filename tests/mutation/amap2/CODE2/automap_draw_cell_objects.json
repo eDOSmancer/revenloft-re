@@ -1,7 +1,7 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "modular",
- "files": "3dd20c072f77e356fb9c27f0e2617dc3fcc0f130",
+ "files": "dfa60ebc31b5f3e877fe59ba9b2c1a2a98304688",
  "function": "automap_draw_cell_objects",
  "killed": 21,
  "object": "AUTOMAP.OBJ",

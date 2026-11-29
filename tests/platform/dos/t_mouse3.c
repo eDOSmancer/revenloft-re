@@ -57,9 +57,9 @@ void pf_irq_uninstall(void) { lg("irq_restore", 0); }
 int mouse_present(void) { return 1; }
 void sys_idle(void) { }
 int pf_key_pending(void) { return 0; }
-int pf_key_get(void) { return 0; }
-void kbd_clear_held(void) { }
-void kbd_restore_last_key(void) { }
+int pf_key_wait(void) { return 0; }
+void pf_key_clear_held(void) { }
+void pf_key_restore_last(void) { }
 
 /* real-mode handler: data words at +0 (present), +2 (swift answer), +4 (swift byte); code at +0x10 */
 static const unsigned char code[] = {

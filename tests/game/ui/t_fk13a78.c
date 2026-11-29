@@ -190,7 +190,7 @@ void res_string_get(void *a1, int a2)
 
 int (*fk_fn_pf_key_get)(int, int, int, int, int, int);
 long fk_ret_pf_key_get;
-int pf_key_get(void)
+int pf_key_wait(void)
 {
     fk_L(" pf_key_get()");
     return (int)(fk_fn_pf_key_get ? (long)fk_fn_pf_key_get(0, 0, 0, 0, 0, 0) : fk_ret_pf_key_get);

@@ -22,7 +22,7 @@
    Where the drain runs (the readers are listed in the Status paragraph of 3.2b in docs/REFACTOR.md 6.4): every
    main-side function that reads or writes the key state ends with a drain, so a request is applied before the main
    side can act on the key the same handler call left (as if the interrupt had come at that point); and the readers of
-   the requests drain immediately before they read (sys_poll_quit, kbd_take_space, the main loop before its pause and
+   the requests drain immediately before they read (sys_poll_quit, pf_key_take_space, the main loop before its pause and
    movement tests). */
 #include "keys.h"
 #include "pf_input.h"                   /* pf_irq_save / pf_irq_restore: the interrupt flag (src/platform/dos/intflag.c;
@@ -94,5 +94,5 @@ void input_drain(void)
 /* Alt+Q: request the quit prompt (the quit-request bit of g_sys_flags). */
 void input_post_quit(void) { q_flags |= Q_QUIT; }
 
-/* Space: set the Space latch (read and cleared by kbd_take_space; Space acts like a click). */
+/* Space: set the Space latch (read and cleared by pf_key_take_space; Space acts like a click). */
 void input_post_space(void) { q_flags |= Q_SPACE; }

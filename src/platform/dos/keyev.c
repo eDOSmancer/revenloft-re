@@ -10,11 +10,11 @@
    readers; the integration runs take it out (src/platform/fake/keyev.c: the fake backend's keyboard answers
    pf_input_poll itself, src/platform/fake/irq_c1.c / irq_c2.c).  Made in phase 4: no original. */
 #include "pf_input.h"
-extern int pf_key_peek(void), pf_key_get(void);
+extern int pf_key_peek(void), pf_key_wait(void);
 
 int pf_input_poll(struct pf_event *ev, int how)
 {
-    if (how == PF_INPUT_WAIT) ev->code = pf_key_get();
+    if (how == PF_INPUT_WAIT) ev->code = pf_key_wait();
     else ev->code = pf_key_peek();
     ev->type = ev->code ? PF_EVENT_KEY : PF_EVENT_NONE;
     return ev->type;

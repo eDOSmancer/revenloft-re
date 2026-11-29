@@ -4,8 +4,8 @@
    from the sources): the symbol database gives each of their names an original per program, and a header both
    programs include may only hold names that mean one symbol (names.py check); this header declares the portable
    functions made in phase 3.  Present
-   wrappers: pf_key_get, pf_key_peek, pf_key_pending, pf_key_is_down, pf_shift_state, kbd_take_space,
-   kbd_clear_held, kbd_restore_last_key; mouse_reset, mouse_read_status, mouse_set_pos, mouse_set_range_x /
+   wrappers: pf_key_wait, pf_key_peek, pf_key_pending, pf_key_is_down, pf_shift_state, pf_key_take_space,
+   pf_key_clear_held, pf_key_restore_last; mouse_reset, mouse_read_status, mouse_set_pos, mouse_set_range_x /
    mouse_set_range_y, mouse_query_swift, pf_rm_int33 (mouse_wait_release, mouse_wait_click_or_key: the engine's, c1eng.h /
    c2eng.h). */
 #ifndef PF_INPUT_H

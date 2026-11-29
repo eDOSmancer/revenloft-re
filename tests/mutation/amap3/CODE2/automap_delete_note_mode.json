@@ -1,7 +1,7 @@
 {
  "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
  "config": "modular",
- "files": "a86d3ea702960b17f718b50f4b1f68668f70f3d5",
+ "files": "f09f31809a85bb8cb50fd2c0c3b134a1662349f4",
  "function": "automap_delete_note_mode",
  "killed": 18,
  "object": "AUTOMAP.OBJ",

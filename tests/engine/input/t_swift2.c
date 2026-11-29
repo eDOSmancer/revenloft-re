@@ -1,7 +1,7 @@
 /* Unit test (docs/REFACTOR.md 6.4, step 3.2b): the SWIFT / Cyberman axes of CODE.2's mouse event handler on the real held-key
    list: mouse_event_callback of m29c80 (src/engine/input/mouse.c) called as the driver stub calls it, with the axis events
    (mask bits 0x1000 y, 0x2000 x, 0x4000 z) and axis values in the device record, and the key functions of m40700
-   (src/platform/dos/irq.c: kbd_held_add / kbd_held_remove, pf_key_is_down) linked, not faked as in t_mhand2.c.  A deflection
+   (src/platform/dos/irq.c: pf_key_held_add / pf_key_held_remove, pf_key_is_down) linked, not faked as in t_mhand2.c.  A deflection
    beyond 1000 holds a cursor-pad key (y: 8 / 2, z: 9 / 7, x: 1 / 3), which requests the movement intent like a key press.
    Per case: the held list, the current and last key, and the intent the main loop sees after a key read (pf_key_is_down:
    step 3.2b applies the requests there).  The cursor is off (MOUSE.on = 0), the click queue push is a recording fake. */
@@ -13,7 +13,7 @@
 #include "pf_host.h"   /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
 extern void mouse_on_event(int, int, int, int, short *), input_drain(void);
 #endif
-/* covers: mouse_event_callback kbd_held_add kbd_held_remove pf_key_is_down */
+/* covers: mouse_event_callback pf_key_held_add pf_key_held_remove pf_key_is_down */
 #pragma aux mouse_event_callback modify exact [eax gs];
 extern void mouse_event_callback(int ev, int btn, int x, int y, short *p);
 extern int pf_key_is_down(int);

@@ -7,3 +7,10 @@ irq_installed              pf_irq_installed               4.R1  # irq
 irq_keyboard_handler       pf_irq_keyboard_handler        4.R1  # irq
 irq_timer_handler          pf_irq_timer_handler           4.R1  # irq
 irq_divide_handler         pf_irq_divide_handler          4.R1  # irq
+kbd_held_remove            pf_key_held_remove             4.R1  # kbd
+kbd_held_add               pf_key_held_add                4.R1  # kbd
+kbd_empty_stub             pf_key_empty_stub              4.R1  # kbd
+kbd_take_space             pf_key_take_space              4.R1  # kbd
+kbd_clear_held             pf_key_clear_held              4.R1  # kbd
+kbd_restore_last_key       pf_key_restore_last            4.R1  # kbd
+pf_key_get                 pf_key_wait                    4.R1  # kbd

@@ -8,7 +8,7 @@
    (its low 16 bits are never 0: rng_seed_from_ticks would then seed from the BIOS tick) and calls the game's per-tick hook
    clock_tick_hook as the timer handler does (not re-entered: the hook reads the clock itself; not while the test harness
    runs a command, fk_frozen).  Keys come from the script; a key is held for one main-loop iteration.  The main loop
-   calls the Space latch kbd_take_space exactly once per iteration: that is where iterations are counted and where the
+   calls the Space latch pf_key_take_space exactly once per iteration: that is where iterations are counted and where the
    harness runs the script's `call` events (fk_quiet_point, tests/fake/script/prog_c2.c: a quiet point between two
    frames).  Defines every public symbol of m40700. */
 #include <stdio.h>
@@ -47,15 +47,15 @@ int pf_ticks(void)
 }
 void __interrupt __far pf_irq_timer_handler(void) { }
 void pf_ticks_set(int v) { fk_clock = (unsigned long)v; }
-void kbd_held_remove(int key) { key = key; }
-void kbd_held_add(int key) { key = key; }
+void pf_key_held_remove(int key) { key = key; }
+void pf_key_held_add(int key) { key = key; }
 int pf_key_is_down(int key) { key = key; return 0; }
-void kbd_empty_stub(void) { }
+void pf_key_empty_stub(void) { }
 void __interrupt __far pf_irq_keyboard_handler(void) { }
 static int key_now(void) { return fk_next() == FK_KEY ? fk_arg(0) : 0; }
 int pf_shift_state(int mask) { fk_count(5); return fk_next() == FK_KEY ? fk_arg(1) & mask : 0; }
 
-int kbd_take_space(void)                      /* Space latch: once per main-loop iteration (the quiet point) */
+int pf_key_take_space(void)                      /* Space latch: once per main-loop iteration (the quiet point) */
 {
     fk_frame();
     if (fk_next() == FK_KEY) fk_pop();       /* the key was held during this iteration */
@@ -78,8 +78,8 @@ static int key_wait(void)                      /* wait for a key */
         fk_stall(); pf_ticks();
     }
 }
-void kbd_clear_held(void) { }
-void kbd_restore_last_key(void) { }
+void pf_key_clear_held(void) { }
+void pf_key_restore_last(void) { }
 extern short *mouse_read_status(void);
 /* the key peek is also where mouse events arrive between the game's own polls: loops of the game that wait on the
    click ring and the keyboard only (the inventory, inventory_loop) get the script's clicks as the driver's interrupt
@@ -96,7 +96,7 @@ int pf_input_poll(struct pf_event *ev, int how)
 }
 /* The key readers of the DOS interface, for the configurations whose game still calls them (tags phase2 and phase3;
    make test CONFIG=reference / phase3) and for the callers not yet on the events: the same events. */
-int pf_key_get(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
+int pf_key_wait(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
 int pf_key_peek(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_PEEK); return ev.code; }
 void __interrupt __far pf_irq_divide_handler(void) { }
 void pf_irq_install(void) { g_irq_installed = 1; fk_clock = 1; fk_log("irq fake: install (nothing hooked)"); }

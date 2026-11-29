@@ -12,7 +12,7 @@
    applied by its drain on the main side.
    The code is the code of the handlers before the split; the programs differ in one hot key (kbd_hot_key below). */
 #include "keys.h"
-extern void kbd_held_add(int), kbd_held_remove(int);
+extern void pf_key_held_add(int), pf_key_held_remove(int);
 extern void input_post_quit(void), input_post_space(void);   /* the input event queue: src/engine/input/queue.c */
 /* @modular CODE1 */
 #include "c1pf.h"
@@ -51,7 +51,7 @@ void kbd_on_key(int scan)
         else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~KBD_SHIFT_RIGHT;
         else if (scan == SCAN_ALT) g_kbd_shift &= ~KBD_SHIFT_ALT;
         else if (scan == SCAN_CTRL) g_kbd_shift &= ~KBD_SHIFT_CTRL;
-        else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) kbd_held_remove(scan);
+        else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) pf_key_held_remove(scan);
         else g_kbd_key = g_kbd_last_move_key;
     } else {
         if (scan == SCAN_LSHIFT) g_kbd_shift |= KBD_SHIFT_LEFT;
@@ -60,7 +60,7 @@ void kbd_on_key(int scan)
         else if (scan == SCAN_CTRL) g_kbd_shift |= KBD_SHIFT_CTRL;
         else {
             if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
-                kbd_held_add(scan);
+                pf_key_held_add(scan);
                 kbd_post_move(scan);
                 g_kbd_last_move_key = scan;
             }

@@ -1,13 +1,13 @@
 /* Class 3 unit test with the real keyboard handler, CODE.2 (docs/REFACTOR.md 6.4, step 3.2b; 5.5, 5.8): the main loop
    game_main_loop and the pause screen game_pause of m2c0c0 (src/app/code2/main.c) on the key functions of m40700
-   (src/platform/dos/irq.c: pf_key_peek, pf_key_get, pf_key_is_down, pf_shift_state, kbd_take_space), with key
+   (src/platform/dos/irq.c: pf_key_peek, pf_key_wait, pf_key_is_down, pf_shift_state, pf_key_take_space), with key
    presses and releases delivered by the keyboard handler itself: a scripted scan code is put into port 60h through
    the keyboard controller (tests/hw.c) and pf_irq_keyboard_handler is called through a far pointer, as the interrupt
    would, from inside the fakes the loop calls (IRQ0 / IRQ1 are masked at the PIC meanwhile).  The handler sets the
    current key, the shift bits and the held list, and requests the movement intent, the pause, the quit bit and the
    Space latch; the loop reads them where it reads them (step 3.2b: the requests are applied by the engine's drain).
    Delivery points (sites): M mouse_poll_move_input (start of an iteration, before the key peek), P the idle poll
-   sys_poll_quit (inside pf_key_peek / pf_key_get, before they read the key), R view_render_frame, W sys_wait_ticks,
+   sys_poll_quit (inside pf_key_peek / pf_key_wait, before they read the key), R view_render_frame, W sys_wait_ticks,
    H hud_msg_draw.  A script entry fires at the n-th call of its site since the start of the run.
    Scripted: keypad taps within one iteration (press at M, release at P: the request of the press is the only movement
    the loop sees), every key the loop handles pressed through the handler (S quick save, Shift+R quick load, T time of
@@ -25,9 +25,9 @@
 #include "world.h"
 #include "hw.h"
 #include "t.h"
-/* covers: game_main_loop game_pause pf_key_peek pf_key_get pf_key_is_down pf_shift_state kbd_take_space pf_irq_keyboard_handler */
+/* covers: game_main_loop game_pause pf_key_peek pf_key_wait pf_key_is_down pf_shift_state pf_key_take_space pf_irq_keyboard_handler */
 extern void game_main_loop(void);
-extern int kbd_take_space(void);
+extern int pf_key_take_space(void);
 extern void __interrupt __far pf_irq_keyboard_handler(void);
 extern int g_draw_page, g_view_spin, g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_party_facing;
 extern unsigned g_time_of_day, g_pending_story_event;
@@ -103,7 +103,7 @@ void exit(int c) { void _exit(int); _exit(c); }
 static void run(const char *name, const struct ev *s, int n, int iters)
 {
     int i;
-    (void)kbd_take_space();                 /* the latch of the previous run (a key read: nothing left over) */
+    (void)pf_key_take_space();                 /* the latch of the previous run (a key read: nothing left over) */
     for (i = 0; i < 6; i++) { g_move_vel[i] = 0; g_move_accel[i] = (short)(10 + i); g_move_decel[i] = (short)(3 + i); }
     g_move_intent_a = -1; g_move_intent_b = 0; g_pause_requested = 0; g_menu_request = 0; g_mouse_toggle_request = 0; g_pending_story_event = 0; g_view_spin = 0;
     g_opt_step_movement = 0; g_sys_flags = 0; g_party_facing = 100; g_time_of_day = 0x120000; g_msg_pending = 0; g_msg_expire_tick = 0;

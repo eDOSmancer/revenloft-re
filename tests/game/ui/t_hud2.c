@@ -185,7 +185,7 @@ void res_sprite_free(int a) { R("free(%d)", a); }
 int gfx_grab_sprite(int a, int b, int c, int d, int e) { R("grab(%d,%d,%d,%d,%d)", a, b, c, d, e); return 500 + a; }
 void ui_click_flush(void) { R("clickflush"); }
 void sys_poll_quit(void) { R("pollquit"); }
-void kbd_restore_last_key(void) { R("restorekey"); }
+void pf_key_restore_last(void) { R("restorekey"); }
 void hud_msg_post(const char *s) { R("post"); }
 void view_cast(void) { R("cast"); }
 void view_build_plane_table(void) { R("planetable"); }
@@ -205,7 +205,7 @@ void snd_music_set_volume(int a) { R("volume(%d)", a); }
 void snd_music_set_tempo(int a) { R("tempo(%d)", a); }
 void snd_sfx_queue(int a, int b, int c, int d) { R("sfx(%d,%d,%d,%d)", a, b, c, d); }
 int pf_key_peek(void) { int v = ki < nkeys ? keys[ki] : 0x50; ki++; R("peek=%x", v); return v; }
-int pf_key_get(void) { R("keyget"); return 0; }
+int pf_key_wait(void) { R("keyget"); return 0; }
 void hud_msg_draw_dummy(void) { }
 void gfx_set_mode(int m) { R("mode(%x)", m); }
 void mouse_refresh_cursor(void) { R("refresh_cursor"); }

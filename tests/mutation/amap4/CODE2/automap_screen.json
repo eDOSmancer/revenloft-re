@@ -1,7 +1,7 @@
 {
  "base": "a95986e0e33b51c86023e7c67f76660edf0801da",
  "config": "modular",
- "files": "d28398be233e843ce68909a5f6442aee13ee6e17",
+ "files": "4c6839da599a0ccf778a523cb3c552d86eddf028",
  "function": "automap_screen",
  "killed": 8,
  "object": "AUTOMAP.OBJ",

@@ -23,13 +23,13 @@ unsigned short g_kbd_code_table[89];
 unsigned pf_ticks(void) { g_ticks = (int)++fk_clock; return (unsigned)fk_clock; }
 void __interrupt __far pf_irq_timer_handler(void) { }
 void pf_ticks_set(int v) { fk_clock = (unsigned long)v; }
-void kbd_held_remove(int k) { k = k; }
-void kbd_held_add(int k) { k = k; }
+void pf_key_held_remove(int k) { k = k; }
+void pf_key_held_add(int k) { k = k; }
 int pf_key_is_down(int k) { k = k; return 0; }
 void __interrupt __far pf_irq_keyboard_handler(void) { }
-void kbd_empty_stub(void) { }
+void pf_key_empty_stub(void) { }
 int pf_shift_state(int m) { return g_kbd_shift & m; }
-int kbd_take_space(void) { int v = g_kbd_space_flag; g_kbd_space_flag = 0; return v; }
+int pf_key_take_space(void) { int v = g_kbd_space_flag; g_kbd_space_flag = 0; return v; }
 static int pending(void) { return fk_next() == FK_KEY; }
 int pf_key_pending(void) { sys_poll_quit(); if (!pending()) fk_stall(); return pending(); }
 /* The key events of the fake keyboard (include/pf_input.h, lane 4.V2): the platform's event source of the modular
@@ -56,9 +56,9 @@ int pf_input_poll(struct pf_event *ev, int how)
 }
 /* The key readers of the DOS interface, for the configurations whose game still calls them (tags phase2 and phase3;
    make test CONFIG=reference / phase3): the same events.  The modular game of phase 4 asks pf_input_poll only. */
-int pf_key_get(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
-void kbd_clear_held(void) { }
-void kbd_restore_last_key(void) { g_kbd_key = 0; }
+int pf_key_wait(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
+void pf_key_clear_held(void) { }
+void pf_key_restore_last(void) { g_kbd_key = 0; }
 int pf_key_peek(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_PEEK); return ev.code; }
 void __interrupt __far pf_irq_divide_handler(void) { }
 void pf_irq_install(void) { g_irq_installed = 1; fk_cmd_ok = 1; fk_log("irq fake: install (nothing hooked)"); }

@@ -20,7 +20,7 @@ static unsigned now; static int key_at = -1, key_val, mouse_at = -1, mouse_btn; 
 static int npoll, nstat; static short mst[2];
 unsigned pf_ticks(void) { char t[30]; now++; sprintf(t, "ticks=%u", now); put(t); return now; }
 int pf_key_pending(void) { npoll++; put(key_at >= 0 && npoll > key_at ? "key?1" : "key?0"); return key_at >= 0 && npoll > key_at; }
-int pf_key_get(void) { char t[30]; sprintf(t, "key_get=%d", key_val); put(t); key_at = -1; return key_val; }
+int pf_key_wait(void) { char t[30]; sprintf(t, "key_get=%d", key_val); put(t); key_at = -1; return key_val; }
 short *mouse_read_status(void) { char t[30]; nstat++; mst[0] = (short)(mouse_at >= 0 && nstat > mouse_at && nstat <= mouse_at + 3 ? mouse_btn : 0); sprintf(t, "mouse=%d", mst[0]); put(t); return mst; }
 void chargen_finish_and_exit(int c) { char t[30]; sprintf(t, "finish_and_exit(%d)", c); put(t); }
 void sys_idle_probe(void) { put("idle_hook"); }

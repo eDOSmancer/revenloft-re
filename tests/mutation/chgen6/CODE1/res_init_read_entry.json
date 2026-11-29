@@ -1,7 +1,7 @@
 {
  "base": "423f5dc3d88a3fd2b4f43bc7d83983ebbd3a9377",
  "config": "modular",
- "files": "4d0737a63c778b52c7e53afc5f20c9e3d9d9eda6",
+ "files": "0b40e68da3ba2bbbca7e45564c3dded6a691b7f7",
  "function": "res_init_read_entry",
  "killed": 0,
  "object": "INITREAD.OBJ",

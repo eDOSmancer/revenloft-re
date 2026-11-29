@@ -1,7 +1,7 @@
 {
  "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
  "config": "reference",
- "files": "951b4476decd2221bb6a109e5d91aaf58985b7c8",
+ "files": "0bfa64268c770f8155f9da911e9f5fe68eb8ed12",
  "function": "ui_draw_stone_frame",
  "killed": 12,
  "object": "M2C0C0.OBJ",

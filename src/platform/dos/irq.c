@@ -12,7 +12,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 /* Timer and keyboard interrupts of the title / character creation program: the tick counter, the
    keyboard handler (shift state, the list of held cursor-pad keys, the last key, Alt-Q / Esc / space flags),
    the key queries of the platform layer and installation / removal of the interrupt vectors.
-   Main entry points: pf_irq_install, pf_irq_uninstall, pf_ticks, pf_key_pending, pf_key_get, pf_key_peek.
+   Main entry points: pf_irq_install, pf_irq_uninstall, pf_ticks, pf_key_pending, pf_key_wait, pf_key_peek.
    Keyboard state: g_kbd_key is the pending key (a scan code, 0 = none); g_kbd_held_keys[0..count-1] are
    the cursor-pad keys (scan codes 0x47..0x51) currently held, in the order they were pressed. */
 #include "vmode.h"
@@ -39,7 +39,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
    installation and removal, and the key access functions built on the key state they maintain.  The keyboard
    handler keeps the current key (g_kbd_key, a scan code), the shift state bits, the list of held keypad keys and the
    hot keys (Alt+Q quit request, P pause request, Space as a click).  Entry points: pf_irq_install / pf_irq_uninstall,
-   pf_ticks, pf_key_pending / pf_key_get / pf_key_peek, pf_shift_state. */
+   pf_ticks, pf_key_pending / pf_key_wait / pf_key_peek, pf_shift_state. */
 
 /* scan codes and shift-state bits */
 #include "keys.h"
@@ -92,13 +92,13 @@ void pf_ticks_set(int ticks) { _disable(); g_ticks = ticks; _enable(); }
 
 /* Removes the scan code `key` from the list of held keys (closing the gap), then makes the most recently
    pressed remaining key the pending key and the last cursor-pad key (0 if none is held). */
-void kbd_held_remove(int key) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { memmove((void *)&g_kbd_held_keys[i], (void *)&g_kbd_held_keys[i + 1], g_kbd_held_count - i - 1); g_kbd_held_count--; break; } if (!g_kbd_held_count) g_kbd_key = 0; else g_kbd_key = g_kbd_held_keys[g_kbd_held_count - 1] /* B098: the newest remaining held key (the original addresses it from the byte before the list) */; g_kbd_last_move_key = g_kbd_key; }
+void pf_key_held_remove(int key) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { memmove((void *)&g_kbd_held_keys[i], (void *)&g_kbd_held_keys[i + 1], g_kbd_held_count - i - 1); g_kbd_held_count--; break; } if (!g_kbd_held_count) g_kbd_key = 0; else g_kbd_key = g_kbd_held_keys[g_kbd_held_count - 1] /* B098: the newest remaining held key (the original addresses it from the byte before the list) */; g_kbd_last_move_key = g_kbd_key; }
 /* @fragment CODE2:m40700:6 */
 
 /* Removes key from the list of held keypad keys (g_kbd_held_keys, g_kbd_held_count) and makes the most recently
    held key (or none) the current key.  The key count and current key are volatile: the keyboard interrupt updates
    them. */
-void kbd_held_remove(int key)
+void pf_key_held_remove(int key)
 {
     int k;
     for (k = 0; k < g_kbd_held_count; k++) {
@@ -116,18 +116,18 @@ void kbd_held_remove(int key)
 
 /* Adds the scan code `key` as the most recently pressed held key (moving it to the end if it is
    already in the list) and makes it the pending key and the last cursor-pad key. */
-void kbd_held_add(int key) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { kbd_held_remove(key); break; } g_kbd_held_keys[g_kbd_held_count] = key; g_kbd_held_count++; g_kbd_key = key; g_kbd_last_move_key = g_kbd_key; }
+void pf_key_held_add(int key) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { pf_key_held_remove(key); break; } g_kbd_held_keys[g_kbd_held_count] = key; g_kbd_held_count++; g_kbd_key = key; g_kbd_last_move_key = g_kbd_key; }
 /* @fragment CODE2:m40700:7 */
 
 /* Adds key to the list of held keys (moving it to the end if it is already there), makes it the current key and
    remembers it as the last move key.  (Until step 3.2b it also set the movement intent of the cursor keys; the
    callers now request it: input_post_move in src/engine/input/queue.c.) */
-void kbd_held_add(int key)
+void pf_key_held_add(int key)
 {
     int k;
     for (k = 0; k < g_kbd_held_count; k++) {
         if (g_kbd_held_keys[k] == key) {
-            kbd_held_remove(key);
+            pf_key_held_remove(key);
             break;
         }
     }
@@ -144,7 +144,7 @@ int pf_key_is_down(int key) { int i, down = 0; for (i = 0; i < g_kbd_held_count;
 /* @fragment CODE2:m40700:8 */
 
 /* Returns 1 if the scan code key is in the held-key list, else 0, after which the handler's requests are applied.
-   Note: kbd_empty_stub, which follows, is referenced nowhere in the program; the exit of pf_key_is_down falls
+   Note: pf_key_empty_stub, which follows, is referenced nowhere in the program; the exit of pf_key_is_down falls
    through the 4-byte alignment into it and shares its return instruction (the compiler drops a jump to an identical
    return sequence that follows). */
 int pf_key_is_down(int key)
@@ -180,7 +180,7 @@ void __interrupt __far pf_irq_keyboard_handler(void)
 }
 
 /* Empty function (no caller needs it). */
-void kbd_empty_stub(void)
+void pf_key_empty_stub(void)
 {
 }
 /* @fragment CODE2:m40700:9 */
@@ -188,7 +188,7 @@ void kbd_empty_stub(void)
 
 
 /* Empty function, never called. */
-void kbd_empty_stub(void)
+void pf_key_empty_stub(void)
 {
 }
 
@@ -228,13 +228,13 @@ int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; pf_host_sync(); re
 /* @fragment CODE1:m17f50:11 */
 
 /* Returns the "space bar pressed" flag and clears it (the handler's requests applied first: input_drain, step 3.2b). */
-int kbd_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
+int pf_key_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
 /* @fragment CODE2:m40700:11 */
 
 /* Returns the Space-key flag (Space acts like a mouse click) and clears it; the handler's requests are applied first
    (input_drain, step 3.2b). */
 
-int kbd_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
+int pf_key_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
 /* @fragment CODE1:m17f50:12 */
 
 /* Runs the quit check (sys_poll_quit) and returns non-zero if a key is pending (then applies the handler's
@@ -251,12 +251,12 @@ int pf_key_pending(void) { int pending; pf_host_poll(); pending = g_kbd_key != 0
 /* Waits (running the quit check) until a key is pending, consumes it and returns its key code from
    g_kbd_code_table (ASCII, or 0x100 + code for function and cursor keys); then applies the handler's requests
    (input_drain, step 3.2b). */
-int pf_key_get(void) { int code; while (!g_kbd_key) pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; g_kbd_key = 0; pf_host_sync(); return code; }
+int pf_key_wait(void) { int code; while (!g_kbd_key) pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; g_kbd_key = 0; pf_host_sync(); return code; }
 /* @fragment CODE2:m40700:13 */
 
 /* Waits for a key and returns its code from g_kbd_code_table (ASCII for letters, digits and punctuation, 0x100 plus
    the scan code for shift, ctrl and function keys), clearing the key. */
-int pf_key_get(void)
+int pf_key_wait(void)
 {
     int code;
     while (g_kbd_key == 0) pf_host_poll();
@@ -269,30 +269,30 @@ int pf_key_get(void)
 
 /* Forgets all held keys (empties the list and the last cursor-pad key); then applies the handler's requests
    (input_drain, step 3.2b). */
-void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
+void pf_key_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
 /* @fragment CODE2:m40700:14 */
 
 /* Forgets all held keys and the last move key; then applies the
    handler's requests (input_drain, step 3.2b). */
 
-void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
+void pf_key_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
 /* @fragment CODE1:m17f50:15 */
 
 /* Makes the last cursor-pad key the pending key again and clears the space flag (the handler's requests are applied
    between the two: input_drain, step 3.2b). */
-void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
+void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
 /* @fragment CODE2:m40700:15 */
 
 /* Makes the last move key the current key again and clears the Space flag (the handler's requests are applied between
    the two: input_drain, step 3.2b). */
-void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
+void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
 /* @fragment CODE1:m17f50:16 */
 
 /* Runs the quit check and returns the key code of the pending key without consuming it (the code of
    key 0, none pending, is 0). */
 /* @fragment CODE2:m40700:16 */
 
-/* Polls the system and returns the code (see pf_key_get) of the current key without consuming it; the table entry
+/* Polls the system and returns the code (see pf_key_wait) of the current key without consuming it; the table entry
    0 is returned when no key is down. */
 
 
