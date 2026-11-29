@@ -57,6 +57,10 @@
  *   if#15   clock_game_ticks() > cooldown: taken hand (cs=3: 300 > 100, cleared: cool=0); not taken hand (cs=8: 500, the cooldown picture and count)
  *   mutate-branches: 22 of 22 killed (CONFIG=reference)
  *   cases added: hand2.other hand2.same (4.V4)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 22 of 22 killed (CONFIG=modular)
  */
 /* branch-review: hud_draw_party_panels CODE2 (4.V4)
  *   source: src/game/ui/hud.c at phase3; case ids of tests/expected/code2/hud2.txt (panels k=N: the loop over k 0 .. 13 of t_hud2.c - dirty members by (k + i) & 1, all

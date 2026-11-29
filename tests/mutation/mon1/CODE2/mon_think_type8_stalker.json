@@ -1,0 +1,44 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "0b08339300c688f05cbe172d1d2d0d086f251c63",
+ "function": "mon_think_type8_stalker",
+ "killed": 6,
+ "object": "MONSTER.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8c",
+   "jne 0x378",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "jle 0x399",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jg 0x3cc",
+   "killed"
+  ],
+  [
+   "+0xcd",
+   "jg 0x3cc",
+   "killed"
+  ],
+  [
+   "+0xe7",
+   "jle 0x3e8",
+   "killed"
+  ],
+  [
+   "+0x106",
+   "jge 0x3e8",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795986624,
+ "total": 6
+}

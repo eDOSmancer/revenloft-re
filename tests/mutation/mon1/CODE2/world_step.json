@@ -1,0 +1,164 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "0b08339300c688f05cbe172d1d2d0d086f251c63",
+ "function": "world_step",
+ "killed": 30,
+ "object": "MONSTER.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xb",
+   "je 0xf76",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jne 0xf63",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "jne 0xf5f",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "je 0xe5f",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "ja 0xf63",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "je 0xf63",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "je 0xf63",
+   "killed"
+  ],
+  [
+   "+0xdc",
+   "jne 0xef0",
+   "killed"
+  ],
+  [
+   "+0xe2",
+   "je 0xefd",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "je 0xf10",
+   "killed"
+  ],
+  [
+   "+0x108",
+   "je 0xf40",
+   "killed"
+  ],
+  [
+   "+0x146",
+   "je 0xf63",
+   "killed"
+  ],
+  [
+   "+0x164",
+   "jl 0xe29",
+   "killed"
+  ],
+  [
+   "+0x17a",
+   "je 0xfbd",
+   "killed"
+  ],
+  [
+   "+0x1be",
+   "jl 0xf7f",
+   "killed"
+  ],
+  [
+   "+0x1d1",
+   "je 0x1019",
+   "killed"
+  ],
+  [
+   "+0x1e0",
+   "je 0x1019",
+   "killed"
+  ],
+  [
+   "+0x217",
+   "jl 0xfd0",
+   "killed"
+  ],
+  [
+   "+0x222",
+   "jle 0x1133",
+   "killed"
+  ],
+  [
+   "+0x243",
+   "jge 0x1082",
+   "killed"
+  ],
+  [
+   "+0x24c",
+   "je 0x1126",
+   "killed"
+  ],
+  [
+   "+0x261",
+   "je 0x1126",
+   "killed"
+  ],
+  [
+   "+0x27d",
+   "je 0x10fd",
+   "killed"
+  ],
+  [
+   "+0x298",
+   "jne 0x10cd",
+   "killed"
+  ],
+  [
+   "+0x2a1",
+   "jne 0x10b7",
+   "killed"
+  ],
+  [
+   "+0x2a9",
+   "jne 0x10cd",
+   "killed"
+  ],
+  [
+   "+0x2c8",
+   "jne 0x10fd",
+   "killed"
+  ],
+  [
+   "+0x2cf",
+   "jne 0x10f9",
+   "killed"
+  ],
+  [
+   "+0x2e2",
+   "jl 0x1034",
+   "killed"
+  ],
+  [
+   "+0x321",
+   "jl 0x1034",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795986734,
+ "total": 30
+}

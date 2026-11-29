@@ -26,6 +26,10 @@
  *   if#7    within 14 rows && within 14 columns && cell seen (three operands): refused / each operand fails view.crc (mutations of
  *           all three killed); view.s18 (area 0xb allowed by if#2, the others refused)
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>
@@ -35,6 +39,18 @@
  *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/view.txt
  *   if#1    object && object[0] == 6 && (*(int *)(object + 1) & 4) && object[6]: all four true lectern (hits=16); object null lectern (the "lectern no list" line); kind not 6 lectern (t != 6); flag 4 clear lectern (f = 0); byte +6 zero lectern (p6 = 0)
  *   mutate-branches: 4 of 23 killed (CONFIG=modular: the phase 3 code, allow.txt 3.5); survivors: +0xaf je, +0x196 jge, +0x1a6 jle, +0x1ef jne, +0x1ff jne, +0x211 je, +0x21d je, +0x229 jne, +0x23c je, +0x248 je, +0x254 jne, +0x267 jne, +0x2ef je, +0x325 jl, +0x350 jne, +0x35d jne, +0x3c2 jne, +0x3e4 jne, +0x3f1 jne (the body of save_read, which WCC386 placed in this function's extent - allow.txt 3.5; view does not call save_read; reviewed in svgame4, where 18 of the 23 are killed)
+ */
+/* branch-review: rest_area_enclosed CODE2 (4.G3)
+ *   source: src/game/party/rest.c at phase3; case ids of tests/expected/code2/view.txt (view.s<n>: a random room with interior walls and
+ *   doors, n % 7 monsters, the party inside - `enclosed=`; view.crc over the rest results)
+ *   loop#1  angle < 360: exit at the bound view.s0 (enclosed=1); early exit by the return view.s2 (enclosed=0)
+ *   loop#2  for (;;) along a ray: left at a wall or a shut door view.s0; by the return view.s2
+ *   if#1    MAPC[cell].wall: taken view.s0 (the ray's end); not taken view.s0 (the open cells on the way)
+ *   if#2    !MAPC[cell].door: taken (a plain wall: break) view.s0; not taken (a door cell) view.crc (the rooms' doors, with and
+ *           without a decoration: the 36 results; the mutant is killed)
+ *   if#3    level_door_open_state(cell) == 0x8000: shut (break) view.crc; open (the ray goes on) view.crc (the mutant is killed)
+ *   if#4    move_point_in_hostile: taken (return 0) view.s2 (enclosed=0, two monsters); not taken view.s0
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  */
 /* covers: rest_area_enclosed rest_blocked save_update_fixture_flag */
 extern int rest_area_enclosed(void), rest_blocked(void);

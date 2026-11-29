@@ -41,6 +41,20 @@
  *   if#8    (sub || item == 0x4a) && identified: sub describe.3; item 0x4a describe.200; sub 0 describe.55; not identified describe.0
  *   mutate-branches: 31 of 52 killed (CONFIG=reference); survivors: +0xf0 jne, +0x1ad je, +0x1bd jne, +0x1dd je, +0x1ed jne, +0x204 je, +0x214 jne, +0x241 jne, +0x280 je, +0x290 jne, +0x2b0 je, +0x2c0 jne, +0x2d7 je, +0x2e7 jne, +0x32e je, +0x33e jne, +0x383 jne, +0x3aa jne, +0x4d2 jne, +0x509 je, +0x519 jne
  *           (inlined strcat copy loops of wcc -oi, not branches of the text: the appended strings are one or two characters or one-digit numbers, so the inverted exit either stops after the first byte with the zero byte of the cleared buffer already behind it, or copies on past the source terminator into bytes behind the new terminator - no visible difference on the test buffers; the same loops with longer strings are killed)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 31 of 52 killed (CONFIG=modular); survivors: +0xe7 jne (an inlined strcat copy loop, as above),
+ *           +0x17f je (an inlined strcat copy loop, as above), +0x18f jne (an inlined strcat copy loop, as above),
+ *           +0x1ac je (an inlined strcat copy loop, as above), +0x1bc jne (an inlined strcat copy loop, as above),
+ *           +0x1d3 je (an inlined strcat copy loop, as above), +0x1e3 jne (an inlined strcat copy loop, as above),
+ *           +0x213 jne (an inlined strcat copy loop, as above), +0x23e je (an inlined strcat copy loop, as above),
+ *           +0x24e jne (an inlined strcat copy loop, as above), +0x26f je (an inlined strcat copy loop, as above),
+ *           +0x27f jne (an inlined strcat copy loop, as above), +0x296 je (an inlined strcat copy loop, as above),
+ *           +0x2a6 jne (an inlined strcat copy loop, as above), +0x2e8 je (an inlined strcat copy loop, as above),
+ *           +0x2f8 jne (an inlined strcat copy loop, as above), +0x32b jne (an inlined strcat copy loop, as above),
+ *           +0x352 jne (an inlined strcat copy loop, as above), +0x45b jne (an inlined strcat copy loop, as above),
+ *           +0x492 je (an inlined strcat copy loop, as above), +0x4a2 jne (an inlined strcat copy loop, as above)
  */
 /* branch-review: inventory_draw_ac_badge CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
@@ -110,6 +124,10 @@
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_fill_rect, gfx_sprite_mirror -> gfx_rect_fill, gfx_image_mirror (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 12 of 12 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 12 of 12 killed (CONFIG=modular)
  */
 /* branch-review: inventory_open_container_anim CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt

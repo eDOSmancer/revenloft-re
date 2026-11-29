@@ -49,6 +49,10 @@
  *   if#11   facing >= DEG_360: taken step (type=57 st=2: dir 280 + 180 ...); not taken step (st=1)
  *   if#12   item->timer < 0: taken step (weights 23 + 7 * st over 30: negative range); not taken step
  *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular)
  */
 /* branch-review: thrown_item_launch CODE2 (4.S4)
  *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (launch it who ang flag nfloor0
@@ -70,6 +74,10 @@
  *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
  *         4.S4 left it, the branches are those above (rule 2a)
  *   mutate-branches: 21 of 21 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory
+ *         node, other registers and addressing; the text is otherwise as the g_world_data change left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: spellpanel_build_list CODE2 (4.S4)
  *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (build_list m=0..3 lvl=0..2 x

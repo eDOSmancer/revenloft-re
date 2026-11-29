@@ -1,0 +1,74 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "a90f321dcffcce6cfea269d36d7e01f058efa300",
+ "function": "combat_member_attack_roll",
+ "killed": 12,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x10",
+   "je 0x148",
+   "killed"
+  ],
+  [
+   "+0x25",
+   "je 0x169",
+   "killed"
+  ],
+  [
+   "+0x42",
+   "je 0x17b",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jne 0x18c",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "jne 0x194",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "jne 0x19b",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "je 0x1c1",
+   "killed"
+  ],
+  [
+   "+0xa2",
+   "je 0x1d1",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "je 0x1e1",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "jne 0x1f6",
+   "killed"
+  ],
+  [
+   "+0xdc",
+   "jl 0x214",
+   "killed"
+  ],
+  [
+   "+0xeb",
+   "jne 0x220",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795988333,
+ "total": 12
+}

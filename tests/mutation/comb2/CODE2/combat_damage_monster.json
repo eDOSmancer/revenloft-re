@@ -1,5 +1,5 @@
 {
- "base": "59be86b67f7d64a825fece40cd4ffce51390d029",
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "modular",
  "files": "2077bfbf498853a8d06a8ae02d7c16c20d0daf34",
  "function": "combat_damage_monster",
@@ -28,12 +28,12 @@
    "killed"
   ],
   [
-   "+0xd3",
-   "je 0xe8f",
+   "+0xd2",
+   "je 0xe8e",
    "killed"
   ]
  ],
  "test": "comb2",
- "time": 1795984177,
+ "time": 1795986578,
  "total": 5
 }

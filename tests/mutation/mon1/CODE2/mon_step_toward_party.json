@@ -1,0 +1,44 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "0b08339300c688f05cbe172d1d2d0d086f251c63",
+ "function": "mon_step_toward_party",
+ "killed": 6,
+ "object": "MONSTER.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x35",
+   "jne 0x4a8",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jne 0x49e",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "jne 0x4c9",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "jne 0x4bf",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "jge 0x503",
+   "killed"
+  ],
+  [
+   "+0xc1",
+   "jle 0x53b",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795986639,
+ "total": 6
+}

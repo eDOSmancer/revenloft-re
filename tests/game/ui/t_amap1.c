@@ -26,6 +26,10 @@
  *           the origin is >= -24 (the mutant, which always clamps, is killed by centre)
  *   if#2    g_automap_origin_row < -40: not taken centre; unreached: taken - as if#1
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular)
  */
 /* branch-review: automap_find_fixture_at CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt (find.sN: live=1 the live table, live=0 the saved one)
@@ -60,6 +64,10 @@
  *   if#6    in view && |dx| <= 10 && |dy| <= 10: all mon.s0.c2 mon.s1.c2 mon.s2.c2 mon.s3.c2 mon.distance; out of view mon.s0.c2 mon.s1.c2 mon.s2.c2 mon.s3.c2; dx / dy beyond 10 mon.distance mon.s0.c5 mon.s1.c5 mon.s2.c5 mon.s3.c5
  *   if#7    found: taken mon.s* mon.distance; not taken mon.s* mon.distance
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   4.G3: g_monster_types, g_party_x and g_party_y are members of g_world (gw->monster_types, gw->party_x,
+ *         gw->party_y; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
+ *         otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 11 of 11 killed (CONFIG=modular)
  */
 /* branch-review: automap_find_ally_at CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt

@@ -1,0 +1,19 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "0b08339300c688f05cbe172d1d2d0d086f251c63",
+ "function": "mon_think_type15_static",
+ "killed": 1,
+ "object": "M2AF90.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "jl 0x428",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795985950,
+ "total": 1
+}

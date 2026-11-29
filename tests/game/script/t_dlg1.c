@@ -100,6 +100,10 @@
  *   if#4    item != -1 (equipment dropped): taken receive.0 (k = 12, 14, ...); not taken receive.0 (k = 13, 17)
  *   identified bit (g_handover_ident_bits >> k): both bit patterns receive.0 (155555) receive.1 (2aaaaa)
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular)
  */
 /* branch-review: item_count_in_container CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt
@@ -108,6 +112,10 @@
  *   loop#1  for (k < capacity): exit at the bound count_in_container.2; capacity 2 count_in_container (the capacity line)
  *   if#3    *slot != -1: taken count_in_container.2 (recursion into item 12); not taken count_in_container.2 (slot 2 of A: -1)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular)
  */
 /* branch-review: party_has_all_item_pieces CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg1.txt

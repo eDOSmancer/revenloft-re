@@ -27,6 +27,15 @@
  *           item_armour_ac_value for hand 0), +0x126 je, +0x13a jne (the same for hand 1): ac's real member_hand_usable never says 1 on its
  *           fixtures (unreached here); all four killed by inv1 (`make mutate-branches F=party_armour_class T=inv1`: 16 of 18, its
  *           survivors +0x64 / +0x69 killed here)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 17 of 21 killed (CONFIG=modular); survivors: +0xea je (the hand tests named above, at their
+ *           modular offsets: ac's member_hand_usable never says 1 on its fixtures; killed by inv1), +0xfe jne (the
+ *           hand tests named above, at their modular offsets: ac's member_hand_usable never says 1 on its fixtures;
+ *           killed by inv1), +0x134 je (the hand tests named above, at their modular offsets: ac's
+ *           member_hand_usable never says 1 on its fixtures; killed by inv1), +0x148 jne (the hand tests named
+ *           above, at their modular offsets: ac's member_hand_usable never says 1 on its fixtures; killed by inv1)
  */
 /* covers: party_armour_class */
 extern int party_armour_class(int);

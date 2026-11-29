@@ -1,0 +1,34 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "27f8d8a49a5f9d1f3c75a4fe7da662d4f36cbd94",
+ "function": "item_count_in_container",
+ "killed": 4,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jne 0x1244",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "jne 0x1296",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "je 0x1287",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "jl 0x1270",
+   "killed"
+  ]
+ ],
+ "test": "dlg1",
+ "time": 1795985993,
+ "total": 4
+}

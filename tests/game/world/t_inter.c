@@ -34,6 +34,10 @@
  *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
  *         4.S7 left it, the branches are those above (rule 2a)
  *   mutate-branches: 7 of 7 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as the
+ *         g_world_data change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: door_anim_step CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt

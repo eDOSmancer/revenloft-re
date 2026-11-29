@@ -138,6 +138,11 @@
  *   if#18   flags & 1: taken member (k=25, 26, 27); not taken member (k=28: flags 0)
  *   if#19   member not gone: taken member (k=25, 27: inventory_loop); not taken member (k=26: status 0x8000)
  *   mutate-branches: 25 of 25 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular)
+ *   cond#1  panel == 0 ? g_spellpanel_open : g_spellpanel_open_1 (4.G3: the text as 4.S7 left it; the test of if#1): panel 0 member (k=0, 1); panel 1 member (k=2, 3)
  */
 /* branch-review: hud_click_hand CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (hand k=.. as in the table hc)
@@ -152,6 +157,10 @@
  *   if#9    can act && member_hand_usable: both hand (k=23: item_use_hand); cannot act hand (k=20: 0x40; k=21: 0x1000); not usable hand (k=22)
  *   unreached: the class of item record -1 with nothing held is read (B140): pinned by the guard record, not a branch
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 /* branch-review: floor_item_drop CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (drop k=.. as in the table dc)

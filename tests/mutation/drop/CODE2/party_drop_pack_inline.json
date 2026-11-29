@@ -1,0 +1,29 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "8090023a45f015a8dc53bd318328fbba47c0fe06",
+ "function": "party_drop_pack_inline",
+ "killed": 3,
+ "object": "COMBAT.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1a",
+   "je 0x3f4",
+   "killed"
+  ],
+  [
+   "+0x93",
+   "jge 0x3f4",
+   "killed"
+  ],
+  [
+   "+0xa1",
+   "jne 0x368",
+   "killed"
+  ]
+ ],
+ "test": "drop",
+ "time": 1795986002,
+ "total": 3
+}

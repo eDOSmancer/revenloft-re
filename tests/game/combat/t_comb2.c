@@ -113,6 +113,10 @@
  *   case#2  MDMG_REVIVED (4.G3): dmon.e1c4 (q18=20: the frame, the encounter dialogue)
  *   case#3  MDMG_TYPE8_DEAD (4.G3): dmon2.e1c4 (type8_dead=114: scripts 0x1f .. 0x21, the music)
  *   mutate-branches: 5 of 5 killed (CONFIG=modular; the function as it is after the 4.U2 change)
+ *   4.G3: (the second change) g_monster_types is a member of g_world (gw->monster_types; include/c2state.h): no -oa
+ *         memory node, other registers and addressing; the text is otherwise as the g_world_data change left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: party_attack CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1800 seeded cases, CRC pattack.e5f0)

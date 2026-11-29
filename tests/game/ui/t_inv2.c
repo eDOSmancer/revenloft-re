@@ -60,6 +60,10 @@
  *   mutate-branches: 26 of 26 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  *   mutate-branches: 19 of 19 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
  *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 19 of 19 killed (CONFIG=modular)
  */
 /* branch-review: inventory_click_container CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_container.K.I: K the kind, I the held item

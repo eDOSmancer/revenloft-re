@@ -1,0 +1,119 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "bdd8d0cd2d35f163284213784f0583eed1012fc7",
+ "function": "thrown_item_step",
+ "killed": 21,
+ "object": "SPELLPAN.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x11",
+   "je 0xb79",
+   "killed"
+  ],
+  [
+   "+0x73",
+   "jne 0xb73",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "je 0xa9e",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "je 0xa9e",
+   "killed"
+  ],
+  [
+   "+0x8e",
+   "je 0xa9e",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "je 0xad8",
+   "killed"
+  ],
+  [
+   "+0xb7",
+   "je 0xad8",
+   "killed"
+  ],
+  [
+   "+0xe0",
+   "je 0xb19",
+   "killed"
+  ],
+  [
+   "+0x11a",
+   "jne 0xb24",
+   "killed"
+  ],
+  [
+   "+0x11e",
+   "je 0xb49",
+   "killed"
+  ],
+  [
+   "+0x127",
+   "jne 0xb49",
+   "killed"
+  ],
+  [
+   "+0x14c",
+   "je 0xb57",
+   "killed"
+  ],
+  [
+   "+0x151",
+   "jne 0xb73",
+   "killed"
+  ],
+  [
+   "+0x155",
+   "je 0xb73",
+   "killed"
+  ],
+  [
+   "+0x164",
+   "jne 0xb73",
+   "killed"
+  ],
+  [
+   "+0x180",
+   "je 0xb8f",
+   "killed"
+  ],
+  [
+   "+0x185",
+   "jne 0xcb8",
+   "killed"
+  ],
+  [
+   "+0x18f",
+   "jne 0xcb8",
+   "killed"
+  ],
+  [
+   "+0x199",
+   "je 0xc73",
+   "killed"
+  ],
+  [
+   "+0x1c0",
+   "jl 0xbc8",
+   "killed"
+  ],
+  [
+   "+0x225",
+   "jge 0xc31",
+   "killed"
+  ]
+ ],
+ "test": "spanel",
+ "time": 1795986497,
+ "total": 21
+}

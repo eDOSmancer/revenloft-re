@@ -1,0 +1,64 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "a90f321dcffcce6cfea269d36d7e01f058efa300",
+ "function": "mon_respawn_random_cell",
+ "killed": 10,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x67",
+   "jne 0x1af5",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jne 0x1af5",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "jl 0x1af5",
+   "killed"
+  ],
+  [
+   "+0xa7",
+   "jl 0x1af5",
+   "killed"
+  ],
+  [
+   "+0xb6",
+   "jne 0x1adb",
+   "killed"
+  ],
+  [
+   "+0xc1",
+   "je 0x1aea",
+   "killed"
+  ],
+  [
+   "+0xd0",
+   "jl 0x1ac7",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "jge 0x1aff",
+   "killed"
+  ],
+  [
+   "+0xe1",
+   "jl 0x1a31",
+   "killed"
+  ],
+  [
+   "+0xea",
+   "je 0x1b99",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795988359,
+ "total": 10
+}

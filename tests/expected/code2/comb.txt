@@ -1,4 +1,4 @@
-# comb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a01e3ee27d9d
+# comb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fb2473ed3d9f
 sizeof(struct PC)                            584
 sizeof(struct ITEM)                          65
 sizeof(struct LEV)                           676
@@ -146,6 +146,7 @@ place.s4 mon=1 w=41 h=36 party=17,29 result=0 rec=00000000,00000000,00000000 cel
 place.s5 mon=7 w=20 h=38 party=3,28 result=1 rec=000c8000,00128000,f339f54a cell=258 hp=9 d(247,6,0,0)
 place.e0f8 crc=219f6b8e placed=70 of 300
 monster placement changed only the monster's record 0
+place.small crc=21622221 placed=198 of 200
 clearfx.s0 who=0 f132=140,610,340,f40 dirty=1010 t9=0,3,2,2
 clearfx.s1 who=3 f132=2c0,ac0,200,510 dirty=1010 t9=4,3,4,1
 clearfx.s2 who=1 f132=490,980,a40,990 dirty=0101 t9=2,2,4,2

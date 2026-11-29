@@ -13,6 +13,10 @@
  *   if#1    slot empty: skipped drop.w0.n0.s0 (count unchanged); item dropped drop.w0.n3.s0 (count=3)
  *   if#2    list below 100: count raised drop.w0.n3.s0; full (100) kept drop.w0.n3.s99 (B059: shifted before the test)
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>

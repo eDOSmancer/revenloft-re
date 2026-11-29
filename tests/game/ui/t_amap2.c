@@ -39,6 +39,10 @@
  *         cases.  g_res_base_hud is a member of g_world_data (gd->res_base_hud; include/c2state.h): no -oa memory node
  *   cond#1  g_automap_live ? &g_fixtures[k] : &saved[k] (4.G3): live objects.2 objects.6; saved objects.0 objects.4
  *   mutate-branches: 21 of 21 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_fixtures, g_party_x and g_party_y are members of g_world (gw->fixtures, gw->party_x,
+ *         gw->party_y; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
+ *         otherwise as the g_world_data change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: automap_draw_facing_marker CODE2 (4.V4)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap2.txt (marker.N: row N of ang / px / py in t_amap2.c; the step vector of the

@@ -1,124 +1,124 @@
 {
- "base": "96abc7f34724bc2cc4c4f963ac117310f6005424",
- "config": "reference",
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
  "files": "951b4476decd2221bb6a109e5d91aaf58985b7c8",
  "function": "hud_draw_hand_button",
  "killed": 22,
- "object": "M2C0C0.OBJ",
+ "object": "HUD.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0x57",
-   "jne 0x2a79",
+   "jne 0x7a1",
    "killed"
   ],
   [
    "+0x6f",
-   "jne 0x2a54",
+   "jne 0x77c",
    "killed"
   ],
   [
    "+0x82",
-   "je 0x2a5e",
+   "je 0x786",
    "killed"
   ],
   [
    "+0x9f",
-   "je 0x2a79",
+   "je 0x7a1",
    "killed"
   ],
   [
    "+0xb1",
-   "je 0x2adb",
+   "je 0x803",
    "killed"
   ],
   [
    "+0xc4",
-   "je 0x2adb",
+   "je 0x803",
    "killed"
   ],
   [
    "+0xd7",
-   "je 0x2ab1",
+   "je 0x7d9",
    "killed"
   ],
   [
    "+0x101",
-   "je 0x2adb",
+   "je 0x803",
    "killed"
   ],
   [
    "+0x117",
-   "jne 0x2aed",
+   "jne 0x815",
    "killed"
   ],
   [
    "+0x12e",
-   "je 0x2bac",
+   "je 0x8d4",
    "killed"
   ],
   [
    "+0x136",
-   "jne 0x2b3b",
+   "jne 0x863",
    "killed"
   ],
   [
    "+0x13b",
-   "jb 0x2b3b",
+   "jb 0x863",
    "killed"
   ],
   [
    "+0x143",
-   "jae 0x2b3b",
+   "jae 0x863",
    "killed"
   ],
   [
    "+0x1a3",
-   "jne 0x2c3b",
+   "jne 0x963",
    "killed"
   ],
   [
    "+0x1ac",
-   "jb 0x2c3b",
+   "jb 0x963",
    "killed"
   ],
   [
    "+0x1b8",
-   "jae 0x2c3b",
+   "jae 0x963",
    "killed"
   ],
   [
    "+0x203",
-   "jne 0x2bf2",
+   "jne 0x91a",
    "killed"
   ],
   [
    "+0x24c",
-   "jne 0x2c3b",
+   "jne 0x963",
    "killed"
   ],
   [
    "+0x27f",
-   "jne 0x2c77",
+   "jne 0x99f",
    "killed"
   ],
   [
    "+0x291",
-   "jne 0x2c77",
+   "jne 0x99f",
    "killed"
   ],
   [
    "+0x2bd",
-   "je 0x2ce4",
+   "je 0xa0c",
    "killed"
   ],
   [
    "+0x2ca",
-   "jle 0x2ca8",
+   "jle 0x9d0",
    "killed"
   ]
  ],
  "test": "hud2",
- "time": 1795605831,
+ "time": 1795986238,
  "total": 22
 }

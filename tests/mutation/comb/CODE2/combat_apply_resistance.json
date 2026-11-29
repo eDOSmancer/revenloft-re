@@ -1,0 +1,79 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "a90f321dcffcce6cfea269d36d7e01f058efa300",
+ "function": "combat_apply_resistance",
+ "killed": 12,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x11",
+   "je 0x267",
+   "killed"
+  ],
+  [
+   "+0x2e",
+   "je 0x26c",
+   "killed"
+  ],
+  [
+   "+0x3f",
+   "jb 0x27a",
+   "killed"
+  ],
+  [
+   "+0x41",
+   "jbe 0x286",
+   "killed"
+  ],
+  [
+   "+0x46",
+   "je 0x28d",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "jne 0x2b3",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "je 0x2b3",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "je 0x2b3",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "je 0x2a0",
+   "killed"
+  ],
+  [
+   "+0x6c",
+   "jl 0x2a0",
+   "killed"
+  ],
+  [
+   "+0x76",
+   "je 0x2b3",
+   "SURVIVED"
+  ],
+  [
+   "+0x7f",
+   "jge 0x2b3",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "jge 0x2bd",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795988345,
+ "total": 13
+}

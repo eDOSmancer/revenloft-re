@@ -1,0 +1,34 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "fccf7f4f267452817ebcee3a16f6ec526c6d4b06",
+ "function": "gfx_page_show_with_item",
+ "killed": 4,
+ "object": "M29C80.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x15",
+   "je 0xa6e",
+   "killed"
+  ],
+  [
+   "+0x25",
+   "jl 0xa6e",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "je 0x9ba",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "je 0x9ba",
+   "killed"
+  ]
+ ],
+ "test": "mou3",
+ "time": 1795985876,
+ "total": 4
+}

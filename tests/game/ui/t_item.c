@@ -19,6 +19,10 @@
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
  *   if#1    body_item != -1 && class == ITEM_CLASS_ARMOUR: taken eee0.scan (hits=16); item -1 eee0.i0.t-1; other class eee0.i0.t0
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular)
  */
 /* branch-review: item_armour_enchant_bonus CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
@@ -30,6 +34,10 @@
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
  *   if#1    item == -1: taken ef34.all (ef70 CRC, k = -1); not taken ef34/ef70.item0
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular)
  */
 /* branch-review: party_set_slot_identified CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt
@@ -94,6 +102,10 @@
  *   if#2    *slots != -1: taken f5f8.d0.type0; not taken f5f8.d2.type0
  *   if#3    class == ITEM_CLASS_CONTAINER: taken f5f8.d0.type1; not taken f5f8.d0.type0
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
+ *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular)
  */
 /* branch-review: party_carried_weight CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/item.txt

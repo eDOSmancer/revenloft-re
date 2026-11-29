@@ -17,6 +17,17 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+/* branch-review: spell_mark_undead CODE2 (4.G3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl3.txt (mark.s<n>: the first four of 200 seeded monster
+ *   tables, the CRC of the table after the call; mark.crc: all of them, changed=111)
+ *   loop#1  mon < g_level_header.n_monsters: exit at the bound mark.s0 (count=4) mark.crc (count 0 .. 6); no early exit
+ *   if#1    !absent && the type's MTYPE_UNDEAD: both (flag 0x200 set) mark.crc (changed=111 tables); absent mark.crc (one record in
+ *           three); not undead mark.crc
+ *   mutate-branches: 3 of 5 killed (CONFIG=reference); survivors: +0x4c jbe, +0x114 jg (no instructions of this function, which ends
+ *           at +0x48: the runner's extent of FUN_0001b6f4 in M186C4.OBJ runs to the next symbol, spell_cast, across spell_cast's
+ *           switch table - 132 address words in the code segment, decoded as jumps; the function's own three jumps +0x15, +0x28,
+ *           +0x3e are killed)
+ */
 /* covers: spell_strength_boost spell_dexterity_boost spell_mark_undead */
 
 extern void missile_remove(int);

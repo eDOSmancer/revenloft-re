@@ -1,0 +1,39 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "23c4ec4cf4dc3147921a5de021caaf94b3cfce8d",
+ "function": "rest_area_enclosed",
+ "killed": 5,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x6f",
+   "je 0x65d",
+   "killed"
+  ],
+  [
+   "+0x78",
+   "je 0x676",
+   "killed"
+  ],
+  [
+   "+0x8b",
+   "je 0x676",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "je 0x60c",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jl 0x5e2",
+   "killed"
+  ]
+ ],
+ "test": "view",
+ "time": 1795985922,
+ "total": 5
+}

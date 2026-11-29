@@ -1,0 +1,84 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "spell_turn_undead",
+ "killed": 14,
+ "object": "CAST.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "jne 0x1ca0",
+   "killed"
+  ],
+  [
+   "+0x48",
+   "je 0x1b6e",
+   "killed"
+  ],
+  [
+   "+0xa9",
+   "je 0x1c88",
+   "killed"
+  ],
+  [
+   "+0xb3",
+   "je 0x1c88",
+   "killed"
+  ],
+  [
+   "+0xd3",
+   "jge 0x1c88",
+   "killed"
+  ],
+  [
+   "+0xe5",
+   "jge 0x1c88",
+   "killed"
+  ],
+  [
+   "+0x100",
+   "jne 0x1c26",
+   "killed"
+  ],
+  [
+   "+0x105",
+   "jge 0x1c88",
+   "killed"
+  ],
+  [
+   "+0x110",
+   "je 0x1c88",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "jge 0x1c6b",
+   "killed"
+  ],
+  [
+   "+0x13b",
+   "jne 0x1c88",
+   "killed"
+  ],
+  [
+   "+0x15b",
+   "je 0x1c76",
+   "killed"
+  ],
+  [
+   "+0x16d",
+   "jg 0x1c88",
+   "killed"
+  ],
+  [
+   "+0x186",
+   "jg 0x1ba1",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795987356,
+ "total": 14
+}

@@ -1,0 +1,274 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "0c0cb0c788d8ea509938b6300ec28f08da43f1c6",
+ "function": "inventory_describe_item",
+ "killed": 31,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x27",
+   "je 0x908",
+   "killed"
+  ],
+  [
+   "+0x4c",
+   "je 0xe25",
+   "killed"
+  ],
+  [
+   "+0x72",
+   "je 0x954",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jne 0x93c",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "je 0x9ba",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "je 0x9ba",
+   "killed"
+  ],
+  [
+   "+0xa6",
+   "je 0x988",
+   "killed (hang)"
+  ],
+  [
+   "+0xb6",
+   "jne 0x970",
+   "killed (hang)"
+  ],
+  [
+   "+0xd7",
+   "je 0x9b9",
+   "killed (hang)"
+  ],
+  [
+   "+0xe7",
+   "jne 0x9a1",
+   "SURVIVED"
+  ],
+  [
+   "+0x103",
+   "je 0x9e5",
+   "killed (hang)"
+  ],
+  [
+   "+0x113",
+   "jne 0x9cd",
+   "killed (hang)"
+  ],
+  [
+   "+0x11d",
+   "ja 0xc25",
+   "killed (hang)"
+  ],
+  [
+   "+0x17f",
+   "je 0xa61",
+   "SURVIVED"
+  ],
+  [
+   "+0x18f",
+   "jne 0xa49",
+   "SURVIVED"
+  ],
+  [
+   "+0x1ac",
+   "je 0xa8e",
+   "SURVIVED"
+  ],
+  [
+   "+0x1bc",
+   "jne 0xa76",
+   "SURVIVED"
+  ],
+  [
+   "+0x1d3",
+   "je 0xab5",
+   "SURVIVED"
+  ],
+  [
+   "+0x1e3",
+   "jne 0xa9d",
+   "SURVIVED"
+  ],
+  [
+   "+0x203",
+   "je 0xae5",
+   "killed"
+  ],
+  [
+   "+0x213",
+   "jne 0xacd",
+   "SURVIVED"
+  ],
+  [
+   "+0x23e",
+   "je 0xb20",
+   "SURVIVED"
+  ],
+  [
+   "+0x24e",
+   "jne 0xb08",
+   "SURVIVED"
+  ],
+  [
+   "+0x26f",
+   "je 0xb51",
+   "SURVIVED"
+  ],
+  [
+   "+0x27f",
+   "jne 0xb39",
+   "SURVIVED"
+  ],
+  [
+   "+0x296",
+   "je 0xb78",
+   "SURVIVED"
+  ],
+  [
+   "+0x2a6",
+   "jne 0xb60",
+   "SURVIVED"
+  ],
+  [
+   "+0x2e8",
+   "je 0xbca",
+   "SURVIVED"
+  ],
+  [
+   "+0x2f8",
+   "jne 0xbb2",
+   "SURVIVED"
+  ],
+  [
+   "+0x31b",
+   "je 0xbfd",
+   "killed"
+  ],
+  [
+   "+0x32b",
+   "jne 0xbe5",
+   "SURVIVED"
+  ],
+  [
+   "+0x342",
+   "je 0xc24",
+   "killed"
+  ],
+  [
+   "+0x352",
+   "jne 0xc0c",
+   "SURVIVED"
+  ],
+  [
+   "+0x385",
+   "jne 0xc68",
+   "killed"
+  ],
+  [
+   "+0x3c5",
+   "je 0xca7",
+   "killed (hang)"
+  ],
+  [
+   "+0x3d5",
+   "jne 0xc8f",
+   "killed (hang)"
+  ],
+  [
+   "+0x3e5",
+   "je 0xcde",
+   "killed"
+  ],
+  [
+   "+0x3fb",
+   "je 0xcdd",
+   "killed"
+  ],
+  [
+   "+0x40b",
+   "jne 0xcc5",
+   "killed"
+  ],
+  [
+   "+0x415",
+   "jne 0xd85",
+   "killed"
+  ],
+  [
+   "+0x42c",
+   "je 0xdfe",
+   "killed"
+  ],
+  [
+   "+0x44b",
+   "je 0xd2d",
+   "killed"
+  ],
+  [
+   "+0x45b",
+   "jne 0xd15",
+   "SURVIVED"
+  ],
+  [
+   "+0x492",
+   "je 0xd74",
+   "SURVIVED"
+  ],
+  [
+   "+0x4a2",
+   "jne 0xd5c",
+   "SURVIVED"
+  ],
+  [
+   "+0x4b9",
+   "jne 0xd92",
+   "killed"
+  ],
+  [
+   "+0x4c0",
+   "jne 0xdfe",
+   "killed"
+  ],
+  [
+   "+0x4c7",
+   "je 0xdfe",
+   "killed"
+  ],
+  [
+   "+0x4e3",
+   "je 0xdc5",
+   "killed"
+  ],
+  [
+   "+0x4f3",
+   "jne 0xdad",
+   "killed"
+  ],
+  [
+   "+0x51b",
+   "je 0xdfd",
+   "killed"
+  ],
+  [
+   "+0x52b",
+   "jne 0xde5",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795986362,
+ "total": 52
+}

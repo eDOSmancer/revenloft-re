@@ -1,5 +1,5 @@
 {
- "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "modular",
  "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
  "function": "spell_conjure_hand_item",
@@ -178,12 +178,12 @@
    "killed"
   ],
   [
-   "+0x383",
-   "je 0xa64",
+   "+0x384",
+   "je 0xa65",
    "killed"
   ]
  ],
  "test": "spl2",
- "time": 1795983246,
+ "time": 1795987459,
  "total": 35
 }

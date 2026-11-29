@@ -20,6 +20,10 @@
  *         node, other registers and addressing; the text is otherwise as lane 4.0 left it, the branches are those
  *         above (rule 2a)
  *   mutate-branches: 6 of 6 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as the
+ *         g_world_data change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: missile_hit_monsters CODE2 (4.0)
  *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC mhitmon.crc)
@@ -54,6 +58,10 @@
  *   if#20   throwable with damage dice: mhitmon.crc (item_hits=161); not throwable mhitmon.s1
  *   if#21   item 0x58 and an undead type (flag 0x20): slain mhitmon.crc (kinds58_5a=519, stopped=75)
  *   mutate-branches: 29 of 29 killed (CONFIG=reference)
+ *   4.G3: g_item_types and g_monster_types are members of g_world (gw->item_types, gw->monster_types;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as the
+ *         earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 29 of 29 killed (CONFIG=modular)
  */
 /* branch-review: missile_hit_party CODE2 (4.0)
  *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC mhitparty.crc)
@@ -80,6 +88,10 @@
  *   if#18   damage non-zero: dmgmem mhitparty.s0; zero mhitparty.crc (dq[0] = 0 in an eighth of the cases)
  *   if#19   item with damage dice / without (1d2): mhitparty.s4 (d(1,2,0,0)); with dice mhitparty.crc
  *   mutate-branches: 26 of 26 killed (CONFIG=reference)
+ *   4.G3: g_item_types, g_party_x and g_party_y are members of g_world (gw->item_types, gw->party_x, gw->party_y;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as the
+ *         earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular)
  */
 /* branch-review: missile_launch CODE2 (4.S9)
  *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1200 seeded cases, CRC mlaunch.crc)
@@ -129,6 +141,10 @@
  *         node, other registers and addressing; the text is otherwise as lane 4.S3 left it, the branches are those
  *         above (rule 2a)
  *   mutate-branches: 35 of 35 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory
+ *         node, other registers and addressing; the text is otherwise as the g_world_data change left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 35 of 35 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: spell_apply_cure CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (2400 seeded cases, 200 per spell number, CRC cure.crc)
@@ -248,6 +264,10 @@
  *   if#10   entry <= roll: turned turn.crc (turned=94); not turn.crc
  *   mutate-branches: 14 of 14 killed (CONFIG=reference)
  *   cases added: turn2.* (4.S3; the 2d4 counters beyond the budget: +0x11a jge survived the run before)
+ *   4.G3: g_monster_types, g_party_x and g_party_y are members of g_world (gw->monster_types, gw->party_x,
+ *         gw->party_y; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
+ *         otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 14 of 14 killed (CONFIG=modular)
  */
 /* branch-review: spell_cast CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (66 spell numbers x 12 seeded cases, CRC cast.crc;
@@ -344,6 +364,10 @@
  *         node, other registers and addressing; the text is otherwise as lane 4.S3 left it, the branches are those
  *         above (rule 2a)
  *   mutate-branches: 19 of 19 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_monster_types, g_party_x and g_party_y are members of g_world (gw->monster_types,
+ *         gw->party_x, gw->party_y; include/c2state.h): no -oa memory nodes, other registers and addressing; the
+ *         text is otherwise as the g_world_data change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 19 of 19 killed (CONFIG=modular; the code after the g_world_data change)
  */
 #include <stdio.h>
 #include <stdlib.h>

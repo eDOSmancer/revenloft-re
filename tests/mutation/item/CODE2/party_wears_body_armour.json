@@ -1,0 +1,24 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_wears_body_armour",
+ "killed": 2,
+ "object": "INVENTOR.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x12",
+   "je 0x31",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "jne 0x31",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795986255,
+ "total": 2
+}

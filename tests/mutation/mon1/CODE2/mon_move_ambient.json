@@ -1,0 +1,84 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "0b08339300c688f05cbe172d1d2d0d086f251c63",
+ "function": "mon_move_ambient",
+ "killed": 14,
+ "object": "MONSTER.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "jne 0x616",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "je 0x749",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jg 0x749",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "jg 0x749",
+   "killed"
+  ],
+  [
+   "+0x81",
+   "jne 0x5f3",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "jne 0x749",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "je 0x626",
+   "killed"
+  ],
+  [
+   "+0xfa",
+   "jl 0x659",
+   "killed"
+  ],
+  [
+   "+0x133",
+   "je 0x745",
+   "killed"
+  ],
+  [
+   "+0x18c",
+   "jne 0x70c",
+   "killed"
+  ],
+  [
+   "+0x19b",
+   "jne 0x70c",
+   "killed"
+  ],
+  [
+   "+0x1aa",
+   "jne 0x70c",
+   "killed"
+  ],
+  [
+   "+0x1ba",
+   "jne 0x749",
+   "killed"
+  ],
+  [
+   "+0x1e7",
+   "jne 0x749",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795986654,
+ "total": 14
+}

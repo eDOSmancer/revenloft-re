@@ -1,0 +1,39 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "a9ffbdaba540f931afe8c12111f34e9c6e7c7052",
+ "function": "spell_mark_undead",
+ "killed": 3,
+ "object": "M186C4.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x15",
+   "jne 0x3085",
+   "killed"
+  ],
+  [
+   "+0x28",
+   "je 0x3085",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "jl 0x3062",
+   "killed"
+  ],
+  [
+   "+0x4c",
+   "jbe 0x30d6",
+   "SURVIVED"
+  ],
+  [
+   "+0x114",
+   "jg 0x31a3",
+   "SURVIVED"
+  ]
+ ],
+ "test": "spl3",
+ "time": 1795985928,
+ "total": 5
+}

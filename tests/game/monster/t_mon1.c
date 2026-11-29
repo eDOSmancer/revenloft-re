@@ -54,6 +54,10 @@
  *   if#4    random > 0x5a: mode 1 stalker; not stalker
  *   if#5    random < 0x19: distant attack stalker; not stalker
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular)
  */
 /* branch-review: mon_think_type15_static CODE2 (4.S10)
  *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`type15` lines: 400 calls)
@@ -70,6 +74,10 @@
  *   if#5    abs(col) > abs(row): step (dcol=3 drow=1); not step
  *   if#6    abs(row) > abs(col): step (dcol=1 drow=3); not: the diagonal step (dcol=2 drow=2)
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular)
  */
 /* branch-review: mon_move_ambient CODE2 (4.S10)
  *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`ambient` lines: types 1,
@@ -87,6 +95,10 @@
  *   if#10   frame wrapped: ambient; not ambient
  *   if#11   top == 3: gone ambient; not ambient
  *   mutate-branches: 14 of 14 killed (CONFIG=reference)
+ *   4.G3: g_party_x and g_party_y are members of g_world (gw->party_x, gw->party_y; include/c2state.h): no -oa
+ *         memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it, the
+ *         branches are those above (rule 2a)
+ *   mutate-branches: 14 of 14 killed (CONFIG=modular)
  */
 /* branch-review: mon_think CODE2 (4.S10)
  *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`think` lines: types 1, 2, 8,
@@ -122,6 +134,10 @@
  *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
  *         4.S10 left it, the branches are those above (rule 2a)
  *   mutate-branches: 37 of 37 killed (CONFIG=modular)
+ *   4.G3: (the second change) g_monster_types, g_party_x and g_party_y are members of g_world (gw->monster_types,
+ *         gw->party_x, gw->party_y; include/c2state.h): no -oa memory nodes, other registers and addressing; the
+ *         text is otherwise as the g_world_data change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 37 of 37 killed (CONFIG=modular; the code after the g_world_data change)
  */
 /* branch-review: mon_move CODE2 (4.S10)
  *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`move` lines: types 1, 8, 9,
@@ -176,6 +192,11 @@
  *   if#20   count 0: removed world (missile 1); counts down world (missiles 2, 6)
  *   mutate-branches: 30 of 30 killed (CONFIG=reference)
  *   cases added: rest* (4.S10)
+ *   4.G3: g_fixture_types, g_fixtures, g_missile_types, g_missiles and g_monster_types are members of g_world
+ *         (gw->fixture_types, gw->fixtures, gw->missile_types, gw->missiles, gw->monster_types; include/c2state.h):
+ *         no -oa memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it,
+ *         the branches are those above (rule 2a)
+ *   mutate-branches: 30 of 30 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdarg.h>

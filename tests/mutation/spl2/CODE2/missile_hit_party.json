@@ -1,0 +1,144 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "missile_hit_party",
+ "killed": 26,
+ "object": "MISSILE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x24",
+   "je 0x7d6",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "jne 0x663",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "jne 0x674",
+   "killed"
+  ],
+  [
+   "+0x7c",
+   "jne 0x690",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "jne 0x6ac",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "jne 0x6c8",
+   "killed"
+  ],
+  [
+   "+0xe3",
+   "jb 0x8cc",
+   "killed"
+  ],
+  [
+   "+0xeb",
+   "jb 0x8cc",
+   "killed"
+  ],
+  [
+   "+0xf7",
+   "jb 0x8cc",
+   "killed"
+  ],
+  [
+   "+0xff",
+   "jb 0x8cc",
+   "killed"
+  ],
+  [
+   "+0x125",
+   "jne 0x8ba",
+   "killed"
+  ],
+  [
+   "+0x13a",
+   "je 0x8ba",
+   "killed"
+  ],
+  [
+   "+0x145",
+   "je 0x875",
+   "killed"
+  ],
+  [
+   "+0x171",
+   "je 0x781",
+   "killed"
+  ],
+  [
+   "+0x17e",
+   "jne 0x7f1",
+   "killed"
+  ],
+  [
+   "+0x18d",
+   "jne 0x7a8",
+   "killed"
+  ],
+  [
+   "+0x19a",
+   "je 0x83f",
+   "killed"
+  ],
+  [
+   "+0x1d5",
+   "je 0x7e8",
+   "killed"
+  ],
+  [
+   "+0x1da",
+   "jne 0x6c8",
+   "killed"
+  ],
+  [
+   "+0x1f0",
+   "jne 0x847",
+   "killed"
+  ],
+  [
+   "+0x1fd",
+   "je 0x814",
+   "killed"
+  ],
+  [
+   "+0x20a",
+   "jne 0x83f",
+   "killed"
+  ],
+  [
+   "+0x24e",
+   "je 0x865",
+   "killed"
+  ],
+  [
+   "+0x25f",
+   "je 0x8ba",
+   "killed"
+  ],
+  [
+   "+0x27f",
+   "je 0x89c",
+   "killed"
+  ],
+  [
+   "+0x2be",
+   "jl 0x717",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795987202,
+ "total": 26
+}

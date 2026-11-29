@@ -1,0 +1,144 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "9d38311a60bc90d4612e0aca8c22102b04e6f299",
+ "function": "hud_click_member",
+ "killed": 26,
+ "object": "INTERACT.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x21",
+   "jne 0xa13",
+   "killed"
+  ],
+  [
+   "+0x33",
+   "je 0xa33",
+   "killed"
+  ],
+  [
+   "+0x50",
+   "je 0xc80",
+   "killed"
+  ],
+  [
+   "+0x60",
+   "je 0xc9c",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jne 0xb08",
+   "killed"
+  ],
+  [
+   "+0x8f",
+   "je 0xc31",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "jl 0xaa1",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "jne 0xaf8",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "jl 0xaa1",
+   "killed"
+  ],
+  [
+   "+0x123",
+   "jne 0xc31",
+   "killed"
+  ],
+  [
+   "+0x138",
+   "je 0xb56",
+   "killed"
+  ],
+  [
+   "+0x14a",
+   "jne 0xb51",
+   "killed"
+  ],
+  [
+   "+0x15d",
+   "jne 0xb51",
+   "killed"
+  ],
+  [
+   "+0x171",
+   "jne 0xb9b",
+   "killed"
+  ],
+  [
+   "+0x17a",
+   "je 0xb9b",
+   "killed"
+  ],
+  [
+   "+0x193",
+   "jne 0xb96",
+   "killed"
+  ],
+  [
+   "+0x1a6",
+   "jne 0xb96",
+   "killed"
+  ],
+  [
+   "+0x1b6",
+   "je 0xc31",
+   "killed"
+  ],
+  [
+   "+0x1f0",
+   "jne 0xc26",
+   "killed"
+  ],
+  [
+   "+0x247",
+   "jl 0xbcd",
+   "killed"
+  ],
+  [
+   "+0x24d",
+   "je 0xc9c",
+   "killed"
+  ],
+  [
+   "+0x25a",
+   "jne 0xc5d",
+   "killed"
+  ],
+  [
+   "+0x27c",
+   "jl 0xc3b",
+   "killed"
+  ],
+  [
+   "+0x281",
+   "jne 0xc9c",
+   "killed"
+  ],
+  [
+   "+0x29d",
+   "je 0xc9c",
+   "killed"
+  ],
+  [
+   "+0x2ad",
+   "jne 0xc9c",
+   "killed"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1795986548,
+ "total": 26
+}

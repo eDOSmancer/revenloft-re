@@ -1,0 +1,94 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "modular",
+ "files": "9d38311a60bc90d4612e0aca8c22102b04e6f299",
+ "function": "hud_click_hand",
+ "killed": 16,
+ "object": "INTERACT.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x29",
+   "jne 0xec4",
+   "killed"
+  ],
+  [
+   "+0x34",
+   "je 0xe93",
+   "killed"
+  ],
+  [
+   "+0x71",
+   "jl 0xd22",
+   "killed"
+  ],
+  [
+   "+0x78",
+   "jle 0xec4",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0xb5",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0xbe",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0xc7",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0xd0",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0xd9",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0x188",
+   "jne 0xec4",
+   "killed"
+  ],
+  [
+   "+0x1a0",
+   "je 0xe55",
+   "killed"
+  ],
+  [
+   "+0x1cb",
+   "jne 0xec4",
+   "killed"
+  ],
+  [
+   "+0x1f4",
+   "je 0xec4",
+   "killed"
+  ],
+  [
+   "+0x204",
+   "jne 0xec4",
+   "killed"
+  ],
+  [
+   "+0x212",
+   "je 0xec4",
+   "killed"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1795986567,
+ "total": 16
+}

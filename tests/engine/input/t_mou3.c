@@ -24,6 +24,23 @@
 #include <i86.h>
 #include "records.h"
 #include "t.h"
+/* branch-review: gfx_page_show_with_item CODE2 (4.G3)
+ *   source: src/engine/gfx/cursor.c at phase3; case ids of tests/expected/code2/mou3.txt (16 lines `show_with_item`: cursor absent / present
+ *   x mouse off / on, each with item -1, item 3, item 3 already held, item -1 with 6 held; the log and the cursor state)
+ *   if#1    CURSOR_REC.enabled && MOUSE_REC.on >= 1: both show_with_item (en=1 on=1: the cursor taken off and put back around the copy);
+ *           cursor absent show_with_item (en=0); mouse off show_with_item (en=1 on=0: show, push, copypage, pop alone, held unchanged)
+ *   if#2    item != CURSOR_REC.held_item: taken show_with_item (item 3 with none held: res_get(303,1)); not taken show_with_item (item 3 held: no res_get)
+ *   if#3    item != -1: taken show_with_item (item 3: the icon loaded); not taken show_with_item (item -1 with 6 held: sprite=-1 held=-1)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
+/* branch-review: gfx_page_copy_region_with_item CODE2 (4.G3)
+ *   source: src/engine/gfx/cursor.c at phase3; case ids of tests/expected/code2/mou3.txt (16 lines `copy_region_with_item`, as above)
+ *   if#1    CURSOR_REC.enabled && 1 <= MOUSE_REC.on: both copy_region_with_item (en=1 on=1); cursor absent copy_region_with_item (en=0);
+ *           mouse off copy_region_with_item (en=1 on=0: show, push, copyrect, pop alone)
+ *   if#2    CURSOR_REC.held_item != item: taken copy_region_with_item (item 3 with none held: res_get(303,1)); not taken copy_region_with_item (item 3 held)
+ *   if#3    item != -1: taken copy_region_with_item (item 3); not taken copy_region_with_item (item -1 with 6 held: sprite=-1 held=-1)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 /* covers: mouse_install_handler mouse_init_cursor mouse_refresh_cursor mouse_poll_buttons mouse_toggle_capture cursor_set_held_item gfx_page_show gfx_page_show_with_item gfx_page_copy_region_with_item gfx_page_copy_region gfx_page_show_back cursor_hide cursor_hide_at cursor_show mouse_poll_move_input */
 extern void mouse_install_handler(int m), mouse_init_cursor(void), mouse_refresh_cursor(void), mouse_toggle_capture(void), cursor_set_held_item(short item, unsigned char ident),
             gfx_page_show(int p), gfx_page_show_with_item(int p, short item, unsigned char ident), gfx_page_copy_region_with_item(int p, short item, unsigned char ident, int x, int y, int w, int h),

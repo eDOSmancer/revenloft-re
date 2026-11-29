@@ -167,6 +167,58 @@
 #include "world.h"
 #include "dice.h"
 #include "t.h"
+/* branch-review: combat_member_attack_roll CODE2 (4.G3)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (tohit.monster: 4000 seeded calls, the CRC of
+ *   result and log, hit=2726 miss=1274, logged=2015 calls that reach the dice; tohit.roll<d>: the plain roll d against need 10)
+ *   if#1    monster flag 8 (always hit): taken tohit.monster (flags 8 / 0x88 of four values: 4000 - 2015 calls return at once); not taken tohit.roll1
+ *   if#2    item != -1 (the enchantment byte): taken tohit.monster (two calls in three); not taken tohit.roll1
+ *   if#3    use_strength: taken tohit.monster (one call in two); not taken tohit.roll1
+ *   if#4    encumbrance level 2: taken tohit.monster (levels 0 .. 5 drawn); not taken tohit.roll1 (level 1)
+ *   if#5    encumbrance level 3: taken tohit.monster; not taken tohit.roll1
+ *   if#6    encumbrance level 4: taken tohit.monster; not taken tohit.roll1
+ *   if#7    monster flag 0x80 (need - 4): taken tohit.monster; not taken tohit.roll1
+ *   if#8    EFFECT_BLESS: taken tohit.monster (effects 0x100 / 0x900); not taken tohit.roll1
+ *   if#9    effects & 0x800: taken tohit.monster (0x800 / 0x900); not taken tohit.roll1
+ *   if#10   inventory slot 20 == 0x54: taken tohit.monster (two calls in three); not taken tohit.roll1
+ *   if#11   result >= 20: taken tohit.roll20 tohit.roll21 (r=1); not taken tohit.roll19
+ *   if#12   result == 1: taken tohit.roll1 (r=0); not taken tohit.roll2; the last comparison result >= need: tohit.roll10 (r=1) / tohit.roll9 (r=0)
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
+/* branch-review: combat_apply_resistance CODE2 (4.G3)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (resist.c910: 5 classes x 6 enchantment bytes x 8
+ *   immunity words x 5 damages, with the item and without; resist.fl<immunity>: damage 5 with class 9, class 10, class 11 with
+ *   enchantment 0xfd and 1, and no item)
+ *   if#1    item != -1: taken resist.fl00008000 (c9=); not taken resist.fl00008000 (none=1: bare hands are blunt)
+ *   if#2    the enchantment byte set (class 0xb): taken resist.fl00020000 (c11m253=1) resist.c910 (classes 9, 10 enchanted); not taken resist.fl00008000 (c9=1)
+ *   case#1  ITEM_CLASS_BLUNT: resist.fl00008000 (c9=1, none=1)
+ *   if#3    immunity & 0x8000: taken resist.fl00008000; not taken resist.fl00000000 (c9=5)
+ *   case#2  ITEM_CLASS_EDGED: resist.fl00004000 (c10=1)
+ *   if#4    immunity & 0x4000: taken resist.fl00004000; not taken resist.fl00000000 (c10=5)
+ *   case#3  11: resist.fl00020000 (c11m253=1 c11m1=1)
+ *   if#5    (immunity & 0x20000) && enchantment >= -2: both resist.fl00020000 (B055: the comparison is always true); bit clear resist.fl00040000
+ *   if#6    (immunity & 0x40000) && enchantment < -2: bit set resist.fl00040000 (c11m253=5: B055, the comparison is never true); bit clear resist.fl00020000;
+ *           unreached: both operands true - B055 (an unsigned char is never below -2)
+ *   if#7    adjusted < 1: taken resist.fl00008000 (0 becomes 1) resist.c910 (damages -3, 0); not taken resist.fl00000000
+ *   mutate-branches: 12 of 13 killed (CONFIG=reference); survivors: +0x76 je (the bit test of if#6: equivalent - the comparison behind it
+ *           is never true, B055, so the bit decides nothing)
+ */
+/* branch-review: mon_respawn_random_cell CODE2 (4.G3)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (place.s<n>: the first six of 300 seeded maps
+ *   with the monster's record after the call; place.e0f8: all of them, placed=70; place.small: 200 small open maps with twelve
+ *   monsters on the 36 inner cells and the party far away, placed=198)
+ *   loop#1  tries < RESPAWN_TRIES: early exit (a cell found) place.s2; exit at the bound place.s0 (result=0)
+ *   if#1    the cell seen: taken place.e0f8 (one cell in four); not taken place.s2
+ *   if#2    the cell a wall: taken place.e0f8 (one cell in five); not taken place.s2
+ *   if#3    the column nearer than RESPAWN_MIN_DISTANCE to the party: taken place.s0 place.e0f8; not taken place.s2 place.small
+ *   if#4    the row nearer than RESPAWN_MIN_DISTANCE: taken place.e0f8; not taken place.s2 place.small
+ *   loop#2  k < n_monsters: exit at the bound place.s2 place.small; early exit (a monster on the cell) place.small (2 of 200 not placed)
+ *   if#5    !absent && cell == cell (break): both place.small; an absent monster on the cell place.small; another cell place.s2
+ *   if#6    k >= n_monsters (the cell is free: break): taken place.s2; not taken place.small
+ *   if#7    tries != RESPAWN_TRIES: taken place.s2 (result=1, the record filled, d(hit dice,6,0,0)); not taken place.s0
+ *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ *   cases added: place.small (4.G3) - the jump of the `absent` test (+0xb6) survived place.s* / place.e0f8: no drawn cell of the
+ *           large maps held a monster
+ */
 /* covers: party_select_next_hand party_strength_hit_bonus combat_member_attack_roll combat_apply_resistance combat_saving_throw combat_saving_throw_spell advance_max_hp advance_drain_level_hp advance_drain_level combat_member_untargetable combat_find_target_on_side combat_pick_target advance_thac0 advance_gain_level_hp party_award_xp level_open_wall_by_monster mon_type18_has_company mon_respawn_random_cell party_break_invisibility */
 
 extern void party_select_next_hand(void), advance_drain_level_hp(int, int, int), advance_drain_level(int), advance_gain_level_hp(int, int, int), party_award_xp(int), level_open_wall_by_monster(void *), party_break_invisibility(int);
@@ -560,6 +612,28 @@ int main(void)
         }
         t_line("place.e0f8 crc=%08lx placed=%d of 300", cc, placed);
         t_check("monster placement changed only the monster's record", ex, 0);
+        /* lane 4.G3: a small open map with the party far away and twelve monsters on its 36 inner cells: whether a drawn
+           cell is free depends on the monster that stands there being present (the large maps above never drew such a
+           cell: the jump of the `absent` test survived) */
+        {   /* the objects the case sets are put back afterwards: the line stubdata.all at the end stays what it was */
+        static unsigned char keep_hdr[sizeof g_level_header], keep_map[2 * 66], keep_mon[14 * 0x16]; int keep_x = g_party_x, keep_y = g_party_y;
+        memcpy(keep_hdr, &g_level_header, sizeof keep_hdr); memcpy(keep_map, g_level_map, sizeof keep_map); memcpy(keep_mon, g_monsters, sizeof keep_mon);
+        cc = 0; placed = 0;
+        for (n = 0; n < 200; n++) {
+            int mi = t_rand_n(12), r; unsigned char *mr;
+            g_level_header.width = 8; g_level_header.height = 8; g_level_header.n_monsters = 12;
+            memset(g_level_map, 0, 2 * 66);
+            *(short *)((char *)&g_party_x + 2) = 30; *(short *)((char *)&g_party_y + 2) = 30;
+            memset(g_monsters, 0, 14 * 0x16);
+            for (k = 0; k < 14; k++) { g_monsters[k * 0x16 + 11] = (unsigned char)(t_rand_n(2) ? 2 : 0); *(unsigned short *)(g_monsters + k * 0x16 + 12) = (unsigned short)(1 + t_rand_n(6) + 8 * (1 + t_rand_n(6)));
+                *(unsigned short *)(g_monsters + k * 0x16 + 14) = (unsigned short)t_rand_n(8); *(short *)(g_monsters + k * 0x16 + 18) = (short)(100 + k); }
+            tick = 300 + n; dval = 3 + t_rand_n(10); mr = g_monsters + mi * 0x16;
+            tick_(); r = mon_respawn_random_cell(mi);
+            placed += r; cc = t_crc(t_crc_long(t_crc(t_crc_long(cc, r), mr, 0x16), rand() & 0xff), flog, strlen(flog));
+        }
+        t_line("place.small crc=%08lx placed=%d of 200", cc, placed);
+        memcpy(&g_level_header, keep_hdr, sizeof keep_hdr); memcpy(g_level_map, keep_map, sizeof keep_map); memcpy(g_monsters, keep_mon, sizeof keep_mon); g_party_x = keep_x; g_party_y = keep_y;
+        }
     }
 
     /* ---- party_break_invisibility: clear the cast-effect bits */

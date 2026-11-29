@@ -1,0 +1,54 @@
+{
+ "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "config": "reference",
+ "files": "119cb90210b4ab6b3cc5ec43c4afe519fc082206",
+ "function": "mon_cannot_see_party",
+ "killed": 8,
+ "object": "M2AF90.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jge 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "je 0x78a",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "je 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "je 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x4c",
+   "jg 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "jne 0x76c",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jne 0x7bf",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0x7c8",
+   "killed"
+  ]
+ ],
+ "test": "mon2",
+ "time": 1795985941,
+ "total": 8
+}
