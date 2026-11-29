@@ -3133,6 +3133,14 @@ g_camera (engine), g_world_data (game); the initialised CODE.2 scalars outside i
   rerun (5 of 5, 3 of 3).  (5) *Test side*: T_STATEDEF4 at the fixtures' own definitions (t_kbdev, t_queue, t_onkey,
   t_irq, t_shade, t_cast, t_story, t_mfix, t_move2), in the commits of the changes (rule 2b); the game headers keep the
   old declarations under `#ifdef TEST_CODE2` for about 45 drivers.  docs/refactor/globals.csv: one row (0x72228).
+- *After the merge of lane 4.V6 (refactor-int 044a59f).*  4.V6 rewrote cast.c, strike.c and restrule.c (the rules no
+  longer call the presentation); its text is taken and its uses of the members converted again (stateconv, 103 uses).
+  Against the build of refactor-int, through the state maps, 65 CODE.2 functions differ: the 59 of list 4.G3.txt that
+  the two objects change (automap_draw_cell_objects, its 60th line, is that build's code again: g_world undoes what
+  g_world_data did to it), the five that are the phase 3 build's code again and script_dialogue_op - none of 4.V6's
+  functions beyond their relocations.  The records that the merge or this lane's test edits staled are rerun
+  (inter2, comb, dlg2, story, mfix, move2, queue: 19 runs, numbers as in the blocks); `phase4check.py --strict` has 0
+  failing of 459, and `make gates` runs the row strict from here (`make phase4-check STRICT=1`).
 - *Left.*  (a) The initialised CODE.2 scalars outside m307e8's BSS (lane 4.A1; not moved): they are initialised data,
   so their object is initialised as g_chargen's, and -oa scalars of the same kind as here.  Game state among them:
   src/app/code2/main_data.c (59 scalars: g_level = -1, g_party_facing, g_time_of_day - saved; g_world_active,
