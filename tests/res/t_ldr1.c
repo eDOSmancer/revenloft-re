@@ -32,6 +32,14 @@
  *   source: src/res/gamedata.c at phase3; case ids of tests/expected/code2/ldr1.txt (game_data: three INIT variants, the log of every call and every base read)
  *   none:   straight-line code (the copy chains of phase 3 leave no branch; the called loaders' branches are their own)
  *   mutate-branches: 0 of 0 killed (no conditional jump: the run records none) (CONFIG=reference)
+ *   4.G3: g_res_base_dialogue, g_res_base_hud, g_res_base_item_icons, g_res_base_portraits, g_res_base_textures,
+ *         g_res_base_view_pics, g_snd_base_combat, g_snd_base_dialogue, g_snd_base_monster, g_snd_base_script,
+ *         g_snd_base_ui and g_snd_base_world are members of g_world_data (gd->res_base_dialogue, gd->res_base_hud,
+ *         gd->res_base_item_icons, gd->res_base_portraits, gd->res_base_textures, gd->res_base_view_pics,
+ *         gd->snd_base_combat, gd->snd_base_dialogue, gd->snd_base_monster, gd->snd_base_script, gd->snd_base_ui,
+ *         gd->snd_base_world; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
+ *         otherwise as lane 4.S18 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdarg.h>

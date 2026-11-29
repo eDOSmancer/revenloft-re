@@ -1,4 +1,4 @@
-# dlg2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver dcabbd39b428
+# dlg2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e7dd9ffcf46c
 region m23f70.bss known                      1
 step abort flag
   ret=3 pc=0 ans=100/200 101/201 102/202 103/203 cnt=4 bases t500 p3 v40 lf=a5 done=0 call=0 menu=0 page=1 busy=0 held=-1 pieces=0 party=5644b5d6
@@ -451,6 +451,62 @@ say_line.held-button
     snd_sfx_stop()
     gfx_page_copy_region(1,8,160,210,160)
   pc=6 polls=4
+say_line.voice-click
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(30,172,103,9)
+    res_string_get(541)
+    text_draw_at(32,175,"T541 [A541|B541]",1)
+    text_draw_at(44,175,"end",1)
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(1047)
+    snd_sfx_set_res_type(6)
+    gfx_page_copy_region(1,8,160,210,160)
+    snd_sfx_stop()
+    gfx_page_copy_region(1,8,160,210,160)
+  pc=6 polls=4 playing=2
+say_line.no-voice
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(30,172,103,9)
+    res_string_get(541)
+    text_draw_at(32,175,"T541 [A541|B541]",1)
+    text_draw_at(44,175,"end",1)
+    gfx_page_copy_region(1,8,160,210,160)
+    gfx_page_copy_region(1,8,160,210,160)
+  pc=6 polls=6 playing=0
+say_line.reply-click
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(30,172,103,9)
+    res_string_get(541)
+    text_draw_at(32,175,"T541 [A541|B541]",1)
+    text_draw_at(44,175,"end",1)
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(1042)
+    snd_sfx_set_res_type(6)
+    gfx_page_copy_region(1,8,160,210,160)
+    snd_sfx_stop()
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(1050)
+    snd_sfx_set_res_type(6)
+    snd_sfx_stop()
+    gfx_page_copy_region(1,8,160,210,160)
+  pc=6 polls=8 playing=3
+say_line.reply-ends
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(30,172,103,9)
+    res_string_get(541)
+    text_draw_at(32,175,"T541 [A541|B541]",1)
+    text_draw_at(44,175,"end",1)
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(1042)
+    snd_sfx_set_res_type(6)
+    gfx_page_copy_region(1,8,160,210,160)
+    snd_sfx_stop()
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(1050)
+    snd_sfx_set_res_type(6)
+    snd_sfx_stop()
+    gfx_page_copy_region(1,8,160,210,160)
+  pc=6 polls=6 playing=4
 speak_answer.0 answer 0
     gfx_set_draw_page(1)
     gfx_set_draw_page(1)

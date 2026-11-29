@@ -56,6 +56,10 @@
  *   if#5    the rear-rank rule written out (sky, member, two status operands): blocked slot.s1.343e0 slot.s2.343e0 (sky 0 / 1 / 0xff, statuses of FLS[]); allowed slot.s1.343e0
  *   if#6    !can_act: slot.s1.343e0; can act slot.s1.343e0
  *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ *   4.G3: g_level_header is a member of g_world_data (gd->level_header; include/c2state.h): no -oa memory node,
+ *         other registers and addressing; the text is otherwise as lane 4.S5 left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 11 of 11 killed (CONFIG=modular)
  */
 /* branch-review: member_hand_usable CODE2 (4.S5)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt.  All cases are the seeded sweeps hand.s1.34478 ..
@@ -112,6 +116,10 @@
  *   if#48   hand == 0: hand.s1.34478; hand 1 hand.s1.34478
  *   if#49   hand == 1: hand.s1.34478; hand 0 hand.s1.34478; unreached: neither 0 nor 1 - B084, `result` unassigned (pinned, not probed: callers pass 0 / 1)
  *   mutate-branches: 89 of 89 killed (CONFIG=reference)
+ *   4.G3: g_level_header is a member of g_world_data (gd->level_header; include/c2state.h): no -oa memory node,
+ *         other registers and addressing; the text is otherwise as lane 4.S5 left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 86 of 86 killed (CONFIG=modular)
  */
 /* branch-review: story_use_rod_of_rebirth CODE2 (4.S5)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt

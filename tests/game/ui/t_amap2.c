@@ -33,6 +33,12 @@
  *   loop#6  monsters: monsters 0 2 3 drawn, exit at -1 objects.3 objects.2
  *   if#11   live && party col == col && party row == row: all objects.2 objects.3 objects.6; party elsewhere objects.7; not live objects.0
  *   mutate-branches: 24 of 24 killed (CONFIG=reference)
+ *   4.G3: the code as lane 4.S8 left it (rule 2a): the two fixture arms (if#2 .. if#6) are one loop whose table a conditional
+ *         expression chooses, with the type tests if#3 / if#5 as one and the 0xad test (if#4 / if#6, B031) on the live table
+ *         for both; the secret doors (if#9, loop#3, loop#4) are one for loop; the other branches as above, with the same
+ *         cases.  g_res_base_hud is a member of g_world_data (gd->res_base_hud; include/c2state.h): no -oa memory node
+ *   cond#1  g_automap_live ? &g_fixtures[k] : &saved[k] (4.G3): live objects.2 objects.6; saved objects.0 objects.4
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular)
  */
 /* branch-review: automap_draw_facing_marker CODE2 (4.V4)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap2.txt (marker.N: row N of ang / px / py in t_amap2.c; the step vector of the

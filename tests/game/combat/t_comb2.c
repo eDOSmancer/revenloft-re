@@ -105,6 +105,14 @@
  *         logged call in its order: dmon.* and dmon2.* lines decide it
  *   cond#1  mode ? 1 : 2 (4.U2): timer 1 dmon.s3; timer 2 dmon.s0
  *   mutate-branches: 22 of 22 killed (CONFIG=modular)
+ *   4.G3: the code as lane 4.U2 left it (rule 2a): the presentation of the result of the rule combat_monster_take_damage, which
+ *         the compiler expands here (its branches are if#1 .. if#19, loop#1 and cond#1 above), a switch over the result and
+ *         the death sound; g_level_header, g_snd_base_monster and g_snd_base_world are members of g_world_data
+ *         (gd->level_header.music, gd->snd_base_monster, gd->snd_base_world; include/c2state.h): no -oa memory nodes
+ *   case#1  MDMG_HURT (4.G3): dmon.s1 (hit points left: the pain sound)
+ *   case#2  MDMG_REVIVED (4.G3): dmon.e1c4 (q18=20: the frame, the encounter dialogue)
+ *   case#3  MDMG_TYPE8_DEAD (4.G3): dmon2.e1c4 (type8_dead=114: scripts 0x1f .. 0x21, the music)
+ *   mutate-branches: 22 of 22 killed (CONFIG=modular)
  */
 /* branch-review: party_attack CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1800 seeded cases, CRC pattack.e5f0)
@@ -150,6 +158,12 @@
  *         of the staff rules or the resistance lies between them): the pattack.* lines decide it
  *   mutate-branches: 34 of 36 killed (CONFIG=modular); survivors: +0x30f je (the charge test of if#17, inside the true arm
  *           of if#16 that no result reaches: B057), +0x34f je (the charge operand of if#18, behind 0x14 == result: B057)
+ *   4.G3: g_snd_base_combat and g_snd_base_world are members of g_world_data (gd->snd_base_combat,
+ *         gd->snd_base_world; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
+ *         otherwise as lane 4.U2 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 34 of 36 killed (CONFIG=modular); survivors: +0x30f je (the charge test of if#17, inside the
+ *           true arm of if#16 that no result reaches: B057), +0x34f je (the charge operand of if#18, behind 0x14 ==
+ *           result: B057)
  */
 #include <stdio.h>
 #include <stdlib.h>

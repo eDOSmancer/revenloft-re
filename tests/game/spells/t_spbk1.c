@@ -38,6 +38,11 @@
  *   cases added: drawlist.text.* (4.S4)
  *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 9 of 10 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out; survivor +0x319 jl: the survivor named above, at its modular offset)
+ *   4.G3: g_res_base_hud is a member of g_world_data (gd->res_base_hud; include/c2state.h): no -oa memory node,
+ *         other registers and addressing; the text is otherwise as lane 4.V4 left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 9 of 10 killed (CONFIG=modular); survivors: +0x319 jl (loop#5 cut to its first pass, the
+ *           equivalent mutant named above)
  */
 /* branch-review: spellbook_leave_palette CODE2 (4.S4)
  *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (leave: two maps and palettes)

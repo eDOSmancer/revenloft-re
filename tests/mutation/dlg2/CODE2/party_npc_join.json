@@ -1,54 +1,44 @@
 {
- "base": "a1b54b45478d8dde95c888e09c4167cac5331882",
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
  "config": "modular",
- "files": "3d5af11464a6528d6b0b1060fcc76b998dabf577",
+ "files": "43374be6dc85a1dd56fcb6b55f4ddc1ab8d64930",
  "function": "party_npc_join",
- "killed": 8,
+ "killed": 6,
  "object": "M23F70.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x16",
-   "je 0xe83",
+   "+0x8",
+   "jne 0xeed",
    "killed"
   ],
   [
-   "+0x2e",
-   "jl 0xe65",
+   "+0x3d",
+   "jne 0xec7",
    "killed"
   ],
   [
-   "+0x33",
-   "jne 0xf18",
+   "+0x46",
+   "je 0xeed",
    "killed"
   ],
   [
-   "+0x68",
-   "jne 0xef2",
+   "+0x4e",
+   "jne 0xeed",
    "killed"
   ],
   [
-   "+0x71",
-   "je 0xf18",
+   "+0x6e",
+   "je 0xeed",
    "killed"
   ],
   [
-   "+0x79",
-   "jne 0xf18",
-   "killed"
-  ],
-  [
-   "+0x99",
-   "je 0xf18",
-   "killed"
-  ],
-  [
-   "+0xa1",
-   "jne 0xf18",
+   "+0x76",
+   "jne 0xeed",
    "killed"
   ]
  ],
  "test": "dlg2",
- "time": 1795599568,
- "total": 8
+ "time": 1795982449,
+ "total": 6
 }

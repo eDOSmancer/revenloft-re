@@ -16,6 +16,10 @@
  *           owner >= 4 near or seen mplaysnd.s4 mplaysnd.s5; each operand decided in mplaysnd.crc (sounds=528)
  *   if#2    sound != -1: queued mplaysnd.s0; silent mplaysnd.s1
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.G3: g_snd_base_combat is a member of g_world_data (gd->snd_base_combat; include/c2state.h): no -oa memory
+ *         node, other registers and addressing; the text is otherwise as lane 4.0 left it, the branches are those
+ *         above (rule 2a)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular)
  */
 /* branch-review: missile_hit_monsters CODE2 (4.0)
  *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC mhitmon.crc)
@@ -121,6 +125,10 @@
  *   if#21   sound >= 0: queued conjure.s1; -1 conjure.s6 (no sfxq)
  *   if#22   effect_bit != -1: bit and timer set conjure.s1 (clock=101); -1 conjure.s3
  *   mutate-branches: 35 of 35 killed (CONFIG=reference)
+ *   4.G3: g_snd_base_combat is a member of g_world_data (gd->snd_base_combat; include/c2state.h): no -oa memory
+ *         node, other registers and addressing; the text is otherwise as lane 4.S3 left it, the branches are those
+ *         above (rule 2a)
+ *   mutate-branches: 35 of 35 killed (CONFIG=modular)
  */
 /* branch-review: spell_apply_cure CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (2400 seeded cases, 200 per spell number, CRC cure.crc)
@@ -332,6 +340,10 @@
  *   if#19   0x53, detect magic not yet active: count + 1 cast.crc; active cast.crc (effects random, the count is in the CRC)
  *   if#20   turn undead, class slot 0 paladin: cast.crc (cls[0] = 1 in a quarter of the cases); not cast.crc (lvl(1,3) in the log)
  *   mutate-branches: 20 of 20 killed (CONFIG=reference)
+ *   4.G3: g_snd_base_combat is a member of g_world_data (gd->snd_base_combat; include/c2state.h): no -oa memory
+ *         node, other registers and addressing; the text is otherwise as lane 4.S3 left it, the branches are those
+ *         above (rule 2a)
+ *   mutate-branches: 19 of 19 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -340,6 +352,13 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+/* branch-review: spell_lock_door CODE2 (4.G3)
+ *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (door.s<n> fn=lock: the first eight of 1200 seeded
+ *   calls of spell_lock_door / spell_knock, the cell object after the call and the log; door.crc: all of them)
+ *   if#1    object && object[0] == 1: both (the lock bit set) door.s1 door.s3 (kind=1; locked=197 in door.crc); no object door.crc (null, one call
+ *           in six); another kind door.s7 (kind=4: the object unchanged)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
 /* covers: spell_item_expire spell_effect_expire party_expire_effects missile_remove missile_launch missile_hit_monsters missile_hit_party missile_play_sound spell_pick_direction spell_monster_at_point spell_pick_monster party_give_item_or_drop spell_conjure_hand_item spell_play_fx spell_apply_cure spell_cast_on_member ui_hide_side_panels ui_restore_side_panels spell_party_buff spell_invisibility spell_strength_boost spell_dexterity_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead spell_turn_undead spell_ray_fan spell_cast */
 
 extern void missile_remove(int);

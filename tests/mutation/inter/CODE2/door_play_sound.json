@@ -1,0 +1,49 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "07199849634fa5799e81eed5f56ce3f7741a5859",
+ "function": "door_play_sound",
+ "killed": 7,
+ "object": "INTERACT.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xa2",
+   "jle 0x368",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "je 0x317",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "jl 0x301",
+   "killed"
+  ],
+  [
+   "+0xca",
+   "je 0x324",
+   "killed"
+  ],
+  [
+   "+0xd8",
+   "je 0x333",
+   "killed"
+  ],
+  [
+   "+0xe1",
+   "jne 0x351",
+   "killed"
+  ],
+  [
+   "+0xe7",
+   "je 0x351",
+   "killed"
+  ]
+ ],
+ "test": "inter",
+ "time": 1795982699,
+ "total": 7
+}

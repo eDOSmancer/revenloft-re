@@ -8,6 +8,26 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+/* branch-review: mouse_click_move CODE2 (4.G3)
+ *   source: src/game/ui/movepanel.c at phase3; case ids of tests/expected/code2/clock1.txt (click.mode<k>: a sweep over the screen,
+ *   k: 0 panel mode, 1 view mode, 2 view mode with a leftover zone value, 3 panel mode again on another raster - per point the two
+ *   flags, the intent and the log in the CRC; `panel zone i` / `view zone i`: the corners and the centre of each zone)
+ *   if#1    !g_view_zone_active && the panel rectangle (four bounds): taken click.mode0 panel; a point outside click.mode0; view active click.mode1
+ *   loop#1  i < 7: early exit (the zone found) panel (zones 0 .. 6); exit at the bound click.mode0 (a point of the rectangle in no zone)
+ *   if#2    the zone's four bounds: all hold panel (zone i at its corner); one fails click.mode0 click.mode3
+ *   if#3    g_view_zone_active && the view rectangle (four bounds): taken click.mode1 click.mode2 view; a point outside click.mode1; inactive click.mode0
+ *   loop#2  i < 8: early exit (the zone found) view (zones 0 .. 7); exit at the bound click.mode1 (a point of the view in no zone)
+ *   if#4    the zone's four bounds: all hold view (both corners and the centre of each zone); one fails click.mode1 click.mode2
+ *   case#1  0: view (zone 0: lim(0,..) lim(1,..))
+ *   case#2  1: view (zone 1: lim(0,..))
+ *   case#3  2: view (zone 2: lim(0,..) lim(1,..) from the lower edge)
+ *   case#4  3: view (zone 3: lim(1,..))
+ *   case#5  4: view (zone 4: lim(1,..) from the lower edge)
+ *   case#6  5: view (zone 5: lim(2,..))
+ *   case#7  6: view (zone 6: lim(0,..) from the right edge)
+ *   case#8  7: view (zone 7: lim(2,..) from the lower edge)
+ *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ */
 /* covers: clock_tick_hook clock_game_ticks clock_state_push clock_state_pop mouse_get_clamped mouse_begin_view_click mouse_click_move */
 extern void clock_tick_hook(void), clock_state_push(int), clock_state_pop(void), mouse_begin_view_click(void), mouse_click_move(int, int);
 extern int clock_game_ticks(void), mouse_get_clamped(short *, short *, short *);

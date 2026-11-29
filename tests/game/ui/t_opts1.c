@@ -34,6 +34,10 @@
  *   cases added: drag.palette.far (4.S12)
  *   4.V4: the drawing calls gfx_blit -> gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 4 of 4 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.G3: g_res_base_hud is a member of g_world_data (gd->res_base_hud; include/c2state.h): no -oa memory node,
+ *         other registers and addressing; the text is otherwise as lane 4.V4 left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular)
  */
 /* branch-review: options_drag_distancing CODE2 (4.S12)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt (the three drag.distance runs, fog_range 110 / 120 / 130)

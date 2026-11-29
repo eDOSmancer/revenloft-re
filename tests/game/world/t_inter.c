@@ -30,6 +30,10 @@
  *   delta[delta[1] > delta[0]]: row distance larger door_play_sound (k=0) / column distance larger door_play_sound (k=5) door_play_sound.far (k=1)
  *   mutate-branches: 7 of 7 killed (CONFIG=reference)
  *   cases added: door_play_sound.far (4.S7)
+ *   4.G3: g_level_header and g_snd_base_world are members of g_world_data (gd->level_header, gd->snd_base_world;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
+ *         4.S7 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular)
  */
 /* branch-review: door_anim_step CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter.txt

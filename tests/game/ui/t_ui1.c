@@ -43,6 +43,10 @@
  *   case#8  MENU_OPTIONS: gamemenu.7
  *   mutate-branches: 15 of 15 killed (CONFIG=reference)
  *   cases added: gamemenu.load.0 gamemenu.load.1 gamemenu.save.2 gamemenu.save.3 gamemenu.save.4 gamemenu.rest.5 gamemenu.pray.6 gamemenu.memorize.7 (4.S12)
+ *   4.G3: g_res_base_hud is a member of g_world_data (gd->res_base_hud; include/c2state.h): no -oa memory node,
+ *         other registers and addressing; the text is otherwise as lane 4.S12 left it, the branches are those above
+ *         (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 /* branch-review: ui_msg_box_wait CODE2 (4.V2)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/ui1.txt
@@ -50,6 +54,22 @@
  *   loop#2  while (!mouse_poll_buttons() && !eng_key_peek()): body msgbox.2 msgbox.3; the mouse operand ends it msgbox.0 msgbox.2; the key operand ends it msgbox.1 msgbox.3
  *   loop#3  while (mouse_poll_buttons() || eng_key_peek()): the mouse operand keeps it msgbox.2 msgbox.3; the key operand keeps it msgbox.1 msgbox.3; exit (both false) msgbox.0 msgbox.1 msgbox.2 msgbox.3
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ */
+/* branch-review: ui_confirm_dialogue CODE2 (4.G3)
+ *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/ui1.txt (confirm.x<pointer row>.c<pointer column>: the first
+ *   click; a second click on the upper button ends the loop when the first misses, `used 4`)
+ *   loop#1  x < 0xf0 (the fill, columns): exit at the bound confirm.xc8.c60 (calls=, crc= of the drawing log); no early exit
+ *   loop#2  y < 0x120 (the fill, rows): exit at the bound confirm.xc8.c60; no early exit
+ *   loop#3  y < 0x118 (the left and right edge): exit at the bound confirm.xc8.c60; no early exit
+ *   loop#4  x < 0xe0 (the top and bottom edge): exit at the bound confirm.xc8.c60; no early exit
+ *   loop#5  for (;;): left by a return at the first click confirm.xc8.c60 (used 2); repeated confirm.xc7.c60 confirm.xc8.c5f (used 4)
+ *   loop#6  while (mouse_poll_buttons()): ends at its first poll confirm.xc8.c60 (the button is up); no case holds the
+ *           button over a poll - the inverted jump is killed (it waits for the press here and for the release below: other polls used)
+ *   loop#7  while (!mouse_poll_buttons()): ends at its first poll confirm.xc8.c60 (pressed); the same remark
+ *   if#1    g_mouse < 0xc8 || g_mouse > 0xe0: left confirm.xc7.c60; right confirm.xe1.c60; inside confirm.xc8.c60 confirm.xe0.c60
+ *   if#2    column >= 0x60 && < 0x90 (the upper button, 0): taken confirm.xc8.c60 confirm.xc8.c8f; not taken confirm.xc8.c5f confirm.xc8.c90
+ *   if#3    column >= 0xb0 && < 0xe0 (the lower button, 1): taken confirm.xc8.cb0 confirm.xc8.cdf; not taken confirm.xc8.caf confirm.xc8.ce0
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
  */
 /* covers: ui_msg_box_wait ui_msg_panel ui_confirm_dialogue game_menu */
 extern struct party_member g_party[4];

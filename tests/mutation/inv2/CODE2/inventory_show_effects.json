@@ -1,0 +1,74 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "reference",
+ "files": "4af43a2c80e5511295c3198f40190fc3f18d8d92",
+ "function": "inventory_show_effects",
+ "killed": 12,
+ "object": "M1EEE0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "je 0x3a58",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "jne 0x38f2",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jl 0x3a60",
+   "killed"
+  ],
+  [
+   "+0x100",
+   "jb 0x3988",
+   "killed"
+  ],
+  [
+   "+0x108",
+   "ja 0x3988",
+   "killed"
+  ],
+  [
+   "+0x13c",
+   "jne 0x39a9",
+   "killed"
+  ],
+  [
+   "+0x145",
+   "je 0x39b2",
+   "killed"
+  ],
+  [
+   "+0x1a2",
+   "jb 0x3a29",
+   "killed"
+  ],
+  [
+   "+0x1a9",
+   "ja 0x3a29",
+   "killed"
+  ],
+  [
+   "+0x1dd",
+   "jne 0x3a4a",
+   "killed"
+  ],
+  [
+   "+0x1f5",
+   "je 0x3ac1",
+   "killed"
+  ],
+  [
+   "+0x257",
+   "jle 0x391e",
+   "killed"
+  ]
+ ],
+ "test": "inv2",
+ "time": 1795982432,
+ "total": 12
+}

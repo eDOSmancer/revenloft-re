@@ -33,6 +33,8 @@
  *           loop#2 above, with the same cases; the decision and the learning go to member_scribe_check / member_learn_spell
  *           (src/game/spells/scribe.c), the quest flag and the message stay; mutation run again on that code (rule 2a)
  *   mutate-branches: 9 of 9 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
+ *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
  */
 /* branch-review: inventory_swap_hand_slot CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
@@ -56,6 +58,8 @@
  *           the store into the slot and the after-effects (if#10, if#11) go to the rules of src/game/items/invrules.c, the
  *           drawing, the description and the cursor stay; mutation run again on that code (rule 2a)
  *   mutate-branches: 26 of 26 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   mutate-branches: 19 of 19 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
+ *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
  */
 /* branch-review: inventory_click_container CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_container.K.I: K the kind, I the held item
@@ -89,6 +93,8 @@
  *           weight (if#13 .. if#17) and the store go to container_window_accepts / container_exchange_fits /
  *           container_slot_store (src/game/items/invrules.c), the hit test and the drawing stay; mutation run again (rule 2a)
  *   mutate-branches: 28 of 28 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   mutate-branches: 13 of 13 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
+ *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
  */
 /* branch-review: inventory_click_doll CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (click_doll.N: held items by class at y 0x10 / 0x35,
@@ -121,6 +127,8 @@
  *           case#1 .. case#7 and loop#1 above, with the same cases; the slot for an item from the hand (case#*, if#3 ..
  *           if#7) goes to member_doll_slot_for_item (src/game/items/invrules.c); mutation run again on that code (rule 2a)
  *   mutate-branches: 38 of 38 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
+ *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
  */
 /* branch-review: party_swap_members CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
@@ -140,6 +148,8 @@
  *           loop#4, loop#5, if#2 .. if#5 above, with the same cases; the record exchange and the owner loops (loop#4,
  *           loop#5, if#2 .. if#5) go to party_members_swap (src/game/party/order.c); mutation run again (rule 2a)
  *   mutate-branches: 10 of 10 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
+ *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
  */
 /* branch-review: inventory_loop CODE2 (4.V4)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
@@ -149,6 +159,37 @@
  *   if#3    clock_ticks() > g_desc_msg_until: taken inventory_loop.2 loop_due.0 (third pass, ticks 4001 > 4000); not taken loop_due.0 (second pass, ticks 1000, until 4000: msg=1 kept)
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  *   cases added: loop_due.0 (4.V4)
+ */
+/* branch-review: inventory_show_effects CODE2 (4.G3)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (show_effects.<i>: member i % 4, effects 0 / 0x1010 /
+ *   0x3ffffff by i % 3, sheet mode from i = 4, clicks 0, 1, 0; show_effects.held<item>: the held item at the bounds of the story items)
+ *   if#1    party_records[member].effects: taken show_effects.1; not taken show_effects.0 (calls=0)
+ *   if#2    !g_member_sheet_mode[member]: taken show_effects.1 show_effects.2; not taken show_effects.4 show_effects.5 (sheet mode)
+ *   loop#1  bit_mask <= 0x2000000 && shown < 14: exit at the last bit show_effects.1 (two effects); at 14 lines show_effects.2 (26 effects)
+ *   if#3    effects & bit_mask: taken show_effects.1 (bits 4 and 12); not taken show_effects.1 (the other bits)
+ *   loop#2  while (mouse_poll_buttons()) ahead of the wait: ends at its first poll show_effects.1 (polls=3); no case holds the
+ *           button over a poll - the inverted jump is killed (the poll count)
+ *   loop#3  while (!mouse_poll_buttons()): ends at its first poll show_effects.1 (pressed); the same remark
+ *   loop#4  while (mouse_poll_buttons()) after the redraw: ends at its first poll show_effects.1; the same remark
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   cases added: show_effects.helda6 show_effects.helda7 show_effects.heldc9 show_effects.heldca (4.G3) - the four jumps of
+ *           inventory_show_item_cursor_rect's story-item rule (held item 0xa7 .. 0xc9: event 0x3a), which the compiler expands
+ *           here twice, survived the cases above (the event was not shown): +0x100, +0x108, +0x1a2, +0x1a9, killed now
+ */
+/* branch-review: inventory_show_ailments CODE2 (4.G3)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt (show_ailments.<i>: member i % 4, status 0x0100 /
+ *   none / 0x1f00 by i % 3, sheet mode from i = 4; show_ailments.held<item> as above)
+ *   if#1    status & MEMBER_AILMENTS: taken show_ailments.0; not taken show_ailments.1 (calls=0)
+ *   if#2    !g_member_sheet_mode[member]: taken show_ailments.0 show_ailments.2; not taken show_ailments.5 (sheet mode)
+ *   loop#1  bit_mask <= MEMBER_PARALYSED: exit at the bound show_ailments.0; no early exit
+ *   if#3    status & bit_mask: taken show_ailments.0 (possessed) show_ailments.2 (all five); not taken show_ailments.0 (the other four)
+ *   loop#2  while (mouse_poll_buttons()) ahead of the wait: ends at its first poll show_ailments.0 (polls=3); no case holds the
+ *           button over a poll - the inverted jump is killed (the poll count)
+ *   loop#3  while (!mouse_poll_buttons()): ends at its first poll show_ailments.0 (pressed); the same remark
+ *   loop#4  while (mouse_poll_buttons()) after the redraw: ends at its first poll show_ailments.0; the same remark
+ *   mutate-branches: 11 of 11 killed (CONFIG=reference)
+ *   cases added: show_ailments.helda6 show_ailments.helda7 show_ailments.heldc9 show_ailments.heldca (4.G3) - the expanded
+ *           story-item rule as in inventory_show_effects: +0x163, +0x16b, +0x205, +0x20c survived before, killed now
  */
 /* covers: member_scribe_scroll inventory_swap_hand_slot inventory_toggle_sheet inventory_click_container inventory_click_pack_grid inventory_click_doll party_swap_members inventory_show_effects inventory_show_load inventory_show_ailments inventory_panel_click debug_pick_item inventory_loop */
 extern int member_scribe_scroll(int, int), inventory_click_container(int, int, int, int), inventory_click_pack_grid(int, int, int, int), inventory_click_doll(int, int, int, int);
@@ -414,6 +455,16 @@ int main(void)
         t_line("show_ailments.%d member %d status %04x", i, m, g_party[m].status); RUN("inventory_show_ailments", inventory_show_ailments(m)); t_line("  polls=%d", fk_ibtn); calls();
         script(0, 1, 0); ex_all(); logreset(); fk_maxlines = i < 2 ? 70 : 0;
         t_line("show_load.%d member %d", i, m); RUN("inventory_show_load", inventory_show_load(m)); t_line("  polls=%d", fk_ibtn); calls();
+    }
+    /* lane 4.G3: the rule of the cursor rectangle that both overlays expand twice (inventory_show_item_cursor_rect): a held
+       item 0xa7 .. 0xc9 asks for story event 0x3a; the items next to the two bounds do not */
+    for (i = 0; i < 4; i++) {
+        static const int held[4] = { 0xa6, 0xa7, 0xc9, 0xca };
+        make_party(100); reset(); m = 1; g_panel_y = 80; hold(held[i], 0); P32(m, 0x132, 0x1010); P16(m, 0x10, 0x0100 | (g_party[m].status & 0xe0ff & 0x7fff));
+        script(0, 1, 0); ex_all(); logreset(); fk_maxlines = 0;
+        t_line("show_effects.held%02x", held[i]); RUN("inventory_show_effects", inventory_show_effects(m)); t_line("  polls=%d event=%d", fk_ibtn, g_pending_story_event); calls();
+        g_pending_story_event = 0; script(0, 1, 0); ex_all(); logreset(); fk_maxlines = 0;
+        t_line("show_ailments.held%02x", held[i]); RUN("inventory_show_ailments", inventory_show_ailments(m)); t_line("  polls=%d event=%d", fk_ibtn, g_pending_story_event); calls();
     }
 
     /* ================= inventory_panel_click: every region of the member panel, with and without mode bit 2 ================= */

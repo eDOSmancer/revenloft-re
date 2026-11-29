@@ -103,6 +103,12 @@
  *   loop#1  do-while to the zero-length record: one record notes.k1; several notes.k2 .. notes.k6
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
  */
+/* branch-review: automap_draw_cell CODE2 (4.G3)
+ *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap1.txt (cell.<class of the cell>)
+ *   if#1    tile == AUTOMAP_CLASS_NONE: taken cell.ff (nothing drawn, the colours kept); not taken cell.2e
+ *   if#2    tile < AUTOMAP_CLASS_WALL_LIMIT (the wall picker): taken cell.01 cell.1f; not taken cell.20 cell.2e cell.2f
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
 /* covers: automap_centre_on_party automap_find_fixture_at automap_find_floor_item_at automap_find_secret_door_at automap_find_monster_at automap_find_ally_at automap_pick_wall_tile automap_build_cells automap_draw_cell automap_notes_tail automap_notes_size automap_note_label_at gfx_print_counted gfx_string_width */
 extern void automap_centre_on_party(void), automap_build_cells(void), automap_draw_cell(int x, int y, int sx, int sy), gfx_print_counted(char *s, int c, int n);
 extern int automap_find_fixture_at(int x, int y, int i), automap_find_floor_item_at(int x, int y, int i), automap_find_secret_door_at(int x, int y, int i),

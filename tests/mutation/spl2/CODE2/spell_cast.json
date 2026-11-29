@@ -1,0 +1,109 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "spell_cast",
+ "killed": 19,
+ "object": "CAST.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x28",
+   "ja 0x2c9e",
+   "killed (hang)"
+  ],
+  [
+   "+0xf9",
+   "je 0x2009",
+   "killed"
+  ],
+  [
+   "+0x175",
+   "je 0x2009",
+   "killed"
+  ],
+  [
+   "+0x56f",
+   "je 0x2478",
+   "killed"
+  ],
+  [
+   "+0x57f",
+   "je 0x2488",
+   "killed"
+  ],
+  [
+   "+0x5c0",
+   "jl 0x24b0",
+   "killed"
+  ],
+  [
+   "+0x7e5",
+   "je 0x2c9c",
+   "killed"
+  ],
+  [
+   "+0x81c",
+   "jne 0x2c9e",
+   "killed"
+  ],
+  [
+   "+0x83b",
+   "je 0x2c9c",
+   "killed"
+  ],
+  [
+   "+0x874",
+   "jne 0x2c9e",
+   "killed"
+  ],
+  [
+   "+0x8c4",
+   "je 0x2c9c",
+   "killed"
+  ],
+  [
+   "+0x8fd",
+   "jne 0x2c9e",
+   "killed"
+  ],
+  [
+   "+0x937",
+   "je 0x2c9c",
+   "killed"
+  ],
+  [
+   "+0x970",
+   "jne 0x2c9e",
+   "killed"
+  ],
+  [
+   "+0x9a4",
+   "je 0x2c9c",
+   "killed"
+  ],
+  [
+   "+0x9dc",
+   "jne 0x2c9e",
+   "killed"
+  ],
+  [
+   "+0xc34",
+   "jne 0x2b3c",
+   "killed"
+  ],
+  [
+   "+0xd0d",
+   "jne 0x2c16",
+   "killed"
+  ],
+  [
+   "+0xd74",
+   "jne 0x2c79",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795983437,
+ "total": 19
+}

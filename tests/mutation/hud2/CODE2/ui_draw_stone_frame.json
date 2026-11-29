@@ -1,0 +1,74 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "reference",
+ "files": "951b4476decd2221bb6a109e5d91aaf58985b7c8",
+ "function": "ui_draw_stone_frame",
+ "killed": 12,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jge 0x362",
+   "killed"
+  ],
+  [
+   "+0x1b",
+   "jge 0x371",
+   "killed"
+  ],
+  [
+   "+0x179",
+   "jle 0x4f5",
+   "killed"
+  ],
+  [
+   "+0x1a7",
+   "jl 0x4cb",
+   "killed"
+  ],
+  [
+   "+0x1d8",
+   "jge 0x576",
+   "killed"
+  ],
+  [
+   "+0x228",
+   "jl 0x526",
+   "killed (hang)"
+  ],
+  [
+   "+0x265",
+   "jge 0x653",
+   "killed"
+  ],
+  [
+   "+0x301",
+   "jl 0x5b7",
+   "killed (hang)"
+  ],
+  [
+   "+0x30c",
+   "jle 0x6ae",
+   "killed"
+  ],
+  [
+   "+0x320",
+   "jle 0x6a6",
+   "killed"
+  ],
+  [
+   "+0x358",
+   "jl 0x67a",
+   "killed"
+  ],
+  [
+   "+0x360",
+   "jl 0x667",
+   "killed"
+  ]
+ ],
+ "test": "hud2",
+ "time": 1795982096,
+ "total": 12
+}

@@ -9,6 +9,17 @@
    Found: spellpanel_click does not bound n from below: a click with x < 0x136, or x = 0x147 - 1 .. 0x135 outside the level tabs, in a spell row computes n = (x - 0x147) / 11 + top < 0 and
    reads the spell list line before g_spell_list and writes through its garbage member / level fields (it ran into the map here); the test avoids those x outside the arrow row.
    covers: party_class_level missile_step hud_draw_caster_icon spellpanel_draw spellpanel_build_list spellpanel_toggle spellpanel_click member_give_item thrown_item_step thrown_item_launch thrown_item_throw */
+/* branch-review: spellpanel_draw CODE2 (4.G3)
+ *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (32 lines `spellpanel_draw s=.. flip=.. count=..
+ *   busy=.. page=..` with the call log: side, copy to the screen, 3 lines from 0 or 9 lines from 3, busy, page, spell level 0 / 2)
+ *   if#1    !panel: taken spellpanel_draw (s=0: the left column); not taken spellpanel_draw (s=1)
+ *   loop#1  k < SPELLPANEL_VISIBLE: exit at the bound spellpanel_draw (count=9: six lines from line 3); early exit below
+ *   if#2    first_shown + k == count (break): taken spellpanel_draw (count=3: three lines); not taken spellpanel_draw (count=9)
+ *   if#3    g_spellpanel_busy_until[panel]: taken spellpanel_draw (busy=1: every line greyed); not taken spellpanel_draw (busy=0)
+ *   if#4    the line's flag clear (a mage spell): taken spellpanel_draw (busy=0: lines 0, 3, 6 .. in tint 3); not taken spellpanel_draw (busy=0: the other lines)
+ *   if#5    copy_to_screen: taken spellpanel_draw (flip=1: gfx_page_copy_region); not taken spellpanel_draw (flip=0)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
 /* branch-review: missile_step CODE2 (4.S4)
  *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (missile_step flag x stand x
  *           hit_mon; missile_step bits-in: the state bits against the others)
@@ -55,6 +66,10 @@
  *   if#7    !move_point_near_party(...): taken launch (near=0); not taken launch (near=1, 2)
  *   if#8    thrown_item_step(...) == 1: taken launch (an item that ends at once: n back to nfloor0); not taken launch
  *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ *   4.G3: g_level_header and g_snd_base_world are members of g_world_data (gd->level_header, gd->snd_base_world;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
+ *         4.S4 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular)
  */
 /* branch-review: spellpanel_build_list CODE2 (4.S4)
  *   source: src/game/ui/spellpanel.c at phase3; case ids of tests/expected/code2/spanel.txt (build_list m=0..3 lvl=0..2 x

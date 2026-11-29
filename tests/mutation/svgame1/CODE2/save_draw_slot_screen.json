@@ -1,0 +1,34 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "reference",
+ "files": "55512d8a110be6237e1c6902ccce3fc7d867bf0a",
+ "function": "save_draw_slot_screen",
+ "killed": 4,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x50",
+   "jl 0x376c",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "jl 0x3768",
+   "killed"
+  ],
+  [
+   "+0xb5",
+   "jl 0x37ac",
+   "killed"
+  ],
+  [
+   "+0x111",
+   "jl 0x3808",
+   "killed"
+  ]
+ ],
+ "test": "svgame1",
+ "time": 1795982413,
+ "total": 4
+}

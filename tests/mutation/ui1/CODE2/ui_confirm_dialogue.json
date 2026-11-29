@@ -1,0 +1,74 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "reference",
+ "files": "3665fc5f46173df313d95cfd43e84b9376cb0df2",
+ "function": "ui_confirm_dialogue",
+ "killed": 12,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x51",
+   "jl 0x42f8",
+   "killed"
+  ],
+  [
+   "+0x5c",
+   "jl 0x42f1",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jl 0x4338",
+   "killed"
+  ],
+  [
+   "+0x116",
+   "jl 0x4396",
+   "killed"
+  ],
+  [
+   "+0x214",
+   "jne 0x44e1",
+   "killed (hang)"
+  ],
+  [
+   "+0x21d",
+   "je 0x44ea",
+   "killed (hang)"
+  ],
+  [
+   "+0x22b",
+   "jl 0x44e1",
+   "killed (hang)"
+  ],
+  [
+   "+0x232",
+   "jg 0x44e1",
+   "killed (hang)"
+  ],
+  [
+   "+0x23e",
+   "jl 0x4562",
+   "killed (hang)"
+  ],
+  [
+   "+0x245",
+   "jge 0x4562",
+   "killed (hang)"
+  ],
+  [
+   "+0x29a",
+   "jl 0x44e1",
+   "killed (hang)"
+  ],
+  [
+   "+0x2a5",
+   "jge 0x44e1",
+   "killed (hang)"
+  ]
+ ],
+ "test": "ui1",
+ "time": 1795982166,
+ "total": 12
+}

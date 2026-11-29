@@ -139,6 +139,10 @@
  *           own, which dlg1 does not call (dlg2 kills them)
  *   4.V4: the drawing calls gfx_fill_rect -> gfx_rect_fill (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 5 of 5 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.G3: g_res_base_portraits is a member of g_world_data (gd->res_base_portraits; include/c2state.h): no -oa
+ *         memory node, other registers and addressing; the text is otherwise as lane 4.V4 left it, the branches are
+ *         those above (rule 2a)
+ *   mutate-branches: 5 of 5 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>

@@ -1,0 +1,119 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "reference",
+ "files": "b9260fccdc7c0f4f99bb425bfb814fd7f4c1f6e4",
+ "function": "mouse_click_move",
+ "killed": 21,
+ "object": "M29C80.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x16",
+   "jne 0x1064",
+   "killed"
+  ],
+  [
+   "+0x22",
+   "jl 0x1064",
+   "killed"
+  ],
+  [
+   "+0x2e",
+   "jg 0x1064",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "jl 0x1064",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "jg 0x1064",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "jl 0x1056",
+   "killed"
+  ],
+  [
+   "+0x66",
+   "jg 0x1056",
+   "killed"
+  ],
+  [
+   "+0x71",
+   "jl 0x1056",
+   "killed"
+  ],
+  [
+   "+0x7c",
+   "jg 0x1056",
+   "killed"
+  ],
+  [
+   "+0xa5",
+   "jl 0x100a",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "je 0x11a9",
+   "killed"
+  ],
+  [
+   "+0xbd",
+   "jl 0x11a9",
+   "killed"
+  ],
+  [
+   "+0xc9",
+   "jge 0x11a9",
+   "killed"
+  ],
+  [
+   "+0xd2",
+   "jl 0x11a9",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "jge 0x11a9",
+   "killed"
+  ],
+  [
+   "+0xfa",
+   "jl 0x119c",
+   "killed"
+  ],
+  [
+   "+0x109",
+   "jg 0x119c",
+   "killed"
+  ],
+  [
+   "+0x118",
+   "jl 0x119c",
+   "killed"
+  ],
+  [
+   "+0x127",
+   "jg 0x119c",
+   "killed"
+  ],
+  [
+   "+0x14b",
+   "ja 0x118b",
+   "killed"
+  ],
+  [
+   "+0x1eb",
+   "jl 0x10a9",
+   "killed"
+  ]
+ ],
+ "test": "clock1",
+ "time": 1795982250,
+ "total": 21
+}

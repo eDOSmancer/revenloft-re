@@ -1,4 +1,4 @@
-# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b02d863a4fbf
+# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1de23df2e446
 region m1eee0.bss known                      1
 region m1eee0.data known                     1
 module data fits the copy                    1
@@ -1684,6 +1684,30 @@ show_ailments.11 member 3 status 1f00
 show_load.11 member 3
   polls=3
   calls=63 crc=82b4a9e8
+show_effects.helda6
+  polls=3 event=0
+  calls=133 crc=f5aaa78f
+show_ailments.helda6
+  polls=3 event=0
+  calls=130 crc=afe9d6e8
+show_effects.helda7
+  polls=3 event=58
+  calls=133 crc=cd5b1d5f
+show_ailments.helda7
+  polls=3 event=58
+  calls=130 crc=97186c38
+show_effects.heldc9
+  polls=3 event=58
+  calls=91 crc=8f45fd70
+show_ailments.heldc9
+  polls=3 event=58
+  calls=88 crc=06d8809c
+show_effects.heldca
+  polls=3 event=0
+  calls=95 crc=c51065d2
+show_ailments.heldca
+  polls=3 event=0
+  calls=92 crc=12a26e85
 panel_click.0 member 0 at 5,3 mode 1 status 0000
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,0,0,2)

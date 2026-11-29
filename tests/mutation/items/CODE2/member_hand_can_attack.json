@@ -1,0 +1,69 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "c79bf1f966e7750ba374b41fff20b82d8b46e37b",
+ "function": "member_hand_can_attack",
+ "killed": 11,
+ "object": "USE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x20",
+   "jne 0x617",
+   "killed"
+  ],
+  [
+   "+0x2d",
+   "jne 0x631",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jb 0x62f",
+   "killed"
+  ],
+  [
+   "+0x3a",
+   "ja 0x62f",
+   "killed"
+  ],
+  [
+   "+0x47",
+   "jne 0x682",
+   "killed"
+  ],
+  [
+   "+0x4c",
+   "jne 0x682",
+   "killed"
+  ],
+  [
+   "+0x60",
+   "jne 0x677",
+   "killed"
+  ],
+  [
+   "+0x67",
+   "jl 0x677",
+   "killed"
+  ],
+  [
+   "+0x76",
+   "jl 0x673",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "jge 0x677",
+   "killed"
+  ],
+  [
+   "+0x92",
+   "jne 0x682",
+   "killed"
+  ]
+ ],
+ "test": "items",
+ "time": 1795982710,
+ "total": 11
+}

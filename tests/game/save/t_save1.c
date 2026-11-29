@@ -48,6 +48,15 @@
  *   if#1    file == -1 (EMPTY): taken slots.1 (every slot) slots.2 (odd slots); not taken slots.0 slots.2 (even slots: the name read, the file closed)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  */
+/* branch-review: save_draw_slot_screen CODE2 (4.G3)
+ *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame1.txt (slotscreen.<k>: the number of calls and the CRC
+ *   of the call log - every tile with its rand() variant, then the slot list - and the page)
+ *   loop#1  y < 400 (the fill, rows): exit at the bound slotscreen.0 (25 rows); no early exit
+ *   loop#2  x < 0x140 (the fill, columns): exit at the bound slotscreen.0 (40 columns); no early exit
+ *   loop#3  x < 0x138 (the top and bottom edge): exit at the bound slotscreen.0; no early exit
+ *   loop#4  y < 0x180 (the left and right edge): exit at the bound slotscreen.0; no early exit
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ */
 /* covers: save_write save_read save_list_slots save_free_slot_images save_draw_slot_screen save_edit_slot_name save_screen_save save_screen_load */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];
 extern int save_write(int slot), save_read(void), save_edit_slot_name(char *text, int row), save_screen_save(void), save_screen_load(void);

@@ -110,6 +110,18 @@
  *   if#3    free < 0x306000: taken disk (exactly 2 MB (0x200000)) disk (0x304000, under 0x306000: W1..W6, ANYKEY, keyget); not taken disk (exactly 0x306000: nothing printed) disk (plenty)
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  */
+/* branch-review: ui_draw_stone_frame CODE2 (4.G3)
+ *   source: src/game/ui/hud.c at phase3; case ids of tests/expected/code2/hud2.txt (ten lines `stone w=.. h=..`: the
+ *   number of calls and the CRC of the call log, the first calls in full)
+ *   if#1    w < 0x40: taken stone (w=0 h=0, w=63 h=79, w=-5 h=-5); not taken stone (w=64 h=80, w=65 h=81)
+ *   if#2    h < 0x50: taken stone (w=0 h=0, w=63 h=79, w=-5 h=-5); not taken stone (w=64 h=80, w=65 h=81)
+ *   loop#1  j < h (the left edge): exit at the bound stone (every line; h=80: 10 tiles, w=300 h=200: 26); no early exit
+ *   loop#2  j < (h - 0x50) / 2 (the right edge): exit at the bound stone (w=65 h=81: one pair, w=64 h=160: five); not entered stone (w=64 h=80)
+ *   loop#3  i < (w - 0x40) / 2 (top and bottom): exit at the bound stone (w=65 h=81: one step, w=300 h=200: eight); not entered stone (w=64 h=80)
+ *   loop#4  i < w (the fill, columns): exit at the bound stone (every line); no early exit
+ *   loop#5  j < h (the fill, rows): exit at the bound stone (every line); no early exit
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
 /* covers: ui_draw_stone_frame hud_draw_view_frame gfx_present_page hud_draw_hand_button hud_draw_party_panels view_set_palette_set view_redraw_screen view_render_frame snd_update_ambient game_pause gfx_clear_both_pages sys_check_disk_space game_exit */
 extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_view_frame(void), gfx_present_page(void), hud_draw_hand_button(int i, int h, int st), hud_draw_party_panels(int flip),
             view_set_palette_set(int m), view_redraw_screen(void), view_render_frame(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);

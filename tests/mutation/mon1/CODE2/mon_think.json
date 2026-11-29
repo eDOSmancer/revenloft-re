@@ -1,0 +1,199 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "0b08339300c688f05cbe172d1d2d0d086f251c63",
+ "function": "mon_think",
+ "killed": 37,
+ "object": "MONSTER.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xf",
+   "jne 0x7e7",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jne 0x86e",
+   "killed"
+  ],
+  [
+   "+0x41",
+   "je 0xc3c",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "jl 0x82d",
+   "killed"
+  ],
+  [
+   "+0xae",
+   "je 0x8aa",
+   "killed"
+  ],
+  [
+   "+0x106",
+   "je 0x90a",
+   "killed"
+  ],
+  [
+   "+0x197",
+   "je 0x96e",
+   "killed"
+  ],
+  [
+   "+0x1b9",
+   "je 0x990",
+   "killed"
+  ],
+  [
+   "+0x1ce",
+   "je 0x998",
+   "killed"
+  ],
+  [
+   "+0x1d2",
+   "jne 0x99c",
+   "killed"
+  ],
+  [
+   "+0x1e4",
+   "jg 0xa81",
+   "killed"
+  ],
+  [
+   "+0x1f6",
+   "jg 0xa81",
+   "killed"
+  ],
+  [
+   "+0x20c",
+   "je 0x9da",
+   "killed"
+  ],
+  [
+   "+0x224",
+   "jne 0xac1",
+   "killed"
+  ],
+  [
+   "+0x241",
+   "jle 0xa31",
+   "killed"
+  ],
+  [
+   "+0x279",
+   "jg 0xac1",
+   "killed"
+  ],
+  [
+   "+0x28b",
+   "jg 0xac1",
+   "killed"
+  ],
+  [
+   "+0x296",
+   "jne 0xac1",
+   "killed"
+  ],
+  [
+   "+0x2a6",
+   "jne 0xac1",
+   "killed"
+  ],
+  [
+   "+0x2c9",
+   "jge 0xa9d",
+   "killed"
+  ],
+  [
+   "+0x2d7",
+   "jl 0xabd",
+   "killed"
+  ],
+  [
+   "+0x2e9",
+   "je 0xac1",
+   "killed"
+  ],
+  [
+   "+0x304",
+   "jne 0xb00",
+   "killed"
+  ],
+  [
+   "+0x30f",
+   "jne 0xb00",
+   "killed"
+  ],
+  [
+   "+0x319",
+   "jne 0xb00",
+   "killed"
+  ],
+  [
+   "+0x329",
+   "je 0xb00",
+   "killed"
+  ],
+  [
+   "+0x340",
+   "je 0xb2d",
+   "killed"
+  ],
+  [
+   "+0x36e",
+   "je 0xb6c",
+   "killed"
+  ],
+  [
+   "+0x377",
+   "je 0xb6c",
+   "killed"
+  ],
+  [
+   "+0x3af",
+   "jne 0xb87",
+   "killed"
+  ],
+  [
+   "+0x3d1",
+   "je 0xbdf",
+   "killed"
+  ],
+  [
+   "+0x3da",
+   "jne 0xbb6",
+   "killed"
+  ],
+  [
+   "+0x42a",
+   "jne 0xc2b",
+   "killed"
+  ],
+  [
+   "+0x430",
+   "jne 0xc15",
+   "killed"
+  ],
+  [
+   "+0x437",
+   "jne 0xc2b",
+   "killed"
+  ],
+  [
+   "+0x43d",
+   "je 0xc2b",
+   "killed"
+  ],
+  [
+   "+0x461",
+   "je 0xc2b",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795982838,
+ "total": 37
+}

@@ -1,0 +1,94 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "3665fc5f46173df313d95cfd43e84b9376cb0df2",
+ "function": "game_menu",
+ "killed": 16,
+ "object": "MENU.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "jl 0xe3b",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "jge 0x13b7",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "je 0xf3e",
+   "killed"
+  ],
+  [
+   "+0x104",
+   "jl 0xeda",
+   "killed"
+  ],
+  [
+   "+0x12d",
+   "jne 0x1018",
+   "killed (hang)"
+  ],
+  [
+   "+0x13d",
+   "jge 0x1018",
+   "killed (hang)"
+  ],
+  [
+   "+0x15a",
+   "je 0xf3e",
+   "killed"
+  ],
+  [
+   "+0x207",
+   "je 0xe94",
+   "killed (hang)"
+  ],
+  [
+   "+0x2d6",
+   "ja 0xe94",
+   "killed"
+  ],
+  [
+   "+0x2f0",
+   "jne 0x1101",
+   "killed"
+  ],
+  [
+   "+0x322",
+   "je 0x11c2",
+   "killed"
+  ],
+  [
+   "+0x3eb",
+   "je 0x128b",
+   "killed"
+  ],
+  [
+   "+0x4a7",
+   "jne 0x12cf",
+   "killed"
+  ],
+  [
+   "+0x4fd",
+   "jne 0x1325",
+   "killed"
+  ],
+  [
+   "+0x53f",
+   "je 0x1325",
+   "killed"
+  ],
+  [
+   "+0x56b",
+   "jne 0x1395",
+   "killed"
+  ]
+ ],
+ "test": "ui1",
+ "time": 1795982618,
+ "total": 16
+}

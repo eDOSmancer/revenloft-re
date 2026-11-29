@@ -1,0 +1,269 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "fe68c643e210fdb5968c8a3c6f521b9d19aca6f0",
+ "function": "game_main_loop",
+ "killed": 50,
+ "object": "MAIN.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xa1",
+   "jb 0x7c8",
+   "killed"
+  ],
+  [
+   "+0xa3",
+   "jbe 0x803",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jb 0x7b3",
+   "killed"
+  ],
+  [
+   "+0xaf",
+   "jbe 0x987",
+   "killed"
+  ],
+  [
+   "+0xb9",
+   "jb 0x7a4",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jbe 0x926",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "je 0x987",
+   "killed"
+  ],
+  [
+   "+0xd4",
+   "je 0x99e",
+   "killed"
+  ],
+  [
+   "+0xe3",
+   "jb 0xa51",
+   "killed"
+  ],
+  [
+   "+0xe9",
+   "jbe 0x99e",
+   "killed"
+  ],
+  [
+   "+0xf8",
+   "jb 0x7e9",
+   "killed"
+  ],
+  [
+   "+0xfa",
+   "jbe 0x9e9",
+   "killed"
+  ],
+  [
+   "+0x104",
+   "jb 0xa51",
+   "killed"
+  ],
+  [
+   "+0x10a",
+   "jbe 0x864",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "jb 0xa51",
+   "killed"
+  ],
+  [
+   "+0x11f",
+   "jbe 0x9d4",
+   "killed"
+  ],
+  [
+   "+0x13b",
+   "je 0x828",
+   "killed"
+  ],
+  [
+   "+0x160",
+   "je 0x84d",
+   "killed"
+  ],
+  [
+   "+0x19c",
+   "je 0x889",
+   "killed"
+  ],
+  [
+   "+0x1c1",
+   "je 0x8ae",
+   "killed"
+  ],
+  [
+   "+0x1fd",
+   "je 0x8ea",
+   "killed"
+  ],
+  [
+   "+0x222",
+   "je 0x90f",
+   "killed"
+  ],
+  [
+   "+0x25e",
+   "je 0x94b",
+   "killed"
+  ],
+  [
+   "+0x283",
+   "je 0x970",
+   "killed"
+  ],
+  [
+   "+0x30c",
+   "je 0xa51",
+   "killed"
+  ],
+  [
+   "+0x35e",
+   "je 0xa44",
+   "killed"
+  ],
+  [
+   "+0x36e",
+   "jne 0xa2c",
+   "killed"
+  ],
+  [
+   "+0x38a",
+   "je 0xa65",
+   "killed (hang)"
+  ],
+  [
+   "+0x3a2",
+   "jle 0xb92",
+   "killed"
+  ],
+  [
+   "+0x3ab",
+   "jne 0xaa7",
+   "killed"
+  ],
+  [
+   "+0x3b5",
+   "jne 0xaa7",
+   "killed"
+  ],
+  [
+   "+0x3dd",
+   "jne 0xad9",
+   "SURVIVED"
+  ],
+  [
+   "+0x3e7",
+   "jne 0xad9",
+   "killed"
+  ],
+  [
+   "+0x437",
+   "jne 0xb4b",
+   "killed"
+  ],
+  [
+   "+0x481",
+   "jne 0xb92",
+   "killed"
+  ],
+  [
+   "+0x4ca",
+   "jl 0xbdb",
+   "killed"
+  ],
+  [
+   "+0x4d3",
+   "jne 0xbbf",
+   "killed"
+  ],
+  [
+   "+0x4dc",
+   "jne 0xbbf",
+   "killed"
+  ],
+  [
+   "+0x4e5",
+   "je 0xc46",
+   "killed"
+  ],
+  [
+   "+0x510",
+   "jne 0xbfb",
+   "killed"
+  ],
+  [
+   "+0x525",
+   "jge 0xc3d",
+   "killed"
+  ],
+  [
+   "+0x52e",
+   "jge 0xc1d",
+   "killed"
+  ],
+  [
+   "+0x545",
+   "jle 0xc3d",
+   "killed"
+  ],
+  [
+   "+0x549",
+   "jle 0xc3d",
+   "killed"
+  ],
+  [
+   "+0x560",
+   "jge 0xc3d",
+   "killed"
+  ],
+  [
+   "+0x61a",
+   "je 0xcf5",
+   "killed"
+  ],
+  [
+   "+0x629",
+   "je 0xd04",
+   "killed"
+  ],
+  [
+   "+0x64b",
+   "je 0xd50",
+   "killed"
+  ],
+  [
+   "+0x654",
+   "je 0xd35",
+   "killed"
+  ],
+  [
+   "+0x688",
+   "jne 0xd6b",
+   "killed (hang)"
+  ],
+  [
+   "+0x691",
+   "je 0x73b",
+   "killed"
+  ]
+ ],
+ "test": "main1",
+ "time": 1795982782,
+ "total": 51
+}

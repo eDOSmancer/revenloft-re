@@ -69,6 +69,11 @@
  *   mutate-branches: 50 of 51 killed (CONFIG=reference); survivors: +0x3ba jne (if#13 intent == 5: an equivalent
  *           mutant - the body stores abs(g_move_vel[5]) * b into g_move_vel[5] when it is 0, i.e. 0 again: B761)
  *   cases added: loop (extra 0 .. 4, extra time: the message text of the time key, which kills the inline strcpy) (4.V2)
+ *   4.G3: g_move_intent_a and g_move_intent_b are members of g_world_data (gd->move_intent_a, gd->move_intent_b;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
+ *         4.V2 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 50 of 51 killed (CONFIG=modular); survivors: +0x3dd jne (if#13 intent == 5, the equivalent
+ *           mutant named above at its modular offset: the body stores 0 again, B761)
  */
 /* covers: game_init game_main_loop */
 extern void game_init(int arg), game_main_loop(void);

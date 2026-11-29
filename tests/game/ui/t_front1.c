@@ -46,6 +46,14 @@
  *   4.V4: the drawing calls gfx_blit, gfx_copy_page -> gfx_image_blit, gfx_page_duplicate (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 6 of 6 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
  */
+/* branch-review: front_animate_title_logo CODE2 (4.G3)
+ *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/front1.txt (the function runs in "intro played" only: the
+ *   14 frames of the logo strips are in its call log, calls=141 crc=)
+ *   loop#1  step < 15: exit at the bound intro ("intro played": 14 frames); no early exit
+ *   loop#2  logo < 4 (the positions): exit at the bound intro ("intro played"); no early exit
+ *   loop#3  logo < 4 (gfx_draw_res_strips): exit at the bound intro ("intro played": four strips per frame); no early exit
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: front_intro_and_title front_play_title_animation front_animate_title_logo */
 extern void front_intro_and_title(void); extern int front_play_title_animation(void);
 extern unsigned char *g_cfg, g_palette[768], g_opt_music, g_opt_sound;

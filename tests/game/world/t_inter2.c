@@ -95,6 +95,24 @@
    - story_gather_relics_scene: facing >= 270 with column > 0x17 snaps straight to 90; facing < 90 with column <= 0x17
      snaps to 275; the time loop has no wrap of its own (relies on sky_hourly_update's % 24).
    covers: interact_click_lock interact_click_switch hud_click_member hud_click_hand floor_item_drop interact_talk_npc interact_greet_npc view_sprite_screen_box ui_show_picture fixture_show_picture story_gather_relics_scene interact_click_sprites interact_wall_hit_far interact_click ui_click_push ui_click_flush ui_click_dispatch */
+/* branch-review: interact_click_switch CODE2 (4.G3)
+ *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (sw.disabled; sw.grid: 4 x 4 clicks around the
+ *   rectangle of entry 0, one digit per click; sw.entry k: the centre of every table entry, with a wall type per k; sw.overrun: no switch
+ *   texture, B139 / B900)
+ *   if#1    !sw->enabled: taken sw.disabled; not taken sw.grid
+ *   loop#1  the scan of g_switch_hit_table: left at the matching entry sw.grid (entry 0) sw.entry (k=16: sixteen entries passed);
+ *           unreached: the end test `!= 0xffffffff` - B139, the zero-extended word never equals it: the scan ends only on a match (sw.overrun)
+ *   if#2    wall_tex == entry_tex || wall_tex == entry_tex + 1: the first sw.grid (tex=64); the second sw.grid (tex=65); neither sw.entry (the entries ahead of k)
+ *   if#3    tex_row < v0: taken sw.grid (row 0x19: the first four digits 0); not taken sw.grid (row 0x1a)
+ *   if#4    v1 < tex_row: taken sw.grid (row 0x26: the last four digits 0); not taken sw.grid (row 0x25)
+ *   if#5    tex_col < u0: taken sw.grid (column 0x1b: the first digit of a row 0); not taken sw.grid (column 0x1c)
+ *   if#6    u1 >= tex_col: taken (the hit) sw.grid (columns 0x1c, 0x27: 1); not taken sw.grid (column 0x28: 0)
+ *   if#7    the entry after the scan == 0xffffffff: not taken sw.grid sw.entry; unreached: taken - B139, as loop#1 (never equal)
+ *   loop#2  the scan of g_switch_sound_table: early exit sw.entry (k=10: sound 304, k=13: 305); exit at the bound sw.entry (k=17 walltype=99: the default 303)
+ *   if#8    the entry's wall type == wall_type: taken sw.entry (k=10); not taken sw.entry (k=17)
+ *   if#9    j != SWITCH_SOUND_ENTRIES: taken sw.entry (k=10: the table's sound); not taken sw.entry (k=17)
+ *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ */
 /* branch-review: hud_click_member CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (member k=.. as in the table mc)
  *   if#1    spell panel member / 2 open: taken member (k=0, 1: panel 0; k=2, 3: panel 1); not taken member (k=4: member 2, only panel 0 open)

@@ -78,6 +78,10 @@
  *         script_dialogue_op, the others stay (case#8, 10, 11, 13-17, 33-38, 40-42, if#10-13, loop#3, the unknown opcodes:
  *         both switches fall out); every case also in dlgop (the rule alone on the phase 4 build, script_step elsewhere)
  *   mutate-branches: 20 of 20 killed (CONFIG=modular, rule 2a: the code 4.S6 left)
+ *   4.G3: g_res_base_dialogue and g_snd_base_script are members of g_world_data (gd->res_base_dialogue,
+ *         gd->snd_base_script; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
+ *         otherwise as lane 4.U3 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 29 of 29 killed (CONFIG=modular)
  */
 /* branch-review: dialogue_speak_answer CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
@@ -87,6 +91,10 @@
  *   if#2    k != speaker: taken speak_answer.0 (greyed in the panel log); not taken speak_answer.0 (the speaker)
  *   mutate-branches: 9 of 9 killed (CONFIG=reference); four of the nine sites are the tail of dialogue_draw_party_panel
  *           that the compiler placed in this function's range (+0x156, +0x17d, +0x1b9, +0x1f2; see its block in t_dlg1.c)
+ *   4.G3: g_res_base_dialogue is a member of g_world_data (gd->res_base_dialogue; include/c2state.h): no -oa memory
+ *         node, other registers and addressing; the text is otherwise as lane 4.S6 left it, the branches are those
+ *         above (rule 2a)
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular)
  */
 /* branch-review: party_npc_join CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
@@ -104,6 +112,8 @@
  *   if#4    replaced / 2 == 0 (the left panel's pair): taken npc_join.1 npc_join.2 npc_join.5; not taken npc_join.3 npc_join.4
  *   if#5    g_spellpanel_open_1 && replaced == g_spellpanel_member_1 (right panel): its member npc_join.3; another member npc_join.4
  *   mutate-branches: 8 of 8 killed (CONFIG=modular, rule 2a: the code 4.S6 left)
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
+ *           by lane 4.G3, whose cases added to this driver (say_line.*) staled the record of the line above)
  */
 /* branch-review: dialogue_choose_member_to_drop CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
@@ -145,6 +155,25 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+/* branch-review: dialogue_say_line CODE2 (4.G3)
+ *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt (the `step (op2 ...)` cases reach it through
+ *   script_step with the default pointer, up / down alternating; say_line.* call it directly with scripted polls and print their count)
+ *   if#1    voice != VOICE_NONE && g_opt_sound != 0 && g_snd_sfx_ready != 0: all three step (op2 voice 3); no voice step (op2 no voice);
+ *           sound off step (op2 voice, sound off); no sfx step (op2 voice, no sfx)
+ *   loop#1  while (mouse_poll_buttons()) ahead of the voice wait: repeats say_line.held-button (held for two polls); ends at once say_line.voice-click
+ *   loop#2  while (!mouse_poll_buttons() && snd_sfx_is_playing()): ended by the sample say_line.held-button (polls=4); by a click say_line.voice-click (polls=4 playing=2)
+ *   if#2    g_dialogue_id == 9: taken step (op2 id 9 voice 2, op2 id 9 voice 4); not taken step (op2 voice 3)
+ *   if#3    voice == 2: taken step (op2 id 9 voice 2 (reply 10): snd_sfx_play(1050)); not taken step (op2 id 9 voice 4)
+ *   if#4    g_dialogue_id == 0x17 && voice == 0: both step (op2 id 0x17 voice 0 (reply 2)); voice 1 step (op2 id 0x17 voice 1); another dialogue step (op2 voice 3)
+ *   if#5    reply != VOICE_NONE: taken say_line.reply-click step (op2 id 9 voice 2); not taken step (op2 voice 3)
+ *   loop#3  while (mouse_poll_buttons()) ahead of the reply wait: repeats say_line.reply-click (held for two polls); ends at once say_line.reply-ends
+ *   loop#4  while (!mouse_poll_buttons() && snd_sfx_is_playing()), the reply: ended by a click say_line.reply-click (polls=8 playing=3); by the sample say_line.reply-ends (polls=6 playing=4)
+ *   loop#5  while (mouse_poll_buttons()), no voice: repeats say_line.no-voice (held for two polls); ends at once step (op2 no voice)
+ *   loop#6  while (!mouse_poll_buttons()), no voice: repeats say_line.no-voice (polls=6); ends at its first poll step (op2 no voice)
+ *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   cases added: say_line.voice-click say_line.no-voice say_line.reply-click say_line.reply-ends (4.G3) - six jumps of the waits
+ *           (+0x100, +0x18a, +0x19a, +0x1a3, +0x1f9, +0x209) survived the cases before: no line showed the polls of these paths
+ */
 /* covers: script_step dialogue_say_line dialogue_run_timers dialogue_call_script dialogue_goto_script dialogue_speak_answer party_npc_join dialogue_choose_member_to_drop dialogue_answer_menu dialogue_play dialogue_start_encounter */
 extern int script_step(void), dialogue_choose_member_to_drop(void);
 extern void dialogue_say_line(void), dialogue_run_timers(void), dialogue_call_script(int), dialogue_goto_script(int), dialogue_speak_answer(int),
@@ -330,6 +359,21 @@ int main(void)
         static const int mv[] = { 1, 5, 5, 1, 5, 5, 0, 5, 5, 0, 5, 5 };     /* button held for two polls, then released, then pressed */
         reset(); words("0 7 0 41 0x21 0"); g_dialogue_pc = 1; fk_ticks = 5; mouse(4, mv); broad(); logreset();
         t_line("say_line.held-button"); RUN("dialogue_say_line", dialogue_say_line()); t_line("  pc=%d polls=%d", g_dialogue_pc, fk_mouse_calls);
+    }
+    {   /* lane 4.G3: the waits of the other paths, counted in polls (the step cases above do not show the poll count) */
+        static const int click[] = { 0, 5, 5, 0, 5, 5, 0, 5, 5, 1, 5, 5 };                         /* the voice plays on, a click ends it at the fourth poll */
+        static const int plain[] = { 1, 5, 5, 1, 5, 5, 0, 5, 5, 0, 5, 5, 0, 5, 5, 1, 5, 5 };       /* no voice: held for two polls, released, pressed at the sixth */
+        static const int reply[] = { 0, 5, 5, 0, 5, 5, 1, 5, 5, 1, 5, 5, 0, 5, 5, 0, 5, 5, 0, 5, 5, 1, 5, 5 };   /* the reply: held, released, a click ends it */
+        reset(); words("0 7 0 41 0x21 0"); g_dialogue_pc = 1; fk_ticks = 5; mouse(4, click); for (k = 0; k < 8; k++) fk_play_seq[k] = 1; fk_play_n = 8; broad(); logreset();
+        t_line("say_line.voice-click"); RUN("dialogue_say_line", dialogue_say_line()); t_line("  pc=%d polls=%d playing=%d", g_dialogue_pc, fk_mouse_calls, fk_play_i);
+        reset(); words("0 0xffff 0 41 0x21 0"); g_dialogue_pc = 1; fk_ticks = 5; mouse(6, plain); broad(); logreset();
+        t_line("say_line.no-voice"); RUN("dialogue_say_line", dialogue_say_line()); t_line("  pc=%d polls=%d playing=%d", g_dialogue_pc, fk_mouse_calls, fk_play_i);
+        reset(); words("0 2 0 41 0x21 0"); g_dialogue_pc = 1; g_dialogue_id = 9; fk_ticks = 5; mouse(8, reply); fk_play_seq[0] = 0; for (k = 1; k < 8; k++) fk_play_seq[k] = 1; fk_play_n = 8; broad(); logreset();
+        t_line("say_line.reply-click"); RUN("dialogue_say_line", dialogue_say_line()); t_line("  pc=%d polls=%d playing=%d", g_dialogue_pc, fk_mouse_calls, fk_play_i);
+        {   static const int quiet[36];                                                           /* no button: the reply plays to its end (two polls) */
+            reset(); words("0 2 0 41 0x21 0"); g_dialogue_pc = 1; g_dialogue_id = 9; fk_ticks = 5; mouse(12, quiet); fk_play_seq[0] = 0; fk_play_seq[1] = 1; fk_play_seq[2] = 1; fk_play_seq[3] = 0; fk_play_n = 4; broad(); logreset();
+            t_line("say_line.reply-ends"); RUN("dialogue_say_line", dialogue_say_line()); t_line("  pc=%d polls=%d playing=%d", g_dialogue_pc, fk_mouse_calls, fk_play_i);
+        }
     }
 
     /* ================= dialogue_speak_answer: random able member ================= */

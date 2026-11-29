@@ -1,0 +1,44 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "reference",
+ "files": "bdd8d0cd2d35f163284213784f0583eed1012fc7",
+ "function": "spellpanel_draw",
+ "killed": 6,
+ "object": "M32E40.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jne 0x200",
+   "killed"
+  ],
+  [
+   "+0x110",
+   "je 0x349",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "je 0x306",
+   "killed"
+  ],
+  [
+   "+0x130",
+   "jne 0x323",
+   "killed"
+  ],
+  [
+   "+0x163",
+   "jl 0x2e8",
+   "killed"
+  ],
+  [
+   "+0x16a",
+   "je 0x36b",
+   "killed"
+  ]
+ ],
+ "test": "spanel",
+ "time": 1795982305,
+ "total": 6
+}

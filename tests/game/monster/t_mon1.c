@@ -118,6 +118,10 @@
  *   if#24   choice 0 && hunting or waiting (two operands): attack think; not think
  *   if#25   waiting: stops think; not think
  *   mutate-branches: 37 of 37 killed (CONFIG=reference)
+ *   4.G3: g_level_header and g_snd_base_monster are members of g_world_data (gd->level_header, gd->snd_base_monster;
+ *         include/c2state.h): no -oa memory nodes, other registers and addressing; the text is otherwise as lane
+ *         4.S10 left it, the branches are those above (rule 2a)
+ *   mutate-branches: 37 of 37 killed (CONFIG=modular)
  */
 /* branch-review: mon_move CODE2 (4.S10)
  *   source: src/game/monster/monster.c at phase3; case ids of tests/expected/code2/mon1.txt (`move` lines: types 1, 8, 9,

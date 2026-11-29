@@ -1,0 +1,119 @@
+{
+ "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
+ "config": "modular",
+ "files": "3dd20c072f77e356fb9c27f0e2617dc3fcc0f130",
+ "function": "automap_draw_cell_objects",
+ "killed": 21,
+ "object": "AUTOMAP.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x33",
+   "je 0x8a8",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "je 0x702",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "je 0x65c",
+   "killed"
+  ],
+  [
+   "+0x79",
+   "jl 0x67a",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jg 0x67a",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "jne 0x695",
+   "killed"
+  ],
+  [
+   "+0x10c",
+   "jne 0x648",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "je 0x793",
+   "killed"
+  ],
+  [
+   "+0x130",
+   "je 0x793",
+   "killed"
+  ],
+  [
+   "+0x1a1",
+   "jne 0x72b",
+   "killed"
+  ],
+  [
+   "+0x1aa",
+   "je 0x824",
+   "killed"
+  ],
+  [
+   "+0x1c1",
+   "je 0x824",
+   "killed"
+  ],
+  [
+   "+0x232",
+   "jne 0x7bc",
+   "killed"
+  ],
+  [
+   "+0x245",
+   "je 0x8a8",
+   "killed"
+  ],
+  [
+   "+0x2b6",
+   "jne 0x840",
+   "killed"
+  ],
+  [
+   "+0x2bf",
+   "je 0x939",
+   "killed"
+  ],
+  [
+   "+0x2d6",
+   "je 0x939",
+   "killed"
+  ],
+  [
+   "+0x347",
+   "jne 0x8d1",
+   "killed"
+  ],
+  [
+   "+0x350",
+   "je 0x99b",
+   "killed"
+  ],
+  [
+   "+0x35c",
+   "jne 0x99b",
+   "killed"
+  ],
+  [
+   "+0x368",
+   "jne 0x99b",
+   "killed"
+  ]
+ ],
+ "test": "amap2",
+ "time": 1795982605,
+ "total": 21
+}
