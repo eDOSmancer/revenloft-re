@@ -108,7 +108,10 @@ layers:
 #                        stubs that do not touch in the program's map (manifest `span=`, `stubpack`); verdicts in results-<config>-perturbN.json
 #   make test-slow       the hardware-timed tests only (one at a time, whatever J says)
 #   make test J=N        N DOSBox-X runs at once (default 6; J=1 the serial run); same verdicts and results json
-#   make goldens         rewrite the expected files from the reference (CONFIG is ignored)
+#   make goldens         rewrite the expected files from the reference (CONFIG is ignored, except phase3 and an explicit
+#                        CONFIG=modular: make goldens CONFIG=modular T="name ..." writes the expected files of the named
+#                        modular-only tests from the working tree's modular build (the reference skips them; a test that is not
+#                        modular-only is refused)
 #   make coverage        which functions the tests certify (tools/refactor/coverage.py)
 #   make coverage-gate   every function that differs from the reference or is on the allow-list is the declared
 #                        target of a test that passed on the reference (coverage.py --since phase2)
@@ -126,6 +129,8 @@ test-slow:
 goldens:
 ifeq ($(CONFIG),phase3)
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --config=phase3 $(T)
+else ifneq ($(and $(filter modular,$(CONFIG)),$(filter command environment,$(firstword $(origin CONFIG)))),)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --config=modular $(T)
 else
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --all --config=reference $(T)
 endif

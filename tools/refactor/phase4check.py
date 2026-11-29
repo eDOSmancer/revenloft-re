@@ -534,7 +534,9 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                     cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
                     if r and r['files'] in testrun.files_keys(t) and r['expected'] == cur and r['status'] in ('ok', 'written'): good.append((x, cfg))
             if not good and cand: missing.setdefault('reference' if in_ref else 'phase3', set()).update(cand)
-            if not good: errs.append('no test of the entry passed on the %s with its current files (make test CONFIG=%s T=...)' % (('reference', 'reference') if in_ref else ('phase 3 build', 'phase3')))
+            if not good: errs.append('no test of the entry passed on the %s with its current files (a pass counts for the files it ran with - '
+                                     'an edit of a review line too); run: make test CONFIG=%s T="%s"' % ('reference' if in_ref else 'phase 3 build',
+                                     'reference' if in_ref else 'phase3', ' '.join(cand or [x for x in tl if x in tests])))
             # the review block
             blk = None
             for x in tl:
@@ -597,7 +599,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
         print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
     n = len(report); ok_all = ok_all and all(r[0] for r in report)     # a refused transition line fails as well
     for cfg, ts in sorted(missing.items()):              # what to run for the entries whose tests have no current pass here
-        print('no current pass on the %s for %d test(s); run:  make test CONFIG=%s T="%s"%s' % (
+        print('no current pass on the %s for %d test(s) (not run here, or their files changed since - a review line too); run:  make test CONFIG=%s T="%s"%s' % (
             'reference' if cfg == 'reference' else 'phase 3 build', len(ts), cfg, ' '.join(sorted(ts)),
             '' if run_missing else '   (or make phase4-check RUN=1: runs them, then checks again)'))
     run.missing = missing
