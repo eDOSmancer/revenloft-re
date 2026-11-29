@@ -1,7 +1,7 @@
 {
- "base": "b5ede7c9ab65efff81ab6b6a0845e67eb3040dd2",
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
  "config": "reference",
- "files": "c7d9f16907fe9987c57773c1a2879b32059f4778",
+ "files": "4174b541b39f8ca333a27eb4ed1e7e09beb91c3b",
  "function": "view_collect_monsters",
  "killed": 20,
  "object": "M3AC80.OBJ",
@@ -109,6 +109,6 @@
   ]
  ],
  "test": "vcol",
- "time": 1795603925,
+ "time": 1795981878,
  "total": 20
 }

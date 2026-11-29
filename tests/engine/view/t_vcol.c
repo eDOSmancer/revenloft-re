@@ -68,6 +68,23 @@ extern int g_draw_page, g_missile_count, g_party_facing, g_sintab_param3;
 extern short g_view_sprite_base[4];
 extern struct view_column g_view_columns[256];   /* lane 4.G4: the lights (view_add_light_source) */
 
+/* The CRC of the page's draw list up to two entries behind the count.  At the cap on page 1 (count 400) that window
+   ends 44 bytes behind the list: the collector writes entry 400 there, over g_view_group_dir and the first word of
+   g_view_group_fixture (the objects behind the list in the module's BSS), and the last 4 bytes of the window lie behind
+   g_view_group_fixture, in no object of the module (g_party_prev_row in the program).  Those 4 bytes are not read: in
+   a unit test they are whatever object the link puts there, no result of the function (zero in the reference's test;
+   lane 4.G3: with scene_ops.c linked directly behind, the first pointer of g_view_scene, an address).  Four zero bytes
+   take their place in the CRC, so the lines are those of the reference. */
+extern short g_view_group_fixture[10];
+static unsigned long list_crc(int count)
+{
+    static const unsigned char zero[4];
+    const unsigned char *p = g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES;
+    const unsigned char *end = (const unsigned char *)g_view_group_fixture + sizeof g_view_group_fixture;
+    unsigned n = (unsigned)(count + 2) * 22, over = p + n > end ? (unsigned)(p + n - end) : 0;
+    return t_crc(t_crc(0, p, n - over), zero, over);
+}
+
 static unsigned tk, nproj, nbox;
 unsigned pf_ticks(void) { return tk; }
 void view_project_point(int row, int col, void *e, unsigned short *dist)
@@ -120,7 +137,7 @@ int main(void)
         srand(s * 3 + 1);
         count = view_collect_monsters(count);
         lights = t_crc(lights, g_view_columns, sizeof g_view_columns);
-        crc = t_crc(0, g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES, (count + 2) * 22);
+        crc = list_crc(count);
         k = rand(); nrand += k & 1;
         t_line("mon.%d n=%d count %d -> %d crc=%08lx proj=%u box=%u next=%d", s, n, c0, count, crc, nproj, nbox, k);
         all ^= crc;
@@ -137,7 +154,7 @@ int main(void)
         srand(s * 5 + 2);
         count = view_collect_missiles(count);
         lights = t_crc(lights, g_view_columns, sizeof g_view_columns);
-        crc = t_crc(0, g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES, (count + 2) * 22);
+        crc = list_crc(count);
         k = rand(); nrand += k & 1;
         t_line("mis.%d n=%d count %d -> %d crc=%08lx proj=%u next=%d", s, n, c0, count, crc, nproj, k);
         all ^= crc;
