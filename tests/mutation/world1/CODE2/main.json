@@ -1,0 +1,19 @@
+{
+ "base": "60dfb9c73bbdd078683d6454014943360918b016",
+ "config": "reference",
+ "files": "0eae873d28b3d9fba4ef7f766914e287ab93c09f",
+ "function": "main",
+ "killed": 1,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x24",
+   "je 0x45ce",
+   "killed"
+  ]
+ ],
+ "test": "world1",
+ "time": 1795980692,
+ "total": 1
+}
