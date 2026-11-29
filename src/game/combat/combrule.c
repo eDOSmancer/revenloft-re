@@ -65,8 +65,8 @@ int combat_monster_strike(struct monster *monster, struct monster_type *monster_
         if (blow->angle >= 360) blow->angle -= 360;
         return MSTRIKE_SHOOT;
     }
-    if (abs(g_party_x - monster->col) > MISS_RANGE) return MSTRIKE_NONE;
-    if (abs(g_party_y - monster->row) > MISS_RANGE) return MSTRIKE_NONE;
+    if (abs(gw->party_x - monster->col) > MISS_RANGE) return MSTRIKE_NONE;
+    if (abs(gw->party_y - monster->row) > MISS_RANGE) return MSTRIKE_NONE;
     target = g_monster_target_by_dir[(g_party_facing / 45 + monster->face) & 7];
     rng_seed(clock_ticks());
     switch (target) {
@@ -282,7 +282,7 @@ void party_attack_resolve(int member, unsigned weapon, int target, struct member
     blow->sfx = -1;
     if (target == -1) return;
     mon = &g->monsters[target];
-    mon_type = &g_monster_types[mon->type];
+    mon_type = &gw->monster_types[mon->type];
     blow->hit = combat_member_attack_roll(member, mon, mon_type, weapon, 1);
     if (!blow->hit) return;
     strength = pm->ability[ABIL_STR][1];

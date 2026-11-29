@@ -75,14 +75,14 @@ static void cast(void) { view_cast(); }
 #include "state.h"
 T_STATEDEF unsigned short g_level_map[128 * 128];
 T_STATEDEF4 unsigned char g_level_header[0x2a4];
-int g_party_x, g_party_y, g_party_facing;
+T_STATEDEF4 int g_party_x, g_party_y; int g_party_facing;   /* the position: members of g_world in modular (lane 4.G3) */
 unsigned char g_doors_moving[4];               /* a byte object; the caster compares a dword */
 unsigned char g_gfx_draw_page;
 T_STATEDEF4 int g_view_cos, g_view_sin, g_view_scale, g_view_param_a;     /* members of g_camera in modular (lane 4.G3) */
 T_STATEDEF4 int g_ray_x, g_ray_y, g_ray_origin_x, g_ray_origin_y;
-int g_ray_aux_x, g_ray_aux_y;
+T_STATEDEF4 int g_ray_aux_x, g_ray_aux_y;
 T_STATEDEF4 int g_ray_aux_offset, g_ray_step_a, g_ray_step_b, g_ray_step_c;
-int g_ray_max_depth;
+T_STATEDEF4 int g_ray_max_depth;
 T_STATEDEF4 int g_ray_column_base;
 unsigned char g_pad_0005bf34[4];
 unsigned char g_view_scratch_c6f4[60];

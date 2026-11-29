@@ -16,5 +16,7 @@ extern short g_monster_turn_step[8];
 extern int mon_respawn_random_cell(int);
 /* 4.H: the monster type table (NPCS.DAT, struct monster_type of records.h; the pointer defined in interact_data.c) */
 struct monster_type;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern struct monster_type *g_monster_types;
+#endif
 #endif

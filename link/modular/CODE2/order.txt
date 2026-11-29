@@ -23,6 +23,7 @@ c    pfregs   src/platform/dos/regs_data.c                 -3s -ox -oe -oa -ot -
 c    d2af90   src/game/monster/monster_data.c              -3s -ox -oe -oa -ot -w0
 c    d2c0c0   src/app/code2/main_data.c                    -3s -ox -oe -oa -ot -w0
 c    d307e8   src/game/world/interact_data.c               -3s -ox -oe -oa -ot -w0
+c    wstate   src/game/world/wstate.c                      -3s -ox -oe -oa -ot -w0
 c    camera   src/engine/view/camera.c                     -3s -ox -oe -oa -ot -w0
 c    d307e8b  src/game/world/world_data.c                  -3s -ox -oe -oa -ot -w0
 c    d32e40   src/game/ui/spellpanel_data.c                -3s -ox -oe -oa -ot -w0

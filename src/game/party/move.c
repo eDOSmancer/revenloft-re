@@ -49,7 +49,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
     for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (i == skip) continue;
         if (g->monsters[i].absent) continue;
-        reach = g_monster_types[g->monsters[i].type].radius + 1000;
+        reach = gw->monster_types[g->monsters[i].type].radius + 1000;
         col_lo = g->monsters[i].col - reach;
         col_hi = g->monsters[i].col + reach;
         row_lo = g->monsters[i].row - reach;
@@ -68,7 +68,7 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
         if (i == skip) continue;
         if (!mon_type_is_hostile(g->monsters[i].type)) continue;
         if (g->monsters[i].absent) continue;
-        radius = g_monster_types[g->monsters[i].type].radius;
+        radius = gw->monster_types[g->monsters[i].type].radius;
         col_lo = g->monsters[i].col - radius;
         col_hi = g->monsters[i].col + radius;
         row_lo = g->monsters[i].row - radius;
@@ -83,9 +83,9 @@ int move_point_near_party(unsigned row, unsigned col)
 {
     {
         unsigned party_col_lo, party_col_hi, party_row_lo, party_row_hi;
-        party_col_hi = g_party_x;
+        party_col_hi = gw->party_x;
         party_col_lo = party_col_hi;
-        party_row_hi = g_party_y;
+        party_row_hi = gw->party_y;
         party_row_lo = party_row_hi;
         party_col_lo += -0x8fa0;
         party_col_hi += 0x8fa0;
@@ -101,8 +101,8 @@ int move_cell_has_exit_gate(int col, int row)
 {
     int i;
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
-        if (g_fixtures[i].type == 0xad) {
-            if (g_fixtures[i].col >> 16 == col && g_fixtures[i].row >> 16 == row) return 1;
+        if (gw->fixtures[i].type == 0xad) {
+            if (gw->fixtures[i].col >> 16 == col && gw->fixtures[i].row >> 16 == row) return 1;
         }
     }
     return 0;
@@ -117,8 +117,8 @@ extern int g_party_facing;
 void story_finale_enter(void)
 {
     int vladislav, tatiana, irmgarde, i;
-    g_party_x = 0x26 << 16 | CELL_CENTRE;
-    g_party_y = 0x37 << 16 | CELL_CENTRE;
+    gw->party_x = 0x26 << 16 | CELL_CENTRE;
+    gw->party_y = 0x37 << 16 | CELL_CENTRE;
     g_party_facing = DEG_90;
     level_enter(0x18);
     g_pending_story_event = 0x12;
@@ -165,11 +165,10 @@ struct SO { int a, b; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
 
-extern unsigned char *g_fixture_types;
-#define fixture_table ((struct SO *)g_fixtures)
+#define fixture_table ((struct SO *)gw->fixtures)
 #define monster_table ((struct O *)g->monsters)
-#define party_col_fx (*(int *)&g_party_x)
-#define party_row_fx (*(int *)&g_party_y)
+#define party_col_fx gw->party_x
+#define party_row_fx gw->party_y
 
 /* Does a solid fixture (door or wall object whose type has a radius above 1) block the point (row, col) for mover
    who (MOVER_PARTY or a monster index)?  Returns 0 free, 1 blocked, 2 when the party touched a fixture that moved it
@@ -183,8 +182,8 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
         col_lo = col_hi;
         row_hi = fixture_table[i].a;
         row_lo = row_hi;
-        if (*(unsigned short *)(g_fixture_types + fixture_table[i].type * 7 + 2) <= 1) continue;
-        ftype = g_fixture_types + fixture_table[i].type * 7;
+        if (*(unsigned short *)(gw->fixture_types + fixture_table[i].type * 7 + 2) <= 1) continue;
+        ftype = gw->fixture_types + fixture_table[i].type * 7;
         col_lo -= *(unsigned short *)(ftype + 2);
         col_hi += *(unsigned short *)(ftype + 2);
         row_lo -= *(unsigned short *)(ftype + 2);
@@ -217,7 +216,7 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
                 } else return 1;
             } else {
                 if (who >= 0 && who < 400) {
-                    if (g_monster_types[monster_table[who].type].ghost) return 0;
+                    if (gw->monster_types[monster_table[who].type].ghost) return 0;
                 }
                 return 1;
             }
@@ -242,8 +241,8 @@ void story_mirror_flight(void)
     struct eng_event ev;
     int i;
     g_view_overlay_mode = 2;
-    g_party_x = g_party_prev_col;
-    g_party_y = g_party_prev_row;
+    gw->party_x = g_party_prev_col;
+    gw->party_y = g_party_prev_row;
     for (i = 0; i < 0x47; i++) {
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
@@ -255,16 +254,16 @@ void story_mirror_flight(void)
         sys_wait_ticks(6, 0);
         if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) break;
         if (i == 0xe) {
-            g_party_x = 0xd << 16 | CELL_CENTRE;
-            g_party_y = 0x23 << 16 | CELL_CENTRE;
+            gw->party_x = 0xd << 16 | CELL_CENTRE;
+            gw->party_y = 0x23 << 16 | CELL_CENTRE;
             g_party_facing = DEG_180;
             level_enter(0x11);
         }
     }
     g_view_overlay_mode = 0;
     if (i <= 0xe) {
-        g_party_x = 0xd << 16 | CELL_CENTRE;
-        g_party_y = 0x23 << 16 | CELL_CENTRE;
+        gw->party_x = 0xd << 16 | CELL_CENTRE;
+        gw->party_y = 0x23 << 16 | CELL_CENTRE;
         g_party_facing = DEG_180;
         level_enter(0x11);
     }
@@ -288,14 +287,14 @@ int story_mirror_touch(int slot)
         story_mirror_flight();
         return 1;
     case MIRROR_GATE:
-        g_party_x = 0x21 << 16 | CELL_CENTRE;
-        g_party_y = 2 << 16 | CELL_CENTRE;
+        gw->party_x = 0x21 << 16 | CELL_CENTRE;
+        gw->party_y = 2 << 16 | CELL_CENTRE;
         g_party_facing = 0;
         level_enter(0x1f);
         return 1;
     case MIRROR_HURT:
-        g_party_x = g_party_prev_col;
-        g_party_y = g_party_prev_row;
+        gw->party_x = g_party_prev_col;
+        gw->party_y = g_party_prev_row;
         view_render_frame();
         gfx_present_page();
         for (i = 0; i < 4; i++) {
@@ -376,8 +375,8 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
 {
     int play_sound, old_level, i, radius, type_slot; unsigned col_lo, col_hi, row_lo, row_hi;
     play_sound = move_cell_has_exit_gate(from_col, from_row);
-    g_party_x = to_col << 16 | CELL_CENTRE;
-    g_party_y = to_row << 16 | CELL_CENTRE;
+    gw->party_x = to_col << 16 | CELL_CENTRE;
+    gw->party_y = to_row << 16 | CELL_CENTRE;
     g_party_facing += turns * DEG_45;
     while (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
     view_set_facing(g_party_facing);
@@ -385,12 +384,12 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     level_enter(new_level);
     for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (g->monsters[i].absent) continue;
-        radius = g_monster_types[g->monsters[i].type].radius;
+        radius = gw->monster_types[g->monsters[i].type].radius;
         col_lo = g->monsters[i].col - radius * 2;
         col_hi = g->monsters[i].col + radius * 2;
         row_lo = g->monsters[i].row - radius * 2;
         row_hi = g->monsters[i].row + radius * 2;
-        if ((unsigned)g_party_x >= col_lo && (unsigned)g_party_x <= col_hi && (unsigned)g_party_y >= row_lo && (unsigned)g_party_y <= row_hi) {
+        if ((unsigned)gw->party_x >= col_lo && (unsigned)gw->party_x <= col_hi && (unsigned)gw->party_y >= row_lo && (unsigned)gw->party_y <= row_hi) {
             for (type_slot = 0; type_slot < 3; type_slot++) {
                 if (g->monsters[i].type == gd->level_header.respawn_types[type_slot]) {
                     if (mon_respawn_random_cell(i)) break;
@@ -445,7 +444,7 @@ short move_can_stand_at(int row, int col, int who)
                 if (door) {
                     if (marker && marker->kind != 8) {
                         if (door == 0x8000) {
-                            if (marker->on && !marker->lock && (who >= 0 && who < MOVER_MISSILE) && g_monster_types[monster_table[who].type].opens_doors) {
+                            if (marker->on && !marker->lock && (who >= 0 && who < MOVER_MISSILE) && gw->monster_types[monster_table[who].type].opens_doors) {
                                 if (!marker->a7) {
                                     saved_on = marker->on;
                                     marker->on = 1;
@@ -457,7 +456,7 @@ short move_can_stand_at(int row, int col, int who)
                             }
                         } else {
                             if (who >= 0 && who < MOVER_MISSILE) {
-                                if (!g_monster_types[monster_table[who].type].ghost) blocked = 1;
+                                if (!gw->monster_types[monster_table[who].type].ghost) blocked = 1;
                             } else blocked = 1;
                         }
                     }
@@ -563,8 +562,8 @@ void party_spot_secret_door(int cell)
 
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
-#define party_col_fx (*(int *)&g_party_x)
-#define party_row_fx (*(int *)&g_party_y)
+#define party_col_fx gw->party_x
+#define party_row_fx gw->party_y
 
 /* Moves the party by (d_row, d_col) in 16.16 units.  Tries the full move, then each axis alone (sliding along walls),
    using move_can_stand_at; a teleport marker stops the process.  When the party enters a new cell: looks for secret

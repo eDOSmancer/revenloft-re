@@ -50,8 +50,8 @@ int rest_area_enclosed(void)
 
     step = 0x5000;
     for (angle = 0; angle < 360; angle++) {
-        pos_x.v = g_party_x;
-        pos_y.v = g_party_y;
+        pos_x.v = gw->party_x;
+        pos_y.v = gw->party_y;
         move_step_vector(&dx, &dy, step, angle);
         for (;;) {
             pos_x.v += dx;
@@ -81,8 +81,8 @@ int rest_blocked(void)
     int monster;
     struct monster *m;
     g_rest_enclosed = 0;
-    if (g_level == 0x1d && g_party_x >> 16 > 0x41) return 1;
-    if (g_level == 0xb && g_party_x >> 16 >= 4 && g_party_x >> 16 <= 7 && g_party_y >> 16 >= 7 && g_party_y >> 16 <= 0xb) return 0;
+    if (g_level == 0x1d && gw->party_x >> 16 > 0x41) return 1;
+    if (g_level == 0xb && gw->party_x >> 16 >= 4 && gw->party_x >> 16 <= 7 && gw->party_y >> 16 >= 7 && gw->party_y >> 16 <= 0xb) return 0;
     if (rest_area_enclosed()) {
         g_rest_enclosed = 1;
         return 0;
@@ -92,7 +92,7 @@ int rest_blocked(void)
         if (m->absent) continue;
         if (!mon_type_is_hostile(m->type)) continue;
         if (MAPC[m->cell].in_view) return 1;
-        if (abs((m->row >> 16) - (g_party_y >> 16)) < 0xf && abs((m->col >> 16) - (g_party_x >> 16)) < 0xf && MAPC[m->cell].seen) return 1;
+        if (abs((m->row >> 16) - (gw->party_y >> 16)) < 0xf && abs((m->col >> 16) - (gw->party_x >> 16)) < 0xf && MAPC[m->cell].seen) return 1;
     }
     return 0;
 }
@@ -124,21 +124,21 @@ int rest_wandering_monster(void)
             if (MAPC[(*(struct monster_rec (*)[])&g->monsters)[monster].cell].in_view) continue;
             if ((*(struct monster_rec (*)[])&g->monsters)[monster].type != type) continue;
             found = 0;
-            if (abs((*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i - ((short *)&g_party_x)[1]) > 10 &&
-                abs((*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i - ((short *)&g_party_y)[1]) > 10) {
+            if (abs((*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i - ((short *)&gw->party_x)[1]) > 10 &&
+                abs((*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i - ((short *)&gw->party_y)[1]) > 10) {
                 old_row = (*(struct monster_rec (*)[])&g->monsters)[monster].y.v;
                 old_col = (*(struct monster_rec (*)[])&g->monsters)[monster].x.v;
-                (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = g_party_x;
-                (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = g_party_y;
+                (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = gw->party_x;
+                (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = gw->party_y;
                 (*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i++;
                 if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                    (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = g_party_y;
+                    (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = gw->party_y;
                     (*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i--;
                     if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                        (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = g_party_y;
+                        (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = gw->party_y;
                         (*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i--;
                         if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                            (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = g_party_y;
+                            (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = gw->party_y;
                             (*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i++;
                             if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
                                 (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = old_col;

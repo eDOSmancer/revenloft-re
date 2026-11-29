@@ -1,21 +1,8 @@
 /* @fragment CODE2:m307e8:1 */
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-#include "records.h"
-unsigned char *g_fixture_types;
-struct item_type *g_item_types;
-int g_party_y;
-int g_party_x;
-struct placed_object g_missiles[150];
-int g_ray_aux_y;
-int g_ray_aux_x;
-struct placed_object g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
-unsigned char *g_missile_types;
-struct monster_type *g_monster_types;
-void *g_msgline_saved_rect;
-int g_unused_72228;   /* no code references it */
-int g_text_fd;
-int g_ray_max_depth;
+/* none left here (lane 4.G3): the module's uninitialised objects are the state objects g_world (src/game/world/wstate.c),
+   g_camera (src/engine/view/camera.c) and g_world_data (src/game/world/world_data.c), linked directly behind this file */
 /* BSS end */
 /* @modular CODE2 */
 #include "codes.h"

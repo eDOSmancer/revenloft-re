@@ -262,8 +262,8 @@ int party_give_item_or_drop(int item_a, int item_b, int ident_a, int ident_b, in
         }
     }
     if (slot == PACK_SLOTS) {
-        if (take_a) { floor_item_drop(0x80, item_a, ident_a, g_party_x, g_party_y, 1, 0); result = 0; }
-        else { floor_item_drop(0x80, item_b, ident_b, g_party_x, g_party_y, 1, 0); result = 1; }
+        if (take_a) { floor_item_drop(0x80, item_a, ident_a, gw->party_x, gw->party_y, 1, 0); result = 0; }
+        else { floor_item_drop(0x80, item_b, ident_b, gw->party_x, gw->party_y, 1, 0); result = 1; }
     }
     return result;
 }
@@ -793,19 +793,19 @@ extern void move_step_vector(int *, int *, int, int), view_render_frame(void), g
 void spell_wizard_eye(void)
 {
     int saved_x, saved_y, step[2];
-    saved_x = g_party_x;
-    saved_y = g_party_y;
+    saved_x = gw->party_x;
+    saved_y = gw->party_y;
     snd_sfx_queue(gd->snd_base_combat + 0x48, 0xff, 0, 1);
     while (1) {
         move_step_vector(&step[1], &step[0], WIZARD_EYE_STEP, g_party_facing);
-        g_party_x += step[1];
-        g_party_y += step[0];
-        if (move_can_stand_at(g_party_y, g_party_x, -2) == 0) break;
+        gw->party_x += step[1];
+        gw->party_y += step[0];
+        if (move_can_stand_at(gw->party_y, gw->party_x, -2) == 0) break;
         view_render_frame();
         gfx_present_page();
     }
-    g_party_x = saved_x;
-    g_party_y = saved_y;
+    gw->party_x = saved_x;
+    gw->party_y = saved_y;
     view_render_frame();
     gfx_present_page();
 }
@@ -900,11 +900,11 @@ void spell_turn_undead(int caster, int is_paladin)
     turn_budget = dice_roll(2, 6, 0, 0);
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         m = &g->monsters[mon];
-        type = &g_monster_types[m->type];
+        type = &gw->monster_types[m->type];
         if (!MAP_CELLS[m->cell].in_view) continue;
         if (!(type->flags & MTYPE_UNDEAD)) continue;
-        dx = g_party_x - m->col;
-        dy = g_party_y - m->row;
+        dx = gw->party_x - m->col;
+        dy = gw->party_y - m->row;
         if (abs(dy) >= TEN_CELLS || abs(dx) >= TEN_CELLS) continue;
         hit_dice = type->hit_dice;
         table_index = 12 - hit_dice + turn_level;
@@ -929,7 +929,7 @@ void spell_mark_undead(void)
 {
     int mon;
     for (mon = 0; mon < gd->level_header.n_monsters; mon++)
-        if (!(MONSTER_FLAG_WORD(&g->monsters[mon]) & MONSTER_ABSENT) && (g_monster_types[g->monsters[mon].type].flags & MTYPE_UNDEAD))
+        if (!(MONSTER_FLAG_WORD(&g->monsters[mon]) & MONSTER_ABSENT) && (gw->monster_types[g->monsters[mon].type].flags & MTYPE_UNDEAD))
             MONSTER_FLAG_WORD(&g->monsters[mon]) |= 0x200;
 }
 
@@ -950,12 +950,12 @@ int spell_cast(unsigned spell, int caster)
     switch (spell) {
     case 1:
         party_break_invisibility(caster);
-        spell_ray_fan(-0x3c, 0x3c, 7, 2 * party_class_level(CLASS_MAGE, caster) + dice_roll(1, 3, 0, 0), 0x2100, 1, 8, 7, g_party_x, g_party_y);
+        spell_ray_fan(-0x3c, 0x3c, 7, 2 * party_class_level(CLASS_MAGE, caster) + dice_roll(1, 3, 0, 0), 0x2100, 1, 8, 7, gw->party_x, gw->party_y);
         break;
     case 10:
         value = spell_pick_direction(1);
         party_break_invisibility(caster);
-        spell_ray_fan(value - g_party_facing, value - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 8, 0, g_party_x, g_party_y);
+        spell_ray_fan(value - g_party_facing, value - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 8, 0, gw->party_x, gw->party_y);
         break;
     case SPELL_FLAME_STRIKE:
         temp = spell_pick_monster();
@@ -965,7 +965,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x35:
         value = spell_pick_direction(1);
         party_break_invisibility(caster);
-        spell_ray_fan(value - g_party_facing, value - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x900, 0, 9, 0x3d, g_party_x, g_party_y);
+        spell_ray_fan(value - g_party_facing, value - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x900, 0, 9, 0x3d, gw->party_x, gw->party_y);
         break;
     case 0x1f:
         temp = spell_pick_monster();
@@ -1103,7 +1103,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x43, 0xff, 0, 1);
-            if (!(g_monster_types[g->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&g->monsters[temp]) |= MONSTER_SLOW;
+            if (!(gw->monster_types[g->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&g->monsters[temp]) |= MONSTER_SLOW;
         } else {
             result = -1;
         }
@@ -1112,7 +1112,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x2a, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x102)) {
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x102)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = (party_class_level(CLASS_MAGE, caster) + dice_roll(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
             }
@@ -1124,7 +1124,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x27, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x108)) {
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
@@ -1136,7 +1136,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x28, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x108)) {
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
@@ -1148,7 +1148,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x29, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x110)) {
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x110)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
             }
@@ -1162,30 +1162,30 @@ int spell_cast(unsigned spell, int caster)
         break;
     case 0x1c:
         value = spell_pick_direction(1);
-        missile_launch(1, value, caster, g_party_y, g_party_x);
+        missile_launch(1, value, caster, gw->party_y, gw->party_x);
         break;
     case 0x15:
         value = spell_pick_direction(1);
-        missile_launch(0, value, caster, g_party_y, g_party_x);
+        missile_launch(0, value, caster, gw->party_y, gw->party_x);
         break;
     case 0xf:
         value = spell_pick_direction(1);
-        missile_launch(2, value, caster, g_party_y, g_party_x);
+        missile_launch(2, value, caster, gw->party_y, gw->party_x);
         break;
     case 0x28:
         value = spell_pick_direction(1);
-        missile_launch(3, value, caster, g_party_y, g_party_x);
+        missile_launch(3, value, caster, gw->party_y, gw->party_x);
         break;
     case 0x16:
         value = spell_pick_direction(1);
-        missile_launch(4, value, caster, g_party_y, g_party_x);
+        missile_launch(4, value, caster, gw->party_y, gw->party_x);
         break;
     case 0x56:
         result = spell_conjure_hand_item(0xa5, caster, 0x38, -1, -1, -1, -1);
         break;
     case 5:
         value = spell_pick_direction(1);
-        missile_launch(6, value, caster, g_party_y, g_party_x);
+        missile_launch(6, value, caster, gw->party_y, gw->party_x);
         break;
     case 0x66:
         snd_sfx_queue(gd->snd_base_combat + 0x3b, 0xff, 0, 1);

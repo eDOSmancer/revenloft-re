@@ -41,8 +41,8 @@ void script_open_door_fixture(int col, int row)
 {
     int i;
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
-        if (g_fixtures[i].type == FIXTURE_TYPE_SECRET_DOOR && g_fixtures[i].col >> 16 == col && g_fixtures[i].row >> 16 == row) {
-            g_fixtures[i].frame = 1;
+        if (gw->fixtures[i].type == FIXTURE_TYPE_SECRET_DOOR && gw->fixtures[i].col >> 16 == col && gw->fixtures[i].row >> 16 == row) {
+            gw->fixtures[i].frame = 1;
             return;
         }
     }

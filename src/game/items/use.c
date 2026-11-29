@@ -66,7 +66,7 @@ int party_member_can_act(int member)
 int item_is_weapon(unsigned item)
 {
     if (item >= ITEM_SPELL_FIRST && item <= ITEM_SPELL_LAST) return 1;
-    if (((unsigned char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_BLUNT || ((unsigned char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_EDGED || ((unsigned char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_THROWN) return 1;
+    if (((unsigned char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_BLUNT || ((unsigned char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_EDGED || ((unsigned char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_THROWN) return 1;
     if (item == ITEM_BOW) return 1;
     return 0;
 }
@@ -104,7 +104,7 @@ int item_is_throwable(int item)
     if (item == 0x57) return 1;
     if (item == 0x59) return 1;
     if (item == 0x5a) return 1;
-    cls = (unsigned char)((char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS];
+    cls = (unsigned char)((char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS];
     if (cls == ITEM_CLASS_ARROW) return 1;
     if (cls == ITEM_CLASS_BULLET) return 1;
     return 0;
@@ -575,8 +575,8 @@ void story_use_rod_of_rebirth(void)
 {
     int i, j;
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
-        if (g_fixtures[i].type == 0x9b && (g->level_map[g_fixtures[i].cell] & CELL_IN_VIEW)) {
-            memmove(&g_fixtures[i], &g_fixtures[i + 1], (gd->level_header.n_fixtures - 1 - i) * sizeof g_fixtures[0]);
+        if (gw->fixtures[i].type == 0x9b && (g->level_map[gw->fixtures[i].cell] & CELL_IN_VIEW)) {
+            memmove(&gw->fixtures[i], &gw->fixtures[i + 1], (gd->level_header.n_fixtures - 1 - i) * sizeof gw->fixtures[0]);
             gd->level_header.n_fixtures--;
             quest_flag_set(0x30);
             for (j = 0; j < gd->level_header.n_monsters; j++) {
@@ -711,8 +711,8 @@ void spell_cast_from_scroll(int spell, int member, int hand)
 void story_dig_with_pick(void)
 {
     /* the map column and row are the integer parts of the 16.16 party position */
-    if (quest_flag_test(0x40) == 0 && g_level == 0xb && (g_party_x >> 16) >= 2 && (g_party_x >> 16) <= 4 && (g_party_y >> 16) >= 0x77 && (g_party_y >> 16) <= 0x79) {
-        floor_item_drop(0x80, 0x71, 0, g_party_x, g_party_y, 1, 0);
+    if (quest_flag_test(0x40) == 0 && g_level == 0xb && (gw->party_x >> 16) >= 2 && (gw->party_x >> 16) <= 4 && (gw->party_y >> 16) >= 0x77 && (gw->party_y >> 16) <= 0x79) {
+        floor_item_drop(0x80, 0x71, 0, gw->party_x, gw->party_y, 1, 0);
         quest_flag_set(0x40);
         quest_flag_set(0x9d);
     }
@@ -880,7 +880,7 @@ void item_use_hand(int member, int hand, int target)
             /* charged wand: fires its missile (item_wand_missile: kind 0, 6 or 3) in a direction the player picks */
             if (item_charge_left(id)) {
                 direction = spell_pick_direction(1);
-                missile_launch(item_wand_missile(id), direction, member, g_party_y, g_party_x);
+                missile_launch(item_wand_missile(id), direction, member, gw->party_y, gw->party_x);
                 if (item_charge_spend(id)) hud_clear_hand(member, hand);
             }
             hud_set_hand_cooldown(member, hand, 0, HAND_COOLDOWN_CHARGED);
@@ -1042,7 +1042,7 @@ void item_use_hand(int member, int hand, int target)
             /* fan of rays (spell_ray_fan, 3d6 damage) in a direction the player picks; breaks invisibility */
             direction = spell_pick_direction(1);
             party_break_invisibility(member);
-            spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
+            spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, gw->party_x, gw->party_y);
             hud_set_hand_cooldown(member, hand, 0, ITEMS[id].speed * 9);
             break;
         }

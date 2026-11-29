@@ -67,6 +67,7 @@ void cursor_copy_rect(int page, int x, int y, int w, int h) { int old_page; if (
 extern void pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_draw_depth; extern int g_cursor_busy;
 void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cursor_save.pg; g_cursor_busy = 1; pagestack_push(g_vmode_show_page); pf_video_copy_page(g_vmode_show_page ^ 1); g_cursor_save.pg = g_vmode_show_page ^ 1; memmove(g_cursor_save_under[g_cursor_save.pg], g_cursor_save_under[old_page], CURSOR_SAVE_SIZE); cursor_hide(); pagestack_pop(); g_cursor_save.pg = old_page; g_cursor_busy = 0; g_cursor_draw_depth++; } }
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "c2clock.h"
 #include "c2eng.h"
@@ -102,7 +103,7 @@ void cursor_set_held_item(short item, unsigned char identified)
     CURSOR_REC.held_identified = 0;
     CURSOR_REC.sprite = CURSOR_REC.held_item = item;
     if (item != -1) {
-        CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+        CURSOR_REC.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
         CURSOR_REC.held_identified = identified;
         image = res_get(CURSOR_REC.sprite, 1);
         memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
@@ -148,7 +149,7 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
             CURSOR_REC.held_item = item;
             CURSOR_REC.sprite = item;
             if (item != -1) {
-                CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+                CURSOR_REC.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
                 image = res_get(CURSOR_REC.sprite, 1);
                 memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
             }
@@ -189,7 +190,7 @@ void gfx_page_copy_region_with_item(int page, short item, unsigned char identifi
             CURSOR_REC.held_item = item;
             CURSOR_REC.sprite = item;
             if (item != -1) {
-                CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+                CURSOR_REC.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
                 image = res_get(CURSOR_REC.sprite, 1);
                 memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
             }

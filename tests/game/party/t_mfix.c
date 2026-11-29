@@ -37,11 +37,11 @@ extern int move_fixture_blocks(unsigned y, unsigned x, int who);
 extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev);
 #include "state.h"
 T_STATEDEF4 struct level_header g_level_header;
-unsigned char g_fixtures[8 * 22];
+T_STATEDEF4 unsigned char g_fixtures[8 * 22];   /* members of g_world in the modular configuration (lane 4.G3) */
 T_STATEDEF unsigned char g_monsters[6 * 22];
 unsigned char g_monster_types_data[4 * 0x45], g_fixture_types_data[0xb0 * 7];
-unsigned char *g_fixture_types, *g_monster_types;
-unsigned g_party_x, g_party_y; int g_party_facing, g_level, g_pending_story_event;
+T_STATEDEF4 unsigned char *g_fixture_types, *g_monster_types;
+T_STATEDEF4 unsigned g_party_x, g_party_y; int g_party_facing, g_level, g_pending_story_event;
 T_STATEDEF unsigned char g_party[0x920];
 unsigned char g_portrait_dirty[4];
 

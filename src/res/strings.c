@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "farproc.h"
 #include "records.h"
 #include "codes.h"
@@ -32,11 +33,11 @@
 void res_string_get(unsigned char *buf, int string_no)
 {
     int offset; unsigned short length;
-    pf_file_seek(string_no * 4 + 4, 0, g_text_fd);
-    pf_file_read(&offset, 4, g_text_fd);
-    pf_file_seek(offset, 0, g_text_fd);
-    pf_file_read(&length, 2, g_text_fd);
-    pf_file_read(buf, length, g_text_fd);
+    pf_file_seek(string_no * 4 + 4, 0, gw->text_fd);
+    pf_file_read(&offset, 4, gw->text_fd);
+    pf_file_seek(offset, 0, gw->text_fd);
+    pf_file_read(&length, 2, gw->text_fd);
+    pf_file_read(buf, length, gw->text_fd);
     buf[length] = 0;
     if (length) do buf[length - 1] ^= 0xdc; while (--length);
 }

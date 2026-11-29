@@ -94,7 +94,7 @@ int view_target_at_cursor(int x, int y)
                 if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) return 2;
                 if (mon_type_is_hostile(type)) return 1;
             } else if (entry[i].kind == 1) {
-                type = g_fixtures[entry[i].idx].type;
+                type = gw->fixtures[entry[i].idx].type;
                 if (fixture_type_is_clickable(type)) return 2;
             }
         }
@@ -113,7 +113,7 @@ int mon_nearest_hostile_dist(void)
             if (g->monsters[i].absent) continue;
             if (g->monsters[i].type == 8) continue;
             if (mon_type_is_hostile(g->monsters[i].type)) {
-                dist = math_abs(g->monsters[i].col - g_party_x) > math_abs(g->monsters[i].row - g_party_y) ? math_abs(g->monsters[i].col - g_party_x) : math_abs(g->monsters[i].row - g_party_y);
+                dist = math_abs(g->monsters[i].col - gw->party_x) > math_abs(g->monsters[i].row - gw->party_y) ? math_abs(g->monsters[i].col - gw->party_x) : math_abs(g->monsters[i].row - gw->party_y);
                 dist += 0x8000;
                 dist >>= 16;
                 if (dist < nearest) nearest = dist;

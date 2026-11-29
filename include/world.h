@@ -66,8 +66,10 @@ extern struct level_header g_level_header;
    and grow by 27 and 3 bytes).  struct IT is completed where its fields are used: the files still define different layouts,
    so they read the table through a cast to their own view. */
 struct IT;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern struct item_type *g_item_types;   /* 4.T3a: one declaration (struct item_type: records.h) */
 extern unsigned char *g_fixture_types;
+#endif
 
 /* automap size (rows, columns), copied from the map size: plain scalars (automap_build_cells and automap_print match only so) */
 extern short g_automap_height, g_automap_width;

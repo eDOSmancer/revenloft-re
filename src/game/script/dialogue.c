@@ -339,7 +339,7 @@ void party_drop_pack(int slot)
     int k;
     for (k = 0; k < INV_SLOTS; k++) {
         if (g->party[slot].inv[k] != -1 && g->party[slot].inv[k] != 0xa6)
-            floor_item_drop(0x80, g->party[slot].inv[k], party_slot_identified(slot, k), g_party_x, g_party_y, 1, 0);
+            floor_item_drop(0x80, g->party[slot].inv[k], party_slot_identified(slot, k), gw->party_x, gw->party_y, 1, 0);
     }
 }
 
@@ -410,10 +410,10 @@ void party_receive_handed_items(int member)
                 break;
             }
         }
-        if (j == PACK_SLOTS) floor_item_drop(0x80, g_handover_items[k], (g_handover_ident_bits & 1 << k) >> k, g_party_x, g_party_y, 1, 0);
+        if (j == PACK_SLOTS) floor_item_drop(0x80, g_handover_items[k], (g_handover_ident_bits & 1 << k) >> k, gw->party_x, gw->party_y, 1, 0);
     }
     for (k = PACK_SLOTS; k < INV_SLOTS; k++)
-        if (g_handover_items[k] != -1) floor_item_drop(0x80, g_handover_items[k], (g_handover_ident_bits & 1 << k) >> k, g_party_x, g_party_y, 1, 0);
+        if (g_handover_items[k] != -1) floor_item_drop(0x80, g_handover_items[k], (g_handover_ident_bits & 1 << k) >> k, gw->party_x, gw->party_y, 1, 0);
 }
 
 /* party_npc_join: script op 5: an NPC companion joins the party.  It takes the first empty party slot; if the party is
@@ -469,11 +469,11 @@ void party_give_item(int item)
             }
         }
     }
-    floor_item_drop(0x80, item, 0, g_party_x, g_party_y, 1, 0);
+    floor_item_drop(0x80, item, 0, gw->party_x, gw->party_y, 1, 0);
 }
 
 /* item_drop_at_party: drop an item of type `item` at the party position. */
-void item_drop_at_party(int item) { floor_item_drop(0x80, item, 0, g_party_x, g_party_y, 1, 0); }
+void item_drop_at_party(int item) { floor_item_drop(0x80, item, 0, gw->party_x, gw->party_y, 1, 0); }
 
 /* dialogue_add_answer: script ops 19 / 26: read an answer (text id, script position) from the next two script words and
    put it into the first free answer slot (mode 0) or in front, shifting the others down (mode 1), then reload the texts. */
@@ -552,8 +552,8 @@ void item_count_in_container(short container, short item)
 {
     int k, kind; short *slot;
     if (container == item) { g_piece_count++; return; }
-    if (g_item_types[container].cls == ITEM_CLASS_CONTAINER) {
-        kind = g_item_types[container].sub;
+    if (gw->item_types[container].cls == ITEM_CLASS_CONTAINER) {
+        kind = gw->item_types[container].sub;
         slot = g_container_types[kind].slots;
         for (k = 0; k < g_container_types[kind].capacity; slot++, k++)
             if (*slot != -1) item_count_in_container(*slot, item);
@@ -831,13 +831,13 @@ void story_dissolve_fixture_4e(void)
 {
     int k;
     for (k = 0; k < gd->level_header.n_fixtures; k++) {
-        if (g_fixtures[k].type == 0x4e) {
-            floor_item_drop(0x80, 0x52, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
-            floor_item_drop(0x80, 0x5c, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
-            floor_item_drop(0x80, 0x5f, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
-            floor_item_drop(0x80, 0x66, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
-            floor_item_drop(0x80, 0x69, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
-            memmove(&g_fixtures[k], &g_fixtures[k + 1], (gd->level_header.n_fixtures - k + 1) * sizeof g_fixtures[0]);   /* B068 */
+        if (gw->fixtures[k].type == 0x4e) {
+            floor_item_drop(0x80, 0x52, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x5c, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x5f, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x66, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
+            floor_item_drop(0x80, 0x69, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
+            memmove(&gw->fixtures[k], &gw->fixtures[k + 1], (gd->level_header.n_fixtures - k + 1) * sizeof gw->fixtures[0]);   /* B068 */
             return;
         }
     }
@@ -925,8 +925,8 @@ void dialogue_start_encounter(int encounter)
     dialogue_play();
     if (encounter == 0x1f && quest_flag_test(0x3f)) g->level_map[gd->level_header.width * 0x71 + 0x49] &= ~0x3f;   /* struct map_cell .wall = 0 */
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
-        g_party_x = POS_CENTRE_OF(0x3c);
-        g_party_y = POS_CENTRE_OF(4);
+        gw->party_x = POS_CENTRE_OF(0x3c);
+        gw->party_y = POS_CENTRE_OF(4);
         g_party_facing = 0xb4;
         music_group = -1;
         level_enter(6);
@@ -1017,7 +1017,7 @@ int script_dialogue_op(int op)
         word = NEXT_WORD();
         g_dialogue_answers[NEXT_WORD()].script_pc = word;
         break;
-    case OP_DROP_ITEM: floor_item_drop(0x80, NEXT_WORD(), 0, g_party_x, g_party_y, 1, 0); break;
+    case OP_DROP_ITEM: floor_item_drop(0x80, NEXT_WORD(), 0, gw->party_x, gw->party_y, 1, 0); break;
     case OP_HIDE_MONSTERS: dialogue_hide_monsters(); break;
     case OP_MENU: return STEP_MENU;
     case OP_IF_HAS_ITEM:

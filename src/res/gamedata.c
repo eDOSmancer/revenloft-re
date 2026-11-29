@@ -28,8 +28,8 @@ void res_load_monster_types(void)
     int handle = pf_file_open_read("NPCS.DAT");
     pf_file_read(&gd->monster_type_count, 4, handle);
     if (gd->monster_type_count) {
-        g_monster_types = mem_alloc(gd->monster_type_count * 0x45);
-        pf_file_read(g_monster_types, gd->monster_type_count * 0x45, handle);
+        gw->monster_types = mem_alloc(gd->monster_type_count * 0x45);
+        pf_file_read(gw->monster_types, gd->monster_type_count * 0x45, handle);
         pf_file_close(handle);
     }
 }
@@ -40,8 +40,8 @@ void res_load_fixture_types(int fd)
 {
     pf_file_read(&gd->fixture_type_count, 2, fd);
     if (gd->fixture_type_count) {
-        g_fixture_types = mem_alloc(gd->fixture_type_count * 7);
-        pf_file_read(g_fixture_types, gd->fixture_type_count * 7, fd);
+        gw->fixture_types = mem_alloc(gd->fixture_type_count * 7);
+        pf_file_read(gw->fixture_types, gd->fixture_type_count * 7, fd);
     }
 }
 
@@ -52,8 +52,8 @@ void res_load_item_types(void)
     int handle = pf_file_open_read("OBJECTS.DAT");
     pf_file_read(&gd->item_type_count, 4, handle);
     if (gd->item_type_count) {
-        g_item_types = mem_alloc(gd->item_type_count * 0x41);
-        pf_file_read(g_item_types, gd->item_type_count * 0x41, handle);
+        gw->item_types = mem_alloc(gd->item_type_count * 0x41);
+        pf_file_read(gw->item_types, gd->item_type_count * 0x41, handle);
         pf_file_close(handle);
     }
 }
@@ -63,8 +63,8 @@ void res_load_missile_types(int fd)
 {
     pf_file_read(&gd->missile_type_count, 2, fd);
     if (gd->missile_type_count) {
-        g_missile_types = mem_alloc(gd->missile_type_count * 7);
-        pf_file_read(g_missile_types, gd->missile_type_count * 7, fd);
+        gw->missile_types = mem_alloc(gd->missile_type_count * 7);
+        pf_file_read(gw->missile_types, gd->missile_type_count * 7, fd);
     }
 }
 

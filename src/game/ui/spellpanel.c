@@ -278,7 +278,7 @@ void member_give_item(int item, int identified, int member)
     if (slot != -1) {
         g->party[member].inv[slot] = item;
         party_set_slot_identified(member, slot, identified);
-    } else floor_item_drop(0x80, item, identified, g_party_x, g_party_y, 1, 0);
+    } else floor_item_drop(0x80, item, identified, gw->party_x, gw->party_y, 1, 0);
 }
 
 /* A flying thrown item is a floor item (struct placed_object): count is the range left in steps, flying the flying
@@ -340,7 +340,7 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
             facing += ANGLE_HALF_SECTOR;
             if (facing >= DEG_360) facing -= DEG_360;
             item->face = 8 - facing / DEG_45;
-            item->count = 0x1e - g_item_types[item->type].weight / 10 * 10;
+            item->count = 0x1e - gw->item_types[item->type].weight / 10 * 10;
             item->count /= 2;
             if (item->count < 0) item->count = 0;
             item->count = (item->count * g->party[item->owner].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
@@ -378,17 +378,17 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     entry->owner = thrower;
     if (item == ITEM_RETURNING_DAGGER || item == ITEM_RETURNING_AXE) entry->top = 1;
     else entry->top = 0;
-    entry->count = 0x1e - g_item_types[item].weight / 10 * 10;
+    entry->count = 0x1e - gw->item_types[item].weight / 10 * 10;
     entry->count /= 2;
     if (entry->count < 0) entry->count = 0;
     if (thrower != -1) entry->count = (entry->count * g->party[thrower].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
-    if (g_item_types[item].cls == ITEM_CLASS_ARROW || g_item_types[item].cls == ITEM_CLASS_BULLET) entry->count = 0x7fff;
+    if (gw->item_types[item].cls == ITEM_CLASS_ARROW || gw->item_types[item].cls == ITEM_CLASS_BULLET) entry->count = 0x7fff;
     gd->level_header.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
     entry->flying = 1;
     if (angle >= DEG_360) angle -= DEG_360;
     entry->face = 8 - angle / DEG_45;
-    if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || g_item_types[item].cls == ITEM_CLASS_ARROW)
+    if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || gw->item_types[item].cls == ITEM_CLASS_ARROW)
         entry->face = (entry->face + 4) & 7;
     do {
         if (!move_point_near_party(entry->row, entry->col)) break;
@@ -407,5 +407,5 @@ void thrown_item_throw(int item, int identified, int screen_col, int thrower)
     int angle = g_party_facing - (screen_col - 0x80) / 3;
     if (angle < 0) angle += DEG_360;
     if (angle >= DEG_360) angle -= DEG_360;
-    thrown_item_launch(item, identified, angle, thrower, g_party_y, g_party_x);
+    thrown_item_launch(item, identified, angle, thrower, gw->party_y, gw->party_x);
 }

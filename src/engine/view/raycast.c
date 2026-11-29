@@ -65,9 +65,9 @@ static void column_fill(u32 height, u32 pos, u32 kind, u32 tex, u32 ext, const s
     r[1] = (long)((u32)(unsigned short)t1[tex] + ext);
     r[2] = (long)((u32)(unsigned short)t2[tex] + ext);
     r[3] = (long)s_hit_see_through; r[5] = (long)s_cast_cell_index;
-    if (r[2] == 0x93) g_ray_max_depth = 0;
+    if (r[2] == 0x93) gw->ray_max_depth = 0;
     h = r[0];
-    if (h < g_ray_max_depth) g_ray_max_depth = (int)h;
+    if (h < gw->ray_max_depth) gw->ray_max_depth = (int)h;
     if (h > *(long *)g_pad_0005bf34) *(long *)g_pad_0005bf34 = h;
 }
 
@@ -83,7 +83,7 @@ static void hit_x(void)
     kind = ((u32)MAPW(off) & 0xc000UL) >> 14;
     if (MAPW(off) & 0x100) {                       /* a frame: a door in the cell one row back */
         off -= ((u32)HI(cam->ray_aux_offset) * MAP_W) << 1;
-        SETHI(g_ray_aux_y, HIU(cam->ray_x));
+        SETHI(gw->ray_aux_y, HIU(cam->ray_x));
         if (MAPW(off) & 0x80) { tex = (u32)MAPW(off) & 0x3fUL; p = pos; ext = 1; }
     }
     off = s_cast_cell_index << 1;
@@ -105,7 +105,7 @@ static void hit_y(void)
     kind = ((u32)MAPW(off) & 0xc000UL) >> 14;
     if (MAPW(off) & 0x100) {                       /* a frame: a door in the cell one column back */
         off -= (u32)HI(cam->ray_step_b) << 1;
-        SETHI(g_ray_aux_x, HIU(cam->ray_y));
+        SETHI(gw->ray_aux_x, HIU(cam->ray_y));
         if (MAPW(off) & 0x80) { tex = (u32)MAPW(off) & 0x3fUL; p = pos; ext = 1; }
     }
     off = s_cast_cell_index << 1;
@@ -154,8 +154,8 @@ static void cast_rays(void)
     s_door_cache_cell = 0xffffffffUL;
     s_cast_unused_b = 0xffffffffUL;
     /* B330 (original behaviour): the moving-door count is one byte, read here as a dword with the three bytes behind it */
-    if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == g_party_facing && g_party_x == (long)s_cast_last_x
-        && g_party_y == (long)s_cast_last_y) return;
+    if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == g_party_facing && gw->party_x == (long)s_cast_last_x
+        && gw->party_y == (long)s_cast_last_y) return;
     SCR(8) = -1;
 next_col:
     SCR(8)++;
@@ -191,13 +191,13 @@ setup:                                              /* L_00042b80 */
     cy = HI(cam->ray_y);
     cam->ray_x = fixed_mul_frac(cam->ray_step_a, (int)A) + cam->ray_origin_x;
     cx = HI(cam->ray_x);
-    g_ray_aux_x = (int)(((u32)SCR(0x30) << 16) + (u32)cam->ray_aux_offset);
-    g_ray_aux_y = (int)(((u32)SCR(0x2c) << 16) + (u32)cam->ray_step_b);
-    xo = ((u32)HI(g_ray_aux_x) * MAP_W + (u32)cx) << 1;
+    gw->ray_aux_x = (int)(((u32)SCR(0x30) << 16) + (u32)cam->ray_aux_offset);
+    gw->ray_aux_y = (int)(((u32)SCR(0x2c) << 16) + (u32)cam->ray_step_b);
+    xo = ((u32)HI(gw->ray_aux_x) * MAP_W + (u32)cx) << 1;
     w = (u32)cy * MAP_W;
-    yo = ((w & 0xffff0000UL) | ((w + HIU(g_ray_aux_y)) & 0xffffUL)) << 1;   /* add ax, word [g_ray_aux_y + 2] */
+    yo = ((w & 0xffff0000UL) | ((w + HIU(gw->ray_aux_y)) & 0xffffUL)) << 1;   /* add ax, word [g_ray_aux_y + 2] */
 x_test:                                             /* L_00042c12 */
-    if (xle ? (short)cx <= (short)HI(g_ray_aux_y) : (short)cx >= (short)HI(g_ray_aux_y)) goto y_cell;
+    if (xle ? (short)cx <= (short)HI(gw->ray_aux_y) : (short)cx >= (short)HI(gw->ray_aux_y)) goto y_cell;
 x_cell:                                             /* L_00042c1f */
     i = xo >> 1;
     s_cast_cell_index = i;
@@ -210,17 +210,17 @@ x_cell:                                             /* L_00042c1f */
     s_hit_see_through = (w & 0x200UL) >> 9;
     SCR(0xc) = (long)(w & 0x3fUL);
     if (MAPW(xo) & 0x80) goto x_door;
-    cam->ray_y = (int)((u32)g_ray_aux_x & 0xffff0000UL);
-    SETHI(g_ray_aux_y, cx);
+    cam->ray_y = (int)((u32)gw->ray_aux_x & 0xffff0000UL);
+    SETHI(gw->ray_aux_y, cx);
     hit_x();
     goto next_col;
 x_pass:                                             /* L_00042c46 */
     mark_cell();
 x_step:                                             /* L_00042c4f */
-    g_ray_aux_x = (int)((u32)g_ray_aux_x + (u32)cam->ray_aux_offset);
+    gw->ray_aux_x = (int)((u32)gw->ray_aux_x + (u32)cam->ray_aux_offset);
     cam->ray_x = (int)((u32)cam->ray_x + (u32)cam->ray_step_a);
     cx = HI(cam->ray_x);
-    w = (u32)HI(g_ray_aux_x) * MAP_W + (u32)cx;
+    w = (u32)HI(gw->ray_aux_x) * MAP_W + (u32)cx;
     xo = w << 1;
     s_cast_cell_index = w;
     goto x_test;
@@ -229,12 +229,12 @@ x_door:                                             /* L_00042de6: the leaf stan
     if ((short)HI(w) != (short)cx) goto x_step;
     if (!door_meets(w)) goto x_step;
     cam->ray_x = (int)w;
-    cam->ray_y = (int)(((u32)g_ray_aux_x & 0xffff0000UL) | 0x8000UL);
+    cam->ray_y = (int)(((u32)gw->ray_aux_x & 0xffff0000UL) | 0x8000UL);
     hit_door((u32)cam->ray_x);
     goto next_col;
 
 y_test:                                             /* L_00042cfc */
-    if (yle ? (short)cy <= (short)HI(g_ray_aux_x) : (short)cy >= (short)HI(g_ray_aux_x)) goto x_cell;
+    if (yle ? (short)cy <= (short)HI(gw->ray_aux_x) : (short)cy >= (short)HI(gw->ray_aux_x)) goto x_cell;
 y_cell:                                             /* L_00042d09 */
     i = yo >> 1;
     s_cast_cell_index = i;
@@ -247,18 +247,18 @@ y_cell:                                             /* L_00042d09 */
     s_hit_see_through = (w & 0x200UL) >> 9;
     SCR(0xc) = (long)(w & 0x3fUL);
     if (MAPW(yo) & 0x80) goto y_door;
-    cam->ray_x = (int)((u32)g_ray_aux_y & 0xffff0000UL);
-    SETHI(g_ray_aux_x, cy);
+    cam->ray_x = (int)((u32)gw->ray_aux_y & 0xffff0000UL);
+    SETHI(gw->ray_aux_x, cy);
     hit_y();
     goto next_col;
 y_pass:                                             /* L_00042d30 */
     mark_cell();
 y_step:                                             /* L_00042d39 */
-    g_ray_aux_y = (int)((u32)g_ray_aux_y + (u32)cam->ray_step_b);
+    gw->ray_aux_y = (int)((u32)gw->ray_aux_y + (u32)cam->ray_step_b);
     cam->ray_y = (int)((u32)cam->ray_y + (u32)cam->ray_step_c);
     cy = HI(cam->ray_y);
     w = (u32)cy * MAP_W;
-    w = (w & 0xffff0000UL) | ((w + HIU(g_ray_aux_y)) & 0xffffUL);
+    w = (w & 0xffff0000UL) | ((w + HIU(gw->ray_aux_y)) & 0xffffUL);
     yo = w << 1;
     s_cast_cell_index = w;
     goto y_test;
@@ -267,7 +267,7 @@ y_door:                                             /* L_00042e9d */
     if ((short)HI(w) != (short)cy) goto y_step;
     if (!door_meets(w)) goto y_step;
     cam->ray_y = (int)w;
-    cam->ray_x = (int)(((u32)g_ray_aux_y & 0xffff0000UL) | 0x8000UL);
+    cam->ray_x = (int)(((u32)gw->ray_aux_y & 0xffff0000UL) | 0x8000UL);
     hit_door((u32)cam->ray_y);
     goto next_col;
 }
@@ -285,19 +285,19 @@ void view_cast(void)
     cam->view_sin = (int)((long *)g_sintab_block_a)[g_party_facing];
     cam->view_cos = (int)((long *)g_sintab_block_a)[g_party_facing + 0x5a];
     d = fixed_mul_trig(cam->view_scale, cam->view_cos);
-    cam->ray_origin_y = (int)((u32)g_party_y - (u32)d);
+    cam->ray_origin_y = (int)((u32)gw->party_y - (u32)d);
     SCR(0x18) = (long)((u32)cam->ray_origin_y & 0xffffUL);
     SCR(0x1c) = (long)(0UL - (u32)SCR(0x18));
     d = fixed_mul_trig(cam->view_scale, cam->view_sin);
-    cam->ray_origin_x = (int)((u32)g_party_x + (u32)d);
+    cam->ray_origin_x = (int)((u32)gw->party_x + (u32)d);
     SCR(0x10) = (long)((u32)cam->ray_origin_x & 0xffffUL);
     SCR(0x14) = (long)(0UL - (u32)SCR(0x10));
     SCR(0x30) = HI(cam->ray_origin_y);
     SCR(0x2c) = HI(cam->ray_origin_x);
-    SCR(0x28) = HI(g_party_y);
-    SCR(0x24) = HI(g_party_x);
+    SCR(0x28) = HI(gw->party_y);
+    SCR(0x24) = HI(gw->party_x);
     SCR(0x38) = -1;
-    g_ray_max_depth = 0x800;
+    gw->ray_max_depth = 0x800;
     cast_rays();
 }
 

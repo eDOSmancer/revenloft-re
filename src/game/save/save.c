@@ -58,13 +58,13 @@ static void save_image_collect(struct save_image *img)
     int t, i, n;
     memcpy(img->name, g_save_path, SAVE_NAME_BYTES);
     memcpy(img->quest_flags, g->quest_flags, SAVE_QUEST_BYTES);
-    img->level = g_level; img->party_x = g_party_x; img->party_y = g_party_y; img->facing = g_party_facing;
+    img->level = g_level; img->party_x = gw->party_x; img->party_y = gw->party_y; img->facing = g_party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
     img->time_of_day = g_time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
     memcpy(img->party, &g->party, sizeof img->party);
     img->missile_count = g_missile_count;
-    memcpy(img->missiles, g_missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
+    memcpy(img->missiles, gw->missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
     img->spellpanel_member[0] = (&g_spellpanel_member)[0]; img->spellpanel_member[1] = (&g_spellpanel_member)[1];    /* NOTE: the member of the second panel is the object after the first one */
     img->game_clock = g_game_clock;
     for (t = n = 0; t < SAVE_CONTAINER_TYPES; t++) {
@@ -119,7 +119,7 @@ int save_write(int slot)
    sets the view spin flag), else 0. */
 void save_update_fixture_flag(void)
 {
-    unsigned char *object = level_find_cell_object(g_party_x >> 16, g_party_y >> 16);
+    unsigned char *object = level_find_cell_object(gw->party_x >> 16, gw->party_y >> 16);
     g_view_spin = 0;
     if (object && object[0] == 6 && (*(int *)(object + 1) & 4) && object[6]) g_view_spin = 1;
 }
@@ -150,12 +150,12 @@ int save_read(void)
     save_image_collect(img);
     save_fmt_read(file, img, SAVE_NAME, SAVE_DETECT_UNDEAD);
     memcpy(g->quest_flags, img->quest_flags, SAVE_QUEST_BYTES);
-    g_party_x = img->party_x;
-    g_party_y = img->party_y;
+    gw->party_x = img->party_x;
+    gw->party_y = img->party_y;
     view_set_facing(img->facing);
     if (g_opt_step_movement) {
-        *(unsigned short *)&g_party_x = 0x8000;
-        *(unsigned short *)&g_party_y = 0x8000;
+        *(unsigned short *)&gw->party_x = 0x8000;
+        *(unsigned short *)&gw->party_y = 0x8000;
     }
     save_fmt_read(file, img, SAVE_DETECT_UNDEAD, SAVE_TIME_OF_DAY);
     g_detect_undead_count = img->detect_undead;
@@ -169,7 +169,7 @@ int save_read(void)
     save_fmt_read(file, img, SAVE_PARTY, SAVE_SPELLPANEL);
     memcpy(PARTY_MEMBERS, img->party, sizeof img->party);
     n = img->missile_count < 0 ? 0 : img->missile_count > SAVE_MISSILES_MAX ? SAVE_MISSILES_MAX : img->missile_count;
-    memcpy(g_missiles, img->missiles, n * OBJECT_RECORD_SIZE);
+    memcpy(gw->missiles, img->missiles, n * OBJECT_RECORD_SIZE);
     for (member = 0; member < PARTY_SIZE; member++) {
         if (PARTY_MEMBERS[member].status & MEMBER_GONE) continue;
         if (PARTY_MEMBERS[member].cls[0] == CLASS_PALADIN) PARTY_MEMBERS[member].caster |= CASTER_PALADIN;

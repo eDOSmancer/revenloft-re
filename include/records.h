@@ -80,7 +80,11 @@ struct item_type {
                                            targets (dice, sides, add; perfile s3); +0x37 enchantment (added to the damage
                                            roll and shown when identified), damage dmg_dice d dmg_sides + dmg_add */
 };
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 #define ITEMS ((struct item_type *)g_item_types)    /* world.h leaves struct IT incomplete: unconverted files define their own */
+#else
+#define ITEMS (gw->item_types)    /* world.h leaves struct IT incomplete: unconverted files define their own */
+#endif
 
 /* monster type: 0x45 bytes each in the block g_monster_types points to (NPCS.DAT; the pointer is a scalar; files declare
    it char * / unsigned char * / void *) */

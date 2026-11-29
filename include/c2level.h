@@ -31,8 +31,10 @@ extern unsigned char*level_find_cell_object(int,int);   /* the interaction objec
 extern unsigned short level_door_open_state(int);
 /* 4.T3a: the object tables of the level (struct placed_object: records.h; saved with the level).  Declared here, not in c2world.h:
    res_load_game_data (gamedata.c, which includes c2world.h) changes its code with every further declaration it sees. */
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern struct placed_object g_fixtures[450];   /* doors and fixtures */
 extern struct placed_object g_missiles[150];   /* missiles and spell effects (B200: spell_ray_fan writes behind it) */
+#endif
 /* 4.H: the cells the ray cast saw, applied to the map (viewmark.c) */
 extern void level_apply_view_cells(void);
 /* 4.H: the registration of the scene operations of the view (scene_ops.c) */

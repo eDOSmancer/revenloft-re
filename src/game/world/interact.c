@@ -115,8 +115,8 @@ void interact_toggle_step_mode(void)
     g_opt_step_movement ^= 1;
     if (g_opt_step_movement) {
         g_party_facing = (((g_party_facing / 45 + 1) % 8) / 2) * 90;
-        g_party_x = POS_CENTRED(g_party_x);
-        g_party_y = POS_CENTRED(g_party_y);
+        gw->party_x = POS_CENTRED(gw->party_x);
+        gw->party_y = POS_CENTRED(gw->party_y);
         mon_snap_to_grid();
     }
     if (g_opt_step_movement) hud_msg_post(g_msg_stepping_on);
@@ -133,8 +133,8 @@ void interact_toggle_step_mode(void)
 void door_play_sound(unsigned char *door)
 {
     int dist; int falloff; int delta[2]; int wall_type; int k; int volume; int sound;
-    delta[0] = abs(door[4] - POS_CELL(g_party_y));
-    delta[1] = abs(door[5] - POS_CELL(g_party_x));
+    delta[0] = abs(door[4] - POS_CELL(gw->party_y));
+    delta[1] = abs(door[5] - POS_CELL(gw->party_x));
     wall_type = door[5] + gd->level_header.width * door[4];
     wall_type = gd->level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     dist = delta[delta[1] > delta[0]];
@@ -368,7 +368,7 @@ fail:
 
 #include "world.h"
 #include "records.h"
-#define ITEM_TYPE(item) (&g_item_types[item])
+#define ITEM_TYPE(item) (&gw->item_types[item])
 /* Click on the panel of party member `member` at (click_x, click_y); flags bit 3 = the click carries the held item,
    bit 0 = plain click. With a spell panel open over this member the click goes to the panel. Holding an item and
    clicking: an arrow is put into the container in the member's quiver slot, a bullet into a kind-3 container (sling
@@ -708,7 +708,7 @@ void story_gather_relics_scene(void)
     view_render_frame();
     gfx_present_page();
     g_view_overlay_mode = 1;
-    if (POS_CELL(g_party_x) > 0x17) {
+    if (POS_CELL(gw->party_x) > 0x17) {
         for (;;) {
             if (g_party_facing == 0x5a) break;
             if (g_party_facing >= 0x55 && g_party_facing <= 0x5f) g_party_facing = 0x5a;
@@ -725,9 +725,9 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        g_party_x = POS_CENTRED(g_party_x);
-        while (POS_CELL(g_party_x) != 0x17) {
-            g_party_x -= POS_CELL_STEP;
+        gw->party_x = POS_CENTRED(gw->party_x);
+        while (POS_CELL(gw->party_x) != 0x17) {
+            gw->party_x -= POS_CELL_STEP;
             view_render_frame();
             gfx_present_page();
         }
@@ -748,14 +748,14 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        g_party_x = POS_CENTRED(g_party_x);
-        while (POS_CELL(g_party_x) != 0x17) {
-            g_party_x += POS_CELL_STEP;
+        gw->party_x = POS_CENTRED(gw->party_x);
+        while (POS_CELL(gw->party_x) != 0x17) {
+            gw->party_x += POS_CELL_STEP;
             view_render_frame();
             gfx_present_page();
         }
     }
-    if (POS_CELL(g_party_y) > 7) {
+    if (POS_CELL(gw->party_y) > 7) {
         for (;;) {
             if (g_party_facing == 0xb4) break;
             if (g_party_facing >= 0xaf && g_party_facing <= 0xb9) g_party_facing = 0xb4;
@@ -769,9 +769,9 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        g_party_y = POS_CENTRED(g_party_y);
-        while (POS_CELL(g_party_y) != 7) {
-            g_party_y -= POS_CELL_STEP;
+        gw->party_y = POS_CENTRED(gw->party_y);
+        while (POS_CELL(gw->party_y) != 7) {
+            gw->party_y -= POS_CELL_STEP;
             view_render_frame();
             gfx_present_page();
         }
@@ -794,9 +794,9 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        g_party_y = POS_CENTRED(g_party_y);
-        while (POS_CELL(g_party_y) != 7) {
-            g_party_y += POS_CELL_STEP;
+        gw->party_y = POS_CENTRED(gw->party_y);
+        while (POS_CELL(gw->party_y) != 7) {
+            gw->party_y += POS_CELL_STEP;
             view_render_frame();
             gfx_present_page();
         }
@@ -838,8 +838,8 @@ void story_gather_relics_scene(void)
         sys_wait_ticks(9, 0);
         if (i == 0x14) {
             g_party_facing = 0xb4;
-            g_party_y = (0x3a << 16) | CELL_CENTRE;
-            g_party_x = (9 << 16) | CELL_CENTRE;
+            gw->party_y = (0x3a << 16) | CELL_CENTRE;
+            gw->party_x = (9 << 16) | CELL_CENTRE;
             level_enter(0x17);
         }
     }
@@ -879,7 +879,7 @@ int interact_click_sprites(int x, int y, int fl)
         }
         entry = &g_view_draw_list[page][k];
         if (entry->kind == SPRITE_KIND_MISSILE) continue;
-        if (entry->kind == SPRITE_KIND_FIXTURE && !fixture_type_is_clickable(g_fixtures[entry->index].type)) continue;
+        if (entry->kind == SPRITE_KIND_FIXTURE && !fixture_type_is_clickable(gw->fixtures[entry->index].type)) continue;
         if (!view_sprite_screen_box(entry, CLICK_MIN_SCALE)) continue;
         index = entry->index;
         kind = entry->kind;
@@ -888,10 +888,10 @@ int interact_click_sprites(int x, int y, int fl)
             item = g->floor_items[index].type;
             floor_item_take(index);
             strcpy(g_text_buf, g_msg_inventory_full.you_pick_up);
-            strcat(g_text_buf, g_item_types[item].name);
-            if (g_held_item_flag && g_item_types[item].enchantment) {
+            strcat(g_text_buf, gw->item_types[item].name);
+            if (g_held_item_flag && gw->item_types[item].enchantment) {
                 strcat(g_text_buf, " +");
-                strcat(g_text_buf, str_int_to_dec(g_item_types[item].enchantment));
+                strcat(g_text_buf, str_int_to_dec(gw->item_types[item].enchantment));
             }
             hud_msg_post(g_text_buf);
             if ((item == 0x87 && party_has_item(0x88) && party_has_item(0x74) && party_has_item(0xe9))
@@ -914,7 +914,7 @@ int interact_click_sprites(int x, int y, int fl)
             return 1;
         }
         if (entry->kind == SPRITE_KIND_FIXTURE) {
-            fixture_show_picture(g_fixtures[entry->index].type);
+            fixture_show_picture(gw->fixtures[entry->index].type);
             return 1;
         }
     }
@@ -981,7 +981,7 @@ void interact_click(int x, int y, int fl)
     case 0:
         if (fl & 2) party_select_next_hand();
         else if (g_held_item != -1 && x > 0xbc)
-            floor_item_drop(y, g_held_item, g_held_item_flag, g_party_x, g_party_y, 1, 1);
+            floor_item_drop(y, g_held_item, g_held_item_flag, gw->party_x, gw->party_y, 1, 1);
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {

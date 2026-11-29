@@ -25,8 +25,8 @@ void party_members_swap(int a, int b)
     memmove(&g->party[b], scratch, MEMBER_SIZE);
     eng_mem_free(scratch);
     for (k = 0; k < g_missile_count; k++) {
-        if (g_missiles[k].owner == a) g_missiles[k].owner = b;
-        else if (g_missiles[k].owner == b) g_missiles[k].owner = a;
+        if (gw->missiles[k].owner == a) gw->missiles[k].owner = b;
+        else if (gw->missiles[k].owner == b) gw->missiles[k].owner = a;
     }
     for (k = 0; k < gd->level_header.n_floor_items; k++) {
         if (g->floor_items[k].owner == a) g->floor_items[k].owner = b;

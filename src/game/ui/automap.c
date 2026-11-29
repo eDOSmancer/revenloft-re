@@ -71,8 +71,8 @@ extern int g_automap_origin_row;
 /* Centres the automap scroll origin on the party: origin = party cell - 24 in both axes, clamped at -40. */
 void automap_centre_on_party(void)
 {
-    g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
-    g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_col = POS_CELL(gw->party_x) - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_row = POS_CELL(gw->party_y) - AUTOMAP_CENTRE_OFFSET;
     if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
 }
@@ -86,7 +86,7 @@ int automap_find_fixture_at(int col, int row, int start)
     int k;
     if (g_automap_live) {
         for (k = start; k < gd->level_header.n_fixtures; k++)
-            if (POS_CELL(g_fixtures[k].col) == col && POS_CELL(g_fixtures[k].row) == row) return k;
+            if (POS_CELL(gw->fixtures[k].col) == col && POS_CELL(gw->fixtures[k].row) == row) return k;
     } else {
         for (k = start; k < g_automap_saved_fixture_count; k++)
             if (POS_CELL(saved[k].col) == col && POS_CELL(saved[k].row) == row) return k;
@@ -112,7 +112,7 @@ int automap_find_secret_door_at(int col, int row, int start)
 {
     int k;
     for (k = start; k < gd->level_header.n_fixtures; k++)
-        if (g_fixtures[k].type == FIXTURE_TYPE_SECRET_DOOR && POS_CELL(g_fixtures[k].col) == col && POS_CELL(g_fixtures[k].row) == row) return k;
+        if (gw->fixtures[k].type == FIXTURE_TYPE_SECRET_DOOR && POS_CELL(gw->fixtures[k].col) == col && POS_CELL(gw->fixtures[k].row) == row) return k;
     return -1;
 }
 
@@ -129,9 +129,9 @@ int automap_find_monster_at(int col, int row, int index)
         if (!mon_type_is_hostile(m->type) || POS_CELL(m->col) != col || POS_CELL(m->row) != row) continue;
         if (g_detect_enemies_count) return index;
         if (g_detect_undead_count) {
-            if (g_monster_types[m->type].flags & MONSTER_TYPE_UNDEAD) return index;
-        } else if ((g->level_map[m->cell] & CELL_IN_VIEW) && abs(POS_CELL(m->col) - POS_CELL(g_party_x)) <= AUTOMAP_VISIBLE_RADIUS
-                   && abs(POS_CELL(m->row) - POS_CELL(g_party_y)) <= AUTOMAP_VISIBLE_RADIUS)
+            if (gw->monster_types[m->type].flags & MONSTER_TYPE_UNDEAD) return index;
+        } else if ((g->level_map[m->cell] & CELL_IN_VIEW) && abs(POS_CELL(m->col) - POS_CELL(gw->party_x)) <= AUTOMAP_VISIBLE_RADIUS
+                   && abs(POS_CELL(m->row) - POS_CELL(gw->party_y)) <= AUTOMAP_VISIBLE_RADIUS)
             return index;
     }
     return -1;
@@ -272,9 +272,9 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
     int k, icon;
     if (g_automap_cells[col + g_automap_width * row] != AUTOMAP_CLASS_NONE) {
         for (k = automap_find_fixture_at(col, row, 0); k != -1; k = automap_find_fixture_at(col, row, k + 1)) {
-            f = g_automap_live ? &g_fixtures[k] : &saved[k];
+            f = g_automap_live ? &gw->fixtures[k] : &saved[k];
             if (f->type >= 0x3c && f->type <= 0x43) icon = 0x35;
-            else if (g_fixtures[k].type == 0xad) icon = 0x31;   /* B031: the live table, also for a saved level */
+            else if (gw->fixtures[k].type == 0xad) icon = 0x31;   /* B031: the live table, also for a saved level */
             else icon = 0x38;
             gfx_draw_res(icon, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
@@ -285,7 +285,7 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
             }
         if (g_automap_live)
             for (k = automap_find_secret_door_at(col, row, 0); k != -1; k = automap_find_secret_door_at(col, row, k + 1)) {
-                f = &g_fixtures[k];
+                f = &gw->fixtures[k];
                 gfx_draw_res(AUTOMAP_ICON_SECRET_DOOR, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
             }
         for (k = automap_find_ally_at(col, row, 0); k != -1; k = automap_find_ally_at(col, row, k + 1)) {
@@ -298,8 +298,8 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
             m = &g->monsters[k];
             gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
-    if (g_automap_live && POS_CELL(g_party_x) == col && POS_CELL(g_party_y) == row)
-        automap_draw_facing_marker(screen_x + POS_FRAC(g_party_x) / 0x2000, POS_FRAC(g_party_y) / 0x3333 + screen_y);
+    if (g_automap_live && POS_CELL(gw->party_x) == col && POS_CELL(gw->party_y) == row)
+        automap_draw_facing_marker(screen_x + POS_FRAC(gw->party_x) / 0x2000, POS_FRAC(gw->party_y) / 0x3333 + screen_y);
 }
 /* Draws the eight frame pieces (corner ornaments and compass marks) over the automap window. */
 void automap_draw_overlay_frame(void)
@@ -433,7 +433,7 @@ void automap_build_cells(void)
             index = MAP_COLS * row + col;
             class_byte = AUTOMAP_CLASS_NONE;
             cell = &MAP_CELLS[index];
-            if (row == POS_CELL(g_party_y) && col == POS_CELL(g_party_x)) {
+            if (row == POS_CELL(gw->party_y) && col == POS_CELL(gw->party_x)) {
                 if (gd->level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
             } else if (cell->seen) {
                 if (cell->wall && gd->level_header.wall_tex0[cell->wall] != 0x93) {
@@ -909,7 +909,7 @@ void automap_print(struct eng_out *out)
         for (row = 0, cursor = lines[2]; row < MAP_ROWS; cursor++, row++)
             if (g_automap_cells[col + MAP_COLS * row] != AUTOMAP_CLASS_NONE)
                 for (fixture = automap_find_fixture_at(col, row, 0); fixture != -1; fixture = automap_find_fixture_at(col, row, fixture + 1))
-                    if (g_fixtures[fixture].type >= 0x3c && g_fixtures[fixture].type <= 0x41) *cursor = '*';
+                    if (gw->fixtures[fixture].type >= 0x3c && gw->fixtures[fixture].type <= 0x41) *cursor = '*';
                     else *cursor = 0xfe;
         for (row = 0, label_cursor = lines[0]; row < MAP_ROWS; label_cursor++, row++)
             if (automap_note_label_at(col, row, label)) {
@@ -1065,8 +1065,8 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
             if (++g_automap_level > AUTOMAP_LAST_LEVEL) g_automap_level = 0;
             g_automap_live = g_automap_level == g_level;
             if (g_automap_live) {
-                g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
-                g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_col = POS_CELL(gw->party_x) - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_row = POS_CELL(gw->party_y) - AUTOMAP_CENTRE_OFFSET;
                 if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
                 if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
             } else {
@@ -1084,8 +1084,8 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
             if (--g_automap_level < 0) g_automap_level = AUTOMAP_LAST_LEVEL;
             g_automap_live = g_automap_level == g_level;
             if (g_automap_live) {
-                g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
-                g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_col = POS_CELL(gw->party_x) - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_row = POS_CELL(gw->party_y) - AUTOMAP_CENTRE_OFFSET;
                 if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
                 if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
             } else {
@@ -1187,8 +1187,8 @@ void automap_screen(int unused)
     g_automap_title[0] = 0;
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
-    g_automap_origin_col = POS_CELL(g_party_x) - AUTOMAP_CENTRE_OFFSET;
-    g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_col = POS_CELL(gw->party_x) - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_row = POS_CELL(gw->party_y) - AUTOMAP_CENTRE_OFFSET;
     if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
     g_automap_width = gd->level_header.width;

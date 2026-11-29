@@ -42,7 +42,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
     int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct placed_object *missile; unsigned char world_active;
     party_break_invisibility(caster);
     if (g_missile_count < MISSILE_MAX) {
-        missile = &g_missiles[g_missile_count];
+        missile = &gw->missiles[g_missile_count];
         missile->row = row;
         missile->col = col;
         missile->dir = dir;
@@ -55,7 +55,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
         if (type == 8) missile->count = ((unsigned)rng_next() * 10 >> 15) + 0x14;
         g_missile_count++;
         missile->state = 0;
-        if ((caster >= 0 && caster < 4) || ((struct map_cell *)g->level_map)[missile->cell].in_view || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
+        if ((caster >= 0 && caster < 4) || ((struct map_cell *)g->level_map)[missile->cell].in_view || (abs(missile->row - gw->party_y) < 10 && abs(missile->col - gw->party_x) < 10))
             snd_sfx_queue(gd->snd_base_combat + sfx_by_type[type], 0xff, 0, 1);
         dir += 0x16;
         if (dir >= DEG_360) dir -= DEG_360;
@@ -91,7 +91,7 @@ extern char *g_missile_unload_error;
 void missile_remove(int index)
 {
     if (index >= g_missile_count) sys_fatal(g_missile_unload_error);
-    memmove(&g_missiles[index], &g_missiles[index + 1], (g_missile_count - 1 - index) * OBJECT_RECORD_SIZE);
+    memmove(&gw->missiles[index], &gw->missiles[index + 1], (g_missile_count - 1 - index) * OBJECT_RECORD_SIZE);
     g_missile_count--;
 }
 
@@ -131,7 +131,7 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
         col_lo = col_hi;
         row_lo = row_hi;
         mon_type_id = g->monsters[i].type;
-        mon_type = &g_monster_types[mon_type_id];
+        mon_type = &gw->monster_types[mon_type_id];
         if (mon_type_id >= 0x22 && 0x50 != mon_type_id) continue;
         amount = mon_type->radius;
         col_lo -= amount; col_hi = col_hi + amount; row_lo -= amount; row_hi = row_hi + amount;
@@ -139,12 +139,12 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
         if (is_spell) {
             affected = 1;
             switch (missile->type) {
-            case 0: if (g_monster_types[g->monsters[i].type].immunity & 0x21) affected = 0; break;
-            case 1: if (g_monster_types[g->monsters[i].type].immunity & 3) affected = 0; break;
-            case 2: if (g_monster_types[g->monsters[i].type].immunity & 9) affected = 0; break;
-            case 3: if (g_monster_types[g->monsters[i].type].immunity & 9) affected = 0; break;
-            case 4: if (g_monster_types[g->monsters[i].type].immunity & 0x21) affected = 0; break;
-            case 5: case 6: if (g_monster_types[g->monsters[i].type].immunity & 1) affected = 0; break;
+            case 0: if (gw->monster_types[g->monsters[i].type].immunity & 0x21) affected = 0; break;
+            case 1: if (gw->monster_types[g->monsters[i].type].immunity & 3) affected = 0; break;
+            case 2: if (gw->monster_types[g->monsters[i].type].immunity & 9) affected = 0; break;
+            case 3: if (gw->monster_types[g->monsters[i].type].immunity & 9) affected = 0; break;
+            case 4: if (gw->monster_types[g->monsters[i].type].immunity & 0x21) affected = 0; break;
+            case 5: case 6: if (gw->monster_types[g->monsters[i].type].immunity & 1) affected = 0; break;
             }
             if (affected) {
                 amount = dice_roll(dice->count, dice->sides, dice->add, 0);
@@ -158,11 +158,11 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
             if (missile->type == 0x5a) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, 0);
                 combat_damage_monster(&g->monsters[i], mon_type, i, amount, 1);
-                if (!(g_monster_types[g->monsters[i].type].immunity & 3)) combat_damage_monster(&g->monsters[i], mon_type, i, 0x14, 0);
+                if (!(gw->monster_types[g->monsters[i].type].immunity & 3)) combat_damage_monster(&g->monsters[i], mon_type, i, 0x14, 0);
                 missile->top = 1;
             } else if (item_is_throwable(missile->type) && item->dmg_dice) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, item->enchantment);
-                if (missile->type == 0x58 && (g_monster_types[g->monsters[i].type].flags & 0x20)) {
+                if (missile->type == 0x58 && (gw->monster_types[g->monsters[i].type].flags & 0x20)) {
                     missile->top = 1;
                     amount = g->monsters[i].hp;
                 }
@@ -188,8 +188,8 @@ void missile_hit_party(struct placed_object *missile, int is_spell)
 {
     const struct missile_dice *dice; struct party_member *pm; int kind_or_owner, level_mult, member, damage, save_bonus;
     unsigned x_lo, x_hi, y_hi, y_lo;
-    x_lo = x_hi = g_party_x;
-    y_lo = y_hi = g_party_y;
+    x_lo = x_hi = gw->party_x;
+    y_lo = y_hi = gw->party_y;
     if (is_spell) {
         kind_or_owner = missile->type;
         dice = &g_missile_dice[kind_or_owner];
@@ -249,8 +249,8 @@ void missile_play_sound(struct placed_object *missile)
 {
     int dy, dx, sound;
 
-    dy = abs((missile->row >> 16) - (g_party_y >> 16));       /* distance in whole cells (the high words of the 16.16 positions) */
-    dx = abs((missile->col >> 16) - (g_party_x >> 16));
+    dy = abs((missile->row >> 16) - (gw->party_y >> 16));       /* distance in whole cells (the high words of the 16.16 positions) */
+    dx = abs((missile->col >> 16) - (gw->party_x >> 16));
     sound = -1;
     switch (missile->type) {
     case 0: sound = 0x1c; break;

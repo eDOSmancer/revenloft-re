@@ -37,7 +37,9 @@ extern short g_cell_ring2[16];
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_fixture_type_count;
 #endif
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned char*g_fixture_types;
+#endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_item_type_count;
 #endif
@@ -53,13 +55,17 @@ extern short g_move_intent_b;
 #endif
 extern char*g_msg_stepping_off;
 extern char*g_msg_stepping_on;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern void *g_msgline_saved_rect;
+#endif
 extern unsigned char g_pad_5d683[1];
 extern int g_party_cell_saved;
 extern int g_party_facing;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_ray_aux_x;
 extern int g_ray_aux_y;
 extern int g_ray_max_depth;
+#endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_res_base_dialogue;
 extern int g_res_base_portraits;
@@ -79,8 +85,10 @@ extern unsigned char g_switch_hit_v1;
 extern short g_switch_sound_table;
 extern short g_switch_sound_table_e0;
 extern unsigned char g_switch_sound_table_rest[64];
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_text_fd;
 extern int g_unused_72228;
+#endif
 extern int g_view_spin;
 extern unsigned char g_world_active;
 /* 4.T3a: multi-type symbols of the world, one declaration each (docs/refactor/phase4-lanes.md) */
@@ -103,6 +111,8 @@ extern unsigned char g_spellpanel_open;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned short *g_shade_table;
 #endif
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned char *g_missile_types;   /* the missile type records, 7 bytes each (res_load_missile_types) */
+#endif
 extern int door_try_toggle(int,int,unsigned char*);
 #endif

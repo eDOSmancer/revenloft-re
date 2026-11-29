@@ -55,10 +55,44 @@ struct game_state {
 extern struct game_state g_game;
 #define g (&g_game)
 
+/* The objects of the original's module m307e8 (0x72220 - 0x75900, docs/BSS.md; lane 4.G3): three state objects that
+   follow each other in the original order - the world tables (game: g_world, src/game/world/wstate.c), the ray caster's
+   camera (engine: g_camera, src/engine/view/camera.c) and the level header with the resource bases (game: g_world_data,
+   src/game/world/world_data.c).  Not members of g_game: with it they are more than 64 KB (a unit test's state segment),
+   the camera is engine state, and the original reads across the block, so its order is kept whole: what lies next to
+   a table stays there (the comments at the members name the defects and the pairs of link/modular/adjacent.txt).  Each
+   object is defined in a file of its own (WCC386 orders a file's BSS itself), linked one directly behind the other
+   (link/modular/CODE2/order.txt). */
+/* the world tables of the level: doors and fixtures, missiles, the party position and the type tables (game) */
+struct world_state {
+    int ray_max_depth;                  /* g_ray_max_depth: the largest wall depth the ray caster found in the last frame (view; see below) */
+    int text_fd;                        /* g_text_fd: handle of the string file "t" of the message texts */
+    int unused_72228;                   /* g_unused_72228: no code names it (the original's bytes between the two) */
+    void *msgline_saved_rect;           /* g_msgline_saved_rect: the screen block under the message line (HUD) */
+    struct monster_type *monster_types; /* g_monster_types: the monster type records of NPCS.DAT */
+    unsigned char *missile_types;       /* g_missile_types: the 7-byte missile type records of INIT */
+    /* fixtures[-1] (automap_draw_cell_objects called with start index -1, outside the callers' domain; test amap1,
+     * manifest span=) is the 22 bytes from text_fd on: ray_max_depth .. missile_types stay directly ahead of fixtures,
+     * in this order - also why the view's ray_max_depth is a member here and not of struct view_camera */
+    struct placed_object fixtures[450]; /* g_fixtures: the doors and fixtures of the level (level file) */
+    int ray_aux_x;                      /* g_ray_aux_x: ray caster scratch (16.16; view, kept between the two tables) */
+    int ray_aux_y;                      /* g_ray_aux_y: ray caster scratch (view, the same) */
+    /* B200: spell_ray_fan appends effect records past the 150 records, over party_x, party_y, item_types,
+     * fixture_types and the camera behind them: these stay directly behind missiles, and g_camera directly behind
+     * this object (adjacent.txt: g_missiles / g_party_x, g_fixture_types / g_view_param_a) */
+    struct placed_object missiles[150]; /* g_missiles: the missiles in flight (save file) */
+    int party_x;                        /* g_party_x: the party position, x (16.16; the high word is the map column), saved */
+    int party_y;                        /* g_party_y: the party position, y (16.16; the high word is the map row), saved */
+    struct item_type *item_types;       /* g_item_types: the item type records of OBJECTS.DAT */
+    unsigned char *fixture_types;       /* g_fixture_types: the 7-byte fixture / door type records of INIT */
+};
+extern struct world_state g_world;
+#define gw (&g_world)
+
 /* The engine's state (lane 4.G3): engine-owned objects are state objects of their own, not members of g_game, each
    defined in a file of the engine and linked where the original's neighbours require it.  The camera of the view lies
    in the middle of the original module m307e8 (0x755e0 - 0x75614), between the world tables ahead of it (g_missiles,
-   the party position, the type tables: game globals of src/game/world/interact_data.c) and the level header with the
+   the party position, the type tables: g_world, src/game/world/wstate.c) and the level header with the
    resource bases behind it (src/game/world/world_data.c), so camera.c is linked between those two definitions files. */
 /* the camera of the first-person view: the facing's sine and cosine, the projection and the ray caster's per-column
    values (engine view state, written by view_set_camera / the ray caster, read by the assembler of raycast.asm) */

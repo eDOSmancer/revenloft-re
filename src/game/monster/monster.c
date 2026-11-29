@@ -114,10 +114,10 @@ void mon_wander_next_target(struct monster *monster, int monster_index)
 void mon_think_type8_stalker(struct monster *monster, int monster_index)
 {
     int to_party_col, to_party_row, cells_col, cells_row;
-    to_party_col = g_party_x - monster->col;
-    to_party_row = g_party_y - monster->row;
-    cells_col = abs((monster->col >> 16) - (g_party_x >> 16));
-    cells_row = abs((monster->row >> 16) - (g_party_y >> 16));
+    to_party_col = gw->party_x - monster->col;
+    to_party_row = gw->party_y - monster->row;
+    cells_col = abs((monster->col >> 16) - (gw->party_x >> 16));
+    cells_row = abs((monster->row >> 16) - (gw->party_y >> 16));
     monster->face = mon_pick_heading(to_party_col, to_party_row, monster->face, 0);
     monster->move_pending = 1;
     if (monster->top == 3) {
@@ -148,7 +148,7 @@ void mon_think_type15_static(struct monster *monster)
         return;
     }
     monster->state = 0;
-    monster->frame = (monster->frame + 1) % g_monster_types[monster->type].frames;
+    monster->frame = (monster->frame + 1) % gw->monster_types[monster->type].frames;
 }
 
 /* Compute the position one step (STEP_LENGTH on the longer axis, the other scaled) from the monster towards the
@@ -156,8 +156,8 @@ void mon_think_type15_static(struct monster *monster)
 void mon_step_toward_party(int *out_col, int *out_row, struct monster *monster)
 {
     int col_diff, row_diff;
-    col_diff = (g_party_x >> 16) - (monster->col >> 16);
-    row_diff = (g_party_y >> 16) - (monster->row >> 16);
+    col_diff = (gw->party_x >> 16) - (monster->col >> 16);
+    row_diff = (gw->party_y >> 16) - (monster->row >> 16);
     if (row_diff == 0) {
         if (col_diff == 0) {
             *out_col = monster->col;
@@ -192,8 +192,8 @@ void mon_move_ambient(struct monster *monster, struct monster_type *monster_type
     int speed, angle, cells_col, cells_row, new_row, new_col, step_col, step_row;
     if (!monster->move_pending) {
         if (g->level_map[monster->cell] & CELL_IN_VIEW) {
-            cells_col = abs((monster->col >> 16) - (g_party_x >> 16));
-            cells_row = abs((monster->row >> 16) - (g_party_y >> 16));
+            cells_col = abs((monster->col >> 16) - (gw->party_x >> 16));
+            cells_row = abs((monster->row >> 16) - (gw->party_y >> 16));
             if (cells_col <= 4 && cells_row <= 4) {
                 monster->move_pending = 1;
                 monster->frame = 0;
@@ -241,7 +241,7 @@ int mon_cannot_see_party(int type_id)
             living++;
             if (g->party[i].effects & EFFECT_INVISIBLE) invisible = 1;
             if (g->party[i].effects & EFFECT_INVIS_UNDEAD) {
-                if ((g_monster_types[type_id].flags & MTYPE_UNDEAD) && g_monster_types[type_id].hit_dice <= 4) undead_blind++;
+                if ((gw->monster_types[type_id].flags & MTYPE_UNDEAD) && gw->monster_types[type_id].hit_dice <= 4) undead_blind++;
             }
         }
     }
@@ -280,11 +280,11 @@ void mon_think(struct monster *monster, int monster_index, int choice)
     if (mon_cannot_see_party(monster->type)) {
         dcol = gd->level_header.width * rng_next();
         drow = gd->level_header.height * rng_next();
-        dcol = g_party_x - ((int)((unsigned)dcol >> 15) << 16);
-        drow = g_party_y - ((int)((unsigned)drow >> 15) << 16);
+        dcol = gw->party_x - ((int)((unsigned)dcol >> 15) << 16);
+        drow = gw->party_y - ((int)((unsigned)drow >> 15) << 16);
     } else {
-        dcol = ((g_party_x >> 16) - (monster->col >> 16)) << 16;
-        drow = ((g_party_y >> 16) - (monster->row >> 16)) << 16;
+        dcol = ((gw->party_x >> 16) - (monster->col >> 16)) << 16;
+        drow = ((gw->party_y >> 16) - (monster->row >> 16)) << 16;
     }
     want = mon_pick_heading(dcol, drow, monster->face, choice);
     if (monster->flags & MONSTER_FLEES) want = (want + 4) % 8;
@@ -298,7 +298,7 @@ void mon_think(struct monster *monster, int monster_index, int choice)
         if (!(monster->flags & MONSTER_FLEES)) {
             monster->top = 0;
             if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(MTYPE_GROWL(&g_monster_types[monster->type]) + gd->snd_base_monster, 0xff, 0, 1);
+                snd_sfx_queue(MTYPE_GROWL(&gw->monster_types[monster->type]) + gd->snd_base_monster, 0xff, 0, 1);
             if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->face == want) {
                 monster->state = 1;
                 monster->ai = 1;
@@ -411,7 +411,7 @@ void world_step(void)
     if (g_world_active) {
         for (i = 0; i < gd->level_header.n_monsters; i++) {
             monster = &g->monsters[i];
-            type = &g_monster_types[monster->type];
+            type = &gw->monster_types[monster->type];
             if (monster->absent) continue;
             if (monster->timer == 0) {
                 if (monster->flags & 8) monster->flags &= ~8;
@@ -441,9 +441,9 @@ void world_step(void)
         }
     }
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
-        obj = &g_fixtures[i];
+        obj = &gw->fixtures[i];
         if (obj->type != 0x54) {
-            object_type = g_fixture_types + obj->type * OBJECT_TYPE_SIZE;
+            object_type = gw->fixture_types + obj->type * OBJECT_TYPE_SIZE;
             obj->frame = (obj->frame + 1) % object_type[5];
         }
     }
@@ -456,8 +456,8 @@ void world_step(void)
         }
     }
     for (i = 0; i < g_missile_count; i++) {
-        obj = &g_missiles[i];
-        object_type = g_missile_types + obj->type * OBJECT_TYPE_SIZE;
+        obj = &gw->missiles[i];
+        object_type = gw->missile_types + obj->type * OBJECT_TYPE_SIZE;
         if (obj->type < 8) {
             if (g_world_active) {
                 missile_step(obj, 1);

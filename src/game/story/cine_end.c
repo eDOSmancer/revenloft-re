@@ -37,8 +37,8 @@ void level_remove_story_door(void)
 {
     int i;
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
-        if ((g_fixtures[i].row >> 16) == STORY_DOOR_ROW && (g_fixtures[i].col >> 16) == STORY_DOOR_COL && g_fixtures[i].type == STORY_DOOR_TYPE) {
-            memmove(&g_fixtures[i], &g_fixtures[i + 1], (gd->level_header.n_fixtures - i - 1) * sizeof g_fixtures[0]);
+        if ((gw->fixtures[i].row >> 16) == STORY_DOOR_ROW && (gw->fixtures[i].col >> 16) == STORY_DOOR_COL && gw->fixtures[i].type == STORY_DOOR_TYPE) {
+            memmove(&gw->fixtures[i], &gw->fixtures[i + 1], (gd->level_header.n_fixtures - i - 1) * sizeof gw->fixtures[0]);
             gd->level_header.n_fixtures--;
             return;
         }

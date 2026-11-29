@@ -139,11 +139,11 @@ void view_redraw_screen(void)
         if (g_frame_strip_left) {
             res_sprite_free(g_frame_strip_left);
             res_sprite_free(g_frame_strip_right);
-            res_sprite_free(g_msgline_saved_rect);
+            res_sprite_free(gw->msgline_saved_rect);
         }
         g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
         g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
-        g_msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
+        gw->msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
@@ -408,7 +408,7 @@ void game_init(int arg)
     options_load();
     snd_music_set_volume(0x5a);
     r = pf_file_exists("CHARS", 0);
-    g_text_fd = pf_file_open_read("t");
+    gw->text_fd = pf_file_open_read("t");
     res_load_game_data();
     sintab_load();
     if (!r) front_intro_and_title();
@@ -481,8 +481,8 @@ void main(void)
     cam->ray_y = 0;
     cam->ray_step_b = 0;
     cam->ray_aux_offset = 0;
-    g_ray_aux_y = 0;
-    g_ray_aux_x = 0;
+    gw->ray_aux_y = 0;
+    gw->ray_aux_x = 0;
     g->quest_flags[0] = 0;
     g->quest_flags[1] = 0;
     g->quest_flags[2] = 0;

@@ -110,8 +110,10 @@ extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, i
 extern unsigned short view_scene_door_state(int cell), view_scene_object_facing(int cell);   /* step 3.13: src/engine/view/scenehk.c */
 extern unsigned char g_doors_moving;   /* c2level.h; the cast reads it as a dword (B330) */
 extern unsigned char g_pad_0005bf34[4];
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_party_x, g_party_y;
 extern int g_ray_aux_x, g_ray_aux_y, g_ray_max_depth;
+#endif
 extern int g_see_illusions_count;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned short *g_shade_table;   /* c2world.h */

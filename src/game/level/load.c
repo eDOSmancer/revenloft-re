@@ -120,7 +120,7 @@ void level_save_work(int level_no)
         level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
     }
     level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g->monsters, gd->level_header.n_monsters, 0);
-    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, g_fixtures, gd->level_header.n_fixtures, 1);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, gw->fixtures, gd->level_header.n_fixtures, 1);
     level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, g->floor_items, gd->level_header.n_floor_items, 0);
     level_fmt_put_scripts(&writer, g_level_trigger_scripts);
     level_fmt_put_automap_size(&writer, gd->level_header.width, gd->level_header.height);
@@ -224,7 +224,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     monster_table[i].type = 1;
                     monster_table[i].flags = 0x10000000;
-                    monster_table[i].hp = dice_roll(g_monster_types[monster_table[i].type].hit_dice, 8, 0, 0);
+                    monster_table[i].hp = dice_roll(gw->monster_types[monster_table[i].type].hit_dice, 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) absent = 1; break;
@@ -251,7 +251,7 @@ void level_set_monster_presence(void)
 #define monster_table ((struct level_entity *)g->monsters)
 #define floor_item_table ((struct level_entity *)g->floor_items)
 #define level_map_words ((short *)g->level_map)
-#define fixture_table ((struct level_entity *)g_fixtures)
+#define fixture_table ((struct level_entity *)gw->fixtures)
 /* a record of levels.dat: struct level_file_record (lev_fmt.h) */
 /* the 22-byte live record of a monster, fixture or floor item (struct placed_object in records.h, with the
    position as four halves: fraction and cell of the row, then of the column) */
@@ -463,14 +463,14 @@ void level_place_monster(int k, const struct level_file_record *rec)
     monster_table[k].row_cell = rec->row_cell;
     monster_table[k].row_frac = rec->row_frac;
     monster_table[k].type = rec->type;
-    monster_table[k].flags = MTYPE_MONSTER_FLAGS(&g_monster_types[rec->type]);
+    monster_table[k].flags = MTYPE_MONSTER_FLAGS(&gw->monster_types[rec->type]);
     monster_table[k].facing = rec->facing;
     monster_table[k].timer = 0;
     monster_table[k].state = 0;
     monster_table[k].frame = 0;
     monster_table[k].mode = 0;
     monster_table[k].cell = monster_table[k].row_cell * gd->level_header.width + monster_table[k].col_cell;
-    if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(g_monster_types[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
+    if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(gw->monster_types[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
     else monster_table[k].hp = 0;
     if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
 }

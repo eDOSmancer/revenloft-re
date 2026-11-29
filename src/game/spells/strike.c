@@ -59,10 +59,10 @@ int spell_ray_fan_fire(int angle_first, int angle_last, int range, int damage, i
             if (blocked) break;
             if (mark_cells) {
                 for (rec = 0; rec < g_missile_count; rec++)
-                    if (g_missiles[rec].cell == cell_index) break;
+                    if (gw->missiles[rec].cell == cell_index) break;
             } else rec = g_missile_count;
             if (rec == g_missile_count) {
-                ray = &g_missiles[rec];
+                ray = &gw->missiles[rec];
                 if (mark_cells) {                       /* in the middle of the cell */
                     ray->col = (pos_x & ~0xffff) | 0x8000;
                     ray->row = (pos_y & ~0xffff) | 0x8000;
@@ -81,10 +81,10 @@ int spell_ray_fan_fire(int angle_first, int angle_last, int range, int damage, i
                         if (kind == 0xb) {
                             if (m->type == 8 && m->hp <= 10) {
                                 m->hp -= 2;
-                                combat_damage_monster(m, &g_monster_types[m->type], mon, 0, 0);
+                                combat_damage_monster(m, &gw->monster_types[m->type], mon, 0, 0);
                             }
-                        } else if (!(MTYPE_WORD_31(&g_monster_types[m->type]) & immunity_mask))
-                            combat_damage_monster(m, &g_monster_types[m->type], mon, damage, 0);
+                        } else if (!(MTYPE_WORD_31(&gw->monster_types[m->type]) & immunity_mask))
+                            combat_damage_monster(m, &gw->monster_types[m->type], mon, damage, 0);
                     }
                 }
             }
@@ -101,7 +101,7 @@ void spell_missiles_remove_kind(int kind)
     done = 0;
     do {
         for (rec = 0; rec < g_missile_count; rec++) {
-            if (g_missiles[rec].type == kind) {
+            if (gw->missiles[rec].type == kind) {
                 missile_remove(rec);
                 break;
             }
@@ -115,14 +115,14 @@ void spell_missiles_remove_kind(int kind)
 void spell_flame_strike_hit(int monster)
 {
     int damage; struct placed_object *blast; struct monster *m = &g->monsters[monster];
-    blast = &g_missiles[g_missile_count];
+    blast = &gw->missiles[g_missile_count];
     blast->type = 10;
     blast->col = m->col;
     blast->row = m->row;
     blast->cell = m->cell;
     g_missile_count++;
     damage = dice_roll(6, 8, 0, 0);
-    if (!(g_monster_types[m->type].immunity & 0x21)) combat_damage_monster(m, &g_monster_types[m->type], monster, damage, 0);
+    if (!(gw->monster_types[m->type].immunity & 0x21)) combat_damage_monster(m, &gw->monster_types[m->type], monster, damage, 0);
 }
 
 /* Death Spell with `kills_left` kills (4d20, rolled by spell_death_spell): on the 2x2 map cells ending at the party's
@@ -133,8 +133,8 @@ void spell_death_spell_strike(int kills_left)
     int mon, row_off, col_off, cell_x, cell_y, first_x, first_y, cell_index;
     struct monster *m;
 
-    first_x = (g_party_x >> 16) - 1;      /* the party's map column and row (high halves of the 16.16 positions) */
-    first_y = (g_party_y >> 16) - 1;
+    first_x = (gw->party_x >> 16) - 1;      /* the party's map column and row (high halves of the 16.16 positions) */
+    first_y = (gw->party_y >> 16) - 1;
     for (row_off = 0; row_off < 2; row_off++) {
         if (first_y + row_off >= 0 && first_y + row_off < gd->level_header.height) {
             cell_y = first_y + row_off;
@@ -146,9 +146,9 @@ void spell_death_spell_strike(int kills_left)
                         m = &g->monsters[mon];
                         if (!m->absent && mon_type_is_hostile(m->type) && m->type != 8 && m->cell == cell_index) {
                             if (kills_left <= 0) return;
-                            if (!(g_monster_types[m->type].flags_31 & 0x80)) {      /* not proof against Death Spell */
+                            if (!(gw->monster_types[m->type].flags_31 & 0x80)) {      /* not proof against Death Spell */
                                 kills_left--;
-                                combat_damage_monster(m, &g_monster_types[m->type], mon, m->hp + 1, 0);
+                                combat_damage_monster(m, &gw->monster_types[m->type], mon, m->hp + 1, 0);
                             }
                         }
                     }

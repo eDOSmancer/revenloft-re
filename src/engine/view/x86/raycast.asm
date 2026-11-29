@@ -47,11 +47,12 @@ g_tile_data_ptr equ g_game+004a60h        ; state member g_game.tile_data_ptr (i
 extrn g_game:byte
 g_level_map equ g_game+005360h        ; state member g_game.level_map (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_view_cast_cells:byte
-extrn g_ray_max_depth:byte
-extrn g_ray_aux_x:byte
-extrn g_ray_aux_y:byte
-extrn g_party_x:byte
-extrn g_party_y:byte
+extrn g_world:byte
+g_ray_max_depth equ g_world+000000h        ; state member g_world.ray_max_depth (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_aux_x equ g_world+0026c4h        ; state member g_world.ray_aux_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_ray_aux_y equ g_world+0026c8h        ; state member g_world.ray_aux_y (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_party_x equ g_world+0033b0h        ; state member g_world.party_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_party_y equ g_world+0033b4h        ; state member g_world.party_y (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_camera:byte
 g_ray_column_base equ g_camera+000004h        ; state member g_camera.ray_column_base (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_ray_x equ g_camera+000008h        ; state member g_camera.ray_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)

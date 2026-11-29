@@ -33,7 +33,7 @@
 
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_draw_page; extern void *g_msgline_saved_rect;
+extern int g_draw_page; 
 /* Posts a one-line message: copies it to the message buffer, sets its expiry 90 ticks ahead and marks it
    pending. */
 void hud_msg_post(const char *text)
@@ -48,7 +48,7 @@ void hud_msg_draw(void)
 {
     if (g_msg_pending) {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x106, 0x20, g_msgline_saved_rect);
+        gfx_draw_image(0, 0x106, 0x20, gw->msgline_saved_rect);
         text_draw_at(0x107, 0x22, g->msg_text, 1);
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
         g_msg_pending = 0;
@@ -64,7 +64,7 @@ void hud_msg_expire(void)
 {
     if (clock_ticks() > g_msg_expire_tick) {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x106, 0x20, g_msgline_saved_rect);
+        gfx_draw_image(0, 0x106, 0x20, gw->msgline_saved_rect);
         g_msg_expire_tick = -1;
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
     }
@@ -195,15 +195,15 @@ void hud_draw_hand_button(int i, int h, int st)
         else if (g->party[i].status & 0x2000) st = 1;
     }
     if (g_detect_magic_count && g->party[i].inv[SLOT_HAND0 + h] != -1) {
-        if (g_item_types[g->party[i].inv[SLOT_HAND0 + h]].enchantment) st = 5;
-        if (g_item_types[g->party[i].inv[SLOT_HAND0 + h]].magic) st = 5;
+        if (gw->item_types[g->party[i].inv[SLOT_HAND0 + h]].enchantment) st = 5;
+        if (gw->item_types[g->party[i].inv[SLOT_HAND0 + h]].magic) st = 5;
     }
     if (!member_hand_usable(i, h)) st = 0;
     it = g->party[i].inv[SLOT_HAND0 + h];
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(g_item_types[it].icon, 1));
-        gfx_draw_res_remap(0, 0x114, y, g_item_types[it].icon, 1, g_status_tint_0_2 + st * 0x100);
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(g_item_types[it].icon, 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(gw->item_types[it].icon, 1));
+        gfx_draw_res_remap(0, 0x114, y, gw->item_types[it].icon, 1, g_status_tint_0_2 + st * 0x100);
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(gw->item_types[it].icon, 1));
     } else {
         glyph = (g_hand_glyph_mask[g->party[i].sex] & 1 << g->party[i].face) != 0;
         if (h == 1) gfx_image_mirror(glyph, res_get(gd->res_base_hud + 0x2d, 0));
