@@ -1,0 +1,93 @@
+{
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "party_award_xp",
+ "killed": 15,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jne 0x16e4",
+   "killed"
+  ],
+  [
+   "+0x2a",
+   "jne 0x16cf",
+   "killed"
+  ],
+  [
+   "+0x41",
+   "jne 0x170f",
+   "killed"
+  ],
+  [
+   "+0x7d",
+   "jne 0x1909",
+   "killed"
+  ],
+  [
+   "+0x95",
+   "je 0x1763",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "je 0x177b",
+   "killed"
+  ],
+  [
+   "+0xc4",
+   "jle 0x18ef",
+   "killed"
+  ],
+  [
+   "+0x109",
+   "jne 0x17d4",
+   "killed"
+  ],
+  [
+   "+0x14c",
+   "ja 0x181b",
+   "killed"
+  ],
+  [
+   "+0x155",
+   "jl 0x17e8",
+   "killed"
+  ],
+  [
+   "+0x164",
+   "je 0x18a9",
+   "killed"
+  ],
+  [
+   "+0x185",
+   "jl 0x1874",
+   "killed"
+  ],
+  [
+   "+0x195",
+   "jne 0x1867",
+   "killed"
+  ],
+  [
+   "+0x201",
+   "jle 0x18cf",
+   "SURVIVED"
+  ],
+  [
+   "+0x225",
+   "jl 0x17c8",
+   "killed (hang)"
+  ],
+  [
+   "+0x256",
+   "jl 0x1727",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795568614,
+ "total": 16
+}

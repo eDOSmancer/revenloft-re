@@ -1,0 +1,18 @@
+{
+ "config": "reference",
+ "files": "b5b1981e7563d30d923a65a5709740b2960a767d",
+ "function": "level_write_checked",
+ "killed": 1,
+ "object": "M270AC.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "je 0x158",
+   "killed"
+  ]
+ ],
+ "test": "lev1",
+ "time": 1795578354,
+ "total": 1
+}

@@ -1,0 +1,57 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_max_carry",
+ "killed": 9,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x19",
+   "jl 0xf55",
+   "killed"
+  ],
+  [
+   "+0x1e",
+   "jg 0xf55",
+   "killed"
+  ],
+  [
+   "+0x24",
+   "jl 0xf62",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "jg 0xf62",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "jl 0xf6f",
+   "killed"
+  ],
+  [
+   "+0x36",
+   "jg 0xf6f",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "jl 0xf7c",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "jg 0xf7c",
+   "killed"
+  ],
+  [
+   "+0x4b",
+   "jne 0xf84",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542833,
+ "total": 9
+}

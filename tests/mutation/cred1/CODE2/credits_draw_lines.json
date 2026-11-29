@@ -1,0 +1,33 @@
+{
+ "config": "modular",
+ "files": "f610b661640b3c5eca2beb12948bb48075ac02a9",
+ "function": "credits_draw_lines",
+ "killed": 4,
+ "object": "CREDITS.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1b",
+   "jne 0xdd",
+   "killed"
+  ],
+  [
+   "+0x36",
+   "je 0x181",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "je 0x175",
+   "killed"
+  ],
+  [
+   "+0xd3",
+   "jne 0x110",
+   "killed"
+  ]
+ ],
+ "test": "cred1",
+ "time": 1795581965,
+ "total": 4
+}

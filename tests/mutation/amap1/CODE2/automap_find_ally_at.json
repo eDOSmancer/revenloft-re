@@ -1,0 +1,42 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_find_ally_at",
+ "killed": 6,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1c",
+   "jne 0x2d7",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "jne 0x2ba",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x2d7",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "jne 0x2d7",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "jne 0x2d7",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jl 0x289",
+   "killed (hang)"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795221339,
+ "total": 6
+}

@@ -1,0 +1,42 @@
+{
+ "config": "reference",
+ "files": "6d39bf08788ae367cfe794841a663f14d588494d",
+ "function": "res_release",
+ "killed": 6,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x24",
+   "jne 0xd70",
+   "killed"
+  ],
+  [
+   "+0x2e",
+   "je 0xd70",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "ja 0xd35",
+   "killed (hang)"
+  ],
+  [
+   "+0x58",
+   "jne 0xd35",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "jne 0xd35",
+   "killed"
+  ],
+  [
+   "+0x9a",
+   "jne 0xd35",
+   "killed"
+  ]
+ ],
+ "test": "res2",
+ "time": 1795559830,
+ "total": 6
+}

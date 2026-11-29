@@ -1,0 +1,13 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "modular",
+ "files": "e097e24f48057bab7fc1eb0d7e8824fafecdc546",
+ "function": "fmt_object_encode",
+ "killed": 0,
+ "object": "RECFMT.OBJ",
+ "program": "CODE2",
+ "sites": [],
+ "test": "fmt1",
+ "time": 1795982794,
+ "total": 0
+}

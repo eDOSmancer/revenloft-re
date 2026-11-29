@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "2d915fa2e97af84f4562f0c07f671305a87506c3",
+ "function": "pf_chdir",
+ "killed": 3,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x13",
+   "jne 0x2a8",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "je 0x2a4",
+   "killed"
+  ],
+  [
+   "+0x55",
+   "jne 0x2c4",
+   "killed"
+  ]
+ ],
+ "test": "pfile",
+ "time": 1795560150,
+ "total": 3
+}

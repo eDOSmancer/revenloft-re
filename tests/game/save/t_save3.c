@@ -58,6 +58,9 @@
  *   if#4    res_dir_change(".."): not taken quick (quick load); unreached: taken - as if#2
  *   if#5    save_copy_dir(..) == 1: taken quick (quick load: copy fails: sys_fatal logged, the code goes on); not taken quick (quick load)
  *   mutate-branches: 4 of 5 killed (CONFIG=reference, one jump per run: F=M13A78:3e30-3e50, 3e50-3e70, 3e70-3e90, 3e90-3ec8); +0x24 je (if#1): its mutant goes on without SAVE00, leaves the run directory with ".." and runs the FCB delete there, which deletes the harness's DOSBox-X configuration: the run aborts (tools/dos.py FileNotFoundError) - killed, but no record is written (the run of F=save_quick_load as a whole aborts the same way)
+ *   4.V6: the run of F=save_quick_load as a whole now completes (the harness keeps its configuration outside the run
+ *         directory since lane 4.X3): +0x24 je (if#1) killed as well; the branches and cases are those above
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference, F=save_quick_load, lane 4.V6)
  */
 /* branch-review: save_screen_save CODE2 (4.V1)
  *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt (every line of the screen cases starts "screen")

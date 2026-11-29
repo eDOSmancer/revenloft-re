@@ -1,0 +1,29 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "function": "stream_read_raw",
+ "killed": 3,
+ "object": "M3F960.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1b",
+   "jle 0x426",
+   "killed"
+  ],
+  [
+   "+0x24",
+   "jne 0x407",
+   "killed"
+  ],
+  [
+   "+0x48",
+   "jl 0x3f9",
+   "killed"
+  ]
+ ],
+ "test": "strm",
+ "time": 1795982919,
+ "total": 3
+}

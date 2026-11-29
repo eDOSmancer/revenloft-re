@@ -1,0 +1,33 @@
+{
+ "config": "reference",
+ "files": "257b36ac972c8e39483a7308d6e4c4b7ef9df537",
+ "function": "save_quick_save",
+ "killed": 4,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x28",
+   "jne 0x3df2",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "je 0x3da0",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "je 0x3dc4",
+   "killed"
+  ],
+  [
+   "+0xa9",
+   "jne 0x3dea",
+   "killed"
+  ]
+ ],
+ "test": "svgame3",
+ "time": 1795578306,
+ "total": 4
+}

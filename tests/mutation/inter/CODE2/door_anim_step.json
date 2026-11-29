@@ -1,0 +1,74 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "07199849634fa5799e81eed5f56ce3f7741a5859",
+ "function": "door_anim_step",
+ "killed": 12,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "je 0x41f",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "je 0x3be",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "je 0x3be",
+   "killed"
+  ],
+  [
+   "+0x40",
+   "je 0x3b9",
+   "killed"
+  ],
+  [
+   "+0x48",
+   "je 0x3b3",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "jne 0x3b9",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jg 0x380",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jne 0x41f",
+   "killed"
+  ],
+  [
+   "+0x88",
+   "je 0x40d",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "je 0x40d",
+   "killed"
+  ],
+  [
+   "+0xa2",
+   "je 0x408",
+   "killed"
+  ],
+  [
+   "+0xbd",
+   "jg 0x3e1",
+   "killed"
+  ]
+ ],
+ "test": "inter",
+ "time": 1795984405,
+ "total": 12
+}

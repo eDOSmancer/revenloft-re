@@ -1,0 +1,118 @@
+{
+ "config": "reference",
+ "files": "257b36ac972c8e39483a7308d6e4c4b7ef9df537",
+ "function": "save_copy_dir",
+ "killed": 19,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x17",
+   "je 0x3959",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "jne 0x3941",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "je 0x3980",
+   "killed"
+  ],
+  [
+   "+0x4e",
+   "jne 0x3968",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0x3b4f",
+   "killed"
+  ],
+  [
+   "+0x77",
+   "je 0x39b9",
+   "killed"
+  ],
+  [
+   "+0x87",
+   "jne 0x39a1",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "je 0x39e0",
+   "killed"
+  ],
+  [
+   "+0xae",
+   "jne 0x39c8",
+   "SURVIVED"
+  ],
+  [
+   "+0xc4",
+   "je 0x3a06",
+   "killed"
+  ],
+  [
+   "+0xd4",
+   "jne 0x39ee",
+   "killed"
+  ],
+  [
+   "+0xf0",
+   "jne 0x3a2c",
+   "killed"
+  ],
+  [
+   "+0x12b",
+   "je 0x3a6d",
+   "killed"
+  ],
+  [
+   "+0x13b",
+   "jne 0x3a55",
+   "killed"
+  ],
+  [
+   "+0x152",
+   "je 0x3a94",
+   "killed"
+  ],
+  [
+   "+0x162",
+   "jne 0x3a7c",
+   "SURVIVED"
+  ],
+  [
+   "+0x178",
+   "je 0x3aba",
+   "killed"
+  ],
+  [
+   "+0x188",
+   "jne 0x3aa2",
+   "killed"
+  ],
+  [
+   "+0x1b4",
+   "jne 0x3afc",
+   "killed"
+  ],
+  [
+   "+0x1d9",
+   "je 0x3b2a",
+   "killed"
+  ],
+  [
+   "+0x219",
+   "je 0x3997",
+   "killed"
+  ]
+ ],
+ "test": "svgame3",
+ "time": 1795578290,
+ "total": 21
+}

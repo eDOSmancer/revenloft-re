@@ -1,0 +1,44 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "8fd755afc41226000ca3f6b4cb820e665cc811a6",
+ "function": "story_dig_with_pick",
+ "killed": 6,
+ "object": "M33DF0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jne 0x1eb9",
+   "killed"
+  ],
+  [
+   "+0x15",
+   "jne 0x1eb9",
+   "killed"
+  ],
+  [
+   "+0x21",
+   "jl 0x1eb9",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jg 0x1eb9",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jl 0x1eb9",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "jg 0x1eb9",
+   "killed"
+  ]
+ ],
+ "test": "items2",
+ "time": 1795983441,
+ "total": 6
+}

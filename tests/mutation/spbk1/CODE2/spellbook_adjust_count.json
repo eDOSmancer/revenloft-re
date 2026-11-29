@@ -1,0 +1,87 @@
+{
+ "config": "reference",
+ "files": "9f9d5e5211701ec4167c14e1f5e1c94f8d1d05c8",
+ "function": "spellbook_adjust_count",
+ "killed": 15,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x48",
+   "jge 0x1eeb",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jle 0x1eeb",
+   "killed"
+  ],
+  [
+   "+0x78",
+   "jg 0x1cb9",
+   "killed"
+  ],
+  [
+   "+0x87",
+   "jl 0x1cb9",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "jg 0x1cdf",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jl 0x1cdf",
+   "killed"
+  ],
+  [
+   "+0xbc",
+   "je 0x1eeb",
+   "killed"
+  ],
+  [
+   "+0xf6",
+   "je 0x1eeb",
+   "killed"
+  ],
+  [
+   "+0x116",
+   "je 0x1d46",
+   "killed"
+  ],
+  [
+   "+0x12d",
+   "jl 0x1d30",
+   "killed"
+  ],
+  [
+   "+0x13c",
+   "jg 0x1eeb",
+   "killed"
+  ],
+  [
+   "+0x147",
+   "jne 0x1d86",
+   "killed"
+  ],
+  [
+   "+0x158",
+   "je 0x1f0b",
+   "killed"
+  ],
+  [
+   "+0x1be",
+   "jge 0x1dfc",
+   "killed"
+  ],
+  [
+   "+0x2dd",
+   "jl 0x1c5c",
+   "killed"
+  ]
+ ],
+ "test": "spbk1",
+ "time": 1795542502,
+ "total": 15
+}

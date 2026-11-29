@@ -1,0 +1,32 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "inventory_open_container_anim",
+ "killed": 4,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x47",
+   "jne 0x2135",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jb 0x21ca",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "ja 0x21ca",
+   "killed"
+  ],
+  [
+   "+0xfb",
+   "jle 0x2165",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795544196,
+ "total": 4
+}

@@ -1,0 +1,52 @@
+{
+ "config": "reference",
+ "files": "751cb195d9137f18f8155f5d85f9cda13778c02d",
+ "function": "party_expire_hand_timers",
+ "killed": 8,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2b",
+   "jne 0x2462",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "je 0x242f",
+   "killed"
+  ],
+  [
+   "+0x40",
+   "jb 0x242f",
+   "killed"
+  ],
+  [
+   "+0x54",
+   "jne 0x2412",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "je 0x245b",
+   "killed"
+  ],
+  [
+   "+0x6c",
+   "jb 0x245b",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "jne 0x243e",
+   "killed"
+  ],
+  [
+   "+0x8c",
+   "jl 0x23f4",
+   "killed"
+  ]
+ ],
+ "test": "party2",
+ "time": 1795216829,
+ "total": 8
+}

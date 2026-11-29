@@ -1,0 +1,67 @@
+{
+ "config": "reference",
+ "files": "1d6f8c7bbdd0d9a803f18b92b562fb400fd245a4",
+ "function": "spellpanel_build_list",
+ "killed": 11,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x36",
+   "je 0x3e7",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "jne 0x3e0",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "jne 0x3e7",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "je 0x4c6",
+   "killed"
+  ],
+  [
+   "+0xdd",
+   "je 0x4c6",
+   "killed"
+  ],
+  [
+   "+0xed",
+   "je 0x4c6",
+   "killed (hang)"
+  ],
+  [
+   "+0x144",
+   "jne 0x477",
+   "killed"
+  ],
+  [
+   "+0x15d",
+   "je 0x546",
+   "killed"
+  ],
+  [
+   "+0x16d",
+   "je 0x546",
+   "killed"
+  ],
+  [
+   "+0x1c4",
+   "jne 0x4f7",
+   "killed"
+  ],
+  [
+   "+0x1d7",
+   "jl 0x43c",
+   "killed"
+  ]
+ ],
+ "test": "spanel",
+ "time": 1795542177,
+ "total": 11
+}

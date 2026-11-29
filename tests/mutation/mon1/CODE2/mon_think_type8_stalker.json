@@ -1,0 +1,42 @@
+{
+ "config": "reference",
+ "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "function": "mon_think_type8_stalker",
+ "killed": 6,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x87",
+   "jne 0x38b",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jle 0x3ac",
+   "killed"
+  ],
+  [
+   "+0xc3",
+   "jg 0x3df",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jg 0x3df",
+   "killed"
+  ],
+  [
+   "+0xe2",
+   "jle 0x3fb",
+   "killed"
+  ],
+  [
+   "+0x101",
+   "jge 0x3fb",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795221441,
+ "total": 6
+}

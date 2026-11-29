@@ -1,0 +1,162 @@
+{
+ "config": "reference",
+ "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "function": "world_step",
+ "killed": 30,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xb",
+   "je 0xf63",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jne 0xf50",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "jne 0xf4c",
+   "killed"
+  ],
+  [
+   "+0x47",
+   "je 0xe69",
+   "killed"
+  ],
+  [
+   "+0x5c",
+   "ja 0xf50",
+   "killed"
+  ],
+  [
+   "+0x8c",
+   "je 0xf50",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "je 0xf50",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "je 0xef3",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "je 0xf06",
+   "killed"
+  ],
+  [
+   "+0xee",
+   "je 0xf35",
+   "killed"
+  ],
+  [
+   "+0x125",
+   "je 0xf50",
+   "killed"
+  ],
+  [
+   "+0x141",
+   "jl 0xe39",
+   "killed"
+  ],
+  [
+   "+0x157",
+   "je 0xfaa",
+   "killed"
+  ],
+  [
+   "+0x19b",
+   "jl 0xf6c",
+   "killed"
+  ],
+  [
+   "+0x1ae",
+   "je 0x1006",
+   "killed"
+  ],
+  [
+   "+0x1bd",
+   "je 0x1006",
+   "killed"
+  ],
+  [
+   "+0x1f4",
+   "jl 0xfbd",
+   "killed"
+  ],
+  [
+   "+0x1ff",
+   "jle 0x1124",
+   "killed"
+  ],
+  [
+   "+0x21f",
+   "jge 0x106e",
+   "killed"
+  ],
+  [
+   "+0x228",
+   "je 0x1117",
+   "killed"
+  ],
+  [
+   "+0x23d",
+   "je 0x1117",
+   "killed"
+  ],
+  [
+   "+0x259",
+   "je 0x10ed",
+   "killed"
+  ],
+  [
+   "+0x274",
+   "jne 0x10bd",
+   "killed"
+  ],
+  [
+   "+0x27d",
+   "jne 0x10a7",
+   "killed"
+  ],
+  [
+   "+0x281",
+   "jne 0x10bd",
+   "killed"
+  ],
+  [
+   "+0x289",
+   "jne 0x10bd",
+   "killed"
+  ],
+  [
+   "+0x2a8",
+   "jne 0x10ed",
+   "killed"
+  ],
+  [
+   "+0x2af",
+   "jne 0x10e9",
+   "killed"
+  ],
+  [
+   "+0x2c2",
+   "jl 0x1021",
+   "killed"
+  ],
+  [
+   "+0x302",
+   "jl 0x1021",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795220682,
+ "total": 30
+}

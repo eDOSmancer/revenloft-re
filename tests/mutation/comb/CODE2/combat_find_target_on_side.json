@@ -1,0 +1,74 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "combat_find_target_on_side",
+ "killed": 12,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1c",
+   "jl 0x14a8",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x1442",
+   "killed"
+  ],
+  [
+   "+0x54",
+   "jl 0x1420",
+   "killed"
+  ],
+  [
+   "+0x60",
+   "jne 0x149f",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jne 0x149f",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jne 0x146d",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "jg 0x149f",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "jne 0x147d",
+   "killed"
+  ],
+  [
+   "+0x8f",
+   "jle 0x149f",
+   "killed"
+  ],
+  [
+   "+0xa1",
+   "jl 0x149f",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "jne 0x14ad",
+   "killed"
+  ],
+  [
+   "+0xb6",
+   "jge 0x141a",
+   "killed (hang)"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795983950,
+ "total": 12
+}

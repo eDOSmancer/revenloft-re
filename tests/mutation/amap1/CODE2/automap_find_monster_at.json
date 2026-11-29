@@ -1,0 +1,72 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_find_monster_at",
+ "killed": 12,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jne 0x254",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "je 0x249",
+   "killed"
+  ],
+  [
+   "+0x46",
+   "jne 0x249",
+   "killed"
+  ],
+  [
+   "+0x55",
+   "jne 0x249",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "jne 0x244",
+   "killed"
+  ],
+  [
+   "+0x6d",
+   "je 0x204",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "je 0x249",
+   "killed"
+  ],
+  [
+   "+0x97",
+   "je 0x249",
+   "killed"
+  ],
+  [
+   "+0xaa",
+   "jg 0x249",
+   "killed"
+  ],
+  [
+   "+0xc6",
+   "jg 0x249",
+   "killed"
+  ],
+  [
+   "+0xcf",
+   "je 0x254",
+   "killed"
+  ],
+  [
+   "+0xe5",
+   "jl 0x190",
+   "killed (hang)"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795221062,
+ "total": 12
+}

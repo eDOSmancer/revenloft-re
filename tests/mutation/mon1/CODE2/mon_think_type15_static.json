@@ -1,0 +1,17 @@
+{
+ "config": "reference",
+ "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "function": "mon_think_type15_static",
+ "killed": 1,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "jl 0x428",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795221047,
+ "total": 1
+}

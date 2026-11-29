@@ -1,0 +1,54 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "27f8d8a49a5f9d1f3c75a4fe7da662d4f36cbd94",
+ "function": "party_receive_handed_items",
+ "killed": 8,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x26",
+   "je 0xfe7",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "je 0xfe7",
+   "killed"
+  ],
+  [
+   "+0x45",
+   "jne 0xfa0",
+   "killed"
+  ],
+  [
+   "+0x7b",
+   "jl 0xf67",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "jne 0xfe7",
+   "killed"
+  ],
+  [
+   "+0xc5",
+   "jl 0xf48",
+   "killed"
+  ],
+  [
+   "+0xdf",
+   "je 0x103d",
+   "killed"
+  ],
+  [
+   "+0x118",
+   "jl 0x1001",
+   "killed"
+  ]
+ ],
+ "test": "dlg1",
+ "time": 1795984356,
+ "total": 8
+}

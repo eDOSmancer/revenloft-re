@@ -1,0 +1,78 @@
+{
+ "config": "reference",
+ "files": "257b36ac972c8e39483a7308d6e4c4b7ef9df537",
+ "function": "save_screen_load",
+ "killed": 13,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1a",
+   "jne 0x4137",
+   "killed"
+  ],
+  [
+   "+0x23",
+   "je 0x4140",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x4172",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "jl 0x4137",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "jge 0x4137",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "jl 0x4137",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "jge 0x4137",
+   "killed"
+  ],
+  [
+   "+0x79",
+   "jg 0x4137",
+   "killed"
+  ],
+  [
+   "+0x10f",
+   "jne 0x42af",
+   "killed"
+  ],
+  [
+   "+0x129",
+   "je 0x425d",
+   "killed"
+  ],
+  [
+   "+0x155",
+   "je 0x429f",
+   "killed"
+  ],
+  [
+   "+0x174",
+   "jne 0x4284",
+   "killed"
+  ],
+  [
+   "+0x1a8",
+   "jne 0x42b8",
+   "killed"
+  ]
+ ],
+ "test": "svgame3",
+ "time": 1795578325,
+ "total": 13
+}

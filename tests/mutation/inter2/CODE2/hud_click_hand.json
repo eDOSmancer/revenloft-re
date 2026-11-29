@@ -1,0 +1,94 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "9d38311a60bc90d4612e0aca8c22102b04e6f299",
+ "function": "hud_click_hand",
+ "killed": 16,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x26",
+   "jne 0xf1a",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "je 0xee6",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "jb 0xd50",
+   "killed"
+  ],
+  [
+   "+0x72",
+   "jbe 0xf1a",
+   "killed"
+  ],
+  [
+   "+0xa6",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0xaf",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0xc1",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0xca",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0xd3",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0x18a",
+   "jne 0xf1a",
+   "killed"
+  ],
+  [
+   "+0x1a1",
+   "je 0xe97",
+   "killed"
+  ],
+  [
+   "+0x1d9",
+   "jne 0xf1a",
+   "killed"
+  ],
+  [
+   "+0x213",
+   "je 0xf1a",
+   "killed"
+  ],
+  [
+   "+0x226",
+   "jne 0xf1a",
+   "killed"
+  ],
+  [
+   "+0x234",
+   "je 0xf1a",
+   "killed"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1795984481,
+ "total": 16
+}

@@ -1,0 +1,37 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "item_container_holds",
+ "killed": 5,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jne 0x4f7",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "jne 0x556",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "je 0x547",
+   "killed"
+  ],
+  [
+   "+0x5c",
+   "je 0x547",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "jl 0x523",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542688,
+ "total": 5
+}

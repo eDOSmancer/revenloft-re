@@ -1,0 +1,72 @@
+{
+ "config": "reference",
+ "files": "0c6012ad3aca04f59e6bf2181c8b2f02e6d8ad80",
+ "function": "front_title_menu",
+ "killed": 12,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x3a",
+   "je 0x921",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "ja 0x921",
+   "killed (hang)"
+  ],
+  [
+   "+0x14d",
+   "je 0x862",
+   "killed"
+  ],
+  [
+   "+0x256",
+   "jne 0x93c",
+   "killed"
+  ],
+  [
+   "+0x262",
+   "je 0x9d3",
+   "killed"
+  ],
+  [
+   "+0x288",
+   "jg 0x962",
+   "killed"
+  ],
+  [
+   "+0x295",
+   "jge 0x975",
+   "killed"
+  ],
+  [
+   "+0x29d",
+   "jle 0x95e",
+   "killed"
+  ],
+  [
+   "+0x2a3",
+   "je 0x9d3",
+   "killed"
+  ],
+  [
+   "+0x2d2",
+   "je 0x9cc",
+   "killed"
+  ],
+  [
+   "+0x302",
+   "jne 0x707",
+   "killed"
+  ],
+  [
+   "+0x30a",
+   "je 0xa20",
+   "killed"
+  ]
+ ],
+ "test": "front2",
+ "time": 1795546919,
+ "total": 12
+}

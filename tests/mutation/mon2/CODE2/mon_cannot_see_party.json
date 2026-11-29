@@ -1,0 +1,52 @@
+{
+ "config": "reference",
+ "files": "9c45fc435d192582f65931b58e7380339fb512af",
+ "function": "mon_cannot_see_party",
+ "killed": 8,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jge 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "je 0x78a",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "je 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "je 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x4c",
+   "jg 0x7ab",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "jne 0x76c",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jne 0x7bf",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0x7c8",
+   "killed"
+  ]
+ ],
+ "test": "mon2",
+ "time": 1795217918,
+ "total": 8
+}

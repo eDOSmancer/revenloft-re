@@ -1,0 +1,84 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "spell_turn_undead",
+ "killed": 14,
+ "object": "M186C4.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "jne 0x3049",
+   "killed"
+  ],
+  [
+   "+0x48",
+   "je 0x2ed2",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "je 0x3031",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "je 0x3031",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "jge 0x3031",
+   "killed"
+  ],
+  [
+   "+0xed",
+   "jge 0x3031",
+   "killed"
+  ],
+  [
+   "+0x115",
+   "jne 0x2fa3",
+   "killed"
+  ],
+  [
+   "+0x11a",
+   "jge 0x3031",
+   "killed"
+  ],
+  [
+   "+0x125",
+   "je 0x3031",
+   "killed"
+  ],
+  [
+   "+0x132",
+   "jge 0x3000",
+   "killed"
+  ],
+  [
+   "+0x170",
+   "jne 0x3031",
+   "killed"
+  ],
+  [
+   "+0x19d",
+   "je 0x301c",
+   "killed"
+  ],
+  [
+   "+0x1af",
+   "jg 0x3031",
+   "killed"
+  ],
+  [
+   "+0x1cb",
+   "jg 0x2f02",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795985860,
+ "total": 14
+}

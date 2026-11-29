@@ -1,0 +1,19 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "level_open_wall_by_monster",
+ "killed": 1,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x46",
+   "ja 0x19c2",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795984023,
+ "total": 1
+}

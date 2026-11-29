@@ -1,0 +1,12 @@
+{
+ "config": "reference",
+ "files": "27f8d8a49a5f9d1f3c75a4fe7da662d4f36cbd94",
+ "function": "dialogue_load_script",
+ "killed": 0,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [],
+ "test": "dlg1",
+ "time": 1795578440,
+ "total": 0
+}

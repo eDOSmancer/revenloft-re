@@ -1,0 +1,102 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "party_armour_class",
+ "killed": 16,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x22",
+   "jne 0x118",
+   "killed"
+  ],
+  [
+   "+0x57",
+   "jne 0x178",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "jne 0x178",
+   "SURVIVED"
+  ],
+  [
+   "+0x69",
+   "jle 0x160",
+   "SURVIVED"
+  ],
+  [
+   "+0x98",
+   "jne 0x18e",
+   "killed"
+  ],
+  [
+   "+0xdd",
+   "je 0x206",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "je 0x206",
+   "killed"
+  ],
+  [
+   "+0xf1",
+   "jne 0x1e7",
+   "killed"
+  ],
+  [
+   "+0x126",
+   "je 0x24f",
+   "killed"
+  ],
+  [
+   "+0x135",
+   "je 0x24f",
+   "killed"
+  ],
+  [
+   "+0x13a",
+   "jne 0x230",
+   "killed"
+  ],
+  [
+   "+0x16d",
+   "jne 0x260",
+   "killed"
+  ],
+  [
+   "+0x173",
+   "jne 0x268",
+   "killed"
+  ],
+  [
+   "+0x18b",
+   "je 0x294",
+   "killed"
+  ],
+  [
+   "+0x190",
+   "jle 0x294",
+   "killed"
+  ],
+  [
+   "+0x19d",
+   "jne 0x294",
+   "killed"
+  ],
+  [
+   "+0x1a8",
+   "je 0x29d",
+   "killed"
+  ],
+  [
+   "+0x1ba",
+   "je 0x2ad",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795544182,
+ "total": 18
+}

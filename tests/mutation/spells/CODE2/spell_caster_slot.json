@@ -1,0 +1,62 @@
+{
+ "config": "reference",
+ "files": "e288b629327f0a97420320191e705ffef6444f80",
+ "function": "spell_caster_slot",
+ "killed": 10,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1b",
+   "jne 0x1715",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jne 0x16df",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jne 0x16a4",
+   "killed"
+  ],
+  [
+   "+0x42",
+   "jne 0x16b7",
+   "killed"
+  ],
+  [
+   "+0x55",
+   "jne 0x16ca",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0x1715",
+   "killed"
+  ],
+  [
+   "+0x6d",
+   "jl 0x1715",
+   "killed"
+  ],
+  [
+   "+0x7d",
+   "jne 0x16ef",
+   "killed"
+  ],
+  [
+   "+0x8d",
+   "jne 0x1702",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "jne 0x1715",
+   "killed"
+  ]
+ ],
+ "test": "spells",
+ "time": 1795541844,
+ "total": 10
+}

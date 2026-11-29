@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "inventory_redraw_member",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1c",
+   "je 0x23ec",
+   "killed"
+  ],
+  [
+   "+0x45",
+   "je 0x2407",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "jne 0x2438",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795544241,
+ "total": 3
+}

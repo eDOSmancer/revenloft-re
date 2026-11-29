@@ -1,0 +1,54 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "beafa4d7a81951b2be3407e0c2fa3eecf6316d0d",
+ "function": "move_point_in_hostile",
+ "killed": 8,
+ "object": "M3C800.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jg 0x110",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "je 0x108",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "je 0x108",
+   "killed"
+  ],
+  [
+   "+0x57",
+   "jne 0x108",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "jb 0x1a8",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "jbe 0x1aa",
+   "killed"
+  ],
+  [
+   "+0xcc",
+   "jb 0x1ba",
+   "killed"
+  ],
+  [
+   "+0xd4",
+   "jbe 0x1bc",
+   "killed"
+  ]
+ ],
+ "test": "view2",
+ "time": 1795983706,
+ "total": 8
+}

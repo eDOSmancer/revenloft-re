@@ -1,0 +1,57 @@
+{
+ "config": "reference",
+ "files": "086dfb540f064b5d89df52997d427456eabe669e",
+ "function": "gfx_draw_image_clip",
+ "killed": 9,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xd",
+   "je 0x54b",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "jle 0x408",
+   "killed"
+  ],
+  [
+   "+0x76",
+   "jle 0x439",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jle 0x482",
+   "killed"
+  ],
+  [
+   "+0xf0",
+   "jle 0x4a2",
+   "killed"
+  ],
+  [
+   "+0x137",
+   "jne 0x512",
+   "killed"
+  ],
+  [
+   "+0x14d",
+   "jne 0x512",
+   "killed"
+  ],
+  [
+   "+0x175",
+   "jle 0x54b",
+   "killed"
+  ],
+  [
+   "+0x17e",
+   "jle 0x54b",
+   "killed"
+  ]
+ ],
+ "test": "gfx",
+ "time": 1795547232,
+ "total": 9
+}

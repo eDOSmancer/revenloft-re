@@ -1,0 +1,104 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "5e942fe4398303bf8e3cf745143cd0238bc24476",
+ "function": "party_poison_disease_tick",
+ "killed": 18,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x37",
+   "jne 0x266b",
+   "killed"
+  ],
+  [
+   "+0x4e",
+   "je 0x25c6",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "je 0x253c",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "jne 0x2682",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "je 0x2568",
+   "killed"
+  ],
+  [
+   "+0x92",
+   "jne 0x2550",
+   "killed"
+  ],
+  [
+   "+0xaa",
+   "je 0x2590",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "jne 0x2578",
+   "killed"
+  ],
+  [
+   "+0xd8",
+   "je 0x25be",
+   "killed"
+  ],
+  [
+   "+0xe8",
+   "jne 0x25a6",
+   "killed"
+  ],
+  [
+   "+0x103",
+   "je 0x266b",
+   "killed"
+  ],
+  [
+   "+0x127",
+   "je 0x260d",
+   "killed"
+  ],
+  [
+   "+0x137",
+   "jne 0x25f5",
+   "killed"
+  ],
+  [
+   "+0x14f",
+   "je 0x2635",
+   "killed"
+  ],
+  [
+   "+0x15f",
+   "jne 0x261d",
+   "killed"
+  ],
+  [
+   "+0x17d",
+   "je 0x2663",
+   "killed"
+  ],
+  [
+   "+0x18d",
+   "jne 0x264b",
+   "killed"
+  ],
+  [
+   "+0x1a8",
+   "jl 0x24fa",
+   "killed"
+  ]
+ ],
+ "test": "story1",
+ "time": 1795982794,
+ "total": 18
+}

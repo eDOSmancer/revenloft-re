@@ -1,0 +1,17 @@
+{
+ "config": "modular",
+ "files": "101c23930ab08dc9a064e3283481259873388f57",
+ "function": "cine_story_effect",
+ "killed": 1,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xd",
+   "ja 0x1ab",
+   "killed (hang)"
+  ]
+ ],
+ "test": "cstory",
+ "time": 1795222859,
+ "total": 1
+}

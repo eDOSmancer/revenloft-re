@@ -1,0 +1,249 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "9d38311a60bc90d4612e0aca8c22102b04e6f299",
+ "function": "story_gather_relics_scene",
+ "killed": 45,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x30",
+   "jle 0x186a",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x183e",
+   "killed (hang)"
+  ],
+  [
+   "+0x4d",
+   "jl 0x17ee",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "jg 0x17ee",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jle 0x180c",
+   "killed"
+  ],
+  [
+   "+0x69",
+   "jge 0x180c",
+   "killed"
+  ],
+  [
+   "+0x6e",
+   "jge 0x1807",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "jle 0x1815",
+   "killed"
+  ],
+  [
+   "+0x94",
+   "jl 0x1832",
+   "killed (hang)"
+  ],
+  [
+   "+0xc1",
+   "je 0x191b",
+   "killed"
+  ],
+  [
+   "+0xeb",
+   "je 0x18f3",
+   "killed (hang)"
+  ],
+  [
+   "+0xf7",
+   "jl 0x189b",
+   "killed (hang)"
+  ],
+  [
+   "+0xff",
+   "jg 0x189b",
+   "killed (hang)"
+  ],
+  [
+   "+0x111",
+   "jg 0x18a8",
+   "killed"
+  ],
+  [
+   "+0x116",
+   "jge 0x18cc",
+   "killed"
+  ],
+  [
+   "+0x11e",
+   "jge 0x18b7",
+   "killed"
+  ],
+  [
+   "+0x132",
+   "jge 0x18e4",
+   "killed (hang)"
+  ],
+  [
+   "+0x142",
+   "jle 0x18db",
+   "killed"
+  ],
+  [
+   "+0x176",
+   "je 0x191b",
+   "killed"
+  ],
+  [
+   "+0x19b",
+   "jle 0x19c7",
+   "killed"
+  ],
+  [
+   "+0x1b2",
+   "je 0x199b",
+   "killed"
+  ],
+  [
+   "+0x1ba",
+   "jl 0x195e",
+   "killed"
+  ],
+  [
+   "+0x1c2",
+   "jg 0x195e",
+   "killed"
+  ],
+  [
+   "+0x1d4",
+   "jle 0x1974",
+   "killed"
+  ],
+  [
+   "+0x1d6",
+   "jge 0x196f",
+   "killed"
+  ],
+  [
+   "+0x1ea",
+   "jle 0x1986",
+   "killed"
+  ],
+  [
+   "+0x21e",
+   "je 0x1a4d",
+   "killed"
+  ],
+  [
+   "+0x241",
+   "je 0x1a25",
+   "killed"
+  ],
+  [
+   "+0x246",
+   "jl 0x1a11",
+   "killed"
+  ],
+  [
+   "+0x24e",
+   "jg 0x1a11",
+   "killed"
+  ],
+  [
+   "+0x252",
+   "jle 0x19f4",
+   "killed"
+  ],
+  [
+   "+0x257",
+   "jl 0x1a11",
+   "killed"
+  ],
+  [
+   "+0x26a",
+   "jle 0x1a00",
+   "SURVIVED"
+  ],
+  [
+   "+0x27f",
+   "jl 0x1a19",
+   "SURVIVED"
+  ],
+  [
+   "+0x2a8",
+   "je 0x1a4d",
+   "killed"
+  ],
+  [
+   "+0x2ce",
+   "je 0x1ac6",
+   "killed"
+  ],
+  [
+   "+0x2da",
+   "jl 0x1a74",
+   "killed"
+  ],
+  [
+   "+0x2e2",
+   "jle 0x1ab2",
+   "killed"
+  ],
+  [
+   "+0x2ea",
+   "jl 0x1a97",
+   "killed"
+  ],
+  [
+   "+0x2f2",
+   "jge 0x1a97",
+   "killed"
+  ],
+  [
+   "+0x303",
+   "jl 0x1aba",
+   "killed"
+  ],
+  [
+   "+0x30c",
+   "jge 0x1aa4",
+   "killed"
+  ],
+  [
+   "+0x320",
+   "jg 0x1aba",
+   "killed"
+  ],
+  [
+   "+0x35b",
+   "je 0x1b05",
+   "killed"
+  ],
+  [
+   "+0x38d",
+   "jne 0x1b38",
+   "killed"
+  ],
+  [
+   "+0x3f4",
+   "jne 0x1bc5",
+   "killed"
+  ],
+  [
+   "+0x43f",
+   "jl 0x1b10",
+   "killed"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1795984507,
+ "total": 47
+}

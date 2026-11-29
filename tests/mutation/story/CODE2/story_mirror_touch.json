@@ -1,0 +1,94 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "dd0f8bbaa1baeebc60033140f6152a1bbc47ddc5",
+ "function": "story_mirror_touch",
+ "killed": 16,
+ "object": "M3C800.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "je 0x902",
+   "killed"
+  ],
+  [
+   "+0x2f",
+   "jl 0x848",
+   "killed"
+  ],
+  [
+   "+0x42",
+   "jle 0x84d",
+   "killed"
+  ],
+  [
+   "+0x50",
+   "je 0x85f",
+   "killed"
+  ],
+  [
+   "+0x59",
+   "jne 0x861",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "jne 0x86c",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "jne 0x877",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jne 0x882",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "jne 0x88d",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "jne 0x8a7",
+   "killed"
+  ],
+  [
+   "+0xaa",
+   "je 0x8b9",
+   "killed"
+  ],
+  [
+   "+0xb3",
+   "jne 0x8fd",
+   "killed"
+  ],
+  [
+   "+0x10f",
+   "jl 0x928",
+   "killed"
+  ],
+  [
+   "+0x122",
+   "jle 0x92d",
+   "killed"
+  ],
+  [
+   "+0x162",
+   "jl 0x972",
+   "killed"
+  ],
+  [
+   "+0x181",
+   "jge 0x96a",
+   "killed"
+  ]
+ ],
+ "test": "story",
+ "time": 1795983460,
+ "total": 16
+}

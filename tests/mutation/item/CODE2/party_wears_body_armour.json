@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_wears_body_armour",
+ "killed": 2,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x12",
+   "je 0x61",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "jne 0x61",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542645,
+ "total": 2
+}

@@ -1,0 +1,37 @@
+{
+ "config": "reference",
+ "files": "8248aa024aa99c37e6231003dffa7fad9b3bbe23",
+ "function": "level_remove_story_door",
+ "killed": 5,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "jl 0x1e",
+   "killed"
+  ],
+  [
+   "+0x1c",
+   "jne 0x6b",
+   "killed"
+  ],
+  [
+   "+0x28",
+   "jne 0x6b",
+   "killed"
+  ],
+  [
+   "+0x34",
+   "jne 0x6b",
+   "killed"
+  ],
+  [
+   "+0x65",
+   "jl 0x1e",
+   "killed"
+  ]
+ ],
+ "test": "cine",
+ "time": 1795217425,
+ "total": 5
+}

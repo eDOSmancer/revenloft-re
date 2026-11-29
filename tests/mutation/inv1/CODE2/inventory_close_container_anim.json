@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "inventory_close_container_anim",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x77",
+   "jb 0x228e",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "ja 0x228e",
+   "killed"
+  ],
+  [
+   "+0xb5",
+   "jge 0x222c",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795544201,
+ "total": 3
+}

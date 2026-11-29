@@ -1,0 +1,63 @@
+{
+ "config": "reference",
+ "files": "e3fdb43116de486753e8a316162f8abd9e29eda8",
+ "function": "sys_wait_ticks",
+ "killed": 10,
+ "object": "M3E340.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xd",
+   "je 0x2ef",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "je 0x302",
+   "killed"
+  ],
+  [
+   "+0x36",
+   "je 0x327",
+   "killed"
+  ],
+  [
+   "+0x3f",
+   "je 0x327",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "je 0x361",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "je 0x361",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "je 0x361",
+   "killed"
+  ],
+  [
+   "+0x78",
+   "jne 0x343",
+   "killed"
+  ],
+  [
+   "+0x90",
+   "je 0x378",
+   "killed"
+  ],
+  [
+   "+0xab",
+   "jb 0x302",
+   "killed (hang)"
+  ]
+ ],
+ "test": "mdraw",
+ "time": 1795579286,
+ "total": 10
+}

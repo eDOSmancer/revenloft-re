@@ -1,0 +1,49 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "function": "res_sprite_load",
+ "killed": 6,
+ "object": "M172D0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1b",
+   "jne 0x3d6",
+   "killed"
+  ],
+  [
+   "+0xb0",
+   "jne 0x46b",
+   "killed"
+  ],
+  [
+   "+0xc9",
+   "ja 0x530",
+   "killed (hang)"
+  ],
+  [
+   "+0xe7",
+   "jg 0x49a",
+   "killed"
+  ],
+  [
+   "+0x124",
+   "jg 0x49a",
+   "killed (hang)"
+  ],
+  [
+   "+0x167",
+   "jg 0x4dd",
+   "killed"
+  ],
+  [
+   "+0x19e",
+   "je 0x555",
+   "SURVIVED"
+  ]
+ ],
+ "test": "strm",
+ "time": 1795982922,
+ "total": 7
+}

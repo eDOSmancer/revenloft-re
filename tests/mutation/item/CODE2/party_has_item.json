@@ -1,0 +1,47 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_has_item",
+ "killed": 7,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x12",
+   "je 0x62f",
+   "killed"
+  ],
+  [
+   "+0x23",
+   "je 0x62f",
+   "killed"
+  ],
+  [
+   "+0x42",
+   "jne 0x678",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "je 0x66f",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "je 0x66f",
+   "killed"
+  ],
+  [
+   "+0x76",
+   "jl 0x648",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "jl 0x631",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542772,
+ "total": 7
+}

@@ -1,0 +1,69 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "27f8d8a49a5f9d1f3c75a4fe7da662d4f36cbd94",
+ "function": "gfx_draw_text_wrapped",
+ "killed": 11,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2a",
+   "je 0x19a",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "je 0x118",
+   "killed (hang)"
+  ],
+  [
+   "+0x51",
+   "jne 0xce",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "je 0x19a",
+   "killed (hang)"
+  ],
+  [
+   "+0xaf",
+   "jne 0x118",
+   "killed"
+  ],
+  [
+   "+0xcd",
+   "je 0x14c",
+   "killed"
+  ],
+  [
+   "+0xd2",
+   "je 0x14c",
+   "killed (hang)"
+  ],
+  [
+   "+0xd7",
+   "je 0x14c",
+   "killed"
+  ],
+  [
+   "+0xf2",
+   "jle 0x15e",
+   "killed (hang)"
+  ],
+  [
+   "+0xfd",
+   "je 0x16b",
+   "killed"
+  ],
+  [
+   "+0x105",
+   "jne 0x17c",
+   "killed"
+  ]
+ ],
+ "test": "dlg1",
+ "time": 1795984088,
+ "total": 11
+}

@@ -1,0 +1,42 @@
+{
+ "config": "reference",
+ "files": "b81981c698f83f166339b5e4cdcb2d9fbca384f3",
+ "function": "snd_music_load_song",
+ "killed": 6,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xc",
+   "je 0x657",
+   "killed"
+  ],
+  [
+   "+0x1c",
+   "jne 0x657",
+   "killed"
+  ],
+  [
+   "+0x53",
+   "je 0x657",
+   "killed"
+  ],
+  [
+   "+0x60",
+   "je 0x64d",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "je 0x64d",
+   "killed"
+  ],
+  [
+   "+0xb4",
+   "je 0x657",
+   "killed"
+  ]
+ ],
+ "test": "snd",
+ "time": 1795548854,
+ "total": 6
+}

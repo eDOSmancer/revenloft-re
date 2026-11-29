@@ -1,0 +1,59 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "advance_drain_level_hp",
+ "killed": 9,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x68",
+   "ja 0xa8a",
+   "killed"
+  ],
+  [
+   "+0x83",
+   "jge 0xa5d",
+   "killed"
+  ],
+  [
+   "+0x97",
+   "jge 0xa6d",
+   "killed"
+  ],
+  [
+   "+0xa7",
+   "jge 0xa88",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "jge 0xa88",
+   "killed"
+  ],
+  [
+   "+0xbd",
+   "jge 0xa94",
+   "killed"
+  ],
+  [
+   "+0xdb",
+   "jge 0xab6",
+   "killed"
+  ],
+  [
+   "+0xf7",
+   "jle 0xad4",
+   "killed"
+  ],
+  [
+   "+0x118",
+   "jle 0xaf8",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795983897,
+ "total": 9
+}

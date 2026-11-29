@@ -1,0 +1,32 @@
+{
+ "config": "reference",
+ "files": "9ece8c9d468b3d98968a6d76d051829e059068aa",
+ "function": "res_stamp_loaded",
+ "killed": 4,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x23",
+   "jle 0x74c",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "je 0x72c",
+   "killed"
+  ],
+  [
+   "+0x4e",
+   "jl 0x71d",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "jl 0x714",
+   "killed"
+  ]
+ ],
+ "test": "mres",
+ "time": 1795552734,
+ "total": 4
+}

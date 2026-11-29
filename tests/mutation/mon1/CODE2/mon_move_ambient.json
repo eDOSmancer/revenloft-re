@@ -1,0 +1,82 @@
+{
+ "config": "reference",
+ "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "function": "mon_move_ambient",
+ "killed": 14,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jne 0x612",
+   "killed"
+  ],
+  [
+   "+0x1e",
+   "je 0x756",
+   "killed"
+  ],
+  [
+   "+0x4f",
+   "jg 0x756",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "jg 0x756",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "jne 0x5f1",
+   "killed"
+  ],
+  [
+   "+0x8c",
+   "jne 0x756",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "je 0x622",
+   "killed"
+  ],
+  [
+   "+0xe8",
+   "jl 0x657",
+   "killed"
+  ],
+  [
+   "+0x12c",
+   "je 0x752",
+   "killed"
+  ],
+  [
+   "+0x189",
+   "jne 0x719",
+   "killed"
+  ],
+  [
+   "+0x198",
+   "jne 0x719",
+   "killed"
+  ],
+  [
+   "+0x1a7",
+   "jne 0x719",
+   "killed"
+  ],
+  [
+   "+0x1b7",
+   "jne 0x756",
+   "killed"
+  ],
+  [
+   "+0x1e4",
+   "jne 0x756",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795221004,
+ "total": 14
+}

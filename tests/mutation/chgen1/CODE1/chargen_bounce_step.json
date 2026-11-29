@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "chargen_bounce_step",
+ "killed": 2,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x13",
+   "jne 0x44f3",
+   "killed"
+  ],
+  [
+   "+0x22",
+   "jne 0x44ff",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795186830,
+ "total": 2
+}

@@ -1,0 +1,117 @@
+{
+ "config": "reference",
+ "files": "1d6f8c7bbdd0d9a803f18b92b562fb400fd245a4",
+ "function": "thrown_item_step",
+ "killed": 21,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x11",
+   "je 0xbad",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "jne 0xba7",
+   "killed"
+  ],
+  [
+   "+0x75",
+   "je 0xadb",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "je 0xadb",
+   "killed"
+  ],
+  [
+   "+0x83",
+   "je 0xadb",
+   "killed"
+  ],
+  [
+   "+0x93",
+   "je 0xb15",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "je 0xb15",
+   "killed"
+  ],
+  [
+   "+0xd5",
+   "je 0xb49",
+   "killed"
+  ],
+  [
+   "+0x102",
+   "jne 0xb54",
+   "killed"
+  ],
+  [
+   "+0x106",
+   "je 0xb79",
+   "killed"
+  ],
+  [
+   "+0x10f",
+   "jne 0xb79",
+   "killed"
+  ],
+  [
+   "+0x134",
+   "je 0xb8b",
+   "killed"
+  ],
+  [
+   "+0x13d",
+   "jne 0xba7",
+   "killed"
+  ],
+  [
+   "+0x141",
+   "je 0xba7",
+   "killed"
+  ],
+  [
+   "+0x150",
+   "jne 0xba7",
+   "killed"
+  ],
+  [
+   "+0x16c",
+   "je 0xbc3",
+   "killed"
+  ],
+  [
+   "+0x171",
+   "jne 0xcec",
+   "killed"
+  ],
+  [
+   "+0x17b",
+   "jne 0xcec",
+   "killed"
+  ],
+  [
+   "+0x185",
+   "je 0xca7",
+   "killed"
+  ],
+  [
+   "+0x1ac",
+   "jl 0xbfc",
+   "killed"
+  ],
+  [
+   "+0x211",
+   "jge 0xc65",
+   "killed"
+  ]
+ ],
+ "test": "spanel",
+ "time": 1795543311,
+ "total": 21
+}

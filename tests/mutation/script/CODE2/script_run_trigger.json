@@ -1,0 +1,117 @@
+{
+ "config": "reference",
+ "files": "67f3449451fa5507a1a4a2d8b8a37b27a4db7eb2",
+ "function": "script_run_trigger",
+ "killed": 19,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "je 0x6a1",
+   "killed"
+  ],
+  [
+   "+0x4d",
+   "ja 0x688",
+   "killed (hang)"
+  ],
+  [
+   "+0x60",
+   "je 0x351",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "jne 0x348",
+   "killed"
+  ],
+  [
+   "+0x6e",
+   "je 0x688",
+   "killed"
+  ],
+  [
+   "+0xd2",
+   "je 0x688",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "jne 0x512",
+   "killed"
+  ],
+  [
+   "+0xe8",
+   "jne 0x688",
+   "killed"
+  ],
+  [
+   "+0x12c",
+   "je 0x688",
+   "killed"
+  ],
+  [
+   "+0x138",
+   "jne 0x40e",
+   "killed"
+  ],
+  [
+   "+0x179",
+   "jne 0x42f",
+   "killed"
+  ],
+  [
+   "+0x245",
+   "jne 0x4e9",
+   "killed"
+  ],
+  [
+   "+0x254",
+   "jne 0x4f8",
+   "killed"
+  ],
+  [
+   "+0x263",
+   "jne 0x51b",
+   "killed"
+  ],
+  [
+   "+0x26c",
+   "je 0x688",
+   "killed"
+  ],
+  [
+   "+0x274",
+   "je 0x688",
+   "killed"
+  ],
+  [
+   "+0x3ac",
+   "jne 0x63d",
+   "SURVIVED"
+  ],
+  [
+   "+0x3b5",
+   "je 0x646",
+   "SURVIVED"
+  ],
+  [
+   "+0x3be",
+   "jne 0x64f",
+   "killed"
+  ],
+  [
+   "+0x3f4",
+   "jne 0x6a1",
+   "killed"
+  ],
+  [
+   "+0x403",
+   "jl 0x2ca",
+   "killed"
+  ]
+ ],
+ "test": "script",
+ "time": 1795223152,
+ "total": 21
+}

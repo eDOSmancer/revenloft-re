@@ -1,0 +1,32 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_find_floor_item_at",
+ "killed": 4,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x11",
+   "je 0x11a",
+   "killed"
+  ],
+  [
+   "+0x25",
+   "jne 0x10b",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "jne 0x10b",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jl 0xf0",
+   "killed (hang)"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795220641,
+ "total": 4
+}

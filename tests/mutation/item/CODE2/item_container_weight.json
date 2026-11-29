@@ -1,0 +1,32 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "item_container_weight",
+ "killed": 4,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xb",
+   "je 0x7a7",
+   "killed"
+  ],
+  [
+   "+0x22",
+   "je 0x796",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "jne 0x796",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "jge 0x7b4",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542804,
+ "total": 4
+}

@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "086dfb540f064b5d89df52997d427456eabe669e",
+ "function": "gfx_set_mode",
+ "killed": 2,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8",
+   "jne 0x3b",
+   "killed"
+  ],
+  [
+   "+0x53",
+   "jge 0x86",
+   "killed"
+  ]
+ ],
+ "test": "gfx",
+ "time": 1795547218,
+ "total": 2
+}

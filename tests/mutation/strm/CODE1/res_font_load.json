@@ -1,0 +1,29 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "function": "res_font_load",
+ "killed": 3,
+ "object": "M172D0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x10",
+   "je 0x713",
+   "killed"
+  ],
+  [
+   "+0x55",
+   "jl 0x740",
+   "killed"
+  ],
+  [
+   "+0x88",
+   "je 0x787",
+   "killed"
+  ]
+ ],
+ "test": "strm",
+ "time": 1795982892,
+ "total": 3
+}

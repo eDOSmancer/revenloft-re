@@ -1,0 +1,94 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "8fd755afc41226000ca3f6b4cb820e665cc811a6",
+ "function": "story_use_tome_of_evil",
+ "killed": 16,
+ "object": "M33DF0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xd",
+   "jne 0x1ae1",
+   "killed"
+  ],
+  [
+   "+0x1f",
+   "jne 0x1ae1",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "jne 0x1ae1",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jne 0x1ae1",
+   "killed"
+  ],
+  [
+   "+0x57",
+   "jne 0x1ae1",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jne 0x1ab7",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "je 0x1ab7",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "jge 0x1aca",
+   "killed"
+  ],
+  [
+   "+0xbc",
+   "jne 0x1a6d",
+   "killed"
+  ],
+  [
+   "+0xcf",
+   "jne 0x1a80",
+   "killed"
+  ],
+  [
+   "+0xe2",
+   "jne 0x1a93",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "jne 0x1aa6",
+   "killed"
+  ],
+  [
+   "+0x10b",
+   "jge 0x1aca",
+   "killed (hang)"
+  ],
+  [
+   "+0x11c",
+   "jl 0x1a0e",
+   "killed"
+  ],
+  [
+   "+0x12b",
+   "jne 0x1ae8",
+   "killed"
+  ],
+  [
+   "+0x149",
+   "jne 0x1b05",
+   "killed"
+  ]
+ ],
+ "test": "items2",
+ "time": 1795983304,
+ "total": 16
+}

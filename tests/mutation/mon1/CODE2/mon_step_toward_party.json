@@ -1,0 +1,42 @@
+{
+ "config": "reference",
+ "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "function": "mon_step_toward_party",
+ "killed": 6,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x31",
+   "jne 0x4b8",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jne 0x4ae",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "jne 0x4d9",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "jne 0x4cf",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "jge 0x513",
+   "killed"
+  ],
+  [
+   "+0xbd",
+   "jle 0x54b",
+   "killed"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795221369,
+ "total": 6
+}

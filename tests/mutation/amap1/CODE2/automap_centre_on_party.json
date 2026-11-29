@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_centre_on_party",
+ "killed": 2,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1c",
+   "jge 0x23",
+   "killed"
+  ],
+  [
+   "+0x2a",
+   "jge 0x36",
+   "killed"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795220145,
+ "total": 2
+}

@@ -1,0 +1,37 @@
+{
+ "config": "reference",
+ "files": "67f3449451fa5507a1a4a2d8b8a37b27a4db7eb2",
+ "function": "script_open_door_fixture",
+ "killed": 5,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x17",
+   "jl 0x1c",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jne 0x51",
+   "killed"
+  ],
+  [
+   "+0x31",
+   "jne 0x51",
+   "killed"
+  ],
+  [
+   "+0x3c",
+   "jne 0x51",
+   "killed"
+  ],
+  [
+   "+0x5e",
+   "jl 0x1c",
+   "killed (hang)"
+  ]
+ ],
+ "test": "script",
+ "time": 1795223060,
+ "total": 5
+}

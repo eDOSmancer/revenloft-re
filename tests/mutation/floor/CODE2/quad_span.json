@@ -1,0 +1,43 @@
+{
+ "config": "modular IMPL=c",
+ "files": "ae04402bcbc15ab80d2535eaecd746789dd6c002",
+ "function": "quad_span",
+ "killed": 6,
+ "object": "FLOORC.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1a",
+   "jge 0x11b",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jle 0x11b",
+   "killed"
+  ],
+  [
+   "+0x3f",
+   "je 0x11b",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "jle 0x303",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jge 0x335",
+   "killed"
+  ],
+  [
+   "+0x169",
+   "jne 0x3a0",
+   "killed"
+  ]
+ ],
+ "test": "floor",
+ "time": 1795566608,
+ "total": 6
+}

@@ -1,0 +1,89 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "5e942fe4398303bf8e3cf745143cd0238bc24476",
+ "function": "clock_advance_time",
+ "killed": 15,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xa",
+   "jne 0x26c1",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jl 0x27c1",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "jl 0x27c1",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "jne 0x275e",
+   "killed"
+  ],
+  [
+   "+0x7d",
+   "jge 0x2753",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "jne 0x2735",
+   "killed"
+  ],
+  [
+   "+0xa7",
+   "jge 0x2753",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "jl 0x270c",
+   "killed"
+  ],
+  [
+   "+0xd2",
+   "jl 0x277c",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "je 0x27a9",
+   "killed"
+  ],
+  [
+   "+0xed",
+   "je 0x27a9",
+   "killed"
+  ],
+  [
+   "+0xfd",
+   "jge 0x27a9",
+   "killed"
+  ],
+  [
+   "+0x117",
+   "jl 0x2762",
+   "killed"
+  ],
+  [
+   "+0x11f",
+   "jge 0x26eb",
+   "killed (hang)"
+  ],
+  [
+   "+0x135",
+   "jle 0x2804",
+   "killed"
+  ]
+ ],
+ "test": "story1",
+ "time": 1795982817,
+ "total": 15
+}

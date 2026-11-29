@@ -1,0 +1,63 @@
+{
+ "config": "reference",
+ "files": "e3fdb43116de486753e8a316162f8abd9e29eda8",
+ "function": "sys_wait_ticks",
+ "killed": 10,
+ "object": "M184D0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xb",
+   "je 0x320",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "je 0x337",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "je 0x362",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x362",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "je 0x3a3",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "je 0x3a3",
+   "killed"
+  ],
+  [
+   "+0x75",
+   "je 0x3a3",
+   "killed"
+  ],
+  [
+   "+0x83",
+   "jne 0x382",
+   "killed"
+  ],
+  [
+   "+0xa2",
+   "je 0x3c1",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "jb 0x337",
+   "killed (hang)"
+  ]
+ ],
+ "test": "mdraw",
+ "time": 1795579235,
+ "total": 10
+}

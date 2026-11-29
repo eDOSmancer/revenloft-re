@@ -1,0 +1,107 @@
+{
+ "config": "reference",
+ "files": "fa381908aea7afc46467f2cc162fdf54075470bc",
+ "function": "dialogue_start_encounter",
+ "killed": 19,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xd",
+   "je 0x25ef",
+   "killed"
+  ],
+  [
+   "+0xfd",
+   "jne 0x26a1",
+   "killed"
+  ],
+  [
+   "+0x110",
+   "jl 0x26b8",
+   "killed"
+  ],
+  [
+   "+0x123",
+   "jne 0x26c8",
+   "killed"
+  ],
+  [
+   "+0x184",
+   "jne 0x275a",
+   "killed"
+  ],
+  [
+   "+0x192",
+   "je 0x275a",
+   "killed"
+  ],
+  [
+   "+0x1a9",
+   "jne 0x27b2",
+   "killed"
+  ],
+  [
+   "+0x1b0",
+   "jne 0x27b2",
+   "killed"
+  ],
+  [
+   "+0x1bf",
+   "jne 0x27b2",
+   "killed"
+  ],
+  [
+   "+0x201",
+   "jne 0x27cf",
+   "killed"
+  ],
+  [
+   "+0x20f",
+   "jne 0x27cf",
+   "killed"
+  ],
+  [
+   "+0x21e",
+   "jne 0x2806",
+   "killed"
+  ],
+  [
+   "+0x22d",
+   "jne 0x2806",
+   "killed"
+  ],
+  [
+   "+0x246",
+   "jne 0x2806",
+   "killed"
+  ],
+  [
+   "+0x255",
+   "je 0x284d",
+   "killed"
+  ],
+  [
+   "+0x25a",
+   "je 0x284d",
+   "killed"
+  ],
+  [
+   "+0x25f",
+   "je 0x284d",
+   "killed"
+  ],
+  [
+   "+0x29c",
+   "jne 0x286e",
+   "killed"
+  ],
+  [
+   "+0x2ae",
+   "je 0x286e",
+   "killed"
+  ]
+ ],
+ "test": "dlg2",
+ "time": 1795543107,
+ "total": 19
+}

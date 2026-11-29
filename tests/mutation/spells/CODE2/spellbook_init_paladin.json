@@ -1,0 +1,57 @@
+{
+ "config": "reference",
+ "files": "e288b629327f0a97420320191e705ffef6444f80",
+ "function": "spellbook_init_paladin",
+ "killed": 9,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x25",
+   "jl 0x469",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "je 0x4c2",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "jle 0x4ef",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jne 0x4b7",
+   "killed"
+  ],
+  [
+   "+0x8a",
+   "jge 0x4ef",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "jle 0x4ef",
+   "killed"
+  ],
+  [
+   "+0xa9",
+   "je 0x4e6",
+   "killed"
+  ],
+  [
+   "+0xb9",
+   "jl 0x4cf",
+   "killed"
+  ],
+  [
+   "+0xc7",
+   "jne 0x483",
+   "killed"
+  ]
+ ],
+ "test": "spells",
+ "time": 1795541828,
+ "total": 9
+}

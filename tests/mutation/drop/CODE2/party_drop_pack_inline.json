@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "8090023a45f015a8dc53bd318328fbba47c0fe06",
+ "function": "party_drop_pack_inline",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1a",
+   "je 0x3ec",
+   "killed"
+  ],
+  [
+   "+0x8b",
+   "jge 0x3ec",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "jne 0x368",
+   "killed"
+  ]
+ ],
+ "test": "drop",
+ "time": 1795215702,
+ "total": 3
+}

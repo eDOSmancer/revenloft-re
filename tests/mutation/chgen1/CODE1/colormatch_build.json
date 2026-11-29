@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "colormatch_build",
+ "killed": 3,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x6b",
+   "jg 0x226",
+   "killed"
+  ],
+  [
+   "+0xc6",
+   "jg 0x226",
+   "killed (hang)"
+  ],
+  [
+   "+0x11d",
+   "jl 0x27e",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795547352,
+ "total": 3
+}
