@@ -1,7 +1,7 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "base": "d13859b1d424a8f239cf0dbdbf19aef9e14db33f",
  "config": "reference",
- "files": "9d38311a60bc90d4612e0aca8c22102b04e6f299",
+ "files": "2cc1c616a790d646b5f5413649fb15b6fdd4653f",
  "function": "story_gather_relics_scene",
  "killed": 45,
  "object": "M307E8.OBJ",
@@ -244,6 +244,6 @@
   ]
  ],
  "test": "inter2",
- "time": 1795984507,
+ "time": 1795987038,
  "total": 47
 }

@@ -253,6 +253,11 @@
  *   if#17   kind == FIXTURE: taken sprites.fixture (type=52: picture); not taken sprites.skip (kind 4 passed over)
  *   mutate-branches: 56 of 56 killed (CONFIG=reference)
  *   cases added: sprites.floor3 (the inline copy of the enchantment text: 3 digits decide its two loop jumps), sprites.piece0 (4.S7)
+ *   4.V6: rerun on the reference after the driver's B900 guard (lane 4.V5): +0x1ac jne (the second jump of the inline
+ *         copy of " +" in if#7's text) survived - the text buffer is zero behind the name in sprites.floor3; case
+ *         sprites.floor3x (the buffer full of 'x' behind the name) kills it
+ *   cases added: sprites.floor3x (4.V6)
+ *   mutate-branches: 56 of 56 killed (CONFIG=reference, lane 4.V6)
  */
 /* branch-review: interact_wall_hit_far CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
@@ -926,6 +931,11 @@ static void t_sprites(void)
     /* 4.S7: a three-digit enchantment (the inline copy of str_int_to_dec's text); the pieces without item 0x35 in the party */
     sprites_reset(); g_view_draw_count[0] = 1; add_entry(0, 0, 100, D64, 0, 0, 2, 0); g_floor_items[0].type = 0x5a; *(unsigned short *)((char *)&g_floor_items[0] + 0x14) = 0x400; ITEM(0x5a)[0x37] = 123;
     sprites_case("sprites.floor3 enchant=123 ident", 100, 100, 1); ITEM(0x5a)[0x37] = 0;
+    /* 4.V6: the same with the text buffer full behind the name: the terminating byte of the inline copy of " +" decides
+       where the enchantment's digits go (its loop's last jump, +0x1ac, survived with a zeroed buffer) */
+    sprites_reset(); g_view_draw_count[0] = 1; add_entry(0, 0, 100, D64, 0, 0, 2, 0); g_floor_items[0].type = 0x5a; *(unsigned short *)((char *)&g_floor_items[0] + 0x14) = 0x400; ITEM(0x5a)[0x37] = 123;
+    memset(g_text_buf, 'x', 120);
+    sprites_case("sprites.floor3x enchant=123 ident text=x", 100, 100, 1); ITEM(0x5a)[0x37] = 0;
     for (k = 0; k < 2; k++) {
         sprites_reset(); g_view_draw_count[0] = 1; add_entry(0, 0, 100, D64, 0, 1, 2, 0); g_floor_items[1].type = (unsigned short)(0x61 + k); n_has = 0;
         sprintf(id, "sprites.piece0 item=%x has35=0", 0x61 + k); sprites_case(id, 100, 100, 1);
