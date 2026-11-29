@@ -52,7 +52,7 @@ GATES = [
     ('test',            ['test'],                                    True,  r'^tests \('),
     ('test reference',  ['test', 'CONFIG=reference'],                True,  r'^tests \('),
     ('coverage-gate',   ['coverage-gate'],                           False, r'^coverage gate '),
-    ('phase4-check',    ['phase4-check', 'RUN=1'],                   True,  r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md)
+    ('phase4-check',    ['phase4-check', 'RUN=1', 'STRICT=1'],       True,  r'^phase 4 check: '),      # phase 4 (docs/refactor/phase4-rules.md); strict: an entry without a mutation record fails
     ('test PERTURB=1',  ['test', 'PERTURB=1'],                       True,  r'^tests \('),
     ('test IMPL=c',     ['test', 'IMPL=c'],                          True,  r'^tests \('),
     ('cref',            ['cref'],                                    False, r'^C references: '),

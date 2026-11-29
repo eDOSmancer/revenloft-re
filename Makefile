@@ -141,10 +141,11 @@ coverage-gate:
 #   make phase4-check    phase 4 (docs/refactor/phase4-rules.md): every entry of link/modular/phase4/*.txt has tests that
 #                        passed before the change and a complete branch review committed before the entry
 #                        (coverage.py --since phase3 = tools/refactor/phase4check.py)
+#                        STRICT=1: an entry without a mutation record of its test's present files fails (make gates runs it so)
 #                        RUN=1: the tests of an entry without a current pass on its configuration in this worktree (other
 #                        lanes' entries after a merge) are run first (make test CONFIG=reference|phase3 T=...), then the check
 phase4-check:
-	$(if $(RUN),$(PYTHON) tools/refactor/phase4check.py --run-missing -j $(J),$(PYTHON) tools/refactor/coverage.py --since phase3)
+	$(if $(RUN)$(STRICT),$(PYTHON) tools/refactor/phase4check.py $(if $(RUN),--run-missing -j $(J)) $(if $(STRICT),--strict),$(PYTHON) tools/refactor/coverage.py --since phase3)
 coverage-run:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --cover --config=$(CONFIG)
 	$(PYTHON) tools/refactor/coverage.py
