@@ -1,6 +1,7 @@
 {
+ "base": "ca173876c330c3c0c692a585e07a0b8193e52bad",
  "config": "reference",
- "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "files": "a90f321dcffcce6cfea269d36d7e01f058efa300",
  "function": "advance_max_hp",
  "killed": 7,
  "object": "M1C704.OBJ",
@@ -58,6 +59,6 @@
   ]
  ],
  "test": "comb",
- "time": 1795568548,
+ "time": 1795990684,
  "total": 10
 }
