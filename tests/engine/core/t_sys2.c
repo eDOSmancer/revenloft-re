@@ -173,7 +173,7 @@ static int ncloses_hook; static void hook(void) { ln += sprintf(lg + ln, "IDLE;"
 void FUN_00015014(int c) { ln += sprintf(lg + ln, "CHARGEN%d;", c); }
 #endif
 void *_harderr_h;
-void _harderr(int (__far *h)(unsigned, unsigned, unsigned __far *)) { extern int __far sys_critical_error_handler(unsigned, unsigned, unsigned __far *); ln += sprintf(lg + ln, "HE(%s);", h == sys_critical_error_handler ? "module" : "other"); }
+void _harderr(int (__far *h)(unsigned, unsigned, unsigned __far *)) { extern int __far pf_critical_error_handler(unsigned, unsigned, unsigned __far *); ln += sprintf(lg + ln, "HE(%s);", h == pf_critical_error_handler ? "module" : "other"); }
 
 static void clear(void) { ln = 0; lg[0] = 0; abump = 0; nexit = 0; exit_code = 0; keyi = 0; tickv = 0; title_seen[0] = 0; }
 static int guarded_exit(void (*f)(void)) { exit_armed = 1; if (setjmp(jb) == 0) { f(); exit_armed = 0; return 0; } return 1; }

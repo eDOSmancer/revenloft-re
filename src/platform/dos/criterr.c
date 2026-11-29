@@ -8,7 +8,7 @@
 #include "c1gfx.h"
 /* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code (the database name of the 4 byte
    object in front of g_vmode; it is the DOS error code) and ignores the error (returns 0). */
-int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
+int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     (void)deverr; (void)devhdr;     /* the device word and header are not used */
     g_dos_error_code = errcode;
@@ -17,7 +17,7 @@ int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned
 /* @modular CODE2 */
 #include "c2pf.h"
 /* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code and ignores the error (returns 0). */
-int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
+int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     (void)deverr; (void)devhdr;     /* the device word and header are not used */
     g_dos_error_code = errcode;

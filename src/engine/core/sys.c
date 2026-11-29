@@ -218,7 +218,7 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 #include <dos.h>
 
 extern int _argc; extern char **_argv;
-/* sys_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
+/* pf_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
 /* @modular CODE2 */
 extern void pf_file_close(int);
 #include <string.h>
@@ -238,7 +238,7 @@ extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
-/* sys_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
+/* pf_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
 /* @fragment CODE1:m184d0:70 */
 
 /* Start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts, seeds
@@ -259,7 +259,7 @@ void sys_init(char *res_name, int res_count)
     g_vmode_f400 = 1;
     g_vmode_mode = VMODE_TEXT;
     g_ui_font_index = -1;
-    _harderr(sys_critical_error_handler);
+    _harderr(pf_critical_error_handler);
     pf_irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {
@@ -301,7 +301,7 @@ void sys_init(char *res_name, int res_count)
     g_gfx_flag68 = 1;
     g_gfx_mode = 0xff;
     g_ui_font_index = -1;
-    _harderr(sys_critical_error_handler);
+    _harderr(pf_critical_error_handler);
     pf_irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {

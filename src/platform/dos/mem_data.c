@@ -16,5 +16,5 @@ struct find_t g_dos_find_buf;
 #include <string.h>
 /* @fragment CODE2:m40d80:17 */
 
-/* The error code stored by sys_critical_error_handler; no module reads it. */
+/* The error code stored by pf_critical_error_handler; no module reads it. */
 unsigned g_dos_error_code = 0;

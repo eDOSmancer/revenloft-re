@@ -5,7 +5,7 @@
    (sys_frame_mark, fake pf_ticks), decimal strings (str_int_to_dec / e70c), sign (math_sign), hooks
    (res_set_load_hook / e74c / e758), menu entry records (res_stamp_loaded, eb28, ec74, ec84, f184, f1b4, f1e4 over the record
    table g_res_groups / count g_res_group_count / current entry g_ui_font_index) and the display flag bits (sys_quit_disable /
-   f844 / f84c on g_sys_flags) and the critical-error handler sys_critical_error_handler (stores the error code; its variable
+   f844 / f84c on g_sys_flags) and the critical-error handler pf_critical_error_handler (stores the error code; its variable
    is g_dos_error_code in CODE.2, DAT_000323d0 in CODE.1: twins.csv has no pair for it).  The error exits (page stack over / underflow -> sys_fatal) are not driven. */
 /* branch-review: res_stamp_loaded CODE2 (4.S18)
  *   source: src/res/resfile.c at phase3; case ids of tests/expected/code2/mres.txt (recolour: CRC of the four groups' entry bytes after each stamp)
@@ -25,8 +25,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: pf_mouse_present pf_mouse_is_swift pf_mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop sys_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled sys_critical_error_handler */
-extern int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr);
+/* covers: pf_mouse_present pf_mouse_is_swift pf_mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop sys_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled pf_critical_error_handler */
+extern int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr);
 extern int pf_mouse_present(void), pf_mouse_is_swift(void), pf_mouse_button_count(void), math_sign(int), res_loaded_count(void), res_group_file(int), res_group_count(int), sys_quit_enabled(void);
 extern void gfx_mirror_picture(char *), gfx_flip_picture(unsigned short *), pagestack_push(unsigned char), pagestack_pop(void), sys_frame_mark(void);
 extern char *str_int_to_dec(int), *str_long_to_dec(int);
@@ -125,7 +125,7 @@ int main(void)
     }
     /* critical-error handler: stores the code, returns 0 (ignore) */
     for (i = 0; i < 6; i++) { static const unsigned codes[] = { 0, 1, 2, 12, 0xffff, 0x12345 }; HARDERR = 0xdead;
-        k = sys_critical_error_handler(0x8000 + i, codes[i], (unsigned __far *)0); t_line("harderr.%d ret=%d stored=%x", i, k, HARDERR); }
+        k = pf_critical_error_handler(0x8000 + i, codes[i], (unsigned __far *)0); t_line("harderr.%d ret=%d stored=%x", i, k, HARDERR); }
     t_line("stubs hit total=%d", t_stub_report());
     return t_done();
 }

@@ -36,3 +36,4 @@ gfx_flip_sprite            pf_video_sprite_flip           4.R1  # sprite
 gfx_remap_sprite           pf_video_sprite_remap          4.R1  # sprite
 CODE1:vga_restore_text_mode      pf_video_set_text_mode         4.R1  # vga
 CODE1:vga_pixel_address          pf_video_pixel_address         4.R1  # vga
+sys_critical_error_handler pf_critical_error_handler      4.R1  # sys
