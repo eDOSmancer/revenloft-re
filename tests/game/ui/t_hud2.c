@@ -209,7 +209,7 @@ int pf_key_wait(void) { R("keyget"); return 0; }
 void hud_msg_draw_dummy(void) { }
 void gfx_set_mode(int m) { R("mode(%x)", m); }
 void mouse_refresh_cursor(void) { R("refresh_cursor"); }
-void mem_free(void *p) { R("memfree(%d)", p != 0); }
+void pf_mem_free(void *p) { R("memfree(%d)", p != 0); }
 void sintab_free(void) { R("sintab_free"); }
 void sys_shutdown_devices(void) { R("shutdown_devices"); }
 void pf_dos_print(char *s) { R("print[%s]", s); }

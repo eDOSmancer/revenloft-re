@@ -65,7 +65,7 @@ void *lx_load(char *name, int flags, char *dst)
     }
     size = lx_image_size(name, flags);
     if (flags & LX_ALLOC_DEST) {
-        dst = mem_alloc(size);
+        dst = pf_mem_alloc(size);
         if (!dst) {
             if (!(flags & LX_IMAGE_IN_MEMORY)) close(fd);
             return 0;

@@ -53,7 +53,7 @@ void snd_music_load_timbres(void)
     char msg[256]; char name[32]; int size; int fh;
     strcpy(name, "SAMPLE.AD");
     size = pf_file_size(name);
-    g_snd_timbre_bank = mem_alloc(size);
+    g_snd_timbre_bank = pf_mem_alloc(size);
     fh = pf_file_open_read(name);
     if (fh == -1) {
         sprintf(msg, "Timber file \"%s\" not found\n", name);
@@ -86,7 +86,7 @@ extern struct ail_driver_info *ail_describe_driver(int);   /* struct ail_driver_
 #pragma aux ail_default_timbre_cache_size modify [eax ebx ecx edx];
 #pragma aux ail_define_timbre_cache modify [eax ebx ecx edx];
 /* @fragment CODE2:m38210:9 */
-extern void pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
+extern void pf_file_close(int), pf_mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
 /* @fragment CODE1:m1b060:10 CODE2:m38210:10 */
 /* @fragment CODE1:m1b060:11 */
 /* Load the music driver file `name`, initialise the sound card (io_addr, irq, dma, drq from the setup program),
@@ -105,7 +105,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    file_image = mem_alloc(pf_file_size(name));
+    file_image = pf_mem_alloc(pf_file_size(name));
     if (!file_image) {
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
@@ -115,10 +115,10 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
     driver_code = lx_load(file_image, 5, 0);
     if (!driver_code) {
         pf_dosmem_free(g_snd_seq_buf_sel);
-        mem_free(file_image);
+        pf_mem_free(file_image);
         return;
     }
-    mem_free(file_image);
+    pf_mem_free(file_image);
     if (!g_snd_sfx_ready) ail_startup();
     g_snd_music_driver = ail_register_driver(driver_code);
     if (g_snd_music_driver == -1) {
@@ -187,7 +187,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    file_image = mem_alloc(pf_file_size(name));
+    file_image = pf_mem_alloc(pf_file_size(name));
     if (!file_image) {
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
@@ -197,10 +197,10 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
     driver_code = ail_lx_load(file_image, 5, 0);
     if (!driver_code) {
         pf_dosmem_free(g_snd_seq_buf_sel);
-        mem_free(file_image);
+        pf_mem_free(file_image);
         return;
     }
-    mem_free(file_image);
+    pf_mem_free(file_image);
     if (!g_snd_sfx_ready) ail_startup();
     g_snd_music_driver = ail_register_driver(driver_code);
     if (g_snd_music_driver == -1) {
@@ -247,7 +247,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
-void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
+void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { pf_mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
 /* @fragment CODE2:m38210:12 */
 
 #include "snd.h"
@@ -270,7 +270,7 @@ void snd_music_shutdown(void)
         if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel);
         if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]);
         pf_dosmem_free(g_snd_seq_buf_sel);
-        if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; }
+        if (g_snd_timbres_loaded) { pf_mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; }
         g_snd_music_ready = 0;
     }
 }
@@ -300,7 +300,7 @@ void *snd_music_read_block(void *unused, int fd)
     int length; int *block;
     if (g_snd_music_ready) {
         pf_file_read(&length, 4, fd);
-        block = mem_alloc(length + 4);
+        block = pf_mem_alloc(length + 4);
         *block = length;
         pf_file_read(block + 1, length, fd);
         return block;
@@ -318,7 +318,7 @@ void *snd_music_read_block(void *unused, int fd)
     int length; void *block;
     if (g_snd_music_ready) {
         pf_file_read(&length, 4, fd);
-        block = mem_alloc(length + 4);
+        block = pf_mem_alloc(length + 4);
         *(int *)block = length;
         pf_file_read((char *)block + 4, length, fd);
         return block;
@@ -328,11 +328,11 @@ void *snd_music_read_block(void *unused, int fd)
 /* @fragment CODE1:m1b060:15 */
 
 /* Free a block made by snd_music_read_block (only when music is ready). */
-void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_free(block); }
+void snd_music_free_block(void *block) { if (g_snd_music_ready && block) pf_mem_free(block); }
 /* @fragment CODE2:m38210:15 */
 
 /* Free a block made by snd_music_read_block (only when music is ready). */
-void snd_music_free_block(void *block) { if (g_snd_music_ready && block) mem_free(block); }
+void snd_music_free_block(void *block) { if (g_snd_music_ready && block) pf_mem_free(block); }
 /* @fragment CODE1:m1b060:16 */
 
 /* Music volume as sent to the driver: the user volume (0..100), scaled to 90% (rounded) when the configured music

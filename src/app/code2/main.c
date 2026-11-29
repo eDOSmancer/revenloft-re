@@ -442,8 +442,8 @@ struct party_pos_view { unsigned short frac; short cell; };
 void game_exit(int code)
 {
     mouse_refresh_cursor();
-    mem_free(g_sintab_block_a);
-    mem_free(g_sintab_block_b);
+    pf_mem_free(g_sintab_block_a);
+    pf_mem_free(g_sintab_block_b);
     sintab_free();
     sys_shutdown_devices();
     if (code != 10 && code != 12) gfx_set_mode(0xff);

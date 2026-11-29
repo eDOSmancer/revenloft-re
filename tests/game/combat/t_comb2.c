@@ -280,8 +280,8 @@ void gfx_set_draw_page(unsigned char p) { if (quiet) { qn++; qcrc = (int)t_crc_l
 void pf_video_copy_rect(int a, int b, int c, int d, int e, int f, int g) {
     if (quiet) { qn++; qcrc = (int)t_crc_long(t_crc_long(t_crc_long(t_crc_long((unsigned long)qcrc, a), b), c), d + e * 7 + f * 13 + g * 17); }
     else { sprintf(ftmp, " copy(%d,%d,%d,%d,%d,%d,%d)", a, b, c, d, e, f, g); lg(); } }
-void *mem_alloc(int n) { sprintf(ftmp, " alloc(%d)", n); lg(); return arena; }
-void mem_free(void *p) { sprintf(ftmp, " free(%d)", p == (void *)arena); lg(); }
+void *pf_mem_alloc(int n) { sprintf(ftmp, " alloc(%d)", n); lg(); return arena; }
+void pf_mem_free(void *p) { sprintf(ftmp, " free(%d)", p == (void *)arena); lg(); }
 
 /* ---- fixture */
 static unsigned char sp_[sizeof g_party], sm_[2200]; static struct level_header sh_h;

@@ -13,8 +13,8 @@ extern int pf_file_open_read(const char *name), pf_file_open_rw(const char *name
 extern void pf_file_delete(const char *name), pf_file_close(int fd);
 extern int pf_file_read(void *buf, unsigned count, int fd), pf_file_write(void *buf, unsigned count, int fd);
 extern long pf_file_size(const char *name);
-extern void *mem_alloc(int size);
-extern void mem_free(void *p);
+extern void *pf_mem_alloc(int size);
+extern void pf_mem_free(void *p);
 
 /* Deletes every file of the current directory: the request (drive 0 = current, eleven '?') is built in the
    caller's buffer `request` and handed to the platform. */
@@ -68,7 +68,7 @@ int res_slot_copy(const char *from, const char *to)
         size = (int)pf_file_size(from_path);
         fd = pf_file_open_read(from_path);
         if (fd == -1) return 1;
-        buffer = mem_alloc(size);
+        buffer = pf_mem_alloc(size);
         pf_file_read(buffer, size, fd);
         pf_file_close(fd);
         strcpy(to_path, to);
@@ -78,16 +78,16 @@ int res_slot_copy(const char *from, const char *to)
         pf_file_close(pf_file_create(to_path));
         fd = pf_file_open_rw(to_path);
         if (fd == -1) {
-            mem_free(buffer);
+            pf_mem_free(buffer);
             return 1;
         }
         if (pf_file_write(buffer, size, fd) != size) {
-            mem_free(buffer);
+            pf_mem_free(buffer);
             pf_file_close(fd);
             return 1;
         }
         pf_file_close(fd);
-        mem_free(buffer);
+        pf_mem_free(buffer);
     } while (pf_find_more(&found));
     return 0;
 }

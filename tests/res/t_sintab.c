@@ -6,8 +6,8 @@
    sintab_pool_alloc  bump allocator inside the pool: returns the pool address + the bytes handed out so far (a block-scope static of the
                 module that is never reset: a second load continues behind the first one's tiles)
    sintab_free  frees the pool pointer
-   Fakes: pf_file_open_read / pf_file_read / pf_file_close (a virtual file the driver builds with the game's layout), mem_alloc (a
-   bump arena of the driver) and mem_free; each logs its arguments.  Pointers are printed as offsets from the arena or the pool.
+   Fakes: pf_file_open_read / pf_file_read / pf_file_close (a virtual file the driver builds with the game's layout), pf_mem_alloc (a
+   bump arena of the driver) and pf_mem_free; each logs its arguments.  Pointers are printed as offsets from the arena or the pool.
    Per case: the log, CRCs of every object the loader wrote and the property "nothing else changed" (all data stubs without the
    objects the loader may write). */
 /* branch-review: sintab_load CODE2 (4.S18)
@@ -37,8 +37,8 @@ static void L(const char *fmt, ...) { va_list a; va_start(a, fmt); ll += vsprint
 
 static unsigned char arena[0x20000]; static unsigned arena_used;
 static unsigned char stream[0x10000]; static unsigned slen, spos; static int overrun;
-void *mem_alloc(int n) { void *p = arena + arena_used; L(" alloc(%d)@%u", n, arena_used); arena_used += (unsigned)(n + 3) & ~3u; return p; }
-void mem_free(void *p) { L(" free(%s%ld)", p == 0 ? "null" : "arena+", p == 0 ? 0L : (long)((unsigned char *)p - arena)); }
+void *pf_mem_alloc(int n) { void *p = arena + arena_used; L(" alloc(%d)@%u", n, arena_used); arena_used += (unsigned)(n + 3) & ~3u; return p; }
+void pf_mem_free(void *p) { L(" free(%s%ld)", p == 0 ? "null" : "arena+", p == 0 ? 0L : (long)((unsigned char *)p - arena)); }
 int pf_file_open_read(char *name) { L(" open(%s)", name); spos = 0; return 7; }
 void pf_file_read(void *p, unsigned n, int fd)
 {

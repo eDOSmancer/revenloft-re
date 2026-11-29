@@ -263,7 +263,7 @@ void sys_init(char *res_name, int res_count)
     pf_irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {
-        g_cfg = mem_alloc(CONFIG_SIZE);
+        g_cfg = pf_mem_alloc(CONFIG_SIZE);
         memset(g_cfg, 0, CONFIG_SIZE);
     } else g_cfg = (struct game_config *)atoi(_argv[1]);
     if (!g_cfg->loaded) {
@@ -305,7 +305,7 @@ void sys_init(char *res_name, int res_count)
     pf_irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {
-        g_cfg = mem_alloc(0x100);
+        g_cfg = pf_mem_alloc(0x100);
         memset(g_cfg, 0, 0x100);
     } else g_cfg = (struct game_config *)atoi(_argv[1]);
     if (!g_cfg->loaded) {

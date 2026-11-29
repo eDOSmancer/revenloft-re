@@ -19,7 +19,7 @@ int res_init_read_entry(int index, int f)
    here, with the file calls chargen made before. */
 extern int pf_file_open_read(char *name);
 extern void pf_file_close(int fd);
-extern void *mem_alloc(int size);
+extern void *pf_mem_alloc(int size);
 extern int pf_file_read(void *buf, unsigned count, int fd), pf_file_seek(int pos, int whence, int fd);
 int res_init_open(const char *name) { return pf_file_open_read((char *)name); }
 void res_init_close(int fd) { pf_file_close(fd); }
@@ -53,7 +53,7 @@ void res_item_types_load(const char *name, int *count, unsigned char **types)
     int fd = pf_file_open_read((char *)name);
     pf_file_read(count, 4, fd);
     if (*count) {
-        *types = mem_alloc(*count * RES_ITEM_TYPE_BYTES);
+        *types = pf_mem_alloc(*count * RES_ITEM_TYPE_BYTES);
         pf_file_read(*types, *count * RES_ITEM_TYPE_BYTES, fd);
         pf_file_close(fd);
     }

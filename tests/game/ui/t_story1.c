@@ -231,8 +231,8 @@ void ui_click_flush(void) { G(11); }
 int sys_wait_ticks(unsigned t, int f) { G(12); G(t); G(f); return 0; }
 int mouse_poll_buttons(void) { static const int pat[5] = { 0, 0, 1, 1, 0 }; int r = pat[polls % 5]; polls++; return r; }   /* each speech takes exactly five polls: 0 | 0 1 | 1 0 */
 static unsigned char arena[4096];
-void *mem_alloc(int n) { G(13); G(n); LOGF(" alloc(%d)", n); return arena; }
-void mem_free(void *p) { G(14); LOGF(" free(%d)", p == (void *)arena); }
+void *pf_mem_alloc(int n) { G(13); G(n); LOGF(" alloc(%d)", n); return arena; }
+void pf_mem_free(void *p) { G(14); LOGF(" free(%d)", p == (void *)arena); }
 void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n) { LOGF(" says('%s',%d)", s, n); strcpy((char *)d, (char *)s); }
 int gfx_draw_text_wrapped(int c, int x, int y, int step, int w, char *s, int font) { G(15); G(c); G(x); G(y); G(step); G(w); G(font); gcrc = t_crc(gcrc, s, strlen(s)); return (int)(strlen(s) / 12); }
 void party_elf_vision(void) { LOGF(" elfvision"); }

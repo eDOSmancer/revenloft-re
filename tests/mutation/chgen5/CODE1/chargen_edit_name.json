@@ -1,7 +1,7 @@
 {
  "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
  "config": "modular",
- "files": "4972d4c227b50cb90d7852f4622a7285bea4e7ce",
+ "files": "9adde8b30ab11d75e175c45d5eb44e2289db5478",
  "function": "chargen_edit_name",
  "killed": 13,
  "object": "CHARGEN.OBJ",

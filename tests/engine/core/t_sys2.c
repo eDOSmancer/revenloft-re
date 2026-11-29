@@ -140,8 +140,8 @@ void pf_dos_print(char *s) { ln += sprintf(lg + ln, "P(%.30s);", s ? s : "<null>
 int text_get_row(void) { return 11; }
 int text_get_col(void) { return 22; }
 void gfx_set_draw_page(unsigned char p) { ln += sprintf(lg + ln, "DP%d;", p); }
-void *mem_alloc(int n) { unsigned char *q = arena + abump; abump += (unsigned)n + 8; if (abump > sizeof arena) { abump = 0; q = arena; } ln += sprintf(lg + ln, "A%d;", n); return q; }
-void mem_free(void *p) { (void)p; ln += sprintf(lg + ln, "F;"); }
+void *pf_mem_alloc(int n) { unsigned char *q = arena + abump; abump += (unsigned)n + 8; if (abump > sizeof arena) { abump = 0; q = arena; } ln += sprintf(lg + ln, "A%d;", n); return q; }
+void pf_mem_free(void *p) { (void)p; ln += sprintf(lg + ln, "F;"); }
 void gfx_get_block(void *p, int a, int b, int c, int d) { (void)p; ln += sprintf(lg + ln, "GB%d,%d,%d,%d;", a, b, c, d); }
 void gfx_put_block(void *p, int a, int b, int c, int d) { (void)p; ln += sprintf(lg + ln, "PB%d,%d,%d,%d;", a, b, c, d); }
 void pf_video_draw_line(int a, int b, int c, int d, int e) { ln += sprintf(lg + ln, "L%d,%d,%d,%d,%d;", a, b, c, d, e & 0xff); }

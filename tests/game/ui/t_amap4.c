@@ -1,7 +1,7 @@
 /* Class 3 / 4 unit test (call-log fakes with hooks), CODE.2 (docs/REFACTOR.md, section 5.5): printing, saving, loading, clicking and scrolling of the
    automap in module m106c0 (unmodified build/CODE.2/cc/M106C0.OBJ; the printer module is NOT linked: pf_printer_ready is a driver fake with a
    settable answer, covered by t_amap5).  The fakes are those of t_amap1 (tests/game/ui/t_fk106c0.c); their hooks stand in for a file system:
-   pf_file_open_* / create / read / seek / write / close work on in-memory images, mem_alloc / mem_free on the C heap, the mouse polls and the
+   pf_file_open_* / create / read / seek / write / close work on in-memory images, pf_mem_alloc / pf_mem_free on the C heap, the mouse polls and the
    key reads are scripted.  automap_print and automap_print_note_list write through the real C library fputc / fflush into a DOS file of the
    test's own (PRNOUT.TMP), which is read back.
    automap_print_note_list   no notes; one note; a carriage return inside a note (starts a line); 30 notes (labels A..Z, then AA..); printer stream and file

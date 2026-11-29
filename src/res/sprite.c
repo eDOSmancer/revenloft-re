@@ -297,14 +297,14 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
     header = (struct sprite_file_header *)res->data;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
-    set = mem_alloc(data_size + SPRITE_SET_HEADER_SIZE);
+    set = pf_mem_alloc(data_size + SPRITE_SET_HEADER_SIZE);
     set->size = data_size / header->count;
     set->width = header->width;
     set->height_div8 = header->height_div8;
     set->count = header->count;
     set->flags = (header->key_colour != SPRITE_KEY_NONE) << 7;
     sprite_bytes = header->width * header->height_div8 * 8;
-    sprite_buf = mem_alloc(sprite_bytes);
+    sprite_buf = pf_mem_alloc(sprite_bytes);
     if (!sprite_buf) pf_host_fatal("Sprites in file too large to load");
     stream_begin();
     switch (header->compression) {
@@ -332,7 +332,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
         pf_host_fatal("Unknown compression in sprite file");
         break;
     }
-    mem_free(sprite_buf);
+    pf_mem_free(sprite_buf);
     if (header->merge_strips) res_sprite_merge_strips((unsigned char *)set);
     return set;
 }
@@ -351,14 +351,14 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
     g_stream_fd = fd;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
-    set = mem_alloc(data_size + 8);
+    set = pf_mem_alloc(data_size + 8);
     set->size = data_size / header->count;
     set->width = header->width;
     set->height_div8 = header->height_div8;
     set->count = header->count;
     set->flags = (header->key_colour != 0xff) << 7;
     sprite_bytes = header->width * header->height_div8 * 8;
-    sprite_buf = mem_alloc(sprite_bytes);
+    sprite_buf = pf_mem_alloc(sprite_bytes);
     if (!sprite_buf) pf_host_fatal("Sprites in file too large to load");
     stream_begin();
     switch (header->compression) {
@@ -386,7 +386,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
         pf_host_fatal("Unknown compression in sprite file");
         break;
     }
-    mem_free(sprite_buf);
+    pf_mem_free(sprite_buf);
     if (header->merge_strips) res_sprite_merge_strips((unsigned char *)set);
     return set;
 }
@@ -394,12 +394,12 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 
 #pragma pack()
 /* Frees a sprite set. */
-void res_sprite_free(void *set) { mem_free(set); }
+void res_sprite_free(void *set) { pf_mem_free(set); }
 /* @fragment CODE2:m3f960:20 */
 
 #pragma pack()
 /* Frees a sprite set. */
-void res_sprite_free(void *p) { mem_free(p); }
+void res_sprite_free(void *p) { pf_mem_free(p); }
 /* @fragment CODE1:m172d0:22 */
 
 /* Returns the total byte size of a sprite set in memory: size (per sprite) times count plus the 8 header bytes, plus

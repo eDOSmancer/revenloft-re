@@ -29,8 +29,8 @@ void snd_sfx_play(int s) { char b[24]; sprintf(b, " sfx(%d)", s); ul(b); }
 void sys_wait_ticks(unsigned t, int f) { char b[24]; sprintf(b, " wait(%u)", t); f = f; ul(b); }
 int mouse_poll_buttons(void) { return polls++ & 1; }
 void game_exit(int c) { char b[24]; sprintf(b, " exit(%d)", c); ul(b); over = 1; }
-void *mem_alloc(unsigned n) { return malloc(n); }
-void mem_free(void *p) { free(p); }
+void *pf_mem_alloc(unsigned n) { return malloc(n); }
+void pf_mem_free(void *p) { free(p); }
 void pf_video_copy_rect(int a, int b, int c, int d, int e, int f, int g) { copies++; }
 
 int main(void)

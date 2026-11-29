@@ -2,7 +2,7 @@
 /* The platform's table of what it asks of the program above it (include/pf_host.h; docs/REFACTOR.md 4.1 rule 1,
    6.4 step 3.13).  Until step 3.13 the DOS backend called the engine by name: the timer shell clock_on_tick, the
    keyboard shell kbd_on_key, the mouse driver's C entry mouse_on_event, the key readers sys_poll_quit and input_drain,
-   the divide-error handler and the allocator's fatal path gfx_set_mode and sys_exit, mem_free sys_fatal and ui_msgbox,
+   the divide-error handler and the allocator's fatal path gfx_set_mode and sys_exit, pf_mem_free sys_fatal and ui_msgbox,
    pf_mouse_reset's no-mouse exit the two sound shutdowns.  Now they call the pf_host_* functions here, which forward to
    the table.  The defaults are the defined unregistered state and need nothing above the platform: the tick is
    counted (pf_ticks works without the engine), key and mouse events are ignored, the readers neither poll nor sync,

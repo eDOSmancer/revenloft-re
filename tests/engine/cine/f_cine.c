@@ -1,7 +1,7 @@
 /* Fakes of the callees of m231dc (cut scenes) for the characterisation test t_cine: every call into drawing, sound, files,
    the clock and the other modules is logged (name and arguments, one line each, the first fk_maxlines of a case; all calls are
    counted and chained into fk_crc) and returns a scripted value.  No game logic.  The scene file is a byte array
-   (fk_file) with a position; mem_alloc hands out fk_alloc.  Pointers are never printed (they move with the link layout).
+   (fk_file) with a position; pf_mem_alloc hands out fk_alloc.  Pointers are never printed (they move with the link layout).
    g_text_buf is defined here (the data stub of the real size, 177 bytes, is too small for the 320-pixel row buffer that
    cine_decode_rle_frame builds in it: in the game the following data absorbs the excess). */
 #include <stdio.h>
@@ -13,7 +13,7 @@ char g_text_buf[1024];
 int fk_log = 1, fk_maxlines = 60;            /* print the first fk_maxlines calls of a case */
 int fk_ncalls; unsigned long fk_crc;         /* number of calls, CRC of their text */
 unsigned char fk_file[70000]; int fk_fpos, fk_fsize = 70000;
-unsigned char fk_alloc[0x1f400];             /* mem_alloc result */
+unsigned char fk_alloc[0x1f400];             /* pf_mem_alloc result */
 int fk_open_ret = 5;                         /* pf_file_open_read result */
 int fk_flags_set[256];                       /* quest flags */
 int fk_group = 3, fk_song = 4, fk_tempo = 5, fk_volume = 6;  /* snd_music_get_* */
@@ -85,8 +85,8 @@ void clock_state_push(int v) { L("clock_state_push(%d)", v); }
 void clock_state_pop(void) { L("clock_state_pop()"); }
 void cursor_hide(void) { L("cursor_hide()"); }
 void cursor_show(void) { L("cursor_show()"); }
-void *mem_alloc(int n) { L("mem_alloc(%d)", n); return fk_alloc; }
-void mem_free(void *p) { L("mem_free(%s)", PC(p)); }
+void *pf_mem_alloc(int n) { L("mem_alloc(%d)", n); return fk_alloc; }
+void pf_mem_free(void *p) { L("mem_free(%s)", PC(p)); }
 void credits_run(void) { L("credits_run()"); }
 void gfx_clear_both_pages(void) { L("gfx_clear_both_pages()"); }
 void quest_flag_set(int i) { L("quest_flag_set(%d)", i); fk_flags_set[i & 255] = 1; }

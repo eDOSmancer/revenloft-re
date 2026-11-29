@@ -75,8 +75,8 @@ static unsigned char arena[6000]; static unsigned abump; static char alog[300]; 
 static jmp_buf jb; static int nfatal; static char fatal_msg[120];
 static char lg[2500]; static int ln;
 #define OFFS(p) ((long)((unsigned long)(p) - (unsigned long)arena))
-void *mem_alloc(int n) { unsigned char *p = arena + abump; if (n < 0 || abump + (unsigned)n + 8 > sizeof arena) return 0; abump += (unsigned)n + 8; memset(p, 0xcd, (unsigned)n); al += sprintf(alog + al, "A%d@%ld;", n, OFFS(p)); return p; }
-void mem_free(void *p) { al += sprintf(alog + al, "F@%ld;", p ? OFFS(p) : -1L); }
+void *pf_mem_alloc(int n) { unsigned char *p = arena + abump; if (n < 0 || abump + (unsigned)n + 8 > sizeof arena) return 0; abump += (unsigned)n + 8; memset(p, 0xcd, (unsigned)n); al += sprintf(alog + al, "A%d@%ld;", n, OFFS(p)); return p; }
+void pf_mem_free(void *p) { al += sprintf(alog + al, "F@%ld;", p ? OFFS(p) : -1L); }
 void sys_fatal(const char *m) { nfatal++; strncpy(fatal_msg, m, 119); fatal_msg[119] = 0; longjmp(jb, 1); }
 /* virtual files: handle 100 + k, content vfile[k][], position vpos[k]; INFO.DAT is file 0, names RES0.. 1.., a missing name has no file */
 static unsigned char vfile[6][200]; static int vpos[6], vlen[6]; static int nopen_fail_at = -1, nopens, info_missing;
@@ -245,7 +245,7 @@ int main(void)
     {
         static const int cs[] = { 2, 0, 3 }, ld[] = { 1, 0, 2 }; int *rec;
         setup(3, cs, ld); ent(0, 0, 1, 0, 1, 1, 61); ent(2, 2, 2, 0, 1, 1, 62); grp[1][0] = 0; grp[1][3] = 0; grp[2][0] = 0;
-        g_res_groups = (char *)mem_alloc(48); memcpy(g_res_groups, grp, 48); g_res_group_count = 3; clear_logs();
+        g_res_groups = (char *)pf_mem_alloc(48); memcpy(g_res_groups, grp, 48); g_res_group_count = 3; clear_logs();
         res_close_files(); rec = 0;
         t_line("close log=%s groups=%s", lg, g_res_groups ? "kept" : "null");
     }

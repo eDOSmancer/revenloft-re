@@ -362,7 +362,7 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
     g_cine_resume_pos = 0;
     g_cine_handle = fd;
     g_cine_data_start = pf_file_seek(0, 1, fd);
-    g_cine_buf = mem_alloc(CINE_BUF_SIZE);
+    g_cine_buf = pf_mem_alloc(CINE_BUF_SIZE);
     *scene_io = mode;
     *out_group = group;
     *out_song = song;
@@ -381,7 +381,7 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
    started its own music). */
 void cine_end(int scene, int group, int song, int tempo, int volume)
 {
-    mem_free(g_cine_buf);
+    pf_mem_free(g_cine_buf);
     pf_file_close(g_cine_handle);
     g_cine_story_ops.closed(scene);
     snd_sfx_stop();

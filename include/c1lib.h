@@ -6,7 +6,7 @@
 extern void chargen_swap_bytes(char*,char*);
 extern int dice_roll(int,int,int,int);
 extern int math_sign(int);
-extern int mem_max_block(void);
+extern int pf_mem_largest(void);
 extern char*str_int_to_dec(int);
 extern char*str_long_to_dec(int);
 extern char*str_shift_chars(char*,char);

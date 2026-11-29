@@ -4,7 +4,7 @@
 #ifndef _C2LIB_H
 #define _C2LIB_H
 extern int math_sign(int);
-extern unsigned mem_max_block(void);
+extern unsigned pf_mem_largest(void);
 extern char*str_long_to_dec(int);
 extern char*str_shift_chars(char*,char);
 extern char g_numstr_buf[34];

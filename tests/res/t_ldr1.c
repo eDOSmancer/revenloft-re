@@ -1,7 +1,7 @@
 /* Class 3 unit test with an in-memory file system, CODE.2: the game data loader and the party initialisation of m26810
    (unmodified object).  The file wrappers (pf_file_open_read / read / seek / close) are driver-side fakes over
    synthetic files held in memory (NPCS.DAT, OBJECTS.DAT, INIT, CHARS: counts, record bytes and tables made from the
-   seeded generator, with zero-count variants), mem_alloc hands out blocks of a driver arena; all calls are logged.
+   seeded generator, with zero-count variants), pf_mem_alloc hands out blocks of a driver arena; all calls are logged.
    The sound resource-type setters and the party spell book initialisers are fakes that log their arguments.  The
    data the functions write (counts, table pointers, resource bases, the sky tables, g_party) are data stubs; pointers are
    printed as arena offsets.  Per call "nothing else changed" is a CRC of all data stubs without the objects the call may write.
@@ -98,7 +98,7 @@ long pf_file_seek(long off, int whence, int h)
     return off;
 }
 void pf_file_close(int h) { LOGF(" close(%d)", h); }
-void *mem_alloc(int n)
+void *pf_mem_alloc(int n)
 {
     unsigned char *p = arena + apos; LOGF(" alloc(%d)", n); apos = (apos + (unsigned)n + 3) & ~3u;
     if (apos > sizeof arena) { LOGF(" ARENA FULL"); apos = 0; p = arena; }

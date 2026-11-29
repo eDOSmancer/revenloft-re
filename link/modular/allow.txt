@@ -113,7 +113,7 @@ CODE2:pf_video_set_plane_mask      3.7  cast           # unchanged; its extent n
 CODE2:view_cast                    3.7  cast,view1     # clears the crossed-cell bits (g_view_cast_cells), not bit 6 of the map; the ten ORs of the hit routines (ahead of its extent) call L_cast_mark_cell
 CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's crossed cells to the map (level_apply_view_cells) before world_step
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
-mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
+pf_mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 CODE2:game_init                  3.9z main1             # registers the game's hooks with the engine first (cine_story_register, pointer_register, scene_ops_register)
 CODE1:main                       3.9z chars1            # registers the Esc action with the engine (chargen_register_esc) before the tick hook
@@ -151,8 +151,8 @@ pf_irq_timer_handler                  3.13 irq,irqint     # the tick through pf_
 pf_key_clear_held                     3.13 mlib1,kbdev    # pf_host_sync (input_drain registered)
 pf_key_restore_last               3.13 mlib1,kbdev    # pf_host_sync (input_drain registered)
 pf_key_take_space                     3.13 irq,kbdev      # pf_host_sync (input_drain registered)
-mem_fatal_error                    3.13 mem1           # text mode and exit through pf_host_set_mode / pf_host_exit (gfx_set_mode, sys_exit registered)
-mem_free                           3.13 mem1           # warning and fatal error through pf_host_warn / pf_host_fatal (ui_msgbox, sys_fatal registered)
+pf_mem_fatal_error                    3.13 mem1           # text mode and exit through pf_host_set_mode / pf_host_exit (gfx_set_mode, sys_exit registered)
+pf_mem_free                           3.13 mem1           # warning and fatal error through pf_host_warn / pf_host_fatal (ui_msgbox, sys_fatal registered)
 pf_mouse_event_callback               3.13 mhand1,mhand2  # the event through pf_host_mouse (mouse_on_event registered); platform by docs/refactor/reclass.csv
 pf_mouse_reset                        3.13 mouse3         # the no-mouse exit's sound shutdown through pf_host_sfx_shutdown / pf_host_music_shutdown
 pf_key_wait                         3.13 kbd2,kbdev     # pf_host_poll / pf_host_sync (sys_poll_quit, input_drain registered)

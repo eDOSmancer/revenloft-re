@@ -1,7 +1,7 @@
 /* Class 3 unit test with an in-memory file system, CODE.2: level change and level work files, m270ac (unmodified object).
    The file wrappers (open / create / delete / read / write / seek / close) are a small in-memory file system in the driver
    (LEVELS.DAT of 32 synthetic levels in the original record format, work\levNNN.dat files written by the module itself
-   and read back); mem_alloc / mem_free are an arena that logs; every other callee (quest flags from a table, music,
+   and read back); pf_mem_alloc / pf_mem_free are an arena that logs; every other callee (quest flags from a table, music,
    shading, sky, party checks, speech, dice, the automap builders, sys_fatal) is a logging fake.  Game state is in data stubs.
    Per call "nothing else changed" is a CRC of all data stubs without the objects the call may write.
    level_init_neighbour_offsets  both ring tables for widths 0 .. 200 and a negative one
@@ -190,13 +190,13 @@ void sys_fatal(char *msg) { LOGF(" FATAL(%s)", msg); }
 /* memory */
 static unsigned char arena[60000]; static unsigned apos;
 static int off_(const void *p) { return p ? (int)((const unsigned char *)p - arena) : -1; }
-void *mem_alloc(int n)
+void *pf_mem_alloc(int n)
 {
     unsigned char *p = arena + apos; LOGF(" alloc(%d)=%d", n, (int)apos); apos = (apos + (unsigned)n + 3) & ~3u;
     if (apos > sizeof arena) { LOGF(" ARENA FULL"); apos = 0; p = arena; }
     return p;
 }
-void mem_free(void *p) { LOGF(" free(%d)", off_(p)); }
+void pf_mem_free(void *p) { LOGF(" free(%d)", off_(p)); }
 
 /* logging fakes */
 static unsigned char qf[256]; static int music_group, music_song, have_pieces;

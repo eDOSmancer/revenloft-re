@@ -51,7 +51,7 @@ static void dump(void)
 struct fk_rec { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; unsigned char *data; };
 struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
 extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
-static unsigned long block_size(unsigned char *p)      /* the bytes of a mem_alloc block (heap headers, see above) */
+static unsigned long block_size(unsigned char *p)      /* the bytes of a pf_mem_alloc block (heap headers, see above) */
 {
     unsigned long z = p ? (*(unsigned long *)(p - 14) & ~1UL) : 0;
     return z > 30 ? z - 30 : 0;
@@ -86,7 +86,7 @@ static void resources(int g, int keep)
 }
 /* res limit N: a block of N bytes is taken first, then the C heap is filled with held blocks of falling sizes (1 MB down
    to 16 bytes) until malloc fails for each size, and the N-byte block is given back: from then on the game's
-   mem_alloc finds at most about N bytes and makes room by its eviction stages.  The held blocks are never freed and
+   pf_mem_alloc finds at most about N bytes and makes room by its eviction stages.  The held blocks are never freed and
    not remembered (no static data here: the harness's data lies inside the range of dump's data size). */
 static void memlimit(long keep)
 {

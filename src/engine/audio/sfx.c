@@ -60,7 +60,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
         fd = pf_file_open_read(name);
         if (fd == -1) pf_dosmem_free(g_snd_sfx_buf_sel);
         else {
-            file_image = mem_alloc(pf_file_size(name));
+            file_image = pf_mem_alloc(pf_file_size(name));
             if (!file_image) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
@@ -70,10 +70,10 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
             driver_image = lx_load(file_image, 5, 0);
             if (!driver_image) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
-                mem_free(file_image);
+                pf_mem_free(file_image);
                 return;
             }
-            mem_free(file_image);
+            pf_mem_free(file_image);
             ail_startup();
             g_snd_sfx_driver = ail_register_driver(driver_image);
             if (g_snd_sfx_driver == -1) {
@@ -110,7 +110,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            file_image = mem_alloc(pf_file_size(name));
+            file_image = pf_mem_alloc(pf_file_size(name));
             if (file_image == 0) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
@@ -120,10 +120,10 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
             driver_code = ail_lx_load(file_image, 5, 0);
             if (driver_code == 0) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
-                mem_free(file_image);
+                pf_mem_free(file_image);
                 return;
             }
-            mem_free(file_image);
+            pf_mem_free(file_image);
             ail_startup();
             g_snd_sfx_driver = ail_register_driver(driver_code);
             if (g_snd_sfx_driver == -1) {
@@ -252,7 +252,7 @@ void snd_sfx_stop(void)
    bytes, stores the size in the first word and the data behind it. Returns the block, or 0 when the
    effects are not running (nothing is read then). `res` (the resource entry) is unused. */
 extern int g_snd_sfx_ready;
-void *snd_sfx_read_block(void *res, int fd) { volatile int size; int *block; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
+void *snd_sfx_read_block(void *res, int fd) { volatile int size; int *block; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = pf_mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
 /* @fragment CODE2:m37d20:8 */
 
 
@@ -264,7 +264,7 @@ void *snd_sfx_read_block(void *unused, int fd)
     int n; void *p;
     if (g_snd_sfx_ready) {
         pf_file_read(&n, 4, fd);
-        p = mem_alloc(n + 4);
+        p = pf_mem_alloc(n + 4);
         *(int *)p = n;
         pf_file_read((char *)p + 4, n, fd);
         return p;
@@ -274,11 +274,11 @@ void *snd_sfx_read_block(void *unused, int fd)
 /* @fragment CODE1:m1c2d0:10 */
 
 /* Frees a sound block from snd_sfx_read_block (only when the effects are running and `block` is not 0). */
-void snd_sfx_free_block(void *block) { if (g_snd_sfx_ready && block) mem_free(block); }
+void snd_sfx_free_block(void *block) { if (g_snd_sfx_ready && block) pf_mem_free(block); }
 /* @fragment CODE2:m37d20:9 */
 
 /* Free a block made by snd_sfx_read_block (only when sound is ready). */
-void snd_sfx_free_block(void *p) { if (g_snd_sfx_ready && p) mem_free(p); }
+void snd_sfx_free_block(void *p) { if (g_snd_sfx_ready && p) pf_mem_free(p); }
 /* @fragment CODE1:m1c2d0:11 */
 
 #pragma aux ail_digital_playback_status modify [eax ebx ecx edx];

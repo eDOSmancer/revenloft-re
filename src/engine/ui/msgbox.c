@@ -135,7 +135,7 @@ int ui_msgbox(char *msg, int mode)
             gfx_set_draw_page(0);
             width -= 8;
         }
-        saved_pixels = mem_alloc(g_vmode_msgbox_rows * SCREEN_COLS);
+        saved_pixels = pf_mem_alloc(g_vmode_msgbox_rows * SCREEN_COLS);
         gfx_get_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
         for (k = 0; k < g_vmode_msgbox_rows; k++) pf_video_draw_line(k, 0, k, width - 1, g_msgbox_colour - k);
         if (g_ui_font_index != -1 && msg) {
@@ -154,7 +154,7 @@ int ui_msgbox(char *msg, int mode)
             do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != ' ' && key != 'T');
         }
         gfx_put_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
-        mem_free(saved_pixels);
+        pf_mem_free(saved_pixels);
         gfx_set_draw_page(saved_page);
         text_set_pos(saved_row, saved_col);
         if (g_vmode_mode == 5 && saved_split_row != 0xff && g_vmode_show_page) pf_video_set_split_row(saved_split_row);
@@ -199,7 +199,7 @@ int ui_msgbox(char *msg, int mode)
         gfx_set_draw_page(0);
         width -= 8;
     }
-    saved_pixels = mem_alloc(g_gfx_msgbox_rows * 0x140);
+    saved_pixels = pf_mem_alloc(g_gfx_msgbox_rows * 0x140);
     width--;
     gfx_get_block(saved_pixels, 0, 0, g_gfx_msgbox_rows, 0x140);
     for (row = 0; row < g_gfx_msgbox_rows; row++) pf_video_draw_line(row, 0, row, width, g_msgbox_colour - row);
@@ -220,7 +220,7 @@ int ui_msgbox(char *msg, int mode)
         do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x20 && key != 0x54);
     }
     gfx_put_block(saved_pixels, 0, 0, g_gfx_msgbox_rows, 0x140);
-    mem_free(saved_pixels);
+    pf_mem_free(saved_pixels);
     gfx_set_draw_page(saved_page);
     text_set_pos(saved_row, saved_col);
     if (g_gfx_mode == 5 && saved_split_row != 0xff && g_gfx_show_page) pf_video_set_split_row(saved_split_row);

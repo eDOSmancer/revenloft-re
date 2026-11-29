@@ -1,7 +1,7 @@
 {
  "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
  "config": "reference",
- "files": "4736be14299cbd6c490c76ee9d9805a8a6a8ff3d",
+ "files": "86e6c8813eab04f7fb943c9d697b1420ce0ba77b",
  "function": "save_draw_slot_screen",
  "killed": 4,
  "object": "M13A78.OBJ",

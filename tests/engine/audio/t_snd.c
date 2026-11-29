@@ -138,8 +138,8 @@ int pf_file_open_read(char *name) { lg_s("file_open", name); return f_open; }
 int pf_file_size(char *name) { lg_s("file_size", name); return f_size; }
 int pf_file_read(void *buf, unsigned n, int fd) { lg("file_read", 2, n, fd); if (n == 4) *(int *)buf = f_blk_len; else memset(buf, 0x5c, n); return n; }
 void pf_file_close(int fd) { lg("file_close", 1, fd); }
-void *mem_alloc(int n) { int k = n_mem++; lg("mem_alloc", 1, n); if (f_mem_fail) return 0; return mpool[k & 7]; }
-void mem_free(void *p) { lg("mem_free", 1, idx_pool(p)); }
+void *pf_mem_alloc(int n) { int k = n_mem++; lg("mem_alloc", 1, n); if (f_mem_fail) return 0; return mpool[k & 7]; }
+void pf_mem_free(void *p) { lg("mem_free", 1, idx_pool(p)); }
 void sys_fatal(char *msg) { lg_s("fatal", msg); }
 int *res_get(int a, int b) { lg("res_get", 2, a, b); return res_none ? 0 : &resbuf[a & 3].len; }
 /* ---- fakes: the sound library (the underscore aliases of ten of them are in tests/fix/snd_alias.asm) */

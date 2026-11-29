@@ -1,7 +1,7 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
  "config": "reference",
- "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "files": "0cf9ec9599471711f255924d5acabee3b7a30f7c",
  "function": "lzss_put_byte",
  "killed": 6,
  "object": "M172D0.OBJ",

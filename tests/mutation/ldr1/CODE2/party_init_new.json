@@ -1,7 +1,7 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
  "config": "reference",
- "files": "90b9e0f7f885f91be16c7e52ea65788a36f9566d",
+ "files": "37b0ee9e32add5839d4ebb465e5f0fb5eaad1d55",
  "function": "party_init_new",
  "killed": 9,
  "object": "M26810.OBJ",

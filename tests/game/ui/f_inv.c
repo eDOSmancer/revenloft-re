@@ -20,7 +20,7 @@ int fk_ticks = 1000;
 void (*fk_poll_hook)(int i);                 /* called at the start of each mouse_poll_buttons with the call index */
 void (*fk_dispatch_hook)(int i); int fk_ndispatch;  /* ui_click_dispatch: called with its call index */
 unsigned char fk_res[4][16];                 /* res_get results */
-unsigned char fk_alloc[0x1400];              /* mem_alloc result */
+unsigned char fk_alloc[0x1400];              /* pf_mem_alloc result */
 static char sbuf[4][24]; static int isb;
 extern unsigned char g_status_tint_5[], g_status_tint_0_2[];
 
@@ -64,8 +64,8 @@ void text_draw_string(char *s, int font) { L("text_draw_string(\"%s\",%d)", s, f
 void gfx_mirror_sprite(int a, unsigned char *g) { L("gfx_mirror_sprite(%d,%s)", a, PT(g)); }
 void gfx_set_draw_page(int c) { L("gfx_set_draw_page(%d)", c); }
 void gfx_draw_frame(int x, int y, int w, int h, int c) { L("gfx_draw_frame(%d,%d,%d,%d,%d)", x, y, w, h, c); }
-void *mem_alloc(int n) { L("mem_alloc(%d)", n); return fk_alloc; }
-void mem_free(void *p) { L("mem_free(%s)", PT(p)); }
+void *pf_mem_alloc(int n) { L("mem_alloc(%d)", n); return fk_alloc; }
+void pf_mem_free(void *p) { L("mem_free(%s)", PT(p)); }
 void gfx_get_block(void *c, int x, int y, int w, int h) { L("gfx_get_block(%s,%d,%d,%d,%d)", PT(c), x, y, w, h); }
 void ui_click_flush(void) { L("ui_click_flush()"); }
 void quest_flag_set(int i) { L("quest_flag_set(%d)", i); }

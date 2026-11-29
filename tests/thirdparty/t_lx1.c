@@ -1,14 +1,14 @@
 /* Class 3/4 unit test, CODE.1: the LX loader of the sound library, module m1f750 (lx_read, lx_image_size, lx_load), from the unmodified
    object of the exact build.  The inputs are synthetic LX images built by the driver (header, object table, page table, fixup tables, data
    pages; two objects, three pages), read either from memory (flags bit 0) or from a file the driver writes (LXTEST.BIN, removed at the end)
-   through the C library's open / lseek / read / tell.  mem_alloc, the only game function lx_load calls, is a fake (the destination block).
+   through the C library's open / lseek / read / tell.  pf_mem_alloc, the only game function lx_load calls, is a fake (the destination block).
    The loaded block is observed as bytes; the words the fixups write are absolute addresses, which the driver rewrites to f0000000 + the
    offset in the block before printing.
    covers: lx_read lx_image_size lx_load
    Arms:
      lx_read       flags bit 0: memcpy from (fd + off), returns off + n; else lseek / read / tell on the descriptor (flags 0 and 4 both take the file path)
      lx_image_size memory image / file (open fails -> 0); signature not "LX" -> 0 (file closed); object table summed + 0xf (also with 0 objects)
-     lx_load       open fails -> 0; LX_ALLOC_DEST: mem_alloc fails -> 0 (the file is closed), succeeds -> block of image_size bytes; not LX -> 0;
+     lx_load       open fails -> 0; LX_ALLOC_DEST: pf_mem_alloc fails -> 0 (the file is closed), succeeds -> block of image_size bytes; not LX -> 0;
                    the objects: a writable+readable object (flags & 3 == 3) starts on a 16-byte boundary (dst aligned or not), a read-only one does not;
                    the last page of an object is cut to the object's virtual size; the fixups: the three refusals (type & 7 == 0; flags & 4 without
                    & 0x20; type & 0x20) and the accepted flags 4 | 0x20, a source offset beyond the page size is skipped
@@ -24,10 +24,10 @@
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  */
 /* branch-review: lx_load CODE1 (4.S18)
- *   source: src/thirdparty/ail/lx.c at phase3; case ids of tests/expected/code1/lx1.txt (load memory / file mode=N ..., load missing file: block bytes, result, mem_alloc log)
+ *   source: src/thirdparty/ail/lx.c at phase3; case ids of tests/expected/code1/lx1.txt (load memory / file mode=N ..., load missing file: block bytes, result, pf_mem_alloc log)
  *   if#1    flags & LX_IMAGE_IN_MEMORY: taken load (memory mode=0 dst aligned flags 1); not taken load (file mode=0 flags 0, missing file)
  *   if#2    fd == -1: taken load (missing file -> null, no allocation); not taken load (file mode=0 flags 0 -> dst)
- *   if#3    flags & LX_ALLOC_DEST: taken load (memory mode=0 alloc (+1) flags 5: mem_alloc(71)); not taken load (memory mode=0 dst aligned flags 1: no call)
+ *   if#3    flags & LX_ALLOC_DEST: taken load (memory mode=0 alloc (+1) flags 5: pf_mem_alloc(71)); not taken load (memory mode=0 dst aligned flags 1: no call)
  *   if#4    !dst: taken load (memory alloc fails -> null; file mode=0 flags 4, alloc fails -> null); not taken load (alloc (+1) flags 5 -> dst)
  *   if#5    !(flags & LX_IMAGE_IN_MEMORY) after the failed allocation: taken close.file (alloc fails: next fd=first+0, the file was closed); not taken load (memory alloc fails)
  *   if#6    strcmp(signature, "LX"): taken load (memory / file mode=5 -> null); not taken load (mode=0 -> dst)
@@ -69,7 +69,7 @@ extern int open(const char *, int, ...); extern int close(int);
 static unsigned char pool[512 + 16], img[0x400];
 static unsigned char *aligned;                          /* pool, rounded up to 16 */
 static int alloc_fail, alloc_off;
-void *mem_alloc(int n) { lg("mem_alloc", 1, n); return alloc_fail ? 0 : (void *)(aligned + alloc_off); }
+void *pf_mem_alloc(int n) { lg("mem_alloc", 1, n); return alloc_fail ? 0 : (void *)(aligned + alloc_off); }
 
 struct hdr { char unk_00[0x14]; unsigned page_count; char unk_18[0x10]; unsigned page_size, page_shift; char unk_30[0x10];
              unsigned object_table_offset, object_count, page_table_offset; char unk_4c[0x1c]; unsigned fixup_page_table_offset, fixup_record_table_offset; char unk_70[0x10]; unsigned data_pages_offset; char unk_84[0xac - 0x84]; };

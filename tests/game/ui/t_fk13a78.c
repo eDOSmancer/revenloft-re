@@ -326,14 +326,14 @@ void gfx_set_palette(int a1)
 
 int (*fk_fn_mem_alloc)(int, int, int, int, int, int);
 long fk_ret_mem_alloc;
-void * mem_alloc(int a1)
+void * pf_mem_alloc(int a1)
 {
     fk_L(" mem_alloc(%d)", (int)a1);
     return (void *)(fk_fn_mem_alloc ? (long)fk_fn_mem_alloc((int)a1, 0, 0, 0, 0, 0) : fk_ret_mem_alloc);
 }
 
 int (*fk_fn_mem_free)(int, int, int, int, int, int);
-void mem_free(void *a1)
+void pf_mem_free(void *a1)
 {
     fk_L(" mem_free(%d)", (a1 != 0));
     if (fk_fn_mem_free) fk_fn_mem_free((int)a1, 0, 0, 0, 0, 0);

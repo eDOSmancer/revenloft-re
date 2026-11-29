@@ -1217,7 +1217,7 @@ _TEXT ends
 extrn strcmp:near
 extrn res_get:near
 extrn memset:near
-extrn mem_alloc:near
+extrn pf_mem_alloc:near
 extrn pf_video_set_plane_mask:near
 extrn open:near
 extrn close:near
@@ -1741,7 +1741,7 @@ L_00045a5d:
     test byte ptr [esp + 0x2e4], 4
     je short L_00045aac
     push eax
-    call mem_alloc
+    call pf_mem_alloc
     add esp, 4
     mov dword ptr [esp + 0x2e8], eax
     test eax, eax

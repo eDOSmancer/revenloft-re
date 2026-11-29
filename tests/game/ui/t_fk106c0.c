@@ -359,14 +359,14 @@ int pf_key_wait(void)
 
 int (*fk_fn_mem_alloc)(int, int, int, int, int, int);
 int fk_ret_mem_alloc;
-void* mem_alloc(int n)
+void* pf_mem_alloc(int n)
 {
     fk_L(" mem_alloc(%d)", (int)n);
     return (void*)(long)(fk_fn_mem_alloc ? fk_fn_mem_alloc((int)n, 0, 0, 0, 0, 0) : fk_ret_mem_alloc);
 }
 
 int (*fk_fn_mem_free)(int, int, int, int, int, int);
-void mem_free(void * p)
+void pf_mem_free(void * p)
 {
     fk_L(" mem_free(%d)", (p != 0));
     if (fk_fn_mem_free) fk_fn_mem_free((int)p, 0, 0, 0, 0, 0);

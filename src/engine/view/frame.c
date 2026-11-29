@@ -37,7 +37,7 @@ extern int g_msg_expire_tick; extern int g_draw_page;
 extern int g_msg_expire_tick; extern int g_draw_page; 
 #include "chars.h"
 extern void gfx_page_show_back(void);
-extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void), pf_mem_free(void *);
 extern int g_draw_page, g_speech_voice; extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
 #include "records.h"

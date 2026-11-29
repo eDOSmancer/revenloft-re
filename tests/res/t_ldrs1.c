@@ -1,12 +1,12 @@
 /* CODE.1 only: the second copies of the packed-blob routines of m1e190: res_load_packed_blob_t7 (identical body to the type-6 loader
-   res_load_packed_blob, which test ldrs drives) and res_free_packed_blob_t6 (the free routine of type 6: passes the block to mem_free).
+   res_load_packed_blob, which test ldrs drives) and res_free_packed_blob_t6 (the free routine of type 6: passes the block to pf_mem_free).
    They have no CODE.2 twin (CODE.2 keeps one copy of each), so this is a CODE.1 test; the loader sweep is the one of test ldrs, so
    the expected lines can be compared with ldrs's "blob" lines of CODE.1 (same values).  All callees are driver-side fakes that log
    their arguments (allocation size, read count and descriptor, stream calls, unpack arguments); the allocator hands out a static
    block, pointers are printed as offsets.
    Arms: loader: length word read (2 bytes from the descriptor), allocation of length + 2, length stored in the first word, stream
    set up on the descriptor, unpack started with the blob data address / length (no branches; swept over lengths 0 .. 0xffff and
-   descriptors 0, 3, 17, -1); free: block address handed to mem_free (a block, another address, 0).
+   descriptors 0, 3, 17, -1); free: block address handed to pf_mem_free (a block, another address, 0).
    covers: res_load_packed_blob_t7 res_free_packed_blob_t6 */
 #include <stdio.h>
 #include <string.h>
@@ -18,8 +18,8 @@ static unsigned char pool[600]; static int alloc_n, freed_ok, freed_bad; static 
 static unsigned char *last_blk;
 static int rd_n, rd_bytes, rd_fd, rd_off; static unsigned short script_len;
 static char lg[400];
-void *mem_alloc(int n) { last_size = n; alloc_n++; memset(pool, 0xcd, sizeof pool); last_blk = pool + 3; return last_blk; }
-void mem_free(void *p) { if (p == last_blk) freed_ok++; else freed_bad++; }
+void *pf_mem_alloc(int n) { last_size = n; alloc_n++; memset(pool, 0xcd, sizeof pool); last_blk = pool + 3; return last_blk; }
+void pf_mem_free(void *p) { if (p == last_blk) freed_ok++; else freed_bad++; }
 int pf_file_read(void *p, unsigned n, int fd)
 {
     unsigned char *d = (unsigned char *)p;

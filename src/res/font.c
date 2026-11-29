@@ -31,7 +31,7 @@ void *res_font_load(struct res_header *res, int fd)
         res_host_quit_disable();
     }
     trailer = (short *)(res->data + res->len - SPRITE_FILE_HEADER_SIZE);
-    block = mem_alloc(*trailer + FONT_WIDTHS_OFFSET);
+    block = pf_mem_alloc(*trailer + FONT_WIDTHS_OFFSET);
     for (i = 0, src = res->data; i < *trailer; i++, src++) block[i + FONT_WIDTHS_OFFSET] = *src;
     trailer_res = *res;
     trailer_res.len = SPRITE_FILE_HEADER_SIZE;
@@ -73,7 +73,7 @@ void *res_font_load(struct res_header *res, int fd)
         quit_was_enabled = 1;
     }
     trailer = (short *)(res->len + res->data - 8);
-    block = mem_alloc(*trailer + 4);
+    block = pf_mem_alloc(*trailer + 4);
     src = res->data; for (i = 0; i < *trailer; i++, src++) block[i + 4] = *src;
     trailer_res = *res;
     trailer_res.len = 8;
@@ -85,10 +85,10 @@ void *res_font_load(struct res_header *res, int fd)
 /* @fragment CODE1:m172d0:26 */
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself. */
-void res_font_free(void **font) { res_sprite_free(*font); mem_free(font); }
+void res_font_free(void **font) { res_sprite_free(*font); pf_mem_free(font); }
 /* @fragment CODE2:m3f960:25 */
 
 #pragma pack()
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself. */
-void res_font_free(void **font) { void *sprite_set = *font; mem_free(sprite_set); mem_free(font); }
+void res_font_free(void **font) { void *sprite_set = *font; pf_mem_free(sprite_set); pf_mem_free(font); }

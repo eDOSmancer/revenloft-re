@@ -2,7 +2,7 @@
    res_load_sound_block (type 5): copy the 0x1c-byte header the resource points to into a new block of 0x1b + size bytes and
    read the rest from the file;  res_load_packed_blob (types 6 and 7 in CODE.2; CODE.1 has a second copy res_load_packed_blob_t7 that is not
    driven here): read a length word, allocate n + 2, store n, unpack through the stream reader.  The two free functions
-   pass the pointer to mem_free.  All callees are driver-side fakes that log their arguments (allocation sizes, read counts and
+   pass the pointer to pf_mem_free.  All callees are driver-side fakes that log their arguments (allocation sizes, read counts and
    descriptors, stream calls, unpack arguments); the allocator hands out blocks of a static pool, so pointers are printed
    as offsets inside the block. */
 #include <stdio.h>
@@ -19,8 +19,8 @@ static unsigned char pool[600]; static int alloc_n, freed_ok, freed_bad; static 
 static unsigned char *last_blk;
 static int rd_n, rd_bytes, rd_fd, rd_off; static unsigned short script_len;
 static char lg[400];
-void *mem_alloc(int n) { last_size = n; alloc_n++; memset(pool, 0xcd, sizeof pool); last_blk = pool + 3; return last_blk; }
-void mem_free(void *p) { if (p == last_blk) freed_ok++; else freed_bad++; }
+void *pf_mem_alloc(int n) { last_size = n; alloc_n++; memset(pool, 0xcd, sizeof pool); last_blk = pool + 3; return last_blk; }
+void pf_mem_free(void *p) { if (p == last_blk) freed_ok++; else freed_bad++; }
 int pf_file_read(void *p, unsigned n, int fd)
 {
     unsigned i; unsigned char *d = (unsigned char *)p;

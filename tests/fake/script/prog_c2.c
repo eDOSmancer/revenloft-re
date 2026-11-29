@@ -46,7 +46,7 @@ static void dump(void)
 struct fk_rec { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; unsigned char *data; };
 struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
 extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
-static unsigned long block_size(unsigned char *p)      /* the bytes of a mem_alloc block (heap headers, see above) */
+static unsigned long block_size(unsigned char *p)      /* the bytes of a pf_mem_alloc block (heap headers, see above) */
 {
     unsigned long z = p ? (*(unsigned long *)(p - 14) & ~1UL) : 0;
     return z > 30 ? z - 30 : 0;

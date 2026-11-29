@@ -8,7 +8,7 @@
    Entry points: sintab_load (once at start-up), sintab_free (release of the pool). */
 
 /* Releases the pool block that holds the tile data loaded from SINTAB. */
-void sintab_free(void) { mem_free(g_sintab_pool); }
+void sintab_free(void) { pf_mem_free(g_sintab_pool); }
 
 /* Pool block and its size (size is read from the SINTAB file). */
 void *g_sintab_pool = 0;
@@ -30,10 +30,10 @@ void sintab_load(void)
 {
     int file, tile, size;
     file = pf_file_open_read("SINTAB");
-    g_sintab_block_a = mem_alloc(0x708);
+    g_sintab_block_a = pf_mem_alloc(0x708);
     pf_file_read(g_sintab_block_a, 0x708, file);
     g_sintab_block_a_part.cos_table = (int *)((char *)g_sintab_block_a + 0x168);
-    g_sintab_block_b = mem_alloc(0xe10);
+    g_sintab_block_b = pf_mem_alloc(0xe10);
     pf_file_read(g_sintab_block_b, 0xe10, file);
     pf_file_read(g->tiles.floor_dl, 0x100, file);
     pf_file_read(g->tiles.floor_hm, 0x100, file);
@@ -49,10 +49,10 @@ void sintab_load(void)
     pf_file_read(&g_sintab_tile_count, 4, file);
     pf_file_read(&g_sintab_shade_max, 4, file);
     pf_file_read(&g_sintab_param12, 4, file);
-    gd->shade_table = mem_alloc((g_sintab_shade_max + 1) * 2);
+    gd->shade_table = pf_mem_alloc((g_sintab_shade_max + 1) * 2);
     pf_file_read(gd->shade_table, (g_sintab_shade_max + 1) * 2, file);
     pf_file_read(&g_sintab_pool_size, 4, file);
-    g_sintab_pool = mem_alloc(g_sintab_pool_size);
+    g_sintab_pool = pf_mem_alloc(g_sintab_pool_size);
     g->view.scale_table[0] = 0;
     for (tile = 1; tile <= g_sintab_tile_count; tile++) {
         size = 0;

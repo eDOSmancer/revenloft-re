@@ -166,7 +166,7 @@ extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_
  *           before (above)
  *   if#6    g_card_sprites[0] set at the end (freed): taken review.s1.slot1; not taken review.s0.slot0
  *   if#7    g_card_sprite_name set at the end (freed): taken review.s0.slot0; unreached: not taken - the stat sprite is
- *           grabbed at the start and again after every reroll and edit (gfx_grab_sprite: mem_alloc does not return
+ *           grabbed at the start and again after every reroll and edit (gfx_grab_sprite: pf_mem_alloc does not return
  *           without a block)
  *   mutate-branches: 9 of 9 killed (CONFIG=reference)
  *   4.V5: the two card fills (start, if#2 reroll) through gfx_rect_fill and the two message bar copies (if#5, the

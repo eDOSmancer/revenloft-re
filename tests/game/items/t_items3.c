@@ -234,8 +234,8 @@ void hud_draw_hand_button(int a, int b, int c) { lg("hud_draw_hand_button", 3, a
 void gfx_page_copy_region(int a, int b, int c, int d, int e) { lg("gfx_page_copy_region", 5, a, b, c, d, e); }
 int clock_game_ticks(void) { return ticks; }
 int gfx_grab_sprite(int a, int b, int c, int d, int e) { grab_n++; grab_hash = grab_hash * 31 + a * 7 + b * 5 + c * 3 + d + e; if (grab_log) lg("gfx_grab_sprite", 5, a, b, c, d, e); return sprite_ret + (grab_n & 0xff); }
-void *mem_alloc(int n) { static int buf[512]; lg("mem_alloc", 1, n); return buf; }
-void mem_free(void *p) { lg("mem_free", 0); }
+void *pf_mem_alloc(int n) { static int buf[512]; lg("mem_alloc", 1, n); return buf; }
+void pf_mem_free(void *p) { lg("mem_free", 0); }
 void gfx_page_show_back(void) { lg("gfx_page_show_back", 0); }
 void gfx_draw_image(int a, int b, int c, int d) { lg("gfx_draw_image", 4, a, b, c, d); }
 void res_sprite_free(int a) { free_n++; free_hash = free_hash * 31 + a; if (grab_log) lg("res_sprite_free", 1, a); }

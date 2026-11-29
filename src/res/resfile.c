@@ -105,7 +105,7 @@ void res_open_files(char *base, int group_count)
     char path[RES_INSTALL_PATH_SIZE];
     int k, j;
     res_read_info();
-    g_res_groups = mem_alloc(group_count * sizeof(struct res_group));
+    g_res_groups = pf_mem_alloc(group_count * sizeof(struct res_group));
     g_res_group_count = group_count;
     for (k = 0; k < group_count; k++) {
         if (g_res_path_flags[k]) {
@@ -117,7 +117,7 @@ void res_open_files(char *base, int group_count)
         if ((g_res_groups[k].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
         pf_file_read(&g_res_groups[k].count, 4, g_res_groups[k].fh);
         g_res_groups[k].loaded_count = 0;
-        g_res_groups[k].entries = mem_alloc(g_res_groups[k].count * RES_ENTRY_SIZE);
+        g_res_groups[k].entries = pf_mem_alloc(g_res_groups[k].count * RES_ENTRY_SIZE);
         for (j = 0; j < g_res_groups[k].count; j++) {
             g_res_groups[k].entries[j].type = -1;
             g_res_groups[k].entries[j].locked = 0;
@@ -137,7 +137,7 @@ void res_open_files(char *name, int group_count)
 {
     char path[80]; int i, k;
     res_read_info();
-    g_res_groups = mem_alloc(group_count * sizeof(struct res_group));
+    g_res_groups = pf_mem_alloc(group_count * sizeof(struct res_group));
     g_res_group_count = group_count;
     for (i = 0; i < group_count; i++) {
         if (g_res_path_flags[i]) {
@@ -149,7 +149,7 @@ void res_open_files(char *name, int group_count)
         if ((g_res_groups[i].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
         pf_file_read(&g_res_groups[i].count, 4, g_res_groups[i].fh);
         g_res_groups[i].loaded_count = 0;
-        g_res_groups[i].entries = mem_alloc(g_res_groups[i].count * RES_ENTRY_SIZE);
+        g_res_groups[i].entries = pf_mem_alloc(g_res_groups[i].count * RES_ENTRY_SIZE);
         for (k = 0; k < g_res_groups[i].count; k++) {
             g_res_groups[i].entries[k].type = -1;
             g_res_groups[i].entries[k].locked = 0;
@@ -202,7 +202,7 @@ void res_stamp_loaded(unsigned stamp)
 #pragma pack()
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
 extern void res_release_all(void);
-void res_close_files(void) { int group; res_release_all(); for (group = 0; group < g_res_group_count; group++) { if (g_res_groups[group].fh) { pf_file_close(g_res_groups[group].fh); g_res_groups[group].fh = 0; g_res_groups[group].count = 0; } if (g_res_groups[group].entries) { mem_free(g_res_groups[group].entries); g_res_groups[group].entries = 0; } } mem_free(g_res_groups); g_res_groups = 0; }
+void res_close_files(void) { int group; res_release_all(); for (group = 0; group < g_res_group_count; group++) { if (g_res_groups[group].fh) { pf_file_close(g_res_groups[group].fh); g_res_groups[group].fh = 0; g_res_groups[group].count = 0; } if (g_res_groups[group].entries) { pf_mem_free(g_res_groups[group].entries); g_res_groups[group].entries = 0; } } pf_mem_free(g_res_groups); g_res_groups = 0; }
 /* @fragment CODE2:m3e340:41 */
 
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
@@ -217,11 +217,11 @@ void res_close_files(void)
             g_res_groups[group].count = 0;
         }
         if (g_res_groups[group].entries) {
-            mem_free(g_res_groups[group].entries);
+            pf_mem_free(g_res_groups[group].entries);
             g_res_groups[group].entries = 0;
         }
     }
-    mem_free(g_res_groups);
+    pf_mem_free(g_res_groups);
     g_res_groups = 0;
 }
 /* @fragment CODE1:m184d0:38 */
@@ -264,7 +264,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
     pf_file_seek_entry(index, fd);
     pf_file_read(res, 5, fd);
     if (res->len) {
-        res->data = mem_alloc(res->len);
+        res->data = pf_mem_alloc(res->len);
         pf_file_read(res->data, res->len, fd);
     } else res->data = 0;
     if (res->magic != RES_MAGIC) {
@@ -285,7 +285,7 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
     pf_file_seek_entry(index, fd);
     pf_file_read(res, 5, fd);
     if (res->len) {
-        res->data = mem_alloc(res->len);
+        res->data = pf_mem_alloc(res->len);
         pf_file_read(res->data, res->len, fd);
     } else res->data = 0;
     if (res->magic != RES_MAGIC) {
@@ -358,7 +358,7 @@ void res_load(int index, int group)
         g_res_groups[group].entries[index].state = 1;
         g_res_groups[group].entries[index].type = header.type;
         g_res_groups[group].entries[index].locked = 0;
-        if (header.data) mem_free(header.data);
+        if (header.data) pf_mem_free(header.data);
         g_res_groups[group].loaded_count++;
     }
     g_res_groups[group].entries[index].last_used = res_host_ticks() >> RES_STAMP_SHIFT;
@@ -396,7 +396,7 @@ void res_load(int idx, int grp)
         g_res_groups[grp].entries[idx].state = 1;
         g_res_groups[grp].entries[idx].type = g_res_header.type;
         g_res_groups[grp].entries[idx].locked = 0;
-        if (g_res_header.data) mem_free(g_res_header.data);
+        if (g_res_header.data) pf_mem_free(g_res_header.data);
         g_res_groups[grp].loaded_count++;
     }
     g_res_groups[grp].entries[idx].last_used = res_host_ticks() >> 5;
@@ -494,7 +494,7 @@ int res_evict_lru(int state)
 /* @fragment CODE2:m3e340:67 */
 
 /* Releases the resident resource with state state that is not locked and has the oldest use stamp, searching the
-   groups that have loaded entries; returns 1 if one was released, 0 if there was none.  Used by mem_alloc to make room. */
+   groups that have loaded entries; returns 1 if one was released, 0 if there was none.  Used by pf_mem_alloc to make room. */
 int res_evict_lru(int state)
 {
     unsigned oldest = 0; int group, index, victim = -1, victim_group;

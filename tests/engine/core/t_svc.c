@@ -25,8 +25,8 @@ static int rec(int id, int n, int *a)
     strcat(lg, ")"); calls++; return 0x5a000000 + calls;
 }
 /* the platform functions, faked (each with a number of its own): arguments as the stack holds them */
-int mem_alloc(int a) { int v[8]; v[0] = a; return rec(15, 1, v); }
-int mem_free(int a) { int v[8]; v[0] = a; return rec(16, 1, v); }
+int pf_mem_alloc(int a) { int v[8]; v[0] = a; return rec(15, 1, v); }
+int pf_mem_free(int a) { int v[8]; v[0] = a; return rec(16, 1, v); }
 int pf_ticks(void) { int v[8];  return rec(17, 0, v); }
 int pf_ticks_set(int a) { int v[8]; v[0] = a; return rec(18, 1, v); }
 #ifdef TEST_CODE2

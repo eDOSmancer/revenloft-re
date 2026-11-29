@@ -99,8 +99,8 @@ int pf_file_write(void *buf, unsigned n, int fd)
 static unsigned char pool[40000]; static unsigned pooln; static unsigned char resbuf[64], spritebuf[64];
 void fset_res(int w, int h) { resbuf[4] = (unsigned char)w; resbuf[5] = (unsigned char)(w >> 8); resbuf[6] = (unsigned char)h; }
 void fpool_reset(void) { pooln = 0; }
-void *mem_alloc(int n) { void *p = pool + pooln; say("mem_alloc(%d)=@%d", n, pooln, 0, 0); pooln += (n + 7) & ~7; if (pooln > sizeof pool) die("pool"); return p; }
-void mem_free(int p) { say("mem_free(@%d)", (int)((unsigned char *)p - pool), 0, 0, 0); if (pooln > 2000) pooln = 0; }
+void *pf_mem_alloc(int n) { void *p = pool + pooln; say("mem_alloc(%d)=@%d", n, pooln, 0, 0); pooln += (n + 7) & ~7; if (pooln > sizeof pool) die("pool"); return p; }
+void pf_mem_free(int p) { say("mem_free(@%d)", (int)((unsigned char *)p - pool), 0, 0, 0); if (pooln > 2000) pooln = 0; }
 int res_get(int a, int b) { say("res_get(%d,%d)", a, b, 0, 0); return (int)resbuf; }
 void *gfx_grab_sprite(int a, int b, int c, int d, int e) { say("grab_sprite(%d,%d,%d,%d)", a, b, c, d); (void)e; return spritebuf; }
 int ftext_w = 6;

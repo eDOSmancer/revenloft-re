@@ -1,7 +1,7 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
  "config": "reference",
- "files": "2077bfbf498853a8d06a8ae02d7c16c20d0daf34",
+ "files": "49b75564ee4c221883210172d6635c44cec7cf20",
  "function": "combat_monster_attack_roll",
  "killed": 7,
  "object": "M1C704.OBJ",

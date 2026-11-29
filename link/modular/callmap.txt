@@ -14,6 +14,6 @@ clock_ticks             pf_ticks
 clock_ticks_set         pf_ticks_set
 CODE2:clock_boot_ticks  pf_boot_ticks
 # memory and system (src/engine/core/syssvc.c)
-eng_mem_alloc           mem_alloc
-eng_mem_free            mem_free
+eng_mem_alloc           pf_mem_alloc
+eng_mem_free            pf_mem_free
 CODE2:eng_printer_ready pf_printer_ready

@@ -67,8 +67,8 @@ static void emit(const char *tag)
 
 static char pool[17][0x50]; static int nalloc;
 static int bufno(void *p) { int k; for (k = 0; k < 17; k++) if (p == pool[k]) return k; return -1; }
-void *mem_alloc(int n) { void *p = pool[nalloc % 17]; R("alloc(%d)=%d", n, nalloc % 17); nalloc++; return p; }
-void mem_free(void *p) { R("free(%d)", bufno(p)); }
+void *pf_mem_alloc(int n) { void *p = pool[nalloc % 17]; R("alloc(%d)=%d", n, nalloc % 17); nalloc++; return p; }
+void pf_mem_free(void *p) { R("free(%d)", bufno(p)); }
 void res_string_get(char *dst, int id) { R("str(%d,%d)", bufno(dst), id); sprintf(dst, "S%d", id); }
 int text_width(char *s, int font) { int w = (int)strlen(s) * 7 + font; R("w(%s,%d)=%d", s, font, w); return w; }
 void text_draw_at(int y, int x, char *s, int font) { R("t(%d,%d,%s,%d)", y, x, s, font); }

@@ -4,8 +4,9 @@
    programs include may only hold names that mean one symbol (names.py check); this header declares the portable
    functions made in phase 3.  Present wrappers: pf_dosmem_alloc_hdr,
    pf_dosmem_free_seg, pf_dosmem_free, pf_dosmem_largest, pf_dpmi_block_alloc, pf_dpmi_block_free, pf_dpmi_free_bytes,
-   pf_selector_base.  The checked heap of the same module (mem_alloc / mem_free, which evicts resources when memory is
-   short) is engine code (step 3.8: eviction through a callback).  No function of this topic was made in phase 3. */
+   pf_selector_base, and the checked heap of the same module: pf_mem_alloc / pf_mem_free (which evicts resources when
+   memory is short through the reclaim hook of step 3.8), pf_mem_largest, pf_mem_fatal_error (pf_ names since lane
+   4.R1).  No function of this topic was made in phase 3. */
 #ifndef PF_MEM_H
 #define PF_MEM_H
 

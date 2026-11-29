@@ -15,7 +15,7 @@
 struct sprite_header { unsigned short size, count, width; unsigned char height_div8, flags; };
 extern void sys_fatal(char *);
 /* void *: the declaration of c1gfx.h (as in CODE.2); it returned struct sprite_header * before (the same code) */
-void *gfx_grab_sprite(int x, int y, int w, int h, int key) { unsigned short data_size; struct sprite_header *image; if ((y & 3) || (h & 7)) sys_fatal("Invalid params passed into GrabSprite"); data_size = gfx_sprite_data_size(1, w, h / 8, 8, key); image = mem_alloc(data_size + SPRITE_SET_HEADER_SIZE); image->size = data_size; image->width = w; image->height_div8 = h / 8; image->count = 1; image->flags = (key != SPRITE_KEY_NONE) << 7; gfx_get_block((unsigned char *)(image + 1) + (key != SPRITE_KEY_NONE), x, y, w, h); if (key != SPRITE_KEY_NONE) *(unsigned char *)(image + 1) = key; return image; }
+void *gfx_grab_sprite(int x, int y, int w, int h, int key) { unsigned short data_size; struct sprite_header *image; if ((y & 3) || (h & 7)) sys_fatal("Invalid params passed into GrabSprite"); data_size = gfx_sprite_data_size(1, w, h / 8, 8, key); image = pf_mem_alloc(data_size + SPRITE_SET_HEADER_SIZE); image->size = data_size; image->width = w; image->height_div8 = h / 8; image->count = 1; image->flags = (key != SPRITE_KEY_NONE) << 7; gfx_get_block((unsigned char *)(image + 1) + (key != SPRITE_KEY_NONE), x, y, w, h); if (key != SPRITE_KEY_NONE) *(unsigned char *)(image + 1) = key; return image; }
 #include "records.h"
 /* Like gfx_grab_sprite, but into the caller's buffer `dest` (`size` is stored as the image size; the caller has computed
    it) and with the screen rectangle given as (x, y, width, height). Returns `dest`. */
@@ -42,7 +42,7 @@ void *gfx_grab_sprite(int x, int y, int w, int h, int key)
     if ((y & 3) || (h & 7)) sys_fatal("Invalid params passed into GrabSprite");
     height_div8 = h / 8;
     data_size = gfx_sprite_data_size(1, w, height_div8, 8, key);
-    image = mem_alloc((unsigned short)data_size + 8);
+    image = pf_mem_alloc((unsigned short)data_size + 8);
     image->size = data_size;
     image->count = 1;
     image->width = w;

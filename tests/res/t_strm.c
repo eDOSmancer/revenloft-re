@@ -2,8 +2,8 @@
    (CODE.1: m172d0), unmodified objects, with the module's own state (stream buffer, pointers, RLE state, LZSS state).
    Fakes of other modules, all logging: pf_file_seek / pf_file_read over a virtual file of seeded random bytes (the read sizes are
    logged), sys_poll_quit, gfx_sprite_store_chunky (logs index, length, CRC of the buffer, the set pointer's offset and the key),
-   gfx_sprite_data_size (n * (w * h * 8 + 1 if keyed)), gfx_get_block, res_sprite_merge_strips, mem_alloc (bump allocator over an arena
-   that is cleared per case, blocks are printed as offsets) / mem_free, the quit flag calls, and the unpacker lzss_unpack of the
+   gfx_sprite_data_size (n * (w * h * 8 + 1 if keyed)), gfx_get_block, res_sprite_merge_strips, pf_mem_alloc (bump allocator over an arena
+   that is cleared per case, blocks are printed as offsets) / pf_mem_free, the quit flag calls, and the unpacker lzss_unpack of the
    assembler module (it pushes a scripted number of bytes into lzss_put_byte).  sys_fatal is a fake that longjmps back to the driver
    (the real one never returns), so every fatal message of the module is reached.
    The LZSS state words are not printed (their roles differ between the twins; the effect shows in the stores and the destination).
@@ -101,9 +101,9 @@ void sys_poll_quit(void) { npoll++; }
 int sys_quit_enabled(void) { return quit_on; }
 void sys_quit_disable(void) { nquit += 1; }
 void sys_quit_enable(void) { nquit += 100; }
-void *mem_alloc(int n) { unsigned char *p = arena + abump; if (n > 4000 || n < 0) return 0; abump += (unsigned)n + 3; if (abump > sizeof arena) return 0; memset(p, 0xcd, (unsigned)n); return p; }
+void *pf_mem_alloc(int n) { unsigned char *p = arena + abump; if (n > 4000 || n < 0) return 0; abump += (unsigned)n + 3; if (abump > sizeof arena) return 0; memset(p, 0xcd, (unsigned)n); return p; }
 static void *free_a, *free_b;
-void mem_free(void *p) { free_b = free_a; free_a = p; nfree++; freed_off = p ? (unsigned)((unsigned char *)p - arena) : 9999; }
+void pf_mem_free(void *p) { free_b = free_a; free_a = p; nfree++; freed_off = p ? (unsigned)((unsigned char *)p - arena) : 9999; }
 int gfx_sprite_data_size(int n, int w, int h, int e, int f) { return n * (w * h * e + (f != 0xff)); }
 void gfx_sprite_store_chunky(int i, int len, unsigned char *buf, int set, int f)
 { sln += sprintf(slog + sln, "S%d,%d,%08lx,%u,%d;", i, len, t_crc(0, buf, len), OFFS(set), f); }

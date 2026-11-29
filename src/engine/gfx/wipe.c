@@ -15,7 +15,7 @@ extern int g_draw_page;
 void gfx_wipe_random_rows(void)
 {
     char *strips, *strip; int k, finished;
-    strips = mem_alloc(3600);
+    strips = pf_mem_alloc(3600);
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < WIPE_STRIP_COUNT; k++) {
         *(int *)(strips + k * 9) = 0;
@@ -39,5 +39,5 @@ void gfx_wipe_random_rows(void)
             k++; strip += 9;
         } while (k < WIPE_STRIP_COUNT);
     } while (finished != WIPE_STRIP_COUNT);
-    mem_free(strips);
+    pf_mem_free(strips);
 }

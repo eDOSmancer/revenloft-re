@@ -1,11 +1,11 @@
 /* Class 3 unit test, CODE.1 / CODE.2 twins: the memory module (m16f10 / m40d80), from the unmodified object of the exact build:
    the DPMI wrappers for DOS memory and extended memory blocks and the checked heap allocator.  Everything the module calls is a
    driver-side fake: int386 / int386x (DPMI, scripted replies; they log the request registers that matter), _dos_allocmem /
-   _dos_freemem, malloc / free (a static pool; scripted success), _memmax, the resource caches that mem_alloc releases step by
-   step, and the game's exit and message routines.  mem_fatal_error runs for real (its fakes return, so it can be observed).
+   _dos_freemem, malloc / free (a static pool; scripted success), _memmax, the resource caches that pf_mem_alloc releases step by
+   step, and the game's exit and message routines.  pf_mem_fatal_error runs for real (its fakes return, so it can be observed).
    The observation per case is the return value, the memory the function wrote (through the buffers the fakes hand out) and the
    ordered log of fake calls; pointers are never printed (offsets in the pool / buffer only).
-   covers: pf_dosmem_alloc pf_dosmem_free pf_dosmem_free_seg pf_selector_base pf_dosmem_alloc_hdr pf_dpmi_block_free pf_dpmi_block_alloc pf_dosmem_largest pf_dpmi_free_bytes mem_fatal_error mem_max_block mem_alloc mem_free
+   covers: pf_dosmem_alloc pf_dosmem_free pf_dosmem_free_seg pf_selector_base pf_dosmem_alloc_hdr pf_dpmi_block_free pf_dpmi_block_alloc pf_dosmem_largest pf_dpmi_free_bytes pf_mem_fatal_error pf_mem_largest pf_mem_alloc pf_mem_free
    Arms (function: case -> arm):
      pf_dosmem_alloc      cflag clear -> sel / seg / linear address; cflag set -> 0 (nothing stored); request size rounding (size+16)/16
      pf_dosmem_free       cflag clear -> 0; set -> -1
@@ -16,14 +16,14 @@
      pf_dpmi_block_alloc  cflag set -> 0; clear -> address (ebx << 16) + cx, header = zero word + handle (esi << 16) + di
      pf_dosmem_largest    cflag set -> ebx << 4; clear -> 0
      pf_dpmi_free_bytes   first dword of the 48-byte information record the reply fills in (es:edi points at it)
-     mem_max_block        returns _memmax
-     mem_fatal_error      text mode, message, mouse, interrupt vectors, exit(10), in that order
-     mem_alloc            malloc ok at once; malloc fails and the LRU eviction helps (1 or 2 times); eviction finds nothing: stage 0 (unlock all but
-                          the font), stage 1 (CODE.1: reload the UI font, CODE.2: release all resources), stage 2 (mem_fatal_error, then retry)
-     mem_free             freed marker -> "dealloc" fatal; no marker -> "unalloc" fatal; allocated marker -> marker freed, free(); the NULL test
+     pf_mem_largest        returns _memmax
+     pf_mem_fatal_error      text mode, message, mouse, interrupt vectors, exit(10), in that order
+     pf_mem_alloc            malloc ok at once; malloc fails and the LRU eviction helps (1 or 2 times); eviction finds nothing: stage 0 (unlock all but
+                          the font), stage 1 (CODE.1: reload the UI font, CODE.2: release all resources), stage 2 (pf_mem_fatal_error, then retry)
+     pf_mem_free             freed marker -> "dealloc" fatal; no marker -> "unalloc" fatal; allocated marker -> marker freed, free(); the NULL test
                           looks at ptr - 10 (see below)
-   Found (both programs): mem_free(0) does not reach the "Attempt to free NULL pointer" warning (the test is on ptr - 10; only ptr == 10 does,
-   which is what this driver calls); the real mem_free(0) would read address 0xfffffffc, not run here.  Not reached: the `size + 10` overflow
+   Found (both programs): pf_mem_free(0) does not reach the "Attempt to free NULL pointer" warning (the test is on ptr - 10; only ptr == 10 does,
+   which is what this driver calls); the real pf_mem_free(0) would read address 0xfffffffc, not run here.  Not reached: the `size + 10` overflow
    and a malloc that fails forever (the retry loop never ends after the fatal-error stage; the driver lets the third call succeed). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,10 +33,10 @@
 #include "t.h"
 #include "lg.h"
 
-extern int pf_dosmem_alloc(int, int *, unsigned short *), pf_dosmem_free(int), pf_selector_base(int), pf_dpmi_block_free(int), pf_dosmem_largest(void), pf_dpmi_free_bytes(void), mem_max_block(void);
-extern void pf_dosmem_free_seg(unsigned short), mem_fatal_error(void), mem_free(void *);
+extern int pf_dosmem_alloc(int, int *, unsigned short *), pf_dosmem_free(int), pf_selector_base(int), pf_dpmi_block_free(int), pf_dosmem_largest(void), pf_dpmi_free_bytes(void), pf_mem_largest(void);
+extern void pf_dosmem_free_seg(unsigned short), pf_mem_fatal_error(void), pf_mem_free(void *);
 extern char *pf_dosmem_alloc_hdr(int), *pf_dpmi_block_alloc(int);
-extern void *mem_alloc(int);
+extern void *pf_mem_alloc(int);
 
 /* ---- scripted DPMI replies */
 static struct { int cflag; unsigned eax, ebx, ecx, edx, esi, edi; } rep;
@@ -129,23 +129,23 @@ int main(void)
     for (r = 0; r < 2; r++) { reset(); rep.cflag = r; rep.ebx = 0x0bcd; t_line("dosmem_largest cflag=%d -> %x", r, pf_dosmem_largest()); lg_dump("   log"); }
     reset(); info_first = 0x00a1b2c3; t_line("dpmi_free_bytes -> %x", pf_dpmi_free_bytes()); lg_dump("   log");
     reset(); info_first = 0xffffffffu; t_line("dpmi_free_bytes -> %x", pf_dpmi_free_bytes()); lg_dump("   log");
-    reset(); memmax_val = 0x3456; t_line("mem_max_block -> %x", mem_max_block()); lg_dump("   log");
-    reset(); mem_fatal_error(); lg_dump("mem_fatal_error");
-    /* mem_alloc: the paths of the retry loop */
+    reset(); memmax_val = 0x3456; t_line("mem_max_block -> %x", pf_mem_largest()); lg_dump("   log");
+    reset(); pf_mem_fatal_error(); lg_dump("mem_fatal_error");
+    /* pf_mem_alloc: the paths of the retry loop */
     { static const int mal[][5] = { { 1 }, { 0, 1 }, { 0, 0, 1 }, { 0, 0, 0, 1 }, { 0, 0, 0, 0, 1 } };
       static const int ev[][5] = { { 0 }, { 1 }, { 1, 1 }, { 0, 0, 0, 0 }, { 0, 1, 0, 0 }, { 1, 0, 0, 0, 0 }, { 0, 0, 1, 0 } };
       int a, b, k;
       for (a = 0; a < 5; a++) for (b = 0; b < 7; b++) {
           reset(); for (k = 0; k < 5; k++) { mal_ok[k] = mal[a][k]; evict_v[k] = ev[b][k]; }
           if (a == 4 && b == 3) mal_ok[4] = 1;
-          { int size = 100 + a; p = (char *)mem_alloc(size);
+          { int size = 100 + a; p = (char *)pf_mem_alloc(size);
             t_line("mem_alloc mal=%d ev=%d -> %s magic=%08x", a, b, p == (char *)pool + 10 ? "pool+10" : "OTHER", p == (char *)pool + 10 ? *(unsigned *)(pool + 6) : 0); lg_dump("   log"); }
       } }
-    /* mem_free: the header checks */
-    reset(); mem_free((void *)10); lg_dump("mem_free(10): the NULL warning");
-    reset(); *(unsigned *)(pool + 6) = 0xabcdef98u; mem_free(pool + 10); t_line("mem_free freed marker: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
-    reset(); *(unsigned *)(pool + 6) = 0x0badf00du; mem_free(pool + 10); t_line("mem_free no marker: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
-    reset(); *(unsigned *)(pool + 6) = 0x12345678u; mem_free(pool + 10); t_line("mem_free allocated: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
-    reset(); mal_ok[0] = 1; p = mem_alloc(40); mem_free(p); t_line("alloc then free: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
+    /* pf_mem_free: the header checks */
+    reset(); pf_mem_free((void *)10); lg_dump("mem_free(10): the NULL warning");
+    reset(); *(unsigned *)(pool + 6) = 0xabcdef98u; pf_mem_free(pool + 10); t_line("mem_free freed marker: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
+    reset(); *(unsigned *)(pool + 6) = 0x0badf00du; pf_mem_free(pool + 10); t_line("mem_free no marker: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
+    reset(); *(unsigned *)(pool + 6) = 0x12345678u; pf_mem_free(pool + 10); t_line("mem_free allocated: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
+    reset(); mal_ok[0] = 1; p = pf_mem_alloc(40); pf_mem_free(p); t_line("alloc then free: header %08x", *(unsigned *)(pool + 6)); lg_dump("   log");
     return t_done();
 }

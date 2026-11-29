@@ -24,8 +24,8 @@ static unsigned char pool[600]; static unsigned pooln;
 void *res_get(int a, int b) { char t[40]; sprintf(t, "res_get(%d,%d)", a, b); put(t); return fontbuf; }
 void gfx_draw_image(int c, int x, int y, int h) { char t[60]; sprintf(t, "image(%d,%d,%d,%s)", c, x, y, h ? "H" : "0"); put(t); }
 void gfx_draw_image_remap(int c, int x, int y, int h, int m) { char t[60]; sprintf(t, "remap(%d,%d,%d,%s,%d)", c, x, y, h ? "H" : "0", m); put(t); }
-void *mem_alloc(int n) { char t[40]; void *p = pool + pooln; sprintf(t, "alloc(%d)", n); put(t); pooln += (n + 7) & ~7; return p; }
-void mem_free(void *p) { char t[40]; sprintf(t, "free(@%d)", (int)((unsigned char *)p - pool)); put(t); }
+void *pf_mem_alloc(int n) { char t[40]; void *p = pool + pooln; sprintf(t, "alloc(%d)", n); put(t); pooln += (n + 7) & ~7; return p; }
+void pf_mem_free(void *p) { char t[40]; sprintf(t, "free(@%d)", (int)((unsigned char *)p - pool)); put(t); }
 void sys_fatal(char *m) { char t[80]; sprintf(t, "fatal(%s)", m); put(t); }
 int gfx_sprite_data_size(int a, int b, int c, int d, int e) { char t[60]; sprintf(t, "size(%d,%d,%d,%d,%d)", a, b, c, d, e); put(t); return b * c + a; }
 void gfx_get_block(unsigned char *dst, int pg, int x, int y, int w) { char t[60]; sprintf(t, "getblock(%d,%d,%d,%d,%s)", pg, x, y, w, dst ? "D" : "0"); put(t); if (dst) dst[0] ^= 0; }

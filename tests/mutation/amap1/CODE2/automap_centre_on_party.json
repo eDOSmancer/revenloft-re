@@ -1,7 +1,7 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "modular",
- "files": "ba7933a5c45eb6209de7214df649a65f033db685",
+ "files": "81edadd3a637d2a09613b73cb6df6affcc3d952c",
  "function": "automap_centre_on_party",
  "killed": 2,
  "object": "AUTOMAP.OBJ",

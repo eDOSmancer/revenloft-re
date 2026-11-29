@@ -25,3 +25,7 @@ mouse_set_pos              pf_mouse_set_pos               4.R1  # mouse
 mouse_read_status          pf_mouse_read_status           4.R1  # mouse
 mouse_set_range_x          pf_mouse_set_range_x           4.R1  # mouse
 mouse_set_range_y          pf_mouse_set_range_y           4.R1  # mouse
+mem_alloc                  pf_mem_alloc                   4.R1  # mem
+mem_free                   pf_mem_free                    4.R1  # mem
+mem_fatal_error            pf_mem_fatal_error             4.R1  # mem
+mem_max_block              pf_mem_largest                 4.R1  # mem
