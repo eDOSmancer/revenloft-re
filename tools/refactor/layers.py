@@ -324,7 +324,7 @@ def game_platform_includes():
                 if m: out.append((os.path.relpath(os.path.join(d, f), ROOT), k, m.group(1)))
     return out
 
-NOT_DRAW = {'gfx_sprite_data_size': 'the byte size of the pixel data of n sprites (vga_modex.asm): arithmetic, no video access'}
+NOT_DRAW = {'pf_video_sprite_data_size': 'the byte size of the pixel data of n sprites (vga_modex.asm): arithmetic, no video access'}
 
 def is_draw(f, n):
     """a draw function: one of the drawing code (src/engine/gfx, the mode-X module src/platform/dos/vga_modex.*) or

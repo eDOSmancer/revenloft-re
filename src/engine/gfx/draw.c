@@ -84,12 +84,12 @@ unsigned short rng_seed_from_ticks(unsigned short seed)
 /* Set video mode `mode` (0xff restores the text mode): records the mode, colour count (256) and whether the mode
    is planar (unchained), clears the split row, selects page 0 for drawing and showing and opens the full-screen
    clip window. */
-extern void vga_restore_text_mode(void), pf_video_set_split_row(int), gfx_set_clip(int, int, int, int);
+extern void pf_video_set_text_mode(void), pf_video_set_split_row(int), gfx_set_clip(int, int, int, int);
 void gfx_set_mode(int mode)
 {
     unsigned char mode_flags;
     if (mode == VMODE_TEXT) {
-        vga_restore_text_mode();
+        pf_video_set_text_mode();
         g_vmode_mode = VMODE_TEXT;
         return;
     }

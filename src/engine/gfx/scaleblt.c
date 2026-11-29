@@ -6,7 +6,7 @@
    16-bit stores land one byte into their 32-bit immediates (docs/REFACTOR.md 4.7; tests/engine/gfx/x86/t_scale.c),
    so that routine adds num * 256 + 0x78 to its accumulators and steps the source column by 2w * 256 + 0x78; the
    reference does the same (a suspected original defect, reproduced on purpose; docs/refactor/original-bugs.md).
-   Destination address from vga_pixel_address (the draw page of the VGA module), plane mask 0x11 << (col & 3)
+   Destination address from pf_video_pixel_address (the draw page of the VGA module), plane mask 0x11 << (col & 3)
    rotated per output column through the sequencer map mask (3C4h index 2, left at 0xff), nothing clipped.  The colour
    map stays in the assembler object (s_blit_colour_map).  Certified by the test scale with the expected file
    captured from the assembler, gfx_set_colour_map by the test remap (docs/refactor/cref.csv). */
@@ -22,7 +22,7 @@ static unsigned char rol8(unsigned char v, int *carry) { *carry = v >> 7; return
    never written */
 static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long den, unsigned char *spr, int row, int col, const unsigned char *map)
 {
-    vbyte *dst = vga_pixel_address(row, col), *d;
+    vbyte *dst = pf_video_pixel_address(row, col), *d;
     unsigned short w2 = (unsigned short)(spr[6] << 1), cols = (unsigned short)(w2 << 2);
     unsigned long rowstep = (unsigned short)(cols + 1), back = (unsigned short)(cols - 1), rows = *(unsigned short *)(spr + 2);
     unsigned char key = spr[8], mask, smask = 0x11, px, *s = spr + 9, *s0, *sp;
@@ -57,7 +57,7 @@ static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long d
    test, or the key test and no map */
 static void blit_xy(unsigned long nx, unsigned long dx, unsigned long ny, unsigned long dy, unsigned char *spr, int row, int col, const unsigned char *map)
 {
-    vbyte *dst = vga_pixel_address(row, col), *d;
+    vbyte *dst = pf_video_pixel_address(row, col), *d;
     unsigned short w2 = (unsigned short)(spr[6] << 1), S = *(unsigned short *)spr;
     unsigned long n = (unsigned short)(w2 << 2), back = (unsigned short)(S - 1), colstep = (unsigned short)(S >> 2), rows = *(unsigned short *)(spr + 4);
     unsigned char key = spr[8], mask, smask = 0x11, px, *s = spr + 9, *s0, *sp;

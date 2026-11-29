@@ -1,6 +1,6 @@
 {
  "config": "modular",
- "files": "26fb0e7f772dfa37f92da11aca61b470f70b0b8c",
+ "files": "62aa365bc57b26a7886e069e62ac0b2be59b143e",
  "function": "inventory_draw_open_container",
  "killed": 6,
  "object": "INVENTOR.OBJ",

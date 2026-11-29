@@ -1,11 +1,11 @@
 /* Unit test (class 4 "device": runs on the emulated VGA of DOSBox-X, docs/REFACTOR.md 4.7 and step 3.9), CODE.1
    (Watcom 9.5b): the four self-modifying scaled blitters of a1c7a0 (src/engine/gfx/x86/scale.asm), unmodified object
-   build/CODE1/cc/A1C7A0.OBJ, with the VGA module a19ca0 (vga_pixel_address, and pf_video_set_mode /
+   build/CODE1/cc/A1C7A0.OBJ, with the VGA module a19ca0 (pf_video_pixel_address, and pf_video_set_mode /
    pf_video_set_draw_page to set the page layout: mode 1 = 16 KB pages, mode 3 = 32 KB pages).  tests/vgat.c fills the
    four planes with a known pattern; after each call the whole video memory is compared with it (changed bytes, CRC of
    the changed (plane, offset, value) triples, first / last changed offset relative to the page).
    Arguments (stack): the x routines (num, den, sprite, row, col), the xy routines (num_x, den_x, num_y, den_y, sprite,
-   row, col); (row, col) goes to vga_pixel_address: byte row * 80 + col / 4 of the draw page, plane col & 3.  Nothing
+   row, col); (row, col) goes to pf_video_pixel_address: byte row * 80 + col / 4 of the draw page, plane col & 3.  Nothing
    is clipped.  Sprite header: word +0 = S, word +2 = A, word +4 = B, byte +6 = w, byte +8 = key colour, pixels from +9.
    Source columns c = 0 .. 8w - 1 (outer loop, output plane mask 0x11 << plane rotated per output column, the byte
    address advancing on the carry); source rows r (inner loop, output row + 80 per written row).  A source column

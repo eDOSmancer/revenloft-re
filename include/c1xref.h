@@ -4,7 +4,7 @@
    src/platform/dos/vga_modex.c), which the build compiles only in the IMPL=c configuration; one header per program, as the names differ (a C file shared by
    both programs includes it from a region of its program).  Every routine here is a plain -3s stack call (arguments
    on the stack, the caller pops, the result in eax, every other register kept: the compiled C keeps at least what the
-   assembler keeps).  The one register call is vga_pixel_address, below.  The data labels named s_* are local labels
+   assembler keeps).  The one register call is pf_video_pixel_address, below.  The data labels named s_* are local labels
    of the assembler files, made public by the build in the IMPL=c configuration only. */
 #ifndef _C1XREF_H
 #define _C1XREF_H
@@ -22,12 +22,12 @@ extern unsigned char s_blit_colour_map[];          /* 256 bytes */
 /* register call of src/platform/dos/vga_modex.asm (CODE.1 a19ca0): edx = row, ecx = column; ebx = the byte address
    in the draw page, ecx = column & 3 (the plane: scale.asm uses cl after the call; the C callers compute it
    themselves); every other register kept */
-extern unsigned char *vga_pixel_address(int row, int col);
-#pragma aux vga_pixel_address parm [edx] [ecx] value [ebx] modify [ecx];
+extern unsigned char *pf_video_pixel_address(int row, int col);
+#pragma aux pf_video_pixel_address parm [edx] [ecx] value [ebx] modify [ecx];
 
 
 /* src/platform/dos/vga_modex.asm (CODE.1 a19ca0; the code bytes of CODE.2 a39922): every public routine (the
-   register call vga_pixel_address above), and the state block behind g_vga_state (its CODE.1 labels; the names of
+   register call pf_video_pixel_address above), and the state block behind g_vga_state (its CODE.1 labels; the names of
    several do not say what they hold: see the V_* names of src/platform/dos/vga_modex.c) */
 extern int pf_video_set_mode(int mode, unsigned char *info);
 extern void pf_video_fill_rect(int row, int col, int rows, int cols, int colour);
@@ -42,7 +42,7 @@ extern void pf_video_copy_rect(int dst, int srow, int scol, int drow, int dcol, 
 extern void pf_video_set_split_row(int row);
 extern void pf_video_read_rect(unsigned char *buf, int row, int col, int rows, int cols);
 extern void pf_video_write_rect(unsigned char *buf, int row, int col, int rows, int cols);
-/* gfx_sprite_data_size, gfx_sprite_store_chunky, gfx_mirror_sprite, gfx_flip_sprite, gfx_remap_sprite: declared in
+/* pf_video_sprite_data_size, pf_video_sprite_store_chunky, pf_video_sprite_mirror, pf_video_sprite_flip, pf_video_sprite_remap: declared in
    c1gfx.h (lane 4.T2a: one declaration; the types of the C references below) */
 extern void pf_video_blit(int n, int row, int col, unsigned char *pic);
 extern void pf_video_blit_shaded(int n, int row, int col, unsigned char *pic, int shade);
@@ -50,7 +50,7 @@ extern void pf_video_blit_remap(int n, int row, int col, unsigned char *pic, uns
 extern void pf_video_blit_clip(int n, int row, int col, int *clip, unsigned char *pic);
 extern void pf_video_blit_shaded_clip(int n, int row, int col, int *clip, unsigned char *pic, int shade);
 extern unsigned char g_vga_state;                  /* the raster op byte; the state block follows it */
-extern void vga_restore_text_mode(void);
+extern void pf_video_set_text_mode(void);
 extern unsigned long s_vga_noclear, s_vga_mode, s_vga_page, s_vga_row_shift_a, s_vga_row_shift_b, s_vga_split_line;
 extern unsigned long s_vga_row_bytes, s_vga_unused_45, s_vga_page_base, s_vga_page_paragraphs, s_vga_line_x1;
 extern unsigned long s_vga_line_x2, s_vga_line_dx, s_vga_line_dy, s_vga_blit_flag, s_vga_blit_a, s_vga_blit_b;

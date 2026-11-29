@@ -172,7 +172,7 @@ int pf_video_set_mode(int mode, unsigned char *info)
     return 0x0d;
 }
 
-/* the text mode switch of both programs (CODE.1 vga_restore_text_mode, CODE.2 pf_video_set_text_mode) */
+/* the text mode switch of both programs (pf_video_set_text_mode in both since lane 4.R1) */
 static void text_mode(void)
 {
     vram_clear();
@@ -452,7 +452,7 @@ void pf_video_write_rect(unsigned char *buf, int row, int col, int rows, int col
 }
 
 /* b * c * a * 8, + a unless e is 0xff (d is not used) */
-unsigned gfx_sprite_data_size(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e)
+unsigned pf_video_sprite_data_size(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e)
 {
     u32 r = (u32)b * c * a << 3;
     (void)d;
@@ -462,7 +462,7 @@ unsigned gfx_sprite_data_size(unsigned a, unsigned b, unsigned c, unsigned d, un
 
 /* block blk of img: the key byte first unless it is 0xff, then w / 4 groups of 4 source bytes spread over the four
    planes (byte i of a group at offset i * w / 4) */
-void gfx_sprite_store_chunky(unsigned blk, unsigned w, unsigned char *src, unsigned char *img, unsigned key)
+void pf_video_sprite_store_chunky(unsigned blk, unsigned w, unsigned char *src, unsigned char *img, unsigned key)
 {
     unsigned char *d; u32 n, k;
     d = img + 8 + (u32)*(unsigned short *)img * blk;
@@ -486,7 +486,7 @@ static void mirror_pair(unsigned char *s, unsigned short off, unsigned short row
 
 /* block blk mirrored left / right: plane 0 <-> 3 and 1 <-> 2, every row reversed; the assembler's 16-bit sizes:
    w = (byte 6 * 2) & 0xff, plane = rows * w & 0xffff */
-void gfx_mirror_sprite(unsigned blk, unsigned char *img)
+void pf_video_sprite_mirror(unsigned blk, unsigned char *img)
 {
     unsigned char *s; unsigned short h, w, p;
     s = img + 8 + (u32)*(unsigned short *)img * blk;
@@ -499,7 +499,7 @@ void gfx_mirror_sprite(unsigned blk, unsigned char *img)
 }
 
 /* block blk flipped top / bottom: per plane rows / 2 row pairs swapped */
-void gfx_flip_sprite(unsigned blk, unsigned char *img)
+void pf_video_sprite_flip(unsigned blk, unsigned char *img)
 {
     unsigned char *s, *d, *p, t, u; u32 h, w, last, n, k, planes;
     s = img + 8 + (u32)*(unsigned short *)img * blk;
@@ -677,7 +677,7 @@ void pf_video_blit_shaded_clip(int n, int row, int col, int *clip, unsigned char
 
 /* every byte of block n through the table; keyed (flag bit 7): the first byte is the key, bytes equal to it are
    kept, and the loop runs block size times from the byte after the key (one byte past the block) */
-void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic)
+void pf_video_sprite_remap(int n, unsigned char *table, unsigned char *pic)
 {
     u32 cnt = *(unsigned short *)pic; unsigned char *p = pic + 8 + cnt * (u32)n, key;
     if (pic[7] & 0x80) {
@@ -689,7 +689,7 @@ void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic)
 }
 /* @modular CODE1 */
 
-void vga_restore_text_mode(void)
+void pf_video_set_text_mode(void)
 {
     text_mode();
 }
@@ -700,7 +700,7 @@ void vga_restore_text_mode(void)
    of a register call for the caller by themselves; eax, esi and edi they save). */
 unsigned char *addr_out(u32 a, u32 plane, u32 row);    /* inline (the pragma): no symbol */
 #pragma aux addr_out = "" parm [ebx] [ecx] [edx] value [ebx] modify exact [];
-unsigned char *vga_pixel_address(int row, int col)
+unsigned char *pf_video_pixel_address(int row, int col)
 {
     return addr_out(pxaddr((u32)row, (u32)col), (u32)col & 3, (u32)row);
 }

@@ -7,7 +7,7 @@
 ; Common design: the four blitters draw a sprite (9-byte header: word +0 width in pixels, word +2 height, byte +6
 ; width in units of 8 pixels, byte +8 key colour, pixel data after the header) to the mode-X screen with a Bresenham
 ; style stretch (numerator / denominator accumulators; a source pixel is written zero, one or several times).
-; Destination address and starting plane come from vga_pixel_address(x, y); the plane map mask 0x11 << plane is
+; Destination address and starting plane come from pf_video_pixel_address(x, y); the plane map mask 0x11 << plane is
 ; rotated per output column through the sequencer (port 3C4h index 2) and reset to 0xFF at the end.
 ; SELF-MODIFYING CODE: on entry each routine patches immediate operands inside its own loop (the db bytes under the
 ; L_ labels: scale numerator, height count, source strides, key colour, map mask). The code section is writable
@@ -22,7 +22,7 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn vga_pixel_address:near
+extrn pf_video_pixel_address:near
 _DATA segment dword public use32 'DATA'
 s_blit_colour_map label byte
     db 000h, 001h, 002h, 003h, 004h, 005h, 006h, 007h, 008h, 009h, 00ah, 00bh, 00ch, 00dh, 00eh, 00fh    ; 00032f88  ................
@@ -85,7 +85,7 @@ gfx_blit_scaled_x_mapped_keyed:
     mov byte ptr [L_0001c89b], al
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
-    call vga_pixel_address
+    call pf_video_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -211,7 +211,7 @@ gfx_blit_scaled_x_keyed:
     mov byte ptr [L_0001c9ae], al
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
-    call vga_pixel_address
+    call pf_video_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -345,7 +345,7 @@ gfx_blit_scaled_xy_keyed:
     mov byte ptr [L_0001caaa], al
     mov edx, dword ptr [ebp + 0x1c]
     mov ecx, dword ptr [ebp + 0x20]
-    call vga_pixel_address
+    call pf_video_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -465,7 +465,7 @@ gfx_blit_scaled_xy_mapped:
     mov byte ptr [L_0001cbac], al
     mov edx, dword ptr [ebp + 0x1c]
     mov ecx, dword ptr [ebp + 0x20]
-    call vga_pixel_address
+    call pf_video_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2

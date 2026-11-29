@@ -1,15 +1,15 @@
 /* Mode X module a39922 (CODE.2) / a19ca0 (CODE.1): the routines whose symbols differ between the two programs.
    One source, two single-program tests (manifest vgapx1 = CODE.1, vgapx2 = CODE.2), not a twin test: the code
    bytes of the two modules are identical, but the public symbols are cut differently -
-     CODE.2  pf_video_set_text_mode (+0x154, 32 bytes), pf_video_put_pixel (+0x174), gfx_remap_sprite (+0x116c,
+     CODE.2  pf_video_set_text_mode (+0x154, 32 bytes), pf_video_put_pixel (+0x174), pf_video_sprite_remap (+0x116c,
              460 bytes: the remap routine and, behind it, the module's internal helpers: pixel address +0x1208,
              draw base, video memory clear, retrace waits, CRTC start address, line compare);
-     CODE.1  vga_restore_text_mode (+0x154, 188 bytes: the text mode switch AND the pixel put of CODE.2 behind it,
-             with no symbol of its own), gfx_remap_sprite (+0x116c, 156 bytes), vga_pixel_address (+0x1208, the
+     CODE.1  pf_video_set_text_mode (+0x154, 188 bytes: the text mode switch AND the pixel put of CODE.2 behind it,
+             with no symbol of its own), pf_video_sprite_remap (+0x116c, 156 bytes), pf_video_pixel_address (+0x1208, the
              helpers).
-   (docs/refactor/twins.csv pairs CODE.1 gfx_remap_sprite with CODE.2 pf_video_put_pixel - both 156 bytes - which
-   is wrong; that is why this is not a twin test.)  The pixel put of CODE.1 is called at vga_restore_text_mode + 32,
-   the pixel address helper of CODE.2 at gfx_remap_sprite + 0x9c; the first bytes there are checked (property).
+   (docs/refactor/twins.csv pairs CODE.1 pf_video_sprite_remap with CODE.2 pf_video_put_pixel - both 156 bytes - which
+   is wrong; that is why this is not a twin test.)  The pixel put of CODE.1 is called at pf_video_set_text_mode + 32,
+   the pixel address helper of CODE.2 at pf_video_sprite_remap + 0x9c; the first bytes there are checked (property).
    Observation of video memory as in t_vga1.c (tests/include/vgahw.h).
 
    Arms:
@@ -22,7 +22,7 @@
    text mode switch: clears the four planes unless the keep flag of the state block is set, then int 10h AX = 3
        [text.clear / text.keep: plane 3, which the BIOS text mode set does not touch, read back through the
        graphics controller after the switch; BIOS mode byte].
-   gfx_remap_sprite (n, table, pic): every byte of block n through the table (xlatb); flag bit 7: the first byte is
+   pf_video_sprite_remap (n, table, pic): every byte of block n through the table (xlatb); flag bit 7: the first byte is
        the key, bytes equal to it are skipped, and the loop runs block size times from the byte after the key, so
        it looks at the first byte after the block too (overrun) [remap.*, remap.overrun*]; block size 0 not
        reached (dec / jnz: 4 G bytes).
@@ -33,11 +33,11 @@
 #include "t.h"
 #include "vgahw.h"
 
-/* covers: pf_video_set_text_mode pf_video_put_pixel gfx_remap_sprite vga_restore_text_mode vga_pixel_address */
+/* covers: pf_video_set_text_mode pf_video_put_pixel pf_video_sprite_remap pf_video_set_text_mode pf_video_pixel_address */
 extern unsigned char g_vga_state;
 extern int pf_video_set_mode(int mode, unsigned char *info);
 extern void pf_video_set_draw_page(int page);
-extern void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic);
+extern void pf_video_sprite_remap(int n, unsigned char *table, unsigned char *pic);
 /* IMPL=c (make test IMPL=c; the runner defines TEST_IMPL_C): every public routine of the module is the C reference,
    and the assembler copy of routine NAME is NAME_asm.  The routines are called by name, so the C runs where there
    is one (the pixel put of CODE.2, the pixel address of CODE.1); the code reached by an address inside an
@@ -49,25 +49,25 @@ extern void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic);
 #define ASMV(n) n
 #endif
 #ifdef TEST_CODE1
-extern void vga_restore_text_mode(void);
-extern void ASMV(vga_restore_text_mode)(void);
-extern void vga_pixel_address(void);
-extern void ASMV(vga_pixel_address)(void);
-#define TEXT_MODE vga_restore_text_mode
-#define PUT_AT ((unsigned char *)ASMV(vga_restore_text_mode) + 32)
+extern void pf_video_set_text_mode(void);
+extern void ASMV(pf_video_set_text_mode)(void);
+extern void pf_video_pixel_address(void);
+extern void ASMV(pf_video_pixel_address)(void);
+#define TEXT_MODE pf_video_set_text_mode
+#define PUT_AT ((unsigned char *)ASMV(pf_video_set_text_mode) + 32)
 #define PUT_CODE PUT_AT
-#define ADDR_AT ((unsigned char *)vga_pixel_address)
-#define ADDR_CODE ((unsigned char *)ASMV(vga_pixel_address))
+#define ADDR_AT ((unsigned char *)pf_video_pixel_address)
+#define ADDR_CODE ((unsigned char *)ASMV(pf_video_pixel_address))
 #else
 extern void pf_video_set_text_mode(void);
 extern void ASMV(pf_video_set_text_mode)(void);
 extern void pf_video_put_pixel(int row, int col, int colour);
 extern void ASMV(pf_video_put_pixel)(int row, int col, int colour);
-extern void ASMV(gfx_remap_sprite)(int n, unsigned char *table, unsigned char *pic);
+extern void ASMV(pf_video_sprite_remap)(int n, unsigned char *table, unsigned char *pic);
 #define TEXT_MODE pf_video_set_text_mode
 #define PUT_AT ((unsigned char *)pf_video_put_pixel)
 #define PUT_CODE ((unsigned char *)ASMV(pf_video_put_pixel))
-#define ADDR_AT ((unsigned char *)ASMV(gfx_remap_sprite) + 0x9c)
+#define ADDR_AT ((unsigned char *)ASMV(pf_video_sprite_remap) + 0x9c)
 #define ADDR_CODE ADDR_AT
 #endif
 typedef void (*putfn)(int, int, int);
@@ -182,18 +182,18 @@ static void part_remap(void)
     t_line("== remap");
     for (kind = 0; kind < 3; kind++) for (keyed = 0; keyed < 2; keyed++) for (n = 0; n < 6; n++) for (k = 0; k < 3; k++) {
         mktab(kind); s = mkspr(3, sizes[n], keyed, 1000 + kind * 100 + n * 10 + k); memcpy(orig, buf, sizeof buf);
-        gfx_remap_sprite(k, tab, s);
+        pf_video_sprite_remap(k, tab, s);
         lo = 16 + 8 + k * sizes[n]; hi = lo + sizes[n]; ch = outside = over = 0;
         for (i = 0; i < (int)sizeof buf; i++) if (buf[i] != orig[i]) { ch++; if (keyed && i == hi) over++; else if (i < lo || i >= hi) outside++; }
         t_line("remap.t%d.%s.sz%d.n%d changed=%d outside=%d overrun=%d crc=%08lx", kind, keyed ? "key" : "plain", sizes[n], k, ch, outside, over, t_crc(0, buf, sizeof buf));
     }
     for (k = 0; k < 2; k++) {                         /* the byte after the last block: the key itself or not */
         mktab(1); s = mkspr(1, 4, 1, 5); s[8] = 9; s[9] = 9; s[10] = 3; s[11] = 9; s[12] = (unsigned char)(k ? 9 : 4);
-        gfx_remap_sprite(0, tab, s);
+        pf_video_sprite_remap(0, tab, s);
         t_line("remap.overrun%d block=%02x%02x%02x%02x next=%02x", k, s[8], s[9], s[10], s[11], s[12]);
     }
     mktab(2); s = mkspr(2, 7, 0, 9); s[7] = 0x80 | 0x7f; memcpy(orig, buf, sizeof buf);   /* only bit 7 counts */
-    gfx_remap_sprite(1, tab, s); t_line("remap.flagff crc=%08lx", t_crc(0, buf, sizeof buf));
+    pf_video_sprite_remap(1, tab, s); t_line("remap.flagff crc=%08lx", t_crc(0, buf, sizeof buf));
 }
 
 int main(void)

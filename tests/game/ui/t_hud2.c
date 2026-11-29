@@ -170,7 +170,7 @@ void gfx_draw_res(int a, int b, int c, int d, int e) { R("res(%d,%d,%d,%d,%d)", 
 void gfx_draw_res_remap(int a, int b, int c, int d, int e, unsigned char *t) { R("remap(%d,%d,%d,%d,%d,t%d)", a, b, c, d, e, (int)(t - g_status_tint_0_2) / 256); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { R("picture(%d,%d,%d,%d)", a, b, c, d); }
 void gfx_draw_picture_part(int a, int b, int c, int d, int *p) { R("part(%d,%d,%d,%d,%d)", a, b, c, d, p != 0); }
-void gfx_mirror_sprite(int a, unsigned char *p) { R("mirror(%d,%d)", a, p != 0); }
+void pf_video_sprite_mirror(int a, unsigned char *p) { R("mirror(%d,%d)", a, p != 0); }
 void text_draw_centred(int a, int b, int c, char *s, int f) { R("centred(%d,%d,%d,'%s',%d)", a, b, c, s, f); }
 char *str_int_to_dec(int v) { static char b[16]; sprintf(b, "%d", v); return b; }
 void pf_video_fill_rect(int a, int b, int c, int d, int e) { R("fill(%d,%d,%d,%d,%d)", a, b, c, d, e); }

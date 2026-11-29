@@ -1,8 +1,8 @@
 /* TWIN TEST: the buffered stream reader, the LZSS output callback, the sprite-set and font loaders and the screen grabbers of m3f960
    (CODE.1: m172d0), unmodified objects, with the module's own state (stream buffer, pointers, RLE state, LZSS state).
    Fakes of other modules, all logging: pf_file_seek / pf_file_read over a virtual file of seeded random bytes (the read sizes are
-   logged), sys_poll_quit, gfx_sprite_store_chunky (logs index, length, CRC of the buffer, the set pointer's offset and the key),
-   gfx_sprite_data_size (n * (w * h * 8 + 1 if keyed)), gfx_get_block, res_sprite_merge_strips, pf_mem_alloc (bump allocator over an arena
+   logged), sys_poll_quit, pf_video_sprite_store_chunky (logs index, length, CRC of the buffer, the set pointer's offset and the key),
+   pf_video_sprite_data_size (n * (w * h * 8 + 1 if keyed)), gfx_get_block, res_sprite_merge_strips, pf_mem_alloc (bump allocator over an arena
    that is cleared per case, blocks are printed as offsets) / pf_mem_free, the quit flag calls, and the unpacker lzss_unpack of the
    assembler module (it pushes a scripted number of bytes into lzss_put_byte).  sys_fatal is a fake that longjmps back to the driver
    (the real one never returns), so every fatal message of the module is reached.
@@ -104,8 +104,8 @@ void sys_quit_enable(void) { nquit += 100; }
 void *pf_mem_alloc(int n) { unsigned char *p = arena + abump; if (n > 4000 || n < 0) return 0; abump += (unsigned)n + 3; if (abump > sizeof arena) return 0; memset(p, 0xcd, (unsigned)n); return p; }
 static void *free_a, *free_b;
 void pf_mem_free(void *p) { free_b = free_a; free_a = p; nfree++; freed_off = p ? (unsigned)((unsigned char *)p - arena) : 9999; }
-int gfx_sprite_data_size(int n, int w, int h, int e, int f) { return n * (w * h * e + (f != 0xff)); }
-void gfx_sprite_store_chunky(int i, int len, unsigned char *buf, int set, int f)
+int pf_video_sprite_data_size(int n, int w, int h, int e, int f) { return n * (w * h * e + (f != 0xff)); }
+void pf_video_sprite_store_chunky(int i, int len, unsigned char *buf, int set, int f)
 { sln += sprintf(slog + sln, "S%d,%d,%08lx,%u,%d;", i, len, t_crc(0, buf, len), OFFS(set), f); }
 void res_sprite_merge_strips(void *r) { nmerge++; sln += sprintf(slog + sln, "M%u;", (unsigned)((unsigned char *)r - arena)); }
 void gfx_get_block(void *dst, int a, int b, int c, int d) { gb_calls++; gb_args[0] = (int)((unsigned char *)dst - arena); gb_args[1] = a; gb_args[2] = b; gb_args[3] = c; gb_args[4] = d; memset(dst, 0x5a, (unsigned)(c * d / 8 > 0 ? 2 : 0)); }

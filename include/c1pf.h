@@ -62,7 +62,7 @@ extern void pf_video_set_draw_page(int);
 extern void pf_video_set_split_row(int);
 extern void pf_video_show_page(int);
 extern int __far sys_critical_error_handler(unsigned,unsigned,unsigned __far*);
-extern void vga_restore_text_mode(void);
+extern void pf_video_set_text_mode(void);
 extern unsigned char g_irq_installed;
 extern void(__interrupt __far*g_irq_old_div)();
 extern void(__interrupt __far*g_irq_old_kbd)();

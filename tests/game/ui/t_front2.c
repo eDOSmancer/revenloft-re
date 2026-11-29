@@ -84,7 +84,7 @@ int save_screen_load(void) { R("load=%d", load_result); return load_result; }
 void mouse_init_cursor(void) { R("init_cursor"); }
 void cursor_show(void) { R("show"); }
 void cursor_hide(void) { R("hide"); }
-void gfx_remap_sprite(int n, unsigned char *map, unsigned char *pic)
+void pf_video_sprite_remap(int n, unsigned char *map, unsigned char *pic)
 {
     R("remap(%d,%s,%s,%08lx)", n, map == (unsigned char *)g_text_buf ? "text_buf" : "?", pic == g_cursor_shapes ? "shapes" : "?", t_crc(0, map, 256));
 }

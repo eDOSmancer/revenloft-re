@@ -50,11 +50,11 @@ extern void gfx_blit_scaled_x_mapped_keyed(int,int,unsigned char*,int,int);
 extern void gfx_blit_scaled_xy_mapped(int,int,int,int,unsigned char*,int,int);
 extern void gfx_blit_scaled_xy_keyed(int,int,int,int,unsigned char*,int,int);
 extern void gfx_draw_sprite_scaled(int,int,int,int,int,unsigned char*,int,int);
-extern unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
-extern void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
-extern void gfx_mirror_sprite(unsigned,unsigned char*);
-extern void gfx_flip_sprite(unsigned,unsigned char*);
-extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
+extern unsigned pf_video_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
+extern void pf_video_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
+extern void pf_video_sprite_mirror(unsigned,unsigned char*);
+extern void pf_video_sprite_flip(unsigned,unsigned char*);
+extern void pf_video_sprite_remap(int,unsigned char*,unsigned char*);
 /* the start of a picture (sprite set) header: total size, number of images (picture.c) */
 struct picture_header { short size; unsigned short count; };
 extern void gfx_remap_picture(unsigned char*,struct picture_header*);

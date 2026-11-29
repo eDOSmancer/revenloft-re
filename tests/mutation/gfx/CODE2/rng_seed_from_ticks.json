@@ -1,6 +1,6 @@
 {
  "config": "reference",
- "files": "086dfb540f064b5d89df52997d427456eabe669e",
+ "files": "764dc386703261639776388ff80d70aa965302b2",
  "function": "rng_seed_from_ticks",
  "killed": 1,
  "program": "CODE2",

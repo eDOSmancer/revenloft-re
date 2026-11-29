@@ -42,7 +42,7 @@
  *   if#4    vel > 0 (mirror back): taken sign.a0.b2; not taken sign.a6.b-2
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  *   4.V5: the four mirrors (if#1 twice, if#3, if#4) through the engine's gfx_image_mirror (include/engdraw.h) instead
- *          of the pass-through gfx_sprite_mirror; the same platform call (gfx_mirror_sprite, logged: sign.a22.b-2
+ *          of the pass-through gfx_sprite_mirror; the same platform call (pf_video_sprite_mirror, logged: sign.a22.b-2
  *          sign.a0.b2); the text as 4.S14 left it, the branches are those above
  *   mutate-branches: 4 of 4 killed (CONFIG=modular, the code before 4.V5)
  */

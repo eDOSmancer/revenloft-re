@@ -3,7 +3,7 @@
    gfx_draw_picture_part_clip / gfx_draw_picture_part (rows first..last of a picture, last == -1 for all, the y step from
    the picture header) and the wrappers gfx_draw_picture_clip / gfx_draw_picture, and sys_wait_ticks (wait up to t ticks, counted from
    the frame mark when set, for a key / a mouse button; returns the key, 0x1f8 + button or 0) and sys_beep.
-   Fakes (logging): gfx_vline / gfx_hline / gfx_remap_sprite / gfx_draw_image / gfx_draw_image_clipped, the timer pf_ticks (a script: 3 ticks per
+   Fakes (logging): gfx_vline / gfx_hline / pf_video_sprite_remap / gfx_draw_image / gfx_draw_image_clipped, the timer pf_ticks (a script: 3 ticks per
    call), pf_key_pending / pf_key_wait / pf_mouse_read_status (scripted by call number), the C library's sound / nosound (logged, no
    hardware), and an idle hook that counts the polls of sys_poll_quit (real, same object) made by the wait loop.  The mouse
    record g_mouse_state is the driver's. */
@@ -64,10 +64,10 @@ static char lg[1500]; static int ln;
 void gfx_vline(int x, int y, int h, int c) { ln += sprintf(lg + ln, "V%d,%d,%d,%d;", x, y, h, c & 255); }
 void gfx_hline(int x, int y, int w, int c) { ln += sprintf(lg + ln, "H%d,%d,%d,%d;", x, y, w, c & 255); }
 #ifdef TEST_CODE1
-/* CODE.1 names the callee gfx_remap_sprite FUN_0001ae0c (twins.csv has no pair for CODE.2 FUN_0003aa9c) */
+/* CODE.1 names the callee pf_video_sprite_remap FUN_0001ae0c (twins.csv has no pair for CODE.2 FUN_0003aa9c) */
 void FUN_0001ae0c(int i, int a, char *p) { ln += sprintf(lg + ln, "M%d,%d,%d;", i, a, p ? 1 : 0); }
 #else
-void gfx_remap_sprite(int i, int a, char *p) { ln += sprintf(lg + ln, "M%d,%d,%d;", i, a, p ? 1 : 0); }
+void pf_video_sprite_remap(int i, int a, char *p) { ln += sprintf(lg + ln, "M%d,%d,%d;", i, a, p ? 1 : 0); }
 #endif
 void gfx_draw_image(int k, int y, int x, unsigned short *img) { ln += sprintf(lg + ln, "I%d,%d,%d,%d;", k, y, x, img ? 1 : 0); }
 void gfx_draw_image_clipped(int k, int y, int x, unsigned short *img) { ln += sprintf(lg + ln, "K%d,%d,%d,%d;", k, y, x, img ? 1 : 0); }

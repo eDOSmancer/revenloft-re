@@ -1,6 +1,6 @@
 {
  "config": "modular",
- "files": "f40b8b72d8db51cbe488d8531a8654e35f651808",
+ "files": "a0334d160367abfe36b08bca2cc416ee064ab866",
  "function": "chargen_write_chars",
  "killed": 8,
  "object": "CHARGEN.OBJ",

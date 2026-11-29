@@ -144,7 +144,7 @@
  *   if#6    g_flyer_flip[frame] (mirrored back): taken deal.s0; not taken deal.s0
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
  *   4.V5: the two mirrors (if#5, if#6) through the engine's gfx_image_mirror (include/engdraw.h) instead of the
- *          pass-through gfx_sprite_mirror; the same platform call (gfx_mirror_sprite, logged in deal.s0's call log CRC);
+ *          pass-through gfx_sprite_mirror; the same platform call (pf_video_sprite_mirror, logged in deal.s0's call log CRC);
  *          the text as 4.G1 left it, the branches are those above
  *   mutate-branches: 10 of 10 killed (CONFIG=modular, the code before 4.V5)
  */

@@ -21,9 +21,9 @@ static unsigned char pic_a[16], pic_b[16], table[256];
 static const char *P(void *p) { return p == pic_a ? "pic_a" : p == pic_b ? "pic_b" : p == table ? "table" : p == 0 ? "null" : "other"; }
 #ifndef TEST_CODE1
 void pf_video_blit(int n, int row, int col, unsigned char *pic) { char b[160]; sprintf(b, "pf_video_blit(%d,%d,%d,%s)", n, row, col, P(pic)); L(b); }
-void gfx_remap_sprite(int n, unsigned char *tab, unsigned char *pic) { char b[160]; sprintf(b, "gfx_remap_sprite(%d,%s,%s)", n, P(tab), P(pic)); L(b); }
+void pf_video_sprite_remap(int n, unsigned char *tab, unsigned char *pic) { char b[160]; sprintf(b, "gfx_remap_sprite(%d,%s,%s)", n, P(tab), P(pic)); L(b); }
 #endif
-void gfx_mirror_sprite(unsigned n, unsigned char *pic) { char b[160]; sprintf(b, "gfx_mirror_sprite(%u,%s)", n, P(pic)); L(b); }
+void pf_video_sprite_mirror(unsigned n, unsigned char *pic) { char b[160]; sprintf(b, "gfx_mirror_sprite(%u,%s)", n, P(pic)); L(b); }
 
 static void expect(const char *what, const char *want)
 {

@@ -275,7 +275,7 @@ void pal_blend_toward(void *a1, int a2, int a3, int a4, int a5, void *a6)
 }
 
 int (*fk_fn_gfx_remap_sprite)(int, int, int, int, int, int);
-void gfx_remap_sprite(int a1, void *a2, void *a3)
+void pf_video_sprite_remap(int a1, void *a2, void *a3)
 {
     fk_L(" gfx_remap_sprite(%d,%d,%d)", (int)a1, (a2 != 0), (a3 != 0));
     if (fk_fn_gfx_remap_sprite) fk_fn_gfx_remap_sprite((int)a1, (int)a2, (int)a3, 0, 0, 0);

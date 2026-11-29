@@ -5,7 +5,7 @@
    (tests/include/lg.h); the output of a case is the function's result, the module's changed data and the ordered log
    of the calls it made.  "Nothing else changed": the CRC of the module's data without the objects a function may write.
    Differences of CODE.1 (expected output identical apart from the lines marked here): the video state is the packed record g_vmode (VID macros
-   below address both layouts by offset); mode 0xff calls vga_restore_text_mode (faked, logs "text_mode()" like CODE.2's pf_video_set_text_mode);
+   below address both layouts by offset); mode 0xff calls pf_video_set_text_mode (faked, logs "text_mode()" like CODE.2's pf_video_set_text_mode);
    gfx_draw_image_clipped and gfx_draw_res_mono_clipped RETURN the clip result in CODE.1 (void in CODE.2): printed only for CODE.1 ("returns");
    gfx_draw_res_clip / strips / *_clipped mask interrupts around the depth changes (no observable effect here).
    Arms: every `if` of the module is taken both ways by the sweeps (clip window against positions and image sizes, null / non-null
@@ -136,7 +136,7 @@ void gfx_draw_picture_clip(int a, int b, int c) { lg("picture_clip", 4, a, b, id
 int pf_video_set_mode(int m, unsigned char *mode) { lg("set_mode", 2, m, *mode); if (set_mode_poke >= 0) *mode = (unsigned char)set_mode_poke; return set_mode_ret; }
 void pf_video_set_text_mode(void) { lg("text_mode", 0); }
 #ifdef TEST_CODE1
-void FUN_00019df4(void) { lg("text_mode", 0); }     /* CODE.1: vga_restore_text_mode, its name of the text-mode routine (the fake above is the CODE.2 name) */
+void FUN_00019df4(void) { lg("text_mode", 0); }     /* CODE.1: pf_video_set_text_mode, its name of the text-mode routine (the fake above is the CODE.2 name) */
 #endif
 void pf_video_set_split_row(int r) { lg("split_row", 1, r); }
 void pf_video_set_draw_page(int p) { lg("draw_page", 1, p); }

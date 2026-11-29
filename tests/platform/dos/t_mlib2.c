@@ -1,8 +1,8 @@
 /* TWIN TEST (one executable, several parts: the CODE.1 test session of the runner has room for about twelve
    tests, so related parts share a program).  Pixel blocks of a39922 and the mouse wrappers of m43aa0.
    --   [spr]  pixel-block routines of the assembler module a39922 (CODE.1: a19ca0) that work on plain memory:
-   gfx_sprite_data_size (size arithmetic), gfx_sprite_store_chunky (spread one row of w bytes into 4 interleaved planes of an image
-   block), gfx_mirror_sprite and gfx_flip_sprite (in-place re-ordering of block i of an image, called per block by
+   pf_video_sprite_data_size (size arithmetic), pf_video_sprite_store_chunky (spread one row of w bytes into 4 interleaved planes of an image
+   block), pf_video_sprite_mirror and pf_video_sprite_flip (in-place re-ordering of block i of an image, called per block by
    gfx_mirror_picture / gfx_flip_picture).  Image header as used by the callers: word 0 = bytes per block, word 1 = block count,
    word 2 = width, byte 6 = height / 8, byte 7 bit 7 = a key byte precedes the pixels; the pixels start at +8.
    The module's other functions drive the VGA ports (class 4) and are not called; its data imports are stubs.
@@ -19,11 +19,11 @@
 #include <string.h>
 #include "t.h"
 
-/* covers: gfx_sprite_data_size gfx_sprite_store_chunky gfx_mirror_sprite gfx_flip_sprite */
-extern unsigned gfx_sprite_data_size(unsigned, unsigned, unsigned, unsigned, unsigned);
-extern void gfx_sprite_store_chunky(unsigned row, unsigned w, unsigned char *src, unsigned char *img, unsigned key);
-extern void gfx_mirror_sprite(unsigned blk, unsigned char *img);
-extern void gfx_flip_sprite(unsigned blk, unsigned char *img);
+/* covers: pf_video_sprite_data_size pf_video_sprite_store_chunky pf_video_sprite_mirror pf_video_sprite_flip */
+extern unsigned pf_video_sprite_data_size(unsigned, unsigned, unsigned, unsigned, unsigned);
+extern void pf_video_sprite_store_chunky(unsigned row, unsigned w, unsigned char *src, unsigned char *img, unsigned key);
+extern void pf_video_sprite_mirror(unsigned blk, unsigned char *img);
+extern void pf_video_sprite_flip(unsigned blk, unsigned char *img);
 #define GUARD 512
 static unsigned char buf[8 + 4 * 400 + GUARD + 64];
 
@@ -43,32 +43,32 @@ static void part_spr(void)
     unsigned iw, ih, key, blk, stride, a, b, c, d; unsigned char src[64], save[sizeof buf]; unsigned k; int bad = 0; unsigned long crc;
     t_stub_counting = 1;
     t_line("== spr");
-    /* gfx_sprite_data_size */
+    /* pf_video_sprite_data_size */
     for (a = 0; a < 5; a++) for (b = 0; b < 4; b++) for (c = 0; c < 4; c++) {
         static const unsigned va[] = { 0, 1, 7, 320, 65535 };
         crc = 0;
-        for (d = 0; d < 3; d++) { static const unsigned k5[] = { 0, 0xfe, 0xff }; crc = t_crc_long(crc, (long)gfx_sprite_data_size(va[a], b * 3 + 1, c * 5, 9, k5[d])); }
-        t_line("size.%u.%u.%u crc=%08lx first=%lu", a, b, c, crc, (unsigned long)gfx_sprite_data_size(va[a], b * 3 + 1, c * 5, 9, 0));
+        for (d = 0; d < 3; d++) { static const unsigned k5[] = { 0, 0xfe, 0xff }; crc = t_crc_long(crc, (long)pf_video_sprite_data_size(va[a], b * 3 + 1, c * 5, 9, k5[d])); }
+        t_line("size.%u.%u.%u crc=%08lx first=%lu", a, b, c, crc, (unsigned long)pf_video_sprite_data_size(va[a], b * 3 + 1, c * 5, 9, 0));
     }
-    /* gfx_sprite_store_chunky: row spreading */
+    /* pf_video_sprite_store_chunky: row spreading */
     for (iw = 0; iw < 5; iw++) for (key = 0; key < 2; key++) for (blk = 0; blk < 3; blk++) {
         unsigned w = ws[iw] * 4;
         mk(ws[iw], 1, key, 3, 1000 + iw * 10 + key, &stride);
         buf[0] = (unsigned char)(w + 1); buf[1] = 0;                  /* block = one row of w bytes (+ key) */
         for (k = 0; k < 64; k++) src[k] = (unsigned char)(0x10 + k);
         memcpy(save, buf, sizeof buf);
-        gfx_sprite_store_chunky(blk, w, src, buf, key ? 0x55 : 0xff);
+        pf_video_sprite_store_chunky(blk, w, src, buf, key ? 0x55 : 0xff);
         for (k = 0, a = 0; k < sizeof buf; k++) if (buf[k] != save[k]) a++;
         t_line("spread.w%u.k%u.r%u changed=%u crc=%08lx", w, key, blk, a, t_crc(0, buf, sizeof buf));
     }
     for (ih = 0; ih < 3; ih++) for (iw = 0; iw < 5; iw++) for (key = 0; key < 2; key++) for (blk = 0; blk < 3; blk++) {
         mk(ws[iw], hbs[ih], key, 3, 5000 + ih * 100 + iw * 10 + key, &stride);
         memcpy(save, buf, sizeof buf);
-        gfx_mirror_sprite(blk, buf);
+        pf_video_sprite_mirror(blk, buf);
         for (k = 0, a = 0, d = 0; k < sizeof buf; k++) if (buf[k] != save[k]) { a++; if (k >= 8 + 3 * stride) d++; }
         bad += d; t_line("flip1.w%u.hb%u.k%u.b%u stride=%u changed=%u beyond=%u crc=%08lx", ws[iw], hbs[ih], key, blk, stride, a, d, t_crc(0, buf, sizeof buf));
         memcpy(buf, save, sizeof buf);
-        gfx_flip_sprite(blk, buf);
+        pf_video_sprite_flip(blk, buf);
         for (k = 0, a = 0, d = 0; k < sizeof buf; k++) if (buf[k] != save[k]) { a++; if (k >= 8 + 3 * stride) d++; }
         bad += d; t_line("flip2.w%u.hb%u.k%u.b%u stride=%u changed=%u beyond=%u crc=%08lx", ws[iw], hbs[ih], key, blk, stride, a, d, t_crc(0, buf, sizeof buf));
     }

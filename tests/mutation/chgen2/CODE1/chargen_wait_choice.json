@@ -1,6 +1,6 @@
 {
  "config": "modular",
- "files": "611616e2da562a0b0da8e58af0412fd350e7746a",
+ "files": "1299d60488834b46a79e2d0dc86d97ae0e5ca167",
  "function": "chargen_wait_choice",
  "killed": 8,
  "object": "CHARGEN.OBJ",

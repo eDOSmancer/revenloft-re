@@ -22,10 +22,10 @@ extern void gfx_line(int row0, int col0, int row1, int col1, int colour);
 /* CODE.2 only (prims.c): sprite n of picture pic drawn with its top left corner at (row, col); the key colour is skipped when the picture has
    one (pf_video_blit) */
 extern void gfx_image_blit(int n, int row, int col, void *pic);
-/* sprite n of picture pic mirrored left to right in place (gfx_mirror_sprite of the mode-X module) */
+/* sprite n of picture pic mirrored left to right in place (pf_video_sprite_mirror of the mode-X module) */
 extern void gfx_image_mirror(int n, void *pic);
 /* CODE.2 only: sprite n of picture pic recoloured in place through the 256-byte table, the key colour left as it is
-   (gfx_remap_sprite of the mode-X module) */
+   (pf_video_sprite_remap of the mode-X module) */
 extern void gfx_image_remap(int n, void *table, void *pic);
 
 #endif

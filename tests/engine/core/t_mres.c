@@ -1,6 +1,6 @@
 /* TWIN TEST: small functions of the menu / font record module m3e340 (CODE.1: m184d0), unmodified objects.
    Groups: current-record accessors (pf_mouse_present / e34c / e360 on the pointer g_mouse_state), per-record loops that
-   call a module outside this one (gfx_mirror_picture / e564: faked by recording callees gfx_mirror_sprite / a308), page stack
+   call a module outside this one (gfx_mirror_picture / e564: faked by recording callees pf_video_sprite_mirror / a308), page stack
    push / pop (pagestack_push / e5d4, callee gfx_set_draw_page faked, current page byte in the video module), timer stamp
    (sys_frame_mark, fake pf_ticks), decimal strings (str_int_to_dec / e70c), sign (math_sign), hooks
    (res_set_load_hook / e74c / e758), menu entry records (res_stamp_loaded, eb28, ec74, ec84, f184, f1b4, f1e4 over the record
@@ -50,8 +50,8 @@ extern unsigned char g_gfx_draw_page;
 
 /* fakes for callees in other modules: they record their arguments */
 static int log_n; static unsigned long log_crc; static int last_page, page_calls;
-void gfx_mirror_sprite(int i, char *p) { log_n++; log_crc = t_crc_long(log_crc, i); log_crc = t_crc_long(log_crc, p ? 1 : 0); }
-void gfx_flip_sprite(int i, unsigned short *p) { log_n++; log_crc = t_crc_long(log_crc, i + 1000); log_crc = t_crc_long(log_crc, p ? 1 : 0); }
+void pf_video_sprite_mirror(int i, char *p) { log_n++; log_crc = t_crc_long(log_crc, i); log_crc = t_crc_long(log_crc, p ? 1 : 0); }
+void pf_video_sprite_flip(int i, unsigned short *p) { log_n++; log_crc = t_crc_long(log_crc, i + 1000); log_crc = t_crc_long(log_crc, p ? 1 : 0); }
 void gfx_set_draw_page(unsigned char pg) { last_page = pg; page_calls++; }
 static unsigned tick = 1000;
 unsigned pf_ticks(void) { tick += 7; return tick; }

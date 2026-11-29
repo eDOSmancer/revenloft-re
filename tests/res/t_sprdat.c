@@ -4,10 +4,10 @@
    The driver walks each file's offset table itself (count at 0, offsets from 4, 5-byte entry headers "EH" type len), reads
    the entry's data as res_read_entry does and calls res_sprite_load / res_font_load with the file positioned behind it.
    Fakes, all folded into one event CRC per resource in the order they happen: pf_file_seek / pf_file_read (the C
-   library's lseek / read on the real file; request and result sizes), sys_poll_quit, gfx_sprite_store_chunky (index,
+   library's lseek / read on the real file; request and result sizes), sys_poll_quit, pf_video_sprite_store_chunky (index,
    length, CRC of the chunky buffer, key; it copies the buffer into the set at index * size so that the strip merge
    works on real pixels), the quit flag calls (the flag is on: the font loader's flag is then initialised).
-   gfx_sprite_data_size is n * (w * h * 8 + 1 if keyed), pf_mem_alloc / pf_mem_free are malloc / free with a 0xcd fill.
+   pf_video_sprite_data_size is n * (w * h * 8 + 1 if keyed), pf_mem_alloc / pf_mem_free are malloc / free with a 0xcd fill.
    Per resource: group, index, type, header fields, the event CRC and counts, the CRC of the resulting set (header and
    data) and, for a font, of the width table.  The expected file comes from the game data (tests/expected-local).
    (make mutate: the stream functions of CODE.2 are expanded inline, the raw / run-length paths are not in the data;
@@ -36,8 +36,8 @@ void sys_quit_disable(void) { EV(0x51444953, 0); }
 void sys_quit_enable(void) { EV(0x51454e41, 0); }
 void *pf_mem_alloc(int n) { unsigned char *p = malloc((unsigned)n + 1); nalloc++; EV(0x414c4c4f, n); if (p) memset(p, 0xcd, (unsigned)n); return p; }
 void pf_mem_free(void *p) { EV(0x46524545, 0); free(p); }
-int gfx_sprite_data_size(int n, int w, int h, int e, int f) { return n * (w * h * e + (f != 0xff)); }
-void gfx_sprite_store_chunky(int i, int len, unsigned char *buf, int set, int f)
+int pf_video_sprite_data_size(int n, int w, int h, int e, int f) { return n * (w * h * e + (f != 0xff)); }
+void pf_video_sprite_store_chunky(int i, int len, unsigned char *buf, int set, int f)
 {
     unsigned char *s = (unsigned char *)set; unsigned size = *(unsigned short *)s;
     nstore++; EV(0x53544f52, i); EV(len, t_crc(0, buf, (unsigned)len)); EV(f, 0);

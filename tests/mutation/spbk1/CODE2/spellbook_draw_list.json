@@ -1,6 +1,6 @@
 {
  "config": "modular",
- "files": "37eb4839389dab2a8319cf4f4b047cd708ab540a",
+ "files": "f5685e29f696ae7a66b30f8d0fdb18c89de161d2",
  "function": "spellbook_draw_list",
  "killed": 9,
  "object": "BOOK.OBJ",

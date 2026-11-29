@@ -60,7 +60,7 @@ extern void pf_video_copy_rect(int dst, int srow, int scol, int drow, int dcol, 
 extern void pf_video_set_split_row(int row);
 extern void pf_video_read_rect(unsigned char *buf, int row, int col, int rows, int cols);
 extern void pf_video_write_rect(unsigned char *buf, int row, int col, int rows, int cols);
-/* gfx_sprite_data_size, gfx_sprite_store_chunky, gfx_mirror_sprite, gfx_flip_sprite, gfx_remap_sprite: declared in
+/* pf_video_sprite_data_size, pf_video_sprite_store_chunky, pf_video_sprite_mirror, pf_video_sprite_flip, pf_video_sprite_remap: declared in
    c2gfx.h (lane 4.T2a: one declaration; the types of the C references below) */
 extern void pf_video_blit(int n, int row, int col, unsigned char *pic);
 extern void pf_video_blit_shaded(int n, int row, int col, unsigned char *pic, int shade);

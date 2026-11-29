@@ -61,7 +61,7 @@ void gfx_remap_picture(char *p, int v) { L("gfx_remap_picture(crc=%08lx,%d)", t_
 void text_draw_right(int a, int b, char *s, int font) { L("text_draw_right(%d,%d,\"%s\",%d)", a, b, s, font); }
 void text_set_colour(char *p) { if (p) L("text_set_colour(crc=%08lx)", t_crc(0, p, 256)); else L("text_set_colour(null)"); }
 void text_draw_string(char *s, int font) { L("text_draw_string(\"%s\",%d)", s, font); }
-void gfx_mirror_sprite(int a, unsigned char *g) { L("gfx_mirror_sprite(%d,%s)", a, PT(g)); }
+void pf_video_sprite_mirror(int a, unsigned char *g) { L("gfx_mirror_sprite(%d,%s)", a, PT(g)); }
 void gfx_set_draw_page(int c) { L("gfx_set_draw_page(%d)", c); }
 void gfx_draw_frame(int x, int y, int w, int h, int c) { L("gfx_draw_frame(%d,%d,%d,%d,%d)", x, y, w, h, c); }
 void *pf_mem_alloc(int n) { L("mem_alloc(%d)", n); return fk_alloc; }

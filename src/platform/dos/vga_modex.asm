@@ -2,8 +2,8 @@
 ; a19ca0.asm - CODE.1 assembler module: the VGA mode-X video primitives (4920 bytes of code); twin of CODE.2
 ; a39922.asm.
 ; Entry points: pf_video_* (mode set, fill, line, palette, page handling, rectangle copy and read/write, sprite
-; blits), gfx_* sprite helpers and vga_pixel_address (also used by the scaled blitters of a1c7a0.asm). In CODE.1 the
-; pixel-put routine of CODE.2 is an empty stub and the text-mode switch is called vga_restore_text_mode.
+; blits), pf_video_sprite_* helpers and pf_video_pixel_address (also used by the scaled blitters of a1c7a0.asm). In CODE.1 the
+; pixel-put routine of CODE.2 is an empty stub and the text-mode switch has the name of CODE.2 (pf_video_set_text_mode).
 ; Video primitives of the game: all drawing goes to the 320x400 (or 320x200) unchained VGA mode X. A pixel (row,
 ; column) lives in plane column & 3 at byte row * 80 + column / 4 of the page; pages are 0x8000 (400 rows) or 0x4000
 ; (200 rows) bytes apart from 0xA0000. Almost all routines take their arguments on the stack, save the registers
@@ -68,7 +68,7 @@ _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 public pf_video_set_mode
-public vga_restore_text_mode
+public pf_video_set_text_mode
 public pf_video_fill_rect
 public pf_video_set_palette
 public pf_video_draw_line
@@ -81,17 +81,17 @@ public pf_video_copy_rect
 public pf_video_set_split_row
 public pf_video_read_rect
 public pf_video_write_rect
-public gfx_sprite_data_size
-public gfx_sprite_store_chunky
-public gfx_mirror_sprite
-public gfx_flip_sprite
+public pf_video_sprite_data_size
+public pf_video_sprite_store_chunky
+public pf_video_sprite_mirror
+public pf_video_sprite_flip
 public pf_video_blit
 public pf_video_blit_shaded
 public pf_video_blit_remap
 public pf_video_blit_clip
 public pf_video_blit_shaded_clip
-public gfx_remap_sprite
-public vga_pixel_address
+public pf_video_sprite_remap
+public pf_video_pixel_address
 ; pf_video_set_mode - switches the VGA into unchained 256-colour "mode X".
 ; Stack args: mode (1 = 320x200 with 16 KB pages, 3 = 320x400 with 32 KB pages; bit 7 = keep the screen contents
 ; instead of clearing the video memory), info (pointer to the video info record). Sets BIOS mode 13h (unless already
@@ -211,10 +211,10 @@ L_00019dc6:
     pop esi
     leave
     ret
-; vga_restore_text_mode - returns to BIOS text mode 3 (int 10h AX = 3) after clearing the video memory (unless the
+; pf_video_set_text_mode - returns to BIOS text mode 3 (int 10h AX = 3) after clearing the video memory (unless the
 ; keep-screen flag is set).
 ; No args. Caller: gfx_set_mode (mode 0xff).
-vga_restore_text_mode:
+pf_video_set_text_mode:
     enter 0, 0
     push esi
     push edi
@@ -1548,10 +1548,10 @@ L_0001a532:
     ret
     xchg ebx, ebx
     nop
-; gfx_sprite_data_size - size in bytes of the pixel data of n sprites.
+; pf_video_sprite_data_size - size in bytes of the pixel data of n sprites.
 ; Stack args: n, w, h, 8 (factor), key. Result in eax: n * w * h * 8, plus n when the key colour is not 0xFF (one
 ; key byte per sprite). Callers: gfx_grab_sprite, res_sprite_load.
-gfx_sprite_data_size:
+pf_video_sprite_data_size:
     enter 0, 0
     push edx
     mov eax, dword ptr [ebp + 0xc]
@@ -1567,12 +1567,12 @@ L_0001a579:
     pop edx
     leave
     ret
-; gfx_sprite_store_chunky - stores one sprite from a chunky buffer (one byte per pixel) into a sprite record in
+; pf_video_sprite_store_chunky - stores one sprite from a chunky buffer (one byte per pixel) into a sprite record in
 ; plane-major layout.
 ; Stack args: index, key flag/colour, pixels, picture, count. Writes the key colour first when given, then
 ; distributes every group of four source pixels over the four planes (movsb x4 with the destination advancing by
 ; count/4 - 1 per plane). Callers: lzss_put_byte (picture row buffer), res_sprite_load.
-gfx_sprite_store_chunky:
+pf_video_sprite_store_chunky:
     enter 0, 0
     push esi
     push edi
@@ -1618,11 +1618,11 @@ L_0001a5ab:
     leave
     ret
     xchg ebx, ebx
-; gfx_mirror_sprite - mirrors sprite number n of a picture left to right in place.
+; pf_video_sprite_mirror - mirrors sprite number n of a picture left to right in place.
 ; Stack args: n, picture. Reverses every row inside its plane and swaps plane 0 with plane 3 and plane 1 with plane
 ; 2 (two loops of xchg with one pointer walking backwards). Callers: gfx_mirror_picture, hud_draw_hand_button,
 ; inventory_draw_paper_doll.
-gfx_mirror_sprite:
+pf_video_sprite_mirror:
     enter 0, 0
     push esi
     push edi
@@ -1714,10 +1714,10 @@ L_0001a658:
     ret
     xchg ebx, ebx
     nop
-; gfx_flip_sprite - flips sprite number n of a picture top to bottom in place.
+; pf_video_sprite_flip - flips sprite number n of a picture top to bottom in place.
 ; Stack args: n, picture. Per plane, swaps row i with row height-1-i (xchg with one pointer walking backwards by two
 ; rows per step). Caller: gfx_flip_picture.
-gfx_flip_sprite:
+pf_video_sprite_flip:
     enter 0x10, 0
     push esi
     push edi
@@ -2252,11 +2252,11 @@ L_0001ae03:
     leave
     ret
     nop
-; gfx_remap_sprite - recolours sprite number n of a picture in place through a 256-byte table (xlatb), leaving the
+; pf_video_sprite_remap - recolours sprite number n of a picture in place through a 256-byte table (xlatb), leaving the
 ; key colour untouched when the picture has one (flag 0x80).
 ; Stack args: n, table, picture. Callers: gfx_remap_picture, front_recolour_cursor, spellbook_draw_list,
 ; spellbook_leave_palette.
-gfx_remap_sprite:
+pf_video_sprite_remap:
     enter 0, 0
     push esi
     push edi
@@ -2364,7 +2364,7 @@ L_0001ae95:
 ; serves both page layouts), ecx = column & 3 = the plane of the pixel. Preserves everything else. Also used by the
 ; scaled blitters of a1c7a0.asm.
 L_0001aea8:
-vga_pixel_address:
+pf_video_pixel_address:
     push esi
     push eax
     mov ebx, 0
@@ -2528,7 +2528,7 @@ end
 ; @fragment CODE2:a39922:1
 ; a39922.asm - CODE.2 assembler module: the VGA mode-X video primitives (4920 bytes of code).
 ; Entry points: pf_video_* (mode set, fill, line, palette, page handling, rectangle copy and read/write, sprite
-; blits) and gfx_* sprite helpers (size, store, mirror, flip, remap); called from the C graphics layer (gfx_*,
+; blits) and pf_video_sprite_* helpers (size, store, mirror, flip, remap); called from the C graphics layer (gfx_*,
 ; hud_*, cine_*). CODE.1 twin: a19ca0.asm.
 ; Video primitives of the game: all drawing goes to the 320x400 (or 320x200) unchained VGA mode X. A pixel (row,
 ; column) lives in plane column & 3 at byte row * 80 + column / 4 of the page; pages are 0x8000 (400 rows) or 0x4000
@@ -2608,16 +2608,16 @@ public pf_video_copy_rect
 public pf_video_set_split_row
 public pf_video_read_rect
 public pf_video_write_rect
-public gfx_sprite_data_size
-public gfx_sprite_store_chunky
-public gfx_mirror_sprite
-public gfx_flip_sprite
+public pf_video_sprite_data_size
+public pf_video_sprite_store_chunky
+public pf_video_sprite_mirror
+public pf_video_sprite_flip
 public pf_video_blit
 public pf_video_blit_shaded
 public pf_video_blit_remap
 public pf_video_blit_clip
 public pf_video_blit_shaded_clip
-public gfx_remap_sprite
+public pf_video_sprite_remap
 ; pf_video_set_mode - switches the VGA into unchained 256-colour "mode X".
 ; Stack args: mode (1 = 320x200 with 16 KB pages, 3 = 320x400 with 32 KB pages; bit 7 = keep the screen contents
 ; instead of clearing the video memory), info (pointer to the video info record). Sets BIOS mode 13h (unless already
@@ -4079,10 +4079,10 @@ L_0003a1c2:
     ret
     xchg ebx, ebx
     nop
-; gfx_sprite_data_size - size in bytes of the pixel data of n sprites.
+; pf_video_sprite_data_size - size in bytes of the pixel data of n sprites.
 ; Stack args: n, w, h, 8 (factor), key. Result in eax: n * w * h * 8, plus n when the key colour is not 0xFF (one
 ; key byte per sprite). Callers: gfx_grab_sprite, res_sprite_load.
-gfx_sprite_data_size:
+pf_video_sprite_data_size:
     enter 0, 0
     push edx
     mov eax, dword ptr [ebp + 0xc]
@@ -4098,12 +4098,12 @@ L_0003a209:
     pop edx
     leave
     ret
-; gfx_sprite_store_chunky - stores one sprite from a chunky buffer (one byte per pixel) into a sprite record in
+; pf_video_sprite_store_chunky - stores one sprite from a chunky buffer (one byte per pixel) into a sprite record in
 ; plane-major layout.
 ; Stack args: index, key flag/colour, pixels, picture, count. Writes the key colour first when given, then
 ; distributes every group of four source pixels over the four planes (movsb x4 with the destination advancing by
 ; count/4 - 1 per plane). Callers: lzss_put_byte (picture row buffer), res_sprite_load.
-gfx_sprite_store_chunky:
+pf_video_sprite_store_chunky:
     enter 0, 0
     push esi
     push edi
@@ -4149,11 +4149,11 @@ L_0003a23b:
     leave
     ret
     xchg ebx, ebx
-; gfx_mirror_sprite - mirrors sprite number n of a picture left to right in place.
+; pf_video_sprite_mirror - mirrors sprite number n of a picture left to right in place.
 ; Stack args: n, picture. Reverses every row inside its plane and swaps plane 0 with plane 3 and plane 1 with plane
 ; 2 (two loops of xchg with one pointer walking backwards). Callers: gfx_mirror_picture, hud_draw_hand_button,
 ; inventory_draw_paper_doll.
-gfx_mirror_sprite:
+pf_video_sprite_mirror:
     enter 0, 0
     push esi
     push edi
@@ -4245,10 +4245,10 @@ L_0003a2e8:
     ret
     xchg ebx, ebx
     nop
-; gfx_flip_sprite - flips sprite number n of a picture top to bottom in place.
+; pf_video_sprite_flip - flips sprite number n of a picture top to bottom in place.
 ; Stack args: n, picture. Per plane, swaps row i with row height-1-i (xchg with one pointer walking backwards by two
 ; rows per step). Caller: gfx_flip_picture.
-gfx_flip_sprite:
+pf_video_sprite_flip:
     enter 0x10, 0
     push esi
     push edi
@@ -4783,11 +4783,11 @@ L_0003aa93:
     leave
     ret
     nop
-; gfx_remap_sprite - recolours sprite number n of a picture in place through a 256-byte table (xlatb), leaving the
+; pf_video_sprite_remap - recolours sprite number n of a picture in place through a 256-byte table (xlatb), leaving the
 ; key colour untouched when the picture has one (flag 0x80).
 ; Stack args: n, table, picture. Callers: gfx_remap_picture, front_recolour_cursor, spellbook_draw_list,
 ; spellbook_leave_palette.
-gfx_remap_sprite:
+pf_video_sprite_remap:
     enter 0, 0
     push esi
     push edi

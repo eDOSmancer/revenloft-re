@@ -296,7 +296,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
     g_stream_fd = fd;
     header = (struct sprite_file_header *)res->data;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
-    data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
+    data_size = pf_video_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
     set = pf_mem_alloc(data_size + SPRITE_SET_HEADER_SIZE);
     set->size = data_size / header->count;
     set->width = header->width;
@@ -350,7 +350,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
     header = (struct sprite_file_header *)res->data;
     g_stream_fd = fd;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
-    data_size = gfx_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
+    data_size = pf_video_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
     set = pf_mem_alloc(data_size + 8);
     set->size = data_size / header->count;
     set->width = header->width;

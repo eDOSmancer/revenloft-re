@@ -1,7 +1,7 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "modular",
- "files": "26fb0e7f772dfa37f92da11aca61b470f70b0b8c",
+ "files": "62aa365bc57b26a7886e069e62ac0b2be59b143e",
  "function": "inventory_describe_item",
  "killed": 31,
  "object": "INVENTOR.OBJ",

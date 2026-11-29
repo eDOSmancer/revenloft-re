@@ -31,7 +31,7 @@
  *           the mage counts behind the priest ones); no early exit (the continue only skips)
  *   if#3    memorised == SPELL_NOT_KNOWN: taken drawlist.v0.ch0 (0xf cells, one in seven); not taken drawlist.v0.ch0
  *   loop#5  k < 256 (identity map again, before the 19 remap entries): exit at the bound drawlist.v0.ch0 (map crc at
- *           gfx_remap_sprite in the log), drawlist.text.v0.ch0 (map-after); no early exit
+ *           pf_video_sprite_remap in the log), drawlist.text.v0.ch0 (map-after); no early exit
  *   mutate-branches: 8 of 9 killed (CONFIG=reference); survivors: +0x30d jl (loop#5 cut to its first pass: equivalent -
  *           loop#1 left the map the identity except entries 0 and 0x1b, the pass k = 0 restores entry 0 and the remap
  *           writes 0x1b = 0xf1 again; nothing between the loops writes the map)
@@ -46,7 +46,7 @@
  */
 /* branch-review: spellbook_leave_palette CODE2 (4.S4)
  *   source: src/game/spells/book.c at phase3; case ids of tests/expected/code2/spbk1.txt (leave: two maps and palettes)
- *   loop#1  k < 256 (identity before the remap): exit at the bound leave (map crc at gfx_remap_sprite); no early exit
+ *   loop#1  k < 256 (identity before the remap): exit at the bound leave (map crc at pf_video_sprite_remap); no early exit
  *   loop#2  k < 256 (identity after): exit at the bound leave (map crc); no early exit
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
  *   4.V4: the drawing calls gfx_sprite_remap -> gfx_image_remap (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)

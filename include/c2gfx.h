@@ -63,11 +63,11 @@ extern void pal_fade_out(unsigned char*,int,int,unsigned char,unsigned char,unsi
 extern void pal_load(unsigned char*,int,int,char*,int);
 extern int gfx_draw_res_clip(int,int,int,int,int);
 extern void gfx_get_clip(void*);
-extern unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
-extern void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
-extern void gfx_mirror_sprite(unsigned,unsigned char*);
-extern void gfx_flip_sprite(unsigned,unsigned char*);
-extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
+extern unsigned pf_video_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
+extern void pf_video_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
+extern void pf_video_sprite_mirror(unsigned,unsigned char*);
+extern void pf_video_sprite_flip(unsigned,unsigned char*);
+extern void pf_video_sprite_remap(int,unsigned char*,unsigned char*);
 extern void gfx_remap_picture(unsigned char*,unsigned char*);
 extern void gfx_mirror_picture(char*);
 extern int gfx_draw_text_wrapped(int,int,int,int,int,char*,int);

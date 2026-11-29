@@ -45,15 +45,15 @@ void gfx_draw_frame(int x, int y, int w, int h, unsigned char colour)
 }
 /* @fragment CODE1:m184d0:9 */
 
-/* Remaps every image of the picture through the remap table `remap` (gfx_remap_sprite). */
-void gfx_remap_picture(unsigned char *remap, struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_remap_sprite(i, remap, (unsigned char *)picture); }
+/* Remaps every image of the picture through the remap table `remap` (pf_video_sprite_remap). */
+void gfx_remap_picture(unsigned char *remap, struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) pf_video_sprite_remap(i, remap, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:11 */
 
-/* Remaps every image of the picture (sprite set) picture through the remap table remap (gfx_remap_sprite). */
+/* Remaps every image of the picture (sprite set) picture through the remap table remap (pf_video_sprite_remap). */
 void gfx_remap_picture(unsigned char *remap, unsigned char *picture)
 {
     int i;
-    for (i = 0; i < *(unsigned short *)(picture + 2); i++) gfx_remap_sprite(i, remap, picture);
+    for (i = 0; i < *(unsigned short *)(picture + 2); i++) pf_video_sprite_remap(i, remap, picture);
 }
 /* @fragment CODE1:m184d0:10 */
 
@@ -130,21 +130,21 @@ void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_pi
 void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_picture_part(y, x, 0, -1, res_get(index, group)); }
 /* @fragment CODE1:m184d0:15 */
 
-/* Mirrors every image of the picture horizontally in place (gfx_mirror_sprite). */
-void gfx_mirror_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_mirror_sprite(i, (unsigned char *)picture); }
+/* Mirrors every image of the picture horizontally in place (pf_video_sprite_mirror). */
+void gfx_mirror_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) pf_video_sprite_mirror(i, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:17 */
 
-/* Mirrors every image of the picture picture horizontally in place (gfx_mirror_sprite). */
+/* Mirrors every image of the picture picture horizontally in place (pf_video_sprite_mirror). */
 void gfx_mirror_picture(char *picture)
 {
     int i;
-    for (i = 0; i < *(unsigned short *)(picture + 2); i++) gfx_mirror_sprite(i, picture);
+    for (i = 0; i < *(unsigned short *)(picture + 2); i++) pf_video_sprite_mirror(i, picture);
 }
 /* @fragment CODE1:m184d0:16 */
 
-/* Flips every image of the picture (gfx_flip_sprite). */
-void gfx_flip_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_flip_sprite(i, (unsigned char *)picture); }
+/* Flips every image of the picture (pf_video_sprite_flip). */
+void gfx_flip_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) pf_video_sprite_flip(i, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:18 */
 
-/* Flips every image of the picture img (gfx_flip_sprite). */
-void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) gfx_flip_sprite(k, (unsigned char *)img); }
+/* Flips every image of the picture img (pf_video_sprite_flip). */
+void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) pf_video_sprite_flip(k, (unsigned char *)img); }

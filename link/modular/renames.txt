@@ -29,3 +29,10 @@ mem_alloc                  pf_mem_alloc                   4.R1  # mem
 mem_free                   pf_mem_free                    4.R1  # mem
 mem_fatal_error            pf_mem_fatal_error             4.R1  # mem
 mem_max_block              pf_mem_largest                 4.R1  # mem
+gfx_sprite_data_size       pf_video_sprite_data_size      4.R1  # sprite
+gfx_sprite_store_chunky    pf_video_sprite_store_chunky   4.R1  # sprite
+gfx_mirror_sprite          pf_video_sprite_mirror         4.R1  # sprite
+gfx_flip_sprite            pf_video_sprite_flip           4.R1  # sprite
+gfx_remap_sprite           pf_video_sprite_remap          4.R1  # sprite
+CODE1:vga_restore_text_mode      pf_video_set_text_mode         4.R1  # vga
+CODE1:vga_pixel_address          pf_video_pixel_address         4.R1  # vga

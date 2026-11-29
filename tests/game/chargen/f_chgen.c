@@ -49,4 +49,4 @@ void pf_video_draw_line(int a1, int a2, int a3, int a4, int a5) { flogv("pf_vide
 /* lane 4.V3: the engine's line along the first coordinate (src/engine/gfx/draw.c; the test gfx checks it) as the platform line
    it draws; the code of the reference calls pf_video_draw_line itself */
 void gfx_hline(int a1, int a2, int a3, unsigned char a4) { if (a3) pf_video_draw_line(a1, a2, a1 + a3 - 1, a2, a4); }
-void gfx_mirror_sprite(int a1, int a2) { flogv("gfx_mirror_sprite", "ip", a1, a2); }
+void pf_video_sprite_mirror(int a1, int a2) { flogv("gfx_mirror_sprite", "ip", a1, a2); }
