@@ -1,0 +1,59 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "advance_gain_level_hp",
+ "killed": 9,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x5b",
+   "jge 0x15fe",
+   "killed"
+  ],
+  [
+   "+0x77",
+   "ja 0x165f",
+   "killed"
+  ],
+  [
+   "+0x8f",
+   "jge 0x1632",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "jge 0x1642",
+   "killed"
+  ],
+  [
+   "+0xb0",
+   "jge 0x165d",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jge 0x165d",
+   "killed"
+  ],
+  [
+   "+0xc6",
+   "jge 0x1669",
+   "killed"
+  ],
+  [
+   "+0xdf",
+   "je 0x16a6",
+   "killed"
+  ],
+  [
+   "+0xeb",
+   "je 0x1699",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795983938,
+ "total": 9
+}

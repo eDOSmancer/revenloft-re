@@ -1,0 +1,44 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "function": "lzss_put_byte",
+ "killed": 6,
+ "object": "M3F960.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "je 0x161",
+   "killed"
+  ],
+  [
+   "+0x1b",
+   "jne 0x19f",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "jl 0x14f",
+   "killed"
+  ],
+  [
+   "+0x8d",
+   "jg 0x19f",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "jne 0x19f",
+   "killed"
+  ],
+  [
+   "+0xb7",
+   "jl 0x19f",
+   "killed"
+  ]
+ ],
+ "test": "strm",
+ "time": 1795982908,
+ "total": 6
+}

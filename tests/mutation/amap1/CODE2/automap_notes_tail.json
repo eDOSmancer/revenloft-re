@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_notes_tail",
+ "killed": 2,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xd",
+   "je 0x1567",
+   "killed"
+  ],
+  [
+   "+0x1d",
+   "jne 0x1557",
+   "killed"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795221667,
+ "total": 2
+}

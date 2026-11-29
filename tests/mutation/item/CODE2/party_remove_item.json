@@ -1,0 +1,57 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_remove_item",
+ "killed": 9,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x15",
+   "je 0x6d1",
+   "killed"
+  ],
+  [
+   "+0x19",
+   "jne 0x6bc",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "jne 0x73f",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "jne 0x732",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "je 0x729",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "jne 0x718",
+   "killed"
+  ],
+  [
+   "+0x97",
+   "jne 0x73f",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "jl 0x6f1",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jl 0x6d6",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542792,
+ "total": 9
+}

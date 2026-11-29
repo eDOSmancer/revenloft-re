@@ -1,0 +1,38 @@
+{
+ "config": "modular",
+ "files": "3dfe335de8ea96f97c19651d992ea95ed28ddd3f",
+ "function": "input_drain",
+ "killed": 5,
+ "object": "INQUEUE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x26",
+   "je 0xa3",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "je 0xb1",
+   "killed"
+  ],
+  [
+   "+0x3f",
+   "je 0xd9",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "je 0xce",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "je 0xe5",
+   "killed"
+  ]
+ ],
+ "test": "queue",
+ "time": 1795579733,
+ "total": 5
+}

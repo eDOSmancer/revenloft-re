@@ -1,0 +1,34 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "594084a2062621ba5c0a5b3e6e3cf8446f88597f",
+ "function": "combat_monster_remove",
+ "killed": 4,
+ "object": "COMBRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "jne 0x7d4",
+   "killed"
+  ],
+  [
+   "+0x2a",
+   "jne 0x7dd",
+   "killed"
+  ],
+  [
+   "+0x33",
+   "jl 0x7b8",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "jne 0x7e6",
+   "killed"
+  ]
+ ],
+ "test": "crule1",
+ "time": 1795988689,
+ "total": 4
+}

@@ -1,0 +1,39 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "257b36ac972c8e39483a7308d6e4c4b7ef9df537",
+ "function": "save_quick_load",
+ "killed": 5,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x24",
+   "je 0x3e39",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "je 0x3e58",
+   "killed"
+  ],
+  [
+   "+0x63",
+   "je 0x3e78",
+   "killed"
+  ],
+  [
+   "+0x88",
+   "je 0x3e9c",
+   "killed"
+  ],
+  [
+   "+0xad",
+   "jne 0x3ec1",
+   "killed"
+  ]
+ ],
+ "test": "svgame3",
+ "time": 1795983090,
+ "total": 5
+}

@@ -11,7 +11,9 @@
    and the party's CRC.  Expected file from the modular build (no original; rest_party's steps are certified by rest1,
    whose expected file did not change with the split).  Chain: for cases 0 .. 26 the clock, time of day, hit points,
    status and party CRC of each case are those of rest1's expected file (taken from the reference); checked by script
-   when the golden was taken.  Every conditional jump of the twelve rule functions is killed by this test. */
+   when the golden was taken.  Every conditional jump of the twelve rule functions is killed by this test.  Lane 4.V6 (thirteen with rest_step_wander, all killed):
+   party_expire_effects and the poison / disease damage (combat_damage_member) are the UI side's now, between
+   rest_step_time / rest_step_wander and on REST_DAMAGE: the driver makes those calls, the log is the one of before. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,7 +23,7 @@
 #include "spells.h"
 #include "c2rest.h"
 #include "t.h"
-/* covers: rest_begin rest_heal_prompt_due rest_finished rest_step_time rest_step_affliction rest_heal_next rest_heal_cured rest_step_recover rest_relearn_next rest_cure_begin rest_cure_cast rest_cure_cast_done */
+/* covers: rest_begin rest_heal_prompt_due rest_finished rest_step_time rest_step_wander rest_step_affliction rest_heal_next rest_heal_cured rest_step_recover rest_relearn_next rest_cure_begin rest_cure_cast rest_cure_cast_done */
 extern struct party_member g_party[4];
 extern int g_game_clock; extern unsigned g_time_of_day;
 unsigned char g_portrait_dirty[4];
@@ -75,8 +77,12 @@ static int rest(int heal, int *minute, int *left)
     if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ask(0);
     do {
         if (rest_finished(&rs)) break;
-        if (rest_step_time(&rs) == REST_MONSTER) { end = 1; break; }
-        while ((a = rest_step_affliction(&rs)) != REST_NO_PROMPT) if (!ask(a)) { end = 2; break; }
+        rest_step_time(&rs); party_expire_effects();
+        if (rest_step_wander(&rs) == REST_MONSTER) { end = 1; break; }
+        while ((a = rest_step_affliction(&rs)) != REST_NO_PROMPT) {
+            if (a == REST_DAMAGE) { combat_damage_member(rs.member, rs.damage); continue; }      /* the UI side deals it (lane 4.V6) */
+            if (!ask(a)) { end = 2; break; }
+        }
         if (end) break;
         if (rs.heal_wanted) while (rest_heal_next(&rs, &req)) rest_heal_cured(&rs, &req, cast_cure(req.caster, req.row, req.index, req.spell_id, req.timer_slot, &rs.hurt_count, rs.minute));
         rest_step_recover(&rs);

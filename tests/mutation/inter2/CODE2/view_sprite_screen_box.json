@@ -1,0 +1,29 @@
+{
+ "base": "d13859b1d424a8f239cf0dbdbf19aef9e14db33f",
+ "config": "reference",
+ "files": "2cc1c616a790d646b5f5413649fb15b6fdd4653f",
+ "function": "view_sprite_screen_box",
+ "killed": 3,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x27",
+   "jl 0x15c5",
+   "killed"
+  ],
+  [
+   "+0x9d",
+   "jne 0x14b4",
+   "killed"
+  ],
+  [
+   "+0x17c",
+   "jle 0x1599",
+   "killed"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1795987208,
+ "total": 3
+}

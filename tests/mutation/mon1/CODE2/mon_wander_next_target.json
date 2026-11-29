@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "function": "mon_wander_next_target",
+ "killed": 2,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x3e",
+   "jne 0x2e6",
+   "killed"
+  ],
+  [
+   "+0xa0",
+   "je 0x274",
+   "killed (hang)"
+  ]
+ ],
+ "test": "mon1",
+ "time": 1795221306,
+ "total": 2
+}

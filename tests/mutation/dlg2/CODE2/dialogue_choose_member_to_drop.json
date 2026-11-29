@@ -1,0 +1,102 @@
+{
+ "config": "reference",
+ "files": "fa381908aea7afc46467f2cc162fdf54075470bc",
+ "function": "dialogue_choose_member_to_drop",
+ "killed": 18,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x45",
+   "jne 0xda1",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "jne 0xda7",
+   "killed"
+  ],
+  [
+   "+0x6b",
+   "jne 0xda7",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jne 0xdba",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jne 0xdba",
+   "killed"
+  ],
+  [
+   "+0x93",
+   "jl 0xd67",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "jne 0xe9a",
+   "killed"
+  ],
+  [
+   "+0xf9",
+   "jne 0xe26",
+   "killed"
+  ],
+  [
+   "+0x102",
+   "je 0xe2f",
+   "killed"
+  ],
+  [
+   "+0x111",
+   "jne 0xe96",
+   "killed"
+  ],
+  [
+   "+0x12e",
+   "jl 0xe8a",
+   "killed"
+  ],
+  [
+   "+0x136",
+   "jge 0xe8a",
+   "killed"
+  ],
+  [
+   "+0x13a",
+   "jl 0xe8a",
+   "killed"
+  ],
+  [
+   "+0x141",
+   "jge 0xe8a",
+   "killed"
+  ],
+  [
+   "+0x14a",
+   "jne 0xe8a",
+   "killed"
+  ],
+  [
+   "+0x160",
+   "jl 0xe5c",
+   "killed"
+  ],
+  [
+   "+0x164",
+   "je 0xe26",
+   "killed"
+  ],
+  [
+   "+0x1a2",
+   "je 0xeee",
+   "killed"
+  ]
+ ],
+ "test": "dlg2",
+ "time": 1795542999,
+ "total": 18
+}

@@ -1,0 +1,47 @@
+{
+ "config": "reference",
+ "files": "e288b629327f0a97420320191e705ffef6444f80",
+ "function": "spellbook_fit_mage_slots",
+ "killed": 7,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x64",
+   "jle 0x177",
+   "killed"
+  ],
+  [
+   "+0x8a",
+   "je 0x164",
+   "killed"
+  ],
+  [
+   "+0xa2",
+   "jae 0xc6",
+   "killed"
+  ],
+  [
+   "+0xe0",
+   "jbe 0xfe",
+   "killed"
+  ],
+  [
+   "+0x129",
+   "jbe 0x154",
+   "killed"
+  ],
+  [
+   "+0x169",
+   "jl 0x80",
+   "killed"
+  ],
+  [
+   "+0x17d",
+   "jl 0x3e",
+   "killed"
+  ]
+ ],
+ "test": "spells",
+ "time": 1795541795,
+ "total": 7
+}

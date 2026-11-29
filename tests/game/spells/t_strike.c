@@ -6,14 +6,15 @@
    cells walls and a twelfth doors, six monsters around the party, random type tables), kept inside the map and the
    missile table (spl2 covers B200 / B204).  Per family the first cases' lines and a CRC of all (log, monsters,
    missile table and count).  Expected file from the modular build (no original; the spell functions are certified by
-   spl2, whose expected file did not change with the split). */
+   spl2, whose expected file did not change with the split).  Lane 4.V6: the rules return each monster struck and the
+   driver deals it as the UI side does (deal: the fake combat_damage_monster), so the log is the one of before. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "world.h"
 #include "c2strike.h"
 #include "t.h"
-/* covers: spell_ray_fan_fire spell_missiles_remove_kind spell_flame_strike_hit spell_death_spell_strike */
+/* covers: spell_ray_fan_begin spell_ray_fan_next spell_missiles_remove_kind spell_flame_strike_hit spell_death_spell_begin spell_death_spell_next */
 extern unsigned char g_monsters[2200];
 extern char *g_monster_types;
 extern unsigned short g_level_map[16384];
@@ -56,6 +57,19 @@ static void world_fixture(void)
     for (k = 0; k < 30 * 28; k++) g_level_map[k] = (unsigned short)(t_rand_n(10) == 0 ? 0x80 + 1 : t_rand_n(12) == 0 ? 0x80 : 0);
     flog[0] = 0;
 }
+/* what the UI side does with a monster a rule struck (cast.c, lane 4.V6): the damage, through combat_damage_monster */
+static void deal(const struct spell_hit *h)
+{
+    unsigned char *m = mrec(h->monster);
+    combat_damage_monster(m, mtypes + *(unsigned short *)(m + 14) * 0x45, h->monster, h->damage, 0);
+}
+static int fire(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int px, int py)
+{
+    struct ray_fan rf; struct spell_hit h; int r;
+    spell_ray_fan_begin(&rf, a0, a1, range, dmg, mask, mark, kind, px, py);
+    while ((r = spell_ray_fan_next(&rf, &h)) == RAYS_HIT) deal(&h);
+    return r == RAYS_DONE;
+}
 static unsigned long state(unsigned long c)
 {
     return t_crc(t_crc_long(t_crc(t_crc(c, g_monsters, sizeof g_monsters), g_missiles, sizeof g_missiles), g_missile_count), flog, (unsigned)strlen(flog));
@@ -74,7 +88,7 @@ int main(void)
         for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(unsigned short *)(m + 12) = (unsigned short)((py >> 16) * 30 + (px >> 16) + (int)t_rand_n(5) - 2 + 30 * ((int)t_rand_n(5) - 2)); *(unsigned short *)(m + 14) = (unsigned short)(t_rand_n(3) ? t_rand_n(0x60) : 8);
             *(int *)(m + 8) = (t_rand_n(4) ? 0 : 0x2000000) | (t_rand_n(5) ? 0x10000000 : 0); *(short *)(m + 18) = (short)(t_rand_n(5) ? 1 + (int)t_rand_n(12) : 0); }
         near_left = (int)t_rand_n(3); door_open_ret = (int)t_rand_n(2); srand(n);
-        r = spell_ray_fan_fire(a0, a1, range, dmg, mask, mark, kind, px, py);
+        r = fire(a0, a1, range, dmg, mask, mark, kind, px, py);
         k = g_missile_count; if (r) spell_missiles_remove_kind(kind);
         cc = state(t_crc_long(cc, r));
         if (n < 6) t_line("ray.s%d a=%d..%d range=%d mark=%d kind=%d fired=%d records=%d left=%d%s", n, a0, a1, range, mark, kind, r, k, g_missile_count, flog);
@@ -87,7 +101,7 @@ int main(void)
         world_fixture(); memset(g_missiles, 0x11, sizeof g_missiles);
         for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(int *)m = (int)t_rand(); *(int *)(m + 4) = (int)t_rand(); *(unsigned short *)(m + 12) = (unsigned short)t_rand_n(900); *(unsigned short *)(m + 14) = (unsigned short)t_rand_n(0x60); *(short *)(m + 18) = 5; }
         g_missile_count = (int)t_rand_n(8); dice_ret = 6 + (int)t_rand_n(43);
-        spell_flame_strike_hit(mi);
+        { struct spell_hit h; if (spell_flame_strike_hit(mi, &h)) deal(&h); }
         cc = state(cc);
         if (n < 6) t_line("flame.s%d mi=%d count=%d%s", n, mi, g_missile_count, flog);
     }
@@ -102,7 +116,7 @@ int main(void)
         for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); int cx = x0 + (int)t_rand_n(3), cy = y0 + (int)t_rand_n(3); *(unsigned short *)(m + 12) = (unsigned short)(cy * 30 + cx); *(unsigned short *)(m + 14) = (unsigned short)(t_rand_n(5) ? t_rand_n(32) : 8);
             m[11] = (unsigned char)(t_rand_n(5) == 0 ? 2 : 0); *(short *)(m + 18) = (short)(1 + t_rand_n(20)); }
         kills = n % 11 == 0 ? 0 : (int)t_rand_n(13);
-        spell_death_spell_strike(kills);
+        { struct death_spell ds; struct spell_hit h; spell_death_spell_begin(&ds, kills); while (spell_death_spell_next(&ds, &h)) deal(&h); }
         cc = state(cc);
         if (n < 6) t_line("death.s%d col=%d row=%d kills=%d%s", n, col, row, kills, flog);
     }

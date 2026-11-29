@@ -1,0 +1,18 @@
+{
+ "config": "reference",
+ "files": "6c4f8a43e585a7c1eb2f4c3123298f4394ec194a",
+ "function": "options_save",
+ "killed": 1,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x39",
+   "jne 0x23ad",
+   "killed"
+  ]
+ ],
+ "test": "opts1",
+ "time": 1795578245,
+ "total": 1
+}

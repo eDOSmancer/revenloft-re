@@ -1,0 +1,118 @@
+{
+ "config": "reference",
+ "files": "34c648fca8c3cd220769538b7004989aba4bf778",
+ "function": "ui_msgbox",
+ "killed": 21,
+ "object": "M3E340.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "je 0x14e3",
+   "killed"
+  ],
+  [
+   "+0x47",
+   "je 0x1319",
+   "killed"
+  ],
+  [
+   "+0x54",
+   "je 0x1319",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "jne 0x1332",
+   "killed"
+  ],
+  [
+   "+0xdc",
+   "jl 0x136f",
+   "killed"
+  ],
+  [
+   "+0xe5",
+   "je 0x13e1",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "je 0x13e1",
+   "killed"
+  ],
+  [
+   "+0x137",
+   "jne 0x1423",
+   "killed"
+  ],
+  [
+   "+0x140",
+   "je 0x1423",
+   "killed"
+  ],
+  [
+   "+0x164",
+   "jle 0x1423",
+   "killed"
+  ],
+  [
+   "+0x174",
+   "jle 0x143a",
+   "killed (hang)"
+  ],
+  [
+   "+0x186",
+   "jne 0x145e",
+   "killed (hang)"
+  ],
+  [
+   "+0x192",
+   "je 0x1452",
+   "killed"
+  ],
+  [
+   "+0x197",
+   "je 0x1452",
+   "killed"
+  ],
+  [
+   "+0x19c",
+   "jne 0x143c",
+   "killed"
+  ],
+  [
+   "+0x1a1",
+   "jne 0x146f",
+   "killed"
+  ],
+  [
+   "+0x1b4",
+   "je 0x146f",
+   "killed"
+  ],
+  [
+   "+0x1b9",
+   "jne 0x145e",
+   "killed"
+  ],
+  [
+   "+0x205",
+   "jne 0x14d9",
+   "killed"
+  ],
+  [
+   "+0x211",
+   "je 0x14d9",
+   "killed"
+  ],
+  [
+   "+0x21a",
+   "je 0x14d9",
+   "killed"
+  ]
+ ],
+ "test": "sys2",
+ "time": 1795579393,
+ "total": 21
+}

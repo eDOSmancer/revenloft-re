@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "c046536d86a170dad4e9b2de6a67768d197485ba",
+ "function": "pal_fade_out",
+ "killed": 2,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x44",
+   "jge 0x119",
+   "killed"
+  ],
+  [
+   "+0x9a",
+   "jge 0x119",
+   "killed"
+  ]
+ ],
+ "test": "pal2",
+ "time": 1795547280,
+ "total": 2
+}

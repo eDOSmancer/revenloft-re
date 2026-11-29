@@ -397,9 +397,14 @@ def state_refs(prog, objs, obj):
 def phase3_objects(prog):
     """[(object, source file)] of the modular link whose source file was made in phase 3 (it holds no fragment of
     either program: only @modular regions)"""
-    fragments = tree_fragments()
-    return [(o, src[0]) for o, k, src in _objects_txt(prog)
-            if k in ('c', 'asm') and len(src) == 1 and src[0] not in NEW_FILES and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
+    fragments = tree_fragments(); root = tree_root()
+    objs = [(o, k, src) for o, k, src in _objects_txt(prog) if k in ('c', 'asm') and len(src) == 1 and src[0] not in NEW_FILES]
+    gone = [src[0] for o, k, src in objs if not os.path.exists(os.path.join(root, src[0]))]
+    if gone and ('gone', CONFIG, prog) not in _cache:     # a build of a tree that had a file this one has not (a prototype)
+        _cache['gone', CONFIG, prog] = gone
+        print('note: %s lists %d source file(s) the tree does not have (%s): not linked; run %s to bring the object list up to date' % (
+            os.path.relpath(os.path.join(bdir(prog), 'link', 'OBJECTS.TXT'), ROOT), len(gone), ' '.join(gone[:4]) + (' ...' if len(gone) > 4 else ''), MAKE[CONFIG]))
+    return [(o, src[0]) for o, k, src in objs if src[0] not in gone and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
     # (NEW_FILES: src/core/rng.c is linked by prepare() itself, last, where the generator is used: step 3.4)
 
 # ---------------------------------------------------------------- configuration and manifest
@@ -1161,17 +1166,38 @@ def names_lookup(prog, n):
         if r['new'] == n or r['original'] == n: return r['original']
     return n
 
+def made_functions(prog):
+    """the functions of prog defined in the configuration's tree that have no row in its symbol database: made in phase
+    3 or 4 (their objects carry the name itself; the database's functions are FUN_ names there)"""
+    key = ('made', CONFIG, prog)
+    if key not in _cache:
+        P = PDIR[prog]
+        if CONFIG == 'phase3': fr, ci, rows = p3_tools(); rows = rows[P]
+        else:
+            import fragments as fr, citems as ci, names as N; rows = N.load(P)
+        known = {r['new'] for r in rows} | {r['original'] for r in rows}; out = set()
+        for f in fr.source_files():
+            if f.endswith('.c') and P in fr.file_progs(f):
+                out |= {it.names[0] for it in ci.items(fr.modular_text(P, f)) if it.kind == 'func' and it.names and it.names[0] not in known}
+        _cache[key] = out
+    return _cache[key]
+
 def mutants(tests, prog):
     """one mutant per function a unit test declares (covers:) and links: a copy of the test named m<k>, the
-    function's first byte RET"""
+    function's first byte RET.  The database's functions (FUN_ names); in a modular configuration also the declared
+    functions made in phase 3 or 4 (made_functions: no database row, so declared() does not see them - lane 4.V6)"""
     import coverage
     tw = twins.mapping(); out = []
     for t in tests:
         if t.program or not os.path.exists(expected_path(t, prog)): continue
-        for n in sorted(coverage.declared(t.source, 'covers', prog, t.twin)):
-            if not n.startswith('FUN_'): continue
+        fs = sorted(n for n in coverage.declared(t.source, 'covers', prog, t.twin) if n.startswith('FUN_'))
+        if CONFIG in MOD:
+            txt = coverage.source(t.source, prog, t.twin)
+            cov = {n for m in re.finditer(r'\bcovers:([^\n*]*)', txt) for n in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', m.group(1))}
+            fs += sorted(cov & made_functions(prog))
+        for n in fs:
             m = Test(' '.join(['m%03d' % len(out), ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (k, v) if v is not True else k for k, v in t.opt.items()]), 0)
-            m.mutate = tw.get(n, n) if (prog == 'CODE.1' and t.twin) else n; m.parent = t; out.append(m)
+            m.mutate = tw.get(n, n) if (prog == 'CODE.1' and t.twin and n.startswith('FUN_')) else n; m.parent = t; out.append(m)
     return out
 
 def run_mutation(tests, cfg, only):
@@ -1192,7 +1218,13 @@ def run_mutation(tests, cfg, only):
     print('comparison self-check: %d expected files, one line flipped in each: all compare unequal' % flips)
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
-        ms = mutants([t for t in tests if prog in t.progs and not t.slow and not (t.data and not cfg['GAMEDIR'])], prog)
+        cand = [t for t in tests if prog in t.progs and not t.slow and not (t.data and not cfg['GAMEDIR'])]
+        ms = mutants(cand, prog)
+        for t in cand:                               # a test without a mutant: say why instead of a silent "0 of 0"
+            if not t.program and os.path.exists(expected_path(t, prog)) and not any(m.parent is t for m in ms):
+                print('%-8s %s  no mutant: no declared (covers:) function %s%s' % (t.name, prog,
+                      'of the symbol database or made in phase 3 / 4' if CONFIG in MOD else 'of the symbol database (functions made in phase 3 / 4: CONFIG=modular)',
+                      '; branch mutation: make mutate-branches F=NAME T=%s' % t.name))
         if not ms: continue
         pt = {}; base = [t for t in tests if prog in t.progs and not t.slow and not (t.data and not cfg['GAMEDIR']) and os.path.exists(expected_path(t, prog))]
         run_mutants([t for t in base if any(m.parent is t for m in ms)], prog, cfg, None, times=pt)      # normal run times

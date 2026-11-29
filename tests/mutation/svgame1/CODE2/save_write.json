@@ -1,0 +1,199 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "55512d8a110be6237e1c6902ccce3fc7d867bf0a",
+ "function": "save_write",
+ "killed": 35,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x17",
+   "je 0x2ca1",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "jne 0x2c89",
+   "killed"
+  ],
+  [
+   "+0x3e",
+   "je 0x2cc8",
+   "SURVIVED"
+  ],
+  [
+   "+0x4e",
+   "jne 0x2cb0",
+   "SURVIVED"
+  ],
+  [
+   "+0x65",
+   "je 0x2cef",
+   "killed"
+  ],
+  [
+   "+0x75",
+   "jne 0x2cd7",
+   "killed"
+  ],
+  [
+   "+0xa1",
+   "jne 0x2d25",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "jne 0x2d3a",
+   "killed"
+  ],
+  [
+   "+0xd9",
+   "je 0x2d63",
+   "killed"
+  ],
+  [
+   "+0xe9",
+   "jne 0x2d4b",
+   "killed"
+  ],
+  [
+   "+0xff",
+   "je 0x2d8e",
+   "killed"
+  ],
+  [
+   "+0x129",
+   "je 0x2db8",
+   "killed"
+  ],
+  [
+   "+0x153",
+   "je 0x2de2",
+   "killed"
+  ],
+  [
+   "+0x17c",
+   "je 0x2e0b",
+   "killed"
+  ],
+  [
+   "+0x1a5",
+   "je 0x2e34",
+   "killed"
+  ],
+  [
+   "+0x1ce",
+   "je 0x2e5d",
+   "killed"
+  ],
+  [
+   "+0x1f8",
+   "je 0x2e87",
+   "killed"
+  ],
+  [
+   "+0x221",
+   "je 0x2eb0",
+   "killed"
+  ],
+  [
+   "+0x24b",
+   "je 0x2eda",
+   "killed"
+  ],
+  [
+   "+0x275",
+   "je 0x2f04",
+   "killed"
+  ],
+  [
+   "+0x2a8",
+   "je 0x2f37",
+   "killed"
+  ],
+  [
+   "+0x2d1",
+   "je 0x2f60",
+   "killed"
+  ],
+  [
+   "+0x2fb",
+   "je 0x2f8a",
+   "killed"
+  ],
+  [
+   "+0x325",
+   "je 0x2fb4",
+   "killed"
+  ],
+  [
+   "+0x354",
+   "je 0x2fe3",
+   "killed"
+  ],
+  [
+   "+0x37e",
+   "je 0x300d",
+   "killed"
+  ],
+  [
+   "+0x3b4",
+   "je 0x3043",
+   "killed"
+  ],
+  [
+   "+0x3de",
+   "je 0x306d",
+   "killed"
+  ],
+  [
+   "+0x408",
+   "je 0x3097",
+   "killed"
+  ],
+  [
+   "+0x445",
+   "je 0x30d4",
+   "killed"
+  ],
+  [
+   "+0x477",
+   "je 0x3106",
+   "killed"
+  ],
+  [
+   "+0x495",
+   "jl 0x309e",
+   "killed"
+  ],
+  [
+   "+0x4aa",
+   "je 0x3139",
+   "killed"
+  ],
+  [
+   "+0x4d3",
+   "je 0x3162",
+   "killed"
+  ],
+  [
+   "+0x4fd",
+   "je 0x318c",
+   "killed"
+  ],
+  [
+   "+0x52c",
+   "je 0x31bb",
+   "killed"
+  ],
+  [
+   "+0x556",
+   "je 0x31e5",
+   "killed"
+  ]
+ ],
+ "test": "svgame1",
+ "time": 1795983056,
+ "total": 37
+}

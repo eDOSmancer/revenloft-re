@@ -2,13 +2,14 @@
 #include "c2state.h"
 /* The rules of resting (lane 4.U1, docs/REFACTOR.md 6.5): what rest_party and rest_cast_cure (rest.c) do to the party,
    the clocks and the monsters, as steps between which the UI side asks, draws and announces in the original order
-   (include/c2rest.h).  Made in phase 4: no original, no row in the symbol database. */
+   (include/c2rest.h).  The rules make no call that draws, posts or ends the game: the effects' expiry and the damage of
+   poison and disease are requests the UI side plays (lane 4.V6).  Made in phase 4: no original, no row in the symbol
+   database. */
 #include "records.h"
 #include "world.h"
 #include "codes.h"
 #include "spells.h"
 #include "c2clock.h"
-#include "c2combat.h"
 #include "c2hud.h"
 #include "c2lib.h"
 #include "c2menu.h"
@@ -105,10 +106,9 @@ int rest_finished(const struct rest_state *rs)
 
 /* Ten minutes of rest: each minute advances the game clock by a full clock hour (CLOCK_TICKS_PER_HOUR: effect timers run
    out sixty times faster than the time of day) and the time of day by a minute; at the start of a time-of-day cycle
-   paladins (class 0) and priest casters get their daily abilities back (cells [0][7] and [0][8]).  Then timed effects
-   expire, and when the level has a sky a wandering monster may come (4 per cent): REST_MONSTER ends the rest.  The
-   cursors of the step's later parts start again. */
-int rest_step_time(struct rest_state *rs)
+   paladins (class 0) and priest casters get their daily abilities back (cells [0][7] and [0][8]).  Then the UI side lets
+   the timed effects expire (party_expire_effects: its messages; lane 4.V6) and calls rest_step_wander. */
+void rest_step_time(struct rest_state *rs)
 {
     int i, member_index;
     for (i = 0; i < 10; i++) {
@@ -132,7 +132,12 @@ int rest_step_time(struct rest_state *rs)
         }
     }
     if (rs->minute >= REST_MINUTES_MAX) rs->time_up = 1;
-    party_expire_effects();
+}
+
+/* The end of the ten minutes, after the effects expired: when the level has a sky a wandering monster may come (4 per
+   cent): REST_MONSTER ends the rest.  The cursors of the step's later parts start again. */
+int rest_step_wander(struct rest_state *rs)
+{
     if (gd->level_header.sky_set != 0xff && (int)((unsigned)(rng_next() * 100) >> 15) > 0x5f && rest_wandering_monster()) return REST_MONSTER;
     rs->member = 0;
     rs->stage = 0;
@@ -141,43 +146,60 @@ int rest_step_time(struct rest_state *rs)
 }
 
 /* Poison and disease of the step, member by member: a poisoned member loses 1 hit point, a diseased one 3; a member who
-   would die of it leaves the counts (rest_count_unlearned).  Returns REST_ASK_POISON / REST_ASK_DISEASE at the first
-   poisoning / disease of the rest (the UI asks whether to go on; the next call goes on behind it), REST_NO_PROMPT when
-   every member is done.  Whether a member is alive is decided once, before its poison. */
+   would die of it leaves the counts (rest_count_unlearned).  Returns REST_DAMAGE with the damage of member rs->member
+   in rs->damage (the UI side deals it, combat_damage_member: a death dispels its magic, a party down ends the game;
+   lane 4.V6), REST_ASK_POISON / REST_ASK_DISEASE at the first poisoning / disease of the rest (the UI asks whether to go
+   on), REST_NO_PROMPT when every member is done; each next call goes on behind the last.  Whether a member is alive is
+   decided once, before its poison. */
+#define AFFLICT_ALIVE           0       /* struct rest_state.stage: is the member alive (then its poison) */
+#define AFFLICT_DISEASE         1       /*   its disease */
+#define AFFLICT_DONE            2       /*   the member is done */
+#define AFFLICT_POISON_DEALT    3       /*   its poison damage was dealt */
+#define AFFLICT_DISEASE_DEALT   4       /*   its disease damage was dealt */
 int rest_step_affliction(struct rest_state *rs)
 {
     struct party_member *member;
-    for (; rs->member < PARTY_SIZE; rs->member++, rs->stage = 0) {
+    for (; rs->member < PARTY_SIZE; rs->member++, rs->stage = AFFLICT_ALIVE) {
         member = &g->party[rs->member];
-        if (rs->stage == 0) {
+        if (rs->stage == AFFLICT_ALIVE) {
             if (member->status >= MEMBER_DEAD) continue;
-            rs->stage = 1;
+            rs->stage = AFFLICT_DISEASE;
             if (member->status & MEMBER_POISONED) {
                 if (member->hp == 1) {
                     rs->hurt_count--;
                     rest_count_unlearned(rs->member, &rs->priest_pending, &rs->mage_pending);
                 }
-                combat_damage_member(rs->member, 1);
-                (&g_portrait_dirty)[rs->member] = 1;
-                if (rs->told_poison == 0) {
-                    rs->told_poison = 1;
-                    return REST_ASK_POISON;
-                }
+                rs->damage = 1;
+                rs->stage = AFFLICT_POISON_DEALT;
+                return REST_DAMAGE;
             }
         }
-        if (rs->stage == 1) {
-            rs->stage = 2;
+        if (rs->stage == AFFLICT_POISON_DEALT) {
+            rs->stage = AFFLICT_DISEASE;
+            (&g_portrait_dirty)[rs->member] = 1;
+            if (rs->told_poison == 0) {
+                rs->told_poison = 1;
+                return REST_ASK_POISON;
+            }
+        }
+        if (rs->stage == AFFLICT_DISEASE) {
+            rs->stage = AFFLICT_DONE;
             if (member->status & MEMBER_DISEASED) {
                 if (member->hp <= 3) {
                     rs->hurt_count--;
                     rest_count_unlearned(rs->member, &rs->priest_pending, &rs->mage_pending);
                 }
-                combat_damage_member(rs->member, 3);
-                (&g_portrait_dirty)[rs->member] = 1;
-                if (rs->told_disease == 0) {
-                    rs->told_disease = 1;
-                    return REST_ASK_DISEASE;
-                }
+                rs->damage = 3;
+                rs->stage = AFFLICT_DISEASE_DEALT;
+                return REST_DAMAGE;
+            }
+        }
+        if (rs->stage == AFFLICT_DISEASE_DEALT) {
+            rs->stage = AFFLICT_DONE;
+            (&g_portrait_dirty)[rs->member] = 1;
+            if (rs->told_disease == 0) {
+                rs->told_disease = 1;
+                return REST_ASK_DISEASE;
             }
         }
     }

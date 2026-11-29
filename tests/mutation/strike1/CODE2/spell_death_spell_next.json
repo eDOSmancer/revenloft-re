@@ -1,0 +1,89 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "86c16c6fc8337fc4a52a6107efee6bef37c23763",
+ "function": "spell_death_spell_next",
+ "killed": 15,
+ "object": "STRIKE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xc",
+   "jge 0x59a",
+   "killed"
+  ],
+  [
+   "+0x1a",
+   "jl 0x586",
+   "killed"
+  ],
+  [
+   "+0x29",
+   "jge 0x586",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jge 0x586",
+   "killed"
+  ],
+  [
+   "+0x43",
+   "jl 0x572",
+   "killed"
+  ],
+  [
+   "+0x52",
+   "jge 0x572",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jne 0x55f",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "je 0x55f",
+   "killed"
+  ],
+  [
+   "+0x8e",
+   "je 0x55f",
+   "killed"
+  ],
+  [
+   "+0x96",
+   "jne 0x55f",
+   "killed"
+  ],
+  [
+   "+0x9b",
+   "jg 0x526",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "jne 0x55f",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "jg 0x4e2",
+   "killed"
+  ],
+  [
+   "+0x100",
+   "jl 0x4bb",
+   "killed"
+  ],
+  [
+   "+0x114",
+   "jl 0x492",
+   "killed"
+  ]
+ ],
+ "test": "strike1",
+ "time": 1795987844,
+ "total": 15
+}

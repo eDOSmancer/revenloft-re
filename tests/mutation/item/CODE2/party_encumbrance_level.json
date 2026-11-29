@@ -1,0 +1,72 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_encumbrance_level",
+ "killed": 12,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "jne 0xfea",
+   "killed"
+  ],
+  [
+   "+0x1f",
+   "jl 0xfbb",
+   "killed"
+  ],
+  [
+   "+0x24",
+   "jg 0xfbb",
+   "killed"
+  ],
+  [
+   "+0x2a",
+   "jl 0xfc8",
+   "killed"
+  ],
+  [
+   "+0x2f",
+   "jg 0xfc8",
+   "killed"
+  ],
+  [
+   "+0x37",
+   "jl 0xfd5",
+   "killed"
+  ],
+  [
+   "+0x3c",
+   "jg 0xfd5",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jl 0xfe2",
+   "killed"
+  ],
+  [
+   "+0x49",
+   "jg 0xfe2",
+   "killed"
+  ],
+  [
+   "+0x51",
+   "jne 0xfea",
+   "killed"
+  ],
+  [
+   "+0x75",
+   "jg 0x100f",
+   "killed"
+  ],
+  [
+   "+0x82",
+   "jl 0x1000",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542861,
+ "total": 12
+}

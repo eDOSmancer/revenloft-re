@@ -1,0 +1,37 @@
+{
+ "config": "reference",
+ "files": "dfd42b8474ea7f6c8e45667a4aa20e7f310940cd",
+ "function": "lx_image_size",
+ "killed": 5,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1c",
+   "je 0x8b",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jne 0xaa",
+   "killed"
+  ],
+  [
+   "+0x81",
+   "je 0xfd",
+   "killed"
+  ],
+  [
+   "+0xe7",
+   "jb 0x12c",
+   "killed (hang)"
+  ],
+  [
+   "+0xf0",
+   "jne 0x163",
+   "killed"
+  ]
+ ],
+ "test": "lx1",
+ "time": 1795563291,
+ "total": 5
+}

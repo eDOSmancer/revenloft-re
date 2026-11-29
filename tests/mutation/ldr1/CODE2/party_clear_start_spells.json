@@ -1,0 +1,29 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "90b9e0f7f885f91be16c7e52ea65788a36f9566d",
+ "function": "party_clear_start_spells",
+ "killed": 3,
+ "object": "M26810.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x31",
+   "je 0x2b2",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "jne 0x29f",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "jl 0x293",
+   "killed"
+  ]
+ ],
+ "test": "ldr1",
+ "time": 1795982874,
+ "total": 3
+}

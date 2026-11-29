@@ -1,0 +1,18 @@
+{
+ "config": "reference",
+ "files": "257b36ac972c8e39483a7308d6e4c4b7ef9df537",
+ "function": "M13A78:3e50-3e70",
+ "killed": 1,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x17",
+   "je 0x3e78",
+   "killed"
+  ]
+ ],
+ "test": "svgame3",
+ "time": 1795578549,
+ "total": 1
+}

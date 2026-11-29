@@ -1,0 +1,62 @@
+{
+ "config": "reference",
+ "files": "e288b629327f0a97420320191e705ffef6444f80",
+ "function": "spellbook_fit_priest_slots",
+ "killed": 10,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x20",
+   "jne 0x1bd",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "jne 0x1fc",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "jge 0x1fc",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "jle 0x357",
+   "killed"
+  ],
+  [
+   "+0xde",
+   "je 0x344",
+   "killed"
+  ],
+  [
+   "+0xf6",
+   "jae 0x2a6",
+   "killed"
+  ],
+  [
+   "+0x134",
+   "jbe 0x2de",
+   "killed"
+  ],
+  [
+   "+0x17d",
+   "jbe 0x334",
+   "killed"
+  ],
+  [
+   "+0x1bd",
+   "jl 0x260",
+   "killed"
+  ],
+  [
+   "+0x1d1",
+   "jl 0x21e",
+   "killed"
+  ]
+ ],
+ "test": "spells",
+ "time": 1795541814,
+ "total": 10
+}

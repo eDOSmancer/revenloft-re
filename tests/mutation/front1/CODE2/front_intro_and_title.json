@@ -1,0 +1,88 @@
+{
+ "config": "reference",
+ "files": "91eccd80906f187af496662792db3b114f2d3e68",
+ "function": "front_intro_and_title",
+ "killed": 15,
+ "object": "M28D90.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x36",
+   "jne 0xeb2",
+   "killed"
+  ],
+  [
+   "+0xb1",
+   "jne 0xc3f",
+   "killed"
+  ],
+  [
+   "+0x149",
+   "jne 0xce3",
+   "killed"
+  ],
+  [
+   "+0x1da",
+   "jbe 0xce3",
+   "killed"
+  ],
+  [
+   "+0x1e4",
+   "jne 0xccb",
+   "killed"
+  ],
+  [
+   "+0x1ed",
+   "jne 0xd67",
+   "killed"
+  ],
+  [
+   "+0x25e",
+   "jbe 0xd67",
+   "killed"
+  ],
+  [
+   "+0x268",
+   "jne 0xd4f",
+   "killed"
+  ],
+  [
+   "+0x271",
+   "jne 0xe00",
+   "killed"
+  ],
+  [
+   "+0x2f7",
+   "jbe 0xe00",
+   "killed"
+  ],
+  [
+   "+0x301",
+   "jne 0xde8",
+   "killed"
+  ],
+  [
+   "+0x344",
+   "jne 0xea2",
+   "killed"
+  ],
+  [
+   "+0x399",
+   "jbe 0xea2",
+   "killed"
+  ],
+  [
+   "+0x3a3",
+   "jne 0xe8a",
+   "killed"
+  ],
+  [
+   "+0x3ac",
+   "jne 0xead",
+   "killed"
+  ]
+ ],
+ "test": "front1",
+ "time": 1795578910,
+ "total": 15
+}

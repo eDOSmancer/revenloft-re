@@ -200,6 +200,11 @@
  *   4.U1: the split (spell_death_spell_strike of strike.c takes the cell loops) starts from 4.S3's code above; its
  *           branches are those above with their cases, reviewed again on it
  *   mutate-branches: 13 of 13 killed (CONFIG=modular, the code the 4.U1 split starts from)
+ *   4.V6: the rule returns each monster it strikes (spell_death_spell_begin / _next of strike.c) and this UI side deals
+ *         the damage (combat_damage_monster) before the next call: the code 4.U1 left has no branch of its own (the
+ *         dice, the sound, the rule's call); the dmgmon calls of deathspell.* keep their place in the log
+ *   none:   the code 4.U1 left is straight-line code (4.V6)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code 4.U1 left: no conditional jump)
  */
 /* branch-review: spell_ray_fan CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (700 seeded cases, CRC rayfan.crc; kinds 8, 0, 9,
@@ -238,6 +243,12 @@
  *           starts from 4.S3's code above (the angle loop a plain for: if#1 is its exit test); its branches are those
  *           above with their cases, reviewed again on it
  *   mutate-branches: 39 of 39 killed (CONFIG=modular, the code the 4.U1 split starts from)
+ *   4.V6: the code 4.U1 left: if#1 the rays fired (spell_ray_fan_fire non-zero): sound, frames, removal rayfan.s0;
+ *         an off-map start rayfan.crc (no sound, step mode restored); if#2 kind 8 or 0 (two operands): the world sound
+ *         rayfan.s0 (8) rayfan.crc (0); other kinds rayfan.s1.  The change: the rule returns each monster struck
+ *         (spell_ray_fan_begin / _next) and this side deals the damage (combat_damage_monster) before the next call - a
+ *         loop over the hits: exit at RAYS_DONE rayfan.s0, at RAYS_OFF_MAP rayfan.crc, a hit rayfan.crc (hits=19)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular, the code 4.U1 left)
  */
 /* branch-review: spell_flame_strike CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (300 calls in 600 seeded cases, CRC flame.crc)
@@ -246,6 +257,10 @@
  *   4.U1: the split (spell_flame_strike_hit of strike.c; the sounds, frames and the record removal stay) starts from
  *           4.S3's code above; its branch is the one above with its cases, reviewed again on it
  *   mutate-branches: 1 of 1 killed (CONFIG=modular, the code the 4.U1 split starts from)
+ *   4.V6: the code 4.U1 left has no branch (the rule, the sounds and frames, the removal); the change deals the damage
+ *         the rule returns (if: struck flame.s3 dmgmon; immune flame.s1)
+ *   none:   the code 4.U1 left is straight-line code (4.V6)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code 4.U1 left: no conditional jump)
  */
 /* branch-review: spell_turn_undead CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC turn.crc; hit dice 1..5)

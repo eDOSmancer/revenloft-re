@@ -1,0 +1,32 @@
+{
+ "config": "reference",
+ "files": "9ece8c9d468b3d98968a6d76d051829e059068aa",
+ "function": "res_unlock_all_but_font",
+ "killed": 4,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xd",
+   "jl 0x1016",
+   "killed"
+  ],
+  [
+   "+0x20",
+   "je 0x102c",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "jl 0x101a",
+   "killed"
+  ],
+  [
+   "+0x44",
+   "jl 0x1016",
+   "killed"
+  ]
+ ],
+ "test": "mres",
+ "time": 1795552738,
+ "total": 4
+}

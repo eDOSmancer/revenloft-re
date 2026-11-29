@@ -1,0 +1,63 @@
+{
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "advance_max_hp",
+ "killed": 7,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x46",
+   "je 0x9a4",
+   "killed"
+  ],
+  [
+   "+0x78",
+   "jg 0x987",
+   "killed"
+  ],
+  [
+   "+0x9b",
+   "ja 0x97e",
+   "killed"
+  ],
+  [
+   "+0xa7",
+   "jge 0x955",
+   "killed"
+  ],
+  [
+   "+0xb6",
+   "jge 0x964",
+   "SURVIVED"
+  ],
+  [
+   "+0xc5",
+   "jge 0x97c",
+   "SURVIVED"
+  ],
+  [
+   "+0xce",
+   "jge 0x97c",
+   "SURVIVED"
+  ],
+  [
+   "+0xdd",
+   "jle 0x93e",
+   "killed (hang)"
+  ],
+  [
+   "+0xf6",
+   "jne 0x8d1",
+   "killed"
+  ],
+  [
+   "+0x124",
+   "jge 0x9d8",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795568548,
+ "total": 10
+}

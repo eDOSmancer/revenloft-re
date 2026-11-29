@@ -1,0 +1,17 @@
+{
+ "config": "reference",
+ "files": "c046536d86a170dad4e9b2de6a67768d197485ba",
+ "function": "pal_fade_in",
+ "killed": 1,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x8c",
+   "jle 0x1b2",
+   "killed"
+  ]
+ ],
+ "test": "pal2",
+ "time": 1795547286,
+ "total": 1
+}

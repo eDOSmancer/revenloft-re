@@ -1,0 +1,38 @@
+{
+ "config": "reference",
+ "files": "3665fc5f46173df313d95cfd43e84b9376cb0df2",
+ "function": "ui_msg_box_wait",
+ "killed": 5,
+ "object": "M13A78.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x7c",
+   "jne 0x57d",
+   "killed (hang)"
+  ],
+  [
+   "+0x85",
+   "jne 0x598",
+   "killed"
+  ],
+  [
+   "+0x8e",
+   "je 0x586",
+   "killed"
+  ],
+  [
+   "+0x97",
+   "jne 0x598",
+   "killed (hang)"
+  ],
+  [
+   "+0xa0",
+   "jne 0x598",
+   "killed (hang)"
+  ]
+ ],
+ "test": "ui1",
+ "time": 1795578853,
+ "total": 5
+}

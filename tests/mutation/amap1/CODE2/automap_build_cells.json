@@ -1,0 +1,217 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_build_cells",
+ "killed": 41,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2c",
+   "jl 0xecb",
+   "killed"
+  ],
+  [
+   "+0x61",
+   "jne 0xf28",
+   "killed"
+  ],
+  [
+   "+0x6c",
+   "jne 0xf28",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jne 0xf1e",
+   "killed"
+  ],
+  [
+   "+0x94",
+   "je 0xfc8",
+   "killed"
+  ],
+  [
+   "+0x9d",
+   "je 0xfac",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "je 0xfac",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "je 0xf64",
+   "killed"
+  ],
+  [
+   "+0xcf",
+   "je 0x1144",
+   "killed"
+  ],
+  [
+   "+0xe1",
+   "jne 0xf85",
+   "killed"
+  ],
+  [
+   "+0xfe",
+   "jne 0xfa2",
+   "killed"
+  ],
+  [
+   "+0x120",
+   "jne 0xf1e",
+   "killed"
+  ],
+  [
+   "+0x133",
+   "je 0x1146",
+   "killed"
+  ],
+  [
+   "+0x152",
+   "jne 0x1008",
+   "killed"
+  ],
+  [
+   "+0x160",
+   "jne 0xf1e",
+   "killed"
+  ],
+  [
+   "+0x172",
+   "jle 0x107d",
+   "killed"
+  ],
+  [
+   "+0x17a",
+   "jle 0x1037",
+   "killed"
+  ],
+  [
+   "+0x192",
+   "je 0x1037",
+   "killed"
+  ],
+  [
+   "+0x19b",
+   "jne 0x1037",
+   "killed"
+  ],
+  [
+   "+0x1ad",
+   "je 0x1052",
+   "killed"
+  ],
+  [
+   "+0x1b6",
+   "jne 0x1052",
+   "killed"
+  ],
+  [
+   "+0x1c4",
+   "jge 0x107d",
+   "killed"
+  ],
+  [
+   "+0x1d8",
+   "je 0x107d",
+   "killed"
+  ],
+  [
+   "+0x1e1",
+   "jne 0x107d",
+   "killed"
+  ],
+  [
+   "+0x1e7",
+   "jle 0x10a3",
+   "killed"
+  ],
+  [
+   "+0x1fe",
+   "je 0x10a3",
+   "killed"
+  ],
+  [
+   "+0x207",
+   "jne 0x10a3",
+   "killed"
+  ],
+  [
+   "+0x215",
+   "jge 0x10ce",
+   "killed"
+  ],
+  [
+   "+0x229",
+   "je 0x10ce",
+   "killed"
+  ],
+  [
+   "+0x232",
+   "jne 0x10ce",
+   "killed"
+  ],
+  [
+   "+0x242",
+   "jge 0x1146",
+   "killed"
+  ],
+  [
+   "+0x24a",
+   "jle 0x1100",
+   "killed"
+  ],
+  [
+   "+0x25b",
+   "je 0x1100",
+   "killed"
+  ],
+  [
+   "+0x264",
+   "jne 0x1100",
+   "killed"
+  ],
+  [
+   "+0x276",
+   "je 0x111b",
+   "killed"
+  ],
+  [
+   "+0x27f",
+   "jne 0x111b",
+   "killed"
+  ],
+  [
+   "+0x28d",
+   "jge 0x1146",
+   "killed"
+  ],
+  [
+   "+0x2a1",
+   "je 0x1146",
+   "killed"
+  ],
+  [
+   "+0x2aa",
+   "jne 0x1146",
+   "killed"
+  ],
+  [
+   "+0x2be",
+   "jl 0xed2",
+   "killed"
+  ],
+  [
+   "+0x2ce",
+   "jl 0xecb",
+   "killed"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795221633,
+ "total": 41
+}

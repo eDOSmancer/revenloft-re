@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "inventory_enter",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x28",
+   "jl 0x244f",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jb 0x24ce",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "ja 0x24ce",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795545397,
+ "total": 3
+}

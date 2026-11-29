@@ -1,0 +1,44 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "dd0f8bbaa1baeebc60033140f6152a1bbc47ddc5",
+ "function": "story_finale_enter",
+ "killed": 6,
+ "object": "M3C800.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8c",
+   "jl 0x36f",
+   "killed"
+  ],
+  [
+   "+0xa1",
+   "jne 0x3d3",
+   "killed"
+  ],
+  [
+   "+0xe9",
+   "je 0x3d3",
+   "killed"
+  ],
+  [
+   "+0x105",
+   "jne 0x42a",
+   "killed"
+  ],
+  [
+   "+0x11a",
+   "jge 0x42a",
+   "killed"
+  ],
+  [
+   "+0x15c",
+   "jne 0x476",
+   "killed"
+  ]
+ ],
+ "test": "story",
+ "time": 1795983451,
+ "total": 6
+}

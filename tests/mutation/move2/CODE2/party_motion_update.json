@@ -1,0 +1,82 @@
+{
+ "config": "reference",
+ "files": "c67c5d8760d35aec2fdcb1935194124c52d78615",
+ "function": "party_motion_update",
+ "killed": 11,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x41",
+   "jne 0x1997",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "jl 0x1982",
+   "killed"
+  ],
+  [
+   "+0x69",
+   "jge 0x1995",
+   "killed"
+  ],
+  [
+   "+0x7b",
+   "jge 0x19a6",
+   "killed"
+  ],
+  [
+   "+0x8a",
+   "jle 0x19b3",
+   "killed"
+  ],
+  [
+   "+0xa6",
+   "jl 0x19d2",
+   "killed"
+  ],
+  [
+   "+0xb9",
+   "jge 0x19e5",
+   "killed"
+  ],
+  [
+   "+0xd4",
+   "je 0x1a39",
+   "killed"
+  ],
+  [
+   "+0xf0",
+   "jge 0x1a18",
+   "killed"
+  ],
+  [
+   "+0x103",
+   "jl 0x1a2c",
+   "SURVIVED"
+  ],
+  [
+   "+0x110",
+   "jge 0x1a39",
+   "SURVIVED"
+  ],
+  [
+   "+0x120",
+   "jge 0x1ab4",
+   "killed"
+  ],
+  [
+   "+0x19b",
+   "jle 0x1b34",
+   "killed"
+  ],
+  [
+   "+0x1b1",
+   "jl 0x1ada",
+   "SURVIVED"
+  ]
+ ],
+ "test": "move2",
+ "time": 1795220077,
+ "total": 14
+}

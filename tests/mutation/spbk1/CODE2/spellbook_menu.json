@@ -1,0 +1,72 @@
+{
+ "config": "reference",
+ "files": "9f9d5e5211701ec4167c14e1f5e1c94f8d1d05c8",
+ "function": "spellbook_menu",
+ "killed": 12,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x28",
+   "jne 0x2046",
+   "killed"
+  ],
+  [
+   "+0x4c",
+   "jne 0x20b5",
+   "killed"
+  ],
+  [
+   "+0x5a",
+   "je 0x209e",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "jne 0x20aa",
+   "killed"
+  ],
+  [
+   "+0x94",
+   "jge 0x2114",
+   "killed (hang)"
+  ],
+  [
+   "+0xc0",
+   "jl 0x2114",
+   "killed (hang)"
+  ],
+  [
+   "+0xc5",
+   "jge 0x2114",
+   "killed (hang)"
+  ],
+  [
+   "+0xcb",
+   "je 0x2114",
+   "killed (hang)"
+  ],
+  [
+   "+0xd0",
+   "je 0x2148",
+   "killed (hang)"
+  ],
+  [
+   "+0xde",
+   "jge 0x2148",
+   "killed"
+  ],
+  [
+   "+0x10d",
+   "jne 0x213a",
+   "killed"
+  ],
+  [
+   "+0x12f",
+   "jne 0x214f",
+   "killed"
+  ]
+ ],
+ "test": "spbk1",
+ "time": 1795542449,
+ "total": 12
+}

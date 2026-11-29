@@ -1,0 +1,47 @@
+{
+ "config": "reference",
+ "files": "18c79aa99db7fdfb3d4f22916d35deb7c198a57e",
+ "function": "automap_find_fixture_at",
+ "killed": 7,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x20",
+   "je 0x8f",
+   "killed"
+  ],
+  [
+   "+0x2d",
+   "jne 0x7e",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "jne 0x7e",
+   "killed"
+  ],
+  [
+   "+0x4b",
+   "jl 0x64",
+   "killed (hang)"
+  ],
+  [
+   "+0x5c",
+   "jne 0xb3",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "jne 0xb3",
+   "killed"
+  ],
+  [
+   "+0x80",
+   "jl 0x93",
+   "killed (hang)"
+  ]
+ ],
+ "test": "amap1",
+ "time": 1795220394,
+ "total": 7
+}

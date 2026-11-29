@@ -1,0 +1,208 @@
+{
+ "config": "reference",
+ "files": "b5b1981e7563d30d923a65a5709740b2960a767d",
+ "function": "level_save_work",
+ "killed": 39,
+ "object": "M270AC.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "je 0x790",
+   "killed"
+  ],
+  [
+   "+0x1b",
+   "jne 0x790",
+   "killed"
+  ],
+  [
+   "+0x9b",
+   "jne 0x207",
+   "killed"
+  ],
+  [
+   "+0xd8",
+   "je 0x244",
+   "killed"
+  ],
+  [
+   "+0x128",
+   "je 0x294",
+   "killed"
+  ],
+  [
+   "+0x154",
+   "jg 0x25b",
+   "killed"
+  ],
+  [
+   "+0x16e",
+   "je 0x35a",
+   "killed"
+  ],
+  [
+   "+0x18b",
+   "jne 0x2ef",
+   "killed"
+  ],
+  [
+   "+0x191",
+   "je 0x2f8",
+   "killed (hang)"
+  ],
+  [
+   "+0x1af",
+   "je 0x31b",
+   "killed"
+  ],
+  [
+   "+0x1c9",
+   "je 0x38a",
+   "killed (hang)"
+  ],
+  [
+   "+0x1e3",
+   "je 0x34f",
+   "killed"
+  ],
+  [
+   "+0x219",
+   "je 0x385",
+   "killed"
+  ],
+  [
+   "+0x23b",
+   "jl 0x2c3",
+   "killed"
+  ],
+  [
+   "+0x254",
+   "je 0x3c0",
+   "killed"
+  ],
+  [
+   "+0x278",
+   "je 0x45d",
+   "killed"
+  ],
+  [
+   "+0x294",
+   "je 0x3fb",
+   "killed"
+  ],
+  [
+   "+0x2b2",
+   "je 0x41e",
+   "killed"
+  ],
+  [
+   "+0x2cc",
+   "je 0x48d",
+   "killed"
+  ],
+  [
+   "+0x2e6",
+   "je 0x452",
+   "killed"
+  ],
+  [
+   "+0x31c",
+   "je 0x488",
+   "killed"
+  ],
+  [
+   "+0x33e",
+   "jl 0x3cd",
+   "killed"
+  ],
+  [
+   "+0x35f",
+   "je 0x4cb",
+   "killed"
+  ],
+  [
+   "+0x396",
+   "je 0x502",
+   "killed"
+  ],
+  [
+   "+0x3c1",
+   "je 0x52d",
+   "killed"
+  ],
+  [
+   "+0x401",
+   "je 0x56d",
+   "killed"
+  ],
+  [
+   "+0x43e",
+   "je 0x5aa",
+   "killed"
+  ],
+  [
+   "+0x46e",
+   "je 0x5da",
+   "killed"
+  ],
+  [
+   "+0x491",
+   "je 0x5fd",
+   "killed"
+  ],
+  [
+   "+0x4c8",
+   "je 0x634",
+   "killed"
+  ],
+  [
+   "+0x4f4",
+   "je 0x660",
+   "killed"
+  ],
+  [
+   "+0x519",
+   "je 0x685",
+   "killed"
+  ],
+  [
+   "+0x549",
+   "je 0x6b5",
+   "killed"
+  ],
+  [
+   "+0x56c",
+   "je 0x6d8",
+   "killed"
+  ],
+  [
+   "+0x58f",
+   "je 0x6fb",
+   "killed"
+  ],
+  [
+   "+0x5b2",
+   "je 0x71e",
+   "killed"
+  ],
+  [
+   "+0x5d5",
+   "je 0x741",
+   "killed"
+  ],
+  [
+   "+0x5f8",
+   "je 0x764",
+   "killed"
+  ],
+  [
+   "+0x61b",
+   "je 0x787",
+   "killed"
+  ]
+ ],
+ "test": "lev1",
+ "time": 1795578361,
+ "total": 39
+}

@@ -1,0 +1,53 @@
+{
+ "config": "reference",
+ "files": "c83694a439a3c8081b7edef4e151ddaefdad8bc9",
+ "function": "cine_play_frames",
+ "killed": 8,
+ "object": "M231DC.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x63",
+   "jbe 0x7d2",
+   "killed"
+  ],
+  [
+   "+0x96",
+   "jbe 0x70d",
+   "killed"
+  ],
+  [
+   "+0xa7",
+   "jb 0x6fc",
+   "killed"
+  ],
+  [
+   "+0xb0",
+   "je 0x751",
+   "killed"
+  ],
+  [
+   "+0x109",
+   "je 0x783",
+   "killed"
+  ],
+  [
+   "+0x126",
+   "je 0x796",
+   "killed"
+  ],
+  [
+   "+0x14f",
+   "jne 0x7bc",
+   "killed"
+  ],
+  [
+   "+0x168",
+   "jb 0x6cd",
+   "killed"
+  ]
+ ],
+ "test": "cine",
+ "time": 1795579167,
+ "total": 8
+}

@@ -23,6 +23,19 @@
  *   if#3    x >= 0x140 (the strip done): taken at each strip's 80th step wipe.page0.seed1; not taken its steps 1 .. 79
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
  */
+/* branch-review: combat_monster_attack_roll CODE2 (4.V6)
+ *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (attackroll: 1536 calls, rolls 1 2 5 10 19 20 x
+ *           effects 0 40 20 100 8 28 108 128 x four armour classes x four to-hit values x flag 0x80; CRC attackroll.c9a0;
+ *           the lines are the roll 10 against armour class 0 and to-hit 8)
+ *   if#1    roll == 20: hit attackroll.c9a0 (the rolls 20 hit whatever the rest); not attackroll.r10.f0.t0
+ *   if#2    roll == 1: miss attackroll.c9a0 (the rolls 1); not attackroll.r10.f0.t0
+ *   if#3    Stoneskin (0x40): used up, a miss attackroll.r10.f40.t0 (expire(2,6)); not attackroll.r10.f0.t0
+ *   if#4    Invisible (0x20): the roll 2 lower attackroll.r10.f20.t0 attackroll.c9a0; not attackroll.r10.f0.t0
+ *   if#5    Bless (0x100): 1 lower attackroll.r10.f100.t0 attackroll.c9a0; not attackroll.r10.f0.t0
+ *   if#6    Blur (8): 2 lower attackroll.r10.f8.t0 attackroll.c9a0; not attackroll.r10.f0.t0
+ *   if#7    monster flag 0x80: 4 harder attackroll.r10.f0.t1 (r=0); not attackroll.r10.f0.t0 (r=1)
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ */
 /* branch-review: combat_monster_attack CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1500 seeded cases with a sky,
  *           CRC mattack.d550; 600 without, CRC nosky.d550)
@@ -73,6 +86,17 @@
  *         case#4, loop#1, loop#2 (the specials' ward / saving-throw arms as listed, the type 8 strength drain nested as
  *         if#19 - if#22); the rule / UI split keeps every call comb2 logs in its order: mattack.* and nosky.* lines decide it
  *   mutate-branches: 49 of 49 killed (CONFIG=modular)
+ *   4.V6: the code 4.U2 left (the branches above); the change adds the arm MSTRIKE_STONESKIN of the switch (the rule
+ *         combat_monster_hit_roll found an active Stoneskin): spell_effect_expire here, then the miss message and sound as
+ *         MSTRIKE_MISSED - the calls in the order of before (expire inside combat_monster_attack_roll, then the miss):
+ *         mattack.d550 (party effects 0x40 / 0x4160 among the targets; its CRC holds the logged expire / message / sound)
+ *   case#5  (4.U2's switch on the strike) MSTRIKE_NONE: out of reach, silent mattack.d550 (silent=123)
+ *   case#6  MSTRIKE_SLAY: the gaze of type 0xf mattack.s115 (loop over the members: every member mattack.s115)
+ *   case#7  MSTRIKE_SHOOT: the missile mattack.s1
+ *   case#8  MSTRIKE_MISSED: message and miss sound mattack.s0
+ *   case#9  MSTRIKE_NOBODY: the miss sound alone mattack.d550 (sfx109=303); a hit (no label) mattack.s3; the drain,
+ *           wound and retaliation ifs as if#15 / if#29 / if#30 above
+ *   mutate-branches: 6 of 6 killed (CONFIG=modular, the code 4.U2 left)
  */
 /* branch-review: combat_damage_monster CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb2.txt (1500 seeded cases, CRC dmon.e1c4;

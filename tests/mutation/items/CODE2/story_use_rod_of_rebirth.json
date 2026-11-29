@@ -1,0 +1,59 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "c79bf1f966e7750ba374b41fff20b82d8b46e37b",
+ "function": "story_use_rod_of_rebirth",
+ "killed": 9,
+ "object": "M33DF0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xe",
+   "jl 0x18e6",
+   "killed"
+  ],
+  [
+   "+0x1f",
+   "jne 0x199a",
+   "killed"
+  ],
+  [
+   "+0x34",
+   "je 0x199a",
+   "killed"
+  ],
+  [
+   "+0x7a",
+   "jge 0x19a6",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "jne 0x1963",
+   "killed"
+  ],
+  [
+   "+0x99",
+   "jne 0x1976",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "jne 0x1989",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "jge 0x19a6",
+   "killed (hang)"
+  ],
+  [
+   "+0xcc",
+   "jl 0x18e6",
+   "killed"
+  ]
+ ],
+ "test": "items",
+ "time": 1795983202,
+ "total": 9
+}

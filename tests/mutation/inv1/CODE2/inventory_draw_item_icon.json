@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "inventory_draw_item_icon",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x8",
+   "je 0x49f",
+   "killed"
+  ],
+  [
+   "+0x20",
+   "jne 0x481",
+   "killed"
+  ],
+  [
+   "+0x27",
+   "je 0x49f",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795544188,
+ "total": 3
+}

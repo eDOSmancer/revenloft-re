@@ -1,0 +1,49 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "27f8d8a49a5f9d1f3c75a4fe7da662d4f36cbd94",
+ "function": "party_load_npc_template",
+ "killed": 7,
+ "object": "M23F70.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x85",
+   "jne 0xa1f",
+   "killed"
+  ],
+  [
+   "+0xaf",
+   "je 0xa49",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "je 0xa49",
+   "killed"
+  ],
+  [
+   "+0xc7",
+   "jne 0xa5f",
+   "killed"
+  ],
+  [
+   "+0xef",
+   "jne 0xa89",
+   "killed"
+  ],
+  [
+   "+0x119",
+   "jne 0xab3",
+   "killed"
+  ],
+  [
+   "+0x143",
+   "jne 0xadd",
+   "killed"
+  ]
+ ],
+ "test": "dlg1",
+ "time": 1795984343,
+ "total": 7
+}

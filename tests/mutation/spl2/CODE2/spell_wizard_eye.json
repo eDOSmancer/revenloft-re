@@ -1,0 +1,19 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "spell_wizard_eye",
+ "killed": 1,
+ "object": "M186C4.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x79",
+   "je 0x2817",
+   "killed (hang)"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795985758,
+ "total": 1
+}

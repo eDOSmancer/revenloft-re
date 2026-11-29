@@ -32,19 +32,22 @@ struct rest_state {
     int time_up;                        /* REST_MINUTES_MAX minutes are over: spells are relearned */
     int member, stage;                  /* the cursor of the step that stops for the UI (affliction, heal, relearn) */
     int learn_phase, learn_cell;          /* the relearning: its phase and the next priest cell */
+    int damage;                         /* REST_DAMAGE: the damage of member `member` (lane 4.V6) */
 };
 
-#define REST_GO_ON          0           /* rest_step_time: the step goes on */
-#define REST_MONSTER        1           /* rest_step_time: a wandering monster arrived, the rest is over */
+#define REST_GO_ON          0           /* rest_step_wander: the step goes on */
+#define REST_MONSTER        1           /* rest_step_wander: a wandering monster arrived, the rest is over */
 #define REST_NO_PROMPT      0           /* rest_step_affliction: the poison and disease damage of the step is done */
 #define REST_ASK_POISON     1           /* rest_step_affliction: the first poisoning: continue? */
 #define REST_ASK_DISEASE    2           /* rest_step_affliction: the first disease: continue? */
+#define REST_DAMAGE         3           /* rest_step_affliction: deal rs->damage to member rs->member (combat_damage_member) */
 
 void rest_begin(struct rest_state *rs);                 /* paralysis lifted; what there is to recover, counted */
 int rest_heal_prompt_due(struct rest_state *rs);        /* 1: ask whether the casters should heal */
 int rest_finished(const struct rest_state *rs);         /* 1: nothing is left to recover */
-int rest_step_time(struct rest_state *rs);              /* 10 minutes; REST_MONSTER or REST_GO_ON */
-int rest_step_affliction(struct rest_state *rs);        /* poison and disease, up to the next prompt */
+void rest_step_time(struct rest_state *rs);             /* 10 minutes (then the UI: party_expire_effects) */
+int rest_step_wander(struct rest_state *rs);            /* a wandering monster? REST_MONSTER or REST_GO_ON */
+int rest_step_affliction(struct rest_state *rs);        /* poison and disease, up to the next damage or prompt */
 int rest_heal_next(struct rest_state *rs, struct rest_cure_req *req);   /* 1: cast the cure req (rest_cast_cure) */
 void rest_heal_cured(struct rest_state *rs, const struct rest_cure_req *req, int armed);
 void rest_step_recover(struct rest_state *rs);          /* Lay on Hands every hour, hit points every day */

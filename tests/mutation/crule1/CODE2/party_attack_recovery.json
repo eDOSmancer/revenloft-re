@@ -1,0 +1,49 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "594084a2062621ba5c0a5b3e6e3cf8446f88597f",
+ "function": "party_attack_recovery",
+ "killed": 7,
+ "object": "COMBRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1d",
+   "je 0xbf9",
+   "killed"
+  ],
+  [
+   "+0x22",
+   "jne 0xbf9",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "je 0xc0b",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jb 0xc12",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "ja 0xc12",
+   "killed"
+  ],
+  [
+   "+0x74",
+   "je 0xc4f",
+   "killed"
+  ],
+  [
+   "+0x87",
+   "je 0xc7e",
+   "killed"
+  ]
+ ],
+ "test": "crule1",
+ "time": 1795988707,
+ "total": 7
+}

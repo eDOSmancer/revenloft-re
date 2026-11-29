@@ -1,0 +1,57 @@
+{
+ "config": "reference",
+ "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "function": "colormatch_nearest",
+ "killed": 9,
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1f",
+   "jne 0x30f",
+   "killed (hang)"
+  ],
+  [
+   "+0xb7",
+   "je 0x4f9",
+   "killed"
+  ],
+  [
+   "+0xc2",
+   "je 0x4f9",
+   "killed"
+  ],
+  [
+   "+0x103",
+   "je 0x393",
+   "killed"
+  ],
+  [
+   "+0x10a",
+   "je 0x393",
+   "killed"
+  ],
+  [
+   "+0x117",
+   "jne 0x401",
+   "killed"
+  ],
+  [
+   "+0x142",
+   "jle 0x4ed",
+   "killed"
+  ],
+  [
+   "+0x14d",
+   "jg 0x4db",
+   "killed"
+  ],
+  [
+   "+0x1ef",
+   "jge 0x4db",
+   "killed"
+  ]
+ ],
+ "test": "chgen1",
+ "time": 1795188041,
+ "total": 9
+}

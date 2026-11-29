@@ -3461,6 +3461,47 @@ non-view engine users are left.**
   they go with the C references (IMPL=c) or with the objects becoming engine state.
 - *Gates* at the last commit: see the lane report (make gates J=3).  Original defects: none (B1000-B1019 unused).
 
+**Status: 4.V6 (branch `refactor-4v6`): leftovers - strict phase4-check, tool nits, rules that called presentation,
+lev1 natively.**
+- *Strict phase4-check.*  `phase4check.py --strict` failed 341 of 394 entries on a fresh tree (76 once the reference results
+  were current): mutation records missing.  The causes: records of the lanes before 4.V5 lived in per-worktree
+  build/test/mutate-branches.json that were never imported (122 of them still valid for the tests' current files:
+  imported), runs that were never made or were made on test files changed since (60 runs, CONFIG=reference; fmt1
+  CONFIG=modular); save_quick_load's whole-function run now completes (5 of 5, a 4.V6 line in its block); the rerun of
+  interact_click_sprites left +0x1ac jne alive (the driver's B900 guard changed what lies behind the text): case
+  sprites.floor3x, the seven inter2 records rerun.  Left: the 13 entries of functions lane 4.G3 changes (missile_play_sound,
+  mon_think, game_menu, res_load_game_data, spell_conjure_hand_item, spell_cast, thrown_item_launch, member_hand_can_attack,
+  member_hand_usable, dialogue_speak_answer, door_play_sound, automap_draw_cell_objects, game_main_loop): they need their
+  runs once 4.G3's test files are final.  Then `--strict` can be the gate's mode (gates.py phase4-check row): it is
+  cheap to keep once clean, as every new entry comes with its record.
+- *Tools.*  `make goldens CONFIG=modular T=...` writes modular-only goldens from the modular build; `make mutate` mutates
+  the declared functions made in phase 3 / 4 in a modular configuration and says why a test has no mutant; a source file
+  of OBJECTS.TXT that the tree no longer has is skipped with a note (mutate-branches, prepare); phase4-check's "no pass"
+  messages name the tests and the command and say that a review-line edit needs a new run.
+- *Rules calling presentation.*  strike.c: the damage spells' rules return each monster struck (`struct spell_hit`;
+  step functions spell_ray_fan_begin / _next, spell_death_spell_begin / _next; spell_flame_strike_hit returns its damage)
+  and the cast.c side deals it through combat_damage_monster before the next call - the order of the logged calls
+  (rays' random numbers, door tests, records, damage) is that of before.  restrule.c: rest_step_time / rest_step_wander
+  with party_expire_effects between them on the UI side; REST_DAMAGE for the poison / disease damage, dealt by rest_party
+  (combat_damage_member).  combrule.c: combat_monster_hit_roll is the roll (MHIT_STONESKIN), MSTRIKE_STONESKIN lets
+  combat_monster_attack use the Stoneskin up before the miss; combat_monster_attack_roll keeps its behaviour (roll +
+  expire) for comb2's direct cases - no game caller is left (a later lane may drop it).  List 4.V6.txt (6 entries, 4 under
+  rule 2a); tests first: comb2 / spl2 / rest1 review parts, rest1 gained prompt.* (the dialogue's texts: the first run of
+  rest_party left the prompt ?: of 4.U1's code alive).  Not changed: combat_damage_monster and party_attack (4.G3's);
+  combat_damage_member and party_expire_effects themselves (mixed functions of their own: the rules no longer call them).
+- *lev1 natively (exit -11).*  Three causes: (1) the driver's file-write fake copies from the source pointer, and the
+  "enter 6 -> 0xa / 0xc" cases leave the level without trigger scripts, so level_save_work writes 1300 bytes from address
+  0 - harmless under DOS/4GW, a fault natively (test); (2) the in-memory file keeps the buffer's old bytes in the gap a seek
+  past the end leaves - byte 0 of a work file, which level_save_work never writes, is the DOS heap's 0x28 and 0 natively:
+  the five `save level=` CRCs (test); (3) level_enter reads g_level_env_table[level * 3] through three one-table symbols
+  (load_data.c: env_table[1], env_light[1], env_param3[98]) - natively gcc reorders / aligns them (`palset`, the log CRCs of
+  enter-dat).  (1) and (2) have a driver fix (zero-filled gaps, zeros for a null source; five `save` lines change, from the
+  reference) and (3) passes with `-fno-toplevel-reorder -malign-data=abi` for the data files, but those flags turn vfix and
+  chgen1 natively DIFF; so lev1 stays off tests/host.txt and the driver as it was.  The table belongs merged into one
+  object (4.A1: a data retype with level_enter, rule 2a), after which the driver fix (kept as a patch in the lane report)
+  makes lev1 pass natively.
+- *Original defects*: none new (B1020-B1039 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build

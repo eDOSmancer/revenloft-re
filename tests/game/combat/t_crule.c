@@ -40,7 +40,7 @@ unsigned clock_ticks(void) { sprintf(ftmp, " ticks"); lg(); return 4321; }
 int clock_game_ticks(void) { sprintf(ftmp, " clock"); lg(); return 9000; }
 int combat_saving_throw(int m) { int r = (save_q >> (m * 4 + (dqi & 3))) & 1; sprintf(ftmp, " save(%d)=%d", m, r); lg(); dqi++; return r; }
 int combat_member_untargetable(int m, struct monster_type *t) { int r = (untarget_mask >> m) & 1; sprintf(ftmp, " untgt(%d)=%d", m, r); (void)t; lg(); return r; }
-int combat_monster_attack_roll(int m, struct monster_type *t, struct monster *mo) { sprintf(ftmp, " mroll(%d)=%d", m, mroll_ret); (void)t; (void)mo; lg(); return mroll_ret; }
+int combat_monster_hit_roll(int m, struct monster_type *t, struct monster *mo) { sprintf(ftmp, " mroll(%d)=%d", m, mroll_ret); (void)t; (void)mo; lg(); return mroll_ret; }   /* 4.V6: the roll rule; was combat_monster_attack_roll */
 int party_find_npc(char *s) { sprintf(ftmp, " npc(%s)=%d", s, npc_vlad); lg(); return npc_vlad; }
 int party_wears_ring(int m, int r) { sprintf(ftmp, " ring(%d,%x)=%d", m, r, ring_ret); lg(); return ring_ret; }
 int member_add_strength(int m, int d) { sprintf(ftmp, " str(%d,%d)", m, d); lg(); return d; }
@@ -167,6 +167,19 @@ int main(void)
         if (n < 12 || n % 53 == 0) t_line("pattack.%d m=%d h=%d wpn=%d tgt=%d mon=%d hit=%d dmg=%d sfx=%d rec=%d state=%08lx%s", n, member, hand, wpn, tgt, b.monster, b.hit, b.damage, b.sfx, r, state(), flog);
     }
     t_line("pattack.crc=%08lx", cc);
+
+    /* a monster attacks a member whose Stoneskin takes the blow (MHIT_STONESKIN; lane 4.V6, after the families above) */
+    for (n = 0, cc = 0; n < 120; n++) {
+        struct monster_blow b; struct monster *m; struct monster_type *t; int type = MT[1 + t_rand_n(6)];
+        party(); m = mon(3, type); t = (struct monster_type *)(mtypes + type * 0x45);
+        g_level_header.sky_set = (unsigned char)(t_rand_n(2) ? 0xff : 0); g_party_facing = 45 * (int)t_rand_n(8);
+        untarget_mask = (int)t_rand_n(16); mroll_ret = MHIT_STONESKIN; npc_vlad = t_rand_n(5) ? -1 : (int)t_rand_n(4); save_q = (int)t_rand();
+        script(); memset(&b, 0x5a, sizeof b);
+        r = combat_monster_strike(m, t, &b);
+        cc = t_crc(t_crc(t_crc_long(t_crc_long(cc, r), state()), &b, sizeof b), flog, strlen(flog));
+        if (n < 8) t_line("stoneskin.%d type=%x r=%d tgt=%d vlad=%d state=%08lx%s", n, type, r, b.target, b.vladislav, state(), flog);
+    }
+    t_line("stoneskin.crc=%08lx", cc);
     t_stub_report();
     return t_done();
 }

@@ -1,0 +1,127 @@
+{
+ "config": "reference",
+ "files": "6da0731180dd9bca215e6a744d7fe10b4868d6d7",
+ "function": "story_possessed_speaks",
+ "killed": 23,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x17",
+   "jne 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x2e",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x47",
+   "je 0x85b",
+   "killed"
+  ],
+  [
+   "+0x50",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x5d",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x77",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x84",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x91",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xab",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xb8",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xca",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xd7",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xe4",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xf1",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0xfa",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x103",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x10c",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x115",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x11e",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x127",
+   "je 0x8ef",
+   "killed"
+  ],
+  [
+   "+0x161",
+   "jl 0x79e",
+   "killed"
+  ]
+ ],
+ "test": "lev1",
+ "time": 1795216970,
+ "total": 23
+}

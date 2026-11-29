@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "2d20baa653c20295a09cbbcdac9d9d43ac6f6554",
+ "function": "inventory_draw_pack_grid",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x4a",
+   "je 0x239c",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "jne 0x235a",
+   "killed"
+  ],
+  [
+   "+0xc7",
+   "jl 0x2320",
+   "killed"
+  ]
+ ],
+ "test": "inv1",
+ "time": 1795544236,
+ "total": 3
+}

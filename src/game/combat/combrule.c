@@ -7,8 +7,8 @@
    change the party, monster and level state and return what the caller has to show; they call the dice, the random
    generator and the game rules they need, in the order of the original.  Made in phase 4: no original, no row in the
    symbol database.
-   The callees of the rules that are not split yet and still post a message of their own (combat_monster_attack_roll
-   through spell_effect_expire: a Stoneskin used up) are the business of their own lanes. */
+   The attack roll is the rule combat_monster_hit_roll: a Stoneskin it finds is used up by the caller of
+   combat_monster_strike (spell_effect_expire posts a message; lane 4.V6). */
 #include <stdlib.h>
 #include "records.h"
 #include "world.h"
@@ -45,13 +45,36 @@ int combat_monster_slays(int member, int *damage)
     return 1;
 }
 
+/* The attack roll of a monster (instance `monster`, type record `monster_type`) against party member `member`: 1d20, a
+   natural 20 hits, a natural 1 misses; an active Stoneskin absorbs the blow (MHIT_STONESKIN: the caller uses it up);
+   Invisible lowers the roll by 2, Bless by 1, Blur by 2; the roll must reach the monster's to-hit value (type +0x22)
+   minus the member's armour class (+4 when the monster instance has flag 0x80).  MHIT_HIT or MHIT_MISS otherwise. */
+int combat_monster_hit_roll(int member, struct monster_type *monster_type, struct monster *monster)
+{
+    int roll, need, ac, to_beat, effects;
+    roll = dice_roll(1, 20, 0, 0);
+    need = roll;
+    if (roll == 20) return MHIT_HIT;
+    if (roll == 1) return MHIT_MISS;
+    ac = party_armour_class(member);
+    effects = g->party[member].effects;
+    if (effects & EFFECT_STONESKIN) return MHIT_STONESKIN;
+    if (effects & EFFECT_INVISIBLE) need = roll - 2;
+    if (effects & EFFECT_BLESS) need--;
+    if (effects & EFFECT_BLUR) need -= 2;
+    to_beat = monster_type->to_hit - ac;
+    if (MONSTER_FLAG_WORD(monster) & 0x80) to_beat += 4;
+    return need >= to_beat ? MHIT_HIT : MHIT_MISS;
+}
+
 /* The first part of a monster's attack: what kind of attack it is, whom it is aimed at and whether it hits.  Type 0xf
    slays (MSTRIKE_SLAY: combat_monster_slays for each member); type 8 in state 2 shoots (MSTRIKE_SHOOT, `blow->angle`
    from its facing); a monster further than 0x15000 from the party on either axis does nothing (MSTRIKE_NONE).  The
    target member comes from the monster's facing relative to the party's (g_monster_target_by_dir; codes 4..7 pick one
    of two members at random after seeding the generator from the clock), and when that member cannot be attacked the
    next one in line (with no sky only the front row or the other member of the same column); nobody (MSTRIKE_NOBODY).
-   The attack roll decides MSTRIKE_MISSED or MSTRIKE_HIT; a hit rolls the damage dice of the type and the
+   The attack roll decides MSTRIKE_MISSED, MSTRIKE_STONESKIN (missed: the target's Stoneskin took the blow and is
+   to be used up) or MSTRIKE_HIT; a hit rolls the damage dice of the type and the
    ward (effect 0x4000) against undead makes the target strike back.  A target other than Vladislav is then drained
    of a level unless the ward stops it or the saving throw succeeds (`blow->drain`: the caller calls
    advance_drain_level, then combat_monster_afflict). */
@@ -89,7 +112,10 @@ int combat_monster_strike(struct monster *monster, struct monster_type *monster_
     }
     blow->target = target;
     blow->vladislav = party_find_npc("VLADISLAV") == target;
-    if (!combat_monster_attack_roll(target, monster_type, monster)) return MSTRIKE_MISSED;
+    switch (combat_monster_hit_roll(target, monster_type, monster)) {
+    case MHIT_MISS: return MSTRIKE_MISSED;
+    case MHIT_STONESKIN: return MSTRIKE_STONESKIN;
+    }
     pm = &g->party[target];
     blow->damage = dice_roll(monster_type->attack_count, monster_type->attack_sides, monster_type->attack_add, 0);
     blow->retaliate = (monster_type->flags & MTYPE_UNDEAD) && (pm->effects & EFFECT_WARD);

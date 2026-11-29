@@ -1,0 +1,64 @@
+{
+ "base": "d13859b1d424a8f239cf0dbdbf19aef9e14db33f",
+ "config": "reference",
+ "files": "2cc1c616a790d646b5f5413649fb15b6fdd4653f",
+ "function": "ui_show_picture",
+ "killed": 10,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x66",
+   "jge 0x163e",
+   "killed"
+  ],
+  [
+   "+0x6c",
+   "jge 0x1644",
+   "killed"
+  ],
+  [
+   "+0x92",
+   "jne 0x1696",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jne 0x16a7",
+   "killed"
+  ],
+  [
+   "+0xcc",
+   "jne 0x16a7",
+   "killed"
+  ],
+  [
+   "+0xef",
+   "jne 0x16bc",
+   "killed (hang)"
+  ],
+  [
+   "+0xf8",
+   "jne 0x16d7",
+   "killed"
+  ],
+  [
+   "+0x101",
+   "je 0x16c5",
+   "killed"
+  ],
+  [
+   "+0x10a",
+   "jne 0x16d7",
+   "killed (hang)"
+  ],
+  [
+   "+0x113",
+   "jne 0x16d7",
+   "killed"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1795987144,
+ "total": 10
+}

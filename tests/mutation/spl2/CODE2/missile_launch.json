@@ -1,0 +1,89 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "2ded6e54af2359a9177c5033167fe0ea39ec4df0",
+ "function": "missile_launch",
+ "killed": 15,
+ "object": "M186C4.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x2a",
+   "jge 0x5e1",
+   "killed"
+  ],
+  [
+   "+0x8f",
+   "jne 0x483",
+   "killed"
+  ],
+  [
+   "+0xb2",
+   "jl 0x49b",
+   "killed"
+  ],
+  [
+   "+0xb9",
+   "jl 0x4ce",
+   "killed"
+  ],
+  [
+   "+0xc7",
+   "jne 0x4ce",
+   "killed"
+  ],
+  [
+   "+0xd9",
+   "jge 0x4ed",
+   "killed"
+  ],
+  [
+   "+0xec",
+   "jge 0x4ed",
+   "killed"
+  ],
+  [
+   "+0x11a",
+   "jl 0x504",
+   "killed"
+  ],
+  [
+   "+0x129",
+   "jge 0x513",
+   "killed"
+  ],
+  [
+   "+0x160",
+   "je 0x564",
+   "killed"
+  ],
+  [
+   "+0x171",
+   "je 0x564",
+   "killed (hang)"
+  ],
+  [
+   "+0x182",
+   "je 0x542",
+   "killed"
+  ],
+  [
+   "+0x188",
+   "je 0x5a3",
+   "killed"
+  ],
+  [
+   "+0x1c8",
+   "jl 0x5e1",
+   "killed"
+  ],
+  [
+   "+0x1cf",
+   "jge 0x5e1",
+   "killed"
+  ]
+ ],
+ "test": "spl2",
+ "time": 1795985982,
+ "total": 15
+}

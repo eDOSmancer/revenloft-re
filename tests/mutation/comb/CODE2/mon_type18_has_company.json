@@ -1,0 +1,29 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "mon_type18_has_company",
+ "killed": 3,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x10",
+   "jne 0x19fb",
+   "killed"
+  ],
+  [
+   "+0x1c",
+   "jne 0x19fb",
+   "killed"
+  ],
+  [
+   "+0x2c",
+   "jl 0x19e5",
+   "killed (hang)"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795984029,
+ "total": 3
+}

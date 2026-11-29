@@ -1,0 +1,39 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "07199849634fa5799e81eed5f56ce3f7741a5859",
+ "function": "party_find_thief",
+ "killed": 5,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x20",
+   "jne 0x60c",
+   "killed"
+  ],
+  [
+   "+0x2c",
+   "jne 0x5d8",
+   "killed"
+  ],
+  [
+   "+0x46",
+   "jne 0x5f2",
+   "killed"
+  ],
+  [
+   "+0x60",
+   "jne 0x60c",
+   "killed"
+  ],
+  [
+   "+0x7b",
+   "jl 0x5aa",
+   "killed"
+  ]
+ ],
+ "test": "inter",
+ "time": 1795984422,
+ "total": 5
+}

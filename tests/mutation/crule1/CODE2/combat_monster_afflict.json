@@ -1,0 +1,114 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "594084a2062621ba5c0a5b3e6e3cf8446f88597f",
+ "function": "combat_monster_afflict",
+ "killed": 20,
+ "object": "COMBRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1e",
+   "jne 0x53d",
+   "killed"
+  ],
+  [
+   "+0x28",
+   "je 0x478",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jne 0x46e",
+   "killed"
+  ],
+  [
+   "+0x48",
+   "jne 0x478",
+   "killed"
+  ],
+  [
+   "+0x58",
+   "je 0x506",
+   "killed"
+  ],
+  [
+   "+0x69",
+   "jne 0x49c",
+   "killed"
+  ],
+  [
+   "+0x72",
+   "je 0x506",
+   "killed"
+  ],
+  [
+   "+0x81",
+   "je 0x506",
+   "killed"
+  ],
+  [
+   "+0x8c",
+   "je 0x506",
+   "killed"
+  ],
+  [
+   "+0x9b",
+   "jne 0x506",
+   "killed"
+  ],
+  [
+   "+0xa8",
+   "jne 0x506",
+   "killed"
+  ],
+  [
+   "+0xc0",
+   "je 0x506",
+   "killed"
+  ],
+  [
+   "+0xc9",
+   "jne 0x506",
+   "killed"
+  ],
+  [
+   "+0xe6",
+   "je 0x51d",
+   "killed"
+  ],
+  [
+   "+0xf3",
+   "jne 0x51d",
+   "killed"
+  ],
+  [
+   "+0xfd",
+   "je 0x53d",
+   "killed"
+  ],
+  [
+   "+0x106",
+   "je 0x53d",
+   "killed"
+  ],
+  [
+   "+0x113",
+   "jne 0x53d",
+   "killed"
+  ],
+  [
+   "+0x11d",
+   "je 0x54f",
+   "killed"
+  ],
+  [
+   "+0x129",
+   "jle 0x556",
+   "killed"
+  ]
+ ],
+ "test": "crule1",
+ "time": 1795988665,
+ "total": 20
+}

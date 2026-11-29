@@ -1,0 +1,22 @@
+{
+ "config": "reference",
+ "files": "b75b9168177d4cef2b68009b2221a8203d642313",
+ "function": "sintab_load",
+ "killed": 2,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1b1",
+   "jle 0x23a",
+   "killed"
+  ],
+  [
+   "+0x210",
+   "jl 0x1e0",
+   "killed (hang)"
+  ]
+ ],
+ "test": "sintab",
+ "time": 1795552929,
+ "total": 2
+}

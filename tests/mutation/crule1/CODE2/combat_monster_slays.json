@@ -1,0 +1,24 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "594084a2062621ba5c0a5b3e6e3cf8446f88597f",
+ "function": "combat_monster_slays",
+ "killed": 2,
+ "object": "COMBRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x18",
+   "jge 0x2a",
+   "killed"
+  ],
+  [
+   "+0x28",
+   "je 0x2e",
+   "killed"
+  ]
+ ],
+ "test": "crule1",
+ "time": 1795988661,
+ "total": 2
+}

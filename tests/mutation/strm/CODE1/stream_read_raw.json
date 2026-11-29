@@ -1,0 +1,24 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "function": "stream_read_raw",
+ "killed": 2,
+ "object": "M172D0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x17",
+   "jl 0x37c",
+   "killed"
+  ],
+  [
+   "+0x35",
+   "jl 0x37c",
+   "killed"
+  ]
+ ],
+ "test": "strm",
+ "time": 1795982915,
+ "total": 2
+}

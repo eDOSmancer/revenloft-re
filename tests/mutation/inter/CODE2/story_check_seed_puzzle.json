@@ -1,0 +1,69 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "07199849634fa5799e81eed5f56ce3f7741a5859",
+ "function": "story_check_seed_puzzle",
+ "killed": 11,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x19",
+   "jne 0x1173",
+   "killed"
+  ],
+  [
+   "+0x2b",
+   "jne 0x1173",
+   "killed"
+  ],
+  [
+   "+0x53",
+   "jne 0x112b",
+   "killed"
+  ],
+  [
+   "+0x68",
+   "jne 0x1122",
+   "killed"
+  ],
+  [
+   "+0x77",
+   "jne 0x1122",
+   "killed"
+  ],
+  [
+   "+0x89",
+   "jl 0x10fb",
+   "killed"
+  ],
+  [
+   "+0x98",
+   "jl 0x10e7",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "je 0x1173",
+   "killed"
+  ],
+  [
+   "+0xa5",
+   "je 0x1173",
+   "killed"
+  ],
+  [
+   "+0xac",
+   "je 0x1173",
+   "killed"
+  ],
+  [
+   "+0xb3",
+   "je 0x1173",
+   "killed"
+  ]
+ ],
+ "test": "inter",
+ "time": 1795984447,
+ "total": 11
+}

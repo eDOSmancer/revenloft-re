@@ -1,0 +1,54 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "beafa4d7a81951b2be3407e0c2fa3eecf6316d0d",
+ "function": "move_step_vector",
+ "killed": 8,
+ "object": "M3C800.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "jl 0x1748",
+   "killed"
+  ],
+  [
+   "+0x20",
+   "jge 0x1755",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "jne 0x180c",
+   "killed"
+  ],
+  [
+   "+0x3b",
+   "jl 0x1786",
+   "killed"
+  ],
+  [
+   "+0x42",
+   "jne 0x1778",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "jae 0x177a",
+   "killed"
+  ],
+  [
+   "+0xcc",
+   "jl 0x1812",
+   "killed"
+  ],
+  [
+   "+0xf7",
+   "ja 0x18de",
+   "killed (hang)"
+  ]
+ ],
+ "test": "view2",
+ "time": 1795983472,
+ "total": 8
+}

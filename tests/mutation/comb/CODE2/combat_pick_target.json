@@ -1,0 +1,34 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "e29e078b27862091cc4fae6e829c3ff339b68d10",
+ "function": "combat_pick_target",
+ "killed": 4,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x5",
+   "jne 0x14ce",
+   "killed"
+  ],
+  [
+   "+0x14",
+   "jne 0x14f2",
+   "killed"
+  ],
+  [
+   "+0x24",
+   "jne 0x14f2",
+   "killed"
+  ],
+  [
+   "+0x32",
+   "jne 0x14f2",
+   "killed"
+  ]
+ ],
+ "test": "comb",
+ "time": 1795984017,
+ "total": 4
+}

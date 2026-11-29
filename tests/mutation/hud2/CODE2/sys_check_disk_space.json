@@ -1,0 +1,29 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "951b4476decd2221bb6a109e5d91aaf58985b7c8",
+ "function": "sys_check_disk_space",
+ "killed": 3,
+ "object": "M2C0C0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x13",
+   "jne 0x4312",
+   "killed"
+  ],
+  [
+   "+0x34",
+   "jae 0x429a",
+   "killed"
+  ],
+  [
+   "+0x70",
+   "jae 0x4379",
+   "killed"
+  ]
+ ],
+ "test": "hud2",
+ "time": 1795983148,
+ "total": 3
+}

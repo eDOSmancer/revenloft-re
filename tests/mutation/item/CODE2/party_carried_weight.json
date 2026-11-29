@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "function": "party_carried_weight",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1e",
+   "je 0xf1d",
+   "killed"
+  ],
+  [
+   "+0x38",
+   "jne 0xf1d",
+   "killed"
+  ],
+  [
+   "+0x4e",
+   "jne 0xee8",
+   "killed"
+  ]
+ ],
+ "test": "item",
+ "time": 1795542813,
+ "total": 3
+}

@@ -1,19 +1,19 @@
 {
- "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
  "config": "modular",
- "files": "a1b236073ed984f7359a35ebbca1af8fe21b0ad5",
+ "files": "86c16c6fc8337fc4a52a6107efee6bef37c23763",
  "function": "spell_flame_strike_hit",
  "killed": 1,
  "object": "STRIKE.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x5c",
-   "jne 0x3af",
+   "+0x59",
+   "je 0x42c",
    "killed"
   ]
  ],
  "test": "strike1",
- "time": 1795602544,
+ "time": 1795987856,
  "total": 1
 }

@@ -1,0 +1,49 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "2077bfbf498853a8d06a8ae02d7c16c20d0daf34",
+ "function": "combat_monster_attack_roll",
+ "killed": 7,
+ "object": "M1C704.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x19",
+   "jne 0x2e3",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jne 0x2ed",
+   "killed"
+  ],
+  [
+   "+0x4b",
+   "je 0x320",
+   "killed"
+  ],
+  [
+   "+0x62",
+   "je 0x327",
+   "killed"
+  ],
+  [
+   "+0x6a",
+   "je 0x32d",
+   "killed"
+  ],
+  [
+   "+0x6f",
+   "je 0x334",
+   "killed"
+  ],
+  [
+   "+0x86",
+   "je 0x34b",
+   "killed"
+  ]
+ ],
+ "test": "comb2",
+ "time": 1795986366,
+ "total": 7
+}

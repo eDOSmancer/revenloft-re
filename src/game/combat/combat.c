@@ -134,26 +134,20 @@ int combat_apply_resistance(int damage, struct monster_type *monster_type, int i
 #include "dice.h"
 extern int party_armour_class(int); extern void spell_effect_expire(int, unsigned);
 
-/* Does the monster (instance `monster`, type record `monster_type`) hit party member `member`? Rolls 1d20 (natural 20
-   hits, natural 1 misses); an active Stoneskin absorbs the blow (and is used up); Invisible lowers the roll by 2, Bless by 1,
-   Blur by 2; the roll must reach the monster's to-hit value (type +0x22) minus the member's armour class (+4 when
-   the monster instance has flag 0x80). */
+#include "c2rules.h"
+/* Does the monster (instance `monster`, type record `monster_type`) hit party member `member`? The roll is the rule
+   combat_monster_hit_roll (combrule.c: 1d20, natural 20 hits, natural 1 misses, the effects, the to-hit value against
+   the armour class); an active Stoneskin absorbs the blow and is used up here (spell_effect_expire: its message; lane
+   4.V6 - the combat rules call combat_monster_hit_roll and leave the Stoneskin to combat_monster_attack). */
 int combat_monster_attack_roll(int member, struct monster_type *monster_type, struct monster *monster)
 {
-    int roll, need, ac, to_beat, effects;
-    roll = dice_roll(1, 20, 0, 0);
-    need = roll;
-    if (roll == 20) return 1;
-    if (roll == 1) return 0;
-    ac = party_armour_class(member);
-    effects = g->party[member].effects;
-    if (effects & EFFECT_STONESKIN) { spell_effect_expire(member, 6); return 0; }
-    if (effects & EFFECT_INVISIBLE) need = roll - 2;
-    if (effects & EFFECT_BLESS) need--;
-    if (effects & EFFECT_BLUR) need -= 2;
-    to_beat = monster_type->to_hit - ac;
-    if (MONSTER_FLAG_WORD(monster) & 0x80) to_beat += 4;
-    return need >= to_beat;
+    int hit;
+    hit = combat_monster_hit_roll(member, monster_type, monster);
+    if (hit == MHIT_STONESKIN) {
+        spell_effect_expire(member, 6);
+        return 0;
+    }
+    return hit;
 }
 
 #include "world.h"
@@ -303,7 +297,7 @@ int combat_member_untargetable(int member, struct monster_type *monster_type)
    brought below 10 hit points) and the party-down check follows. A miss posts a message and plays the miss sound.
    The UI half (lane 4.U2): the rules are combat_monster_strike, combat_monster_slays, combat_monster_afflict and the
    ward's (combrule.c); here the sounds, the message, the missile, the level drain, the damage to the member and the
-   monster and the party-down check. */
+   monster and the party-down check - and the Stoneskin used up by a blow (lane 4.V6: its message). */
 void combat_monster_attack(struct monster *monster, struct monster_type *monster_type, int monster_index)
 {
     struct monster_blow blow;
@@ -319,6 +313,9 @@ void combat_monster_attack(struct monster *monster, struct monster_type *monster
     case MSTRIKE_SHOOT:
         missile_launch(0, blow.angle, -1, monster->row, monster->col);
         return;
+    case MSTRIKE_STONESKIN:
+        spell_effect_expire(blow.target, 6);        /* the target's Stoneskin took the blow: used up (its message) */
+        /* fall through: then as a miss */
     case MSTRIKE_MISSED:
         sprintf(g_text_buf, g_fmt_monster_misses, gw->monster_types[monster->type].name);
         hud_msg_post(g_text_buf);

@@ -1,0 +1,79 @@
+{
+ "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "config": "reference",
+ "files": "af08c5dfcc03133081f921bd0376b73e26e6a429",
+ "function": "res_sprite_load",
+ "killed": 12,
+ "object": "M3F960.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1c",
+   "jne 0x467",
+   "killed"
+  ],
+  [
+   "+0xba",
+   "jne 0x505",
+   "killed"
+  ],
+  [
+   "+0x10f",
+   "ja 0x6a9",
+   "killed (hang)"
+  ],
+  [
+   "+0x130",
+   "jle 0x6b6",
+   "killed"
+  ],
+  [
+   "+0x155",
+   "jle 0x5a1",
+   "killed"
+  ],
+  [
+   "+0x163",
+   "jl 0x593",
+   "killed"
+  ],
+  [
+   "+0x18e",
+   "jle 0x6b6",
+   "killed (hang)"
+  ],
+  [
+   "+0x1a4",
+   "jle 0x6b6",
+   "killed"
+  ],
+  [
+   "+0x1c9",
+   "jle 0x615",
+   "killed"
+  ],
+  [
+   "+0x1d7",
+   "jl 0x607",
+   "killed"
+  ],
+  [
+   "+0x200",
+   "jle 0x6b6",
+   "killed"
+  ],
+  [
+   "+0x250",
+   "je 0x699",
+   "SURVIVED"
+  ],
+  [
+   "+0x28a",
+   "je 0x6d4",
+   "killed"
+  ]
+ ],
+ "test": "strm",
+ "time": 1795982989,
+ "total": 13
+}

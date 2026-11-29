@@ -1,0 +1,27 @@
+{
+ "config": "reference",
+ "files": "17d7e4e8e2b843e2ace34967b8c3bdd67e277564",
+ "function": "dice_roll",
+ "killed": 3,
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x11",
+   "jle 0x292",
+   "killed"
+  ],
+  [
+   "+0x28",
+   "jl 0x27b",
+   "killed (hang)"
+  ],
+  [
+   "+0x31",
+   "jge 0x2a0",
+   "killed"
+  ]
+ ],
+ "test": "dice",
+ "time": 1795178970,
+ "total": 3
+}
