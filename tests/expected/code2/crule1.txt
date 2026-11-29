@@ -1,4 +1,4 @@
-# crule1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 8d810642132d); driver d9e72501c0c4
+# crule1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 459af6ed1e93, CODE.2 25d82face924); driver 616aae11049a
 slay.0 r=0 dmg=-1
 slay.1 r=1 dmg=23 save(1)=0
 slay.2 r=0 dmg=-1
@@ -85,4 +85,13 @@ pattack.742 m=0 h=0 wpn=74 tgt=-1 mon=1 hit=1 dmg=10 sfx=-1 rec=54 state=a500395
 pattack.795 m=2 h=0 wpn=80 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=45 state=92f8e73a pick(2)=2 uninvis(2)
 pattack.848 m=2 h=0 wpn=130 tgt=-1 mon=-1 hit=0 dmg=0 sfx=-1 rec=9 state=5934dac5 pick(2)=-1 uninvis(2)
 pattack.crc=96de2669
+stoneskin.0 type=4 r=6 tgt=2 vlad=0 state=7ab3a24f ticks seed(4321) rng=27879 untgt(1)=1 untgt(0)=1 untgt(3)=1 untgt(2)=0 npc(VLADISLAV)=-1 mroll(2)=2
+stoneskin.1 type=11 r=6 tgt=3 vlad=0 state=0be7f31b ticks seed(4321) untgt(1)=1 untgt(0)=1 untgt(3)=0 npc(VLADISLAV)=-1 mroll(3)=2
+stoneskin.2 type=11 r=6 tgt=1 vlad=0 state=29279fa0 ticks seed(4321) untgt(1)=0 npc(VLADISLAV)=-1 mroll(1)=2
+stoneskin.3 type=8 r=6 tgt=1 vlad=0 state=54d93d98 ticks seed(4321) rng=30399 untgt(1)=0 npc(VLADISLAV)=3 mroll(1)=2
+stoneskin.4 type=4 r=6 tgt=0 vlad=0 state=3165a173 ticks seed(4321) untgt(1)=1 untgt(0)=0 npc(VLADISLAV)=-1 mroll(0)=2
+stoneskin.5 type=8 r=6 tgt=0 vlad=0 state=acea8751 ticks seed(4321) untgt(0)=0 npc(VLADISLAV)=-1 mroll(0)=2
+stoneskin.6 type=3 r=6 tgt=0 vlad=0 state=08257e91 ticks seed(4321) untgt(1)=1 untgt(0)=0 npc(VLADISLAV)=-1 mroll(0)=2
+stoneskin.7 type=8 r=3 tgt=1515870810 vlad=1515870810 state=a07b5714 ticks seed(4321) rng=12990 untgt(0)=1 untgt(1)=1
+stoneskin.crc=035609ed
 PASSED

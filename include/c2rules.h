@@ -52,6 +52,11 @@ struct monster; struct monster_type;
 #define MSTRIKE_NOBODY  3                                           /* no member can be attacked: the miss sound */
 #define MSTRIKE_MISSED  4                                           /* the attack roll failed: message, miss sound */
 #define MSTRIKE_HIT     5                                           /* a hit: drain, combat_monster_afflict, damage */
+#define MSTRIKE_STONESKIN 6                                         /* 4.V6: missed, the Stoneskin is used up, then as MISSED */
+#define MHIT_MISS       0                                           /* combat_monster_hit_roll (4.V6) */
+#define MHIT_HIT        1
+#define MHIT_STONESKIN  2                                           /* an active Stoneskin took the blow: the caller uses it up */
+int combat_monster_hit_roll(int member, struct monster_type *monster_type, struct monster *monster);
 struct monster_blow {
     int target;                                                     /* the member attacked (NOBODY: not set) */
     int angle;                                                      /* SHOOT: the missile's direction */

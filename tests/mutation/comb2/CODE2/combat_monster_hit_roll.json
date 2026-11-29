@@ -1,0 +1,49 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "2077bfbf498853a8d06a8ae02d7c16c20d0daf34",
+ "function": "combat_monster_hit_roll",
+ "killed": 7,
+ "object": "COMBRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x19",
+   "jne 0x73",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "jne 0x7d",
+   "killed"
+  ],
+  [
+   "+0x4b",
+   "je 0xa5",
+   "killed"
+  ],
+  [
+   "+0x57",
+   "je 0xac",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "je 0xb2",
+   "killed"
+  ],
+  [
+   "+0x64",
+   "je 0xb9",
+   "killed"
+  ],
+  [
+   "+0x7b",
+   "je 0xd0",
+   "killed"
+  ]
+ ],
+ "test": "comb2",
+ "time": 1795988000,
+ "total": 7
+}

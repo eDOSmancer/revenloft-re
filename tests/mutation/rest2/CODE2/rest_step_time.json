@@ -1,9 +1,9 @@
 {
- "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
  "config": "modular",
- "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "files": "4ad50455cb32fe1707933b0315b8bc00621a3ab1",
  "function": "rest_step_time",
- "killed": 10,
+ "killed": 7,
  "object": "RESTRULE.OBJ",
  "program": "CODE2",
  "sites": [
@@ -41,24 +41,9 @@
    "+0x9e",
    "jl 0x3bf",
    "killed"
-  ],
-  [
-   "+0xb8",
-   "je 0x3f5",
-   "killed"
-  ],
-  [
-   "+0xc8",
-   "jle 0x3f5",
-   "killed"
-  ],
-  [
-   "+0xd1",
-   "je 0x3f5",
-   "killed"
   ]
  ],
  "test": "rest2",
- "time": 1795602877,
- "total": 10
+ "time": 1795987915,
+ "total": 7
 }

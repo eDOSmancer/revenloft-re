@@ -223,11 +223,17 @@ void rest_party(void)
     if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
     do {
         if (rest_finished(&rs)) break;
-        if (rest_step_time(&rs) == REST_MONSTER) {
+        rest_step_time(&rs);
+        party_expire_effects();
+        if (rest_step_wander(&rs) == REST_MONSTER) {
             clock_set(g_game_clock);
             return;
         }
         while ((ask = rest_step_affliction(&rs)) != REST_NO_PROMPT) {
+            if (ask == REST_DAMAGE) {
+                combat_damage_member(rs.member, rs.damage);
+                continue;
+            }
             if (!ui_confirm_dialogue(ask == REST_ASK_POISON ? g_rest_poisoned_prompt : g_rest_diseased_prompt)) {
                 clock_set(g_game_clock);
                 return;

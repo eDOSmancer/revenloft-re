@@ -1,0 +1,184 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "86c16c6fc8337fc4a52a6107efee6bef37c23763",
+ "function": "spell_ray_fan_next",
+ "killed": 34,
+ "object": "STRIKE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x1a",
+   "jb 0x79",
+   "killed (hang)"
+  ],
+  [
+   "+0x1c",
+   "jbe 0x13c",
+   "killed (hang)"
+  ],
+  [
+   "+0x25",
+   "je 0x352",
+   "killed (hang)"
+  ],
+  [
+   "+0x2f",
+   "jne 0x60",
+   "killed (hang)"
+  ],
+  [
+   "+0x36",
+   "jle 0x8b",
+   "killed"
+  ],
+  [
+   "+0x56",
+   "jge 0xad",
+   "killed"
+  ],
+  [
+   "+0x5f",
+   "jl 0xa4",
+   "killed"
+  ],
+  [
+   "+0x66",
+   "jl 0xbb",
+   "killed"
+  ],
+  [
+   "+0x9e",
+   "je 0xfa",
+   "killed (hang)"
+  ],
+  [
+   "+0xbd",
+   "jg 0x11c",
+   "killed"
+  ],
+  [
+   "+0xce",
+   "jle 0x129",
+   "killed"
+  ],
+  [
+   "+0xf6",
+   "jle 0x152",
+   "killed"
+  ],
+  [
+   "+0x121",
+   "jge 0x180",
+   "killed"
+  ],
+  [
+   "+0x132",
+   "jl 0x188",
+   "killed"
+  ],
+  [
+   "+0x151",
+   "je 0x1af",
+   "killed"
+  ],
+  [
+   "+0x15f",
+   "je 0x1bd",
+   "killed"
+  ],
+  [
+   "+0x16a",
+   "je 0x1bd",
+   "killed"
+  ],
+  [
+   "+0x173",
+   "je 0x1cf",
+   "killed"
+  ],
+  [
+   "+0x187",
+   "je 0x1fc",
+   "killed"
+  ],
+  [
+   "+0x190",
+   "jle 0x202",
+   "killed"
+  ],
+  [
+   "+0x1a4",
+   "je 0x202",
+   "killed"
+  ],
+  [
+   "+0x1ac",
+   "jl 0x1e7",
+   "killed (hang)"
+  ],
+  [
+   "+0x1bc",
+   "je 0x212",
+   "killed"
+  ],
+  [
+   "+0x1d3",
+   "je 0x238",
+   "killed"
+  ],
+  [
+   "+0x21c",
+   "jne 0x286",
+   "killed"
+  ],
+  [
+   "+0x263",
+   "jne 0x34f",
+   "killed"
+  ],
+  [
+   "+0x270",
+   "jne 0x34f",
+   "killed"
+  ],
+  [
+   "+0x27a",
+   "je 0x34f",
+   "killed"
+  ],
+  [
+   "+0x285",
+   "je 0x34f",
+   "killed"
+  ],
+  [
+   "+0x28f",
+   "jne 0x317",
+   "killed"
+  ],
+  [
+   "+0x298",
+   "jne 0x34f",
+   "killed"
+  ],
+  [
+   "+0x2a1",
+   "jg 0x34f",
+   "killed"
+  ],
+  [
+   "+0x2df",
+   "jne 0x34f",
+   "killed"
+  ],
+  [
+   "+0x310",
+   "jge 0x2a2",
+   "killed"
+  ]
+ ],
+ "test": "strike1",
+ "time": 1795987725,
+ "total": 34
+}

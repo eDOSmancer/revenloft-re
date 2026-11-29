@@ -1,0 +1,8 @@
+# Phase 4 list of lane 4.V6 (leftovers: the rules stop calling presentation; docs/REFACTOR.md 6.5 "Status: 4.V6").
+# [CODE1:|CODE2:]NAME  STEP  TESTS  # what changed (docs/refactor/phase4-rules.md section 7)
+CODE2:combat_monster_attack_roll      4.V6   comb2    # the roll is the rule combat_monster_hit_roll (combrule.c); the Stoneskin used up here
+CODE2:combat_monster_attack           4.V6   comb2    # MSTRIKE_STONESKIN: spell_effect_expire here, then as a miss (was inside the rule's roll)
+CODE2:spell_ray_fan                   4.V6   spl2     # deals each monster the rule spell_ray_fan_next returns (combat_damage_monster)
+CODE2:spell_flame_strike              4.V6   spl2     # deals the damage spell_flame_strike_hit returns
+CODE2:spell_death_spell               4.V6   spl2     # deals each monster spell_death_spell_next returns
+CODE2:rest_party                      4.V6   rest1    # party_expire_effects between rest_step_time / rest_step_wander; poison / disease damage on REST_DAMAGE

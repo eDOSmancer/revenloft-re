@@ -812,31 +812,44 @@ void spell_wizard_eye(void)
 
 #include "world.h"
 #include "c2strike.h"
-/* Death Spell (the UI side; the rule is spell_death_spell_strike, include/c2strike.h): rolls 4d20, the number of monsters
-   it may kill, plays its sound and strikes the 2x2 map cells ending at the party's cell. The caster `who` is not used. */
+/* Death Spell (the UI side; the rule is spell_death_spell_next, include/c2strike.h): rolls 4d20, the number of monsters
+   it may kill, plays its sound and strikes the 2x2 map cells ending at the party's cell, dealing each monster the rule
+   strikes its damage. The caster `who` is not used. */
 void spell_death_spell(int who)
 {
+    struct death_spell ds; struct spell_hit hit; struct monster *m;
     int kills_left;
     kills_left = dice_roll(4, 20, 0, 0);
     snd_sfx_queue(g_snd_base_combat + 0x12, 0xff, 0, 1);
-    spell_death_spell_strike(kills_left);
+    spell_death_spell_begin(&ds, kills_left);
+    while (spell_death_spell_next(&ds, &hit)) {
+        m = &g->monsters[hit.monster];
+        combat_damage_monster(m, &g_monster_types[m->type], hit.monster, hit.damage, 0);
+    }
 }
 
 #define MAP_CELLS ((struct map_cell *)g->level_map)
 #define MONSTER_TYPE_DWORD_31(t) (*(int *)&(t)->flags_31) /* STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H) */
-/* Fires rays for the damage spells (the UI side; the rule is spell_ray_fan_fire, include/c2strike.h): the rays from
+/* Fires rays for the damage spells (the UI side; the rule is spell_ray_fan_next, include/c2strike.h): the rays from
    `angle_first` to `angle_last` (relative to the party facing) leave temporary records of type `kind` in g_missiles and
-   damage the monsters they reach (`range`, `damage`, `immunity_mask`, `mark_cells`, the origin: see the rule).
+   damage the monsters they reach (`range`, `damage`, `immunity_mask`, `mark_cells`, the origin: see the rule; the damage
+   of each monster struck is dealt here, as the rule returns it).
    Afterwards plays the sound (a fixed one for kinds 0 and 8, else `sound`), redraws the view four times and removes the
    records of that kind again. Step movement is switched off meanwhile.
    NOTE (original behaviour): a ray starting outside the map ends the spell at once, leaving the records unremoved and the
    view undrawn. */
 void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int immunity_mask, int mark_cells, int kind, int sound, int origin_x, int origin_y)
 {
-    int saved_step_mode;
+    struct ray_fan rf; struct spell_hit hit; struct monster *m;
+    int saved_step_mode, fired;
     saved_step_mode = g_opt_step_movement;
     g_opt_step_movement = 0;
-    if (spell_ray_fan_fire(angle_first, angle_last, range, damage, immunity_mask, mark_cells, kind, origin_x, origin_y)) {
+    spell_ray_fan_begin(&rf, angle_first, angle_last, range, damage, immunity_mask, mark_cells, kind, origin_x, origin_y);
+    while ((fired = spell_ray_fan_next(&rf, &hit)) == RAYS_HIT) {
+        m = &g->monsters[hit.monster];
+        combat_damage_monster(m, &g_monster_types[m->type], hit.monster, hit.damage, 0);
+    }
+    if (fired == RAYS_DONE) {
         if (kind == 8 || kind == 0) snd_sfx_queue(g_snd_base_world + 0x19, 0xff, 0, 1);
         else snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
         view_render_frame();
@@ -857,10 +870,15 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
 #include "dice.h"
 
 /* Flame Strike on monster `monster` (the UI side; the rule is spell_flame_strike_hit, include/c2strike.h): the explosion
-   record at its position and the 6d8 damage, then two sounds over four redrawn frames; the record is removed again. */
+   record at its position and the 6d8 damage (dealt here unless the rule finds the monster immune), then two sounds over
+   four redrawn frames; the record is removed again. */
 void spell_flame_strike(int monster)
 {
-    spell_flame_strike_hit(monster);
+    struct spell_hit hit; struct monster *m;
+    if (spell_flame_strike_hit(monster, &hit)) {
+        m = &g->monsters[hit.monster];
+        combat_damage_monster(m, &g_monster_types[m->type], hit.monster, hit.damage, 0);
+    }
     snd_sfx_queue(g_snd_base_combat + 0x20, 0xff, 0, 1);
     view_render_frame();
     gfx_present_page();

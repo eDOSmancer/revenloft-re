@@ -1,69 +1,79 @@
 {
- "base": "01253c9258fa0744be2551cc0968d6cd493c89aa",
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
  "config": "modular",
- "files": "e4fa74a57f3c355defd60844996c79cc1c09fe2e",
+ "files": "4ad50455cb32fe1707933b0315b8bc00621a3ab1",
  "function": "rest_step_affliction",
- "killed": 11,
+ "killed": 13,
  "object": "RESTRULE.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0xc",
-   "jge 0x522",
+   "+0x9",
+   "jge 0x54d",
    "killed"
   ],
   [
-   "+0x29",
-   "jne 0x4ab",
+   "+0x1f",
+   "jne 0x48d",
    "killed"
   ],
   [
-   "+0x34",
-   "jge 0x50e",
+   "+0x2b",
+   "jge 0x539",
+   "killed"
+  ],
+  [
+   "+0x46",
+   "je 0x48d",
    "killed"
   ],
   [
    "+0x4f",
-   "je 0x4ab",
+   "jne 0x476",
    "killed"
   ],
   [
-   "+0x58",
-   "jne 0x47d",
+   "+0x81",
+   "jne 0x4ba",
+   "killed (hang)"
+  ],
+  [
+   "+0x98",
+   "jne 0x4ba",
    "killed"
   ],
   [
-   "+0x84",
-   "jne 0x4ab",
+   "+0xae",
+   "jne 0x50c",
    "killed"
   ],
   [
-   "+0x9b",
-   "jne 0x50e",
+   "+0xc5",
+   "je 0x50c",
    "killed"
   ],
   [
-   "+0xb2",
-   "je 0x50e",
+   "+0xce",
+   "jg 0x4f5",
    "killed"
   ],
   [
-   "+0xbb",
-   "jg 0x4e0",
+   "+0x100",
+   "jne 0x539",
    "killed"
   ],
   [
-   "+0xe7",
-   "jne 0x50e",
+   "+0x117",
+   "jne 0x539",
    "killed"
   ],
   [
-   "+0x108",
-   "jl 0x42c",
+   "+0x137",
+   "jl 0x41f",
    "killed"
   ]
  ],
  "test": "rest2",
- "time": 1795602885,
- "total": 11
+ "time": 1795987861,
+ "total": 13
 }

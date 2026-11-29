@@ -1,0 +1,29 @@
+{
+ "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "config": "modular",
+ "files": "4ad50455cb32fe1707933b0315b8bc00621a3ab1",
+ "function": "rest_step_wander",
+ "killed": 3,
+ "object": "RESTRULE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x11",
+   "je 0x3f7",
+   "killed"
+  ],
+  [
+   "+0x21",
+   "jle 0x3f7",
+   "killed"
+  ],
+  [
+   "+0x2a",
+   "je 0x3f7",
+   "killed"
+  ]
+ ],
+ "test": "rest2",
+ "time": 1795987911,
+ "total": 3
+}
