@@ -246,7 +246,7 @@ void story_mirror_flight(void)
     for (i = 0; i < 0x47; i++) {
         clock_frame_mark();
         gfx_set_draw_page(g_draw_page);
-        if (i < 0xb || i > 0x44) view_render_frame();
+        if (i < 0xb || i > 0x44) world_step_and_render();
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics + i, 9);
         res_release(gd->res_base_view_pics + i, 9);
         hud_draw_view_frame();
@@ -295,19 +295,19 @@ int story_mirror_touch(int slot)
     case MIRROR_HURT:
         gw->party_x = g_party_prev_col;
         gw->party_y = g_party_prev_row;
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
         for (i = 0; i < 4; i++) {
             if (g->party[i].status >= MEMBER_DEAD) continue;
             combat_damage_member(i, dice_roll(1, 2, 0, 0));
         }
-        view_render_frame();
+        world_step_and_render();
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics, 9);
         hud_draw_view_frame();
         gfx_present_page();
         g_party_facing += DEG_180;
         g_party_facing %= DEG_360;
-        view_render_frame();
+        world_step_and_render();
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics, 9);
         hud_draw_view_frame();
         gfx_present_page();

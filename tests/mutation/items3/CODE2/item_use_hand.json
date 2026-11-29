@@ -1,7 +1,7 @@
 {
  "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
  "config": "modular",
- "files": "6c5d0b31fe43f17f9aef6c781c41e48bad89d647",
+ "files": "04c025580417c00e415297e7f5ee0e3d38464656",
  "function": "item_use_hand",
  "killed": 90,
  "object": "USE.OBJ",

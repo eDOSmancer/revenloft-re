@@ -59,7 +59,7 @@ extern void ui_msg_panel(char*);
 extern void ui_restore_side_panels(void);
 extern void ui_set_msgbox_style(char*,int,char);
 extern void view_redraw_screen(void);
-extern void view_render_frame(void);
+extern void world_step_and_render(void);
 extern void view_set_facing(int);
 extern void view_set_palette_set(int);
 extern int g_cb_clip_col0;

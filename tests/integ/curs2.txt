@@ -4,7 +4,7 @@
 # level_enter, textured floor and ceiling on) the helpers of tests/fake/view/curs_fk.c (linked into this run only):
 #   fk_c_level 2   up to two present monsters of each kind (hostile, talk target, bystander, other) and two fixtures of
 #                  each kind (clickable, two-layer, other): the party is placed one or two cells from the object and
-#                  turned until the object is in the draw list of the frame (view_render_frame, world frozen,
+#                  turned until the object is in the draw list of the frame (world_step_and_render, world frozen,
 #                  generator pinned), and the cursor is probed over the object's box (centre, just above, just left)
 #                  and over a grid of the 3D window plus one point outside it: the target value cursor_show chooses
 #                  the shape by (view_target_at_cursor) and the pixels cursor_show drew on a cleared 32 x 16 block
@@ -15,7 +15,7 @@
 #                  the first two of them
 # Observations are values and CRCs of pixels, no addresses.
 # covers: cursor_show view_collect_fixtures decal_draw_all
-# reaches: view_target_at_cursor view_render_frame level_find_cell_object fixture_type_is_clickable mon_type_is_hostile mon_type_is_talk_target mon_type_is_bystander
+# reaches: view_target_at_cursor world_step_and_render level_find_cell_object fixture_type_is_clickable mon_type_is_hostile mon_type_is_talk_target mon_type_is_bystander
 click 200 160
 click 200 160
 frames 2

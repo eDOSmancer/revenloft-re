@@ -13,7 +13,7 @@ extern void combat_damage_member(int, int);
 extern char cdm_log[]; extern int cdm_member, cdm_dmg; void cdm_case(void); unsigned long cdm_state(void);
 static char ulog[400]; static int over, polls, copies;
 static void ul(const char *s) { if (strlen(ulog) + strlen(s) < sizeof ulog - 1) strcat(ulog, s); }
-void view_render_frame(void) { ul(" render"); }
+void world_step_and_render(void) { ul(" render"); }
 void gfx_present_page(void) { ul(" present"); }
 void hud_draw_party_panels(int f) { ul(f ? " panels1" : " panels0"); }
 void snd_sfx_flush_queue(void) { ul(" sfxflush"); }

@@ -22,7 +22,7 @@ static void U(const char *fmt, ...)
     if (ul + n < (int)sizeof ulog - 12) { strcpy(ulog + ul, b); ul += n; }
     else if (ul < (int)sizeof ulog - 12) { strcpy(ulog + ul, " OVERFLOW"); ul = sizeof ulog - 12; }
 }
-void view_render_frame(void) { U(" render"); }
+void world_step_and_render(void) { U(" render"); }
 void gfx_present_page(void) { U(" present"); }
 void hud_draw_view_frame(void) { U(" hud"); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { U(" pic(%d,%d,%d,%d)", a, b, c, d); }

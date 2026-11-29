@@ -76,7 +76,7 @@ int quest_flag_test(int f) { return qf[f]; }
 void level_enter(int l) { ln += sprintf(lg + ln, "LVL%x;", l); }
 void combat_damage_member(int i, int d) { ln += sprintf(lg + ln, "DMG%d,%d;", i, d); }
 int dice_roll(int a, int b, int c, int d) { int v = dice_i < dice_n ? dice_vals[dice_i] : 1; dice_i++; ln += sprintf(lg + ln, "D%d,%d,%d,%d=%d;", a, b, c, d, v); return v; }
-void view_render_frame(void) { ln += sprintf(lg + ln, "RF;"); }
+void world_step_and_render(void) { ln += sprintf(lg + ln, "RF;"); }
 void gfx_present_page(void) { ln += sprintf(lg + ln, "PP;"); }
 void hud_draw_view_frame(void) { ln += sprintf(lg + ln, "HF;"); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { ln += sprintf(lg + ln, "PIC%d,%d,%d,%d;", a, b, c, d); }

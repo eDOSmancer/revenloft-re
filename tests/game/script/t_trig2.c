@@ -19,7 +19,7 @@ extern unsigned char *g_level_trigger_scripts;
 int trig_case(void); unsigned long trig_state_crc(void); extern char trig_log[1200];
 
 void dialogue_start_encounter(int n) { n = n; }
-void view_render_frame(void) { }
+void world_step_and_render(void) { }
 
 int main(void)
 {

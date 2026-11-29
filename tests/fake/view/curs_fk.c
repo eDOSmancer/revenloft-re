@@ -4,7 +4,7 @@
                     (hostile: mon_type_is_hostile; talk target; bystander; other) and up to N fixtures of each kind
                     (clickable: fixture_type_is_clickable; two-layer; other), present ones only - each "aimed at":
                     the party is put on a cell one, then two cells away from the object (west, east, north, south, in
-                    that order) with facing 0, 90, 180, 270, and one view_render_frame is drawn for each, until the object is in the
+                    that order) with facing 0, 90, 180, 270, and one world_step_and_render is drawn for each, until the object is in the
                     draw list with a distance (then that placement is kept; "not in view" if none).  Then the probes
                     of fk_c_probes with the object's own box centre and the two points just outside its box first.
                     Before the search the object's line names the kind, index, type and cell.
@@ -37,7 +37,7 @@ extern unsigned char g_world_active, g_view_draw_list[];
 extern unsigned short g_view_draw_count[];
 extern struct fk_mouse g_mouse;
 extern short g_cursor[2], g_cursor_shapes_enabled, g_mouse_cb_row, g_mouse_cb_col, g_move_panel_active, g_view_zone_active;
-extern void view_render_frame(void), cursor_show(void), cursor_hide(void), pagestack_push(int), pagestack_pop(void), gfx_get_block(unsigned char *, int, int, int, int),
+extern void world_step_and_render(void), cursor_show(void), cursor_hide(void), pagestack_push(int), pagestack_pop(void), gfx_get_block(unsigned char *, int, int, int, int),
     gfx_put_block(unsigned char *, int, int, int, int);
 extern int view_target_at_cursor(int, int), mon_type_is_hostile(int), mon_type_is_talk_target(int), mon_type_is_bystander(int);
 extern int fixture_type_is_clickable(int), fixture_type_is_two_layer(int);
@@ -87,7 +87,7 @@ static int aim(int kind, int idx, int col, int row)
         if (col + dc[d] < 0 || row + dr[d] < 0 || col + dc[d] >= g_level_header.width || row + dr[d] >= g_level_header.height) continue;
         for (f = 0; f < 4; f++) {
             g_party_x = ((col + dc[d]) << 16) | 0x8000; g_party_y = ((row + dr[d]) << 16) | 0x8000; g_party_facing = f * 90;
-            srand(77); view_render_frame();
+            srand(77); world_step_and_render();
             if ((e = find(kind, idx)) >= 0) {
                 struct fk_de *x = DE(g_draw_page, e);
                 fk_out("    from %d,%d facing %d: entry %d of %d, dist %u image %u box rows %d..%d cols %d..%d", col + dc[d], row + dr[d], f * 90, e,
@@ -162,7 +162,7 @@ int fk_c_decals(int n)
                 if (c + dc[d] < 0 || r + dr[d] < 0 || c + dc[d] >= g_level_header.width || r + dr[d] >= g_level_header.height) continue;
                 for (f = 0; f < 4; f++) {
                     g_party_x = ((c + dc[d]) << 16) | 0x8000; g_party_y = ((r + dr[d]) << 16) | 0x8000; g_party_facing = f * 90;
-                    srand(77); view_render_frame();
+                    srand(77); world_step_and_render();
                     sprintf(what, "from %d,%d facing %d", c + dc[d], r + dr[d], f * 90);
                     drawn(what);
                 }

@@ -2,7 +2,7 @@
 ; a43de0.asm - CODE.2 assembler module of the 3D view: flat floor / ceiling fill, texture-mapped decal
 ; quadrilaterals and the perspective textured floor / ceiling (3533 bytes of code).
 ; Entry points: view_fill_floor, view_fill_ceiling, view_draw_decal_quad (called from decal_draw_square),
-; view_build_plane_table and view_draw_textured_plane (all called from view_render_frame). The 3D window is 256
+; view_build_plane_table and view_draw_textured_plane (all called from world_step_and_render). The 3D window is 256
 ; pixels wide (columns 0x20..0x120) and 256 rows high on the 320x400 mode-X page; g_view_page_base is the address of
 ; its top-left byte on the current page, 80 bytes per row. All textures are 64x64 bytes (4096 bytes).
 ; Lookup tables kept here: g_view_row_shade (per distance row, 0..8 colour steps subtracted from the texel so that
@@ -155,7 +155,7 @@ public view_draw_textured_plane
 ; view_fill_floor - fills the floor half of the 3D window with one colour, darkened with distance.
 ; Stack arg: colour (floor colour of the level). 128 scanlines of 64 bytes (all four planes at once, map mask 0xF)
 ; from the bottom of the window upward; scanline i is stored with colour - g_view_row_shade[i]. Caller:
-; view_render_frame.
+; world_step_and_render.
 view_fill_floor:
     enter 0, 0
     push esi
@@ -189,7 +189,7 @@ L_00043e07:
     xchg ebx, ebx
 ; view_fill_ceiling - fills the ceiling half of the 3D window with one colour, shaded per row like the floor.
 ; Stack arg: colour (ceiling colour of the level). 128 scanlines of 64 bytes from row 4 downward, colour -
-; g_view_row_shade[row]. Caller: view_render_frame.
+; g_view_row_shade[row]. Caller: world_step_and_render.
 view_fill_ceiling:
     enter 0, 0
     push esi
@@ -1452,7 +1452,7 @@ L_00044a54:
 ; with the shade of that row from g_view_row_shade. The shade bytes are patched into the immediates of the inner
 ; loop on entry (self-modifying code); the first 0x50 rows use the full-detail scanline routine, the rows beyond
 ; that the low-detail one. The view sub-cell position (g_view_subcell_row / g_view_subcell_col) is read for the
-; texture phase. Caller: view_render_frame.
+; texture phase. Caller: world_step_and_render.
 view_draw_textured_plane:
     enter 0, 0
     pushad
@@ -1465,7 +1465,7 @@ view_draw_textured_plane:
 ; 128 entries of six bytes (two bytes and two words: start texture offsets and the per-pixel steps for that distance
 ; row) computed from the sine / cosine of the facing (g_party_facing; angles 360 - facing and the +90 / -32 degree
 ; variants through the trig helpers) and the per-row perspective scales; four immediates of the drawing routine are
-; patched here as well. Rebuilt whenever the facing changes. Caller: view_render_frame.
+; patched here as well. Rebuilt whenever the facing changes. Caller: world_step_and_render.
 view_build_plane_table:
     enter 0, 0
     pushad

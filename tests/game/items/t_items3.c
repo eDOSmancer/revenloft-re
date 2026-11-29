@@ -220,7 +220,7 @@ static int ms[12], ks[12], mi, ki, polls, mouse_script, cast_result, note_res;
 static unsigned char pic[16];                         /* picture header: +2 width, +4 cell width, +6 height / 8 */
 static int music_group = -1, music_song = 5;
 static int container_ident, party_ident;
-void view_render_frame(void) { lg("view_render_frame", 0); }
+void world_step_and_render(void) { lg("view_render_frame", 0); }
 void gfx_present_page(void) { lg("gfx_present_page", 0); }
 void snd_sfx_flush_queue(void) { lg("snd_sfx_flush_queue", 0); }
 void cine_play(int a) { lg("cine_play", 1, a); }

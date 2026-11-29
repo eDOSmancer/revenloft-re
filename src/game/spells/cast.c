@@ -787,7 +787,7 @@ void spell_dispel_magic(int who)
     party_expire_effects();
 }
 
-extern void move_step_vector(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short move_can_stand_at(int, int, int);
+extern void move_step_vector(int *, int *, int, int), world_step_and_render(void), gfx_present_page(void); extern short move_can_stand_at(int, int, int);
 /* Wizard Eye: plays a sound, then moves the party position forward along its facing in steps of 0x5000 (16.16 units), rendering and
    presenting each frame, until move_can_stand_at fails; the position is then restored and the view redrawn. */
 void spell_wizard_eye(void)
@@ -801,12 +801,12 @@ void spell_wizard_eye(void)
         gw->party_x += step[1];
         gw->party_y += step[0];
         if (move_can_stand_at(gw->party_y, gw->party_x, -2) == 0) break;
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
     }
     gw->party_x = saved_x;
     gw->party_y = saved_y;
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
 }
 
@@ -852,14 +852,14 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
     if (fired == RAYS_DONE) {
         if (kind == 8 || kind == 0) snd_sfx_queue(gd->snd_base_world + 0x19, 0xff, 0, 1);
         else snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
         snd_sfx_flush_queue();
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
         spell_missiles_remove_kind(kind);
     }
@@ -880,17 +880,17 @@ void spell_flame_strike(int monster)
         combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
     }
     snd_sfx_queue(gd->snd_base_combat + 0x20, 0xff, 0, 1);
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     snd_sfx_flush_queue();
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     snd_sfx_queue(gd->snd_base_combat + 0x21, 0xff, 0, 1);
     snd_sfx_flush_queue();
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     snd_sfx_flush_queue();
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     snd_sfx_flush_queue();
     missile_remove(g_missile_count - 1);

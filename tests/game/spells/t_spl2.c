@@ -470,7 +470,7 @@ unsigned short level_door_open_state(int pos) { sprintf(ftmp, " door(%d)=%d", po
 void hud_draw_view_frame(void) { sprintf(ftmp, " frame"); lg(); }
 void gfx_present_page(void) { sprintf(ftmp, " present"); lg(); }
 void hud_draw_hand_button(int i, int h, int st) { sprintf(ftmp, " hand(%d,%d,%d)", i, h, st); lg(); }
-void view_render_frame(void) { sprintf(ftmp, " render"); lg(); }
+void world_step_and_render(void) { sprintf(ftmp, " render"); lg(); }
 void hud_draw_party_panels(int f) { sprintf(ftmp, " panels(%d)", f); lg(); }
 int door_try_toggle(int x, int y, unsigned char *o) { sprintf(ftmp, " toggle(%d,%d,k%d,fl%x)=%d", x, y, o[0], o[1], toggle_ret); lg(); return toggle_ret; }
 int interact_lock_key_pickable(int k) { sprintf(ftmp, " pickable(%d)=%d", k, lock_pick_ret); lg(); return lock_pick_ret; }

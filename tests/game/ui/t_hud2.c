@@ -17,7 +17,7 @@
                            not), both hand buttons; with and without flip; spell panels open (state 2: drawn)
    view_set_palette_set    the recapture flag set; the same palette set (nothing else); another one (redraw)
    view_redraw_screen      with and without recapture (strips kept / freed), spell panels open (set to 2), overlay mode 0 / 1 / 2, palette load on recapture
-   view_render_frame       sky set 0xff or not, ceiling texture 0x2c, the options (floors, ceiling, sky) in all combinations, the maximum depth 0x800 or not,
+   world_step_and_render       sky set 0xff or not, ceiling texture 0x2c, the options (floors, ceiling, sky) in all combinations, the maximum depth 0x800 or not,
                            a changed facing (plane table rebuilt), the textured plane rows positive / not
    snd_update_ambient      hostile distance 0, 1 (the quiet song), 2 and above (the loud song, volume and tempo from the distance), song numbers 1, 2, other;
                            the random restart of the area music (a seed that makes it fire, one that does not)
@@ -126,9 +126,9 @@
  *   loop#5  j < h (the fill, rows): exit at the bound stone (every line); no early exit
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
  */
-/* covers: ui_draw_stone_frame hud_draw_view_frame gfx_present_page hud_draw_hand_button hud_draw_party_panels view_set_palette_set view_redraw_screen view_render_frame snd_update_ambient game_pause gfx_clear_both_pages sys_check_disk_space game_exit */
+/* covers: ui_draw_stone_frame hud_draw_view_frame gfx_present_page hud_draw_hand_button hud_draw_party_panels view_set_palette_set view_redraw_screen world_step_and_render snd_update_ambient game_pause gfx_clear_both_pages sys_check_disk_space game_exit */
 extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_view_frame(void), gfx_present_page(void), hud_draw_hand_button(int i, int h, int st), hud_draw_party_panels(int flip),
-            view_set_palette_set(int m), view_redraw_screen(void), view_render_frame(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);
+            view_set_palette_set(int m), view_redraw_screen(void), world_step_and_render(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);
 extern int g_draw_page, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_res_base_hud, g_level;
 extern short g_detect_magic_count; extern unsigned char g_active_hand, g_portrait_dirty[4], g_spellpanel_open, g_spellpanel_open_1, g_frame_recapture, g_ui_screen, g_world_active, g_msg_pending, g_opt_floors, g_opt_ceiling, g_opt_sky;
 extern unsigned char g_party[4 * 0x248], g_status_tint_0_2[768], g_sky_fill_by_light[12];
@@ -295,7 +295,7 @@ int main(void)
             g_level_header.sky_set = (unsigned char)sky; g_level_header.ceiling_tex = (unsigned char)(cex ? 0x2c : 0x21); g_level_header.floor_tex = 0x33; g_level_header.scenery_left = 4; g_level_header.scenery_right = 9;
             g_opt_floors = (unsigned char)fl; g_opt_ceiling = (unsigned char)ce; g_opt_sky = (unsigned char)so; g_ray_max_depth = dep == 0 ? 0x800 : dep == 1 ? 0x400 : 0x7f8; for (i = 0; i < 256; i++) g_view_scale_table[i] = i * 3;
             g_sky_last_facing = cs & 2 ? 90 : 91; g_party_facing = 90; g_res_base_textures = 600; g_ambient_level = cs % 12; for (i = 0; i < 12; i++) g_sky_fill_by_light[i] = (unsigned char)(i + 100); g_draw_page = cs & 1; g_plane_row_count = 0;
-            view_render_frame(); { char t[300]; sprintf(t, "render cs=%d sky=%02x ceil=%02x floors=%d ceiling=%d skyopt=%d depth=%x rows=%d base=%d subcell=%d,%d lastfacing=%d", cs, sky, g_level_header.ceiling_tex, fl, ce, so, g_ray_max_depth, g_plane_row_count, g_view_page_base != 0, g_view_subcell_row, g_view_subcell_col, g_sky_last_facing); emit(t, 330); }
+            world_step_and_render(); { char t[300]; sprintf(t, "render cs=%d sky=%02x ceil=%02x floors=%d ceiling=%d skyopt=%d depth=%x rows=%d base=%d subcell=%d,%d lastfacing=%d", cs, sky, g_level_header.ceiling_tex, fl, ce, so, g_ray_max_depth, g_plane_row_count, g_view_page_base != 0, g_view_subcell_row, g_view_subcell_col, g_sky_last_facing); emit(t, 330); }
         }
     }
     /* ---- the ambient sound */

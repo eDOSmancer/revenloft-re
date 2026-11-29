@@ -1,7 +1,7 @@
 {
  "base": "47ae3c79e2d531ad0d44e3b4fb8ffc613d934712",
  "config": "modular",
- "files": "798d78924bbb4272a5f6331b013ab9de219bb256",
+ "files": "cc296f816d72bf41347f6b750108317c064fe418",
  "function": "view_render_scene",
  "killed": 11,
  "object": "FRAME.OBJ",

@@ -46,7 +46,7 @@ static void U(const char *fmt, ...)
     else if (ul < (int)sizeof ulog - 12) { strcpy(ulog + ul, " OVERFLOW"); ul = sizeof ulog - 12; }
 }
 void dialogue_start_encounter(int n) { U(" dlg%d", n); }
-void view_render_frame(void) { U(" render"); }
+void world_step_and_render(void) { U(" render"); }
 int cine_play(int n) { U(" cine%d", n); return 0; }
 void missile_launch(int a, int b, int c, int d, int e) { U(" missile(%d,%d,%d,%08x,%08x)", a, b, c, d, e); }
 void snd_sfx_queue(int a, int b, int c, int d) { U(" sfx(%d,%d,%d,%d)", a, b, c, d); }

@@ -210,7 +210,7 @@
  */
 /* branch-review: story_gather_relics_scene CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (scene k=.. as in the table sc; the
- *           paths are in the call logs: view_render_frame logs facing, column and row of every frame)
+ *           paths are in the call logs: world_step_and_render logs facing, column and row of every frame)
  *   if#1    column > 0x17: taken scene (k=0..5, 12, 13); not taken scene (k=6..11, 14..16)
  *   loop#1  for (;;) turn to 90: break scene (k=0 at once; k=1..5, 12 after turning)
  *   if#2    facing == 90: taken scene (k=0, 13); not taken scene (k=1: 87)
@@ -467,7 +467,7 @@ int quest_flag_test(int q) { lg("quest_flag_test", 2, q, quest[q & 0xff]); retur
 void quest_flag_set(int q) { lg("quest_flag_set", 1, q); quest[q & 0xff] = 1; }
 void clock_state_push(int v) { lg("clock_state_push", 1, v); }
 void clock_state_pop(void) { lg("clock_state_pop", 0); }
-void view_render_frame(void) { lg("view_render_frame", 3, g_party_facing, PCOL, PROW); }
+void world_step_and_render(void) { lg("view_render_frame", 3, g_party_facing, PCOL, PROW); }
 void gfx_present_page(void) { lg("gfx_present_page", 0); }
 void sky_hourly_update(void)
 {

@@ -60,7 +60,7 @@ void view_render_scene(void), view_render_finish(void);
 
 
   extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
-/* view_render_frame: src/game/world/frame.c (lane 4.M1) */
+/* world_step_and_render: src/game/world/frame.c (lane 4.M1) */
 /* @modular CODE2 */
 #include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
 /* The first part of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations (the

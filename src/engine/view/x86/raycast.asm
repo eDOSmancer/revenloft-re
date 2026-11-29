@@ -1,7 +1,7 @@
 ; @fragment CODE2:a42620:1
 ; a42620.asm - CODE.2 assembler module: the ray caster and the wall column drawer of the first-person 3D view (4945
 ; bytes of code).
-; Entry points: view_cast and view_draw_walls (called from view_render_frame), view_pick_wall_point (called from
+; Entry points: view_cast and view_draw_walls (called from world_step_and_render), view_pick_wall_point (called from
 ; interact_click, hit test for mouse clicks in the view), pf_video_set_plane_mask (called by the scaled sprite
 ; drawer of a45680.asm).
 ; Data flow: view_cast fills g_view_columns, one 0x1c-byte record per screen column (dwords: +4 and +8 texture ids,
@@ -1187,7 +1187,7 @@ L_000434bd:
 ; camera vectors g_view_cos / g_view_sin from the facing, offsets the ray origin by g_view_scale along the view
 ; direction (the eye sits behind the party position), stores the origin cell and the sub-cell fractions in
 ; g_view_scratch_c6f4 and the ray globals, sets the maximum ray depth to 0x800 and runs the caster. Caller:
-; view_render_frame.
+; world_step_and_render.
 view_cast:
     enter 0, 0
     push ebx

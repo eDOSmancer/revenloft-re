@@ -1,7 +1,7 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
  "config": "reference",
- "files": "c086e9d328d3d38d8a76646ffc914836a9fd2659",
+ "files": "0b23d6828cca03f105a1f9d92259ad92d4d4fe03",
  "function": "spell_mark_undead",
  "killed": 3,
  "object": "M186C4.OBJ",

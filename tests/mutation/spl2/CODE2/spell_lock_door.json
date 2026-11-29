@@ -1,7 +1,7 @@
 {
  "base": "c4dcba035b75b56606d9aa8abb54ae7aa81a4400",
  "config": "reference",
- "files": "d14e586625d8c3e93fb515ba380bbc22f60b5f97",
+ "files": "162400c54a45790bc52a49f414ac95b566eac278",
  "function": "spell_lock_door",
  "killed": 2,
  "object": "M186C4.OBJ",

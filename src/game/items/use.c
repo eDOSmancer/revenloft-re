@@ -47,7 +47,7 @@
 void story_end_game(void)
 {
     g_world_active = 0;
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     snd_sfx_flush_queue();
     cine_play(10);
@@ -916,7 +916,7 @@ void item_use_hand(int member, int hand, int target)
             /* the ending: needs all five relics (items 0x74, 0x5c, 0x76, 0x8b, 0x77), else story event 0x35 */
             if (item_relics_complete()) {
                 g_world_active = 0;  /* story_end_game, expanded in line in the original */
-                view_render_frame();
+                world_step_and_render();
                 gfx_present_page();
                 snd_sfx_flush_queue();
                 cine_play(0xa);

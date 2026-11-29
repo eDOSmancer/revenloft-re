@@ -57,7 +57,7 @@ void story_strahd_returns(void)
     quest_flag_set(QUEST_STRAHD_RETURNED);
     for (i = 0; i < gd->level_header.n_monsters; i++)
         if (g->monsters[i].type == MONSTER_TYPE_STRAHD) g->monsters[i].absent = 0;
-    view_render_frame();
+    world_step_and_render();
 }
 
 /* Strahd's possession of a party member.

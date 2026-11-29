@@ -154,7 +154,7 @@ void view_redraw_screen(void)
     hud_draw_party_panels(0);
     g_compass_last_angle_page1 = -1;
     g_compass_last_angle = -1;
-    view_render_frame();
+    world_step_and_render();
     snd_update_ambient();
     if (g_frame_recapture) {
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
@@ -327,7 +327,7 @@ void game_main_loop(void)
         hud_expire_spell_panels();
         party_motion_update();
         door_anim_step();
-        view_render_frame();
+        world_step_and_render();
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         hud_draw_party_panels(1);
@@ -434,7 +434,7 @@ void game_init(int arg)
 }
 
 struct party_pos_view { unsigned short frac; short cell; };
-/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
+/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (world_step_and_render needs their -oa memory nodes), main needs no node for them */
 #define PARTY_X (*(struct party_pos_view *)((char *)&gd->level_header - 0x48))
 #define PARTY_Y (*(struct party_pos_view *)((char *)&gd->level_header - 0x44))
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode

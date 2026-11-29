@@ -7,7 +7,7 @@
    current key, the shift bits and the held list, and requests the movement intent, the pause, the quit bit and the
    Space latch; the loop reads them where it reads them (step 3.2b: the requests are applied by the engine's drain).
    Delivery points (sites): M mouse_poll_move_input (start of an iteration, before the key peek), P the idle poll
-   sys_poll_quit (inside pf_key_peek / pf_key_wait, before they read the key), R view_render_frame, W clock_wait_ticks,
+   sys_poll_quit (inside pf_key_peek / pf_key_wait, before they read the key), R world_step_and_render, W clock_wait_ticks,
    H hud_msg_draw.  A script entry fires at the n-th call of its site since the start of the run.
    Scripted: keypad taps within one iteration (press at M, release at P: the request of the press is the only movement
    the loop sees), every key the loop handles pressed through the handler (S quick save, Shift+R quick load, T time of
@@ -82,7 +82,7 @@ void clock_wait_ticks(unsigned t, int f) { t = t; f = f; site('W'); }
 void game_menu(void) { R("game_menu"); g_menu_request = 0; }
 void ui_click_dispatch(void) { }
 void mouse_toggle_capture(void) { R("toggle_capture"); }
-void view_render_frame(void) { site('R'); }
+void world_step_and_render(void) { site('R'); }
 void snd_update_ambient(void)              /* once per iteration, after the render and the page flip: the iteration's line ends here */
 {
     t_line("  it %d: %s", iterations, L); L[0] = 0;

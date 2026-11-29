@@ -56,7 +56,7 @@ void quest_flag_set(int n) { L(" qs%d", n); flags[n & 255] = 1; }
 void quest_flag_clear(int n) { L(" qc%d", n); flags[n & 255] = 0; }
 void quest_flag_toggle(int n) { L(" qx%d", n); flags[n & 255] ^= 1; }
 void dialogue_start_encounter(int n) { L(" dlg%d", n); }
-void view_render_frame(void) { L(" render"); }
+void world_step_and_render(void) { L(" render"); }
 static int npc_row;
 int party_find_npc(char *name) { L(" find(%s)", name); return npc_row; }
 static struct OBJ pool[16]; static int pool_cell[16][2]; static int npool;

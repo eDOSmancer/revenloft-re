@@ -185,7 +185,7 @@ void game_over_sequence(void)
 {
     int frame_table[9] = { 0, 1, 0, 1, 0, 2, 3, 4, 5 };
     int step;
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     hud_draw_party_panels(1);
     snd_sfx_flush_queue();
@@ -529,7 +529,7 @@ void combat_damage_monster(struct monster *monster, struct monster_type *monster
         return;
     case MDMG_REVIVED:
         g_world_active = 0;
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
         g_world_active = 1;
         dialogue_start_encounter(1);

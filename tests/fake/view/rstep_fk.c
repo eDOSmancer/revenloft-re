@@ -1,6 +1,6 @@
 /* Helpers of the render-step test (tests/integ/rstep1.txt, docs/REFACTOR.md 6.4 step 3.6), linked into that relinked
    program only.  They count the world steps a call of a rule function makes: every redraw of the 3D view
-   (view_render_frame) runs the world step once, between the decal and the sprite pass.
+   (world_step_and_render) runs the world step once, between the decal and the sprite pass.
      fk_rs_mark       appends two counter records behind the level's lists, both on map cell 0x3fff (row and column
                       127.5: outside every level, so no ray crosses it, nothing draws it, no rule finds it there):
                         a monster with flags 0 and timer 30000 - the world step only decrements its timer, and only

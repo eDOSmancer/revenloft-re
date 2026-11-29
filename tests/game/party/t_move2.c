@@ -153,7 +153,7 @@ void npc_store_template(int i) { lg("TPL", 1, i); }
 void party_check_all_down(void) { lg("ALLDOWN", 0); }
 int dice_roll(int a, int b, int c, int d) { lg("DICE", 4, a, b, c, d); return 1; }
 void combat_damage_member(int i, int d) { lg("DMG", 2, i, d); }
-void view_render_frame(void) { lg("RF", 0); }
+void world_step_and_render(void) { lg("RF", 0); }
 void gfx_present_page(void) { lg("PP", 0); }
 void hud_draw_view_frame(void) { lg("HF", 0); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { lg("PIC", 4, a, b, c, d); }

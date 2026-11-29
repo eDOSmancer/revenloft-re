@@ -71,7 +71,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
             clock_state_push(0);
             world_active = g_world_active;
             g_world_active = 0;
-            view_render_frame();
+            world_step_and_render();
             hud_draw_view_frame();
             gfx_present_page();
             g_world_active = world_active;

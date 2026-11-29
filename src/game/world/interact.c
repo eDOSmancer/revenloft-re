@@ -705,7 +705,7 @@ void story_gather_relics_scene(void)
 {
     int i;
     clock_state_push(0);
-    view_render_frame();
+    world_step_and_render();
     gfx_present_page();
     g_view_overlay_mode = 1;
     if (POS_CELL(gw->party_x) > 0x17) {
@@ -722,13 +722,13 @@ void story_gather_relics_scene(void)
                     if (g_party_facing >= 0x168) g_party_facing -= 0x168;
                 }
             }
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
         gw->party_x = POS_CENTRED(gw->party_x);
         while (POS_CELL(gw->party_x) != 0x17) {
             gw->party_x -= POS_CELL_STEP;
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
     } else {
@@ -745,13 +745,13 @@ void story_gather_relics_scene(void)
                     else g_party_facing += 10;
                 }
             }
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
         gw->party_x = POS_CENTRED(gw->party_x);
         while (POS_CELL(gw->party_x) != 0x17) {
             gw->party_x += POS_CELL_STEP;
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
     }
@@ -766,13 +766,13 @@ void story_gather_relics_scene(void)
             else {
                 g_party_facing += 10;
             }
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
         gw->party_y = POS_CENTRED(gw->party_y);
         while (POS_CELL(gw->party_y) != 7) {
             gw->party_y -= POS_CELL_STEP;
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
     } else {
@@ -791,13 +791,13 @@ void story_gather_relics_scene(void)
             snap0:
                 g_party_facing = 0;
             }
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
         gw->party_y = POS_CENTRED(gw->party_y);
         while (POS_CELL(gw->party_y) != 7) {
             gw->party_y += POS_CELL_STEP;
-            view_render_frame();
+            world_step_and_render();
             gfx_present_page();
         }
     }
@@ -815,14 +815,14 @@ void story_gather_relics_scene(void)
         }
         g_party_facing = 0xd5;
     next:
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
     }
     story_party_remark(2, 0x21, 7, -1, -1, -1, -1, -1, -1);
     while (g_time_of_day >> 16 != 2) {
         g_time_of_day += 0x10000;   /* the next hour (the hour is the high word) */
         sky_hourly_update();
-        view_render_frame();
+        world_step_and_render();
         gfx_present_page();
     }
     for (i = 0; i < 0x16; i++) {

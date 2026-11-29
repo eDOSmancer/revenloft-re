@@ -8,14 +8,14 @@
 #   view_cast alone: the 256 column records (crc .cols), g_ray_max_depth, the map's bit 6 "in view" plane (bits 40),
 #   bit 10 "seen" plane (bits 400; it accumulates over the positions of a level) and all other map bits (bits fbbf:
 #   unchanged by the cast, changed only by the world step inside the frame): count and CRC of the masked words;
-#   view_render_frame (generator pinned with srand before each frame; the frame also runs world_step, docs 3.3):
+#   world_step_and_render (generator pinned with srand before each frame; the frame also runs world_step, docs 3.3):
 #   the page drawn to (CRCs of its four planes), the draw list and its counts, the column records again.
 # The helpers fk_v_* (tests/fake/view/view_fk.c, linked into this run only) call the void game functions and print
 # the bit planes and the drawn page; the result lines follow the `note` line of their position in DUMP.TXT.
 # Textured floor and ceiling (g_opt_floors / g_opt_ceiling = 1) everywhere; on level 19 three positions also with the
 # flat fills.  A few positions are repeated with the facing turned by 17 degrees (rays off the grid axes).
 # Then the world step alone on level 0 (pinned generator): monsters, fixtures, missiles, floor items, map and the
-# moving-door count after 1, 5, 20 and 50 calls of world_step; and "step and render": 10 frames of view_render_frame
+# moving-door count after 1, 5, 20 and 50 calls of world_step; and "step and render": 10 frames of world_step_and_render
 # at one position, then the same objects and the call fk_v_drawn
 # Step 3.7 (the cast's crossed cells applied to the map by the game): after every frame the planes of bits 6 and 10
 # again (bits 440: the frame applies the cast's cells before the world step); one position per level inside a wall
@@ -24,8 +24,8 @@
 # with the keypad keys, followed by the bit planes and the automap cells built from bit 10 (fk_v_amap).
 # The positions only reach what these levels contain; the synthetic unit tests cast and floor cover the arms these
 # do not (see their headers).
-# covers: view_render_frame
-# reaches: level_enter view_cast view_draw_walls view_render_frame world_step view_build_plane_table view_draw_textured_plane view_fill_floor view_fill_ceiling
+# covers: world_step_and_render
+# reaches: level_enter view_cast view_draw_walls world_step_and_render world_step view_build_plane_table view_draw_textured_plane view_fill_floor view_fill_ceiling
 click 200 160
 click 200 160
 frames 2

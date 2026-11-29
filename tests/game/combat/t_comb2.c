@@ -264,7 +264,7 @@ void spellbook_fit_mage_slots(int a, int b) { sprintf(ftmp, " a78(%d,%d)", a, b)
 void spellbook_init_paladin(int a, int b) { sprintf(ftmp, " ea4(%d,%d)", a, b); lg(); }
 void spellbook_init_cleric(int a, int b) { sprintf(ftmp, " de4(%d,%d)", a, b); lg(); }
 unsigned short rng_seed_from_ticks(unsigned short t) { sprintf(ftmp, " seed(%u)", t); lg(); return t; }
-void view_render_frame(void) { sprintf(ftmp, " render"); lg(); }
+void world_step_and_render(void) { sprintf(ftmp, " render"); lg(); }
 void gfx_present_page(void) { sprintf(ftmp, " present"); lg(); }
 void hud_draw_party_panels(int a) { sprintf(ftmp, " panels(%d)", a); lg(); }
 void gfx_page_show_back(void) { sprintf(ftmp, " showback"); lg(); }

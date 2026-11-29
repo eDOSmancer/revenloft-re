@@ -5,7 +5,7 @@
    mon_think of type 0xf, missile_play_sound and the sprite pass read it); bit 10 is "seen": set once a ray crossed the
    cell and never cleared here (the automap reads it; the level work file saves it).  The original ray caster wrote
    both into the map itself; the engine's cast now leaves the crossed cells in g_view_cast_cells and the game applies
-   them here, called by the "step and render" wrapper view_render_frame between the scene and world_step (nothing in
+   them here, called by the "step and render" wrapper world_step_and_render between the scene and world_step (nothing in
    between reads or writes the two bits).  Made in phase 3: no original, no row in the symbol database. */
 #include "world.h"
 extern unsigned long g_view_cast_cells[];      /* src/engine/view/x86/castcell.asm: bit n = cell n crossed */

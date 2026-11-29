@@ -1,8 +1,9 @@
 /* @modular CODE2 */
 /* Step and render: the game's frame (docs/REFACTOR.md 6.4 steps 3.6 and 3.12).  Moved here from src/engine/view/frame.c
    by lane 4.M1 (game code in an engine file, docs/refactor/reclass.csv); compiled with that file's options (module
-   m2c0c0, link/modular/CODE2/order.txt).  It keeps the original's name; a name of its own ("step and render", with
-   the sites that need render without step switched) is left to the renames (lane 4.R1). */
+   m2c0c0, link/modular/CODE2/order.txt).  Named for what it does ("step and render") by lane 4.R1; the renderer
+   proper is view_render_scene / view_draw_sprites / view_render_finish.  Switching the sites that need a render without
+   the step is a change of code, not a rename (left). */
 void hud_draw_view_frame(void), level_animate_wall_textures(void), level_apply_view_cells(void), world_step(void);
 void view_render_scene(void), view_draw_sprites(void), view_render_finish(void);
 
@@ -14,10 +15,9 @@ void view_render_scene(void), view_draw_sprites(void), view_render_finish(void);
    view_draw_sprites and view_render_finish, which only draw.  Step 3.12: the game's parts of the frame are called here,
    by the game, instead of by the renderer: the wall texture animation first (the original ran it at the start of the
    scene, after setting the draw page and the page base, which it neither reads nor writes) and the HUD's view frame
-   between the sprite pass and the compass (where the original drew it).  The name is the original's; it is game code
-   in an engine file (docs/refactor/reclass.csv) until the fragment markers go (phase 4) and it can move to game/world
-   under a name of its own. */
-void view_render_frame(void)
+   between the sprite pass and the compass (where the original drew it).  Game code; moved to game/world by lane 4.M1
+   (docs/refactor/reclass.csv), named by lane 4.R1. */
+void world_step_and_render(void)
 {
     level_animate_wall_textures();
     view_render_scene();

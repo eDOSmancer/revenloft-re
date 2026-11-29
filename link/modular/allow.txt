@@ -107,11 +107,11 @@ CODE2:res_load_game_data           3.5  ldr1           # unchanged text; m26810 
 CODE2:save_read                    3.5  svgame1        # through struct save_image / save_fmt_read; its body lies in the extent of save_update_fixture_flag
 CODE2:save_update_fixture_flag     3.5  svgame4        # unchanged; gate b's extent holds the body of save_read (WCC386 placed it behind this function)
 CODE2:save_write                   3.5  svgame1        # through struct save_image / save_fmt_write
-CODE2:view_render_frame            3.6  hud2,rstep1,view1  # step and render: view_render_scene + world_step + view_render_finish
+CODE2:world_step_and_render            3.6  hud2,rstep1,view1  # step and render: view_render_scene + world_step + view_render_finish
 CODE2:LAB_00042620                 3.7  cast           # the local routines of a42620 ahead of its first public symbol (compared since 3.9z): the ten ORs of the hit routines call L_cast_mark_cell
 CODE2:pf_video_set_plane_mask      3.7  cast           # unchanged; its extent now holds L_cast_mark_cell, appended behind it in the alignment bytes of a42620
 CODE2:view_cast                    3.7  cast,view1     # clears the crossed-cell bits (g_view_cast_cells), not bit 6 of the map; the ten ORs of the hit routines (ahead of its extent) call L_cast_mark_cell
-CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's crossed cells to the map (level_apply_view_cells) before world_step
+CODE2:world_step_and_render            3.7  view1,rstep1,hud2  # applies the cast's crossed cells to the map (level_apply_view_cells) before world_step
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 pf_mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
@@ -140,7 +140,7 @@ CODE2:decal_draw_all               3.12 decal,curs2    # the cell records throug
 CODE2:mouse_get_clamped            3.12 clock1         # the end of a held click through g_pointer_game_ops.held_click_ended (move_reset_limits)
 CODE1:sys_poll_quit                3.12 sys1,sys2,kbdev  # the Esc action through the application's g_sys_esc_hook (chargen_finish_and_exit)
 CODE2:view_collect_fixtures        3.12 vfix,curs2     # the screen-box predicate through g_view_scene_ops.fixture_has_box (was fixture_type_is_clickable, expanded in line by -oe)
-CODE2:view_render_frame            3.12 hud2,rstep1,view1  # the game's parts of the frame here: level_animate_wall_textures first, hud_draw_view_frame after the sprite pass
+CODE2:world_step_and_render            3.12 hud2,rstep1,view1  # the game's parts of the frame here: level_animate_wall_textures first, hud_draw_view_frame after the sprite pass
 CODE2:game_init                    3.13 main1          # registers the engine's services with the platform and res first (sys_register_hooks)
 CODE2:LAB_00042620                 3.13 cast,view1     # the hit routines ask the door state / wall object facing through view_scene_door_state / view_scene_object_facing
 CODE1:main                         3.13 chars1         # registers the engine's services with the platform and res first (sys_register_hooks)

@@ -1,4 +1,4 @@
-/* Class 2 unit test, CODE.2 (modular-only: view_render_scene was split out of view_render_frame in step 3.6 of
+/* Class 2 unit test, CODE.2 (modular-only: view_render_scene was split out of world_step_and_render in step 3.6 of
    docs/REFACTOR.md 6.4; expected file from the build of tag phase3): the first part of the 3D view,
    view_render_scene (src/engine/view/frame.c), unmodified object.  Fakes, each logging its call and arguments:
    gfx_set_draw_page, view_cast, view_build_plane_table, pf_video_fill_rect, view_draw_sky, view_fill_ceiling,

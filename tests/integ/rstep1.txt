@@ -1,5 +1,5 @@
 # CODE.2 world step at the call sites of the 3D view redraw (docs/REFACTOR.md 6.4 step 3.6): every call of
-# view_render_frame runs the world step once (between the decal and the sprite pass).  The game is started as in view1
+# world_step_and_render runs the world step once (between the decal and the sprite pass).  The game is started as in view1
 # (CHARS of chars1, two start-up clicks); on level 0 each reachable call site is run between fk_rs_mark and
 # fk_rs_count (tests/fake/view/rstep_fk.c: two counter records on a cell outside the level; "active" = world steps
 # made with g_world_active set, "all" = every world step, modulo the counter fixture's frame count), with the
@@ -14,8 +14,8 @@
 # command) or end the program (story_end_game, item_use_hand with the ending item, combat_damage_monster's Strahd
 # branch starts a dialogue): their redraw counts are in the unit tests spl2, story, script, comb2, inter2, items2,
 # items3, and hud2 shows the one world step inside each redraw.
-# covers: view_render_frame
-# reaches: game_main_loop view_render_frame world_step view_redraw_screen spell_flame_strike spell_ray_fan spell_wizard_eye story_mirror_touch
+# covers: world_step_and_render
+# reaches: game_main_loop world_step_and_render world_step view_redraw_screen spell_flame_strike spell_ray_fan spell_wizard_eye story_mirror_touch
 click 200 160
 click 200 160
 frames 2

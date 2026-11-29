@@ -151,7 +151,7 @@ void game_menu(void) { R("game_menu"); g_menu_request = 0; }
 void ui_click_dispatch(void) { R("click_dispatch"); }
 void mouse_toggle_capture(void) { R("toggle_capture"); }
 int pf_key_take_space(void) { iterations++; R("space"); if (iterations >= limit_iter && armed) { armed = 0; longjmp(jb, 1); } return iterations == 7; }
-void view_render_frame(void) { R("render"); }
+void world_step_and_render(void) { R("render"); }
 void snd_update_ambient(void) { R("ambient"); }
 void hud_draw_party_panels(int f) { R("panels(%d)", f); }
 void hud_expire_spell_panels(void) { }

@@ -3,7 +3,7 @@
 # it leaves: level_save_work) with one main-loop iteration after each (the view of the new level drawn), and a dump per
 # level (party, quest flags, palette, whole data segment, shown page).  At the end the level files the loader wrote
 # (WORK\LEVnnn.DAT, one per level left) as size and CRC: the level writer's serialisation of every level's state.
-# reaches: level_enter level_save_work view_render_frame
+# reaches: level_enter level_save_work world_step_and_render
 click 200 160
 click 200 160
 frames 2

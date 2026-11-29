@@ -58,7 +58,7 @@ extern struct level_header g_level_header;
 /* party position (0x755d0 x, 0x755d4 y, 16.16 fixed point): no shared declaration.  The original reads the same bytes as
    three independent scalars: the int (script_step changes shape when it is a member or a cast view), the cell short at
    +2 (door_play_sound, mon_think_type8_stalker: a cast or member raises the node count and swaps the operand order) and the fraction
-   ushort at +0 (view_render_frame loses its match as a cast view).  Listed as a contradiction in MODULES.md "Shared
+   ushort at +0 (world_step_and_render loses its match as a cast view).  Listed as a contradiction in MODULES.md "Shared
    declarations"; each file keeps its own declaration. */
 
 /* the loaded tables: item records (0x41 bytes each) and object types (7 bytes each).  Both pointers are scalars: under

@@ -5,7 +5,7 @@
 # screens entered through their own functions with `auto` answers for the waits inside them: rest rest_party (Esc), save menu save_screen_save (slot 0, Enter on the name) and load
 # menu save_screen_load (slot 0).  Not here: the automap automap_screen - its loop only drains the click ring, which the
 # mouse driver's interrupt fills (it flushes the ring on entry); the polling fakes cannot deliver into it.  A dump (state CRCs and the shown page) after each part.
-# reaches: game_main_loop view_render_frame world_step party_motion_update ui_click_dispatch interact_click inventory_loop rest_party save_screen_save save_screen_load
+# reaches: game_main_loop world_step_and_render world_step party_motion_update ui_click_dispatch interact_click inventory_loop rest_party save_screen_save save_screen_load
 click 200 160
 click 200 160
 frames 2

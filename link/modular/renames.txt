@@ -39,3 +39,4 @@ CODE1:vga_pixel_address          pf_video_pixel_address         4.R1  # vga
 sys_critical_error_handler pf_critical_error_handler      4.R1  # sys
 sys_frame_mark             clock_frame_mark               4.R1  # clock
 sys_wait_ticks             clock_wait_ticks               4.R1  # clock
+CODE2:view_render_frame          world_step_and_render          4.R1  # frame

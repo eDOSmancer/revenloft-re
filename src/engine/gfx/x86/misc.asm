@@ -1,7 +1,7 @@
 ; @fragment CODE2:a373e7:1
 ; a373e7.asm - CODE.2 assembler module: HUD compass, mouse driver callback, cut-scene frame decoders and a set of
 ; mode-X page-transfer helpers (2174 bytes of code).
-; Main entry points: view_draw_compass (called from view_render_frame), pf_mouse_callback_stub (the real-mode mouse
+; Main entry points: view_draw_compass (called from world_step_and_render), pf_mouse_callback_stub (the real-mode mouse
 ; callback installed by mouse_install_handler), gfx_put_linear_row / cine_apply_column_delta /
 ; cine_copy_planar_picture / cine_unpack_rle_frame (cut-scene frame types, called from cine_decode_rle_frame and
 ; cine_run_command).
@@ -183,7 +183,7 @@ L_0003748e:
 ; through the 14 x 36 clip window at (0x114,0x8e)-(0x121,0xb1), then the edges are shaded and the clip is restored
 ; to the full screen. Skipped when the offset is the same as the last one drawn on this page (cache
 ; g_compass_last_angle[page]).
-; Args: none (reads g_party_facing and g_gfx_draw_page). Result: none. Caller: view_render_frame.
+; Args: none (reads g_party_facing and g_gfx_draw_page). Result: none. Caller: world_step_and_render.
 view_draw_compass:
     enter 4, 0
     pushad
