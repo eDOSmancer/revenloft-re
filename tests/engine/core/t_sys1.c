@@ -1,15 +1,15 @@
-/* Class 3 unit test, CODE.1 (Watcom 9.5b): the wait / quit-poll glue of the engine module m184d0 (sys_wait_ticks with every
+/* Class 3 unit test, CODE.1 (Watcom 9.5b): the wait / quit-poll glue of the engine module m184d0 (clock_wait_ticks with every
    combination of its flags: timeout, key, mouse button, frame mark; sys_poll_quit and sys_request_quit on the paths that do not
    open the quit dialog; the picture drawing of gfx_draw_resource_picture) from the unmodified object build/CODE1/cc/M184D0.OBJ.
    Time, keys, the mouse status and the resource lookup are scripted fakes; every call is logged.  Observation: the branch of
-   sys_wait_ticks that returns 0x1f0 for flag 4 can never run (the flag is cleared first).
+   clock_wait_ticks that returns 0x1f0 for flag 4 can never run (the flag is cleared first).
    Not reached: the dialog path of sys_poll_quit (ui_msgbox, in this module and too large for this test). */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: sys_wait_ticks sys_poll_quit sys_request_quit gfx_draw_resource_picture */
-extern int sys_wait_ticks(int t, int f);
-extern void sys_poll_quit(void), sys_request_quit(void), sys_frame_mark(void), sys_set_idle_hook(int v);
+/* covers: clock_wait_ticks sys_poll_quit sys_request_quit gfx_draw_resource_picture */
+extern int clock_wait_ticks(int t, int f);
+extern void sys_poll_quit(void), sys_request_quit(void), clock_frame_mark(void), sys_set_idle_hook(int v);
 extern void gfx_draw_resource_picture(int a, int b, int c, int d);
 extern int g_frame_mark_tick; extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern int g_sys_idle_hook; extern short *g_mouse_state;
 static char lg[1500]; static unsigned ll; static int ln; static unsigned long lcrc;
@@ -40,9 +40,9 @@ int main(void)
         g_mouse_state = (i & 2) ? ms : ms + 2;   /* mouse present or not */
         now = 100; npoll = 0; nstat = 0; key_at = (j == 1) ? 0 : (j == 2 ? 2 : -1); key_val = 65 + i; mouse_at = (j == 3) ? 0 : (j == 4 ? 2 : -1); mouse_btn = 1 + j;
         g_frame_mark_tick = j == 5 ? 90 : 0; g_sys_flags = 0; g_sys_idle_hook = 0;
-        lreset(); r = sys_wait_ticks(3 + j, flags[i]); sprintf(nm, "wait.f%d.j%d -> %d", flags[i], j, r); lprint(nm); t_line("  mark=%d", g_frame_mark_tick);
+        lreset(); r = clock_wait_ticks(3 + j, flags[i]); sprintf(nm, "wait.f%d.j%d -> %d", flags[i], j, r); lprint(nm); t_line("  mark=%d", g_frame_mark_tick);
     }
-    lreset(); now = 50; sys_frame_mark(); lprint("frame_mark"); t_line("  mark=%d", g_frame_mark_tick);
+    lreset(); now = 50; clock_frame_mark(); lprint("frame_mark"); t_line("  mark=%d", g_frame_mark_tick);
     /* the quit poll: idle hook, flags 2 (exit code 10), 2 with the dialog busy / disabled (0x80), flags 0 */
     { static const int fl[] = { 0, 2, 2, 2, 0x82, 0x80, 1, 1 }, busy[] = { 0, 0, 1, 0, 0, 0, 1, 0 }, hook[] = { 0, 0, 0, 1, 0, 1, 1, 0 };
       for (i = 0; i < 8; i++) {

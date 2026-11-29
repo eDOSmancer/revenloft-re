@@ -35,8 +35,8 @@
  *           play_frames.1 play_frames.6 (on at the start, turned off by command 7 of frame 0: no text drawn)
  *   if#2    g_cine_palette_dirty: taken play_frames.1 (frame 1: gfx_set_palette after snd_sfx_flush_queue); not taken
  *           play_frames.1 (frame 0) play_frames.3
- *   if#3    g_cine_timed (delay): taken play_frames.5 (sys_wait_ticks(6,0), header delay 0) play_frames.2 (frame 0:
- *           delta picture, 6 for delay 4); not taken play_frames.1 (sys_wait_ticks(7,0)) play_frames.2 (frames 1, 2: 4)
+ *   if#3    g_cine_timed (delay): taken play_frames.5 (clock_wait_ticks(6,0), header delay 0) play_frames.2 (frame 0:
+ *           delta picture, 6 for delay 4); not taken play_frames.1 (clock_wait_ticks(7,0)) play_frames.2 (frames 1, 2: 4)
  *   if#4    pf_key_peek() == KEY_ESCAPE: taken play_frames.3 (peek 27 -> ret=1) play_frames.4; not taken
  *           play_frames.3 (peek 65 first: next frame) play_frames.1 (peek 0)
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)

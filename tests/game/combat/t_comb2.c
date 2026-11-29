@@ -268,12 +268,12 @@ void view_render_frame(void) { sprintf(ftmp, " render"); lg(); }
 void gfx_present_page(void) { sprintf(ftmp, " present"); lg(); }
 void hud_draw_party_panels(int a) { sprintf(ftmp, " panels(%d)", a); lg(); }
 void gfx_page_show_back(void) { sprintf(ftmp, " showback"); lg(); }
-void sys_frame_mark(void) { sprintf(ftmp, " mark"); lg(); }
+void clock_frame_mark(void) { sprintf(ftmp, " mark"); lg(); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { sprintf(ftmp, " pic(%d,%d,%d,%d)", a, b, c, d); lg(); }
 void hud_draw_view_frame(void) { sprintf(ftmp, " frame"); lg(); }
 void cursor_hide(void) { sprintf(ftmp, " curhide"); lg(); }
 void cursor_show(void) { sprintf(ftmp, " curshow"); lg(); }
-void sys_wait_ticks(unsigned a, int b) { sprintf(ftmp, " wait(%u,%d)", a, b); lg(); }
+void clock_wait_ticks(unsigned a, int b) { sprintf(ftmp, " wait(%u,%d)", a, b); lg(); }
 int mouse_poll_buttons(void) { int r = mouse_i < mouse_n ? mouse_q[mouse_i++] : (mouse_calls & 1); mouse_calls++; return r; }
 void game_exit(int c) { sprintf(ftmp, " EXIT(%d)", c); lg(); }
 void gfx_set_draw_page(unsigned char p) { if (quiet) { qn++; qcrc = (int)t_crc_long((unsigned long)qcrc, 0x100 + p); } else { sprintf(ftmp, " page(%d)", p); lg(); } }

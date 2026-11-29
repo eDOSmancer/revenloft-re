@@ -244,14 +244,14 @@ void story_mirror_flight(void)
     gw->party_x = g_party_prev_col;
     gw->party_y = g_party_prev_row;
     for (i = 0; i < 0x47; i++) {
-        sys_frame_mark();
+        clock_frame_mark();
         gfx_set_draw_page(g_draw_page);
         if (i < 0xb || i > 0x44) view_render_frame();
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics + i, 9);
         res_release(gd->res_base_view_pics + i, 9);
         hud_draw_view_frame();
         gfx_present_page();
-        sys_wait_ticks(6, 0);
+        clock_wait_ticks(6, 0);
         if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) break;
         if (i == 0xe) {
             gw->party_x = 0xd << 16 | CELL_CENTRE;

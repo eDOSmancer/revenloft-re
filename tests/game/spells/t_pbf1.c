@@ -17,8 +17,8 @@ void gfx_draw_res(int pg, int r, int c, int id, int g) { char b[40]; sprintf(b, 
 void gfx_page_copy_region(int pg, int a, int b, int c, int d) { pg = pg; a = a; b = b; c = c; d = d; ul(" copy"); }
 void hud_msg_post(char *s) { char b[80]; sprintf(b, " msg[%.60s]", s); ul(b); }
 void snd_sfx_flush_queue(void) { ul(" sfxflush"); }
-void sys_frame_mark(void) { ul(" mark"); }
-int sys_wait_ticks(unsigned t, int f) { f = f; t = t; ul(" wait"); return 0; }
+void clock_frame_mark(void) { ul(" mark"); }
+int clock_wait_ticks(unsigned t, int f) { f = f; t = t; ul(" wait"); return 0; }
 
 int main(void)
 {

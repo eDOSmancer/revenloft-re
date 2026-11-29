@@ -146,7 +146,7 @@ int ui_msgbox(char *msg, int mode)
             saved_split_row = *(unsigned char *)&g_vmode_split_row;
             if (g_vmode_split_row > SCREEN_ROWS - g_vmode_msgbox_rows) pf_video_set_split_row(SCREEN_ROWS - g_vmode_msgbox_rows);
         }
-        if (mode > 1) sys_wait_ticks(mode, 0);
+        if (mode > 1) clock_wait_ticks(mode, 0);
         else if (mode == 1) {
             do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 'N' && key != 'Y' && key != 'S');
             if (key == 'S') key = 'Y';
@@ -212,7 +212,7 @@ int ui_msgbox(char *msg, int mode)
         max_split_row = 0xc8 - g_gfx_msgbox_rows;
         if (g_gfx_split_row > max_split_row) pf_video_set_split_row(max_split_row);
     }
-    if (mode > 1) sys_wait_ticks(mode, 0);
+    if (mode > 1) clock_wait_ticks(mode, 0);
     else if (mode == 1) {
         do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x4e && key != 0x59 && key != 0x53);
         if (key == 0x53) key = 0x59;

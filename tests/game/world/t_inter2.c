@@ -476,10 +476,10 @@ void sky_hourly_update(void)
     if (hour == 0xffff) hour = 0x17;
     hour = hour % 0x18; g_time_of_day = ((unsigned)hour << 16) + (g_time_of_day & 0xffff);
 }
-void sys_frame_mark(void) { lg("sys_frame_mark", 0); }
+void clock_frame_mark(void) { lg("sys_frame_mark", 0); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { lg("gfx_draw_resource_picture", 4, a, b, c - (int)g_res_base_hud, d); }
 void snd_sfx_flush_queue(void) { lg("snd_sfx_flush_queue", 0); }
-int sys_wait_ticks(int t, int f) { lg("sys_wait_ticks", 2, t, f); return 0; }
+int clock_wait_ticks(int t, int f) { lg("sys_wait_ticks", 2, t, f); return 0; }
 void level_enter(int l) { lg("level_enter", 6, l, PCOL, PROW, g_party_facing, PCOLF, PROWF); }
 void party_remove_item(int i) { lg("party_remove_item", 1, i); }
 int fixture_type_is_clickable(int t) { int r = in_list(t, 0x50, clickable_mask) || t == 0x10; lg("fixture_type_is_clickable", 2, t, r); return r; }

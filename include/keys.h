@@ -40,8 +40,8 @@
 #define SYS_FLAG_ESC             2      /* Esc pressed */
 #define SYS_QUIT_DISABLED        0x80   /* the quit key is ignored */
 
-/* sys_wait_ticks flags: what ends the wait */
-#define WAIT_KEY                 1      /* flags of sys_wait_ticks */
+/* clock_wait_ticks flags: what ends the wait */
+#define WAIT_KEY                 1      /* flags of clock_wait_ticks */
 #define WAIT_MOUSE               2
 #define WAIT_RETURN              4      /* return at once (cleared before the loop: never effective) */
 

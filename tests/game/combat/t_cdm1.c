@@ -19,14 +19,14 @@ void hud_draw_party_panels(int f) { ul(f ? " panels1" : " panels0"); }
 void snd_sfx_flush_queue(void) { ul(" sfxflush"); }
 void gfx_page_show_back(void) { ul(" showback"); }
 void gfx_set_draw_page(int p) { p = p; }
-void sys_frame_mark(void) { ul(" mark"); }
+void clock_frame_mark(void) { ul(" mark"); }
 void gfx_draw_resource_picture(int r, int c, int id, int g) { char b[32]; sprintf(b, " pic(%d,%d)", id, g); r = r; c = c; ul(b); }
 void hud_draw_view_frame(void) { ul(" frame"); }
 void snd_music_play(int s, int l) { char b[24]; sprintf(b, " music(%d,%d)", s, l); ul(b); }
 void cursor_hide(void) { ul(" hide"); }
 void cursor_show(void) { ul(" show"); }
 void snd_sfx_play(int s) { char b[24]; sprintf(b, " sfx(%d)", s); ul(b); }
-void sys_wait_ticks(unsigned t, int f) { char b[24]; sprintf(b, " wait(%u)", t); f = f; ul(b); }
+void clock_wait_ticks(unsigned t, int f) { char b[24]; sprintf(b, " wait(%u)", t); f = f; ul(b); }
 int mouse_poll_buttons(void) { return polls++ & 1; }
 void game_exit(int c) { char b[24]; sprintf(b, " exit(%d)", c); ul(b); over = 1; }
 void *pf_mem_alloc(unsigned n) { return malloc(n); }

@@ -1,7 +1,7 @@
 {
  "base": "59be86b67f7d64a825fece40cd4ffce51390d029",
  "config": "modular",
- "files": "49b75564ee4c221883210172d6635c44cec7cf20",
+ "files": "649429ac8a8e8cbc773e4babd0226d2784b77331",
  "function": "party_attack",
  "killed": 3,
  "object": "COMBAT.OBJ",

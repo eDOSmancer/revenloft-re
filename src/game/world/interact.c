@@ -829,13 +829,13 @@ void story_gather_relics_scene(void)
         /* NOTE (original behaviour): snd_sfx_is_playing is used without a call, so the test is on the function's
            address and never true; the sound is never queued. */
         if (!snd_sfx_is_playing) snd_sfx_queue(gd->snd_base_ui + 5, 0xff, 0, 1);
-        sys_frame_mark();
+        clock_frame_mark();
         gfx_set_draw_page(((unsigned char)g_draw_page));
         gfx_draw_resource_picture(4, 0x20, gd->res_base_hud + 0x67 + i, 0);
         hud_draw_view_frame();
         gfx_present_page();
         snd_sfx_flush_queue();
-        sys_wait_ticks(9, 0);
+        clock_wait_ticks(9, 0);
         if (i == 0x14) {
             g_party_facing = 0xb4;
             gw->party_y = (0x3a << 16) | CELL_CENTRE;

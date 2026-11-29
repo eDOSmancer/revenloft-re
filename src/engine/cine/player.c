@@ -266,7 +266,7 @@ int cine_play_frames(void)
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
     for (frame = 0; frame < frame_count; frame++) {
-        sys_frame_mark();
+        clock_frame_mark();
         clock_ticks();
         g_cine_timed = 0;
         pf_file_read(&cmd_count, 2, g_cine_handle);
@@ -284,7 +284,7 @@ int cine_play_frames(void)
             gfx_set_palette(g_palette_backup);
             g_cine_palette_dirty = 0;
         }
-        if (g_cine_timed) sys_wait_ticks(g_cine_timed_delay, 0); else sys_wait_ticks(g_cine_frame_delay, 0);
+        if (g_cine_timed) clock_wait_ticks(g_cine_timed_delay, 0); else clock_wait_ticks(g_cine_frame_delay, 0);
         sys_poll_quit();
         if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
             aborted = 1;

@@ -1,7 +1,7 @@
 {
  "config": "reference",
- "files": "afc4e4bf8846694bea36f31df8c9871b2da188ed",
- "function": "sys_wait_ticks",
+ "files": "221c6e7f9f888aa744fbd498985dafa3859f95de",
+ "function": "clock_wait_ticks",
  "killed": 10,
  "object": "M3E340.OBJ",
  "program": "CODE2",

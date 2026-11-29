@@ -7,7 +7,7 @@ extern void pagestack_pop(void);
 extern void sys_beep(void);
 extern void sys_exit(int);
 extern void sys_fatal(char*);
-extern void sys_frame_mark(void);
+extern void clock_frame_mark(void);
 extern void sys_idle(void);
 extern void sys_poll_quit(void);
 extern void sys_quit_disable(void);
@@ -33,7 +33,7 @@ extern unsigned char g_pagestack[10];
 extern unsigned char g_palette[768];
 extern void pagestack_push(int);
 extern void sys_init(char*,int);
-extern int sys_wait_ticks(int,int);
+extern int clock_wait_ticks(int,int);
 extern int ui_msgbox(char*,int);
 extern void ui_set_msgbox_style(char*,int,unsigned char);
 /* 4.H: the input queue flush (queue.c) */

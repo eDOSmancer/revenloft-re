@@ -7,7 +7,7 @@
 # midnight); the half-hour poison / disease period (0x21c); a hand lock timer armed through hud_set_hand_cooldown and
 # expired by party_expire_hand_timers (the party's CRC before arming, armed, and after expiry); a message posted
 # through hud_msg_post (the text the pointer g_msg_poison holds) and expired by hud_msg_expire; the game clock frozen by clock_state_push(0) and run again.
-# covers: game_main_loop clock_tick_hook clock_game_ticks clock_advance_time party_expire_hand_timers party_expire_effects hud_msg_post hud_msg_expire sys_frame_mark sys_wait_ticks clock_state_push clock_state_pop
+# covers: game_main_loop clock_tick_hook clock_game_ticks clock_advance_time party_expire_hand_timers party_expire_effects hud_msg_post hud_msg_expire clock_frame_mark clock_wait_ticks clock_state_push clock_state_pop
 # reaches: game_main_loop clock_advance_time party_expire_effects party_expire_hand_timers
 click 200 160
 click 200 160

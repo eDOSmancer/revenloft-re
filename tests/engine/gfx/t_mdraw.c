@@ -1,7 +1,7 @@
 /* TWIN TEST: the picture drawing wrappers, the timed input wait and the beep of m3e340 (CODE.1: m184d0), unmodified objects.
    gfx_draw_frame (outline from two vertical and two horizontal lines, drawn only when wide / high enough), gfx_remap_picture,
    gfx_draw_picture_part_clip / gfx_draw_picture_part (rows first..last of a picture, last == -1 for all, the y step from
-   the picture header) and the wrappers gfx_draw_picture_clip / gfx_draw_picture, and sys_wait_ticks (wait up to t ticks, counted from
+   the picture header) and the wrappers gfx_draw_picture_clip / gfx_draw_picture, and clock_wait_ticks (wait up to t ticks, counted from
    the frame mark when set, for a key / a mouse button; returns the key, 0x1f8 + button or 0) and sys_beep.
    Fakes (logging): gfx_vline / gfx_hline / pf_video_sprite_remap / gfx_draw_image / gfx_draw_image_clipped, the timer pf_ticks (a script: 3 ticks per
    call), pf_key_pending / pf_key_wait / pf_mouse_read_status (scripted by call number), the C library's sound / nosound (logged, no
@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* branch-review: sys_wait_ticks CODE2 (4.V2)
+/* branch-review: clock_wait_ticks CODE2 (4.V2)
  *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code2/mdraw.txt (`wait` rows named by their
  *           f= / t= / key@ / mouse columns; mouse0 = no mouse, mouse1 = button 2 down on the first three reads)
  *   if#1    g_frame_mark_tick (mark set): taken wait.all (crc only: the mk=1 half of cases=576, mark 100, tick 98 -
@@ -32,7 +32,7 @@
  *           exit wait (f=2 mouse1: read 4 is 0, mouse=4)
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
  */
-/* branch-review: sys_wait_ticks CODE1 (4.V2)
+/* branch-review: clock_wait_ticks CODE1 (4.V2)
  *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code1/mdraw.txt (`wait` rows named by their
  *           f= / t= / key@ / mouse columns; mouse0 = no mouse, mouse1 = button 2 down on the first three reads)
  *   if#1    g_frame_mark_tick (mark set): taken wait.all (crc only: the mk=1 half of cases=576 - counts with its
@@ -52,11 +52,11 @@
  *           exit wait (f=2 mouse1: read 4 is 0, mouse=4)
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
  */
-/* covers: gfx_draw_frame gfx_remap_picture gfx_draw_picture_part_clip gfx_draw_picture_clip gfx_draw_picture_part gfx_draw_picture sys_wait_ticks sys_beep */
+/* covers: gfx_draw_frame gfx_remap_picture gfx_draw_picture_part_clip gfx_draw_picture_clip gfx_draw_picture_part gfx_draw_picture clock_wait_ticks sys_beep */
 extern void gfx_draw_frame(int x, int y, int w, int h, unsigned char col), gfx_remap_picture(int a, char *p);
 extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img), gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
 extern void gfx_draw_picture_clip(int a, int b, int c), gfx_draw_picture(int a, int b, int c);
-extern int sys_wait_ticks(unsigned t, int flags);
+extern int clock_wait_ticks(unsigned t, int flags);
 extern void sys_beep(void), sys_set_idle_hook(void (*)(void));
 extern short *g_mouse_state; extern unsigned g_frame_mark_tick; extern unsigned char g_sys_flags;
 
@@ -107,14 +107,14 @@ int main(void)
     }
     ln = 0; lg[0] = 0; snd_calls = 0; tick = 0; tick_step = 3; nticks = 0; sys_beep(); t_line("beep %s calls=%d hz=%u ticks=%d", lg, snd_calls, snd_hz, nticks);
 
-    /* sys_wait_ticks: flags x frame mark x length x key script x mouse script */
+    /* clock_wait_ticks: flags x frame mark x length x key script x mouse script */
     g_mouse_state = rec; sys_set_idle_hook(hook); crc = 0; calls = 0;
     for (f = 0; f < 8; f++) for (mk = 0; mk < 2; mk++) for (tt = 0; tt < 3; tt++) for (kk = 0; kk < 3; kk++) for (mm = 0; mm < 4; mm++) {
         static const unsigned lens[] = { 0, 5, 40 }; static const int kat[] = { 0, 1, 3 };
         rec[0] = (short)(mm == 0 ? 0 : 1);               /* the mouse is present unless the scenario is mm 0 */
         key_at = kat[kk]; key_val = 0x1b + kk; m_first = mm >= 2 ? mm - 1 : (mm == 1 ? 1 : 0); m_len = 3; m_btn = 1 + (mm & 1);
         g_frame_mark_tick = mk ? 100u : 0u; tick = mk ? 98u : 10u; tick_step = 3; nticks = nkeypend = nkeyget = nmouse = polls = 0; g_sys_flags = 0;
-        r = sys_wait_ticks(lens[tt], f);
+        r = clock_wait_ticks(lens[tt], f);
         crc = t_crc_long(crc, r); crc = t_crc_long(crc, (long)g_frame_mark_tick); crc = t_crc_long(crc, polls * 1000 + nkeypend * 100 + nkeyget * 10 + nmouse); crc = t_crc_long(crc, nticks);
         calls++;
         if (mm < 2 && kk < 2 && tt >= 1 && mk == 0 && (f == 1 || f == 2 || f == 3 || f == 4 || f == 7))
@@ -123,8 +123,8 @@ int main(void)
     t_line("wait.all cases=%d crc=%08lx", calls, crc);
     /* click scenarios in detail: button 2 held for three polls with the release loop */
     rec[0] = 1; key_at = 0; m_first = 2; m_len = 3; m_btn = 2; g_frame_mark_tick = 0; tick = 0; tick_step = 1; nticks = nkeypend = nkeyget = nmouse = polls = 0;
-    r = sys_wait_ticks(20, 2); t_line("click -> %d mouse calls=%d polls=%d ticks=%d", r, nmouse, polls, nticks);
-    rec[0] = 0; nticks = nmouse = polls = 0; tick = 0; r = sys_wait_ticks(5, 2); t_line("no mouse -> %d mouse calls=%d polls=%d ticks=%d", r, nmouse, polls, nticks);
+    r = clock_wait_ticks(20, 2); t_line("click -> %d mouse calls=%d polls=%d ticks=%d", r, nmouse, polls, nticks);
+    rec[0] = 0; nticks = nmouse = polls = 0; tick = 0; r = clock_wait_ticks(5, 2); t_line("no mouse -> %d mouse calls=%d polls=%d ticks=%d", r, nmouse, polls, nticks);
     sys_set_idle_hook(0);
     return t_done();
 }

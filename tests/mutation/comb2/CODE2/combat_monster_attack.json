@@ -1,7 +1,7 @@
 {
  "base": "d13859b1d424a8f239cf0dbdbf19aef9e14db33f",
  "config": "modular",
- "files": "49b75564ee4c221883210172d6635c44cec7cf20",
+ "files": "649429ac8a8e8cbc773e4babd0226d2784b77331",
  "function": "combat_monster_attack",
  "killed": 6,
  "object": "COMBAT.OBJ",

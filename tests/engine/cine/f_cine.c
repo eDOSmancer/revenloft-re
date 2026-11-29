@@ -72,10 +72,10 @@ void snd_sfx_flush_queue(void) { L("snd_sfx_flush_queue()"); }
 void snd_sfx_stop(void) { L("snd_sfx_stop()"); }
 void snd_play_voice(int a) { L("snd_play_voice(%d)", a); }
 void res_string_get(char *buf, int n) { L("res_string_get(%s,%d)", PC(buf), n); sprintf(buf, "string %d", n); }
-void sys_frame_mark(void) { L("sys_frame_mark()"); }
+void clock_frame_mark(void) { L("sys_frame_mark()"); }
 int pf_ticks(void) { L("pf_ticks()"); return fk_ticks; }
 void sys_poll_quit(void) { L("sys_poll_quit()"); }
-int sys_wait_ticks(unsigned t, int flags) { L("sys_wait_ticks(%u,%d)", t, flags); return 0; }
+int clock_wait_ticks(unsigned t, int flags) { L("sys_wait_ticks(%u,%d)", t, flags); return 0; }
 int pf_key_peek(void) { int r = fk_ikey < fk_nkeys ? fk_keys[fk_ikey] : 0; L("pf_key_peek() -> %d", r); fk_ikey++; return r; }
 int gfx_draw_text_wrapped(int center, int x, int y, int step, int maxw, char *s, int font)
 { L("gfx_draw_text_wrapped(%d,%d,%d,%d,%d,\"%s\",%d)", center, x, y, step, maxw, s, font); return 0; }

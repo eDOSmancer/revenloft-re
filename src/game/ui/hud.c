@@ -136,7 +136,7 @@ void hud_party_say(int member, int string_no)
     g_move_panel_active = 0;
     g_view_zone_active = 0;
     g_draw_page ^= 1;
-    sys_wait_ticks(9, 0);
+    clock_wait_ticks(9, 0);
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;
     while (mouse_poll_buttons()) ;

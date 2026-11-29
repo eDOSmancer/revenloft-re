@@ -321,7 +321,7 @@ void game_main_loop(void)
         }
         input_drain();
         gd->move_intent_a = -1;
-        sys_frame_mark();
+        clock_frame_mark();
         party_expire_hand_timers();
         party_expire_effects();
         hud_expire_spell_panels();
@@ -333,7 +333,7 @@ void game_main_loop(void)
         hud_draw_party_panels(1);
         snd_sfx_flush_queue();
         snd_update_ambient();
-        sys_wait_ticks(2, 0);
+        clock_wait_ticks(2, 0);
         if (g_pending_story_event) story_event_dispatch();
         if (g_menu_request) game_menu();
         ui_click_dispatch();

@@ -27,9 +27,9 @@ void gfx_present_page(void) { U(" present"); }
 void hud_draw_view_frame(void) { U(" hud"); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { U(" pic(%d,%d,%d,%d)", a, b, c, d); }
 void res_release(int a, int b) { U(" rel(%d,%d)", a, b); }
-void sys_frame_mark(void) { U(" mark"); }
+void clock_frame_mark(void) { U(" mark"); }
 void gfx_set_draw_page(int p) { U(" page(%d)", p); }
-void sys_wait_ticks(unsigned t, int f) { U(" wait(%u,%d)", t, f); }
+void clock_wait_ticks(unsigned t, int f) { U(" wait(%u,%d)", t, f); }
 int pf_key_peek(void) { int k = keys++ == mirr_esc_at ? 0x1b : 0; U(" key=%d", k); return k; }
 
 int main(void)

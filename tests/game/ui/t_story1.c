@@ -228,7 +228,7 @@ void gfx_draw_res(int pg, int x, int y, int id, int sub) { G(10); G(pg); G(x); G
 void snd_play_voice(int a) { LOGF(" voice(%d)", a); }
 void snd_sfx_stop(void) { LOGF(" sfxstop"); }
 void ui_click_flush(void) { G(11); }
-int sys_wait_ticks(unsigned t, int f) { G(12); G(t); G(f); return 0; }
+int clock_wait_ticks(unsigned t, int f) { G(12); G(t); G(f); return 0; }
 int mouse_poll_buttons(void) { static const int pat[5] = { 0, 0, 1, 1, 0 }; int r = pat[polls % 5]; polls++; return r; }   /* each speech takes exactly five polls: 0 | 0 1 | 1 0 */
 static unsigned char arena[4096];
 void *pf_mem_alloc(int n) { G(13); G(n); LOGF(" alloc(%d)", n); return arena; }

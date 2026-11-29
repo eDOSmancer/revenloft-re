@@ -7,7 +7,7 @@
    (a script per case; when it runs out the case's fallback key ends the loop), the device calls (mouse, sound, music, interrupts, rng seed),
    the file calls of sound.cfg, the allocator (bump), the video mode call, pf_dos_print, app_exit_hook and the C library's exit (it longjmps
    back to the driver while a case has it armed, so every path that ends in exit() can be seen), _harderr (logs whether the handler is the module's),
-   and outp is the library's.  Mouse record, timer and wait loop of sys_wait_ticks (for timed boxes) are real / faked as in t_mdraw.
+   and outp is the library's.  Mouse record, timer and wait loop of clock_wait_ticks (for timed boxes) are real / faked as in t_mdraw.
    A timed box (mode > 1) returns an uninitialised local in both programs (their stack leftovers differ): the value is not recorded.
    CODE.1 differences recorded by the macros: sys_poll_quit calls chargen_finish_and_exit(10) when flag bit 1 is set; sys_init has no serial-port
    branch for the config value 0x79; sys_fatal calls sys_shutdown(0) and sys_exit(1) where CODE.2 calls the pieces itself. */
@@ -48,7 +48,7 @@
  *   if#10   g_vmode_mode == 5 && saved_split_row != 0xff && g_vmode_show_page: all three msgbox (mode=05 pages=0/1
  *           split=150: SR150 at the end; split=199: SR199); mode not 5 msgbox (mode=00); saved 0xff msgbox (mode=05
  *           pages=1/0: if#5 not taken, no SR); show page 0 with saved != 0xff: unreached: saved_split_row != 0xff only
- *           after if#5 took its body with g_vmode_show_page != 0, and nothing between (sys_wait_ticks, pf_key_wait,
+ *           after if#5 took its body with g_vmode_show_page != 0, and nothing between (clock_wait_ticks, pf_key_wait,
  *           gfx_put_block, gfx_set_draw_page) writes g_vmode_show_page - a redundant operand
  *   unreached: the result of a timed box (mode > 1) is the unassigned local key - masked by the driver (r = -1,
  *           CODE.1 leftover 2), not a branch; B760 (pinned: key stays unassigned there)

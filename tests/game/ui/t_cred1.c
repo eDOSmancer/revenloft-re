@@ -91,8 +91,8 @@ void pal_fade_out(unsigned char *p, int a, int b, unsigned char r, unsigned char
 void snd_sfx_play(int s) { R("sfx(%d)", s - g_snd_base_ui); }
 int mouse_poll_buttons(void) { int r = !by_key && frames >= frames_to_click; R("mouse=%d", r); return r; }
 int pf_key_peek(void) { int r = by_key && frames >= frames_to_click ? 0x1b : 0; R("key=%d", r); return r; }
-void sys_frame_mark(void) { R("mark"); }
-void sys_wait_ticks(int t, int f) { frames++; R("wait(%d,%d)", t, f); }
+void clock_frame_mark(void) { R("mark"); }
+void clock_wait_ticks(int t, int f) { frames++; R("wait(%d,%d)", t, f); }
 void snd_music_fade_out(int t) { R("music_fade(%d)", t); }
 void snd_music_wait_fade(void) { R("music_wait"); }
 void snd_music_stop(void) { R("music_stop"); }

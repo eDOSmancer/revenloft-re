@@ -90,8 +90,8 @@ void gfx_set_clip(int x0, int y0, int x1, int y1) { L("gfx_set_clip(%d,%d,%d,%d)
 void gfx_draw_res_strips(int a, int b, int c, int d) { L("gfx_draw_res_strips(%d,%d,%d,%d)", a, b, c, d); }
 int *res_get(int a, int b) { L("res_get(%d,%d)", a, b); return fk_dummy_res; }
 void gfx_mirror_picture(char *p) { L("gfx_mirror_picture(%s)", p == (char *)fk_dummy_res ? "res" : "?"); }
-int sys_wait_ticks(unsigned t, int flags) { L("sys_wait_ticks(%u,%d)", t, flags); return 0; }
-void sys_frame_mark(void) { L("sys_frame_mark()"); }
+int clock_wait_ticks(unsigned t, int flags) { L("sys_wait_ticks(%u,%d)", t, flags); return 0; }
+void clock_frame_mark(void) { L("sys_frame_mark()"); }
 void snd_music_wait_fade(void) { L("snd_music_wait_fade()"); }
 void snd_music_set_tempo(int v) { L("snd_music_set_tempo(%d)", v); }
 void snd_music_set_volume(int v) { L("snd_music_set_volume(%d)", v); }

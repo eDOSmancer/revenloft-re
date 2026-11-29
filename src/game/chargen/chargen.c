@@ -1540,7 +1540,7 @@ void chargen_title_animation(void)
     backdrop = gfx_grab_sprite(0x96, 0x8c, 0xe2, 0x68, 0xff);
     for (pass = 0; pass < 2; pass++) {
         for (j = 0; j < 10; j++) {
-            sys_frame_mark();
+            clock_frame_mark();
             gfx_set_draw_page(g_draw_page[0]);
             gfx_draw_image(0, 0x96, 0x8c, backdrop);
             gfx_draw_res(0, 0x96, 0x8c, logo_frames[pass * 5 + j / 2], 7);
@@ -1548,7 +1548,7 @@ void chargen_title_animation(void)
             chargen_draw_title_sign(sign_pos, sign_vel);
             gfx_set_show_page(g_draw_page[0]);
             DRAW_PAGE ^= 1;
-            sys_wait_ticks(2, 0);
+            clock_wait_ticks(2, 0);
             if (pass == 0 && j == 0) {
                 snd_music_play_fade(0x18, 1, 0x9c4);
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
@@ -1557,7 +1557,7 @@ void chargen_title_animation(void)
             chargen_bounce_step(&sign_pos, &sign_vel);
         }
         for (j = 0; j < 0x19; j++) {
-            sys_frame_mark();
+            clock_frame_mark();
             gfx_set_draw_page(g_draw_page[0]);
             gfx_draw_image(0, 0x96, 0x8c, backdrop);
             if (pass == 0) gfx_draw_res(0, 0x15f, 0x95, 0x32, 7);
@@ -1566,7 +1566,7 @@ void chargen_title_animation(void)
             chargen_draw_title_sign(sign_pos, sign_vel);
             gfx_set_show_page(g_draw_page[0]);
             DRAW_PAGE ^= 1;
-            sys_wait_ticks(2, 0);
+            clock_wait_ticks(2, 0);
             chargen_bounce_step(&sign_pos, &sign_vel);
             if (pass == 0 && j == 0xf) snd_sfx_play(cg->sfx_base + 0xc);
         }

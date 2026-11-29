@@ -81,9 +81,9 @@ void gfx_present_page(void) { ln += sprintf(lg + ln, "PP;"); }
 void hud_draw_view_frame(void) { ln += sprintf(lg + ln, "HF;"); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { ln += sprintf(lg + ln, "PIC%d,%d,%d,%d;", a, b, c, d); }
 void res_release(int a, int b) { ln += sprintf(lg + ln, "REL%d,%d;", a, b); }
-void sys_frame_mark(void) { ln += sprintf(lg + ln, "FM;"); }
+void clock_frame_mark(void) { ln += sprintf(lg + ln, "FM;"); }
 void gfx_set_draw_page(int p) { ln += sprintf(lg + ln, "DPG%d;", p); }
-void sys_wait_ticks(unsigned t, int f) { ln += sprintf(lg + ln, "WT%u,%d;", t, f); }
+void clock_wait_ticks(unsigned t, int f) { ln += sprintf(lg + ln, "WT%u,%d;", t, f); }
 static int key_at_call = -1, other_from = -1, other_to = -1;      /* other_from .. other_to - 1: the key 65 ('A') waits (4.V2 review) */
 int pf_key_peek(void) { int k = key_i == key_at_call ? 0x1b : key_i >= other_from && key_i < other_to ? 0x41 : 0; key_i++; return k; }
 

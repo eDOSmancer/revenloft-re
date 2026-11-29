@@ -79,8 +79,8 @@ static unsigned char images[0x52][16];
 unsigned pf_ticks(void) { return (unsigned)++clk; }
 int pf_key_peek(void) { peeks++; return clk >= esc_at ? 0x1b : 0; }
 void sys_quit_enable(void) { R("quit_enable"); }
-void sys_frame_mark(void) { R("mark"); }
-void sys_wait_ticks(unsigned t, int f) { R("wait(%u,%d)", t, f); }
+void clock_frame_mark(void) { R("mark"); }
+void clock_wait_ticks(unsigned t, int f) { R("wait(%u,%d)", t, f); }
 void gfx_set_palette(unsigned char *p) { R("setpal(%d)", p == g_palette); }
 void pal_load(unsigned char *p, int a, int b, char *name, int n) { R("palload(%d,%d,%d,%s,%d)", p == g_palette, a, b, name, n); }
 void pal_fade_in(unsigned char *p, int a, int b, unsigned char r, unsigned char g, unsigned char bl) { R("fadein(%d,%d,%d,%d,%d,%d)", p == g_palette, a, b, r, g, bl); }

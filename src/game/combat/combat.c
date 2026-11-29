@@ -193,7 +193,7 @@ void game_over_sequence(void)
     gfx_set_draw_page(g_draw_page);
     hud_draw_party_panels(0);
     for (step = 0; step < 9; step++) {
-        sys_frame_mark();
+        clock_frame_mark();
         gfx_set_draw_page(g_draw_page);
         gfx_draw_resource_picture(4, 0x20, gd->res_base_hud + 0x5d + frame_table[step], 0);
         hud_draw_view_frame();
@@ -208,7 +208,7 @@ void game_over_sequence(void)
             step++;
             gfx_wipe_random_rows();
             cursor_show();
-        } else sys_wait_ticks(0x12, 0);
+        } else clock_wait_ticks(0x12, 0);
     }
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;

@@ -117,8 +117,8 @@ int mon_type_is_hostile(int t) { int r = (hostile_mask >> (t & 31)) & 1; sprintf
 int move_point_near_party(unsigned y, unsigned x) { int r = near_left > 0; if (r) near_left--; sprintf(ftmp, " near=%d", r); lg(); return r; }
 short move_can_stand_at(int x, int y, int who) { int r = can_stand_left > 0; if (r) can_stand_left--; sprintf(ftmp, " stand(%d)=%d", who, r); lg(); return (short)r; }
 void move_step_vector(int *py, int *px, int dist, int ang) { *py = (ang * 0x1b3) % 0x14000 - 0xa000; *px = (ang * 0x2f1) % 0x14000 - 0xa000; sprintf(ftmp, " stepvec(%x,%d)", dist, ang); lg(); }
-void sys_frame_mark(void) { sprintf(ftmp, " mark"); lg(); }
-int sys_wait_ticks(unsigned t, int f) { sprintf(ftmp, " wait(%u,%d)", t, f); lg(); return 0; }
+void clock_frame_mark(void) { sprintf(ftmp, " mark"); lg(); }
+int clock_wait_ticks(unsigned t, int f) { sprintf(ftmp, " wait(%u,%d)", t, f); lg(); return 0; }
 void sys_fatal(char *s) { sprintf(ftmp, " FATAL[%s]", s); lg(); longjmp(jb, 1); }
 int pf_key_peek(void) { int r = key_i < key_n ? key_q[key_i++] : 0; sprintf(ftmp, " key=%d", r); lg(); return r; }
 void shade_set_boost(int v) { sprintf(ftmp, " shade(%d)", v); lg(); }

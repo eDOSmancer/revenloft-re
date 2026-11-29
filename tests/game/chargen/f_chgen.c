@@ -37,10 +37,10 @@ void snd_music_set_res_type(int a1) { flogv("snd_music_set_res_type", "i", a1); 
 void snd_music_wait_fade(void) { flogv("snd_music_wait_fade", "", 0); }
 void snd_sfx_play(int a1) { flogv("snd_sfx_play", "i", a1); }
 void snd_sfx_set_res_type(int a1) { flogv("snd_sfx_set_res_type", "i", a1); }
-void sys_frame_mark(void) { flogv("sys_frame_mark", "", 0); }
+void clock_frame_mark(void) { flogv("sys_frame_mark", "", 0); }
 void sys_quit_enable(void) { flogv("sys_quit_enable", "", 0); }
 void sys_shutdown_devices(void) { flogv("sys_shutdown_devices", "", 0); }
-int sys_wait_ticks(int a1, int a2) { flogv("sys_wait_ticks", "ii", a1, a2); return 0; }
+int clock_wait_ticks(int a1, int a2) { flogv("sys_wait_ticks", "ii", a1, a2); return 0; }
 void text_draw_at(int a1, int a2, char *a3, int a4) { flogs("text_draw_at", a1, a2, a3, a4); }
 void text_draw_right(int a1, int a2, char *a3, int a4) { flogs("text_draw_right", a1, a2, a3, a4); }
 void text_set_colour(int a1) { flogv("text_set_colour", "p", a1); }

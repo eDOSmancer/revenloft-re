@@ -141,12 +141,12 @@ static int keyseq[64], nkey, kpos;
 int pf_key_peek(void) { int v = kpos < nkey ? keyseq[kpos++] : 0; if (v == 0xffff) { g_pause_requested = 1; return 0; } return v; }
 int pf_key_wait(void) { return 0; }
 void mouse_poll_move_input(void) { g_move_forward = mv_f; g_move_turn = mv_t; g_move_strafe = mv_s; }
-void sys_frame_mark(void) { }
+void clock_frame_mark(void) { }
 void party_expire_effects(void) { R("expire_effects"); }
 void party_motion_update(void) { R("motion(%d,%d,%d intent=%d,%d vel=%d,%d,%d,%d,%d,%d)", g_move_forward, g_move_turn, g_move_strafe, g_move_intent_a, g_move_intent_b, g_move_vel[0], g_move_vel[1], g_move_vel[2], g_move_vel[3], g_move_vel[4], g_move_vel[5]); }
 void door_anim_step(void) { R("door_anim"); }
 void snd_sfx_flush_queue(void) { R("sfx_flush"); }
-void sys_wait_ticks(unsigned t, int f) { R("wait(%u,%d)", t, f); }
+void clock_wait_ticks(unsigned t, int f) { R("wait(%u,%d)", t, f); }
 void game_menu(void) { R("game_menu"); g_menu_request = 0; }
 void ui_click_dispatch(void) { R("click_dispatch"); }
 void mouse_toggle_capture(void) { R("toggle_capture"); }

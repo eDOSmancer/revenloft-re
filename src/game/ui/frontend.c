@@ -296,12 +296,12 @@ int front_play_title_animation(void)
     gfx_set_show_page(g_draw_page ^ 1);
     skipped = 0;
     for (frame = 0; frame < 0x52; frame++) {
-        sys_frame_mark();
+        clock_frame_mark();
         frame_end = clock_ticks() + 0x12;
         image = res_get(gd->res_base_hud + RES_TITLE_ANIMATION + frame, 0);
         if (frame == 0) {
             gfx_image_blit(0, 0, 0, image);
-            sys_wait_ticks(0x12, 0);
+            clock_wait_ticks(0x12, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
         } else {
             image[8] = 0xff;
@@ -354,7 +354,7 @@ void front_intro_and_title(void)
         }
         if (!skipped) {
             snd_music_play_fade(0x2c, 1, MUSIC_FADE_TIME);
-            sys_wait_ticks(0x78, 0);
+            clock_wait_ticks(0x78, 0);
             gfx_clear_both_pages();
             pal_load(g_palette, 0, 0xe, "COLORS.", 0x100);
             deadline = clock_ticks() + 0x78;

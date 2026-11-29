@@ -88,7 +88,7 @@ void credits_run(void)
     scroll = 0xaf0;
     credits_alloc_lines();
     while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) {
-        sys_frame_mark();
+        clock_frame_mark();
         gfx_set_draw_page(g_draw_page);
         gfx_draw_res(0, 0, 0, gd->res_base_hud + 0x65, 0);
         gfx_draw_res(0, 0xc8, 0, gd->res_base_hud + 0x66, 0);
@@ -99,7 +99,7 @@ void credits_run(void)
         credits_draw_lines(scroll, 0);
         scroll++;
         scroll %= 0xc00;
-        sys_wait_ticks(1, 0);
+        clock_wait_ticks(1, 0);
     }
     for (k = 0; k < 0x11; k++) eng_mem_free(g_credits_lines[k]);
     snd_music_fade_out(0x9c4);

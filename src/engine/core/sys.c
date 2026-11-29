@@ -17,7 +17,7 @@ extern int g_frame_mark_tick;
    number-to-string, the RESn resource manager (groups of resource files with a table of 9-byte entries; load on
    demand, lock, evict the least recently used), start-up and shutdown of the devices, the message box, fatal
    errors and the quit key.
-   Entry points: sys_init, res_load / res_get / res_release / res_lock, sys_wait_ticks, ui_msgbox, sys_fatal,
+   Entry points: sys_init, res_load / res_get / res_release / res_lock, clock_wait_ticks, ui_msgbox, sys_fatal,
    sys_poll_quit.
    A resource group is one file RESn: struct res_group = file handle, number of loaded entries, entry count,
    entry table. A table entry (9 bytes) is: type (4 bits, 15 = not read yet), locked bit, state byte (0 not
@@ -53,7 +53,7 @@ extern unsigned g_frame_mark_tick;
 /* System services of the engine: the mouse state accessors, picture drawing helpers, the page stack, frame timing and
    waiting, number-to-string, the RESn resource manager (groups of resource files with a table of 9-byte entries; load
    on demand, lock, evict the least recently used), start-up and shutdown of the devices, the message box, fatal
-   errors and the quit key.  Entry points: sys_init, res_load / res_get / res_release / res_lock, sys_wait_ticks,
+   errors and the quit key.  Entry points: sys_init, res_load / res_get / res_release / res_lock, clock_wait_ticks,
    ui_msgbox, sys_fatal, sys_poll_quit.
    A resource group is one file RESn: struct res_group = file handle, number of loaded entries, entry count, entry table.  A
    table entry (struct res_entry, 9 bytes) is: type (4 bits, 15 = not read yet), locked bit, state byte (0 not loaded, 1 loaded),
@@ -93,34 +93,34 @@ extern int FUN_0001d2ad(char *);   /* a platform routine that no code calls; dec
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 /* @fragment CODE1:m184d0:19 */
 
-/* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */
+/* Remembers the current tick as the start of a frame: clock_wait_ticks measures its delay from here. */
 extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
-void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
+void clock_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
 /* @modular CODE2 */
 /* @fragment CODE2:m3e340:21 */
 
 extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
-/* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */
-void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
+/* Remembers the current tick as the start of a frame: clock_wait_ticks measures its delay from here. */
+void clock_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
 /* @fragment CODE1:m184d0:20 */
 
-/* Waits until `ticks` ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
+/* Waits until `ticks` ticks have passed since the last clock_frame_mark (or since now, if none) or until an input event
    asked for by `flags` (WAIT_KEY, WAIT_MOUSE button; WAIT_RETURN return at once): returns the key code, 0x1f8 + button
    bits (after waiting for the release), 0x1f0 for "return at once", or 0 on timeout. The frame mark is cleared.
    Polls the quit key meanwhile.
    NOTE (original behaviour): WAIT_RETURN is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *pf_mouse_read_status(void);
 
-int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; struct eng_event ev; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; eng_next_event(&ev, ENG_EVENT_WAIT); return ev.code; } if ((flags & WAIT_MOUSE) && pf_mouse_present() && *(status = pf_mouse_read_status())) { buttons = *status; while (*pf_mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
+int clock_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; struct eng_event ev; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; eng_next_event(&ev, ENG_EVENT_WAIT); return ev.code; } if ((flags & WAIT_MOUSE) && pf_mouse_present() && *(status = pf_mouse_read_status())) { buttons = *status; while (*pf_mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
 /* @fragment CODE2:m3e340:22 */
 
 extern int pf_key_pending(void); 
 
-/* Waits until ticks ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
+/* Waits until ticks ticks have passed since the last clock_frame_mark (or since now, if none) or until an input event
    asked for by flags (1 key, 2 mouse button; 4 return at once): returns the key code, 0x1f8 + button bits (after waiting for the
    release), 0x1f0 for "return at once", or 0 on timeout.  The frame mark is cleared.  Polls the quit key meanwhile.
    NOTE (original behaviour): flag 4 is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
-int sys_wait_ticks(unsigned ticks, int flags)
+int clock_wait_ticks(unsigned ticks, int flags)
 {
     unsigned deadline; int buttons; short *status; struct eng_event ev;
     if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks;
@@ -158,7 +158,7 @@ extern int g_res_group_count;
 /* @fragment CODE1:m184d0:22 CODE2:m3e340:24 */
 /* Sounds the PC speaker at 0x416 Hz for 6 ticks. */
 #include "pf_audio.h"
-void sys_beep(void) { pf_speaker_on(0x416); sys_wait_ticks(6, 0); pf_speaker_off(); }
+void sys_beep(void) { pf_speaker_on(0x416); clock_wait_ticks(6, 0); pf_speaker_off(); }
 /* @modular CODE1 */
 extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
 /* @fragment CODE1:m184d0:27 */

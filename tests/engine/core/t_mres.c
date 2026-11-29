@@ -2,7 +2,7 @@
    Groups: current-record accessors (pf_mouse_present / e34c / e360 on the pointer g_mouse_state), per-record loops that
    call a module outside this one (gfx_mirror_picture / e564: faked by recording callees pf_video_sprite_mirror / a308), page stack
    push / pop (pagestack_push / e5d4, callee gfx_set_draw_page faked, current page byte in the video module), timer stamp
-   (sys_frame_mark, fake pf_ticks), decimal strings (str_int_to_dec / e70c), sign (math_sign), hooks
+   (clock_frame_mark, fake pf_ticks), decimal strings (str_int_to_dec / e70c), sign (math_sign), hooks
    (res_set_load_hook / e74c / e758), menu entry records (res_stamp_loaded, eb28, ec74, ec84, f184, f1b4, f1e4 over the record
    table g_res_groups / count g_res_group_count / current entry g_ui_font_index) and the display flag bits (sys_quit_disable /
    f844 / f84c on g_sys_flags) and the critical-error handler pf_critical_error_handler (stores the error code; its variable
@@ -25,10 +25,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: pf_mouse_present pf_mouse_is_swift pf_mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop sys_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled pf_critical_error_handler */
+/* covers: pf_mouse_present pf_mouse_is_swift pf_mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop clock_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled pf_critical_error_handler */
 extern int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr);
 extern int pf_mouse_present(void), pf_mouse_is_swift(void), pf_mouse_button_count(void), math_sign(int), res_loaded_count(void), res_group_file(int), res_group_count(int), sys_quit_enabled(void);
-extern void gfx_mirror_picture(char *), gfx_flip_picture(unsigned short *), pagestack_push(unsigned char), pagestack_pop(void), sys_frame_mark(void);
+extern void gfx_mirror_picture(char *), gfx_flip_picture(unsigned short *), pagestack_push(unsigned char), pagestack_pop(void), clock_frame_mark(void);
 extern char *str_int_to_dec(int), *str_long_to_dec(int);
 extern void res_set_load_hook(void (*)(int, int)), sys_set_idle_hook(void (*)(void)), sys_idle(void);
 extern void res_stamp_loaded(unsigned), res_lock(int, int), res_unlock(int, int), res_unlock_all_but_font(void), sys_quit_disable(void), sys_quit_enable(void);
@@ -85,7 +85,7 @@ int main(void)
     t_hex("pagestack", g_pagestack, 10);
     for (i = 0; i < 10; i++) { pagestack_pop(); t_line("pop.%d depth=%d page=%d", i, g_pagestack_depth, last_page); }
     /* timer stamp */
-    sys_frame_mark(); t_line("stamp1=%u", g_frame_mark_tick); sys_frame_mark(); t_line("stamp2=%u", g_frame_mark_tick);
+    clock_frame_mark(); t_line("stamp1=%u", g_frame_mark_tick); clock_frame_mark(); t_line("stamp2=%u", g_frame_mark_tick);
     /* decimal strings */
     for (i = 0; i < 11; i++) {
         s = str_int_to_dec(sv[i]); k = (s == str_int_to_dec(sv[i])); t_line("itoa.%d v=%d s=%s same=%d", i, sv[i], s, k);

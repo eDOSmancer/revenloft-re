@@ -646,8 +646,8 @@ int script_step(void)
             gfx_page_show_back();
         } else gfx_page_copy_region(g_draw_page, 8, 0xc, 0xc8, 0x90);
         if (g_dialogue_in_call) {
-            sys_wait_ticks(4, 0);
-            sys_frame_mark();
+            clock_wait_ticks(4, 0);
+            clock_frame_mark();
         }
         break;
     case OP_CALL:

@@ -157,10 +157,10 @@ void view_render_frame(void) { lg("RF", 0); }
 void gfx_present_page(void) { lg("PP", 0); }
 void hud_draw_view_frame(void) { lg("HF", 0); }
 void gfx_draw_resource_picture(int a, int b, int c, int d) { lg("PIC", 4, a, b, c, d); }
-void sys_frame_mark(void) { lg("FM", 0); }
+void clock_frame_mark(void) { lg("FM", 0); }
 void gfx_set_draw_page(int p) { lg("DPG", 1, p); }
 void res_release(int a, int b) { lg("REL", 2, a, b); }
-void sys_wait_ticks(unsigned t, int f) { lg("WT", 2, (int)t, f); }
+void clock_wait_ticks(unsigned t, int f) { lg("WT", 2, (int)t, f); }
 static int key_i, esc_at = -1;
 int pf_key_peek(void) { int k = key_i == esc_at ? 0x1b : 0; key_i++; return k; }
 

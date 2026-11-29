@@ -358,7 +358,7 @@ void spell_play_fx(int who, int anim_index, int all_members)
     if (!all_members) {
         panel_y = who % 2 * 0x35 + who / 2 * 0xd3;
         for (step = 0; step < anim->frame_count; step++) {
-            sys_frame_mark();
+            clock_frame_mark();
             (&g_portrait_dirty)[who] = 1;
             hud_draw_party_panels(0);
             gfx_draw_res(*frame, anim->x, panel_y + anim->y, gd->res_base_hud + anim->image, 0);
@@ -366,11 +366,11 @@ void spell_play_fx(int who, int anim_index, int all_members)
             gfx_page_copy_region(g_draw_page, 0x113, panel_y, 0x7d, 0x35);
             snd_sfx_flush_queue();
             frame++;
-            sys_wait_ticks(3, 0);
+            clock_wait_ticks(3, 0);
         }
     } else {
         for (step_all = 0, frame_all = frame; step_all < anim->frame_count; frame_all++, step_all++) {
-            sys_frame_mark();
+            clock_frame_mark();
             frame_ptr = frame_all;
             for (member = 0; member < 4; member++) {
                 if (g->party[member].status < MEMBER_DEAD) {
@@ -383,7 +383,7 @@ void spell_play_fx(int who, int anim_index, int all_members)
             }
             gfx_page_copy_region(g_draw_page, 0x113, 0, 0x7d, 0x140);
             snd_sfx_flush_queue();
-            sys_wait_ticks(3, 0);
+            clock_wait_ticks(3, 0);
         }
     }
     (&g_portrait_dirty)[who] = 1;

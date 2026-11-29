@@ -11,7 +11,7 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 | `vmode.h` | CODE.1 | `struct video_mode` (`g_vmode`, packed) |
 | `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
 | `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, `MAGE_SPELL` / `PRIEST_SPELL`), game clock, record sizes and byte offsets of the item / monster type records, monster flags, item / monster / fixture type numbers, container kinds, class combinations, map cell bits, angles, screen ids, draw list, sound; included by the files that use them, not by `records.h` |
-| `keys.h` | both | character codes (`KEY_*`), scan codes (`SCAN_*`), shift bits, `g_sys_flags` bits, `sys_wait_ticks` flags, mouse button bits |
+| `keys.h` | both | character codes (`KEY_*`), scan codes (`SCAN_*`), shift bits, `g_sys_flags` bits, `clock_wait_ticks` flags, mouse button bits |
 | `pfcodes.h` | both | palette and video constants, cursor sizes; includes `pf_open.h` |
 | `pf_open.h` | both | the `open()` / `creat()` modes `OPEN_READ_BINARY`, `OPEN_RDWR_BINARY`, `CREATE_PERMISSIONS` by the C library's names (`O_RDONLY | O_BINARY`, ...: Watcom's values under Watcom for DOS without its headers, the host library's elsewhere, `O_BINARY` 0 where it has none); included by `pfcodes.h`, used by platform/dos/file.c and thirdparty/ail/lx.c |
 | `rescodes.h` | both | resource groups and entries, resource types, sprite set and font block layout |
