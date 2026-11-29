@@ -3133,6 +3133,15 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   record story_mirror_flight is then stale (rerun).  The level header's party position views (PARTY_X / PARTY_Y,
   `&g_level_header - 0x48`) reach g_party_x across the objects: gate b's rule for addresses ahead of a member holds
   them, the adjacency of the three files keeps them (for 4.A1).  g_world (the head) after it.
+- *Fourth pass (after 4.G4, 60dfb9c).*  g_world_data changes 31 functions (view_render_scene no longer); conversion and
+  test side re-made (scene_ops.c takes `&gd->level_header` and the bases), whole modular suite ok but vcol, vfix and
+  vflr (4.G4's view tests): their CRC of the draw list reads (count + 2) entries, past the 800-entry table for page 1,
+  into g_view_group_dir / g_view_group_fixture; with g_world_data a state object, view_collect_fixtures leaves
+  g_view_group_fixture[2..3] = 0x8610, 0x001b in the unit test (0 on the reference and before the change), while the
+  product code is b4-equivalent: a value the code under test takes from the layout of the unit test, not found in this
+  pass; span= over the draw list and its neighbours (to g_party_prev_row) does not change it.  Until it is found the
+  conversion is not committed (an expected line would change).  main's mutation record on world1 is now in
+  tests/mutation/ (the strict phase4-check failed on it).
 - *First pass (the measurements that decided the design; the blocking runner behaviour is fixed above).*
 - *Design (the target).*  m307e8's BSS (0x72220 - 0x75900) as three state objects of include/c2state.h in the original
   order, each in a file of its own, linked one directly behind the other: `struct world_state g_world` (game; 0x72220 -
