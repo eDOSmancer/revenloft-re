@@ -3099,9 +3099,56 @@ mechanism of CODE.2's g_game (3.10).
 - *Original defects*: B800 (the fifth fade table lies in g_card_edge_colour; found by chgen6 when the first member order
   had the two apart: the two members stay adjacent, in that order).
 
-**Status: 4.G3 (branch `refactor-4g3`): the m307e8 tables and the CODE.2 scalars - partly: the runner lays out state
-objects inside a span, m307e8 is three files in the original order, the view camera is the engine state object g_camera.**
-- *Done (second pass, after the owner authorised the runner change).*  (1) tools/refactor/testrun.py and tools/port/hosttest.py:
+**Status: 4.G3 (branch `refactor-4g3`): the BSS of m307e8 is three state objects in the original order - g_world (game),
+g_camera (engine), g_world_data (game); the initialised CODE.2 scalars outside it are left to 4.A1.**
+- *Done (fifth pass).*  (1) *The blocker of the fourth pass* was the test, not the conversion: the draw-list CRC of
+  vcol / vfix / vflr covers (count + 2) entries, at the cap on page 1 44 bytes behind the 800-entry list - g_view_group_dir,
+  g_view_group_fixture and 4 bytes behind m3ac80's BSS, i.e. whatever object the unit-test link puts next.  That was
+  world_data.c's object (g_snd_base_dialogue, zero) while it was linked into the test, and the first pointer of
+  g_view_scene (&g_level_header, an address of the test image: the 0x001b8610 of the fourth pass, misread there as
+  g_view_group_fixture[2..3]) once the state object took its place.  The drivers no longer read those 4 bytes (four zero
+  bytes in the CRC: the reference's lines; expected files unchanged), their five records rerun.  (2) *g_world_data*
+  (src/game/world/world_data.c; `gd->`, 20 members: the level header, the INIT bases, the type counts, the shade table
+  pointer, the movement intent): 31 functions differ from the build before - 12 new review blocks (dialogue_say_line,
+  save_draw_slot_screen, spell_lock_door, automap_draw_cell, front_animate_title_logo, ui_draw_stone_frame,
+  inventory_show_effects, inventory_show_ailments, ui_confirm_dialogue, mouse_click_move, spellpanel_draw,
+  interact_click_switch) and 19 `4.G3:` parts (rule 2a).  Cases added first: dlg2 say_line.voice-click / .no-voice /
+  .reply-click / .reply-ends (six jumps of the waits survived), inv2 show_effects.held* / show_ailments.held* (the
+  story-item rule of the cursor rectangle, expanded into both, survived).  (3) *g_world* (src/game/world/wstate.c, a
+  definitions file of its own - the relinked game of the integration tests replaces a state object's defining object,
+  which interact_data.c with the module's initialised data cannot be; `gw->`, 14 members: ray_max_depth, the string file
+  handle, the unnamed int at 0x72228, the message rectangle, the type table pointers, fixtures, ray_aux_x / _y, missiles,
+  the party position): 43 functions differ from the build of (2) - 7 new blocks (gfx_page_show_with_item,
+  gfx_page_copy_region_with_item, combat_member_attack_roll, combat_apply_resistance, mon_respawn_random_cell,
+  rest_area_enclosed, spell_mark_undead), 2 first entries on blocks of lane 4.S10 (mon_think_type15_static,
+  mon_cannot_see_party), 32 `4.G3:` parts; case added: comb place.small (the `absent` test of the respawn survived).
+  Five of the 43 are the phase 3 build's code again: main (its 4.G3 line is gone), item_count_in_container (list 4.S6),
+  party_wears_body_armour, item_armour_ac_value, item_container_weight (list 4.S1) - b4 reports these lines as not
+  needed (integrator); script_dialogue_op (made in phase 4) is on no list.  (4) *Numbers*: list 4.G3.txt 60 functions;
+  gate b4 CODE2 equivalent 743 -> 731 -> 727; every mutation run of the lane's functions on record (tests/mutation/),
+  survivors only where a block already named them (spellbook_draw_list 1, game_main_loop 1,
+  party_armour_class 4, inventory_describe_item 21, combat_apply_resistance 1: B055).  Records of other lanes' functions
+  in dlg2 / inv2 (staled by the new cases) rerun on today's code, a mutate-branches line added to the blocks whose
+  numbers were those of the code before a later lane's change; comb2's two records were of the tree before 4.U2 and are
+  rerun (5 of 5, 3 of 3).  (5) *Test side*: T_STATEDEF4 at the fixtures' own definitions (t_kbdev, t_queue, t_onkey,
+  t_irq, t_shade, t_cast, t_story, t_mfix, t_move2), in the commits of the changes (rule 2b); the game headers keep the
+  old declarations under `#ifdef TEST_CODE2` for about 45 drivers.  docs/refactor/globals.csv: one row (0x72228).
+- *Left.*  (a) The initialised CODE.2 scalars outside m307e8's BSS (lane 4.A1; not moved): they are initialised data,
+  so their object is initialised as g_chargen's, and -oa scalars of the same kind as here.  Game state among them:
+  src/app/code2/main_data.c (59 scalars: g_level = -1, g_party_facing, g_time_of_day - saved; g_world_active,
+  g_pending_story_event, the clock marks, the options g_opt_*, g_missile_count, the movement speeds g_move_forward /
+  _turn / _strafe, g_doors_moving, the message and portrait flags, g_active_hand, g_view_spin; engine and resource
+  values in the same file: g_draw_page (isr_shared), the SINTAB parameters and blocks, g_view_fog_limit,
+  g_view_overlay_mode, g_palette_set), src/engine/input/mouse_data.c (g_held_item / _flag, saved, among the mouse
+  callback's isr-shared scalars), src/game/script/dialogue.c (14: g_dialogue_id, _pc, the bases, the flags),
+  src/game/ui/inventory_data.c (7), automap_data.c (13), menu_data.c (3: g_rest_enclosed), spellpanel_data.c (2),
+  src/game/party/move_data.c (3: g_party_last_col / _row, g_party_teleported), src/game/combat/combat_data.c (the
+  THAC0 / saving throw tables' first elements); g_game_clock (m29c80, written by the timer handler, isr_shared.csv).
+  (b) The engine members kept at their original places inside the game's objects (ray_max_depth, ray_aux_x / _y in
+  g_world; shade_table in g_world_data): they move with the B200 / fixtures[-1] reads (4.A1), as 4.G4's inventory says.
+  (c) t_spl2.c's covers line names a stale spell_mark_undead_visible (t_spl3.c's note); the runner's extent of
+  spell_mark_undead in the reference object runs into spell_cast's switch table (two "survivors" that are data).
+- *Second pass (history; after the owner authorised the runner change).*  (1) tools/refactor/testrun.py and tools/port/hosttest.py:
   `span_states` - a state object whose members lie contiguous in the reference map at the addresses of the originals
   they stand for, and which a span= range of the test covers, is written into the stub region (the object's label at its
   first member, the members as data stubs with state_asm's content rule) instead of a segment of its own;
@@ -3115,7 +3162,7 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   g_fixture_types / g_view_param_a and g_ray_aux_offset / g_snd_base_dialogue (B200 across the boundaries).  Code: b4
   equivalent but `main` (4.G3.txt, world1: its 4.X3 review block).  layers.py --data: engine -> game 124 / 42 -> 100 / 30,
   thirdparty -> game 12 / 7 -> 0.  (3) frontend.c's dead `#pragma aux gfx_sprite_remap` removed (after lane 4.V5).
-- *Left (third pass, on the tree after wave F, adf73f5; b4 through the state maps against that build).*  g_world_data
+- *Third pass (history: what was measured and prepared; done in the fifth pass above; on the tree after wave F, adf73f5).*  g_world_data
   (the tail with the level header) changes 32 functions - 12 on no list (dialogue_say_line, save_draw_slot_screen,
   spell_lock_door, automap_draw_cell, front_animate_title_logo, ui_draw_stone_frame, inventory_show_effects,
   inventory_show_ailments, ui_confirm_dialogue, mouse_click_move, spellpanel_draw, interact_click_switch), 20 on lists
@@ -3133,7 +3180,7 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   record story_mirror_flight is then stale (rerun).  The level header's party position views (PARTY_X / PARTY_Y,
   `&g_level_header - 0x48`) reach g_party_x across the objects: gate b's rule for addresses ahead of a member holds
   them, the adjacency of the three files keeps them (for 4.A1).  g_world (the head) after it.
-- *Fourth pass (after 4.G4, 60dfb9c).*  g_world_data changes 31 functions (view_render_scene no longer); conversion and
+- *Fourth pass (history; after 4.G4, 60dfb9c; the cause is in (1) above).*  g_world_data changes 31 functions (view_render_scene no longer); conversion and
   test side re-made (scene_ops.c takes `&gd->level_header` and the bases), whole modular suite ok but vcol, vfix and
   vflr (4.G4's view tests): their CRC of the draw list reads (count + 2) entries, past the 800-entry table for page 1,
   into g_view_group_dir / g_view_group_fixture; with g_world_data a state object, view_collect_fixtures leaves
@@ -3166,7 +3213,7 @@ objects inside a span, m307e8 is three files in the original order, the view cam
   alone change 3 listed functions).  Free of changes are only the camera (with it as the only state object b4 lists main
   alone), the shade table, the four type counts, the string file handle, the message rectangle and ray_aux_x / _y.  The
   tail behind the level header alone changes 32 functions (10 on no list), the rest the others.
-- *What blocks it (test runner, tools).*  The unit tests lay out the original data around a span (manifest span=: the
+- *What blocked it in the first pass (test runner, tools; solved in the second pass).*  The unit tests lay out the original data around a span (manifest span=: the
   reference's objects at their map distances in the stub region).  A member of a state object is no stub: its object is a
   segment of its own (state_asm), so the span gets filler where the member was.  A definitions file without fragments
   (camera.c, world_data.c even with plain globals) is linked automatically into every test that imports one of its
