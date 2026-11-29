@@ -345,7 +345,7 @@ class Build:
             if not (tgt < self.code_end and src < self.code_end): continue
             S = self.sym(tgt)[0]; F = self.sym(src)[0]
             # (not a reference to the start of S itself: that is the function's address, taken by the next function -
-            # irq_install sets the divide-error vector to irq_divide_handler right behind it; step 3.13)
+            # pf_irq_install sets the divide-error vector to pf_irq_divide_handler right behind it; step 3.13)
             if F != S and S in nxt and nxt[S][1] == F and tgt != self.byname[S]: self.cut[S] = min(self.cut.get(S, tgt), tgt)
         self.alias = {}                                   # step 3.14: (E, 0) -> (P, 0) of the verified call map
         self.check_states()

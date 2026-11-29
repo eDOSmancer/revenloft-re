@@ -1,3 +1,9 @@
 # Renames of phase 4 (lane 4.R1; docs/refactor/phase4-rules.md section 7, "Renames"): `[CODE1:|CODE2:]OLD NEW STEP  # note`.
 # tools/names.py rename applies them (database and files); phase4check follows a list entry, its review block and the
 # function's text across them; tools/refactor/mutrec.py rekey moves the mutation records.  A line without a prefix: both programs.
+irq_install                pf_irq_install                 4.R1  # irq
+irq_restore                pf_irq_uninstall               4.R1  # irq
+irq_installed              pf_irq_installed               4.R1  # irq
+irq_keyboard_handler       pf_irq_keyboard_handler        4.R1  # irq
+irq_timer_handler          pf_irq_timer_handler           4.R1  # irq
+irq_divide_handler         pf_irq_divide_handler          4.R1  # irq

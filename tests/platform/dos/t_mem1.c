@@ -83,7 +83,7 @@ void res_reload_ui_font(void) { lg("res_reload_ui_font", 0); }
 void gfx_set_mode(int m) { lg("gfx_set_mode", 1, m); }
 void pf_dos_print(const char *s) { lg_s("pf_dos_print", s); }
 void mouse_reset(void) { lg("mouse_reset", 0); }
-void irq_restore(void) { lg("irq_restore", 0); }
+void pf_irq_uninstall(void) { lg("irq_restore", 0); }
 void sys_exit(int c) { lg("sys_exit", 1, c); }
 void ui_msgbox(char *s, void *x) { lg_s("ui_msgbox", s); }
 void sys_fatal(char *s) { lg_s("sys_fatal", s); }

@@ -235,7 +235,7 @@ extern void pf_file_seek_entry(int, int);
 #include <stdlib.h>
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 #define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
-extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
 /* sys_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
@@ -260,7 +260,7 @@ void sys_init(char *res_name, int res_count)
     g_vmode_mode = VMODE_TEXT;
     g_ui_font_index = -1;
     _harderr(sys_critical_error_handler);
-    irq_install();
+    pf_irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {
         g_cfg = mem_alloc(CONFIG_SIZE);
@@ -286,7 +286,7 @@ void sys_init(char *res_name, int res_count)
 /* @fragment CODE2:m3e340:74 */
 
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
    seeds the random generator, finds the configuration block (a block passed by the launcher as a decimal address on the
@@ -302,7 +302,7 @@ void sys_init(char *res_name, int res_count)
     g_gfx_mode = 0xff;
     g_ui_font_index = -1;
     _harderr(sys_critical_error_handler);
-    irq_install();
+    pf_irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {
         g_cfg = mem_alloc(0x100);
@@ -332,8 +332,8 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
    0x71), closes the resource files and restores the interrupts. */
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern int g_snd_music_ready, g_snd_sfx_ready;
-void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (g_res_groups) res_close_files(); irq_restore(); }
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
+void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (g_res_groups) res_close_files(); pf_irq_uninstall(); }
 /* @modular CODE2 */
 #undef SW
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
@@ -341,7 +341,7 @@ extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *
 
 
 #include "snd.h"
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), pf_irq_uninstall(void);
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups;
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is 0x71), closes the resource files and restores the interrupts. */
 void sys_shutdown_devices(void)
@@ -356,7 +356,7 @@ void sys_shutdown_devices(void)
         if (sound_active) ail_shutdown(0);
     }
     if (g_res_groups) res_close_files();
-    irq_restore();
+    pf_irq_uninstall();
 }
 /* @fragment CODE1:m184d0:73 */
 

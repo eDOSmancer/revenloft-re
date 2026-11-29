@@ -2,7 +2,7 @@
    game_main_loop and the pause screen game_pause of m2c0c0 (src/app/code2/main.c) on the key functions of m40700
    (src/platform/dos/irq.c: pf_key_peek, pf_key_get, pf_key_is_down, pf_shift_state, kbd_take_space), with key
    presses and releases delivered by the keyboard handler itself: a scripted scan code is put into port 60h through
-   the keyboard controller (tests/hw.c) and irq_keyboard_handler is called through a far pointer, as the interrupt
+   the keyboard controller (tests/hw.c) and pf_irq_keyboard_handler is called through a far pointer, as the interrupt
    would, from inside the fakes the loop calls (IRQ0 / IRQ1 are masked at the PIC meanwhile).  The handler sets the
    current key, the shift bits and the held list, and requests the movement intent, the pause, the quit bit and the
    Space latch; the loop reads them where it reads them (step 3.2b: the requests are applied by the engine's drain).
@@ -25,10 +25,10 @@
 #include "world.h"
 #include "hw.h"
 #include "t.h"
-/* covers: game_main_loop game_pause pf_key_peek pf_key_get pf_key_is_down pf_shift_state kbd_take_space irq_keyboard_handler */
+/* covers: game_main_loop game_pause pf_key_peek pf_key_get pf_key_is_down pf_shift_state kbd_take_space pf_irq_keyboard_handler */
 extern void game_main_loop(void);
 extern int kbd_take_space(void);
-extern void __interrupt __far irq_keyboard_handler(void);
+extern void __interrupt __far pf_irq_keyboard_handler(void);
 extern int g_draw_page, g_view_spin, g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_party_facing;
 extern unsigned g_time_of_day, g_pending_story_event;
 extern short g_move_intent_a, g_move_intent_b, g_menu_request, g_pause_requested, g_move_vel[6], g_move_accel[6], g_move_decel[6];
@@ -56,7 +56,7 @@ static void site(int s)
     for (k = 0; k < nscript; k++)
         if (script[k].site == s && script[k].n == ncall[s]) {
             R("%c%d:%02x", s, ncall[s], script[k].scan);
-            kvec = irq_keyboard_handler; hw_inject(script[k].scan); (*kvec)();
+            kvec = pf_irq_keyboard_handler; hw_inject(script[k].scan); (*kvec)();
         }
 }
 

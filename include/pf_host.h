@@ -14,8 +14,8 @@
 #define PF_HOST_H
 
 struct pf_host_ops {
-    void (*on_tick)(void);                  /* a timer tick (irq_timer_handler) */
-    void (*on_key)(int scan);               /* a keyboard byte (irq_keyboard_handler) */
+    void (*on_tick)(void);                  /* a timer tick (pf_irq_timer_handler) */
+    void (*on_key)(int scan);               /* a keyboard byte (pf_irq_keyboard_handler) */
     void (*on_mouse)(int event, int buttons, int row, int col, short *extra);  /* a mouse event, screen coordinates */
     void (*poll)(void);                     /* the key readers' poll while they wait (the quit check) */
     void (*sync)(void);                     /* the key readers' sync after a read (the handlers' requests applied) */

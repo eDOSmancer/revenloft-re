@@ -71,7 +71,7 @@ void res_unlock(int index, int group);
 extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 extern void pf_dos_print(char *);

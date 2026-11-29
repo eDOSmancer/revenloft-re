@@ -4,7 +4,7 @@
    from the sources): the symbol database gives each of their names an original per program, and a header both
    programs include may only hold names that mean one symbol (names.py check); this header declares the portable
    functions made in phase 3.  Present wrappers: pf_ticks, pf_ticks_set, pf_boot_ticks,
-   irq_install / irq_restore / irq_installed (the handlers: step 3.2a).  No function of this topic was made in
+   pf_irq_install / pf_irq_uninstall / pf_irq_installed (the handlers: step 3.2a).  No function of this topic was made in
    phase 3 step 3.1. */
 #ifndef PF_TIME_H
 #define PF_TIME_H

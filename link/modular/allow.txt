@@ -36,8 +36,8 @@ CODE2:save_screen_save             3.1  svgame1        # chdir / mkdir through p
 sys_beep                           3.1  mdraw          # sound / nosound through pf_speaker_on / pf_speaker_off
 CODE2:sys_check_disk_space         3.1  hud2           # _dos_getdiskfree through pf_disk_free
 CODE2:sys_init                     3.1  sys2           # the mixer port writes through pf_mixer_write
-irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
-irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
+pf_irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
+pf_irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
 mouse_event_callback  3.2a  mhand1,mhand2             # C entry of the callback: screen coordinates to mouse_on_event
 game_main_loop        3.2b  main1,kbdev2              # input_drain before the pause and movement requests are read or overwritten
 game_pause            3.2b  hud2,kbdev2               # input_drain before the pause request is cleared
@@ -145,9 +145,9 @@ CODE2:game_init                    3.13 main1          # registers the engine's 
 CODE2:LAB_00042620                 3.13 cast,view1     # the hit routines ask the door state / wall object facing through view_scene_door_state / view_scene_object_facing
 CODE1:main                         3.13 chars1         # registers the engine's services with the platform and res first (sys_register_hooks)
 CODE2:res_load_game_data           3.13 ldr1           # the sound resource types through res_host_* (the engine registers the snd_* setters)
-irq_divide_handler                 3.13 irq            # text mode through pf_host_set_mode (gfx_set_mode registered)
-irq_keyboard_handler               3.13 irq,irqint,kbdev  # the key byte through pf_host_key (kbd_on_key registered)
-irq_timer_handler                  3.13 irq,irqint     # the tick through pf_host_tick (clock_on_tick registered)
+pf_irq_divide_handler                 3.13 irq            # text mode through pf_host_set_mode (gfx_set_mode registered)
+pf_irq_keyboard_handler               3.13 irq,irqint,kbdev  # the key byte through pf_host_key (kbd_on_key registered)
+pf_irq_timer_handler                  3.13 irq,irqint     # the tick through pf_host_tick (clock_on_tick registered)
 kbd_clear_held                     3.13 mlib1,kbdev    # pf_host_sync (input_drain registered)
 kbd_restore_last_key               3.13 mlib1,kbdev    # pf_host_sync (input_drain registered)
 kbd_take_space                     3.13 irq,kbdev      # pf_host_sync (input_drain registered)

@@ -136,7 +136,7 @@ short *mouse_reset(void)
             pf_host_music_shutdown();
             if (ax) ail_shutdown(0);
         }
-        irq_restore();
+        pf_irq_uninstall();
         exit(1);
     }
     return &g_mouse_present;
@@ -185,7 +185,7 @@ short *mouse_reset(void)
             pf_host_music_shutdown();
             if (installed) ail_shutdown(0);
         }
-        irq_restore();
+        pf_irq_uninstall();
         exit(1);
     }
     return &g_mouse_present;

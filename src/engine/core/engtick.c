@@ -1,6 +1,6 @@
 /* @modular CODE1 CODE2 */
 /* The engine clock, tick entry (docs/REFACTOR.md 6.4, step 3.3; the module is described in engclock.c): the timer
-   shell of the platform (irq_timer_handler, src/platform/dos/irq.c) calls clock_on_tick once per tick, in interrupt
+   shell of the platform (pf_irq_timer_handler, src/platform/dos/irq.c) calls clock_on_tick once per tick, in interrupt
    context on the DOS backend; it counts the tick and runs the tick hook the application registered.  CODE.2 registers
    clock_tick_hook (deferred click, game clock) in game_init, CODE.1 its empty app_tick_hook in main, each before
    sys_init installs the timer interrupt: every tick the handler delivers finds the hook registered, as every tick

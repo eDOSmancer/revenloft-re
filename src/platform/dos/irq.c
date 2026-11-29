@@ -12,7 +12,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 /* Timer and keyboard interrupts of the title / character creation program: the tick counter, the
    keyboard handler (shift state, the list of held cursor-pad keys, the last key, Alt-Q / Esc / space flags),
    the key queries of the platform layer and installation / removal of the interrupt vectors.
-   Main entry points: irq_install, irq_restore, pf_ticks, pf_key_pending, pf_key_get, pf_key_peek.
+   Main entry points: pf_irq_install, pf_irq_uninstall, pf_ticks, pf_key_pending, pf_key_get, pf_key_peek.
    Keyboard state: g_kbd_key is the pending key (a scan code, 0 = none); g_kbd_held_keys[0..count-1] are
    the cursor-pad keys (scan codes 0x47..0x51) currently held, in the order they were pressed. */
 #include "vmode.h"
@@ -22,7 +22,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 /* bits of g_kbd_shift */
 /* bits of g_sys_flags set here */
 
-/* Returns the timer tick counter (18.2 ticks per second, incremented by irq_timer_handler). */
+/* Returns the timer tick counter (18.2 ticks per second, incremented by pf_irq_timer_handler). */
 unsigned pf_ticks(void) { return g_ticks; }
 /* @modular CODE2 */
 /* step 3.13: the shells deliver the tick and the key byte, the key readers poll and sync through the platform's host
@@ -38,7 +38,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 /* Interrupt-level input and timing: the timer (IRQ0), keyboard (IRQ1) and divide-error handlers, their
    installation and removal, and the key access functions built on the key state they maintain.  The keyboard
    handler keeps the current key (g_kbd_key, a scan code), the shift state bits, the list of held keypad keys and the
-   hot keys (Alt+Q quit request, P pause request, Space as a click).  Entry points: irq_install / irq_restore,
+   hot keys (Alt+Q quit request, P pause request, Space as a click).  Entry points: pf_irq_install / pf_irq_uninstall,
    pf_ticks, pf_key_pending / pf_key_get / pf_key_peek, pf_shift_state. */
 
 /* scan codes and shift-state bits */
@@ -59,7 +59,7 @@ unsigned pf_ticks(void) { return g_ticks; }
 /* Timer interrupt (IRQ 0) handler, the hardware shell (step 3.2a): the tick itself (count, the registered tick hook)
    is the engine clock's clock_on_tick (src/engine/core/engtick.c), delivered through the host table (pf_host_tick,
    step 3.13); the shell chains to the previous handler on every tick. */
-void __interrupt __far irq_timer_handler(void)
+void __interrupt __far pf_irq_timer_handler(void)
 {
     pf_host_tick();
     (*g_irq_old_timer)();
@@ -69,7 +69,7 @@ void __interrupt __far irq_timer_handler(void)
 /* Timer interrupt (IRQ0) handler, the hardware shell (step 3.2a): the tick itself (count, the registered tick hook:
    the game's clock_tick_hook) is the engine clock's clock_on_tick (src/engine/core/engtick.c), delivered through the
    host table (pf_host_tick, step 3.13); the shell chains to the previous handler on every tick. */
-void __interrupt __far irq_timer_handler(void)
+void __interrupt __far pf_irq_timer_handler(void)
 {
     pf_host_tick();
     (*g_irq_old_timer)();
@@ -162,7 +162,7 @@ int pf_key_is_down(int key)
    acknowledges the keyboard controller (port 0x61 strobe), then, with interrupts disabled, hands the byte through the
    host table (pf_host_key, step 3.13) to kbd_on_key (src/engine/input/hwevent.c: shift state, held cursor-pad keys, pending key, Alt-Q / Esc / space
    flags, F9 dropped). Ends with the end-of-interrupt to the PIC (port 0x20). */
-void __interrupt __far irq_keyboard_handler(void)
+void __interrupt __far pf_irq_keyboard_handler(void)
 {
     int scan;
     scan = inp(0x60);
@@ -198,7 +198,7 @@ void kbd_empty_stub(void)
    shift state, held keypad keys, current key, the hot keys Alt+Q, F9, P, Space).  Ends with the end-of-interrupt. */
 #include <conio.h>
 
-void __interrupt __far irq_keyboard_handler(void)
+void __interrupt __far pf_irq_keyboard_handler(void)
 {
     int scan;
     scan = inp(PORT_KBD_DATA);
@@ -311,7 +311,7 @@ int pf_key_peek(void) { int code; pf_host_poll(); code = g_kbd_code_table[g_kbd_
 /* @fragment CODE1:m17f50:19 CODE2:m40700:19 */
 
 /* @fragment CODE1:m17f50:20 */
-void __interrupt __far irq_divide_handler(void)
+void __interrupt __far pf_irq_divide_handler(void)
 {
     pf_host_set_mode(0xff);
     mouse_reset();
@@ -320,7 +320,7 @@ void __interrupt __far irq_divide_handler(void)
     (*g_irq_old_div)();
 }
 /* @fragment CODE2:m40700:20 */
-void __interrupt __far irq_divide_handler(void)
+void __interrupt __far pf_irq_divide_handler(void)
 {
     pf_host_set_mode(0xff);
     mouse_reset();
@@ -335,7 +335,7 @@ void __interrupt __far irq_divide_handler(void)
 #include <dos.h>
 
 
-void irq_install(void) { if (!g_irq_installed) { g_irq_old_kbd = _dos_getvect(9); _dos_setvect(9, irq_keyboard_handler); g_irq_old_timer = _dos_getvect(8); _dos_setvect(8, irq_timer_handler); g_irq_old_div = _dos_getvect(0); _dos_setvect(0, irq_divide_handler); g_irq_installed = 1; } }
+void pf_irq_install(void) { if (!g_irq_installed) { g_irq_old_kbd = _dos_getvect(9); _dos_setvect(9, pf_irq_keyboard_handler); g_irq_old_timer = _dos_getvect(8); _dos_setvect(8, pf_irq_timer_handler); g_irq_old_div = _dos_getvect(0); _dos_setvect(0, pf_irq_divide_handler); g_irq_installed = 1; } }
 /* @fragment CODE2:m40700:21 */
 
 /* Installs the keyboard, timer and divide-error interrupt handlers, saving the old vectors; does nothing if they
@@ -343,15 +343,15 @@ void irq_install(void) { if (!g_irq_installed) { g_irq_old_kbd = _dos_getvect(9)
 #include <dos.h>
 
 
-void irq_install(void)
+void pf_irq_install(void)
 {
     if (!g_irq_installed) {
         g_irq_old_kbd = _dos_getvect(VECTOR_KEYBOARD);
-        _dos_setvect(VECTOR_KEYBOARD, irq_keyboard_handler);
+        _dos_setvect(VECTOR_KEYBOARD, pf_irq_keyboard_handler);
         g_irq_old_timer = _dos_getvect(VECTOR_TIMER);
-        _dos_setvect(VECTOR_TIMER, irq_timer_handler);
+        _dos_setvect(VECTOR_TIMER, pf_irq_timer_handler);
         g_irq_old_div = _dos_getvect(VECTOR_DIVIDE);
-        _dos_setvect(VECTOR_DIVIDE, irq_divide_handler);
+        _dos_setvect(VECTOR_DIVIDE, pf_irq_divide_handler);
         g_irq_installed = 1;
     }
 }
@@ -361,14 +361,14 @@ void irq_install(void)
 #include <dos.h>
 
 
-void irq_restore(void) { if (g_irq_installed) { _dos_setvect(9, g_irq_old_kbd); _dos_setvect(8, g_irq_old_timer); _dos_setvect(0, g_irq_old_div); g_irq_installed = 0; } }
+void pf_irq_uninstall(void) { if (g_irq_installed) { _dos_setvect(9, g_irq_old_kbd); _dos_setvect(8, g_irq_old_timer); _dos_setvect(0, g_irq_old_div); g_irq_installed = 0; } }
 /* @fragment CODE2:m40700:22 */
 
 /* Restores the saved keyboard, timer and divide-error vectors (if installed). */
 #include <dos.h>
 
 
-void irq_restore(void)
+void pf_irq_uninstall(void)
 {
     if (g_irq_installed) {
         _dos_setvect(VECTOR_KEYBOARD, g_irq_old_kbd);
@@ -380,11 +380,11 @@ void irq_restore(void)
 /* @fragment CODE1:m17f50:23 */
 
 /* Returns non-zero if the interrupt handlers are installed. */
-int irq_installed(void) { return g_irq_installed; }
+int pf_irq_installed(void) { return g_irq_installed; }
 /* @fragment CODE2:m40700:23 */
 
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
 /* Returns nonzero while the interrupt handlers are installed. */
-int irq_installed(void) { return g_irq_installed; }
+int pf_irq_installed(void) { return g_irq_installed; }

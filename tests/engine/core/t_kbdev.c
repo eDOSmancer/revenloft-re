@@ -2,7 +2,7 @@
    (CODE.1: m17f50; src/platform/dos/irq.c: pf_key_peek, pf_key_pending, pf_key_get, kbd_take_space, kbd_restore_last_key,
    kbd_clear_held) and the quit poll sys_poll_quit of m3e340 (CODE.1: m184d0; src/engine/core/sys.c) while the keyboard
    handler delivers presses and releases: a scripted scan code is put into port 60h through the keyboard controller
-   (tests/hw.c) and irq_keyboard_handler is called through a far pointer, as the interrupt would, from the idle hook that
+   (tests/hw.c) and pf_irq_keyboard_handler is called through a far pointer, as the interrupt would, from the idle hook that
    sys_poll_quit runs before it looks at the quit bits (site I) and, in CODE.2, from inside the quit prompt (site B: the
    message box ui_msgbox is a fake that answers N; CODE.1's message box is in the module itself, so its cases do not open the
    prompt: the prompt is busy or the quit key disabled).  IRQ0 / IRQ1 are masked at the PIC meanwhile.
@@ -15,11 +15,11 @@
 #include <setjmp.h>
 #include "hw.h"
 #include "t.h"
-/* covers: sys_poll_quit pf_key_peek pf_key_pending pf_key_get kbd_take_space kbd_restore_last_key kbd_clear_held irq_keyboard_handler */
+/* covers: sys_poll_quit pf_key_peek pf_key_pending pf_key_get kbd_take_space kbd_restore_last_key kbd_clear_held pf_irq_keyboard_handler */
 extern void sys_poll_quit(void), sys_set_idle_hook();
 extern int pf_key_peek(void), pf_key_pending(void), pf_key_get(void), kbd_take_space(void);
 extern void kbd_restore_last_key(void), kbd_clear_held(void);
-extern void __interrupt __far irq_keyboard_handler(void);
+extern void __interrupt __far pf_irq_keyboard_handler(void);
 extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_shift, g_kbd_last_move_key;
 #ifdef TEST_CODE2
@@ -45,7 +45,7 @@ static void site(int s)
     for (k = 0; k < nscript; k++)
         if (script[k].site == s && script[k].n == ncall[s]) {
             R("%c%d:", s, ncall[s]); sprintf(L + strlen(L), "%02x", script[k].scan);
-            kvec = irq_keyboard_handler; hw_inject(script[k].scan); (*kvec)();
+            kvec = pf_irq_keyboard_handler; hw_inject(script[k].scan); (*kvec)();
         }
 }
 static void idle_hook(void) { site('I'); if (++polls > 60 && armed) { armed = 0; R("stuck", 0, 0); longjmp(jb, 1); } }

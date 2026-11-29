@@ -45,13 +45,13 @@ int pf_ticks(void)
     g_ticks = (int)fk_clock;
     return (int)fk_clock;
 }
-void __interrupt __far irq_timer_handler(void) { }
+void __interrupt __far pf_irq_timer_handler(void) { }
 void pf_ticks_set(int v) { fk_clock = (unsigned long)v; }
 void kbd_held_remove(int key) { key = key; }
 void kbd_held_add(int key) { key = key; }
 int pf_key_is_down(int key) { key = key; return 0; }
 void kbd_empty_stub(void) { }
-void __interrupt __far irq_keyboard_handler(void) { }
+void __interrupt __far pf_irq_keyboard_handler(void) { }
 static int key_now(void) { return fk_next() == FK_KEY ? fk_arg(0) : 0; }
 int pf_shift_state(int mask) { fk_count(5); return fk_next() == FK_KEY ? fk_arg(1) & mask : 0; }
 
@@ -98,7 +98,7 @@ int pf_input_poll(struct pf_event *ev, int how)
    make test CONFIG=reference / phase3) and for the callers not yet on the events: the same events. */
 int pf_key_get(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_WAIT); return ev.code; }
 int pf_key_peek(void) { struct pf_event ev; pf_input_poll(&ev, PF_INPUT_PEEK); return ev.code; }
-void __interrupt __far irq_divide_handler(void) { }
-void irq_install(void) { g_irq_installed = 1; fk_clock = 1; fk_log("irq fake: install (nothing hooked)"); }
-void irq_restore(void) { g_irq_installed = 0; }
-int irq_installed(void) { return g_irq_installed; }
+void __interrupt __far pf_irq_divide_handler(void) { }
+void pf_irq_install(void) { g_irq_installed = 1; fk_clock = 1; fk_log("irq fake: install (nothing hooked)"); }
+void pf_irq_uninstall(void) { g_irq_installed = 0; }
+int pf_irq_installed(void) { return g_irq_installed; }

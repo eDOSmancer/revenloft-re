@@ -3,9 +3,9 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1PF_H
 #define _C1PF_H
-extern void irq_install(void);
-extern int irq_installed(void);
-extern void irq_restore(void);
+extern void pf_irq_install(void);
+extern int pf_irq_installed(void);
+extern void pf_irq_uninstall(void);
 extern void kbd_clear_held(void);
 extern void kbd_empty_stub(void);
 extern void kbd_held_add(int);

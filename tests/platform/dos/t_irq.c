@@ -19,15 +19,15 @@
 #include <i86.h>
 #include "t.h"
 #include "hw.h"                             /* tests/hw.c: PIC, keyboard controller, RTC, PIT */
-/* covers: pf_ticks pf_ticks_set irq_install irq_restore irq_installed pf_key_is_down pf_shift_state kbd_take_space pf_key_peek irq_timer_handler irq_keyboard_handler kbd_held_remove kbd_held_add irq_divide_handler */
+/* covers: pf_ticks pf_ticks_set pf_irq_install pf_irq_uninstall pf_irq_installed pf_key_is_down pf_shift_state kbd_take_space pf_key_peek pf_irq_timer_handler pf_irq_keyboard_handler kbd_held_remove kbd_held_add pf_irq_divide_handler */
 
 extern int pf_ticks(void); extern void pf_ticks_set(int);                 /* ticks, set ticks */
-extern void irq_install(void), irq_restore(void); extern int irq_installed(void);   /* install, restore, installed? */
+extern void pf_irq_install(void), pf_irq_uninstall(void); extern int pf_irq_installed(void);   /* install, restore, installed? */
 extern void kbd_held_add(int), kbd_held_remove(int);
 extern int pf_key_is_down(int), pf_shift_state(int), kbd_take_space(void), pf_key_peek(void);
-extern void __interrupt __far irq_timer_handler(void);
-extern void __interrupt __far irq_keyboard_handler(void);
-extern void __interrupt __far irq_divide_handler(void);
+extern void __interrupt __far pf_irq_timer_handler(void);
+extern void __interrupt __far pf_irq_keyboard_handler(void);
+extern void __interrupt __far pf_irq_divide_handler(void);
 extern void (__interrupt __far *g_irq_old_timer)(), (__interrupt __far *g_irq_old_kbd)(), (__interrupt __far *g_irq_old_div)();
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_kbd_held_keys[12];
 
@@ -80,9 +80,9 @@ int main(int argc, char **argv)
       h.set_mode = gfx_set_mode; pf_set_host_ops(&h); }
 #endif
     if (mode == 'a') {                       /* keys from outside (AUTOTYPE): log every change of the key byte */
-        irq_install(); t0 = bios(); last = 0;
+        pf_irq_install(); t0 = bios(); last = 0;
         while (bios() - t0 < 73 && ns < 40) { v = g_kbd_key; if (v != last) { if (v) seq[ns++] = v; last = v; } if (v) { _disable(); g_kbd_key = 0; _enable(); last = 0; } }
-        irq_restore();
+        pf_irq_uninstall();
         printf("keys seen by the handler: %d :", ns); for (k = 0; k < ns; k++) printf(" %02x", seq[k]); printf("\n%s\n", ns ? "PASSED" : "FAILED");
         return ns == 0;
     }
@@ -92,15 +92,15 @@ int main(int argc, char **argv)
     old8 = _dos_getvect(8); old9 = _dos_getvect(9); old0 = _dos_getvect(0);
 
     printf("-- install\n");
-    irq_install();
-    t_check("installed flag", irq_installed(), 1);
-    t_check("vector 8 = timer handler", same(_dos_getvect(8), irq_timer_handler), 1);
-    t_check("vector 9 = keyboard handler", same(_dos_getvect(9), irq_keyboard_handler), 1);
-    t_check("vector 0 = divide handler", same(_dos_getvect(0), irq_divide_handler), 1);
+    pf_irq_install();
+    t_check("installed flag", pf_irq_installed(), 1);
+    t_check("vector 8 = timer handler", same(_dos_getvect(8), pf_irq_timer_handler), 1);
+    t_check("vector 9 = keyboard handler", same(_dos_getvect(9), pf_irq_keyboard_handler), 1);
+    t_check("vector 0 = divide handler", same(_dos_getvect(0), pf_irq_divide_handler), 1);
     t_check("old vector 8 saved", same(g_irq_old_timer, old8), 1);
     t_check("old vector 9 saved", same(g_irq_old_kbd, old9), 1);
     t_check("old vector 0 saved", same(g_irq_old_div, old0), 1);
-    irq_install(); t_check("second install is a no-op", same(g_irq_old_timer, old8), 1);
+    pf_irq_install(); t_check("second install is a no-op", same(g_irq_old_timer, old8), 1);
 
     printf("-- timer handler fired by software, IRQ0 and IRQ1 masked at the PIC\n");
     mask = inp(0x21); outp(0x21, mask | 3);
@@ -189,14 +189,14 @@ int main(int argc, char **argv)
     t_check("mouse reset calls", mouse_resets, 1);
     t_check("vector 9 back to the old one", same(_dos_getvect(9), old9), 1);
     t_check("vector 8 back to the old one", same(_dos_getvect(8), old8), 1);
-    t_check("vector 0 still the divide handler", same(_dos_getvect(0), irq_divide_handler), 1);
+    t_check("vector 0 still the divide handler", same(_dos_getvect(0), pf_irq_divide_handler), 1);
     t_check("chained to the old divide handler", chain0_calls, 1);
-    t_check("installed flag unchanged", irq_installed(), 1);
+    t_check("installed flag unchanged", pf_irq_installed(), 1);
     g_irq_old_div = old0;
 
     printf("-- restore\n");
-    irq_restore();
-    t_check("installed flag", irq_installed(), 0);
+    pf_irq_uninstall();
+    t_check("installed flag", pf_irq_installed(), 0);
     t_check("vector 8 restored", same(_dos_getvect(8), old8), 1);
     t_check("vector 9 restored", same(_dos_getvect(9), old9), 1);
     t_check("vector 0 restored", same(_dos_getvect(0), old0), 1);

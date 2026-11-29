@@ -6,13 +6,13 @@
    53C1h with [swift answer word], after storing a byte at es:dx, and leaves every other register alone.  Its three data words (present,
    swift answer, swift byte) are set per case.  The vector is restored at the end.  The callees outside the module are driver-side
    fakes: the DOS memory allocator (pf_dosmem_alloc hands out one pre-allocated DOS block, pf_dosmem_free logs the selector), pf_dos_print,
-   the shutdown calls and irq_restore (all logged).
+   the shutdown calls and pf_irq_uninstall (all logged).
    Arms (case -> arm): pf_rm_int33: one path (function 0, 53C1, an unknown function: registers pass through unchanged).
    mouse_query_swift: answer 1 -> true / answer 0 and 2 -> false; es / edx / eax of the register block checked.
    mouse_reset: present + allocation ok + probe true + byte != 0 -> swift = byte, block kept [swift] / probe false -> swift 0, block freed
    [noswift] / probe true, byte 0 -> freed [zero] / allocation fails -> nothing else [noalloc] / no mouse (args n1, n2, n3, one run each since the
    arm ends in exit(1): an atexit hook prints the log and PASSED): n1 config word 0x71 -> no shutdown calls, n2 word 0 with the device word set
-   and sound ready -> sfx, music and ail shutdown, n3 word 0, nothing else set -> music shutdown only; then irq_restore and exit.
+   and sound ready -> sfx, music and ail shutdown, n3 word 0, nothing else set -> music shutdown only; then pf_irq_uninstall and exit.
    Run with no argument the program drives the other arms and starts itself three times for the exit arms (spawnl, P_WAIT).  Not reached: the exit status 1 (the atexit hook cannot see it; "mouse_reset
    returned" would show a mutant that returns).
    covers: pf_rm_int33 mouse_query_swift mouse_reset */
@@ -53,7 +53,7 @@ void FUN_0001e6ea(int a) { lg("ail_shutdown", 1, a); }               /* CODE.1: 
 #else
 void ail_shutdown(int a) { lg("ail_shutdown", 1, a); }
 #endif
-void irq_restore(void) { lg("irq_restore", 0); }
+void pf_irq_uninstall(void) { lg("irq_restore", 0); }
 int mouse_present(void) { return 1; }
 void sys_idle(void) { }
 int pf_key_pending(void) { return 0; }
