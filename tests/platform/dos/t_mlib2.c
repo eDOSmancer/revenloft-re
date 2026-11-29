@@ -9,8 +9,8 @@
    Each case: image filled from a seeded generator, the function applied, CRC of the whole buffer; the bytes
    after the three blocks must be unchanged (property, column beyond=).
    --   [mmouse]  the mouse driver wrappers of m43aa0 (CODE.1: m1cef0), unmodified objects: set position
-   mouse_set_pos, read status mouse_read_status, x / y range mouse_set_range_x / mouse_set_range_y, wait for release mouse_wait_release,
-   wait for click or key mouse_wait_click_or_key.  The presence flag is the callee mouse_present (faked: returns a variable);
+   pf_mouse_set_pos, read status pf_mouse_read_status, x / y range pf_mouse_set_range_x / pf_mouse_set_range_y, wait for release mouse_wait_release,
+   wait for click or key mouse_wait_click_or_key.  The presence flag is the callee pf_mouse_present (faked: returns a variable);
    the other callees are faked and counted (idle hook sys_idle, key helpers pf_key_pending / 40aec / 40b1c / 40b2c).
    With "no mouse" the interrupt 33h is never issued.  With a mouse the calls go to DOSBox-X's own mouse driver:
    only the data the wrappers store is recorded, never a position that depends on the host.
@@ -77,12 +77,12 @@ static void part_spr(void)
 }
 
 
-/* covers: mouse_set_pos mouse_read_status mouse_set_range_x mouse_set_range_y mouse_wait_release mouse_wait_click_or_key */
-extern void mouse_set_pos(int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int), mouse_wait_release(void), mouse_wait_click_or_key(void);
-extern short *mouse_read_status(void);
+/* covers: pf_mouse_set_pos pf_mouse_read_status pf_mouse_set_range_x pf_mouse_set_range_y mouse_wait_release mouse_wait_click_or_key */
+extern void pf_mouse_set_pos(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int), mouse_wait_release(void), mouse_wait_click_or_key(void);
+extern short *pf_mouse_read_status(void);
 extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
 static int present, idle, k_ad8, k_aec, k_b1c, k_b2c, ad8_ret;
-int mouse_present(void) { return present; }
+int pf_mouse_present(void) { return present; }
 void sys_idle(void) { idle++; }
 int pf_key_pending(void) { k_ad8++; return ad8_ret; }
 int pf_key_wait(void) { k_aec++; return 0; }
@@ -96,14 +96,14 @@ static void part_mmouse(void)
     t_line("== mmouse");
     g_mouse_status_buttons = 11; g_mouse_status_col = 22; g_mouse_status_row = 33;
     present = 0;
-    mouse_set_pos(10, 20); mouse_set_range_x(0, 639); mouse_set_range_y(0, 399);
-    p = mouse_read_status();
+    pf_mouse_set_pos(10, 20); pf_mouse_set_range_x(0, 639); pf_mouse_set_range_y(0, 399);
+    p = pf_mouse_read_status();
     t_line("nomouse: ret=%s data=%d,%d,%d", p == &g_mouse_status_buttons ? "&buttons" : "OTHER", p[0], g_mouse_status_col, g_mouse_status_row);
     mouse_wait_release(); t_line("nomouse release: idle=%d", idle);
     mouse_wait_click_or_key(); t_line("nomouse click-or-key: idle=%d key-wait=%d b1c=%d b2c=%d ad8=%d", idle, k_aec, k_b1c, k_b2c, k_ad8);
     present = 1; idle = 0;
-    mouse_set_pos(100, 50); mouse_set_range_x(0, 639); mouse_set_range_y(0, 399);
-    p = mouse_read_status();
+    pf_mouse_set_pos(100, 50); pf_mouse_set_range_x(0, 639); pf_mouse_set_range_y(0, 399);
+    p = pf_mouse_read_status();
     t_line("mouse: ret=%s buttons=%d", p == &g_mouse_status_buttons ? "&buttons" : "OTHER", p[0]);
     mouse_wait_release(); t_line("mouse release: idle=%d", idle);
     ad8_ret = 1; k_b1c = k_b2c = 0; mouse_wait_click_or_key(); t_line("mouse + key: b1c=%d b2c=%d", k_b1c, k_b2c);

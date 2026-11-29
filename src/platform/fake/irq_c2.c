@@ -80,11 +80,11 @@ static int key_wait(void)                      /* wait for a key */
 }
 void pf_key_clear_held(void) { }
 void pf_key_restore_last(void) { }
-extern short *mouse_read_status(void);
+extern short *pf_mouse_read_status(void);
 /* the key peek is also where mouse events arrive between the game's own polls: loops of the game that wait on the
    click ring and the keyboard only (the inventory, inventory_loop) get the script's clicks as the driver's interrupt
    would deliver them (src/platform/fake/mouse_c2.c) */
-static int key_peek(void) { fk_count(1); sys_poll_quit(); mouse_read_status(); return key_now(); }
+static int key_peek(void) { fk_count(1); sys_poll_quit(); pf_mouse_read_status(); return key_now(); }
 /* The key events of the fake keyboard (include/pf_input.h, lane 4.V2): the platform's event source of the modular
    game (src/engine/input/inputsvc.c eng_next_event; the DOS backend's src/platform/dos/keyev.c is taken out by
    src/platform/fake/keyev.c): a peek is the key peek above (the script's key, which stays), a wait the key wait. */

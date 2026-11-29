@@ -12,7 +12,7 @@ extern unsigned char g_clock_state_stack[16];
 #include "c2view.h"
 #include "c2world.h"
 /* Game clock, mouse driver interface and mouse cursor.  Entry points: clock_tick_hook (timer), the clock
-   state stack, mouse_event_callback (called by the mouse driver), mouse_init_cursor, the cursor show/hide pair
+   state stack, pf_mouse_event_callback (called by the mouse driver), mouse_init_cursor, the cursor show/hide pair
    (cursor_show, cursor_hide, cursor_hide_at), the page flips that keep the cursor intact (gfx_page_show*,
    gfx_page_copy_region*) and mouse_poll_move_input (mouse movement as walking input).
    The cursor is a 32 x 16 pixel shape drawn directly into video memory; the pixels under it are saved per page
@@ -26,7 +26,7 @@ extern unsigned char g_clock_state_stack[16];
 #define MOVE_PANEL_ROW1 0x187
 #define MOVE_PANEL_COL0 0x7e
 #define MOVE_PANEL_COL1 0xc3
-/* Timer interrupt hook, once per raw tick: runs a deferred click (see mouse_event_callback) once its deadline has
+/* Timer interrupt hook, once per raw tick: runs a deferred click (see pf_mouse_event_callback) once its deadline has
    passed, and counts the game clock while it is running. */
 extern unsigned clock_ticks(void); extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;

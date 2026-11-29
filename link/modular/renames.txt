@@ -14,3 +14,14 @@ kbd_take_space             pf_key_take_space              4.R1  # kbd
 kbd_clear_held             pf_key_clear_held              4.R1  # kbd
 kbd_restore_last_key       pf_key_restore_last            4.R1  # kbd
 pf_key_get                 pf_key_wait                    4.R1  # kbd
+mouse_event_callback       pf_mouse_event_callback        4.R1  # mouse
+mouse_callback_stub        pf_mouse_callback_stub         4.R1  # mouse
+mouse_present              pf_mouse_present               4.R1  # mouse
+mouse_is_swift             pf_mouse_is_swift              4.R1  # mouse
+mouse_button_count         pf_mouse_button_count          4.R1  # mouse
+mouse_query_swift          pf_mouse_query_swift           4.R1  # mouse
+mouse_reset                pf_mouse_reset                 4.R1  # mouse
+mouse_set_pos              pf_mouse_set_pos               4.R1  # mouse
+mouse_read_status          pf_mouse_read_status           4.R1  # mouse
+mouse_set_range_x          pf_mouse_set_range_x           4.R1  # mouse
+mouse_set_range_y          pf_mouse_set_range_y           4.R1  # mouse

@@ -81,13 +81,13 @@ extern unsigned g_frame_mark_tick;
 #define PAGE_STACK_SIZE 10
 #include <stdlib.h>
 extern int FUN_0001d2ad(char *);   /* a platform routine that no code calls; declared here only so that the symbol database has a declaration for it */
-/* mouse_present: src/platform/dos/mousedrv.c (lane 4.M1) */
+/* pf_mouse_present: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @fragment CODE2:m3e340:8 */
 
-/* mouse_present: src/platform/dos/mousedrv.c (lane 4.M1) */
+/* pf_mouse_present: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @fragment CODE1:m184d0:7 CODE2:m3e340:9 */
 
-/* mouse_is_swift, mouse_button_count: src/platform/dos/mousedrv.c (lane 4.M1) */
+/* pf_mouse_is_swift, pf_mouse_button_count: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @modular CODE1 */
 #include "records.h"
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
@@ -109,9 +109,9 @@ void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
    bits (after waiting for the release), 0x1f0 for "return at once", or 0 on timeout. The frame mark is cleared.
    Polls the quit key meanwhile.
    NOTE (original behaviour): WAIT_RETURN is cleared before the loop, so the "return at once" result 0x1f0 is never produced. */
-extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
+extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *pf_mouse_read_status(void);
 
-int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; struct eng_event ev; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; eng_next_event(&ev, ENG_EVENT_WAIT); return ev.code; } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
+int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; struct eng_event ev; if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { g_frame_mark_tick = 0; eng_next_event(&ev, ENG_EVENT_WAIT); return ev.code; } if ((flags & WAIT_MOUSE) && pf_mouse_present() && *(status = pf_mouse_read_status())) { buttons = *status; while (*pf_mouse_read_status()) ; g_frame_mark_tick = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { g_frame_mark_tick = 0; return 0x1f0; } } while (clock_ticks() < deadline); g_frame_mark_tick = 0; return 0; }
 /* @fragment CODE2:m3e340:22 */
 
 extern int pf_key_pending(void); 
@@ -133,11 +133,11 @@ int sys_wait_ticks(unsigned ticks, int flags)
             eng_next_event(&ev, ENG_EVENT_WAIT);
             return ev.code;
         }
-        if ((flags & 2) && mouse_present()) {
-            status = mouse_read_status();
+        if ((flags & 2) && pf_mouse_present()) {
+            status = pf_mouse_read_status();
             if (*status) {
                 buttons = *status;
-                while (*mouse_read_status()) ;
+                while (*pf_mouse_read_status()) ;
                 g_frame_mark_tick = 0;
                 return buttons + 0x1f8;
             }
@@ -235,7 +235,7 @@ extern void pf_file_seek_entry(int, int);
 #include <stdlib.h>
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 #define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
-extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
 /* sys_critical_error_handler: src/platform/dos/criterr.c (lane 4.M1) */
@@ -273,20 +273,20 @@ void sys_init(char *res_name, int res_count)
         g_cfg->loaded = 1;
         g_cfg->flag_66 = 1;
     }
-    g_mouse_state = mouse_reset();
+    g_mouse_state = pf_mouse_reset();
     words = (short *)g_cfg;
     if (words[4] != CONFIG_NO_DEVICE) {
         if (words[10]) snd_sfx_init((char *)(words + 0x12), words[5], words[6], words[7], words[8]);
         snd_music_init((char *)words + 0x16, words[0], words[1], words[2], words[3]);
     }
-    mouse_set_range_x(0, MOUSE_X_MAX);
-    mouse_set_range_y(0, MOUSE_Y_MAX);
+    pf_mouse_set_range_x(0, MOUSE_X_MAX);
+    pf_mouse_set_range_y(0, MOUSE_Y_MAX);
     if (res_name) res_open_files(res_name, res_count);
 }
 /* @fragment CODE2:m3e340:74 */
 
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
    seeds the random generator, finds the configuration block (a block passed by the launcher as a decimal address on the
@@ -315,15 +315,15 @@ void sys_init(char *res_name, int res_count)
         g_cfg->loaded = 1;
         g_cfg->flag_66 = 1;
     }
-    g_mouse_state = mouse_reset();
+    g_mouse_state = pf_mouse_reset();
     config = (char *)g_cfg;
     if (SW(8) != 0x71) {
         if (SW(8) == 0x79) pf_mixer_write(SW(0xa), 0x83, 0xb);
         if (SW(0x14)) snd_sfx_init(config + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
         snd_music_init(config + 0x16, SW(0), SW(2), SW(4), SW(6));
     }
-    mouse_set_range_x(0, 0x27e);
-    mouse_set_range_y(0, 0xc7);
+    pf_mouse_set_range_x(0, 0x27e);
+    pf_mouse_set_range_y(0, 0xc7);
     if (res_name) res_open_files(res_name, res_count);
 }
 /* @modular CODE1 */
@@ -333,7 +333,7 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
    0x71), closes the resource files and restores the interrupts. */
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
-void sys_shutdown_devices(void) { char *config; int sound_active; mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (g_res_groups) res_close_files(); pf_irq_uninstall(); }
+void sys_shutdown_devices(void) { char *config; int sound_active; pf_mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (g_res_groups) res_close_files(); pf_irq_uninstall(); }
 /* @modular CODE2 */
 #undef SW
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
@@ -347,7 +347,7 @@ extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_gr
 void sys_shutdown_devices(void)
 {
     int sound_active; char *config;
-    mouse_reset();
+    pf_mouse_reset();
     config = (char *)g_cfg;
     sound_active = g_snd_music_ready | g_snd_sfx_ready;
     if (*(short *)(config + 8) != 0x71) {

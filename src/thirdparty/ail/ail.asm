@@ -451,7 +451,7 @@ L_0001e6e4:
     ret
 ; ail_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
 ; shutdown function (0x68), then releases all timers (restores INT 8 and the PIT). Callers: snd_music_init /
-; snd_sfx_init (error paths), sys_shutdown_devices, mouse_reset.
+; snd_sfx_init (error paths), sys_shutdown_devices, pf_mouse_reset.
 ail_shutdown:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -2441,7 +2441,7 @@ L_000462b8:
     ret
 ; ail_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
 ; shutdown function (0x68), then releases all timers (restores INT 8 and the PIT). Callers: snd_music_init /
-; snd_sfx_init (error paths), sys_shutdown_devices, mouse_reset.
+; snd_sfx_init (error paths), sys_shutdown_devices, pf_mouse_reset.
 ail_shutdown:
 _ail_shutdown:
     push ebp

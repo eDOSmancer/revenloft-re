@@ -2,8 +2,8 @@
    reader (chgen1): cursor_init, cursor_shutdown, cursor_poll_buttons, cursor_flip_page, cursor_flip_page_copy,
    cursor_flip_page_copy_rect, cursor_copy_rect, cursor_sync_pages, mouse_install_handler.  Unmodified object
    build/CODE1/cc/M150C0.OBJ (cursor_show / cursor_hide / cursor_get_state are real, same object), generated stubs for the
-   rest, with these callees as driver-side fakes that LOG their arguments: mouse_present, mouse_set_range_y / _x,
-   mouse_set_pos, mouse_read_status, res_get, gfx_set_clip, mouse_reset, sys_poll_quit, gfx_set_show_page, pagestack_push /
+   rest, with these callees as driver-side fakes that LOG their arguments: pf_mouse_present, pf_mouse_set_range_y / _x,
+   pf_mouse_set_pos, pf_mouse_read_status, res_get, gfx_set_clip, pf_mouse_reset, sys_poll_quit, gfx_set_show_page, pagestack_push /
    pop, pf_video_copy_page / copy_rect, gfx_get_block (stamps the save-under buffer), gfx_put_block (logs the CRC of the
    buffer it gets), and the C library's int386x (logs the registers of the int 33h call; the stub address itself is not printed).
    Per case: the ordered call log, the cursor state, a CRC of both save-under buffers, and "nothing else changed" (the
@@ -37,14 +37,14 @@ static void lg(const char *fmt, int a, int b, int c, int d, int e, int f, int g)
 {
     char t[100]; sprintf(t, fmt, a, b, c, d, e, f, g); if (strlen(log_) < 1000) { if (log_[0]) strcat(log_, " "); strcat(log_, t); }
 }
-short mouse_present(void) { lg("present=%d", present, 0, 0, 0, 0, 0, 0); return (short)present; }
-void mouse_set_range_y(int a, int b) { lg("rangey(%d,%d)", a, b, 0, 0, 0, 0, 0); }
-void mouse_set_range_x(int a, int b) { lg("rangex(%d,%d)", a, b, 0, 0, 0, 0, 0); }
-void mouse_set_pos(int a, int b) { lg("pos(%d,%d)", a, b, 0, 0, 0, 0, 0); }
-short *mouse_read_status(void) { lg("status", 0, 0, 0, 0, 0, 0, 0); return (short *)status; }
+short pf_mouse_present(void) { lg("present=%d", present, 0, 0, 0, 0, 0, 0); return (short)present; }
+void pf_mouse_set_range_y(int a, int b) { lg("rangey(%d,%d)", a, b, 0, 0, 0, 0, 0); }
+void pf_mouse_set_range_x(int a, int b) { lg("rangex(%d,%d)", a, b, 0, 0, 0, 0, 0); }
+void pf_mouse_set_pos(int a, int b) { lg("pos(%d,%d)", a, b, 0, 0, 0, 0, 0); }
+short *pf_mouse_read_status(void) { lg("status", 0, 0, 0, 0, 0, 0, 0); return (short *)status; }
 void *res_get(int a, int b) { lg("res_get(%x,%d)", a, b, 0, 0, 0, 0, 0); return cursor_img; }
 void gfx_set_clip(int a, int b, int c, int d) { lg("clip(%d,%d,%d,%d)", a, b, c, d, 0, 0, 0); }
-void mouse_reset(void) { lg("mouse_reset", 0, 0, 0, 0, 0, 0, 0); }
+void pf_mouse_reset(void) { lg("mouse_reset", 0, 0, 0, 0, 0, 0, 0); }
 void sys_poll_quit(void) { lg("poll_quit", 0, 0, 0, 0, 0, 0, 0); }
 void gfx_set_show_page(int pg) { lg("show_page(%d)", pg, 0, 0, 0, 0, 0, 0); }
 void pagestack_push(int pg) { lg("push(%d)", pg, 0, 0, 0, 0, 0, 0); }

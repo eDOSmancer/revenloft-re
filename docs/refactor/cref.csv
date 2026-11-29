@@ -1,5 +1,5 @@
 prog,routine,original,assembler,reference,tests,reference_ok,impl_c_ok,break_it
-CODE1,mouse_callback_stub,FUN_00016104,src/platform/dos/mouse_cb.asm,src/platform/dos/mouse_cb.c,mcb,ok,ok,"read map select not restored (outpw 3CEh index 4 left out of restore_vga): mcb DIFF, read map put back (3 instead of 2)"
+CODE1,pf_mouse_callback_stub,FUN_00016104,src/platform/dos/mouse_cb.asm,src/platform/dos/mouse_cb.c,mcb,ok,ok,"read map select not restored (outpw 3CEh index 4 left out of restore_vga): mcb DIFF, read map put back (3 instead of 2)"
 CODE1,pf_video_set_mode,FUN_00019ca0,src/platform/dos/vga_modex.asm,src/platform/dos/vga_modex.c,vga1,ok,ok,"info word +5 = 321: vga1 DIFF, 30 mode.* lines (mode.first3 ...)"
 CODE1,vga_restore_text_mode,FUN_00019df4,src/platform/dos/vga_modex.asm,src/platform/dos/vga_modex.c,vgapx1,ok,ok,"text mode switch without the VRAM clear (shared helper of both programs): vgapx1 DIFF, text.clear (plane3 / same-as-before=)"
 CODE1,pf_video_fill_rect,FUN_00019eb0,src/platform/dos/vga_modex.asm,src/platform/dos/vga_modex.c,vga2,ok,ok,"odd middle byte of the replace path not stored: vga2 DIFF, 24 fill.* lines (fill.r0.p0.w9.h1 ...)"
@@ -37,7 +37,7 @@ CODE2,gfx_put_linear_row,FUN_00037a90,src/engine/gfx/x86/misc.asm,src/engine/gfx
 CODE2,cine_apply_column_delta,FUN_00037aec,src/engine/gfx/x86/misc.asm,src/engine/gfx/misc.c,misc,ok,ok,"row not restarted per group: misc DIFF, 10 delta.* lines (delta.groups, delta.x330, ...)"
 CODE2,cine_copy_planar_picture,FUN_00037b84,src/engine/gfx/x86/misc.asm,src/engine/gfx/misc.c,misc,ok,ok,"0x4fff bytes per plane: misc DIFF, planar.p0 / planar.p1"
 CODE2,cine_unpack_rle_frame,FUN_00037bd8,src/engine/gfx/x86/misc.asm,src/engine/gfx/misc.c,misc,ok,ok,"repeat count 0x100 - c: misc DIFF, 6 of 8 rle.* lines"
-CODE2,mouse_callback_stub,FUN_00037894,src/engine/gfx/x86/misc.asm,src/platform/dos/mouse_cb.c,mcb,ok,ok,"read map select not restored (outpw 3CEh index 4 left out of restore_vga): mcb DIFF, read map put back (3 instead of 2)"
+CODE2,pf_mouse_callback_stub,FUN_00037894,src/engine/gfx/x86/misc.asm,src/platform/dos/mouse_cb.c,mcb,ok,ok,"read map select not restored (outpw 3CEh index 4 left out of restore_vga): mcb DIFF, read map put back (3 instead of 2)"
 CODE2,pf_video_set_mode,FUN_00039930,src/platform/dos/vga_modex.asm,src/platform/dos/vga_modex.c,vga1,ok,ok,"info word +5 = 321: vga1 DIFF, 30 mode.* lines (mode.first3 ...)"
 CODE2,pf_video_set_text_mode,FUN_00039a84,src/platform/dos/vga_modex.asm,src/platform/dos/vga_modex.c,vgapx2,ok,ok,"text mode switch without the VRAM clear (shared helper of both programs): vgapx2 DIFF, text.clear (plane3 / same-as-before=)"
 CODE2,pf_video_put_pixel,FUN_00039aa4,src/platform/dos/vga_modex.asm,src/platform/dos/vga_modex.c,vgapx2,ok,ok,"graphics controller 3 not reset to 0 at the end: vgapx2 DIFF, 16 put.* lines (gc3=, put.r8.p0 ...)"

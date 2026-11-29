@@ -203,7 +203,7 @@ struct cursor_state { short enabled, sprite, held_item; unsigned char held_ident
 struct mouse_state { short x, y, buttons, on; unsigned char page; };   /* x = row (0..399, the first screen coordinate), y = column (0..319) */
 
 /* last clipped draw rectangle at g_last_clip_row (gfx_draw_image_clip writes x, y and the clipped width / height; the
-   mouse callback mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the
+   mouse callback pf_mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the
    module 0x29c80 object reproduces the original's record cuts (as four scalars their 14-byte import entries fill the
    import buffer at 0x29fcd, where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
 struct clip_rect { short x, y, w, h; };

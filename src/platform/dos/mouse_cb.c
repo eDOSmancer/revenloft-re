@@ -1,5 +1,5 @@
 /* @modular CODE1 CODE2 */
-/* mouse_cb.c - C reference implementation of the mouse driver callback mouse_callback_stub (CODE.1
+/* mouse_cb.c - C reference implementation of the mouse driver callback pf_mouse_callback_stub (CODE.1
    src/platform/dos/mouse_cb.asm, a16060; CODE.2 the mouse part of src/engine/gfx/x86/misc.asm, a373e7) and its two
    local helpers (save / restore of the VGA state).  Compiled and linked only in the IMPL=c configuration (cref line
    of link/modular/<PROG>/order.txt; docs/refactor/phase3-rules.md section 8; step 4.C1); the assembler stays the DOS
@@ -108,14 +108,14 @@ static void dispatch(unsigned long ev, unsigned long btn, unsigned long cx, unsi
 static void dispatch(unsigned long ev, unsigned long btn, unsigned long cx, unsigned long dx, unsigned long si)
 {
     save_vga();
-    mouse_event_callback((int)ev, (int)btn, (int)cx, (int)dx, (short *)((si & 0xffffUL) << 4));
+    pf_mouse_event_callback((int)ev, (int)btn, (int)cx, (int)dx, (short *)((si & 0xffffUL) << 4));
     restore_vga();
 }
 
 /* the callback: its entry and exit sequences keep every register, so the compiled code need not */
-void mouse_callback_stub(void);
-#pragma aux mouse_callback_stub modify exact [eax ebx ecx edx esi edi gs];
-void mouse_callback_stub(void)
+void pf_mouse_callback_stub(void);
+#pragma aux pf_mouse_callback_stub modify exact [eax ebx ecx edx esi edi gs];
+void pf_mouse_callback_stub(void)
 {
     cb_enter();
     __GETDS();

@@ -1,12 +1,12 @@
 /* Unit test (docs/REFACTOR.md 6.4, step 3.2a): the logic half of CODE.1's mouse event handler, mouse_on_event
    (src/engine/input/mouse.c), called directly with screen coordinates: row = DX, col = CX / 2 (what the C entry
-   mouse_event_callback passes on).  MODULAR-ONLY: made in phase 3.  Inputs, fakes and printed lines are those of
+   pf_mouse_event_callback passes on).  MODULAR-ONLY: made in phase 3.  Inputs, fakes and printed lines are those of
    t_mhand1.c, so the expected output is the reference's mhand1 output (tests/expected/code1/mhand1.txt) line for line.
-   What t_mhand1.c says of mouse_event_callback:  It only
+   What t_mhand1.c says of pf_mouse_event_callback:  It only
    moves the cursor: when the cursor is shown (g_cursor_draw_depth >= 1) and no page flip runs (g_cursor_busy == 0) and the
    position changed, it stores the new position, redraws the cursor through the module's own cursor_hide /
    cursor_show and puts the clip rectangle back.  Callees outside m150c0 are counting stubs (drawing), the absolute
-   device query mouse_is_swift a fake.  Not a twin of CODE.2's FUN_00029d18 (t_mhand2.c). */
+   device query pf_mouse_is_swift a fake.  Not a twin of CODE.2's FUN_00029d18 (t_mhand2.c). */
 #include <stdio.h>
 #include "t.h"
 /* covers: mouse_on_event */
@@ -16,7 +16,7 @@ extern int g_cursor_busy;
 struct MCUR { short shape, y, x, on; char img[522]; };
 extern struct MCUR g_cursor;
 static int absolute;
-int mouse_is_swift(void) { return absolute; }
+int pf_mouse_is_swift(void) { return absolute; }
 
 static void ev(const char *name, int e, int shape, int cx, int dx, short *pos)
 {

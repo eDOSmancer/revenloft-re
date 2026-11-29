@@ -26,7 +26,7 @@
 #include <stdlib.h>
 #include "records.h"
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
-extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
+extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *pf_mouse_read_status(void);
 extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
@@ -92,9 +92,9 @@ extern void pf_file_seek_entry(int, int);
 void res_load(int idx, int grp);
 #include <stdlib.h>
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
 
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;

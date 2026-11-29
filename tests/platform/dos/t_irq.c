@@ -48,7 +48,7 @@ extern void clock_on_tick(void), kbd_on_key(int), input_drain(void);
 #endif
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }     /* idle poll of the key readers */
 static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */
-void gfx_set_mode(int m) { video_mode = m; video_calls++; }  int mouse_reset(void) { mouse_resets++; return 0; }
+void gfx_set_mode(int m) { video_mode = m; video_calls++; }  int pf_mouse_reset(void) { mouse_resets++; return 0; }
 
 static volatile int chain_calls, chain0_calls;
 static void __interrupt __far fake_old0(void) { chain0_calls++; }   /* stands in for the old divide-error handler */             /* stands in for the old timer handler while the handler is fired by software: */

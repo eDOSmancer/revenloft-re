@@ -1,5 +1,5 @@
 /* TWIN TEST: small functions of the menu / font record module m3e340 (CODE.1: m184d0), unmodified objects.
-   Groups: current-record accessors (mouse_present / e34c / e360 on the pointer g_mouse_state), per-record loops that
+   Groups: current-record accessors (pf_mouse_present / e34c / e360 on the pointer g_mouse_state), per-record loops that
    call a module outside this one (gfx_mirror_picture / e564: faked by recording callees gfx_mirror_sprite / a308), page stack
    push / pop (pagestack_push / e5d4, callee gfx_set_draw_page faked, current page byte in the video module), timer stamp
    (sys_frame_mark, fake pf_ticks), decimal strings (str_int_to_dec / e70c), sign (math_sign), hooks
@@ -25,9 +25,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: mouse_present mouse_is_swift mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop sys_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled sys_critical_error_handler */
+/* covers: pf_mouse_present pf_mouse_is_swift pf_mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop sys_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled sys_critical_error_handler */
 extern int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr);
-extern int mouse_present(void), mouse_is_swift(void), mouse_button_count(void), math_sign(int), res_loaded_count(void), res_group_file(int), res_group_count(int), sys_quit_enabled(void);
+extern int pf_mouse_present(void), pf_mouse_is_swift(void), pf_mouse_button_count(void), math_sign(int), res_loaded_count(void), res_group_file(int), res_group_count(int), sys_quit_enabled(void);
 extern void gfx_mirror_picture(char *), gfx_flip_picture(unsigned short *), pagestack_push(unsigned char), pagestack_pop(void), sys_frame_mark(void);
 extern char *str_int_to_dec(int), *str_long_to_dec(int);
 extern void res_set_load_hook(void (*)(int, int)), sys_set_idle_hook(void (*)(void)), sys_idle(void);
@@ -70,7 +70,7 @@ int main(void)
     g_mouse_state = rec;
     for (i = 0; i < 6; i++) {
         rec[0] = (short)(i == 0 ? 0 : i * 111); rec[1] = (short)(i * 7 - 3); rec[2] = (short)(i & 3);
-        t_line("rec.%d e340=%d e34c=%d e360=%d", i, mouse_present(), mouse_is_swift(), mouse_button_count());
+        t_line("rec.%d e340=%d e34c=%d e360=%d", i, pf_mouse_present(), pf_mouse_is_swift(), pf_mouse_button_count());
     }
     /* loops over the rows of a picture / sprite header */
     for (i = 0; i < 4; i++) {

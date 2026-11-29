@@ -1,7 +1,7 @@
 /* Unit test (docs/REFACTOR.md, section 5.8 "direct callback tests"): the C mouse event handler of CODE.2 behind the
-   driver callback stub, mouse_event_callback of m29c80 (unmodified object), called as the stub calls it (event mask, buttons,
+   driver callback stub, pf_mouse_event_callback of m29c80 (unmodified object), called as the stub calls it (event mask, buttons,
    CX, DX, joystick record).  Its callees outside m29c80 are fakes that record what arrives (click queue push
-   ui_click_push, held-key list pf_key_held_remove / pf_key_held_add, clock pf_ticks, device type mouse_is_swift, the
+   ui_click_push, held-key list pf_key_held_remove / pf_key_held_add, clock pf_ticks, device type pf_mouse_is_swift, the
    movement limits reset move_reset_limits) or
    counting stubs (the cursor drawing).  The state it reads is set by name (m2c0c0's mode flags, m307e8's screen mode,
    m390d0's clip record are data stubs).  Per case: the pushes, the key operations, the stubs hit and the state after.
@@ -14,9 +14,9 @@
 #include "pf_host.h"   /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
 extern void mouse_on_event(int, int, int, int, short *);
 #endif
-/* covers: mouse_event_callback */
-#pragma aux mouse_event_callback modify exact [eax gs];
-extern void mouse_event_callback(int ev, int btn, int x, int y, short *p);
+/* covers: pf_mouse_event_callback */
+#pragma aux pf_mouse_event_callback modify exact [eax gs];
+extern void pf_mouse_event_callback(int ev, int btn, int x, int y, short *p);
 extern short g_move_panel_active, g_view_zone_active, g_mouse_pointer_mode, g_cursor_busy, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons, g_menu_request;
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed, g_mouse[];
 extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col;
@@ -29,13 +29,13 @@ void ui_click_push(int a, int b, int c) { add(" push(%d,%d,%d)", a, b, c); }
 void pf_key_held_remove(int k) { add(" up(%x)", k, 0, 0); }
 void pf_key_held_add(int k) { add(" down(%x)", k, 0, 0); }
 int pf_ticks(void) { return clock_; }
-int mouse_is_swift(void) { return swift; }
+int pf_mouse_is_swift(void) { return swift; }
 void move_reset_limits(void) { add(" reset_limits", 0, 0, 0); }   /* the end of a held click (step 3.12: a game hook; logged, not a stub) */
 
 static void ev(const char *name, int e, int btn, int cx, int dx, short *p)
 {
     log_[0] = 0; t_stub_reset();
-    mouse_event_callback(e, btn, cx, dx, p);
+    pf_mouse_event_callback(e, btn, cx, dx, p);
     printf("%s:%s stubs:", name, log_); t_stub_report();
     t_line(" | a6be=%d a6bc=%d a79c=%d a790=%u a794=%d a798=%d a6b4=%d a6b6=%d a6b8=%d a6c2=%d clip=%d,%d,%d,%d", g_move_panel_active, g_view_zone_active, g_click_defer_pending, g_click_defer_deadline,
            g_click_defer_row, g_click_defer_col, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons, g_menu_request, g_last_clip_row.x, g_last_clip_row.y, g_last_clip_row.w, g_last_clip_row.h);

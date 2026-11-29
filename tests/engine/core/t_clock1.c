@@ -3,7 +3,7 @@
    clock_state_pop (14 entries), mouse_get_clamped (clamping of the mouse position to the move panel / view zone),
    mouse_begin_view_click and mouse_click_move (hit test over the game's own zone tables g_move_panel_zones and
    g_view_click_zones, set from the exact image's data).  Fakes that record their arguments: pf_ticks, ui_click_push,
-   move_set_limit, move_reset_limits, mouse_set_pos.  The module's data and bss are CRC'd before and after each case
+   move_set_limit, move_reset_limits, pf_mouse_set_pos.  The module's data and bss are CRC'd before and after each case
    without the objects the function may write ("nothing else changed"), as are the data stubs of other modules. */
 #include <stdio.h>
 #include <string.h>
@@ -44,7 +44,7 @@ unsigned pf_ticks(void) { return ticks; }
 void ui_click_push(int a, int b, int c) { sprintf(lg + strlen(lg), " push(%d,%d,%d)", a, b, c); }
 void move_set_limit(int i, int v) { sprintf(lg + strlen(lg), " lim(%d,%d)", i, v); }
 void move_reset_limits(void) { strcat(lg, " reset"); }
-void mouse_set_pos(int a, int b) { sprintf(lg + strlen(lg), " pos(%d,%d)", a, b); }
+void pf_mouse_set_pos(int a, int b) { sprintf(lg + strlen(lg), " pos(%d,%d)", a, b); }
 
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static unsigned long snap(const t_span *ex, int n)

@@ -1,7 +1,7 @@
 ; @fragment CODE1:a16060:1
 ; a16060.asm - CODE.1 assembler module (twin of the mouse part of CODE.2 a373e7.asm): the real-mode mouse callback
 ; (292 bytes of code).
-; Entry point: mouse_callback_stub, installed by mouse_install_handler as the int 33h function 0Ch event handler.
+; Entry point: pf_mouse_callback_stub, installed by mouse_install_handler as the int 33h function 0Ch event handler.
 ; Two local helpers save and restore the VGA register state around the C handler.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
@@ -10,7 +10,7 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn mouse_event_callback:near
+extrn pf_mouse_event_callback:near
 extrn __GETDS:near
 extrn g_vga_state:byte
 _DATA segment dword public use32 'DATA'
@@ -39,8 +39,8 @@ s_mouse_cb_saved_esp label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public mouse_callback_stub
-; Local helper of mouse_callback_stub: saves the VGA state (copies the 0x55 bytes of g_vga_state to the callback
+public pf_mouse_callback_stub
+; Local helper of pf_mouse_callback_stub: saves the VGA state (copies the 0x55 bytes of g_vga_state to the callback
 ; stack area, reads and stores sequencer index and map mask, graphics controller index, mode and read map select) so
 ; that cursor drawing in the callback may reprogram the chip.
 L_00016060:
@@ -81,7 +81,7 @@ L_00016068:
     pop ebx
     ret
     xchg ebx, ebx
-; Local helper of mouse_callback_stub: restores the VGA state saved by the helper above (copies the 0x55 bytes back
+; Local helper of pf_mouse_callback_stub: restores the VGA state saved by the helper above (copies the 0x55 bytes back
 ; to g_vga_state, then sequencer map mask and index, graphics controller mode, read map and index).
 L_000160b4:
     push ebx
@@ -115,15 +115,15 @@ L_000160bc:
     ret
     xchg ebx, ebx
     nop
-; mouse_callback_stub - real-mode mouse callback thunk (int 33h function 0Ch handler), installed by
+; pf_mouse_callback_stub - real-mode mouse callback thunk (int 33h function 0Ch handler), installed by
 ; mouse_install_handler.
 ; Called by the DOS extender with the mouse driver registers: eax = event mask, ebx = buttons, ecx = x, edx = y, esi
 ; = real-mode segment (converted to a linear address, si << 4). It saves all registers and segment registers,
 ; reloads DS with __GETDS, and if not already running (s_mouse_cb_busy re-entrancy flag) switches, with interrupts
 ; disabled for the switch, to a private stack (s_mouse_cb_stack), saves the VGA state, calls
-; mouse_event_callback(event, buttons, x, y, p) and restores everything. Ends with RETF as the callback must. CODE.2
+; pf_mouse_event_callback(event, buttons, x, y, p) and restores everything. Ends with RETF as the callback must. CODE.2
 ; twin: same routine in a373e7.asm.
-mouse_callback_stub:
+pf_mouse_callback_stub:
     pushf
     pushad
     push ds
@@ -153,7 +153,7 @@ mouse_callback_stub:
     push ebx
     push eax
     call L_00016060
-    call mouse_event_callback
+    call pf_mouse_event_callback
     add esp, 8
     call L_000160b4
     mov esp, dword ptr [s_mouse_cb_saved_esp]

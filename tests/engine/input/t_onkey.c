@@ -30,7 +30,7 @@ unsigned char g_sys_flags;
 static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }
 extern void clock_set_tick_hook(void (*)(void));   /* step 3.3: the engine clock runs the registered hook */
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }
-void gfx_set_mode(int m) { m = m; }  int mouse_reset(void) { return 0; }
+void gfx_set_mode(int m) { m = m; }  int pf_mouse_reset(void) { return 0; }
 #include <string.h>
 #include "pf_host.h"                        /* step 3.13: the key readers' poll and sync registered with the platform (as
                                                sys_register_hooks does): the quit poll fake above and the queue's drain */

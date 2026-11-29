@@ -4,7 +4,7 @@
    the picture header) and the wrappers gfx_draw_picture_clip / gfx_draw_picture, and sys_wait_ticks (wait up to t ticks, counted from
    the frame mark when set, for a key / a mouse button; returns the key, 0x1f8 + button or 0) and sys_beep.
    Fakes (logging): gfx_vline / gfx_hline / gfx_remap_sprite / gfx_draw_image / gfx_draw_image_clipped, the timer pf_ticks (a script: 3 ticks per
-   call), pf_key_pending / pf_key_wait / mouse_read_status (scripted by call number), the C library's sound / nosound (logged, no
+   call), pf_key_pending / pf_key_wait / pf_mouse_read_status (scripted by call number), the C library's sound / nosound (logged, no
    hardware), and an idle hook that counts the polls of sys_poll_quit (real, same object) made by the wait loop.  The mouse
    record g_mouse_state is the driver's. */
 #include <stdio.h>
@@ -19,7 +19,7 @@
  *           wait (f=1, f=2, f=3)
  *   if#3    (flags & 1) && pf_key_pending(): flag 1 clear wait (f=2: keypend=0; f=4 key@1 -> 0); not pending wait
  *           (f=1 t=5 key@0 mouse0: keypend=2 -> 0); both wait (f=1 key@1 -> 28, keyget=1)
- *   if#4    (flags & 2) && mouse_present(): flag 2 clear wait (f=1 key@0 mouse1: mouse=0); mouse_present() false wait
+ *   if#4    (flags & 2) && pf_mouse_present(): flag 2 clear wait (f=1 key@0 mouse1: mouse=0); pf_mouse_present() false wait
  *           (f=2 key@0 mouse0: mouse=0 -> 0) no (no mouse -> 0 mouse calls=0); both wait (f=2 mouse1) click
  *   if#5    *status: taken wait (f=2 t=5 key@0 mouse1 -> 506, mouse=4) click (-> 506); not taken click (first poll
  *           status 0: polls=2, mouse calls=5)
@@ -28,7 +28,7 @@
  *   loop#1  do ... while (clock_ticks() < deadline): exit at the bound wait (f=1 t=5 key@0 mouse0: ticks=3 -> 0) no
  *           (ticks=6); body repeated wait (t=40 key@0 mouse0: polls=14); early exit by return wait (key@1 -> 28) wait
  *           (f=2 mouse1 -> 506)
- *   loop#2  while (*mouse_read_status()) (release): body wait (f=2 mouse1: reads 2, 3 nonzero) click (mouse calls=5);
+ *   loop#2  while (*pf_mouse_read_status()) (release): body wait (f=2 mouse1: reads 2, 3 nonzero) click (mouse calls=5);
  *           exit wait (f=2 mouse1: read 4 is 0, mouse=4)
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
  */
@@ -40,15 +40,15 @@
  *   if#2    flags & WAIT_RETURN (clear it): taken wait (f=4: polls=2 -> 0, not 0x1f0); not taken wait (f=1, f=2, f=3)
  *   if#3    (flags & WAIT_KEY) && pf_key_pending(): flag clear wait (f=2: keypend=0); not pending wait (f=1 t=5
  *           key@0 mouse0: keypend=2 -> 0); both wait (f=1 key@1 -> 28, keyget=1)
- *   if#4    (flags & WAIT_MOUSE) && mouse_present() && *status: flag clear wait (f=1 key@0 mouse1: mouse=0);
- *           mouse_present() false wait (f=2 key@0 mouse0: mouse=0 -> 0) no (no mouse -> 0 mouse calls=0); status 0
+ *   if#4    (flags & WAIT_MOUSE) && pf_mouse_present() && *status: flag clear wait (f=1 key@0 mouse1: mouse=0);
+ *           pf_mouse_present() false wait (f=2 key@0 mouse0: mouse=0 -> 0) no (no mouse -> 0 mouse calls=0); status 0
  *           click (first poll status 0: polls=2, mouse calls=5); all three wait (f=2 t=5 key@0 mouse1 -> 506) click
  *   if#5    flags & WAIT_RETURN (return 0x1f0): not taken every wait row (f=4 included) click no; unreached: taken -
  *           WAIT_RETURN is cleared by if#2 before the loop (B021, original behaviour)
  *   loop#1  do ... while (clock_ticks() < deadline): exit at the bound wait (f=1 t=5 key@0 mouse0: ticks=3 -> 0) no
  *           (ticks=6); body repeated wait (t=40 key@0 mouse0: polls=14); early exit by return wait (key@1 -> 28) wait
  *           (f=2 mouse1 -> 506)
- *   loop#2  while (*mouse_read_status()) (release): body wait (f=2 mouse1: reads 2, 3 nonzero) click (mouse calls=5);
+ *   loop#2  while (*pf_mouse_read_status()) (release): body wait (f=2 mouse1: reads 2, 3 nonzero) click (mouse calls=5);
  *           exit wait (f=2 mouse1: read 4 is 0, mouse=4)
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
  */
@@ -81,7 +81,7 @@ unsigned pf_ticks(void) { nticks++; tick += tick_step; return tick; }
 int pf_key_pending(void) { nkeypend++; return key_at && nkeypend >= key_at; }
 int pf_key_wait(void) { nkeyget++; return key_val; }
 static short mst;
-short *mouse_read_status(void) { nmouse++; mst = (short)((m_first && nmouse >= m_first && nmouse < m_first + m_len) ? m_btn : 0); return &mst; }
+short *pf_mouse_read_status(void) { nmouse++; mst = (short)((m_first && nmouse >= m_first && nmouse < m_first + m_len) ? m_btn : 0); return &mst; }
 static void hook(void) { polls++; }
 
 int main(void)

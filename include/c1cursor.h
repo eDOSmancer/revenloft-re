@@ -13,7 +13,7 @@ extern int cursor_poll_buttons(void);
 extern void cursor_show(void);
 extern void cursor_shutdown(void);
 extern void cursor_sync_pages(void);
-extern void mouse_event_callback(int,int,int,int,short*);
+extern void pf_mouse_event_callback(int,int,int,int,short*);
 extern int g_cursor_busy;
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_buttons;

@@ -13,7 +13,7 @@
 void mouse_wait_release(void)
 {
     short *status;
-    if (mouse_present()) do { status = mouse_read_status(); sys_idle(); } while (*status);
+    if (pf_mouse_present()) do { status = pf_mouse_read_status(); sys_idle(); } while (*status);
 }
 
 /* Waits for a click or a key press: first waits until all buttons are released, then until a button goes
@@ -22,11 +22,11 @@ void mouse_wait_release(void)
 void mouse_wait_click_or_key(void)
 {
     short *status; struct eng_event ev;
-    if (mouse_present()) {
-        do { status = mouse_read_status(); sys_idle(); } while (*status);
-        while (!pf_key_pending() && !*mouse_read_status()) sys_idle();
+    if (pf_mouse_present()) {
+        do { status = pf_mouse_read_status(); sys_idle(); } while (*status);
+        while (!pf_key_pending() && !*pf_mouse_read_status()) sys_idle();
         if (pf_key_pending()) { pf_key_clear_held(); pf_key_restore_last(); }
-        else do sys_idle(); while (*mouse_read_status());
+        else do sys_idle(); while (*pf_mouse_read_status());
     } else eng_next_event(&ev, ENG_EVENT_WAIT);
 }
 /* @modular CODE2 */
@@ -38,9 +38,9 @@ void mouse_wait_click_or_key(void)
 void mouse_wait_release(void)
 {
     short *buttons;
-    if (mouse_present()) {
+    if (pf_mouse_present()) {
         do {
-            buttons = mouse_read_status();
+            buttons = pf_mouse_read_status();
             sys_idle();
         } while (*buttons);
     }
@@ -52,17 +52,17 @@ void mouse_wait_release(void)
 void mouse_wait_click_or_key(void)
 {
     short *buttons; struct eng_event ev;
-    if (mouse_present()) {
+    if (pf_mouse_present()) {
         do {
-            buttons = mouse_read_status();
+            buttons = pf_mouse_read_status();
             sys_idle();
         } while (*buttons);
-        while (!pf_key_pending() && !*mouse_read_status()) sys_idle();
+        while (!pf_key_pending() && !*pf_mouse_read_status()) sys_idle();
         if (pf_key_pending()) {
             pf_key_clear_held();
             pf_key_restore_last();
         } else {
-            do sys_idle(); while (*mouse_read_status());
+            do sys_idle(); while (*pf_mouse_read_status());
         }
     } else eng_next_event(&ev, ENG_EVENT_WAIT);
 }

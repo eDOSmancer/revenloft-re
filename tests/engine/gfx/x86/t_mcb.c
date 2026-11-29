@@ -1,7 +1,7 @@
 /* TWIN TEST (on CODE.1: a16060, FUN_00016104).
    Interrupt-level test (docs/REFACTOR.md, section 5.8): the mouse driver callback of CODE.2, the stub
-   mouse_callback_stub of the unmodified object build/CODE2/cc/A373E7.OBJ, entered through tests/fix/fire_mcb.asm with
-   chosen register values.  The C handler it calls (mouse_event_callback of m29c80) is the fake below, which records what
+   pf_mouse_callback_stub of the unmodified object build/CODE2/cc/A373E7.OBJ, entered through tests/fix/fire_mcb.asm with
+   chosen register values.  The C handler it calls (pf_mouse_event_callback of m29c80) is the fake below, which records what
    arrives; everything else the object imports is a generated stub (none may be called).
    Checked: the argument mapping, the private stack, the re-entry guard, that the 0x55 bytes of video-module state
    are saved before and put back after the handler, and that every register comes back unchanged.
@@ -14,7 +14,7 @@
 #include <string.h>
 #include <conio.h>
 #include "t.h"
-/* covers: mouse_callback_stub */
+/* covers: pf_mouse_callback_stub */
 
 extern void fire_mouse(int ax, int bx, int cx, int dx, int si);
 extern int reg_after[7];
@@ -25,7 +25,7 @@ static unsigned long handler_flags;
 unsigned long get_flags(void);
 #pragma aux get_flags = 0x9c 0x58 value [eax];
 
-void mouse_event_callback(int ev, int btn, int cx, int dx, int si)        /* fake of the game's mouse event handler */
+void pf_mouse_event_callback(int ev, int btn, int cx, int dx, int si)        /* fake of the game's mouse event handler */
 {
     char local; int k, ok = 1;
     calls++; got[0] = ev; got[1] = btn; got[2] = cx; got[3] = dx; got[4] = si; in_handler_sp = &local;

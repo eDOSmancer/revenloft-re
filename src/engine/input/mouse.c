@@ -23,17 +23,17 @@ extern short g_cursor_drawn_x;
 #define g_vmode_show_page (g_vmode.show_page)
 
 
-/* mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
+/* pf_mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @modular CODE1 */
 
-/* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c): with a SWIFT device (mouse_is_swift)
+/* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c): with a SWIFT device (pf_mouse_is_swift)
    row and col are computed from its two position words (range -0x1fc0..0x1fc0, scaled to the screen with rounding).
    When the cursor is drawn (draw depth >= 1) and no page flip is in progress, a changed position makes it erase and
    redraw the cursor with the full screen as clip rectangle (clip and last-draw rectangle are saved around the
    redraw); the new button state is recorded either way.  The cursor record keeps the row in .x and the column in .y. */
 void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
 {
-    if (mouse_is_swift()) {
+    if (pf_mouse_is_swift()) {
         row = ((swift_pos[1] + 0x1fc0) * CURSOR_MAX_X + 0x1fa0) / 0x3f40;
         col = ((swift_pos[0] + 0x1fc0) * CURSOR_MAX_Y + 0x1fa0) / 0x3f40;
     }
@@ -94,7 +94,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 
 /* Callback of the mouse driver (INT 33h function 0Ch), called for every mouse event with the event mask,
    the button state and the driver position (driver_x is halved to the 0..319 range; the game's "row" is the
-   driver's y, 0..399).  Step 3.2a: this is the C entry of the driver half (behind the stub mouse_callback_stub); it
+   driver's y, 0..399).  Step 3.2a: this is the C entry of the driver half (behind the stub pf_mouse_callback_stub); it
    passes the event on in screen coordinates to mouse_on_event (through the platform's host table, pf_host_mouse,
    since step 3.13: the platform's half, docs/refactor/reclass.csv), which does the rest described here.  On a SWIFT /
    Cyberman device the position is computed from the device record `swift` instead and its three axes are turned
@@ -109,10 +109,10 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 extern unsigned char g_last_clip_row[2];
 #define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400) */
 extern unsigned char g_mouse[2]; 
-extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), pf_key_held_remove(int), pf_key_held_add(int), gfx_set_clip(int, int, int, int);
+extern int pf_mouse_is_swift(void); extern void ui_click_push(int, int, int), pf_key_held_remove(int), pf_key_held_add(int), gfx_set_clip(int, int, int, int);
 
 extern unsigned char g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
-/* mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
+/* pf_mouse_event_callback: src/platform/dos/mousedrv.c (lane 4.M1) */
 /* @modular CODE2 */
 /* step 3.12: the end of a held click is the game's business too (src/game/ui/pointer.c: move_reset_limits) */
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
@@ -120,11 +120,11 @@ extern struct pointer_game_ops g_pointer_game_ops;
 extern unsigned clock_ticks(void);  /* step 3.3: the engine clock (src/engine/core/engclock.c) */
 
 /* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c), position in screen coordinates (row
-   0..399, col 0..319): what mouse_event_callback above describes, from the SWIFT position and axes on. */
+   0..399, col 0..319): what pf_mouse_event_callback above describes, from the SWIFT position and axes on. */
 void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
 {
     int tmp, event_rest;
-    tmp = mouse_is_swift();
+    tmp = pf_mouse_is_swift();
     if (tmp) {
         row = ((swift[1] + 0x1fc0) * 0x18f + 0x1fa0) / 0x3f40;
         col = ((swift[0] + 0x1fc0) * 0x13f + 0x1fa0) / 0x3f40;
@@ -195,14 +195,14 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
 }
 /* @fragment CODE1:m150c0:3 */
 
-/* Installs the platform's mouse callback (which enters mouse_event_callback) for the events in the mask
+/* Installs the platform's mouse callback (which enters pf_mouse_event_callback) for the events in the mask
    `event_mask` (pf_mouse_install_callback). */
 #include "pf_input.h"
 
 void mouse_install_handler(int event_mask) { pf_mouse_install_callback(event_mask); }
 /* @fragment CODE2:m29c80:4 */
 
-/* Install the platform's mouse callback (which enters mouse_event_callback) for the events in event_mask
+/* Install the platform's mouse callback (which enters pf_mouse_event_callback) for the events in event_mask
    (pf_mouse_install_callback). */
 #include "pf_input.h"
 
@@ -219,17 +219,17 @@ void mouse_install_handler(int event_mask)
 #include "records.h"
 #include <string.h>
 extern short g_cursor[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
+extern int pf_mouse_present(void); extern void pf_mouse_set_range_y(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
 extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page;
 void mouse_init_cursor(void)
 {
     int i, j; short *status; void *shapes; short pos_x, pos_y;
-    CURSOR_REC.enabled = mouse_present();
+    CURSOR_REC.enabled = pf_mouse_present();
     if (CURSOR_REC.enabled) {
-        mouse_set_range_y(0, 0x18f);
-        mouse_set_range_x(0, 0x27e);
-        mouse_set_pos(0xc8, 0xa0);
-        status = mouse_read_status();
+        pf_mouse_set_range_y(0, 0x18f);
+        pf_mouse_set_range_x(0, 0x27e);
+        pf_mouse_set_pos(0xc8, 0xa0);
+        status = pf_mouse_read_status();
         MOUSE_REC.on = 0;
         g_mouse_cb_buttons = 0;
         MOUSE_REC.buttons = 0;
@@ -257,7 +257,7 @@ void mouse_refresh_cursor(void)
 {
     if (CURSOR_REC.enabled) {
         if (MOUSE_REC.on) cursor_hide();
-        mouse_reset();
+        pf_mouse_reset();
     }
 }
 
@@ -267,7 +267,7 @@ int mouse_poll_buttons(void)
 {
     sys_poll_quit();
     if (CURSOR_REC.enabled) {
-        short *status = mouse_read_status();
+        short *status = pf_mouse_read_status();
         MOUSE_REC.buttons = *status;
         return *status & 3;
     }
@@ -286,7 +286,7 @@ void mouse_toggle_capture(void)
     cursor_hide();
     g_mouse_pointer_mode ^= 1;
     if (g_mouse_pointer_mode == 1) {
-        mouse_set_pos(g_mouse_saved_row, g_mouse_saved_col);
+        pf_mouse_set_pos(g_mouse_saved_row, g_mouse_saved_col);
         MOUSE_REC.x = g_mouse_saved_row;
         MOUSE_REC.y = g_mouse_saved_col;
     } else {
@@ -302,7 +302,7 @@ void mouse_toggle_capture(void)
 
 /* Return the pointer position and button state of the last mouse callback in *out_x, *out_y and *out_buttons.
    While the movement panel (rows 0x124..0x187, columns 0x7e..0xc3) or a view-border zone (rows 4..0x103, columns
-   0x11..0x11f) is being held, the pointer is kept inside that area and set back with mouse_set_pos; returns 1 then.
+   0x11..0x11f) is being held, the pointer is kept inside that area and set back with pf_mouse_set_pos; returns 1 then.
    On other screens the held states are cleared. */
 
 extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
@@ -316,7 +316,7 @@ int mouse_get_clamped(short *out_x, short *out_y, short *out_buttons)
             else if (g_mouse_cb_row > MOVE_PANEL_ROW1) g_mouse_cb_row = 0x187;
             if (g_mouse_cb_col < MOVE_PANEL_COL0) g_mouse_cb_col = 0x7e;
             else if (g_mouse_cb_col > MOVE_PANEL_COL1) g_mouse_cb_col = 0xc3;
-            mouse_set_pos(g_mouse_cb_row, g_mouse_cb_col);
+            pf_mouse_set_pos(g_mouse_cb_row, g_mouse_cb_col);
             clamped = 1;
         }
         if (g_view_zone_active) {
@@ -327,7 +327,7 @@ int mouse_get_clamped(short *out_x, short *out_y, short *out_buttons)
             if (y < 0x11) y = 0x11;
             else if (y >= 0x120) y = 0x11f;
             if (g_mouse_cb_row != x || g_mouse_cb_col != y) {
-                mouse_set_pos(x, y);
+                pf_mouse_set_pos(x, y);
                 g_mouse_cb_row = x;
                 g_mouse_cb_col = y;
             }

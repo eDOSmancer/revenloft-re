@@ -17,7 +17,7 @@
 #include "pf_audio.h"
 #include "pf_sys.h"
 
-extern void __far mouse_callback_stub();                   /* src/platform/dos/mouse_cb.asm */
+extern void __far pf_mouse_callback_stub();                   /* src/platform/dos/mouse_cb.asm */
 
 /* ---- input */
 
@@ -34,7 +34,7 @@ void pf_mouse_get_motion(int *drow, int *dcol)
 }
 
 /* @modular CODE1 CODE2 */
-/* int 33h function 0Ch: the driver calls mouse_callback_stub for the events in event_mask.  The register blocks are
+/* int 33h function 0Ch: the driver calls pf_mouse_callback_stub for the events in event_mask.  The register blocks are
    the program's own (defined with the engine's mouse data for the layout; other int 33h calls share them) */
 #include <i86.h>
 /* @modular CODE1 */
@@ -50,7 +50,7 @@ extern union REGS g_dos_regs_in, g_dos_regs_out; extern struct SREGS g_dos_sregs
 /* @modular CODE1 CODE2 */
 void pf_mouse_install_callback(int event_mask)
 {
-    void (__far *handler)() = mouse_callback_stub;
+    void (__far *handler)() = pf_mouse_callback_stub;
     PF_REGS_IN.w.ax = 0xc;
     PF_REGS_IN.w.cx = event_mask;
     PF_REGS_IN.x.edx = FP_OFF(handler);

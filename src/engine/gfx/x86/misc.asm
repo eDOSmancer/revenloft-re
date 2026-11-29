@@ -1,7 +1,7 @@
 ; @fragment CODE2:a373e7:1
 ; a373e7.asm - CODE.2 assembler module: HUD compass, mouse driver callback, cut-scene frame decoders and a set of
 ; mode-X page-transfer helpers (2174 bytes of code).
-; Main entry points: view_draw_compass (called from view_render_frame), mouse_callback_stub (the real-mode mouse
+; Main entry points: view_draw_compass (called from view_render_frame), pf_mouse_callback_stub (the real-mode mouse
 ; callback installed by mouse_install_handler), gfx_put_linear_row / cine_apply_column_delta /
 ; cine_copy_planar_picture / cine_unpack_rle_frame (cut-scene frame types, called from cine_decode_rle_frame and
 ; cine_run_command).
@@ -15,7 +15,7 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn mouse_event_callback:near
+extrn pf_mouse_event_callback:near
 extrn gfx_set_clip:near
 extrn gfx_draw_image_clipped:near
 extrn res_get:near
@@ -83,7 +83,7 @@ _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 public view_draw_compass
-public mouse_callback_stub
+public pf_mouse_callback_stub
 public gfx_put_linear_row
 public cine_apply_column_delta
 public cine_copy_planar_picture
@@ -539,7 +539,7 @@ L_000377dd:
     add byte ptr [eax], al
     add byte ptr [eax], al
     add byte ptr [eax], al
-; Local helper of mouse_callback_stub: saves the VGA state (copies the 0x55 bytes of g_vga_state to the callback
+; Local helper of pf_mouse_callback_stub: saves the VGA state (copies the 0x55 bytes of g_vga_state to the callback
 ; stack area, reads and stores sequencer index and map mask, graphics controller index, mode and read map select) so
 ; that the cursor drawing in the callback may reprogram the chip.
 L_000377f0:
@@ -580,7 +580,7 @@ L_000377f8:
     pop ebx
     ret
     xchg ebx, ebx
-; Local helper of mouse_callback_stub: restores the VGA state saved by the save helper above (copies the 0x55 bytes
+; Local helper of pf_mouse_callback_stub: restores the VGA state saved by the save helper above (copies the 0x55 bytes
 ; of g_vga_state back, then sequencer map mask, sequencer index, graphics controller mode, read map and index).
 L_00037844:
     push ebx
@@ -614,16 +614,16 @@ L_0003784c:
     ret
     xchg ebx, ebx
     nop
-; mouse_callback_stub - real-mode mouse callback thunk (int 33h function 0Ch handler), installed by
+; pf_mouse_callback_stub - real-mode mouse callback thunk (int 33h function 0Ch handler), installed by
 ; mouse_install_handler.
 ; Called by the DOS extender with the mouse driver registers: eax = event mask, ebx = buttons, ecx = x, edx = y, esi
 ; = real-mode segment (si << 4 gives the linear address passed as p). It saves all registers and segment registers, reloads DS with __GETDS, and if not already
 ; running (s_mouse_cb_busy re-entrancy flag) switches to a private stack (s_mouse_cb_stack), saves the VGA register
 ; image and the sequencer / graphics controller index, mask and mode registers (so that the interrupted drawing code
-; is not disturbed), calls mouse_event_callback(event, buttons, x, y, p) with p the linear address derived from esi and restores everything. Ends with RETF as
+; is not disturbed), calls pf_mouse_event_callback(event, buttons, x, y, p) with p the linear address derived from esi and restores everything. Ends with RETF as
 ; the callback must.
 ; The 4 KB stack and the saved SS:ESP live in the data block above (s_mouse_cb_*).
-mouse_callback_stub:
+pf_mouse_callback_stub:
     pushf
     pushad
     push ds
@@ -652,7 +652,7 @@ mouse_callback_stub:
     push ebx
     push eax
     call L_000377f0
-    call mouse_event_callback
+    call pf_mouse_event_callback
     add esp, 8
     call L_00037844
     mov esp, dword ptr [s_mouse_cb_saved_esp]

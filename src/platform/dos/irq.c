@@ -314,7 +314,7 @@ int pf_key_peek(void) { int code; pf_host_poll(); code = g_kbd_code_table[g_kbd_
 void __interrupt __far pf_irq_divide_handler(void)
 {
     pf_host_set_mode(0xff);
-    mouse_reset();
+    pf_mouse_reset();
     _dos_setvect(9, g_irq_old_kbd);
     _dos_setvect(8, g_irq_old_timer);
     (*g_irq_old_div)();
@@ -323,7 +323,7 @@ void __interrupt __far pf_irq_divide_handler(void)
 void __interrupt __far pf_irq_divide_handler(void)
 {
     pf_host_set_mode(0xff);
-    mouse_reset();
+    pf_mouse_reset();
     _dos_setvect(VECTOR_KEYBOARD, g_irq_old_kbd);
     _dos_setvect(VECTOR_TIMER, g_irq_old_timer);
     (*g_irq_old_div)();

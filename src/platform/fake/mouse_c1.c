@@ -4,8 +4,8 @@
    src/platform/dos/mouse.c (m1cef0, int 33h) provides, for the relinked program of the integration tests
    (`backend=fake`, tools/refactor/relink.py).
    A mouse with two buttons is reported present.  Clicks come from the script (tests/fake/script/script.c): the status poll
-   mouse_read_status reports "no button" for 8 polls, delivering the position through the game's own mouse callback (the
-   stub mouse_callback_stub entered by tests/fake/script/fire.asm as the driver would; repeated until the game's position
+   pf_mouse_read_status reports "no button" for 8 polls, delivering the position through the game's own mouse callback (the
+   stub pf_mouse_callback_stub entered by tests/fake/script/fire.asm as the driver would; repeated until the game's position
    variables g_cursor_drawn_x / g_cursor_drawn_y hold it), then "left button" for one poll.  Script coordinates are the
    game's (x = the driver's DX, y = CX / 2).  Defines every public symbol of m1cef0. */
 #include "pf_input.h"
@@ -21,10 +21,10 @@ unsigned char g_dpmi_rm_regs[0x32];
 
 static int phase;
 void pf_rm_int33(void *rmregs) { rmregs = rmregs; }
-int mouse_query_swift(void) { return 0; }
-short *mouse_reset(void) { return g_mouse_present; }
-void mouse_set_pos(int x, int y) { g_mouse_status_buttons[3] = (short)x; g_mouse_status_buttons[2] = (short)y; }
-short *mouse_read_status(void)
+int pf_mouse_query_swift(void) { return 0; }
+short *pf_mouse_reset(void) { return g_mouse_present; }
+void pf_mouse_set_pos(int x, int y) { g_mouse_status_buttons[3] = (short)x; g_mouse_status_buttons[2] = (short)y; }
+short *pf_mouse_read_status(void)
 {
     int x, y;
     g_mouse_status_buttons[0] = 0;
@@ -39,7 +39,7 @@ short *mouse_read_status(void)
     }
     return g_mouse_status_buttons;
 }
-void mouse_set_range_x(int lo, int hi) { lo = lo; hi = hi; }
-void mouse_set_range_y(int lo, int hi) { lo = lo; hi = hi; }
+void pf_mouse_set_range_x(int lo, int hi) { lo = lo; hi = hi; }
+void pf_mouse_set_range_y(int lo, int hi) { lo = lo; hi = hi; }
 void mouse_wait_release(void) { }
 void mouse_wait_click_or_key(void) { }

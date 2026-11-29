@@ -8,7 +8,7 @@
 # with their lines (phase4-rules, "Deleting a pass-through").
 # mouse (src/engine/input/mousesvc.c)
 CODE2:eng_mouse_get_motion pf_mouse_get_motion
-CODE2:eng_mouse_read_status mouse_read_status
+CODE2:eng_mouse_read_status pf_mouse_read_status
 # time (src/engine/core/engclock.c, syssvc.c)
 clock_ticks             pf_ticks
 clock_ticks_set         pf_ticks_set

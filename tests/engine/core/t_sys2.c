@@ -152,10 +152,10 @@ void pf_video_set_split_row(int r) { ln += sprintf(lg + ln, "SR%d;", r); }
 int pf_key_wait(void) { int k = keyi < nkeys ? keys[keyi] : key_fallback; keyi++; ln += sprintf(lg + ln, "K%02x;", k); return k; }
 int pf_key_pending(void) { return 0; }
 unsigned pf_ticks(void) { tickv += 50; return tickv; }
-short *mouse_read_status(void) { return &mst; }
-void mouse_set_range_x(int a, int b) { ln += sprintf(lg + ln, "MX%d,%d;", a, b); }
-void mouse_set_range_y(int a, int b) { ln += sprintf(lg + ln, "MY%d,%d;", a, b); }
-short *mouse_reset(void) { ln += sprintf(lg + ln, "MR;"); return mrec; }
+short *pf_mouse_read_status(void) { return &mst; }
+void pf_mouse_set_range_x(int a, int b) { ln += sprintf(lg + ln, "MX%d,%d;", a, b); }
+void pf_mouse_set_range_y(int a, int b) { ln += sprintf(lg + ln, "MY%d,%d;", a, b); }
+short *pf_mouse_reset(void) { ln += sprintf(lg + ln, "MR;"); return mrec; }
 void snd_music_shutdown(void) { ln += sprintf(lg + ln, "MS;"); }
 void snd_sfx_shutdown(void) { ln += sprintf(lg + ln, "SS;"); }
 void pf_irq_uninstall(void) { ln += sprintf(lg + ln, "IR;"); }

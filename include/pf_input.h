@@ -5,15 +5,15 @@
    programs include may only hold names that mean one symbol (names.py check); this header declares the portable
    functions made in phase 3.  Present
    wrappers: pf_key_wait, pf_key_peek, pf_key_pending, pf_key_is_down, pf_shift_state, pf_key_take_space,
-   pf_key_clear_held, pf_key_restore_last; mouse_reset, mouse_read_status, mouse_set_pos, mouse_set_range_x /
-   mouse_set_range_y, mouse_query_swift, pf_rm_int33 (mouse_wait_release, mouse_wait_click_or_key: the engine's, c1eng.h /
+   pf_key_clear_held, pf_key_restore_last; pf_mouse_reset, pf_mouse_read_status, pf_mouse_set_pos, pf_mouse_set_range_x /
+   pf_mouse_set_range_y, pf_mouse_query_swift, pf_rm_int33 (mouse_wait_release, mouse_wait_click_or_key: the engine's, c1eng.h /
    c2eng.h). */
 #ifndef PF_INPUT_H
 #define PF_INPUT_H
 
 extern void pf_mouse_get_motion(int *drow, int *dcol);     /* the motion counters since the last read (mouse look) */
 extern void pf_mouse_install_callback(int event_mask);     /* the driver calls the platform's callback stub, which
-                                                              enters mouse_event_callback, for the events in the mask */
+                                                              enters pf_mouse_event_callback, for the events in the mask */
 
 /* Key events (phase 4, lane 4.V2; docs/REFACTOR.md 4.3 pf_input_poll): the platform's input event source, which the
    engine reads (src/engine/input/inputsvc.c eng_next_event).  The keyboard keeps one current key: a key that is down,

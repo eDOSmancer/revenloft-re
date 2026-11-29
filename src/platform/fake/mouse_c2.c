@@ -4,8 +4,8 @@
    src/platform/dos/mouse.c (m43aa0, int 33h) provides, for the relinked program of the integration tests
    (`backend=fake`, tools/refactor/relink.py).
    A two-button mouse is reported present.  Clicks come from the script: the press and the release are delivered
-   through the game's own mouse callback (the stub mouse_callback_stub entered by tests/fake/script/fire.asm as the driver would:
-   it queues the click and moves the cursor), the status poll mouse_read_status reports the button for 8 polls after the
+   through the game's own mouse callback (the stub pf_mouse_callback_stub entered by tests/fake/script/fire.asm as the driver would:
+   it queues the click and moves the cursor), the status poll pf_mouse_read_status reports the button for 8 polls after the
    press.  Script coordinates are the game's (row, column).  The reset is the first call after the start-up seed
    (rng_seed_from_ticks(0) reads the BIOS tick): it re-seeds the generator with a constant.  Defines every public symbol. */
 #include <stdlib.h>
@@ -21,10 +21,10 @@ short g_mouse_button_count, g_mouse_swift, g_mouse_unused, g_mouse_status_col, g
 
 static int phase, seeded, idle, aphase, autos; static unsigned long idle_frame;
 void pf_rm_int33(void *rmregs) { rmregs = rmregs; }
-int mouse_query_swift(void) { return 0; }
-short *mouse_reset(void) { if (!seeded) { seeded = 1; srand(1); } return g_mouse_present; }
-void mouse_set_pos(int row, int col) { g_mouse_status_buttons[3] = (short)row; g_mouse_status_buttons[2] = (short)col; }
-short *mouse_read_status(void)
+int pf_mouse_query_swift(void) { return 0; }
+short *pf_mouse_reset(void) { if (!seeded) { seeded = 1; srand(1); } return g_mouse_present; }
+void pf_mouse_set_pos(int row, int col) { g_mouse_status_buttons[3] = (short)row; g_mouse_status_buttons[2] = (short)col; }
+short *pf_mouse_read_status(void)
 {
     int row, col, right, k;
     fk_count(4);
@@ -34,7 +34,7 @@ short *mouse_read_status(void)
         if (fk_frames != idle_frame) { idle_frame = fk_frames; idle = 0; autos = 0; }
         if (idle == 1000 && !fk_in_cmd) {     /* the game waits in a loop of its own: script commands may run here */
             fk_cmd_ok = 1; k = fk_next(); fk_cmd_ok = 0;
-            if (k == FK_CLICK) { idle = 0; return mouse_read_status(); }
+            if (k == FK_CLICK) { idle = 0; return pf_mouse_read_status(); }
         }
         if (fk_auto_row >= 0 && (++idle >= 2000 || aphase)) {
             if (aphase == 0 && ++autos > 50) fk_fail(6, "50 auto clicks without a main-loop iteration");
@@ -53,7 +53,7 @@ short *mouse_read_status(void)
     if (++phase >= 8) { fk_fire(right ? 16 : 4, 0, 2 * col, row); g_mouse_status_buttons[0] = 0; phase = 0; fk_pop(); }
     return g_mouse_status_buttons;
 }
-void mouse_set_range_x(int lo, int hi) { lo = lo; hi = hi; }
-void mouse_set_range_y(int lo, int hi) { lo = lo; hi = hi; }
+void pf_mouse_set_range_x(int lo, int hi) { lo = lo; hi = hi; }
+void pf_mouse_set_range_y(int lo, int hi) { lo = lo; hi = hi; }
 void mouse_wait_release(void) { }
 void mouse_wait_click_or_key(void) { }

@@ -1,9 +1,9 @@
 /* Unit test (docs/REFACTOR.md 6.4, step 3.2a): the logic half of CODE.2's mouse event handler, mouse_on_event
    (src/engine/input/mouse.c), called directly with screen coordinates: row = DX, col = CX / 2 (what the C entry
-   mouse_event_callback passes on).  MODULAR-ONLY: the function was made in phase 3.  Inputs, fakes and printed lines are
-   those of t_mhand2.c, the test of mouse_event_callback, so the expected output is the reference's mhand2 output
+   pf_mouse_event_callback passes on).  MODULAR-ONLY: the function was made in phase 3.  Inputs, fakes and printed lines are
+   those of t_mhand2.c, the test of pf_mouse_event_callback, so the expected output is the reference's mhand2 output
    (tests/expected/code2/mhand2.txt) line for line.  Its callees outside m29c80 are fakes that record what arrives (click queue push
-   ui_click_push, held-key list pf_key_held_remove / pf_key_held_add, clock pf_ticks, device type mouse_is_swift, the
+   ui_click_push, held-key list pf_key_held_remove / pf_key_held_add, clock pf_ticks, device type pf_mouse_is_swift, the
    movement limits reset move_reset_limits) or
    counting stubs (the cursor drawing).  The state it reads is set by name (m2c0c0's mode flags, m307e8's screen mode,
    m390d0's clip record are data stubs).  Per case: the pushes, the key operations, the stubs hit and the state after.
@@ -26,7 +26,7 @@ void ui_click_push(int a, int b, int c) { add(" push(%d,%d,%d)", a, b, c); }
 void pf_key_held_remove(int k) { add(" up(%x)", k, 0, 0); }
 void pf_key_held_add(int k) { add(" down(%x)", k, 0, 0); }
 int pf_ticks(void) { return clock_; }
-int mouse_is_swift(void) { return swift; }
+int pf_mouse_is_swift(void) { return swift; }
 void move_reset_limits(void) { add(" reset_limits", 0, 0, 0); }   /* the end of a held click (step 3.12: a game hook; logged, not a stub) */
 int view_target_at_cursor(int row, int col) { add(" target_at(%d,%d)", row, col, 0); return 0; }   /* pointer.c's other hook (not reached: the cursor is a stub); a fake, so that its object (src/game/monster/kinds.c since lane 4.M1) and the game state it reads stay out of the test */
 

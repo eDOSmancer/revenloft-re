@@ -7,7 +7,7 @@
 #include "c1snd.h"
 /* Mouse driver interface (INT 33h) of the title / character creation program: reset and detection
    (including the SWIFT / Cyberman extension), pointer position and range, button status, and waiting for
-   a click. Main entry points: mouse_reset, mouse_read_status, mouse_wait_click_or_key.
+   a click. Main entry points: pf_mouse_reset, pf_mouse_read_status, mouse_wait_click_or_key.
    Conventions: the pointer is addressed as (row, col) with the driver's vertical coordinate as the row
    (0..399) and the horizontal driver coordinate (0..639) divided by 2 as the column (0..319). */
 #include <stdlib.h>
@@ -22,7 +22,7 @@
 #include "c2snd.h"
 /* Mouse driver interface (int 33h, through DPMI real-mode calls and inline assembler): reset and detection, cursor
    position, coordinate ranges, button status, and the two "wait for the mouse" loops.  The status results are kept
-   in g_mouse_status_*.  Entry points: mouse_reset, mouse_read_status, mouse_set_pos, mouse_wait_click_or_key. */
+   in g_mouse_status_*.  Entry points: pf_mouse_reset, pf_mouse_read_status, pf_mouse_set_pos, mouse_wait_click_or_key. */
 #define DPMI_RM_REGS_SIZE 0x32      /* sizeof(struct dpmi_rm_regs) */
 
 #include <i86.h>
@@ -63,13 +63,13 @@ void pf_rm_int33(void *rm_regs)
 
 /* Asks the mouse driver for its "swift" extension (int 33h function 53C1h with es:dx pointing at the DOS buffer
    g_mouse_rm_buf, whose real-mode segment is the high word of g_mouse_rm_seg): returns true when the driver answers
-   with ax = 1.  The driver then stores a value in the first byte of that buffer (see mouse_reset). */
+   with ax = 1.  The driver then stores a value in the first byte of that buffer (see pf_mouse_reset). */
 /* @fragment CODE1:m1cef0:9 CODE2:m43aa0:9 */
 extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:10 */
-int mouse_query_swift(void) { memset(&g_dpmi_rm_regs, 0, 0x32); g_dpmi_rm_regs.eax = 0x53c1; g_dpmi_rm_regs.es = g_mouse_rm_seg >> 16; g_dpmi_rm_regs.edx = 0; pf_rm_int33(&g_dpmi_rm_regs); return g_dpmi_rm_regs.eax == 1; }
+int pf_mouse_query_swift(void) { memset(&g_dpmi_rm_regs, 0, 0x32); g_dpmi_rm_regs.eax = 0x53c1; g_dpmi_rm_regs.es = g_mouse_rm_seg >> 16; g_dpmi_rm_regs.edx = 0; pf_rm_int33(&g_dpmi_rm_regs); return g_dpmi_rm_regs.eax == 1; }
 /* @fragment CODE2:m43aa0:10 */
-int mouse_query_swift(void)
+int pf_mouse_query_swift(void)
 {
     memset(&g_dpmi_rm_regs, 0, DPMI_RM_REGS_SIZE);
     g_dpmi_rm_regs.eax = 0x53c1;
@@ -79,7 +79,7 @@ int mouse_query_swift(void)
     return g_dpmi_rm_regs.eax == 1;
 }
 /* @modular CODE1 CODE2 */
-/* step 3.13: the no-mouse exit of mouse_reset shuts the sound down through the platform's host table
+/* step 3.13: the no-mouse exit of pf_mouse_reset shuts the sound down through the platform's host table
    (include/pf_host.h; the engine registers snd_sfx_shutdown, snd_music_shutdown) */
 extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 /* @fragment CODE1:m1cef0:11 */
@@ -115,7 +115,7 @@ void ms_yrange(void);
    Installed.  Ravenloft requires a mouse to run.", shuts down sound and the interrupt handlers (unless
    the device word at config +8 is 0x71, apparently "no sound device") and exits with code 1.
    Returns the address of the mouse record (g_mouse_present). */
-short *mouse_reset(void)
+short *pf_mouse_reset(void)
 {
     volatile int ax, bx; struct game_config *cfg;
     ms_reset();
@@ -124,7 +124,7 @@ short *mouse_reset(void)
     g_mouse_swift = 0;
     if (g_mouse_present) {
         if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
+            if (pf_mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
             if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
@@ -143,7 +143,7 @@ short *mouse_reset(void)
 }
 /* @fragment CODE2:m43aa0:11 */
 
-/* mouse_reset and mouse_read_status: mouse driver reset and status (int 33h); twins of the CODE.1 routines.
+/* pf_mouse_reset and pf_mouse_read_status: mouse driver reset and status (int 33h); twins of the CODE.1 routines.
    STANDIN: the moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit
    displacement forms); "modify [esp]" gives the ebp frame; the locals the inline code writes are volatile. */
 
@@ -162,7 +162,7 @@ void ms_reset(void);
    otherwise).  Without a mouse prints "No Mouse Installed" and quits the program: sound and music are shut down
    (unless the configuration word at +8 is 0x71), the interrupt handlers restored, exit code 1.
    Returns the address of g_mouse_present. */
-short *mouse_reset(void)
+short *pf_mouse_reset(void)
 {
     volatile int installed, button_count;
     installed = button_count = 0;
@@ -172,7 +172,7 @@ short *mouse_reset(void)
     g_mouse_swift = 0;
     if (g_mouse_present) {
         if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
+            if (pf_mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
             if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
@@ -194,9 +194,9 @@ short *mouse_reset(void)
 
 /* Moves the pointer to (row, col) when a mouse is present (INT 33h fn 4: DX = row, CX = col * 2).
    The arguments are read by the inline code from the stack frame. */
-void mouse_set_pos(int row, int col)
+void pf_mouse_set_pos(int row, int col)
 {
-    if (mouse_present()) ms_setpos();
+    if (pf_mouse_present()) ms_setpos();
 }
 /* @fragment CODE2:m43aa0:12 */
 
@@ -205,17 +205,17 @@ void mouse_setpos(int row, int col);
 #pragma aux mouse_setpos = 0xb8 0x04 0x00 0x00 0x00 0x31 0xdb 0x01 0xc9 0xcd 0x33 parm [edx] [ecx] modify [eax ebx];
 /* Puts the mouse cursor at screen row and column when a mouse is present (int 33h function 4; the column is doubled
    for the driver, whose horizontal range is twice the 320-pixel screen).  Note the argument order: row first. */
-void mouse_set_pos(int row, int col) { if (mouse_present()) mouse_setpos(row, col); }
+void pf_mouse_set_pos(int row, int col) { if (pf_mouse_present()) mouse_setpos(row, col); }
 /* @fragment CODE1:m1cef0:13 */
 
 /* Reads the mouse status (INT 33h fn 3) when a mouse is present: button bits into g_mouse_status_buttons,
    the driver's vertical position into g_mouse_status_row and the horizontal one divided by 2 into
    g_mouse_status_col. Returns the address of the record (its first word is the button bits, so the result
    is non-zero while a button is held). bx, cx, dy stand for the driver output registers. */
-short *mouse_read_status(void)
+short *pf_mouse_read_status(void)
 {
     volatile int dy, cx, bx;
-    if (mouse_present()) {
+    if (pf_mouse_present()) {
         ms_status();
         g_mouse_status_buttons = bx;
         g_mouse_status_row = dy;
@@ -235,11 +235,11 @@ short *mouse_read_status(void)
 /* inline-pragma: int 33h fn 3, then mov [ebp-0ch], bx (button_bits); mov [ebp-8], dx (mouse_y); mov [ebp-4], cx (mouse_x2) */
 void ms_status(void);
 #pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x9d 0xf4 0xff 0xff 0xff 0x66 0x89 0x95 0xf8 0xff 0xff 0xff 0x66 0x89 0x8d 0xfc 0xff 0xff 0xff modify [eax ebx ecx edx esp];
-short *mouse_read_status(void)
+short *pf_mouse_read_status(void)
 {
     volatile int mouse_x2, mouse_y, button_bits;
     button_bits = mouse_y = mouse_x2 = 0;
-    if (mouse_present()) {
+    if (pf_mouse_present()) {
         ms_status();
         g_mouse_status_buttons = (short)button_bits;
         g_mouse_status_row = (short)mouse_y;
@@ -250,9 +250,9 @@ short *mouse_read_status(void)
 /* @fragment CODE1:m1cef0:14 */
 
 /* Limits the horizontal range of the pointer to lo..hi (driver units, INT 33h fn 7) when a mouse is present. */
-void mouse_set_range_x(int lo, int hi)
+void pf_mouse_set_range_x(int lo, int hi)
 {
-    if (mouse_present()) ms_xrange();
+    if (pf_mouse_present()) ms_xrange();
 }
 /* @fragment CODE2:m43aa0:14 */
 
@@ -262,18 +262,18 @@ void mouse_xrange(int lo, int hi);
 void mouse_yrange(int lo, int hi);
 #pragma aux mouse_yrange = 0xb8 0x08 0x00 0x00 0x00 0x31 0xdb 0xcd 0x33 parm [ecx] [edx] modify [eax ebx];
 /* Limits the horizontal mouse range to lo..hi (driver units) when a mouse is present (int 33h function 7). */
-void mouse_set_range_x(int lo, int hi) { if (mouse_present()) mouse_xrange(lo, hi); }
+void pf_mouse_set_range_x(int lo, int hi) { if (pf_mouse_present()) mouse_xrange(lo, hi); }
 /* @fragment CODE1:m1cef0:15 */
 
 /* Limits the vertical range of the pointer to lo..hi (driver units, INT 33h fn 8) when a mouse is present. */
-void mouse_set_range_y(int lo, int hi)
+void pf_mouse_set_range_y(int lo, int hi)
 {
-    if (mouse_present()) ms_yrange();
+    if (pf_mouse_present()) ms_yrange();
 }
 /* @fragment CODE2:m43aa0:15 */
 
 /* Limits the vertical mouse range to lo..hi when a mouse is present (int 33h function 8). */
-void mouse_set_range_y(int lo, int hi) { if (mouse_present()) mouse_yrange(lo, hi); }
+void pf_mouse_set_range_y(int lo, int hi) { if (pf_mouse_present()) mouse_yrange(lo, hi); }
 /* @fragment CODE1:m1cef0:16 */
 
 /* mouse_wait_release: src/engine/core/wait.c (lane 4.M1) */

@@ -30,7 +30,7 @@ int mem_free(int a) { int v[8]; v[0] = a; return rec(16, 1, v); }
 int pf_ticks(void) { int v[8];  return rec(17, 0, v); }
 int pf_ticks_set(int a) { int v[8]; v[0] = a; return rec(18, 1, v); }
 #ifdef TEST_CODE2
-int mouse_read_status(void) { int v[8];  return rec(27, 0, v); }
+int pf_mouse_read_status(void) { int v[8];  return rec(27, 0, v); }
 int pf_mouse_get_motion(int a, int b2) { int v[8]; v[0] = a; v[1] = b2; return rec(28, 2, v); }
 int pf_boot_ticks(void) { int v[8];  return rec(31, 0, v); }
 int pf_printer_ready(void) { int v[8];  return rec(32, 0, v); }

@@ -1,9 +1,9 @@
 /* Unit test (docs/REFACTOR.md, section 5.8 "direct callback tests"): the C mouse event handler of CODE.1 behind the
-   driver callback stub, mouse_event_callback of m150c0 (unmodified object), called as the stub a16060 calls it.  It only
+   driver callback stub, pf_mouse_event_callback of m150c0 (unmodified object), called as the stub a16060 calls it.  It only
    moves the cursor: when the cursor is shown (g_cursor_draw_depth >= 1) and no page flip runs (g_cursor_busy == 0) and the
    position changed, it stores the new position, redraws the cursor through the module's own cursor_hide /
    cursor_show and puts the clip rectangle back.  Callees outside m150c0 are counting stubs (drawing), the absolute
-   device query mouse_is_swift a fake.  Not a twin of CODE.2's FUN_00029d18 (t_mhand2.c). */
+   device query pf_mouse_is_swift a fake.  Not a twin of CODE.2's FUN_00029d18 (t_mhand2.c). */
 #include <stdio.h>
 #include "t.h"
 #ifdef TEST_MODULAR
@@ -11,19 +11,19 @@
 extern void mouse_on_event(int, int, int, int, short *);
 #include <string.h>
 #endif
-/* covers: mouse_event_callback cursor_hide cursor_show */
-extern void mouse_event_callback(int ev, int shape, int y, int x, short *pos);
+/* covers: pf_mouse_event_callback cursor_hide cursor_show */
+extern void pf_mouse_event_callback(int ev, int shape, int y, int x, short *pos);
 extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 extern int g_cursor_busy;
 struct MCUR { short shape, y, x, on; char img[522]; };
 extern struct MCUR g_cursor;
 static int absolute;
-int mouse_is_swift(void) { return absolute; }
+int pf_mouse_is_swift(void) { return absolute; }
 
 static void ev(const char *name, int e, int shape, int cx, int dx, short *pos)
 {
     t_stub_reset();
-    mouse_event_callback(e, shape, cx, dx, pos);
+    pf_mouse_event_callback(e, shape, cx, dx, pos);
     printf("%s: cursor shape=%d y=%d x=%d | drawn at %d,%d shape %d shown=%d stubs:", name, g_cursor.shape, g_cursor.y, g_cursor.x,
            g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons, g_cursor_draw_depth);
     t_stub_report(); t_line("");

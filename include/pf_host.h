@@ -1,7 +1,7 @@
 /* pf_host.h - the platform interface, upward half: what the platform asks of the program above it (docs/REFACTOR.md
    4.1 rule 1, phase 3 step 3.13).  The DOS backend (src/platform/dos) calls no engine function by name: its interrupt
    shells deliver the tick, the key byte and the mouse event to callbacks, its key readers run a poll and a sync hook,
-   and its fatal paths (the divide-error handler, the allocator, the no-mouse exit of mouse_reset) ask for the text
+   and its fatal paths (the divide-error handler, the allocator, the no-mouse exit of pf_mouse_reset) ask for the text
    mode, the exit, the fatal message, the warning and the sound shutdown through hooks.  The table is the platform's
    (src/platform/dos/pfhost.c), initialised to defaults that need nothing above it: a tick is counted, a key or mouse
    event is ignored, the readers neither poll nor sync, no video mode is restored (the platform sets none itself), an

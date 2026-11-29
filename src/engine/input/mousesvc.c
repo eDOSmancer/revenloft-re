@@ -9,8 +9,8 @@
    the prototypes here are the stack's view - every argument one dword, the result in EAX - so that the compiler
    re-pushes the argument words as they are; for that reason the file includes no header.  Compiled with -3s -ox -s.
    (Split from inputsvc.c: see there.) */
-extern void *mouse_read_status(void);
+extern void *pf_mouse_read_status(void);
 extern void pf_mouse_get_motion(void *drow, void *dcol);
 
-void *eng_mouse_read_status(void) { return mouse_read_status(); }   /* the driver's button / position record */
+void *eng_mouse_read_status(void) { return pf_mouse_read_status(); }   /* the driver's button / position record */
 void eng_mouse_get_motion(void *drow, void *dcol) { pf_mouse_get_motion(drow, dcol); }   /* motion since the last read */

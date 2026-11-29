@@ -8,6 +8,6 @@
        set g_sys_idle_hook 4 0                   (removes it)
    A click event is held for 8 polls: leave `wait` events between clicks. */
 #include "script.h"
-extern short *mouse_read_status(void); extern int pf_ticks(void);
-static void idle_hook(void) { mouse_read_status(); pf_ticks(); fk_stall(); }
+extern short *pf_mouse_read_status(void); extern int pf_ticks(void);
+static void idle_hook(void) { pf_mouse_read_status(); pf_ticks(); fk_stall(); }
 void (*fk_idle_fn)(void) = idle_hook;

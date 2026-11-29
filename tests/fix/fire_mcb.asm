@@ -1,4 +1,4 @@
-; Thunk for tests/proto/t_mcb.c: enter the mouse driver callback of CODE.2 (mouse_callback_stub, a373e7.asm) the way the
+; Thunk for tests/proto/t_mcb.c: enter the mouse driver callback of CODE.2 (pf_mouse_callback_stub, a373e7.asm) the way the
 ; driver does - a far call with AX = event mask, BX = buttons, CX / DX = position, SI = extra word - and store the
 ; registers it returns with.   void fire_mouse(int ax, int bx, int cx, int dx, int si);   int reg_after[7];
 .386p
@@ -9,7 +9,7 @@ reg_after dd 7 dup(0)
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP
-extrn mouse_callback_stub:near
+extrn pf_mouse_callback_stub:near
 public fire_mouse
 fire_mouse:
     push ebx
@@ -24,7 +24,7 @@ fire_mouse:
     mov edi, 0x11223344
     mov ebp, 0x55667788
     push cs
-    call mouse_callback_stub
+    call pf_mouse_callback_stub
     mov dword ptr [reg_after], eax
     mov dword ptr [reg_after + 4], ebx
     mov dword ptr [reg_after + 8], ecx

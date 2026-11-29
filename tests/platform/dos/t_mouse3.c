@@ -1,5 +1,5 @@
 /* TWIN TEST: the real-mode mouse call of the mouse module m43aa0 (CODE.1: m1cef0), unmodified objects: pf_rm_int33 (DPMI 0300h,
-   real-mode interrupt 33h with a register block), mouse_query_swift (function 53C1h through that call) and mouse_reset (function 0
+   real-mode interrupt 33h with a register block), pf_mouse_query_swift (function 53C1h through that call) and pf_mouse_reset (function 0
    by inline `int 33h`, the DOS buffer, the swift probe, the "No Mouse Installed" exit).
    The mouse driver is REAL, not faked: the test installs its own real-mode interrupt 33h handler (16 bytes of 8086 code in a DOS memory
    block allocated through DPMI 0100h, vector set through DPMI 0201h) that answers function 0 with [present word, 3 buttons], function
@@ -8,14 +8,14 @@
    fakes: the DOS memory allocator (pf_dosmem_alloc hands out one pre-allocated DOS block, pf_dosmem_free logs the selector), pf_dos_print,
    the shutdown calls and pf_irq_uninstall (all logged).
    Arms (case -> arm): pf_rm_int33: one path (function 0, 53C1, an unknown function: registers pass through unchanged).
-   mouse_query_swift: answer 1 -> true / answer 0 and 2 -> false; es / edx / eax of the register block checked.
-   mouse_reset: present + allocation ok + probe true + byte != 0 -> swift = byte, block kept [swift] / probe false -> swift 0, block freed
+   pf_mouse_query_swift: answer 1 -> true / answer 0 and 2 -> false; es / edx / eax of the register block checked.
+   pf_mouse_reset: present + allocation ok + probe true + byte != 0 -> swift = byte, block kept [swift] / probe false -> swift 0, block freed
    [noswift] / probe true, byte 0 -> freed [zero] / allocation fails -> nothing else [noalloc] / no mouse (args n1, n2, n3, one run each since the
    arm ends in exit(1): an atexit hook prints the log and PASSED): n1 config word 0x71 -> no shutdown calls, n2 word 0 with the device word set
    and sound ready -> sfx, music and ail shutdown, n3 word 0, nothing else set -> music shutdown only; then pf_irq_uninstall and exit.
-   Run with no argument the program drives the other arms and starts itself three times for the exit arms (spawnl, P_WAIT).  Not reached: the exit status 1 (the atexit hook cannot see it; "mouse_reset
+   Run with no argument the program drives the other arms and starts itself three times for the exit arms (spawnl, P_WAIT).  Not reached: the exit status 1 (the atexit hook cannot see it; "pf_mouse_reset
    returned" would show a mutant that returns).
-   covers: pf_rm_int33 mouse_query_swift mouse_reset */
+   covers: pf_rm_int33 pf_mouse_query_swift pf_mouse_reset */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,8 +26,8 @@
 
 struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
 extern void pf_rm_int33(void *rm_regs);
-extern int mouse_query_swift(void);
-extern short *mouse_reset(void);
+extern int pf_mouse_query_swift(void);
+extern short *pf_mouse_reset(void);
 extern struct RMI g_dpmi_rm_regs;
 extern unsigned g_mouse_rm_seg;
 extern unsigned char *g_mouse_rm_buf;
@@ -54,7 +54,7 @@ void FUN_0001e6ea(int a) { lg("ail_shutdown", 1, a); }               /* CODE.1: 
 void ail_shutdown(int a) { lg("ail_shutdown", 1, a); }
 #endif
 void pf_irq_uninstall(void) { lg("irq_restore", 0); }
-int mouse_present(void) { return 1; }
+int pf_mouse_present(void) { return 1; }
 void sys_idle(void) { }
 int pf_key_pending(void) { return 0; }
 int pf_key_wait(void) { return 0; }
@@ -127,26 +127,26 @@ int main(int argc, char **argv)
         t_line("rm_int33 fn53c1: ax=%04x buf[3]=%02x buf[0]=%02x es=%s", r.eax & 0xffff, fake_buf[3], fake_buf[0], r.es == fake_seg ? "same" : "changed");
         memset(&r, 0, sizeof r); r.eax = 7; r.ecx = 11; r.edx = 22; pf_rm_int33(&r); t_line("rm_int33 fn7: ax=%d cx=%d dx=%d", r.eax & 0xffff, r.ecx & 0xffff, r.edx & 0xffff);
 
-        /* mouse_query_swift: the answer word of the handler decides; the register block is rebuilt each time */
+        /* pf_mouse_query_swift: the answer word of the handler decides; the register block is rebuilt each time */
         for (k = 0; k < 3; k++) {
             static const int answer[3] = { 1, 0, 2 };
             data(0xffff, answer[k], 0x40 + k); memset(fake_buf, 0xcc, 8); g_mouse_rm_seg = (unsigned)fake_seg << 16;
             memset(&g_dpmi_rm_regs, 0x77, sizeof g_dpmi_rm_regs);
-            n = mouse_query_swift();
+            n = pf_mouse_query_swift();
             t_line("query_swift answer=%d -> %d; regs: ax=%04x dx=%d es=%s buf0=%02x", answer[k], n, g_dpmi_rm_regs.eax & 0xffff, g_dpmi_rm_regs.edx & 0xffff,
                    g_dpmi_rm_regs.es == fake_seg ? "buffer" : "other", fake_buf[0]);
             t_line("  other registers cleared: ebx=%d ecx=%d edi=%d flags=%d", g_dpmi_rm_regs.ebx, g_dpmi_rm_regs.ecx, g_dpmi_rm_regs.edi, g_dpmi_rm_regs.flags);
         }
 
-        /* mouse_reset with a mouse */
+        /* pf_mouse_reset with a mouse */
         data(0xffff, 1, 0x5a); lg_reset(); memset(fake_buf, 0, 8); g_mouse_swift = 99; g_mouse_present = 0; fake_alloc_ok = 1;
-        p = mouse_reset(); t_line("reset [swift]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  swift");
+        p = pf_mouse_reset(); t_line("reset [swift]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  swift");
         data(0xffff, 0, 0x5a); lg_reset(); memset(fake_buf, 0, 8); g_mouse_swift = 99;
-        p = mouse_reset(); t_line("reset [noswift]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  noswift");
+        p = pf_mouse_reset(); t_line("reset [noswift]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  noswift");
         data(0xffff, 1, 0); lg_reset(); memset(fake_buf, 0x33, 8); g_mouse_swift = 99;
-        p = mouse_reset(); t_line("reset [zero byte]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  zero");
+        p = pf_mouse_reset(); t_line("reset [zero byte]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  zero");
         data(0x0001, 1, 0x7f); lg_reset(); g_mouse_swift = 99; fake_alloc_ok = 0; g_mouse_rm_buf = 0; g_mouse_rm_seg = 0; g_mouse_rm_sel = 0;
-        p = mouse_reset(); t_line("reset [noalloc]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  noalloc");
+        p = pf_mouse_reset(); t_line("reset [noalloc]: ret=%s", p == &g_mouse_present ? "&present" : "OTHER"); state("  noalloc");
         fake_alloc_ok = 1;
         t_line("stubs hit total=%d", t_stub_report());
         /* the no-mouse arms end in exit(1): each runs in a child process (this program again, argument n1 .. n3); the vector is ours meanwhile */
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
         if (mode == 3) { cfg.unk_08 = 0; cfg.unk_14 = 0; }
         t_line("no mouse, case %d", mode);
         atexit(on_exit_hook);
-        mouse_reset();
+        pf_mouse_reset();
         t_line("mouse_reset returned");
     }
     set_vector(old_seg, old_off); dpmi_free(blk_sel); dpmi_free(buf_sel);

@@ -223,7 +223,7 @@ extern void pf_host_set_mode(int), pf_host_exit(int), pf_host_fatal(char *), pf_
 
 /* Out-of-memory abort: restores the text mode, prints "Terminal Error: Trouble in memory management.",
    resets the mouse, restores the interrupt vectors and exits with code 10. Does not return. */
-void mem_fatal_error(void) { pf_host_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); pf_irq_uninstall(); pf_host_exit(10); }
+void mem_fatal_error(void) { pf_host_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); pf_mouse_reset(); pf_irq_uninstall(); pf_host_exit(10); }
 /* @fragment CODE2:m40d80:13 */
 
 /* Fatal heap error: restores text mode, prints "Terminal Error: Trouble in memory management.", resets the mouse
@@ -232,7 +232,7 @@ void mem_fatal_error(void)
 {
     pf_host_set_mode(0xff);
     pf_dos_print("Terminal Error: Trouble in memory management.\n\r");
-    mouse_reset();
+    pf_mouse_reset();
     pf_irq_uninstall();
     pf_host_exit(10);
 }

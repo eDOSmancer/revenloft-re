@@ -59,12 +59,12 @@ static void L(const char *f, int a, int b, int c, int d, int e)
     char t[80]; sprintf(t, f, a, b, c, d, e);
     if (strlen(lg) + strlen(t) + 2 < sizeof lg) { if (lg[0]) strcat(lg, " "); strcat(lg, t); }
 }
-int mouse_present(void) { L("present=%d", present, 0, 0, 0, 0); return present; }
-void mouse_set_range_y(int a, int b) { L("rangey(%d,%d)", a, b, 0, 0, 0); }
-void mouse_set_range_x(int a, int b) { L("rangex(%d,%d)", a, b, 0, 0, 0); }
-void mouse_set_pos(int a, int b) { L("pos(%d,%d)", a, b, 0, 0, 0); }
-short *mouse_read_status(void) { L("status", 0, 0, 0, 0, 0); return status; }
-void mouse_reset(void) { L("reset", 0, 0, 0, 0, 0); }
+int pf_mouse_present(void) { L("present=%d", present, 0, 0, 0, 0); return present; }
+void pf_mouse_set_range_y(int a, int b) { L("rangey(%d,%d)", a, b, 0, 0, 0); }
+void pf_mouse_set_range_x(int a, int b) { L("rangex(%d,%d)", a, b, 0, 0, 0); }
+void pf_mouse_set_pos(int a, int b) { L("pos(%d,%d)", a, b, 0, 0, 0); }
+short *pf_mouse_read_status(void) { L("status", 0, 0, 0, 0, 0); return status; }
+void pf_mouse_reset(void) { L("reset", 0, 0, 0, 0, 0); }
 void sys_poll_quit(void) { L("quit", 0, 0, 0, 0, 0); }
 void *res_get(int id, int n) { L("res_get(%d,%d)", id, n, 0, 0, 0); return n == 0 ? (void *)shapes_src : (void *)(img_src + (id & 3) * 0x20a); }
 void gfx_set_clip(int a, int b, int c, int d) { L("clip(%d,%d,%d,%d)", a, b, c, d, 0); }

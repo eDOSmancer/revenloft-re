@@ -79,7 +79,7 @@ extern void pf_dos_print(char *);
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int);
 /* @fragment CODE1:m184d0:81 */
 
-/* Module data. g_mouse_state: the mouse state record (see mouse_present); g_cfg: the configuration block (sound
+/* Module data. g_mouse_state: the mouse state record (see pf_mouse_present); g_cfg: the configuration block (sound
    setup, see sys_init); g_res_path_flags / g_res_install_path: contents of INFO.DAT; g_sys_flags: quit request bits;
    g_game_title: char * of the title shown in the quit prompt; g_msgbox_colour: base colour of the message box
    gradient; the two hook objects hold function addresses. */
