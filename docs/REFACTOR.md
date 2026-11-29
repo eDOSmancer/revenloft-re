@@ -3513,6 +3513,14 @@ Taken: **certification by unit and integration tests, not by emulated differenti
     changes that. The test suite adds no game data under decision 10. AIL stays third-party code that is present
     only as transcribed assembler. This is a statement of fact for the owner's attention, not legal advice.
 
+Taken by the owner on 2026-11-29 (phase 5): modern platform layer **SDL3**; music through an own XMIDI sequencer
+with the **ymfm** OPL core (BSD), samples through an own VOC mixer, replacing AIL (decision 7 and the AIL risk of
+6.6); **64-bit last** (decision 7); CODE.1 and CODE.2 **merged into one program** on the modern backend (decision
+1); **DOS stays a supported target** (Open Watcom 2 under DOSBox-X in the gates). Not yet decided: C or assembler
+as the default per target (decision 5; until decided the recommendation holds: C on new targets, assembler the DOS
+fast path), the video shape on the modern backend (decision 6), the phase 6 fix list, save compatibility
+(decision 8), pushing, CRC-only goldens (decision 10).
+
 ## 8. Pilot: LZSS unpacker + packed-blob loader + file access, test first
 
 The smallest vertical cut that exists in both programs, crosses three layers, and takes one function from "tested
