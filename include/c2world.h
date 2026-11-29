@@ -30,17 +30,27 @@ extern void ui_click_dispatch(void);
 extern void ui_click_flush(void);
 extern void ui_click_push(int,int,int);
 extern void world_step(void);
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern struct level_header g_level_header;
+#endif
 extern short g_cell_ring2[16];
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_fixture_type_count;
+#endif
 extern unsigned char*g_fixture_types;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_item_type_count;
+#endif
 extern int g_missile_count;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_missile_type_count;
+#endif
 extern char*g_missile_unload_error;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_monster_type_count;
 extern short g_move_intent_a;
 extern short g_move_intent_b;
+#endif
 extern char*g_msg_stepping_off;
 extern char*g_msg_stepping_on;
 extern void *g_msgline_saved_rect;
@@ -50,6 +60,7 @@ extern int g_party_facing;
 extern int g_ray_aux_x;
 extern int g_ray_aux_y;
 extern int g_ray_max_depth;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_res_base_dialogue;
 extern int g_res_base_portraits;
 extern int g_res_base_textures;
@@ -57,6 +68,7 @@ extern int g_res_base_view_pics;
 extern int g_snd_base_combat;
 extern int g_snd_base_dialogue;
 extern int g_snd_base_script;
+#endif
 extern unsigned char g_spellpanel_open_1;
 extern unsigned short g_switch_hit_table;
 extern unsigned char g_switch_hit_table_rest[102];
@@ -81,12 +93,16 @@ extern struct click_box g_click_boxes[22];
 struct inventory_messages { char *inventory_full; char *you_pick_up; };   /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
 extern struct inventory_messages g_msg_inventory_full;
 /* 4.T3a: the first resource / sound numbers of the loaded tables (res_init_read_entry) */
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_res_base_item_icons[1];   /* STANDIN: an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (inventory.c) */
 extern int g_snd_base_ui;
+#endif
 /* 4.T3a: the open flag of the left spell panel (g_spellpanel_open_1, the right one, follows it) */
 extern unsigned char g_spellpanel_open;
 /* 4.T3a: the shade table, one word (a pair of shades) per distance step (res_sintab_load reads it, the sky code rebuilds it) */
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned short *g_shade_table;
+#endif
 extern unsigned char *g_missile_types;   /* the missile type records, 7 bytes each (res_load_missile_types) */
 extern int door_try_toggle(int,int,unsigned char*);
 #endif

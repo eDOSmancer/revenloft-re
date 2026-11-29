@@ -36,7 +36,7 @@
 extern int move_fixture_blocks(unsigned y, unsigned x, int who);
 extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev);
 #include "state.h"
-struct level_header g_level_header;
+T_STATEDEF4 struct level_header g_level_header;
 unsigned char g_fixtures[8 * 22];
 T_STATEDEF unsigned char g_monsters[6 * 22];
 unsigned char g_monster_types_data[4 * 0x45], g_fixture_types_data[0xb0 * 7];

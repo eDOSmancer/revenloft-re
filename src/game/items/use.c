@@ -58,7 +58,7 @@ void story_end_game(void)
    the two front-rank members (0, 1) is still alive; else 1. */
 int party_member_can_act(int member)
 {
-    if (g_level_header.sky_set == SKY_NONE && member >= 2 && (g->party[0].status < MEMBER_DEAD || g->party[1].status < MEMBER_DEAD)) return 0;   /* (g->party[0].status, not g_member0_flags[0]: the node count of the original's (&g_party[0].status)[0], so that -oe still expands the function) */
+    if (gd->level_header.sky_set == SKY_NONE && member >= 2 && (g->party[0].status < MEMBER_DEAD || g->party[1].status < MEMBER_DEAD)) return 0;   /* (g->party[0].status, not g_member0_flags[0]: the node count of the original's (&g_party[0].status)[0], so that -oe still expands the function) */
     return 1;
 }
 
@@ -161,7 +161,7 @@ int member_can_use_item(int member, int item, int *kind)
             }
             if (member_has_class(member, CLASS_CLERIC) && ITEMS[item].cls == ITEM_CLASS_EDGED) ok = 0;
         }
-        if (g_level_header.sky_set == SKY_NONE && member >= 2 && (g->party[0].status != MEMBER_GONE || g->party[1].status != MEMBER_GONE)) {
+        if (gd->level_header.sky_set == SKY_NONE && member >= 2 && (g->party[0].status != MEMBER_GONE || g->party[1].status != MEMBER_GONE)) {
             if (item == -1) ok = 0;
             else if (ITEMS[item].grip != ITEM_GRIP_TWO_HANDED && !item_is_throwable(item)) ok = 0;
         }
@@ -369,7 +369,7 @@ void ui_magnifier_run(void)
             if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, column_sprites[lens_x + i]);
         }
         gfx_set_clip(clip[0], clip[2], clip[1], clip[3]);
-        gfx_draw_res_clip(0, lens_x - 7, lens_y - 0x1d, g_res_base_hud + 0x4c, 0);
+        gfx_draw_res_clip(0, lens_x - 7, lens_y - 0x1d, gd->res_base_hud + 0x4c, 0);
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         if (warmup == 1) pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
@@ -493,7 +493,7 @@ void item_shoot_bow(int member)
     container_type = ITEMS[quiver].sub;
     for (k = 0; k < g_container_types[container_type].capacity; k++) {
         if (g_container_types[container_type].slots[k] != -1) {
-            snd_sfx_queue(g_snd_base_world + 8, 0xff, 1, 2);
+            snd_sfx_queue(gd->snd_base_world + 8, 0xff, 1, 2);
             thrown_item_throw(g_container_types[container_type].slots[k], container_slot_identified(container_type, k), THROW_DIR_AHEAD, member);
             g_container_types[container_type].slots[k] = -1;
             container_set_slot_identified(container_type, k, 0);
@@ -574,12 +574,12 @@ void item_fire_sling(int member, int sling_item, int slot)
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
-    for (i = 0; i < g_level_header.n_fixtures; i++) {
+    for (i = 0; i < gd->level_header.n_fixtures; i++) {
         if (g_fixtures[i].type == 0x9b && (g->level_map[g_fixtures[i].cell] & CELL_IN_VIEW)) {
-            memmove(&g_fixtures[i], &g_fixtures[i + 1], (g_level_header.n_fixtures - 1 - i) * sizeof g_fixtures[0]);
-            g_level_header.n_fixtures--;
+            memmove(&g_fixtures[i], &g_fixtures[i + 1], (gd->level_header.n_fixtures - 1 - i) * sizeof g_fixtures[0]);
+            gd->level_header.n_fixtures--;
             quest_flag_set(0x30);
-            for (j = 0; j < g_level_header.n_monsters; j++) {
+            for (j = 0; j < gd->level_header.n_monsters; j++) {
                 if (g->monsters[j].type == 0x2c) g->monsters[j].absent = 0;
                 if (g->monsters[j].type == 0x29) g->monsters[j].absent = 1;
                 if (g->monsters[j].type == 0x2a) g->monsters[j].absent = 0;
@@ -599,11 +599,11 @@ void story_use_tome_of_evil(void)
 {
     int mon, mon2;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
-        for (mon = 0; mon < g_level_header.n_monsters; mon++) {
+        for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
             if (g->monsters[mon].type == 0x39 && (g->level_map[g->monsters[mon].cell] & CELL_IN_VIEW)) {
                 quest_flag_set(0x2c);
                 dialogue_start_encounter(0x17);
-                for (mon2 = 0; mon2 < g_level_header.n_monsters; mon2++) {
+                for (mon2 = 0; mon2 < gd->level_header.n_monsters; mon2++) {
                     if (g->monsters[mon2].type == 0x29) g->monsters[mon2].absent = 1;
                     if (g->monsters[mon2].type == 0x2a) g->monsters[mon2].absent = 0;
                     if (g->monsters[mon2].type == 0x39) g->monsters[mon2].absent = 1;
@@ -612,11 +612,11 @@ void story_use_tome_of_evil(void)
                 break;
             }
         }
-        if (mon == g_level_header.n_monsters) g_pending_story_event = 0x19;
+        if (mon == gd->level_header.n_monsters) g_pending_story_event = 0x19;
     } else {
-        mon = g_level_header.n_monsters;
+        mon = gd->level_header.n_monsters;
     }
-    if (mon == g_level_header.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
+    if (mon == gd->level_header.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
 }
 
 /* Special scroll (quest flags 0x32 / 0x33 / 0x34, one per scroll item): unless quest flag 0x27 is set, looks for a
@@ -629,7 +629,7 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
     int k, j, found;
     if (quest_flag_test(0x27) == 1) return;
     found = 0;
-    for (k = 0; k < g_level_header.n_monsters; k++) {
+    for (k = 0; k < gd->level_header.n_monsters; k++) {
         if (g->monsters[k].type == 0x37 && (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) && quest_flag_test(0x43) == 1) {
             quest_flag_set(scroll_flag);
             hud_clear_hand(member, hand);
@@ -637,14 +637,14 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
             if (quest_flag_test(0x32) == 1 && quest_flag_test(0x33) == 1 && quest_flag_test(0x34) == 1) {
                 quest_flag_set(0x27);
                 dialogue_start_encounter(0x15);
-                for (j = 0; j < g_level_header.n_monsters; j++) {
+                for (j = 0; j < gd->level_header.n_monsters; j++) {
                     if (g->monsters[j].type == 0x37) g->monsters[j].absent = 1;
                 }
                 break;
             }
         }
     }
-    if (k == g_level_header.n_monsters && found == 0) g_pending_story_event = 0x15;
+    if (k == gd->level_header.n_monsters && found == 0) g_pending_story_event = 0x15;
 }
 
 /* Golden dust: for each of two marked monsters (type 0x3b while quest flag 0x35 is clear, type 0x3c while quest flag
@@ -653,7 +653,7 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
 void story_use_golden_dust(int member, int hand)
 {
     int k;
-    for (k = 0; k < g_level_header.n_monsters; k++) {
+    for (k = 0; k < gd->level_header.n_monsters; k++) {
         if (g->monsters[k].type == 0x3b && quest_flag_test(0x35) == 0) {
             if (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) {
                 dialogue_start_encounter(0x19);
@@ -754,7 +754,7 @@ void item_potion_heal(int member, int hand, short amount)
         hud_msg_post(g_text_buf);
         return;
     }
-    snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
+    snd_sfx_queue(gd->snd_base_world + 2, 0xff, 1, 1);
     sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);
     hud_msg_post(g_text_buf);
     member_heal(member, amount);
@@ -995,7 +995,7 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0x3d: case 0x3e: case 0x40:
             /* the potions of fire resistance, giant strength and speed (item_potion_drink) */
-            snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
+            snd_sfx_queue(gd->snd_base_world + 2, 0xff, 1, 1);
             item_potion_drink(member, id);
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
@@ -1029,7 +1029,7 @@ void item_use_hand(int member, int hand, int target)
             story_use_golden_dust(member, hand);
             break;
         case 0x7b:
-            snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
+            snd_sfx_queue(gd->snd_base_world + 2, 0xff, 1, 1);
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             quest_flag_set(0x3e);

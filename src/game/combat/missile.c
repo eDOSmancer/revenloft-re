@@ -46,7 +46,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
         missile->row = row;
         missile->col = col;
         missile->dir = dir;
-        missile->cell = (row >> 16) * g_level_header.width + (col >> 16);
+        missile->cell = (row >> 16) * gd->level_header.width + (col >> 16);
         missile->type = type;
         missile->timer = 0;
         missile->frame = 0;
@@ -56,7 +56,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
         g_missile_count++;
         missile->state = 0;
         if ((caster >= 0 && caster < 4) || ((struct map_cell *)g->level_map)[missile->cell].in_view || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
-            snd_sfx_queue(g_snd_base_combat + sfx_by_type[type], 0xff, 0, 1);
+            snd_sfx_queue(gd->snd_base_combat + sfx_by_type[type], 0xff, 0, 1);
         dir += 0x16;
         if (dir >= DEG_360) dir -= DEG_360;
         if (dir < 0) dir += DEG_360;
@@ -124,7 +124,7 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
             if (g->party[caster].cls[2] == CLASS_MAGE) level_mult = g->party[caster].level[2];
         }
     }
-    for (i = 0; i < g_level_header.n_monsters; i += 1) {
+    for (i = 0; i < gd->level_header.n_monsters; i += 1) {
         if (g->monsters[i].absent) continue;
         col_hi = g->monsters[i].col;
         row_hi = g->monsters[i].row;
@@ -259,5 +259,5 @@ void missile_play_sound(struct placed_object *missile)
     case 6: sound = 0x39; break;
     }
     if (missile->owner >= 4 && !((struct map_cell *)g->level_map)[missile->cell].in_view && (dy >= 10 || dx >= 10)) return;
-    if (sound != -1) snd_sfx_queue(g_snd_base_combat + sound, 0xff, 1, 1);
+    if (sound != -1) snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 1, 1);
 }

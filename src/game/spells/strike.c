@@ -46,13 +46,13 @@ int spell_ray_fan_fire(int angle_first, int angle_last, int range, int damage, i
             pos_y += dy;
             pos_x += dx;
         }
-        if ((pos_y >> 16) > g_level_header.height || (pos_x >> 16) > g_level_header.width) return 0;
+        if ((pos_y >> 16) > gd->level_header.height || (pos_x >> 16) > gd->level_header.width) return 0;
         blocked = 0;
         for (step = 0; step <= range; step++) {
             pos_y += dy;
             pos_x += dx;
-            if ((pos_y >> 16) >= g_level_header.height || (pos_x >> 16) >= g_level_header.width) continue;
-            cell_index = (pos_y >> 16) * g_level_header.width + (pos_x >> 16);
+            if ((pos_y >> 16) >= gd->level_header.height || (pos_x >> 16) >= gd->level_header.width) continue;
+            cell_index = (pos_y >> 16) * gd->level_header.width + (pos_x >> 16);
             if (MAP_CELLS[cell_index].door) {
                 if (level_door_open_state(cell_index)) blocked = 1;
             } else if (MAP_CELLS[cell_index].wall) blocked = 1;
@@ -75,7 +75,7 @@ int spell_ray_fan_fire(int angle_first, int angle_last, int range, int damage, i
                 ray->frame = face_frame;
                 if (kind == 8) ray->frame = (unsigned)rng_next() * 3 >> 15;
                 g_missile_count++;
-                for (mon = 0; mon <= g_level_header.n_monsters; mon++) {
+                for (mon = 0; mon <= gd->level_header.n_monsters; mon++) {
                     m = &g->monsters[mon];
                     if (!(MONSTER_FLAG_WORD(m) & MONSTER_ABSENT) && m->cell == cell_index && (MONSTER_FLAG_WORD(m) & MONSTER_HUNTING) && m->hp != 0) {
                         if (kind == 0xb) {
@@ -136,13 +136,13 @@ void spell_death_spell_strike(int kills_left)
     first_x = (g_party_x >> 16) - 1;      /* the party's map column and row (high halves of the 16.16 positions) */
     first_y = (g_party_y >> 16) - 1;
     for (row_off = 0; row_off < 2; row_off++) {
-        if (first_y + row_off >= 0 && first_y + row_off < g_level_header.height) {
+        if (first_y + row_off >= 0 && first_y + row_off < gd->level_header.height) {
             cell_y = first_y + row_off;
             for (col_off = 0; col_off < 2; col_off++) {
                 cell_x = first_x + col_off;
-                if (cell_x >= 0 && cell_x < g_level_header.width) {
-                    cell_index = g_level_header.width * cell_y + cell_x;
-                    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
+                if (cell_x >= 0 && cell_x < gd->level_header.width) {
+                    cell_index = gd->level_header.width * cell_y + cell_x;
+                    for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
                         m = &g->monsters[mon];
                         if (!m->absent && mon_type_is_hostile(m->type) && m->type != 8 && m->cell == cell_index) {
                             if (kills_left <= 0) return;

@@ -26,10 +26,10 @@
 void res_load_monster_types(void)
 {
     int handle = pf_file_open_read("NPCS.DAT");
-    pf_file_read(&g_monster_type_count, 4, handle);
-    if (g_monster_type_count) {
-        g_monster_types = mem_alloc(g_monster_type_count * 0x45);
-        pf_file_read(g_monster_types, g_monster_type_count * 0x45, handle);
+    pf_file_read(&gd->monster_type_count, 4, handle);
+    if (gd->monster_type_count) {
+        g_monster_types = mem_alloc(gd->monster_type_count * 0x45);
+        pf_file_read(g_monster_types, gd->monster_type_count * 0x45, handle);
         pf_file_close(handle);
     }
 }
@@ -38,10 +38,10 @@ void res_load_monster_types(void)
    (g_fixture_types).  res_load_missile_types does the same for the missile types. */
 void res_load_fixture_types(int fd)
 {
-    pf_file_read(&g_fixture_type_count, 2, fd);
-    if (g_fixture_type_count) {
-        g_fixture_types = mem_alloc(g_fixture_type_count * 7);
-        pf_file_read(g_fixture_types, g_fixture_type_count * 7, fd);
+    pf_file_read(&gd->fixture_type_count, 2, fd);
+    if (gd->fixture_type_count) {
+        g_fixture_types = mem_alloc(gd->fixture_type_count * 7);
+        pf_file_read(g_fixture_types, gd->fixture_type_count * 7, fd);
     }
 }
 
@@ -50,10 +50,10 @@ void res_load_fixture_types(int fd)
 void res_load_item_types(void)
 {
     int handle = pf_file_open_read("OBJECTS.DAT");
-    pf_file_read(&g_item_type_count, 4, handle);
-    if (g_item_type_count) {
-        g_item_types = mem_alloc(g_item_type_count * 0x41);
-        pf_file_read(g_item_types, g_item_type_count * 0x41, handle);
+    pf_file_read(&gd->item_type_count, 4, handle);
+    if (gd->item_type_count) {
+        g_item_types = mem_alloc(gd->item_type_count * 0x41);
+        pf_file_read(g_item_types, gd->item_type_count * 0x41, handle);
         pf_file_close(handle);
     }
 }
@@ -61,10 +61,10 @@ void res_load_item_types(void)
 /* Reads the missile type table from the open file fd: a 16-bit count, then count 7-byte records (g_missile_types). */
 void res_load_missile_types(int fd)
 {
-    pf_file_read(&g_missile_type_count, 2, fd);
-    if (g_missile_type_count) {
-        g_missile_types = mem_alloc(g_missile_type_count * 7);
-        pf_file_read(g_missile_types, g_missile_type_count * 7, fd);
+    pf_file_read(&gd->missile_type_count, 2, fd);
+    if (gd->missile_type_count) {
+        g_missile_types = mem_alloc(gd->missile_type_count * 7);
+        pf_file_read(g_missile_types, gd->missile_type_count * 7, fd);
     }
 }
 
@@ -111,23 +111,23 @@ void res_load_game_data(void)
     res_load_monster_types();
     res_load_item_types();
     fd = pf_file_open_read("INIT");
-    g_res_base_hud = res_init_read_entry(0, fd);
-    g_res_base_item_icons[0] = res_init_read_entry(1, fd);
-    g_res_base_portraits = res_init_read_entry(2, fd);
+    gd->res_base_hud = res_init_read_entry(0, fd);
+    gd->res_base_item_icons[0] = res_init_read_entry(1, fd);
+    gd->res_base_portraits = res_init_read_entry(2, fd);
     g_view_sprite_base[0] = res_init_read_entry(3, fd);
     g_view_sprite_base[1] = res_init_read_entry(4, fd);
     g_view_sprite_base[2] = res_init_read_entry(5, fd);
     g_view_sprite_base[3] = res_init_read_entry(6, fd);
-    g_res_base_textures = res_init_read_entry(7, fd);
+    gd->res_base_textures = res_init_read_entry(7, fd);
     alt_music_offset = res_init_read_entry(8, fd);
-    g_snd_base_ui = res_init_read_entry(9, fd);
-    g_snd_base_monster = res_init_read_entry(10, fd);
-    g_snd_base_world = res_init_read_entry(11, fd);
-    g_snd_base_combat = res_init_read_entry(12, fd);
-    g_snd_base_script = res_init_read_entry(13, fd);
-    g_res_base_view_pics = res_init_read_entry(14, fd);
-    g_res_base_dialogue = res_init_read_entry(15, fd);
-    g_snd_base_dialogue = res_init_read_entry(16, fd);
+    gd->snd_base_ui = res_init_read_entry(9, fd);
+    gd->snd_base_monster = res_init_read_entry(10, fd);
+    gd->snd_base_world = res_init_read_entry(11, fd);
+    gd->snd_base_combat = res_init_read_entry(12, fd);
+    gd->snd_base_script = res_init_read_entry(13, fd);
+    gd->res_base_view_pics = res_init_read_entry(14, fd);
+    gd->res_base_dialogue = res_init_read_entry(15, fd);
+    gd->snd_base_dialogue = res_init_read_entry(16, fd);
     *(short *)&g_dialogue_script_base = res_init_read_entry(17, fd);   /* B700: only the low 16 bits (the high half stays) */
     res_load_fixture_types(fd);
     res_load_missile_types(fd);

@@ -65,8 +65,9 @@ g_ray_step_b equ g_camera+000024h        ; state member g_camera.ray_step_b (inc
 g_ray_step_c equ g_camera+000028h        ; state member g_camera.ray_step_c (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_view_scale equ g_camera+00002ch        ; state member g_camera.view_scale (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_ray_aux_offset equ g_camera+000030h        ; state member g_camera.ray_aux_offset (include/c2state.h; tools/refactor/statemap.py keeps the offset)
-extrn g_level_header:byte
-extrn g_shade_table:byte
+extrn g_world_data:byte
+g_level_header equ g_world_data+000004h        ; state member g_world_data.level_header (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_shade_table equ g_world_data+0002b0h        ; state member g_world_data.shade_table (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_sintab_block_a_part:byte
 _DATA segment dword public use32 'DATA'
 s_wall_pass label byte

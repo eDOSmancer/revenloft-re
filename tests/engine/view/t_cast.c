@@ -74,7 +74,7 @@ static void cast(void) { view_cast(); }
 #define H 12
 #include "state.h"
 T_STATEDEF unsigned short g_level_map[128 * 128];
-unsigned char g_level_header[0x2a4];
+T_STATEDEF4 unsigned char g_level_header[0x2a4];
 int g_party_x, g_party_y, g_party_facing;
 unsigned char g_doors_moving[4];               /* a byte object; the caster compares a dword */
 unsigned char g_gfx_draw_page;
@@ -92,7 +92,7 @@ int g_sintab_table_400[256];
 T_STATEDEF int g_view_scale_table[256];
 T_STATEDEF unsigned char *g_tile_data_ptr[256];
 int *g_sintab_block_a, *g_sintab_block_b;
-unsigned short *g_shade_table;
+T_STATEDEF4 unsigned short *g_shade_table;
 extern unsigned char g_sintab_block_a_part[100]; /* tests/fix/planemask.asm: +4.. the plane mask tables, and the bytes behind them */
 unsigned char g_opt_sprite_dither;
 

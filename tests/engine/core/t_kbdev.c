@@ -23,7 +23,8 @@ extern void __interrupt __far irq_keyboard_handler(void);
 extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_shift, g_kbd_last_move_key;
 #ifdef TEST_CODE2
-short g_move_intent_a, g_move_intent_b;    /* the requests of CODE.2 that the program keeps in other modules */
+#include "state.h"
+T_STATEDEF4 short g_move_intent_a, g_move_intent_b;    /* the requests of CODE.2 that the program keeps in other modules */
 volatile short g_pause_requested;
 #endif
 

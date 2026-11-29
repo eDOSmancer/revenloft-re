@@ -62,7 +62,7 @@ void missile_step(struct placed_object *missile, int hits_party)
     int d_row, d_col; short row_offset;
     move_step_vector(&d_col, &d_row, 0xc000, missile->dir);
     missile->row += d_row;
-    row_offset = (short)((missile->row >> 16) * g_level_header.width);
+    row_offset = (short)((missile->row >> 16) * gd->level_header.width);
     missile->col += d_col;
     missile->cell = row_offset + (short)(missile->col >> 16);
     if (move_can_stand_at(missile->row, missile->col, 0x190) == 0) {
@@ -87,7 +87,7 @@ void hud_draw_caster_icon(int member, int tint_row)
         if (g->party[member].caster == CASTER_PALADIN) icon = 3;
         if (icon != -1) {
             col = (member % 2) * 53 + (member / 2) * 211;
-            gfx_draw_res_remap(icon, 0x113, col + 0x15, g_res_base_hud + 0x1f + g_palette_set, 0, g_status_tint_0_2 + (tint_row << 8));
+            gfx_draw_res_remap(icon, 0x113, col + 0x15, gd->res_base_hud + 0x1f + g_palette_set, 0, g_status_tint_0_2 + (tint_row << 8));
         }
     }
 }
@@ -117,8 +117,8 @@ void spellpanel_draw(int panel, int copy_to_screen)
     hud_draw_caster_icon(member, 4);
     member ^= 1;
     hud_draw_caster_icon(member, party_status_icon(member));
-    gfx_draw_resource_picture(row, col, g_res_base_hud + 0x15 + g_palette_set, 0);
-    gfx_draw_res(level_shown, row + 3, level_shown * 16 + (col + 8), g_res_base_hud + 0x1a + g_palette_set, 0);
+    gfx_draw_resource_picture(row, col, gd->res_base_hud + 0x15 + g_palette_set, 0);
+    gfx_draw_res(level_shown, row + 3, level_shown * 16 + (col + 8), gd->res_base_hud + 0x1a + g_palette_set, 0);
     row += 0x11;
     for (k = 0; k < SPELLPANEL_VISIBLE; k++) {
         if (first_shown + k == g_spellpanel_count[panel]) break;
@@ -300,7 +300,7 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
     if (item->count) {
         move_step_vector(&d_col, &d_row, 0xc000, item->dir);
         item->row += d_row;
-        row_offset = (short)((item->row >> 16) * g_level_header.width);
+        row_offset = (short)((item->row >> 16) * gd->level_header.width);
         item->col += d_col;
         item->cell = row_offset + (short)(item->col >> 16);
         if (move_can_stand_at(item->row, item->col, 0x190) == 0) {
@@ -315,7 +315,7 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
             }
             if (((struct map_cell *)g->level_map)[item->cell].wall) {
                 item->row -= d_row;
-                row_offset = (short)((item->row >> 16) * g_level_header.width);
+                row_offset = (short)((item->row >> 16) * gd->level_header.width);
                 item->col -= d_col;
                 item->flying = 0;
                 item->cell = row_offset + (short)(item->col >> 16);
@@ -362,14 +362,14 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
 void thrown_item_launch(int item, int identified, int angle, int thrower, int row, int col)
 {
     struct placed_object *entry;
-    if (g_level_header.n_floor_items == FLOOR_ITEM_MAX) {
+    if (gd->level_header.n_floor_items == FLOOR_ITEM_MAX) {
         memmove(&g->floor_items[0], &g->floor_items[1], (FLOOR_ITEM_MAX - 1) * sizeof(struct placed_object));
-        g_level_header.n_floor_items = FLOOR_ITEM_MAX - 1;
+        gd->level_header.n_floor_items = FLOOR_ITEM_MAX - 1;
     }
-    entry = &g->floor_items[g_level_header.n_floor_items];
+    entry = &g->floor_items[gd->level_header.n_floor_items];
     entry->row = row;
     entry->col = col;
-    entry->cell = (short)((row >> 16) * g_level_header.width) + (short)(col >> 16);
+    entry->cell = (short)((row >> 16) * gd->level_header.width) + (short)(col >> 16);
     entry->timer = 0;
     entry->dir = angle;
     entry->frame = 0;
@@ -383,7 +383,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     if (entry->count < 0) entry->count = 0;
     if (thrower != -1) entry->count = (entry->count * g->party[thrower].ability[ABIL_STR][AB_CUR] + 9) / 0x12;
     if (g_item_types[item].cls == ITEM_CLASS_ARROW || g_item_types[item].cls == ITEM_CLASS_BULLET) entry->count = 0x7fff;
-    g_level_header.n_floor_items++;
+    gd->level_header.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
     entry->flying = 1;
     if (angle >= DEG_360) angle -= DEG_360;
@@ -393,11 +393,11 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     do {
         if (!move_point_near_party(entry->row, entry->col)) break;
         if (thrown_item_step(entry, 0) == 1) {
-            g_level_header.n_floor_items--;
+            gd->level_header.n_floor_items--;
             break;
         }
     } while (entry->flying);
-    snd_sfx_queue(g_snd_base_world + 1, 0xff, 1, 3);
+    snd_sfx_queue(gd->snd_base_world + 1, 0xff, 1, 3);
 }
 
 /* Throw `item` (identified flag `identified`) by party member `thrower` from the party position towards screen

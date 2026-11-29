@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 /* @fragment CODE2:m28d90:2 */
 #include "c2cine.h"
@@ -59,19 +60,19 @@ void front_manual_word_check(void)
     gfx_set_show_page(g_draw_page ^ 1);
     gfx_rect_fill(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
-        for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + RES_PANEL_TILES, 0);
+        for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, gd->res_base_hud + RES_PANEL_TILES, 0);
     for (y = 0; y < SCREEN_HEIGHT; y += 8) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + RES_PANEL_TILES, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0xa0, y, gd->res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0xe0, y, gd->res_base_hud + RES_PANEL_TILES, 0);
     }
     for (x = 0xb0; x < 0xe0; x += 0x10) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + RES_PANEL_TILES, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, gd->res_base_hud + RES_PANEL_TILES, 0);
     }
-    gfx_draw_res(8, 0xa0, 0, g_res_base_hud + RES_PANEL_TILES, 0);
-    gfx_draw_res(0xb, 0xa0, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
-    gfx_draw_res(4, 0xe0, 0, g_res_base_hud + RES_PANEL_TILES, 0);
-    gfx_draw_res(7, 0xe0, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(8, 0xa0, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(0xb, 0xa0, 0x138, gd->res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(4, 0xe0, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(7, 0xe0, 0x138, gd->res_base_hud + RES_PANEL_TILES, 0);
     panel_sprite = gfx_grab_sprite(0xa0, 0, 0x50, 0x140, 0xff);
     palette_loaded = 0;
     attempts = 0;
@@ -137,8 +138,8 @@ void front_animate_title_logo(void)
             g_title_logo_cur[logo].x = g_title_logo_start[logo].x + offset_x;
             g_title_logo_cur[logo].y = g_title_logo_start[logo].y + offset_y;
         }
-        gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
-        for (logo = 0; logo < 4; logo++) gfx_draw_res_strips(g_title_logo_cur[logo].x, g_title_logo_cur[logo].y, g_res_base_hud + RES_TITLE_LOGO0 + logo, 0);
+        gfx_draw_resource_picture(0, 0, gd->res_base_hud + RES_TITLE_BACKGROUND, 0);
+        for (logo = 0; logo < 4; logo++) gfx_draw_res_strips(g_title_logo_cur[logo].x, g_title_logo_cur[logo].y, gd->res_base_hud + RES_TITLE_LOGO0 + logo, 0);
         gfx_set_show_page(g_draw_page);
         g_draw_page ^= 1;
     }
@@ -149,11 +150,11 @@ void front_animate_title_logo(void)
 void front_draw_title_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
-    gfx_draw_resource_picture(7, 0x55, g_res_base_hud + RES_TITLE_LOGO0, 0);
-    gfx_draw_resource_picture(0x4f, 0, g_res_base_hud + RES_TITLE_LOGO0 + 1, 0);
-    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + RES_TITLE_MENU_PANEL, 0);
-    gfx_draw_resource_picture(0x155, 0x8f, g_res_base_hud + RES_TITLE_LOGO0 + 3, 0);
+    gfx_draw_resource_picture(0, 0, gd->res_base_hud + RES_TITLE_BACKGROUND, 0);
+    gfx_draw_resource_picture(7, 0x55, gd->res_base_hud + RES_TITLE_LOGO0, 0);
+    gfx_draw_resource_picture(0x4f, 0, gd->res_base_hud + RES_TITLE_LOGO0 + 1, 0);
+    gfx_draw_resource_picture(0xc8, 0, gd->res_base_hud + RES_TITLE_MENU_PANEL, 0);
+    gfx_draw_resource_picture(0x155, 0x8f, gd->res_base_hud + RES_TITLE_LOGO0 + 3, 0);
     text_draw_at(0, 0, g_game_version_text, 1);
     gfx_present_page();
     gfx_page_show_back();
@@ -193,7 +194,7 @@ void front_recolour_cursor(void)
 /* Reload the cursor shape table (CURSOR_SHAPES_SIZE bytes) from its resource, undoing front_recolour_cursor. */
 void cursor_reload_shapes(void)
 {
-    void *shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+    void *shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
     memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
 }
 
@@ -229,7 +230,7 @@ void front_title_menu(void)
                 break;
             case 1:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-                shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+                shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
                 memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                 cursor_hide();
                 gfx_clear_both_pages();
@@ -240,7 +241,7 @@ void front_title_menu(void)
                 if (done) {
                     g_opt_music = g_saved_opt_music;
                     g_opt_sound = g_saved_opt_sound;
-                    shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+                    shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
                     memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                     continue;
                 }
@@ -252,7 +253,7 @@ void front_title_menu(void)
                 break;
             case 2:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-                shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+                shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
                 memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                 game_exit(10);
                 break;
@@ -272,14 +273,14 @@ void front_title_menu(void)
         }
         if (hover == selected) continue;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + RES_TITLE_MENU_PANEL, 0);
-        if (hover != -1) gfx_draw_resource_picture(g_title_menu_items[hover].x, g_title_menu_items[hover].y, g_res_base_hud + RES_TITLE_MENU_HILITE0 + hover, 0);
+        gfx_draw_resource_picture(0xc8, 0, gd->res_base_hud + RES_TITLE_MENU_PANEL, 0);
+        if (hover != -1) gfx_draw_resource_picture(g_title_menu_items[hover].x, g_title_menu_items[hover].y, gd->res_base_hud + RES_TITLE_MENU_HILITE0 + hover, 0);
         gfx_present_page();
         selected = hover;
     } while (done != 1);
     if (selected != 1) {
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-        shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+        shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
         memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
     }
 }
@@ -297,7 +298,7 @@ int front_play_title_animation(void)
     for (frame = 0; frame < 0x52; frame++) {
         sys_frame_mark();
         frame_end = clock_ticks() + 0x12;
-        image = res_get(g_res_base_hud + RES_TITLE_ANIMATION + frame, 0);
+        image = res_get(gd->res_base_hud + RES_TITLE_ANIMATION + frame, 0);
         if (frame == 0) {
             gfx_image_blit(0, 0, 0, image);
             sys_wait_ticks(0x12, 0);
@@ -357,9 +358,9 @@ void front_intro_and_title(void)
             gfx_clear_both_pages();
             pal_load(g_palette, 0, 0xe, "COLORS.", 0x100);
             deadline = clock_ticks() + 0x78;
-            gfx_draw_resource_picture(0x8f, 0x28, g_res_base_hud + RES_INTRO_CARD0, 0);
+            gfx_draw_resource_picture(0x8f, 0x28, gd->res_base_hud + RES_INTRO_CARD0, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
+            res_load(gd->res_base_hud + RES_INTRO_CARD0 + 1, 0);
             while (deadline > clock_ticks())
                 if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
@@ -370,9 +371,9 @@ void front_intro_and_title(void)
             pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
             gfx_clear_both_pages();
             deadline = clock_ticks() + 0x6a;
-            gfx_draw_resource_picture(0x8a, 0x24, g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
+            gfx_draw_resource_picture(0x8a, 0x24, gd->res_base_hud + RES_INTRO_CARD0 + 1, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
+            res_load(gd->res_base_hud + RES_INTRO_CARD0 + 2, 0);
             while (deadline > clock_ticks())
                 if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
@@ -384,9 +385,9 @@ void front_intro_and_title(void)
             gfx_clear_both_pages();
             deadline = clock_ticks() + 0x79;
             pal_load(g_palette, 0, 9, "COLORS", 0x100);
-            gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
+            gfx_draw_resource_picture(0, 0, gd->res_base_hud + RES_INTRO_CARD0 + 2, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(g_res_base_hud + RES_TITLE_BACKGROUND, 0);
+            res_load(gd->res_base_hud + RES_TITLE_BACKGROUND, 0);
             while (deadline > clock_ticks())
                 if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {
                     skipped = 1;
@@ -399,7 +400,7 @@ void front_intro_and_title(void)
         if (!skipped) {
             deadline = clock_ticks() + 0x37;
             pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
-            gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
+            gfx_draw_resource_picture(0, 0, gd->res_base_hud + RES_TITLE_BACKGROUND, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             while (deadline > clock_ticks())
                 if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) {

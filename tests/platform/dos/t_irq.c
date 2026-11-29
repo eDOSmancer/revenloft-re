@@ -32,7 +32,12 @@ extern void (__interrupt __far *g_irq_old_timer)(), (__interrupt __far *g_irq_ol
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_kbd_held_keys[12];
 
 /* fakes: everything m40700 imports from the rest of the game */
+#include "state.h"
+#ifdef TEST_CODE2   /* members of g_world_data in CODE.2 (lane 4.G3) */
+T_STATEDEF4 short g_move_intent_a, g_move_intent_b;           /* movement axis and sense, written by the keyboard handler */
+#else
 short g_move_intent_a, g_move_intent_b;           /* movement axis and sense, written by the keyboard handler */
+#endif
 volatile short g_pause_requested;                /* pause request */
 unsigned char g_sys_flags;                 /* quit request bits */
 static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }     /* the game's per-tick routine */

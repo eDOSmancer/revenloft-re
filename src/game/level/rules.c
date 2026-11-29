@@ -33,7 +33,7 @@
 unsigned char *level_find_cell_object(int col, int row)
 {
     unsigned char *entry, *door_list;
-    if (col >= g_level_header.width || row >= g_level_header.height) return 0;
+    if (col >= gd->level_header.width || row >= gd->level_header.height) return 0;
     entry = g_level_col_wall_objects[col];
     if (entry) {
         while (1) {
@@ -54,11 +54,11 @@ unsigned char *level_find_cell_object(int col, int row)
    map. */
 unsigned short level_door_open_state(int pos)
 {
-    int w = g_level_header.width;
+    int w = gd->level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p, *q;
     if (x >= w) return 0;
-    if (y >= g_level_header.height) return 0;
+    if (y >= gd->level_header.height) return 0;
     q = g_level_col_doors[x];
     if (q) {
         p = q;
@@ -74,10 +74,10 @@ unsigned short level_door_open_state(int pos)
 /* Returns the low two bits of byte 1 of the wall object record of cell pos, 0 if none. */
 unsigned short level_cell_object_facing(int pos)
 {
-    int w = g_level_header.width;
+    int w = gd->level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p;
-    if (x < w && y < g_level_header.height && (p = g_level_col_wall_objects[x]) != 0) {
+    if (x < w && y < gd->level_header.height && (p = g_level_col_wall_objects[x]) != 0) {
         while (1) {
             if (!(p[0] || (*(int *)(p + 1) & 0x10))) break;
             if (p[4] == y) return p[1] & 3;
@@ -100,38 +100,38 @@ void level_animate_wall_textures(void)
     for (i = 0; i < 63; i++) {
         done0 = done2 = 0;
         for (j = 0; j < 10; j++) {
-            if (g_level_header.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
-                g_level_header.wall_tex0[i] = g_wall_tex_swap[j].to;
+            if (gd->level_header.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
+                gd->level_header.wall_tex0[i] = g_wall_tex_swap[j].to;
                 done0 = 1;
             }
-            if (g_level_header.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
-                g_level_header.wall_tex2[i] = g_wall_tex_swap[j].to;
+            if (gd->level_header.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
+                gd->level_header.wall_tex2[i] = g_wall_tex_swap[j].to;
                 done2 = 1;
             }
         }
-        if (g_level_header.wall_tex0[i] >= 0x242 && g_level_header.wall_tex0[i] <= 0x244) {
-            t = g_level_header.wall_tex0[i] + 1;
+        if (gd->level_header.wall_tex0[i] >= 0x242 && gd->level_header.wall_tex0[i] <= 0x244) {
+            t = gd->level_header.wall_tex0[i] + 1;
             if (t > 0x244) t = 0x242;
-            g_level_header.wall_tex0[i] = t;
-            g_level_header.wall_tex1[i] = t + 6;
+            gd->level_header.wall_tex0[i] = t;
+            gd->level_header.wall_tex1[i] = t + 6;
         }
-        if (g_level_header.wall_tex2[i] >= 0x242 && g_level_header.wall_tex2[i] <= 0x244) {
-            t = g_level_header.wall_tex2[i] + 1;
+        if (gd->level_header.wall_tex2[i] >= 0x242 && gd->level_header.wall_tex2[i] <= 0x244) {
+            t = gd->level_header.wall_tex2[i] + 1;
             if (t > 0x244) t = 0x242;
-            g_level_header.wall_tex2[i] = t;
-            g_level_header.wall_tex3[i] = t + 6;
+            gd->level_header.wall_tex2[i] = t;
+            gd->level_header.wall_tex3[i] = t + 6;
         }
-        if (g_level_header.wall_tex0[i] >= 0x245 && g_level_header.wall_tex0[i] <= 0x247) {
-            t = g_level_header.wall_tex0[i] + 1;
+        if (gd->level_header.wall_tex0[i] >= 0x245 && gd->level_header.wall_tex0[i] <= 0x247) {
+            t = gd->level_header.wall_tex0[i] + 1;
             if (t > 0x247) t = 0x245;
-            g_level_header.wall_tex0[i] = t;
-            g_level_header.wall_tex1[i] = t + 6;
+            gd->level_header.wall_tex0[i] = t;
+            gd->level_header.wall_tex1[i] = t + 6;
         }
-        if (g_level_header.wall_tex2[i] >= 0x245 && g_level_header.wall_tex2[i] <= 0x247) {
-            t = g_level_header.wall_tex2[i] + 1;
+        if (gd->level_header.wall_tex2[i] >= 0x245 && gd->level_header.wall_tex2[i] <= 0x247) {
+            t = gd->level_header.wall_tex2[i] + 1;
             if (t > 0x247) t = 0x245;
-            g_level_header.wall_tex2[i] = t;
-            g_level_header.wall_tex3[i] = t + 6;
+            gd->level_header.wall_tex2[i] = t;
+            gd->level_header.wall_tex3[i] = t + 6;
         }
     }
 }

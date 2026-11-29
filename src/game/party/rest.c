@@ -56,7 +56,7 @@ int rest_area_enclosed(void)
         for (;;) {
             pos_x.v += dx;
             pos_y.v += dy;
-            cell = pos_y.s.i * g_level_header.width + pos_x.s.i;
+            cell = pos_y.s.i * gd->level_header.width + pos_x.s.i;
             if (MAPC[cell].wall) {
                 if (!MAPC[cell].door) break;
                 if (level_door_open_state(cell) == 0x8000) break;
@@ -87,7 +87,7 @@ int rest_blocked(void)
         g_rest_enclosed = 1;
         return 0;
     }
-    for (monster = 0; monster < g_level_header.n_monsters; monster++) {
+    for (monster = 0; monster < gd->level_header.n_monsters; monster++) {
         m = &g->monsters[monster];
         if (m->absent) continue;
         if (!mon_type_is_hostile(m->type)) continue;
@@ -118,8 +118,8 @@ int rest_wandering_monster(void)
     int type_slot, monster, type, found, old_row, old_col;
 
     for (type_slot = 0; type_slot < 3; type_slot++) {
-        type = g_level_header.respawn_types[type_slot];
-        for (monster = 0; monster < g_level_header.n_monsters; monster++) {
+        type = gd->level_header.respawn_types[type_slot];
+        for (monster = 0; monster < gd->level_header.n_monsters; monster++) {
             if ((*(struct monster_rec (*)[])&g->monsters)[monster].absent) continue;
             if (MAPC[(*(struct monster_rec (*)[])&g->monsters)[monster].cell].in_view) continue;
             if ((*(struct monster_rec (*)[])&g->monsters)[monster].type != type) continue;

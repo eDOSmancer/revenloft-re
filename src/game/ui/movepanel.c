@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 #include "c2clock.h"
 #include "c2eng.h"
@@ -44,8 +45,8 @@ void mouse_click_move(int x, int y)
         for (i = 0; i < 7; i++) {
             if (x >= g_move_panel_zones[i].x0 && x <= g_move_panel_zones[i].x1 && y >= g_move_panel_zones[i].y0 && y <= g_move_panel_zones[i].y1) {
                 input_drain();      /* step 3.2b: a key's request is applied before the click overwrites it, as before */
-                g_move_intent_a = g_move_panel_zones[i].intent_a;
-                g_move_intent_b = g_move_panel_zones[i].intent_b;
+                gd->move_intent_a = g_move_panel_zones[i].intent_a;
+                gd->move_intent_b = g_move_panel_zones[i].intent_b;
                 return;
             }
         }
@@ -54,8 +55,8 @@ void mouse_click_move(int x, int y)
         for (i = 0; i < 8; i++) {
             if (x >= g_view_click_zones[i].x0 && x <= g_view_click_zones[i].x1 && y >= g_view_click_zones[i].y0 && y <= g_view_click_zones[i].y1) {
                 input_drain();
-                g_move_intent_a = g_view_click_zones[i].intent_a;
-                g_move_intent_b = g_view_click_zones[i].intent_b;
+                gd->move_intent_a = g_view_click_zones[i].intent_a;
+                gd->move_intent_b = g_view_click_zones[i].intent_b;
                 switch (i) {
                 case 0: move_set_limit(0, 0x56 - (x - 4)); move_set_limit(1, 0x56 - (y - 0x20)); break;
                 case 1: move_set_limit(0, 0x56 - (x - 4)); break;

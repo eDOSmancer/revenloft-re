@@ -50,7 +50,9 @@ extern void input_post_esc(void);
 #define post_key input_post_esc
 #else
 volatile unsigned char g_kbd_space_flag;
-short g_move_intent_a, g_move_intent_b, g_pause_requested;
+#include "state.h"
+T_STATEDEF4 short g_move_intent_a, g_move_intent_b; /* members of g_world_data in the modular configuration (lane 4.G3) */
+short g_pause_requested;
 extern void input_post_pause(void), input_post_move(int);
 #define post_key input_post_pause
 #endif

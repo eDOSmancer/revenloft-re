@@ -33,7 +33,11 @@ extern void view_draw_compass(void);
 extern unsigned char *g_cine_buf;
 extern int g_cine_pos;
 extern char g_text_buf[177];                       /* the type of c2eng.h */
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_party_facing, g_view_page_base, g_res_base_hud;
+#else
+extern int g_party_facing, g_view_page_base;
+#endif
 extern unsigned char g_gfx_draw_page;
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
@@ -109,7 +113,9 @@ extern unsigned char g_pad_0005bf34[4];
 extern int g_party_x, g_party_y;
 extern int g_ray_aux_x, g_ray_aux_y, g_ray_max_depth;
 extern int g_see_illusions_count;
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned short *g_shade_table;   /* c2world.h */
+#endif
 extern struct sintab_masks g_sintab_block_a_part;   /* 4.T4: records.h */
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
 extern unsigned long g_view_cast_cells[];

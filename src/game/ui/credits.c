@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 /* @fragment CODE2:m1ea90:2 */
 #include "c2eng.h"
@@ -68,8 +69,8 @@ void credits_run(void)
     struct eng_event ev;
     int scroll, k;
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
-    gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
+    gfx_draw_res(0, 0, 0, gd->res_base_hud + 0x65, 0);
+    gfx_draw_res(0, 0xc8, 0, gd->res_base_hud + 0x66, 0);
     gfx_rect_fill(0xec, 0x53, 0xa0, 0x78, 0);
     gfx_page_duplicate(g_draw_page ^ 1);
     g_draw_page ^= 1;
@@ -78,19 +79,19 @@ void credits_run(void)
     gfx_set_palette(g_palette);
     pal_load(g_palette, 0, 0xd, "COLORS", 0x100);
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
-    gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
+    gfx_draw_res(0, 0, 0, gd->res_base_hud + 0x65, 0);
+    gfx_draw_res(0, 0xc8, 0, gd->res_base_hud + 0x66, 0);
     gfx_page_duplicate(g_draw_page ^ 1);
     g_draw_page ^= 1;
-    snd_sfx_play(g_snd_base_ui + 0x11);
+    snd_sfx_play(gd->snd_base_ui + 0x11);
     pal_fade_in(g_palette, 0x90, 0xff, 0, 0, 0);
     scroll = 0xaf0;
     credits_alloc_lines();
     while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) {
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(0, 0, 0, g_res_base_hud + 0x65, 0);
-        gfx_draw_res(0, 0xc8, 0, g_res_base_hud + 0x66, 0);
+        gfx_draw_res(0, 0, 0, gd->res_base_hud + 0x65, 0);
+        gfx_draw_res(0, 0xc8, 0, gd->res_base_hud + 0x66, 0);
         credits_draw_lines(scroll, 1);
         scroll++;
         gfx_rect_copy(g_draw_page ^ 1, 0x52, 0, 0x52, 0, 0xec, 0x140);

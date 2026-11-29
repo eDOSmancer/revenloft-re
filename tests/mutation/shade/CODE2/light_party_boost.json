@@ -1,7 +1,7 @@
 {
- "base": "47ae3c79e2d531ad0d44e3b4fb8ffc613d934712",
+ "base": "59be86b67f7d64a825fece40cd4ffce51390d029",
  "config": "reference",
- "files": "9707c4f69fe763f3ced6d805f04461d008cbc636",
+ "files": "d16d7d211019a9d576bfc4306d83e40d67d159f7",
  "function": "light_party_boost",
  "killed": 3,
  "object": "M414B0.OBJ",
@@ -24,6 +24,6 @@
   ]
  ],
  "test": "shade",
- "time": 1795605357,
+ "time": 1795984092,
  "total": 3
 }

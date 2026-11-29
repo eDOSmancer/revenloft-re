@@ -15,7 +15,7 @@ extern unsigned long g_view_cast_cells[];      /* src/engine/view/x86/castcell.a
    same words: clear bit 6, then set bits 6 and 10 if the cell was crossed. */
 void level_apply_view_cells(void)
 {
-    unsigned n = (unsigned)(unsigned short)g_level_header.width * (unsigned)(unsigned short)g_level_header.height, i;
+    unsigned n = (unsigned)(unsigned short)gd->level_header.width * (unsigned)(unsigned short)gd->level_header.height, i;
     for (i = 0; i < n; i++) {
         g->level_map[i] &= ~0x40;
         if (g_view_cast_cells[i >> 5] & (1UL << (i & 31))) g->level_map[i] |= 0x440;

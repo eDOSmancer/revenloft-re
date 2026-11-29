@@ -60,6 +60,7 @@ void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
     }
 }
 /* @modular CODE2 */
+#include "c2state.h"
 extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
 #include "farproc.h"
 #include "c2clock.h"
@@ -244,7 +245,7 @@ void mouse_init_cursor(void)
         MOUSE_REC.x = pos_x;
         for (i = 0; i < 2; i++)
             for (j = 0; j < 4; j++) *(short *)((char *)&g_cursor_save_rects + (i * 8 + j * 2)) = -1;
-        shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+        shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
         memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         mouse_install_handler(0xffff);

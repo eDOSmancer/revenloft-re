@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 #include "bssalign.h"
 /* @fragment CODE2:m231dc:2 */
 #include "c2cine.h"
@@ -35,10 +36,10 @@
 void level_remove_story_door(void)
 {
     int i;
-    for (i = 0; i < g_level_header.n_fixtures; i++) {
+    for (i = 0; i < gd->level_header.n_fixtures; i++) {
         if ((g_fixtures[i].row >> 16) == STORY_DOOR_ROW && (g_fixtures[i].col >> 16) == STORY_DOOR_COL && g_fixtures[i].type == STORY_DOOR_TYPE) {
-            memmove(&g_fixtures[i], &g_fixtures[i + 1], (g_level_header.n_fixtures - i - 1) * sizeof g_fixtures[0]);
-            g_level_header.n_fixtures--;
+            memmove(&g_fixtures[i], &g_fixtures[i + 1], (gd->level_header.n_fixtures - i - 1) * sizeof g_fixtures[0]);
+            gd->level_header.n_fixtures--;
             return;
         }
     }

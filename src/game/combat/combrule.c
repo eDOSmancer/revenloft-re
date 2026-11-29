@@ -74,7 +74,7 @@ int combat_monster_strike(struct monster *monster, struct monster_type *monster_
     case 4: case 6: target = ((unsigned)rng_next() * 2 >> 15) + 1; break;
     }
     first_target = target;
-    if (g_level_header.sky_set != SKY_NONE) {
+    if (gd->level_header.sky_set != SKY_NONE) {
         while (combat_member_untargetable(target, monster_type)) {
             target = (target + 3) % 4;
             if (target == first_target) return MSTRIKE_NOBODY;
@@ -219,7 +219,7 @@ void combat_monster_remove(struct monster *monster, int monster_index)
 {
     int k;
     for (k = 0; k < 3; k++)
-        if (monster->type == g_level_header.respawn_types[k] && mon_respawn_random_cell(monster_index)) break;
+        if (monster->type == gd->level_header.respawn_types[k] && mon_respawn_random_cell(monster_index)) break;
     if (k == 3) monster->absent = 1;
 }
 
@@ -275,7 +275,7 @@ void party_attack_resolve(int member, unsigned weapon, int target, struct member
     struct party_member *pm = &g->party[member]; struct monster *mon; struct monster_type *mon_type;
     if (target == -1) target = combat_pick_target(member);
     party_break_invisibility(member);
-    if (g_level_header.sky_set == SKY_NONE && target != -1 && (member & 2) && (weapon == -1 || ITEMS[weapon].grip != ITEM_GRIP_TWO_HANDED)) target = -1;
+    if (gd->level_header.sky_set == SKY_NONE && target != -1 && (member & 2) && (weapon == -1 || ITEMS[weapon].grip != ITEM_GRIP_TWO_HANDED)) target = -1;
     blow->monster = target;
     blow->hit = 0;
     blow->damage = 0;

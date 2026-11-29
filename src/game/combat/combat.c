@@ -167,15 +167,15 @@ void party_drop_pack_inline(int who)
     int slot; short cell;
     for (slot = 0; slot < INV_SLOTS; slot++) {
         if (g->party[who].inv[slot] == -1) continue;
-        memmove(&g->floor_items[1], &g->floor_items[0], g_level_header.n_floor_items * OBJECT_RECORD_SIZE);
-        cell = (short)((g_party_y >> 16) * g_level_header.width);
+        memmove(&g->floor_items[1], &g->floor_items[0], gd->level_header.n_floor_items * OBJECT_RECORD_SIZE);
+        cell = (short)((g_party_y >> 16) * gd->level_header.width);
         g->floor_items[0].type = g->party[who].inv[slot];
         g->floor_items[0].row = g_party_y;
         g->floor_items[0].face = 0;
         g->floor_items[0].frame = 0;
         g->floor_items[0].col = g_party_x;
         g->floor_items[0].cell = cell + (g_party_x >> 16);
-        if (g_level_header.n_floor_items < 100) g_level_header.n_floor_items++;
+        if (gd->level_header.n_floor_items < 100) gd->level_header.n_floor_items++;
     }
 }
 
@@ -201,16 +201,16 @@ void game_over_sequence(void)
     for (step = 0; step < 9; step++) {
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(4, 0x20, g_res_base_hud + 0x5d + frame_table[step], 0);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_hud + 0x5d + frame_table[step], 0);
         hud_draw_view_frame();
         if (!step) snd_music_play(0x11, 1);
         gfx_present_page();
         if (step == 6) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_resource_picture(4, 0x20, frame_table[step + 1] + (g_res_base_hud + 0x5d), 0);
+            gfx_draw_resource_picture(4, 0x20, frame_table[step + 1] + (gd->res_base_hud + 0x5d), 0);
             hud_draw_view_frame();
             cursor_hide();
-            snd_sfx_play(g_snd_base_ui + 1);
+            snd_sfx_play(gd->snd_base_ui + 1);
             step++;
             gfx_wipe_random_rows();
             cursor_show();
@@ -314,7 +314,7 @@ void combat_monster_attack(struct monster *monster, struct monster_type *monster
     case MSTRIKE_SLAY:
         for (k = 0; k < 4; k++)
             if (combat_monster_slays(k, &damage)) combat_damage_member(k, damage);
-        snd_sfx_queue(monster_type->snd_attack + g_snd_base_monster, 0xff, 0, 1);
+        snd_sfx_queue(monster_type->snd_attack + gd->snd_base_monster, 0xff, 0, 1);
         return;
     case MSTRIKE_SHOOT:
         missile_launch(0, blow.angle, -1, monster->row, monster->col);
@@ -324,7 +324,7 @@ void combat_monster_attack(struct monster *monster, struct monster_type *monster
         hud_msg_post(g_text_buf);
         /* fall through: the miss sound */
     case MSTRIKE_NOBODY:
-        snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_world + 9, 0xff, 0, 1);
         return;
     }
     if (blow.drain) advance_drain_level(blow.target);
@@ -335,7 +335,7 @@ void combat_monster_attack(struct monster *monster, struct monster_type *monster
         combat_ward_spent(blow.target);
     }
     g_portrait_dirty[blow.target] = 1;
-    snd_sfx_queue(monster_type->snd_attack + g_snd_base_monster, 0xff, 0, 1);
+    snd_sfx_queue(monster_type->snd_attack + gd->snd_base_monster, 0xff, 0, 1);
     party_check_all_down();
 }
 
@@ -444,7 +444,7 @@ void level_open_wall_by_monster(struct monster *monster)
     case 6: col++; break;
     case 7: row++; col++; break;
     }
-    ((struct map_cell *)g->level_map)[g_level_header.width * row + col].wall = 0;
+    ((struct map_cell *)g->level_map)[gd->level_header.width * row + col].wall = 0;
 }
 
 #include "world.h"
@@ -453,7 +453,7 @@ void level_open_wall_by_monster(struct monster *monster)
 int mon_type18_has_company(void)
 {
     int i, count = 0;
-    for (i = 0; i < g_level_header.n_monsters; i++)
+    for (i = 0; i < gd->level_header.n_monsters; i++)
         if (!g->monsters[i].absent && g->monsters[i].type == 0x18) count++;
     return count != 1;
 }
@@ -481,16 +481,16 @@ int mon_respawn_random_cell(int monster)
 
     rng_seed_from_ticks(clock_ticks());
     for (tries = 0; tries < RESPAWN_TRIES; tries++) {
-        col = ((unsigned)(rng_next() * (g_level_header.width - 2)) >> 15) + 1;
-        row = ((unsigned)(rng_next() * (g_level_header.height - 2)) >> 15) + 1;
-        cell = col + g_level_header.width * row;
+        col = ((unsigned)(rng_next() * (gd->level_header.width - 2)) >> 15) + 1;
+        row = ((unsigned)(rng_next() * (gd->level_header.height - 2)) >> 15) + 1;
+        cell = col + gd->level_header.width * row;
         if (MAP_CELLS[cell].in_view) continue;
         if (MAP_CELLS[cell].wall) continue;
         if (abs(col - ((short *)&g_party_x)[1]) < RESPAWN_MIN_DISTANCE) continue;
         if (abs(row - ((short *)&g_party_y)[1]) < RESPAWN_MIN_DISTANCE) continue;
-        for (k = 0; k < g_level_header.n_monsters; k++)
+        for (k = 0; k < gd->level_header.n_monsters; k++)
             if (!(*(struct monster_view (*)[])&g->monsters)[k].ai.absent && (*(struct monster_view (*)[])&g->monsters)[k].cell == cell) break;
-        if (k >= g_level_header.n_monsters) break;
+        if (k >= gd->level_header.n_monsters) break;
     }
     if (tries != RESPAWN_TRIES) {
         (*(struct monster_view (*)[])&g->monsters)[monster].col.part.whole = col;
@@ -528,7 +528,7 @@ void combat_damage_monster(struct monster *monster, struct monster_type *monster
     struct monster_type *type_rec;
     switch (combat_monster_take_damage(monster, monster_type, damage, mode)) {
     case MDMG_HURT:
-        snd_sfx_queue(monster_type->snd_hurt + g_snd_base_monster, 0xff, 0, 1);
+        snd_sfx_queue(monster_type->snd_hurt + gd->snd_base_monster, 0xff, 0, 1);
         return;
     case MDMG_REVIVED:
         g_world_active = 0;
@@ -543,12 +543,12 @@ void combat_damage_monster(struct monster *monster, struct monster_type *monster
         script_run_trigger(0x21);
         snd_music_fade_out(0x9c4);
         snd_music_wait_fade();
-        snd_music_play_fade(g_level_header.music, 1, 0x9c4);
+        snd_music_play_fade(gd->level_header.music, 1, 0x9c4);
         break;
     }
     type_rec = &g_monster_types[monster->type];
-    if (type_rec->snd_death) snd_sfx_queue(type_rec->snd_death + g_snd_base_world, 0xff, 0, 1);
-    else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
+    if (type_rec->snd_death) snd_sfx_queue(type_rec->snd_death + gd->snd_base_world, 0xff, 0, 1);
+    else snd_sfx_queue(gd->snd_base_world, 0xff, 0, 1);
     combat_monster_remove(monster, monster_index);
     party_award_xp(monster_type->xp);
 }
@@ -594,14 +594,14 @@ int party_attack(int member, int hand, unsigned weapon, int target)
     party_attack_resolve(member, weapon, target, &blow);
     if (blow.hit) {
         mon = &g->monsters[blow.monster];
-        if (blow.sfx != -1) snd_sfx_queue(g_snd_base_combat + blow.sfx, 0xff, 0, 0);
+        if (blow.sfx != -1) snd_sfx_queue(gd->snd_base_combat + blow.sfx, 0xff, 0, 0);
         combat_damage_monster(mon, &g_monster_types[mon->type], blow.monster, blow.damage, 0);
     } else {
         if (blow.monster != -1) {
             sprintf(g_text_buf, g_fmt_member_misses, g->party[member].name, g_monster_types[g->monsters[blow.monster].type].name);
             hud_msg_post(g_text_buf);
         }
-        snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
+        snd_sfx_queue(gd->snd_base_world + 9, 0xff, 1, 1);
     }
     hud_set_hand_cooldown(member, hand, 0, party_attack_recovery(member, hand, weapon, &blow));
     return blow.hit;

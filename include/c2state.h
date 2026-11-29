@@ -10,6 +10,7 @@
 #ifndef _C2STATE_H
 #define _C2STATE_H
 #include "records.h"
+#include "world.h"     /* struct level_header (struct world_data) */
 
 /* the view state (docs/REFACTOR.md 4.5; lane 4.G2): the tables of the first-person view that lie in the m2c0c0 block,
    as two structs of their own.  They stay members of g_game, each at the place its tables had in the original, because
@@ -81,5 +82,36 @@ struct view_camera {
 };
 extern struct view_camera g_camera;
 #define cam (&g_camera)
+
+/* the level header and the resource bases of INIT (game): the header of the level file, the first resource / sound id
+   of each family, the type counts, and the movement intent of the input handlers */
+struct world_data {
+    /* B200: spell_ray_fan's effect records past g_missiles reach snd_base_dialogue and the first bytes of level_header
+     * (struct view_camera above); the party position views of the level header (PARTY_X / PARTY_Y: &level_header - 0x48)
+     * reach g_party_x across g_camera: this object stays directly behind g_camera (adjacent.txt g_ray_aux_offset /
+     * g_snd_base_dialogue; link/modular/CODE2/order.txt), the members in the original order */
+    int snd_base_dialogue;              /* g_snd_base_dialogue: INIT 16, the first sound of the dialogue group */
+    struct level_header level_header;   /* g_level_header: the level header (level file, 0x2a4 bytes) */
+    int snd_base_world;                 /* g_snd_base_world: INIT 11, the first sound of the world effects */
+    int snd_base_monster;               /* g_snd_base_monster: INIT 10, the first monster sound */
+    unsigned short *shade_table;        /* g_shade_table: the shade table of SINTAB (view; kept at its original place) */
+    int snd_base_script;                /* g_snd_base_script: INIT 13, the first sound of the dialogue script */
+    int res_base_dialogue;              /* g_res_base_dialogue: INIT 15, the first dialogue picture */
+    int snd_base_ui;                    /* g_snd_base_ui: INIT 9, the first interface sound */
+    int snd_base_combat;                /* g_snd_base_combat: INIT 12, the first combat and spell sound */
+    int res_base_item_icons[1];         /* g_res_base_item_icons: INIT 1, the first item icon (one element, as the original) */
+    int res_base_hud;                   /* g_res_base_hud: INIT 0, the first interface sprite */
+    int fixture_type_count;             /* g_fixture_type_count: the number of fixture type records */
+    int res_base_portraits;             /* g_res_base_portraits: INIT 2, the first portrait */
+    int item_type_count;                /* g_item_type_count: the number of item types (OBJECTS.DAT) */
+    int res_base_view_pics;             /* g_res_base_view_pics: INIT 14, the first full-view picture */
+    int missile_type_count;             /* g_missile_type_count: the number of missile type records */
+    int monster_type_count;             /* g_monster_type_count: the number of monster types (NPCS.DAT) */
+    int res_base_textures;              /* g_res_base_textures: INIT 7, the first wall / floor texture */
+    short move_intent_a;                /* g_move_intent_a: the movement intent of the input handlers, first word */
+    short move_intent_b;                /* g_move_intent_b: the same, second word */
+};
+extern struct world_data g_world_data;
+#define gd (&g_world_data)
 
 #endif

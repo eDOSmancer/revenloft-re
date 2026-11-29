@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* misc.c - C reference implementation of the routines of src/engine/gfx/x86/misc.asm (CODE.2 a373e7) other than the
    mouse callback stub and the unreferenced helpers: gfx_put_linear_row, cine_copy_planar_picture,
    cine_apply_column_delta, cine_unpack_rle_frame, view_draw_compass.  Compiled and linked only in the IMPL=c
@@ -132,7 +133,7 @@ void view_draw_compass(void)
     if (off == *last) return;
     *last = off;
     gfx_set_clip(0x114, 0x8e, 0x121, 0xb1);
-    img = res_get(g_res_base_hud + 0x2c, 0);
+    img = res_get(gd->res_base_hud + 0x2c, 0);
     gfx_draw_image_clipped(0, 0x114, 0xa0 - off, img);
     gfx_draw_image_clipped(0, 0x114, 0xa0 - off + 0xc0, img);
     compass_shade();

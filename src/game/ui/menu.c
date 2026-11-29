@@ -151,16 +151,16 @@ void options_draw(void)
     do {
         text_draw_at(label_pos, 0xf, g_option_labels[row], 1);
         switch (row) {
-        case OPT_CLICK_SPEED: gfx_draw_res(0, handle_pos, g_opt_double_click_speed * 10 + 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_FLOORS: gfx_draw_res(g_opt_floors + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_CEILING: gfx_draw_res(g_opt_ceiling + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_SKY: gfx_draw_res(g_opt_sky + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_SPRITE_DITHER: gfx_draw_res(g_opt_sprite_dither + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_DISTANCING: gfx_draw_res(0, handle_pos, g_opt_distancing + 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_SOUND: gfx_draw_res(g_opt_sound + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_MUSIC: gfx_draw_res(g_opt_music + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_PALETTE: gfx_draw_res(0, handle_pos, g_opt_palette_intensity * 10 + 0x78, g_res_base_hud + 0x40, 0); break;
-        case OPT_STEP_MOVEMENT: gfx_draw_res(g_opt_step_movement + 2, handle_pos, 0x78, g_res_base_hud + 0x40, 0); break;
+        case OPT_CLICK_SPEED: gfx_draw_res(0, handle_pos, g_opt_double_click_speed * 10 + 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_FLOORS: gfx_draw_res(g_opt_floors + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_CEILING: gfx_draw_res(g_opt_ceiling + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_SKY: gfx_draw_res(g_opt_sky + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_SPRITE_DITHER: gfx_draw_res(g_opt_sprite_dither + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_DISTANCING: gfx_draw_res(0, handle_pos, g_opt_distancing + 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_SOUND: gfx_draw_res(g_opt_sound + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_MUSIC: gfx_draw_res(g_opt_music + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_PALETTE: gfx_draw_res(0, handle_pos, g_opt_palette_intensity * 10 + 0x78, gd->res_base_hud + 0x40, 0); break;
+        case OPT_STEP_MOVEMENT: gfx_draw_res(g_opt_step_movement + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
         }
         label_pos += 30; row++; handle_pos += 30;
     } while (row < 10);
@@ -179,19 +179,19 @@ void options_draw_background(void)
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
-            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, g_res_base_hud + 0x35, 0);
+            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, gd->res_base_hud + 0x35, 0);
     for (x = 8; x < 0x138; x += 8) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, gd->res_base_hud + 0x35, 0);
     }
     for (y = 0x10; y < 0x180; y += 0x10) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, gd->res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0xb, 0, 0x138, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(4, 0x180, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(7, 0x180, 0x138, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(8, 0, 0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, gd->res_base_hud + 0x35, 0);
     gfx_draw_frame(0xf, 0x78, 0x18, 0x89, 0x3d);
     gfx_draw_frame(0xa5, 0x78, 0x18, 0xaf, 0x3d);
     gfx_draw_frame(0xff, 0x78, 0x18, 0xbb, 0x3d);
@@ -223,7 +223,7 @@ void options_drag_click_speed(void)
         value *= 10;
         gfx_set_draw_page(g_draw_page);
         gfx_image_blit(0, 0xf, 0x78, g_ui_saved_strips[OPT_CLICK_SPEED]);
-        gfx_draw_res(1, 0xf, value + 0x78, g_res_base_hud + 0x40, 0);
+        gfx_draw_res(1, 0xf, value + 0x78, gd->res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
 }
@@ -241,7 +241,7 @@ void options_drag_palette(void)
         g_opt_palette_intensity = value;
         gfx_set_draw_page(g_draw_page);
         gfx_image_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
-        gfx_draw_res(1, 0xff, value * 10 + 0x78, g_res_base_hud + 0x40, 0);
+        gfx_draw_res(1, 0xff, value * 10 + 0x78, gd->res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
         g_cfg->brightness = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
@@ -266,11 +266,11 @@ void options_drag_distancing(void)
             g_opt_distancing = value;
             gfx_set_draw_page(g_draw_page);
             gfx_image_blit(0, 0xa5, 0x78, g_ui_saved_strips[OPT_DISTANCING]);
-            gfx_draw_res(1, 0xa5, value + 0x78, g_res_base_hud + 0x40, 0);
+            gfx_draw_res(1, 0xa5, value + 0x78, gd->res_base_hud + 0x40, 0);
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
-    g_view_fog_limit = view_fog_limit_for(g_level_header.fog_range, g_opt_distancing);   /* the rule (src/game/level/fog.c, lane 4.U4) */
+    g_view_fog_limit = view_fog_limit_for(gd->level_header.fog_range, g_opt_distancing);   /* the rule (src/game/level/fog.c, lane 4.U4) */
 }
 
 /* The options screen: draws it, then repeatedly waits for a mouse click and handles the option column under the
@@ -306,7 +306,7 @@ void options_screen(void)
             if (mouse_y < 0xa8) {
                 g_opt_music ^= 1;
                 snd_music_set_enabled(g_opt_music);
-                if (g_opt_music) snd_music_play_fade(g_level_header.music, 1, 0x9c4);
+                if (g_opt_music) snd_music_play_fade(gd->level_header.music, 1, 0x9c4);
             }
             break;
         case OPT_PALETTE: options_drag_palette(); break;
@@ -332,22 +332,22 @@ int ui_confirm_dialogue(char *msg)
     gfx_set_draw_page(g_draw_page);
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0x20; y < 0x120; y += 8)
-            gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
+            gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, gd->res_base_hud + 0x35, 0);
     for (y = 0x20; y < 0x118; y += 8) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0xa0, y, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0xe0, y, gd->res_base_hud + 0x35, 0);
     }
     for (x = 0xb0; x < 0xe0; x += 0x10) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0x20, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x118, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0x20, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x118, gd->res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0xa0, 0x20, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0xb, 0xa0, 0x118, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(4, 0xe0, 0x20, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(7, 0xe0, 0x118, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(8, 0xa0, 0x20, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0xa0, 0x118, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0xe0, 0x20, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0xe0, 0x118, gd->res_base_hud + 0x35, 0);
     text_draw_centred(0xaa, 0x20, 0x100, msg, 1);
-    gfx_draw_res(0, 0xc8, 0x60, g_res_base_hud + 0x63, 0);
-    gfx_draw_res(2, 0xc8, 0xb0, g_res_base_hud + 0x63, 0);
+    gfx_draw_res(0, 0xc8, 0x60, gd->res_base_hud + 0x63, 0);
+    gfx_draw_res(2, 0xc8, 0xb0, gd->res_base_hud + 0x63, 0);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     gfx_page_show_back();
@@ -357,14 +357,14 @@ int ui_confirm_dialogue(char *msg)
         while (!mouse_poll_buttons());
         if (g_mouse < 0xc8 || g_mouse > 0xe0) continue;
         if (g_mouse_col >= 0x60 && g_mouse_col < 0x90) {
-            gfx_draw_res(1, 0xc8, 0x60, g_res_base_hud + 0x63, 0);
+            gfx_draw_res(1, 0xc8, 0x60, gd->res_base_hud + 0x63, 0);
             gfx_page_show(g_draw_page);
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
             return 0;
         }
         if (g_mouse_col >= 0xb0 && g_mouse_col < 0xe0) {
-            gfx_draw_res(3, 0xc8, 0xb0, g_res_base_hud + 0x63, 0);
+            gfx_draw_res(3, 0xc8, 0xb0, gd->res_base_hud + 0x63, 0);
             gfx_page_show(g_draw_page);
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
@@ -419,7 +419,7 @@ void game_menu(void)
             gfx_set_draw_page(g_draw_page);
             highlighted = g_mouse_col / MENU_ROW_HEIGHT;
             for (entry = 0; entry < 8; entry++) {
-                gfx_draw_res(highlighted == entry, 0, entry * MENU_ROW_HEIGHT, g_res_base_hud + 0x49, 0);
+                gfx_draw_res(highlighted == entry, 0, entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
                 text_draw_centred(0x1b, entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[entry], 1);
             }
             redraw = 0;
@@ -431,9 +431,9 @@ void game_menu(void)
             previous_entry = highlighted;
             highlighted = hover_entry;
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, g_res_base_hud + 0x49, 0);
+            gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
             text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[previous_entry], 1);
-            gfx_draw_res(1, 0, hover_entry * MENU_ROW_HEIGHT, g_res_base_hud + 0x49, 0);
+            gfx_draw_res(1, 0, hover_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
             text_draw_centred(0x1b, hover_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[hover_entry], 1);
             gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
             gfx_page_copy_region(g_draw_page, 0, hover_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
@@ -442,9 +442,9 @@ void game_menu(void)
         previous_entry = highlighted;
         highlighted = g_mouse_col / MENU_ROW_HEIGHT;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, g_res_base_hud + 0x49, 0);
+        gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
         text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[previous_entry], 1);
-        gfx_draw_res(2, 0, highlighted * MENU_ROW_HEIGHT, g_res_base_hud + 0x49, 0);
+        gfx_draw_res(2, 0, highlighted * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
         text_draw_centred(0x1b, highlighted * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[highlighted], 1);
         gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
         gfx_page_copy_region(g_draw_page, 0, highlighted * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);

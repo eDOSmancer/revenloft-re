@@ -46,7 +46,7 @@ extern int g_party_prev_row;
 int move_hits_monster(unsigned row, unsigned col, int skip)
 {
     int i, reach; unsigned col_lo, col_hi, row_lo, row_hi;
-    for (i = 0; i < g_level_header.n_monsters; i++) {
+    for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (i == skip) continue;
         if (g->monsters[i].absent) continue;
         reach = g_monster_types[g->monsters[i].type].radius + 1000;
@@ -64,7 +64,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
 int move_point_in_hostile(unsigned row, unsigned col, int skip)
 {
     int i, radius; unsigned col_lo, col_hi, row_lo, row_hi;
-    for (i = 0; i < g_level_header.n_monsters; i++) {
+    for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (i == skip) continue;
         if (!mon_type_is_hostile(g->monsters[i].type)) continue;
         if (g->monsters[i].absent) continue;
@@ -100,7 +100,7 @@ int move_point_near_party(unsigned row, unsigned col)
 int move_cell_has_exit_gate(int col, int row)
 {
     int i;
-    for (i = 0; i < g_level_header.n_fixtures; i++) {
+    for (i = 0; i < gd->level_header.n_fixtures; i++) {
         if (g_fixtures[i].type == 0xad) {
             if (g_fixtures[i].col >> 16 == col && g_fixtures[i].row >> 16 == row) return 1;
         }
@@ -178,7 +178,7 @@ extern unsigned char *g_fixture_types;
 int move_fixture_blocks(unsigned row, unsigned col, int who)
 {
     int i; unsigned col_lo, col_hi, row_lo, row_hi; unsigned char *ftype;
-    for (i = 0; i < g_level_header.n_fixtures; i++) {
+    for (i = 0; i < gd->level_header.n_fixtures; i++) {
         col_hi = fixture_table[i].b;
         col_lo = col_hi;
         row_hi = fixture_table[i].a;
@@ -248,8 +248,8 @@ void story_mirror_flight(void)
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
         if (i < 0xb || i > 0x44) view_render_frame();
-        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics + i, 9);
-        res_release(g_res_base_view_pics + i, 9);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics + i, 9);
+        res_release(gd->res_base_view_pics + i, 9);
         hud_draw_view_frame();
         gfx_present_page();
         sys_wait_ticks(6, 0);
@@ -303,13 +303,13 @@ int story_mirror_touch(int slot)
             combat_damage_member(i, dice_roll(1, 2, 0, 0));
         }
         view_render_frame();
-        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics, 9);
         hud_draw_view_frame();
         gfx_present_page();
         g_party_facing += DEG_180;
         g_party_facing %= DEG_360;
         view_render_frame();
-        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics, 9);
         hud_draw_view_frame();
         gfx_present_page();
         g_pending_story_event = 0x2e;
@@ -383,7 +383,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     view_set_facing(g_party_facing);
     old_level = g_level;
     level_enter(new_level);
-    for (i = 0; i < g_level_header.n_monsters; i++) {
+    for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (g->monsters[i].absent) continue;
         radius = g_monster_types[g->monsters[i].type].radius;
         col_lo = g->monsters[i].col - radius * 2;
@@ -392,7 +392,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
         row_hi = g->monsters[i].row + radius * 2;
         if ((unsigned)g_party_x >= col_lo && (unsigned)g_party_x <= col_hi && (unsigned)g_party_y >= row_lo && (unsigned)g_party_y <= row_hi) {
             for (type_slot = 0; type_slot < 3; type_slot++) {
-                if (g->monsters[i].type == g_level_header.respawn_types[type_slot]) {
+                if (g->monsters[i].type == gd->level_header.respawn_types[type_slot]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }
@@ -433,9 +433,9 @@ short move_can_stand_at(int row, int col, int who)
     for (i = col_lo; i <= col_hi; i++) {
         for (j = row_lo; j <= row_hi; j++) {
             if (g_party_teleported) continue;
-            cell = g_level_header.width * j + i;
-            if (j < 0 || j >= g_level_header.height) continue;
-            if (i < 0 || i >= g_level_header.width) continue;
+            cell = gd->level_header.width * j + i;
+            if (j < 0 || j >= gd->level_header.height) continue;
+            if (i < 0 || i >= gd->level_header.width) continue;
             if (last != cell) {
                 last = cell;
                 marker = level_find_cell_object(i, j);
@@ -594,11 +594,11 @@ void party_move(int d_row, int d_col)
         }
     }
     if (((short *)&party_row_fx)[1] != g_party_last_row || ((short *)&party_col_fx)[1] != g_party_last_col) {
-        cell = g_level_header.width * g_party_last_row + g_party_last_col;
+        cell = gd->level_header.width * g_party_last_row + g_party_last_col;
         party_spot_secret_door(cell);
         if (cell_view[cell].mark) {
             cell_view[cell].wall = g_party_cell_saved;
-            snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
+            snd_sfx_queue(gd->snd_base_world + 10, 0xff, 1, 4);
         }
         if (g_party_last_row != -1 && !g_party_teleported) {
             marker = level_find_cell_object(g_party_last_col, g_party_last_row);
@@ -617,9 +617,9 @@ void party_move(int d_row, int d_col)
         }
         g_party_last_col = ((short *)&party_col_fx)[1];
         g_party_last_row = ((short *)&party_row_fx)[1];
-        cell = g_level_header.width * g_party_last_row + g_party_last_col;
+        cell = gd->level_header.width * g_party_last_row + g_party_last_col;
         if (cell_view[cell].mark) {
-            snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
+            snd_sfx_queue(gd->snd_base_world + 10, 0xff, 1, 4);
             g_party_cell_saved = cell_view[cell].wall;
             cell_view[cell].wall = 0;
         }

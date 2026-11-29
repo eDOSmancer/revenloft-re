@@ -27,7 +27,8 @@ extrn g_party_facing:byte
 extrn g_gfx_draw_page:byte
 extrn g_vga_state:byte
 extrn g_view_page_base:byte
-extrn g_res_base_hud:byte
+extrn g_world_data:byte
+g_res_base_hud equ g_world_data+0002c8h        ; state member g_world_data.res_base_hud (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 _DATA segment dword public use32 'DATA'
 public g_compass_last_angle
 g_compass_last_angle label byte

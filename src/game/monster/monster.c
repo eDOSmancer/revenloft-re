@@ -211,7 +211,7 @@ void mon_move_ambient(struct monster *monster, struct monster_type *monster_type
     new_col = step_col + monster->col;
     new_row = step_row + monster->row;
     if (move_can_stand_at(new_row, new_col, monster_index)) {
-        monster->cell = (new_row >> 16) * g_level_header.width + (new_col >> 16);
+        monster->cell = (new_row >> 16) * gd->level_header.width + (new_col >> 16);
         monster->col = new_col;
         monster->row = new_row;
         monster->frame = (monster->frame + 1) % monster_type->frames;
@@ -278,8 +278,8 @@ void mon_think(struct monster *monster, int monster_index, int choice)
     }
     rng_seed_from_ticks((unsigned short)clock_boot_ticks());
     if (mon_cannot_see_party(monster->type)) {
-        dcol = g_level_header.width * rng_next();
-        drow = g_level_header.height * rng_next();
+        dcol = gd->level_header.width * rng_next();
+        drow = gd->level_header.height * rng_next();
         dcol = g_party_x - ((int)((unsigned)dcol >> 15) << 16);
         drow = g_party_y - ((int)((unsigned)drow >> 15) << 16);
     } else {
@@ -298,7 +298,7 @@ void mon_think(struct monster *monster, int monster_index, int choice)
         if (!(monster->flags & MONSTER_FLEES)) {
             monster->top = 0;
             if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(MTYPE_GROWL(&g_monster_types[monster->type]) + g_snd_base_monster, 0xff, 0, 1);
+                snd_sfx_queue(MTYPE_GROWL(&g_monster_types[monster->type]) + gd->snd_base_monster, 0xff, 0, 1);
             if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->face == want) {
                 monster->state = 1;
                 monster->ai = 1;
@@ -363,7 +363,7 @@ void mon_move(struct monster *monster, struct monster_type *monster_type, int mo
         if (monster->type == 9) {
             if ((monster->col >> 16) != 0x18 || (monster->row >> 16) != 7) {
                 monster->col += 0x10000;
-                monster->cell = (monster->row >> 16) * g_level_header.width + (monster->col >> 16);
+                monster->cell = (monster->row >> 16) * gd->level_header.width + (monster->col >> 16);
             }
         } else {
             if (!g_opt_step_movement || !(monster->frame & 1)) {
@@ -378,7 +378,7 @@ void mon_move(struct monster *monster, struct monster_type *monster_type, int mo
                 new_row = monster->row;
             }
             if (move_can_stand_at(new_row, new_col, monster_index)) {
-                monster->cell = (new_row >> 16) * g_level_header.width + (new_col >> 16);
+                monster->cell = (new_row >> 16) * gd->level_header.width + (new_col >> 16);
                 monster->col = new_col;
                 monster->row = new_row;
                 monster->frame = (monster->frame + 1) % monster_type->frames;
@@ -409,7 +409,7 @@ void world_step(void)
 {
     int i; struct monster *monster; struct monster_type *type; struct placed_object *obj; unsigned char *object_type;
     if (g_world_active) {
-        for (i = 0; i < g_level_header.n_monsters; i++) {
+        for (i = 0; i < gd->level_header.n_monsters; i++) {
             monster = &g->monsters[i];
             type = &g_monster_types[monster->type];
             if (monster->absent) continue;
@@ -440,19 +440,19 @@ void world_step(void)
             } else monster->timer--;
         }
     }
-    for (i = 0; i < g_level_header.n_fixtures; i++) {
+    for (i = 0; i < gd->level_header.n_fixtures; i++) {
         obj = &g_fixtures[i];
         if (obj->type != 0x54) {
             object_type = g_fixture_types + obj->type * OBJECT_TYPE_SIZE;
             obj->frame = (obj->frame + 1) % object_type[5];
         }
     }
-    for (i = 0; i < g_level_header.n_floor_items; i++) {
+    for (i = 0; i < gd->level_header.n_floor_items; i++) {
         obj = &g->floor_items[i];
         if (obj->flying && thrown_item_step(obj, 1)) {      /* the item is in flight (thrown) */
-            memmove(&g->floor_items[i], &g->floor_items[i + 1], (g_level_header.n_floor_items - 1 - i) * sizeof g->floor_items[0]);
+            memmove(&g->floor_items[i], &g->floor_items[i + 1], (gd->level_header.n_floor_items - 1 - i) * sizeof g->floor_items[0]);
             i--;
-            g_level_header.n_floor_items--;
+            gd->level_header.n_floor_items--;
         }
     }
     for (i = 0; i < g_missile_count; i++) {

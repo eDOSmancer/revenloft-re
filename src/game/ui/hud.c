@@ -81,30 +81,30 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
     if (h < 0x50) h = 0x50;
     w = w + 0x1f & ~0x1f;
     h = h + 0xf & ~0xf;
-    res_load(g_res_base_hud + 0x29, 0);
-    res_load(g_res_base_hud + 0x2a, 0);
-    res_load(g_res_base_hud + 0x2b, 0);
+    res_load(gd->res_base_hud + 0x29, 0);
+    res_load(gd->res_base_hud + 0x2a, 0);
+    res_load(gd->res_base_hud + 0x2b, 0);
     pagestack_push(page);
-    gfx_draw_res_clip(8, x - 0x10, y - 8, g_res_base_hud + 0x29, 0);
-    gfx_draw_res_clip(4, x + w, y - 8, g_res_base_hud + 0x29, 0);
-    gfx_draw_res_clip(7, x + w, y + h, g_res_base_hud + 0x29, 0);
-    gfx_draw_res_clip(0xb, x - 0x10, y + h, g_res_base_hud + 0x29, 0);
-    gfx_draw_res_clip(0, x + (w - 0x40) / 2, y - 0x20, g_res_base_hud + 0x2a, 0);
-    gfx_draw_res_clip(1, x + (w - 0x40) / 2, y + h, g_res_base_hud + 0x2a, 0);
-    gfx_draw_res_clip(0, x + w, (h - 0x50) / 2 + y, g_res_base_hud + 0x2b, 0);
-    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 9, x - 0x10, y + j, g_res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(8, x - 0x10, y - 8, gd->res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(4, x + w, y - 8, gd->res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(7, x + w, y + h, gd->res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(0xb, x - 0x10, y + h, gd->res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(0, x + (w - 0x40) / 2, y - 0x20, gd->res_base_hud + 0x2a, 0);
+    gfx_draw_res_clip(1, x + (w - 0x40) / 2, y + h, gd->res_base_hud + 0x2a, 0);
+    gfx_draw_res_clip(0, x + w, (h - 0x50) / 2 + y, gd->res_base_hud + 0x2b, 0);
+    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 9, x - 0x10, y + j, gd->res_base_hud + 0x29, 0);
     for (j = 0; j < (h - 0x50) / 2; j += 8) {
-        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + j, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + h - 8 - j, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + j, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + h - 8 - j, gd->res_base_hud + 0x29, 0);
     }
     for (i = 0; i < (w - 0x40) / 2; i += 0x10) {
-        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xc, x + i, y - 8, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xe, x + i, y + h, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xc, x + i, y - 8, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xe, x + i, y + h, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, gd->res_base_hud + 0x29, 0);
     }
     for (i = 0; i < w; i += 0x10)
-        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rng_next() * 4 >> 15, x + i, y + j, g_res_base_hud + 0x29, 0);
+        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rng_next() * 4 >> 15, x + i, y + j, gd->res_base_hud + 0x29, 0);
     pagestack_pop();
 }
 
@@ -112,7 +112,7 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 extern void gfx_page_show_back(void);
 extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), ui_click_flush(void), snd_sfx_stop(void);
 
-extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern short g_move_panel_active, g_view_zone_active;
+extern int g_draw_page, g_speech_voice; extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
    waits for a click. */
 void hud_party_say(int member, int string_no)
@@ -126,12 +126,12 @@ void hud_party_say(int member, int string_no)
     dialogue_expand_alternatives(g_text_buf, text, 0x800);
     lines = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
     lines++;
-    portrait = g->party[member].sex * 0x17 + g_res_base_portraits + g->party[member].face;
+    portrait = g->party[member].sex * 0x17 + gd->res_base_portraits + g->party[member].face;
     if (g->party[member].status & 0x100) portrait += 0x2e;
     ui_draw_stone_frame(g_draw_page, 0x20, 0x50, lines * 0xc + 0x5e, 0xa0);
     gfx_draw_res(0, 0x24, 0x86, portrait, 1);
     gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
-    if (g_speech_voice) snd_play_voice(g_snd_base_dialogue + g_speech_voice);
+    if (g_speech_voice) snd_play_voice(gd->snd_base_dialogue + g_speech_voice);
     gfx_page_show(g_draw_page);
     g_move_panel_active = 0;
     g_view_zone_active = 0;
@@ -174,7 +174,7 @@ void hud_draw_view_frame(void)
     gfx_draw_image(0, 0, 0x20, g_frame_strip_left);
     gfx_draw_image(0, 0x104, 0x20, g_frame_strip_right);
     for (k = 0; k < 12; k++)
-        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
+        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(gd->res_base_hud + 3 + g_palette_set * 3, 0));
 }
 /* @modular CODE2 */
 /* @fragment CODE2:m2c0c0:17 */
@@ -206,15 +206,15 @@ void hud_draw_hand_button(int i, int h, int st)
         if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(g_item_types[it].icon, 1));
     } else {
         glyph = (g_hand_glyph_mask[g->party[i].sex] & 1 << g->party[i].face) != 0;
-        if (h == 1) gfx_image_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
-        gfx_draw_res_remap(glyph, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
-        if (h == 1) gfx_image_mirror(glyph, res_get(g_res_base_hud + 0x2d, 0));
+        if (h == 1) gfx_image_mirror(glyph, res_get(gd->res_base_hud + 0x2d, 0));
+        gfx_draw_res_remap(glyph, 0x114, y, gd->res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
+        if (h == 1) gfx_image_mirror(glyph, res_get(gd->res_base_hud + 0x2d, 0));
     }
     if (g_active_hand / 2 == i && g_active_hand % 2 == h) gfx_draw_frame(0x114, y, 0x20, 0x10, 0x43);
     if (g->party[i].hand_ready[h]) {
         if (clock_game_ticks() > g->party[i].hand_ready[h]) g->party[i].hand_ready[h] = 0;
         else {
-            gfx_draw_res(0, 0x114, y, g_res_base_hud + 0x5c, 0);
+            gfx_draw_res(0, 0x114, y, gd->res_base_hud + 0x5c, 0);
             text_draw_centred(0x120, y, 0x10, str_int_to_dec(g->party[i].last_damage[h]), 0);
         }
     }
@@ -239,15 +239,15 @@ void hud_draw_party_panels(int flip)
         if (k < 2 && g_spellpanel_open) vis = 0;
         if (k >= 2 && g_spellpanel_open_1) vis = 0;
         if (g->party[k].status & 0x8000) {
-            p = g_res_base_hud + 0x10 + g_palette_set;
+            p = gd->res_base_hud + 0x10 + g_palette_set;
             if (vis) gfx_draw_resource_picture(0x113, y + 2, p, 0);
             else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, res_get(p, vis));
         } else {
             if (vis) {
                 r = party_status_icon(k);
-                face = g->party[k].face + (g->party[k].sex * 0x17 + g_res_base_portraits);
+                face = g->party[k].face + (g->party[k].sex * 0x17 + gd->res_base_portraits);
                 if (g->party[k].status & 0x100) face += 0x2e;
-                gfx_draw_res(0, 0x136, y + 1, g_res_base_hud + 0x24 + g_palette_set, 0);
+                gfx_draw_res(0, 0x136, y + 1, gd->res_base_hud + 0x24 + g_palette_set, 0);
                 gfx_draw_res_remap(0, 0x138, y + 4, face, 1, g_status_tint_0_2 + r * 0x100);
                 if (g->party[k].status < 0x4000) {
                     pct = (party_effective_hp(k) * 0x50 + (g->party[k].hp_max >> 1)) / g->party[k].hp_max;
@@ -262,7 +262,7 @@ void hud_draw_party_panels(int flip)
                 if (g->party[k].effects) gfx_draw_frame(0x138, y + 4, 0x50, 0x30, 0x43);
                 if (g->party[k].status & 0x1e00) gfx_draw_frame(0x139, y + 5, 0x4e, 0x2e, 0x53);
                 if (g->party[k].hand_ready[2]) {
-                    gfx_draw_res(0, 0x138, y + 4, g_res_base_hud + 0x5b, 0);
+                    gfx_draw_res(0, 0x138, y + 4, gd->res_base_hud + 0x5b, 0);
                     text_draw_centred(0x15c, y + 4, 0x30, str_int_to_dec(g->party[k].last_damage[2]), 0);
                 }
             }

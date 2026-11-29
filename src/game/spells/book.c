@@ -244,7 +244,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
     gfx_draw_resource_picture(0xc8, 0, picture_res + 1, 0);
     for (k = 0; k < 5; k++) {
         if (k == 4 || spell_caster_slot(kind, k) >= 0) {
-            gfx_draw_res(k == selected, 0, k * 0x42 + 5, g_res_base_hud + 0x4a + kind, 0);
+            gfx_draw_res(k == selected, 0, k * 0x42 + 5, gd->res_base_hud + 0x4a + kind, 0);
             if (k == 4) text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, g_done, 1);
             else text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, g->party[k].name, 1);
         }
@@ -448,7 +448,7 @@ int spellbook_screen_priest(void)
             class_row = g->party[member].level[spell_caster_slot(0, member)] - 1;
             if (g->party[member].cls[0] == CLASS_PALADIN) spellbook_slots_for_level(0, member, class_row, g_paladin_slots);
             else spellbook_slots_for_level(0, member, class_row, g_cleric_slots);
-            member = spellbook_menu(0, member, g_res_base_hud + 0x30, 0xa, &g->party[member].priest_spell[0][0], g_spell_slots, STR_SPELL_NAMES_PRIEST);
+            member = spellbook_menu(0, member, gd->res_base_hud + 0x30, 0xa, &g->party[member].priest_spell[0][0], g_spell_slots, STR_SPELL_NAMES_PRIEST);
         }
     }
     return shown;
@@ -470,7 +470,7 @@ int spellbook_screen_mage(void)
             class_row = g->party[member].level[spell_caster_slot(1, member)] - 1;
             spellbook_slots_for_level(1, member, class_row, g_mage_slots);
             if (party_wears_ring(member, ITEM_RING_SPELL_SLOTS)) g_spell_slots_l3 <<= 1;
-            member = spellbook_menu(1, member, g_res_base_hud + 0x32, 0xb, &g->party[member].mage_spell[0][0], g_spell_slots, STR_SPELL_NAMES_MAGE);
+            member = spellbook_menu(1, member, gd->res_base_hud + 0x32, 0xb, &g->party[member].mage_spell[0][0], g_spell_slots, STR_SPELL_NAMES_MAGE);
         }
     }
     return shown;

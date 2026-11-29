@@ -157,7 +157,7 @@ void party_expire_effects(void)
 /* @modular CODE2 */
 #include <stdlib.h>
 #include "world.h"
-extern int g_missile_count, g_snd_base_combat; extern unsigned char g_world_active;
+extern int g_missile_count; extern unsigned char g_world_active;
 void missile_remove(int index);
 #include "world.h"
 #include "records.h"
@@ -335,7 +335,7 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
     hud_draw_hand_button(member, hand, -1);
     hud_draw_hand_button(member, hand ^ 1, -1);
     if (sound >= 0) {
-        snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
         snd_sfx_flush_queue();
     }
     gfx_page_copy_region(g_draw_page, 0x114, hand * 33 + 4 + member % 2 * 0x35 + member / 2 * 0xd3, 0x20, 0x10);
@@ -361,8 +361,8 @@ void spell_play_fx(int who, int anim_index, int all_members)
             sys_frame_mark();
             (&g_portrait_dirty)[who] = 1;
             hud_draw_party_panels(0);
-            gfx_draw_res(*frame, anim->x, panel_y + anim->y, g_res_base_hud + anim->image, 0);
-            if (anim_index == 5) gfx_draw_res(*frame, anim->x, panel_y + 0x21 + anim->y, g_res_base_hud + anim->image, 0);
+            gfx_draw_res(*frame, anim->x, panel_y + anim->y, gd->res_base_hud + anim->image, 0);
+            if (anim_index == 5) gfx_draw_res(*frame, anim->x, panel_y + 0x21 + anim->y, gd->res_base_hud + anim->image, 0);
             gfx_page_copy_region(g_draw_page, 0x113, panel_y, 0x7d, 0x35);
             snd_sfx_flush_queue();
             frame++;
@@ -377,8 +377,8 @@ void spell_play_fx(int who, int anim_index, int all_members)
                     panel_y = member % 2 * 0x35 + member / 2 * 0xd3;
                     (&g_portrait_dirty)[member] = 1;
                     hud_draw_party_panels(0);
-                    gfx_draw_res(*frame_ptr, anim->x, panel_y + anim->y, g_res_base_hud + anim->image, 0);
-                    if (anim_index == 5) gfx_draw_res(*frame_ptr, anim->x, panel_y + 0x21 + anim->y, g_res_base_hud + anim->image, 0);
+                    gfx_draw_res(*frame_ptr, anim->x, panel_y + anim->y, gd->res_base_hud + anim->image, 0);
+                    if (anim_index == 5) gfx_draw_res(*frame_ptr, anim->x, panel_y + 0x21 + anim->y, gd->res_base_hud + anim->image, 0);
                 }
             }
             gfx_page_copy_region(g_draw_page, 0x113, 0, 0x7d, 0x140);
@@ -531,7 +531,7 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
         } else {
             target = spell_member_at_click(g_mouse, g_mouse_col);
             if (target != -1 && spell_member_targetable(spell_or_effect, target)) {
-                if (sound >= 0) snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
+                if (sound >= 0) snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
                 if (anim >= 0) {
                     spell_play_fx(target, anim, 0);
                     if (!is_cure) spell_member_effect_apply(effect_mask, spell_or_effect, duration, caster, tick_unit, target);
@@ -591,7 +591,7 @@ extern int party_class_level(int, int);
    member who is not gone the effect bit 21 (0x200000) for one game hour per cleric level of the caster. */
 void spell_party_buff(int caster)
 {
-    snd_sfx_queue(g_snd_base_combat + 0x3e, 0xff, 0, 1);
+    snd_sfx_queue(gd->snd_base_combat + 0x3e, 0xff, 0, 1);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
@@ -618,7 +618,7 @@ void spell_party_buff(int caster)
    visits every member who is not gone, but always sets the bit on the caster). */
 void spell_invisibility(int caster)
 {
-    snd_sfx_queue(g_snd_base_combat + 0x30, 0xff, 0, 1);
+    snd_sfx_queue(gd->snd_base_combat + 0x30, 0xff, 0, 1);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
@@ -650,7 +650,7 @@ int spell_strength_boost(int member)
     if (g->party[member].effects & 0x1000) {
         result = 0;
     } else {
-        snd_sfx_queue(g_snd_base_combat + 0x1a, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x1a, 0xff, 0, 1);
         g_portrait_dirty = 1;
         g_portrait_dirty_1 = 1;
         g_portrait_dirty_2 = 1;
@@ -684,7 +684,7 @@ int spell_dexterity_boost(int member)
     if (g->party[member].effects & 0x2000) {
         result = 0;
     } else {
-        snd_sfx_queue(g_snd_base_combat + 0x19, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x19, 0xff, 0, 1);
         g_portrait_dirty = 1;
         g_portrait_dirty_1 = 1;
         g_portrait_dirty_2 = 1;
@@ -720,9 +720,9 @@ void spell_lock_door(int column)
     int cell_index = g->view.columns[column].cell;
     int cell_x, cell_y;
     struct cell_object *object;
-    cell_x = cell_index % g_level_header.width;
-    cell_y = cell_index % g_level_header.height;
-    snd_sfx_queue(g_snd_base_combat + 0x49, 0xff, 0, 1);
+    cell_x = cell_index % gd->level_header.width;
+    cell_y = cell_index % gd->level_header.height;
+    snd_sfx_queue(gd->snd_base_combat + 0x49, 0xff, 0, 1);
     object = (struct cell_object *)level_find_cell_object(cell_x, cell_y);
     if (object && object->kind == 1) object->bit6 = 1;     /* DOOR_LOCKED */
 }
@@ -737,9 +737,9 @@ void spell_knock(int column)
 {
     int cell_index = g->view.columns[column].cell;
     int cell_x, cell_y, saved_open; struct cell_object *object;
-    cell_x = cell_index % g_level_header.width;
-    cell_y = cell_index % g_level_header.height;
-    snd_sfx_queue(g_snd_base_combat + 0x32, 0xff, 0, 1);
+    cell_x = cell_index % gd->level_header.width;
+    cell_y = cell_index % gd->level_header.height;
+    snd_sfx_queue(gd->snd_base_combat + 0x32, 0xff, 0, 1);
     object = (struct cell_object *)level_find_cell_object(cell_x, cell_y);
     if (object) {
         if (object->kind == 1) {
@@ -795,7 +795,7 @@ void spell_wizard_eye(void)
     int saved_x, saved_y, step[2];
     saved_x = g_party_x;
     saved_y = g_party_y;
-    snd_sfx_queue(g_snd_base_combat + 0x48, 0xff, 0, 1);
+    snd_sfx_queue(gd->snd_base_combat + 0x48, 0xff, 0, 1);
     while (1) {
         move_step_vector(&step[1], &step[0], WIZARD_EYE_STEP, g_party_facing);
         g_party_x += step[1];
@@ -818,7 +818,7 @@ void spell_death_spell(int who)
 {
     int kills_left;
     kills_left = dice_roll(4, 20, 0, 0);
-    snd_sfx_queue(g_snd_base_combat + 0x12, 0xff, 0, 1);
+    snd_sfx_queue(gd->snd_base_combat + 0x12, 0xff, 0, 1);
     spell_death_spell_strike(kills_left);
 }
 
@@ -837,8 +837,8 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
     saved_step_mode = g_opt_step_movement;
     g_opt_step_movement = 0;
     if (spell_ray_fan_fire(angle_first, angle_last, range, damage, immunity_mask, mark_cells, kind, origin_x, origin_y)) {
-        if (kind == 8 || kind == 0) snd_sfx_queue(g_snd_base_world + 0x19, 0xff, 0, 1);
-        else snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
+        if (kind == 8 || kind == 0) snd_sfx_queue(gd->snd_base_world + 0x19, 0xff, 0, 1);
+        else snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
         view_render_frame();
         gfx_present_page();
         snd_sfx_flush_queue();
@@ -861,13 +861,13 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
 void spell_flame_strike(int monster)
 {
     spell_flame_strike_hit(monster);
-    snd_sfx_queue(g_snd_base_combat + 0x20, 0xff, 0, 1);
+    snd_sfx_queue(gd->snd_base_combat + 0x20, 0xff, 0, 1);
     view_render_frame();
     gfx_present_page();
     snd_sfx_flush_queue();
     view_render_frame();
     gfx_present_page();
-    snd_sfx_queue(g_snd_base_combat + 0x21, 0xff, 0, 1);
+    snd_sfx_queue(gd->snd_base_combat + 0x21, 0xff, 0, 1);
     snd_sfx_flush_queue();
     view_render_frame();
     gfx_present_page();
@@ -898,7 +898,7 @@ void spell_turn_undead(int caster, int is_paladin)
     if (is_paladin) turn_level = party_class_level(caster, 1) - 2;
     else turn_level = party_class_level(caster, 3);
     turn_budget = dice_roll(2, 6, 0, 0);
-    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
+    for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         m = &g->monsters[mon];
         type = &g_monster_types[m->type];
         if (!MAP_CELLS[m->cell].in_view) continue;
@@ -928,7 +928,7 @@ void spell_turn_undead(int caster, int is_paladin)
 void spell_mark_undead(void)
 {
     int mon;
-    for (mon = 0; mon < g_level_header.n_monsters; mon++)
+    for (mon = 0; mon < gd->level_header.n_monsters; mon++)
         if (!(MONSTER_FLAG_WORD(&g->monsters[mon]) & MONSTER_ABSENT) && (g_monster_types[g->monsters[mon].type].flags & MTYPE_UNDEAD))
             MONSTER_FLAG_WORD(&g->monsters[mon]) |= 0x200;
 }
@@ -982,7 +982,7 @@ int spell_cast(unsigned spell, int caster)
         temp = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_TEN_HOURS;
         g->party[caster].effect_timer[1] = clock_game_ticks() + temp;
         (&g_portrait_dirty)[caster] = 1;
-        snd_sfx_queue(g_snd_base_combat + 0x34, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x34, 0xff, 0, 1);
         shade_set_boost(g_light_boost);
         break;
     case 0x55:
@@ -990,7 +990,7 @@ int spell_cast(unsigned spell, int caster)
         temp = (party_class_level(CLASS_CLERIC, caster) + 10) * CLOCK_TICKS_PER_TEN_HOURS;
         g->party[caster].effect_timer[10] = temp + clock_game_ticks();
         (&g_portrait_dirty)[caster] = 1;
-        snd_sfx_queue(g_snd_base_combat + 0x35, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x35, 0xff, 0, 1);
         shade_set_boost(g_light_boost);
         break;
     case 3:
@@ -998,12 +998,12 @@ int spell_cast(unsigned spell, int caster)
         g->party[caster].effect_timer[18] = clock_game_ticks() + CLOCK_TICKS_PER_HOUR;
         g_detect_undead_count++;
         (&g_portrait_dirty)[caster] = 1;
-        snd_sfx_queue(g_snd_base_combat + 0x14, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x14, 0xff, 0, 1);
         break;
     case 0x70:
         g->party[caster].effects |= EFFECT_MAX_CURE;
         (&g_portrait_dirty)[caster] = 1;
-        snd_sfx_queue(g_snd_base_combat + 0x22, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x22, 0xff, 0, 1);
         break;
     case 6:
         result = spell_cast_on_member(EFFECT_SHIELD, 2, 0, party_class_level(CLASS_MAGE, caster) * 5, 0x42, caster, 0, CLOCK_TICKS_PER_HOUR);
@@ -1036,7 +1036,7 @@ int spell_cast(unsigned spell, int caster)
         result = spell_cast_on_member(0x800, 0xb, 3, party_class_level(CLASS_CLERIC, caster) + 1, 2, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0xc:
-        snd_sfx_queue(g_snd_base_combat + 0x2d, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x2d, 0xff, 0, 1);
         (&g_portrait_dirty)[0] = 1;
         (&g_portrait_dirty)[1] = 1;
         (&g_portrait_dirty)[2] = 1;
@@ -1102,7 +1102,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x18:
         temp = spell_pick_monster();
         if (temp != -1) {
-            snd_sfx_queue(g_snd_base_combat + 0x43, 0xff, 0, 1);
+            snd_sfx_queue(gd->snd_base_combat + 0x43, 0xff, 0, 1);
             if (!(g_monster_types[g->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&g->monsters[temp]) |= MONSTER_SLOW;
         } else {
             result = -1;
@@ -1111,7 +1111,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x1a:
         temp = spell_pick_monster();
         if (temp != -1) {
-            snd_sfx_queue(g_snd_base_combat + 0x2a, 0xff, 0, 1);
+            snd_sfx_queue(gd->snd_base_combat + 0x2a, 0xff, 0, 1);
             if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x102)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = (party_class_level(CLASS_MAGE, caster) + dice_roll(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
@@ -1123,7 +1123,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x19:
         temp = spell_pick_monster();
         if (temp != -1) {
-            snd_sfx_queue(g_snd_base_combat + 0x27, 0xff, 0, 1);
+            snd_sfx_queue(gd->snd_base_combat + 0x27, 0xff, 0, 1);
             if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
@@ -1135,7 +1135,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x5c:
         temp = spell_pick_monster();
         if (temp != -1) {
-            snd_sfx_queue(g_snd_base_combat + 0x28, 0xff, 0, 1);
+            snd_sfx_queue(gd->snd_base_combat + 0x28, 0xff, 0, 1);
             if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
@@ -1147,7 +1147,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x29:
         temp = spell_pick_monster();
         if (temp != -1) {
-            snd_sfx_queue(g_snd_base_combat + 0x29, 0xff, 0, 1);
+            snd_sfx_queue(gd->snd_base_combat + 0x29, 0xff, 0, 1);
             if (!(MONSTER_TYPE_DWORD_31(&g_monster_types[g->monsters[temp].type]) & 0x110)) {
                 MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
                 g->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
@@ -1188,11 +1188,11 @@ int spell_cast(unsigned spell, int caster)
         missile_launch(6, value, caster, g_party_y, g_party_x);
         break;
     case 0x66:
-        snd_sfx_queue(g_snd_base_combat + 0x3b, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x3b, 0xff, 0, 1);
         result = spell_cast_on_member(0x4000, 0xe, 2, 0, 0x42, caster, 0, 0);
         break;
     case SPELL_RAISE_DEAD:
-        snd_sfx_queue(g_snd_base_combat + 0x3f, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x3f, 0xff, 0, 1);
         result = spell_cast_on_member(SPELL_RAISE_DEAD, SPELL_RAISE_DEAD, 1, 0, 0x42, caster, 1, 0);
         break;
     case SPELL_WIZARD_LOCK:
@@ -1202,11 +1202,11 @@ int spell_cast(unsigned spell, int caster)
         spell_knock(spell_pick_direction(0));
         break;
     case SPELL_DISPEL_MAGIC:
-        snd_sfx_queue(g_snd_base_combat + 0x16, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x16, 0xff, 0, 1);
         spell_dispel_magic(-1);
         break;
     case SPELL_PRIEST_DISPEL_MAGIC:
-        snd_sfx_queue(g_snd_base_combat + 0x17, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x17, 0xff, 0, 1);
         spell_dispel_magic(-1);
         break;
     case SPELL_LAY_ON_HANDS:
@@ -1214,7 +1214,7 @@ int spell_cast(unsigned spell, int caster)
         break;
     case 0x36:
         if (!(g->party[caster].effects & EFFECT_SEE_ILLUSIONS)) g_see_illusions_count++;
-        snd_sfx_queue(g_snd_base_combat + 0x46, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x46, 0xff, 0, 1);
         g->party[caster].effects |= EFFECT_SEE_ILLUSIONS;
         temp = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
         g->party[caster].effect_timer[17] = clock_game_ticks() + temp;
@@ -1227,12 +1227,12 @@ int spell_cast(unsigned spell, int caster)
         spell_death_spell(caster);
         break;
     case 0x1e:
-        snd_sfx_queue(g_snd_base_combat + 0x15, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x15, 0xff, 0, 1);
         hud_party_say(caster, 0x31d);
         break;
     case 0x53:
         if (!(g->party[caster].effects & EFFECT_DETECT_MAGIC)) g_detect_magic_count++;
-        snd_sfx_queue(g_snd_base_combat + 0x13, 0xff, 0, 1);
+        snd_sfx_queue(gd->snd_base_combat + 0x13, 0xff, 0, 1);
         g->party[caster].effects |= EFFECT_DETECT_MAGIC;
         g->party[caster].effect_timer[20] = clock_game_ticks() + CLOCK_TICKS_PER_TEN_HOURS;
         (&g_portrait_dirty)[0] = 1;

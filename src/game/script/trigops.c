@@ -43,7 +43,7 @@ int script_trigger_op(unsigned char *op, struct OBJ *obj)
         else obj->f0 ^= 1;
         break;
     case TRIG_SET_DECORATION:
-        (*(struct map_cell (*)[])&g->level_map)[op[2] * g_level_header.width + op[3]].wall = op[4];
+        (*(struct map_cell (*)[])&g->level_map)[op[2] * gd->level_header.width + op[3]].wall = op[4];
         break;
     case TRIG_STORY:
         if (op[4] != STORY_IRMGARDE_WALL) return TRIG_STORY;

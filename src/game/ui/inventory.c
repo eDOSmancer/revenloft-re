@@ -500,7 +500,7 @@ void inventory_draw_portrait_box(int member)
     gfx_draw_resource_picture(0, g_panel_y, 0, 2);
     text_draw_centred(2, g_panel_y, 0x50, (signed char *)pm->name, 1);
     status_icon = party_status_icon(member);
-    portrait = pm->sex * 0x17 + g_res_base_portraits + pm->face;
+    portrait = pm->sex * 0x17 + gd->res_base_portraits + pm->face;
     if (pm->status & MEMBER_POSSESSED) portrait += 0x2e;
     gfx_draw_res_remap(0, 0x10, g_panel_y + 3, portrait, 1, g_status_tint_0_2 + status_icon * 0x100);
     if (!(pm->status & MEMBER_DEAD)) {
@@ -695,23 +695,23 @@ void inventory_draw_paper_doll(int member)
     unsigned char *sprite_data;
     small_race = party_race_is_medium(member) ^ 1;
     gfx_draw_resource_picture(0x72, g_panel_y, pm->sex + small_race * 2 + 5, 2);
-    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, g_item_types[6].icon + g_res_base_item_icons[0], 6); /* key slot: always the key sprite of item 6 */
+    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, g_item_types[6].icon + gd->res_base_item_icons[0], 6); /* key slot: always the key sprite of item 6 */
     if (pm->inv[SLOT_BODY] >= 0) {
         item = pm->inv[SLOT_BODY];
-        inventory_draw_item_icon(0x72, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0] + small_race, item);
+        inventory_draw_item_icon(0x72, g_panel_y, g_item_types[item].icon + gd->res_base_item_icons[0] + small_race, item);
     }
     if (pm->inv[SLOT_AMULET] >= 0) {
         item = pm->inv[SLOT_AMULET];
-        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0], item);
+        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, g_item_types[item].icon + gd->res_base_item_icons[0], item);
     }
     if (pm->inv[SLOT_HEAD] >= 0) {
         item = pm->inv[SLOT_HEAD];
-        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0], item);
+        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, g_item_types[item].icon + gd->res_base_item_icons[0], item);
     }
     if (pm->inv[SLOT_GLOVES] >= 0) {
         /* the glove slot: drawn at the top and, mirrored, at the bottom of the doll */
         item = pm->inv[SLOT_GLOVES];
-        sprite = g_item_types[item].icon + g_res_base_item_icons[0];
+        sprite = g_item_types[item].icon + gd->res_base_item_icons[0];
         sprite_data = res_get(sprite, 1);
         x = small_race * 0x12 + 0x72;
         inventory_draw_item_icon(x, g_panel_y, sprite, item);
@@ -731,10 +731,10 @@ void inventory_draw_paper_doll(int member)
     }
     if (pm->inv[SLOT_HAND0] >= 0) {
         x = small_race * 0x12 + 0x72;
-        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, g_item_types[6].icon + g_res_base_item_icons[0] + 1, 6);
+        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, g_item_types[6].icon + gd->res_base_item_icons[0] + 1, 6);
         else {
             item = pm->inv[SLOT_HAND0];
-            inventory_draw_item_icon(x, g_panel_y, g_item_types[item].icon + g_res_base_item_icons[0], item);
+            inventory_draw_item_icon(x, g_panel_y, g_item_types[item].icon + gd->res_base_item_icons[0], item);
         }
     }
     if (pm->inv[SLOT_HAND1] >= 0) {
@@ -743,10 +743,10 @@ void inventory_draw_paper_doll(int member)
             /* the off hand: drawn mirrored at the bottom of the doll (a key shows the key sprite) */
             if (item_is_key(pm->inv[SLOT_HAND1])) {
                 item = 6;
-                sprite = g_item_types[6].icon + g_res_base_item_icons[0] + 1;
+                sprite = g_item_types[6].icon + gd->res_base_item_icons[0] + 1;
             } else {
                 item = pm->inv[SLOT_HAND1];
-                sprite = g_item_types[item].icon + g_res_base_item_icons[0];
+                sprite = g_item_types[item].icon + gd->res_base_item_icons[0];
             }
             sprite_data = res_get(sprite, 1);
             gfx_image_mirror(0, sprite_data);
@@ -1258,7 +1258,7 @@ void inventory_show_effects(int member)
         for (k = 0, shown = 0, bit_mask = 1; bit_mask <= 0x2000000 && shown < 14; k++, bit_mask <<= 1) {
             if (g->party[member].effects & bit_mask) {
                 res_string_get(g_text_buf, 0x24c + k);
-                gfx_draw_res(2 + k, x, g_panel_y + 7, g_res_base_hud + 0x4d, 0);
+                gfx_draw_res(2 + k, x, g_panel_y + 7, gd->res_base_hud + 0x4d, 0);
                 text_draw_at(x + 4, g_panel_y + 0x10, g_text_buf, 1);
                 shown++;
                 x += 0x12;
@@ -1342,7 +1342,7 @@ void inventory_show_ailments(int member)
         for (k = 0, bit_mask = MEMBER_POSSESSED; bit_mask <= MEMBER_PARALYSED; k++, bit_mask <<= 1) {
             if (g->party[member].status & bit_mask) {
                 res_string_get(g_text_buf, 0x28d + k);
-                gfx_draw_res(0x1c + k, x, g_panel_y + 7, g_res_base_hud + 0x4d, 0);
+                gfx_draw_res(0x1c + k, x, g_panel_y + 7, gd->res_base_hud + 0x4d, 0);
                 text_draw_at(x + 4, g_panel_y + 0x10, g_text_buf, 1);
                 x += 0x12;
             }
@@ -1422,7 +1422,7 @@ done:
 /* debug_pick_item: Debug item picker: while no mouse button is pressed the mouse position selects an item number
    (clamped to the item count) and its description is shown; the left button puts that item into the hand. */
 extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
-extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
+extern short g_mouse_col; extern int g_draw_page;
 void debug_pick_item(void)
 {
     int last_item, item, buttons;
@@ -1431,7 +1431,7 @@ void debug_pick_item(void)
     while (!(buttons = mouse_poll_buttons())) {
         item = g_mouse_col;
         if (item == last_item) continue;
-        if (item > g_item_type_count) item = g_item_type_count;
+        if (item > gd->item_type_count) item = gd->item_type_count;
         gfx_set_draw_page(g_draw_page);
         inventory_describe_item(item, 0);
         last_item = item;

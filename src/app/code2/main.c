@@ -131,10 +131,10 @@ void view_set_palette_set(int m)
 void view_redraw_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0, 0, g_res_base_hud + 1 + g_palette_set * 3, 0);      /* the frame halves of the palette set */
-    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 2 + g_palette_set * 3, 0);
-    res_release(g_res_base_hud + 1 + g_palette_set * 3, 0);
-    res_release(g_res_base_hud + 2 + g_palette_set * 3, 0);
+    gfx_draw_resource_picture(0, 0, gd->res_base_hud + 1 + g_palette_set * 3, 0);      /* the frame halves of the palette set */
+    gfx_draw_resource_picture(0xc8, 0, gd->res_base_hud + 2 + g_palette_set * 3, 0);
+    res_release(gd->res_base_hud + 1 + g_palette_set * 3, 0);
+    res_release(gd->res_base_hud + 2 + g_palette_set * 3, 0);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
             res_sprite_free(g_frame_strip_left);
@@ -161,11 +161,11 @@ void view_redraw_screen(void)
         gfx_set_palette(g_palette);
     }
     if (g_view_overlay_mode == 1) {
-        gfx_draw_resource_picture(4, 0x20, g_res_base_hud + 0x7b, 0);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_hud + 0x7b, 0);
         hud_draw_view_frame();
     }
     if (g_view_overlay_mode == 2) {
-        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics + 0x14, 9);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics + 0x14, 9);
         hud_draw_view_frame();
     }
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
@@ -211,7 +211,7 @@ void game_main_loop(void)
     int i;
 
     input_drain();
-    g_move_intent_a = -1;
+    gd->move_intent_a = -1;
     mouse_poll_move_input();
     g_move_limit = 0xa0;
     g_move_limit_1 = 0x50;
@@ -233,36 +233,36 @@ void game_main_loop(void)
             save_quick_save();
             break;
         case 0x149:
-            if (pf_key_is_down(0x48)) { g_move_intent_a = 4; g_move_intent_b = 1; }
-            else if (pf_key_is_down(0x50)) { g_move_intent_a = 5; g_move_intent_b = 1; }
-            else { g_move_intent_a = 1; g_move_intent_b = 1; }
+            if (pf_key_is_down(0x48)) { gd->move_intent_a = 4; gd->move_intent_b = 1; }
+            else if (pf_key_is_down(0x50)) { gd->move_intent_a = 5; gd->move_intent_b = 1; }
+            else { gd->move_intent_a = 1; gd->move_intent_b = 1; }
             break;
         case 0x147:
-            if (pf_key_is_down(0x48)) { g_move_intent_a = 4; g_move_intent_b = -1; }
-            else if (pf_key_is_down(0x50)) { g_move_intent_a = 5; g_move_intent_b = -1; }
-            else { g_move_intent_a = 1; g_move_intent_b = -1; }
+            if (pf_key_is_down(0x48)) { gd->move_intent_a = 4; gd->move_intent_b = -1; }
+            else if (pf_key_is_down(0x50)) { gd->move_intent_a = 5; gd->move_intent_b = -1; }
+            else { gd->move_intent_a = 1; gd->move_intent_b = -1; }
             break;
         case 0x148:
-            if (pf_key_is_down(0x47)) { g_move_intent_a = 4; g_move_intent_b = -1; }
-            else if (pf_key_is_down(0x49)) { g_move_intent_a = 4; g_move_intent_b = 1; }
-            else { g_move_intent_a = 0; g_move_intent_b = -1; }
+            if (pf_key_is_down(0x47)) { gd->move_intent_a = 4; gd->move_intent_b = -1; }
+            else if (pf_key_is_down(0x49)) { gd->move_intent_a = 4; gd->move_intent_b = 1; }
+            else { gd->move_intent_a = 0; gd->move_intent_b = -1; }
             break;
         case 0x150:
-            if (pf_key_is_down(0x47)) { g_move_intent_a = 5; g_move_intent_b = -1; }
-            else if (pf_key_is_down(0x49)) { g_move_intent_a = 5; g_move_intent_b = 1; }
-            else { g_move_intent_a = 0; g_move_intent_b = 1; }
+            if (pf_key_is_down(0x47)) { gd->move_intent_a = 5; gd->move_intent_b = -1; }
+            else if (pf_key_is_down(0x49)) { gd->move_intent_a = 5; gd->move_intent_b = 1; }
+            else { gd->move_intent_a = 0; gd->move_intent_b = 1; }
             break;
         case 0x14d:
         case 0x151:
-            g_move_intent_a = 2; g_move_intent_b = 1;
+            gd->move_intent_a = 2; gd->move_intent_b = 1;
             break;
         case 0x14b:
         case 0x14f:
-            g_move_intent_a = 2; g_move_intent_b = -1;
+            gd->move_intent_a = 2; gd->move_intent_b = -1;
             break;
         case 0x14c:
             memset(g_move_vel, 0, 12);
-            g_move_intent_a = -1;
+            gd->move_intent_a = -1;
             break;
         case 0x52:
             if (pf_shift_state(3)) save_quick_load();
@@ -279,12 +279,12 @@ void game_main_loop(void)
         if (g_pause_requested) game_pause();
         input_drain();
         i = 0;
-        if (g_move_intent_a > -1) {
-            if (g_move_intent_a == 4 && g_move_vel[4] == 0) g_move_vel[4] = abs(g_move_vel[0]) * g_move_intent_b;
-            if (g_move_intent_a == 5 && g_move_vel[5] == 0) g_move_vel[5] = abs(g_move_vel[5]) * g_move_intent_b;
-            g_move_vel[g_move_intent_a] += g_move_intent_b * g_move_accel[g_move_intent_a];
-            move_clamp_axis(g_move_intent_a);
-            if (g_move_intent_a == 4) {
+        if (gd->move_intent_a > -1) {
+            if (gd->move_intent_a == 4 && g_move_vel[4] == 0) g_move_vel[4] = abs(g_move_vel[0]) * gd->move_intent_b;
+            if (gd->move_intent_a == 5 && g_move_vel[5] == 0) g_move_vel[5] = abs(g_move_vel[5]) * gd->move_intent_b;
+            g_move_vel[gd->move_intent_a] += gd->move_intent_b * g_move_accel[gd->move_intent_a];
+            move_clamp_axis(gd->move_intent_a);
+            if (gd->move_intent_a == 4) {
                 g_move_vel[0] = abs(g_move_vel[4]);
                 g_move_vel[0] = -g_move_vel[0];
                 g_move_vel[1] = g_move_vel[4];
@@ -292,7 +292,7 @@ void game_main_loop(void)
                 i = 2;
                 move_clamp_axis(1);
             }
-            if (g_move_intent_a == 5) {
+            if (gd->move_intent_a == 5) {
                 g_move_vel[0] = abs(g_move_vel[5]);
                 g_move_vel[1] = g_move_vel[5];
                 move_clamp_axis(0);
@@ -301,7 +301,7 @@ void game_main_loop(void)
             }
         }
         for (; i < 5; i++) {
-            if (i != g_move_intent_a || g_move_intent_b * g_move_vel[i] < 0) {
+            if (i != gd->move_intent_a || gd->move_intent_b * g_move_vel[i] < 0) {
                 if (g_move_vel[i] > 0) {
                     g_move_vel[i] -= g_move_decel[i];
                     if (g_move_vel[i] < 0) g_move_vel[i] = 0;
@@ -320,7 +320,7 @@ void game_main_loop(void)
             g_move_forward = (short)((unsigned)((g_move_vel[3] + g_move_vel[0]) * 20) >> 3);
         }
         input_drain();
-        g_move_intent_a = -1;
+        gd->move_intent_a = -1;
         sys_frame_mark();
         party_expire_hand_timers();
         party_expire_effects();
@@ -421,8 +421,8 @@ void game_init(int arg)
     sys_quit_enable();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    res_load(g_res_base_hud + 0x2c, 0);
-    res_lock(g_res_base_hud + 0x2c, 0);
+    res_load(gd->res_base_hud + 0x2c, 0);
+    res_lock(gd->res_base_hud + 0x2c, 0);
     g_time_of_day = 0xe0000;
     if (r) {
         mouse_init_cursor();
@@ -435,8 +435,8 @@ void game_init(int arg)
 
 struct party_pos_view { unsigned short frac; short cell; };
 /* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
-#define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
-#define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
+#define PARTY_X (*(struct party_pos_view *)((char *)&gd->level_header - 0x48))
+#define PARTY_Y (*(struct party_pos_view *)((char *)&gd->level_header - 0x44))
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode
    unless code is 10 or 12. */
 void game_exit(int code)

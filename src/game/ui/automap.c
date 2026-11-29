@@ -85,7 +85,7 @@ int automap_find_fixture_at(int col, int row, int start)
     const struct placed_object *saved = g_automap_saved_fixtures;
     int k;
     if (g_automap_live) {
-        for (k = start; k < g_level_header.n_fixtures; k++)
+        for (k = start; k < gd->level_header.n_fixtures; k++)
             if (POS_CELL(g_fixtures[k].col) == col && POS_CELL(g_fixtures[k].row) == row) return k;
     } else {
         for (k = start; k < g_automap_saved_fixture_count; k++)
@@ -100,7 +100,7 @@ int automap_find_floor_item_at(int col, int row, int start)
 {
     int k;
     if (g_automap_live) {
-        for (k = start; k < g_level_header.n_floor_items; k++)
+        for (k = start; k < gd->level_header.n_floor_items; k++)
             if (POS_CELL(g->floor_items[k].col) == col && POS_CELL(g->floor_items[k].row) == row) return k;
     }
     return -1;
@@ -111,7 +111,7 @@ int automap_find_floor_item_at(int col, int row, int start)
 int automap_find_secret_door_at(int col, int row, int start)
 {
     int k;
-    for (k = start; k < g_level_header.n_fixtures; k++)
+    for (k = start; k < gd->level_header.n_fixtures; k++)
         if (g_fixtures[k].type == FIXTURE_TYPE_SECRET_DOOR && POS_CELL(g_fixtures[k].col) == col && POS_CELL(g_fixtures[k].row) == row) return k;
     return -1;
 }
@@ -123,7 +123,7 @@ int automap_find_secret_door_at(int col, int row, int start)
 int automap_find_monster_at(int col, int row, int index)
 {
     const struct monster *m;
-    for (; index < g_level_header.n_monsters; index++) {
+    for (; index < gd->level_header.n_monsters; index++) {
         m = &g->monsters[index];
         if (m->absent) continue;
         if (!mon_type_is_hostile(m->type) || POS_CELL(m->col) != col || POS_CELL(m->row) != row) continue;
@@ -143,7 +143,7 @@ int automap_find_ally_at(int col, int row, int start)
 {
     const struct monster *m;
     int k;
-    for (k = start; k < g_level_header.n_monsters; k++) {
+    for (k = start; k < gd->level_header.n_monsters; k++) {
         m = &g->monsters[k];
         if (!m->absent && (mon_type_is_talk_target(m->type) || mon_type_is_bystander(m->type))
             && POS_CELL(m->col) == col && POS_CELL(m->row) == row)
@@ -224,9 +224,9 @@ void automap_draw_cell(int col, int row, int screen_x, int screen_y)
     if (tile == AUTOMAP_CLASS_NONE) return;
     if (tile < AUTOMAP_CLASS_WALL_LIMIT) tile = automap_pick_wall_tile(cell_index, col, row);
     wall_type = MAP_WORDS[cell_index] & 0x3f;
-    g_sprite_colour_a = g_level_header.unk_20a[wall_type * 2];
-    g_sprite_colour_b = (g_level_header.unk_20a + 1)[wall_type * 2];
-    gfx_draw_res(tile, screen_x, screen_y, g_res_base_hud + 0x34, 0);
+    g_sprite_colour_a = gd->level_header.unk_20a[wall_type * 2];
+    g_sprite_colour_b = (gd->level_header.unk_20a + 1)[wall_type * 2];
+    gfx_draw_res(tile, screen_x, screen_y, gd->res_base_hud + 0x34, 0);
     g_sprite_colour_a = 0xb1;
     g_sprite_colour_b = 0xb5;
 }
@@ -240,7 +240,7 @@ extern void move_step_vector(int *, int *, int, int);
 void automap_draw_facing_marker(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
-    gfx_draw_res(0x34, x - 2, y, g_res_base_hud + 0x34, 0);
+    gfx_draw_res(0x34, x - 2, y, gd->res_base_hud + 0x34, 0);
     move_step_vector(&dx, &dy, 0x10000, g_party_facing);
     py.h.lo = 0; px.h.hi = x;
     px.h.lo = 0; py.h.hi = y;
@@ -276,27 +276,27 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
             if (f->type >= 0x3c && f->type <= 0x43) icon = 0x35;
             else if (g_fixtures[k].type == 0xad) icon = 0x31;   /* B031: the live table, also for a saved level */
             else icon = 0x38;
-            gfx_draw_res(icon, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+            gfx_draw_res(icon, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
         if (g_automap_live)
             for (k = automap_find_floor_item_at(col, row, 0); k != -1; k = automap_find_floor_item_at(col, row, k + 1)) {
                 m = &g->monsters[k];                                    /* B031: the monster table */
-                gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+                gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
             }
         if (g_automap_live)
             for (k = automap_find_secret_door_at(col, row, 0); k != -1; k = automap_find_secret_door_at(col, row, k + 1)) {
                 f = &g_fixtures[k];
-                gfx_draw_res(AUTOMAP_ICON_SECRET_DOOR, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+                gfx_draw_res(AUTOMAP_ICON_SECRET_DOOR, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
             }
         for (k = automap_find_ally_at(col, row, 0); k != -1; k = automap_find_ally_at(col, row, k + 1)) {
             m = &g->monsters[k];
-            gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+            gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
     }
     if (g_automap_live)
         for (k = automap_find_monster_at(col, row, 0); k != -1; k = automap_find_monster_at(col, row, k + 1)) {
             m = &g->monsters[k];
-            gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, g_res_base_hud + 0x34, 0);
+            gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
     if (g_automap_live && POS_CELL(g_party_x) == col && POS_CELL(g_party_y) == row)
         automap_draw_facing_marker(screen_x + POS_FRAC(g_party_x) / 0x2000, POS_FRAC(g_party_y) / 0x3333 + screen_y);
@@ -304,14 +304,14 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
 /* Draws the eight frame pieces (corner ornaments and compass marks) over the automap window. */
 void automap_draw_overlay_frame(void)
 {
-    gfx_draw_res(0, 0, 0x67, g_res_base_hud + 0x3c, 0);
-    gfx_draw_res(1, 0x170, 0x67, g_res_base_hud + 0x3c, 0);
-    gfx_draw_res(0, 0xa4, 0, g_res_base_hud + 0x3d, 0);
-    gfx_draw_res(1, 0xa4, 0xe4, g_res_base_hud + 0x3d, 0);
-    gfx_draw_res(0, 8, 0x75, g_res_base_hud + 0x36, 0);
-    gfx_draw_res(1, 0x17a, 0x75, g_res_base_hud + 0x36, 0);
-    gfx_draw_res(2, 0xc0, 4, g_res_base_hud + 0x36, 0);
-    gfx_draw_res(3, 0xc0, 0xe9, g_res_base_hud + 0x36, 0);
+    gfx_draw_res(0, 0, 0x67, gd->res_base_hud + 0x3c, 0);
+    gfx_draw_res(1, 0x170, 0x67, gd->res_base_hud + 0x3c, 0);
+    gfx_draw_res(0, 0xa4, 0, gd->res_base_hud + 0x3d, 0);
+    gfx_draw_res(1, 0xa4, 0xe4, gd->res_base_hud + 0x3d, 0);
+    gfx_draw_res(0, 8, 0x75, gd->res_base_hud + 0x36, 0);
+    gfx_draw_res(1, 0x17a, 0x75, gd->res_base_hud + 0x36, 0);
+    gfx_draw_res(2, 0xc0, 4, gd->res_base_hud + 0x36, 0);
+    gfx_draw_res(3, 0xc0, 0xe9, gd->res_base_hud + 0x36, 0);
 }
 
 /* Clears the automap window (clip rectangle 6,4 - 0x189,0xef) of the current draw page with the tiled backdrop
@@ -322,8 +322,8 @@ void automap_draw_backdrop(void)
     gfx_set_clip(6, 4, 0x189, 0xef);
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 3; k++) {
-        gfx_draw_res_clip(0, 0, k * 0x60, g_res_base_hud + 0x3e, 0);
-        gfx_draw_res_clip(0, 0xc8, k * 0x60, g_res_base_hud + 0x3e, 0);
+        gfx_draw_res_clip(0, 0, k * 0x60, gd->res_base_hud + 0x3e, 0);
+        gfx_draw_res_clip(0, 0xc8, k * 0x60, gd->res_base_hud + 0x3e, 0);
     }
     gfx_set_clip(0, 0, 0x18f, 0x13f);
 }
@@ -426,17 +426,17 @@ void automap_build_cells(void)
 {
     int col, row, index, class_byte;
     struct map_cell *cell;
-    MAP_COLS = g_level_header.width;
-    MAP_ROWS = g_level_header.height;
+    MAP_COLS = gd->level_header.width;
+    MAP_ROWS = gd->level_header.height;
     for (col = 0; col < MAP_COLS; col++)
         for (row = 0; row < MAP_ROWS; row++) {
             index = MAP_COLS * row + col;
             class_byte = AUTOMAP_CLASS_NONE;
             cell = &MAP_CELLS[index];
             if (row == POS_CELL(g_party_y) && col == POS_CELL(g_party_x)) {
-                if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+                if (gd->level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
             } else if (cell->seen) {
-                if (cell->wall && g_level_header.wall_tex0[cell->wall] != 0x93) {
+                if (cell->wall && gd->level_header.wall_tex0[cell->wall] != 0x93) {
                     if (cell->mark) class_byte = AUTOMAP_CLASS_MARKED_WALL;
                     else if (cell->door) {
                         if (!level_find_cell_object(col, row)) class_byte = AUTOMAP_CLASS_DOOR_NO_OBJECT;
@@ -444,11 +444,11 @@ void automap_build_cells(void)
                         else class_byte = AUTOMAP_CLASS_DOOR;
                     } else class_byte = AUTOMAP_CLASS_WALL;
                 } else {
-                    if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+                    if (gd->level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
                 }
             } else if (cell->wall) {
-                if (g_level_header.wall_tex0[cell->wall] == 0x93) {
-                    if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+                if (gd->level_header.wall_tex0[cell->wall] == 0x93) {
+                    if (gd->level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
                 } else {
                     if (col > 0) {
                         if (row > 0 && OPEN_FLOOR(index - 1 - MAP_COLS)) class_byte = AUTOMAP_CLASS_WALL;
@@ -484,45 +484,45 @@ void automap_draw_screen_frame(void)
     int y, x, k, string_id;
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y != 0x120; y += 0x60) {
-        gfx_draw_res(0, 0, y, g_res_base_hud + 0x3e, 0);
-        gfx_draw_res(0, 0xc8, y, g_res_base_hud + 0x3e, 0);
+        gfx_draw_res(0, 0, y, gd->res_base_hud + 0x3e, 0);
+        gfx_draw_res(0, 0xc8, y, gd->res_base_hud + 0x3e, 0);
     }
     g_automap_floor_seed = clock_ticks();
     rng_seed_from_ticks(g_automap_floor_seed);
     for (y = 0xf0; y < 0x140; y += 8)
-        for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
+        for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, gd->res_base_hud + 0x35, 0);
     for (k = 0, x = 0x1a, string_id = AUTOMAP_LEGEND_STRING_BASE; k < AUTOMAP_LEGEND_ICONS; k++, string_id++) {
-        if (k == AUTOMAP_LEGEND_INDOOR_ONLY && g_level_header.sky_set != 0xff) continue;
+        if (k == AUTOMAP_LEGEND_INDOOR_ONLY && gd->level_header.sky_set != 0xff) continue;
         res_string_get(g_automap_text_buf, string_id);
-        gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, g_res_base_hud + 0x34, 0);
+        gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, gd->res_base_hud + 0x34, 0);
         text_draw_at(x, 0xff, g_automap_text_buf, 1);
         x += 10;
     }
     g_automap_border_seed = clock_ticks();
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0x138; y += 8) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, y, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, y, gd->res_base_hud + 0x35, 0);
     }
     for (x = 0x10; x < 0x180; x += 0x10) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0x12, x, 0xf0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0x12, x, 0xf0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, gd->res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0xb, 0, 0x138, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(4, 0x180, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(7, 0x180, 0x138, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0x10, 0, 0xf0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0x11, 0x180, 0xf0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0, 0x11d, 0xf0, g_res_base_hud + 0x37, 0);
-    gfx_draw_res(1, 0x11d, 0x130, g_res_base_hud + 0x37, 0);
-    gfx_draw_res(g_automap_show_notes, 0x11a, 0x100, g_res_base_hud + 0x38, 0);
-    for (k = 2, x = 0x136; k != 8; k += 2, x += 0x1c) gfx_draw_res(k, x, 0x100, g_res_base_hud + 0x38, 0);
-    gfx_draw_res(0, 3, 0xf3, g_res_base_hud + 0x39, 0);
-    gfx_draw_res(0, 0xae, 0x120, g_res_base_hud + 0x3a, 0);
-    gfx_draw_res(0, 0xa8, 0xf8, g_res_base_hud + 0x3b, 0);
-    gfx_draw_res(0, 0xf3, 0xf5, g_res_base_hud + 0x3f, 0);
+    gfx_draw_res(8, 0, 0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0x10, 0, 0xf0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0x11, 0x180, 0xf0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0, 0x11d, 0xf0, gd->res_base_hud + 0x37, 0);
+    gfx_draw_res(1, 0x11d, 0x130, gd->res_base_hud + 0x37, 0);
+    gfx_draw_res(g_automap_show_notes, 0x11a, 0x100, gd->res_base_hud + 0x38, 0);
+    for (k = 2, x = 0x136; k != 8; k += 2, x += 0x1c) gfx_draw_res(k, x, 0x100, gd->res_base_hud + 0x38, 0);
+    gfx_draw_res(0, 3, 0xf3, gd->res_base_hud + 0x39, 0);
+    gfx_draw_res(0, 0xae, 0x120, gd->res_base_hud + 0x3a, 0);
+    gfx_draw_res(0, 0xa8, 0xf8, gd->res_base_hud + 0x3b, 0);
+    gfx_draw_res(0, 0xf3, 0xf5, gd->res_base_hud + 0x3f, 0);
 }
 
 
@@ -662,12 +662,12 @@ void automap_redraw_page(int with_title)
     gfx_set_draw_page(g_draw_page);
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0xb8; y += 8) {
-        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 5, 0x180, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 9, 0, y, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 5, 0x180, y, gd->res_base_hud + 0x35, 0);
     }
     for (x = 0x10; x < 0x180; x += 0x10) {
-        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 12, x, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 18, x, 0xf0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 12, x, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 18, x, 0xf0, gd->res_base_hud + 0x35, 0);
     }
     automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, with_title);
     gfx_page_show(g_draw_page);
@@ -878,7 +878,7 @@ void automap_print(struct eng_out *out)
             sys_beep();
             return;
         }
-        if (g_level_header.height > 0x50) eng_out_put(out, 0xf);
+        if (gd->level_header.height > 0x50) eng_out_put(out, 0xf);
     }
     label[0] = 'A';
     label[1] = ' ';
@@ -1041,22 +1041,22 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
     case AUTOMAP_BTN_ADD_NOTE:
         if (g_automap_show_notes && g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3b, 0, g_status_tint_4);
+            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3b, 0, g_status_tint_4);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x3f, 0x28);
             automap_note_mode();
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3b, 0);
+            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3b, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x3f, 0x28);
         }
         break;
     case AUTOMAP_BTN_DELETE_NOTE:
         if (g_automap_show_notes && g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3f, 0, g_status_tint_4);
+            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3f, 0, g_status_tint_4);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x1a, 0x28);
             automap_delete_note_mode();
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3f, 0);
+            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3f, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x1a, 0x28);
         }
         break;
@@ -1101,7 +1101,7 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
     case AUTOMAP_BTN_TOGGLE_NOTES:
         g_automap_show_notes ^= 1;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(g_automap_show_notes, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+        gfx_draw_res(g_automap_show_notes, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
         gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
         gfx_page_show(g_draw_page);
@@ -1110,26 +1110,26 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
     case AUTOMAP_BTN_PRINT:
         if (g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(3, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_draw_res(3, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
             { struct eng_out printer; eng_out_printer(&printer); automap_print(&printer); }
-            gfx_draw_res(2, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_draw_res(2, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         }
         break;
     case AUTOMAP_BTN_SAVE_FILE:
         if (g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(5, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_draw_res(5, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
             automap_save_file(g_level);
-            gfx_draw_res(4, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_draw_res(4, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
             gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         }
         break;
     case AUTOMAP_BTN_EXIT:
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(7, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+        gfx_draw_res(7, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
         gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         g_automap_scroll_cmd = 0;
         view_redraw_screen();
@@ -1191,8 +1191,8 @@ void automap_screen(int unused)
     g_automap_origin_row = POS_CELL(g_party_y) - AUTOMAP_CENTRE_OFFSET;
     if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
-    g_automap_width = g_level_header.width;
-    g_automap_height = g_level_header.height;
+    g_automap_width = gd->level_header.width;
+    g_automap_height = gd->level_header.height;
     g_automap_level = g_level;
     g_automap_live = 1;
     memset(g_automap_cells, AUTOMAP_CLASS_NONE, g_automap_width * g_automap_height);

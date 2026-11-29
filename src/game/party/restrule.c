@@ -133,7 +133,7 @@ int rest_step_time(struct rest_state *rs)
     }
     if (rs->minute >= REST_MINUTES_MAX) rs->time_up = 1;
     party_expire_effects();
-    if (g_level_header.sky_set != 0xff && (int)((unsigned)(rng_next() * 100) >> 15) > 0x5f && rest_wandering_monster()) return REST_MONSTER;
+    if (gd->level_header.sky_set != 0xff && (int)((unsigned)(rng_next() * 100) >> 15) > 0x5f && rest_wandering_monster()) return REST_MONSTER;
     rs->member = 0;
     rs->stage = 0;
     rs->learn_phase = LEARN_START;

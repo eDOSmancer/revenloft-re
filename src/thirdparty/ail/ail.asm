@@ -1243,7 +1243,8 @@ g_ray_y equ g_camera+000010h        ; state member g_camera.ray_y (include/c2sta
 g_ray_origin_x equ g_camera+000014h        ; state member g_camera.ray_origin_x (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_view_cos equ g_camera+000018h        ; state member g_camera.view_cos (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_view_sin equ g_camera+00001ch        ; state member g_camera.view_sin (include/c2state.h; tools/refactor/statemap.py keeps the offset)
-extrn g_shade_table:byte
+extrn g_world_data:byte
+g_shade_table equ g_world_data+0002b0h        ; state member g_world_data.shade_table (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_sintab_block_a_part:byte
 CONST segment dword public use32 'DATA'
 s_lx_signature label byte

@@ -40,7 +40,7 @@
 void script_open_door_fixture(int col, int row)
 {
     int i;
-    for (i = 0; i < g_level_header.n_fixtures; i++) {
+    for (i = 0; i < gd->level_header.n_fixtures; i++) {
         if (g_fixtures[i].type == FIXTURE_TYPE_SECRET_DOOR && g_fixtures[i].col >> 16 == col && g_fixtures[i].row >> 16 == row) {
             g_fixtures[i].frame = 1;
             return;
@@ -55,7 +55,7 @@ void story_strahd_returns(void)
     int i;
     dialogue_start_encounter(0x1c);
     quest_flag_set(QUEST_STRAHD_RETURNED);
-    for (i = 0; i < g_level_header.n_monsters; i++)
+    for (i = 0; i < gd->level_header.n_monsters; i++)
         if (g->monsters[i].type == MONSTER_TYPE_STRAHD) g->monsters[i].absent = 0;
     view_render_frame();
 }
@@ -114,7 +114,7 @@ int story_irmgarde_breaks_wall(void)
         member = party_find_npc("IRMGARDE");
         if (member == -1) { g_pending_story_event = 0x4a; return 0; }
         if ((g->party[member].status & (MEMBER_PARALYSED | MEMBER_DEAD)) == 0) {
-            g->level_map[g_level_header.width * 18 + 54] &= ~0x3f;   /* struct map_cell .wall = 0 */
+            g->level_map[gd->level_header.width * 18 + 54] &= ~0x3f;   /* struct map_cell .wall = 0 */
             quest_flag_set(QUEST_IRMGARDE_WALL_BROKEN);
             g_pending_story_event = 0x33;
             return 1;

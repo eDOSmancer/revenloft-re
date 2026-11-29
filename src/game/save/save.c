@@ -249,19 +249,19 @@ void save_draw_slot_screen(int button_res)
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
-            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, g_res_base_hud + 0x35, 0);
+            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, gd->res_base_hud + 0x35, 0);
     for (x = 8; x < 0x138; x += 8) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, gd->res_base_hud + 0x35, 0);
     }
     for (y = 0x10; y < 0x180; y += 0x10) {
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, gd->res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0xb, 0, 0x138, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(4, 0x180, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(7, 0x180, 0x138, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(8, 0, 0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, gd->res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, gd->res_base_hud + 0x35, 0);
     save_list_slots(button_res);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -390,7 +390,7 @@ int save_screen_save(void)
 {
     int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     result = 0;
-    save_draw_slot_screen(g_res_base_hud + 0x41);
+    save_draw_slot_screen(gd->res_base_hud + 0x41);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -403,7 +403,7 @@ int save_screen_save(void)
         slot_x /= 0x25;
         gfx_set_draw_page(g_draw_page);
         button_x = slot_x * 0x25 + 0x15;
-        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, g_res_base_hud + 0x41, 0);
+        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, gd->res_base_hud + 0x41, 0);
         gfx_page_copy_region(g_draw_page, button_x, 0x14, 0x19, 0x48);
         if (save_edit_slot_name(g_save_slot_names + (slot_x + 1) * SAVE_NAME_SIZE, slot_x)) {
             slot_number = slot_x + 1;
@@ -438,7 +438,7 @@ int save_screen_save(void)
 int save_screen_load(void)
 {
     int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
-    save_draw_slot_screen(g_res_base_hud + 0x64);
+    save_draw_slot_screen(gd->res_base_hud + 0x64);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -451,7 +451,7 @@ int save_screen_load(void)
         slot_x /= 0x25;
         gfx_set_draw_page(g_draw_page);
         button_x = slot_x * 0x25 + 0x15;
-        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, g_res_base_hud + 0x64, 0);
+        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, gd->res_base_hud + 0x64, 0);
         slot_number = slot_x + 1;
         gfx_page_copy_region(g_draw_page, button_x, 0x14, 0x19, 0x48);
         g_save_dir_template[4] = slot_number / 10 + '0';

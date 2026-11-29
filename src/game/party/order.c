@@ -28,7 +28,7 @@ void party_members_swap(int a, int b)
         if (g_missiles[k].owner == a) g_missiles[k].owner = b;
         else if (g_missiles[k].owner == b) g_missiles[k].owner = a;
     }
-    for (k = 0; k < g_level_header.n_floor_items; k++) {
+    for (k = 0; k < gd->level_header.n_floor_items; k++) {
         if (g->floor_items[k].owner == a) g->floor_items[k].owner = b;
         else if (g->floor_items[k].owner == b) g->floor_items[k].owner = a;
     }

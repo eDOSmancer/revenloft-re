@@ -102,7 +102,7 @@ void shade_build_indoor(int light_level)
         pair = shade_b;
         pair <<= 8;
         pair += shade_a;
-        g_shade_table[i] = pair;
+        gd->shade_table[i] = pair;
         if (i < 0x80) {
             if (shade_a > 8) shade_a = 8;
             g_view_row_shade_rev[0x7f - i] = shade_a;
@@ -150,7 +150,7 @@ void shade_build_table(int light_level, int dark)
         pair = shade_b;
         pair <<= 8;
         pair += shade_a;
-        g_shade_table[i] = pair;
+        gd->shade_table[i] = pair;
         if (shade_a > 8) shade_a = 8;
         if (i >= 0x46 && i < 0xc6) g_view_row_shade_rev_mid[i] = shade_a;
         if (i >= 0x32 && i < 0xb2) g_view_row_shade_rev[0x7f - (i - 0x32)] = shade_a;
@@ -187,7 +187,7 @@ void shade_build_fog(int density)
         pair = shade_b;
         pair <<= 8;
         pair |= shade_a;
-        g_shade_table[i] = pair;
+        gd->shade_table[i] = pair;
     }
     g_view_far_shade = pair;
     near_clear = level * 5;

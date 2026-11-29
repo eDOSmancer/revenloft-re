@@ -22,7 +22,7 @@ extern unsigned char g_decal_near_valid[32];
 #define DECAL_CEILING_LAST_ROW   0x83
 #define DECAL_WINDOW_RADIUS      0xf     /* cells either side of the party that are scanned */
 
-extern int g_sintab_tile_count, g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
+extern int g_sintab_tile_count, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
 
 
 /* Draws one decal.  corner_rows[0..3] are the screen rows and corner_dists[0..3] the projected distances (1/8 steps,

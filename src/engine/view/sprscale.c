@@ -178,7 +178,7 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
     t -= half >> 1;
     k = (int)shade + shade_add;
     if (k > g_sintab_shade_max) s_sprite_shade_word = shade = 0;
-    else s_sprite_shade_word = shade = g_shade_table[k];
+    else s_sprite_shade_word = shade = gd->shade_table[k];
     if (shade > 0x808) s_sprite_shade_word = 0x808;
     rows = t << 2;
     s_sprite_scaler_table = (*(unsigned char *(*)[])&g->tiles.tile_data)[t];

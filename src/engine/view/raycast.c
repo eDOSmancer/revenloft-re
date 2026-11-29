@@ -27,8 +27,8 @@ typedef unsigned long u32;
 
 #define SCR(o)      (*(long *)(g_view_scratch_c6f4 + (o)))                  /* the dwords of the scratch block */
 #define MAPW(off)   (*(unsigned short *)((unsigned char *)g->level_map + (off)))   /* cell word at a byte offset */
-#define MAP_W       ((u32)(long)g_level_header.width)                       /* movsx word header + 1 */
-#define WALL_CLASS  ((long)(signed char)g_level_header.wall_height)          /* movsx byte header + 9 */
+#define MAP_W       ((u32)(long)gd->level_header.width)                       /* movsx word header + 1 */
+#define WALL_CLASS  ((long)(signed char)gd->level_header.wall_height)          /* movsx byte header + 9 */
 #define HI(v)       ((long)(short)((u32)(v) >> 16))                          /* movsx word [v + 2] */
 #define HIU(v)      ((u32)(v) >> 16)                                         /* the high word, unsigned */
 #define SETHI(v, w) ((v) = (int)(((u32)(v) & 0xffffUL) | (((u32)(w) & 0xffffUL) << 16)))  /* mov word [v + 2] */
@@ -89,7 +89,7 @@ static void hit_x(void)
     off = s_cast_cell_index << 1;
     mark_cell();
     if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)view_scene_object_facing((int)s_cast_cell_index) & 0xffffUL;
-    column_fill(h, p, kind, tex, ext, g_level_header.wall_tex3, g_level_header.wall_tex2);
+    column_fill(h, p, kind, tex, ext, gd->level_header.wall_tex3, gd->level_header.wall_tex2);
 }
 
 /* L_00043124: a wall met in the y stepping loop (the mirroring the other way round) */
@@ -111,7 +111,7 @@ static void hit_y(void)
     off = s_cast_cell_index << 1;
     mark_cell();
     if ((MAPW(off) & 0x1000) && ext == 0) ext = (u32)view_scene_object_facing((int)s_cast_cell_index) & 0xffffUL;
-    column_fill(h, p, kind, tex, ext, g_level_header.wall_tex1, g_level_header.wall_tex0);
+    column_fill(h, p, kind, tex, ext, gd->level_header.wall_tex1, gd->level_header.wall_tex0);
 }
 
 /* L_000432b4 / L_000433bc: the door leaf, met at the half step; v: g_ray_x (x loop) or g_ray_y (y loop); the texture
@@ -123,7 +123,7 @@ static void hit_door(u32 v)
     pos = (v >> 4) & 0xfc0UL;
     mark_cell();
     kind = ((u32)MAPW(s_cast_cell_index << 1) & 0xc000UL) >> 14;
-    column_fill(view_hit_column_height(), pos, kind, (u32)SCR(0xc), 0, g_level_header.wall_tex1, g_level_header.wall_tex0);
+    column_fill(view_hit_column_height(), pos, kind, (u32)SCR(0xc), 0, gd->level_header.wall_tex1, gd->level_header.wall_tex0);
 }
 
 /* the door state of the cell (cached per cast in s_door_cache_cell): s_door_edge_lo = the state sign-extended from 16
@@ -278,7 +278,7 @@ y_door:                                             /* L_00042e9d */
 void view_cast(void)
 {
     u32 n, i; long d;
-    s_map_cell_count = (u32)(unsigned short)g_level_header.width * (u32)(unsigned short)g_level_header.height;
+    s_map_cell_count = (u32)(unsigned short)gd->level_header.width * (u32)(unsigned short)gd->level_header.height;
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
     SCR(0x20) = (long)((u32)g_party_facing * 10UL);
@@ -367,12 +367,12 @@ static void draw_run(u32 *slot)
     dst = ((u32)g_gfx_draw_page * 0x800UL + 0xa000UL) << 4;
     h = *(u32 *)((unsigned char *)(*(int (*)[])&g->view.columns) + (u32)SCR(4) * 0x1cUL);
     half = (h & 0xfff8UL) >> 1;
-    sh = g_shade_table[0];
+    sh = gd->shade_table[0];
     if (SCR(0xc) < 0x242 || SCR(0xc) > 0x24d) {
         sh = g_view_far_shade;
         if (!((long)half > g_sintab_shade_max)) {
             v = s_run_shade_val & 0xffUL;
-            sh = ((u32)g_shade_table[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
+            sh = ((u32)gd->shade_table[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
             if (sh & 0x8000UL) sh &= 0x00ffUL;      /* ah < 0: 0 */
             if (sh & 0x0080UL) sh &= 0xff00UL;      /* al < 0: 0 */
         }

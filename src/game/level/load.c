@@ -47,7 +47,7 @@
 void level_init_neighbour_offsets(void)
 {
     int map_width, map_width2;
-    map_width = g_level_header.width;
+    map_width = gd->level_header.width;
     map_width2 = map_width * 2;
     g_cell_ring1[0] = -1;
     g_cell_ring1[1] = 1;
@@ -104,28 +104,28 @@ void level_save_work(int level_no)
     file = level_fmt_create(g_level_work_path);
     if (file == -1) sys_fatal(g_msg_work_open_error);
     level_fmt_begin(&writer, file, level_write_checked);
-    level_fmt_put_header(&writer, &g_level_header);
-    level_fmt_put_map(&writer, g->level_map, g_level_header.width, g_level_header.height);
-    for (col = 0; col < g_level_header.width; col++) {
+    level_fmt_put_header(&writer, &gd->level_header);
+    level_fmt_put_map(&writer, g->level_map, gd->level_header.width, gd->level_header.height);
+    for (col = 0; col < gd->level_header.width; col++) {
         count = 0;
         if (g_level_col_wall_objects[col])
             while (g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE] || *(int *)&g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE + 1] & 0x10) count++;
         level_fmt_put_cell_list(&writer, g_level_col_wall_objects[col], count);
     }
     level_fmt_put_byte(&writer, &g_doors_moving);
-    for (col = 0; col < g_level_header.width; col++) {
+    for (col = 0; col < gd->level_header.width; col++) {
         count = 0;
         if (g_level_col_doors[col])
             while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
         level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
     }
-    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g->monsters, g_level_header.n_monsters, 0);
-    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, g_fixtures, g_level_header.n_fixtures, 1);
-    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, g->floor_items, g_level_header.n_floor_items, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g->monsters, gd->level_header.n_monsters, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, g_fixtures, gd->level_header.n_fixtures, 1);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, g->floor_items, gd->level_header.n_floor_items, 0);
     level_fmt_put_scripts(&writer, g_level_trigger_scripts);
-    level_fmt_put_automap_size(&writer, g_level_header.width, g_level_header.height);
+    level_fmt_put_automap_size(&writer, gd->level_header.width, gd->level_header.height);
     automap_build_cells();
-    level_fmt_put_automap_cells(&writer, g_automap_cells, g_level_header.width * g_level_header.height);
+    level_fmt_put_automap_cells(&writer, g_automap_cells, gd->level_header.width * gd->level_header.height);
     count = automap_notes_size();
     level_fmt_put_notes(&writer, g_automap_notes, count);
     level_fmt_end(&writer);
@@ -177,7 +177,7 @@ void level_set_monster_presence(void)
 {
     int i, absent, hour;
     story_possessed_speaks();
-    for (i = 0; i < g_level_header.n_monsters; i++) {
+    for (i = 0; i < gd->level_header.n_monsters; i++) {
         absent = 0;
         ((unsigned char *)&monster_table[i])[0xb] &= ~MONSTER_ABSENT_0B;
         if (mon_type_is_hostile(monster_table[i].type) && monster_table[i].hp <= 0) absent = 1;
@@ -272,18 +272,18 @@ void level_enter(int level_no)
     clock_state_push(0);
     saved_world_active = g_world_active;
     file = level_open(level_no, &from_levels_dat);
-    if (snd_music_get_group() != g_level_header.music || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
+    if (snd_music_get_group() != gd->level_header.music || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
     level_read(file, from_levels_dat);
-    if (g_level_header.sky_set == 0xff) {
+    if (gd->level_header.sky_set == 0xff) {
         shade_set_ambient(g_level_env_light[level_no * 3]);
         shade_set_boost(g_level_env_param3[level_no * 3]);
     }
     g_sky_last_hour = -1;
     sky_hourly_update();
     level_settle();
-    if (snd_music_get_group() != g_level_header.music || snd_music_get_song() != 1) {
+    if (snd_music_get_group() != gd->level_header.music || snd_music_get_song() != 1) {
         snd_music_wait_fade();
-        snd_music_play_fade(g_level_header.music, 1, MUSIC_FADE_TIME);
+        snd_music_play_fade(gd->level_header.music, 1, MUSIC_FADE_TIME);
     }
     if (!g_level_env_table[level_no * 3] && !g_palette_set) g_palette_set = -1;
     view_set_palette_set(g_level_env_table[level_no * 3]);
@@ -336,7 +336,7 @@ int level_open(int level_no, int *from_levels_dat)
         *from_levels_dat = 1;
     }
     g_level = level_no;
-    level_fmt_get_header(file, &g_level_header);
+    level_fmt_get_header(file, &gd->level_header);
     return file;
 }
 
@@ -350,21 +350,21 @@ void level_read(int file, int from_levels_dat)
     short count; unsigned char *door_scratch; int k; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; unsigned char *cursor; int door_count; int out_off;
     level_init_neighbour_offsets();
     memset(level_map_words, 0, MAP_BYTES);
-    for (k = 0; k < g_level_header.height; k++) level_fmt_get_map_row(file, (unsigned short *)level_map_words + g_level_header.width * k, g_level_header.width);
+    for (k = 0; k < gd->level_header.height; k++) level_fmt_get_map_row(file, (unsigned short *)level_map_words + gd->level_header.width * k, gd->level_header.width);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
         if (g_level_col_wall_objects[k]) {
             eng_mem_free(g_level_col_wall_objects[k]);
             g_level_col_wall_objects[k] = 0;
         }
     }
-    memset(g_level_col_wall_objects, 0, g_level_header.width * 4);
+    memset(g_level_col_wall_objects, 0, gd->level_header.width * 4);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
         if (g_level_col_doors[k]) {
             eng_mem_free(g_level_col_doors[k]);
             g_level_col_doors[k] = 0;
         }
     }
-    memset(g_level_col_doors, 0, g_level_header.width * 4);
+    memset(g_level_col_doors, 0, gd->level_header.width * 4);
     if (g_level_trigger_scripts) {
         eng_mem_free(g_level_trigger_scripts);
         g_level_trigger_scripts = 0;
@@ -372,7 +372,7 @@ void level_read(int file, int from_levels_dat)
     door_count = 0;
     if (from_levels_dat == 1) { struct level_file_record rec;
         door_scratch = eng_mem_alloc(0x2bc);
-        for (k = door_count; k < g_level_header.width; k++) {
+        for (k = door_count; k < gd->level_header.width; k++) {
             level_fmt_get_count(file, &count);
             if (count) {
                 g_level_col_wall_objects[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
@@ -391,7 +391,7 @@ void level_read(int file, int from_levels_dat)
                 }
             }
         }
-        for (k = 0; k < g_level_header.width; k++) {
+        for (k = 0; k < gd->level_header.width; k++) {
             count = 0;
             for (j = 0; j < door_count; j++) if ((door_scratch + j * COLUMN_ENTRY_SIZE)[5] == k) count++;
             if (count) {
@@ -407,20 +407,20 @@ void level_read(int file, int from_levels_dat)
             }
         }
         eng_mem_free(door_scratch);
-        for (k = 0; g_level_header.n_monsters > k; k++) {
+        for (k = 0; gd->level_header.n_monsters > k; k++) {
             level_fmt_get_record(file, &rec);
             level_place_monster(k, &rec);
         }
-        for (k = 0; k < g_level_header.n_fixtures; k++) {
+        for (k = 0; k < gd->level_header.n_fixtures; k++) {
             level_fmt_get_record(file, &rec);
             level_place_fixture(k, &rec);
         }
-        for (k = 0; k < g_level_header.n_floor_items; k++) {
+        for (k = 0; k < gd->level_header.n_floor_items; k++) {
             level_fmt_get_record(file, &rec);
             level_place_floor_item(k, &rec);
         }
     } else {
-        for (k = door_count; k < g_level_header.width; k++) {
+        for (k = door_count; k < gd->level_header.width; k++) {
             level_fmt_get_count(file, &count);
             if (count) {
                 g_level_col_wall_objects[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
@@ -429,7 +429,7 @@ void level_read(int file, int from_levels_dat)
             }
         }
         level_fmt_get_byte(file, &g_doors_moving);
-        for (k = 0; k < g_level_header.width; k++) {
+        for (k = 0; k < gd->level_header.width; k++) {
             level_fmt_get_count(file, &count);
             if (count) {
                 g_level_col_doors[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
@@ -437,17 +437,17 @@ void level_read(int file, int from_levels_dat)
                 level_fmt_get_cell_objects(file, g_level_col_doors[k], count);
             }
         }
-        level_fmt_get_objects(file, (struct placed_object *)monster_table, g_level_header.n_monsters);
+        level_fmt_get_objects(file, (struct placed_object *)monster_table, gd->level_header.n_monsters);
         level_fmt_get_count(file, &count);      /* the fixture count again (the header's is used) */
-        level_fmt_get_objects(file, (struct placed_object *)fixture_table, g_level_header.n_fixtures);
-        level_fmt_get_objects(file, (struct placed_object *)floor_item_table, g_level_header.n_floor_items);
+        level_fmt_get_objects(file, (struct placed_object *)fixture_table, gd->level_header.n_fixtures);
+        level_fmt_get_objects(file, (struct placed_object *)floor_item_table, gd->level_header.n_floor_items);
     }
     level_set_monster_presence();
     if (g_opt_step_movement) mon_snap_to_grid();
     g_level_trigger_scripts = eng_mem_alloc(TRIGGER_SCRIPTS_SIZE);
     level_fmt_get_scripts(file, g_level_trigger_scripts);
     level_fmt_skip_automap_size(file);
-    level_fmt_get_automap_cells(file, g_automap_cells, g_level_header.width * g_level_header.height);
+    level_fmt_get_automap_cells(file, g_automap_cells, gd->level_header.width * gd->level_header.height);
     level_fmt_get_notes_length(file, &k);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     if (k < 0x7ff) level_fmt_get_notes(file, g_automap_notes, k);
@@ -469,7 +469,7 @@ void level_place_monster(int k, const struct level_file_record *rec)
     monster_table[k].state = 0;
     monster_table[k].frame = 0;
     monster_table[k].mode = 0;
-    monster_table[k].cell = monster_table[k].row_cell * g_level_header.width + monster_table[k].col_cell;
+    monster_table[k].cell = monster_table[k].row_cell * gd->level_header.width + monster_table[k].col_cell;
     if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(g_monster_types[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
     else monster_table[k].hp = 0;
     if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
@@ -490,7 +490,7 @@ void level_place_fixture(int k, const struct level_file_record *rec)
     fixture_table[k].frame = 0;
     fixture_group = (rec->type - 2) / 3;
     if (fixture_group >= 0 && fixture_group < 10) g_view_group_fixture[fixture_group] = k;
-    fixture_table[k].cell = fixture_table[k].row_cell * g_level_header.width + fixture_table[k].col_cell;
+    fixture_table[k].cell = fixture_table[k].row_cell * gd->level_header.width + fixture_table[k].col_cell;
 }
 
 /* level_place_floor_item: floor item k of a level read from levels.dat, from its record (type 0x54 becomes 0x58). */
@@ -506,7 +506,7 @@ void level_place_floor_item(int k, const struct level_file_record *rec)
     floor_item_table[k].timer = 0;
     floor_item_table[k].facing = 0;
     floor_item_table[k].frame = 0;
-    floor_item_table[k].cell = floor_item_table[k].row_cell * g_level_header.width + floor_item_table[k].col_cell;
+    floor_item_table[k].cell = floor_item_table[k].row_cell * gd->level_header.width + floor_item_table[k].col_cell;
 }
 
 /* level_settle: after the level is read: the game clock popped, no missiles, the fog distance from the header's fog
@@ -515,8 +515,8 @@ void level_settle(void)
 {
     clock_state_pop();
     g_missile_count = 0;
-    if (!g_level_header.fog_range) g_level_header.fog_range = 1;
-    g_view_fog_limit = 0x80 - ((0x80 - g_level_header.fog_range) * g_opt_distancing + 0x40) / 0x80;
+    if (!gd->level_header.fog_range) gd->level_header.fog_range = 1;
+    g_view_fog_limit = 0x80 - ((0x80 - gd->level_header.fog_range) * g_opt_distancing + 0x40) / 0x80;
 }
 
 /* level_arrival_events: the story event pending on arrival in levels 0x17, 0x15 and 0xb. */

@@ -51,7 +51,9 @@ struct cell_object {
     unsigned char pic;                  /* +9 the decal's texture */
 };
 #pragma pack()
+#ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern struct level_header g_level_header;
+#endif
 
 /* party position (0x755d0 x, 0x755d4 y, 16.16 fixed point): no shared declaration.  The original reads the same bytes as
    three independent scalars: the int (script_step changes shape when it is a member or a cast view), the cell short at

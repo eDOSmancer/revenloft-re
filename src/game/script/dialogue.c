@@ -62,7 +62,7 @@ extern short g_mouse, g_mouse_col, g_mouse_buttons;     /* the mouse record's x,
    words, into g_dialogue_script; the program counter is set to 0. */
 void dialogue_load_script(int script)
 {
-    res_script_load(9, g_res_base_dialogue + script + g_dialogue_script_base, g_dialogue_script);
+    res_script_load(9, gd->res_base_dialogue + script + g_dialogue_script_base, g_dialogue_script);
     g_dialogue_pc = 0;
 }
 
@@ -116,8 +116,8 @@ void dialogue_draw_answers(int sel, int all)
 {
     int k;
     gfx_set_draw_page(g_draw_page);
-    if (sel == -1) gfx_draw_resource_picture(0x1e, 0xac, g_res_base_dialogue + 3, 9);
-    gfx_draw_resource_picture(0xdc, 0, g_res_base_dialogue + 2, 9);
+    if (sel == -1) gfx_draw_resource_picture(0x1e, 0xac, gd->res_base_dialogue + 3, 9);
+    gfx_draw_resource_picture(0xdc, 0, gd->res_base_dialogue + 2, 9);
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) {
         if (g_dialogue_answers[k].text_id != ANSWER_EMPTY) {
             if (k == sel) text_set_colour((unsigned char *)g_dialogue_text_remap);
@@ -211,11 +211,11 @@ void dialogue_say_line(void)
     voice = script_words[g_dialogue_pc++];
     text = dialogue_select_variant();
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0x1e, 0xac, g_res_base_dialogue + 3, 9);
+    gfx_draw_resource_picture(0x1e, 0xac, gd->res_base_dialogue + 3, 9);
     res_string_get(g_text_buf, text + g_dialogue_text_base);
     gfx_draw_text_wrapped(0, 0x20, 0xaf, 0xc, 0x7b, g_text_buf, 1);
     if (voice != VOICE_NONE && g_opt_sound != 0 && g_snd_sfx_ready != 0) {
-        sample = g_snd_base_dialogue + g_dialogue_voice_base + voice;
+        sample = gd->snd_base_dialogue + g_dialogue_voice_base + voice;
         snd_sfx_set_res_type(10);
         snd_sfx_play(sample);
         snd_sfx_set_res_type(6);
@@ -232,7 +232,7 @@ void dialogue_say_line(void)
             reply = VOICE_NONE;
         }
         if (reply != VOICE_NONE) {
-            sample = g_snd_base_dialogue + g_dialogue_voice_base + reply;
+            sample = gd->snd_base_dialogue + g_dialogue_voice_base + reply;
             snd_sfx_set_res_type(10);
             snd_sfx_play(sample);
             snd_sfx_set_res_type(6);
@@ -521,7 +521,7 @@ void dialogue_hide_monsters(void)
 {
     int k; unsigned short type;
     type = script_words[g_dialogue_pc++];
-    for (k = 0; k < g_level_header.n_monsters; k++) {
+    for (k = 0; k < gd->level_header.n_monsters; k++) {
         if (!g->monsters[k].absent) {
             if (type == 0xffff) {
                 if (g->monsters[k].type == 0x18) g->monsters[k].absent = 1;
@@ -532,7 +532,7 @@ void dialogue_hide_monsters(void)
         }
     }
     if (type == 0x29) {
-        for (k = 0; k < g_level_header.n_monsters; k++)
+        for (k = 0; k < gd->level_header.n_monsters; k++)
             if (!g->monsters[k].absent && g->monsters[k].type == 0x2a) g->monsters[k].absent = 0;   /* B510 */
     }
 }
@@ -540,10 +540,10 @@ void dialogue_hide_monsters(void)
 /* dialogue_draw_frame_corners: draw the four corner pieces of the dialogue text box (script op 17 and dialogue_play). */
 void dialogue_draw_frame_corners(void)
 {
-    gfx_draw_res(0, 8, 0xc, g_res_base_dialogue + 5, 9);
-    gfx_draw_res(1, 8, 0x74, g_res_base_dialogue + 5, 9);
-    gfx_draw_res(2, 0xa6, 0xc, g_res_base_dialogue + 5, 9);
-    gfx_draw_res(3, 0xa6, 0x74, g_res_base_dialogue + 5, 9);
+    gfx_draw_res(0, 8, 0xc, gd->res_base_dialogue + 5, 9);
+    gfx_draw_res(1, 8, 0x74, gd->res_base_dialogue + 5, 9);
+    gfx_draw_res(2, 0xa6, 0xc, gd->res_base_dialogue + 5, 9);
+    gfx_draw_res(3, 0xa6, 0x74, gd->res_base_dialogue + 5, 9);
 }
 
 /* item_count_in_container: add to g_piece_count the number of times item type `item` is `container` itself or is found in it,
@@ -611,30 +611,30 @@ int script_step(void)
     case OP_REMOVE_ANSWER: dialogue_remove_answer(); break;
     case OP_DRAW_PICTURE:
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], gd->res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
         g_dialogue_pc += 3;
         break;
     case OP_DRAW_PICTURE_STRIPS:
         g_cursor_busy = 1;
         gfx_set_clip(8, 0xc, 0xcf, 0x9b);
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res_strips(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        gfx_draw_res_strips(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], gd->res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         g_cursor_busy = 0;
         g_dialogue_pc += 3;
         break;
     case OP_DRAW_PICTURE_MIRROR:
         gfx_set_draw_page(g_draw_page);
-        picture = res_get(g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        picture = res_get(gd->res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
         gfx_mirror_picture(picture);
-        gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
+        gfx_draw_resource_picture(script_words[g_dialogue_pc + 1], script_words[g_dialogue_pc + 2], gd->res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc], 9);
         gfx_mirror_picture(picture);
         g_dialogue_pc += 3;
         break;
     case OP_DRAW_PICTURE_RANDOM:
         gfx_set_draw_page(g_draw_page);
         gfx_draw_resource_picture(script_words[g_dialogue_pc + 2], script_words[g_dialogue_pc + 3],
-                                  g_res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc] + RND(script_words[g_dialogue_pc + 1]), 9);
+                                  gd->res_base_dialogue + g_dialogue_picture_base + script_words[g_dialogue_pc] + RND(script_words[g_dialogue_pc + 1]), 9);
         g_dialogue_pc += 4;
         break;
     case OP_SHOW_FRAME:
@@ -661,7 +661,7 @@ int script_step(void)
         break;
     case OP_PLAY_SOUND:
         word = NEXT_WORD();
-        if (word != 3 && word != 0x88) snd_sfx_play(g_snd_base_script + word);
+        if (word != 3 && word != 0x88) snd_sfx_play(gd->snd_base_script + word);
         break;
     case OP_PLAY_MUSIC:
         if (g_dialogue_id != 0x1a) {
@@ -713,7 +713,7 @@ void dialogue_speak_answer(int answer)
     }
     dialogue_draw_party_panel();
     memset(g_dialogue_member_greyed, 0, sizeof g_dialogue_member_greyed);
-    gfx_draw_resource_picture(0xdc, 0, g_res_base_dialogue + 2, 9);
+    gfx_draw_resource_picture(0xdc, 0, gd->res_base_dialogue + 2, 9);
     text_draw_centred(0xe7, 0, 0x140, g->party[speaker].name, 1);
     text_draw_char(0x3a, 1);
     gfx_draw_text_wrapped(0, 0xf6, 0x1f, 0xa, 0x10a, g_dialogue_answer_text + answer * ANSWER_TEXT_SIZE, 1);
@@ -734,7 +734,7 @@ void dialogue_draw_party_panel(void)
     for (k = 0; k < PARTY_SIZE; k++) {
         m = &g->party[k];
         if (m->status >= MEMBER_GONE) continue;
-        portrait = g_res_base_portraits + m->sex * 0x17 + m->face;
+        portrait = gd->res_base_portraits + m->sex * 0x17 + m->face;
         if (m->status & MEMBER_POSSESSED) portrait += 0x2e;
         tint = party_status_icon(k);
         if (g_dialogue_member_greyed[k]) tint = 0;
@@ -748,11 +748,11 @@ void dialogue_draw_party_panel(void)
         else if (bar_len > 0x14) gfx_rect_fill(0x50 - bar_len + 0x136, y, bar_len, 4, 0x43);
         else gfx_rect_fill(0x50 - bar_len + 0x136, y, bar_len, 4, 0x57);
     }
-    gfx_draw_res(0, 0x136, 0x8e, g_res_base_dialogue + 6, 9);
+    gfx_draw_res(0, 0x136, 0x8e, gd->res_base_dialogue + 6, 9);
     for (k = 0; k < PARTY_SIZE; k++) {
         if (g->party[k].status & MEMBER_GONE) {
             y = k * 0x50 + k / 2 + 0xb;
-            gfx_draw_resource_picture(0x134, y, g_res_base_dialogue + 4, 9);
+            gfx_draw_resource_picture(0x134, y, gd->res_base_dialogue + 4, 9);
         }
     }
 }
@@ -830,14 +830,14 @@ void dialogue_answer_menu(void)
 void story_dissolve_fixture_4e(void)
 {
     int k;
-    for (k = 0; k < g_level_header.n_fixtures; k++) {
+    for (k = 0; k < gd->level_header.n_fixtures; k++) {
         if (g_fixtures[k].type == 0x4e) {
             floor_item_drop(0x80, 0x52, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
             floor_item_drop(0x80, 0x5c, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
             floor_item_drop(0x80, 0x5f, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
             floor_item_drop(0x80, 0x66, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
             floor_item_drop(0x80, 0x69, 0, g_fixtures[k].col, g_fixtures[k].row, 0, 0);
-            memmove(&g_fixtures[k], &g_fixtures[k + 1], (g_level_header.n_fixtures - k + 1) * sizeof g_fixtures[0]);   /* B068 */
+            memmove(&g_fixtures[k], &g_fixtures[k + 1], (gd->level_header.n_fixtures - k + 1) * sizeof g_fixtures[0]);   /* B068 */
             return;
         }
     }
@@ -870,8 +870,8 @@ void dialogue_play(void)
 void dialogue_draw_screen_frame(void)
 {
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0, 0, g_res_base_dialogue, 9);
-    gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
+    gfx_draw_resource_picture(0, 0, gd->res_base_dialogue, 9);
+    gfx_draw_resource_picture(0xc8, 0, gd->res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
 }
 
@@ -919,11 +919,11 @@ void dialogue_start_encounter(int encounter)
     g_dialogue_id = encounter;
     dialogue_load_script(encounter);
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0, 0, g_res_base_dialogue, 9);
-    gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
+    gfx_draw_resource_picture(0, 0, gd->res_base_dialogue, 9);
+    gfx_draw_resource_picture(0xc8, 0, gd->res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (encounter == 0x1f && quest_flag_test(0x3f)) g->level_map[g_level_header.width * 0x71 + 0x49] &= ~0x3f;   /* struct map_cell .wall = 0 */
+    if (encounter == 0x1f && quest_flag_test(0x3f)) g->level_map[gd->level_header.width * 0x71 + 0x49] &= ~0x3f;   /* struct map_cell .wall = 0 */
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
         g_party_x = POS_CENTRE_OF(0x3c);
         g_party_y = POS_CENTRE_OF(4);

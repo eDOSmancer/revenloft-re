@@ -222,7 +222,7 @@ void cine_run_command(void)
         param = ((short *)g_cine_buf)[0];
         g_cine_pos = 2;
         if (param == 3 || param == 0xf || param == 0x88) break;
-        snd_sfx_queue(param + g_snd_base_ui, 0xff, 0, 1);
+        snd_sfx_queue(param + gd->snd_base_ui, 0xff, 0, 1);
         break;
     case 9:
         param = ((short *)g_cine_buf)[0];

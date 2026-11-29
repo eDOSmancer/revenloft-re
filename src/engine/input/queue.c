@@ -52,9 +52,9 @@ void input_drain(void)
     if (f & Q_SPACE) g_kbd_space_flag = 1;
 }
 /* @modular CODE2 */
+#include "c2state.h"
 #include "c2eng.h"
 extern volatile unsigned char g_kbd_space_flag;
-extern short g_move_intent_a, g_move_intent_b;
 static volatile unsigned char q_move;           /* the pending movement intent: 0 none, else 1 + kind * 2 + (sense > 0) */
 
 /* P (CODE.2's hot key): request the pause screen. */
@@ -86,7 +86,7 @@ void input_drain(void)
     pf_irq_restore(fl);
     if (f & Q_QUIT) g_sys_flags |= SYS_FLAG_QUIT;
     if (f & Q_KEY) g_pause_requested = 1;
-    if (m) { g_move_intent_a = (m - 1) >> 1; g_move_intent_b = (m - 1) & 1 ? 1 : -1; }
+    if (m) { gd->move_intent_a = (m - 1) >> 1; gd->move_intent_b = (m - 1) & 1 ? 1 : -1; }
     if (f & Q_SPACE) g_kbd_space_flag = 1;
 }
 /* @modular CODE1 CODE2 */

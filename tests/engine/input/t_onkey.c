@@ -19,7 +19,12 @@ extern int pf_key_is_down(int), pf_shift_state(int), kbd_take_space(void), pf_ke
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_last_move_key;
 
 /* fakes: what irq.c and hwevent.c import from the rest of the game (as in t_irq.c) */
-short g_move_intent_a, g_move_intent_b;
+#include "state.h"
+#ifdef TEST_CODE2   /* members of g_world_data in CODE.2 (lane 4.G3) */
+T_STATEDEF4 short g_move_intent_a, g_move_intent_b; /* members of g_world_data in the modular configuration (lane 4.G3) */
+#else
+short g_move_intent_a, g_move_intent_b; /* members of g_world_data in the modular configuration (lane 4.G3) */
+#endif
 volatile short g_pause_requested;
 unsigned char g_sys_flags;
 static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }

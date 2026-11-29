@@ -109,7 +109,7 @@ int mon_nearest_hostile_dist(void)
     {
         int i, nearest, dist;
         nearest = 0xf;
-        for (i = 0; i < g_level_header.n_monsters; i++) {
+        for (i = 0; i < gd->level_header.n_monsters; i++) {
             if (g->monsters[i].absent) continue;
             if (g->monsters[i].type == 8) continue;
             if (mon_type_is_hostile(g->monsters[i].type)) {

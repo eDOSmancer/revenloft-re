@@ -75,14 +75,14 @@ struct monster_dir_bits { unsigned short lo : 3, dir : 3, hi : 10; };
 void mon_snap_to_grid(void)
 {
     int mon, row, col;
-    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
+    for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
         *(short *)((*(char (*)[])&g->monsters) + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
         *(short *)((*(char (*)[])&g->monsters) + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
         MON_DIR(mon).dir &= 6;
     }
-    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
+    for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
         row = MON_ROW(mon);
@@ -135,8 +135,8 @@ void door_play_sound(unsigned char *door)
     int dist; int falloff; int delta[2]; int wall_type; int k; int volume; int sound;
     delta[0] = abs(door[4] - POS_CELL(g_party_y));
     delta[1] = abs(door[5] - POS_CELL(g_party_x));
-    wall_type = door[5] + g_level_header.width * door[4];
-    wall_type = g_level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
+    wall_type = door[5] + gd->level_header.width * door[4];
+    wall_type = gd->level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     dist = delta[delta[1] > delta[0]];
     falloff = 0x40 - dist * 8;
     volume = ((unsigned short)falloff * 0xff + 0x20) / 0x40;
@@ -145,9 +145,9 @@ void door_play_sound(unsigned char *door)
         for (k = 0; k < DOOR_SOUND_ENTRIES; k++) if (g_door_sound_table[k * 2] == wall_type) break;
         if (k != DOOR_SOUND_ENTRIES) sound = g_door_sound_table[k * 2 + 1];
         if ((door[6] == DOOR_PHASE_CLOSED || door[6] == DOOR_PHASE_OPEN) && door[7]) {
-            sound += g_snd_base_world;
+            sound += gd->snd_base_world;
             snd_sfx_queue(sound, volume, 0, dist);
-        } else snd_sfx_queue_pan_stub(g_snd_base_world + sound, 0, volume);
+        } else snd_sfx_queue_pan_stub(gd->snd_base_world + sound, 0, volume);
     }
 }
 
@@ -161,7 +161,7 @@ void door_anim_step(void)
     int col, off;
     unsigned char *door;
     if (!g_doors_moving) return;
-    for (col = 0; col < g_level_header.width; col++) {
+    for (col = 0; col < gd->level_header.width; col++) {
         if (!g_level_col_doors[col]) continue;
         for (off = 0; g_level_col_doors[col][off] != 0; off += 10) {
             door = g_level_col_doors[col] + off;
@@ -172,7 +172,7 @@ void door_anim_step(void)
         }
     }
     if (g_doors_moving == 0) {
-        for (col = 0; col < g_level_header.width; col++) {
+        for (col = 0; col < gd->level_header.width; col++) {
             if (!g_level_col_doors[col]) continue;
             for (off = 0; g_level_col_doors[col][off] != 0; off += 10) {
                 door = g_level_col_doors[col] + off;
@@ -300,7 +300,7 @@ use:
                 roll = dice_roll(1, 0x14, 0, 0);
                 skill += 3;
                 if (roll != 0x14 && roll >= skill) {
-                    snd_sfx_queue(g_snd_base_world + 6, 0xff, 1, 2);
+                    snd_sfx_queue(gd->snd_base_world + 6, 0xff, 1, 2);
                     script_run_trigger((signed char)lock[2]);
                     lock[1] &= 0xfb;
                 } else if (dice_roll(1, 0x14, 0, 0) <= 2) {
@@ -316,7 +316,7 @@ use:
     }
     if (g_held_item != -1) {
         if (item_container_holds(g_held_item, lock[6])) {
-            snd_sfx_queue(g_snd_base_world + 6, 0xff, 1, 2);
+            snd_sfx_queue(gd->snd_base_world + 6, 0xff, 1, 2);
             script_run_trigger((signed char)lock[2]);
             lock[1] &= 0xfb;
         } else {
@@ -351,15 +351,15 @@ int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct ce
         }
     }
     if (*(unsigned short *)((char *)&g_switch_hit_table + k * 6) == 0xffffffff) goto fail;
-    wall_type = sw->col + g_level_header.width * sw->row;
-    wall_type = g_level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
+    wall_type = sw->col + gd->level_header.width * sw->row;
+    wall_type = gd->level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     sound = SWITCH_SOUND_DEFAULT;
     for (j = 0, table_off = 0; table_off < SWITCH_SOUND_ENTRIES * 4; j++, table_off += 4) {
         if (*(short *)((char *)&g_switch_sound_table + table_off) == wall_type) break;
     }
     if (j != SWITCH_SOUND_ENTRIES) sound = *(short *)((char *)&g_switch_sound_table_e0 + j * 4);
     sw->position ^= 1;
-    snd_sfx_queue(sound + g_snd_base_world, 0xff, 1, 2);
+    snd_sfx_queue(sound + gd->snd_base_world, 0xff, 1, 2);
     script_run_trigger(sw->script);
     return 1;
 fail:
@@ -512,8 +512,8 @@ void floor_item_take(int index)
 {
     struct placed_object *item = &g->floor_items[index];
     cursor_set_held_item(item->type, item->identified);
-    memmove(item, item + 1, (g_level_header.n_floor_items - 1 - index) * sizeof *item);
-    g_level_header.n_floor_items--;
+    memmove(item, item + 1, (gd->level_header.n_floor_items - 1 - index) * sizeof *item);
+    gd->level_header.n_floor_items--;
     if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
     if (g_held_item == 0x49) g_pending_story_event = 0x25;
     if (g_held_item == 0x9e) g_pending_story_event = 0x36;
@@ -541,7 +541,7 @@ void story_check_seed_puzzle(void)
     if (g_level != LEVEL_SEED_PUZZLE) return;
     if (quest_flag_test(QUEST_SEED_PUZZLE_SOLVED)) return;
     memset(covered, 0, sizeof(covered));
-    for (i = 0; i < g_level_header.n_floor_items; i++) {
+    for (i = 0; i < gd->level_header.n_floor_items; i++) {
         if (g->floor_items[i].type == ITEM_PUZZLE_MARKER) {
             for (k = 0; k < 4; k++) {
                 if (POS_CELL(g->floor_items[i].col) == goal_cells[k * 2] && POS_CELL(g->floor_items[i].row) == goal_cells[k * 2 + 1]) {
@@ -587,13 +587,13 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
         pos[1] = POS_CENTRED(pos[1]);
         pos[0] = POS_CENTRED(pos[0]);
     }
-    cell = POS_CELL(pos[1]) * g_level_header.width + POS_CELL(pos[0]);
+    cell = POS_CELL(pos[1]) * gd->level_header.width + POS_CELL(pos[0]);
     if (move_can_stand_at(pos[1], pos[0], 0x190) == 0) {
         pos[1] = origin_row;
         pos[0] = origin_col;
-        cell = POS_CELL(pos[1]) * g_level_header.width + POS_CELL(pos[0]);
+        cell = POS_CELL(pos[1]) * gd->level_header.width + POS_CELL(pos[0]);
     }
-    count = g_level_header.n_floor_items;
+    count = gd->level_header.n_floor_items;
     if (count == FLOOR_ITEM_MAX) {
         memmove(&g->floor_items[0], &g->floor_items[1], (FLOOR_ITEM_MAX - 1) * sizeof g->floor_items[0]);
         count = FLOOR_ITEM_MAX - 1;
@@ -608,7 +608,7 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
     item->face = 0;                     /* bits 3-8 of the word +0x14 (face, frame) cleared */
     item->frame = 0;
     item->identified = identified;
-    g_level_header.n_floor_items++;
+    gd->level_header.n_floor_items++;
     if (redraw) cursor_set_held_item(-1, 0);
     if (item_type == ITEM_PUZZLE_MARKER) story_check_seed_puzzle();
 }
@@ -828,10 +828,10 @@ void story_gather_relics_scene(void)
     for (i = 0; i < 0x16; i++) {
         /* NOTE (original behaviour): snd_sfx_is_playing is used without a call, so the test is on the function's
            address and never true; the sound is never queued. */
-        if (!snd_sfx_is_playing) snd_sfx_queue(g_snd_base_ui + 5, 0xff, 0, 1);
+        if (!snd_sfx_is_playing) snd_sfx_queue(gd->snd_base_ui + 5, 0xff, 0, 1);
         sys_frame_mark();
         gfx_set_draw_page(((unsigned char)g_draw_page));
-        gfx_draw_resource_picture(4, 0x20, g_res_base_hud + 0x67 + i, 0);
+        gfx_draw_resource_picture(4, 0x20, gd->res_base_hud + 0x67 + i, 0);
         hud_draw_view_frame();
         gfx_present_page();
         snd_sfx_flush_queue();
@@ -935,8 +935,8 @@ void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex,
     rec = &g->view.columns[column];
     *out_wall_tex = rec->tex_wall;
     *out_tex_col = rec->tex_col >> 6;
-    *out_cell_col = rec->cell % g_level_header.width;
-    *out_cell_row = rec->cell / g_level_header.width;
+    *out_cell_col = rec->cell % gd->level_header.width;
+    *out_cell_row = rec->cell / gd->level_header.width;
     span = size * 4;
     base = 0x84 - span / 2;
     base += span / 8;

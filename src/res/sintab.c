@@ -49,8 +49,8 @@ void sintab_load(void)
     pf_file_read(&g_sintab_tile_count, 4, file);
     pf_file_read(&g_sintab_shade_max, 4, file);
     pf_file_read(&g_sintab_param12, 4, file);
-    g_shade_table = mem_alloc((g_sintab_shade_max + 1) * 2);
-    pf_file_read(g_shade_table, (g_sintab_shade_max + 1) * 2, file);
+    gd->shade_table = mem_alloc((g_sintab_shade_max + 1) * 2);
+    pf_file_read(gd->shade_table, (g_sintab_shade_max + 1) * 2, file);
     pf_file_read(&g_sintab_pool_size, 4, file);
     g_sintab_pool = mem_alloc(g_sintab_pool_size);
     g->view.scale_table[0] = 0;
