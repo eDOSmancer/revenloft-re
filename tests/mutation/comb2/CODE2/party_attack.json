@@ -1,194 +1,29 @@
 {
- "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "base": "59be86b67f7d64a825fece40cd4ffce51390d029",
  "config": "modular",
  "files": "2077bfbf498853a8d06a8ae02d7c16c20d0daf34",
  "function": "party_attack",
- "killed": 34,
+ "killed": 3,
  "object": "COMBAT.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x23",
-   "jne 0x1513",
+   "+0x24",
+   "je 0xf8f",
    "killed"
   ],
   [
-   "+0x53",
-   "jne 0x156c",
+   "+0x32",
+   "je 0xf6b",
    "killed"
   ],
   [
-   "+0x5a",
-   "je 0x156c",
-   "killed"
-  ],
-  [
-   "+0x61",
-   "je 0x156c",
-   "killed"
-  ],
-  [
-   "+0x66",
-   "je 0x1564",
-   "killed"
-  ],
-  [
-   "+0x82",
-   "je 0x156c",
-   "killed"
-  ],
-  [
-   "+0x99",
-   "je 0x18ad",
-   "killed"
-  ],
-  [
-   "+0xdb",
-   "je 0x1879",
-   "killed"
-  ],
-  [
-   "+0xf7",
-   "jne 0x164f",
-   "killed"
-  ],
-  [
-   "+0x10d",
-   "jne 0x1624",
-   "killed"
-  ],
-  [
-   "+0x11f",
-   "jne 0x1624",
-   "killed"
-  ],
-  [
-   "+0x130",
-   "jne 0x1624",
-   "killed"
-  ],
-  [
-   "+0x142",
-   "je 0x164f",
-   "killed"
-  ],
-  [
-   "+0x147",
-   "jg 0x1630",
-   "killed"
-  ],
-  [
-   "+0x153",
-   "jg 0x163c",
-   "killed"
-  ],
-  [
-   "+0x15f",
-   "jg 0x1648",
-   "killed"
-  ],
-  [
-   "+0x17c",
-   "jne 0x166b",
-   "killed"
-  ],
-  [
-   "+0x18e",
-   "jb 0x176d",
-   "killed"
-  ],
-  [
-   "+0x19a",
-   "ja 0x176d",
-   "killed"
-  ],
-  [
-   "+0x1a6",
-   "ja 0x1796",
-   "killed"
-  ],
-  [
-   "+0x24e",
-   "jle 0x1734",
-   "killed"
-  ],
-  [
-   "+0x2bb",
-   "je 0x17b8",
-   "killed"
-  ],
-  [
-   "+0x2db",
-   "jne 0x1844",
-   "killed"
-  ],
-  [
-   "+0x2e8",
-   "je 0x17cf",
-   "killed"
-  ],
-  [
-   "+0x2ed",
-   "jne 0x180f",
-   "killed"
-  ],
-  [
-   "+0x2f4",
-   "jne 0x17fd",
-   "killed"
-  ],
-  [
-   "+0x30f",
-   "je 0x1854",
-   "SURVIVED"
-  ],
-  [
-   "+0x334",
-   "jne 0x1854",
-   "killed"
-  ],
-  [
-   "+0x34f",
-   "je 0x1854",
-   "SURVIVED"
-  ],
-  [
-   "+0x38b",
-   "jne 0x18ad",
-   "killed"
-  ],
-  [
-   "+0x3d2",
-   "jne 0x18ce",
-   "killed"
-  ],
-  [
-   "+0x3f1",
-   "je 0x18e0",
-   "killed"
-  ],
-  [
-   "+0x3f6",
-   "jb 0x18e7",
-   "killed"
-  ],
-  [
-   "+0x3fe",
-   "ja 0x18e7",
-   "killed"
-  ],
-  [
-   "+0x439",
-   "je 0x1928",
-   "killed"
-  ],
-  [
-   "+0x44d",
-   "je 0x195e",
+   "+0x77",
+   "je 0xfd5",
    "killed"
   ]
  ],
  "test": "comb2",
- "time": 1795598023,
- "total": 36
+ "time": 1795984223,
+ "total": 3
 }
