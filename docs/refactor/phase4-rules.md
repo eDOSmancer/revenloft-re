@@ -189,7 +189,7 @@ those calls - log it first (step 5).
 | pass-throughs -> services (link/modular/callmap.txt) | the pass-through E replaced by a real service (a res reader per file kind, the save-slot directory service, input events, the drawing primitives that clip) | the tests of every caller of E plus the integration runs that reach it; the callmap line goes with E |
 | state structs and scalars | globals become members (`g->x`, CODE.1's struct, view_state); include/c<n>state.h and link/modular/statemap.txt | every user of the group on the list with its tests (as step 3.10); save / level round trips |
 | rule / UI splits | as step 3.11: the rule function returns a result, the UI moves to game/ui | the integration test that reaches it, then unit tests of the rule function (phase 3 chain: golden from the integration golden, commit says which) |
-| renames to pf_* | names/*.csv and tools/names.py apply new; a function made in phase 3 gets a names row only if it never had one | gate b4 (a rename alone changes no code) |
+| renames to pf_* | link/modular/renames.txt and tools/names.py rename (section 7, "Renames"); a function made in phase 3 gets a names row only if it never had one | gate b4 (a rename alone changes no code) |
 | alignment, BSS fitting, farproc.h, xib.asm, db / org lines (`standin-align`) | deleted once the data layout no longer has to be the original's | the whole suite (make gates: PERTURB=1 and IMPL=c included); data objects may move (gate b compares by symbol) |
 
 Not allowed in phase 4: a change of behaviour (phase 6), a new feature, a reformat of code you do not change, a
@@ -264,6 +264,24 @@ because an earlier lane changed it keeps its entry).
 exist, declare NAME and passed (reference, or phase 3 build for a phase 3 function) with their current files; the
 review block is complete (counts, case ids, mutation record and survivors); the block was committed before the entry
 and the function's text at that commit is its text at tag phase3. Where the text differs but no phase-4 list of that commit names the function, the check passes with a note: the type lanes of wave A changed text with identical code, and gate b4, which every commit passes, held such a function byte-equivalent to the phase 3 build, so the review was still made on unchanged code (owner's decision, 2026-11-24). An entry of a function that an earlier list names as well is also checked as section 2a says (the later lane's part of the review, its commit order and text, the mutation record's configuration and time). `--strict` (`make phase4-check STRICT=1`) also fails a missing mutation record; `make gates` runs the check strict since lane 4.G3 (every entry has its record in tests/mutation/).
+
+**Renames (lane 4.R1).**  A rename changes no code (gate b4 keeps every renamed function equivalent: the build
+translates the new name back to the original one).  The renames are lines of link/modular/renames.txt,
+`[CODE1:|CODE2:]OLD NEW STEP  # note`, applied by `python3 tools/names.py rename [STEP]`: the database row (`new`,
+`proposed`, a note in `evidence`, the summary text) and every tracked text file token-exact - in sources the code,
+comments and `#pragma` strings, never another literal (a fake's log line keeps the name it printed: no expected file
+changes) - except the files of names.RENAME_KEEP (history: REFACTOR.md's Status paragraphs, the phase 1 proposals,
+the phase 2 / 3 records; the inventories the integrator regenerates; tests/expected, tests/mutation).  A function
+made in phase 3 has no row: it gets one first, `original` its phase 3 name.  Then `python3 tools/refactor/mutrec.py
+rekey HEAD` (before the commit): a mutation record whose key is its test's key at HEAD gets the key of the renamed
+files when the test's files (and manifest options) are exactly HEAD's with the renames applied, file by file - else
+it is left (stale, run again); a record of an old function name moves to the new name.  phase4-check follows an
+entry across a rename: the list line, the review block's header and the function's text are looked up under the
+names of the line as well (phase4check.aliases; entry and review commit: the oldest commit with the line or header
+under any of them), and function texts are compared with the old names replaced by the new ones
+(phase4check.same_text).  Its self-check (rename_check, a failing row `link/modular/renames.txt:K` of the report):
+OLD was a name of the program at tag phase3, NEW is one now, and no file of src/ or include/ has OLD as a code token
+any more - a line can only follow a name that is gone, never make two live functions one.
 
 ## 8. Gates
 

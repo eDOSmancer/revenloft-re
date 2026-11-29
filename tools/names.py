@@ -4,6 +4,8 @@
 usage: tools/names.py check  [PROG]            the database is consistent and covers every symbol of the sources
        tools/names.py apply  {new|original} [PROG] [--dry]
                                                rewrite the working tree from one name set to the other (token-exact)
+       tools/names.py rename [STEP] [--dry]   apply link/modular/renames.txt (lane 4.R1): the database rows and every
+                                               tracked text file except history and generated inventories (RENAME_KEEP)
        tools/names.py verify [REV] [--allow FILE]
                                                back-translate every source (to original names) and compare its code
                                                tokens with git revision REV (default: tag phase0-base); comments are
@@ -382,6 +384,79 @@ def apply(direction, progs, dry=False):
             if not dry: write(os.path.join(ROOT, f), t)
     print('names apply %s: %d files %s' % (direction, changed, 'would change' if dry else 'changed'))
 
+# ---- rename (phase 4, lane 4.R1) ------------------------------------------------------------------------------------
+RENAMES = os.path.join(ROOT, 'link', 'modular', 'renames.txt')
+# files a rename leaves as they are: history (REFACTOR.md's Status paragraphs, the phase 1 proposals and notes, the
+# phase 2 / 3 records), the inventories the integrator regenerates or no tool reads any more, the expected files
+# (never edited), the mutation records (tools/refactor/mutrec.py rekey) and the database and the rename list themselves
+RENAME_KEEP = re.compile(r'^(docs/REFACTOR\.md|docs/refactor/(proposals|perfile)/|docs/refactor/(phase2-log|naming-review|phase3-rules|phase4-lanes)\.md$|'
+                         r'docs/refactor/(layout|phase4-work|standins|warn-baseline|port-probe|multitype|functions|calls|globals|modules|module_notes|testability|twins)\.csv$|'
+                         r'tests/expected/|tests/mutation/|names/|link/modular/renames\.txt$)')
+CODE_EXT = ('.c', '.h', '.asm', '.inc')
+
+def renames(path=None):
+    """[(prog or None, old, new, step)] of link/modular/renames.txt (`[CODE1:|CODE2:]OLD NEW STEP  # note`; a line
+    without a program prefix renames the symbol in both programs)"""
+    out = []; p = path or RENAMES
+    if not os.path.exists(p): return out
+    for k, l in enumerate(open(p).read().splitlines(), 1):
+        w = l.split('#')[0].split()
+        if not w: continue
+        pfx, _, old = w[0].rpartition(':')
+        if len(w) != 3 or pfx not in ('', 'CODE1', 'CODE2') or not all(IDENT.fullmatch(x) for x in (old, w[1])):
+            raise SystemExit('%s:%d: not `[CODE1:|CODE2:]OLD NEW STEP`: %s' % (rel(p), k, l))
+        out.append((pfx or None, old, w[1], w[2]))
+    return out
+
+def rename_map(prog=None, lines=None):
+    """{old: new} of the rename list for prog (None: every line; a name renamed differently per program is an error)"""
+    m = {}
+    for p, o, n, s in (renames() if lines is None else lines):
+        if prog and p not in (None, prog): continue
+        if m.get(o, n) != n: raise SystemExit('rename list: %s renamed to %s and %s' % (o, m[o], n))
+        m[o] = n
+    return m
+
+def rename_text(text, path, m):
+    """text with every identifier old of m replaced by its new name: in a source (.c / .h / .asm) the code, comments and
+    #pragma strings (the cdecl label `_old` too), never another literal - a fake's log line keeps the name it printed,
+    so no expected file changes; in any other text file every word old"""
+    if path.endswith(CODE_EXT):
+        return substitute(text, lang_of(path), lambda t: m.get(t) or ('_' + m[t[1:]] if t[:1] == '_' and t[1:] in m else None))
+    return IDENT.sub(lambda x: m.get(x.group(0), x.group(0)), text)
+
+def rename(step=None, dry=False):
+    """apply the lines of link/modular/renames.txt (of STEP only, if given): the database rows (new, proposed, a note
+    in evidence; the summary text), then every tracked text file outside RENAME_KEEP, token-exact (rename_text).  A
+    symbol made in phase 3 has no row: give it one first (phase4-rules section 4: `original` its phase 3 name).
+    Idempotent: an old name that no file holds any more changes nothing."""
+    lines = [r for r in renames() if step in (None, r[3])]
+    if not lines: raise SystemExit('rename: no line%s in %s' % (' of ' + step if step else '', rel(RENAMES)))
+    m = rename_map(None, lines); changed = 0
+    for p in PROGS:
+        rows = load(p); pm = rename_map(p, lines); hit = False
+        for r in rows:
+            if r['new'] in pm and r['kind'] != 'entry':
+                o = r['new']; r['new'] = r['proposed'] = pm[o]; hit = True
+                st = next(s for q, a, b, s in lines if a == o and q in (None, p))
+                r['evidence'] = (r['evidence'] + '; ' if r['evidence'] else '') + '%s: renamed from %s' % (st, o)
+            s2 = IDENT.sub(lambda x: pm.get(x.group(0), x.group(0)), r['summary'])
+            if s2 != r['summary']: r['summary'] = s2; hit = True
+        if hit:
+            changed += 1
+            if not dry: save(p, rows)
+    files = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True).stdout.split('\0')
+    for f in files:
+        if not f or RENAME_KEEP.match(f) or not os.path.isfile(os.path.join(ROOT, f)): continue
+        s = read(os.path.join(ROOT, f))
+        if '\0' in s: continue                                              # binary
+        t = rename_text(s, f, m)
+        if t != s:
+            changed += 1
+            if dry: print('  ' + f)
+            else: write(os.path.join(ROOT, f), t)
+    print('names rename: %d lines, %d files %s' % (len(lines), changed, 'would change' if dry else 'changed'))
+
 # ---- verify ---------------------------------------------------------------------------------------------------------
 CERTIFIED = 'Code-tokens: certified by SHA-1'
 
@@ -658,6 +733,7 @@ if __name__ == '__main__':
     sel = lambda xs: tuple(x for x in xs if x in PROGS) or PROGS
     if cmd == 'check': sys.exit(0 if check(sel(a[1:]), '--quiet' in sys.argv) else 1)
     elif cmd == 'apply' and len(a) > 1 and a[1] in ('new', 'original'): apply(a[1], sel(a[2:]), '--dry' in sys.argv)
+    elif cmd == 'rename': rename(a[1] if len(a) > 1 else None, '--dry' in sys.argv)
     elif cmd == 'verify': sys.exit(0 if verify(a[1] if len(a) > 1 else 'phase0-base', allow_file) else 1)
     elif cmd == 'stats': stats(sel(a[1:]))
     elif cmd == 'seed':

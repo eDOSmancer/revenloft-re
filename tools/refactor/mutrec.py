@@ -17,8 +17,10 @@ before.
 
 usage: tools/refactor/mutrec.py import [FILE]     merge a build/test/mutate-branches.json (default: this worktree's)
                                                    into tests/mutation/ (a record already there with a newer time wins)
-       tools/refactor/mutrec.py list [TEST ...]    one line per record"""
-import json, os, subprocess, sys
+       tools/refactor/mutrec.py list [TEST ...]    one line per record
+       tools/refactor/mutrec.py rekey REV          after a rename (link/modular/renames.txt; lane 4.R1): the records of
+                                                   commit REV's test files get the key of the renamed files (rekey)"""
+import collections, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STORE = os.path.join(ROOT, 'tests', 'mutation')
@@ -89,9 +91,78 @@ def import_json(p):
                 write(tn, P, key, rec); new += 1
     print('mutrec: %d record(s) in %s, %d written to %s' % (n, os.path.relpath(p, ROOT), new, os.path.relpath(STORE, ROOT)))
 
+def key_files(t, root):
+    """[repository-relative path] of the files testrun.files_key hashes for test t, with the tree at root"""
+    fs = [t.source] if not t.program else []
+    for k in ('link', 'fakes', 'script'):
+        v = t.opt.get(k)
+        if v not in (None, True): fs += [x for x in str(v).split(',') if x and not x.startswith('src/') and x.endswith(('.c', '.asm', '.h', '.txt'))]
+    out = ['tests/' + f for f in fs + ['t.c', 't.h'] + (['tstub.c'] if 'stubcrc' in t.opt else []) if os.path.exists(os.path.join(root, 'tests', f))]
+    if t.opt.get('backend') == 'fake':
+        d = os.path.join(root, 'src', 'platform', 'fake'); out += ['src/platform/fake/' + f for f in sorted(os.listdir(d))]
+    return out
+
+def rekey(rev):
+    """after a rename (link/modular/renames.txt, tools/names.py rename; lane 4.R1): a record whose `files` is its test's
+    key at commit REV gets the test's key of the working tree when the test's files now are exactly its files at REV
+    with the renames applied (names.rename_text, file by file, and the test's manifest options) - the record stays
+    the run of the same test; a record keyed by an old function name moves to the new name (file and `function`).
+    A test whose files changed otherwise keeps its records as they are (stale: run make mutate-branches again)."""
+    import io, tarfile, testrun, names
+    rev = subprocess.run(['git', 'rev-parse', rev], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    tmp = os.path.join(ROOT, 'build', 'rekey', rev[:12])
+    if not os.path.isdir(tmp):
+        arc = subprocess.run(['git', 'archive', rev, 'tests', 'src/platform/fake'], cwd=ROOT, capture_output=True, check=True).stdout
+        tf = tarfile.open(fileobj=io.BytesIO(arc))
+        try: tf.extractall(tmp, filter='data')
+        except TypeError: tf.extractall(tmp)                               # a Python without extraction filters
+    variants = [(r, lg) for r in (True, False) for lg in (False, True)]
+    save = testrun.TESTS, testrun.ROOT
+    try:
+        testrun.TESTS, testrun.ROOT = os.path.join(tmp, 'tests'), tmp
+        old = {t.name: t for t in testrun.manifest()}
+        okeys = {n: {v: testrun.files_key(t, *v) for v in variants} for n, t in old.items()}
+    finally: testrun.TESTS, testrun.ROOT = save
+    new = {t.name: t for t in testrun.manifest()}
+    nkeys = {n: {v: testrun.files_key(t, *v) for v in variants} for n, t in new.items()}
+    m = names.rename_map(); opts = lambda t: ' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str))
+    def same(n):
+        """None if test n's files now are its files at REV renamed, else what differs otherwise"""
+        a, b = old.get(n), new.get(n)
+        if a is None or b is None: return 'the test is not in both manifests'
+        fa, fb = key_files(a, tmp), key_files(b, ROOT)
+        if fa != fb: return 'its set of files'
+        if names.rename_text(opts(a), 'manifest.txt', m) != opts(b): return 'its manifest options'
+        for f in fa:
+            if names.rename_text(names.read(os.path.join(tmp, f)), f, m) != names.read(os.path.join(ROOT, f)): return f
+        return None
+    cache = {}; counts = collections.Counter()
+    for tn, v in sorted(load().items()):
+        for P, fs in sorted(v.items()):
+            pm = names.rename_map(P)
+            for key, r in sorted(fs.items()):
+                q = path(tn, P, key); r2 = dict(r)
+                obj, colon, fn = key.rpartition(':')
+                k2 = obj + colon + pm[fn] if fn in pm else key
+                var = next((x for x, k in okeys.get(tn, {}).items() if k == r.get('files')), None)
+                if r.get('files') in nkeys.get(tn, {}).values(): pass                     # current already
+                elif var is None:
+                    counts['not current at REV (left)'] += 1
+                    print('mutrec rekey: %s %s %s: not the key of the test at %s (left as it is)' % (tn, P, key, rev[:10])); continue
+                else:
+                    if tn not in cache: cache[tn] = same(tn)
+                    if cache[tn]:
+                        counts['changed by more than the renames (left)'] += 1
+                        print('mutrec rekey: %s %s %s: %s changed by more than the renames (left as it is)' % (tn, P, key, cache[tn])); continue
+                    r2['files'] = nkeys[tn][var]; counts['re-keyed'] += 1
+                if k2 != key: counts['moved to the new name'] += 1; os.remove(q)
+                if r2 != r or k2 != key: write(tn, P, k2, r2)
+    print('mutrec rekey (%s): %s' % (rev[:10], ', '.join('%s %d' % kv for kv in sorted(counts.items())) or 'nothing to do'))
+
 def main():
     a = sys.argv[1:]
     if a[:1] == ['import']: import_json(a[1] if len(a) > 1 else LEGACY); return 0
+    if a[:1] == ['rekey'] and len(a) == 2: rekey(a[1]); return 0
     if a[:1] == ['list']:
         for tn, v in sorted(load().items()):
             if a[1:] and tn not in a[1:]: continue

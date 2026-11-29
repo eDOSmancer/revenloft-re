@@ -30,6 +30,11 @@ the names are (docs/REFACTOR.md 5.2, experiment 3). The tool is `tools/names.py`
    string literals never).
 3. `make` (both SHA-1 OK), `make names-check`, `make test`.
 
+Phase 4 (lane 4.R1): a symbol that already has a new name is renamed by a line of `link/modular/renames.txt`
+(`[CODE1:|CODE2:]OLD NEW STEP`) and `python3 tools/names.py rename [STEP]`, which edits the row and every tracked
+text file token-exact (docs/refactor/phase4-rules.md section 7, "Renames"; the mutation records:
+`tools/refactor/mutrec.py rekey HEAD`).
+
 `apply new` maps original names to new ones; it does not know a name the row had before. To rename a symbol that
 already has a new name, rename its token in the sources as well (code and comments; `_NAME` labels of the assembler
 files too), or run `names.py apply original` before the edit and `apply new` after it (and restore the few comments

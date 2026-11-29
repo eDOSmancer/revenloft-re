@@ -273,11 +273,68 @@ def first_commit_with(path, text):
 
 _ec = {}
 def entry_commit(where):
-    """the first commit that has the list line at `where` (`link/modular/phase4/<lane>.txt:<line>`), or None (not committed)"""
+    """the first commit that has the list line at `where` (`link/modular/phase4/<lane>.txt:<line>`), or None (not committed);
+    a line whose NAME a rename changed (link/modular/renames.txt) is followed back to the line with the old name"""
     if where not in _ec:
         lf = where.rsplit(':', 1)[0]; line = open(os.path.join(ROOT, lf)).read().splitlines()[int(where.rsplit(':', 1)[1]) - 1].split('#')[0].strip()
-        _ec[where] = first_commit_with(lf, line)
+        w = line.split(); pfx, colon, n = w[0].rpartition(':') if w else ('', '', '')
+        variants = [line] + [line.replace(w[0], pfx + colon + o, 1) for P in ([pfx] if pfx else ['CODE1', 'CODE2']) for o in aliases(P, n)]
+        _ec[where] = first_commit_any(lf, variants)
     return _ec[where]
+
+def first_commit_any(path, texts):
+    """the oldest of the first commits that have one of texts in path (first_commit_with), or None"""
+    cs = [c for c in dict.fromkeys(first_commit_with(path, t) for t in texts) if c]
+    return next((c for c in cs if all(c == d or is_ancestor(c, d) for d in cs)), cs[0] if cs else None)
+
+# ------------------------------------------------------------------ renames (lane 4.R1; link/modular/renames.txt)
+_al = {}
+def aliases(P, n):
+    """the earlier names of n in program P by link/modular/renames.txt (a rename changes no code: the entry, its
+    review block and the function's text are followed across it), oldest last"""
+    if P not in _al:
+        import names
+        back = collections.defaultdict(list)
+        for o, nw in names.rename_map(P).items(): back[nw].append(o)
+        _al[P] = back
+    out, todo = [], list(_al[P].get(n, []))
+    while todo:
+        o = todo.pop(0)
+        if o not in out and o != n: out.append(o); todo += _al[P].get(o, [])
+    return out
+
+def renamed(text, P):
+    """text with the old names of the renames of program P replaced by the new ones (texts compared across a rename)"""
+    import names
+    m = names.rename_map(P)
+    return re.sub(r'[A-Za-z_][A-Za-z0-9_]*', lambda x: m.get(x.group(0), x.group(0)), text) if m else text
+
+def same_text(a, b, P, ci):
+    """the two function texts are the same up to comments, literals, layout and the renames of program P"""
+    return renamed(ci.mask(a), P).split() == renamed(ci.mask(b), P).split()
+
+def rename_check():
+    """[(place, problem)] of the lines of link/modular/renames.txt: OLD was a name of the program at tag phase3 (its
+    names database, or a function of its modular text), NEW is one now (names database, or a definition), and no
+    source of the working tree (src/, include/) has OLD as a code token any more - so a line can only follow a name
+    that is gone, never make two live functions the same"""
+    import names
+    out = []
+    if not os.path.exists(names.RENAMES): return out
+    lines = []
+    for k, l in enumerate(open(names.RENAMES).read().splitlines(), 1):
+        if l.split('#')[0].split(): lines.append((k, l))
+    rows3 = {P: {r['new'] for r in csv.DictReader((git('show', 'phase3:names/%s.csv' % P) or '').splitlines())} for P in ('CODE1', 'CODE2')}
+    rows = {P: {r['new'] for r in names.load(P)} for P in ('CODE1', 'CODE2')}
+    for (k, l), (pfx, o, n, s) in zip(lines, names.renames()):
+        where = '%s:%d' % (os.path.relpath(names.RENAMES, ROOT), k)
+        for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
+            if o not in rows3[P] and p3_function(P, [o])[1] is None: out.append((where, '%s: %s is no name of the phase 3 build' % (P, o)))
+            if n not in rows[P] and current_file(P, [n]) is None: out.append((where, '%s: %s is no name of the working tree' % (P, n)))
+        for f in (git('grep', '-lw', o, '--', 'src', 'include') or '').split():
+            if o in names.tokens(names.read(os.path.join(ROOT, f)), names.lang_of(f)) or ('_' + o) in names.tokens(names.read(os.path.join(ROOT, f)), names.lang_of(f)):
+                out.append((where, '%s still holds %s as a code token' % (f, o)))
+    return out
 
 def is_ancestor(a, b): return subprocess.run(['git', 'merge-base', '--is-ancestor', a, b], cwd=ROOT).returncode == 0
 
@@ -391,12 +448,12 @@ def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mut
         if tc is None or tb is None or (transition and ta is None): notes.append('%s: %s not found at the %s review commit or before the change: text not compared' % (cf, name, step))
         else:
             if transition:
-                if ci.mask(tc).split() != ci.mask(ta).split():
+                if not same_text(tc, ta, P, ci):
                     errs.append('%s changed between the change %s and the after-the-fact %s review commit %s: the review must see the code the change made' % (name, ce[:10], step, c[:10]))
                 cb, ca = branch_counts(tb, ci), branch_counts(ta, ci)
                 counts = {k: max(cb[k], ca[k]) for k in KINDS}
             else:
-                if ci.mask(tc).split() != ci.mask(tb).split():
+                if not same_text(tc, tb, P, ci):
                     errs.append('%s changed between the %s review commit %s and the change %s: the review must see the code the change starts from' % (name, step, c[:10], ce[:10] if ce else 'in the working tree'))
                 counts = branch_counts(tc, ci)
             for e in check_block(bl, counts, case_ids(t, prog), mut if own else None):
@@ -517,7 +574,9 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                 ok_all = ok_all and not errs; status[P, orig] = 'ok' if not errs else 'incomplete: ' + errs[0]
                 report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
                 continue
-            f3, t3 = p3_function(P, [new, orig, name])
+            al = tuple(a for a in dict.fromkeys(aliases(P, name) + aliases(P, new)) if a not in (name, new, orig))
+            nm_ = (name, new, orig) + al              # with the names before a rename (link/modular/renames.txt)
+            f3, t3 = p3_function(P, [new, orig, name] + list(al))
             if not in_ref and not t3:
                 if pfx: report.append((False, where, P, name, ['not a function of the reference nor of the phase 3 build']))
                 continue                                  # a shared line for a name this program does not have
@@ -546,7 +605,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                     p = os.path.join(testrun.TESTS, f)
                     if not os.path.exists(p): continue
                     for bn, bp, bl in blocks(open(p, errors='replace').read()):
-                        if bn in (name, new, orig) and (bp in (None, P)): blk = (t, f, bl); break
+                        if bn in nm_ and (bp in (None, P)): blk = (t, f, bl); break
                     if blk: break
                 if blk: break
             if not blk: errs.append('no branch-review block for %s in the files of %s' % (name, ','.join(tl)))
@@ -554,16 +613,17 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                 t, f, bl = blk
                 counts = branch_counts(t3, ci) if t3 else {}
                 if not t3: notes.append('function text at phase3 not found: branch counts not checked')
-                mut = mutdb.get(t.name, {}).get(P, {}).get(name) or mutdb.get(t.name, {}).get(P, {}).get(new) or mutdb.get(t.name, {}).get(P, {}).get(orig)
+                mut = next((mutdb.get(t.name, {}).get(P, {}).get(n) for n in nm_ if mutdb.get(t.name, {}).get(P, {}).get(n)), None)
                 if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
                 if not mut: (errs if strict else notes).append('no mutation run on record (make mutate-branches F=%s T=%s CONFIG=%s)' % (name, t.name, 'reference' if in_ref else 'modular'))
                 errs += check_block(bl, counts, case_ids(t, prog), mut)
                 if history:
                     tf = 'tests/' + f
                     src = open(os.path.join(testrun.TESTS, f), errors='replace').read()
-                    m = re.search(r'branch-review:\s*%s\b[^\n]*' % re.escape(next(n for n in (name, new, orig) if re.search(r'branch-review:\s*%s\b' % re.escape(n), src))), src)
+                    bname = next(n for n in nm_ if re.search(r'branch-review:\s*%s\b' % re.escape(n), src))
+                    m = re.search(r'branch-review:\s*%s\b[^\n]*' % re.escape(bname), src)
                     mark = m.group(0).strip()
-                    cb = first_commit_with(tf, mark)
+                    cb = first_commit_any(tf, [mark] + [mark.replace(bname, a, 1) for a in nm_ if a != bname])
                     ce = entry_commit(where)
                     if not cb: errs.append('the review block of %s is not committed (commit the test first)' % name)
                     elif ce:
@@ -573,20 +633,20 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                         tcb = git('show', '%s:%s' % (cb, f3))
                         if tcb is not None:
                             fcb = functions_in(tcb, ci)
-                            body = next((fcb[n] for n in (new, orig, name) if n in fcb), None)
-                            if body is not None and ci.mask(body).split() != ci.mask(t3).split():
+                            body = next((fcb[n] for n in nm_ if n in fcb), None)
+                            if body is not None and not same_text(body, t3, P, ci):
                                 # text differs from tag phase3.  A lane of wave A (types) may have changed the text
                                 # with identical code: the function was then on no phase-4 list, and gate b4, which
                                 # every commit passes, held it byte-equivalent to the phase 3 build.  So the review was
                                 # still made on unchanged code if no list named the function at the review commit.
-                                if listed_at(cb, P, (name, new, orig)):
+                                if listed_at(cb, P, nm_):
                                     errs.append('at the review commit %s %s already differs from tag phase3 and is on a phase-4 list there (review before the change)' % (cb[:10], name))
                                 else:
                                     notes.append('text at the review commit %s differs from tag phase3; on no phase-4 list there (gate b4: code unchanged)' % cb[:10])
                         else: notes.append('%s not in the review commit (moved?): text not compared' % f3)
                     errs += unordered.get(((P, orig), where), [])
                     if ((P, orig), where) in earlier:
-                        e2, n2 = later_lane_check(P, name, (name, new, orig), step, where, tl, tests, prog, earlier[(P, orig), where], mutdb, strict,
+                        e2, n2 = later_lane_check(P, name, nm_, step, where, tl, tests, prog, earlier[(P, orig), where], mutdb, strict,
                                                   transition=((P, orig), where) in trans)
                         errs += e2; notes += n2
                         if ((P, orig), where) in trans: notes.append('on the transition list of rule 2a (%s:%d): reviewed after the change' % (os.path.relpath(TRANSITION, ROOT), trans[(P, orig), where]))
@@ -595,6 +655,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
             status[P, orig] = st
             ok_all = ok_all and not errs
             report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
+    for where, msg in rename_check(): report.append((False, where, '-', 'rename', ['rename list: ' + msg]))
     for good, where, P, name, msgs in report:
         print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
     n = len(report); ok_all = ok_all and all(r[0] for r in report)     # a refused transition line fails as well
