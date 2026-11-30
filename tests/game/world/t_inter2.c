@@ -147,6 +147,10 @@
  *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
  *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
  *   mutate-branches: 26 of 26 killed (CONFIG=modular)
+ *   4.A1: (the second change) pnl->spellpanel_open[panel]: member of g_panels (include/c2state.h; the original's
+ *         g_spellpanel_open, _1), no -oa memory node: other registers and addressing; the text is otherwise as the
+ *         first change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular; the code after the first 4.A1 change)
  */
 /* branch-review: hud_click_hand CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (hand k=.. as in the table hc)

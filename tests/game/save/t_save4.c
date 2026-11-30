@@ -48,6 +48,10 @@
  *           save_update_fixture_flag again (F=save_update_fixture_flag T=svgame4 CONFIG=modular): 18 of 23 killed,
  *           survivors +0x26 je, +0x2e jne, +0x34 je, +0x3a je, +0x1a8 jle - the sites +0x24, +0x2c, +0x32, +0x38,
  *           +0x1a6 above, the same instructions 2 bytes on, the same reasons
+ *   4.A1: pnl->spellpanel_open[k], pnl->spellpanel_member[k]: members of g_panels (include/c2state.h; the original's
+ *         g_spellpanel_open, _1, g_spellpanel_member, _1), no -oa memory nodes: other registers and addressing; the
+ *         text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 6 of 7 killed (CONFIG=modular); survivors: +0x5d jne (named above)
  */
 /* branch-review: save_image_collect CODE2 (4.A1)
  *   source: src/game/save/save.c at phase3 (made in phase 3, step 3.5: the copy of the game state into the image of SAVE.DAT; static,

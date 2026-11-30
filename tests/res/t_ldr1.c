@@ -40,6 +40,11 @@
  *         gd->snd_base_world; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
  *         otherwise as lane 4.S18 left it, the branches are those above (rule 2a)
  *   mutate-branches: 0 of 0 killed (CONFIG=modular)
+ *   4.A1: no text of the function changes: the declarations of g_spellpanel_open / g_spellpanel_open_1 leave
+ *         include/c2world.h ahead of it (members of g_panels; kept there for the test drivers only), and its code
+ *         follows the declarations ahead of it, as lanes 4.S18 and 4.G3 found (another register); the branches are
+ *         those above (rule 2a)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdarg.h>

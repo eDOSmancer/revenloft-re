@@ -115,6 +115,11 @@
  *   unreached: line < 0 (a row 0x147 - 1 .. 0x135 or below 0x136 outside the strip) - B500, the line before the list,
  *           pinned (the rewrite keeps the index unchecked)
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   4.A1: pnl->spellpanel_member[panel], pnl->spellpanel_busy_until[panel], pnl->spellpanel_open[panel]: members of
+ *         g_panels (include/c2state.h; the original's g_spellpanel_member, g_spellpanel_busy_until,
+ *         g_spellpanel_open and their _1 objects, read through array views), no -oa memory nodes: other registers
+ *         and addressing; the text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdlib.h>

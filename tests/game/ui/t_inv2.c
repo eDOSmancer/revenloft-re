@@ -162,6 +162,10 @@
  *         other registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those
  *         above (rule 2a)
  *   mutate-branches: 3 of 3 killed (CONFIG=modular)
+ *   4.A1: (the second change) pnl->spellpanel_open[k]: member of g_panels (include/c2state.h; the original's
+ *         g_spellpanel_open, _1), no -oa memory node: other registers and addressing; the text is otherwise as the
+ *         first change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular; the code after the first 4.A1 change)
  */
 /* branch-review: inventory_loop CODE2 (4.V4)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt

@@ -383,6 +383,10 @@
  *         gw->party_x, gw->party_y; include/c2state.h): no -oa memory nodes, other registers and addressing; the
  *         text is otherwise as the g_world_data change left it, the branches are those above (rule 2a)
  *   mutate-branches: 19 of 19 killed (CONFIG=modular; the code after the g_world_data change)
+ *   4.A1: pnl->portrait_dirty[k], pnl->spellpanel_open[k]: members of g_panels (include/c2state.h; the original's
+ *         g_portrait_dirty .. _3, g_spellpanel_open, _1), no -oa memory nodes: other registers and addressing; the
+ *         text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 19 of 19 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdlib.h>

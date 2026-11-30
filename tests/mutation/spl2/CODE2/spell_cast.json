@@ -1,5 +1,5 @@
 {
- "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "base": "df4fbb8ec424e7107eaf7196dfbb5c6acfb48df5",
  "config": "modular",
  "files": "162400c54a45790bc52a49f414ac95b566eac278",
  "function": "spell_cast",
@@ -9,101 +9,101 @@
  "sites": [
   [
    "+0x28",
-   "ja 0x2ca2",
+   "ja 0x2d4b",
    "killed (hang)"
   ],
   [
    "+0xf9",
-   "je 0x200d",
+   "je 0x20e9",
    "killed"
   ],
   [
    "+0x175",
-   "je 0x200d",
+   "je 0x20e9",
+   "killed (hang)"
+  ],
+  [
+   "+0x566",
+   "je 0x254f",
    "killed"
   ],
   [
-   "+0x56f",
-   "je 0x247c",
+   "+0x576",
+   "je 0x255f",
    "killed"
   ],
   [
-   "+0x57f",
-   "je 0x248c",
+   "+0x5b8",
+   "jl 0x2588",
    "killed"
   ],
   [
-   "+0x5c0",
-   "jl 0x24b4",
+   "+0x7dd",
+   "je 0x2d49",
    "killed"
   ],
   [
-   "+0x7e5",
-   "je 0x2ca0",
+   "+0x814",
+   "jne 0x2d4b",
    "killed"
   ],
   [
-   "+0x81c",
-   "jne 0x2ca2",
+   "+0x833",
+   "je 0x2d49",
    "killed"
   ],
   [
-   "+0x83b",
-   "je 0x2ca0",
+   "+0x86c",
+   "jne 0x2d4b",
    "killed"
   ],
   [
-   "+0x874",
-   "jne 0x2ca2",
+   "+0x8bc",
+   "je 0x2d49",
    "killed"
   ],
   [
-   "+0x8c4",
-   "je 0x2ca0",
+   "+0x8f4",
+   "jne 0x2d4b",
    "killed"
   ],
   [
-   "+0x8fd",
-   "jne 0x2ca2",
+   "+0x92e",
+   "je 0x2d49",
    "killed"
   ],
   [
-   "+0x937",
-   "je 0x2ca0",
+   "+0x967",
+   "jne 0x2d4b",
    "killed"
   ],
   [
-   "+0x970",
-   "jne 0x2ca2",
+   "+0x99b",
+   "je 0x2d49",
    "killed"
   ],
   [
-   "+0x9a4",
-   "je 0x2ca0",
+   "+0x9d4",
+   "jne 0x2d4b",
    "killed"
   ],
   [
-   "+0x9dc",
-   "jne 0x2ca2",
+   "+0xc2c",
+   "jne 0x2c14",
    "killed"
   ],
   [
-   "+0xc34",
-   "jne 0x2b40",
+   "+0xcda",
+   "jne 0x2cc3",
    "killed"
   ],
   [
-   "+0xd0d",
-   "jne 0x2c1a",
-   "killed"
-  ],
-  [
-   "+0xd74",
-   "jne 0x2c7d",
+   "+0xd41",
+   "jne 0x2d26",
    "killed"
   ]
  ],
  "test": "spl2",
- "time": 1795987667,
+ "time": 1796009294,
  "total": 19
 }
