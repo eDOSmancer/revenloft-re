@@ -346,7 +346,7 @@ stands for the originals the first line names, checked from the first member's o
 is unchanged (one line per original), so the gates compare as before.  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
 in every b4 (`make`, `make check-b4`; a failing case fails b4).
 
-**The filler rule of gates b and b4 (lane 4.A1; a gate change made by the lane that frees the data layout - for the owner's review).**
+**The filler rule of gates b and b4 (lane 4.A1; a gate change made by the lane that frees the data layout - approved by the owner on 2026-11-30).**
 The alignment fillers of the original image (`g_pad_*`: the bytes WCC386 leaves between two objects when it aligns the
 second, defined as objects of their own while the image was reproduced) and the objects nothing refers to are no longer
 defined.  They are listed in link/modular/fillers.txt (`[CODE1:|CODE2:]NAME STEP  # note`), which both gates read
