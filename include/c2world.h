@@ -75,6 +75,7 @@ extern int g_snd_base_dialogue;
 extern int g_snd_base_script;
 #endif
 extern unsigned char g_spellpanel_open_1;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned short g_switch_hit_table;
 extern unsigned char g_switch_hit_table_rest[102];
 extern unsigned char g_switch_hit_u0;
@@ -84,6 +85,7 @@ extern unsigned char g_switch_hit_v1;
 extern short g_switch_sound_table;
 extern short g_switch_sound_table_e0;
 extern unsigned char g_switch_sound_table_rest[64];
+#endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_text_fd;
 extern int g_unused_72228;
@@ -92,8 +94,10 @@ extern int g_view_spin;
 extern unsigned char g_world_active;
 /* 4.T3a: multi-type symbols of the world, one declaration each (docs/refactor/phase4-lanes.md) */
 extern short g_cell_ring1[16];
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names for the test drivers (members of g_switch_tables in the product: include/c2state.h) */
 extern short g_door_sound_table[68];
 extern short g_lock_wall_types[24];
+#endif
 /* 4.T3a: multi-type symbols of the world (2), one declaration each (docs/refactor/phase4-lanes.md) */
 struct click_box { short x0, y0, x1, y1; };   /* a click box of interact_click in game screen coordinates */
 extern struct click_box g_click_boxes[22];

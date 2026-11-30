@@ -80,11 +80,9 @@ unsigned char g_rle_left = 0;
 /* @fragment CODE1:m172d0:46 CODE2:m3f960:47 */
 unsigned char *g_rle_ptr = 0;
 /* @fragment CODE1:m172d0:47 */
-unsigned char g_rle_run[1] = { 0 };
 /* @fragment CODE2:m3f960:48 */
 unsigned char g_rle_run[132] = { 0 };
 /* @fragment CODE1:m172d0:48 */
-unsigned char g_rle_run_tail[131] = { 0 };
 /* @fragment CODE1:m172d0:49 CODE2:m3f960:49 */
 int g_stream_fd = 0;
 unsigned char *g_text_colour = 0;

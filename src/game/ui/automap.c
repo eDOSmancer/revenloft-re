@@ -154,7 +154,7 @@ int automap_find_ally_at(int col, int row, int start)
    g_automap_cells holds one class byte per cell (AUTOMAP_CLASS_*): 0xff = not shown, below 0x20 = a wall-like
    class, '/' and '.' = open floor.
    wall_mask collects the neighbours that are wall-like (west 1, north 2, south 4, east 8), open_mask the
-   neighbours that are open floor (same bit values).  The tile is g_automap_wall_tiles[wall_mask], or, for
+   neighbours that are open floor (same bit values).  The tile is amt->wall_tiles[wall_mask], or, for
    the door classes, the mask value itself (tiles 0-15 are the mask-indexed pieces) or a fixed tile chosen by
    the masks (0x20-0x2b, 0x33). */
 #include "world.h"
@@ -180,7 +180,7 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
         if (g_automap_cells[cell_index + g_automap_width] == AUTOMAP_FLOOR_INDOOR || g_automap_cells[cell_index + g_automap_width] == AUTOMAP_FLOOR_OUTDOOR) open_mask += 4;
     }
     cell_class = g_automap_cells[cell_index];
-    if (cell_class == AUTOMAP_CLASS_WALL) return g_automap_wall_tiles[wall_mask];
+    if (cell_class == AUTOMAP_CLASS_WALL) return amt->wall_tiles[wall_mask];
     if (cell_class == AUTOMAP_CLASS_DOOR) {
         if (wall_mask == 6) wall_mask = 0x29;
         if (wall_mask != 9) return wall_mask;
@@ -203,7 +203,7 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
     if (cell_class != AUTOMAP_CLASS_MARKED_WALL) return wall_mask;
     if ((open_mask & 6) == 6) return 0x33;
     if ((open_mask & 9) == 9) return 0x33;
-    return g_automap_wall_tiles[wall_mask];
+    return amt->wall_tiles[wall_mask];
 }
 
 /* Draws automap cell (col, row) at screen position (screen_x, screen_y): the tile of its class byte (a wall-class
@@ -694,8 +694,8 @@ void automap_note_mode(void)
     gfx_set_draw_page(g_draw_page);
     for (;;) {
         while (!mouse_poll_buttons()) ;
-        if (g_mouse >= g_automap_note_btn_x0 && g_mouse < g_automap_note_btn_x1
-            && g_mouse_col >= g_automap_note_btn_y0 && g_mouse_col < g_automap_note_btn_y1)
+        if (g_mouse >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].x0 && g_mouse < amt->buttons[AUTOMAP_BTN_ADD_NOTE].x1
+            && g_mouse_col >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].y0 && g_mouse_col < amt->buttons[AUTOMAP_BTN_ADD_NOTE].y1)
             break;
         if (g_mouse >= 8 && g_mouse <= 0x188 && g_mouse_col >= 4 && g_mouse_col <= 0xce) {
             cursor_hide();
@@ -736,7 +736,7 @@ void automap_delete_note_mode(void)
         while (!mouse_poll_buttons()) ;
         click_x = g_mouse;
         click_y = g_mouse_col;
-        if (click_x >= g_automap_del_btn_x0 && click_x < g_automap_del_btn_x1 && click_y >= g_automap_del_btn_y0 && click_y < g_automap_del_btn_y1)
+        if (click_x >= amt->buttons[AUTOMAP_BTN_DELETE_NOTE].x0 && click_x < amt->buttons[AUTOMAP_BTN_DELETE_NOTE].x1 && click_y >= amt->buttons[AUTOMAP_BTN_DELETE_NOTE].y0 && click_y < amt->buttons[AUTOMAP_BTN_DELETE_NOTE].y1)
             break;
         if (click_x >= 0x20 && click_x <= 0x16f && click_y >= 0x10 && click_y <= 0xe3) {
             next = (short *)g_automap_notes;
@@ -894,12 +894,12 @@ void automap_print(struct eng_out *out)
             if (cell_class != AUTOMAP_CLASS_NONE) {
                 if (cell_class < AUTOMAP_CLASS_WALL_LIMIT) {
                     cell_class = automap_pick_wall_tile(cell_index, col, row);
-                    if (cell_class >= 0x20 && cell_class <= 0x33) *cursor = g_automap_print_glyphs_low[cell_class];
-                    else *cursor = g_automap_print_glyph_solid;
+                    if (cell_class >= 0x20 && cell_class <= 0x33) *cursor = amt->print_glyphs[cell_class - 0x20];
+                    else *cursor = amt->print_glyph_solid;
                     continue;
                 }
                 if (cell_class >= 0x20 && cell_class <= 0x33) {
-                    *cursor = g_automap_print_glyphs_low[cell_class];
+                    *cursor = amt->print_glyphs[cell_class - 0x20];
                     continue;
                 }
             }
@@ -1001,18 +1001,10 @@ int automap_load_level(int level)
     return 1;
 }
 
-#define AUTOMAP_BTN_ADD_NOTE      4
-#define AUTOMAP_BTN_DELETE_NOTE   5
-#define AUTOMAP_BTN_NEXT_LEVEL    6
-#define AUTOMAP_BTN_PREV_LEVEL    7
-#define AUTOMAP_BTN_TOGGLE_NOTES  8
-#define AUTOMAP_BTN_PRINT         9
-#define AUTOMAP_BTN_SAVE_FILE     10
-#define AUTOMAP_BTN_EXIT          11
-#define AUTOMAP_BTN_PAGE_FIRST    12      /* 12-15: the four scroll buttons used with the right mouse button */
+/* the buttons of amt->buttons: AUTOMAP_BTN_* (c2amap.h) */
 
 /* Handles a mouse click at screen position (mouse_x, mouse_y) on the automap screen.  buttons holds the mouse
-   button bits (2 = right button).  The button rectangles are in g_automap_buttons.  A left click on one of the
+   button bits (2 = right button).  The button rectangles are in amt->buttons.  A left click on one of the
    four scroll arrows (buttons 0-3) sets the one-step scroll command, a right click on one sets the page-scroll
    command (buttons 12-15); a right click anywhere else leaves the screen.
    Other buttons: add note (only when notes are shown and the level is the live one), delete note (same
@@ -1024,10 +1016,10 @@ int automap_load_level(int level)
 void automap_click(int mouse_x, int mouse_y, int buttons)
 {
     int button;
-    for (button = 0; g_automap_buttons[button].x0 != -1; button++) {
-        if (mouse_x >= g_automap_buttons[button].x0 && mouse_x <= g_automap_buttons[button].x1 && mouse_y >= g_automap_buttons[button].y0 && mouse_y <= g_automap_buttons[button].y1) break;
+    for (button = 0; amt->buttons[button].x0 != -1; button++) {
+        if (mouse_x >= amt->buttons[button].x0 && mouse_x <= amt->buttons[button].x1 && mouse_y >= amt->buttons[button].y0 && mouse_y <= amt->buttons[button].y1) break;
     }
-    if (g_automap_buttons[button].x0 == -1) {
+    if (amt->buttons[button].x0 == -1) {
         if (!(buttons & 2)) return;
         button = AUTOMAP_BTN_EXIT;
     } else if (buttons & 2) {
@@ -1040,23 +1032,23 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
     case AUTOMAP_BTN_ADD_NOTE:
         if (g_automap_show_notes && g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3b, 0, g_status_tint_4);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x3f, 0x28);
+            gfx_draw_res_remap(0, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x3b, 0, g_status_tint_4);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x3f, 0x28);
             automap_note_mode();
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3b, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x3f, 0x28);
+            gfx_draw_res(0, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x3b, 0);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x3f, 0x28);
         }
         break;
     case AUTOMAP_BTN_DELETE_NOTE:
         if (g_automap_show_notes && g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3f, 0, g_status_tint_4);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x1a, 0x28);
+            gfx_draw_res_remap(0, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x3f, 0, g_status_tint_4);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x1a, 0x28);
             automap_delete_note_mode();
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x3f, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x1a, 0x28);
+            gfx_draw_res(0, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x3f, 0);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x1a, 0x28);
         }
         break;
     case AUTOMAP_BTN_NEXT_LEVEL:
@@ -1100,8 +1092,8 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
     case AUTOMAP_BTN_TOGGLE_NOTES:
         g_automap_show_notes ^= 1;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(g_automap_show_notes, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
-        gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+        gfx_draw_res(g_automap_show_notes, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x38, 0);
+        gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x20, 0x30);
         automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
@@ -1109,27 +1101,27 @@ void automap_click(int mouse_x, int mouse_y, int buttons)
     case AUTOMAP_BTN_PRINT:
         if (g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(3, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+            gfx_draw_res(3, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x20, 0x30);
             { struct eng_out printer; eng_out_printer(&printer); automap_print(&printer); }
-            gfx_draw_res(2, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+            gfx_draw_res(2, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x20, 0x30);
         }
         break;
     case AUTOMAP_BTN_SAVE_FILE:
         if (g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(5, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+            gfx_draw_res(5, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x20, 0x30);
             automap_save_file(g_level);
-            gfx_draw_res(4, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+            gfx_draw_res(4, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x20, 0x30);
         }
         break;
     case AUTOMAP_BTN_EXIT:
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(7, g_automap_buttons[button].x0, g_automap_buttons[button].y0, gd->res_base_hud + 0x38, 0);
-        gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+        gfx_draw_res(7, amt->buttons[button].x0, amt->buttons[button].y0, gd->res_base_hud + 0x38, 0);
+        gfx_page_copy_region(g_draw_page, amt->buttons[button].x0, amt->buttons[button].y0, 0x20, 0x30);
         g_automap_scroll_cmd = 0;
         view_redraw_screen();
         mouse_poll_move_input();

@@ -26,6 +26,7 @@ c    wstate   src/game/world/wstate.c                      -3s -ox -oe -oa -ot -
 c    camera   src/engine/view/camera.c                     -3s -ox -oe -oa -ot -w0
 c    d307e8b  src/game/world/world_data.c                  -3s -ox -oe -oa -ot -w0
 c    d32e40   src/game/ui/spellpanel_data.c                -3s -ox -oe -oa -ot -w0
+c    splists  src/game/ui/splists.c                        -3s -ox -oe -oa -ot -w0
 c    d33df0   src/game/items/use_data.c                    -3s -ox -oe -ot -w0
 asm  a373e7   src/engine/gfx/x86/misc.asm                  -3p -mf -c
 lib  cmp386   CLIB3S.LIB
@@ -260,6 +261,11 @@ c    kinds    src/game/monster/kinds.c                     -3s -ot -d2 -oe -s -w
 c    wframe   src/game/world/frame.c                       -3s -ox -oe -oa -ot -w0
 c    newparty src/game/party/newparty.c                    -3s -ox -oe -oa -ot -w0
 c    state2   src/game/state.c                             -3s -ox -oe -ot -w0
+c    levelenv src/game/level/levelenv.c                    -3s -ox -oe -ot -w0
+c    amtables src/game/ui/amtables.c                       -3s -ox -oe -ot -w0
+c    cmbtable src/game/combat/cmbtable.c                   -3s -ox -oe -ot -w0
+c    swtables src/game/world/swtables.c                    -3s -ox -oe -ot -w0
+c    dlgstate src/game/script/dlgstate.c                   -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0
 c    invrules src/game/items/invrules.c                   -3s -ox -oe -ot -w0
 c    scribe   src/game/spells/scribe.c                     -3s -ox -oe -ot -w0

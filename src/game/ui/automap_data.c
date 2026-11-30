@@ -24,22 +24,12 @@ int g_automap_origin_row;
 #include "world.h"
 /* @fragment CODE2:m106c0:5 */
 
-/* Initialised data of the module: the map class bytes, the notes buffer, the button rectangles, the legend
-   tiles, the file name template AUTOMAPS\AUTO???.MAP, the wall tile and printer glyph tables and the saved-level
-   state. */
+/* Initialised data of the module: the map class bytes, the notes buffer, the legend tiles, the file name template
+   AUTOMAPS\AUTO???.MAP and the saved-level state (the button rectangles, the wall tile and printer character
+   tables: g_automap_tables, amtables.c). */
 unsigned char g_automap_cells[16384] = { 0 };
 char g_automap_notes[2048] = { 0 };
 unsigned char g_crlf[2] = { 0xd, 10 };
-struct automap_button g_automap_buttons[4] = { 0xb4, 3, 0xda, 0xc, 0xb4, 0xe7, 0xda, 0xf0, 6, 0x6e, 0x18, 0x84, 0x177, 0x6e, 0x18a, 0x84 };
-short g_automap_note_btn_x0 = 0xa8;
-short g_automap_note_btn_y0 = 0xf8;
-short g_automap_note_btn_x1 = 0xe5;
-short g_automap_note_btn_y1 = 0x119;
-short g_automap_del_btn_x0 = 0xf3;
-short g_automap_del_btn_y0 = 0xf5;
-short g_automap_del_btn_x1 = 0x10e;
-short g_automap_del_btn_y1 = 0x11e;
-unsigned char g_automap_buttons_rest[56] = { 0xae, 0, 0x24, 1, 0xbb, 0, 0x2e, 1, 0xf3, 0, 0x24, 1, 0, 1, 0x2e, 1, 0x1a, 1, 0, 1, 0x32, 1, 0x2f, 1, 0x36, 1, 0, 1, 0x4e, 1, 0x2f, 1, 0x52, 1, 0, 1, 0x6a, 1, 0x2f, 1, 0x6e, 1, 0, 1, 0x86, 1, 0x2f, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };   /* unnamed data */
 unsigned char g_automap_scroll_cmd = 0;
 volatile unsigned char g_automap_live = 1;
 unsigned char g_automap_legend_tiles[13] = { 6, 0x22, 0x2a, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38 };
@@ -48,11 +38,6 @@ char g_automap_file_name[22] = {
     0x41, 0x55, 0x54, 0x4f, 0x4d, 0x41, 0x50, 0x53, 0x5c, 0x41, 0x55, 0x54, 0x4f, 0x3f, 0x3f, 0x3f,
     0x2e, 0x4d, 0x41, 0x50, 0, 0x6f
 };
-unsigned g_automap_wall_tiles[8] = { 6, 0xf, 0xe, 5, 0xc, 4, 0, 10 };
-unsigned char g_automap_pad_0d[1] = { 0xd };   /* no name of its own in the original, but data: the low byte of entry 8 of the wall tile table above, which the code indexes past its eight entries (the bytes of g_automap_print_glyphs_low are the rest of the entries 8 .. 15) */
-unsigned char g_automap_print_glyphs_low[31] = { 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 9, 0, 0, 0, 2, 0, 0, 0, 7, 0, 0, 0, 8, 0, 0, 0, 0xb };
-unsigned char g_automap_print_glyph_solid = 0xdb;
-unsigned char g_automap_print_glyphs[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc, 0xdd, 0xde, 0xcd, 0xcd, 0xba, 0xba, 0xfa, 0xfa, 0xfa, 0xfa, 0xe9, 0xb0, 9, 0xb2, 1, 0xf3, 0 };   /* unnamed data */
 struct placed_object *g_automap_saved_fixtures = 0;
 short g_automap_saved_fixture_count = 0;
 struct automap_notes g_automap_saved_notes = { 0 };

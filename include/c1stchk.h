@@ -5,6 +5,8 @@
 #include "c1state.h"
 #define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
 #define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]
+#include <stddef.h>
+#define STATE_CHECKR(tag, m, last, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && offsetof(struct tag, last) + sizeof(((struct tag *)0)->last) == (off) + (n) ? 1 : -1]
 STATE_CHECK(chargen_state, party, 0x0, 0x920);
 STATE_CHECK(chargen_state, slot, 0x920, 0x4);
 STATE_CHECK(chargen_state, step, 0x924, 0x4);
@@ -22,5 +24,15 @@ STATE_CHECK(chargen_state, title_sprite, 0xda8, 0x4);
 STATE_CHECK(chargen_state, fade_tables, 0xdac, 0x400);
 STATE_CHECK(chargen_state, card_edge_colour, 0x11ac, 0x100);
 STATE_CHECK(chargen_state, grey_tables, 0x12ac, 0x500);
-STATE_SIZE(chargen_state, 0x17ac);
+STATE_CHECK(chargen_state, card_sprites, 0x17ac, 0x10);
+STATE_CHECK(chargen_state, flyer_frames, 0x17bc, 0xc);
+STATE_CHECK(chargen_state, flyer_flip, 0x17c8, 0xc);
+STATE_CHECK(chargen_state, text_colour_map, 0x17d4, 0x100);
+STATE_CHECK(chargen_state, made, 0x18d4, 0x2);
+STATE_SIZE(chargen_state, 0x18d6);
+STATE_CHECK(chargen_rules, buttons, 0x0, 0x4);
+STATE_CHECKR(chargen_rules, con_hp_adjust, thac0, 0x4, 0xa4);
+STATE_SIZE(chargen_rules, 0xa8);
+STATE_CHECK(rle_buffer, run, 0x0, 0x84);
+STATE_SIZE(rle_buffer, 0x84);
 #endif

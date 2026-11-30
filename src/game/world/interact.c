@@ -36,9 +36,9 @@
 #define DOOR_PHASE_OPEN         8
 #define DOOR_STEP_OPENING       1       /* door animation step per tick: +1 opening, 0xff (-1) closing */
 #define DOOR_STEP_CLOSING       0xff
-#define DOOR_SOUND_ENTRIES      0x22    /* (wall type, sound) pairs of g_door_sound_table */
+#define DOOR_SOUND_ENTRIES      0x22    /* (wall type, sound) pairs of swt->door_sound */
 #define DOOR_SOUND_DEFAULT      0xe     /* sound of a wall type that is not in the table */
-#define SWITCH_SOUND_ENTRIES    0x11    /* (wall type, sound) pairs of g_switch_sound_table */
+#define SWITCH_SOUND_ENTRIES    0x11    /* (wall type, sound) pairs of swt->sound */
 #define SWITCH_SOUND_DEFAULT    3
 #define MAP_OBJECT_DOOR         1       /* kind byte of the objects level_find_cell_object returns */
 #define MAP_OBJECT_SWITCH       2
@@ -125,7 +125,7 @@ void interact_toggle_step_mode(void)
 #include <stdlib.h>
 #include "world.h"
 /* Plays the sound of door object `door` (10-byte object: +4 row, +5 column, +6 animation phase, +7 animation step).
-   The sound depends on the wall texture type of the door's cell (g_door_sound_table, default DOOR_SOUND_DEFAULT) and
+   The sound depends on the wall texture type of the door's cell (swt->door_sound, default DOOR_SOUND_DEFAULT) and
    its volume falls off with the distance to the party: 8 of 64 per cell (the larger of the row and column
    distance), nothing is played beyond 8 cells. A door that sits at an end phase with a step pending uses the
    positional queue call, any other one the pan stub. */
@@ -141,8 +141,8 @@ void door_play_sound(unsigned char *door)
     volume = ((unsigned short)falloff * 0xff + 0x20) / 0x40;
     if (falloff > 0) {
         sound = DOOR_SOUND_DEFAULT;
-        for (k = 0; k < DOOR_SOUND_ENTRIES; k++) if (g_door_sound_table[k * 2] == wall_type) break;
-        if (k != DOOR_SOUND_ENTRIES) sound = g_door_sound_table[k * 2 + 1];
+        for (k = 0; k < DOOR_SOUND_ENTRIES; k++) if (swt->door_sound[k].wall_type == wall_type) break;
+        if (k != DOOR_SOUND_ENTRIES) sound = swt->door_sound[k].sound;
         if ((door[6] == DOOR_PHASE_CLOSED || door[6] == DOOR_PHASE_OPEN) && door[7]) {
             sound += gd->snd_base_world;
             snd_sfx_queue(sound, volume, 0, dist);
@@ -257,7 +257,7 @@ extern int interact_lock_key_pickable(int lock_type); /* module prototype */
 extern short g_held_item;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the lock object `lock` (+1 flag bit 2 =
    still locked, +2 trigger script, +6 lock type). The click must hit the keyhole area of the texture (three textures
-   have their own area, the others in g_lock_wall_types share one). With thieves' tools in hand the lock is picked
+   have their own area, the others in swt->lock_wall_types share one). With thieves' tools in hand the lock is picked
    (lock types permitting, by the party's thief): a d20 roll that is not 20 and reaches thief level + 3 opens it; a
    failure (and a missing thief) risks breaking the tools on a roll of 2 or less. With any other item in hand it is
    tried as a key (item_container_holds). Opening plays the unlock sound, runs the lock's trigger script and clears
@@ -282,14 +282,14 @@ int interact_click_lock(int tex_row, int tex_col, int wall_tex, unsigned char *l
         if (tex_col <= 0x29) goto use;
         return 0;
     } else {
-        for (k = 0; g_lock_wall_types[k] != -1; k++) {
-            if (g_lock_wall_types[k] == wall_tex) {
+        for (k = 0; swt->lock_wall_types[k] != -1; k++) {
+            if (swt->lock_wall_types[k] == wall_tex) {
                 if (tex_row < 0x1d || tex_row > 0x35 || tex_col < 0x1d) goto fail;
                 if (tex_col > 0x28) return 0;
                 break;
             }
         }
-        if (g_lock_wall_types[k] == -1) goto fail;
+        if (swt->lock_wall_types[k] == -1) goto fail;
     }
 use:
     if (g_held_item == ITEM_THIEVES_TOOLS) {
@@ -328,35 +328,34 @@ fail:
 }
 
 #include "world.h"
-extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the switch object `sw` (enabled flag,
-   current position, trigger script). g_switch_hit_table has one 6-byte entry per switch texture (texture id, then the
+   current position, trigger script). swt->hit has one 6-byte entry per switch texture (texture id, then the
    hit rectangle); the texture may be the entry's id or id + 1 (the two switch positions). A click inside the
    rectangle flips the switch position, plays the switch sound for the wall type of the object's cell
-   (g_switch_sound_table, default SWITCH_SOUND_DEFAULT) and runs the object's trigger script. Returns 1 when the
+   (swt->sound, default SWITCH_SOUND_DEFAULT) and runs the object's trigger script. Returns 1 when the
    click hit the switch. */
 int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct cell_object *sw)
 {
     int k; int table_off; int j; int sound; int wall_type; int entry_off; unsigned entry_tex;
     if (!sw->enabled) goto fail;
-    for (k = 0, table_off = 0; (entry_tex = *(unsigned short *)((char *)&g_switch_hit_table + table_off)) != 0xffffffff; table_off += 6, k++) {
+    for (k = 0, table_off = 0; (entry_tex = *(unsigned short *)((char *)swt->hit + table_off)) != 0xffffffff; table_off += 6, k++) {
         if (wall_tex == entry_tex || wall_tex == entry_tex + 1) {
             entry_off = k * 6;
-            if (tex_row < (&g_switch_hit_v0)[entry_off]) goto fail;
-            if ((&g_switch_hit_v1)[entry_off] < tex_row) goto fail;
-            if (tex_col < (&g_switch_hit_u0)[entry_off]) goto fail;
-            if ((&g_switch_hit_u1)[entry_off] >= tex_col) break;
+            if (tex_row < (&swt->hit[0].v0)[entry_off]) goto fail;
+            if ((&swt->hit[0].v1)[entry_off] < tex_row) goto fail;
+            if (tex_col < (&swt->hit[0].u0)[entry_off]) goto fail;
+            if ((&swt->hit[0].u1)[entry_off] >= tex_col) break;
             goto fail;
         }
     }
-    if (*(unsigned short *)((char *)&g_switch_hit_table + k * 6) == 0xffffffff) goto fail;
+    if (swt->hit[k].tex == 0xffffffff) goto fail;
     wall_type = sw->col + gd->level_header.width * sw->row;
     wall_type = gd->level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     sound = SWITCH_SOUND_DEFAULT;
     for (j = 0, table_off = 0; table_off < SWITCH_SOUND_ENTRIES * 4; j++, table_off += 4) {
-        if (*(short *)((char *)&g_switch_sound_table + table_off) == wall_type) break;
+        if (*(short *)((char *)swt->sound + table_off) == wall_type) break;
     }
-    if (j != SWITCH_SOUND_ENTRIES) sound = *(short *)((char *)&g_switch_sound_table_e0 + j * 4);
+    if (j != SWITCH_SOUND_ENTRIES) sound = swt->sound[j].sound;
     sw->position ^= 1;
     snd_sfx_queue(sound + gd->snd_base_world, 0xff, 1, 2);
     script_run_trigger(sw->script);

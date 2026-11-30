@@ -1,7 +1,5 @@
 /* @fragment CODE2:m32e40:1 */
 /* Uninitialised data of this module. */
-unsigned char g_spell_list_tail[6095];
-char g_spell_list[33];
 /* BSS end */
 /* @modular CODE2 */
 #include "codes.h"

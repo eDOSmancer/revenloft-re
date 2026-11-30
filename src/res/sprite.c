@@ -12,6 +12,7 @@ extern unsigned char *g_lzss_sprite_hdr;
 struct res_sprite_ops { void (*progress)(void); void (*store)(int index, int bytes, unsigned char *chunky, void *set, int key); };
 extern struct res_sprite_ops g_res_sprite_ops;
 /* @fragment CODE1:m172d0:9 */
+#include "c1state.h"
 #include "c1chgen.h"
 #include "c1eng.h"
 #include "c1gfx.h"
@@ -215,9 +216,9 @@ void stream_read(int count, char *dst)
 
 /* Returns the next byte of a run-length encoded stream (the packing used by sprite compression type 1). A control
    byte below 0x80 is followed by control + 1 literal bytes; a control byte of 0x80 or more repeats the single byte
-   that follows (257 - control) times. The current run is kept in g_rle_run (its tail is the object g_rle_run_tail). */
+   that follows (257 - control) times. The current run is kept in rlb->run (include/c1state.h). */
 extern unsigned char g_rle_left, *g_rle_ptr;
-unsigned char stream_get_rle_byte(void) { signed char control; unsigned char value, *ptr; if (!g_rle_left) { g_rle_ptr = g_rle_run; control = stream_get_byte(); if (control >= 0) { g_rle_left = control + 1; stream_read(g_rle_left, g_rle_run); } else { g_rle_left = -control + 1; value = stream_get_byte(); g_rle_run[0] = value; memset(g_rle_run_tail, value, g_rle_left - 1); } } ptr = g_rle_ptr; g_rle_left--; value = *ptr; g_rle_ptr = ptr + 1; return value; }
+unsigned char stream_get_rle_byte(void) { signed char control; unsigned char value, *ptr; if (!g_rle_left) { g_rle_ptr = rlb->run; control = stream_get_byte(); if (control >= 0) { g_rle_left = control + 1; stream_read(g_rle_left, rlb->run); } else { g_rle_left = -control + 1; value = stream_get_byte(); rlb->run[0] = value; memset(rlb->run + 1, value, g_rle_left - 1); } } ptr = g_rle_ptr; g_rle_left--; value = *ptr; g_rle_ptr = ptr + 1; return value; }
 /* @fragment CODE2:m3f960:15 */
 
 /* Returns the next byte of a run-length encoded stream (the packing used by sprite compression type 1).  A control

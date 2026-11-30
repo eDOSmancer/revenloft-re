@@ -32,24 +32,30 @@ extern void automap_save_file(int);
 extern void automap_screen(int);
 extern void automap_scroll(void);
 extern int g_automap_border_seed;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned char g_automap_buttons_rest[56];
 extern short g_automap_del_btn_x0;
 extern short g_automap_del_btn_x1;
 extern short g_automap_del_btn_y0;
 extern short g_automap_del_btn_y1;
+#endif
 extern int g_automap_floor_seed;
 extern short g_automap_height;
 extern int g_automap_level;
 extern volatile unsigned char g_automap_live;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern short g_automap_note_btn_x0;
 extern short g_automap_note_btn_x1;
 extern short g_automap_note_btn_y0;
 extern short g_automap_note_btn_y1;
+#endif
 extern int g_automap_origin_col;
 extern int g_automap_origin_row;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned char g_automap_print_glyph_solid;
 extern unsigned char g_automap_pad_0d[1];
 extern unsigned char g_automap_print_glyphs[23];
+#endif
 extern short g_automap_saved_fixture_count;
 struct placed_object;
 extern struct placed_object*g_automap_saved_fixtures;   /* 4.H: the fixtures saved with the automap (records.h) */
@@ -61,16 +67,32 @@ extern unsigned char g_sprite_colour_a;
 extern unsigned char g_sprite_colour_b;
 extern unsigned char g_sprite_colour_gap[3];
 extern unsigned char g_sprite_colour_tail[74];
+/* the records of amt->buttons (include/c2state.h; lane 4.A1c): 0 .. 3 the scroll edges, then the buttons */
+#define AUTOMAP_BTN_ADD_NOTE      4
+#define AUTOMAP_BTN_DELETE_NOTE   5
+#define AUTOMAP_BTN_NEXT_LEVEL    6
+#define AUTOMAP_BTN_PREV_LEVEL    7
+#define AUTOMAP_BTN_TOGGLE_NOTES  8
+#define AUTOMAP_BTN_PRINT         9
+#define AUTOMAP_BTN_SAVE_FILE     10
+#define AUTOMAP_BTN_EXIT          11
+#define AUTOMAP_BTN_PAGE_FIRST    12      /* 12-15: the four scroll buttons used with the right mouse button */
 /* 4.T3a: multi-type symbols of the automap, one declaration each (docs/refactor/phase4-lanes.md) */
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 struct automap_button { short x0, y0, x1, y1; };
 extern struct automap_button g_automap_buttons[4];
+#endif
 extern unsigned char g_automap_cells[16384];
 extern char g_automap_file_name[22];
 extern unsigned char g_automap_legend_tiles[13];
 extern char g_automap_notes[2048];
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned char g_automap_print_glyphs_low[31];
+#endif
 extern char g_automap_text_buf[1790];
 extern unsigned char g_automap_title[52];
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned g_automap_wall_tiles[8];
+#endif
 extern unsigned char g_crlf[2];
 #endif

@@ -21,10 +21,12 @@ extern void thrown_item_throw(int,int,int,int);
 extern unsigned char g_active_hand;
 extern char*g_fmt_member_misses;
 extern char*g_fmt_monster_misses;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern int g_save_death_table;
 extern unsigned char g_save_death_table_rest[548];
 extern int g_save_spell_table;
 extern unsigned char g_save_spell_table_rest[548];
+#endif
 /* 4.0: the dice of a missile type (spells, arrows, traps): count d sides + add, multiplied by the caster's mage level
    when mult is set (missile_hit_monsters, missile_hit_party; g_missile_dice in cast_data.c) */
 #define MISSILE_TYPES 9

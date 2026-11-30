@@ -4,8 +4,6 @@
 unsigned char g_draw_page[4];
 int g_cursor_res_base;
 unsigned char g_palette[768];
-unsigned char g_text_colour_map_hi[248];
-char g_text_colour_map[8];
 /* BSS end */
 #include "codes.h"
 #include "c1chgen.h"
@@ -81,12 +79,6 @@ char *g_err_open_text = "Error opening T";
 
 /* ---- initialised data of the module ---- */
 
-/* 1 once member 0 / member 1 has been created */
-unsigned char g_chargen_made[1] = { 0 };
-unsigned char g_chargen_made_1 = 0;
-/* mouse buttons of the last click on a card (bit 0 = left button); also entry 0 of CON_HP_TABLE, the table that follows */
-int g_chargen_buttons = 0;
-unsigned char g_con_hp_adjust[164] = { 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 1, 3, 1, 2 };   /* NOTE: g_chargen_buttons, the int before this table, is entry 0 of the same table: CON_HP_TABLE views both as 2 rows of 19 ints */
 /* experience needed for each level in thousands of points: 20 levels per class, rows fighter, paladin, ranger, cleric, mage, thief */
 unsigned short g_class_xp_table[120] = {
     0, 2, 4, 8, 0x10, 0x20, 0x40, 0x7d, 0xfa, 0x1f4, 0x2ee, 0x3e8, 0x4e2, 0x5dc, 0x6d6, 0x7d0,
@@ -174,12 +166,5 @@ struct card_pos_entry g_card_pos[15] = {
     0x114, 0xd7,
     0x114, 0x10c
 };
-int g_card_sprites[1] = { 0 };
-int g_card_sprite_name = 0;
-void *g_member_card_0 = 0;
-void *g_member_card_1 = 0;
-/* animation of the sprite that deals the cards: sprite ids and whether each frame is mirrored */
-unsigned char g_flyer_frames[12] = { 0x15, 0x27, 0x28, 0x29, 0x28, 0x27, 0x15, 0x27, 0x28, 0x29, 0x28, 0x27 };
-unsigned char g_flyer_flip[12] = { 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1 };
 /* ---- end of the data ---- */
 #include "sizes.h"

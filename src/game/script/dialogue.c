@@ -109,7 +109,7 @@ void dialogue_load_answers(void)
 }
 
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
-   the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
+   the highlight colour (the remap table dlgs->text_remap is passed as the text colour); the others only when `all`
    is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */
 void dialogue_draw_answers(int sel, int all)
 {
@@ -119,7 +119,7 @@ void dialogue_draw_answers(int sel, int all)
     gfx_draw_resource_picture(0xdc, 0, gd->res_base_dialogue + 2, 9);
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) {
         if (g_dialogue_answers[k].text_id != ANSWER_EMPTY) {
-            if (k == sel) text_set_colour((unsigned char *)g_dialogue_text_remap);
+            if (k == sel) text_set_colour(dlgs->text_remap);
             else text_set_colour(0);
             if (k == sel || all) {
                 text_draw_at(0xdd + k * 0x16, 0x17, str_int_to_dec(k + 1), 1);
@@ -879,8 +879,8 @@ void dialogue_draw_screen_frame(void)
    (dialogue_play).  Afterwards apply the story consequences of some dialogues (0x1f: open a wall of the level map; 0x14:
    if quest flag 0x26 became set move the party to level 6; 0x12, 0x20 and 0x25: queue a story event), restore the music,
    redraw the game screen and the previous UI state.
-   The text colour map is one table of 256 bytes held in three objects that lie together: g_dialogue_text_remap
-   (entries 0..0x1a), g_dialogue_text_remap_hi (entry 0x1b, the highlight colour) and g_dialogue_text_remap_tail. */
+   The text colour map (dlgs->text_remap) is the identity but for entry TEXT_REMAP_HIGHLIGHT, the highlight colour. */
+#define TEXT_REMAP_HIGHLIGHT 0x1b   /* the text colour that the selected answer draws in colour 0x45 */
 #define POS_CENTRE_OF(cell) (((cell) << 16) | CELL_CENTRE)   /* 16.16 position of the centre of a cell */
 void dialogue_start_encounter(int encounter)
 {
@@ -911,10 +911,10 @@ void dialogue_start_encounter(int encounter)
     g_move_panel_active = 0;
     g_view_zone_active = 0;
     for (k = 0; k < DIALOGUE_TIMERS; k++) g_dialogue_timers[k].script = -1;
-    for (k = 0; k < (int)sizeof g_dialogue_text_remap; k++) g_dialogue_text_remap[k] = k;
-    for (k = 0; k < (int)sizeof g_dialogue_text_remap_tail; k++) g_dialogue_text_remap_tail[k] = k + (int)sizeof g_dialogue_text_remap + 1;
+    for (k = 0; k < TEXT_REMAP_HIGHLIGHT; k++) dlgs->text_remap[k] = k;
+    for (k = 0; k < 256 - (TEXT_REMAP_HIGHLIGHT + 1); k++) dlgs->text_remap[TEXT_REMAP_HIGHLIGHT + 1 + k] = k + TEXT_REMAP_HIGHLIGHT + 1;
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) g_dialogue_answers[k].text_id = ANSWER_EMPTY;
-    g_dialogue_text_remap_hi = 0x45;
+    dlgs->text_remap[TEXT_REMAP_HIGHLIGHT] = 0x45;
     g_dialogue_id = encounter;
     dialogue_load_script(encounter);
     gfx_set_draw_page(g_draw_page);
@@ -966,9 +966,6 @@ int g_dialogue_picture_base = 0;
 int g_dialogue_text_base = 0;
 int g_dialogue_voice_base = 0;
 int g_dialogue_speaker = 0;
-char g_dialogue_text_remap[27] = { 0 };
-unsigned char g_dialogue_text_remap_hi = 0;
-unsigned char g_dialogue_text_remap_tail[228] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
 unsigned char g_dialogue_done = 0;
 unsigned char g_dialogue_abort = 0;
 unsigned char g_dialogue_menu_active = 0;

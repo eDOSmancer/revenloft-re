@@ -6,7 +6,6 @@
 #include "codes.h"
 #include "c1rules.h"
 #include "c1state.h"
-extern int g_chargen_buttons;
 extern void chargen_apply_limits(void);
 #define MEMBER (&cg->party[cg->slot])
 #define SCORE  MEMBER->ability[cg->stat_selected][AB_ROLLED_COL]
@@ -23,7 +22,7 @@ int chargen_stat_line_at(int col)
     return -1;
 }
 
-/* A raise (`raise` 1) or lower (0) of the selected line (g_stat_selected) with the button state g_chargen_buttons: the
+/* A raise (`raise` 1) or lower (0) of the selected line (g_stat_selected) with the button state cgr->buttons: the
    left button changes the score by one, another button sets it to the maximum (20; strength also percentile 100; hit
    points 1000) or to 0; a strength of 18 is raised in its percentile for a fighter, paladin or ranger (first class)
    and lowered in the percentile down to 1 before the score itself; then chargen_apply_limits clamps everything into
@@ -34,7 +33,7 @@ int chargen_stat_adjust(int raise)
     if (cg->stat_selected == -1) return 0;
     if (cg->stat_selected < 6) {
         if (cg->stat_selected == 0) {
-            if (g_chargen_buttons & 1) {
+            if (cgr->buttons & 1) {
                 if (SCORE == 18) {
                     if (raise) { if (MEMBER->cls[0] == CLASS_PALADIN || MEMBER->cls[0] == CLASS_RANGER || MEMBER->cls[0] == CLASS_FIGHTER) STR_PCT++; }
                     else if (STR_PCT != 1) STR_PCT--;
@@ -45,10 +44,10 @@ int chargen_stat_adjust(int raise)
                 SCORE = raise ? 20 : 0;
                 STR_PCT = raise ? 100 : 0;
             }
-        } else if (g_chargen_buttons & 1) { if (raise) SCORE++; else SCORE--; }
+        } else if (cgr->buttons & 1) { if (raise) SCORE++; else SCORE--; }
         else SCORE = raise ? 20 : 0;
     } else if (cg->stat_selected == 10) {
-        if (g_chargen_buttons & 1) { if (raise) (*max_hp)++; else (*max_hp)--; }
+        if (cgr->buttons & 1) { if (raise) (*max_hp)++; else (*max_hp)--; }
         else *max_hp = raise ? 1000 : 0;
     }
     chargen_apply_limits();

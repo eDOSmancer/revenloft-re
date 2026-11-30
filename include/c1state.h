@@ -7,10 +7,9 @@
    register candidate under -oa, docs/TYPES.md).  Each member line names the original global (`g_name`): statemap.py and
    tools/refactor/stateconv.py read it.  The object is initialised data (src/game/chargen/state.c): the member, the
    current screen and the text file handle start as the original's did.
-   Not members (lane 4.A1, the data layout): g_chargen_made / g_chargen_made_1 (one 2-byte table), g_card_sprites,
-   g_card_sprite_name, g_member_card_0 / _1 (one table of four sprite pointers), g_chargen_buttons (entry 0 of
-   CON_HP_TABLE), g_text_colour_map / _hi (one 256-byte table), g_draw_page; the engine's g_palette, g_cursor_res_base and
-   g_chargen_msg (cursor_data.c). */
+   Not members: g_draw_page; the engine's g_palette, g_cursor_res_base and g_chargen_msg (cursor_data.c).  Lane 4.A1c: the made flags, the card sprites and the text colour map, which the original image
+   names piece by piece, are one member each; the rule tables of struct chargen_rules and the run buffer of the RLE
+   reader (struct rle_buffer, res) are objects of their own below. */
 #ifndef _C1STATE_H
 #define _C1STATE_H
 #include "records.h"
@@ -19,6 +18,7 @@
 /* the state of character generation: the two members being made, the screen, the cards, the files and resources it
    loads, and the colour tables it builds.  One original access crosses from one of these objects into another:
    the fade tables (B800, at fade_tables); the order is free otherwise. */
+#pragma pack(1)     /* the members cover the object without padding (the made flags end it on an odd word): link/modular/statemap.txt */
 struct chargen_state {
     struct party_member party[4];       /* g_chargen_party: the four character records (file CHARS; members 0 and 1 are made) */
     int slot;                           /* g_chargen_slot: the member (0 or 1) being created, -1 when the selection screen was left */
@@ -40,8 +40,42 @@ struct chargen_state {
     unsigned char fade_tables[1024];    /* g_fade_tables: the card fade tables 0..3, the palette lightened by 0..3 quarters */
     unsigned char card_edge_colour[256];    /* g_card_edge_colour: fade table 4; entry 0 is the colour of a card's middle line */
     unsigned char grey_tables[1280];    /* g_grey_tables: five remap tables, the palette in grey lightened by 0..4 quarters */
+    /* B1060: the card drawing indexes card_sprites by the card's number when a card shows sprite 1 on the selection
+     * screen - cards 2 and 3 in the game; for another card (chgen4's seeded card states) it reads behind the table:
+     * cards 4 .. 8 the flyer tables as pointers.  flyer_frames and flyer_flip stay directly behind card_sprites. */
+    void *card_sprites[4];              /* g_card_sprites, g_card_sprite_name, g_member_card_0, g_member_card_1: the sprites grabbed for the cards, CARD_SPRITE_* (lane 4.A1c: one table, the original names each pointer) */
+    unsigned char flyer_frames[12];     /* g_flyer_frames: the sprite of each frame of the flyer that deals the cards (a table, kept here for B1060) */
+    unsigned char flyer_flip[12];       /* g_flyer_flip: whether the frame is drawn mirrored (the same) */
+    unsigned char text_colour_map[256]; /* g_text_colour_map, g_text_colour_map_hi: the text colour map of the stat panel, the identity but for entry TEXT_MAP_HIGHLIGHT (lane 4.A1c: the original names the first 8 bytes and the rest) */
+    unsigned char made[2];              /* g_chargen_made, g_chargen_made_1: 1 once member 0 / member 1 has been created (lane 4.A1c: the original names each byte) */
 };
+#pragma pack()
 extern struct chargen_state g_chargen;
 #define cg (&g_chargen)
+#define CARD_SPRITE_OLD_STATS 0     /* cg->card_sprites: the stat sprite of the roll before (chargen_step_roll) */
+#define CARD_SPRITE_STATS     1     /* the name or stat sprite that card 7 shows */
+#define CARD_SPRITE_MEMBER    2     /* 2, 3: the cards of member 0 and 1 on the selection screen (the cards 2 and 3) */
+#define TEXT_MAP_HIGHLIGHT    8     /* cg->text_colour_map: the text colour of the selected line of the stat panel */
+
+/* rule tables of character generation that the original image names otherwise than they are (lane 4.A1c).  Defined in
+   src/game/chargen/cgrules.c.  The constitution table is indexed by the score, 1 and up: the compiler computes its
+   address one entry ahead of it, and what lies there in the original is the int g_chargen_buttons, the mouse buttons
+   of the last click - no rule, but kept as the member ahead of the table, so that the address is this object's (gates
+   b / b4 compare it as g_chargen_buttons + 0; nothing reads the table through it: the scores are 3 and more). */
+struct chargen_rules {
+    int buttons;                        /* g_chargen_buttons: the mouse buttons of the last click on a card (bit 0 = left button; chargen_wait_choice) */
+    int con_hp_adjust[2][19];           /* g_con_hp_adjust: the hit point adjustment per level of a constitution score 1 .. 19, [score - 1]; row 0 the warriors (fighter, paladin, ranger), row 1 the others */
+    unsigned char thac0[6][2];          /* +: per class code the THAC0 points per step and the levels per step (CODE.2's cmbt->thac0); no code of CODE.1 refers to it */
+};
+extern struct chargen_rules g_chargen_rules;
+#define cgr (&g_chargen_rules)
+
+/* the run buffer of the RLE reader (res: stream_get_rle_byte, src/res/sprite.c): the literal bytes or the repeated
+   byte of the current run.  Defined in src/res/rlebuf.c.  CODE.2 has it as one object, g_rle_run. */
+struct rle_buffer {
+    unsigned char run[132];             /* g_rle_run, g_rle_run_tail: the current run (the original names the first byte and the rest) */
+};
+extern struct rle_buffer g_rle;
+#define rlb (&g_rle)
 
 #endif

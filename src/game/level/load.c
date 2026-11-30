@@ -274,8 +274,8 @@ void level_enter(int level_no)
     if (snd_music_get_group() != gd->level_header.music || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
     level_read(file, from_levels_dat);
     if (gd->level_header.sky_set == 0xff) {
-        shade_set_ambient(g_level_env_light[level_no * 3]);
-        shade_set_boost(g_level_env_param3[level_no * 3]);
+        shade_set_ambient(lenv->level[level_no].ambient);
+        shade_set_boost(lenv->level[level_no].boost);
     }
     g_sky_last_hour = -1;
     sky_hourly_update();
@@ -284,8 +284,8 @@ void level_enter(int level_no)
         snd_music_wait_fade();
         snd_music_play_fade(gd->level_header.music, 1, MUSIC_FADE_TIME);
     }
-    if (!g_level_env_table[level_no * 3] && !g_palette_set) g_palette_set = -1;
-    view_set_palette_set(g_level_env_table[level_no * 3]);
+    if (!lenv->level[level_no].palette_set && !g_palette_set) g_palette_set = -1;
+    view_set_palette_set(lenv->level[level_no].palette_set);
     level_arrival_events(level_no);
     g_world_active = saved_world_active;
     if (level_no == 8 && quest_flag_test(0x20)) {

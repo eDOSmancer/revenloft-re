@@ -1,8 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2res.h"
-extern unsigned char g_spell_list_tail[6095];
-extern char g_spell_list[33];
 /* @fragment CODE2:m32e40:2 */
 #include "codes.h"
 #include "c2combat.h"
@@ -94,7 +92,6 @@ void hud_draw_caster_icon(int member, int tint_row)
 #define g_spellpanel_busy_until ((int *)&g_spellpanel_busy_until) /* STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array */
 #define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
-#define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list) /* STANDIN: view, the two panels' lists (the fitted BSS objects g_spell_list and g_spell_list_tail) as struct spellpanel_line [2][90] */
 /* Draw spell panel `panel` (0: members 0 and 1, left; 1: members 2 and 3, right): the caster icons of the two
    members of the pair (the panel's member highlighted), the panel picture with the level tab marker, and up to
    six spell names from the member's scroll position (mage spells in tint 3, all names greyed while the panel is
@@ -122,8 +119,8 @@ void spellpanel_draw(int panel, int copy_to_screen)
     for (k = 0; k < SPELLPANEL_VISIBLE; k++) {
         if (first_shown + k == g_spellpanel_count[panel]) break;
         if (g_spellpanel_busy_until[panel]) text_set_colour(g_status_tint_0_2);
-        else if (!g_spell_list[panel][first_shown + k].kind) text_set_colour(g_status_tint_3);
-        text_draw_at(row, col + 10, g_spell_list[panel][first_shown + k].name, 1);
+        else if (!spls->line[panel][first_shown + k].kind) text_set_colour(g_status_tint_3);
+        text_draw_at(row, col + 10, spls->line[panel][first_shown + k].name, 1);
         row += 0xb;
         text_set_colour(0);
     }
@@ -149,7 +146,7 @@ void spellpanel_build_list(int member, int level)
     for (k = 0; k < SPELLS_PER_LEVEL; k++) {
         if (mage_allowed && m->mage_spell[level][k].memorised != SPELL_NOT_KNOWN) {
             for (copies = m->mage_spell[level][k].left; copies; copies--) {
-                line = &g_spell_list[panel][g_spellpanel_count[panel]];
+                line = &spls->line[panel][g_spellpanel_count[panel]];
                 res_string_get(line->name, level * SPELLS_PER_LEVEL + STR_SPELL_NAMES_MAGE + k);
                 line->kind = 0;
                 line->level = level;
@@ -160,7 +157,7 @@ void spellpanel_build_list(int member, int level)
         }
         if (m->priest_spell[level][k].memorised != SPELL_NOT_KNOWN) {
             for (copies = m->priest_spell[level][k].left; copies; copies--) {
-                line = &g_spell_list[panel][g_spellpanel_count[panel]];
+                line = &spls->line[panel][g_spellpanel_count[panel]];
                 res_string_get(line->name, level * SPELLS_PER_LEVEL + STR_SPELL_NAMES_PRIEST + k);
                 line->kind = 1;
                 line->level = level;
@@ -236,7 +233,7 @@ void spellpanel_click(int panel, int row, int col)
     }
     line = (row - 0x147) / 11 + first_shown;
     if (line >= g_spellpanel_count[panel]) return;
-    entry = &g_spell_list[panel][line];
+    entry = &spls->line[panel][line];
     spell_no = entry->level * SPELLS_PER_LEVEL + entry->slot + entry->kind * PRIEST_SPELL_BASE;
     result = spell_cast(spell_no, g_spellpanel_member[panel]);
     if (result == 1) {

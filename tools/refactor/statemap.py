@@ -19,6 +19,10 @@ usage: tools/refactor/statemap.py [--check]
   A member line that names several originals (`/* g_a, g_b, g_c: ... */`, lane 4.A1) is one array or record that the
   original image names piece by piece: the map has one line per original, one behind the other; the member is checked
   at the first one's offset with the sum of their sizes.
+  A member line `/* +: ... */` (lane 4.A1c) continues the member ahead of it: the originals named there are cut otherwise
+  than the object's real parts (a table's label one element early, the first byte of the next table counted to the one
+  ahead), so the members of the group together stand for those originals - the group is checked from the first member's
+  offset to the end of its last member with the sum of the originals' sizes.
   --check  write nothing; exit 1 if the files are not what the headers give
 """
 import os, re, sys, csv
@@ -33,6 +37,9 @@ def sizes(prog):
     return out
 
 
+CONT = {}       # (prog, struct tag) -> {first member of a group: its last member} (`+:` member lines, lane 4.A1c)
+
+
 def parse(prog):
     """[(struct tag, object, [(member, old global)])] of include/c<n>state.h; a member that is itself a struct of the
     header (`struct TAG name;`, a struct without an object of its own: lane 4.G2's struct view_state inside the game
@@ -43,6 +50,10 @@ def parse(prog):
     for m in re.finditer(r'struct\s+(\w+)\s*\{(.*?)\n\};', text, re.S):
         tag = m.group(1); mem = []
         for l in m.group(2).split('\n'):
+            c = re.match(r'\s*[A-Za-z_][\w ]*?[\w*]\s*\b([A-Za-z_]\w*)((?:\[[^\]]*\])*)\s*;\s*/\*\s*\+:', l)
+            if c:                                   # lane 4.A1c: a further member of the group of the member ahead
+                if not mem: raise SystemExit('%s: struct %s: a `+:` member line without a member ahead: %r' % (h, tag, l))
+                CONT.setdefault((prog, tag), {})[next(a for a, old in reversed(mem) if not a.startswith('+'))] = c.group(1); continue
             n = re.match(r'\s*struct\s+(\w+)\s+([A-Za-z_]\w*)\s*;', l)
             x = re.match(r'\s*[A-Za-z_][\w ]*?[\w*]\s*\b([A-Za-z_]\w*)((?:\[[^\]]*\])*)\s*;\s*/\*\s*(g_\w+(?:\s*,\s*g_\w+)*)', l)
             if n and n.group(1) in structs:
@@ -76,6 +87,9 @@ def generate():
         if not parse(prog): continue
         if any('.' in m for tag, obj, mem in parse(prog) for m, old in mem):    # a member inside a nested struct
             chk.append('#define STATE_CHECKM(tag, id, m, off, n) extern char state_check_##tag##_##id[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]')
+        if CONT and any(p == prog for p, tag in CONT):    # a group of members (`+:` lines): from the first one's offset to the last one's end
+            chk.append('#include <stddef.h>')
+            chk.append('#define STATE_CHECKR(tag, m, last, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && offsetof(struct tag, last) + sizeof(((struct tag *)0)->last) == (off) + (n) ? 1 : -1]')
         for tag, obj, mem in parse(prog):
             off = 0
             for k, (m, old) in enumerate(mem):
@@ -84,7 +98,9 @@ def generate():
                 if m.startswith('+'): off += sz[old]; continue      # a further piece of the member ahead (checked with it)
                 n = sz[old]; j = k + 1
                 while j < len(mem) and mem[j][0] == '+' + m: n += sz[mem[j][1]]; j += 1
+                last = CONT.get((prog, tag), {}).get(m)
                 chk.append(('STATE_CHECKM(%s, %s, %s, 0x%x, 0x%x);' % (tag, m.replace('.', '_'), m, off, n)) if '.' in m else
+                           'STATE_CHECKR(%s, %s, %s, 0x%x, 0x%x);' % (tag, m, last, off, n) if last else
                            'STATE_CHECK(%s, %s, 0x%x, 0x%x);' % (tag, m, off, n)); off += sz[old]
             chk.append('STATE_SIZE(%s, 0x%x);' % (tag, off))
         chk.append('#endif')

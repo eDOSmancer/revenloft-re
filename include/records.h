@@ -61,7 +61,7 @@ struct party_member {
 /* each file declares `extern struct party_member g_party[];` itself: tools/mergemod.py turns a file-level declaration that
    differs from an earlier part's into a cast view of the one symbol, which it cannot do for a header's */
 
-/* spell panel line: 2 panels of 90 lines of 0x22 bytes at g_spell_list (0xbf4 per panel); spellpanel_build_list fills,
+/* spell panel line: 2 panels of 90 lines of 0x22 bytes (spls->line, include/c2state.h; 0xbf4 per panel); spellpanel_build_list fills,
    spellpanel_click reads */
 struct spellpanel_line { char name[0x1e]; signed char level, slot, member, kind; };   /* level - 1, index in the level, member, 0 mage / 1 priest */
 
@@ -263,4 +263,10 @@ struct res_group { int fh, loaded_count, count; struct res_entry *entries; };
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 
 #pragma pack()
+/* the record types of the tables of include/c2state.h (lane 4.A1c) */
+struct level_env { unsigned char palette_set, ambient, boost; };   /* a level's palette set (0..4), ambient shade (0..10) and shade boost (0..8) */
+struct automap_button { short x0, y0, x1, y1; };                   /* a click rectangle of the automap screen */
+struct switch_hit { unsigned short tex; unsigned char u0, v0, u1, v1; };   /* a switch texture (tex and tex + 1: its two positions) and the rectangle a click must hit */
+struct wall_sound { short wall_type, sound; };                     /* the sound of a door or a switch on a wall of this type */
+
 #endif

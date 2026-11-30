@@ -6,6 +6,8 @@
 #define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
 #define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]
 #define STATE_CHECKM(tag, id, m, off, n) extern char state_check_##tag##_##id[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
+#include <stddef.h>
+#define STATE_CHECKR(tag, m, last, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && offsetof(struct tag, last) + sizeof(((struct tag *)0)->last) == (off) + (n) ? 1 : -1]
 STATE_CHECK(game_state, msg_text, 0x0, 0x800);
 STATE_CHECK(game_state, monsters, 0x800, 0x898);
 STATE_CHECKM(game_state, view_scale_table, view.scale_table, 0x1098, 0x400);
@@ -89,4 +91,23 @@ STATE_CHECK(video_state, unk_fd, 0x29, 0x3);
 STATE_CHECK(video_state, unk_400, 0x2c, 0x1);
 STATE_CHECK(video_state, last_clip, 0x2d, 0x8);
 STATE_SIZE(video_state, 0x35);
+STATE_CHECKR(level_env_table, level, unused_end, 0x0, 0x64);
+STATE_SIZE(level_env_table, 0x64);
+STATE_CHECK(automap_tables, buttons, 0x0, 0x68);
+STATE_CHECK(automap_tables, wall_tiles, 0x68, 0x40);
+STATE_CHECK(automap_tables, print_glyph_solid, 0xa8, 0x1);
+STATE_CHECK(automap_tables, print_glyphs, 0xa9, 0x17);
+STATE_SIZE(automap_tables, 0xc0);
+STATE_CHECK(combat_tables, save_death, 0x0, 0x228);
+STATE_CHECK(combat_tables, save_spell, 0x228, 0x228);
+STATE_SIZE(combat_tables, 0x450);
+STATE_CHECK(switch_tables, hit, 0x0, 0x6c);
+STATE_CHECK(switch_tables, door_sound, 0x6c, 0x88);
+STATE_CHECK(switch_tables, lock_wall_types, 0xf4, 0x30);
+STATE_CHECK(switch_tables, sound, 0x124, 0x44);
+STATE_SIZE(switch_tables, 0x168);
+STATE_CHECK(dialogue_state, text_remap, 0x0, 0x100);
+STATE_SIZE(dialogue_state, 0x100);
+STATE_CHECKR(spell_lists, line, unused_end, 0x0, 0x17f0);
+STATE_SIZE(spell_lists, 0x17f0);
 #endif

@@ -283,12 +283,14 @@ class Host:
                 f.write('.globl %s\n%s:\n' % (n, n) + ''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)))
             f.write('.globl t_stubdata_hi\nt_stubdata_hi:\n')
             # step 3.10: the state objects (testrun.state_asm): one block each, a label per member, zero bytes or the
-            # reference image's for the members named in init=
+            # reference image's for the members named in init= and, as state_asm does since lane 4.G1, for a member
+            # whose original object has a non-zero content in the image (lane 4.A1c: the tables that are state objects)
             # in the order of the state map, each directly behind the one ahead of it (g_view ahead of g_game, B203)
             for k, o in enumerate(states):
                 f.write(('.balign 16\n' if k == 0 else '') + '.globl %s\n%s:\n' % (o, o))
                 for off, z, m in sorted((off, z, m) for m, (oo, off, z) in smap.items() if oo == o):
-                    b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if (m in init or '*' in init) and m in refmap else None
+                    b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if m in refmap else None
+                    if b is not None and not (any(b) or m in init or '*' in init): b = None
                     f.write('.globl %s\n%s:\n' % (m, m) + (''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)) if b else '    .zero %d\n' % z))
             f.write('.section .note.GNU-stack,"",@progbits\n')
         open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))

@@ -40,15 +40,19 @@ extern int g_dialogue_picture_base;
 extern unsigned char g_dialogue_script[4096];
 extern int g_dialogue_speaker;
 extern int g_dialogue_text_base;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned char g_dialogue_text_remap_hi;
 extern unsigned char g_dialogue_text_remap_tail[228];
+#endif
 extern int g_dialogue_voice_base;
 extern char*g_drop_member_prompt;
 extern int g_timed_script_mark;
 extern int g_timed_script_phase;
 /* 4.T3a: multi-type symbols of the dialogue scripts, one declaration each (docs/refactor/phase4-lanes.md) */
 extern int g_dialogue_member_greyed[4];
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern char g_dialogue_text_remap[27];
+#endif
 /* 4.T3a: multi-type symbols of the dialogue scripts (2), one declaration each (docs/refactor/phase4-lanes.md) */
 /* one answer slot: string id of the answer text (ANSWER_EMPTY: unused) and the script position that runs when it is chosen */
 struct dialogue_answer { unsigned short text_id, script_pc; };

@@ -338,7 +338,12 @@ Assembler users (`g_x equ g_game+0XXXXh ; state member`) give the same relocatio
 same rule.  An object that the original image names piece by piece (a record whose fields have names of
 their own, a table cut into a first element and a rest) becomes one member that names all its pieces (lane 4.A1,
 statemap.py: `struct clip_rect last_clip; /* g_last_clip_row, g_last_clip_col, ... */`): the map has one line per
-piece, a pair of link/modular/adjacent.txt inside such a member is dropped (one object now).  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
+piece, a pair of link/modular/adjacent.txt inside such a member is dropped (one object now).  Where the original's
+names cut the parts otherwise than they are (a table's label one element ahead of it, the last byte of a table counted
+to the next name), the members of the real parts follow each other and all but the first carry `/* +: ... */` (lane
+4.A1c: `int con_hp_adjust[2][19]; /* g_con_hp_adjust: ... */` `unsigned char thac0[6][2]; /* +: ... */`): the group
+stands for the originals the first line names, checked from the first member's offset to the last one's end; the map
+is unchanged (one line per original), so the gates compare as before.  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
 in every b4 (`make`, `make check-b4`; a failing case fails b4).
 
 **The filler rule of gates b and b4 (lane 4.A1; a gate change made by the lane that frees the data layout - for the owner's review).**

@@ -51,22 +51,15 @@ extern void chargen_step_sex(void);
 extern void chargen_text_load(char*,int);
 extern void chargen_title_animation(void);
 extern void chargen_write_chars(void);
-extern int g_card_sprite_name;
-extern int g_chargen_buttons;
-extern unsigned char g_chargen_made_1;
 /* starting equipment of a class combination and race (g_start_equipment[combo][race], equipment_data.c) */
 #define START_PACK_SLOTS 10 /* pack slots (inv[0..9]) given by the starting equipment */
 struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS]; };
 extern struct start_equipment g_start_equipment[15][6];
-extern unsigned char g_con_hp_adjust[164];
 extern int g_cursor_res_base;
 extern unsigned char g_draw_page[4];
 extern char*g_err_open_init;
 extern char*g_err_open_text;
-extern void*g_member_card_0;
-extern void*g_member_card_1;
 extern char*g_msg_click_accept;
-extern unsigned char g_text_colour_map_hi[248];
 /* 4.T3b: the tables and buffers of the character generator (defined in main_data.c; g_chargen_msg in cursor_data.c) */
 struct card_pos_entry { int x, y; };                /* screen position of a card (g_card_pos) */
 struct card_slot { int old_sprite, next_sprite; };  /* the sprite a card shows and the one it is to show next */
@@ -74,22 +67,17 @@ extern unsigned char g_age_base[1];          /* g_age_base, g_age_dice_count, g_
 extern unsigned char g_age_dice_count[1];
 extern unsigned char g_age_dice_sides[15];
 extern struct card_pos_entry g_card_pos[15];
-extern int g_card_sprites[1];                /* the member cards (read as void * through views) */
-extern unsigned char g_chargen_made[1];
 extern char g_chargen_msg[56];
 extern unsigned char g_class_ability_min[90];
 extern signed char g_class_hit_die[9];
 extern unsigned short g_class_xp_table[120];
 extern signed char g_dex_ac_adjust[20];
-extern unsigned char g_flyer_flip[12];
-extern unsigned char g_flyer_frames[12];
 extern signed char g_race_ability_adjust[36];
 extern unsigned char g_race_ability_max[71];
 extern unsigned char g_race_ability_min_max[1];
 extern signed char g_race_class2_allowed[216];
 extern signed char g_race_class_allowed[36];
 extern void (*g_step_table[8])(void);
-extern char g_text_colour_map[8];
 /* 4.H: the registration of the Esc hook of character creation (esc_hook.c); the state of character creation is
    include/c1state.h (lane 4.G1) */
 extern void chargen_register_esc(void);

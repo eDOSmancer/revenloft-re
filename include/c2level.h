@@ -18,9 +18,11 @@ extern char*g_msg_work_open_error;
 /* 4.T3a: multi-type symbols of the level, one declaration each (docs/refactor/phase4-lanes.md) */
 extern unsigned char*g_level_col_doors[130];
 extern unsigned char*g_level_col_wall_objects[128];
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned char g_level_env_light[1];
 extern unsigned char g_level_env_param3[98];
 extern unsigned char g_level_env_table[1];
+#endif
 extern char g_level_work_path[16];
 /* 4.T3a: multi-type symbols of the level (2), one declaration each (docs/refactor/phase4-lanes.md) */
 struct wall_tex_swap { unsigned short from, to; };   /* level_swap_wall_textures: wall texture from -> to */

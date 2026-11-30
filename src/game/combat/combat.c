@@ -247,7 +247,7 @@ void combat_damage_member(int member, int dmg)
    NOTE (original behaviour): multi-class members are judged by their first class only. */
 int combat_saving_throw(int member)
 {
-    int target = *(int *)((char *)&g_save_death_table + g->party[member].cls[0] * 0x5c + g->party[member].level[0] * 4);
+    int target = cmbt->save_death[g->party[member].cls[0]][g->party[member].level[0]];
     return dice_roll(1, 0x14, 0, 0) >= target;
 }
 
@@ -258,7 +258,7 @@ int combat_saving_throw(int member)
    the number to beat before the roll (first class slot only). */
 int combat_saving_throw_spell(int member, int modifier)
 {
-    int target = *(int *)((char *)&g_save_spell_table + g->party[member].cls[0] * 0x5c + g->party[member].level[0] * 4);
+    int target = cmbt->save_spell[g->party[member].cls[0]][g->party[member].level[0]];
     target += modifier;
     return dice_roll(1, 0x14, 0, 0) >= target;
 }

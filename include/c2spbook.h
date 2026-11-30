@@ -23,8 +23,10 @@ extern void spellpanel_draw(int,int);
 extern void spellpanel_toggle(int);
 extern char*g_done;
 extern char*g_spell_level_fmt;
+#ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern char g_spell_list[33];
 extern unsigned char g_spell_list_tail[6095];
+#endif
 extern char*g_spell_max_fmt;
 extern char*g_spell_msg_aborted;
 extern char*g_spell_msg_casts;

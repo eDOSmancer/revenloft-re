@@ -180,4 +180,73 @@ struct video_state {
 extern struct video_state g_vmode;
 #define vid (&g_vmode)
 
+/* Tables that the original image names piece by piece (lane 4.A1c): each is one object here, with its real parts as
+   members; a member line names every original piece it stands for (tools/refactor/statemap.py; a `+:` line continues
+   the member ahead of it where the original's labels cut the parts otherwise).  Each object is defined in a file of its
+   own.  The record types are in records.h. */
+/* the environment of each level (game: level): the palette set, the ambient shade and the shade boost, three bytes
+   per level number, read by level_enter.  Defined in src/game/level/levelenv.c. */
+struct level_env_table {
+    struct level_env level[33];         /* g_level_env_table, g_level_env_light, g_level_env_param3: one record per level (the original names the first record's first two bytes and the rest) */
+    unsigned char unused_end;           /* +: the byte behind the last record in the original image (0), no user */
+};
+extern struct level_env_table g_level_env;
+#define lenv (&g_level_env)
+
+/* the automap's tables (game: ui): the click rectangles of the map screen, the wall tile per neighbour mask and the
+   printer's characters.  Defined in src/game/ui/amtables.c.  The printer characters are indexed by the tile, 0x20 and
+   up: the compiler computes that table's address 0x20 bytes ahead of it, inside wall_tiles (the original's label
+   g_automap_print_glyphs_low) - wall_tiles, print_glyph_solid and print_glyphs stay in this order (gates b / b4 compare
+   that address by the original name it falls into; nothing is read there). */
+struct automap_tables {
+    struct automap_button buttons[13];  /* g_automap_buttons, g_automap_note_btn_x0, g_automap_note_btn_y0, g_automap_note_btn_x1, g_automap_note_btn_y1, g_automap_del_btn_x0, g_automap_del_btn_y0, g_automap_del_btn_x1, g_automap_del_btn_y1, g_automap_buttons_rest: the click rectangles, ended by x0 = -1 (AUTOMAP_BTN_*: 4 the note field, 5 the delete button) */
+    unsigned wall_tiles[16];            /* g_automap_wall_tiles, g_automap_pad_0d, g_automap_print_glyphs_low: the wall tile of a cell by the mask of its walled neighbours (automap_pick_wall_tile; the original names the first eight) */
+    unsigned char print_glyph_solid;    /* g_automap_print_glyph_solid: the printer's character of a wall cell without a tile of its own */
+    unsigned char print_glyphs[23];     /* g_automap_print_glyphs: the printer's character of the tiles 0x20 .. 0x33 */
+};
+extern struct automap_tables g_automap_tables;
+#define amt (&g_automap_tables)
+
+/* the saving throw tables of the combat rules (game: combat).  Defined in src/game/combat/cmbtable.c. */
+struct combat_tables {
+    int save_death[6][23];              /* g_save_death_table, g_save_death_table_rest: the saving throw against death, paralysis and poison by class code and level index (combat_saving_throw; the original names the first entry and the rest) */
+    int save_spell[6][23];              /* g_save_spell_table, g_save_spell_table_rest: the saving throw against spells, the same layout (combat_saving_throw_spell) */
+};
+extern struct combat_tables g_combat_tables;
+#define cmbt (&g_combat_tables)
+
+/* the tables of the wall switches, doors and locks (game: world; interact_click_switch, door_play_sound,
+   interact_click_lock): the hit rectangle of each switch texture, the sounds of doors and switches by wall type and the
+   wall types that carry a lock.  Defined in src/game/world/swtables.c. */
+struct switch_tables {
+    /* B139: the scan of the hit table does not end at its terminator; a texture that is no switch is looked up in what
+     * lies behind the table - door_sound, then lock_wall_types and sound (inter2 sw.overrun: texture 0x195 is found in
+     * door_sound[0]): the four tables stay in the original order, directly behind each other */
+    struct switch_hit hit[18];          /* g_switch_hit_table, g_switch_hit_u0, g_switch_hit_v0, g_switch_hit_u1, g_switch_hit_v1, g_switch_hit_table_rest: per switch texture the rectangle a click must hit, ended by the texture 0xffff (the original names the first record's fields and the rest) */
+    struct wall_sound door_sound[34];   /* g_door_sound_table: the sound of a door by the wall type of its cell, DOOR_SOUND_ENTRIES pairs */
+    short lock_wall_types[24];          /* g_lock_wall_types: the wall types that carry a lock, ended by -1 */
+    struct wall_sound sound[17];        /* g_switch_sound_table, g_switch_sound_table_e0, g_switch_sound_table_rest: the sound of a switch by the wall type of its cell, SWITCH_SOUND_ENTRIES pairs */
+};
+extern struct switch_tables g_switch_tables;
+#define swt (&g_switch_tables)
+
+/* the dialogue's text colour map (game: script): the identity but for the highlight colour, built by
+   dialogue_start_encounter and handed to the text output for the selected answer.  Defined in
+   src/game/script/dlgstate.c. */
+struct dialogue_state {
+    unsigned char text_remap[256];      /* g_dialogue_text_remap, g_dialogue_text_remap_hi, g_dialogue_text_remap_tail: the colour map of the selected answer (the original names entry 0x1b, the highlight colour, and what lies ahead of and behind it) */
+};
+extern struct dialogue_state g_dialogue;
+#define dlgs (&g_dialogue)
+
+/* the spell lists of the two spell panels (game: ui; spellpanel_build_list fills them, spellpanel_draw and
+   spellpanel_click read them).  Defined in src/game/ui/splists.c, uninitialised.  A click above the first line of a
+   panel reads the line ahead of its list (B500, pinned: for panel 0 what lies ahead of this object). */
+struct spell_lists {
+    struct spellpanel_line line[2][90]; /* g_spell_list, g_spell_list_tail: per panel the lines of the member's spell level (SPELLPANEL_LINES each) */
+    unsigned char unused_end[8];        /* +: the 8 bytes behind the lists in the original image, no user */
+};
+extern struct spell_lists g_spell_lists;
+#define spls (&g_spell_lists)
+
 #endif
