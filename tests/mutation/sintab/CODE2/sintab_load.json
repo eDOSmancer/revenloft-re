@@ -1,22 +1,24 @@
 {
- "config": "reference",
+ "base": "90718a7821c436d13221c94a9c0c866e092d129c",
+ "config": "modular",
  "files": "60c2d89ce5a44d7c3ecf475741f5437be2ca8f91",
  "function": "sintab_load",
  "killed": 2,
+ "object": "M13810.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x1b1",
-   "jle 0x23a",
+   "+0x1b3",
+   "jg 0x23a",
    "killed"
   ],
   [
    "+0x210",
-   "jl 0x1e0",
+   "jle 0x1e2",
    "killed (hang)"
   ]
  ],
  "test": "sintab",
- "time": 1795552929,
+ "time": 1796036382,
  "total": 2
 }

@@ -15,6 +15,11 @@
  *   if#1    g_sintab_tile_count > 0: taken load.s1 load.s2 load.s3 load.s4 (1, 2, 17, 100 tiles); not taken load.s0 (0 tiles) load.s5 (-3 tiles: tileptr[0], scale[1] untouched)
  *   loop#1  do ... while (tile < g_sintab_tile_count): exit at the bound load.s1 (one pass) load.s2 load.s3 load.s4 (tileptr list, scale[1..3]); no early exit
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.A1c: reviewed on the text as lane 4.S18 left it: if#1 and loop#1 above, with the same cases.  The scale table is a
+ *           member of the engine's g_view (gv->scale_table, include/c2state.h), no longer of g_game beside the tile
+ *           pointers: the loop addresses two objects (other registers; load.s1 .. load.s4 show the tile pointers and
+ *           scale[1..3], load.s5 the untouched entries); mutation run on the code before the change (rule 2a)
+ *   mutate-branches: 2 of 2 killed (CONFIG=modular, rule 2a: the code as lane 4.S18 left it, before the 4.A1c change)
  */
 #include <stdio.h>
 #include <stdarg.h>
