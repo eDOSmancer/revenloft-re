@@ -77,8 +77,6 @@ void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cur
 #include "c2pf.h"
 #include "c2view.h"
 #include "c2world.h"
-#define CURSOR_REC (*(struct cursor_state *)g_cursor)
-#define MOUSE_REC (*(struct mouse_state *)g_mouse)
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"
@@ -88,8 +86,6 @@ void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cur
 #include "world.h"
 #include <string.h>
 extern void pf_video_copy_page(int);
-extern short g_cursor[2];
-extern unsigned char g_mouse[2];
 /* @fragment CODE2:m29c80:5 */
 
 /* Make item type `item` the item carried on the cursor (-1: none): the cursor shows the item's icon (sprite
@@ -99,13 +95,13 @@ void cursor_set_held_item(short item, unsigned char identified)
 {
     void *image;
     cursor_hide();
-    CURSOR_REC.held_identified = 0;
-    CURSOR_REC.sprite = CURSOR_REC.held_item = item;
+    pnt->cursor.held_identified = 0;
+    pnt->cursor.sprite = pnt->cursor.held_item = item;
     if (item != -1) {
-        CURSOR_REC.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
-        CURSOR_REC.held_identified = identified;
-        image = res_get(CURSOR_REC.sprite, 1);
-        memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
+        pnt->cursor.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+        pnt->cursor.held_identified = identified;
+        image = res_get(pnt->cursor.sprite, 1);
+        memmove(pnt->item_image, image, CURSOR_IMAGE_SIZE);
     }
     cursor_show();
 }
@@ -119,22 +115,22 @@ int mouse_get_clamped(short *out_x, short *out_y, short *out_buttons);
 void gfx_page_show(int page)
 {
     int cursor_x, cursor_y;
-    if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
+    if (pnt->cursor.enabled && pnt->mouse.on >= 1) {
         g_cursor_busy = 1;
-        cursor_x = MOUSE_REC.x;
-        MOUSE_REC.on = 0;
-        cursor_y = MOUSE_REC.y;
-        MOUSE_REC.page = page;
+        cursor_x = pnt->mouse.x;
+        pnt->mouse.on = 0;
+        cursor_y = pnt->mouse.y;
+        pnt->mouse.page = page;
         cursor_show();
         gfx_set_show_page(page);
-        MOUSE_REC.page = page ^ 1;
+        pnt->mouse.page = page ^ 1;
         cursor_hide_at(cursor_x, cursor_y);
-        MOUSE_REC.on = 1;
+        pnt->mouse.on = 1;
         g_cursor_busy = 0;
     } else {
         gfx_set_show_page(page);
     }
-    MOUSE_REC.page = page;
+    pnt->mouse.page = page;
 }
 
 /* Show video page `page` with the cursor carrying `item` (`identified`: its magic is known), as gfx_page_show, but also
@@ -142,38 +138,38 @@ void gfx_page_show(int page)
 void gfx_page_show_with_item(int page, short item, unsigned char identified)
 {
     int cursor_x, cursor_y; void *image;
-    if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
+    if (pnt->cursor.enabled && pnt->mouse.on >= 1) {
         g_cursor_busy = 1;
-        if (item != CURSOR_REC.held_item) {
-            CURSOR_REC.held_item = item;
-            CURSOR_REC.sprite = item;
+        if (item != pnt->cursor.held_item) {
+            pnt->cursor.held_item = item;
+            pnt->cursor.sprite = item;
             if (item != -1) {
-                CURSOR_REC.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
-                image = res_get(CURSOR_REC.sprite, 1);
-                memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
+                pnt->cursor.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+                image = res_get(pnt->cursor.sprite, 1);
+                memmove(pnt->item_image, image, CURSOR_IMAGE_SIZE);
             }
         }
-        CURSOR_REC.held_identified = identified;
-        cursor_x = MOUSE_REC.x;
-        MOUSE_REC.on = 0;
-        cursor_y = MOUSE_REC.y;
-        MOUSE_REC.page = page;
+        pnt->cursor.held_identified = identified;
+        cursor_x = pnt->mouse.x;
+        pnt->mouse.on = 0;
+        cursor_y = pnt->mouse.y;
+        pnt->mouse.page = page;
         cursor_show();
         gfx_set_show_page(page);
         pagestack_push(page);
         pf_video_copy_page(page ^ 1);
-        MOUSE_REC.page = page ^ 1;
+        pnt->mouse.page = page ^ 1;
         memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE);
         cursor_hide_at(cursor_x, cursor_y);
         pagestack_pop();
-        MOUSE_REC.on = 1;
+        pnt->mouse.on = 1;
         g_cursor_busy = 0;
-        MOUSE_REC.page = page;
+        pnt->mouse.page = page;
     } else {
         gfx_set_show_page(page);
         pagestack_push(page);
         pf_video_copy_page(page ^ 1);
-        MOUSE_REC.page = page ^ 1;
+        pnt->mouse.page = page ^ 1;
         pagestack_pop();
     }
 }
@@ -183,38 +179,38 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
 void gfx_page_copy_region_with_item(int page, short item, unsigned char identified, int x, int y, int w, int h)
 {
     void *image; int cursor_x, cursor_y;
-    if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
+    if (pnt->cursor.enabled && pnt->mouse.on >= 1) {
         g_cursor_busy = 1;
-        if (CURSOR_REC.held_item != item) {
-            CURSOR_REC.held_item = item;
-            CURSOR_REC.sprite = item;
+        if (pnt->cursor.held_item != item) {
+            pnt->cursor.held_item = item;
+            pnt->cursor.sprite = item;
             if (item != -1) {
-                CURSOR_REC.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
-                image = res_get(CURSOR_REC.sprite, 1);
-                memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
+                pnt->cursor.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+                image = res_get(pnt->cursor.sprite, 1);
+                memmove(pnt->item_image, image, CURSOR_IMAGE_SIZE);
             }
         }
-        CURSOR_REC.held_identified = identified;
-        cursor_x = MOUSE_REC.x;
-        cursor_y = MOUSE_REC.y;
-        MOUSE_REC.on = 0;
-        MOUSE_REC.page = page;
+        pnt->cursor.held_identified = identified;
+        cursor_x = pnt->mouse.x;
+        cursor_y = pnt->mouse.y;
+        pnt->mouse.on = 0;
+        pnt->mouse.page = page;
         cursor_show();
         gfx_set_show_page(page);
         pagestack_push(page);
         pf_video_copy_rect(page ^ 1, x, y, x, y, w, h);
-        MOUSE_REC.page = page ^ 1;
+        pnt->mouse.page = page ^ 1;
         memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE);
         cursor_hide_at(cursor_x, cursor_y);
         pagestack_pop();
-        MOUSE_REC.page = page;
-        MOUSE_REC.on = 1;
+        pnt->mouse.page = page;
+        pnt->mouse.on = 1;
         g_cursor_busy = 0;
     } else {
         gfx_set_show_page(page);
         pagestack_push(page);
         pf_video_copy_rect(page ^ 1, x, y, x, y, w, h);
-        MOUSE_REC.page = page ^ 1;
+        pnt->mouse.page = page ^ 1;
         pagestack_pop();
     }
 }
@@ -224,21 +220,21 @@ void gfx_page_copy_region_with_item(int page, short item, unsigned char identifi
 void gfx_page_copy_region(int page, int x, int y, int w, int h)
 {
     int cursor_x, cursor_y, saved_page;
-    if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
-        cursor_x = MOUSE_REC.x;
+    if (pnt->cursor.enabled && pnt->mouse.on >= 1) {
+        cursor_x = pnt->mouse.x;
         g_cursor_busy = 1;
-        if (cursor_x + 0x20 < x || cursor_x > x + w || (cursor_y = MOUSE_REC.y) + 0x10 < y || cursor_y > y + h) {
+        if (cursor_x + 0x20 < x || cursor_x > x + w || (cursor_y = pnt->mouse.y) + 0x10 < y || cursor_y > y + h) {
             pf_video_copy_rect(page ^ 1, x, y, x, y, w, h);
         } else {
-            saved_page = MOUSE_REC.page;
-            MOUSE_REC.on--;
-            MOUSE_REC.page = page;
+            saved_page = pnt->mouse.page;
+            pnt->mouse.on--;
+            pnt->mouse.page = page;
             cursor_show();
             pf_video_copy_rect(page ^ 1, x, y, x, y, w, h);
             memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE);
             cursor_hide_at(cursor_x, cursor_y);
-            MOUSE_REC.on++;
-            MOUSE_REC.page = saved_page;
+            pnt->mouse.on++;
+            pnt->mouse.page = saved_page;
         }
         g_cursor_busy = 0;
     } else {
@@ -251,18 +247,18 @@ void gfx_page_copy_region(int page, int x, int y, int w, int h)
 void gfx_page_show_back(void)
 {
     int saved_page;
-    if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
+    if (pnt->cursor.enabled && pnt->mouse.on >= 1) {
         g_cursor_busy = 1;
-        saved_page = MOUSE_REC.page;
+        saved_page = pnt->mouse.page;
         pagestack_push(vid->show_page);
         pf_video_copy_page(vid->show_page ^ 1);
-        MOUSE_REC.page = vid->show_page ^ 1;
-        memmove(g_cursor_save_under[MOUSE_REC.page], g_cursor_save_under[saved_page], CURSOR_SAVE_SIZE);
+        pnt->mouse.page = vid->show_page ^ 1;
+        memmove(g_cursor_save_under[pnt->mouse.page], g_cursor_save_under[saved_page], CURSOR_SAVE_SIZE);
         cursor_hide();
         pagestack_pop();
         g_cursor_busy = 0;
-        MOUSE_REC.on++;
-        MOUSE_REC.page = saved_page;
+        pnt->mouse.on++;
+        pnt->mouse.page = saved_page;
     } else {
         pagestack_push(vid->show_page);
         pf_video_copy_page(vid->show_page ^ 1);
@@ -281,10 +277,10 @@ void cursor_hide(void) { if (g_cursor.on && !--g_cursor_draw_depth) { pagestack_
 /* Undo one cursor_show; when the count reaches zero the saved background is put back over the cursor. */
 void cursor_hide(void)
 {
-    if (!CURSOR_REC.enabled) return;
-    if (--MOUSE_REC.on) return;
-    pagestack_push(MOUSE_REC.page);
-    gfx_put_block(g_cursor_save_under[MOUSE_REC.page], MOUSE_REC.x, MOUSE_REC.y, CURSOR_WIDTH, CURSOR_HEIGHT);
+    if (!pnt->cursor.enabled) return;
+    if (--pnt->mouse.on) return;
+    pagestack_push(pnt->mouse.page);
+    gfx_put_block(g_cursor_save_under[pnt->mouse.page], pnt->mouse.x, pnt->mouse.y, CURSOR_WIDTH, CURSOR_HEIGHT);
     pagestack_pop();
 }
 
@@ -292,10 +288,10 @@ void cursor_hide(void)
 /* cursor_hide for a cursor that is at position (cursor_x, cursor_y) instead of the one in g_mouse. */
 void cursor_hide_at(int cursor_x, int cursor_y)
 {
-    if (!CURSOR_REC.enabled) return;
-    if (--MOUSE_REC.on) return;
-    pagestack_push(MOUSE_REC.page);
-    gfx_put_block(g_cursor_save_under[MOUSE_REC.page], cursor_x, cursor_y, CURSOR_WIDTH, CURSOR_HEIGHT);
+    if (!pnt->cursor.enabled) return;
+    if (--pnt->mouse.on) return;
+    pagestack_push(pnt->mouse.page);
+    gfx_put_block(g_cursor_save_under[pnt->mouse.page], cursor_x, cursor_y, CURSOR_WIDTH, CURSOR_HEIGHT);
     pagestack_pop();
 }
 /* @fragment CODE1:m150c0:6 */
@@ -321,22 +317,22 @@ extern struct pointer_game_ops g_pointer_game_ops;
 void cursor_show(void)
 {
     int target;
-    if (!CURSOR_REC.enabled) return;
-    if (!MOUSE_REC.on) {
-        pagestack_push(MOUSE_REC.page);
-        mouse_get_clamped(&MOUSE_REC.x, &MOUSE_REC.y, &MOUSE_REC.buttons);
-        gfx_get_block(g_cursor_save_under[MOUSE_REC.page], MOUSE_REC.x, MOUSE_REC.y, CURSOR_WIDTH, CURSOR_HEIGHT);
-        target = g_pointer_game_ops.target_at(MOUSE_REC.x, MOUSE_REC.y);
+    if (!pnt->cursor.enabled) return;
+    if (!pnt->mouse.on) {
+        pagestack_push(pnt->mouse.page);
+        mouse_get_clamped(&pnt->mouse.x, &pnt->mouse.y, &pnt->mouse.buttons);
+        gfx_get_block(g_cursor_save_under[pnt->mouse.page], pnt->mouse.x, pnt->mouse.y, CURSOR_WIDTH, CURSOR_HEIGHT);
+        target = g_pointer_game_ops.target_at(pnt->mouse.x, pnt->mouse.y);
         if (g_cursor_shapes_enabled) {
-            if (target == 2) gfx_draw_image_clipped(1, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);
-            else if (target == 1) gfx_draw_image_clipped(2, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);
-            else if (CURSOR_REC.sprite != -1) {
-                gfx_draw_image_clipped(0, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);
-                gfx_draw_image_clipped(0, MOUSE_REC.x, MOUSE_REC.y, g_cursor_item_image);
-            } else if (g_view_zone_active >= 3) gfx_draw_image_clipped(g_view_zone_active, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);
-            else gfx_draw_image_clipped(0, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);
+            if (target == 2) gfx_draw_image_clipped(1, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
+            else if (target == 1) gfx_draw_image_clipped(2, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
+            else if (pnt->cursor.sprite != -1) {
+                gfx_draw_image_clipped(0, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
+                gfx_draw_image_clipped(0, pnt->mouse.x, pnt->mouse.y, pnt->item_image);
+            } else if (g_view_zone_active >= 3) gfx_draw_image_clipped(g_view_zone_active, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
+            else gfx_draw_image_clipped(0, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
         }
         pagestack_pop();
     }
-    MOUSE_REC.on++;
+    pnt->mouse.on++;
 }

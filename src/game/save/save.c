@@ -43,8 +43,8 @@ extern char g_save_name_edit[80];
 #include <string.h>
 #include <ctype.h>
 #include "resfiles.h"
-extern short g_detect_undead_count, g_detect_enemies_count, g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
-extern unsigned char g_held_item_flag, g_level_save_inhibit, g_spellpanel_open_1;
+extern short g_detect_undead_count, g_detect_enemies_count;
+extern unsigned char g_level_save_inhibit, g_spellpanel_open_1;
 extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
@@ -60,7 +60,7 @@ static void save_image_collect(struct save_image *img)
     img->level = g_level; img->party_x = gw->party_x; img->party_y = gw->party_y; img->facing = g_party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
-    img->time_of_day = g_time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
+    img->time_of_day = g_time_of_day; img->held_item = pnt->cursor.held_item; img->held_flag = pnt->cursor.held_identified;
     memcpy(img->party, &g->party, sizeof img->party);
     img->missile_count = g_missile_count;
     memcpy(img->missiles, gw->missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
@@ -393,9 +393,9 @@ int save_screen_save(void)
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        slot_x = g_mouse;
-        mouse_y = g_mouse_col;
-        if (g_mouse_buttons & 2) return 2;
+        slot_x = pnt->mouse.x;
+        mouse_y = pnt->mouse.y;
+        if (pnt->mouse.buttons & 2) return 2;
         if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
         slot_x -= 0x15;
         if (slot_x % 0x25 > 0x19) continue;
@@ -441,9 +441,9 @@ int save_screen_load(void)
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        slot_x = g_mouse;
-        mouse_y = g_mouse_col;
-        if (g_mouse_buttons & 2) return 2;
+        slot_x = pnt->mouse.x;
+        mouse_y = pnt->mouse.y;
+        if (pnt->mouse.buttons & 2) return 2;
         if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
         slot_x -= 0x15;
         if (slot_x % 0x25 > 0x19) continue;

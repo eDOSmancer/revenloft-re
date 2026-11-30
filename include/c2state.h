@@ -180,4 +180,22 @@ struct video_state {
 extern struct video_state g_vmode;
 #define vid (&g_vmode)
 
+/* the mouse pointer (engine; lane 4.A1): the cursor record, the cursor's pictures, the rectangles saved for the two
+   pages and the mouse record - the initialised data of the original's module m29c80 from 0x585fc to 0x59e3a, in its
+   order.  The original image names the records field by field (g_held_item, g_mouse_col, ...: the names the game's
+   files used) while the engine's code reads and writes them as records (B400, docs/refactor/original-bugs.md); here
+   each record is one member, read by everyone through its members.  Defined in src/engine/input/pstate.c.  The mouse
+   callback (mouse_on_event) reads and writes `mouse` at interrupt level: docs/refactor/isr_shared.csv. */
+#pragma pack(1)
+struct pointer_state {
+    struct cursor_state cursor;         /* g_cursor, g_held_item, g_held_item_flag: mouse present, the sprite shown, the item carried on the cursor (saved) and whether its magic is known */
+    unsigned char item_image[522];      /* g_cursor_item_image: the icon of the carried item (cursor_set_held_item) */
+    unsigned char shapes[5652];         /* g_cursor_shapes: the cursor shapes (resource RES_CURSOR_SHAPES; recoloured by the title screen and the spell book) */
+    struct clip_rect save_rects[2];     /* g_cursor_save_rects, g_cursor_save_rects_1, g_cursor_save_rects_2, g_cursor_save_rects_3, g_cursor_save_rects_4: one rectangle per page, set to -1 by mouse_init_cursor (the first also by ui_click_dispatch); nothing reads them */
+    struct mouse_state mouse;           /* g_mouse, g_mouse_col, g_mouse_buttons, g_cursor_shown_count, g_cursor_page: the pointer position (x the row, y the column), the buttons, the show count and the page the cursor is drawn on */
+};
+#pragma pack()
+extern struct pointer_state g_pointer;
+#define pnt (&g_pointer)
+
 #endif

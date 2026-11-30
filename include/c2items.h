@@ -40,8 +40,10 @@ extern char*g_charges_label;
 extern char*g_fmt_feels_better;
 extern char*g_fmt_no_healing_needed;
 extern char*g_fmt_no_ointment_needed;
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_pointer in the product: include/c2state.h) */
 extern short g_held_item;
 extern unsigned char g_held_item_flag;
+#endif
 extern char*g_msg_need_sling_stone;
 extern char*g_msg_no_arrows;
 extern char*g_msg_no_quiver;

@@ -1,7 +1,6 @@
 # Phase 4 list of lane 4.S12 (src/game/ui/* without inventory*, spellpanel*, automap*; src/game/save/*; docs/refactor/phase4-rules.md section 7).
 # One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
 CODE2:credits_draw_lines             4.S12  cred1    # y computed once per line (the start value before the loop deleted), the underline from y + 12
-CODE2:front_title_menu               4.S12  front2   # the two dead reads of g_party_x / g_party_y (register stand-in) deleted
 CODE2:front_manual_word_check        4.S12  fmw      # the three character tests as || (the (unsigned) evaluation-order stand-in deleted)
 CODE2:front_recolour_cursor          4.S12  front2   # the map written through an unsigned char pointer to g_text_buf (the byte-view macro deleted)
 CODE2:options_drag_palette           4.S12  opts1    # g_res_base_hud as the int it is (the module's char * declaration deleted)

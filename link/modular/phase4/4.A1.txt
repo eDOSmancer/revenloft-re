@@ -1,0 +1,16 @@
+# Phase 4 lane 4.A1 (the data layout set free; docs/refactor/phase4-lanes.md): one line per function or data object
+# that differs from the phase 3 build (docs/refactor/phase4-rules.md section 7).
+CODE2:mouse_init_cursor                  4.A1  mou3     # the cursor and mouse records are members of g_pointer; the two save rectangles set through their members (the loop over four shorts per rectangle written out)
+CODE2:save_image_collect                 4.A1  svgame4  # pnt->cursor.held_item, .held_identified: members of g_pointer (no -oa memory nodes: another register)
+CODE2:ui_click_dispatch                  4.A1  inter2   # the four shorts g_cursor_save_rects .. _3 are pnt->save_rects[0] (no -oa memory nodes: another register for the -1)
+CODE2:script_run_trigger                 4.A1  trig1    # pnt->cursor.held_item, .held_identified: members of g_pointer (no -oa memory nodes: other registers, addressing)
+CODE2:dialogue_speak_answer              4.A1  dlg2     # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:automap_delete_note_mode           4.A1  amap3    # pnt->mouse.x, .y: members of g_pointer (the same)
+CODE2:inventory_close_container_anim     4.A1  inv1     # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:inventory_click_doll               4.A1  inv2     # pnt->cursor.held_item: member of g_pointer (the same)
+CODE2:party_swap_members                 4.A1  inv2     # pnt->mouse.y: member of g_pointer (the same)
+CODE2:ui_confirm_dialogue                4.A1  ui1      # pnt->mouse.x, .y: members of g_pointer (the same)
+CODE2:game_menu                          4.A1  ui1      # pnt->mouse.x, .y, pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:hud_click_member                   4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:hud_click_hand                     4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:ui_show_picture                    4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)

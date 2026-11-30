@@ -27,7 +27,7 @@
 #include "keys.h"
 #include "spells.h"
 #include "c2rest.h"
-extern int mouse_poll_buttons(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int mouse_poll_buttons(void); extern int g_draw_page;
 /* @fragment CODE2:m13a78:4 */
 
 #include "world.h"

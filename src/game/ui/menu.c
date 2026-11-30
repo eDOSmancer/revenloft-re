@@ -54,8 +54,6 @@ extern char g_save_name_edit[80];
 #include <string.h>
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern short g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
-extern unsigned char g_held_item_flag;
 /* @fragment CODE2:m13a78:3 */
 
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
@@ -72,7 +70,7 @@ void ui_msg_box_wait(char *line1, char *line2)
     while (mouse_poll_buttons());
     while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK));
     while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK));
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
 }
 /* @modular CODE2 */
@@ -106,7 +104,7 @@ void spellbook_palette_dim(int palette_res)
         pal_load(g_palette, 0, palette_res, "COLORS", 0x100);
         pal_blend_toward(g_palette, 0, 0xec, 6, 3, black);
         gfx_set_palette(g_palette);
-        gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+        gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
         g_draw_page ^= 1;
     }
 }
@@ -214,7 +212,7 @@ void options_drag_click_speed(void)
 {
     int value;
     while (mouse_poll_buttons()) {
-        value = (g_mouse_col - 0x90) / 10;
+        value = (pnt->mouse.y - 0x90) / 10;
         if (value < 0) value = 0;
         if (value > 9) value = 9;
         if (value == g_opt_double_click_speed) continue;
@@ -233,7 +231,7 @@ void options_drag_palette(void)
 {
     int value;
     while (mouse_poll_buttons()) {
-        value = (g_mouse_col - 0x90) / 10;
+        value = (pnt->mouse.y - 0x90) / 10;
         if (value < 0) value = 0;
         if (value > 14) value = 14;
         if (value == g_opt_palette_intensity) continue;
@@ -258,7 +256,7 @@ void options_drag_distancing(void)
 {
     int value;
     while (mouse_poll_buttons()) {
-        value = g_mouse_col - 0x90;
+        value = pnt->mouse.y - 0x90;
         if (value < 0) value = 0;
         if (value > 0x80) value = 0x80;
         if (value != g_opt_distancing) {
@@ -286,9 +284,9 @@ void options_screen(void)
     for (;;) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (g_mouse_buttons & 2) break;
-        mouse_y = g_mouse_col;
-        mouse_x = g_mouse;
+        if (pnt->mouse.buttons & 2) break;
+        mouse_y = pnt->mouse.y;
+        mouse_x = pnt->mouse.x;
         if (mouse_y < 0x78) continue;
         mouse_x -= 0xf;
         if (mouse_x % 30 >= 25) continue;
@@ -354,15 +352,15 @@ int ui_confirm_dialogue(char *msg)
     for (;;) {
         while (mouse_poll_buttons());
         while (!mouse_poll_buttons());
-        if (g_mouse < 0xc8 || g_mouse > 0xe0) continue;
-        if (g_mouse_col >= 0x60 && g_mouse_col < 0x90) {
+        if (pnt->mouse.x < 0xc8 || pnt->mouse.x > 0xe0) continue;
+        if (pnt->mouse.y >= 0x60 && pnt->mouse.y < 0x90) {
             gfx_draw_res(1, 0xc8, 0x60, gd->res_base_hud + 0x63, 0);
             gfx_page_show(g_draw_page);
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
             return 0;
         }
-        if (g_mouse_col >= 0xb0 && g_mouse_col < 0xe0) {
+        if (pnt->mouse.y >= 0xb0 && pnt->mouse.y < 0xe0) {
             gfx_draw_res(3, 0xc8, 0xb0, gd->res_base_hud + 0x63, 0);
             gfx_page_show(g_draw_page);
             g_draw_page ^= 1;
@@ -401,7 +399,7 @@ void game_menu(void)
     int entry, hover_entry, highlighted, previous_entry, redraw, saved_screen, held_item_saved, held_flag_saved;
     void *menu_strip;
 
-    if (g_mouse >= 0x40) {
+    if (pnt->mouse.x >= 0x40) {
         g_menu_request = 0;
         return;
     }
@@ -413,10 +411,10 @@ void game_menu(void)
     gfx_set_draw_page(g_draw_page);
     redraw = 1;
     menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
-    while (g_mouse < 0x40) {
+    while (pnt->mouse.x < 0x40) {
         if (redraw) {
             gfx_set_draw_page(g_draw_page);
-            highlighted = g_mouse_col / MENU_ROW_HEIGHT;
+            highlighted = pnt->mouse.y / MENU_ROW_HEIGHT;
             for (entry = 0; entry < 8; entry++) {
                 gfx_draw_res(highlighted == entry, 0, entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
                 text_draw_centred(0x1b, entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[entry], 1);
@@ -424,8 +422,8 @@ void game_menu(void)
             redraw = 0;
             gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
         }
-        while (!mouse_poll_buttons() && g_mouse < 0x40) {
-            hover_entry = g_mouse_col / MENU_ROW_HEIGHT;
+        while (!mouse_poll_buttons() && pnt->mouse.x < 0x40) {
+            hover_entry = pnt->mouse.y / MENU_ROW_HEIGHT;
             if (hover_entry == highlighted) continue;
             previous_entry = highlighted;
             highlighted = hover_entry;
@@ -439,7 +437,7 @@ void game_menu(void)
         }
         if (!mouse_poll_buttons()) continue;
         previous_entry = highlighted;
-        highlighted = g_mouse_col / MENU_ROW_HEIGHT;
+        highlighted = pnt->mouse.y / MENU_ROW_HEIGHT;
         gfx_set_draw_page(g_draw_page);
         gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
         text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[previous_entry], 1);
@@ -447,15 +445,15 @@ void game_menu(void)
         text_draw_centred(0x1b, highlighted * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[highlighted], 1);
         gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
         gfx_page_copy_region(g_draw_page, 0, highlighted * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
-        switch (g_mouse_col / MENU_ROW_HEIGHT) {
+        switch (pnt->mouse.y / MENU_ROW_HEIGHT) {
         case MENU_REST:
             rest_party();
             while (mouse_poll_buttons()) ;
             break;
         case MENU_PRAY:
             g_spellbook_palette_bright = 0;
-            held_item_saved = g_held_item;
-            held_flag_saved = g_held_item_flag;
+            held_item_saved = pnt->cursor.held_item;
+            held_flag_saved = pnt->cursor.held_identified;
             cursor_set_held_item(-1, 0);
             if (spellbook_screen_priest()) {
                 g_frame_recapture = 0;
@@ -471,8 +469,8 @@ void game_menu(void)
             break;
         case MENU_MEMORIZE:
             g_spellbook_palette_bright = 0;
-            held_item_saved = g_held_item;
-            held_flag_saved = g_held_item_flag;
+            held_item_saved = pnt->cursor.held_item;
+            held_flag_saved = pnt->cursor.held_identified;
             cursor_set_held_item(-1, 0);
             if (spellbook_screen_mage()) {
                 g_frame_recapture = 0;

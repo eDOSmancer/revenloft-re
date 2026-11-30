@@ -54,7 +54,6 @@ unsigned char g_dialogue_answer_text[1024];
 #include <stddef.h>
 #include <string.h>
 /* not declared by a header (lane 4.H): */
-extern short g_mouse, g_mouse_col, g_mouse_buttons;     /* the mouse record's x, y and buttons (objects of their own, B400) */
 /* the script as 16-bit words (g_dialogue_script is declared as its 4096 bytes) */
 #define script_words ((unsigned short *)g_dialogue_script)
 /* dialogue_load_script: load dialogue script `script` of the dialogue resource file: a word count followed by that many
@@ -367,9 +366,9 @@ int dialogue_choose_member_to_drop(void)
     while (!picked) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (g_mouse_buttons & 2) continue;
-        mouse_x = g_mouse;
-        mouse_y = g_mouse_col;
+        if (pnt->mouse.buttons & 2) continue;
+        mouse_x = pnt->mouse.x;
+        mouse_y = pnt->mouse.y;
         for (k = 0; k < PARTY_SIZE; k++) {
             portrait_top = k * 0x50 + 0xd;
             if (mouse_x >= 0x136 && mouse_x < 0x166 && mouse_y >= portrait_top && mouse_y < portrait_top + 0x20 && !g_dialogue_member_greyed[k]) {
@@ -456,7 +455,7 @@ void party_give_item(int item)
         if (quest_flag_test(0x59) == 1) return;
         quest_flag_set(0x59);
     }
-    if (g_held_item == -1) { cursor_set_held_item(item, 0); return; }
+    if (pnt->cursor.held_item == -1) { cursor_set_held_item(item, 0); return; }
     for (k = 0; k < PARTY_SIZE; k++) {
         if (!(g->party[k].status & MEMBER_GONE)) {
             for (j = 0; j < PACK_SLOTS; j++) {
@@ -566,8 +565,8 @@ int party_has_all_item_pieces(void)
 {
     int k, j;
     g_piece_count = 0;
-    if (g_held_item != -1) {
-        if (item_container_holds(g_held_item, ITEM_PIECE)) g_piece_count++;
+    if (pnt->cursor.held_item != -1) {
+        if (item_container_holds(pnt->cursor.held_item, ITEM_PIECE)) g_piece_count++;
     }
     for (k = 0; k < PARTY_SIZE; k++) {
         if (!(g->party[k].status & MEMBER_GONE)) {
@@ -717,7 +716,7 @@ void dialogue_speak_answer(int answer)
     text_draw_char(0x3a, 1);
     gfx_draw_text_wrapped(0, 0xf6, 0x1f, 0xa, 0x10a, g_dialogue_answer_text + answer * ANSWER_TEXT_SIZE, 1);
     g_dialogue_speaker = speaker;
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     gfx_set_draw_page(g_draw_page);
 }
@@ -784,7 +783,7 @@ void dialogue_answer_menu(void)
     dialogue_load_answers();
     hover = -1;
     dialogue_draw_answers(hover, 1);
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     gfx_set_draw_page(g_draw_page);
     g_dialogue_menu_active = 1;
@@ -792,8 +791,8 @@ void dialogue_answer_menu(void)
         while (mouse_poll_buttons()) dialogue_run_timers();
         while ((buttons = mouse_poll_buttons()) == 0) {
             dialogue_run_timers();
-            mouse_col = g_mouse_col;
-            slot = g_mouse;
+            mouse_col = pnt->mouse.y;
+            slot = pnt->mouse.x;
             if ((mouse_col < 0x17 && mouse_col > 0x129) || slot < 0xdd || slot >= 0x12a - (DIALOGUE_ANSWER_SLOTS - g_dialogue_answer_count) * 0x16) slot = -1;
             else {
                 slot = (slot - 0xdd) / 0x16;
@@ -814,7 +813,7 @@ void dialogue_answer_menu(void)
         if (g_dialogue_abort || g_dialogue_done) break;
         dialogue_draw_party_panel();
         dialogue_draw_answers(-1, 1);
-        gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+        gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
         g_draw_page ^= 1;
         hover = -1;
         gfx_set_draw_page(g_draw_page);

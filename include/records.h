@@ -190,14 +190,15 @@ struct draw_entry {
     unsigned short top, bottom, left, right;    /* +0x0e click box: rows top .. bottom - 1, columns left .. right - 1 */
 };
 
-/* cursor record at g_cursor: cursor enabled, sprite shown, held item and its identified flag (the image buffer that
-   follows stays its own array symbol). Round 47: with the four as members of ONE symbol gfx_page_show_with_item and
+/* cursor record (g_pointer.cursor, include/c2state.h; the original's g_cursor, g_held_item, g_held_item_flag): cursor
+   enabled, sprite shown, held item and its identified flag. Round 47: with the four as members of ONE symbol gfx_page_show_with_item and
    gfx_page_copy_region_with_item match (as scalars they are four -oa memory nodes that order the allocator's ties);
    dialogue_speak_answer needs at least held_item + held_identified in it. */
 struct cursor_state { short enabled, sprite, held_item; unsigned char held_identified; };
 
-/* mouse record at g_mouse: position (x the row, y the column, as everywhere in the drawing code), buttons, pointer shown,
-   the page it is drawn on (the saved background that follows stays its own array symbol). Round 47:
+/* mouse record (g_pointer.mouse, include/c2state.h; the original's g_mouse, g_mouse_col, g_mouse_buttons,
+   g_cursor_shown_count, g_cursor_page): position (x the row, y the column, as everywhere in the drawing code), buttons,
+   pointer shown, the page it is drawn on (the saved background that follows it in the original is g_cursor_save_under). Round 47:
    dialogue_choose_member_to_drop (x, y, buttons), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, page).
    struct MS in f1a254 / f195c0 is the first three members. */
 struct mouse_state { short x, y, buttons, on; unsigned char page; };   /* x = row (0..399, the first screen coordinate), y = column (0..319) */

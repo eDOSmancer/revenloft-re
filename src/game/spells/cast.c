@@ -167,7 +167,7 @@ extern int dice_roll(int, int, int, int);
 /* @fragment CODE2:m186c4:4 */
 
 extern void hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
-extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
+extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern int g_party_facing;
 #include "c2rules.h"
 /* Asks the player for a direction (the UI half of the direction picker; what a click means is the rule
    spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the
@@ -183,7 +183,7 @@ int spell_pick_direction(int mode)
         do {
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
-            bearing = spell_direction_of_click(mode, g_mouse, g_mouse_col);
+            bearing = spell_direction_of_click(mode, pnt->mouse.x, pnt->mouse.y);
         } while (bearing == -1);
         hud_msg_expire();
         ui_click_flush();
@@ -209,7 +209,6 @@ int spell_monster_at_point(int x, int y)
     return -1;
 }
 
-extern short g_mouse_buttons;
 
 /* Lets the player pick a visible monster with the mouse (the UI half of the monster picker; the rules are
    spell_view_has_monster and spell_monster_at_click, step 3.11). Gives up with -1 at once when the previous frame's draw
@@ -237,8 +236,8 @@ int spell_pick_monster(void)
             if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
-        if (g_mouse_buttons & 2) break;
-        picked = spell_monster_at_click(g_mouse, g_mouse_col);
+        if (pnt->mouse.buttons & 2) break;
+        picked = spell_monster_at_click(pnt->mouse.x, pnt->mouse.y);
     } while (picked == -1);
     hud_msg_expire();
     ui_click_flush();
@@ -524,11 +523,11 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (g_mouse_buttons & 2) {
+        if (pnt->mouse.buttons & 2) {
             result = 0;
             done = 1;
         } else {
-            target = spell_member_at_click(g_mouse, g_mouse_col);
+            target = spell_member_at_click(pnt->mouse.x, pnt->mouse.y);
             if (target != -1 && spell_member_targetable(spell_or_effect, target)) {
                 if (sound >= 0) snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
                 if (anim >= 0) {

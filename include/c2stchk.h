@@ -89,4 +89,10 @@ STATE_CHECK(video_state, unk_fd, 0x29, 0x3);
 STATE_CHECK(video_state, unk_400, 0x2c, 0x1);
 STATE_CHECK(video_state, last_clip, 0x2d, 0x8);
 STATE_SIZE(video_state, 0x35);
+STATE_CHECK(pointer_state, cursor, 0x0, 0x7);
+STATE_CHECK(pointer_state, item_image, 0x7, 0x20a);
+STATE_CHECK(pointer_state, shapes, 0x211, 0x1614);
+STATE_CHECK(pointer_state, save_rects, 0x1825, 0x10);
+STATE_CHECK(pointer_state, mouse, 0x1835, 0x9);
+STATE_SIZE(pointer_state, 0x183e);
 #endif

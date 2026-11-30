@@ -336,7 +336,6 @@ void *ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, i
 /* The magnifying glass screen: grabs the picture on screen as 400 one-pixel columns, then follows the mouse with a
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
-extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {
     void **column_sprites; int k;
@@ -350,9 +349,9 @@ void ui_magnifier_run(void)
     page_used[1] = 0;
     page_used[0] = 0;
     *(int *)&g_cursor_shapes_enabled = 0;   /* B210: an int store into the short flag; it also clears g_menu_request behind it */
-    mouse_x = g_mouse;
-    mouse_y = g_mouse_col;
-    while (g_mouse_buttons == 0) {
+    mouse_x = pnt->mouse.x;
+    mouse_y = pnt->mouse.y;
+    while (pnt->mouse.buttons == 0) {
         lens_y = mouse_y & ~3;
         gfx_set_draw_page(g_draw_page);
         lens_x = mouse_x;
@@ -373,10 +372,10 @@ void ui_magnifier_run(void)
         g_draw_page ^= 1;
         if (warmup == 1) pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
         while (lens_x == mouse_x && (mouse_y & ~3) == lens_y) {
-            mouse_x = g_mouse;
-            mouse_y = g_mouse_col;
+            mouse_x = pnt->mouse.x;
+            mouse_y = pnt->mouse.y;
             sys_poll_quit();
-            if (g_mouse_buttons) break;
+            if (pnt->mouse.buttons) break;
         }
         sys_poll_quit();
     }
@@ -474,7 +473,7 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
     while (mouse_poll_buttons()) sys_poll_quit();
     while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) sys_poll_quit();
     while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK)) sys_poll_quit();
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     ui_click_flush();
     snd_music_fade_out(0x9c4);

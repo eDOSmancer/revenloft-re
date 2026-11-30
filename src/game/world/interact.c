@@ -254,7 +254,6 @@ void party_find_thief(int *out_member, int *out_level)
 extern int interact_lock_key_pickable(int lock_type); /* module prototype */
 #include "dice.h"
  extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), script_run_trigger(int);
-extern short g_held_item;
 /* Click at (tex_row, tex_col) of the wall texture wall_tex, which carries the lock object `lock` (+1 flag bit 2 =
    still locked, +2 trigger script, +6 lock type). The click must hit the keyhole area of the texture (three textures
    have their own area, the others in g_lock_wall_types share one). With thieves' tools in hand the lock is picked
@@ -292,7 +291,7 @@ int interact_click_lock(int tex_row, int tex_col, int wall_tex, unsigned char *l
         if (g_lock_wall_types[k] == -1) goto fail;
     }
 use:
-    if (g_held_item == ITEM_THIEVES_TOOLS) {
+    if (pnt->cursor.held_item == ITEM_THIEVES_TOOLS) {
         if (interact_lock_key_pickable(lock[6])) {
             party_find_thief(&thief, &skill);
             if (thief != -1) {
@@ -313,8 +312,8 @@ use:
         } else g_pending_story_event = 0x3f;
         return 1;
     }
-    if (g_held_item != -1) {
-        if (item_container_holds(g_held_item, lock[6])) {
+    if (pnt->cursor.held_item != -1) {
+        if (item_container_holds(pnt->cursor.held_item, lock[6])) {
             snd_sfx_queue(gd->snd_base_world + 6, 0xff, 1, 2);
             script_run_trigger((signed char)lock[2]);
             lock[1] &= 0xfb;
@@ -385,7 +384,7 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
         return;
     }
     if (flags & 8) {
-        held = g_held_item;
+        held = pnt->cursor.held_item;
         if (held == -1) return;
         needs_pack_slot = 1;
         if (ITEM_TYPE(held)->cls == ITEM_CLASS_ARROW) {
@@ -395,8 +394,8 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
                 for (k = 0; k < bag->capacity; k++) {
                     slot_item = bag->slots[k];
                     if (slot_item == -1) {
-                        bag->slots[k] = g_held_item;
-                        container_set_slot_identified(ITEM_TYPE(who->inv[SLOT_KEY])->sub, k, g_held_item_flag);
+                        bag->slots[k] = pnt->cursor.held_item;
+                        container_set_slot_identified(ITEM_TYPE(who->inv[SLOT_KEY])->sub, k, pnt->cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
                         break;
@@ -422,8 +421,8 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
                 for (k = 0; k < bag->capacity; k++) {
                     slot_item = bag->slots[k];
                     if (slot_item == -1) {
-                        bag->slots[k] = g_held_item;
-                        container_set_slot_identified(ITEM_TYPE(who->inv[SLOT_HAND0 + hand_slot])->sub, k, g_held_item_flag);
+                        bag->slots[k] = pnt->cursor.held_item;
+                        container_set_slot_identified(ITEM_TYPE(who->inv[SLOT_HAND0 + hand_slot])->sub, k, pnt->cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
                         break;
@@ -434,7 +433,7 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
         if (needs_pack_slot) {
             for (k = 0; k < PACK_SLOTS; k++)
                 if (who->inv[k] == -1) {
-                    who->inv[k] = g_held_item;
+                    who->inv[k] = pnt->cursor.held_item;
                     cursor_set_held_item(-1, 0);
                     break;
                 }
@@ -463,8 +462,8 @@ void hud_click_hand(int member, int hand, int flags)
         panel_x = member % 2 * 0x35 + 4 + member / 2 * 0xd3;
         old_item = who->inv[SLOT_HAND0 + hand];
         if (old_item >= 0x7e && old_item <= 0x86) return;
-        held = g_held_item;
-        held_identified = g_held_item_flag;
+        held = pnt->cursor.held_item;
+        held_identified = pnt->cursor.held_identified;
         item_class = ITEM_TYPE(held)->cls;
         if (item_class == ITEM_CLASS_HELM || item_class == ITEM_CLASS_ARMOUR || item_class == ITEM_CLASS_CLOAK || item_class == ITEM_CLASS_AMULET || item_class == ITEM_CLASS_GLOVES || item_class == ITEM_CLASS_RING) return;
         gfx_set_draw_page(g_draw_page);
@@ -501,7 +500,6 @@ void hud_click_hand(int member, int hand, int flags)
 #include "world.h"
 #include <string.h>
 extern int item_is_elven_chain(int), quest_flag_test(int);
- extern short g_held_item;
 /* Picks up floor item `index`: it becomes the held item (with its identified flag), is cut out of the floor item
    list, and picking up certain items raises a story event (g_pending_story_event): the pieces 0x61..0x64 with item
    0x35 in the party (0xf), 0x49 (0x25), 0x9e (0x36), 0x5f (0x37), 0x8b (0x38), elven chain mail other than 0x5f
@@ -513,16 +511,16 @@ void floor_item_take(int index)
     cursor_set_held_item(item->type, item->identified);
     memmove(item, item + 1, (gd->level_header.n_floor_items - 1 - index) * sizeof *item);
     gd->level_header.n_floor_items--;
-    if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
-    if (g_held_item == 0x49) g_pending_story_event = 0x25;
-    if (g_held_item == 0x9e) g_pending_story_event = 0x36;
-    if (g_held_item == 0x5f) g_pending_story_event = 0x37;
-    if (g_held_item == 0x8b) g_pending_story_event = 0x38;
-    if (item_is_elven_chain(g_held_item) && g_held_item != 0x5f) g_pending_story_event = 0x39;
-    if (g_held_item >= 0xa7 && g_held_item <= 0xc9) g_pending_story_event = 0x3a;
-    if (g_held_item == 0x77) g_pending_story_event = 0x3c;
-    if (g_held_item == 0x75) g_pending_story_event = 0x29;
-    if (g_held_item == 0x74 && quest_flag_test(0x51)) g_pending_story_event = 0x2f;
+    if (pnt->cursor.held_item >= 0x61 && pnt->cursor.held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
+    if (pnt->cursor.held_item == 0x49) g_pending_story_event = 0x25;
+    if (pnt->cursor.held_item == 0x9e) g_pending_story_event = 0x36;
+    if (pnt->cursor.held_item == 0x5f) g_pending_story_event = 0x37;
+    if (pnt->cursor.held_item == 0x8b) g_pending_story_event = 0x38;
+    if (item_is_elven_chain(pnt->cursor.held_item) && pnt->cursor.held_item != 0x5f) g_pending_story_event = 0x39;
+    if (pnt->cursor.held_item >= 0xa7 && pnt->cursor.held_item <= 0xc9) g_pending_story_event = 0x3a;
+    if (pnt->cursor.held_item == 0x77) g_pending_story_event = 0x3c;
+    if (pnt->cursor.held_item == 0x75) g_pending_story_event = 0x29;
+    if (pnt->cursor.held_item == 0x74 && quest_flag_test(0x51)) g_pending_story_event = 0x2f;
 }
 
 
@@ -649,7 +647,7 @@ int interact_greet_npc(int monster, int sprite_kind)
 
 extern void hud_draw_view_frame(void), gfx_page_show(int);
 
-extern unsigned char g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
+extern unsigned char g_mouse_toggle_request; extern int g_draw_page; extern short g_cursor_busy;
 /* Shows picture resource `picture_id` centred on the screen (picture 4 also gets its caption, string 0x36f; a 256 x
    256 picture gets the view frame), switches the UI to the picture screen meanwhile and waits for a click or key
    (first for the buttons to be released, last for them to be released again). Afterwards the other page is shown
@@ -679,7 +677,7 @@ void ui_show_picture(int picture_id)
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) ;
     while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK)) ;
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     ui_click_flush();
     g_draw_page ^= 1;
     g_ui_screen = old_screen;
@@ -888,7 +886,7 @@ int interact_click_sprites(int x, int y, int fl)
             floor_item_take(index);
             strcpy(g_text_buf, g_msg_inventory_full.you_pick_up);
             strcat(g_text_buf, gw->item_types[item].name);
-            if (g_held_item_flag && gw->item_types[item].enchantment) {
+            if (pnt->cursor.held_identified && gw->item_types[item].enchantment) {
                 strcat(g_text_buf, " +");
                 strcat(g_text_buf, str_int_to_dec(gw->item_types[item].enchantment));
             }
@@ -952,7 +950,7 @@ extern int interact_click_lock(int tex_row, int tex_col, int wall_tex, unsigned 
 extern int interact_click_sprites(int x, int y, int fl); /* module prototype */
 extern void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row); /* module prototype */
 
-extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
+extern unsigned char g_spellpanel_open_1;
 
 
 
@@ -979,8 +977,8 @@ void interact_click(int x, int y, int fl)
     switch (i) {
     case 0:
         if (fl & 2) party_select_next_hand();
-        else if (g_held_item != -1 && x > 0xbc)
-            floor_item_drop(y, g_held_item, g_held_item_flag, gw->party_x, gw->party_y, 1, 1);
+        else if (pnt->cursor.held_item != -1 && x > 0xbc)
+            floor_item_drop(y, pnt->cursor.held_item, pnt->cursor.held_identified, gw->party_x, gw->party_y, 1, 1);
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {
@@ -1001,8 +999,8 @@ void interact_click(int x, int y, int fl)
                 } else miss = 1;
             } else walk_click = 0;
         }
-        if (miss && g_held_item != -1) {
-            thrown_item_throw(g_held_item, g_held_item_flag, y, -1);
+        if (miss && pnt->cursor.held_item != -1) {
+            thrown_item_throw(pnt->cursor.held_item, pnt->cursor.held_identified, y, -1);
             cursor_set_held_item(-1, 0);
             walk_click = 0;
         }
@@ -1033,8 +1031,7 @@ extern void interact_click(int x, int y, int fl); /* module prototype */
 void ui_click_flush(void) { g_mouse_toggle_request = 0; g_cursor_busy = 0; g_click_queue.tail = g_click_queue.head; }
 
 
-extern short g_cursor_save_rects, g_cursor_save_rects_1, g_cursor_save_rects_2, g_cursor_save_rects_3;
-/* Handles all queued clicks in order: polls for quit, resets the four saved cursor rectangles to -1 (invalid) and
+/* Handles all queued clicks in order: polls for quit, resets the first saved cursor rectangle to -1 (invalid) and
    gives the click to the handler of the current screen (view: interact_click, inventory: inventory_panel_click,
    automap: automap_click). */
 void ui_click_dispatch(void)
@@ -1049,10 +1046,10 @@ void ui_click_dispatch(void)
             y = g_click_queue.q[slot].y;
             flags = g_click_queue.q[slot].flags;
             g_click_queue.tail = ring_next(slot);
-            g_cursor_save_rects = -1;
-            g_cursor_save_rects_1 = -1;
-            g_cursor_save_rects_2 = -1;
-            g_cursor_save_rects_3 = -1;
+            pnt->save_rects[0].x = -1;
+            pnt->save_rects[0].y = -1;
+            pnt->save_rects[0].w = -1;
+            pnt->save_rects[0].h = -1;
             more = 1;
             switch (g_ui_screen) {
             case UI_SCREEN_VIEW: interact_click(x, y, flags); break;

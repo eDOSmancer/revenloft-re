@@ -32,7 +32,6 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern cha
 #include "world.h"
 #include "world.h"
 #include "dice.h"
-extern short g_held_item;
 #include "world.h"
 extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0;
 #include "world.h"
@@ -43,16 +42,15 @@ extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, 
 #include "records.h"
 #include "world.h"
 #include "world.h"
- extern short g_held_item;
 #include "world.h"
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
-extern unsigned char g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
+extern unsigned char g_mouse_toggle_request; extern int g_draw_page; extern short g_cursor_busy;
 #include <string.h>
 #include "world.h"
 extern int g_draw_page;
 #include "world.h"
-extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
+extern unsigned char g_spellpanel_open_1;
 #define ring_next(index) (((index) + 1) % CLICK_RING_SIZE) /* a macro, not a static function: in this one-file module the compiler would emit a static out of line; 10.0a C has no __inline */
 /* @fragment CODE2:m307e8:3 */
 

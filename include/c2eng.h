@@ -75,9 +75,11 @@ extern unsigned g_click_defer_deadline;
 extern unsigned char g_click_defer_pending;
 extern int g_click_defer_row;
 extern short g_cursor_busy;
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_pointer in the product: include/c2state.h) */
 extern unsigned char g_cursor_page;
 extern unsigned char g_cursor_save_rects_4[8];
 extern unsigned char g_cursor_shown_count[2];
+#endif
 extern int g_draw_page;
 extern unsigned g_frame_mark_tick;
 extern char*g_game_title;
@@ -129,8 +131,10 @@ extern unsigned char g_status_tint_0_2[768];
 extern unsigned char g_status_tint_3[256];
 extern unsigned char g_status_tint_4[256];
 extern unsigned char g_status_tint_5[512];
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_pointer in the product: include/c2state.h) */
 extern unsigned char g_cursor_item_image[522];
 extern unsigned char g_cursor_shapes[5652];
+#endif
 extern unsigned char g_cursor_save_under[2][0x400];
 extern void pagestack_push(int);
 extern void sys_fatal(char*);

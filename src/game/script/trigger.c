@@ -165,7 +165,7 @@ void script_run_trigger(int script_id)
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
             while (mouse_poll_buttons()) ;
-            gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+            gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
             g_draw_page ^= 1;
             break;
         }
