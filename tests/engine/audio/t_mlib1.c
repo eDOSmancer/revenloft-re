@@ -85,20 +85,20 @@ static void part_mtxt(void)
 
 
 /* branch-review: pf_dos_print CODE1 (4.A1c)
- *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code1/mlib1.txt (the text DOS printed is the
- *           part between "out=<" and ">" of each line)
- *   loop#1  while (*end): exit at once print.0 (the empty string); body and exit at the end print.1 print.2
- *   if#1    *end == '$': taken print.3 print.4 print.5 (written '*', also in the caller's string: after=); not taken print.1 print.2
+ *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code1/mlib1.txt (the six lines print.0 ..
+ *           print.5 begin with the text DOS printed, `out=<..>`: that first token is the case id)
+ *   loop#1  while (*end): exit at once out=<> (print.0, the empty string); body and exit at the end out=<A> (print.1)
+ *   if#1    *end == '$': taken out=<a*b**c> out=<*> out=<****> (print.3 .. print.5: written '*', also in the caller's string, after=); not taken out=<A>
  *   device: one DOS call, INT 21h function 9, between the store of the '$' terminator over the string's zero and the
  *           store of the zero again (len= and tail= show the string as it was, out=<..> that DOS saw the terminator) -
  *           the order of the three is unchanged; the string's address goes to the call in edx as before
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
  */
 /* branch-review: pf_dos_print CODE2 (4.A1c)
- *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code2/mlib1.txt (the text DOS printed is the
- *           part between "out=<" and ">" of each line)
- *   loop#1  while (*s): exit at once print.0 (the empty string); body and exit at the end print.1 print.2
- *   if#1    *s == '$': taken print.3 print.4 print.5 (written '*', also in the caller's string: after=); not taken print.1 print.2
+ *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code2/mlib1.txt (the six lines print.0 ..
+ *           print.5 begin with the text DOS printed, `out=<..>`: that first token is the case id)
+ *   loop#1  while (*s): exit at once out=<> (print.0, the empty string); body and exit at the end out=<A> (print.1)
+ *   if#1    *s == '$': taken out=<a*b**c> out=<*> out=<****> (print.3 .. print.5: written '*', also in the caller's string, after=); not taken out=<A>
  *   device: one DOS call, INT 21h function 9, between the store of the '$' terminator over the string's zero and the
  *           store of the zero again (len= and tail= show the string as it was, out=<..> that DOS saw the terminator) -
  *           the order of the three is unchanged; the string's address goes to the call in edx as before
