@@ -144,12 +144,12 @@ void view_redraw_screen(void)
         g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
         gw->msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
-    if (g_spellpanel_open) g_spellpanel_open = 2;
-    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+    if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
     hud_draw_party_panels(0);
     g_compass_last_angle_page1 = -1;
     g_compass_last_angle = -1;

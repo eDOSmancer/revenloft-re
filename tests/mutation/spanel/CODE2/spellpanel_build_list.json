@@ -1,8 +1,10 @@
 {
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "reference",
- "files": "1d6f8c7bbdd0d9a803f18b92b562fb400fd245a4",
+ "files": "f4fc0f7b7e61375722695beda81a75342ad944b6",
  "function": "spellpanel_build_list",
  "killed": 11,
+ "object": "M32E40.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -62,6 +64,6 @@
   ]
  ],
  "test": "spanel",
- "time": 1795542177,
+ "time": 1796011188,
  "total": 11
 }

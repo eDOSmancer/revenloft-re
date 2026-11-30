@@ -1,7 +1,7 @@
 {
- "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "reference",
- "files": "0b23d6828cca03f105a1f9d92259ad92d4d4fe03",
+ "files": "0cc29afa635f18e1506de3df9d74b07f567fbb60",
  "function": "spell_mark_undead",
  "killed": 3,
  "object": "M186C4.OBJ",
@@ -34,6 +34,6 @@
   ]
  ],
  "test": "spl3",
- "time": 1795985928,
+ "time": 1796011345,
  "total": 5
 }

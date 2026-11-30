@@ -4,6 +4,7 @@
 #include "world.h"
 #include "records.h"
 #include "t.h"
+#include "state.h"
 /* Cases of the trigger script tests trig1 (script_run_trigger through its UI, class 3) and trig2 (the rule of one
    operation, script_trigger_op, alone), docs/REFACTOR.md 6.4 step 3.11.  Both drivers link this file: the same
    generator gives the same inputs, and both print the same result lines (trig1 adds the log of the UI and sound calls
@@ -12,7 +13,7 @@
    The callees of the rule part are fakes defined here and log into trig_log (the quest flags, the cell object lookup,
    the door toggle, the NPC lookup); the state they and the module change is CRC'd by trig_state_crc. */
 extern unsigned char g_fixtures[450 * 0x16], g_monsters[100 * 0x16];
-unsigned char g_portrait_dirty[4];   /* the four portrait flags, written as (&g_portrait_dirty)[member]: defined here with their full size (as a data
+T_STATEDEF4 unsigned char g_portrait_dirty[4];   /* the four portrait flags, written as (&g_portrait_dirty)[member]: defined here with their full size (as a data
    stub the flag is one byte, and the writes for members 1..3 land in whatever stub follows it - step 3.10) */
 extern unsigned short g_level_map[128 * 128];
 extern struct party_member g_party[4];

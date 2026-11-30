@@ -25,11 +25,12 @@
 #include "world.h"
 #include "records.h"
 #include "t.h"
+#include "state.h"
 /* covers: script_open_door_fixture story_strahd_returns story_possess_member story_irmgarde_breaks_wall script_run_trigger */
 extern void script_open_door_fixture(int x, int y), story_strahd_returns(void), story_possess_member(void), script_run_trigger(int n);
 extern int story_irmgarde_breaks_wall(void);
 extern unsigned char g_fixtures[450 * 0x16], g_monsters[100 * 0x16], g_text_buf[177];
-unsigned char g_portrait_dirty[8];   /* the four portrait flags (and what the original has behind them), written as (&g_portrait_dirty)[member]:
+T_STATEDEF4 unsigned char g_portrait_dirty[6];   /* (lane 4.A1: six bytes, the size of the flags and of the two bytes behind them in g_panels)  the four portrait flags (and what the original has behind them), written as (&g_portrait_dirty)[member]:
    defined here with their full size (as a data stub the flag is one byte, and the writes for members 1..3 land in
    whatever stub follows it - step 3.10) */
 extern unsigned short g_level_map[128 * 128];

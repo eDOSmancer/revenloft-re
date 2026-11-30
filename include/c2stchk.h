@@ -95,4 +95,10 @@ STATE_CHECK(pointer_state, shapes, 0x211, 0x1614);
 STATE_CHECK(pointer_state, save_rects, 0x1825, 0x10);
 STATE_CHECK(pointer_state, mouse, 0x1835, 0x9);
 STATE_SIZE(pointer_state, 0x183e);
+STATE_CHECK(panel_state, spellpanel_member, 0x0, 0x8);
+STATE_CHECK(panel_state, spellpanel_busy_until, 0x8, 0x8);
+STATE_CHECK(panel_state, spellpanel_open, 0x10, 0x2);
+STATE_CHECK(panel_state, portrait_dirty, 0x12, 0x4);
+STATE_CHECK(panel_state, portrait_dirty_spill, 0x16, 0x2);
+STATE_SIZE(panel_state, 0x18);
 #endif

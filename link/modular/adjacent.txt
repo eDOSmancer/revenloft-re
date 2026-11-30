@@ -16,7 +16,7 @@ CODE2:g_lzss_sprite_mode g_kbd_held_keys B098   # pf_key_held_remove reads the l
 CODE2:g_missiles g_party_x B200            # spell_ray_fan appends records past the 150-record table (step 3.10 keeps g_missiles a global of its own)
 CODE2:g_monsters g_view_scale_table B201   # spell_ray_fan reads monster record n_monsters: past the table with 100 monsters (the same)
 CODE2:g_opt_step_movement g_opt_tail B260   # options_save / options_load move GAME.OPT's 14 bytes: the last 3 are g_opt_tail's first
-CODE2:g_portrait_dirty_3 g_pad_0005cf5e B202   # story_possess_member sets portrait flag 4, the byte behind the four flags (lane 4.A1: the two bytes stay defined)
+CODE2:g_portrait_dirty_3 g_pad_0005cf5e B202   # story_possess_member sets portrait flag 4, the byte behind the four flags (lane 4.A1: g_panels.portrait_dirty / .portrait_dirty_spill, include/c2state.h)
 CODE2:g_ray_aux_offset g_snd_base_dialogue B200   # (the same: from g_camera on into world_data.c's level header)
 CODE2:g_sintab_block_a_part g_level B161        # view_draw_walls: the plane mask of a run longer than 8 columns
 CODE2:g_sintab_table_dl g_level_map B204   # spell_ray_fan reads (and may open) cells ahead of the map: struct game_state keeps tiles ahead of level_map (lane 4.G2)

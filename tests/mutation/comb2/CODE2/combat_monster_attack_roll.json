@@ -1,7 +1,7 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "reference",
- "files": "578fca82ff97ea3d22928ea41e36357939c7148c",
+ "files": "55de3ce829403e3b9e501032e010dbe36d3bc257",
  "function": "combat_monster_attack_roll",
  "killed": 7,
  "object": "M1C704.OBJ",
@@ -44,6 +44,6 @@
   ]
  ],
  "test": "comb2",
- "time": 1795986366,
+ "time": 1796010386,
  "total": 7
 }

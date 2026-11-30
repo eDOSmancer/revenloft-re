@@ -34,6 +34,7 @@ c    d38210   src/engine/audio/music_data.c                -3s -ox -oe -oa -ot -
 c    d390d0   src/engine/gfx/draw_data.c                   -3s -ox -oe -ot -w0
 c    vstate   src/engine/gfx/vstate.c                      -3s -ox -oe -ot -w0
 c    pstate   src/engine/input/pstate.c                    -3s -ox -oe -ot -w0
+c    panstate src/game/ui/panstate.c                       -3s -ox -oe -ot -w0
 asm  a39922   src/platform/dos/vga_modex.asm               -3p -mf -c
 c    d3ac80   src/engine/view/sprites_data.c               -3s -ot -d2 -oe -s -w0
 c    d3c800   src/game/party/move_data.c                   -3s -ot -d2 -oe -s -w0

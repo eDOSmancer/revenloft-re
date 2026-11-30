@@ -199,6 +199,7 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+#include "state.h"
 /* covers: combat_monster_attack_roll gfx_wipe_random_rows game_over_sequence party_check_all_down combat_damage_member combat_monster_attack combat_damage_monster party_attack */
 
 extern void gfx_wipe_random_rows(void), game_over_sequence(void), party_check_all_down(void), combat_damage_member(int, int),
@@ -214,8 +215,10 @@ extern char g_text_buf[177];
 extern unsigned char g_item_charges[14];
 signed char g_str_dmg_adj[32];
 
-unsigned char g_portrait_dirty[8], g_active_hand, g_spellpanel_open[4];
-int g_spellpanel_member[4], g_draw_page;
+T_STATEDEF4 unsigned char g_portrait_dirty[6], g_spellpanel_open[2]; /* lane 4.A1: members of g_panels in the working tree's build (include/c2state.h) - defined at the size of the members: six flag bytes (four flags and the two bytes of B202 behind them), two panels */
+T_STATEDEF4 int g_spellpanel_member[2];
+unsigned char g_active_hand; int g_draw_page;
+static unsigned char open_tail[2]; static int member_tail[2];   /* the random values the fixture had behind the two panels (elements 2 and 3): nothing reads them, the state CRC keeps them */
 unsigned short g_view_draw_count[2];
 unsigned short g_xp_table_head[6][20], g_xp_table[6][20];
 
@@ -297,7 +300,7 @@ static int pdiff(const int *ex, int nex)    /* bytes of the party array that dif
     return bad;
 }
 static int hdiff(void) { return memcmp(&sh_h, &g_level_header, sizeof sh_h) != 0; }
-static unsigned long dirtycrc(void) { return t_crc(t_crc(0, g_portrait_dirty, 8), g_spellpanel_open, 4); }
+static unsigned long dirtycrc(void) { static const unsigned char z[2]; return t_crc(t_crc(t_crc(t_crc(0, g_portrait_dirty, 6), z, 2), g_spellpanel_open, 2), open_tail, 2); }   /* the stream of the eight flag bytes and four panel bytes the fixture had */
 #define NT 0x60
 static unsigned char mtypes[NT * 0x45], ittab[0x150 * 0x41 + 16];
 static const int FLS[] = { 0, 0, 0, 0x40, 0x1000, 0x2000, 0x4000, 0x8000, 0xd040, 0x400, 0x800 };
@@ -322,9 +325,9 @@ static void party_fixture(void)
         for (k = 0; k < 26; k++) p->effect_timer[k] = (int)t_rand_n(1000) + 7;
         p->ability[0][1] = (unsigned char)t_rand_n(25); p->ability[6][1] = (unsigned char)t_rand_n(100); p->thac0 = (unsigned char)(t_rand_n(20));
         p->hand_ready[0] = p->hand_ready[1] = 11; p->last_damage[0] = p->last_damage[1] = 13;
-        g_portrait_dirty[i] = 0; g_portrait_dirty[i + 4] = 0;
+        g_portrait_dirty[i] = 0; if (i < 2) g_portrait_dirty[i + 4] = 0;
     }
-    for (i = 0; i < 2; i++) { g_spellpanel_open[i] = (unsigned char)t_rand_n(2); g_spellpanel_member[i] = (int)t_rand_n(4); g_spellpanel_open[i + 2] = (unsigned char)t_rand_n(2); g_spellpanel_member[i + 2] = (int)t_rand_n(4); }
+    for (i = 0; i < 2; i++) { g_spellpanel_open[i] = (unsigned char)t_rand_n(2); g_spellpanel_member[i] = (int)t_rand_n(4); open_tail[i] = (unsigned char)t_rand_n(2); member_tail[i] = (int)t_rand_n(4); }
     g_pending_story_event = 0;
 }
 static void world_fixture(void)

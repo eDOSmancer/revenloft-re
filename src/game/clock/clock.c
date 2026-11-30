@@ -56,7 +56,7 @@ void clock_advance_time(void)
                             p->priest_spell[0][7].left = 1;
                         }
                         if (p->hp < p->hp_max) {
-                            (&g_portrait_dirty)[member] = 1;
+                            pnl->portrait_dirty[member] = 1;
                             p->hp++;
                         }
                     }
@@ -66,7 +66,7 @@ void clock_advance_time(void)
                 p = &g->party[member];
                 /* B077 (original behaviour): `alive || not an elf` lets dead members regenerate */
                 if ((p->status < MEMBER_DEAD || p->race != RACE_ELF) && party_wears_ring(member, 0x47) && p->hp < p->hp_max) {
-                    (&g_portrait_dirty)[member] = 1;
+                    pnl->portrait_dirty[member] = 1;
                     p->hp++;
                 }
             }

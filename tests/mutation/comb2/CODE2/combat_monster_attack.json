@@ -1,7 +1,7 @@
 {
- "base": "d13859b1d424a8f239cf0dbdbf19aef9e14db33f",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "modular",
- "files": "578fca82ff97ea3d22928ea41e36357939c7148c",
+ "files": "55de3ce829403e3b9e501032e010dbe36d3bc257",
  "function": "combat_monster_attack",
  "killed": 6,
  "object": "COMBAT.OBJ",
@@ -9,36 +9,36 @@
  "sites": [
   [
    "+0x1d",
-   "ja 0x7a7",
-   "killed (hang)"
+   "ja 0x751",
+   "killed"
   ],
   [
    "+0x3d",
-   "je 0x714",
+   "je 0x6b0",
    "killed"
   ],
   [
    "+0x50",
-   "jl 0x6f5",
+   "jl 0x691",
    "killed"
   ],
   [
-   "+0xe4",
-   "je 0x7b9",
+   "+0xf2",
+   "je 0x763",
    "killed"
   ],
   [
-   "+0x103",
-   "je 0x7dd",
+   "+0x111",
+   "je 0x787",
    "killed"
   ],
   [
-   "+0x11a",
-   "je 0x805",
+   "+0x128",
+   "je 0x7af",
    "killed"
   ]
  ],
  "test": "comb2",
- "time": 1795986416,
+ "time": 1796010322,
  "total": 6
 }

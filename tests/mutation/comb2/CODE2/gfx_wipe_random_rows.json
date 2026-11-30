@@ -1,6 +1,7 @@
 {
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "reference",
- "files": "578fca82ff97ea3d22928ea41e36357939c7148c",
+ "files": "55de3ce829403e3b9e501032e010dbe36d3bc257",
  "function": "gfx_wipe_random_rows",
  "killed": 6,
  "object": "M1C704.OBJ",
@@ -38,6 +39,6 @@
   ]
  ],
  "test": "comb2",
- "time": 1795585809,
+ "time": 1796010492,
  "total": 6
 }

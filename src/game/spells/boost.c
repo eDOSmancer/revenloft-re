@@ -10,7 +10,6 @@
 #include "c2rules.h"
 #include "c2hud.h"
 #include "c2party.h"
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 extern int party_class_level(int, int);
 #define EFFECT_STRENGTH  0x1000     /* effect bit 12 */
 #define EFFECT_DEXTERITY 0x2000     /* effect bit 13 */
@@ -54,7 +53,7 @@ void spell_party_buff_apply(int caster)
     int member, duration;
     for (member = 0; member < 4; member++) {
         if (g->party[member].status & MEMBER_GONE) continue;
-        g_portrait_dirty[member] = 1;
+        pnl->portrait_dirty[member] = 1;
         g->party[member].effects |= 0x200000;
         duration = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
         g->party[member].effect_timer[21] = clock_game_ticks() + duration;
@@ -68,7 +67,7 @@ void spell_invisibility_apply(int caster)
     int member;
     for (member = 0; member < 4; member++) {
         if (g->party[member].status & MEMBER_GONE) continue;
-        g_portrait_dirty[member] = 1;
+        pnl->portrait_dirty[member] = 1;
         g->party[caster].effects |= EFFECT_INVISIBLE;
     }
 }

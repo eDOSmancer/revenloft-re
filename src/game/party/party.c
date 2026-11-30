@@ -104,10 +104,10 @@ void party_expire_hand_timers(void)
         p = &g->party[member];
         if (!(p->status & MEMBER_GONE)) {
             for (slot = 0; slot < 2; slot++) {
-                if (p->hand_cooldown[slot] != 0 && (unsigned)p->hand_cooldown[slot] <= now) { (&g_portrait_dirty)[member] = 1; p->hand_cooldown[slot] = 0; }
+                if (p->hand_cooldown[slot] != 0 && (unsigned)p->hand_cooldown[slot] <= now) { pnl->portrait_dirty[member] = 1; p->hand_cooldown[slot] = 0; }
             }
             for (slot = 0; slot < 3; slot++) {
-                if (p->hand_ready[slot] != 0 && (unsigned)p->hand_ready[slot] <= now) { (&g_portrait_dirty)[member] = 1; p->hand_ready[slot] = 0; }
+                if (p->hand_ready[slot] != 0 && (unsigned)p->hand_ready[slot] <= now) { pnl->portrait_dirty[member] = 1; p->hand_ready[slot] = 0; }
             }
         }
     }

@@ -161,10 +161,10 @@ void combat_monster_afflict(struct monster *monster, struct monster_type *monste
             && !party_wears_ring(target, 0x45) && !combat_saving_throw(target)) {
             pm->status |= MEMBER_PARALYSED;
             panel = target / 2;
-            if ((&g_spellpanel_open)[panel] && target == (&g_spellpanel_member)[panel]) {
-                (&g_portrait_dirty)[panel * 2] = 1;
-                (&g_spellpanel_open)[panel] = 0;
-                (&g_portrait_dirty)[panel * 2 + 1] = 1;
+            if (pnl->spellpanel_open[panel] && target == pnl->spellpanel_member[panel]) {
+                pnl->portrait_dirty[panel * 2] = 1;
+                pnl->spellpanel_open[panel] = 0;
+                pnl->portrait_dirty[panel * 2 + 1] = 1;
             }
         }
         if ((MTYPE_WORD_39(monster_type) & 1) && !combat_saving_throw(target)) pm->status |= MEMBER_POISONED;

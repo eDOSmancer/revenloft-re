@@ -82,7 +82,7 @@ extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save;
 #pragma pack()
 #include "world.h"
 extern void gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
+extern int g_draw_page;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;

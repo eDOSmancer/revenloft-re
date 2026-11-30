@@ -3,6 +3,7 @@
 unsigned char g_spell_list_tail[6095];
 char g_spell_list[33];
 /* BSS end */
+#include "c2state.h"
 /* @modular CODE2 */
 #include "codes.h"
 #include "c2combat.h"
@@ -26,8 +27,4 @@ char g_spell_list[33];
 char *g_spell_msg_casts = "%s CASTS ";
 char *g_spell_msg_fails = "THE INCANTATION FAILS";
 char *g_spell_msg_aborted = "THE SPELL IS ABORTED";
-int g_spellpanel_member = 0;
-int g_spellpanel_member_1 = 0;   /* type from another module's declaration */
 int g_spellpanel_count[2] = { 0 };
-unsigned g_spellpanel_busy_until = 0;
-unsigned g_spellpanel_busy_until_1 = 0;   /* type from another module's declaration */

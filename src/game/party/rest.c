@@ -255,13 +255,13 @@ void rest_party(void)
     } while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != KEY_ESCAPE);
     if (eng_next_event(&ev, ENG_EVENT_PEEK)) eng_next_event(&ev, ENG_EVENT_WAIT);
     if (rs.any_pending) {
-        if (g_spellpanel_open) {
-            g_spellpanel_open = 2;
-            spellpanel_build_list(g_spellpanel_member, (unsigned char)g->party[g_spellpanel_member].spell_level_shown);
+        if (pnl->spellpanel_open[0]) {
+            pnl->spellpanel_open[0] = 2;
+            spellpanel_build_list(pnl->spellpanel_member[0], (unsigned char)g->party[pnl->spellpanel_member[0]].spell_level_shown);
         }
-        if (g_spellpanel_open_1) {
-            g_spellpanel_open_1 = 2;
-            spellpanel_build_list(g_spellpanel_member_1, (unsigned char)g->party[g_spellpanel_member_1].spell_level_shown);
+        if (pnl->spellpanel_open[1]) {
+            pnl->spellpanel_open[1] = 2;
+            spellpanel_build_list(pnl->spellpanel_member[1], (unsigned char)g->party[pnl->spellpanel_member[1]].spell_level_shown);
         }
     }
     if (rs.minute / MINUTES_PER_HOUR) sprintf(g_text_buf, g_rest_hours_fmt, rs.minute / MINUTES_PER_HOUR, rs.minute % MINUTES_PER_HOUR);

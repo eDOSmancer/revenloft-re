@@ -41,7 +41,7 @@ void rest_begin(struct rest_state *rs)
     for (member_index = 0; member_index < PARTY_SIZE; member_index++) rs->priest_ready_minute[member_index] = 0;
     for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
         if (g->party[member_index].status & MEMBER_PARALYSED) {
-            (&g_portrait_dirty)[member_index] = 1;
+            pnl->portrait_dirty[member_index] = 1;
             g->party[member_index].status &= ~MEMBER_PARALYSED;
         }
     }
@@ -70,7 +70,7 @@ void rest_begin(struct rest_state *rs)
         }
         if (rs->priest_ready_minute[member_index]) rs->priest_pending++;
     }
-    for (member_index = 0; member_index < PARTY_SIZE; member_index++) (&g_portrait_dirty)[member_index] = 1;
+    for (member_index = 0; member_index < PARTY_SIZE; member_index++) pnl->portrait_dirty[member_index] = 1;
     rs->any_pending = rs->priest_pending | rs->mage_pending;
     rs->minute = 0;
     for (member_index = 0; member_index < PARTY_SIZE; member_index++) rs->mage_last_minute[member_index] = 0;
@@ -176,7 +176,7 @@ int rest_step_affliction(struct rest_state *rs)
         }
         if (rs->stage == AFFLICT_POISON_DEALT) {
             rs->stage = AFFLICT_DISEASE;
-            (&g_portrait_dirty)[rs->member] = 1;
+            pnl->portrait_dirty[rs->member] = 1;
             if (rs->told_poison == 0) {
                 rs->told_poison = 1;
                 return REST_ASK_POISON;
@@ -196,7 +196,7 @@ int rest_step_affliction(struct rest_state *rs)
         }
         if (rs->stage == AFFLICT_DISEASE_DEALT) {
             rs->stage = AFFLICT_DONE;
-            (&g_portrait_dirty)[rs->member] = 1;
+            pnl->portrait_dirty[rs->member] = 1;
             if (rs->told_disease == 0) {
                 rs->told_disease = 1;
                 return REST_ASK_DISEASE;
@@ -272,7 +272,7 @@ void rest_step_recover(struct rest_state *rs)
                     member->hp = member->hp_max;
                     rs->hurt_count--;
                 }
-                (&g_portrait_dirty)[member_index] = 1;
+                pnl->portrait_dirty[member_index] = 1;
             }
         }
     }
@@ -373,7 +373,7 @@ int rest_cure_cast(struct rest_cure *c)
         }
         if (c->cell->left && g->party[c->target].hp < g->party[c->target].hp_max) {
             spell_apply_cure(c->spell_id, c->target, c->caster);
-            (&g_portrait_dirty)[c->target] = 1;
+            pnl->portrait_dirty[c->target] = 1;
             return 1;
         }
         c->casting = 0;

@@ -9,8 +9,9 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+#include "state.h"
 extern struct party_member g_party[4];
-unsigned char g_portrait_dirty[4];   /* the effect code indexes it by member: defined here with its full size (as a data stub it would be one byte followed by an unrelated stub) */
+T_STATEDEF4 unsigned char g_portrait_dirty[4];   /* the effect code indexes it by member: defined here with its full size (as a data stub it would be one byte followed by an unrelated stub) */
 char pbf_log[200];
 int pbf_caster, pbf_level, pbf_clock;
 static void cl(const char *s) { if (strlen(pbf_log) + strlen(s) < sizeof pbf_log - 1) strcat(pbf_log, s); }

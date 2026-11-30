@@ -152,13 +152,13 @@ void hud_party_say(int member, int string_no)
 /* @modular CODE2 */
 /* @fragment CODE2:m2c0c0:11 */
 
-extern unsigned g_spellpanel_busy_until_1; extern unsigned char g_spellpanel_open_1;
+
 /* Clears the two spell panel deadlines when they pass and sets the panel state to redraw. */
 void hud_expire_spell_panels(void)
 {
     unsigned now = clock_game_ticks();
-    if (g_spellpanel_busy_until && now >= g_spellpanel_busy_until) { g_spellpanel_busy_until = 0; if (g_spellpanel_open) g_spellpanel_open = 2; }
-    if (g_spellpanel_busy_until_1 && now >= g_spellpanel_busy_until_1) { g_spellpanel_busy_until_1 = 0; if (g_spellpanel_open_1) g_spellpanel_open_1 = 2; }
+    if (pnl->spellpanel_busy_until[0] && now >= pnl->spellpanel_busy_until[0]) { pnl->spellpanel_busy_until[0] = 0; if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2; }
+    if (pnl->spellpanel_busy_until[1] && now >= pnl->spellpanel_busy_until[1]) { pnl->spellpanel_busy_until[1] = 0; if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2; }
 }
 /* @modular CODE2 */
 /* @fragment CODE2:m2c0c0:15 */
@@ -230,13 +230,13 @@ void hud_draw_party_panels(int flip)
     int k, y, vis, p, r, face, pct, yy, x;
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 4; k++) {
-        if (!(&g_portrait_dirty)[k]) continue;      /* the four flags g_portrait_dirty, _1 .. _3 lie in a row */
+        if (!pnl->portrait_dirty[k]) continue;
         y = k % 2 * 0x35;
-        (&g_portrait_dirty)[k] = 0;
+        pnl->portrait_dirty[k] = 0;
         y += k / 2 * 0xd3;
         vis = 1;
-        if (k < 2 && g_spellpanel_open) vis = 0;
-        if (k >= 2 && g_spellpanel_open_1) vis = 0;
+        if (k < 2 && pnl->spellpanel_open[0]) vis = 0;
+        if (k >= 2 && pnl->spellpanel_open[1]) vis = 0;
         if (g->party[k].status & 0x8000) {
             p = gd->res_base_hud + 0x10 + g_palette_set;
             if (vis) gfx_draw_resource_picture(0x113, y + 2, p, 0);
@@ -265,13 +265,13 @@ void hud_draw_party_panels(int flip)
                     text_draw_centred(0x15c, y + 4, 0x30, str_int_to_dec(g->party[k].last_damage[2]), 0);
                 }
             }
-            if ((&g_spellpanel_open)[k / 2] && (&g_spellpanel_member)[k / 2] == k) hud_draw_caster_icon(k, 4);   /* the two panels: g_spellpanel_open / _member and the _1 objects behind them */
+            if (pnl->spellpanel_open[k / 2] && pnl->spellpanel_member[k / 2] == k) hud_draw_caster_icon(k, 4);
             else hud_draw_caster_icon(k, party_status_icon(k));
             hud_draw_hand_button(k, 0, -1);
             hud_draw_hand_button(k, 1, -1);
         }
         if (flip) gfx_page_copy_region(g_draw_page, 0x113, y, 0x7d, 0x35);
     }
-    if (g_spellpanel_open == 2) spellpanel_draw(0, flip);
-    if (g_spellpanel_open_1 == 2) spellpanel_draw(1, flip);
+    if (pnl->spellpanel_open[0] == 2) spellpanel_draw(0, flip);
+    if (pnl->spellpanel_open[1] == 2) spellpanel_draw(1, flip);
 }

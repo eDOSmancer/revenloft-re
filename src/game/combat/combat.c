@@ -30,7 +30,6 @@
 
 #include "chars.h"
 
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 /* Selects the next ready hand: steps g_active_hand (0..7 = member * 2 + hand) forward, wrapping, to the next hand of a
    member who can act (status below MEMBER_STATE_2000) and whose hand is usable and empty or holds a weapon or
    a throwable item. Stays on the old hand when no other qualifies. Marks both portraits dirty. */
@@ -51,8 +50,8 @@ void party_select_next_hand(void)
             }
         }
     } while (g_active_hand != start_hand);
-    g_portrait_dirty[g_active_hand / 2] = 1;
-    g_portrait_dirty[start_hand / 2] = 1;
+    pnl->portrait_dirty[g_active_hand / 2] = 1;
+    pnl->portrait_dirty[start_hand / 2] = 1;
 }
 
 #include "chars.h"
@@ -332,7 +331,7 @@ void combat_monster_attack(struct monster *monster, struct monster_type *monster
         combat_damage_monster(monster, monster_type, monster_index, combat_ward_damage(), 0);
         combat_ward_spent(blow.target);
     }
-    g_portrait_dirty[blow.target] = 1;
+    pnl->portrait_dirty[blow.target] = 1;
     snd_sfx_queue(monster_type->snd_attack + gd->snd_base_monster, 0xff, 0, 1);
     party_check_all_down();
 }
@@ -558,12 +557,12 @@ void party_break_invisibility(int member)
 {
     int k;
     for (k = 0; k < 4; k++) {
-        if (EFFECTS_OF(k) & EFFECT_INVISIBLE) { g_portrait_dirty[k] = 1; EFFECTS_OF(k) &= ~EFFECT_INVISIBLE; }
+        if (EFFECTS_OF(k) & EFFECT_INVISIBLE) { pnl->portrait_dirty[k] = 1; EFFECTS_OF(k) &= ~EFFECT_INVISIBLE; }
     }
     if (EFFECTS_OF(member) & EFFECT_INVIS_UNDEAD) {
         g->party[member].effect_timer[9] = 0;
         EFFECTS_OF(member) &= ~EFFECT_INVIS_UNDEAD;
-        g_portrait_dirty[member] = 1;
+        pnl->portrait_dirty[member] = 1;
     }
 }
 

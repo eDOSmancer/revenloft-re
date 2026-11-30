@@ -427,15 +427,15 @@ void party_npc_join(void)
         replaced = dialogue_choose_member_to_drop();
         party_npc_replace(replaced);
         if (replaced / 2 == 0) {
-            if (g_spellpanel_open && replaced == g_spellpanel_member) {
-                g_portrait_dirty = 1;
-                g_spellpanel_open = 0;
-                g_portrait_dirty_1 = 1;
+            if (pnl->spellpanel_open[0] && replaced == pnl->spellpanel_member[0]) {
+                pnl->portrait_dirty[0] = 1;
+                pnl->spellpanel_open[0] = 0;
+                pnl->portrait_dirty[1] = 1;
             }
-        } else if (g_spellpanel_open_1 && replaced == g_spellpanel_member_1) {
-            g_portrait_dirty_2 = 1;
-            g_spellpanel_open_1 = 0;
-            g_portrait_dirty_3 = 1;
+        } else if (pnl->spellpanel_open[1] && replaced == pnl->spellpanel_member[1]) {
+            pnl->portrait_dirty[2] = 1;
+            pnl->spellpanel_open[1] = 0;
+            pnl->portrait_dirty[3] = 1;
         }
     }
 }

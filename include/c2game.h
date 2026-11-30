@@ -18,7 +18,9 @@ extern char*g_fmt_time_of_day;
 extern char*g_msg_game_paused;
 extern unsigned char g_pad_0005bf34[4];
 extern unsigned char g_pad_0005cf51[3];
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned char g_pad_0005cf5e[2];
+#endif
 /* 4.H: the screen box of a draw list entry (interact.c; struct draw_entry: records.h) */
 struct draw_entry;
 extern int view_sprite_screen_box(struct draw_entry*,int);

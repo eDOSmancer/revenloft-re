@@ -167,6 +167,7 @@
 #include "world.h"
 #include "dice.h"
 #include "t.h"
+#include "state.h"
 /* branch-review: combat_member_attack_roll CODE2 (4.G3)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (tohit.monster: 4000 seeded calls, the CRC of
  *   result and log, hit=2726 miss=1274, logged=2015 calls that reach the dice; tohit.roll<d>: the plain roll d against need 10)
@@ -231,8 +232,9 @@ extern char *g_monster_types;
 extern int g_party_x, g_party_y;
 extern char g_text_buf[177];
 
-unsigned char g_portrait_dirty[8], g_active_hand, g_spellpanel_open[4];
-int g_spellpanel_member[4], g_draw_page;
+T_STATEDEF4 unsigned char g_portrait_dirty[6], g_spellpanel_open[2]; /* lane 4.A1: members of g_panels in the working tree's build (include/c2state.h) - defined at the size of the members: six flag bytes (four flags and the two bytes of B202 behind them), two panels */
+T_STATEDEF4 int g_spellpanel_member[2];
+unsigned char g_active_hand; int g_draw_page;
 unsigned short g_view_draw_count[2];
 unsigned short g_xp_table_head[6][20], g_xp_table[6][20];   /* experience limits per class and level: synthetic here (see main) */
 
@@ -324,11 +326,11 @@ int main(void)
             int h, ch;
             for (h = 0; h < 4; h++) { g_party[h].status = (unsigned short)(t_rand_n(3) ? 0 : FLS[t_rand_n(10)]); g_party[h].inv[14] = (short)pick(); g_party[h].inv[15] = (short)pick(); }
             g_level_header.sky_set = (unsigned char)(t_rand_n(2) ? 0xff : t_rand_n(3));
-            g_active_hand = (unsigned char)(t_rand_n(8)); memset(g_portrait_dirty, 0, 8); snap(); tick_();
+            g_active_hand = (unsigned char)(t_rand_n(8)); memset(g_portrait_dirty, 0, 6); snap(); tick_();
             ch = g_active_hand; party_select_next_hand();
             if (moved()) ex++;
             hist[g_active_hand]++; dirty = g_portrait_dirty[0] | g_portrait_dirty[1] << 1 | g_portrait_dirty[2] << 2 | g_portrait_dirty[3] << 3;
-            c = t_crc_long(t_crc_long(t_crc_long(c, g_active_hand), dirty), ch); c = t_crc_long(c, g_portrait_dirty[4] | g_portrait_dirty[5] | g_portrait_dirty[6] | g_portrait_dirty[7]);
+            c = t_crc_long(t_crc_long(t_crc_long(c, g_active_hand), dirty), ch); c = t_crc_long(c, g_portrait_dirty[4] | g_portrait_dirty[5]);
         }
         if (!TABOK()) ex++;
         t_line("hand.s%d crc=%08lx landed=%d,%d,%d,%d,%d,%d,%d,%d", seed, c, hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6], hist[7]);
@@ -455,7 +457,7 @@ int main(void)
             for (k = 0; k < 3; k++) { p->level[k] = (short)(t_rand_n(5) ? 1 + t_rand_n(6) : t_rand_n(2)); if (t_rand_n(3) == 0 && k) p->level[k] = p->level[0]; }
             for (k = 0; k < 3; k++) p->xp[k] = (int)t_rand_n(100000);
             p->hp = (short)t_rand_n(50); p->hp_max = (short)(10 + t_rand_n(50)); p->ability[2][1] = (unsigned char)t_rand_n(19); p->status = (unsigned short)(t_rand_n(2) ? 0 : 0x10); dval = 1 + t_rand_n(8);
-            g_spellpanel_open[who / 2] = (unsigned char)t_rand_n(2); g_spellpanel_member[who / 2] = t_rand_n(3) ? who : 3 - who; memset(g_portrait_dirty, 0, 8); memset(g_text_buf, 0x11, sizeof g_text_buf);
+            g_spellpanel_open[who / 2] = (unsigned char)t_rand_n(2); g_spellpanel_member[who / 2] = t_rand_n(3) ? who : 3 - who; memset(g_portrait_dirty, 0, 6); memset(g_text_buf, 0x11, sizeof g_text_buf);
             for (k = 0; k < 3; k++) lvs[k] = p->level[k];
             srand(n + 1); snap(); tick_();
             sp[0].p = &p->status; sp[0].n = 2; sp[1].p = &p->hp; sp[1].n = 4; sp[2].p = p->level; sp[2].n = 6;
@@ -642,7 +644,7 @@ int main(void)
         for (n = 0; n < 200; n++) {
             int who = t_rand_n(4), h; t_span sp[1 + 4]; int ns = 0;
             for (h = 0; h < 4; h++) { g_party[h].effects = (int)(t_rand() & 0xff0) ; g_party[h].effect_timer[9] = (int)t_rand_n(5); }
-            memset(g_portrait_dirty, 0, 8); snap(); party_break_invisibility(who);
+            memset(g_portrait_dirty, 0, 6); snap(); party_break_invisibility(who);
             for (h = 0; h < 4; h++) { cc = t_crc_long(t_crc_long(cc, g_party[h].effects), g_party[h].effect_timer[9]); cc = t_crc_long(cc, g_portrait_dirty[h]); }
             for (h = 0; h < 4; h++) { sp[ns].p = &g_party[h].effects; sp[ns].n = 4; ns++; if (ns == 1) { sp[ns].p = &g_party[h].effect_timer[9]; sp[ns].n = 4; ns++; } break; }
             { int h2, bad = 0; for (h2 = 0; h2 < 4; h2++) { struct party_member *q = &g_party[h2], *o = &sh_p[h2]; t_span s2[2]; s2[0].p = &q->effects; s2[0].n = 4; s2[1].p = &q->effect_timer[9]; s2[1].n = 4;

@@ -1,7 +1,7 @@
 {
- "base": "59be86b67f7d64a825fece40cd4ffce51390d029",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "modular",
- "files": "578fca82ff97ea3d22928ea41e36357939c7148c",
+ "files": "55de3ce829403e3b9e501032e010dbe36d3bc257",
  "function": "party_attack",
  "killed": 3,
  "object": "COMBAT.OBJ",
@@ -9,21 +9,21 @@
  "sites": [
   [
    "+0x24",
-   "je 0xf8f",
+   "je 0xf34",
    "killed"
   ],
   [
    "+0x32",
-   "je 0xf6b",
+   "je 0xf0f",
    "killed"
   ],
   [
-   "+0x77",
-   "je 0xfd5",
+   "+0x78",
+   "je 0xf7b",
    "killed"
   ]
  ],
  "test": "comb2",
- "time": 1795984223,
+ "time": 1796010641,
  "total": 3
 }

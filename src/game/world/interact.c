@@ -379,7 +379,7 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
     struct party_member *who = &g->party[member];
     struct container_type *bag;
     panel = member / 2;
-    if (panel == 0 ? g_spellpanel_open : g_spellpanel_open_1) {    /* the panel over members 0 / 1 and over 2 / 3 */
+    if (panel == 0 ? pnl->spellpanel_open[0] : pnl->spellpanel_open[1]) {    /* the panel over members 0 / 1 and over 2 / 3 */
         spellpanel_click(panel, click_x, click_y);
         return;
     }
@@ -950,7 +950,6 @@ extern int interact_click_lock(int tex_row, int tex_col, int wall_tex, unsigned 
 extern int interact_click_sprites(int x, int y, int fl); /* module prototype */
 extern void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row); /* module prototype */
 
-extern unsigned char g_spellpanel_open_1;
 
 
 
@@ -1013,8 +1012,8 @@ void interact_click(int x, int y, int fl)
     case 2: case 6: case 10: case 14: spellpanel_toggle((i - 2) / 4); break;
     case 3: case 7: case 11: case 15: hud_click_hand((i - 3) / 4, 1, fl); break;
     case 4: case 8: case 12: case 16: hud_click_member((i - 4) / 4, x, y, fl); break;
-    case 17: if (g_spellpanel_open) spellpanel_click(0, x, y); break;
-    case 18: if (g_spellpanel_open_1) spellpanel_click(1, x, y); break;
+    case 17: if (pnl->spellpanel_open[0]) spellpanel_click(0, x, y); break;
+    case 18: if (pnl->spellpanel_open[1]) spellpanel_click(1, x, y); break;
     case 19: interact_toggle_step_mode(); break;
     case 20: mouse_click_move(x, y); break;
     }

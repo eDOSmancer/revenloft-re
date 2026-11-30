@@ -1,13 +1,19 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "modular",
- "files": "162400c54a45790bc52a49f414ac95b566eac278",
+ "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
  "function": "spell_death_spell",
- "killed": 0,
+ "killed": 1,
  "object": "CAST.OBJ",
  "program": "CODE2",
- "sites": [],
+ "sites": [
+  [
+   "+0x52",
+   "je 0x1a03",
+   "killed (hang)"
+  ]
+ ],
  "test": "spl2",
- "time": 1795984893,
- "total": 0
+ "time": 1796037427,
+ "total": 1
 }

@@ -115,3 +115,14 @@ CODE2:g_mouse_col                  g_pointer    0x01837  0x00002
 CODE2:g_mouse_buttons              g_pointer    0x01839  0x00002
 CODE2:g_cursor_shown_count         g_pointer    0x0183b  0x00002
 CODE2:g_cursor_page                g_pointer    0x0183d  0x00001
+CODE2:g_spellpanel_member          g_panels     0x00000  0x00004
+CODE2:g_spellpanel_member_1        g_panels     0x00004  0x00004
+CODE2:g_spellpanel_busy_until      g_panels     0x00008  0x00004
+CODE2:g_spellpanel_busy_until_1    g_panels     0x0000c  0x00004
+CODE2:g_spellpanel_open            g_panels     0x00010  0x00001
+CODE2:g_spellpanel_open_1          g_panels     0x00011  0x00001
+CODE2:g_portrait_dirty             g_panels     0x00012  0x00001
+CODE2:g_portrait_dirty_1           g_panels     0x00013  0x00001
+CODE2:g_portrait_dirty_2           g_panels     0x00014  0x00001
+CODE2:g_portrait_dirty_3           g_panels     0x00015  0x00001
+CODE2:g_pad_0005cf5e               g_panels     0x00016  0x00002

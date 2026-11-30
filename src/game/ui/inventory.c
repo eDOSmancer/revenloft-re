@@ -1184,7 +1184,7 @@ int inventory_click_doll(int member, int x, int y, int click)
 #include "world.h"
 extern void gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
 
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
+extern int g_draw_page;
 
 /* party_swap_members: Reorder the party: the member whose left strip was clicked is highlighted, then the next click
    selects the other member (by the panel row under the mouse) and the two records swap places completely - the
@@ -1210,8 +1210,8 @@ void party_swap_members(int member)
         inventory_redraw_member(member);
         gfx_page_copy_region(g_draw_page, 0, member * 0x50, 0x190, 0x50);
     } else {
-        g_spellpanel_open = 0;
-        g_spellpanel_open_1 = 0;
+        pnl->spellpanel_open[0] = 0;
+        pnl->spellpanel_open[1] = 0;
         party_members_swap(member, other);   /* the rule (src/game/party/order.c, lane 4.U4): records, missile and floor item owners */
         mode = g_member_sheet_mode[member];
         g_member_sheet_mode[member] = g_member_sheet_mode[other];

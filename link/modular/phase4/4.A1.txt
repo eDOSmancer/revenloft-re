@@ -8,9 +8,13 @@ CODE2:dialogue_speak_answer              4.A1  dlg2     # pnt->cursor.held_item,
 CODE2:automap_delete_note_mode           4.A1  amap3    # pnt->mouse.x, .y: members of g_pointer (the same)
 CODE2:inventory_close_container_anim     4.A1  inv1     # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
 CODE2:inventory_click_doll               4.A1  inv2     # pnt->cursor.held_item: member of g_pointer (the same)
-CODE2:party_swap_members                 4.A1  inv2     # pnt->mouse.y: member of g_pointer (the same)
+CODE2:party_swap_members                 4.A1  inv2     # pnt->mouse.y: member of g_pointer (the same); pnl->spellpanel_open[k]: member of g_panels
 CODE2:ui_confirm_dialogue                4.A1  ui1      # pnt->mouse.x, .y: members of g_pointer (the same)
 CODE2:game_menu                          4.A1  ui1      # pnt->mouse.x, .y, pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
-CODE2:hud_click_member                   4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:hud_click_member                   4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same); pnl->spellpanel_open[panel]: member of g_panels
 CODE2:hud_click_hand                     4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
 CODE2:ui_show_picture                    4.A1  inter2   # pnt->cursor.held_item, .held_identified: members of g_pointer (the same)
+CODE2:res_load_game_data                 4.A1  ldr1     # no text change: g_spellpanel_open / _1 leave include/c2world.h ahead of it (members of g_panels), its code follows the declarations
+CODE2:save_read                          4.A1  svgame4  # pnl->spellpanel_open[k], pnl->spellpanel_member[k]: members of g_panels (no -oa memory nodes: other registers); its body lies in the extent of save_update_fixture_flag
+CODE2:spell_cast                         4.A1  spl2     # pnl->portrait_dirty[k], pnl->spellpanel_open[k]: members of g_panels (the same)
+CODE2:spellpanel_click                   4.A1  spanel   # the panel arrays are members of g_panels (the array views gone; the same)

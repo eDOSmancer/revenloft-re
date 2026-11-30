@@ -205,6 +205,7 @@
  *         dice, the sound, the rule's call); the dmgmon calls of deathspell.* keep their place in the log
  *   none:   the code 4.U1 left is straight-line code (4.V6)
  *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code 4.U1 left: no conditional jump)
+ *   mutate-branches: 1 of 1 killed (CONFIG=modular; run again by lane 4.A1b on 2026-11-30 with the test's changed fixture; the code is the build's before the lane, the count that of today's extent)
  */
 /* branch-review: spell_ray_fan CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (700 seeded cases, CRC rayfan.crc; kinds 8, 0, 9,
@@ -249,6 +250,7 @@
  *         (spell_ray_fan_begin / _next) and this side deals the damage (combat_damage_monster) before the next call - a
  *         loop over the hits: exit at RAYS_DONE rayfan.s0, at RAYS_OFF_MAP rayfan.crc, a hit rayfan.crc (hits=19)
  *   mutate-branches: 3 of 3 killed (CONFIG=modular, the code 4.U1 left)
+ *   mutate-branches: 4 of 4 killed (CONFIG=modular; run again by lane 4.A1b on 2026-11-30 with the test's changed fixture; the code is the build's before the lane, the count that of today's extent)
  */
 /* branch-review: spell_flame_strike CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (300 calls in 600 seeded cases, CRC flame.crc)
@@ -261,6 +263,7 @@
  *         the rule returns (if: struck flame.s3 dmgmon; immune flame.s1)
  *   none:   the code 4.U1 left is straight-line code (4.V6)
  *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code 4.U1 left: no conditional jump)
+ *   mutate-branches: 1 of 1 killed (CONFIG=modular; run again by lane 4.A1b on 2026-11-30 with the test's changed fixture; the code is the build's before the lane, the count that of today's extent)
  */
 /* branch-review: spell_turn_undead CODE2 (4.S3)
  *   source: src/game/spells/cast.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC turn.crc; hit dice 1..5)
@@ -387,6 +390,7 @@
  *         g_portrait_dirty .. _3, g_spellpanel_open, _1), no -oa memory nodes: other registers and addressing; the
  *         text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
  *   mutate-branches: 19 of 19 killed (CONFIG=modular)
+ *   mutate-branches: 17 of 17 killed (CONFIG=modular; the code after the 4.A1 change: two jumps fewer)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -847,7 +851,7 @@ int main(void)
         t_line("castmem.crc=%08lx aborted=%d with_fx=%d with_dice=%d", cc, nabort, nfx, ncure); if (reg0 != REG()) badat(__LINE__);
     }
 
-    /* ---- ui_hide_side_panels / ui_restore_side_panels / spell_party_buff / spell_invisibility / spell_pray_boost / spell_study_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead_visible spell_turn_undead spell_ray_fan spell_cast */
+    /* ---- ui_hide_side_panels / ui_restore_side_panels / spell_party_buff / spell_invisibility / spell_pray_boost / spell_study_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead spell_turn_undead spell_ray_fan spell_cast */
     {
         int nrun = 0; cc = 0; reg0 = REG(); t_seed(28); world_fixture();
         for (n = 0; n < 600; n++) {
@@ -929,7 +933,7 @@ int main(void)
         t_line("deathspell.crc=%08lx with_kills=%d", cc, ndmg); if (reg0 != REG()) badat(__LINE__);
     }
 
-    /* ---- spell_flame_strike (corpse record, damage unless fire immune, animation) and spell_mark_undead_visible */
+    /* ---- spell_flame_strike (corpse record, damage unless fire immune, animation) and spell_mark_undead */
     {
         int ndmg = 0, nmark = 0; cc = 0; reg0 = REG(); t_seed(35);
         for (n = 0; n < 600; n++) {

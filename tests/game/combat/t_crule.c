@@ -14,6 +14,7 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+#include "state.h"
 #include "c2rules.h"
 /* covers: combat_monster_slays combat_monster_strike combat_monster_afflict combat_ward_damage combat_ward_spent combat_monster_take_damage combat_monster_remove party_attack_resolve party_attack_recovery */
 
@@ -26,8 +27,8 @@ unsigned char g_monster_target_by_dir[10] = { 0, 1, 5, 1, 0, 1, 5, 0, 0, 0 };
 signed char g_str_dmg_adj[51];
 /* the objects the rules index by member or panel are defined here with their full sizes (as data stubs each would be a
    single element followed by an unrelated stub) */
-unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
-int g_spellpanel_member[2];
+T_STATEDEF4 unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
+T_STATEDEF4 int g_spellpanel_member[2];
 
 /* ---- fakes: every one logs */
 static char flog[1200], ftmp[200];

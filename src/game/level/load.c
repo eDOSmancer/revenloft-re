@@ -293,10 +293,10 @@ void level_enter(int level_no)
         quest_flag_clear(0x20);
     }
     level_arrival_quests(level_no, old_level);
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
     g_timed_script_phase = 0;
     g_timed_script_mark = 0;
     party_check_all_down();
