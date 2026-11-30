@@ -55,6 +55,11 @@
  *           its place), so the line of 4.A1.txt stands for it and the line of 4.A1c.txt left with the merge (two
  *           entries on parallel lines of history cannot both stand, rule 2a point 3); straight-line code as above
  *   mutate-branches: 0 of 0 killed (CONFIG=modular: the merged code)
+ *   4.A1d: no text of the function changes: the declarations ahead of it do (the rule tables of combat and advancement
+ *          become members of g_combat_tables: include/c2state.h and records.h gain their types, the game headers keep
+ *          the old names for the test drivers only), and the function's code follows the declarations ahead of it, as
+ *          the lanes before found; straight-line code as above (rule 2a)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, rule 2a: the code as lane 4.A1 left it, before the 4.A1d change)
  */
 #include <stdio.h>
 #include <stdarg.h>
