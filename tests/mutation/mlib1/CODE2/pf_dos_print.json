@@ -1,0 +1,29 @@
+{
+ "base": "983503ffedbbeb79315c622006adc75ed4ede20c",
+ "config": "reference",
+ "files": "2106f8e5189d014a4d7c4cf53c00fb605aafcd50",
+ "function": "pf_dos_print",
+ "killed": 3,
+ "object": "M411E0.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xa",
+   "je 0x25",
+   "killed"
+  ],
+  [
+   "+0x12",
+   "jne 0x1f",
+   "killed"
+  ],
+  [
+   "+0x1b",
+   "jne 0x14",
+   "killed"
+  ]
+ ],
+ "test": "mlib1",
+ "time": 1796036839,
+ "total": 3
+}

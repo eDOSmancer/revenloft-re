@@ -1,0 +1,24 @@
+{
+ "base": "983503ffedbbeb79315c622006adc75ed4ede20c",
+ "config": "reference",
+ "files": "2106f8e5189d014a4d7c4cf53c00fb605aafcd50",
+ "function": "pf_dos_print",
+ "killed": 2,
+ "object": "M161C0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xa",
+   "je 0x27",
+   "killed"
+  ],
+  [
+   "+0xf",
+   "jne 0x24",
+   "killed"
+  ]
+ ],
+ "test": "mlib1",
+ "time": 1796036834,
+ "total": 2
+}

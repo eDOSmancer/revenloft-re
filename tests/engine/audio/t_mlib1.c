@@ -84,6 +84,26 @@ static void part_mtxt(void)
 }
 
 
+/* branch-review: pf_dos_print CODE1 (4.A1c)
+ *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code1/mlib1.txt (the text DOS printed is the
+ *           part between "out=<" and ">" of each line)
+ *   loop#1  while (*end): exit at once print.0 (the empty string); body and exit at the end print.1 print.2
+ *   if#1    *end == '$': taken print.3 print.4 print.5 (written '*', also in the caller's string: after=); not taken print.1 print.2
+ *   device: one DOS call, INT 21h function 9, between the store of the '$' terminator over the string's zero and the
+ *           store of the zero again (len= and tail= show the string as it was, out=<..> that DOS saw the terminator) -
+ *           the order of the three is unchanged; the string's address goes to the call in edx as before
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: pf_dos_print CODE2 (4.A1c)
+ *   source: src/platform/dos/file.c at phase3; case ids of tests/expected/code2/mlib1.txt (the text DOS printed is the
+ *           part between "out=<" and ">" of each line)
+ *   loop#1  while (*s): exit at once print.0 (the empty string); body and exit at the end print.1 print.2
+ *   if#1    *s == '$': taken print.3 print.4 print.5 (written '*', also in the caller's string: after=); not taken print.1 print.2
+ *   device: one DOS call, INT 21h function 9, between the store of the '$' terminator over the string's zero and the
+ *           store of the zero again (len= and tail= show the string as it was, out=<..> that DOS saw the terminator) -
+ *           the order of the three is unchanged; the string's address goes to the call in edx as before
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: pf_boot_ticks pf_dos_print pf_find_attr */
 extern int pf_boot_ticks(void);
 extern void pf_dos_print(signed char *);
