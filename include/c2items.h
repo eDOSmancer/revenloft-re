@@ -54,7 +54,10 @@ extern char*g_spell_scribed;
    combat_data.c) */
 extern struct container_type g_container_types[62];
 extern short g_detect_magic_count;               /* the detect magic effect: item icons drawn tinted while not 0 */
-extern signed char g_dex_adj_and_slot_store[896]; /* indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
+#pragma pack(1)
+struct dex_adj_and_slots { signed char dex_adjust[20]; short slots[438]; };   /* inventory_data.c: the dexterity armour class table (indexed from 1) and the containers' slot lists */
+#pragma pack()
+extern struct dex_adj_and_slots g_dex_adj_and_slot_store;
 extern unsigned short g_encumbrance_limits[22][5];  /* B162: party_max_carry / party_encumbrance_level read rows past it */
 extern unsigned char g_item_charges[14];         /* B149: save_write / save_read copy 15 bytes */
 extern struct open_container g_open_container[4];

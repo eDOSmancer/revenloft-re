@@ -111,7 +111,7 @@ int party_armour_class(int member)
         ac += item_armour_enchant_bonus(pm->inv[SLOT_BODY]);
     }
     ac += item_armour_ac_value(pm->inv[SLOT_HEAD]);
-    ac += (g_dex_adj_and_slot_store - 1)[pm->ability[ABIL_DEX][AB_CUR]];
+    ac += g_dex_adj_and_slot_store.dex_adjust[pm->ability[ABIL_DEX][AB_CUR] - 1];
     hand_item = pm->inv[SLOT_HAND0];
     if (hand_item != -1 && member_hand_usable(member, 0)) ac += item_armour_ac_value(hand_item);
     hand_item = pm->inv[SLOT_HAND1];
