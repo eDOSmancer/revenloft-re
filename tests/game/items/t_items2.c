@@ -308,6 +308,10 @@ static void stub_restore(unsigned char *k)
 int main(void)
 {
     int i, j, k, m, a, b, c, n, s, w, x, y; char id[120]; unsigned long before; t_span ex[10];
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table is a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 14); }
+#endif
     t_check("region m33df0.data", t_region("m33df0.data", &dlo, &dhi), 1);
     if (!t_region("m33df0.bss", &blo, &bhi)) blo = bhi = 0;
     t_stub_counting = 1;

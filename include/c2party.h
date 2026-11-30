@@ -68,13 +68,17 @@ extern int g_party_last_row;
 extern int g_party_prev_col;
 extern int g_party_prev_row;
 extern int g_party_teleported;
+#ifdef TEST_CODE2   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_combat_tables in the product: include/c2state.h) */
 extern unsigned char g_thac0_table;
 extern unsigned char g_thac0_table_div0;
 extern unsigned char g_thac0_table_rest[9];
+#endif
 /* 4.T3c: the tables of advancement and the party functions other areas call (combat_data.c, inventory_data.c,
    monster_data.c; definitions: inventory.c member_add_strength, dialogue.c party_find_npc) */
+#ifdef TEST_CODE2   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_combat_tables in the product: include/c2state.h) */
 extern signed char g_class_hit_die[6];
-extern signed char g_con_hp_bonus[39];         /* B149: save_write / save_read reach its first byte from g_item_charges */
+extern signed char g_con_hp_bonus[39];
+#endif
 extern unsigned short g_xp_table[6][20];
 extern unsigned char g_xp_table_head[2];       /* read as the 2 bytes ahead of g_xp_table (level 1 = element 1 of a row) */
 extern unsigned char g_npc_member_templates[5840];   /* the NPC companions, 10 struct party_member records */

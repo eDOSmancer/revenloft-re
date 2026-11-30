@@ -135,6 +135,10 @@ int main(void)
 {
     static const int counts[3] = { 0, 1, 150 };
     static unsigned char full[0x8000]; long nfull, tail, cut[16]; int k, ncut, r;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table and the constitution table behind it (span=) are a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 53); }
+#endif
     fk_fn_pf_file_open_read = h_open; fk_fn_pf_file_open_rw = h_open; fk_fn_pf_file_create = h_create; fk_fn_pf_file_write = h_write;
     fk_fn_pf_file_read = h_read; fk_fn_pf_file_seek = h_seek; fk_fn_pf_ticks = h_ticks; fk_fn_mem_alloc = h_alloc;
     t_stub_counting = 1;

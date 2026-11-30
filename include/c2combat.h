@@ -34,8 +34,10 @@ struct missile_dice { unsigned char count, sides, add, mult; };
 extern struct missile_dice g_missile_dice[MISSILE_TYPES];
 /* 4.T3c: the combat tables and the party attack (combat_data.c, combat.c) */
 extern unsigned char g_monster_target_by_dir[10];
+#ifdef TEST_CODE2   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_combat_tables in the product: include/c2state.h) */
 extern signed char g_str_dmg_adj[51];
 extern signed char g_str_hit_adj[25];
+#endif
 extern int party_attack(int,int,unsigned,int);
 /* 4.H: the missiles and thrown items (missile.c, spellpanel.c: missile_step, thrown_item_step) and the damage to a monster
    (combat.c; the records: records.h), one declaration each */

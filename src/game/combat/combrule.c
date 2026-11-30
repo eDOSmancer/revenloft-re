@@ -315,20 +315,20 @@ void party_attack_resolve(int member, unsigned weapon, int target, struct member
     str_pct = pm->ability[ABIL_STR_PCT][1];
     if (strength == STRENGTH_EXCEPTIONAL && (member_has_class(member, CLASS_PALADIN) || member_has_class(member, CLASS_THIEF) || member_has_class(member, CLASS_FIGHTER) || member_has_class(member, CLASS_RANGER)))
         str_dmg_adj = exceptional_damage_bonus(str_pct);
-    else str_dmg_adj = g_str_dmg_adj[strength];
+    else str_dmg_adj = cmbt->str_dmg_adj[strength - 1];
     if (weapon == -1) damage = dice_roll(1, 2, 0, 0);
     else if (weapon >= ITEM_SPELL_FIRST && weapon <= ITEM_SPELL_LAST) damage = spell_item_damage(member, weapon, mon, &blow->sfx);
     else damage = dice_roll(ITEMS[weapon].dmg_dice, ITEMS[weapon].dmg_sides, ITEMS[weapon].dmg_add, str_dmg_adj);
     if (weapon == 0x4a) {
         if (mon->type == 0x17 || mon->type == 0x1f) {
             if (blow->hit == 0x14) {                                        /* B057: never */
-                if (g_item_charges[ITEMS[weapon].sub]) {
+                if (cmbt->item_charges[ITEMS[weapon].sub]) {
                     damage = mon->hp;
-                    g_item_charges[ITEMS[weapon].sub]--;
+                    cmbt->item_charges[ITEMS[weapon].sub]--;
                 }
             } else damage = dice_roll(2, 8, 6, 0);
-        } else if (blow->hit == 0x14 && g_item_charges[ITEMS[weapon].sub]) {   /* B057: never */
-            g_item_charges[ITEMS[weapon].sub]--;
+        } else if (blow->hit == 0x14 && cmbt->item_charges[ITEMS[weapon].sub]) {   /* B057: never */
+            cmbt->item_charges[ITEMS[weapon].sub]--;
             damage *= 3;
         }
     } else damage = combat_apply_resistance(damage, mon_type, weapon);

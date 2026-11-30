@@ -14,7 +14,7 @@
 #define SAVE_MISSILES_MAX      150      /* the records of the missile table (g_missiles) */
 #define SAVE_CONTAINER_TYPES   0x3e     /* container types whose contents are saved */
 #define SAVE_CONTAINER_SLOTS   (SAVE_CONTAINER_TYPES * 255)     /* their slots: at most 255 each */
-#define SAVE_CHARGES_BYTES     0xf      /* item charges (NOTE: one byte more than the charge table has) */
+#define SAVE_CHARGES_BYTES     0xf      /* the item charges: cmbt->item_charges, the whole table */
 #define SAVE_TEMPLATE_COUNT    10       /* NPC member templates */
 #define SAVE_OPEN_BYTES        0x10     /* the four open container records */
 

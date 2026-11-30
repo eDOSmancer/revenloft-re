@@ -218,11 +218,33 @@ struct automap_tables {
 extern struct automap_tables g_automap_tables;
 #define amt (&g_automap_tables)
 
-/* the saving throw tables of the combat rules (game: combat).  Defined in src/game/combat/cmbtable.c. */
+/* the tables of the combat rules (game: combat): the charges of the charged items, the hit point, hit die and THAC0
+   tables of the advancement rules, the strength adjustments - the data of the original's module m1c704 from
+   g_item_charges to the end of g_str_dmg_adj, in its order - and the saving throws.  Defined in
+   src/game/combat/cmbtable.c.  The tables of a score (constitution, strength) are indexed from 1: the original's
+   labels g_con_hp_bonus, g_str_hit_adj and g_str_dmg_adj lie one byte ahead of each table (the address the compiler
+   computes), so the original image cuts its pieces one byte early throughout - its 14-byte g_item_charges are the
+   first 14 of the 15 charges, the THAC0 table's last byte is g_str_hit_adj's first.  The members are the real tables;
+   the `+:` members share the originals of the member ahead (tools/refactor/statemap.py). */
+#pragma pack(1)
 struct combat_tables {
+    unsigned char item_charges[15];     /* g_item_charges, g_con_hp_bonus: the charges left per kind of charged item (the item type's `sub`), 12 each at the start; saved - the save file holds the 15 */
+    /* B1062: advance_gain_level_hp is called for an empty class slot (class code -1) when a member with class slot 1
+     * empty and slot 2 used gains a level (comb2's seeded members): the hit die is then class_hit_die[-1], the last
+     * byte of con_hp_bonus (2), and the bonus that of row 0.  con_hp_bonus stays directly ahead of class_hit_die. */
+    signed char con_hp_bonus[2][19];    /* +: the hit point bonus per level of a constitution score 1 .. 19, [score - 1]; row 0 the warriors (fighter, paladin, ranger: class code / 3 == 0), row 1 the others */
+    /* B1061: advance_thac0 counts a member with class slot 1 empty and slot 2 used as two classes and may take the
+     * empty slot's class code -1: thac0[-1], the last two bytes of class_hit_die (4 points every 6 levels; comb2's
+     * seeded members).  class_hit_die stays directly ahead of thac0. */
+    signed char class_hit_die[6];       /* g_class_hit_die: the hit die per class code (fighter, paladin, ranger: d10; cleric: d8; mage: d4; thief: d6) */
+    struct thac0_step thac0[6];         /* g_thac0_table, g_thac0_table_div0, g_thac0_table_rest, g_str_hit_adj, g_str_dmg_adj: per class code the THAC0 points gained per step and the levels per step (advance_thac0) */
+    signed char str_hit_adj[25];        /* +: the to-hit adjustment of a strength score 1 .. 25 (AD&D 2e table 1), [score - 1] */
+    signed char str_dmg_adj[25];        /* +: the damage adjustment of a strength score 1 .. 25, [score - 1] */
+    signed char con_hp_adj_25[25];      /* +: the hit point adjustment of a constitution score 1 .. 25 (warriors); no code refers to it */
     int save_death[6][23];              /* g_save_death_table, g_save_death_table_rest: the saving throw against death, paralysis and poison by class code and level index (combat_saving_throw; the original names the first entry and the rest) */
     int save_spell[6][23];              /* g_save_spell_table, g_save_spell_table_rest: the saving throw against spells, the same layout (combat_saving_throw_spell) */
 };
+#pragma pack()
 extern struct combat_tables g_combat_tables;
 #define cmbt (&g_combat_tables)
 

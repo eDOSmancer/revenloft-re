@@ -412,7 +412,7 @@ void inventory_describe_item(int item, int identified)
         }
     } else if ((it->sub || item == 0x4a) && identified) { /* item 0x4a shows its charges even when it has none */
         strcat(g_text_buf, g_charges_label);
-        strcat(g_text_buf, str_int_to_dec(g_item_charges[it->sub]));
+        strcat(g_text_buf, str_int_to_dec(cmbt->item_charges[it->sub]));
     }
     rng_seed(item);
     inventory_draw_title_bar(g_text_buf);

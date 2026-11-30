@@ -24,7 +24,7 @@ extern struct monster_type *g_monster_types;
 extern int g_party_x, g_party_y, g_party_facing, g_level, g_pending_story_event;
 extern unsigned char g_item_charges[14];
 unsigned char g_monster_target_by_dir[10] = { 0, 1, 5, 1, 0, 1, 5, 0, 0, 0 };
-signed char g_str_dmg_adj[51];
+T_STATEDEF4 signed char g_str_dmg_adj[51];   /* lane 4.A1d: inside g_combat_tables in the product (the label one byte ahead of cmbt->str_dmg_adj) */
 /* the objects the rules index by member or panel are defined here with their full sizes (as data stubs each would be a
    single element followed by an unrelated stub) */
 T_STATEDEF4 unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
@@ -100,6 +100,10 @@ int main(void)
 {
     int n, k, r; unsigned long cc;
     static const int MT[] = { 0xf, 8, 8, 0x11, 3, 4, 0x20 }, DT[] = { 0xf, 8, 8, 9, 0x18, 0x18, 0x21, 0x12, 0x50, 5 }, WP[] = { -1, 0x7e, 0x7f, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x4a, 0x30, 0x50 };
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table is a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 14); }
+#endif
     t_stub_counting = 1;
     t_seed(4002);
     for (k = 0; k < (int)sizeof mtypes; k++) mtypes[k] = (unsigned char)t_rand();

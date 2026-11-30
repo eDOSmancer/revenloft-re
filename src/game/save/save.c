@@ -74,7 +74,7 @@ static void save_image_collect(struct save_image *img)
         img->container_listed[t] = g_container_types[t].slots != 0;
     }
     img->ambient_level = g_ambient_level; img->light_boost = g_light_boost;
-    memcpy(img->item_charges, g_item_charges, SAVE_CHARGES_BYTES);    /* NOTE (original behaviour): 15 bytes of the 14-byte table: the 15th is the first byte of the object after it */
+    memcpy(img->item_charges, cmbt->item_charges, SAVE_CHARGES_BYTES);
     memcpy(img->npc_templates, g_npc_member_templates, sizeof img->npc_templates);
     memcpy(img->open_container, g_open_container, SAVE_OPEN_BYTES);
     img->charges_buffer = img->template_buffer = 0;
@@ -186,7 +186,7 @@ int save_read(void)
         n += g_container_types[t].capacity;
         g_container_types[t].id_mask = img->container_mask[t];
     }
-    if (img->got_charges == SAVE_CHARGES_BYTES) memmove(g_item_charges, img->item_charges, SAVE_CHARGES_BYTES);
+    if (img->got_charges == SAVE_CHARGES_BYTES) memmove(cmbt->item_charges, img->item_charges, SAVE_CHARGES_BYTES);
     buffer = eng_mem_alloc(MEMBER_SIZE);
     img->template_buffer = buffer;
     save_fmt_read(file, img, SAVE_TEMPLATES, SAVE_END);

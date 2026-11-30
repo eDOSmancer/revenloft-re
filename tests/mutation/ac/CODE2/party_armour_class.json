@@ -1,119 +1,104 @@
 {
- "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "base": "b8bdf0274807dbbc9a66a2babbf633f6dae84f12",
  "config": "modular",
- "files": "20362298146cff5fc46a1963d7bd000d0510f7a8",
+ "files": "7b481c144aaeb9946b1900c5190d17011618fdf5",
  "function": "party_armour_class",
- "killed": 17,
+ "killed": 14,
  "object": "INVENTOR.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0x22",
-   "jne 0xf4",
+   "jne 0xe0",
    "killed"
   ],
   [
-   "+0x56",
-   "jne 0x16c",
+   "+0x4e",
+   "jne 0x12e",
    "killed"
   ],
   [
-   "+0x63",
-   "jne 0x16c",
+   "+0x5b",
+   "jne 0x12e",
    "killed"
   ],
   [
-   "+0x68",
-   "jle 0x13b",
+   "+0x60",
+   "jle 0x11f",
    "killed"
   ],
   [
-   "+0x76",
-   "je 0x168",
+   "+0x7d",
+   "jne 0x13b",
    "killed"
   ],
   [
-   "+0x8d",
-   "jl 0x168",
+   "+0xb6",
+   "je 0x1af",
+   "SURVIVED"
+  ],
+  [
+   "+0xc5",
+   "je 0x1af",
    "killed"
   ],
   [
-   "+0x92",
-   "jg 0x168",
-   "killed"
+   "+0xca",
+   "jne 0x188",
+   "SURVIVED"
   ],
   [
-   "+0xa7",
-   "jne 0x179",
-   "killed"
-  ],
-  [
-   "+0xea",
+   "+0xfe",
    "je 0x1f9",
    "SURVIVED"
   ],
   [
-   "+0xf9",
+   "+0x10d",
    "je 0x1f9",
    "killed"
   ],
   [
-   "+0xfe",
+   "+0x112",
    "jne 0x1d0",
    "SURVIVED"
   ],
   [
-   "+0x134",
-   "je 0x243",
-   "SURVIVED"
-  ],
-  [
-   "+0x143",
-   "je 0x243",
+   "+0x14f",
+   "jne 0x20a",
    "killed"
   ],
   [
-   "+0x148",
-   "jne 0x21a",
-   "SURVIVED"
-  ],
-  [
-   "+0x185",
-   "jne 0x254",
+   "+0x155",
+   "jne 0x212",
    "killed"
   ],
   [
-   "+0x18b",
-   "jne 0x25c",
+   "+0x169",
+   "je 0x23a",
    "killed"
   ],
   [
-   "+0x19f",
-   "je 0x284",
+   "+0x16e",
+   "jle 0x23a",
    "killed"
   ],
   [
-   "+0x1a4",
-   "jle 0x284",
+   "+0x17b",
+   "jne 0x23a",
    "killed"
   ],
   [
-   "+0x1b1",
-   "jne 0x284",
+   "+0x187",
+   "je 0x244",
    "killed"
   ],
   [
-   "+0x1bd",
-   "je 0x28e",
-   "killed"
-  ],
-  [
-   "+0x1cf",
-   "je 0x29e",
+   "+0x199",
+   "je 0x254",
    "killed"
   ]
  ],
  "test": "ac",
- "time": 1795986335,
- "total": 21
+ "time": 1796045316,
+ "total": 18
 }

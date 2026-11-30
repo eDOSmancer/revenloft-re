@@ -268,6 +268,7 @@ struct sprite_set { short size, count, width; unsigned char height_div8, flags; 
 struct level_env { unsigned char palette_set, ambient, boost; };   /* a level's palette set (0..4), ambient shade (0..10) and shade boost (0..8) */
 struct automap_button { short x0, y0, x1, y1; };                   /* a click rectangle of the automap screen */
 struct switch_hit { unsigned short tex; unsigned char u0, v0, u1, v1; };   /* a switch texture (tex and tex + 1: its two positions) and the rectangle a click must hit */
+struct thac0_step { unsigned char points, levels; };               /* a class gains `points` of THAC0 every `levels` levels */
 struct wall_sound { short wall_type, sound; };                     /* the sound of a door or a switch on a wall of this type */
 
 #endif

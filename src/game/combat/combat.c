@@ -55,13 +55,13 @@ void party_select_next_hand(void)
 }
 
 #include "chars.h"
-/* To-hit adjustment from the member's current strength (AD&D 2e strength table 1): the table value g_str_hit_adj[strength],
+/* To-hit adjustment from the member's current strength (AD&D 2e strength table 1): the table value cmbt->str_hit_adj[strength - 1],
    or for a strength of 18 with an exceptional percentile +1 (01-50), +2 (51-99), +3 (00 = 100). */
 int party_strength_hit_bonus(int member)
 {
     int str_pct, strength;
     strength = g->party[member].ability[ABIL_STR][1]; str_pct = g->party[member].ability[ABIL_STR_PCT][1];
-    if (strength != STRENGTH_EXCEPTIONAL || (strength == STRENGTH_EXCEPTIONAL && str_pct == 0)) return g_str_hit_adj[strength];
+    if (strength != STRENGTH_EXCEPTIONAL || (strength == STRENGTH_EXCEPTIONAL && str_pct == 0)) return cmbt->str_hit_adj[strength - 1];
     if (str_pct <= 0x32) return 1;
     if (str_pct <= 0x63) return 2;
     return 3;

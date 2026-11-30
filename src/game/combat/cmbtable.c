@@ -1,9 +1,19 @@
 /* @modular CODE2 */
-/* g_combat_tables, the saving throw tables of the combat rules (include/c2state.h, struct combat_tables; lane 4.A1c): defined here and
+/* g_combat_tables, the rule tables of combat and advancement (include/c2state.h, struct combat_tables; lanes 4.A1c, 4.A1d): defined here and
    nowhere else (a state object's definitions file holds nothing else: the tests replace it by a generated object). */
 #include "c2state.h"
 
 struct combat_tables g_combat_tables = {
+    { 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12 },   /* item_charges */
+    {   /* con_hp_bonus: constitution 1 .. 19 */
+        { -3, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5 },
+        { -3, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2 }
+    },
+    { 10, 10, 10, 8, 4, 6 },   /* class_hit_die */
+    { { 1, 1 }, { 1, 1 }, { 1, 1 }, { 2, 3 }, { 1, 3 }, { 1, 2 } },   /* thac0: points, levels */
+    { -5, -3, -3, -2, -2, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 3, 4, 4, 5, 6, 7 },   /* str_hit_adj: strength 1 .. 25 */
+    { -4, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 7, 8, 9, 10, 11, 12, 14 },   /* str_dmg_adj */
+    { -3, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 5, 6, 6, 6, 7, 7 },   /* con_hp_adj_25 */
     {   /* save_death: a row per class, by level index */
         { 16, 14, 14, 13, 13, 11, 11, 10, 10, 8, 8, 7, 7, 5, 5, 4, 4, 3, 3, 3, 3, 3, 3 },
         { 16, 14, 14, 13, 13, 11, 11, 10, 10, 8, 8, 7, 7, 5, 5, 4, 4, 3, 3, 3, 3, 3, 3 },

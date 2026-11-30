@@ -141,6 +141,10 @@ static void world(int v)
 int main(void)
 {
     int bad = 0, i, k, r, total; unsigned long before, after; t_span ex[40]; char s[100]; int nex;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table and the constitution table behind it (span=) are a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 53); }
+#endif
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
     t_stub_counting = 1; g_res_base_hud = (char *)1000; g_palette_set = 3; open_ok = 1;

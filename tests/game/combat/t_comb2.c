@@ -213,7 +213,7 @@ extern int g_party_x, g_party_y, g_party_facing, g_level, g_pending_story_event,
 extern int g_snd_base_world, g_snd_base_monster, g_snd_base_combat, g_snd_base_ui, g_res_base_hud;
 extern char g_text_buf[177];
 extern unsigned char g_item_charges[14];
-signed char g_str_dmg_adj[51];   /* the object's size in the program (lane 4.A1c: was 32, the entries the fixture writes): the region of the module's data is read object by object where that data is no longer one block, and this is then the object read */
+T_STATEDEF4 signed char g_str_dmg_adj[51];   /* lane 4.A1d: inside g_combat_tables in the product, zeroed at the start as the fixture was; the object's size in the program (lane 4.A1c: was 32, the entries the fixture writes): the region of the module's data is read object by object where that data is no longer one block, and this is then the object read */
 
 T_STATEDEF4 unsigned char g_portrait_dirty[6], g_spellpanel_open[2]; /* lane 4.A1: members of g_panels in the working tree's build (include/c2state.h) - defined at the size of the members: six flag bytes (four flags and the two bytes of B202 behind them), two panels */
 T_STATEDEF4 int g_spellpanel_member[2];
@@ -361,6 +361,9 @@ static void mk_mon(unsigned char *m, int row, int col, int type, int dir, int st
 int main(void)
 {
     int n, k, r, bad = 0, i, j; unsigned long cc, c2; unsigned char *dlo, *dhi, *blo, *bhi; unsigned long reg0 = 0, reg1;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the fixture table is a part of g_combat_tables in the product, with its content */
+    memset(g_str_dmg_adj, 0, sizeof g_str_dmg_adj);
+#endif
     t_stub_counting = 0;
     { int rr, l; for (rr = 0; rr < 6; rr++) for (l = 0; l < 20; l++) { g_xp_table[rr][l] = (unsigned short)((rr + 1) * l * 3 + l * l); g_xp_table_head[rr][l] = (unsigned short)(l ? g_xp_table[rr][l - 1] : 0); } }
     t_check("region m1c704.data known", t_region("m1c704.data", &dlo, &dhi), 1);

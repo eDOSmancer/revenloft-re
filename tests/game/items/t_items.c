@@ -60,6 +60,8 @@
  *         other registers and addressing; the text is otherwise as lane 4.S5 left it, the branches are those above
  *         (rule 2a)
  *   mutate-branches: 11 of 11 killed (CONFIG=modular)
+ *   mutate-branches: 7 of 7 killed (CONFIG=modular; run again in lane 4.A1d, when the driver changed: the record on file
+ *           was of code older than today's, four jumps more)
  */
 /* branch-review: member_hand_usable CODE2 (4.S5)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt.  All cases are the seeded sweeps hand.s1.34478 ..
@@ -120,6 +122,8 @@
  *         other registers and addressing; the text is otherwise as lane 4.S5 left it, the branches are those above
  *         (rule 2a)
  *   mutate-branches: 86 of 86 killed (CONFIG=modular)
+ *   mutate-branches: 62 of 62 killed (CONFIG=modular; run again in lane 4.A1d, when the driver changed: the record on file
+ *           was of code older than today's, 24 jumps more)
  */
 /* branch-review: story_use_rod_of_rebirth CODE2 (4.S5)
  *   source: src/game/items/use.c at phase3; case ids of tests/expected/code2/items.txt
@@ -197,6 +201,10 @@ int main(void)
 {
     int k, n, a, b, i, seed, cases, hist[8]; unsigned long c, s0; int kind;
     int ex = 0;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table is a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 14); }
+#endif
     t_stub_counting = 0;
     t_check("sizeof(struct ITEM)", sizeof(struct item_type), 0x41);
     t_check("sizeof(struct PC)", sizeof(struct party_member), 0x248);

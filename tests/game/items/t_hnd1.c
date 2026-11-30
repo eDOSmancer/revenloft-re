@@ -21,6 +21,10 @@ void hud_msg_post(char *s) { char b[80]; sprintf(b, " msg[%.60s]", s); ul(b); }
 int main(void)
 {
     int n; unsigned long cc = 0, uc = 0;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table is a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 14); }
+#endif
     t_seed(3116);
     for (n = 0; n < 900; n++) {
         hnd_case(); ulog[0] = 0;

@@ -36,6 +36,10 @@
  *           killed by inv1), +0x134 je (the hand tests named above, at their modular offsets: ac's
  *           member_hand_usable never says 1 on its fixtures; killed by inv1), +0x148 jne (the hand tests named
  *           above, at their modular offsets: ac's member_hand_usable never says 1 on its fixtures; killed by inv1)
+ *   mutate-branches: 14 of 18 killed (CONFIG=modular; run again in lane 4.A1d, when the driver changed: the record on
+ *           file was of code older than today's, three jumps more); survivors: +0xb6 je, +0xca jne, +0xfe je, +0x112
+ *           jne (the hand tests named above, at today's offsets: ac's member_hand_usable never says 1 on its
+ *           fixtures; killed by inv1)
  */
 /* covers: party_armour_class */
 extern int party_armour_class(int);
@@ -84,6 +88,10 @@ static void mk_slots(unsigned dens)
 int main(void)
 {
     unsigned char *a1, *a2, *b1, *b2; int cases, i, k, changed = 0, hist[40]; unsigned diffs, first;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)   /* lane 4.A1d: the charge table is a member of g_combat_tables in the product, with its
+       content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
+    { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 14); }
+#endif
     t_check("region m1eee0.data known", t_region("m1eee0.data", &a1, &a2), 1);
     t_check("region m33df0.data known", t_region("m33df0.data", &b1, &b2), 1);
     regs[0] = a1; regs[1] = a2; regs[2] = b1; regs[3] = b2;

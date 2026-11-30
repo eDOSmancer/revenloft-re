@@ -38,8 +38,8 @@ int advance_max_hp(int member)
         class_code = p->cls[k];
         class_level = p->level[k];
         if (class_code == CLASS_NONE) break;
-        hit_die = g_class_hit_die[class_code];
-        con_bonus = g_con_hp_bonus[class_code / 3 * 0x13 + p->ability[ABIL_CON][AB_CUR]];
+        hit_die = cmbt->class_hit_die[class_code];
+        con_bonus = cmbt->con_hp_bonus[class_code / 3][p->ability[ABIL_CON][AB_CUR] - 1];
         for (lv = 1; lv <= class_level; lv++) {
             switch (k) {
             case 0: case 1: case 2: if (lv < 10) gain = hit_die + con_bonus; else gain = con_bonus + 3; break;
@@ -63,8 +63,8 @@ void advance_drain_level_hp(int member, int class_code, int old_level)
     int roll, loss, con_bonus, hp_limit;
     struct party_member *p = &g->party[member];
     hp_limit = advance_max_hp(member);
-    roll = dice_roll(1, g_class_hit_die[class_code], 0, 0);
-    con_bonus = g_con_hp_bonus[class_code / 3 * 0x13 + p->ability[ABIL_CON][AB_CUR]];
+    roll = dice_roll(1, cmbt->class_hit_die[class_code], 0, 0);
+    con_bonus = cmbt->con_hp_bonus[class_code / 3][p->ability[ABIL_CON][AB_CUR] - 1];
     loss = 0;
     switch (class_code) {
     case 0: case 1: case 2: if (old_level < 10) loss = roll + con_bonus; else loss = con_bonus + 3; break;
@@ -141,7 +141,7 @@ void advance_drain_level(int member)
 #define REC_S8(member, o) (*(signed char *)(CHAR_REC(member) + (o)))
 #define REC_S16(member, o) (*(short *)(CHAR_REC(member) + (o)))
 /* THAC0 of member `member` from its highest class level: 20 minus (level divided by the class's levels-per-step) times the
-   class's points per step (tables g_thac0_table_div0 / g_thac0_table, two bytes per class). */
+   class's points per step (cmbt->thac0, a pair per class). */
 int advance_thac0(int member)
 {
     int class_count, k, best_level, best_slot;
@@ -152,7 +152,7 @@ int advance_thac0(int member)
     for (k = 0; k < class_count; k++) {
         if (REC_S16(member, 0x20 + k * 2) > best_level) { best_level = REC_S16(member, 0x20 + k * 2); best_slot = k; }
     }
-    return 0x14 - best_level / *((unsigned char *)&g_thac0_table_div0 + REC_S8(member, 0x15 + best_slot) * 2) * *((unsigned char *)&g_thac0_table + REC_S8(member, 0x15 + best_slot) * 2);
+    return 0x14 - best_level / cmbt->thac0[REC_S8(member, 0x15 + best_slot)].levels * cmbt->thac0[REC_S8(member, 0x15 + best_slot)].points;
 }
 
 #undef REC_S8
@@ -168,9 +168,9 @@ void advance_gain_level_hp(int member, int class_slot, int new_level)
 {
     int roll, hp_roll, con_bonus, gain;
     struct party_member *p = &g->party[member];
-    roll = dice_roll(1, g_class_hit_die[p->cls[class_slot]], 0, 0);
+    roll = dice_roll(1, cmbt->class_hit_die[p->cls[class_slot]], 0, 0);
     hp_roll = roll;
-    con_bonus = g_con_hp_bonus[p->cls[class_slot] / 3 * 0x13 + p->ability[ABIL_CON][AB_CUR]];
+    con_bonus = cmbt->con_hp_bonus[p->cls[class_slot] / 3][p->ability[ABIL_CON][AB_CUR] - 1];
     if (roll < 1) hp_roll = 1;
     switch (p->cls[class_slot]) {
     case 0: case 1: case 2: if (new_level < 10) gain = hp_roll + con_bonus; else gain = con_bonus + 3; break;

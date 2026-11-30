@@ -1,13 +1,13 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "b8bdf0274807dbbc9a66a2babbf633f6dae84f12",
  "config": "modular",
- "files": "a5169d7d7ed016c8aa46da4eb958763b0692acf8",
+ "files": "696641806df73b140e0efd249daa4176433ba10a",
  "function": "combat_ward_damage",
  "killed": 0,
  "object": "COMBRULE.OBJ",
  "program": "CODE2",
  "sites": [],
  "test": "crule1",
- "time": 1796010797,
+ "time": 1796045833,
  "total": 0
 }

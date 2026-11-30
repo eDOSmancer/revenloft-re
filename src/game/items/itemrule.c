@@ -20,13 +20,13 @@
 /* Has the charged item `id` a charge left (g_item_charges, indexed by the item's sub type)? */
 int item_charge_left(int id)
 {
-    return g_item_charges[ITEMS[id].sub] != 0;
+    return cmbt->item_charges[ITEMS[id].sub] != 0;
 }
 
 /* One charge of item `id` is used; 1 when it was the last one (the item is used up). */
 int item_charge_spend(int id)
 {
-    return --g_item_charges[ITEMS[id].sub] == 0;
+    return --cmbt->item_charges[ITEMS[id].sub] == 0;
 }
 
 /* The missile kind a charged wand fires: 0 (items 0x4c, 0x14a .. 0x14d), 6 (0x4e) or 3 (0x4d, 0x14e, 0x14f). */

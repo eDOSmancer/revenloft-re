@@ -61,7 +61,9 @@ struct dex_adj_and_slots { signed char dex_adjust[20]; short slots[438]; };   /*
 #pragma pack()
 extern struct dex_adj_and_slots g_dex_adj_and_slot_store;
 extern unsigned short g_encumbrance_limits[22][5];  /* B162: party_max_carry / party_encumbrance_level read rows past it */
-extern unsigned char g_item_charges[14];         /* B149: save_write / save_read copy 15 bytes */
+#ifdef TEST_CODE2   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_combat_tables in the product: include/c2state.h) */
+extern unsigned char g_item_charges[14];
+#endif
 extern struct open_container g_open_container[4];
 extern int party_has_item(short);
 #endif
