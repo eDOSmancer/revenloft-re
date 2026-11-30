@@ -335,7 +335,10 @@ object's address + the member's offset.  So:
 - the members must cover each state object without a gap on both sides, and a member name that is also a symbol of
   its own in the same build is an error (`state objects: BROKEN`, b4 and gate b fail).
 Assembler users (`g_x equ g_game+0XXXXh ; state member`) give the same relocations as C users and are compared by the
-same rule.  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
+same rule.  An object that the original image names piece by piece (a record whose fields have names of
+their own, a table cut into a first element and a rest) becomes one member that names all its pieces (lane 4.A1,
+statemap.py: `struct clip_rect last_clip; /* g_last_clip_row, g_last_clip_col, ... */`): the map has one line per
+piece, a pair of link/modular/adjacent.txt inside such a member is dropped (one object now).  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
 in every b4 (`make`, `make check-b4`; a failing case fails b4).
 
 **The filler rule of gates b and b4 (lane 4.A1; a gate change made by the lane that frees the data layout - for the owner's review).**

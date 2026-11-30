@@ -89,6 +89,10 @@ only an integration run reaches.
 | 4.X1 | exit: no STANDIN mark, no cast view, no warning at -wx (original compilers) and OW2 -wx; coverage: every changed function tested (phase4-check); tag phase4 | - | what is left | all | make gates, make warn with an all-zero baseline | low |
 | 4.C1 | C references of the assembler routines that have none (docs/REFACTOR.md 4.7; 79 of 142 have one), B154 | - | asm | - | the routines' unit tests, make cref | medium (independent) |
 
+Lane 4.A1 (2026-11-30) is partly done - fillers, farproc.h / bssalign.h, xib.asm, lib rand, the slot store record, CODE.2's
+video state; what is left (the mouse / cursor records, the panel flags, the piece-wise named tables, B098 / B163, the
+scalars, the assembler's db lines) is listed with its measurements in docs/REFACTOR.md 6.5 "Status: 4.A1".
+
 Concurrency summary: wave A at most 3 lanes at once (listed above); wave B 21 lanes at once (4.S2 waits for 4.S1);
 4.M1 alone; wave D 3; wave E 2 chains; wave F 4; wave G one after the other; 4.C1 with anything (it touches only
 assembler files, new cref files and order.txt `cref` lines).

@@ -3573,6 +3573,83 @@ types.**  No code changed by a rename: gate b4 equivalent for every function at 
 - *Gates* at the last commit: make gates J=6 (lane report).  The slow interrupt tests (irqhw, irqauto) went DIFF / time
   out at J=6 under gates-quick three times and passed every time alone (`make test-slow` J=1).  Original defects: none.
 
+**Status: 4.A1 (branch `refactor-4a1`): the data layout set free - partly: the fillers, the alignment headers, xib.asm
+and three object groups are done; the mouse / cursor records, the panel flags and the piece-wise named tables are
+measured and left.**
+- *Fillers (commit 1).*  52 objects that were alignment filler (WCC386's buffer contents between two objects) or that
+  nothing refers to are no longer defined: CODE.1 19, CODE.2 33, listed in link/modular/fillers.txt.  Gates b and b4
+  read the list (lediff.py `--fillers`; a gate change of this lane, docs/refactor/phase4-rules.md section 8 "The filler
+  rule", **for the owner's review**): a listed object the build no longer has is not missing when no relocation of side
+  A points into it, and a data object whose extent in B runs 1 to 3 bytes on over the compiler's alignment gap is
+  compared at its size in A.  Before listing, every relocated instruction of the reference that addresses the object
+  ahead of a filler was disassembled for an operand running past its end (build/a1/padread.py, not committed): only
+  B330's.  `farproc.h` / `bssalign.h` and their 83 include lines, `xib.asm` (also out of link/CODE?/order.txt and
+  link/exact: the fragments check covers that list), `lib rand` of the modular links and 73 `org $` lines of the
+  assembler files are deleted; the 31 block comments of the uninitialised data no longer claim an order.  No function
+  changes (b4 CODE1 409 / CODE2 726 equivalent, as before).
+- *What the suite found (the reason the rule alone is not enough).*  (1) g_automap_pad_0d is data: the low byte of
+  entry 8 of the automap's wall tile table, which the code indexes past its eight named entries (amap1, amap3 DIFF
+  without it): defined again, with a comment.  (2) Region CRCs: item, inv and snd take the CRC of a module's data
+  region, fillers included (the reference's garbage bytes, now unwritten gaps): the runner writes the reference's
+  filler bytes into the unit test's copy of the module object (testrun.fill_gaps); CODE.1 g_snd_sfx_unused, the end of
+  t_snd's region, stays defined.  (3) xib.asm was the first object to name XIB; without it fake/script/cover.asm opens
+  XI ahead of the library's start-up objects and the relinked CODE.1 does not start (chars1): relink.py generates an
+  object that declares XIB, XI, XIE.  (4) Cross-module pairs depend on the alignment of `_BSS`: B098 (g_lzss_sprite_mode
+  ahead of g_kbd_held_keys) needs text_data.c's uninitialised data to be a multiple of four bytes - the one unreferenced
+  short there stays (both programs), with a comment naming the defect.
+- *Defect pins kept explicit.*  g_pad_0005cf51 (B330: the dword test of the door count), g_pad_0005cf5e (B202: the
+  fifth portrait flag; a new adjacent.txt pair g_portrait_dirty_3 / g_pad_0005cf5e), the B098 short above.  The three
+  B400 pairs of the last clip rectangle left adjacent.txt: one member now (below).  adjacent.txt: 26 -> 24 pairs.
+- *The dexterity table and the slot lists (commit 2).*  g_dex_adj_and_slot_store is `struct dex_adj_and_slots
+  { signed char dex_adjust[20]; short slots[438]; }` (c2items.h), g_container_types points at SLOT_LIST(n): the same
+  symbol, bytes and relocations (CODE.2 byte-identical to the build before), cross-object 62 -> 0.
+- *CODE.2's video state (commit 3).*  The 24 objects of draw_data.c's graphics block (byte arrays at odd addresses
+  read through `(*(short *)g_gfx_rows)` views, unnamed pieces as fillers) are `struct video_state g_vmode`
+  (include/c2state.h, `vid->rows`, src/engine/gfx/vstate.c; CODE.1's struct video_mode), a state object: gate b4
+  through the state map finds every function equivalent (0 different), so no list entry and no review.
+  tools/refactor/statemap.py: a member line may name several originals (`/* g_a, g_b: ... */`: `struct clip_rect
+  last_clip` over the four g_last_clip_* names).  Test side: T_STATEDEF4 at the two fixtures that define the globals
+  (t_sys2.c, t_cast.c; ok on the reference, the phase 3 build and modular), sys2's two ui_msgbox records rerun (21 of
+  21); the game headers keep the old declarations for the drivers under `#ifdef TEST_CODE2`.
+- *Marks* (`make phase4-status PROBE=0`, before -> after): standin-align 75 -> 1 (ui_msgbox's local order: an
+  expression stand-in, not layout), cross-object 62 -> 0, name-view 35 -> 18, standin-view 20 -> 19, multitype 31,
+  standin-tie 3, standin-cast 1, standin-other 6, packing 1 unchanged; total 660 -> 506.
+- *Left, with what was measured.*  (a) **The mouse and cursor records** (g_cursor / g_held_item / g_held_item_flag,
+  g_cursor_save_rects .. _4, g_mouse / g_mouse_col / g_mouse_buttons / g_cursor_shown_count / g_cursor_page: all 31
+  multi-type marks, the g_cursor name view, CURSOR_REC / MOUSE_REC, five B400 pairs): converted for measurement as one
+  state object with stateconv (worktree build/a1/mouse-measure.patch, -b4.log): 3 functions differ - ui_click_dispatch
+  (a register; review block of 4.S7 in t_inter2.c), save_image_collect (a register; test save4, no block),
+  mouse_init_cursor (a relocation: an address computed from g_cursor_shapes resolves into g_cursor_item_image once the
+  records leave mouse_data.c - to be read before the move) - and 3 listed functions become the phase 3 build's code
+  again (FUN_00024ca4, FUN_00029464, FUN_000212ec).  stateconv converts the CODE.1 regions of the shared files as well
+  (CODE.1 has its own g_cursor): restore them by region.  Two globals.csv rows are missing (0x59e29, 0x59e37).  (b) **The
+  panel flags** (g_portrait_dirty .. _3 with B202's fifth byte, g_spellpanel_member / _busy_until / _open pairs,
+  g_member_sheet_mode .. _3: 10 name views, 8 view marks): 13 test-side files define these globals as fixtures
+  (cdmcase.c, t_comb.c, t_comb2.c, t_crule.c, hndcase.c, pbfcase.c, t_mfix.c, t_move2.c, t_rest2.c, t_script.c,
+  t_story.c, trigcase.c, t_spanel.c, fix/adj_pf.asm); T_STATEDEF4 there stales the 68 mutation records of 19 tests
+  (cdm1/2, comb, comb2, crule1, hnd1/2, mfix, move2, pbf1/2, rest2, script, spanel, spl2, spl3, story, trig1/2) - a
+  day of mutation runs; the code effect is not measured.  (c) **Tables the original names piece by piece**, none of
+  them a counted mark but each a mis-cut object: g_level_env_table / _light / _param3 (lev1 natively, wt-4v6's
+  lev1-fix.patch), g_automap_wall_tiles + g_automap_pad_0d + g_automap_print_glyphs_low (16 ints), g_automap_buttons /
+  _rest, g_thac0_table / _rest, g_save_death_table / g_save_spell_table / _rest, g_switch_hit_table / g_switch_sound_table
+  / _rest, g_dialogue_text_remap / _hi / _tail, g_spell_list / _tail, CODE.1 g_chargen_buttons + g_con_hp_adjust,
+  g_text_colour_map / _hi, g_chargen_made / _1, g_rle_run / _tail, g_card_sprites over g_member_card_0 / _1: no test
+  defines any of them, so they can go the way of g_vmode (a state object per owner, multi-original members; each
+  needs its definitions file, since a relinked game replaces a state object's defining object).  (d) **B098 / B163**
+  (g_lzss_sprite_mode | g_kbd_held_keys | g_frame_mark_tick resp. g_dos_find_buf): three layers' objects; kept as
+  adjacent.txt pairs held by the link order - an explicit read / store in pf_key_held_remove / _add is interrupt-level
+  code (rules section 5).  (e) **The initialised CODE.2 scalars** of build/lane/a1-scalars.txt (g_level,
+  g_party_facing, g_time_of_day, ...): not moved; the video state's five byte scalars turned out code-neutral as
+  members in the engine's files, the game's short scalars did not (save_image_collect, ui_click_dispatch above), so
+  each group has to be measured.  (f) **Assembler**: 1557 `db` lines (instruction encodings) and 54 `org` lines with an
+  address stay - mnemonics would change the encodings of routines that have no review; pf_video_set_plane_mask and
+  view_draw_scaled_sprite are not moved.  (g) tools/bssfit.py, bssxref.py, docs/BSS.md describe the reproduction up to
+  tag phase3 (BSS.md says so now); the names database keeps the fitted names as the objects' original names (their
+  identity for gates b / b4).  (h) pf_dos_print's byte-coded pragma (4.R1's item), the fakes' own definitions of four
+  deleted fillers (test files; left so that no mutation record goes stale).
+- *Gates* at the last commit: see the lane report (make gates J=6).  Original defects: none new (B1040-B1079 unused);
+  B202's pair added to adjacent.txt.
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
