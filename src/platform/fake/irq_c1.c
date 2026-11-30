@@ -16,7 +16,7 @@ extern void sys_poll_quit(void);
 unsigned char g_kbd_held_keys[24];
 unsigned char g_kbd_port61, g_kbd_last_move_key, g_kbd_key, g_kbd_shift, g_kbd_space_flag, g_irq_installed;
 unsigned char g_irq_old_kbd[6], g_irq_old_div[6], g_irq_old_timer[6];
-unsigned char g_kbd_held_count, g_pad_00032931[3];
+unsigned char g_kbd_held_count;
 volatile int g_ticks;
 unsigned short g_kbd_code_table[89];
 

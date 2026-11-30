@@ -13,11 +13,11 @@
 #include "script.h"
 extern void fk_fire(int ax, int bx, int cx, int dx);
 
-int g_mouse_rm_buf, g_mouse_rm_seg; short g_mouse_rm_sel; unsigned char g_mouse_pad_fd1a[6];
+int g_mouse_rm_buf, g_mouse_rm_seg; short g_mouse_rm_sel;
 unsigned char g_dpmi_rm_regs[0x32];
 short g_mouse_present[3] = { 1, 2, 0 };       /* reset result: present, buttons, special device */
 short g_mouse_status_buttons[4];                      /* status: buttons, -, column, row */
-short g_mouse_button_count, g_mouse_swift, g_mouse_unused, g_mouse_status_col, g_mouse_status_row;
+short g_mouse_button_count, g_mouse_swift, g_mouse_status_col, g_mouse_status_row;
 
 static int phase, seeded, idle, aphase, autos; static unsigned long idle_frame;
 void pf_rm_int33(void *rmregs) { rmregs = rmregs; }

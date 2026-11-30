@@ -23,7 +23,7 @@ extern void sys_poll_quit(void), clock_tick_hook(void);
 
 unsigned char g_kbd_held_keys[12];
 volatile unsigned char g_kbd_port61, g_kbd_key, g_kbd_space_flag, g_kbd_held_count;
-unsigned char g_kbd_last_move_key, g_kbd_shift, g_irq_installed, g_kbd_pad[3];
+unsigned char g_kbd_last_move_key, g_kbd_shift, g_irq_installed;
 void (__interrupt __far *g_irq_old_kbd)(), (__interrupt __far *g_irq_old_div)(), (__interrupt __far *g_irq_old_timer)();
 volatile int g_ticks;
 int g_kbd_code_table[89];

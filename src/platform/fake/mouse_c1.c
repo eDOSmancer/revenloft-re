@@ -16,7 +16,7 @@ extern short g_cursor_drawn_x, g_cursor_drawn_y;    /* m150c0: the position the 
 unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g_mouse_rm_sel = 0;
 short g_mouse_present[3] = { 1, 2, 0 };       /* reset result: present, buttons, special device */
 short g_mouse_status_buttons[4];                      /* status: buttons, -, y, x */
-short g_mouse_button_count, g_mouse_swift, g_pad_00038a62, g_mouse_status_col, g_mouse_status_row;
+short g_mouse_button_count, g_mouse_swift, g_mouse_status_col, g_mouse_status_row;
 unsigned char g_dpmi_rm_regs[0x32];
 
 static int phase;

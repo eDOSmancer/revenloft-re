@@ -366,8 +366,8 @@ defined.  They are listed in link/modular/fillers.txt (`[CODE1:|CODE2:]NAME STEP
   object whose extent in B is 1 to 3 bytes longer than in A, up to a next symbol on an even address, with no relocation
   in the extra bytes, is compared at its size in A (the gap holds the compiler's buffer contents, not zeros);
 - a listed object that B still has is compared as any other; nothing else changes.
-The fakes of the platform (src/platform/fake) keep their own definitions of four of these names: test-side files, left
-as they are so that the mutation records keyed by them stay valid.
+The fakes of the platform (src/platform/fake) kept their own definitions of five of these names until lane 4.A1d (test-side
+files: irq_c1.c, mouse_c1.c, irq_c2.c, mouse_c2.c); they are gone, and the one record keyed by those files was run again.
 *Unit tests.*  A test that takes the CRC of a module's data region (t_region: the objects of docs/refactor/globals.csv
 from the first to the last, the bytes between them included) covers the fillers' bytes, which in the reference are the
 compiler's buffer contents and in the build now unwritten gaps (zero after the link).  The runner writes the reference
