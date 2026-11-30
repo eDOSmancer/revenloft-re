@@ -1,31 +1,17 @@
 file,function,line,kind,text
 src/app/code2/main.c,"(file scope, before game_exit)",436,other,"STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (world_step_and_render needs their -oa memory nodes), main needs no nod"
 src/engine/ui/msgbox.c,"(file scope, before ui_msgbox)",185,alignment, prints msg in text mode and returns 0. STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa.
-src/game/chargen/chargen.c,chargen_pick_card_anim,422,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
-src/game/chargen/chargen.c,"(file scope, before chargen_apply_limits)",1160,view,"ors, the others), indexed by the score. STANDIN: view, g_chargen_buttons + 0 as int [2][19]: the table's first entry is g_chargen_buttons, the int before g_con_hp_adjust (main_data.c; the scores are 3 and more, so entry 0 is not used)"
-src/game/chargen/chargen.c,"(file scope, before chargen_init_text_map)",1627,other,"ty (every text colour draws as itself). STANDIN: the map is 256 bytes, of which the declaration names the first 8 (g_text_colour_map_hi follows: main_data.c)"
-src/game/combat/combat.c,"(file scope, before party_select_next_hand)",33,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
-src/game/items/use.c,"(file scope, before spell_cast_from_scroll)",678,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
+src/game/chargen/chargen.c,chargen_pick_card_anim,419,other,"STANDIN: gfx_draw_image_remap takes the sprite and the table as int (c1gfx.h, lane 4.H)"
 src/game/party/move.c,"(file scope, before move_hits_monster)",30,view,"ove, move_can_stand_at, party_teleport. STANDIN (whole file): every external has one declaration; where a function below sees a symbol with another type, it reads it through a cast view of that one symbol (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for cal"
 src/game/party/move.c,"(file scope, before story_finale_enter)",111,view,"STANDIN: view, g_party + 0x10"
-src/game/party/move.c,"(file scope, before move_can_stand_at)",413,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
-src/game/party/move.c,"(file scope, before move_can_stand_at)",414,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
-src/game/party/move.c,"(file scope, before party_elf_vision)",508,view,"STANDIN: view, g_party + 0x14"
-src/game/spells/cast.c,"(file scope, before spell_effect_expire)",54,other,"STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its "
-src/game/spells/cast.c,"(file scope, before spell_ray_fan)",831,view,"STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H)"
-src/game/ui/inventory.c,"(file scope, before inventory_close_container_anim)",780,view,"STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400)"
-src/game/ui/inventory.c,"(file scope, before inventory_redraw_member)",824,view,"STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",94,view,"STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",95,view,"STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",96,view,"STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows)"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_draw)",97,view,"STANDIN: view, the two panels' lists (the fitted BSS objects g_spell_list and g_spell_list_tail) as struct spellpanel_line [2][90]"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",175,view,"STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array"
-src/game/ui/spellpanel.c,"(file scope, before spellpanel_toggle)",176,view,"STANDIN: view, the redraw flags of portraits 1..3 as an array"
-src/game/world/interact.c,"(file scope, before interact_click_sprites)",859,view,"STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H)"
-src/platform/dos/file.c,"(file scope, before pf_dos_print)",38,other,"r the call and with 0 again afterwards. STANDIN: the load of the string address is coded as raw bytes in the pragma (the original has the 32-bit displacement form, which the pragma assembler does not produce from ""mov edx, [ebp+8]"")."
-src/platform/dos/file.c,"(file scope, before pf_dos_print)",54,register tie,"STANDIN: the inline code below reads the string pointer from its frame slot ([ebp+0xc], coded as bytes for the 32-bit displacement); ""modify [esp]"" makes the compiler set up the ebp frame the original has."
+src/game/party/move.c,"(file scope, before move_can_stand_at)",411,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
+src/game/party/move.c,"(file scope, before move_can_stand_at)",412,view,STANDIN: cast view of the function as this module declared it (reproduces its call code)
+src/game/party/move.c,"(file scope, before party_elf_vision)",506,view,"STANDIN: view, g_party + 0x14"
+src/game/spells/cast.c,"(file scope, before spell_ray_fan)",830,view,"STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H)"
+src/game/ui/inventory.c,"(file scope, before inventory_redraw_member)",822,view,"STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array"
+src/game/world/interact.c,"(file scope, before interact_click_sprites)",856,view,"STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H)"
 src/platform/dos/mouse.c,"(file scope, before pf_mouse_reset)",85,register tie,"STANDIN: the driver calls below are inline machine code (#pragma aux); the moves between the driver's registers and the C parameters / locals are coded as raw bytes (ebp-relative with 32-bit displacements, a form the pragma assembler does n"
 src/platform/dos/mouse.c,"(file scope, before pf_mouse_reset)",145,register tie,"int 33h); twins of the CODE.1 routines. STANDIN: the moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit displacement forms); ""modify [esp]"" gives the ebp frame; the locals the inline code writes are volatile."
 src/platform/dos/mouse.c,"(file scope, before pf_mouse_read_status)",229,retyping cast macro,"ers can poll ""*p"" for any button down). STANDIN: the short casts keep this function from being expanded inline into mouse_wait_release and mouse_wait_click_or_key (21 expression nodes, over the inlining threshold of 20). Kept in phase 4 (lane 4.D): it is not only a code-generatio"
-include/c2world.h,(file scope),100,view,STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node)
-include/c2world.h,(file scope),104,other,STANDIN: an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (inventory.c)
+include/c2world.h,(file scope),110,view,STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node)
+include/c2world.h,(file scope),114,other,STANDIN: an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (inventory.c)

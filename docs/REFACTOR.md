@@ -3765,6 +3765,68 @@ measured and left.**
   already on earlier lists).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: B1060 (B1061-B1079 unused).
 
+**Status: 4.A1d (branch `refactor-4a1c`): the two second passes merged; of the lane's leftovers the facing and the
+missile count, the rule tables of both programs, the fakes' fillers and the items3 case are done - g_level and the
+sheet modes are measured and left.**
+- *The merge of 4.A1b (refactor-int 1b8571a) into 4.A1c.*  19 conflicts: both Status paragraphs; both passes' state
+  structs at the tail of include/c2state.h (c2stchk.h and statemap.txt regenerated); c2world.h's two guards;
+  adjacent.txt (the mouse record's B400 pairs gone, 4.A1c's notes kept: 18 pairs); save_image_collect,
+  automap_note_mode, automap_delete_note_mode and spellpanel_draw with the members of both passes (the g_spell_list
+  view line gone); the review lines of both passes in t_amap3.c and t_ldr1.c; the eight conflicting records run again
+  on the merged tree with the numbers of the blocks.  Compared with builds of both parents through the state maps
+  (worktree build/a1d/cmp.py): against 4.A1c's build the functions of 4.A1b differ, against 4.A1b's those of 4.A1c;
+  one function differs from both, automap_note_mode (pointer members and button record together give a third
+  register allocation: amap3 ok on the reference, the phase 3 build and modular, 12 of 12 mutants killed on the merged
+  code).  automap_delete_note_mode is the code of both parents and res_load_game_data that of 4.A1b: two entries of
+  one function on parallel lines of history fail rule 2a point 3, so their lines left 4.A1c.txt and those of 4.A1.txt
+  stand (the blocks keep both passes' lines and say so).  make gates green on the merge commit (474 entries).
+- *g_vars (group a).*  g_party_facing and g_missile_count are gvr->party_facing, gvr->missile_count.  Eight CODE.2
+  functions differ from the build before: world_step, spell_cast, floor_item_drop, story_gather_relics_scene,
+  game_main_loop (rule 2a), main (first entry, world1), combat_monster_strike (made in phase 4, on no list) and
+  save_image_collect, which is the phase 3 build's code again - its line left 4.A1.txt.  **g_level is not moved**: it
+  lies directly behind the plane mask tables g_sintab_block_a_part, which the wall drawing (assembler, no bound on
+  the run length) reads past into g_level and the SINTAB parameters behind it (B161, an adjacent.txt pair); a member
+  of g_vars elsewhere would change what that read reaches, and g_vars cannot lie there (a state object has its own
+  definitions file, and the bytes behind g_level must stay the parameters).
+- *The rule tables (group b).*  CODE.2's data from g_item_charges to the end of g_str_dmg_adj is the head of
+  struct combat_tables in the original order (item_charges[15], con_hp_bonus[2][19], class_hit_die[6], thac0[6],
+  str_hit_adj[25], str_dmg_adj[25], a third 25-entry table without a user), the users read the members; the same code
+  but for res_load_game_data (the declarations ahead of it).  **B149 is withdrawn**: the charge table has 15 entries
+  (15 bytes of 12; the constitution table behind it is two rows of 19 from the score 1, its label one byte ahead), so
+  the save file's 15 bytes are the table - the Total line of original-bugs.md counts it out.  New: B1061
+  (advance_thac0: thac0[-1] for an empty class slot) and B1062 (party_award_xp / advance_gain_level_hp: the hit die
+  class_hit_die[-1]), both reached by comb2's seeded members and shown by answering the read otherwise (comb2 DIFF);
+  the three tables stay in the original order with the defect at the member.  Test side: a state member carries the
+  image's content where the reference's run of seven tests had a zero data stub (the charges; svgame1 / svgame4's span) -
+  their drivers zero those bytes at the start in the working tree's configuration (no expected line changes);
+  T_STATEDEF4 at the two fixtures of g_str_dmg_adj.  35 records rerun; three were of code older than today's
+  (party_armour_class 14 of 18, member_hand_can_attack 7 of 7, member_hand_usable 62 of 62: today's line in the blocks).
+- *CODE.1 (group d).*  g_chargen_rules gains race_ability[6][6] (g_race_ability_min_max / _max), age[6] (g_age_base /
+  _dice_count / _dice_sides and the first byte of g_dex_ac_adjust) and dex_ac_adjust[19] (the label one byte ahead, as
+  the constitution table's); one function changes, chargen_roll_age (rule 2a); no test file changes.
+- *The fakes (group e).*  irq_c1.c, mouse_c1.c, irq_c2.c, mouse_c2.c no longer define the five deleted fillers; one
+  record was keyed by them (world1 main, rerun).
+- *items3 (group f).*  The survivor +0x888 of item_use_hand is the node of item 0x7c (checked in the object); a case with
+  a monster of type 0x3b on a cell in view, two expected lines added from the reference, the record 75 of 75.
+- *Left, with what was measured.*  (a) **g_member_sheet_mode .. _3** as pnl->member_sheet_mode[4] (worktree
+  build/a1d/c-measure.patch): one function changes (save_read, listed), but item and inv2 DIFF (1049 and 29 lines) - both
+  drivers take the module's data region as memory (memcpy between the bounds of t_region, a save / restore of the
+  region, offsets of the differing bytes in a CRC), which a region read through a view (the runner's answer to a member
+  that left the file) cannot give; neither route named for it fits: a state object defined inside
+  inventory_data.c is not supported (the runner and relink.py replace a state object's defining object, which must
+  hold nothing else), and testrun.fill_gaps writes fillers into gaps that are there (the objects behind the four ints
+  move up).  It needs the two drivers written against the view (a region copy / restore service of tests/t.c; 13 + 8
+  records) or the runner taught a state object inside a module's data file.  (b) g_level (above).  (c) What the earlier
+  passes left: the assembler moves, B098 / B163, the remaining view marks of the lane's files.
+- *Numbers.*  List 4.A1d.txt: 8 functions (CODE.2 7, CODE.1 1), each tested first with its part and record in the
+  commit before the change; 4.A1.txt 17, 4.A1c.txt 5 lines.  Gate b4 equivalent: CODE1 407, CODE2 725 (as after the
+  merge: main left the set, save_image_collect came back).  adjacent.txt 18 -> 17 pairs.  Marks (`make phase4-status`)
+  after the merge and now: standin-view 9, standin-tie 2, standin-cast 1, standin-align 1, standin-other 3, name-view 5,
+  total 448 - no counted mark was in the groups done (the sheet modes hold one view and one name view).  Original
+  defects: B1061, B1062 added, B149 withdrawn (192 entries); B1063-B1079 unused.  docs/refactor/phase4-work.csv and
+  standins.csv regenerated.
+- *Gates* at the last commit: see the lane report (make gates J=6).
+
 
 ### 6.6 Phase 5 - portability (gate e)
 

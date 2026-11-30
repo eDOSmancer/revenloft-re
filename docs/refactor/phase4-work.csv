@@ -10,14 +10,9 @@ CODE1,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture_part
 CODE1,src/engine/gfx/scaleblt.c,engine,"(file scope, before rol8)",dos-construct,1,,,4.S15
 CODE1,src/engine/gfx/scaleblt.c,engine,blit_x,dos-construct,2,,,4.S15
 CODE1,src/engine/gfx/scaleblt.c,engine,blit_xy,dos-construct,2,,,4.S15
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_apply_limits)",standin-view,1,roll1,ok,4.S14
-CODE1,src/game/chargen/chargen.c,game,"(file scope, before chargen_init_text_map)",standin-other,1,chgen1,,4.S14
 CODE1,src/game/chargen/chargen.c,game,chargen_pick_card_anim,standin-other,1,chgen4,recorded,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_sprite_name,name-view,1,,,4.S14
-CODE1,src/game/chargen/chargen.c,game,g_card_sprites,name-view,1,,,4.S14
 CODE1,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,3,mlib1,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_dos_print)",standin-other,1,mlib1,,4.D
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_create)",libc-decl,1,pfile,,4.D
 CODE1,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D
 CODE1,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D
@@ -90,31 +85,13 @@ CODE2,src/engine/gfx/misc.c,engine,compass_shade,dos-construct,3,,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,compass_shade,ptr-int,1,,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,absolute-address,1,misc,,4.S15
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,dos-construct,2,misc,,4.S15
-CODE2,src/engine/input/mouse.c,engine,g_cursor_save_rects,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse.c,engine,g_mouse,multitype,1,,,4.S16
 CODE2,src/engine/input/mouse_data.c,engine,(file scope),dos-construct,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_1,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_2,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_cursor_save_rects_3,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_mouse,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_mouse_buttons,multitype,1,,,4.S16
-CODE2,src/engine/input/mouse_data.c,engine,g_mouse_col,multitype,1,,,4.S16
 CODE2,src/engine/ui/msgbox.c,engine,"(file scope, before ui_msgbox)",standin-align,1,sys2,ok,4.A1
 CODE2,src/engine/view/raycast.c,engine,"(file scope, before mark_cell)",dos-construct,1,,,4.S17
 CODE2,src/engine/view/raycast.c,engine,draw_run,absolute-address,1,,,4.S17
 CODE2,src/engine/view/raycast.c,engine,draw_run,ptr-int,6,,,4.S17
 CODE2,src/engine/view/raycast.c,engine,pf_video_set_plane_mask,dos-construct,1,cast,,4.S17
 CODE2,src/engine/view/sprscale.c,engine,draw_columns,absolute-address,1,,,4.S17
-CODE2,src/game/combat/combat.c,game,"(file scope, before party_select_next_hand)",standin-view,1,comb,,4.S9
-CODE2,src/game/combat/combat.c,game,g_portrait_dirty,name-view,1,,,4.S9
-CODE2,src/game/combat/damage.c,game,g_portrait_dirty,name-view,1,,,4.S9
-CODE2,src/game/combat/damage.c,game,g_spellpanel_member,name-view,1,,,4.S9
-CODE2,src/game/items/use.c,game,"(file scope, before spell_cast_from_scroll)",standin-view,1,items2,recorded,4.S5
-CODE2,src/game/items/use.c,game,g_mouse,multitype,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_mouse_buttons,multitype,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_mouse_col,multitype,1,,,4.S5
-CODE2,src/game/items/use.c,game,g_portrait_dirty,name-view,1,,,4.S5
 CODE2,src/game/party/move.c,game,"(file scope, before move_can_stand_at)",standin-view,2,move2,,4.S11
 CODE2,src/game/party/move.c,game,"(file scope, before move_hits_monster)",standin-view,1,view2,ok,4.S11
 CODE2,src/game/party/move.c,game,"(file scope, before party_elf_vision)",standin-view,1,story,,4.S11
@@ -122,42 +99,12 @@ CODE2,src/game/party/move.c,game,"(file scope, before story_finale_enter)",stand
 CODE2,src/game/party/move.c,game,g_member0_flags,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,g_member0_race,name-view,1,,,4.S11
 CODE2,src/game/party/move.c,game,level_find_cell_object,name-view,2,mapq,,4.S11
-CODE2,src/game/script/dialogue.c,game,g_mouse,multitype,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_mouse_buttons,multitype,1,,,4.S6
-CODE2,src/game/script/dialogue.c,game,g_mouse_col,multitype,1,,,4.S6
-CODE2,src/game/spells/book.c,game,g_mouse,multitype,1,,,4.S4
-CODE2,src/game/spells/book.c,game,g_mouse_col,multitype,1,,,4.S4
-CODE2,src/game/spells/boost.c,game,g_portrait_dirty,name-view,1,,,
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_effect_expire)",standin-other,1,spl2,,4.S3
 CODE2,src/game/spells/cast.c,game,"(file scope, before spell_ray_fan)",standin-view,1,spl2,ok,4.S3
-CODE2,src/game/spells/cast.c,game,g_mouse,multitype,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_mouse_buttons,multitype,1,,,4.S3
-CODE2,src/game/spells/cast.c,game,g_mouse_col,multitype,1,,,4.S3
 CODE2,src/game/story/events.c,game,"(file scope, before story_party_remark)",libc-decl,1,story1,,4.S10
-CODE2,src/game/ui/automap.c,game,g_mouse,multitype,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_mouse_buttons,multitype,1,,,4.S8
-CODE2,src/game/ui/automap.c,game,g_mouse_col,multitype,1,,,4.S8
-CODE2,src/game/ui/frontend.c,game,g_mouse,multitype,1,,,4.S12
-CODE2,src/game/ui/frontend.c,game,g_mouse_col,multitype,1,,,4.S12
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_close_container_anim)",standin-view,1,inv1,ok,4.S1
 CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_redraw_member)",standin-view,1,inv1,recorded,4.S1
-CODE2,src/game/ui/inventory.c,game,g_cursor,name-view,1,,,4.S1
 CODE2,src/game/ui/inventory.c,game,g_member_sheet_mode,name-view,1,,,4.S1
-CODE2,src/game/ui/inventory.c,game,g_mouse_col,multitype,2,,,4.S1
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before spellpanel_draw)",standin-view,4,spanel,ok,4.S4
-CODE2,src/game/ui/spellpanel.c,game,"(file scope, before spellpanel_toggle)",standin-view,2,spanel,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_portrait_dirty,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_portrait_dirty_1,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_busy_until,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_member,name-view,1,,,4.S4
-CODE2,src/game/ui/spellpanel.c,game,g_spellpanel_open,name-view,1,,,4.S4
 CODE2,src/game/world/interact.c,game,"(file scope, before interact_click_sprites)",standin-view,1,inter2,ok,4.S7
-CODE2,src/game/world/interact.c,game,g_cursor_save_rects,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_cursor_save_rects_1,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_cursor_save_rects_2,multitype,1,,,4.S7
-CODE2,src/game/world/interact.c,game,g_cursor_save_rects_3,multitype,1,,,4.S7
 CODE2,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_dos_print)",standin-tie,1,mlib1,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_drive_get)",dos-construct,2,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_close)",libc-decl,1,pfile,,4.D
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_create)",libc-decl,1,pfile,,4.D
