@@ -1,5 +1,5 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "5e8d5597edd19031d421a30c2b997fff335cfc29",
  "config": "modular",
  "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
  "function": "spell_cast",
@@ -94,6 +94,6 @@
   ]
  ],
  "test": "spl2",
- "time": 1796036845,
+ "time": 1796043365,
  "total": 17
 }

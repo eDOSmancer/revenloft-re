@@ -197,6 +197,10 @@
  *         no -oa memory nodes, other registers and addressing; the text is otherwise as the earlier lanes left it,
  *         the branches are those above (rule 2a)
  *   mutate-branches: 30 of 30 killed (CONFIG=modular)
+ *   4.A1d: g_missile_count is a member of g_vars (gvr->missile_count, include/c2state.h): no -oa memory node, the bound
+ *          of the loop over the missiles in flight is read through other registers; the text is otherwise as lane 4.G3
+ *          left it, the branches are those above (rule 2a)
+ *   mutate-branches: 30 of 30 killed (CONFIG=modular, rule 2a: the code as lane 4.G3 left it, before the 4.A1d change)
  */
 #include <stdio.h>
 #include <stdarg.h>

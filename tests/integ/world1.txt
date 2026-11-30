@@ -16,3 +16,6 @@ call exit 77
 #           at its centre, facing 270) file (WORK/LEV022.DAT); taken unreached: - the developer start-up hook: the
 #           launcher sets none of the four variables (ALSIU, KHSSDKJ, CANLW, SEPVON) and no test does
 #   mutate-branches: 1 of 1 killed (CONFIG=reference; CONFIG=modular, the phase 3 code: 1 of 1 killed too)
+#   4.A1d: on no list until now (the code that of tag phase3: gate b4).  g_party_facing is a member of g_vars
+#           (gvr->party_facing = start_facing behind if#1, include/c2state.h): the three values of the default start
+#           are kept in other registers; if#1 above with the same case - dump.txt shows the facing 270 the store sets

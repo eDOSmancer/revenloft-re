@@ -391,6 +391,10 @@
  *         text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
  *   mutate-branches: 19 of 19 killed (CONFIG=modular)
  *   mutate-branches: 17 of 17 killed (CONFIG=modular; the code after the 4.A1 change: two jumps fewer)
+ *   4.A1d: g_party_facing is a member of g_vars (gvr->party_facing, include/c2state.h; the direction of the two ray fans and
+ *          of the wizard eye's step): no -oa memory node, other registers; the text is otherwise as lane 4.A1 left it,
+ *          the branches are those above (rule 2a)
+ *   mutate-branches: 17 of 17 killed (CONFIG=modular, rule 2a: the code as lane 4.A1 left it, before the 4.A1d change)
  */
 #include <stdio.h>
 #include <stdlib.h>

@@ -185,6 +185,10 @@
  *   if#7    redraw: taken drop (k=1: cursor_set_held_item(-1,0)); not taken drop (k=0, 3)
  *   if#8    item_type == ITEM_PUZZLE_MARKER: taken drop (k=14: not solved; k=15: solved); not taken drop (k=0)
  *   mutate-branches: 8 of 8 killed (CONFIG=reference)
+ *   4.A1d: g_party_facing is a member of g_vars (gvr->party_facing, include/c2state.h; the angle of the throw from the
+ *          screen column): no -oa memory node, other registers; the text is otherwise as lane 4.S7
+ *          left it (with lane 4.G3's gw->party_x / _y), if#1 .. if#8 above with the same cases (rule 2a)
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.A1d change)
  */
 /* branch-review: interact_talk_npc CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt
@@ -272,6 +276,13 @@
  *   if#32   !snd_sfx_is_playing: not taken scene (all); unreached: taken - the address of a function is never null (B082)
  *   if#33   i == 0x14: taken scene (all: level_enter at frame 20); not taken scene (all: the other 21 frames)
  *   mutate-branches: 45 of 47 killed (CONFIG=reference); survivors: +0x26a jle (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x27f jl (if#25: the same dead arm)
+ *   4.A1d: g_party_facing is a member of g_vars (gvr->party_facing, include/c2state.h; the party's turns towards 90, 270,
+ *          180, 0 and 213 degrees): no -oa memory node, the facing is loaded and stored through other
+ *          registers; the text is otherwise as lane 4.S7 left it (with the members of the later state lanes), the
+ *          loops and branches are those above with the same cases (rule 2a)
+ *   mutate-branches: 45 of 47 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.A1d
+ *          change); survivors: +0x28a jle (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x29f jl (if#25:
+ *          the same dead arm) - the two survivors of the reference at their modular offsets
  */
 /* branch-review: interact_click_sprites CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt

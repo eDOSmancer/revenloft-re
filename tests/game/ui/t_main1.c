@@ -74,6 +74,11 @@
  *         4.V2 left it, the branches are those above (rule 2a)
  *   mutate-branches: 50 of 51 killed (CONFIG=modular); survivors: +0x3dd jne (if#13 intent == 5, the equivalent
  *           mutant named above at its modular offset: the body stores 0 again, B761)
+ *   4.A1d: g_party_facing is a member of g_vars (gvr->party_facing, include/c2state.h; the spin of the view per frame, g_view_spin): no
+ *          -oa memory node, other registers and addressing; the text is otherwise as lane 4.G3 left it, the branches
+ *          are those above (rule 2a)
+ *   mutate-branches: 50 of 51 killed (CONFIG=modular, rule 2a: the code as lane 4.G3 left it, before the 4.A1d change);
+ *           survivors: +0x3dd jne (if#13 intent == 5, the equivalent mutant named above: the body stores 0 again, B761)
  */
 /* covers: game_init game_main_loop */
 extern void game_init(int arg), game_main_loop(void);

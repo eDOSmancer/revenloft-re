@@ -63,6 +63,11 @@
  *   the copies of the scalars and tables are straight-line: write.0 .. write.2 give the file's CRC (v = 0 state: held item 12,
  *   flag 1), roundtrip.* the same bytes from the other state
  *   mutate-branches: 3 of 3 killed (CONFIG=modular)
+ *   4.A1d: g_party_facing and g_missile_count are members of g_vars (gvr->party_facing, gvr->missile_count;
+ *          include/c2state.h): the copies of the scalars are the same stores from other addresses, in other
+ *          registers; the text is otherwise as pass 4.A1b left it (with the time of day of pass 4.A1c, gvr->time_of_day),
+ *          the branches are those above (rule 2a)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular, rule 2a: the code as lane 4.A1 left it, before the 4.A1d change)
  */
 /* covers: save_write save_read save_update_fixture_flag save_image_collect */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];
