@@ -165,6 +165,11 @@
  *   case#1  case 3 (kept: the name asked, made, status cleared): keep.s0.slot0 keep.s2.slot0
  *   case#2  case 4 (deleted: not made, MEMBER_GONE): keep.s1.slot1 keep.s3.slot1; neither label: keep.s2.slot0
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   4.A1c: on no list until now (lane 4.G1's change left the code that of tag phase3: gate b4).  The made flags are a
+ *           member of g_chargen (cg->made[cg->slot], include/c1state.h; the original image names the two bytes
+ *           g_chargen_made, g_chargen_made_1): the store into the state object makes the compiler read cg->slot again
+ *           behind it (case 4, case 3); loop#1, case#1, case#2 above with the same cases - keep.s1.slot1 /
+ *           keep.s3.slot1 show the flag and the status of the deleted member, keep.s0.slot0 the kept one
  */
 /* branch-review: chargen_edit_name CODE1 (4.V2)
  *   source: src/game/chargen/chargen.c as lane 4.S14 left it (the gotos of tag phase3 written as two loops: the

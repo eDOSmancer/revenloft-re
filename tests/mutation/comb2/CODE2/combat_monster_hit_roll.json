@@ -1,7 +1,7 @@
 {
- "base": "b0f201f9ee0bd3191cf87847f503e135724affb3",
+ "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
  "config": "modular",
- "files": "578fca82ff97ea3d22928ea41e36357939c7148c",
+ "files": "35759e6c85efe151362be6ae7371ba48def338f4",
  "function": "combat_monster_hit_roll",
  "killed": 7,
  "object": "COMBRULE.OBJ",
@@ -44,6 +44,6 @@
   ]
  ],
  "test": "comb2",
- "time": 1795988000,
+ "time": 1796008396,
  "total": 7
 }

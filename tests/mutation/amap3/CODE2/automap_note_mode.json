@@ -1,73 +1,74 @@
 {
- "config": "reference",
+ "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
+ "config": "modular",
  "files": "bc7c78163b920f9d0b541eab5d67a32f55ada1d8",
  "function": "automap_note_mode",
  "killed": 12,
- "object": "M106C0.OBJ",
+ "object": "AUTOMAP.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0x9",
-   "jne 0x19be",
+   "jne 0x1902",
    "killed"
   ],
   [
    "+0x2b",
-   "je 0x19e0",
+   "je 0x1924",
    "killed (hang)"
   ],
   [
    "+0x3a",
-   "jl 0x1a1d",
+   "jl 0x1961",
    "killed (hang)"
   ],
   [
    "+0x43",
-   "jge 0x1a1d",
+   "jge 0x1961",
    "killed (hang)"
   ],
   [
    "+0x52",
-   "jl 0x1a1d",
+   "jl 0x1961",
    "killed (hang)"
   ],
   [
    "+0x5b",
-   "jl 0x1b06",
+   "jl 0x1a49",
    "killed (hang)"
   ],
   [
    "+0x6b",
-   "jl 0x19e0",
+   "jl 0x1924",
    "killed"
   ],
   [
-   "+0x73",
-   "jg 0x19e0",
+   "+0x72",
+   "jg 0x1924",
    "killed"
   ],
   [
-   "+0x7f",
-   "jl 0x19e0",
+   "+0x7e",
+   "jl 0x1924",
    "killed"
   ],
   [
-   "+0x86",
-   "jg 0x19e0",
+   "+0x85",
+   "jg 0x1924",
    "killed"
   ],
   [
-   "+0xce",
-   "jne 0x1a9b",
+   "+0xcd",
+   "jne 0x19de",
    "killed"
   ],
   [
-   "+0xe2",
-   "jle 0x1aa5",
+   "+0xe1",
+   "jle 0x19e8",
    "killed"
   ]
  ],
  "test": "amap3",
- "time": 1795585653,
+ "time": 1796008092,
  "total": 12
 }

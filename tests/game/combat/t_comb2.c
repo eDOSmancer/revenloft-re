@@ -212,7 +212,7 @@ extern int g_party_x, g_party_y, g_party_facing, g_level, g_pending_story_event,
 extern int g_snd_base_world, g_snd_base_monster, g_snd_base_combat, g_snd_base_ui, g_res_base_hud;
 extern char g_text_buf[177];
 extern unsigned char g_item_charges[14];
-signed char g_str_dmg_adj[32];
+signed char g_str_dmg_adj[51];   /* the object's size in the program (lane 4.A1c: was 32, the entries the fixture writes): the region of the module's data is read object by object where that data is no longer one block, and this is then the object read */
 
 unsigned char g_portrait_dirty[8], g_active_hand, g_spellpanel_open[4];
 int g_spellpanel_member[4], g_draw_page;
@@ -518,8 +518,9 @@ int main(void)
     {
         int cases = 1800, nhit = 0, nmiss = 0, npick = 0, nspecial = 0, ncharge = 0, nsky = 0, nsilent = 0;
         static const int WP[] = { -1, 0x7e, 0x7f, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x4a, 0x4a, 0x4a };
-        t_seed(7); cc = 0; world_fixture(); reg0 = REG();
+        t_seed(7); cc = 0; world_fixture();
         for (k = 0; k < 32; k++) g_str_dmg_adj[k] = (signed char)(k % 7 - 2);
+        reg0 = REG();   /* behind the fixture's table (lane 4.A1c): g_str_dmg_adj is then an object of the region */
         for (n = 0; n < cases; n++) {
             int who, hand, tgt, q, wpn, rr; unsigned char *e;
             party_fixture(); memset(g_monsters, 0, sizeof g_monsters);

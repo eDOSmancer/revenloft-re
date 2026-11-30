@@ -40,6 +40,11 @@
  *         gd->snd_base_world; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
  *         otherwise as lane 4.S18 left it, the branches are those above (rule 2a)
  *   mutate-branches: 0 of 0 killed (CONFIG=modular)
+ *   4.A1c: the text is not changed: the declarations ahead of the function are (include/c2world.h loses the externs of
+ *           the tables that became members of g_switch_tables, include/c2state.h gains the table objects), and WCC386
+ *           places one store of the function two instructions earlier (the function's code follows the headers ahead
+ *           of it: lane 4.S18's entry); straight-line code as above (rule 2a)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, rule 2a: the code as lane 4.G3 left it, before the 4.A1c change)
  */
 #include <stdio.h>
 #include <stdarg.h>
