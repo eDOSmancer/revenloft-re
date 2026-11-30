@@ -108,7 +108,9 @@ extern void FUN_00019bc4(void);
 #define sys_request_quit FUN_00019bc4
 unsigned DAT_000323d0;
 #else
-unsigned char g_gfx_mode, g_gfx_msgbox_rows, g_gfx_draw_page, g_gfx_show_page, g_gfx_flag68; short g_gfx_split_row, g_gfx_unknown_182;
+#include "state.h"
+/* members of g_vmode in modular (lane 4.A1) */
+T_STATEDEF4 unsigned char g_gfx_mode, g_gfx_msgbox_rows, g_gfx_draw_page, g_gfx_show_page, g_gfx_flag68; T_STATEDEF4 short g_gfx_split_row, g_gfx_unknown_182;
 #define GFX_MODE g_gfx_mode
 #define GFX_ROWS g_gfx_msgbox_rows
 #define GFX_SPLIT g_gfx_split_row

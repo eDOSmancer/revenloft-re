@@ -364,7 +364,7 @@ static void draw_run(u32 *slot)
 {
     u32 dst, h, half, sh, tile, t1c, sel, l20, l24, l28, l2c, off, v; long r; unsigned char save, m;
     if (SCR(0xc) == 0x93) return;
-    dst = ((u32)g_gfx_draw_page * 0x800UL + 0xa000UL) << 4;
+    dst = ((u32)vid->draw_page * 0x800UL + 0xa000UL) << 4;
     h = *(u32 *)((unsigned char *)(*(int (*)[])&g->view.columns) + (u32)SCR(4) * 0x1cUL);
     half = (h & 0xfff8UL) >> 1;
     sh = gd->shade_table[0];

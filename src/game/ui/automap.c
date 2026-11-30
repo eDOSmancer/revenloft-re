@@ -699,8 +699,8 @@ void automap_note_mode(void)
             break;
         if (g_mouse >= 8 && g_mouse <= 0x188 && g_mouse_col >= 4 && g_mouse_col <= 0xce) {
             cursor_hide();
-            pagestack_push(g_gfx_show_page);
-            gfx_page_duplicate(g_gfx_show_page ^ 1);
+            pagestack_push(vid->show_page);
+            gfx_page_duplicate(vid->show_page ^ 1);
             max_lines = 0x188 - g_mouse;
             max_lines /= 12;
             if (max_lines == 0) {

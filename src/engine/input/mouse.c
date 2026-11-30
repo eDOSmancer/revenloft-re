@@ -105,8 +105,6 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
    the redraw) and moving it to row 0 asks for the game menu.
    The pragma makes it save every register except eax (it is called from an interrupt stub). */
 #include "records.h"
-extern unsigned char g_last_clip_row[2];
-#define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400) */
 extern unsigned char g_mouse[2]; 
 extern int pf_mouse_is_swift(void); extern void ui_click_push(int, int, int), pf_key_held_remove(int), pf_key_held_add(int), gfx_set_clip(int, int, int, int);
 
@@ -172,21 +170,21 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
     if (MOUSE_REC.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {
         if (MOUSE_REC.x != row || MOUSE_REC.y != col) {
             g_mouse_cb_buttons = buttons;
-            g_cb_saved_clip_x = g_last_clip_row.x;
-            g_cb_saved_clip_y = g_last_clip_row.y;
-            g_cb_saved_clip_w = g_last_clip_row.w;
+            g_cb_saved_clip_x = vid->last_clip.x;
+            g_cb_saved_clip_y = vid->last_clip.y;
+            g_cb_saved_clip_w = vid->last_clip.w;
             g_mouse_cb_row = row;
-            g_cb_saved_clip_h = g_last_clip_row.h;
+            g_cb_saved_clip_h = vid->last_clip.h;
             g_mouse_cb_col = col;
             gfx_get_clip(&g_cb_clip_row0);
             gfx_set_clip(0, 0, 0x18f, 0x13f);
             cursor_hide();
             cursor_show();
             gfx_set_clip(g_cb_clip_row0, g_cb_clip_row1, g_cb_clip_col0, g_cb_clip_col1);
-            g_last_clip_row.x = g_cb_saved_clip_x;
-            g_last_clip_row.y = g_cb_saved_clip_y;
-            g_last_clip_row.w = g_cb_saved_clip_w;
-            g_last_clip_row.h = g_cb_saved_clip_h;
+            vid->last_clip.x = g_cb_saved_clip_x;
+            vid->last_clip.y = g_cb_saved_clip_y;
+            vid->last_clip.w = g_cb_saved_clip_w;
+            vid->last_clip.h = g_cb_saved_clip_h;
         }
         g_mouse_cb_buttons = buttons;
         if (!MOUSE_REC.x) g_menu_request = 1;
@@ -219,7 +217,7 @@ void mouse_install_handler(int event_mask)
 #include <string.h>
 extern short g_cursor[2];
 extern int pf_mouse_present(void); extern void pf_mouse_set_range_y(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2]; extern unsigned char g_gfx_show_page;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2];
 void mouse_init_cursor(void)
 {
     int i, j; short *status; void *shapes; short pos_x, pos_y;
@@ -240,7 +238,7 @@ void mouse_init_cursor(void)
         g_mouse_cb_row = pos_x;
         g_mouse_cb_col = pos_y;
         MOUSE_REC.y = pos_y;
-        MOUSE_REC.page = g_gfx_show_page;
+        MOUSE_REC.page = vid->show_page;
         MOUSE_REC.x = pos_x;
         for (i = 0; i < 2; i++)
             for (j = 0; j < 4; j++) *(short *)((char *)&g_cursor_save_rects + (i * 8 + j * 2)) = -1;

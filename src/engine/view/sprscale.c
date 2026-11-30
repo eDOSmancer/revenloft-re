@@ -96,7 +96,7 @@ static void restore_skip(unsigned char *b, int n)
 static void draw_columns(unsigned char *pic, unsigned long shade)
 {
     unsigned char *b = s_sprite_scaler_table, *rec = s_sprite_column_ptr, *dst, *end, *start, *src, keep; int k;
-    dst = (unsigned char *)((((unsigned long)g_gfx_draw_page * 0x800 + 0xa000) << 4)
+    dst = (unsigned char *)((((unsigned long)vid->draw_page * 0x800 + 0xa000) << 4)
                             + (unsigned long)(s_sprite_row_offset * 0x50 + g_sintab_param5 + (s_sprite_run_col >> 2)));
     k = (s_sprite_run_col & 3) * 8 + s_sprite_run_len;
     s_run_mask_first = g_sintab_block_a_part.run_mask_first[k];

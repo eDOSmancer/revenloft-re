@@ -254,9 +254,9 @@ void gfx_page_show_back(void)
     if (CURSOR_REC.enabled && MOUSE_REC.on >= 1) {
         g_cursor_busy = 1;
         saved_page = MOUSE_REC.page;
-        pagestack_push(g_gfx_show_page);
-        pf_video_copy_page(g_gfx_show_page ^ 1);
-        MOUSE_REC.page = g_gfx_show_page ^ 1;
+        pagestack_push(vid->show_page);
+        pf_video_copy_page(vid->show_page ^ 1);
+        MOUSE_REC.page = vid->show_page ^ 1;
         memmove(g_cursor_save_under[MOUSE_REC.page], g_cursor_save_under[saved_page], CURSOR_SAVE_SIZE);
         cursor_hide();
         pagestack_pop();
@@ -264,8 +264,8 @@ void gfx_page_show_back(void)
         MOUSE_REC.on++;
         MOUSE_REC.page = saved_page;
     } else {
-        pagestack_push(g_gfx_show_page);
-        pf_video_copy_page(g_gfx_show_page ^ 1);
+        pagestack_push(vid->show_page);
+        pf_video_copy_page(vid->show_page ^ 1);
         pagestack_pop();
     }
 }

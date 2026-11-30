@@ -34,9 +34,12 @@ extern void pal_copy(char*,int,char*,int,int);
 extern void pal_fill(char*,int,char,char,char,int);
 extern int pal_open_file(const char*);
 extern void pal_rotate(unsigned char*,int,int,int);
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_vmode in the product: include/c2state.h) */
 extern unsigned char g_clip_col0[4];
 extern unsigned char g_clip_col1[4];
+#endif
 extern int g_clip_rec_depth;
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_vmode in the product: include/c2state.h) */
 extern unsigned char g_clip_row0[4];
 extern unsigned char g_clip_row1[4];
 extern unsigned char g_gfx_colours[2];
@@ -54,6 +57,7 @@ extern unsigned char g_last_clip_rows[2];
 extern unsigned char g_pad_5ef49[4];
 extern unsigned char g_pad_5ef4f[4];
 extern unsigned char g_pad_5ef65[3];
+#endif
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern unsigned char g_pal_work[768];
 extern void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char);
@@ -84,7 +88,9 @@ extern void gfx_put_block(void*,int,int,int,int);
 extern void gfx_set_palette(unsigned char*);
 extern void*gfx_grab_sprite(int,int,int,int,int);
 /* 4.T2b: one declaration each (the type of the definition: unaligned 2-byte objects, read as shorts through views) */
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_vmode in the product: include/c2state.h) */
 extern unsigned char g_gfx_rows[2];
 extern unsigned char g_gfx_split_row[2];
 extern unsigned char g_gfx_unknown_182[2];
+#endif
 #endif

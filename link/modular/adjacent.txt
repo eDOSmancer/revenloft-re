@@ -15,9 +15,6 @@ CODE2:g_fixture_types g_view_param_a B200   # spell_ray_fan's records past g_mis
 CODE2:g_held_item g_held_item_flag B400         # (the cursor record)
 CODE2:g_item_charges g_con_hp_bonus B149       # save_write / save_read copy 15 bytes of the 14-byte charge table
 CODE2:g_kbd_held_keys g_dos_find_buf B163      # pf_key_held_add stores behind the 12-byte list
-CODE2:g_last_clip_col g_last_clip_rows B400     # (the clip rectangle)
-CODE2:g_last_clip_row g_last_clip_col B400      # struct clip_rect over g_last_clip_row .. g_last_clip_cols (pf_mouse_event_callback saves / restores it)
-CODE2:g_last_clip_rows g_last_clip_cols B400    # (the clip rectangle)
 CODE2:g_lzss_sprite_mode g_kbd_held_keys B098   # pf_key_held_remove reads the last held key as g_lzss_sprite_mode[count]
 CODE2:g_missiles g_party_x B200            # spell_ray_fan appends records past the 150-record table (step 3.10 keeps g_missiles a global of its own)
 CODE2:g_monsters g_view_scale_table B201   # spell_ray_fan reads monster record n_monsters: past the table with 100 monsters (the same)

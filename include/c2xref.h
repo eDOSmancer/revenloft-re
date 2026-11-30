@@ -37,8 +37,8 @@ extern char g_text_buf[177];                       /* the type of c2eng.h */
 extern int g_party_facing, g_view_page_base, g_res_base_hud;
 #else
 extern int g_party_facing, g_view_page_base;
-#endif
 extern unsigned char g_gfx_draw_page;
+#endif
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
 extern void gfx_set_clip(int row0, int col0, int row1, int col1);

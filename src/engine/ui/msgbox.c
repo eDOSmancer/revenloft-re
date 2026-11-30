@@ -70,6 +70,7 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
 void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = title; g_msgbox_colour = colour; }
 /* @modular CODE2 */
+#include "c2state.h"
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -90,9 +91,9 @@ void res_open_files(char *name, int group_count);
 extern void pf_file_seek_entry(int, int);
 void res_load(int idx, int grp);
 #include <stdlib.h>
-extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
-extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
 
@@ -176,8 +177,7 @@ extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE2:m3e340:80 */
 
 extern int text_get_row(void), text_get_col(void);
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
-#define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
+extern unsigned char g_msgbox_colour; extern int g_ui_font_index;
 /* Message box: saves the top strip of the screen (g_gfx_msgbox_rows rows), draws msg centred in a shaded band in the UI
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or
    T.  Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed box).  Without graphics
@@ -187,29 +187,29 @@ int ui_msgbox(char *msg, int mode)
 {
     struct eng_event ev;
     int saved_col; unsigned char saved_page; int saved_row; int key, width, row, max_split_row; unsigned char saved_split_row; void *saved_pixels;
-    if (g_gfx_mode != 0xff) {
+    if (vid->mode != 0xff) {
     saved_split_row = 0xff;
-    saved_page = g_gfx_draw_page;
+    saved_page = vid->draw_page;
     saved_row = text_get_row();
     saved_col = text_get_col();
     width = 0x140;
-    if (g_gfx_mode != 5 && g_gfx_draw_page != g_gfx_show_page) gfx_set_draw_page(g_gfx_show_page);
-    else if (g_gfx_mode == 5) {
+    if (vid->mode != 5 && vid->draw_page != vid->show_page) gfx_set_draw_page(vid->show_page);
+    else if (vid->mode == 5) {
         gfx_set_draw_page(0);
         width -= 8;
     }
-    saved_pixels = pf_mem_alloc(g_gfx_msgbox_rows * 0x140);
+    saved_pixels = pf_mem_alloc(vid->msgbox_rows * 0x140);
     width--;
-    gfx_get_block(saved_pixels, 0, 0, g_gfx_msgbox_rows, 0x140);
-    for (row = 0; row < g_gfx_msgbox_rows; row++) pf_video_draw_line(row, 0, row, width, g_msgbox_colour - row);
+    gfx_get_block(saved_pixels, 0, 0, vid->msgbox_rows, 0x140);
+    for (row = 0; row < vid->msgbox_rows; row++) pf_video_draw_line(row, 0, row, width, g_msgbox_colour - row);
     if (g_ui_font_index != -1 && msg) {
         text_set_pos(0, 0xa0 - text_width(msg, g_ui_font_index) / 2);
         text_draw_string(msg, g_ui_font_index);
     }
-    if (g_gfx_mode == 5 && g_gfx_show_page) {
-        saved_split_row = g_gfx_split_row;
-        max_split_row = 0xc8 - g_gfx_msgbox_rows;
-        if (g_gfx_split_row > max_split_row) pf_video_set_split_row(max_split_row);
+    if (vid->mode == 5 && vid->show_page) {
+        saved_split_row = vid->split_row;
+        max_split_row = 0xc8 - vid->msgbox_rows;
+        if (vid->split_row > max_split_row) pf_video_set_split_row(max_split_row);
     }
     if (mode > 1) clock_wait_ticks(mode, 0);
     else if (mode == 1) {
@@ -218,11 +218,11 @@ int ui_msgbox(char *msg, int mode)
     } else {
         do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x20 && key != 0x54);
     }
-    gfx_put_block(saved_pixels, 0, 0, g_gfx_msgbox_rows, 0x140);
+    gfx_put_block(saved_pixels, 0, 0, vid->msgbox_rows, 0x140);
     pf_mem_free(saved_pixels);
     gfx_set_draw_page(saved_page);
     text_set_pos(saved_row, saved_col);
-    if (g_gfx_mode == 5 && saved_split_row != 0xff && g_gfx_show_page) pf_video_set_split_row(saved_split_row);
+    if (vid->mode == 5 && saved_split_row != 0xff && vid->show_page) pf_video_set_split_row(saved_split_row);
     return key;
     }
     pf_dos_print(msg);

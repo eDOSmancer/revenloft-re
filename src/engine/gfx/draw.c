@@ -38,6 +38,7 @@
    `seed` is 0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = (unsigned short)pf_boot_ticks(); rng_seed(seed); return seed; }
 /* @fragment CODE2:m390d0:1 */
+#include "c2state.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
@@ -46,30 +47,13 @@ unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = (uns
 #include <string.h>
 /* Graphics front end over the platform video routines: video mode, draw / show page, palette, lines, screen blocks,
    clipping window and clipped sprite drawing. Coordinates are (row, column): the row axis is the screen's
-   g_gfx_rows axis (200 lines, 400 in the double-height mode), the column axis the 320 pixel axis; the clip window
-   is kept in g_clip_row0..g_clip_col1 (columns rounded to multiples of 4).
+   vid->rows axis (200 lines, 400 in the double-height mode), the column axis the 320 pixel axis; the clip window
+   is kept in vid->clip_row0 .. clip_col1 (columns rounded to multiples of 4).
    Entry points: gfx_set_mode, gfx_set_draw_page, gfx_set_show_page, gfx_set_clip, gfx_draw_image_clip,
    gfx_draw_res and the gfx_draw_res_* family; rng_seed_from_ticks (seeds rand from the BIOS clock). */
-/* STANDIN: the 16-bit fields of this module's data block are declared as their bytes (the compiler does not align
-   them) and read through a cast; the macros below exist only to reproduce the original code generation. */
 
 
-extern unsigned char g_last_clip_row[2];
 
-#define g_gfx_rows (*(short *)g_gfx_rows)
-#define g_gfx_cols (*(short *)g_gfx_cols)
-#define g_gfx_colours (*(short *)g_gfx_colours)
-#define g_gfx_planar (*(short *)g_gfx_planar)
-#define g_gfx_split_row (*(short *)g_gfx_split_row)
-#define g_clip_rect (*(int *)g_clip_row0)
-#define g_clip_row0 g_clip_rect
-#define g_clip_row1 (*(int *)g_clip_row1)
-#define g_clip_col0 (*(int *)g_clip_col0)
-#define g_clip_col1 (*(int *)g_clip_col1)
-#define g_last_clip_row (*(short *)g_last_clip_row)
-#define g_last_clip_col (*(short *)g_last_clip_col)
-#define g_last_clip_rows (*(short *)g_last_clip_rows)
-#define g_last_clip_cols (*(short *)g_last_clip_cols)
 /* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (pf_boot_ticks) when
    `seed` is 0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed)
@@ -111,17 +95,17 @@ void gfx_set_mode(int mode)
     unsigned char mode_flags;
     if (mode == 0xff) {
         pf_video_set_text_mode();
-        g_gfx_mode = 0xff;
+        vid->mode = 0xff;
         return;
     }
-    mode_flags = pf_video_set_mode((unsigned char)mode, &g_gfx_mode);
-    g_gfx_colours = 0x100;
-    g_gfx_planar = (mode_flags & 4) != 0;
-    if (g_gfx_split_row < 0xff) pf_video_set_split_row(0xff);
+    mode_flags = pf_video_set_mode((unsigned char)mode, &vid->mode);
+    vid->colours = 0x100;
+    vid->planar = (mode_flags & 4) != 0;
+    if (vid->split_row < 0xff) pf_video_set_split_row(0xff);
     gfx_set_draw_page(0);
     gfx_set_show_page(0);
-    gfx_set_clip(0, 0, g_gfx_rows - 1, g_gfx_cols - 1);
-    g_gfx_mode = mode & 0x7f;
+    gfx_set_clip(0, 0, vid->rows - 1, vid->cols - 1);
+    vid->mode = mode & 0x7f;
 }
 /* @fragment CODE1:m164b0:3 */
 
@@ -133,7 +117,7 @@ void gfx_set_draw_page(unsigned char page) { pf_video_set_draw_page(page); g_vmo
 void gfx_set_draw_page(unsigned char page)
 {
     pf_video_set_draw_page(page);
-    g_gfx_draw_page = page;
+    vid->draw_page = page;
 }
 /* @fragment CODE1:m164b0:4 */
 
@@ -142,7 +126,7 @@ void gfx_set_show_page(unsigned char page) { pf_video_show_page(page); g_vmode_s
 /* @fragment CODE2:m390d0:4 */
 
 /* Select the page that is displayed (0 or 1) and remember it. */
-void gfx_set_show_page(unsigned char page) { pf_video_show_page(page); g_gfx_show_page = page; }
+void gfx_set_show_page(unsigned char page) { pf_video_show_page(page); vid->show_page = page; }
 /* @fragment CODE1:m164b0:5 CODE2:m390d0:5 */
 
 /* Draw a line of `length` pixels in colour `colour` starting at (row, col) and running along the column axis. */
@@ -174,7 +158,7 @@ void gfx_scroll_rows_a(int offset) { pf_video_scroll_rows(g_vmode_rows - offset,
 /* @fragment CODE2:m390d0:8 */
 
 /* Scroll the screen contents by `offset` rows (variant a; not called outside this module). */
-void gfx_scroll_rows_a(int offset) { pf_video_scroll_rows(g_gfx_rows - offset, offset); }
+void gfx_scroll_rows_a(int offset) { pf_video_scroll_rows(vid->rows - offset, offset); }
 /* @fragment CODE1:m164b0:9 */
 
 /* Scroll the screen contents by `offset` rows the other way (variant b). */
@@ -182,7 +166,7 @@ void gfx_scroll_rows_b(int offset) { pf_video_scroll_rows(g_vmode_rows - offset,
 /* @fragment CODE2:m390d0:9 */
 
 /* Scroll the screen contents by `offset` rows the other way (variant b; unused). */
-void gfx_scroll_rows_b(int offset) { pf_video_scroll_rows(g_gfx_rows - offset, offset - g_gfx_rows); }
+void gfx_scroll_rows_b(int offset) { pf_video_scroll_rows(vid->rows - offset, offset - vid->rows); }
 /* @fragment CODE1:m164b0:10 */
 
 /* Scroll the screen sideways by `pixels`. */
@@ -218,8 +202,8 @@ void gfx_get_block(void *buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
-    if (row + rows > g_gfx_rows) rows = g_gfx_rows - row;
-    if (col + cols > g_gfx_cols) cols = g_gfx_cols - col;
+    if (row + rows > vid->rows) rows = vid->rows - row;
+    if (col + cols > vid->cols) cols = vid->cols - col;
     if (rows > 0 && cols > 0) pf_video_read_rect(buffer, row, col, rows, cols);
 }
 /* @fragment CODE1:m164b0:13 */
@@ -244,8 +228,8 @@ void gfx_put_block(void *buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
-    if (row + rows > g_gfx_rows) rows = g_gfx_rows - row;
-    if (col + cols > g_gfx_cols) cols = g_gfx_cols - col;
+    if (row + rows > vid->rows) rows = vid->rows - row;
+    if (col + cols > vid->cols) cols = vid->cols - col;
     if (rows > 0 && cols >= 0) pf_video_write_rect(buffer, row, col, rows, cols);
 }
 /* @fragment CODE1:m164b0:14 */
@@ -358,13 +342,13 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, unsigned char *img, int
     clip[2] = *(unsigned short *)(img + 4);
     clip[0] = 0;
     clip[1] = 0;
-    excess = g_clip_row0 - row;
+    excess = vid->clip_row0 - row;
     if (excess > 0) {
         clip[2] -= excess;
         clip[0] = excess * (img[6] * 8);
-        row = g_clip_row0;
+        row = vid->clip_row0;
     }
-    excess = row + clip[2] - 1 - g_clip_row1;
+    excess = row + clip[2] - 1 - vid->clip_row1;
     if (excess > 0) {
         clip[2] -= excess;
         clip[1] = excess * (img[6] * 8);
@@ -372,21 +356,21 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, unsigned char *img, int
     clip[5] = img[6] * 8;
     clip[3] = 0;
     clip[4] = 0;
-    excess = g_clip_col0 - col;
+    excess = vid->clip_col0 - col;
     if (excess > 0) {
         clip[5] -= excess;
         clip[3] = excess;
-        col = g_clip_col0;
+        col = vid->clip_col0;
     }
-    excess = col + clip[5] - 1 - g_clip_col1;
+    excess = col + clip[5] - 1 - vid->clip_col1;
     if (excess > 0) {
         clip[5] -= excess;
         clip[4] = excess;
     }
-    g_last_clip_row = row;
-    g_last_clip_col = col;
-    g_last_clip_rows = clip[2];
-    g_last_clip_cols = clip[5];
+    vid->last_clip.x = row;
+    vid->last_clip.y = col;
+    vid->last_clip.w = clip[2];
+    vid->last_clip.h = clip[5];
     if (*(unsigned short *)(img + 4) == clip[2] && img[6] * 8 == clip[5]) {
         pf_video_blit(sprite_no, row, col, img);
         return 2;
@@ -462,13 +446,13 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
         clip->rows = *(unsigned short *)(img + 4);
         clip->skip_start = 0;
         clip->skip_end = 0;
-        excess = g_clip_row0 - row;
+        excess = vid->clip_row0 - row;
         if (excess > 0) {
             clip->rows -= excess;
             clip->skip_start = excess * (img[6] * 8);
-            row = g_clip_row0;
+            row = vid->clip_row0;
         }
-        excess = row + clip->rows - 1 - g_clip_row1;
+        excess = row + clip->rows - 1 - vid->clip_row1;
         if (excess > 0) {
             clip->rows -= excess;
             clip->skip_end = excess * (img[6] * 8);
@@ -476,21 +460,21 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
         clip->cols = img[6] * 8;
         clip->col_skip_start = 0;
         clip->col_skip_end = 0;
-        excess = g_clip_col0 - col;
+        excess = vid->clip_col0 - col;
         if (excess > 0) {
             clip->cols -= excess;
             clip->col_skip_start = excess;
-            col = g_clip_col0;
+            col = vid->clip_col0;
         }
-        excess = col + clip->cols - 1 - g_clip_col1;
+        excess = col + clip->cols - 1 - vid->clip_col1;
         if (excess > 0) {
             clip->cols -= excess;
             clip->col_skip_end = excess;
         }
-        g_last_clip_row = row;
-        g_last_clip_col = col;
-        g_last_clip_rows = clip->rows;
-        g_last_clip_cols = clip->cols;
+        vid->last_clip.x = row;
+        vid->last_clip.y = col;
+        vid->last_clip.w = clip->rows;
+        vid->last_clip.h = clip->cols;
         if (*(unsigned short *)(img + 4) == clip->rows && img[6] * 8 == clip->cols) {
             pf_video_blit_shaded(sprite_no, row, col, img, shade);
             return 2;
@@ -515,14 +499,14 @@ void gfx_set_clip(int row0, int col0, int row1, int col1)
 {
     if (row0 < 0) row0 = 0;
     if (col0 < 0) col0 = 0;
-    if (row1 >= g_gfx_rows) row1 = g_gfx_rows - 1;
-    if (col1 >= g_gfx_cols) col1 = g_gfx_cols - 1;
+    if (row1 >= vid->rows) row1 = vid->rows - 1;
+    if (col1 >= vid->cols) col1 = vid->cols - 1;
     col0 &= ~3;
     col1 = (col1 / 4) * 4 + 3;
-    g_clip_row1 = row1;
-    g_clip_col0 = col0;
-    g_clip_col1 = col1;
-    g_clip_row0 = row0;
+    vid->clip_row1 = row1;
+    vid->clip_col0 = col0;
+    vid->clip_col1 = col1;
+    vid->clip_row0 = row0;
 }
 /* @fragment CODE1:m164b0:20 */
 
@@ -531,7 +515,7 @@ void gfx_get_clip(void *dst) { memcpy(dst, &g_vmode_clip_row0, CLIP_RECT_BYTES);
 /* @fragment CODE2:m390d0:20 */
 
 /* Copy the clip window (four ints: row0, row1, col0, col1) to `dst`. */
-void gfx_get_clip(void *dst) { memcpy(dst, &g_clip_row0, 16); }
+void gfx_get_clip(void *dst) { memcpy(dst, &vid->clip_row0, 16); }
 /* @fragment CODE1:m164b0:21 */
 
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the

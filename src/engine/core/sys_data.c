@@ -86,6 +86,7 @@ short *g_mouse_state = 0;
 /* @fragment CODE2:m3e340:5 */
 /* BSS end */
 /* @modular CODE2 */
+#include "c2state.h"
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -102,8 +103,8 @@ extern unsigned g_frame_mark_tick;
 extern struct res_group *g_res_groups; extern int g_res_group_count; 
  extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
 #include <stdlib.h>
-extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
 #include "snd.h"
 extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups;
@@ -111,7 +112,7 @@ extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_gr
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
+extern unsigned char g_msgbox_colour; extern int g_ui_font_index;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 /* @fragment CODE2:m3e340:86 */

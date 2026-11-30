@@ -24,6 +24,7 @@
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 void pagestack_push(int page) { if (g_pagestack_depth == PAGE_STACK_SIZE) sys_fatal("Page Stack Overflow"); g_pagestack[g_pagestack_depth++] = g_vmode_draw_page; gfx_set_draw_page(page); }
 /* @modular CODE2 */
+#include "c2state.h"
 extern unsigned char g_pagestack[10];
 #include "c2ail.h"
 #include "c2eng.h"
@@ -43,7 +44,7 @@ extern unsigned char g_pagestack[10];
 void pagestack_push(int page)
 {
     if (g_pagestack_depth == 10) sys_fatal("Page Stack Overflow");
-    g_pagestack[g_pagestack_depth++] = g_gfx_draw_page;
+    g_pagestack[g_pagestack_depth++] = vid->draw_page;
     gfx_set_draw_page(page);
 }
 /* @fragment CODE1:m184d0:18 */

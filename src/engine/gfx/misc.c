@@ -129,7 +129,7 @@ void view_draw_compass(void)
     off = (short)(0x8cUL - q);
     if (off <= 0x13) off += 0xc0;
     if (off > 0xd3) off -= 0xc0;
-    last = &g_compass_last_angle + g_gfx_draw_page;                  /* STANDIN: the two cache words as an array */
+    last = &g_compass_last_angle + vid->draw_page;                  /* STANDIN: the two cache words as an array */
     if (off == *last) return;
     *last = off;
     gfx_set_clip(0x114, 0x8e, 0x121, 0xb1);

@@ -40,7 +40,8 @@ extrn g_sintab_shade_max:byte
 extrn g_sintab_tile_count:byte
 extrn g_sintab_table_400:byte
 extrn g_doors_moving:byte
-extrn g_gfx_draw_page:byte
+extrn g_vmode:byte
+g_gfx_draw_page equ g_vmode+000011h        ; state member g_vmode.draw_page (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_view_scale_table equ g_game+001098h        ; state member g_game.view_scale_table (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_view_columns equ g_game+001498h        ; state member g_game.view_columns (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 g_tile_data_ptr equ g_game+004a60h        ; state member g_game.tile_data_ptr (include/c2state.h; tools/refactor/statemap.py keeps the offset)

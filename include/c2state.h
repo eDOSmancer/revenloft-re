@@ -148,4 +148,36 @@ struct world_data {
 extern struct world_data g_world_data;
 #define gd (&g_world_data)
 
+/* the video state (engine; lane 4.A1): the record of the graphics front end (src/engine/gfx/draw.c) that
+   pf_video_set_mode fills from its first byte on - the mode, the screen's extent, the draw and show page, the clip
+   window and the last clipped rectangle.  CODE.1 has the same record as struct video_mode g_vmode (include/vmode.h);
+   the original image of CODE.2 names its fields one by one, and the pieces nothing names are members too.  Defined in
+   src/engine/gfx/vstate.c.  B400: the mouse callback saves and restores last_clip as one record. */
+#pragma pack(1)
+struct video_state {
+    unsigned char mode;                 /* g_gfx_mode: the video mode (0xff: text) */
+    unsigned char unk_5;                /* g_gfx_page_count: written by pf_video_set_mode only */
+    unsigned char msgbox_rows;          /* g_gfx_msgbox_rows: the height of the message box strip (12, sys_init) */
+    short rows;                         /* g_gfx_rows: the extent of the first coordinate (200 / 400 lines) */
+    short cols;                         /* g_gfx_cols: the extent of the second coordinate (320) */
+    short colours;                      /* g_gfx_colours: 256 */
+    short planar;                       /* g_gfx_planar: 1 = unchained */
+    short split_row;                    /* g_gfx_split_row: the line compare row (0xff: none) */
+    unsigned char unk_e1[4];            /* g_pad_5ef49: no user */
+    unsigned char draw_page;            /* g_gfx_draw_page: the page drawn to */
+    unsigned char show_page;            /* g_gfx_show_page: the page shown */
+    unsigned char unk_e7[4];            /* g_pad_5ef4f: no user */
+    short unk_eb;                       /* g_gfx_unknown_182: set to 0x182 by sys_init */
+    int clip_row0;                      /* g_clip_row0: the clip window, first row (gfx_set_clip) */
+    int clip_row1;                      /* g_clip_row1: last row */
+    int clip_col0;                      /* g_clip_col0: first column */
+    int clip_col1;                      /* g_clip_col1: last column */
+    unsigned char unk_fd[3];            /* g_pad_5ef65: no user */
+    unsigned char unk_400;              /* g_gfx_flag68: set to 1 by sys_init */
+    struct clip_rect last_clip;         /* g_last_clip_row, g_last_clip_col, g_last_clip_rows, g_last_clip_cols: the last clipped rectangle (gfx_draw_image_clip) */
+};
+#pragma pack()
+extern struct video_state g_vmode;
+#define vid (&g_vmode)
+
 #endif

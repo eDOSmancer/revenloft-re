@@ -24,7 +24,8 @@ extrn g_text_buf:byte
 extrn g_cine_buf:byte
 extrn g_cine_pos:byte
 extrn g_party_facing:byte
-extrn g_gfx_draw_page:byte
+extrn g_vmode:byte
+g_gfx_draw_page equ g_vmode+000011h        ; state member g_vmode.draw_page (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_vga_state:byte
 extrn g_view_page_base:byte
 extrn g_world_data:byte

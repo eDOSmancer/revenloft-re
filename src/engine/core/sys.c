@@ -38,6 +38,7 @@ extern int g_frame_mark_tick;
 #include "keys.h"
 #include "pfcodes.h"
 /* @modular CODE2 */
+#include "c2state.h"
 extern unsigned g_frame_mark_tick;
 /* @fragment CODE2:m3e340:6 */
 #include "c2ail.h"
@@ -232,8 +233,7 @@ extern void pf_file_seek_entry(int, int);
 #include <dos.h>
 #include <string.h>
 #include <stdlib.h>
-extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-#define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
@@ -284,7 +284,7 @@ void sys_init(char *res_name, int res_count)
 }
 /* @fragment CODE2:m3e340:74 */
 
-extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
@@ -295,10 +295,10 @@ extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, 
 void sys_init(char *res_name, int res_count)
 {
     char *config; int handle;
-    g_gfx_unknown_182 = 0x182;
-    g_gfx_msgbox_rows = 0xc;
-    g_gfx_flag68 = 1;
-    g_gfx_mode = 0xff;
+    vid->unk_eb = 0x182;
+    vid->msgbox_rows = 0xc;
+    vid->unk_400 = 1;
+    vid->mode = 0xff;
     g_ui_font_index = -1;
     _harderr(pf_critical_error_handler);
     pf_irq_install();
@@ -435,7 +435,7 @@ void sys_fatal(char *msg)
 }
 /* @modular CODE2 */
 extern int text_get_row(void), text_get_col(void);
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
+extern unsigned char g_msgbox_colour; extern int g_ui_font_index;
 /* @fragment CODE2:m3e340:81 */
 
 /* @modular CODE1 */
