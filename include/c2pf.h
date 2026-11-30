@@ -114,7 +114,7 @@ extern int g_kbd_code_table[89];
 extern unsigned char g_kbd_held_keys[12];
 extern void *pf_mem_alloc(int);
 extern short *pf_mouse_reset(void);
-extern void pf_dos_print(signed char *);
+extern void pf_dos_print(char *);
 extern int pf_file_exists(const char *, unsigned short);
 extern int pf_file_open_read(const char *);
 extern int pf_file_read(void *, unsigned, int);
