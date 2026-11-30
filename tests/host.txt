@@ -78,3 +78,4 @@ invr      2
 amnr      2
 rest2     2
 strike1   2
+lev1      2

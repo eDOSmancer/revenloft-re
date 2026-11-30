@@ -105,6 +105,10 @@
  *         level_place_monster / _fixture / _floor_item: if#16-19), level_settle (if#25), level_arrival_events (if#28-30),
  *         level_arrival_quests (if#32-35); every call stays in its place in the order the log shows
  *   mutate-branches: 54 of 54 killed (CONFIG=modular, rule 2a: the code 4.V1 left)
+ *   4.A1c: no change of the function's code (the environment table it reads is one object, lenv->level[n].ambient /
+ *         .boost / .palette_set: the same instructions, relocations only - gate b4's state-map rule); the driver's file memory starts defined (WORK_BYTE0), which stales the records:
+ *         run again on today's code, which keeps if#3, if#6, if#24, if#26, if#27 and if#31 of the list above (4.U3)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular: the code as lane 4.U3 left it)
  */
 /* covers: level_init_neighbour_offsets level_write_checked level_save_work story_possessed_speaks level_set_monster_presence level_enter */
 extern void level_init_neighbour_offsets(void), level_write_checked(void *, int, int), level_save_work(int), story_possessed_speaks(void), level_set_monster_presence(void), level_enter(int);
@@ -141,6 +145,7 @@ static unsigned long qcrc; static int qn;
 /* in-memory file system ---------------------------------------------------------------------------------------------- */
 #define NF 6
 #define FMAX 100000L
+#define WORK_BYTE0 0x28   /* byte 0 of a work file, which the game never writes (main) */
 static struct { char name[24]; unsigned char *data; long len; int exists; } fs[NF];
 static struct { int f; long pos; int open; } hd[16];
 static int fail_write_at = -1, nwrites, fail_open_rw;
@@ -175,7 +180,11 @@ int pf_file_write(const void *buf, unsigned n, int h)
     if (i < 0 || i > 15 || !hd[i].open) { LOGF(" write(%u,%d) BAD", n, h); return 0; }
     if (nwrites == fail_write_at) { LOGF(" write#%d(%u) FAILS", nwrites, n); return (int)n - 1; }
     end = hd[i].pos + (long)n; if (end > FMAX) return 0;
-    memcpy(fs[hd[i].f].data + hd[i].pos, buf, n); hd[i].pos = end; if (end > fs[hd[i].f].len) fs[hd[i].f].len = end;
+    /* lane 4.A1c (lane 4.V6's finding): a null source (level_save_work of the "enter 6 ->" cases, whose state has no
+       trigger scripts: the original reads address 0, harmless under DOS/4GW, a fault natively) writes zeros - nothing
+       reads those files back */
+    if (buf) memcpy(fs[hd[i].f].data + hd[i].pos, buf, n); else memset(fs[hd[i].f].data + hd[i].pos, 0, n);
+    hd[i].pos = end; if (end > fs[hd[i].f].len) fs[hd[i].f].len = end;
     return (int)n;
 }
 long pf_file_seek(long off, int whence, int h)
@@ -312,7 +321,13 @@ int main(void)
     int bad = 0, i, j, k, v, lv; unsigned long before, after, crc; t_span ex[NLEV + 4];
     static const int widths[] = { 0, 1, 2, 3, 64, 127, 128, 200, -3 };
     t_check("m270ac.data", t_region("m270ac.data", &dlo, &dhi), 1);
-    for (i = 0; i < NF; i++) { fbuf[i] = (unsigned char *)malloc(i == 0 ? 0x30000 : 0x4000 + 0x30000 / 2); if (!fbuf[i]) { t_line("no memory"); return 1; } }
+    for (i = 0; i < NF; i++) {
+        fbuf[i] = (unsigned char *)malloc(i == 0 ? 0x30000 : 0x4000 + 0x30000 / 2); if (!fbuf[i]) { t_line("no memory"); return 1; }
+        /* lane 4.A1c (lane 4.V6's finding): the files' memory starts defined.  level_save_work never writes byte 0 of a
+           work file (it seeks past it), so the "save level=" CRCs took that byte as the allocator left it: WORK_BYTE0
+           under DOS when the goldens were taken, and that value is kept (the reference gives the same lines with it) */
+        memset(fbuf[i], 0, i == 0 ? 0x30000 : 0x4000 + 0x30000 / 2); if (i) fbuf[i][0] = WORK_BYTE0;
+    }
     memcpy(ex, lev_ex, sizeof lev_ex);
 
     /* level_init_neighbour_offsets ------------------------------------------------------------------------------------------- */
