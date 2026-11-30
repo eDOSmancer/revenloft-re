@@ -17,7 +17,6 @@ CODE2:spell_conjure_hand_item            4.G3  spl2     # snd_base_combat: membe
 CODE2:spell_lock_door                    4.G3  spl2     # level_header, snd_base_combat: members of g_world_data (no -oa memory nodes: other registers, addressing)
 CODE2:spell_cast                         4.G3  spl2     # snd_base_combat: member of g_world_data (no -oa memory node: other registers, addressing); monster_types, party_x, party_y: members of g_world
 CODE2:automap_draw_cell                  4.G3  amap1    # level_header, res_base_hud: members of g_world_data (no -oa memory nodes: other registers, addressing)
-CODE2:automap_draw_cell_objects          4.G3  amap2    # res_base_hud: member of g_world_data (no -oa memory node: other registers, addressing); fixtures, party_x, party_y: members of g_world
 CODE2:front_animate_title_logo           4.G3  front1   # res_base_hud: member of g_world_data (no -oa memory node: other registers, addressing)
 CODE2:ui_draw_stone_frame                4.G3  hud2     # res_base_hud: member of g_world_data (no -oa memory node: other registers, addressing)
 CODE2:inventory_show_effects             4.G3  inv2     # res_base_hud: member of g_world_data (no -oa memory node: other registers, addressing)
