@@ -105,7 +105,7 @@ void mon_snap_to_grid(void)
 #define POS_CELL(pos) ((pos) >> 16)                            /* the cell of a 16.16 position */
 #define POS_CENTRED(pos) (((pos) & ~0xffff) | CELL_CENTRE)      /* the same cell, at its centre */
 #define POS_CELL_STEP 0x10000                                   /* one cell */
-extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern char *g_msg_stepping_on, *g_msg_stepping_off;
+extern unsigned char g_opt_step_movement;   extern char *g_msg_stepping_on, *g_msg_stepping_off;
 /* Toggles stepping mode (cell-by-cell movement, option g_opt_step_movement) and posts the "Stepping Mode On/Off"
    message. Switching it on rounds the party facing to one of the four directions, centres the party on its cell
    and snaps the monsters to the grid (mon_snap_to_grid). */
@@ -113,7 +113,7 @@ void interact_toggle_step_mode(void)
 {
     g_opt_step_movement ^= 1;
     if (g_opt_step_movement) {
-        g_party_facing = (((g_party_facing / 45 + 1) % 8) / 2) * 90;
+        gvr->party_facing = (((gvr->party_facing / 45 + 1) % 8) / 2) * 90;
         gw->party_x = POS_CENTRED(gw->party_x);
         gw->party_y = POS_CENTRED(gw->party_y);
         mon_snap_to_grid();
@@ -557,7 +557,7 @@ void story_check_seed_puzzle(void)
 #undef OBJ
 #include "world.h"
 extern short move_can_stand_at(int, int, int);
-extern int g_party_facing; extern unsigned char g_opt_step_movement;
+extern unsigned char g_opt_step_movement;
 /* Puts a new floor item of type item_type on the floor list. The position (origin_col, origin_row; 16.16) is either
    the origin itself or, for a thrown item, the point 1.5 cells away along the view direction through screen column
    screen_col (the party facing minus one degree per three columns off the centre column 0xa0); in stepping mode it
@@ -569,7 +569,7 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
     int angle, pos[2], cell, count;   /* pos[0] column, pos[1] row (16.16) */
     struct placed_object *item;
     if (thrown) {
-        angle = g_party_facing - (screen_col - 0xa0) / 3;
+        angle = gvr->party_facing - (screen_col - 0xa0) / 3;
         if (angle < 0) angle += DEG_360;
         if (angle >= DEG_360) angle -= DEG_360;
         move_step_vector(&pos[0], &pos[1], 0x18000, angle);
@@ -706,16 +706,16 @@ void story_gather_relics_scene(void)
     g_view_overlay_mode = 1;
     if (POS_CELL(gw->party_x) > 0x17) {
         for (;;) {
-            if (g_party_facing == 0x5a) break;
-            if (g_party_facing >= 0x55 && g_party_facing <= 0x5f) g_party_facing = 0x5a;
+            if (gvr->party_facing == 0x5a) break;
+            if (gvr->party_facing >= 0x55 && gvr->party_facing <= 0x5f) gvr->party_facing = 0x5a;
             else {
-                if (g_party_facing > 0x5a && g_party_facing < 0x10e) {
-                    if (g_party_facing < 0x5a) g_party_facing = 0x5f;
-                    else g_party_facing -= 10;
+                if (gvr->party_facing > 0x5a && gvr->party_facing < 0x10e) {
+                    if (gvr->party_facing < 0x5a) gvr->party_facing = 0x5f;
+                    else gvr->party_facing -= 10;
                 } else {
-                    if (g_party_facing > 0x50) g_party_facing = 0x5a;
-                    else g_party_facing += 10;
-                    if (g_party_facing >= 0x168) g_party_facing -= 0x168;
+                    if (gvr->party_facing > 0x50) gvr->party_facing = 0x5a;
+                    else gvr->party_facing += 10;
+                    if (gvr->party_facing >= 0x168) gvr->party_facing -= 0x168;
                 }
             }
             world_step_and_render();
@@ -729,16 +729,16 @@ void story_gather_relics_scene(void)
         }
     } else {
         for (;;) {
-            if (g_party_facing == 0x10e) break;
-            if (g_party_facing >= 0x109 && g_party_facing <= 0x113) g_party_facing = 0x10e;
+            if (gvr->party_facing == 0x10e) break;
+            if (gvr->party_facing >= 0x109 && gvr->party_facing <= 0x113) gvr->party_facing = 0x10e;
             else {
-                if (g_party_facing > 0x10e || g_party_facing < 0x5a) {
-                    if (g_party_facing < 0x10e) g_party_facing = 0x113;
-                    else g_party_facing -= 10;
-                    if (g_party_facing < 0) g_party_facing += 0x168;
+                if (gvr->party_facing > 0x10e || gvr->party_facing < 0x5a) {
+                    if (gvr->party_facing < 0x10e) gvr->party_facing = 0x113;
+                    else gvr->party_facing -= 10;
+                    if (gvr->party_facing < 0) gvr->party_facing += 0x168;
                 } else {
-                    if (g_party_facing > 0x109) g_party_facing = 0x113;
-                    else g_party_facing += 10;
+                    if (gvr->party_facing > 0x109) gvr->party_facing = 0x113;
+                    else gvr->party_facing += 10;
                 }
             }
             world_step_and_render();
@@ -753,14 +753,14 @@ void story_gather_relics_scene(void)
     }
     if (POS_CELL(gw->party_y) > 7) {
         for (;;) {
-            if (g_party_facing == 0xb4) break;
-            if (g_party_facing >= 0xaf && g_party_facing <= 0xb9) g_party_facing = 0xb4;
-            else if (g_party_facing > 0xb4) {
-                if (g_party_facing < 0xb4) g_party_facing = 0xb9;
-                else g_party_facing -= 10;
-            } else if (g_party_facing > 0xaa) g_party_facing = 0xb4;
+            if (gvr->party_facing == 0xb4) break;
+            if (gvr->party_facing >= 0xaf && gvr->party_facing <= 0xb9) gvr->party_facing = 0xb4;
+            else if (gvr->party_facing > 0xb4) {
+                if (gvr->party_facing < 0xb4) gvr->party_facing = 0xb9;
+                else gvr->party_facing -= 10;
+            } else if (gvr->party_facing > 0xaa) gvr->party_facing = 0xb4;
             else {
-                g_party_facing += 10;
+                gvr->party_facing += 10;
             }
             world_step_and_render();
             gfx_present_page();
@@ -773,19 +773,19 @@ void story_gather_relics_scene(void)
         }
     } else {
         for (;;) {
-            if (g_party_facing == 0) break;
-            if (g_party_facing >= 5 && g_party_facing <= 0x163) {
-                if (g_party_facing > 0) {
-                    if (g_party_facing < 10) goto snap0;
-                    g_party_facing -= 10;
+            if (gvr->party_facing == 0) break;
+            if (gvr->party_facing >= 5 && gvr->party_facing <= 0x163) {
+                if (gvr->party_facing > 0) {
+                    if (gvr->party_facing < 10) goto snap0;
+                    gvr->party_facing -= 10;
                 } else {
-                    if (g_party_facing > 0x159) g_party_facing = 0;
-                    else g_party_facing += 10;
-                    if (g_party_facing >= 0x168) goto snap0;
+                    if (gvr->party_facing > 0x159) gvr->party_facing = 0;
+                    else gvr->party_facing += 10;
+                    if (gvr->party_facing >= 0x168) goto snap0;
                 }
             } else {
             snap0:
-                g_party_facing = 0;
+                gvr->party_facing = 0;
             }
             world_step_and_render();
             gfx_present_page();
@@ -798,18 +798,18 @@ void story_gather_relics_scene(void)
         }
     }
     for (;;) {
-        if (g_party_facing == 0xd5) break;
-        if (g_party_facing < 0xd2 || g_party_facing > 0xdc) {
-            if (g_party_facing >= 0xb4 && g_party_facing < 0xd5) {
-                g_party_facing += 10;
-                if (g_party_facing < 0xd2) goto next;
+        if (gvr->party_facing == 0xd5) break;
+        if (gvr->party_facing < 0xd2 || gvr->party_facing > 0xdc) {
+            if (gvr->party_facing >= 0xb4 && gvr->party_facing < 0xd5) {
+                gvr->party_facing += 10;
+                if (gvr->party_facing < 0xd2) goto next;
             } else {
-                g_party_facing -= 10;
-                if (g_party_facing < 0) g_party_facing += 0x168;
-                if (g_party_facing > 0xdc) goto next;
+                gvr->party_facing -= 10;
+                if (gvr->party_facing < 0) gvr->party_facing += 0x168;
+                if (gvr->party_facing > 0xdc) goto next;
             }
         }
-        g_party_facing = 0xd5;
+        gvr->party_facing = 0xd5;
     next:
         world_step_and_render();
         gfx_present_page();
@@ -833,7 +833,7 @@ void story_gather_relics_scene(void)
         snd_sfx_flush_queue();
         clock_wait_ticks(9, 0);
         if (i == 0x14) {
-            g_party_facing = 0xb4;
+            gvr->party_facing = 0xb4;
             gw->party_y = (0x3a << 16) | CELL_CENTRE;
             gw->party_x = (9 << 16) | CELL_CENTRE;
             level_enter(0x17);

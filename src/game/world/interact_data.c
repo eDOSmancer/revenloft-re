@@ -28,7 +28,7 @@
 #include "c2world.h"
 #include "story.h"
 #include "world.h"
-extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern char *g_msg_stepping_on, *g_msg_stepping_off;
+extern unsigned char g_opt_step_movement;   extern char *g_msg_stepping_on, *g_msg_stepping_off;
 #include <stdlib.h>
 #include "world.h"
 #include "world.h"
@@ -44,7 +44,7 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern cha
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern int g_party_facing; extern unsigned char g_opt_step_movement;
+extern unsigned char g_opt_step_movement;
 extern unsigned char g_mouse_toggle_request; extern int g_draw_page; extern short g_cursor_busy;
 #include <string.h>
 #include "world.h"

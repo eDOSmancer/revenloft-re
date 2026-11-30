@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+#include "c2state.h"
 /* Spell target rules (docs/REFACTOR.md 6.4 step 3.11): what a click means for the two spell target pickers of
    cast.c.  spell_pick_direction and spell_pick_monster keep the prompt, the wait for the mouse button and the Escape
    key; they hand each click to these functions and stop at the first one that gives a target.  Made in phase 3: no
@@ -12,7 +13,7 @@
 #define CLICK_AREA_Y1       0x120
 #define CLICK_AREA_MID_Y    0xa0
 #define IN_VIEW(x, y) ((x) >= CLICK_AREA_X0 && (x) < CLICK_AREA_X1 && (y) >= CLICK_AREA_Y0 && (y) < CLICK_AREA_Y1)
-extern int g_party_facing, g_draw_page;
+extern int g_draw_page;
 #include "records.h"
 extern int spell_monster_at_point(int, int);
 
@@ -24,7 +25,7 @@ int spell_direction_of_click(int mode, int click_x, int click_y)
     int bearing;
     if (!IN_VIEW(click_x, click_y)) return -1;
     if (mode) {
-        bearing = g_party_facing - (click_y - CLICK_AREA_MID_Y) / 3;
+        bearing = gvr->party_facing - (click_y - CLICK_AREA_MID_Y) / 3;
         if (bearing < 0) bearing += DEG_360;
         if (bearing >= DEG_360) bearing -= DEG_360;
     } else bearing = click_y - CLICK_AREA_Y0;
@@ -35,7 +36,7 @@ int spell_direction_of_click(int mode, int click_x, int click_y)
    (mode 0). */
 int spell_direction_default(int mode)
 {
-    return mode ? g_party_facing : 0x80;
+    return mode ? gvr->party_facing : 0x80;
 }
 
 /* Is there a monster to pick?  Scans the previous frame's draw list for a monster sprite entry (kind 0) and returns 0

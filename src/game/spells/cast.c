@@ -156,7 +156,7 @@ void party_expire_effects(void)
 /* @modular CODE2 */
 #include <stdlib.h>
 #include "world.h"
-extern int g_missile_count; extern unsigned char g_world_active;
+extern unsigned char g_world_active;
 void missile_remove(int index);
 #include "world.h"
 #include "records.h"
@@ -167,7 +167,7 @@ extern int dice_roll(int, int, int, int);
 /* @fragment CODE2:m186c4:4 */
 
 extern void hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
-extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern int g_party_facing;
+extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt;
 #include "c2rules.h"
 /* Asks the player for a direction (the UI half of the direction picker; what a click means is the rule
    spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the
@@ -795,7 +795,7 @@ void spell_wizard_eye(void)
     saved_y = gw->party_y;
     snd_sfx_queue(gd->snd_base_combat + 0x48, 0xff, 0, 1);
     while (1) {
-        move_step_vector(&step[1], &step[0], WIZARD_EYE_STEP, g_party_facing);
+        move_step_vector(&step[1], &step[0], WIZARD_EYE_STEP, gvr->party_facing);
         gw->party_x += step[1];
         gw->party_y += step[0];
         if (move_can_stand_at(gw->party_y, gw->party_x, -2) == 0) break;
@@ -891,7 +891,7 @@ void spell_flame_strike(int monster)
     world_step_and_render();
     gfx_present_page();
     snd_sfx_flush_queue();
-    missile_remove(g_missile_count - 1);
+    missile_remove(gvr->missile_count - 1);
 }
 
 #include <stdlib.h>
@@ -971,7 +971,7 @@ int spell_cast(unsigned spell, int caster)
     case 10:
         value = spell_pick_direction(1);
         party_break_invisibility(caster);
-        spell_ray_fan(value - g_party_facing, value - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 8, 0, gw->party_x, gw->party_y);
+        spell_ray_fan(value - gvr->party_facing, value - gvr->party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 8, 0, gw->party_x, gw->party_y);
         break;
     case SPELL_FLAME_STRIKE:
         temp = spell_pick_monster();
@@ -981,7 +981,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x35:
         value = spell_pick_direction(1);
         party_break_invisibility(caster);
-        spell_ray_fan(value - g_party_facing, value - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x900, 0, 9, 0x3d, gw->party_x, gw->party_y);
+        spell_ray_fan(value - gvr->party_facing, value - gvr->party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x900, 0, 9, 0x3d, gw->party_x, gw->party_y);
         break;
     case 0x1f:
         temp = spell_pick_monster();

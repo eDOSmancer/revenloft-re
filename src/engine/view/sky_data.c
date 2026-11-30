@@ -11,7 +11,7 @@ short g_sky_tile_base[10];
 #include "c2world.h"
 #include "codes.h"
 #include "world.h"
-  extern int g_party_facing; extern unsigned char g_shade_level;
+extern unsigned char g_shade_level;
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern unsigned short g_view_far_shade;
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level;
 extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];

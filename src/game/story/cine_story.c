@@ -41,19 +41,19 @@ int cine_story_effect(int scene, int group)
     switch (scene) {
     case 1: quest_flag_set(0x2b); break;
     case 2: case 3: case 4: case 5:
-        gw->party_x = PARTY_AT(0x16, 0x8000); gw->party_y = PARTY_AT(0xd, 0x8000); g_party_facing = 0;
+        gw->party_x = PARTY_AT(0x16, 0x8000); gw->party_y = PARTY_AT(0xd, 0x8000); gvr->party_facing = 0;
         snd_music_wait_fade(); snd_music_stop(); group = MUSIC_SCENE_OWN; level_enter(0xc);
         break;
     case 6:
-        gw->party_x = PARTY_AT(0x17, 0x8000); gw->party_y = PARTY_AT(0x17, 0x8000); g_party_facing = 0x10e;
+        gw->party_x = PARTY_AT(0x17, 0x8000); gw->party_y = PARTY_AT(0x17, 0x8000); gvr->party_facing = 0x10e;
         snd_music_wait_fade(); snd_music_stop(); group = MUSIC_SCENE_OWN; level_enter(0xc);
         break;
     case 7:
-        gw->party_x = PARTY_AT(2, 0x8000); gw->party_y = PARTY_AT(0x41, 0x8000); g_party_facing = 0x10e;
+        gw->party_x = PARTY_AT(2, 0x8000); gw->party_y = PARTY_AT(0x41, 0x8000); gvr->party_facing = 0x10e;
         snd_music_wait_fade(); snd_music_stop(); level_enter(0xb); quest_flag_set(0x25); party_give_item(0x6e); group = MUSIC_SCENE_OWN; level_remove_story_door();
         break;
     case 9:
-        gw->party_x = PARTY_AT(0x15, gw->party_x & 0xffff); gw->party_y = PARTY_AT(0x2b, gw->party_y & 0xffff); g_party_facing = 0xb4;   /* the cells only */
+        gw->party_x = PARTY_AT(0x15, gw->party_x & 0xffff); gw->party_y = PARTY_AT(0x2b, gw->party_y & 0xffff); gvr->party_facing = 0xb4;   /* the cells only */
         break;
     }
     return group;

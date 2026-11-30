@@ -395,7 +395,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
    column `screen_col` (0x80 = straight ahead; one degree per three columns). */
 void thrown_item_throw(int item, int identified, int screen_col, int thrower)
 {
-    int angle = g_party_facing - (screen_col - 0x80) / 3;
+    int angle = gvr->party_facing - (screen_col - 0x80) / 3;
     if (angle < 0) angle += DEG_360;
     if (angle >= DEG_360) angle -= DEG_360;
     thrown_item_launch(item, identified, angle, thrower, gw->party_y, gw->party_x);

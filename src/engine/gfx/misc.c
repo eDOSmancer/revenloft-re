@@ -124,7 +124,7 @@ static void compass_shade(void)
    through the clip window, the edge shading, the full-screen clip back */
 void view_draw_compass(void)
 {
-    unsigned long f = (unsigned long)g_party_facing, q; int off, *last; int *img;
+    unsigned long f = (unsigned long)gvr->party_facing, q; int off, *last; int *img;
     q = 8UL * (f / 15UL) + (16UL * (f % 15UL) + 15UL) / 30UL;        /* = (192 f + 180) / 360 = (16 f + 15) / 30 */
     off = (short)(0x8cUL - q);
     if (off <= 0x13) off += 0xc0;

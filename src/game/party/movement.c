@@ -29,12 +29,12 @@
 /* The game's core module: quest flags, the message line, dice, story events and party remarks, the in-game
    clock with poison / disease / healing ticks, the 3D view frame and party panels, movement limits, the main
    game loop (game_main_loop), game start-up (game_init, main) and shut-down (game_exit). */
-extern unsigned char g_opt_step_movement; extern int g_party_facing;
+extern unsigned char g_opt_step_movement;
 /* Sets the facing angle in degrees; in step movement mode snaps it to one of the four compass directions. */
 void view_set_facing(int degrees)
 {
-    if (g_opt_step_movement) g_party_facing = (((degrees / 45 + 1) % 8) / 2) * 90;
-    else g_party_facing = degrees;
+    if (g_opt_step_movement) gvr->party_facing = (((degrees / 45 + 1) % 8) / 2) * 90;
+    else gvr->party_facing = degrees;
 }
 /* @modular CODE2 */
 #include <string.h>

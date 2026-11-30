@@ -109,7 +109,6 @@ int move_cell_has_exit_gate(int col, int row)
 
 
 #define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
-extern int g_party_facing; 
 /* The ending: puts the party at the gate (column 0x26, row 0x37, facing 90), enters level 0x18 and sets story event
    0x12; Vladislav and Irmgarde (if still alive) and Tatiana, if they are in the party, are dropped from it (their
    packs are dropped, quest flags changed, the slot marked gone), then checks whether the party is still standing. */
@@ -118,7 +117,7 @@ void story_finale_enter(void)
     int vladislav, tatiana, irmgarde, i;
     gw->party_x = 0x26 << 16 | CELL_CENTRE;
     gw->party_y = 0x37 << 16 | CELL_CENTRE;
-    g_party_facing = DEG_90;
+    gvr->party_facing = DEG_90;
     level_enter(0x18);
     g_pending_story_event = 0x12;
     vladislav = party_find_npc("VLADISLAV");
@@ -255,7 +254,7 @@ void story_mirror_flight(void)
         if (i == 0xe) {
             gw->party_x = 0xd << 16 | CELL_CENTRE;
             gw->party_y = 0x23 << 16 | CELL_CENTRE;
-            g_party_facing = DEG_180;
+            gvr->party_facing = DEG_180;
             level_enter(0x11);
         }
     }
@@ -263,7 +262,7 @@ void story_mirror_flight(void)
     if (i <= 0xe) {
         gw->party_x = 0xd << 16 | CELL_CENTRE;
         gw->party_y = 0x23 << 16 | CELL_CENTRE;
-        g_party_facing = DEG_180;
+        gvr->party_facing = DEG_180;
         level_enter(0x11);
     }
 }
@@ -288,7 +287,7 @@ int story_mirror_touch(int slot)
     case MIRROR_GATE:
         gw->party_x = 0x21 << 16 | CELL_CENTRE;
         gw->party_y = 2 << 16 | CELL_CENTRE;
-        g_party_facing = 0;
+        gvr->party_facing = 0;
         level_enter(0x1f);
         return 1;
     case MIRROR_HURT:
@@ -304,8 +303,8 @@ int story_mirror_touch(int slot)
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics, 9);
         hud_draw_view_frame();
         gfx_present_page();
-        g_party_facing += DEG_180;
-        g_party_facing %= DEG_360;
+        gvr->party_facing += DEG_180;
+        gvr->party_facing %= DEG_360;
         world_step_and_render();
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics, 9);
         hud_draw_view_frame();
@@ -364,7 +363,6 @@ void move_stub_empty(void)
 {
 }
 
-extern int g_party_facing;
 /* Teleports the party: from the cell (column from_col, row from_row) of the current level to column to_col, row
    to_row of level new_level, turning by turns * 45 degrees; monsters of the arrival area standing within twice
    their radius of the party are moved away (random cell) when their type is one of the three listed in the level
@@ -376,9 +374,9 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     play_sound = move_cell_has_exit_gate(from_col, from_row);
     gw->party_x = to_col << 16 | CELL_CENTRE;
     gw->party_y = to_row << 16 | CELL_CENTRE;
-    g_party_facing += turns * DEG_45;
-    while (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
-    view_set_facing(g_party_facing);
+    gvr->party_facing += turns * DEG_45;
+    while (gvr->party_facing >= DEG_360) gvr->party_facing -= DEG_360;
+    view_set_facing(gvr->party_facing);
     old_level = g_level;
     level_enter(new_level);
     for (i = 0; i < gd->level_header.n_monsters; i++) {
@@ -632,7 +630,7 @@ void party_move(int d_row, int d_col)
                 break;
             case 6:
                 if (marker->on) {
-                    if (!marker->a6) g_party_facing = (g_party_facing + DEG_180) % DEG_360;
+                    if (!marker->a6) gvr->party_facing = (gvr->party_facing + DEG_180) % DEG_360;
                     else g_view_spin = 1;
                 }
                 break;
@@ -678,7 +676,7 @@ void move_step_vector(int *col_step, int *row_step, int dist, int ang)
     }
 }
 
-extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
+extern int g_turn_accum, g_move_turn, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 /* Moves the party by dist in direction ang (degrees) with the step vector of move_step_vector. */
 void party_move_dir(int ang, int dist)
 {
@@ -687,7 +685,7 @@ void party_move_dir(int ang, int dist)
     party_move(row_step, col_step);
 }
 
-extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
+extern int g_turn_accum, g_move_turn, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 
 /* Per-frame movement from the player's controls: adds the turn speed (g_move_turn) to an accumulator and turns the
    party (in whole 90-degree steps with step movement), then walks forward / back (g_move_forward, scaled by 0x64 / 0x96,
@@ -699,17 +697,17 @@ void party_motion_update(void)
     turn = g_turn_accum / 20;
     g_turn_accum -= turn * 20;
     if (!g_opt_step_movement) {
-        g_party_facing -= turn;
-        if (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
-        if (g_party_facing < 0) g_party_facing += DEG_360;
+        gvr->party_facing -= turn;
+        if (gvr->party_facing >= DEG_360) gvr->party_facing -= DEG_360;
+        if (gvr->party_facing < 0) gvr->party_facing += DEG_360;
     } else {
         if (turn < 0) turn = -DEG_90;
         else if (turn > 0) turn = DEG_90;
-        g_party_facing -= turn;
-        if (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
-        if (g_party_facing < 0) g_party_facing += DEG_360;
+        gvr->party_facing -= turn;
+        if (gvr->party_facing >= DEG_360) gvr->party_facing -= DEG_360;
+        if (gvr->party_facing < 0) gvr->party_facing += DEG_360;
     }
-    ang = g_party_facing;
+    ang = gvr->party_facing;
     if (g_move_strafe) {
         g_move_forward = math_abs(g_move_strafe);
         if (g_move_strafe < 0) ang -= DEG_90;

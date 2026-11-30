@@ -43,7 +43,9 @@ extern unsigned char*g_fixture_types;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_item_type_count;
 #endif
+#ifdef TEST_CODE2   /* lane 4.A1d: the original name for the test drivers (a member of a state object in the product: include/c2state.h, c1state.h) */
 extern int g_missile_count;
+#endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_missile_type_count;
 #endif
@@ -59,7 +61,9 @@ extern char*g_msg_stepping_on;
 extern void *g_msgline_saved_rect;
 #endif
 extern int g_party_cell_saved;
+#ifdef TEST_CODE2   /* lane 4.A1d: the original name for the test drivers (a member of a state object in the product: include/c2state.h, c1state.h) */
 extern int g_party_facing;
+#endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_ray_aux_x;
 extern int g_ray_aux_y;

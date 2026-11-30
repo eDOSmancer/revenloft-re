@@ -25,7 +25,7 @@
 #include "c2story.h"
 #include "c2view.h"
 #include "c2world.h"
-extern unsigned char g_opt_step_movement; extern int g_party_facing;
+extern unsigned char g_opt_step_movement;
 #include <stdlib.h>
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
 extern void gfx_page_copy_region(int, int, int, int, int);
@@ -72,8 +72,8 @@ void view_render_scene(void)
     view_cast();
     g_view_subcell_row = (*g_view_scene.party_y & 0xffff) >> 8;     /* the top 8 bits of the fractions (16.16) */
     g_view_subcell_col = (*g_view_scene.party_x & 0xffff) >> 8;
-    if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != g_party_facing) {
-        g_sky_last_facing = g_party_facing;
+    if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != gvr->party_facing) {
+        g_sky_last_facing = gvr->party_facing;
         view_build_plane_table();
     }
     if (gw->ray_max_depth != 0x800) {

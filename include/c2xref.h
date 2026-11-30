@@ -34,9 +34,9 @@ extern unsigned char *g_cine_buf;
 extern int g_cine_pos;
 extern char g_text_buf[177];                       /* the type of c2eng.h */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern int g_party_facing, g_view_page_base, g_res_base_hud;
+extern int g_party_facing, g_view_page_base, g_res_base_hud;   /* lane 4.A1d: g_party_facing is a member of g_vars in the product */
 #else
-extern int g_party_facing, g_view_page_base;
+extern int g_view_page_base;
 extern unsigned char g_gfx_draw_page;
 #endif
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */

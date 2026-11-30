@@ -221,7 +221,7 @@ void view_build_plane_table(void)
 {
     unsigned char *tab = (unsigned char *)g_sintab_block_a, *e;
     long a, b, c1, c2, c3, c4; int i;
-    a = 0x168 - g_party_facing;
+    a = 0x168 - gvr->party_facing;
     b = a - 0x20;
     if (b < 0) b += 0x168;
     c1 = plane_sin(b - 0x10e, tab);

@@ -28,7 +28,7 @@
 
 #include <stdlib.h>
 #include "world.h"
-extern int g_missile_count; extern unsigned char g_world_active;
+extern unsigned char g_world_active;
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`
    degrees, fired by `caster` (0..3 a party member, 4 and up monsters or traps). Breaks the caster's Invisibility, fills the next free
@@ -40,8 +40,8 @@ void missile_launch(int type, int dir, int caster, int row, int col)
 {
     int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct placed_object *missile; unsigned char world_active;
     party_break_invisibility(caster);
-    if (g_missile_count < MISSILE_MAX) {
-        missile = &gw->missiles[g_missile_count];
+    if (gvr->missile_count < MISSILE_MAX) {
+        missile = &gw->missiles[gvr->missile_count];
         missile->row = row;
         missile->col = col;
         missile->dir = dir;
@@ -52,7 +52,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
         missile->flying = 0;
         missile->owner = caster;
         if (type == 8) missile->count = ((unsigned)rng_next() * 10 >> 15) + 0x14;
-        g_missile_count++;
+        gvr->missile_count++;
         missile->state = 0;
         if ((caster >= 0 && caster < 4) || ((struct map_cell *)g->level_map)[missile->cell].in_view || (abs(missile->row - gw->party_y) < 10 && abs(missile->col - gw->party_x) < 10))
             snd_sfx_queue(gd->snd_base_combat + sfx_by_type[type], 0xff, 0, 1);
@@ -89,9 +89,9 @@ extern char *g_missile_unload_error;
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */
 void missile_remove(int index)
 {
-    if (index >= g_missile_count) sys_fatal(g_missile_unload_error);
-    memmove(&gw->missiles[index], &gw->missiles[index + 1], (g_missile_count - 1 - index) * OBJECT_RECORD_SIZE);
-    g_missile_count--;
+    if (index >= gvr->missile_count) sys_fatal(g_missile_unload_error);
+    memmove(&gw->missiles[index], &gw->missiles[index + 1], (gvr->missile_count - 1 - index) * OBJECT_RECORD_SIZE);
+    gvr->missile_count--;
 }
 
 #include "world.h"

@@ -1,7 +1,7 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "d1ec79283e263d3e117a7b5af45c9045e1879151",
  "config": "reference",
- "files": "0c6c9df2cf1c438027e8de6b95abe019486c6978",
+ "files": "6bd372441cd1cbc134bd03495e95b535cc7c83e6",
  "function": "story_finale_enter",
  "killed": 6,
  "object": "M3C800.OBJ",
@@ -39,6 +39,6 @@
   ]
  ],
  "test": "story",
- "time": 1796011360,
+ "time": 1796044036,
  "total": 6
 }

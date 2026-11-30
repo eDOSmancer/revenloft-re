@@ -38,7 +38,7 @@ extern signed char g_view_row_shade[];
 
 /* fixtures of other modules */
 unsigned char *g_view_side_image;
-int g_view_subcell_row, g_view_subcell_col, g_party_facing;
+int g_view_subcell_row, g_view_subcell_col;
 int *g_sintab_block_a;
 #ifdef TEST_IMPL_C
 /* the C reference (src/engine/view/floor.c) selects the planes through the platform's pf_video_set_plane_mask (in the
@@ -48,6 +48,7 @@ void pf_video_set_plane_mask(int m) { outpw(0x3c4, (unsigned short)((m & 0xff) <
 #include "state.h"
 T_STATEDEF short g_sintab_table_hm[128];
 T_STATEDEF short g_sintab_table_dl[128];
+T_STATEDEF4 int g_party_facing;   /* lane 4.A1d: a member of g_vars in the product */
 
 static int sintab[460];
 static unsigned char quadtex[64 * 64], planetex[2 + 64 * 64];

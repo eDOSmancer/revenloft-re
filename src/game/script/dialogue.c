@@ -925,7 +925,7 @@ void dialogue_start_encounter(int encounter)
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
         gw->party_x = POS_CENTRE_OF(0x3c);
         gw->party_y = POS_CENTRE_OF(4);
-        g_party_facing = 0xb4;
+        gvr->party_facing = 0xb4;
         music_group = -1;
         level_enter(6);
     }

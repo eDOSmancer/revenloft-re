@@ -16,7 +16,7 @@
 #include "codes.h"
 #include "world.h"
 #include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
-  extern int g_party_facing; extern unsigned char g_shade_level;
+extern unsigned char g_shade_level;
 
 /* Draws the outdoor sky for sky set sky_set into the top band of the 3D window (rows 4 .. 0x83): first the cloud band, 32
    random tiles from the set's tile base (the tile row depends on the shade level: darker tile rows at levels 9 and
@@ -30,7 +30,7 @@ void view_draw_sky(int sky_set)
     tile_base = g_sky_tile_base[sky_set];
     objects = g_sky_sets[sky_set];
     gfx_set_clip(4, 0x20, 0x83, 0x11f);
-    rng_seed(g_party_facing);
+    rng_seed(gvr->party_facing);
     if (g_shade_level <= 8) {
         for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, ((unsigned)rng_next() * 7 >> 15) + tile_base, 8, g_shade_level);
     } else if (g_shade_level == 9) {
@@ -50,19 +50,19 @@ void view_draw_sky(int sky_set)
         picture = objects[i].id;
         if (picture >= 8) picture += tile_base;
         y = objects[i].y;
-        angle = objects[i].ang - g_party_facing;
+        angle = objects[i].ang - gvr->party_facing;
         angle = (angle * 128 + 0x12) / 0x24;
         x = 0xa0 - angle;
         x -= objects[i].w / 2;
         if (x < 0x120 && objects[i].w + x >= 0x20) gfx_draw_res_mono_clipped(0, y, x, picture, 8, shade);
         else {
-            angle = objects[i].ang - g_party_facing + 0x168;
+            angle = objects[i].ang - gvr->party_facing + 0x168;
             angle = (angle * 128 + 0x12) / 0x24;
             x = 0xa0 - angle;
             x -= objects[i].w / 2;
             if (x < 0x120 && objects[i].w + x >= 0x20) gfx_draw_res_mono_clipped(0, y, x, picture, 8, shade);
             else {
-                angle = objects[i].ang - g_party_facing - 0x168;
+                angle = objects[i].ang - gvr->party_facing - 0x168;
                 angle = (angle * 128 + 0x12) / 0x24;
                 x = 0xa0 - angle;
                 x -= objects[i].w / 2;

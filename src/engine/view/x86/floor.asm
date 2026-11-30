@@ -18,7 +18,8 @@ _TEXT ends
 extrn g_view_side_image:byte
 extrn g_view_subcell_row:byte
 extrn g_view_subcell_col:byte
-extrn g_party_facing:byte
+extrn g_vars:byte
+g_party_facing equ g_vars+000004h        ; state member g_vars.party_facing (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_sintab_block_a:byte
 g_sintab_table_hm equ g_game+001dc8h        ; state member g_game.sintab_table_hm (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_game:byte

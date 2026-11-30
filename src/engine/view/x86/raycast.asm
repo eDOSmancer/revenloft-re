@@ -30,7 +30,8 @@ extrn fixed_mul_trig:near
 extrn fixed_mul_frac:near
 extrn view_hit_column_height:near
 extrn g_pad_0005bf34:byte
-extrn g_party_facing:byte
+extrn g_vars:byte
+g_party_facing equ g_vars+000004h        ; state member g_vars.party_facing (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_sintab_block_a:byte
 extrn g_sintab_block_b:byte
 extrn g_sintab_param1:byte

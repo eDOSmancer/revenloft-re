@@ -84,7 +84,7 @@ int fixture_type_is_two_layer(int type)
 struct OB { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, unk_bits6 : 10; };
 #pragma pack()
 struct DE3 { unsigned short column, dist, image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
-extern short g_view_group_dir[10]; extern int g_sintab_param3, g_party_facing;
+extern short g_view_group_dir[10]; extern int g_sintab_param3;
 /* Chooses the animation frame of the sprite of entry (kind kind, source record obj, type type) for the angle the
    party views it from, and adds it to the entry's image number.  dir_frames is the number of facing frames the sprite
    type has (16, 2, or 8/4/1 for the others); the viewing angle (360 degrees = 0x168, 45 = 0x2d) is the angle to the
@@ -103,12 +103,12 @@ void view_pick_sprite_frame(void *object_ptr, void *entry_ptr, int kind, int typ
     if (kind == 1 && (in_group_range && slot > 0)) {
         angle = g_sintab_param3 - g_view_group_dir[group];
         angle /= 8;
-        angle += g_party_facing;
+        angle += gvr->party_facing;
         angle = angle - 0xb4 + g_view_scene.fixtures[g_view_group_fixture[group]].face * 0x2d;
     } else {
         angle = g_sintab_param3 - entry->column;
         angle /= 8;
-        angle += g_party_facing;
+        angle += gvr->party_facing;
         angle = angle - 0xb4 + obj->face * 0x2d;
     }
     if (kind == 1 && (in_group_range && slot == 0)) g_view_group_dir[group] = entry->column;

@@ -68,6 +68,8 @@
  *          registers; the text is otherwise as pass 4.A1b left it (with the time of day of pass 4.A1c, gvr->time_of_day),
  *          the branches are those above (rule 2a)
  *   mutate-branches: 3 of 3 killed (CONFIG=modular, rule 2a: the code as lane 4.A1 left it, before the 4.A1d change)
+ *   4.A1d, after the change: with the facing and the missile count as members the function's code is that of the phase
+ *          3 build again (gate b4: equivalent) - its lines left the lists 4.A1.txt and 4.A1d.txt
  */
 /* covers: save_write save_read save_update_fixture_flag save_image_collect */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];

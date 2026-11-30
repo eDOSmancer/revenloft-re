@@ -24,7 +24,7 @@ void party_members_swap(int a, int b)
     memmove(&g->party[a], &g->party[b], MEMBER_SIZE);
     memmove(&g->party[b], scratch, MEMBER_SIZE);
     eng_mem_free(scratch);
-    for (k = 0; k < g_missile_count; k++) {
+    for (k = 0; k < gvr->missile_count; k++) {
         if (gw->missiles[k].owner == a) gw->missiles[k].owner = b;
         else if (gw->missiles[k].owner == b) gw->missiles[k].owner = a;
     }

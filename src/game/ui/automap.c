@@ -240,7 +240,7 @@ void automap_draw_facing_marker(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
     gfx_draw_res(0x34, x - 2, y, gd->res_base_hud + 0x34, 0);
-    move_step_vector(&dx, &dy, 0x10000, g_party_facing);
+    move_step_vector(&dx, &dy, 0x10000, gvr->party_facing);
     py.h.lo = 0; px.h.hi = x;
     px.h.lo = 0; py.h.hi = y;
     for (k = 0; k < 8; k++) { px.v += dx; py.v += dy; }

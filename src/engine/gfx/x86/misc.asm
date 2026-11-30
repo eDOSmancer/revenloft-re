@@ -23,7 +23,8 @@ extrn __GETDS:near
 extrn g_text_buf:byte
 extrn g_cine_buf:byte
 extrn g_cine_pos:byte
-extrn g_party_facing:byte
+extrn g_vars:byte
+g_party_facing equ g_vars+000004h        ; state member g_vars.party_facing (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_vmode:byte
 g_gfx_draw_page equ g_vmode+000011h        ; state member g_vmode.draw_page (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_vga_state:byte

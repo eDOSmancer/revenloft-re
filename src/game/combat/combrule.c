@@ -90,7 +90,7 @@ int combat_monster_strike(struct monster *monster, struct monster_type *monster_
     }
     if (abs(gw->party_x - monster->col) > MISS_RANGE) return MSTRIKE_NONE;
     if (abs(gw->party_y - monster->row) > MISS_RANGE) return MSTRIKE_NONE;
-    target = g_monster_target_by_dir[(g_party_facing / 45 + monster->face) & 7];
+    target = g_monster_target_by_dir[(gvr->party_facing / 45 + monster->face) & 7];
     rng_seed(clock_ticks());
     switch (target) {
     case 5: case 7: target = (unsigned)rng_next() * 2 >> 15; break;

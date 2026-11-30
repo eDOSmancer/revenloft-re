@@ -116,7 +116,7 @@ T_STATEDEF unsigned char g_monsters[400 * 22];
 T_STATEDEF4 unsigned char g_fixtures[8 * 22];   /* members of g_world in the modular configuration (lane 4.G3) */
 unsigned char g_mtypes[4 * 0x45], g_ftypes[0xb0 * 7];
 T_STATEDEF4 unsigned char *g_monster_types, *g_fixture_types;
-T_STATEDEF4 unsigned g_party_x, g_party_y; int g_party_facing, g_level, g_pending_story_event, g_view_spin, g_view_overlay_mode, g_draw_page;
+T_STATEDEF4 unsigned g_party_x, g_party_y; T_STATEDEF4 int g_party_facing; int g_level, g_pending_story_event, g_view_spin, g_view_overlay_mode, g_draw_page;
 T_STATEDEF4 int g_res_base_view_pics;   /* a member of g_world_data in the modular configuration (lane 4.G3) */
 int g_turn_accum, g_move_turn, g_move_strafe, g_move_forward; unsigned char g_opt_step_movement;
 T_STATEDEF unsigned char g_party[0x920];

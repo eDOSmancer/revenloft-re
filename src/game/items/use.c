@@ -1039,7 +1039,7 @@ void item_use_hand(int member, int hand, int target)
             /* fan of rays (spell_ray_fan, 3d6 damage) in a direction the player picks; breaks invisibility */
             direction = spell_pick_direction(1);
             party_break_invisibility(member);
-            spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, gw->party_x, gw->party_y);
+            spell_ray_fan(direction - gvr->party_facing, direction - gvr->party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, gw->party_x, gw->party_y);
             hud_set_hand_cooldown(member, hand, 0, ITEMS[id].speed * 9);
             break;
         }

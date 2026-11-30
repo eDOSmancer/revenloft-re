@@ -57,12 +57,12 @@ static void save_image_collect(struct save_image *img)
     int t, i, n;
     memcpy(img->name, g_save_path, SAVE_NAME_BYTES);
     memcpy(img->quest_flags, g->quest_flags, SAVE_QUEST_BYTES);
-    img->level = g_level; img->party_x = gw->party_x; img->party_y = gw->party_y; img->facing = g_party_facing;
+    img->level = g_level; img->party_x = gw->party_x; img->party_y = gw->party_y; img->facing = gvr->party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
     img->time_of_day = gvr->time_of_day; img->held_item = pnt->cursor.held_item; img->held_flag = pnt->cursor.held_identified;
     memcpy(img->party, &g->party, sizeof img->party);
-    img->missile_count = g_missile_count;
+    img->missile_count = gvr->missile_count;
     memcpy(img->missiles, gw->missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
     img->spellpanel_member[0] = pnl->spellpanel_member[0]; img->spellpanel_member[1] = pnl->spellpanel_member[1];
     img->game_clock = g_game_clock;
@@ -207,7 +207,7 @@ int save_read(void)
     g_level = -1;
     level_enter(img->level);
     g_pending_story_event = 9999;
-    g_missile_count = img->missile_count;
+    gvr->missile_count = img->missile_count;
     save_update_fixture_flag();
     return 0;
 }

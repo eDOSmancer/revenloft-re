@@ -1,5 +1,5 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "d1ec79283e263d3e117a7b5af45c9045e1879151",
  "config": "modular",
  "files": "a5169d7d7ed016c8aa46da4eb958763b0692acf8",
  "function": "combat_monster_strike",
@@ -38,92 +38,92 @@
    "killed"
   ],
   [
-   "+0x10b",
-   "ja 0x21b",
+   "+0x10c",
+   "ja 0x21c",
    "killed (hang)"
   ],
   [
-   "+0x13d",
-   "je 0x25f",
+   "+0x13e",
+   "je 0x260",
    "killed"
   ],
   [
-   "+0x14b",
-   "je 0x2b0",
+   "+0x14c",
+   "je 0x2b1",
    "killed"
   ],
   [
-   "+0x164",
-   "jne 0x22b",
+   "+0x165",
+   "jne 0x22c",
    "killed"
   ],
   [
-   "+0x17f",
-   "jl 0x283",
+   "+0x180",
+   "jl 0x284",
    "killed"
   ],
   [
-   "+0x18d",
-   "jl 0x283",
+   "+0x18e",
+   "jl 0x284",
    "killed"
   ],
   [
-   "+0x192",
-   "jge 0x283",
+   "+0x193",
+   "jge 0x284",
    "killed"
   ],
   [
-   "+0x1a3",
-   "je 0x2b0",
+   "+0x1a4",
+   "je 0x2b1",
    "killed"
   ],
   [
-   "+0x1b5",
-   "je 0x2b0",
+   "+0x1b6",
+   "je 0x2b1",
    "killed"
   ],
   [
-   "+0x1ef",
-   "jbe 0x2e4",
+   "+0x1f0",
+   "jbe 0x2e5",
    "killed"
   ],
   [
-   "+0x1f4",
-   "je 0x2f1",
+   "+0x1f5",
+   "je 0x2f2",
    "killed"
   ],
   [
-   "+0x243",
-   "je 0x344",
+   "+0x244",
+   "je 0x345",
    "killed"
   ],
   [
-   "+0x24f",
-   "je 0x344",
+   "+0x250",
+   "je 0x345",
    "killed"
   ],
   [
-   "+0x268",
-   "jne 0x385",
+   "+0x269",
+   "jne 0x386",
    "killed"
   ],
   [
-   "+0x26e",
-   "je 0x385",
+   "+0x26f",
+   "je 0x386",
    "killed"
   ],
   [
-   "+0x27a",
-   "je 0x371",
+   "+0x27b",
+   "je 0x372",
    "killed"
   ],
   [
-   "+0x290",
-   "jne 0x385",
+   "+0x291",
+   "jne 0x386",
    "killed"
   ]
  ],
  "test": "crule1",
- "time": 1796010707,
+ "time": 1796044062,
  "total": 23
 }

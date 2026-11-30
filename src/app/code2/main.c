@@ -340,8 +340,8 @@ void game_main_loop(void)
         hud_msg_expire();
         clock_advance_time();
         if (g_view_spin) {
-            if (g_opt_step_movement) g_party_facing = (g_party_facing + 0x5a) % 360;
-            else g_party_facing = (g_party_facing + 0xf) % 360;
+            if (g_opt_step_movement) gvr->party_facing = (gvr->party_facing + 0x5a) % 360;
+            else gvr->party_facing = (gvr->party_facing + 0xf) % 360;
         }
         script_run_timed_triggers();
         if (g_mouse_toggle_request || pf_key_take_space()) {
@@ -490,7 +490,7 @@ void main(void)
     PARTY_Y.frac = 0x8000;
     PARTY_X.cell = start_x;
     PARTY_Y.cell = start_y;
-    g_party_facing = start_facing;
+    gvr->party_facing = start_facing;
     game_init(start_level);
     g_pending_story_event = 0x270f;
     game_main_loop();

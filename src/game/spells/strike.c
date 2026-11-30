@@ -57,7 +57,7 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
         case RAYS_NEXT_RAY:                     /* the ray of rf->angle leaves the party's area */
             if (rf->angle > rf->angle_last) return RAYS_DONE;
             rf->face_frame = (unsigned)rng_next() * 3 >> 15;
-            heading = g_party_facing + rf->angle;
+            heading = gvr->party_facing + rf->angle;
             while (heading < 0) heading += DEG_360;
             while (heading >= DEG_360) heading -= DEG_360;
             move_step_vector(&rf->dx, &rf->dy, RAY_STEP, heading);
@@ -94,10 +94,10 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
                 break;
             }
             if (rf->mark_cells) {
-                for (rec = 0; rec < g_missile_count; rec++)
+                for (rec = 0; rec < gvr->missile_count; rec++)
                     if (gw->missiles[rec].cell == cell_index) break;
-            } else rec = g_missile_count;
-            if (rec != g_missile_count) {
+            } else rec = gvr->missile_count;
+            if (rec != gvr->missile_count) {
                 rf->step++;
                 break;
             }
@@ -113,7 +113,7 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
             ray->type = rf->kind;
             ray->frame = rf->face_frame;
             if (rf->kind == 8) ray->frame = (unsigned)rng_next() * 3 >> 15;
-            g_missile_count++;
+            gvr->missile_count++;
             rf->cell = cell_index;
             rf->monster = 0;
             rf->stage = RAYS_MONSTERS;
@@ -150,13 +150,13 @@ void spell_missiles_remove_kind(int kind)
     int rec, done;
     done = 0;
     do {
-        for (rec = 0; rec < g_missile_count; rec++) {
+        for (rec = 0; rec < gvr->missile_count; rec++) {
             if (gw->missiles[rec].type == kind) {
                 missile_remove(rec);
                 break;
             }
         }
-        if (rec == g_missile_count) done = 1;
+        if (rec == gvr->missile_count) done = 1;
     } while (!done);
 }
 
@@ -166,12 +166,12 @@ void spell_missiles_remove_kind(int kind)
 int spell_flame_strike_hit(int monster, struct spell_hit *hit)
 {
     int damage; struct placed_object *blast; struct monster *m = &gh->monsters[monster];
-    blast = &gw->missiles[g_missile_count];
+    blast = &gw->missiles[gvr->missile_count];
     blast->type = 10;
     blast->col = m->col;
     blast->row = m->row;
     blast->cell = m->cell;
-    g_missile_count++;
+    gvr->missile_count++;
     damage = dice_roll(6, 8, 0, 0);
     if (gw->monster_types[m->type].immunity & 0x21) return 0;
     hit->monster = monster;

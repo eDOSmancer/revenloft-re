@@ -454,7 +454,7 @@ void world_step(void)
             gd->level_header.n_floor_items--;
         }
     }
-    for (i = 0; i < g_missile_count; i++) {
+    for (i = 0; i < gvr->missile_count; i++) {
         obj = &gw->missiles[i];
         object_type = gw->missile_types + obj->type * OBJECT_TYPE_SIZE;
         if (obj->type < 8) {

@@ -1,6 +1,7 @@
 {
+ "base": "d1ec79283e263d3e117a7b5af45c9045e1879151",
  "config": "modular IMPL=c",
- "files": "ae04402bcbc15ab80d2535eaecd746789dd6c002",
+ "files": "0d71a5cdfdb1002aa3d678b35c68994d079e3893",
  "function": "quad_span",
  "killed": 6,
  "object": "FLOORC.OBJ",
@@ -38,6 +39,6 @@
   ]
  ],
  "test": "floor",
- "time": 1795566608,
+ "time": 1796043980,
  "total": 6
 }

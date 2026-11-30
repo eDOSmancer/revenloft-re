@@ -154,7 +154,7 @@ static void cast_rays(void)
     s_door_cache_cell = 0xffffffffUL;
     s_cast_unused_b = 0xffffffffUL;
     /* B330 (original behaviour): the moving-door count is one byte, read here as a dword with the three bytes behind it */
-    if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == g_party_facing && gw->party_x == (long)s_cast_last_x
+    if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == gvr->party_facing && gw->party_x == (long)s_cast_last_x
         && gw->party_y == (long)s_cast_last_y) return;
     SCR(8) = -1;
 next_col:
@@ -281,9 +281,9 @@ void view_cast(void)
     s_map_cell_count = (u32)(unsigned short)gd->level_header.width * (u32)(unsigned short)gd->level_header.height;
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
-    SCR(0x20) = (long)((u32)g_party_facing * 10UL);
-    cam->view_sin = (int)((long *)g_sintab_block_a)[g_party_facing];
-    cam->view_cos = (int)((long *)g_sintab_block_a)[g_party_facing + 0x5a];
+    SCR(0x20) = (long)((u32)gvr->party_facing * 10UL);
+    cam->view_sin = (int)((long *)g_sintab_block_a)[gvr->party_facing];
+    cam->view_cos = (int)((long *)g_sintab_block_a)[gvr->party_facing + 0x5a];
     d = fixed_mul_trig(cam->view_scale, cam->view_cos);
     cam->ray_origin_y = (int)((u32)gw->party_y - (u32)d);
     SCR(0x18) = (long)((u32)cam->ray_origin_y & 0xffffUL);
