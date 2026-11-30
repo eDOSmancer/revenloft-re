@@ -16,7 +16,7 @@ struct game_config *g_snd_cfg;
 #include "codes.h"
 #include <string.h>
 #include <stdio.h>
-extern int pf_file_open_read(char *);
+extern int pf_file_open_read(const char *);
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 #pragma aux lx_load modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;

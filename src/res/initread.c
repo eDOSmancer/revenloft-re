@@ -3,7 +3,7 @@
    src/game/chargen/chargen.c by lane 4.M1 (a resource reader in a game file, docs/REFACTOR.md 6.4 "Phase 3 exit");
    compiled with that module's options (m10010, link/modular/CODE1/order.txt). */
 #include "c1svc.h"
-extern int pf_file_read(void *buf, unsigned count, int fd), pf_file_seek(int pos, int whence, int fd);   /* lane 4.V5: res calls the platform */
+extern int pf_file_read(void *buf, unsigned count, int fd), pf_file_seek(long pos, int whence, int fd);   /* lane 4.V5: res calls the platform */
 
 /* Reads the 16-bit entry number `index` of the open table file `f` and returns it. */
 int res_init_read_entry(int index, int f)
@@ -17,10 +17,10 @@ int res_init_read_entry(int index, int f)
 /* The other resource files of character creation (lane 4.V1; include/resfiles.h): the table INIT and the text file
    T are opened (the handle, or -1) and closed here; a text of T and the item type table of OBJECTS.DAT are read
    here, with the file calls chargen made before. */
-extern int pf_file_open_read(char *name);
+extern int pf_file_open_read(const char *name);
 extern void pf_file_close(int fd);
 extern void *pf_mem_alloc(int size);
-extern int pf_file_read(void *buf, unsigned count, int fd), pf_file_seek(int pos, int whence, int fd);
+extern int pf_file_read(void *buf, unsigned count, int fd), pf_file_seek(long pos, int whence, int fd);
 int res_init_open(const char *name) { return pf_file_open_read((char *)name); }
 void res_init_close(int fd) { pf_file_close(fd); }
 int res_text_open(const char *name) { return pf_file_open_read((char *)name); }

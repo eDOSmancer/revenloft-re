@@ -77,7 +77,7 @@ int pf_dosmem_free(int sel)
 /* @fragment CODE1:m16f10:5 */
 
 /* Frees the DOS memory block with real-mode segment `seg` (_dos_freemem). */
-void pf_dosmem_free_seg(unsigned short seg) { _dos_freemem(seg); }
+int pf_dosmem_free_seg(unsigned short seg) { return _dos_freemem(seg); }
 /* @fragment CODE2:m40d80:6 */
 
 /* Frees the DOS memory block with real-mode segment segment (DOS function 49h through the library). */
@@ -90,13 +90,13 @@ char *pf_selector_base(unsigned short sel) { union REGS regs; regs.w.bx = sel; r
 /* @fragment CODE2:m40d80:7 */
 
 /* Returns the linear base address of selector sel (DPMI 0006h). */
-int pf_selector_base(int sel)
+char *pf_selector_base(unsigned short sel)
 {
     union REGS regs;
     regs.w.bx = sel;
     regs.w.ax = 6;
     int386(0x31, &regs, &regs);
-    return (regs.x.ecx << 16) + regs.w.dx;
+    return (char *)((regs.x.ecx << 16) + regs.w.dx);
 }
 /* @fragment CODE1:m16f10:7 */
 
@@ -199,7 +199,7 @@ int pf_dosmem_largest(void)
 
 /* Returns the largest free block of extended memory in bytes (DPMI 0500h, first word of the
    free-memory information record). */
-int pf_dpmi_free_bytes(void) { struct SREGS sregs; union REGS regs; int info[12]; regs.x.eax = 0x500; memset(&sregs, 0, sizeof(sregs)); sregs.es = FP_SEG(info); regs.x.edi = FP_OFF(info); int386x(0x31, &regs, &regs, &sregs); return info[0]; }
+unsigned pf_dpmi_free_bytes(void) { struct SREGS sregs; union REGS regs; unsigned info[12]; regs.x.eax = 0x500; memset(&sregs, 0, sizeof(sregs)); sregs.es = FP_SEG(info); regs.x.edi = FP_OFF(info); int386x(0x31, &regs, &regs, &sregs); return info[0]; }
 /* @fragment CODE2:m40d80:12 */
 
 #include <string.h>
@@ -239,7 +239,7 @@ void pf_mem_fatal_error(void)
 /* @fragment CODE1:m16f10:13 */
 
 /* Returns the size of the largest free heap block (C runtime _memmax). */
-int pf_mem_largest(void) { return _memmax(); }
+unsigned pf_mem_largest(void) { return _memmax(); }
 /* @fragment CODE2:m40d80:14 */
 
 /* Returns the size of the largest free block of the C heap (tail call into the library's _memmax). */

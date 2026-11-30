@@ -178,7 +178,7 @@ void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 /* Calls the idle hook if one is installed. */
 void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 /* @modular CODE1 */
-extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
+extern int pf_file_open_read(const char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
 void res_open_files(char *base, int group_count);

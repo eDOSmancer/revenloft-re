@@ -29,7 +29,7 @@ extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *pf_mouse_read_status(void);
 extern int g_res_group_count;
 extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
-extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int);
+extern int pf_file_open_read(const char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
 #pragma pack()

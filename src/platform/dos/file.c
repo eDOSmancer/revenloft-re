@@ -86,7 +86,7 @@ char *pf_find_first(const char *pattern, unsigned short attrib) { if (_dos_findf
 #include <dos.h>
 /* Starts a directory search for path (wildcards allowed) with the DOS attribute mask attr; returns the name of the
    first match (kept in the shared find buffer) or 0 when there is none. */
-char *pf_find_first(char *path, unsigned short attr)
+char *pf_find_first(const char *path, unsigned short attr)
 {
     if (_dos_findfirst(path, attr, &g_dos_find_buf)) return 0;
     return g_dos_find_buf.name;
@@ -110,14 +110,14 @@ unsigned char pf_find_attr(void) { return g_find_record.attrib; }
 /* @fragment CODE2:m411e0:6 */
 
 /* Returns the DOS attribute byte of the file found last. */
-char pf_find_attr(void)
+unsigned char pf_find_attr(void)
 {
     return g_dos_find_buf.attrib;
 }
 /* @fragment CODE1:m161c0:8 */
 
 /* Returns the size in bytes of the file `path`, or -1 if it does not exist. */
-long pf_file_size(char *path) { if (!_dos_findfirst(path, 0, &g_find_record)) return g_find_record.size; return -1; }
+long pf_file_size(const char *path) { if (!_dos_findfirst(path, 0, &g_find_record)) return g_find_record.size; return -1; }
 /* @fragment CODE2:m411e0:7 */
 
 /* Returns the size in bytes of the file path, or -1 if it does not exist (uses, and so overwrites, the find buffer). */
@@ -129,7 +129,7 @@ long pf_file_size(const char *path)
 /* @fragment CODE1:m161c0:9 */
 
 /* Opens the file `name` for binary reading. Returns the handle, or -1 on failure. */
-int pf_file_open_read(char *name) { return open(name, O_RDONLY | O_BINARY); }
+int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY); }
 /* @fragment CODE2:m411e0:8 */
 
 /* Opens an existing file for reading in binary mode; returns the handle or -1. */
@@ -138,7 +138,7 @@ int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY)
 /* @fragment CODE1:m161c0:10 */
 
 /* Opens the file `name` for binary reading and writing. Returns the handle, or -1 on failure. */
-int pf_file_open_rw(char *name) { return open(name, O_RDWR | O_BINARY); }
+int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE2:m411e0:9 */
 
 /* Opens an existing file for reading and writing in binary mode; returns the handle or -1. */
@@ -148,7 +148,7 @@ int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
 
 /* Creates (or truncates) the file `name` with read / write permission. Returns the handle, or -1. */
 int creat(const char *, int);   /* own declaration: the port probe maps it to port_creat (tools/port/compat.h) */
-int pf_file_create(char *name) { return creat(name, S_IRUSR | S_IWUSR); }
+int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE2:m411e0:10 */
 
 /* Creates (or truncates) a file with owner read/write permission; returns the handle or -1. */
@@ -184,7 +184,7 @@ int pf_file_write(void *buf, unsigned len, int fd) { return write(fd, buf, len);
 
 /* Moves the file position of `fd` to `pos`, relative to `whence` (0 start, 1 current, 2 end).
    Returns the new position. */
-int pf_file_seek(int pos, int whence, int fd) { return lseek(fd, pos, whence); }
+long pf_file_seek(long pos, int whence, int fd) { return lseek(fd, pos, whence); }
 /* @fragment CODE2:m411e0:15 */
 
 /* Moves the file position of fd by offset relative to whence (0 = start, 1 = current, 2 = end); returns the new
@@ -209,7 +209,7 @@ void pf_file_seek_entry(int entry_index, int fd)
 /* @fragment CODE1:m161c0:18 */
 
 /* Deletes the file `path`. */
-void pf_file_delete(char *path) { unlink(path); }
+void pf_file_delete(const char *path) { unlink(path); }
 /* @fragment CODE2:m411e0:17 */
 
 /* Deletes a file. */
@@ -227,7 +227,7 @@ int pf_drive_set(int drive) { int drive_count; _dos_setdrive(drive, (unsigned *)
 /* @fragment CODE1:m161c0:20 */
 
 /* Returns the current drive (1 = A:). */
-int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return drive; }
+unsigned pf_drive_get(void) { unsigned drive; _dos_getdrive(&drive); return drive; }
 /* @fragment CODE2:m411e0:19 */
 
 #include <dos.h>
@@ -237,9 +237,8 @@ int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return dr
 unsigned pf_drive_get(void) { unsigned drive; _dos_getdrive(&drive); return drive; }
 /* @fragment CODE1:m161c0:21 */
 
-/* Re-selects the current drive; the DOS call has the side effect of establishing the number of drives
-   (the result is dropped; no caller uses it). */
-void pf_drive_count(void) { pf_drive_set(pf_drive_get()); }
+/* Re-selects the current drive and returns the number of drives DOS reports in that call (no caller uses it). */
+unsigned pf_drive_count(void) { return pf_drive_set(pf_drive_get()); }
 /* @fragment CODE2:m411e0:20 */
 
 /* Returns the number of logical drives (re-selects the current drive to obtain the count from DOS). */
@@ -285,10 +284,10 @@ int pf_chdir(signed char *path)
 /* @fragment CODE1:m161c0:24 */
 
 /* Creates the directory `path`. */
-void pf_dir_make(const char *path) { mkdir(path); }
+int pf_dir_make(const char *path) { return mkdir(path); }
 /* @fragment CODE2:m411e0:23 */
 
 /* Creates a directory; returns 0 on success. */
-int pf_dir_make(char *path) { return mkdir(path); }
+int pf_dir_make(const char *path) { return mkdir(path); }
 /* @fragment CODE1:m161c0:25 */
 
