@@ -11,8 +11,8 @@
 
 /* the file CHARS replaced (delete, create and close, open for writing) and written; NOTE (original behaviour): a file
    that cannot be opened is written with the handle -1 */
-extern void pf_file_delete(char *name), pf_file_close(int fd);
-extern int pf_file_create(char *name), pf_file_open_rw(char *name);
+extern void pf_file_delete(const char *name), pf_file_close(int fd);
+extern int pf_file_create(const char *name), pf_file_open_rw(const char *name);
 void chars_fmt_save(const char *name, const struct party_member *party)
 {
     int fd;

@@ -3548,7 +3548,9 @@ types.**  No code changed by a rename: gate b4 equivalent for every function at 
   const char *, pf_file_seek long (long, int, int), pf_drive_get unsigned (cast gone), pf_drive_count returns the count,
   pf_dir_make / pf_dosmem_free_seg return their library result, pf_dpmi_free_bytes / pf_mem_largest unsigned; CODE.2
   pf_find_first const char *, pf_find_attr unsigned char, pf_dir_make const char *, pf_selector_base char *(unsigned
-  short); five local declarations of pf_file_open_read follow (make warn: 0 worse, 7 better).  c1pf.h and c2pf.h now
+  short); the local declarations of pf_file_open_read (five files) and res's of pf_file_create / _open_rw / _delete /
+  _seek (fmtfile.c, initread.c) follow (make warn: 0 worse, 7 better; phase4-status multitype 34 -> 31, ptr-int 27 ->
+  28: CODE.2 pf_selector_base's DPMI base cast, the one CODE.1's twin has).  c1pf.h and c2pf.h now
   declare every common wrapper alike.  For 4.A1: CODE.2 pf_dos_print keeps signed char * (as char * its '$' scan reads
   with movzx: b4 different); pf_chdir's signed char * (both: toupper of the drive letter) and the drive / find casts of
   pf_drive_set are the same in both twins and code-bearing.
