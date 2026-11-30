@@ -14,8 +14,6 @@
 #define I32(m, off) (*(int *)(REC(m) + (off)))
 #define I16(m, off) (*(short *)(REC(m) + (off)))
 #define U16(m, off) (*(unsigned short *)(REC(m) + (off)))
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
 extern int quest_flag_test(int);
 
 /* Member `member` takes `dmg` points at game clock `now`: records the damage and the tick until which the member shows
@@ -43,7 +41,7 @@ int combat_member_absorb_damage(int member, int dmg, int now)
         else { I32(member, 0x113) -= dmg; dmg = 0; }
     }
     I16(member, 0x1c) -= dmg;
-    g_portrait_dirty[member] = 1;
+    pnl->portrait_dirty[member] = 1;
     if (I16(member, 0x1c) > 0) return 0;
     I16(member, 0x1c) = 0;
     U16(member, 0x10) |= 0x4000;
@@ -57,10 +55,10 @@ int combat_member_absorb_damage(int member, int dmg, int now)
 void combat_member_died(int member, int irmgarde)
 {
     int panel = member / 2;
-    if ((&g_spellpanel_open)[panel] && member == g_spellpanel_member[panel]) {
-        g_portrait_dirty[panel * 2] = 1;
-        (&g_spellpanel_open)[panel] = 0;
-        g_portrait_dirty[panel * 2 + 1] = 1;
+    if (pnl->spellpanel_open[panel] && member == pnl->spellpanel_member[panel]) {
+        pnl->portrait_dirty[panel * 2] = 1;
+        pnl->spellpanel_open[panel] = 0;
+        pnl->portrait_dirty[panel * 2 + 1] = 1;
     }
     if (member == irmgarde && quest_flag_test(0x46) == 0) g_pending_story_event = 0x6a;
 }

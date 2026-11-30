@@ -67,9 +67,8 @@ void story_strahd_returns(void)
    act, and not a guest NPC, is chosen; if all four are such, the first living member that is not Irmgarde,
    Vladislav or Tatian.  Encounter 9 is played, the member gets MEMBER_POSSESSED, its portrait is marked for
    redraw and QUEST_POSSESSION_ACTIVE is set.
-   The four portrait flags are separate objects that lie together ((&g_portrait_dirty)[member]).  B202: when no member
-   qualifies, member is 4 and the fifth status word and portrait flag (the bytes behind the party records and behind
-   the flags) are written; the index stays unchecked. */
+   B202: when no member qualifies, member is 4 and the fifth status word and portrait flag (the bytes behind the party
+   records and behind the four flags: g->quest_flags, pnl->portrait_dirty_spill) are written; the index stays unchecked. */
 void story_possess_member(void)
 {
     int member;
@@ -79,7 +78,7 @@ void story_possess_member(void)
         quest_flag_set(QUEST_POSSESSION_OVER);
         quest_flag_clear(QUEST_POSSESSION_ACTIVE);
         for (member = 0; member < PARTY_SIZE; member++) {
-            (&g_portrait_dirty)[member] = 1;
+            pnl->portrait_dirty[member] = 1;
             g->party[member].status &= ~(MEMBER_POSSESSED | MEMBER_STATE_0040);
         }
     } else {
@@ -97,7 +96,7 @@ void story_possess_member(void)
         }
         dialogue_start_encounter(9);
         g->party[member].status |= MEMBER_POSSESSED;     /* B202: member 4 when no one qualifies */
-        (&g_portrait_dirty)[member] = 1;
+        pnl->portrait_dirty[member] = 1;
         quest_flag_set(QUEST_POSSESSION_ACTIVE);
     }
 }
@@ -165,7 +164,7 @@ void script_run_trigger(int script_id)
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
             while (mouse_poll_buttons()) ;
-            gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+            gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
             g_draw_page ^= 1;
             break;
         }

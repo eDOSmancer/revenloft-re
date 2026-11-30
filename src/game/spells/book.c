@@ -62,7 +62,6 @@ extern unsigned char g_ui_colour_map[256];
 #include "records.h"
 #include "chars.h"
 #include "world.h"
-extern short g_mouse, g_mouse_col;     /* the mouse position (x, y) as the game files read it; one struct mouse_state with 4.A1 */
 /* the spells of spell level `level` in the book of kind `kind` (0 priest, 1 mage) */
 #define SPELLS_OF_KIND(kind, level) ((kind) ? g_mage_spells_per_level[level] : g_priest_spells_per_level[level])
 
@@ -292,8 +291,8 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
     g_ui_colour_map[0x59] = 0xed;
     g_ui_colour_map[0xd] = 0xee;
     g_ui_colour_map[0xc] = 0xef;
-    gfx_image_remap(0, g_ui_colour_map, g_cursor_shapes);
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_image_remap(0, g_ui_colour_map, pnt->shapes);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
 }
@@ -326,7 +325,7 @@ void spellbook_leave_palette(void)
     g_ui_colour_map[0xed] = 0x59;
     g_ui_colour_map[0xee] = 0xd;
     g_ui_colour_map[0xef] = 0xc;
-    gfx_image_remap(0, g_ui_colour_map, g_cursor_shapes);
+    gfx_image_remap(0, g_ui_colour_map, pnt->shapes);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     text_set_colour(0);
 }
@@ -388,13 +387,13 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
     spellbook_draw_list(kind, selected, picture_res, palette_res, cells, level_points, name_base);
     for (;;) {
         if (!mouse_poll_buttons()) {
-            if (g_mouse_col == 0x13f || g_mouse == 0x18f) spellbook_palette_peek(picture_res, palette_res);
+            if (pnt->mouse.y == 0x13f || pnt->mouse.x == 0x18f) spellbook_palette_peek(picture_res, palette_res);
             else spellbook_palette_dim(palette_res);
             continue;
         }
         spellbook_palette_dim(palette_res);
-        if (g_mouse < 0xf) {
-            button_y = g_mouse_col - 5;
+        if (pnt->mouse.x < 0xf) {
+            button_y = pnt->mouse.y - 5;
             clicked = button_y / 0x42;
             button_row = button_y % 0x42;
             if (button_row >= 0 && button_row < 0x30 && clicked != selected) {
@@ -402,7 +401,7 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
                 if (spell_caster_slot(kind, clicked) >= 0) break;
             }
         }
-        spellbook_adjust_count(kind, g_mouse, g_mouse_col, picture_res, cells, level_points, name_base);
+        spellbook_adjust_count(kind, pnt->mouse.x, pnt->mouse.y, picture_res, cells, level_points, name_base);
         while (mouse_poll_buttons()) ;
     }
     spellbook_leave_palette();

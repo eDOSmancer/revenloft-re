@@ -21,22 +21,8 @@ unsigned char g_clock_state_stack[16];
 #include "world.h"
 /* @fragment CODE2:m29c80:11 */
 
-/* Module data: cursor and mouse records, click zones, clock state */
-short g_cursor[2] = { 0 };
-short g_held_item = 0;
-unsigned char g_held_item_flag = 0;
-unsigned char g_cursor_item_image[522] = { 0 };
-unsigned char g_cursor_shapes[5652] = { 0 };
-unsigned char g_cursor_save_rects[2] = { 0 };
-unsigned char g_cursor_save_rects_1[2] = { 0 };
-unsigned char g_cursor_save_rects_2[2] = { 0 };
-unsigned char g_cursor_save_rects_3[2] = { 0 };
-unsigned char g_cursor_save_rects_4[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-unsigned char g_mouse[2] = { 0 };
-unsigned char g_mouse_col[2] = { 0 };
-unsigned char g_mouse_buttons[2] = { 0 };
-unsigned char g_cursor_shown_count[2] = { 0, 0 };
-unsigned char g_cursor_page = 0;
+/* Module data: the cursor's saved background, click zones, clock state (the cursor and mouse records: g_pointer,
+   src/engine/input/pstate.c, include/c2state.h; lane 4.A1) */
 unsigned char g_cursor_save_under[2][0x400] = { 0 };
 struct click_ring g_click_queue = { 0 };
 short g_mouse_cb_row = 0;

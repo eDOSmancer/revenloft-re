@@ -47,6 +47,11 @@
  *         other registers and addressing; the text is otherwise as lane 4.S12 left it, the branches are those above
  *         (rule 2a)
  *   mutate-branches: 16 of 16 killed (CONFIG=modular)
+ *   4.A1: pnt->mouse.x, pnt->mouse.y, pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer
+ *         (include/c2state.h; the original's g_mouse, g_mouse_col, g_held_item, g_held_item_flag), no -oa memory
+ *         nodes: other registers and addressing; the text is otherwise as the earlier lanes left it, the branches
+ *         are those above (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 /* branch-review: ui_msg_box_wait CODE2 (4.V2)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/ui1.txt
@@ -70,6 +75,10 @@
  *   if#2    column >= 0x60 && < 0x90 (the upper button, 0): taken confirm.xc8.c60 confirm.xc8.c8f; not taken confirm.xc8.c5f confirm.xc8.c90
  *   if#3    column >= 0xb0 && < 0xe0 (the lower button, 1): taken confirm.xc8.cb0 confirm.xc8.cdf; not taken confirm.xc8.caf confirm.xc8.ce0
  *   mutate-branches: 12 of 12 killed (CONFIG=reference)
+ *   4.A1: pnt->mouse.x, pnt->mouse.y: members of g_pointer (include/c2state.h; the original's g_mouse, g_mouse_col),
+ *         no -oa memory nodes: other registers and addressing; the text is otherwise as the earlier lanes left it,
+ *         the branches are those above (rule 2a)
+ *   mutate-branches: 12 of 12 killed (CONFIG=modular)
  */
 /* covers: ui_msg_box_wait ui_msg_panel ui_confirm_dialogue game_menu */
 extern struct party_member g_party[4];

@@ -74,7 +74,9 @@ extern int g_snd_base_combat;
 extern int g_snd_base_dialogue;
 extern int g_snd_base_script;
 #endif
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned char g_spellpanel_open_1;
+#endif
 #ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned short g_switch_hit_table;
 extern unsigned char g_switch_hit_table_rest[102];
@@ -109,7 +111,9 @@ extern int g_res_base_item_icons[1];   /* STANDIN: an array - under -oa its scal
 extern int g_snd_base_ui;
 #endif
 /* 4.T3a: the open flag of the left spell panel (g_spellpanel_open_1, the right one, follows it) */
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned char g_spellpanel_open;
+#endif
 /* 4.T3a: the shade table, one word (a pair of shades) per distance step (res_sintab_load reads it, the sky code rebuilds it) */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern unsigned short *g_shade_table;

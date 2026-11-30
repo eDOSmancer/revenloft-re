@@ -185,6 +185,12 @@
  *         case#127; the split of the item uses (charges, potions, detect enemies, the staff, the ointment's test, the
  *         relics) keeps every call items3 logs in its order: the charged*, staff*, ointment*, ending* and item lines decide it
  *   mutate-branches: 90 of 90 killed (CONFIG=modular)
+ *   lane 4.A1b (the record run again on 2026-11-30, the driver's flag bytes being six now): today's code has 75 conditional
+ *         jumps (the item uses split off by lane 4.U2 are functions of their own); the same result on the tree as committed
+ *         before the lane's change and with the driver as it was
+ *   mutate-branches: 74 of 75 killed (CONFIG=modular); survivors: +0x888 je (the node that separates item 0x7c from the
+ *           ids without a case: story_use_golden_dust, called for real, finds no monster of type 0x3b / 0x3c in this
+ *           test's world and does nothing observable there - its branches are items2's golden_dust sweep)
  */
 #include "lg.h"
 #include "records.h"
@@ -203,7 +209,7 @@ int g_cursor_shapes_enabled;   /* a short in the game (m29c80, g_menu_request be
    with the 4 bytes written (as a 2-byte data stub its upper half landed in whatever stub followed: g_world_active, or another stub when the
    set of linked objects changed - step 3.14) */
 extern short g_mouse, g_mouse_col, g_mouse_buttons, g_held_item;
-extern unsigned char g_held_item_flag, g_portrait_dirty[8], g_palette[769], g_status_tint_5[512];
+extern unsigned char g_held_item_flag, g_portrait_dirty[6], g_palette[769], g_status_tint_5[512];
 extern char g_text_buf[177];
 extern unsigned char g_fixtures[9900], g_monsters[2200];
 extern unsigned short g_level_map[128 * 128];
@@ -302,7 +308,7 @@ static unsigned long world_crc(const t_span *ex, int n)
     c ^= t_crc_except(g_fixtures, g_fixtures + sizeof g_fixtures, ex, n) * 5;
     c ^= t_crc_except(g_monsters, g_monsters + sizeof g_monsters, ex, n) * 7;
     c ^= t_crc_except(g_level_map, g_level_map + 128 * 128, ex, n) * 9;
-    c ^= t_crc_except(g_portrait_dirty, g_portrait_dirty + 8, ex, n) * 11;
+    c ^= t_crc_except(g_portrait_dirty, g_portrait_dirty + 6, ex, n) * 11;
     c ^= t_crc_except(g_text_buf, g_text_buf + sizeof g_text_buf, ex, n) * 13;
     c ^= t_crc_except(slotsA, slotsA + 8, ex, n) * 15;
     c ^= t_crc_except(slotsB, slotsB + 8, ex, n) * 17;
@@ -323,7 +329,7 @@ static void reset(void)
 {
     int k;
     memset(g_party, 0, sizeof g_party); memset(&g_level_header, 0, sizeof g_level_header); memset(g_fixtures, 0, sizeof g_fixtures); memset(g_monsters, 0, sizeof g_monsters);
-    memset(g_level_map, 0, sizeof g_level_map); memset(g_portrait_dirty, 0, 8); memset(g_text_buf, 0, sizeof g_text_buf); memset(quest, 0, sizeof quest);
+    memset(g_level_map, 0, sizeof g_level_map); memset(g_portrait_dirty, 0, 6); memset(g_text_buf, 0, sizeof g_text_buf); memset(quest, 0, sizeof quest);
     memset(slotsA, 0xff, sizeof slotsA); memset(slotsB, 0xff, sizeof slotsB); memset(g_view_draw_list, 0, sizeof g_view_draw_list); g_view_draw_count[0] = g_view_draw_count[1] = 0;
     for (k = 0; k < 4; k++) memset(g_party[k].inv, 0xff, sizeof g_party[k].inv);
     g_pending_story_event = 0; g_draw_page = 0; g_cursor_shapes_enabled = 1; g_level = 0; g_party_x = 0x00030000 + 0x40; g_party_y = 0x00040000 + 0x80; g_snd_base_world = 500; g_res_base_hud = 200;

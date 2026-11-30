@@ -336,7 +336,6 @@ void *ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, i
 /* The magnifying glass screen: grabs the picture on screen as 400 one-pixel columns, then follows the mouse with a
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
-extern short g_mouse, g_mouse_col, g_mouse_buttons;
 void ui_magnifier_run(void)
 {
     void **column_sprites; int k;
@@ -350,9 +349,9 @@ void ui_magnifier_run(void)
     page_used[1] = 0;
     page_used[0] = 0;
     *(int *)&g_cursor_shapes_enabled = 0;   /* B210: an int store into the short flag; it also clears g_menu_request behind it */
-    mouse_x = g_mouse;
-    mouse_y = g_mouse_col;
-    while (g_mouse_buttons == 0) {
+    mouse_x = pnt->mouse.x;
+    mouse_y = pnt->mouse.y;
+    while (pnt->mouse.buttons == 0) {
         lens_y = mouse_y & ~3;
         gfx_set_draw_page(g_draw_page);
         lens_x = mouse_x;
@@ -373,10 +372,10 @@ void ui_magnifier_run(void)
         g_draw_page ^= 1;
         if (warmup == 1) pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
         while (lens_x == mouse_x && (mouse_y & ~3) == lens_y) {
-            mouse_x = g_mouse;
-            mouse_y = g_mouse_col;
+            mouse_x = pnt->mouse.x;
+            mouse_y = pnt->mouse.y;
             sys_poll_quit();
-            if (g_mouse_buttons) break;
+            if (pnt->mouse.buttons) break;
         }
         sys_poll_quit();
     }
@@ -474,7 +473,7 @@ void item_read_document(int picture, int caption, int text_dx, int text_dy, int 
     while (mouse_poll_buttons()) sys_poll_quit();
     while (!mouse_poll_buttons() && !eng_next_event(&ev, ENG_EVENT_PEEK)) sys_poll_quit();
     while (mouse_poll_buttons() || eng_next_event(&ev, ENG_EVENT_PEEK)) sys_poll_quit();
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     ui_click_flush();
     snd_music_fade_out(0x9c4);
@@ -675,7 +674,6 @@ void story_use_golden_dust(int member, int hand)
    redraw. */
 #include <string.h>
 #include <stdio.h>
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
 void spell_cast_from_scroll(int spell, int member, int hand)
 {
     int saved_identified; char *member_name; int name_string; int saved_item; int result;
@@ -701,7 +699,7 @@ void spell_cast_from_scroll(int spell, int member, int hand)
         g->party[member].inv[SLOT_HAND0 + hand] = saved_item;
         party_set_slot_identified(member, hand + 0xe, saved_identified);
     }
-    g_portrait_dirty[member] = 1;
+    pnl->portrait_dirty[member] = 1;
 }
 
 
@@ -734,7 +732,7 @@ void member_rearm_hand(int member, int hand, int item)
             PACK_ITEM(member, k) = -1;
             party_set_slot_identified(member, hand + 0xe, party_slot_identified(member, k));
             party_set_slot_identified(member, k, 0);
-            g_portrait_dirty[member] = 1;
+            pnl->portrait_dirty[member] = 1;
             return;
         }
     }
@@ -758,7 +756,7 @@ void item_potion_heal(int member, int hand, short amount)
     hud_msg_post(g_text_buf);
     member_heal(member, amount);
     hud_clear_hand(member, hand);
-    g_portrait_dirty[member] = 1;
+    pnl->portrait_dirty[member] = 1;
     hud_set_hand_cooldown(member, hand, 0, 10);
 }
 
@@ -873,7 +871,7 @@ void item_use_hand(int member, int hand, int target)
             /* spell items that are used up by one attack */
             party_attack(member, hand, id, target);
             hud_clear_hand(member, hand);
-            g_portrait_dirty[member] = 1;
+            pnl->portrait_dirty[member] = 1;
             break;
         case 0x4c: case 0x14a: case 0x14b: case 0x14c: case 0x14d: case 0x4e: case 0x4d: case 0x14e: case 0x14f:
             /* charged wand: fires its missile (item_wand_missile: kind 0, 6 or 3) in a direction the player picks */
@@ -997,7 +995,7 @@ void item_use_hand(int member, int hand, int target)
             snd_sfx_queue(gd->snd_base_world + 2, 0xff, 1, 1);
             item_potion_drink(member, id);
             hud_clear_hand(member, hand);
-            g_portrait_dirty[member] = 1;
+            pnl->portrait_dirty[member] = 1;
             break;
         case 0x3f:
             /* potion of healing: 2d4 + 2 */
@@ -1013,7 +1011,7 @@ void item_use_hand(int member, int hand, int target)
             if (cured) {
                 hud_clear_hand(member, hand);
                 spell_apply_cure(-1, member, member);
-                g_portrait_dirty[member] = 1;
+                pnl->portrait_dirty[member] = 1;
             }
             if (cured) sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);
             else sprintf(g_text_buf, g_fmt_no_ointment_needed, g->party[member].name);
@@ -1022,7 +1020,7 @@ void item_use_hand(int member, int hand, int target)
         case 0x7e: case 0x80: case 0x85: case 0x86:
             /* spell items that survive the attack */
             party_attack(member, hand, id, target);
-            g_portrait_dirty[member] = 1;
+            pnl->portrait_dirty[member] = 1;
             break;
         case 0x7c:
             story_use_golden_dust(member, hand);
@@ -1030,7 +1028,7 @@ void item_use_hand(int member, int hand, int target)
         case 0x7b:
             snd_sfx_queue(gd->snd_base_world + 2, 0xff, 1, 1);
             hud_clear_hand(member, hand);
-            g_portrait_dirty[member] = 1;
+            pnl->portrait_dirty[member] = 1;
             quest_flag_set(0x3e);
             hud_party_say(member, 0x31e);
             break;

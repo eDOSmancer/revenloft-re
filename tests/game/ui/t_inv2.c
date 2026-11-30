@@ -133,6 +133,10 @@
  *   mutate-branches: 38 of 38 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  *   mutate-branches: 21 of 21 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
  *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
+ *   4.A1: pnt->cursor.held_item: member of g_pointer (include/c2state.h; the original's g_held_item), no -oa memory
+ *         node: other registers and addressing; the text is otherwise as the earlier lanes left it, the branches are
+ *         those above (rule 2a)
+ *   mutate-branches: 21 of 21 killed (CONFIG=modular)
  */
 /* branch-review: party_swap_members CODE2 (4.S2)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt
@@ -154,6 +158,14 @@
  *   mutate-branches: 10 of 10 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
  *   mutate-branches: 3 of 3 killed (CONFIG=modular; the code as it is now, after the changes of the lanes above: run again
  *           by lane 4.G3, whose cases added to this driver (show_effects.held*, show_ailments.held*) staled the record of the line above)
+ *   4.A1: pnt->mouse.y: member of g_pointer (include/c2state.h; the original's g_mouse_col), no -oa memory node:
+ *         other registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those
+ *         above (rule 2a)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular)
+ *   4.A1: (the second change) pnl->spellpanel_open[k]: member of g_panels (include/c2state.h; the original's
+ *         g_spellpanel_open, _1), no -oa memory node: other registers and addressing; the text is otherwise as the
+ *         first change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular; the code after the first 4.A1 change)
  */
 /* branch-review: inventory_loop CODE2 (4.V4)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv2.txt

@@ -624,6 +624,9 @@ def defined_in_source(text):
 # driver can call a function whose signature phase 4 changed with the signature of tag phase3 (docs/refactor/phase4-rules.md
 # section 2b).  A line, not a -d option: the DOS command line has 127 characters, and the tool cache keys the text.
 PHASE3_LINE = '#define TEST_PHASE3 1   /* testrun.py: CONFIG=phase3, the objects of tag phase3 */\n'
+# the same for a test-side assembler file (lane 4.A1: tests/fix/adj_pf.asm defines globals that are state members in the
+# working tree's build and objects of their own at tag phase3; WASM gets -dTEST_MODULAR in both)
+PHASE3_ASM = 'TEST_PHASE3 equ 1   ; testrun.py: CONFIG=phase3, the objects of tag phase3\n'
 def prepare(t, prog, cfg, root, libs):
     """writes the test's directory; returns the DOS commands of the build session"""
     P = build.PROGRAMS[prog]; tr, mods = translator(prog, t.twin); N = t.name.upper(); d = os.path.join(root, N)
@@ -633,7 +636,7 @@ def prepare(t, prog, cfg, root, libs):
     def copy(src, dst):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
-        open(os.path.join(d, dst), 'w').write(PHASE3_LINE + txt if CONFIG == 'phase3' and dst.endswith('.C') else txt); return txt
+        open(os.path.join(d, dst), 'w').write(PHASE3_LINE + txt if CONFIG == 'phase3' and dst.endswith('.C') else PHASE3_ASM + txt if CONFIG == 'phase3' and dst.endswith('.ASM') else txt); return txt
     define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG in MOD else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG in MOD else '') + (' -dTEST_IMPL_C' if IMPL else ''))
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']; ref_srcs = list(srcs)
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))

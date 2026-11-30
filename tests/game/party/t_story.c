@@ -55,7 +55,7 @@ extern void story_finale_enter(void), story_vladislav_leaves(void), story_irmgar
 extern int story_mirror_touch(int k);
 extern int g_party_prev_col, g_party_prev_row;
 #include "state.h"
-T_STATEDEF unsigned char g_party[0x920]; unsigned char g_portrait_dirty[4];
+T_STATEDEF unsigned char g_party[0x920]; T_STATEDEF4 unsigned char g_portrait_dirty[4];
 int g_pending_story_event, g_party_facing, g_level, g_view_overlay_mode, g_draw_page;
 T_STATEDEF4 int g_res_base_view_pics; /* members of g_world_data in the modular configuration (lane 4.G3) */
 T_STATEDEF4 unsigned g_party_x, g_party_y;   /* members of g_world in the modular configuration (lane 4.G3) */

@@ -1,27 +1,29 @@
 {
- "config": "reference",
- "files": "6788d20e75856c6b11a1a6be97c6f33f087f0c59",
+ "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
+ "config": "modular",
+ "files": "62aa365bc57b26a7886e069e62ac0b2be59b143e",
  "function": "inventory_close_container_anim",
  "killed": 3,
+ "object": "INVENTOR.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x77",
-   "jb 0x228e",
+   "+0x7a",
+   "jb 0x204d",
    "killed"
   ],
   [
-   "+0x7e",
-   "ja 0x228e",
+   "+0x81",
+   "ja 0x204d",
    "killed"
   ],
   [
-   "+0xb5",
-   "jge 0x222c",
+   "+0xb9",
+   "jge 0x1fec",
    "killed"
   ]
  ],
  "test": "inv1",
- "time": 1795544201,
+ "time": 1796006404,
  "total": 3
 }

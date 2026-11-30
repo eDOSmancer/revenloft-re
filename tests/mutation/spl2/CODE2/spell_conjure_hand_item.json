@@ -1,7 +1,7 @@
 {
- "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "modular",
- "files": "162400c54a45790bc52a49f414ac95b566eac278",
+ "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
  "function": "spell_conjure_hand_item",
  "killed": 35,
  "object": "CAST.OBJ",
@@ -49,7 +49,7 @@
   ],
   [
    "+0xbc",
-   "jne 0x7e1",
+   "jne 0x7e0",
    "killed"
   ],
   [
@@ -74,116 +74,116 @@
   ],
   [
    "+0xf8",
-   "je 0x7d4",
+   "je 0x7d3",
    "killed"
   ],
   [
    "+0xfd",
-   "je 0x7d4",
+   "je 0x7d3",
    "killed"
   ],
   [
-   "+0x114",
-   "jne 0x7d4",
+   "+0x113",
+   "jne 0x7d3",
    "killed"
   ],
   [
-   "+0x11a",
-   "jne 0x87a",
+   "+0x119",
+   "jne 0x879",
    "killed"
   ],
   [
-   "+0x135",
-   "jne 0x84c",
+   "+0x134",
+   "jne 0x84b",
    "killed"
   ],
   [
-   "+0x13c",
-   "je 0x7f9",
+   "+0x13b",
+   "je 0x7f8",
    "killed"
   ],
   [
-   "+0x143",
-   "jne 0x803",
+   "+0x142",
+   "jne 0x802",
    "killed"
   ],
   [
-   "+0x154",
-   "je 0x824",
+   "+0x153",
+   "je 0x823",
    "killed"
   ],
   [
-   "+0x159",
-   "je 0x824",
+   "+0x158",
+   "je 0x823",
    "killed"
   ],
   [
-   "+0x175",
-   "je 0x845",
+   "+0x174",
+   "je 0x844",
    "killed"
   ],
   [
-   "+0x17a",
-   "je 0x845",
+   "+0x179",
+   "je 0x844",
    "killed"
   ],
   [
-   "+0x19b",
-   "jne 0x855",
+   "+0x19a",
+   "jne 0x854",
    "killed"
   ],
   [
-   "+0x1a4",
-   "jne 0x861",
+   "+0x1a3",
+   "jne 0x860",
    "killed"
   ],
   [
-   "+0x1c9",
-   "jne 0x89f",
+   "+0x1c8",
+   "jne 0x89e",
    "killed"
   ],
   [
-   "+0x1f9",
-   "jne 0x8e0",
+   "+0x1f8",
+   "jne 0x8df",
    "killed"
   ],
   [
-   "+0x234",
-   "jne 0x951",
+   "+0x233",
+   "jne 0x950",
    "killed"
   ],
   [
-   "+0x23b",
-   "jne 0x905",
+   "+0x23a",
+   "jne 0x904",
    "killed"
   ],
   [
-   "+0x242",
-   "jne 0x905",
+   "+0x241",
+   "jne 0x904",
    "killed"
   ],
   [
-   "+0x256",
-   "je 0x92a",
+   "+0x255",
+   "je 0x929",
    "killed"
   ],
   [
-   "+0x27b",
-   "je 0x97c",
+   "+0x27a",
+   "je 0x97b",
    "killed"
   ],
   [
-   "+0x2e9",
-   "jl 0x9bf",
+   "+0x2e8",
+   "jl 0x9be",
    "killed"
   ],
   [
-   "+0x384",
-   "je 0xa65",
+   "+0x383",
+   "je 0xa64",
    "killed"
   ]
  ],
  "test": "spl2",
- "time": 1795987459,
+ "time": 1796037171,
  "total": 35
 }

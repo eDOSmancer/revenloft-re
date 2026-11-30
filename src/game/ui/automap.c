@@ -677,7 +677,6 @@ void automap_redraw_page(int with_title)
 
 
 
-extern short g_mouse, g_mouse_col;
 
 
 
@@ -694,24 +693,24 @@ void automap_note_mode(void)
     gfx_set_draw_page(g_draw_page);
     for (;;) {
         while (!mouse_poll_buttons()) ;
-        if (g_mouse >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].x0 && g_mouse < amt->buttons[AUTOMAP_BTN_ADD_NOTE].x1
-            && g_mouse_col >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].y0 && g_mouse_col < amt->buttons[AUTOMAP_BTN_ADD_NOTE].y1)
+        if (pnt->mouse.x >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].x0 && pnt->mouse.x < amt->buttons[AUTOMAP_BTN_ADD_NOTE].x1
+            && pnt->mouse.y >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].y0 && pnt->mouse.y < amt->buttons[AUTOMAP_BTN_ADD_NOTE].y1)
             break;
-        if (g_mouse >= 8 && g_mouse <= 0x188 && g_mouse_col >= 4 && g_mouse_col <= 0xce) {
+        if (pnt->mouse.x >= 8 && pnt->mouse.x <= 0x188 && pnt->mouse.y >= 4 && pnt->mouse.y <= 0xce) {
             cursor_hide();
             pagestack_push(vid->show_page);
             gfx_page_duplicate(vid->show_page ^ 1);
-            max_lines = 0x188 - g_mouse;
+            max_lines = 0x188 - pnt->mouse.x;
             max_lines /= 12;
             if (max_lines == 0) {
                 pagestack_pop();
                 cursor_show();
             } else {
                 if (max_lines > 4) max_lines = 4;
-                grab_y = g_mouse_col & ~7;
-                saved_image = gfx_grab_sprite(g_mouse, grab_y, max_lines * 12, 0x140 - grab_y, 0xff);
+                grab_y = pnt->mouse.y & ~7;
+                saved_image = gfx_grab_sprite(pnt->mouse.x, grab_y, max_lines * 12, 0x140 - grab_y, 0xff);
                 pagestack_pop();
-                automap_edit_note(g_mouse, g_mouse_col, max_lines, saved_image);
+                automap_edit_note(pnt->mouse.x, pnt->mouse.y, max_lines, saved_image);
                 res_sprite_free(saved_image);
                 cursor_show();
             }
@@ -734,8 +733,8 @@ void automap_delete_note_mode(void)
     while (mouse_poll_buttons()) ;
     for (;;) {
         while (!mouse_poll_buttons()) ;
-        click_x = g_mouse;
-        click_y = g_mouse_col;
+        click_x = pnt->mouse.x;
+        click_y = pnt->mouse.y;
         if (click_x >= amt->buttons[AUTOMAP_BTN_DELETE_NOTE].x0 && click_x < amt->buttons[AUTOMAP_BTN_DELETE_NOTE].x1 && click_y >= amt->buttons[AUTOMAP_BTN_DELETE_NOTE].y0 && click_y < amt->buttons[AUTOMAP_BTN_DELETE_NOTE].y1)
             break;
         if (click_x >= 0x20 && click_x <= 0x16f && click_y >= 0x10 && click_y <= 0xe3) {
@@ -1169,7 +1168,6 @@ void automap_scroll(void)
    saved-level fixture table and restores the game clock (unused is not read).
    Also fills g_text_buf with the identity table 0..255. */
 #include "world.h"
-extern short g_mouse_buttons;
 void automap_screen(int unused)
 {
     int i;
@@ -1190,14 +1188,14 @@ void automap_screen(int unused)
     automap_build_cells();
     automap_draw_screen_frame();
     automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     ui_click_flush();
     g_ui_screen = 4;
     while (1) {
         if (g_ui_screen != 4) break;
         if ((*(volatile unsigned char *)&g_automap_scroll_cmd)) automap_scroll();
-        if (g_mouse_buttons == 0) g_automap_scroll_cmd = 0;
+        if (pnt->mouse.buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
     if (g_automap_saved_notes.data) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */

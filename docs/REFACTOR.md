@@ -3650,6 +3650,55 @@ measured and left.**
 - *Gates* at the last commit: see the lane report (make gates J=6).  Original defects: none new (B1040-B1079 unused);
   B202's pair added to adjacent.txt.
 
+**Status: 4.A1b (branch `refactor-4a1b`; the second pass of 4.A1): the cursor / mouse records and the panel flags are
+state objects; the sheet modes, the fakes' fillers and the remaining views are left.**
+- *g_pointer (group 1).*  The data of m29c80 from 0x585fc to 0x59e3a in the original order is `struct pointer_state
+  g_pointer` (include/c2state.h, `pnt->`, src/engine/input/pstate.c): `struct cursor_state cursor` (g_cursor,
+  g_held_item, g_held_item_flag), `item_image`, `shapes`, `struct clip_rect save_rects[2]` (g_cursor_save_rects .. _4),
+  `struct mouse_state mouse` (g_mouse, g_mouse_col, g_mouse_buttons, g_cursor_shown_count, g_cursor_page).  The two
+  picture buffers are members because they lie between the records: mouse_init_cursor's loop address two bytes ahead of
+  the save rectangles (the relocation the first pass saw resolve into another object) then stays inside the same
+  member on both sides.  CURSOR_REC / MOUSE_REC, inventory.c's g_cursor view and the per-file declarations are gone,
+  with the six B400 pairs of adjacent.txt (24 -> 18); globals.csv has the rows of 0x59e29 and 0x59e37.  Against the
+  build before 17 CODE.2 functions differ: mouse_init_cursor (the rectangles set through their members; new block,
+  mou3), save_image_collect (new block, svgame4), ui_click_dispatch (lane 4.S7's block, its first entry), eleven of
+  earlier lists (rule 2a: script_run_trigger, dialogue_speak_answer, automap_delete_note_mode,
+  inventory_close_container_anim, inventory_click_doll, party_swap_members, ui_confirm_dialogue, game_menu,
+  hud_click_member, hud_click_hand, ui_show_picture), and three are the phase 3 build's code again (their lines left
+  lists 4.S6, 4.S12, 4.S2: dialogue_choose_member_to_drop, front_title_menu, inventory_enter).  The first pass counted
+  only the unlisted ones: a listed function whose code changes again shows in no b4 line, only in a comparison with
+  the build before (worktree build/a1b/cmp.py).  CODE.1's cursor records are structs already (MCUR, CSAVE, MSAVE):
+  nothing to do.  The objects of docs/refactor/isr_shared.csv keep their accesses and order (mouse_on_event's text is
+  unchanged but for the member names); `make test-slow` ok (irqauto CODE.2 timed out once under load, ok alone).
+- *g_panels (group 2).*  `struct panel_state g_panels` (`pnl->`, src/game/ui/panstate.c): spellpanel_member[2],
+  spellpanel_busy_until[2], spellpanel_open[2], portrait_dirty[4] and, directly behind it, portrait_dirty_spill[2]
+  (g_pad_0005cf5e: B202's fifth flag keeps its target; the adjacent.txt pair stays; globals.csv row 0x5cf5e).  7
+  functions differ, all listed or made in phase 4: res_load_game_data (two declarations leave c2world.h ahead of it),
+  save_read, spell_cast, spellpanel_click, party_swap_members and hud_click_member (a second time), rest_begin (4.V6's,
+  on no list).  Gate b4 CODE2 726 equivalent throughout.  **Not moved: g_member_sheet_mode .. _3** - test `item` takes
+  the CRC of inventory_data.c's data region (t_region), which the four ints leave as members (every region line
+  differs); they need either a region definition that follows a member, or the piece-wise route of 4.A1c inside the
+  module's own file.
+- *Test side.*  T_STATEDEF4 in t_dlg2.c (mouse record) and in 13 fixture files of the panel flags; t_comb.c,
+  t_comb2.c, t_spanel.c, t_items3.c named eight flag bytes / four panels and now name six / two (the bytes behind kept
+  as the driver's own where its CRC stream has them); no expected line changed, the tests are ok on the reference,
+  the phase 3 build and modular.  tests/fix/adj_pf.asm (spl2, spl3) defines its block only for the reference and the
+  phase 3 build; **a runner change for that, for the owner's review**: testrun.py puts `TEST_PHASE3 equ 1` in front of
+  a test-side assembler file in CONFIG=phase3, as rule 2b does for C files (WASM gets -dTEST_MODULAR in both modular
+  configurations and could not tell them apart).  Mutation: 13 runs before the changes, 6 + 69 records rerun after
+  them.  Found by the reruns, not caused by the lane (the same on the tree before it): the records on file of
+  item_use_hand (items3: 90 of 90) and of spell_death_spell / spell_flame_strike / spell_ray_fan (spl2: 0 of 0, 0 of 0,
+  3 of 3) were of code older than today's - today 74 of 75 (survivor +0x888: item 0x7c's arm, story_use_golden_dust
+  does nothing in items3's world; a case with a type 0x3b monster would kill it), 1 of 1, 1 of 1, 4 of 4; the blocks
+  say so.  A record keyed by the test's files does not go stale when the function's code changes.
+- *Marks* (`make phase4-status PROBE=0`, before -> after): multitype 31 -> 0, name-view 18 -> 7, standin-view 19 -> 11,
+  standin-other 6 -> 5, total 506 -> 455; list 4.A1.txt 18 lines.
+- *Left.*  g_member_sheet_mode (above; 1 name view, 1 view mark in inventory.c); the remaining standin-view / name-view
+  marks of the lane's files; the fakes of src/platform/fake that still define four deleted fillers (irq_c1.c,
+  mouse_c1.c; changing them stales the records keyed by them); a test case for item_use_hand's
+  survivor (lane 4.S5 / 4.U2's function).  Original defects: none new (B1040-B1059 unused); B400 and B202 carry a
+  note.
+
 **Status: 4.A1c (branch `refactor-4a1c`): the data layout, second pass - the piece-wise named tables, the time of day,
 the g_view split and pf_dos_print are done; the THAC0 table, three saved scalars and the two assembler moves are
 measured and left.**
@@ -3715,6 +3764,7 @@ measured and left.**
   total 506 -> 499.  Gate b4 equivalent: CODE1 409 -> 407, CODE2 726 -> 725 (the seven listed functions less the four
   already on earlier lists).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: B1060 (B1061-B1079 unused).
+
 
 ### 6.6 Phase 5 - portability (gate e)
 

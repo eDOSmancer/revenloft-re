@@ -80,7 +80,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
             g->party[caster].effect_timer[5] = 0;
             g->party[caster].effect_timer[9] = 0;
             g->party[caster].effects &= ~(EFFECT_INVISIBLE | EFFECT_INVIS_UNDEAD);
-            (&g_portrait_dirty)[caster] = 1;
+            pnl->portrait_dirty[caster] = 1;
         }
     }
 }

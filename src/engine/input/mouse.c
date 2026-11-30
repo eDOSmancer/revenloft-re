@@ -71,12 +71,6 @@ extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra
 #include "c2pf.h"
 #include "c2view.h"
 #include "c2world.h"
-/* STANDIN: the cursor record and the mouse record are defined (mouse_data.c) as their first member's bytes followed by
-   the members other modules name as scalars (g_held_item, g_mouse_col, g_mouse_buttons ...); this module reads them
-   as records through the first symbol's address, which gives the same code as a record declaration (one record
-   each once the data layout is free: lane 4.A1, B400). */
-#define CURSOR_REC (*(struct cursor_state *)g_cursor)
-#define MOUSE_REC (*(struct mouse_state *)g_mouse)
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"
@@ -105,7 +99,6 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
    the redraw) and moving it to row 0 asks for the game menu.
    The pragma makes it save every register except eax (it is called from an interrupt stub). */
 #include "records.h"
-extern unsigned char g_mouse[2]; 
 extern int pf_mouse_is_swift(void); extern void ui_click_push(int, int, int), pf_key_held_remove(int), pf_key_held_add(int), gfx_set_clip(int, int, int, int);
 
 extern unsigned char g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
@@ -167,8 +160,8 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
             if (swift[4] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_PAGE_DOWN); input_post_move(SCAN_PAGE_DOWN); }
         }
     }
-    if (MOUSE_REC.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {
-        if (MOUSE_REC.x != row || MOUSE_REC.y != col) {
+    if (pnt->mouse.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {
+        if (pnt->mouse.x != row || pnt->mouse.y != col) {
             g_mouse_cb_buttons = buttons;
             g_cb_saved_clip_x = vid->last_clip.x;
             g_cb_saved_clip_y = vid->last_clip.y;
@@ -187,7 +180,7 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
             vid->last_clip.h = g_cb_saved_clip_h;
         }
         g_mouse_cb_buttons = buttons;
-        if (!MOUSE_REC.x) g_menu_request = 1;
+        if (!pnt->mouse.x) g_menu_request = 1;
     }
 }
 /* @fragment CODE1:m150c0:3 */
@@ -215,35 +208,38 @@ void mouse_install_handler(int event_mask)
    whole screen and install the event handler for all events. */
 #include "records.h"
 #include <string.h>
-extern short g_cursor[2];
 extern int pf_mouse_present(void); extern void pf_mouse_set_range_y(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_pos(int, int), gfx_set_clip(int, int, int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[2];
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col;
 void mouse_init_cursor(void)
 {
-    int i, j; short *status; void *shapes; short pos_x, pos_y;
-    CURSOR_REC.enabled = pf_mouse_present();
-    if (CURSOR_REC.enabled) {
+    int i; short *status; void *shapes; short pos_x, pos_y;
+    pnt->cursor.enabled = pf_mouse_present();
+    if (pnt->cursor.enabled) {
         pf_mouse_set_range_y(0, 0x18f);
         pf_mouse_set_range_x(0, 0x27e);
         pf_mouse_set_pos(0xc8, 0xa0);
         status = pf_mouse_read_status();
-        MOUSE_REC.on = 0;
+        pnt->mouse.on = 0;
         g_mouse_cb_buttons = 0;
-        MOUSE_REC.buttons = 0;
-        CURSOR_REC.sprite = -1;
-        CURSOR_REC.held_item = -1;
-        CURSOR_REC.held_identified = 0;
+        pnt->mouse.buttons = 0;
+        pnt->cursor.sprite = -1;
+        pnt->cursor.held_item = -1;
+        pnt->cursor.held_identified = 0;
         pos_x = status[3];
         pos_y = status[2];
         g_mouse_cb_row = pos_x;
         g_mouse_cb_col = pos_y;
-        MOUSE_REC.y = pos_y;
-        MOUSE_REC.page = vid->show_page;
-        MOUSE_REC.x = pos_x;
-        for (i = 0; i < 2; i++)
-            for (j = 0; j < 4; j++) *(short *)((char *)&g_cursor_save_rects + (i * 8 + j * 2)) = -1;
+        pnt->mouse.y = pos_y;
+        pnt->mouse.page = vid->show_page;
+        pnt->mouse.x = pos_x;
+        for (i = 0; i < 2; i++) {
+            pnt->save_rects[i].x = -1;
+            pnt->save_rects[i].y = -1;
+            pnt->save_rects[i].w = -1;
+            pnt->save_rects[i].h = -1;
+        }
         shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
-        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+        memmove(pnt->shapes, shapes, CURSOR_SHAPES_SIZE);
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         mouse_install_handler(0xffff);
     }
@@ -252,8 +248,8 @@ void mouse_init_cursor(void)
 /* With a mouse present: hide the cursor if it is shown, then reset the mouse driver. */
 void mouse_refresh_cursor(void)
 {
-    if (CURSOR_REC.enabled) {
-        if (MOUSE_REC.on) cursor_hide();
+    if (pnt->cursor.enabled) {
+        if (pnt->mouse.on) cursor_hide();
         pf_mouse_reset();
     }
 }
@@ -263,9 +259,9 @@ void mouse_refresh_cursor(void)
 int mouse_poll_buttons(void)
 {
     sys_poll_quit();
-    if (CURSOR_REC.enabled) {
+    if (pnt->cursor.enabled) {
         short *status = pf_mouse_read_status();
-        MOUSE_REC.buttons = *status;
+        pnt->mouse.buttons = *status;
         return *status & 3;
     }
     return 0;
@@ -284,11 +280,11 @@ void mouse_toggle_capture(void)
     g_mouse_pointer_mode ^= 1;
     if (g_mouse_pointer_mode == 1) {
         pf_mouse_set_pos(g_mouse_saved_row, g_mouse_saved_col);
-        MOUSE_REC.x = g_mouse_saved_row;
-        MOUSE_REC.y = g_mouse_saved_col;
+        pnt->mouse.x = g_mouse_saved_row;
+        pnt->mouse.y = g_mouse_saved_col;
     } else {
-        g_mouse_saved_row = MOUSE_REC.x;
-        g_mouse_saved_col = MOUSE_REC.y;
+        g_mouse_saved_row = pnt->mouse.x;
+        g_mouse_saved_col = pnt->mouse.y;
     }
     pf_mouse_get_motion(&drow, &dcol);
     cursor_show();

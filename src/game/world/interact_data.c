@@ -3,6 +3,7 @@
 /* none left here (lane 4.G3): the module's uninitialised objects are the state objects g_world (src/game/world/wstate.c),
    g_camera (src/engine/view/camera.c) and g_world_data (src/game/world/world_data.c), linked directly behind this file */
 /* BSS end */
+#include "c2state.h"
 /* @modular CODE2 */
 #include "codes.h"
 #include "c2amap.h"
@@ -32,7 +33,6 @@ extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern cha
 #include "world.h"
 #include "world.h"
 #include "dice.h"
-extern short g_held_item;
 #include "world.h"
 #include "world.h"
 #include "records.h"
@@ -42,16 +42,14 @@ extern short g_held_item;
 #include "records.h"
 #include "world.h"
 #include "world.h"
- extern short g_held_item;
 #include "world.h"
 #include "world.h"
 extern int g_party_facing; extern unsigned char g_opt_step_movement;
-extern unsigned char g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
+extern unsigned char g_mouse_toggle_request; extern int g_draw_page; extern short g_cursor_busy;
 #include <string.h>
 #include "world.h"
 extern int g_draw_page;
 #include "world.h"
-extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open_1;
 #define ring_next(index) (((index) + 1) % CLICK_RING_SIZE) /* a macro, not a static function: in this one-file module the compiler would emit a static out of line; 10.0a C has no __inline */
 /* @fragment CODE2:m307e8:3 */
 
@@ -62,8 +60,6 @@ char *g_msg_stepping_on = "Stepping Mode On";
 char *g_msg_stepping_off = "Stepping Mode Off";
 struct inventory_messages g_msg_inventory_full = { "NOT ENOUGH SPACE IN INVENTORY.", "You pick up " };
 unsigned char g_ui_screen = 0;
-unsigned char g_spellpanel_open = 0;
-unsigned char g_spellpanel_open_1 = 0;
 /* Click boxes (x0, y0, x1, y1) in game screen coordinates; the index is the case number of interact_click; ends with -1. */
 struct click_box g_click_boxes[22] = {
     4, 0x20, 0x103, 0x11f,

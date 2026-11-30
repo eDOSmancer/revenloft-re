@@ -51,7 +51,7 @@ void spell_item_expire(int member, int effect)
 
 #include <string.h>
 #include <stdio.h>
- extern char *g_effect_possessive_fmt, *g_effect_wears_off; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
+extern char *g_effect_possessive_fmt, *g_effect_wears_off;
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count;
 /* Timed effect bit `effect` (EFFECT_* bit number) of party member `member` ends: toggles the bit off, posts "<name>'s <effect>
    wears off.", clears its timer and undoes what it did: Light effects (1, 10) restore the lighting boost; 6 lowers the counter at
@@ -65,7 +65,7 @@ void spell_effect_expire(int member, unsigned effect)
     res_string_get(g_text_buf + strlen(g_text_buf), effect + 0x24c);
     strcat(g_text_buf, g_effect_wears_off);
     hud_msg_post(g_text_buf);
-    (&g_portrait_dirty)[member] = 1;
+    pnl->portrait_dirty[member] = 1;
     g->party[member].effect_timer[effect] = 0;
     switch (effect) {
     case 1:
@@ -91,17 +91,17 @@ void spell_effect_expire(int member, unsigned effect)
         g_detect_undead_count--;
         break;
     case 20:
-        (&g_portrait_dirty)[0] = 1;
-        (&g_portrait_dirty)[1] = 1;
-        (&g_portrait_dirty)[2] = 1;
-        (&g_portrait_dirty)[3] = 1;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
         g_detect_magic_count--;
         break;
     case 21:
-        (&g_portrait_dirty)[0] = 1;
-        (&g_portrait_dirty)[1] = 1;
-        (&g_portrait_dirty)[2] = 1;
-        (&g_portrait_dirty)[3] = 1;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
         g->party[0].effects &= ~0x200000;
         g->party[1].effects &= ~0x200000;
         g->party[2].effects &= ~0x200000;
@@ -132,7 +132,7 @@ void party_expire_effects(void)
             for (effect = 0; effect < ITEM_EFFECT_COUNT; effect++) {
                 if (g->party[member].item_timer[effect] && g->party[member].item_timer[effect] <= now) {
                     g->party[member].item_effects ^= 1 << effect;
-                    (&g_portrait_dirty)[member] = 1;
+                    pnl->portrait_dirty[member] = 1;
                     g->party[member].item_timer[effect] = 0;
                     spell_item_expire(member, effect);
                 }
@@ -167,7 +167,7 @@ extern int dice_roll(int, int, int, int);
 /* @fragment CODE2:m186c4:4 */
 
 extern void hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
-extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
+extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern int g_party_facing;
 #include "c2rules.h"
 /* Asks the player for a direction (the UI half of the direction picker; what a click means is the rule
    spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the
@@ -183,7 +183,7 @@ int spell_pick_direction(int mode)
         do {
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
-            bearing = spell_direction_of_click(mode, g_mouse, g_mouse_col);
+            bearing = spell_direction_of_click(mode, pnt->mouse.x, pnt->mouse.y);
         } while (bearing == -1);
         hud_msg_expire();
         ui_click_flush();
@@ -209,7 +209,6 @@ int spell_monster_at_point(int x, int y)
     return -1;
 }
 
-extern short g_mouse_buttons;
 
 /* Lets the player pick a visible monster with the mouse (the UI half of the monster picker; the rules are
    spell_view_has_monster and spell_monster_at_click, step 3.11). Gives up with -1 at once when the previous frame's draw
@@ -237,8 +236,8 @@ int spell_pick_monster(void)
             if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
-        if (g_mouse_buttons & 2) break;
-        picked = spell_monster_at_click(g_mouse, g_mouse_col);
+        if (pnt->mouse.buttons & 2) break;
+        picked = spell_monster_at_click(pnt->mouse.x, pnt->mouse.y);
     } while (picked == -1);
     hud_msg_expire();
     ui_click_flush();
@@ -358,7 +357,7 @@ void spell_play_fx(int who, int anim_index, int all_members)
         panel_y = who % 2 * 0x35 + who / 2 * 0xd3;
         for (step = 0; step < anim->frame_count; step++) {
             clock_frame_mark();
-            (&g_portrait_dirty)[who] = 1;
+            pnl->portrait_dirty[who] = 1;
             hud_draw_party_panels(0);
             gfx_draw_res(*frame, anim->x, panel_y + anim->y, gd->res_base_hud + anim->image, 0);
             if (anim_index == 5) gfx_draw_res(*frame, anim->x, panel_y + 0x21 + anim->y, gd->res_base_hud + anim->image, 0);
@@ -374,7 +373,7 @@ void spell_play_fx(int who, int anim_index, int all_members)
             for (member = 0; member < 4; member++) {
                 if (g->party[member].status < MEMBER_DEAD) {
                     panel_y = member % 2 * 0x35 + member / 2 * 0xd3;
-                    (&g_portrait_dirty)[member] = 1;
+                    pnl->portrait_dirty[member] = 1;
                     hud_draw_party_panels(0);
                     gfx_draw_res(*frame_ptr, anim->x, panel_y + anim->y, gd->res_base_hud + anim->image, 0);
                     if (anim_index == 5) gfx_draw_res(*frame_ptr, anim->x, panel_y + 0x21 + anim->y, gd->res_base_hud + anim->image, 0);
@@ -385,7 +384,7 @@ void spell_play_fx(int who, int anim_index, int all_members)
             clock_wait_ticks(3, 0);
         }
     }
-    (&g_portrait_dirty)[who] = 1;
+    pnl->portrait_dirty[who] = 1;
     hud_draw_party_panels(0);
     gfx_page_copy_region(g_draw_page, 0x113, panel_y, 0x7d, 0x35);
 }
@@ -427,7 +426,7 @@ int spell_apply_cure(int spell, int target, int caster)
             } else if (pm->ability[ABIL_CON][1] && pm->ability[ABIL_CON][1] - pm->ability[ABIL_CON][0] < 5) {
                 pm->hp = 1;
                 pm->status &= ~MEMBER_DEAD;
-                (&g_portrait_dirty)[target] = 1;
+                pnl->portrait_dirty[target] = 1;
                 pm->ability[ABIL_CON][1]--;
                 sprintf(g_text_buf, g_member_resurrected, pm->name);
                 result = 1;
@@ -471,7 +470,7 @@ int spell_apply_cure(int spell, int target, int caster)
         break;
     case SPELL_HEAL:
         pm->status &= 0x1c0;
-        (&g_portrait_dirty)[target] = 1;
+        pnl->portrait_dirty[target] = 1;
         pm->hp = pm->hp_max;
         break;
     case SPELL_NEUTRALIZE_POISON:
@@ -508,14 +507,14 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
 {
     int target, saved_panel0, done, saved_panel1, result;
 
-    (&g_portrait_dirty)[0] = 1;
-    (&g_portrait_dirty)[1] = 1;
-    (&g_portrait_dirty)[2] = 1;
-    (&g_portrait_dirty)[3] = 1;
-    saved_panel0 = g_spellpanel_open;
-    g_spellpanel_open = 0;
-    saved_panel1 = g_spellpanel_open_1;
-    g_spellpanel_open_1 = 0;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    saved_panel0 = pnl->spellpanel_open[0];
+    pnl->spellpanel_open[0] = 0;
+    saved_panel1 = pnl->spellpanel_open[1];
+    pnl->spellpanel_open[1] = 0;
     hud_draw_party_panels(1);
     hud_msg_post(g_cast_pick_member);
     hud_msg_draw();
@@ -524,11 +523,11 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (g_mouse_buttons & 2) {
+        if (pnt->mouse.buttons & 2) {
             result = 0;
             done = 1;
         } else {
-            target = spell_member_at_click(g_mouse, g_mouse_col);
+            target = spell_member_at_click(pnt->mouse.x, pnt->mouse.y);
             if (target != -1 && spell_member_targetable(spell_or_effect, target)) {
                 if (sound >= 0) snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
                 if (anim >= 0) {
@@ -542,45 +541,45 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
         }
     }
     hud_msg_expire();
-    g_spellpanel_open = saved_panel0;
-    g_spellpanel_open_1 = saved_panel1;
-    (&g_portrait_dirty)[0] = 1;
-    (&g_portrait_dirty)[1] = 1;
-    (&g_portrait_dirty)[2] = 1;
-    (&g_portrait_dirty)[3] = 1;
-    if (g_spellpanel_open) g_spellpanel_open = 2;
-    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+    pnl->spellpanel_open[0] = saved_panel0;
+    pnl->spellpanel_open[1] = saved_panel1;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+    if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
     hud_draw_party_panels(1);
     ui_click_flush();
     return result;
 }
 
-extern unsigned char g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right; extern void hud_draw_party_panels(int);
+extern int g_ui_saved_panel_left, g_ui_saved_panel_right; extern void hud_draw_party_panels(int);
 /* Marks the four portraits dirty, remembers which of the two spell panels were open and closes them, then redraws the party panels. */
 void ui_hide_side_panels(void)
 {
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
-    g_ui_saved_panel_left = g_spellpanel_open;
-    g_spellpanel_open = 0;
-    g_ui_saved_panel_right = g_spellpanel_open_1;
-    g_spellpanel_open_1 = 0;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    g_ui_saved_panel_left = pnl->spellpanel_open[0];
+    pnl->spellpanel_open[0] = 0;
+    g_ui_saved_panel_right = pnl->spellpanel_open[1];
+    pnl->spellpanel_open[1] = 0;
     hud_draw_party_panels(1);
 }
 
 /* Reopens the spell panels saved by ui_hide_side_panels (flagged for a full redraw), marks the portraits dirty and redraws. */
 void ui_restore_side_panels(void)
 {
-    g_spellpanel_open = g_ui_saved_panel_left;
-    g_spellpanel_open_1 = g_ui_saved_panel_right;
-    if (g_spellpanel_open) g_spellpanel_open = 2;
-    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
+    pnl->spellpanel_open[0] = g_ui_saved_panel_left;
+    pnl->spellpanel_open[1] = g_ui_saved_panel_right;
+    if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+    if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
     hud_draw_party_panels(1);
 }
 
@@ -591,24 +590,24 @@ extern int party_class_level(int, int);
 void spell_party_buff(int caster)
 {
     snd_sfx_queue(gd->snd_base_combat + 0x3e, 0xff, 0, 1);
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
-    g_ui_saved_panel_left = g_spellpanel_open;
-    g_spellpanel_open = 0;
-    g_ui_saved_panel_right = g_spellpanel_open_1;
-    g_spellpanel_open_1 = 0;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    g_ui_saved_panel_left = pnl->spellpanel_open[0];
+    pnl->spellpanel_open[0] = 0;
+    g_ui_saved_panel_right = pnl->spellpanel_open[1];
+    pnl->spellpanel_open[1] = 0;
     hud_draw_party_panels(1);
     spell_play_fx(caster, 2, 1);
-    g_spellpanel_open = g_ui_saved_panel_left;
-    g_spellpanel_open_1 = g_ui_saved_panel_right;
-    if (g_spellpanel_open) g_spellpanel_open = 2;
-    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
+    pnl->spellpanel_open[0] = g_ui_saved_panel_left;
+    pnl->spellpanel_open[1] = g_ui_saved_panel_right;
+    if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+    if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
     hud_draw_party_panels(1);
     spell_party_buff_apply(caster);
 }
@@ -618,24 +617,24 @@ void spell_party_buff(int caster)
 void spell_invisibility(int caster)
 {
     snd_sfx_queue(gd->snd_base_combat + 0x30, 0xff, 0, 1);
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
-    g_ui_saved_panel_left = g_spellpanel_open;
-    g_spellpanel_open = 0;
-    g_ui_saved_panel_right = g_spellpanel_open_1;
-    g_spellpanel_open_1 = 0;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    g_ui_saved_panel_left = pnl->spellpanel_open[0];
+    pnl->spellpanel_open[0] = 0;
+    g_ui_saved_panel_right = pnl->spellpanel_open[1];
+    pnl->spellpanel_open[1] = 0;
     hud_draw_party_panels(1);
     spell_play_fx(caster, 2, 1);
-    g_spellpanel_open = g_ui_saved_panel_left;
-    g_spellpanel_open_1 = g_ui_saved_panel_right;
-    if (g_spellpanel_open) g_spellpanel_open = 2;
-    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
+    pnl->spellpanel_open[0] = g_ui_saved_panel_left;
+    pnl->spellpanel_open[1] = g_ui_saved_panel_right;
+    if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+    if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
     hud_draw_party_panels(1);
     spell_invisibility_apply(caster);
 }
@@ -650,24 +649,24 @@ int spell_strength_boost(int member)
         result = 0;
     } else {
         snd_sfx_queue(gd->snd_base_combat + 0x1a, 0xff, 0, 1);
-        g_portrait_dirty = 1;
-        g_portrait_dirty_1 = 1;
-        g_portrait_dirty_2 = 1;
-        g_portrait_dirty_3 = 1;
-        g_ui_saved_panel_left = g_spellpanel_open;
-        g_spellpanel_open = 0;
-        g_ui_saved_panel_right = g_spellpanel_open_1;
-        g_spellpanel_open_1 = 0;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
+        g_ui_saved_panel_left = pnl->spellpanel_open[0];
+        pnl->spellpanel_open[0] = 0;
+        g_ui_saved_panel_right = pnl->spellpanel_open[1];
+        pnl->spellpanel_open[1] = 0;
         hud_draw_party_panels(1);
         spell_play_fx(member, 2, 0);
-        g_spellpanel_open = g_ui_saved_panel_left;
-        g_spellpanel_open_1 = g_ui_saved_panel_right;
-        if (g_spellpanel_open) g_spellpanel_open = 2;
-        if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
-        g_portrait_dirty = 1;
-        g_portrait_dirty_1 = 1;
-        g_portrait_dirty_2 = 1;
-        g_portrait_dirty_3 = 1;
+        pnl->spellpanel_open[0] = g_ui_saved_panel_left;
+        pnl->spellpanel_open[1] = g_ui_saved_panel_right;
+        if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+        if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
         hud_draw_party_panels(1);
         spell_strength_boost_apply(member);
         result = 1;
@@ -684,24 +683,24 @@ int spell_dexterity_boost(int member)
         result = 0;
     } else {
         snd_sfx_queue(gd->snd_base_combat + 0x19, 0xff, 0, 1);
-        g_portrait_dirty = 1;
-        g_portrait_dirty_1 = 1;
-        g_portrait_dirty_2 = 1;
-        g_portrait_dirty_3 = 1;
-        g_ui_saved_panel_left = g_spellpanel_open;
-        g_spellpanel_open = 0;
-        g_ui_saved_panel_right = g_spellpanel_open_1;
-        g_spellpanel_open_1 = 0;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
+        g_ui_saved_panel_left = pnl->spellpanel_open[0];
+        pnl->spellpanel_open[0] = 0;
+        g_ui_saved_panel_right = pnl->spellpanel_open[1];
+        pnl->spellpanel_open[1] = 0;
         hud_draw_party_panels(1);
         spell_play_fx(member, 2, 0);
-        g_spellpanel_open = g_ui_saved_panel_left;
-        g_spellpanel_open_1 = g_ui_saved_panel_right;
-        if (g_spellpanel_open) g_spellpanel_open = 2;
-        if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
-        g_portrait_dirty = 1;
-        g_portrait_dirty_1 = 1;
-        g_portrait_dirty_2 = 1;
-        g_portrait_dirty_3 = 1;
+        pnl->spellpanel_open[0] = g_ui_saved_panel_left;
+        pnl->spellpanel_open[1] = g_ui_saved_panel_right;
+        if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+        if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
         hud_draw_party_panels(1);
         spell_dexterity_boost_apply(member);
         result = 1;
@@ -777,7 +776,7 @@ void spell_dispel_magic(int who)
             for (effect = 0; effect < ITEM_EFFECT_COUNT; effect++) {
                 if (g->party[member].item_effects & (1 << effect)) {
                     g->party[member].item_effects ^= 1 << effect;
-                    (&g_portrait_dirty)[member] = 1;
+                    pnl->portrait_dirty[member] = 1;
                     g->party[member].item_timer[effect] = 0;
                     spell_item_expire(member, effect);
                 }
@@ -998,7 +997,7 @@ int spell_cast(unsigned spell, int caster)
         g->party[caster].effects |= EFFECT_LIGHT;
         temp = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_TEN_HOURS;
         g->party[caster].effect_timer[1] = clock_game_ticks() + temp;
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         snd_sfx_queue(gd->snd_base_combat + 0x34, 0xff, 0, 1);
         shade_set_boost(g_light_boost);
         break;
@@ -1006,7 +1005,7 @@ int spell_cast(unsigned spell, int caster)
         g->party[caster].effects |= 0x400;
         temp = (party_class_level(CLASS_CLERIC, caster) + 10) * CLOCK_TICKS_PER_TEN_HOURS;
         g->party[caster].effect_timer[10] = temp + clock_game_ticks();
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         snd_sfx_queue(gd->snd_base_combat + 0x35, 0xff, 0, 1);
         shade_set_boost(g_light_boost);
         break;
@@ -1014,12 +1013,12 @@ int spell_cast(unsigned spell, int caster)
         g->party[caster].effects |= EFFECT_DETECT_UNDEAD;
         g->party[caster].effect_timer[18] = clock_game_ticks() + CLOCK_TICKS_PER_HOUR;
         g_detect_undead_count++;
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         snd_sfx_queue(gd->snd_base_combat + 0x14, 0xff, 0, 1);
         break;
     case 0x70:
         g->party[caster].effects |= EFFECT_MAX_CURE;
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         snd_sfx_queue(gd->snd_base_combat + 0x22, 0xff, 0, 1);
         break;
     case 6:
@@ -1054,18 +1053,18 @@ int spell_cast(unsigned spell, int caster)
         break;
     case 0xc:
         snd_sfx_queue(gd->snd_base_combat + 0x2d, 0xff, 0, 1);
-        (&g_portrait_dirty)[0] = 1;
-        (&g_portrait_dirty)[1] = 1;
-        (&g_portrait_dirty)[2] = 1;
-        (&g_portrait_dirty)[3] = 1;
-        g_ui_saved_panel_left = g_spellpanel_open;
-        g_ui_saved_panel_right = g_spellpanel_open_1;
-        g_spellpanel_open = g_spellpanel_open_1 = 0;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
+        g_ui_saved_panel_left = pnl->spellpanel_open[0];
+        g_ui_saved_panel_right = pnl->spellpanel_open[1];
+        pnl->spellpanel_open[0] = pnl->spellpanel_open[1] = 0;
         hud_draw_party_panels(1);
         spell_play_fx(caster, 5, 0);
         ui_restore_side_panels();
         for (k = 0; k < INV_SLOTS; k++) party_set_slot_identified(caster, k, 1);
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         result = 1;
         break;
     case SPELL_CURE_LIGHT:
@@ -1175,7 +1174,7 @@ int spell_cast(unsigned spell, int caster)
         break;
     case 0x67:
         spell_party_buff(caster);
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         break;
     case 0x1c:
         value = spell_pick_direction(1);
@@ -1235,7 +1234,7 @@ int spell_cast(unsigned spell, int caster)
         g->party[caster].effects |= EFFECT_SEE_ILLUSIONS;
         temp = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
         g->party[caster].effect_timer[17] = clock_game_ticks() + temp;
-        (&g_portrait_dirty)[caster] = 1;
+        pnl->portrait_dirty[caster] = 1;
         break;
     case SPELL_WIZARD_EYE:
         spell_wizard_eye();
@@ -1252,10 +1251,10 @@ int spell_cast(unsigned spell, int caster)
         snd_sfx_queue(gd->snd_base_combat + 0x13, 0xff, 0, 1);
         g->party[caster].effects |= EFFECT_DETECT_MAGIC;
         g->party[caster].effect_timer[20] = clock_game_ticks() + CLOCK_TICKS_PER_TEN_HOURS;
-        (&g_portrait_dirty)[0] = 1;
-        (&g_portrait_dirty)[1] = 1;
-        (&g_portrait_dirty)[2] = 1;
-        (&g_portrait_dirty)[3] = 1;
+        pnl->portrait_dirty[0] = 1;
+        pnl->portrait_dirty[1] = 1;
+        pnl->portrait_dirty[2] = 1;
+        pnl->portrait_dirty[3] = 1;
         break;
     case SPELL_TURN_UNDEAD:
         if (g->party[caster].cls[0] == CLASS_PALADIN) spell_turn_undead(caster, 1);

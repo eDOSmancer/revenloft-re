@@ -270,4 +270,39 @@ struct game_vars {
 extern struct game_vars g_vars;
 #define gvr (&g_vars)
 
+/* the mouse pointer (engine; lane 4.A1): the cursor record, the cursor's pictures, the rectangles saved for the two
+   pages and the mouse record - the initialised data of the original's module m29c80 from 0x585fc to 0x59e3a, in its
+   order.  The original image names the records field by field (g_held_item, g_mouse_col, ...: the names the game's
+   files used) while the engine's code reads and writes them as records (B400, docs/refactor/original-bugs.md); here
+   each record is one member, read by everyone through its members.  Defined in src/engine/input/pstate.c.  The mouse
+   callback (mouse_on_event) reads and writes `mouse` at interrupt level: docs/refactor/isr_shared.csv. */
+#pragma pack(1)
+struct pointer_state {
+    struct cursor_state cursor;         /* g_cursor, g_held_item, g_held_item_flag: mouse present, the sprite shown, the item carried on the cursor (saved) and whether its magic is known */
+    unsigned char item_image[522];      /* g_cursor_item_image: the icon of the carried item (cursor_set_held_item) */
+    unsigned char shapes[5652];         /* g_cursor_shapes: the cursor shapes (resource RES_CURSOR_SHAPES; recoloured by the title screen and the spell book) */
+    struct clip_rect save_rects[2];     /* g_cursor_save_rects, g_cursor_save_rects_1, g_cursor_save_rects_2, g_cursor_save_rects_3, g_cursor_save_rects_4: one rectangle per page, set to -1 by mouse_init_cursor (the first also by ui_click_dispatch); nothing reads them */
+    struct mouse_state mouse;           /* g_mouse, g_mouse_col, g_mouse_buttons, g_cursor_shown_count, g_cursor_page: the pointer position (x the row, y the column), the buttons, the show count and the page the cursor is drawn on */
+};
+#pragma pack()
+extern struct pointer_state g_pointer;
+#define pnt (&g_pointer)
+
+/* the panels of the game screen (game UI; lane 4.A1): the redraw flags of the four portraits and the two spell panels
+   (the left one for members 0 and 1, the right one for members 2 and 3).  The original image has one object per
+   element (g_portrait_dirty, _1, _2, _3; g_spellpanel_member, _1 ...), in three modules; the code indexes them as
+   arrays, which they are here.  Defined in src/game/ui/panstate.c. */
+struct panel_state {
+    int spellpanel_member[2];           /* g_spellpanel_member, g_spellpanel_member_1: the member whose spells the panel lists (saved) */
+    unsigned spellpanel_busy_until[2];  /* g_spellpanel_busy_until, g_spellpanel_busy_until_1: the game clock tick until which the panel is busy after a cast, 0: not busy */
+    unsigned char spellpanel_open[2];   /* g_spellpanel_open, g_spellpanel_open_1: 0 closed, 1 open and drawn, 2 open and to be redrawn */
+    unsigned char portrait_dirty[4];    /* g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3: portrait k has to be redrawn (hud_draw_party_panels) */
+    /* B202 (docs/refactor/original-bugs.md): story_possess_member sets flag 4 when no member qualifies - the first of
+     * these two bytes, which lay behind the four flags in the original and which nothing reads; they stay directly
+     * behind portrait_dirty (link/modular/adjacent.txt) */
+    unsigned char portrait_dirty_spill[2];  /* g_pad_0005cf5e: the bytes behind the four flags (B202) */
+};
+extern struct panel_state g_panels;
+#define pnl (&g_panels)
+
 #endif

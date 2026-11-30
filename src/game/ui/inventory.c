@@ -257,8 +257,8 @@ int item_container_remove(short container, short item)
 int party_has_item(short item)
 {
     int member, k;
-    if (g_held_item != -1) {
-        if (item_container_holds(g_held_item, item)) return 1;
+    if (pnt->cursor.held_item != -1) {
+        if (item_container_holds(pnt->cursor.held_item, item)) return 1;
     }
     for (member = 0; member < PARTY_SIZE; member++) {
         if (!(g->party[member].status & MEMBER_GONE)) {
@@ -280,9 +280,9 @@ void party_remove_item(int item)
 {
     int k, j;
     short *inv;
-    if (g_held_item != -1) {
-        if (g_held_item == item) { cursor_set_held_item(-1, 0); return; }
-        if (item_container_remove(g_held_item, item)) return;
+    if (pnt->cursor.held_item != -1) {
+        if (pnt->cursor.held_item == item) { cursor_set_held_item(-1, 0); return; }
+        if (item_container_remove(pnt->cursor.held_item, item)) return;
     }
     for (k = 0; k < PARTY_SIZE; k++) {
         if (!(g->party[k].status & MEMBER_GONE)) {
@@ -759,7 +759,7 @@ void inventory_draw_paper_doll(int member)
    (kind, type and item in g_open_container), preload the four lid frames and play them (state 0..3), refreshing the
    window region of the panel after each. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
-extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page;
+extern int g_draw_page;
 void inventory_open_container_anim(int member, int kind, int type, int item)
 {
     int frame, state;
@@ -771,13 +771,11 @@ void inventory_open_container_anim(int member, int kind, int type, int item)
         gfx_set_draw_page(g_draw_page);
         g_open_container[member].state = state;
         inventory_draw_paper_doll(member);
-        inventory_show_item_cursor_rect(g_held_item, g_held_item_flag, 0xc4, member * 0x50, 100, 0x50);
+        inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0xc4, member * 0x50, 100, 0x50);
     }
 }
 
 #include "records.h"
-extern short g_cursor[2];
-#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400) */
 
 /* inventory_close_container_anim: Close the open container window of a member: play the lid frames backwards
    (state 3 .. 0), refreshing the window region after each, then mark the slot closed (all three bytes 0xff). */
@@ -788,7 +786,7 @@ void inventory_close_container_anim(int member)
         gfx_set_draw_page(g_draw_page);
         g_open_container[member].state = state;
         inventory_draw_paper_doll(member);
-        inventory_show_item_cursor_rect(g_cursor.held_item, g_held_item_flag, 0xc4, member * 80, 100, 0x50);
+        inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0xc4, member * 80, 100, 0x50);
         state--;
     } while (state >= 0);
     g_open_container[member].kind = -1;
@@ -838,7 +836,7 @@ void inventory_redraw_member(int member)
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save;
 void inventory_enter(void)
 {
     int member;
@@ -849,8 +847,8 @@ void inventory_enter(void)
     }
     g_desc_bar_save = eng_mem_alloc(0x1400);
     gfx_get_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
-    inventory_describe_item(g_held_item, g_held_item_flag);
-    inventory_show_item_cursor(g_held_item, g_held_item_flag);
+    inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+    inventory_show_item_cursor(pnt->cursor.held_item, pnt->cursor.held_identified);
     ui_click_flush();
     g_ui_screen = 1;
 }
@@ -918,7 +916,7 @@ int member_scribe_scroll(int member, int scroll)
         strcat(g_text_buf, g_spell_scribed);
         g_desc_msg_active = 1;
         g_desc_msg_until = clock_ticks() + 0x36;
-        inventory_describe_item(g_held_item, g_held_item_flag);
+        inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
         member_learn_spell(member, spell_level, index);
         return 1;
     } else {
@@ -926,7 +924,7 @@ int member_scribe_scroll(int member, int scroll)
     }
     g_desc_msg_active = 1;
     g_desc_msg_until = clock_ticks() + 0x36;
-    inventory_describe_item(g_held_item, g_held_item_flag);
+    inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
     return 0;
 }
 
@@ -951,8 +949,8 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
     int held_identified, slot_identified, x, y, had_ring;
     slot_item = pm->inv[slot];
     slot_identified = party_slot_identified(member, slot);
-    held_item = g_cursor.held_item;
-    held_identified = g_cursor.held_identified;
+    held_item = pnt->cursor.held_item;
+    held_identified = pnt->cursor.held_identified;
     if (slot_item >= ITEM_SPELL_FIRST && slot_item <= ITEM_SPELL_LAST) return;
     had_ring = party_wears_ring(member, ITEM_RING_SPELL_SLOTS);
     if (slot_item == ITEM_SPELL_BOOK) {
@@ -1013,9 +1011,9 @@ void inventory_toggle_sheet(int member, int mode)
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(member);
     }
-    inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-    if (mode & CLICK_RIGHT) inventory_show_item_cursor(g_cursor.held_item, g_cursor.held_identified);
-    else inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
+    inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+    if (mode & CLICK_RIGHT) inventory_show_item_cursor(pnt->cursor.held_item, pnt->cursor.held_identified);
+    else inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0, g_panel_y, 400, 0x50);
 }
 
 #include "world.h"
@@ -1041,8 +1039,8 @@ int inventory_click_container(int member, int x, int y, int mode)
     type = g_open_container[member].type;
     ct = &g_container_types[type];
     if (y >= ct->slot_y0 && y <= ct->slot_y0 + ct->slots_per_col * 0x12) {
-        held_identified = g_cursor.held_identified;
-        held = g_cursor.held_item;
+        held_identified = pnt->cursor.held_identified;
+        held = pnt->cursor.held_item;
         if (container_window_accepts(ct->kind, held)) {
             row = (y - ct->slot_y0) / 0x12;
             if (row < ct->slots_per_col) {
@@ -1140,7 +1138,6 @@ int item_is_thief_armour(int item)
 }
 
 #include "world.h"
-extern short g_held_item;
 
 /* inventory_click_doll: Click at (x, y) on the paper doll of a member (`click` holds the button mask). With an
    item in the hand: choose the equipment slot from the item class (helm -> head, armour and cloak -> body, amulet,
@@ -1158,7 +1155,7 @@ int inventory_click_doll(int member, int x, int y, int click)
     int slot, held, k, slot_item;
     slot = -1;
     if ((click & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
-    held = g_held_item;
+    held = pnt->cursor.held_item;
     if (held != -1) slot = member_doll_slot_for_item(member, held, y);   /* the rule (src/game/items/invrules.c, lane 4.U4) */
     else {
         for (k = 0; k < 10; k++) {
@@ -1187,8 +1184,7 @@ int inventory_click_doll(int member, int x, int y, int click)
 #include "world.h"
 extern void gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
 
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern short g_mouse_col;
+extern int g_draw_page;
 
 /* party_swap_members: Reorder the party: the member whose left strip was clicked is highlighted, then the next click
    selects the other member (by the panel row under the mouse) and the two records swap places completely - the
@@ -1208,14 +1204,14 @@ void party_swap_members(int member)
     gfx_page_copy_region(g_draw_page, 0, member * 0x50, 0x190, 0x50);
     while (mouse_poll_buttons());
     while (!mouse_poll_buttons());
-    other = g_mouse_col / 0x50;
+    other = pnt->mouse.y / 0x50;
     g_panel_selected = -1;
     if (other == member) {
         inventory_redraw_member(member);
         gfx_page_copy_region(g_draw_page, 0, member * 0x50, 0x190, 0x50);
     } else {
-        g_spellpanel_open = 0;
-        g_spellpanel_open_1 = 0;
+        pnl->spellpanel_open[0] = 0;
+        pnl->spellpanel_open[1] = 0;
         party_members_swap(member, other);   /* the rule (src/game/party/order.c, lane 4.U4): records, missile and floor item owners */
         mode = g_member_sheet_mode[member];
         g_member_sheet_mode[member] = g_member_sheet_mode[other];
@@ -1263,14 +1259,14 @@ void inventory_show_effects(int member)
                 x += 0x12;
             }
         }
-        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0x73, member * 0x50, 0x11d, 0x50);
+        inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+        inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0x73, member * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(member);
-        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
+        inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+        inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0, g_panel_y, 400, 0x50);
         while (mouse_poll_buttons()) ;
         ui_click_flush();
     }
@@ -1305,14 +1301,14 @@ void inventory_show_load(int member)
     text_draw_right(0x96, g_panel_y + 0x45, str_int_to_dec(carried), 1);
     res_string_get(g_text_buf, 0x268 + band);
     text_draw_centred(0xa4, g_panel_y + 6, 0x3c, g_text_buf, 1);
-    inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-    inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0x73, member * 0x50, 0x11d, 0x50);
+    inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+    inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0x73, member * 0x50, 0x11d, 0x50);
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;
     gfx_set_draw_page(g_draw_page);
     inventory_redraw_member(member);
-    inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-    inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
+    inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+    inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0, g_panel_y, 400, 0x50);
     while (mouse_poll_buttons()) ;
     ui_click_flush();
 }
@@ -1346,14 +1342,14 @@ void inventory_show_ailments(int member)
                 x += 0x12;
             }
         }
-        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0x73, member * 0x50, 0x11d, 0x50);
+        inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+        inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0x73, member * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(member);
-        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
-        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
+        inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
+        inventory_show_item_cursor_rect(pnt->cursor.held_item, pnt->cursor.held_identified, 0, g_panel_y, 400, 0x50);
         while (mouse_poll_buttons()) ;
         ui_click_flush();
     }
@@ -1421,14 +1417,14 @@ done:
 /* debug_pick_item: Debug item picker: while no mouse button is pressed the mouse position selects an item number
    (clamped to the item count) and its description is shown; the left button puts that item into the hand. */
 extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
-extern short g_mouse_col; extern int g_draw_page;
+ extern int g_draw_page;
 void debug_pick_item(void)
 {
     int last_item, item, buttons;
     last_item = -1;
     item = 0;
     while (!(buttons = mouse_poll_buttons())) {
-        item = g_mouse_col;
+        item = pnt->mouse.y;
         if (item == last_item) continue;
         if (item > gd->item_type_count) item = gd->item_type_count;
         gfx_set_draw_page(g_draw_page);
@@ -1444,7 +1440,7 @@ void debug_pick_item(void)
    the held item described again once its time (g_desc_msg_until) has passed; then pending clicks are dispatched. The
    clock state is saved on entry and restored on exit. */
 extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void);
-extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_held_item_flag; extern short g_held_item;
+extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
 void inventory_loop(void)
 {
     struct eng_event ev;
@@ -1453,13 +1449,13 @@ void inventory_loop(void)
     clock_state_push(0);
     inventory_enter();
     while (g_ui_screen == 1) {
-        if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x44 && g_held_item != -1)
-            floor_item_drop(0x80, g_held_item, g_held_item_flag, gw->party_x, gw->party_y, 1, 1);
+        if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x44 && pnt->cursor.held_item != -1)
+            floor_item_drop(0x80, pnt->cursor.held_item, pnt->cursor.held_identified, gw->party_x, gw->party_y, 1, 1);
         if (g_desc_msg_active) {
             if (clock_ticks() > g_desc_msg_until) {
                 g_desc_msg_until = 0;
                 g_desc_msg_active = 0;
-                inventory_describe_item(g_held_item, g_held_item_flag);
+                inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
             }
         }
         ui_click_dispatch();

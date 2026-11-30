@@ -34,8 +34,10 @@ extern char*g_spell_msg_fails;
 extern unsigned char g_spell_slots_l3;
 extern unsigned char g_spell_slots_tail[5];
 extern unsigned char g_spellbook_palette_bright;
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned g_spellpanel_busy_until_1;
 extern int g_spellpanel_member_1;
+#endif
 /* 4.T3b: the spell slot tables and the spell book screens (menu_data.c) */
 struct LBOX { int x, y; };                /* the position of a spell list of the book */
 struct LSP { signed char id, cnt; };      /* a row of a spell list: the spell index in the book, the memorised count */
@@ -52,7 +54,11 @@ extern struct LBOX g_spellbook_list_pos[6];
 extern struct LSP *g_spellbook_rows[6];
 /* 4.T3b: the state of the two spell panels (spellpanel_data.c; the right panel's: g_spellpanel_member_1 and
    g_spellpanel_busy_until_1, which follow) */
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned g_spellpanel_busy_until;  /* the clock tick until which the left panel is busy, 0: not busy */
+#endif
 extern int g_spellpanel_count[2];
+#ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern int g_spellpanel_member;           /* the member of the left panel */
+#endif
 #endif

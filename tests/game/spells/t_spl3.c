@@ -9,7 +9,7 @@
    spell_dexterity_boost   the same with effect bit 13 (0x2000), the current dexterity capped at 19 for races 2 and 5, 18 for the others,
                            the added amount stored in dex_boost and added to the current dexterity
    spell_mark_undead       flag 0x200 on every present monster whose type has the undead bit; absent monsters and other types untouched
-   (t_spl2 calls spell_mark_undead too, but lists a stale name, spell_mark_undead_visible, in its covers line: report.) */
+   (t_spl2 calls spell_mark_undead too.) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

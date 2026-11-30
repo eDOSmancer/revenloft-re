@@ -115,11 +115,17 @@
  *   unreached: line < 0 (a row 0x147 - 1 .. 0x135 or below 0x136 outside the strip) - B500, the line before the list,
  *           pinned (the rewrite keeps the index unchecked)
  *   mutate-branches: 16 of 16 killed (CONFIG=reference)
+ *   4.A1: pnl->spellpanel_member[panel], pnl->spellpanel_busy_until[panel], pnl->spellpanel_open[panel]: members of
+ *         g_panels (include/c2state.h; the original's g_spellpanel_member, g_spellpanel_busy_until,
+ *         g_spellpanel_open and their _1 objects, read through array views), no -oa memory nodes: other registers
+ *         and addressing; the text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+#include "state.h"
 #include "lg.h"
 #include "records.h"
 #include "world.h"
@@ -133,8 +139,8 @@ extern void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 
 extern struct party_member g_party[4];
 extern int g_res_base_hud, g_palette_set, g_draw_page, g_party_facing, g_party_x, g_party_y, g_snd_base_world;
-extern unsigned char g_status_tint_0_2[768], g_status_tint_3[256], g_portrait_dirty[8];
-unsigned char g_spellpanel_open[2];   /* the two panels' flags, indexed by panel: defined here with their full size (as a data stub the flag is
+extern unsigned char g_status_tint_0_2[768], g_status_tint_3[256], g_portrait_dirty[6];   /* lane 4.A1: the four flags and the two bytes behind them (g_panels) */
+T_STATEDEF4 unsigned char g_spellpanel_open[2];   /* the two panels' flags, indexed by panel: defined here with their full size (as a data stub the flag is
    one byte, and the second panel's lands in whatever stub follows it - step 3.10) */
 extern int g_spellpanel_member[2], g_spellpanel_count[2], g_spellpanel_busy_until[2];
 extern char g_text_buf[200];
@@ -191,7 +197,7 @@ static unsigned long world_crc(const t_span *ex, int n)
     parts[q] = t_crc_except(g_party, g_party + 4, ex, n); c ^= parts[q]; q++;
     parts[q] = t_crc_except(&g_level_header, &g_level_header + 1, ex, n); c ^= parts[q] * 3; q++;
     parts[q] = t_crc_except(g_floor_items, g_floor_items + 300, ex, n); c ^= parts[q] * 5; q++;
-    parts[q] = t_crc_except(g_portrait_dirty, g_portrait_dirty + 8, ex, n); c ^= parts[q] * 7; q++;
+    parts[q] = t_crc_except(g_portrait_dirty, g_portrait_dirty + 6, ex, n); c ^= parts[q] * 7; q++;
     parts[q] = t_crc_except(g_spellpanel_open, g_spellpanel_open + 2, ex, n); c ^= parts[q] * 9; q++;
     parts[q] = t_crc_except(g_spellpanel_member, g_spellpanel_member + 2, ex, n); c ^= parts[q] * 11; q++;
     parts[q] = t_crc_except(g_spellpanel_count, g_spellpanel_count + 2, ex, n); c ^= parts[q] * 13; q++;
@@ -223,7 +229,7 @@ static void reset(void)
 {
     int k;
     memset(g_party, 0, sizeof g_party); memset(&g_level_header, 0, sizeof g_level_header); memset(g_floor_items, 0, sizeof g_floor_items);
-    memset(g_portrait_dirty, 0, 8); memset(g_spellpanel_open, 0, 2); memset(g_spellpanel_member, 0, 8); memset(g_spellpanel_count, 0, 8); memset(g_spellpanel_busy_until, 0, 8);
+    memset(g_portrait_dirty, 0, 6); memset(g_spellpanel_open, 0, 2); memset(g_spellpanel_member, 0, 8); memset(g_spellpanel_count, 0, 8); memset(g_spellpanel_busy_until, 0, 8);
     memset(g_level_map, 0, sizeof g_level_map); memset(g_spell_list, 0, 6128);
     for (k = 0; k < 4; k++) memset(g_party[k].inv, 0xff, sizeof g_party[k].inv);
     g_res_base_hud = 100; g_palette_set = 3; g_draw_page = 1; g_party_facing = 90; g_party_x = 0x00050000 + 0x1234; g_party_y = 0x00070000 + 0x4321; g_snd_base_world = 1000;
@@ -298,11 +304,11 @@ int main(void)
         g_spellpanel_open[i / 2] = (unsigned char)((k >> 5) & 1 ? 1 : 0); g_spellpanel_member[i / 2] = ((k >> 3) & 1) ? i : (i ^ 1); g_spellpanel_busy_until[i / 2] = 99;
         for (j = 0; j < 10; j++) { g_party[i].mage_spell[0][j].memorised = 1; g_party[i].mage_spell[0][j].left = 1; g_party[i].priest_spell[0][j].memorised = 0xf; }
         sc_armour = 0;
-        ex[0].p = g_spellpanel_open; ex[0].n = 2; ex[1].p = g_spellpanel_member; ex[1].n = 8; ex[2].p = g_spellpanel_busy_until; ex[2].n = 8; ex[3].p = g_portrait_dirty; ex[3].n = 8;
+        ex[0].p = g_spellpanel_open; ex[0].n = 2; ex[1].p = g_spellpanel_member; ex[1].n = 8; ex[2].p = g_spellpanel_busy_until; ex[2].n = 8; ex[3].p = g_portrait_dirty; ex[3].n = 6;
         ex[4].p = g_spellpanel_count; ex[4].n = 8; ex[5].p = g_spell_list; ex[5].n = 6128; before = wc0(ex, 6);
         spellpanel_toggle(i); sprintf(id, "toggle i=%d st=%04x caster=%d open0=%d", i, g_party[i].status, g_party[i].caster, (k >> 5) & 1);
         t_line("%s: open=%d,%d member=%d,%d busy=%d,%d dirty=%d%d%d%d%d%d%d%d count=%d,%d", id, g_spellpanel_open[0], g_spellpanel_open[1], g_spellpanel_member[0], g_spellpanel_member[1],
-               g_spellpanel_busy_until[0], g_spellpanel_busy_until[1], g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3], g_portrait_dirty[4], g_portrait_dirty[5], g_portrait_dirty[6], g_portrait_dirty[7],
+               g_spellpanel_busy_until[0], g_spellpanel_busy_until[1], g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3], g_portrait_dirty[4], g_portrait_dirty[5], 0, 0,
                g_spellpanel_count[0], g_spellpanel_count[1]);
         dumpc("   log"); same(id, before, ex, 6);
     }
@@ -403,7 +409,7 @@ int main(void)
                 p.bits = (unsigned short)(bs << 9 | sd << 10 | own << 11 | st << 14 | 0x1 | 0x8); p.s = 0;
                 g_level_map[(unsigned short)(3 * 40 + 5)] = (unsigned short)(wl ? 0x3f : 0); g_level_map[(unsigned short)(4 * 40 + 5)] = (unsigned short)(wl ? 0x01 : 0); g_level_map[(unsigned short)(3 * 40 + 4)] = (unsigned short)(wl ? 2 : 0);
                 g_party[own].ability[0][1] = (unsigned char)(10 + own * 2); tab[types[ty] * 0x41 + 0x30] = (unsigned char)(23 + 7 * st);
-                ex[0].p = &p; ex[0].n = sizeof p; ex[1].p = g_portrait_dirty; ex[1].n = 8; ex[2].p = g_party; ex[2].n = sizeof g_party;   /* member_give_item (types 0x57 / 0x59 coming back) writes the owner's pack */
+                ex[0].p = &p; ex[0].n = sizeof p; ex[1].p = g_portrait_dirty; ex[1].n = 6; ex[2].p = g_party; ex[2].n = sizeof g_party;   /* member_give_item (types 0x57 / 0x59 coming back) writes the owner's pack */
                 before = wc0(ex, 3);
                 ret = thrown_item_step(&p, fl); cnt++;
                 tcrc = t_crc(tcrc, &p, sizeof p); tcrc = t_crc_long(tcrc, ret); tcrc = t_crc_long(tcrc, logcrc()); tcrc = t_crc(tcrc, g_portrait_dirty, 4);

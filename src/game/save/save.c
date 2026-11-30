@@ -43,8 +43,8 @@ extern char g_save_name_edit[80];
 #include <string.h>
 #include <ctype.h>
 #include "resfiles.h"
-extern short g_detect_undead_count, g_detect_enemies_count, g_held_item, g_mouse, g_mouse_col, g_mouse_buttons;
-extern unsigned char g_held_item_flag, g_level_save_inhibit, g_spellpanel_open_1;
+extern short g_detect_undead_count, g_detect_enemies_count;
+extern unsigned char g_level_save_inhibit;
 extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
@@ -60,11 +60,11 @@ static void save_image_collect(struct save_image *img)
     img->level = g_level; img->party_x = gw->party_x; img->party_y = gw->party_y; img->facing = g_party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
-    img->time_of_day = gvr->time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
+    img->time_of_day = gvr->time_of_day; img->held_item = pnt->cursor.held_item; img->held_flag = pnt->cursor.held_identified;
     memcpy(img->party, &g->party, sizeof img->party);
     img->missile_count = g_missile_count;
     memcpy(img->missiles, gw->missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
-    img->spellpanel_member[0] = (&g_spellpanel_member)[0]; img->spellpanel_member[1] = (&g_spellpanel_member)[1];    /* NOTE: the member of the second panel is the object after the first one */
+    img->spellpanel_member[0] = pnl->spellpanel_member[0]; img->spellpanel_member[1] = pnl->spellpanel_member[1];
     img->game_clock = g_game_clock;
     for (t = n = 0; t < SAVE_CONTAINER_TYPES; t++) {
         img->container_capacity[t] = g_container_types[t].capacity;
@@ -139,8 +139,8 @@ void save_update_fixture_flag(void)
 int save_read(void)
 {
     struct save_image *img = &save_fmt_image; int file, member, t, n, i; void *buffer;
-    g_spellpanel_open = 0;
-    g_spellpanel_open_1 = 0;
+    pnl->spellpanel_open[0] = 0;
+    pnl->spellpanel_open[1] = 0;
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
@@ -176,8 +176,8 @@ int save_read(void)
         if (PARTY_MEMBERS[member].cls[0] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[1] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[2] == CLASS_CLERIC) PARTY_MEMBERS[member].caster |= CASTER_PRIEST;
     }
     save_fmt_read(file, img, SAVE_SPELLPANEL, SAVE_CONTAINERS);
-    (&g_spellpanel_member)[0] = img->spellpanel_member[0];
-    (&g_spellpanel_member)[1] = img->spellpanel_member[1];
+    pnl->spellpanel_member[0] = img->spellpanel_member[0];
+    pnl->spellpanel_member[1] = img->spellpanel_member[1];
     clock_set(img->game_clock);
     img->charges_buffer = (unsigned char *)g_save_path;
     save_fmt_read(file, img, SAVE_CONTAINERS, SAVE_TEMPLATES);
@@ -194,10 +194,10 @@ int save_read(void)
     if (img->got_open == SAVE_OPEN_BYTES) memmove(g_open_container, img->open_container, SAVE_OPEN_BYTES);
     eng_mem_free(buffer);
     save_fmt_close(file);
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
     shade_set_ambient(img->ambient_level);
     shade_set_boost(img->light_boost);
     g_member_sheet_mode = 0;
@@ -393,9 +393,9 @@ int save_screen_save(void)
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        slot_x = g_mouse;
-        mouse_y = g_mouse_col;
-        if (g_mouse_buttons & 2) return 2;
+        slot_x = pnt->mouse.x;
+        mouse_y = pnt->mouse.y;
+        if (pnt->mouse.buttons & 2) return 2;
         if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
         slot_x -= 0x15;
         if (slot_x % 0x25 > 0x19) continue;
@@ -441,9 +441,9 @@ int save_screen_load(void)
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        slot_x = g_mouse;
-        mouse_y = g_mouse_col;
-        if (g_mouse_buttons & 2) return 2;
+        slot_x = pnt->mouse.x;
+        mouse_y = pnt->mouse.y;
+        if (pnt->mouse.buttons & 2) return 2;
         if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
         slot_x -= 0x15;
         if (slot_x % 0x25 > 0x19) continue;

@@ -27,7 +27,7 @@
 #include "chars.h"
 #include "snd.h"
  extern int g_draw_page;
-extern int g_draw_page; extern unsigned char g_held_item_flag; extern short g_held_item;
+extern int g_draw_page;
 #include "chars.h"
 #include "world.h"
 extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);

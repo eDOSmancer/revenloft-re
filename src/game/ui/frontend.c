@@ -43,7 +43,6 @@
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
 #include "records.h"
-extern short g_mouse, g_mouse_col;
 
 void front_manual_word_check(void)
 {
@@ -187,14 +186,14 @@ void front_recolour_cursor(void)
     map[0x57] = 0x45;
     map[0x54] = 0x42;
     map[0x59] = 0x53;
-    gfx_image_remap(0, map, g_cursor_shapes);
+    gfx_image_remap(0, map, pnt->shapes);
 }
 
 /* Reload the cursor shape table (CURSOR_SHAPES_SIZE bytes) from its resource, undoing front_recolour_cursor. */
 void cursor_reload_shapes(void)
 {
     void *shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
-    memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+    memmove(pnt->shapes, shapes, CURSOR_SHAPES_SIZE);
 }
 
 /* The title menu loop.  Draws the title screen with a recoloured cursor and tracks the mouse: the menu entry
@@ -209,7 +208,7 @@ void front_title_menu(void)
     front_recolour_cursor();
     selected = -1;
     done = 0;
-    g_cursor_page = (unsigned char)g_draw_page ^ 1;
+    pnt->mouse.page = (unsigned char)g_draw_page ^ 1;
     last_y = -1;
     last_x = -1;
     cursor_show();
@@ -230,7 +229,7 @@ void front_title_menu(void)
             case 1:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
                 shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
-                memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+                memmove(pnt->shapes, shapes, CURSOR_SHAPES_SIZE);
                 cursor_hide();
                 gfx_clear_both_pages();
                 cursor_show();
@@ -241,7 +240,7 @@ void front_title_menu(void)
                     g_opt_music = g_saved_opt_music;
                     g_opt_sound = g_saved_opt_sound;
                     shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
-                    memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+                    memmove(pnt->shapes, shapes, CURSOR_SHAPES_SIZE);
                     continue;
                 }
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
@@ -253,7 +252,7 @@ void front_title_menu(void)
             case 2:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
                 shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
-                memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+                memmove(pnt->shapes, shapes, CURSOR_SHAPES_SIZE);
                 game_exit(10);
                 break;
             case 3:
@@ -263,10 +262,10 @@ void front_title_menu(void)
                 break;
             }
         }
-        if (g_mouse == last_x && g_mouse_col == last_y) continue;
+        if (pnt->mouse.x == last_x && pnt->mouse.y == last_y) continue;
         hover = -1;
-        last_x = g_mouse;
-        last_y = g_mouse_col;
+        last_x = pnt->mouse.x;
+        last_y = pnt->mouse.y;
         for (item = 0; item < 4; item++) {
             if (last_x <= g_title_menu_items[item].right_edge) { hover = item; break; }
         }
@@ -280,7 +279,7 @@ void front_title_menu(void)
     if (selected != 1) {
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
         shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
-        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
+        memmove(pnt->shapes, shapes, CURSOR_SHAPES_SIZE);
     }
 }
 

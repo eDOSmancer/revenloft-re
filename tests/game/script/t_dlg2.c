@@ -95,6 +95,10 @@
  *         node, other registers and addressing; the text is otherwise as lane 4.S6 left it, the branches are those
  *         above (rule 2a)
  *   mutate-branches: 9 of 9 killed (CONFIG=modular)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular)
  */
 /* branch-review: party_npc_join CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt
@@ -155,6 +159,7 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
+#include "state.h"
 /* branch-review: dialogue_say_line CODE2 (4.G3)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt (the `step (op2 ...)` cases reach it through
  *   script_step with the default pointer, up / down alternating; say_line.* call it directly with scripted polls and print their count)
@@ -200,8 +205,8 @@ extern int fk_log, fk_ncalls, fk_has_item, fk_holds_a, fk_slot_ident[4][21], fk_
 extern int fk_song; extern unsigned long fk_crc; extern unsigned char fk_flags[256], fk_file[512], *fk_tint, *fk_remap; extern void (*fk_poll_hook)(int);
 extern unsigned char g_status_tint_0_2[];
 
-struct mouse_state g_mouse;                         /* the real record is 9 bytes: defined here instead of a (2-byte) data stub */
-short g_mouse_buttons;                              /* the record's buttons as the object of their own (B400; 4.S6): set by the hook too */
+T_STATEDEF4 struct mouse_state g_mouse;             /* the real record is 9 bytes: defined here instead of a (2-byte) data stub; lane 4.A1: the mouse member of g_pointer in the working tree's build */
+T_STATEDEF4 short g_mouse_buttons;                              /* the record's buttons as the object of their own (B400; 4.S6): set by the hook too */
 static int ms_x[48], ms_y[48];                      /* position the poll with this index reports */
 static void hook(int i) { g_mouse.x = (short)ms_x[i % 48]; g_mouse.y = (short)ms_y[i % 48]; g_mouse.buttons = (short)(i < fk_mouse_n ? fk_mouse_seq[i] : 0); g_mouse_col = g_mouse.y; g_mouse_buttons = g_mouse.buttons; }
 static void mouse(int n, const int *v)   /* n triples: poll value, x, y */

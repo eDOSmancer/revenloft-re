@@ -9,7 +9,6 @@ CODE2:party_load_npc_template         4.S6  dlg1     # party / template views ->
 CODE2:party_receive_handed_items      4.S6  dlg1     # member inventory view -> g->party[].inv
 CODE2:party_has_all_item_pieces       4.S6  dlg1     # member views -> g->party[]
 CODE2:dialogue_draw_party_panel       4.S6  dlg1     # party / tint table views -> g->party[], g_status_tint_0_2 rows
-CODE2:dialogue_choose_member_to_drop  4.S6  dlg2     # member views -> g->party[]; the mouse record read as g_mouse / g_mouse_col / g_mouse_buttons (B400)
 CODE2:party_npc_join                  4.S6  dlg2     # spell panel / portrait array views -> the objects of the left and right panel
 CODE2:script_step                     4.S6  dlg2     # copy / tie stand-ins, operand order, answer view and cast views removed; res_get as a pointer
 CODE2:dialogue_speak_answer           4.S6  dlg2     # party / answer text views -> records; the cursor record read as g_held_item / g_held_item_flag (B400)

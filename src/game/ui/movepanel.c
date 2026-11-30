@@ -9,8 +9,6 @@
 #include "c2svc.h"
 #include "c2view.h"
 #include "c2world.h"
-#define CURSOR_REC (*(struct cursor_state *)g_cursor)
-#define MOUSE_REC (*(struct mouse_state *)g_mouse)
 #include "codes.h"
 #include "keys.h"
 #include "pfcodes.h"
@@ -21,8 +19,6 @@
 #define MOVE_PANEL_COL1 0xc3
 #include "records.h"
 #include "world.h"
-extern unsigned char g_mouse[2];
-extern short g_cursor[2];
 /* @fragment CODE2:m29c80:10 */
 
 /* A click started on the border of the 3D view: set the view-zone flag (refined by mouse_click_move). */
@@ -82,15 +78,15 @@ void mouse_click_move(int x, int y)
 void mouse_poll_move_input(void)
 {
     int forward, turn;
-    if (CURSOR_REC.enabled) {
+    if (pnt->cursor.enabled) {
         sys_poll_quit();
-        if (CURSOR_REC.enabled) MOUSE_REC.buttons = *(short *)eng_mouse_read_status();   /* the first word of the driver's status record */
+        if (pnt->cursor.enabled) pnt->mouse.buttons = *(short *)eng_mouse_read_status();   /* the first word of the driver's status record */
         if (!g_mouse_pointer_mode) {
             eng_mouse_get_motion(&forward, &turn);
             g_move_forward = forward;
             g_move_turn = turn;
             g_move_strafe = 0;
-            if (MOUSE_REC.buttons & 2) {
+            if (pnt->mouse.buttons & 2) {
                 if (!g_mouse_turn_accum) g_mouse_turn_accum = g_move_forward;
                 g_mouse_turn_accum -= 8;
                 g_move_forward = g_mouse_turn_accum;
@@ -102,8 +98,8 @@ void mouse_poll_move_input(void)
         g_move_turn = 0;
         g_move_forward = 0;
         g_move_strafe = 0;
-        if (MOUSE_REC.buttons) {
-            if (MOUSE_REC.buttons & 1) mouse_click_move(MOUSE_REC.x, MOUSE_REC.y);
+        if (pnt->mouse.buttons) {
+            if (pnt->mouse.buttons & 1) mouse_click_move(pnt->mouse.x, pnt->mouse.y);
         } else {
             g_move_panel_active = 0;
             if (g_view_zone_active) {

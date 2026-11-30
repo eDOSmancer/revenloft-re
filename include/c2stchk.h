@@ -114,4 +114,16 @@ STATE_CHECKR(spell_lists, line, unused_end, 0x0, 0x17f0);
 STATE_SIZE(spell_lists, 0x17f0);
 STATE_CHECK(game_vars, time_of_day, 0x0, 0x4);
 STATE_SIZE(game_vars, 0x4);
+STATE_CHECK(pointer_state, cursor, 0x0, 0x7);
+STATE_CHECK(pointer_state, item_image, 0x7, 0x20a);
+STATE_CHECK(pointer_state, shapes, 0x211, 0x1614);
+STATE_CHECK(pointer_state, save_rects, 0x1825, 0x10);
+STATE_CHECK(pointer_state, mouse, 0x1835, 0x9);
+STATE_SIZE(pointer_state, 0x183e);
+STATE_CHECK(panel_state, spellpanel_member, 0x0, 0x8);
+STATE_CHECK(panel_state, spellpanel_busy_until, 0x8, 0x8);
+STATE_CHECK(panel_state, spellpanel_open, 0x10, 0x2);
+STATE_CHECK(panel_state, portrait_dirty, 0x12, 0x4);
+STATE_CHECK(panel_state, portrait_dirty_spill, 0x16, 0x2);
+STATE_SIZE(panel_state, 0x18);
 #endif

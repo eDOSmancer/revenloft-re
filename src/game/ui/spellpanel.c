@@ -89,9 +89,6 @@ void hud_draw_caster_icon(int member, int tint_row)
     }
 }
 
-#define g_spellpanel_busy_until ((int *)&g_spellpanel_busy_until) /* STANDIN: view, the busy ticks of the two spell panels (g_spellpanel_busy_until_1 follows) as an int array */
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: view, the members of the two spell panels (g_spellpanel_member_1 follows) as an array */
-#define g_spellpanel_open ((unsigned char *)&g_spellpanel_open) /* STANDIN: view, the open flags of the two spell panels as an array (g_spellpanel_open_1 follows) */
 /* Draw spell panel `panel` (0: members 0 and 1, left; 1: members 2 and 3, right): the caster icons of the two
    members of the pair (the panel's member highlighted), the panel picture with the level tab marker, and up to
    six spell names from the member's scroll position (mage spells in tint 3, all names greyed while the panel is
@@ -107,7 +104,7 @@ void spellpanel_draw(int panel, int copy_to_screen)
         row = SPELLPANEL_ROW;
         col = SPELLPANEL_COL_RIGHT;
     }
-    member = g_spellpanel_member[panel];
+    member = pnl->spellpanel_member[panel];
     level_shown = (unsigned char)g->party[member].spell_level_shown;    /* the byte read unsigned */
     first_shown = g->party[member].spell_first_shown;
     hud_draw_caster_icon(member, 4);
@@ -118,14 +115,14 @@ void spellpanel_draw(int panel, int copy_to_screen)
     row += 0x11;
     for (k = 0; k < SPELLPANEL_VISIBLE; k++) {
         if (first_shown + k == g_spellpanel_count[panel]) break;
-        if (g_spellpanel_busy_until[panel]) text_set_colour(g_status_tint_0_2);
+        if (pnl->spellpanel_busy_until[panel]) text_set_colour(g_status_tint_0_2);
         else if (!spls->line[panel][first_shown + k].kind) text_set_colour(g_status_tint_3);
         text_draw_at(row, col + 10, spls->line[panel][first_shown + k].name, 1);
         row += 0xb;
         text_set_colour(0);
     }
     if (copy_to_screen) gfx_page_copy_region(g_draw_page, 0x113, col, 0x78, 0x70);
-    g_spellpanel_open[panel] = 1;
+    pnl->spellpanel_open[panel] = 1;
 }
 
 /* Build the spell list of panel member/2 from the spells member `member` has memorised at spell level `level`
@@ -169,8 +166,6 @@ void spellpanel_build_list(int member, int level)
     }
 }
 
-#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty) /* STANDIN: view, the four portrait-redraw flags (g_portrait_dirty_1.._3 follow) as an array */
-#define g_portrait_dirty_1 ((unsigned char *)&g_portrait_dirty_1) /* STANDIN: view, the redraw flags of portraits 1..3 as an array */
 /* Open or close the spell panel of party member `member`: closing when the panel already shows this member (the
    portraits are redrawn), otherwise opening it with the spell list of the level the member last viewed. Only for
    living members who can cast spells. */
@@ -178,16 +173,16 @@ void spellpanel_toggle(int member)
 {
     int panel = member / 2;
     if (g->party[member].status < MEMBER_DEAD && g->party[member].caster) {
-        if (g_spellpanel_open[panel] && member == g_spellpanel_member[panel]) {
-            g_portrait_dirty[panel * 2] = 1;
-            g_spellpanel_open[panel] = 0;
-            g_portrait_dirty_1[panel * 2] = 1;
+        if (pnl->spellpanel_open[panel] && member == pnl->spellpanel_member[panel]) {
+            pnl->portrait_dirty[panel * 2] = 1;
+            pnl->spellpanel_open[panel] = 0;
+            pnl->portrait_dirty[panel * 2 + 1] = 1;
             return;
         }
-        g_spellpanel_member[panel] = member;
-        g_spellpanel_busy_until[panel] = 0;
+        pnl->spellpanel_member[panel] = member;
+        pnl->spellpanel_busy_until[panel] = 0;
         spellpanel_build_list(member, (unsigned char)g->party[member].spell_level_shown);
-        g_spellpanel_open[panel] = 2;
+        pnl->spellpanel_open[panel] = 2;
     }
 }
 
@@ -207,18 +202,18 @@ void spellpanel_click(int panel, int row, int col)
     int col0, first_shown, tab, line, spell_no, result;
     if (!panel) col0 = SPELLPANEL_COL_LEFT;
     else col0 = SPELLPANEL_COL_RIGHT;
-    m = &g->party[g_spellpanel_member[panel]];
+    m = &g->party[pnl->spellpanel_member[panel]];
     if (m->status >= MEMBER_DEAD) return;
-    if (g_spellpanel_busy_until[panel]) return;
+    if (pnl->spellpanel_busy_until[panel]) return;
     first_shown = m->spell_first_shown;
     if (col0 <= col && col0 + 6 >= col) {
         if (row <= 0x15f) {
             if (first_shown > 0) {
-                g_spellpanel_open[panel] = 2;
+                pnl->spellpanel_open[panel] = 2;
                 m->spell_first_shown -= SPELLPANEL_VISIBLE;
             }
         } else if (first_shown + SPELLPANEL_VISIBLE < g_spellpanel_count[panel]) {
-            g_spellpanel_open[panel] = 2;
+            pnl->spellpanel_open[panel] = 2;
             m->spell_first_shown += SPELLPANEL_VISIBLE;
         }
         return;
@@ -227,15 +222,15 @@ void spellpanel_click(int panel, int row, int col)
         tab = (col - (col0 + 10)) / 16;
         m->spell_first_shown = 0;
         m->spell_level_shown = tab;
-        spellpanel_build_list(g_spellpanel_member[panel], tab);
-        g_spellpanel_open[panel] = 2;
+        spellpanel_build_list(pnl->spellpanel_member[panel], tab);
+        pnl->spellpanel_open[panel] = 2;
         return;
     }
     line = (row - 0x147) / 11 + first_shown;
     if (line >= g_spellpanel_count[panel]) return;
     entry = &spls->line[panel][line];
     spell_no = entry->level * SPELLS_PER_LEVEL + entry->slot + entry->kind * PRIEST_SPELL_BASE;
-    result = spell_cast(spell_no, g_spellpanel_member[panel]);
+    result = spell_cast(spell_no, pnl->spellpanel_member[panel]);
     if (result == 1) {
         if (entry->kind == 0) g->party[entry->member].mage_spell[entry->level][entry->slot].left--;
         else g->party[entry->member].priest_spell[entry->level][entry->slot].left--;
@@ -256,8 +251,8 @@ void spellpanel_click(int panel, int row, int col)
     } else {
         hud_msg_post(g_spell_msg_aborted);
     }
-    g_spellpanel_busy_until[panel] = clock_game_ticks() + SPELLPANEL_BUSY_TICKS;
-    g_spellpanel_open[panel] = 2;
+    pnl->spellpanel_busy_until[panel] = clock_game_ticks() + SPELLPANEL_BUSY_TICKS;
+    pnl->spellpanel_open[panel] = 2;
 }
 
 /* Put `item` into the first free hand (main hand, then off hand) or pack slot of party member `member`, marking
@@ -344,7 +339,7 @@ int thrown_item_step(struct placed_object *item, int from_world_step)
         } else {
             member_give_item(item->type, item->identified, item->owner);
             result = 1;
-            g_portrait_dirty[item->owner] = 1;
+            pnl->portrait_dirty[item->owner] = 1;
         }
     }
     return result;

@@ -1,109 +1,99 @@
 {
- "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
  "config": "modular",
- "files": "162400c54a45790bc52a49f414ac95b566eac278",
+ "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
  "function": "spell_cast",
- "killed": 19,
+ "killed": 17,
  "object": "CAST.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0x28",
-   "ja 0x2ca2",
+   "ja 0x2cfe",
    "killed (hang)"
   ],
   [
    "+0xf9",
-   "je 0x200d",
+   "je 0x20e9",
    "killed"
   ],
   [
    "+0x175",
-   "je 0x200d",
+   "je 0x20e9",
+   "killed (hang)"
+  ],
+  [
+   "+0x56c",
+   "jl 0x253c",
    "killed"
   ],
   [
-   "+0x56f",
-   "je 0x247c",
+   "+0x791",
+   "je 0x2cfc",
    "killed"
   ],
   [
-   "+0x57f",
-   "je 0x248c",
+   "+0x7c8",
+   "jne 0x2cfe",
    "killed"
   ],
   [
-   "+0x5c0",
-   "jl 0x24b4",
+   "+0x7e7",
+   "je 0x2cfc",
    "killed"
   ],
   [
-   "+0x7e5",
-   "je 0x2ca0",
+   "+0x81f",
+   "jne 0x2cfe",
    "killed"
   ],
   [
-   "+0x81c",
-   "jne 0x2ca2",
+   "+0x86f",
+   "je 0x2cfc",
    "killed"
   ],
   [
-   "+0x83b",
-   "je 0x2ca0",
+   "+0x8a8",
+   "jne 0x2cfe",
    "killed"
   ],
   [
-   "+0x874",
-   "jne 0x2ca2",
+   "+0x8e2",
+   "je 0x2cfc",
    "killed"
   ],
   [
-   "+0x8c4",
-   "je 0x2ca0",
+   "+0x91b",
+   "jne 0x2cfe",
    "killed"
   ],
   [
-   "+0x8fd",
-   "jne 0x2ca2",
+   "+0x94f",
+   "je 0x2cfc",
    "killed"
   ],
   [
-   "+0x937",
-   "je 0x2ca0",
+   "+0x987",
+   "jne 0x2cfe",
    "killed"
   ],
   [
-   "+0x970",
-   "jne 0x2ca2",
+   "+0xbdf",
+   "jne 0x2bc7",
    "killed"
   ],
   [
-   "+0x9a4",
-   "je 0x2ca0",
+   "+0xc8d",
+   "jne 0x2c76",
    "killed"
   ],
   [
-   "+0x9dc",
-   "jne 0x2ca2",
-   "killed"
-  ],
-  [
-   "+0xc34",
-   "jne 0x2b40",
-   "killed"
-  ],
-  [
-   "+0xd0d",
-   "jne 0x2c1a",
-   "killed"
-  ],
-  [
-   "+0xd74",
-   "jne 0x2c7d",
+   "+0xcf4",
+   "jne 0x2cd9",
    "killed"
   ]
  ],
  "test": "spl2",
- "time": 1795987667,
- "total": 19
+ "time": 1796036845,
+ "total": 17
 }

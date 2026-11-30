@@ -41,6 +41,20 @@
  *   if#3    item != -1: taken copy_region_with_item (item 3); not taken copy_region_with_item (item -1 with 6 held: sprite=-1 held=-1)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  */
+/* branch-review: mouse_init_cursor CODE2 (4.A1)
+ *   source: src/engine/input/mouse.c at phase3; case ids of tests/expected/code2/mou3.txt (the two `init` lines, each followed by
+ *   the CRC of the shape table and of the 16 bytes of the two save rectangles, which the driver fills with 0xee first)
+ *   if#1    CURSOR_REC.enabled (pf_mouse_present): taken init (present: ranges, position, status, res_get(47,0), clip, the handler
+ *           installed; rects crc=3fb3c61a, sixteen 0xff); not taken init (absent: the log is `present=0` alone, the record and
+ *           the rectangles untouched: rects crc=bbc1ba17, sixteen 0xee)
+ *   loop#1  for i < 2 (the two rectangles): exit at the bound init (present); no early exit
+ *   loop#2  for j < 4 (the four shorts of a rectangle): exit at the bound init (present); no early exit
+ *   device: none in this function - the mouse driver is reached through pf_mouse_present / _set_range_y / _set_range_x /
+ *           _set_pos / _read_status (the test's fakes log them in order) and mouse_install_handler (the real INT 33h call,
+ *           logged by the int386x fake); the stores into the mouse record are made while no handler is installed (it is
+ *           installed by the last statement), their order is unchanged
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: mouse_install_handler mouse_init_cursor mouse_refresh_cursor mouse_poll_buttons mouse_toggle_capture cursor_set_held_item gfx_page_show gfx_page_show_with_item gfx_page_copy_region_with_item gfx_page_copy_region gfx_page_show_back cursor_hide cursor_hide_at cursor_show mouse_poll_move_input */
 extern void mouse_install_handler(int m), mouse_init_cursor(void), mouse_refresh_cursor(void), mouse_toggle_capture(void), cursor_set_held_item(short item, unsigned char ident),
             gfx_page_show(int p), gfx_page_show_with_item(int p, short item, unsigned char ident), gfx_page_copy_region_with_item(int p, short item, unsigned char ident, int x, int y, int w, int h),

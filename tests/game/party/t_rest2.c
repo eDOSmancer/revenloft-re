@@ -23,10 +23,11 @@
 #include "spells.h"
 #include "c2rest.h"
 #include "t.h"
+#include "state.h"
 /* covers: rest_begin rest_heal_prompt_due rest_finished rest_step_time rest_step_wander rest_step_affliction rest_heal_next rest_heal_cured rest_step_recover rest_relearn_next rest_cure_begin rest_cure_cast rest_cure_cast_done */
 extern struct party_member g_party[4];
 extern int g_game_clock; extern unsigned g_time_of_day;
-unsigned char g_portrait_dirty[4];
+T_STATEDEF4 unsigned char g_portrait_dirty[4];
 
 static char lg[4000]; static int lgn, lgcalls;
 static void L(const char *fmt, int a, int b, int c)

@@ -55,14 +55,14 @@ extern char *str_long_to_dec(int);
 #include "world.h"
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
-extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page;
+extern int g_draw_page;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
-extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int g_draw_page;
 #include "records.h"
 #include "world.h"
 #include "chars.h"
  extern int g_draw_page;
-extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save;
 #include "world.h"
 #include "records.h"
 #include <stdio.h>
@@ -79,12 +79,10 @@ extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_
 #include "world.h"
 #pragma pack(1)
 #pragma pack()
-extern short g_held_item;
 #pragma pack()
 #include "world.h"
 extern void gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
-extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
-extern short g_mouse_col;
+extern int g_draw_page;
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
@@ -100,8 +98,8 @@ extern int g_panel_y; extern unsigned char g_desc_msg_active;
 extern int g_panel_y; 
 extern void *g_desc_bar_save;
 extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
-extern short g_mouse_col; extern int g_draw_page;
-extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_held_item_flag; extern short g_held_item;
+ extern int g_draw_page;
+extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
 /* @fragment CODE2:m1eee0:3 */
 
 /* Initialised data of the module. */

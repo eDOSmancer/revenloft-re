@@ -143,6 +143,10 @@
  *   inlined inventory_show_item_cursor_rect (mage scroll test, jb / ja): held 196 close_anim.1.event=58; 96 close_anim.0.event=0; 296 close_anim.2.event=0
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  *   cases added: close_anim.0.event=0 .. close_anim.2.event=0 (4.S1)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular)
  */
 /* branch-review: inventory_draw_pack_grid CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt

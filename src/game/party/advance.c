@@ -112,8 +112,8 @@ void advance_drain_level(int member)
         if (p->cls[0] == CLASS_CLERIC) spellbook_fit_priest_slots(member, p->level[0]);
         if (p->cls[1] == CLASS_CLERIC) spellbook_fit_priest_slots(member, p->level[1]);
         if (p->cls[2] == CLASS_CLERIC) spellbook_fit_priest_slots(member, p->level[2]);
-        (&g_portrait_dirty)[member] = 1;
-        if ((&g_spellpanel_open)[member / 2] && (&g_spellpanel_member)[member / 2] == member) (&g_spellpanel_open)[member / 2] = 2;
+        pnl->portrait_dirty[member] = 1;
+        if (pnl->spellpanel_open[member / 2] && pnl->spellpanel_member[member / 2] == member) pnl->spellpanel_open[member / 2] = 2;
         sprintf(g_text_buf, g_fmt_loses_level, p->name);
         hud_msg_post(g_text_buf);
         advance_drain_level_hp(member, p->cls[class_slot], old_level);
@@ -124,10 +124,10 @@ void advance_drain_level(int member)
         p->level[class_slot] = 0;
         p->status |= MEMBER_DEAD;
         p->status &= ~(MEMBER_DISEASED | MEMBER_POISONED | MEMBER_PARALYSED);
-        if ((&g_spellpanel_open)[member / 2] && (&g_spellpanel_member)[member / 2] == member) {
-            (&g_portrait_dirty)[member / 2 * 2] = 1;
-            (&g_spellpanel_open)[member / 2] = 0;
-            (&g_portrait_dirty)[member / 2 * 2 + 1] = 1;
+        if (pnl->spellpanel_open[member / 2] && pnl->spellpanel_member[member / 2] == member) {
+            pnl->portrait_dirty[member / 2 * 2] = 1;
+            pnl->spellpanel_open[member / 2] = 0;
+            pnl->portrait_dirty[member / 2 * 2 + 1] = 1;
         }
     }
 }

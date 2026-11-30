@@ -1,0 +1,29 @@
+{
+ "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
+ "config": "reference",
+ "files": "5597594084ed77793653f8ec3e264e4dbca3306b",
+ "function": "mouse_init_cursor",
+ "killed": 3,
+ "object": "M29C80.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xf",
+   "je 0x54c",
+   "killed"
+  ],
+  [
+   "+0xc8",
+   "jne 0x4ea",
+   "killed"
+  ],
+  [
+   "+0xd1",
+   "jl 0x4e1",
+   "killed"
+  ]
+ ],
+ "test": "mou3",
+ "time": 1796006293,
+ "total": 3
+}

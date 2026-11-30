@@ -9,8 +9,9 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+#include "state.h"
 extern struct party_member g_party[4];
-unsigned char g_portrait_dirty[4];   /* indexed by member: defined here with its full size (as a data stub it is one byte followed by an unrelated stub) */
+T_STATEDEF4 unsigned char g_portrait_dirty[4];   /* indexed by member: defined here with its full size (as a data stub it is one byte followed by an unrelated stub) */
 char hnd_log[200];
 int hnd_kind, hnd_member, hnd_hand, hnd_state, hnd_duration, hnd_amount, hnd_clock;
 static void cl(const char *s) { if (strlen(hnd_log) + strlen(s) < sizeof hnd_log - 1) strcat(hnd_log, s); }

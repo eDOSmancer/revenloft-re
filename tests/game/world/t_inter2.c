@@ -143,6 +143,14 @@
  *         (rule 2a)
  *   mutate-branches: 26 of 26 killed (CONFIG=modular)
  *   cond#1  panel == 0 ? g_spellpanel_open : g_spellpanel_open_1 (4.G3: the text as 4.S7 left it; the test of if#1): panel 0 member (k=0, 1); panel 1 member (k=2, 3)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular)
+ *   4.A1: (the second change) pnl->spellpanel_open[panel]: member of g_panels (include/c2state.h; the original's
+ *         g_spellpanel_open, _1), no -oa memory node: other registers and addressing; the text is otherwise as the
+ *         first change left it, the branches are those above (rule 2a)
+ *   mutate-branches: 26 of 26 killed (CONFIG=modular; the code after the first 4.A1 change)
  */
 /* branch-review: hud_click_hand CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (hand k=.. as in the table hc)
@@ -160,6 +168,10 @@
  *   4.G3: g_item_types is a member of g_world (gw->item_types; include/c2state.h): no -oa memory node, other
  *         registers and addressing; the text is otherwise as the earlier lanes left it, the branches are those above
  *         (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
  *   mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 /* branch-review: floor_item_drop CODE2 (4.S7)
@@ -207,6 +219,10 @@
  *   loop#2  while no button && no key: ends on a key picture (script=0: key(1)); ends on a button picture (script=3: mouse(1)); waits picture (script=2: mouse(0) key(0) then mouse(1))
  *   loop#3  while button || key: ends picture (script=0: mouse(0) key(0)); button held picture (script=3); key held picture (script=1)
  *   mutate-branches: 10 of 10 killed (CONFIG=reference)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 10 of 10 killed (CONFIG=modular)
  */
 /* branch-review: story_gather_relics_scene CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt (scene k=.. as in the table sc; the
@@ -345,6 +361,10 @@
  *   case#1  UI_SCREEN_VIEW: dispatch (s=3: interact_click on boxes 4 and 20)
  *   case#2  UI_SCREEN_INVENTORY: dispatch (s=0, 4)
  *   case#3  UI_SCREEN_AUTOMAP: dispatch (s=1); no label dispatch (s=2: screen 2, consumed without a handler)
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   4.A1: the four shorts g_cursor_save_rects .. _3 become the first rectangle of g_pointer (pnt->save_rects[0].x,
+ *         .y, .w, .h; include/c2state.h): no -oa memory nodes, another register for the -1; the text is otherwise
+ *         that of tag phase3 and the branches are those above (the function's first list entry, on lane 4.S7's block)
  *   mutate-branches: 6 of 6 killed (CONFIG=reference)
  */
 #include <stdio.h>

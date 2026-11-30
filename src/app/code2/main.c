@@ -144,12 +144,12 @@ void view_redraw_screen(void)
         g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
         gw->msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
-    g_portrait_dirty = 1;
-    g_portrait_dirty_1 = 1;
-    g_portrait_dirty_2 = 1;
-    g_portrait_dirty_3 = 1;
-    if (g_spellpanel_open) g_spellpanel_open = 2;
-    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+    pnl->portrait_dirty[0] = 1;
+    pnl->portrait_dirty[1] = 1;
+    pnl->portrait_dirty[2] = 1;
+    pnl->portrait_dirty[3] = 1;
+    if (pnl->spellpanel_open[0]) pnl->spellpanel_open[0] = 2;
+    if (pnl->spellpanel_open[1]) pnl->spellpanel_open[1] = 2;
     hud_draw_party_panels(0);
     g_compass_last_angle_page1 = -1;
     g_compass_last_angle = -1;
@@ -167,7 +167,7 @@ void view_redraw_screen(void)
         gfx_draw_resource_picture(4, 0x20, gd->res_base_view_pics + 0x14, 9);
         hud_draw_view_frame();
     }
-    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    gfx_page_show_with_item(g_draw_page, pnt->cursor.held_item, pnt->cursor.held_identified);
     g_draw_page ^= 1;
     ui_click_flush();
     g_ui_screen = 0;
@@ -425,7 +425,7 @@ void game_init(int arg)
     gvr->time_of_day = 0xe0000;
     if (r) {
         mouse_init_cursor();
-        g_cursor_page = g_draw_page ^ 1;
+        pnt->mouse.page = g_draw_page ^ 1;
         cursor_show();
         level_enter(arg);
     }

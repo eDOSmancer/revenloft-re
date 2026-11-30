@@ -40,11 +40,21 @@
  *         gd->snd_base_world; include/c2state.h): no -oa memory nodes, other registers and addressing; the text is
  *         otherwise as lane 4.S18 left it, the branches are those above (rule 2a)
  *   mutate-branches: 0 of 0 killed (CONFIG=modular)
+ *   4.A1: no text of the function changes: the declarations of g_spellpanel_open / g_spellpanel_open_1 leave
+ *         include/c2world.h ahead of it (members of g_panels; kept there for the test drivers only), and its code
+ *         follows the declarations ahead of it, as lanes 4.S18 and 4.G3 found (another register); the branches are
+ *         those above (rule 2a)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular)
  *   4.A1c: the text is not changed: the declarations ahead of the function are (include/c2world.h loses the externs of
  *           the tables that became members of g_switch_tables, include/c2state.h gains the table objects), and WCC386
  *           places one store of the function two instructions earlier (the function's code follows the headers ahead
  *           of it: lane 4.S18's entry); straight-line code as above (rule 2a)
  *   mutate-branches: 0 of 0 killed (CONFIG=modular, rule 2a: the code as lane 4.G3 left it, before the 4.A1c change)
+ *   merge of the passes 4.A1b and 4.A1c: with the declarations of both passes ahead of it the function's code is that of
+ *           pass 4.A1b's build (compared through the state maps: no difference; pass 4.A1c's moved store is back at
+ *           its place), so the line of 4.A1.txt stands for it and the line of 4.A1c.txt left with the merge (two
+ *           entries on parallel lines of history cannot both stand, rule 2a point 3); straight-line code as above
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular: the merged code)
  */
 #include <stdio.h>
 #include <stdarg.h>

@@ -120,7 +120,7 @@ T_STATEDEF4 unsigned g_party_x, g_party_y; int g_party_facing, g_level, g_pendin
 T_STATEDEF4 int g_res_base_view_pics;   /* a member of g_world_data in the modular configuration (lane 4.G3) */
 int g_turn_accum, g_move_turn, g_move_strafe, g_move_forward; unsigned char g_opt_step_movement;
 T_STATEDEF unsigned char g_party[0x920];
-unsigned char g_portrait_dirty[4];
+T_STATEDEF4 unsigned char g_portrait_dirty[4];
 short g_cell_ring1[16];
 T_STATEDEF4 char *g_snd_base_world;
 int *g_sintab_block_a_part, *g_sintab_block_a;

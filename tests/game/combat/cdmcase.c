@@ -11,8 +11,8 @@
    would be a single element followed by an unrelated stub) */
 #include "state.h"
 T_STATEDEF unsigned char g_party[0x920];
-unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
-int g_spellpanel_member[2], g_pending_story_event;
+T_STATEDEF4 unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
+T_STATEDEF4 int g_spellpanel_member[2]; int g_pending_story_event;
 
 char cdm_log[300];
 int cdm_member, cdm_dmg, cdm_clock, cdm_irmgarde, cdm_quest46;

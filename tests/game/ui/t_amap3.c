@@ -38,6 +38,12 @@
  *           same four comparisons with the same values (the line "button rects" of the expected file), other registers;
  *           mutation run on the code before the change (rule 2a)
  *   mutate-branches: 12 of 12 killed (CONFIG=modular, rule 2a: the code as lane 4.V4 left it, before the 4.A1c change)
+ *   merge of the passes 4.A1b and 4.A1c: the pointer position is pnt->mouse.x / .y (pass 4.A1b's g_pointer; code-neutral
+ *           on the code of that pass's base, so no line of list 4.A1.txt) and the rectangle amt->buttons[] (above): the
+ *           two together give a third allocation (one register of the window test against pass 4.A1b's build, the
+ *           column's rounding in another register against pass 4.A1c's); the branches and cases are those above,
+ *           mutation run again on the merged code
+ *   mutate-branches: 12 of 12 killed (CONFIG=modular: the merged code)
  */
 /* branch-review: automap_edit_note CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt
@@ -85,12 +91,21 @@
  *           the same cases; the cut of the note found (if#5 taken) goes to automap_note_remove (src/game/level/amnotes.c),
  *           the hit test and the drawing stay; mutation run (rule 2a)
  *   mutate-branches: 18 of 18 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   4.A1: pnt->mouse.x, pnt->mouse.y: members of g_pointer (include/c2state.h; the original's g_mouse, g_mouse_col),
+ *         no -oa memory nodes: other registers and addressing; the text is otherwise as the earlier lanes left it,
+ *         the branches are those above (rule 2a)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular: the code as lane 4.U4 left it, run on 2026-11-30 before the 4.A1 change)
  *   4.A1c: reviewed on the text as lane 4.U4 left it: loop#1 .. loop#4 and if#1 .. if#5 above, with the same cases.  The
  *           delete button's rectangle (if#1) is read from the automap's button table, record AUTOMAP_BTN_DELETE_NOTE of
  *           amt->buttons (include/c2state.h), where the original image names its four words g_automap_del_btn_*: the
  *           same four comparisons with the same values ("button rects"), in another order of the registers; mutation
  *           run on the code before the change (rule 2a)
  *   mutate-branches: 16 of 16 killed (CONFIG=modular, rule 2a: the code as lane 4.U4 left it, before the 4.A1c change)
+ *   merge of the passes 4.A1b and 4.A1c: with both changes the function's code is that of either pass's build (compared
+ *           through the state maps: no difference), so one list line stands for it (4.A1.txt; the line of 4.A1c.txt
+ *           left with the merge: two entries on parallel lines of history cannot both stand, rule 2a point 3);
+ *           mutation run again on the merged code
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular: the merged code)
  */
 /* covers: automap_draw_screen_frame automap_redraw_page automap_edit_note automap_note_mode automap_delete_note_mode */
 extern void automap_draw_screen_frame(void), automap_redraw_page(int t), automap_edit_note(int x, int y, int ml, void *img), automap_note_mode(void), automap_delete_note_mode(void);

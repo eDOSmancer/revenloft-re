@@ -1,7 +1,7 @@
 {
- "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
+ "base": "e30a2c9d57c8f0dc873fa7b091bbac0fc814f14d",
  "config": "modular",
- "files": "35759e6c85efe151362be6ae7371ba48def338f4",
+ "files": "a6d47b65b971e50cbce4813f5b435a412a04f871",
  "function": "combat_damage_monster",
  "killed": 5,
  "object": "COMBAT.OBJ",
@@ -34,6 +34,6 @@
   ]
  ],
  "test": "comb2",
- "time": 1796008266,
+ "time": 1796041728,
  "total": 5
 }

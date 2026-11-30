@@ -5,24 +5,18 @@
 # FIRST.  Docs: docs/REFACTOR.md 5.4, docs/refactor/phase3-rules.md section 4.
 CODE1:g_kbd_held_keys g_frame_mark_tick B163   # pf_key_held_add stores behind the 24-byte list
 CODE1:g_lzss_sprite_mode g_kbd_held_keys B098   # pf_key_held_remove reads the last held key as g_lzss_sprite_mode[count]
-CODE2:g_cursor g_held_item B400                # struct cursor_state over g_cursor, g_held_item, g_held_item_flag (cursor.c, mouse.c, inventory.c, dialogue.c, interact.c)
 CODE2:g_cursor_shapes_enabled g_menu_request B210   # ui_magnifier_run stores the short flag as an int: the 2 bytes behind it (g_menu_request = 0)
-CODE2:g_cursor_shown_count g_cursor_page B400   # struct mouse_state .on / .page (the same record)
 CODE2:g_doors_moving g_pad_0005cf51 B330    # view_cast (raycast.asm, raycast.c) tests the one-byte door count as a dword: the 3 bytes behind it
 CODE2:g_encumbrance_limits g_cannot_find B162   # party_max_carry / party_encumbrance_level: rows past the 22-row table
 CODE2:g_encumbrance_limits g_drop_member_prompt B162   # (the same, the module after the next)
 CODE2:g_fixture_types g_view_param_a B200   # spell_ray_fan's records past g_missiles run on into g_camera (lane 4.G3: an object of its own behind interact_data.c)
-CODE2:g_held_item g_held_item_flag B400         # (the cursor record)
 CODE2:g_item_charges g_con_hp_bonus B149       # save_write / save_read copy 15 bytes of the 14-byte charge table
 CODE2:g_kbd_held_keys g_dos_find_buf B163      # pf_key_held_add stores behind the 12-byte list
 CODE2:g_lzss_sprite_mode g_kbd_held_keys B098   # pf_key_held_remove reads the last held key as g_lzss_sprite_mode[count]
 CODE2:g_missiles g_party_x B200            # spell_ray_fan appends records past the 150-record table (step 3.10 keeps g_missiles a global of its own)
 CODE2:g_monsters g_view_scale_table B201   # spell_ray_fan reads monster record n_monsters: past the table with 100 monsters - g_head ends where g_view begins (lane 4.A1c: objects of their own, linked one behind the other)
-CODE2:g_mouse g_mouse_col B400                  # struct mouse_state over g_mouse, g_mouse_col, g_mouse_buttons, g_cursor_shown_count, g_cursor_page
-CODE2:g_mouse_buttons g_cursor_shown_count B400 # (the mouse record)
-CODE2:g_mouse_col g_mouse_buttons B400          # (the mouse record)
 CODE2:g_opt_step_movement g_opt_tail B260   # options_save / options_load move GAME.OPT's 14 bytes: the last 3 are g_opt_tail's first
-CODE2:g_portrait_dirty_3 g_pad_0005cf5e B202   # story_possess_member sets portrait flag 4, the byte behind the four flags (lane 4.A1: the two bytes stay defined)
+CODE2:g_portrait_dirty_3 g_pad_0005cf5e B202   # story_possess_member sets portrait flag 4, the byte behind the four flags (lane 4.A1: g_panels.portrait_dirty / .portrait_dirty_spill, include/c2state.h)
 CODE2:g_ray_aux_offset g_snd_base_dialogue B200   # (the same: from g_camera on into world_data.c's level header)
 CODE2:g_sintab_block_a_part g_level B161        # view_draw_walls: the plane mask of a run longer than 8 columns
 CODE2:g_sintab_table_dl g_level_map B204   # spell_ray_fan reads (and may open) cells ahead of the map: struct game_state keeps tiles ahead of level_map (lane 4.G2)

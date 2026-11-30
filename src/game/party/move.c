@@ -130,7 +130,7 @@ void story_finale_enter(void)
             quest_flag_clear(0xc);
             quest_flag_set(0x17);
             g->party[i].status = MEMBER_GONE;
-            (&g_portrait_dirty)[i] = 1;
+            pnl->portrait_dirty[i] = 1;
             if (quest_flag_test(0x47)) {
                 quest_flag_clear(8);
                 quest_flag_set(0x13);
@@ -142,7 +142,7 @@ void story_finale_enter(void)
                 quest_flag_clear(9);
                 quest_flag_set(0x14);
                 g->party[i].status = MEMBER_GONE;
-                (&g_portrait_dirty)[i] = 1;
+                pnl->portrait_dirty[i] = 1;
             }
         }
         if (i == tatiana) {
@@ -151,7 +151,7 @@ void story_finale_enter(void)
             quest_flag_clear(8);
             quest_flag_set(0x13);
             g->party[i].status = MEMBER_GONE;
-            (&g_portrait_dirty)[i] = 1;
+            pnl->portrait_dirty[i] = 1;
         }
     }
     party_check_all_down();
@@ -332,7 +332,7 @@ void story_vladislav_leaves(void)
         quest_flag_clear(0xc);
         memset(&g->party[slot], 0xff, sizeof(g->party[slot]));
         g->party[slot].status = MEMBER_GONE;
-        (&g_portrait_dirty)[slot] = 1;
+        pnl->portrait_dirty[slot] = 1;
     }
     party_check_all_down();
 }
@@ -353,7 +353,7 @@ void story_irmgarde_leaves(void)
             quest_flag_clear(9);
             memset(&g->party[slot], 0xff, sizeof(g->party[slot]));
             g->party[slot].status = MEMBER_GONE;
-            (&g_portrait_dirty)[slot] = 1;
+            pnl->portrait_dirty[slot] = 1;
         }
     }
     party_check_all_down();
