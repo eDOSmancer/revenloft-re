@@ -31,6 +31,12 @@ CODE1:g_chargen_made               g_chargen    0x018d4  0x00001
 CODE1:g_chargen_made_1             g_chargen    0x018d5  0x00001
 CODE1:g_chargen_buttons            g_chargen_rules 0x00000  0x00004
 CODE1:g_con_hp_adjust              g_chargen_rules 0x00004  0x000a4
+CODE1:g_race_ability_min_max       g_chargen_rules 0x000a8  0x00001
+CODE1:g_race_ability_max           g_chargen_rules 0x000a9  0x00047
+CODE1:g_age_base                   g_chargen_rules 0x000f0  0x00001
+CODE1:g_age_dice_count             g_chargen_rules 0x000f1  0x00001
+CODE1:g_age_dice_sides             g_chargen_rules 0x000f2  0x0000f
+CODE1:g_dex_ac_adjust              g_chargen_rules 0x00101  0x00014
 CODE1:g_rle_run                    g_rle        0x00000  0x00001
 CODE1:g_rle_run_tail               g_rle        0x00001  0x00083
 CODE2:g_msg_text                   g_head       0x00000  0x00800

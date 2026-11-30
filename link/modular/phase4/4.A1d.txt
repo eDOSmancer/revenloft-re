@@ -7,3 +7,4 @@ CODE2:story_gather_relics_scene       4.A1d  inter2   # gvr->party_facing: membe
 CODE2:game_main_loop                  4.A1d  main1    # gvr->party_facing: member of g_vars (the same)
 CODE2:main                            4.A1d  world1   # gvr->party_facing: member of g_vars (the start values in other registers)
 CODE2:res_load_game_data              4.A1d  ldr1     # no text change: the declarations ahead of it (the rule tables are members of g_combat_tables)
+CODE1:chargen_roll_age                4.A1d  roll1    # g_age_base / _dice_count / _dice_sides [race * 3] -> cgr->age[race] (a record of the age table: its address computed once)

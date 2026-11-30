@@ -61,12 +61,19 @@ extern struct chargen_state g_chargen;
    src/game/chargen/cgrules.c.  The constitution table is indexed by the score, 1 and up: the compiler computes its
    address one entry ahead of it, and what lies there in the original is the int g_chargen_buttons, the mouse buttons
    of the last click - no rule, but kept as the member ahead of the table, so that the address is this object's (gates
-   b / b4 compare it as g_chargen_buttons + 0; nothing reads the table through it: the scores are 3 and more). */
+   b / b4 compare it as g_chargen_buttons + 0; nothing reads the table through it: the scores are 3 and more).
+   Lane 4.A1d: the limits of the abilities per race, the starting ages and the dexterity table - the last cut as the
+   constitution table (its label one byte ahead, on the last byte of the age table). */
+#pragma pack(1)
 struct chargen_rules {
     int buttons;                        /* g_chargen_buttons: the mouse buttons of the last click on a card (bit 0 = left button; chargen_wait_choice) */
     int con_hp_adjust[2][19];           /* g_con_hp_adjust: the hit point adjustment per level of a constitution score 1 .. 19, [score - 1]; row 0 the warriors (fighter, paladin, ranger), row 1 the others */
     unsigned char thac0[6][2];          /* +: per class code the THAC0 points per step and the levels per step (CODE.2's cmbt->thac0); no code of CODE.1 refers to it */
+    struct ability_limit race_ability[6][6];    /* g_race_ability_min_max, g_race_ability_max: the least and the most of each ability per race, [race][ability], before the racial adjustment (the original names the first byte and the rest) */
+    struct age_roll age[6];             /* g_age_base, g_age_dice_count, g_age_dice_sides, g_dex_ac_adjust: the starting age per race, base + dice (the original names the first record's bytes; its last byte is counted to the label of the table behind) */
+    signed char dex_ac_adjust[19];      /* +: the armour class adjustment of a dexterity score 1 .. 19, [score - 1] (the original's label g_dex_ac_adjust lies one byte ahead of it) */
 };
+#pragma pack()
 extern struct chargen_rules g_chargen_rules;
 #define cgr (&g_chargen_rules)
 

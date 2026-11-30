@@ -32,7 +32,9 @@ STATE_CHECK(chargen_state, made, 0x18d4, 0x2);
 STATE_SIZE(chargen_state, 0x18d6);
 STATE_CHECK(chargen_rules, buttons, 0x0, 0x4);
 STATE_CHECKR(chargen_rules, con_hp_adjust, thac0, 0x4, 0xa4);
-STATE_SIZE(chargen_rules, 0xa8);
+STATE_CHECK(chargen_rules, race_ability, 0xa8, 0x48);
+STATE_CHECKR(chargen_rules, age, dex_ac_adjust, 0xf0, 0x25);
+STATE_SIZE(chargen_rules, 0x115);
 STATE_CHECK(rle_buffer, run, 0x0, 0x84);
 STATE_SIZE(rle_buffer, 0x84);
 #endif

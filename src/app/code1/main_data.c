@@ -90,16 +90,6 @@ unsigned short g_class_xp_table[120] = {
     0xa41, 0xbb8, 0xd2f, 0xea6, 0, 1, 2, 5, 10, 0x14, 0x28, 0x46, 0x6e, 0xa0, 0xdc, 0x1b8,
     0x294, 0x370, 0x44c, 0x528, 0x604, 0x6e0, 0x7bc, 0x898
 };
-/* ability limits per race: pairs (minimum, maximum) for the six abilities, index race * 12 + ability * 2; g_race_ability_max is the same table
-   one byte further on */
-unsigned char g_race_ability_min_max[1] = { 3 };
-unsigned char g_race_ability_max[71] = {
-    0x12, 3, 0x12, 3, 0x12, 3, 0x12, 3, 0x12, 3, 0x12, 3, 0x12, 6, 0x12, 6,
-    0x12, 4, 0x12, 3, 0x12, 3, 0x12, 7, 0x12, 7, 0x12, 10, 0x12, 6, 0x12, 3,
-    0x11, 3, 0x12, 6, 0x12, 3, 0x12, 8, 0x12, 6, 0x12, 3, 0x12, 3, 0x12, 8,
-    0x12, 3, 0x11, 0xb, 0x12, 3, 0x12, 3, 0x12, 3, 0x11, 3, 0x12, 6, 0x12, 7,
-    0x12, 8, 0x12, 3, 0x12, 8, 0x12
-};
 /* racial adjustment of each ability, index race * 6 + ability */
 signed char g_race_ability_adjust[36] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 1, 0, 0,
@@ -137,13 +127,6 @@ unsigned char g_class_ability_min[90] = {
     0, 9, 0, 0, 0, 9, 0, 0, 9, 9, 9, 9, 0, 0xd, 0xe, 9,
     0, 0, 0, 9, 0, 9, 0xe, 9, 0, 0, 9, 0, 0x11
 };
-/* starting age per race, three bytes each (g_age_base, g_age_dice_count, g_age_dice_sides are one interleaved table):
-   base age, number of dice, sides of the dice */
-unsigned char g_age_base[1] = { 0xf };
-unsigned char g_age_dice_count[1] = { 1 };
-unsigned char g_age_dice_sides[15] = { 4, 0xf, 1, 6, 0x14, 3, 4, 0x3c, 3, 0xc, 0x28, 5, 6, 0x64, 5 };
-/* armour class adjustment by dexterity score */
-signed char g_dex_ac_adjust[20] = { 6, 5, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -2, -3, -4, -4 };
 /* hit die of each class (fighter, paladin, ranger, cleric, mage, thief) */
 signed char g_class_hit_die[9] = { 10, 10, 10, 8, 4, 6 };
 /* the creation screens in the order of g_chargen_step */

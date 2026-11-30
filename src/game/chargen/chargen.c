@@ -1131,12 +1131,12 @@ void chargen_set_start_levels(void)
 }
 
 /* Rolls the starting age of the current member: age = base + dice, from the 3-byte record of the race in the age tables
-   (g_age_base, g_age_dice_count, g_age_dice_sides are interleaved: base age, number of dice, sides). */
+   (cgr->age: base age, number of dice, sides). */
 void chargen_roll_age(void)
 {
     struct party_member *member = &cg->party[cg->slot];
-    int row = member->race * 3;
-    member->age = g_age_base[row] + dice_roll(g_age_dice_count[row], g_age_dice_sides[row], 0, 0);
+    struct age_roll *roll = &cgr->age[member->race];
+    member->age = roll->base + dice_roll(roll->dice, roll->sides, 0, 0);
 }
 
 /* Rolls the six ability scores of the current member (3d6 + 3 each, strength, dexterity, constitution, intelligence, wisdom,
@@ -1159,7 +1159,7 @@ void chargen_roll_abilities(void)
 #define CON_HP_ADJUST(row, score) ((cgr->con_hp_adjust[row] - 1)[score])
 
 /* Applies the racial limits and class minimums to the current member after a roll or an edit, then limits the hit points.
-   Every ability is clamped to the race's minimum and maximum (g_race_ability_min_max / g_race_ability_max, pairs per
+   Every ability is clamped to the race's minimum and maximum (cgr->race_ability, a pair per
    ability) plus the racial adjustment (g_race_ability_adjust); strength 18 gets at least 18/01; the exceptional strength
    percentile only stays for fighter-type members (paladin, ranger, fighter) with strength 18 and is capped at 100; abilities
    below the minimum of one of the member's classes (g_class_ability_min) are raised to it.  Hit points: g_hp_max is the
@@ -1172,10 +1172,10 @@ void chargen_apply_limits(void)
     int k, j, class_count, max_level, race, cls, con_bonus;
     race = member->race;
     for (k = 0; k < 6; k++) {
-        if (member->ability[k][AB_ROLLED] < g_race_ability_min_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
-            member->ability[k][AB_ROLLED] = g_race_ability_min_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
-        if (member->ability[k][AB_ROLLED] > g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
-            member->ability[k][AB_ROLLED] = g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
+        if (member->ability[k][AB_ROLLED] < cgr->race_ability[race][k].min + g_race_ability_adjust[race * 6 + k])
+            member->ability[k][AB_ROLLED] = cgr->race_ability[race][k].min + g_race_ability_adjust[race * 6 + k];
+        if (member->ability[k][AB_ROLLED] > cgr->race_ability[race][k].max + g_race_ability_adjust[race * 6 + k])
+            member->ability[k][AB_ROLLED] = cgr->race_ability[race][k].max + g_race_ability_adjust[race * 6 + k];
     }
     if (member->ability[ABIL_STR][AB_ROLLED] == 18 && member->ability[ABIL_STR_PCT][AB_ROLLED] == 0)
         member->ability[ABIL_STR_PCT][AB_ROLLED]++;
@@ -1286,7 +1286,7 @@ void chargen_draw_stat_panel(int y, int x)
     y += 10;
     chargen_text_load(cg->text_buf, ++k + TEXT_STAT_LABEL);
     text_draw_at(y, x + 1, cg->text_buf, 0);
-    text_draw_right(y, x + 0x2f, str_int_to_dec(member->ac_base + g_dex_ac_adjust[member->ability[ABIL_DEX][AB_ROLLED]]), 0);
+    text_draw_right(y, x + 0x2f, str_int_to_dec(member->ac_base + cgr->dex_ac_adjust[member->ability[ABIL_DEX][AB_ROLLED] - 1]), 0);
     y += 10;
     chargen_text_load(cg->text_buf, ++k + TEXT_STAT_LABEL);
     k++;

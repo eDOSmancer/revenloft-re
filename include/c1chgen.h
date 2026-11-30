@@ -63,18 +63,26 @@ extern char*g_msg_click_accept;
 /* 4.T3b: the tables and buffers of the character generator (defined in main_data.c; g_chargen_msg in cursor_data.c) */
 struct card_pos_entry { int x, y; };                /* screen position of a card (g_card_pos) */
 struct card_slot { int old_sprite, next_sprite; };  /* the sprite a card shows and the one it is to show next */
+struct ability_limit { unsigned char min, max; };   /* the range of an ability score of a race (cgr->race_ability) */
+struct age_roll { unsigned char base, dice, sides; };   /* a starting age: base + `dice` dice of `sides` sides (cgr->age) */
+#ifdef TEST_CODE1   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_chargen_rules in the product: include/c1state.h) */
 extern unsigned char g_age_base[1];          /* g_age_base, g_age_dice_count, g_age_dice_sides: one table, 3 bytes per race */
 extern unsigned char g_age_dice_count[1];
 extern unsigned char g_age_dice_sides[15];
+#endif
 extern struct card_pos_entry g_card_pos[15];
 extern char g_chargen_msg[56];
 extern unsigned char g_class_ability_min[90];
 extern signed char g_class_hit_die[9];
 extern unsigned short g_class_xp_table[120];
+#ifdef TEST_CODE1   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_chargen_rules in the product: include/c1state.h) */
 extern signed char g_dex_ac_adjust[20];
+#endif
 extern signed char g_race_ability_adjust[36];
+#ifdef TEST_CODE1   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_chargen_rules in the product: include/c1state.h) */
 extern unsigned char g_race_ability_max[71];
 extern unsigned char g_race_ability_min_max[1];
+#endif
 extern signed char g_race_class2_allowed[216];
 extern signed char g_race_class_allowed[36];
 extern void (*g_step_table[8])(void);
