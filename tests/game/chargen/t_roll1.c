@@ -31,6 +31,11 @@
  *          cg->slot); the code is the same but for the relocations (gate b with the state map), the branches are those
  *          above
  *   mutate-branches: 0 of 0 killed (CONFIG=modular, the code before 4.G1)
+ *   4.A1d: the age table is cgr->age[race] (struct age_roll: base, dice, sides; include/c1state.h), where the original
+ *          image names the first record's three bytes g_age_base, g_age_dice_count, g_age_dice_sides and the function
+ *          indexed each by race * 3: the record's address is computed once and its three bytes are read through it;
+ *          straight-line code as above, the same cases (rule 2a)
+ *   mutate-branches: 0 of 0 killed (CONFIG=modular, rule 2a: the code as lane 4.G1 left it, before the 4.A1d change)
  */
 /* branch-review: chargen_roll_abilities CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/roll1.txt
