@@ -180,7 +180,7 @@ void level_set_monster_presence(void)
         absent = 0;
         ((unsigned char *)&monster_table[i])[0xb] &= ~MONSTER_ABSENT_0B;
         if (mon_type_is_hostile(monster_table[i].type) && monster_table[i].hp <= 0) absent = 1;
-        hour = g_time_of_day >> 16;
+        hour = gvr->time_of_day >> 16;
         switch (monster_table[i].type) {
         case 0: if ((g_level == 0x12 || g_level == 0x1f) && hour > 4 && hour < 0x15) absent = 1; break;
         case 6: if ((g_level == 0x19 || g_level == 0x1a) && hour > 4 && hour < 0x15) absent = 1; break;

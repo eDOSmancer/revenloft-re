@@ -51,7 +51,7 @@ int g_sintab_tile_count, g_sintab_shade_max, g_party_facing;
 #include "state.h"
 T_STATEDEF unsigned char g_party[0x920];
 T_STATEDEF4 unsigned char g_level_header[0x2a4];
-unsigned g_time_of_day;
+T_STATEDEF4 unsigned g_time_of_day;   /* lane 4.A1c: a member of g_vars in the product */
 static short tbl[2048];
 
 static char lg[8000]; static int lgn, nsetclip, nmono, nclip; static int tickv;

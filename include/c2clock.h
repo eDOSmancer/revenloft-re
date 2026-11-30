@@ -12,5 +12,7 @@ extern unsigned char g_clock_state_stack[16];
 extern int g_effect_tick_phase;
 extern int g_game_clock;
 /* 4.T3a: multi-type symbols of the clock, one declaration each (docs/refactor/phase4-lanes.md) */
+#ifdef TEST_CODE2   /* lane 4.A1c: the original name for the test drivers (a member of g_vars in the product: include/c2state.h) */
 extern unsigned g_time_of_day;
+#endif
 #endif

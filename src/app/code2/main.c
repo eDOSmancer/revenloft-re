@@ -43,7 +43,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 void snd_start_area_music(void)
 {
     int h, night, m;
-    h = g_time_of_day >> 16;
+    h = gvr->time_of_day >> 16;
     if (h >= 21 || h <= 4) night = 1; else night = 0;
     m = -1;
     switch (g_level) {
@@ -267,7 +267,7 @@ void game_main_loop(void)
             if (pf_shift_state(3)) save_quick_load();
             break;
         case 0x54:
-            sprintf(g_text_buf, g_fmt_time_of_day, g_time_of_day >> 16, ((g_time_of_day >> 16) + 1) % 24);
+            sprintf(g_text_buf, g_fmt_time_of_day, gvr->time_of_day >> 16, ((gvr->time_of_day >> 16) + 1) % 24);
             g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(g->msg_text, g_text_buf);
             g_msg_pending = 1;
@@ -422,7 +422,7 @@ void game_init(int arg)
     gfx_set_show_page(g_draw_page ^ 1);
     res_load(gd->res_base_hud + 0x2c, 0);
     res_lock(gd->res_base_hud + 0x2c, 0);
-    g_time_of_day = 0xe0000;
+    gvr->time_of_day = 0xe0000;
     if (r) {
         mouse_init_cursor();
         g_cursor_page = g_draw_page ^ 1;

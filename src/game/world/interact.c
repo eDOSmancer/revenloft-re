@@ -817,8 +817,8 @@ void story_gather_relics_scene(void)
         gfx_present_page();
     }
     story_party_remark(2, 0x21, 7, -1, -1, -1, -1, -1, -1);
-    while (g_time_of_day >> 16 != 2) {
-        g_time_of_day += 0x10000;   /* the next hour (the hour is the high word) */
+    while (gvr->time_of_day >> 16 != 2) {
+        gvr->time_of_day += 0x10000;   /* the next hour (the hour is the high word) */
         sky_hourly_update();
         world_step_and_render();
         gfx_present_page();

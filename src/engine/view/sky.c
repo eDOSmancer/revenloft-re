@@ -246,10 +246,10 @@ extern int light_party_boost(void); extern void shade_build_table(int, int);
 void sky_hourly_update(void)
 {
     unsigned short *sky_object; unsigned short hour;
-    hour = g_time_of_day >> 16;
+    hour = gvr->time_of_day >> 16;
     if (hour == 0xffff) hour = 0x17;
     hour = hour % 0x18;
-    g_time_of_day = ((unsigned)hour << 16) + (g_time_of_day & 0xffff);
+    gvr->time_of_day = ((unsigned)hour << 16) + (gvr->time_of_day & 0xffff);
     if (hour != g_sky_last_hour) {
         if (g_view_scene.level->sky_set != 0xff) {
             sky_object = ((unsigned short **)g_sky_sets)[g_view_scene.level->sky_set];

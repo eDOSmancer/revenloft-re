@@ -152,3 +152,4 @@ CODE2:g_dialogue_text_remap_hi     g_dialogue   0x0001b  0x00001
 CODE2:g_dialogue_text_remap_tail   g_dialogue   0x0001c  0x000e4
 CODE2:g_spell_list                 g_spell_lists 0x00000  0x00021
 CODE2:g_spell_list_tail            g_spell_lists 0x00021  0x017cf
+CODE2:g_time_of_day                g_vars       0x00000  0x00004

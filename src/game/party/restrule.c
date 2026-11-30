@@ -114,9 +114,9 @@ void rest_step_time(struct rest_state *rs)
     for (i = 0; i < 10; i++) {
         rs->minute++;
         g_game_clock += CLOCK_TICKS_PER_HOUR;
-        g_time_of_day += TIME_OF_DAY_PER_MINUTE;
+        gvr->time_of_day += TIME_OF_DAY_PER_MINUTE;
         sky_hourly_update();
-        if (!(g_time_of_day & 0xffff0000)) {
+        if (!(gvr->time_of_day & 0xffff0000)) {
             for (member_index = 0; member_index < PARTY_SIZE; member_index++) {
                 if (!(g->party[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
                     if (g->party[member_index].cls[0] == CLASS_PALADIN) {

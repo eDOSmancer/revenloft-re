@@ -261,6 +261,7 @@ c    kinds    src/game/monster/kinds.c                     -3s -ot -d2 -oe -s -w
 c    wframe   src/game/world/frame.c                       -3s -ox -oe -oa -ot -w0
 c    newparty src/game/party/newparty.c                    -3s -ox -oe -oa -ot -w0
 c    state2   src/game/state.c                             -3s -ox -oe -ot -w0
+c    gvars    src/game/gvars.c                             -3s -ox -oe -ot -w0
 c    levelenv src/game/level/levelenv.c                    -3s -ox -oe -ot -w0
 c    amtables src/game/ui/amtables.c                       -3s -ox -oe -ot -w0
 c    cmbtable src/game/combat/cmbtable.c                   -3s -ox -oe -ot -w0

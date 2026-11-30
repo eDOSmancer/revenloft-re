@@ -110,4 +110,6 @@ STATE_CHECK(dialogue_state, text_remap, 0x0, 0x100);
 STATE_SIZE(dialogue_state, 0x100);
 STATE_CHECKR(spell_lists, line, unused_end, 0x0, 0x17f0);
 STATE_SIZE(spell_lists, 0x17f0);
+STATE_CHECK(game_vars, time_of_day, 0x0, 0x4);
+STATE_SIZE(game_vars, 0x4);
 #endif

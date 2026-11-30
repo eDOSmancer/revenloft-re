@@ -44,10 +44,10 @@ void clock_advance_time(void)
         elapsed = g_game_clock - g_clock_hour_mark;
         g_clock_hour_mark = g_game_clock;
         while (elapsed >= CLOCK_TICKS_PER_HOUR) {
-            g_time_of_day += 0x10000;
+            gvr->time_of_day += 0x10000;
             sky_hourly_update();
             elapsed -= CLOCK_TICKS_PER_HOUR;
-            if ((g_time_of_day & 0xffff0000) == 0) {
+            if ((gvr->time_of_day & 0xffff0000) == 0) {
                 for (member = 0; member < 4; member++) {
                     p = &g->party[member];
                     if (p->status < MEMBER_DEAD) {

@@ -139,7 +139,6 @@ unsigned char *g_level_col_doors[130] = { 0 };
 unsigned char *g_level_trigger_scripts = 0;
 short g_mouse_pointer_mode = 1;   /* type from another module's declaration */
 unsigned char g_mouse_toggle_request = 0;
-unsigned g_time_of_day = 0;
 unsigned char g_doors_moving = 0;   /* type from another module's declaration */
 unsigned char g_pad_0005cf51[3] = { 0, 0, 0 };   /* defect B330: view_cast (raycast.asm, raycast.c) tests the one-byte door count g_doors_moving as a dword - these are its upper three bytes (always 0); the pair is in link/modular/adjacent.txt, gate b checks the distance */
 int g_msg_expire_tick = -1;

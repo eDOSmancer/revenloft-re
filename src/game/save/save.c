@@ -60,7 +60,7 @@ static void save_image_collect(struct save_image *img)
     img->level = g_level; img->party_x = gw->party_x; img->party_y = gw->party_y; img->facing = g_party_facing;
     img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
     img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
-    img->time_of_day = g_time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
+    img->time_of_day = gvr->time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
     memcpy(img->party, &g->party, sizeof img->party);
     img->missile_count = g_missile_count;
     memcpy(img->missiles, gw->missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
@@ -163,7 +163,7 @@ int save_read(void)
     g_detect_magic_count = img->detect_magic;
     clock_ticks_set(img->ticks);
     save_fmt_read(file, img, SAVE_TIME_OF_DAY, SAVE_PARTY);
-    g_time_of_day = img->time_of_day;
+    gvr->time_of_day = img->time_of_day;
     cursor_set_held_item(img->held_item, img->held_flag);
     save_fmt_read(file, img, SAVE_PARTY, SAVE_SPELLPANEL);
     memcpy(PARTY_MEMBERS, img->party, sizeof img->party);

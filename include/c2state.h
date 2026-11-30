@@ -249,4 +249,14 @@ struct spell_lists {
 extern struct spell_lists g_spell_lists;
 #define spls (&g_spell_lists)
 
+/* the scalars of the game state (game; lane 4.A1c): what the save file holds besides the tables, as members of one
+   initialised object.  Defined in src/game/gvars.c.  Only the time of day so far: as a member it changes no function's
+   code; the level number, the party's facing and the missile count change functions (docs/REFACTOR.md 6.5 "Status:
+   4.A1c" has the numbers) and are still globals of src/app/code2/main_data.c. */
+struct game_vars {
+    unsigned time_of_day;               /* g_time_of_day: the time of day, the hour in the high word (0 .. 23), the fraction of the hour below; saved */
+};
+extern struct game_vars g_vars;
+#define gvr (&g_vars)
+
 #endif
