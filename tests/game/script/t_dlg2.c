@@ -95,6 +95,10 @@
  *         node, other registers and addressing; the text is otherwise as lane 4.S6 left it, the branches are those
  *         above (rule 2a)
  *   mutate-branches: 9 of 9 killed (CONFIG=modular)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 9 of 9 killed (CONFIG=modular)
  */
 /* branch-review: party_npc_join CODE2 (4.S6)
  *   source: src/game/script/dialogue.c at phase3; case ids of tests/expected/code2/dlg2.txt

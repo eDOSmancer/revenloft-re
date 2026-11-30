@@ -1,0 +1,44 @@
+{
+ "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
+ "config": "reference",
+ "files": "0e900f2f737b2264e3c9e56e7ea53ce6ae147761",
+ "function": "ui_click_dispatch",
+ "killed": 6,
+ "object": "M307E8.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x15",
+   "je 0x2652",
+   "killed"
+  ],
+  [
+   "+0x79",
+   "jb 0x262f",
+   "killed"
+  ],
+  [
+   "+0x7b",
+   "jbe 0x263d",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "je 0x2647",
+   "killed"
+  ],
+  [
+   "+0x85",
+   "jne 0x2652",
+   "killed"
+  ],
+  [
+   "+0xa8",
+   "jne 0x25af",
+   "killed (hang)"
+  ]
+ ],
+ "test": "inter2",
+ "time": 1796006345,
+ "total": 6
+}

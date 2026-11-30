@@ -26,6 +26,10 @@
  *           of the text page: its fixed button script ends each loop at the same poll under the mutant; trig1's sequence kills both)
  *   4.V4: the drawing calls gfx_copy_page -> gfx_page_duplicate (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  *   mutate-branches: 14 of 14 killed (CONFIG=modular, rule 2a: the code the 4.V4 change starts from, run on the working tree with the change taken out)
+ *   4.A1: pnt->cursor.held_item, pnt->cursor.held_identified: members of g_pointer (include/c2state.h; the
+ *         original's g_held_item, g_held_item_flag), no -oa memory nodes: other registers and addressing; the text
+ *         is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
+ *   mutate-branches: 14 of 14 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>

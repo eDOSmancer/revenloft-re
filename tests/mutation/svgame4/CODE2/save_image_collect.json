@@ -1,0 +1,29 @@
+{
+ "base": "f98d05fcfd608561f6446762fb447132e4bb01cc",
+ "config": "modular",
+ "files": "44b77420c3b013ccdbe5fa4f2cd0c52845b7c4b5",
+ "function": "save_image_collect",
+ "killed": 3,
+ "object": "SAVE.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x140",
+   "je 0x14e",
+   "killed"
+  ],
+  [
+   "+0x167",
+   "jl 0x139",
+   "killed (hang)"
+  ],
+  [
+   "+0x192",
+   "jne 0x11c",
+   "killed"
+  ]
+ ],
+ "test": "svgame4",
+ "time": 1796006297,
+ "total": 3
+}

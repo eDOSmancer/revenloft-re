@@ -49,6 +49,17 @@
  *           survivors +0x26 je, +0x2e jne, +0x34 je, +0x3a je, +0x1a8 jle - the sites +0x24, +0x2c, +0x32, +0x38,
  *           +0x1a6 above, the same instructions 2 bytes on, the same reasons
  */
+/* branch-review: save_image_collect CODE2 (4.A1)
+ *   source: src/game/save/save.c at phase3 (made in phase 3, step 3.5: the copy of the game state into the image of SAVE.DAT; static,
+ *   called by save_write and save_read); case ids of tests/expected/code2/svgame4.txt
+ *   loop#1  for t < SAVE_CONTAINER_TYPES: exit at the bound write.0; no early exit
+ *   loop#2  for i < g_container_types[t].capacity: no pass write.0 (the types of capacity 0); exit at the bound write.0 (capacities 1..3)
+ *   cond#1  g_container_types[t].slots ? slots[i] : 0: true write.0 (every type has its list); false read.classes (type 5, capacity 1,
+ *           written without a slot list: its slot is 0 in the file, container_listed 0)
+ *   the copies of the scalars and tables are straight-line: write.0 .. write.2 give the file's CRC (v = 0 state: held item 12,
+ *   flag 1), roundtrip.* the same bytes from the other state
+ *   mutate-branches: 3 of 3 killed (CONFIG=modular)
+ */
 /* covers: save_write save_read save_update_fixture_flag save_image_collect */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];
 extern int save_write(int slot), save_read(void);
