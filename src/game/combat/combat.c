@@ -138,7 +138,9 @@ extern int party_armour_class(int); extern void spell_effect_expire(int, unsigne
 /* Does the monster (instance `monster`, type record `monster_type`) hit party member `member`? The roll is the rule
    combat_monster_hit_roll (combrule.c: 1d20, natural 20 hits, natural 1 misses, the effects, the to-hit value against
    the armour class); an active Stoneskin absorbs the blow and is used up here (spell_effect_expire: its message; lane
-   4.V6 - the combat rules call combat_monster_hit_roll and leave the Stoneskin to combat_monster_attack). */
+   4.V6 - the combat rules call combat_monster_hit_roll and leave the Stoneskin to combat_monster_attack).
+   No function of src/ calls it any more (lane 4.R1; only comb2's direct cases do); it is kept, as a deletion
+   is a change of the program, not a rename - for a later lane with the test's cases. */
 int combat_monster_attack_roll(int member, struct monster_type *monster_type, struct monster *monster)
 {
     int hit;
