@@ -105,7 +105,6 @@ L_000373f0:
     mov bh, 0x11
     mov bl, 0
     mov esi, offset s_compass_edge_shade
-    org $
     mov dx, 0x3ce
     mov ax, 0x4005
     out dx, ax
@@ -218,7 +217,6 @@ L_000374e4:
     add esp, 0x10
     push 0
     mov eax, dword ptr [g_res_base_hud]
-    org $
     add eax, 0x2c
     push eax
     call res_get
@@ -574,7 +572,6 @@ L_000377f8:
     inc dx
     in al, dx
     mov byte ptr [s_mouse_cb_saved_gc_readmap], al
-    org $
     pop eax
     pop edx
     pop ebx
@@ -606,7 +603,6 @@ L_0003784c:
     mov ah, byte ptr [s_mouse_cb_saved_gc_readmap]
     out dx, ax
     mov al, byte ptr [s_mouse_cb_saved_gc_index]
-    org $
     out dx, al
     pop eax
     pop edx
@@ -659,7 +655,6 @@ pf_mouse_callback_stub:
     db 08eh, 015h
     dd offset s_mouse_cb_saved_ss    ; mov ss, word ptr [0xe96b] (WASM encodes it differently)
     mov byte ptr [s_mouse_cb_busy], 0
-    org $
 L_00037909:
     pop gs
     pop fs
@@ -741,7 +736,6 @@ L_0003798d:
     int 0x21
     add esi, 0x50
     dec dword ptr [s_screenshot_rows_left]
-    org $
     jne short L_00037969
     mov dx, 0x3ce
     mov ax, 0x4005
@@ -790,7 +784,6 @@ L_00037a0c:
     mov ebx, dword ptr [s_screenshot_handle]
     int 0x21
     mov esi, offset s_screenshot_number
-    org $
     inc byte ptr [esi + 1]
     cmp byte ptr [esi + 1], 0x3a
     jne short L_00037a51
@@ -813,7 +806,6 @@ L_00037a60:
     add eax, dword ptr [g_cine_buf]
     movzx eax, byte ptr [eax]
     inc dword ptr [g_cine_pos]
-    org $
     ret
     xchg ebx, ebx
     nop
@@ -824,7 +816,6 @@ L_00037a78:
     add eax, dword ptr [g_cine_buf]
     movzx eax, word ptr [eax]
     add dword ptr [g_cine_pos], 2
-    org $
     ret
     xchg ebx, ebx
 ; gfx_put_linear_row - writes one row of 320 pixels given as linear (chunky) bytes to a mode-X page.

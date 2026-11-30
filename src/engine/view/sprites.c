@@ -2,7 +2,6 @@
 #include "c2state.h"
 #include "c2lib.h"
 #include "c2pf.h"
-#include "farproc.h"
 #include "records.h"
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 extern short g_view_group_dir[10];

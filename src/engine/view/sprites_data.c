@@ -1,8 +1,7 @@
 /* @fragment CODE2:m3ac80:1 */
-#include "farproc.h"
 #include "records.h"
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 short g_view_group_fixture[10];
 short g_view_group_dir[10];
 struct draw_entry g_view_draw_list[2][400];

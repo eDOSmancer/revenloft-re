@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
 extern int g_cine_timed_delay;
 #include "c2cine.h"
 #include "c2eng.h"

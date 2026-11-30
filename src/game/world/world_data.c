@@ -4,8 +4,8 @@
    movement intent, members in the original order.  The file is linked directly behind src/engine/view/camera.c,
    which is linked directly behind src/game/world/wstate.c (g_world; link/modular/CODE2/order.txt), so the three lie as the original's
    one module did: the original reads across them (B200; the party position views ahead of the level header).  One
-   object per file (WCC386 orders a file's BSS itself); no far type here (include/farproc.h would align the segment
-   to a paragraph and open a gap behind the camera). */
+   object per file (WCC386 orders a file's BSS itself); no far pointer or double object here (WCC386 would align the
+   segment to a paragraph and open a gap behind the camera). */
 #include "c2state.h"
 
 struct world_data g_world_data;

@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <i86.h>
 /* @modular CODE2 */
-#include "farproc.h"
 /* @fragment CODE2:m43aa0:5 */
 #include "c2ail.h"
 #include "c2eng.h"
@@ -45,8 +44,7 @@ void pf_rm_int33(void *rm_regs)
 /* @fragment CODE2:m43aa0:7 */
 #include <stdlib.h>
 /* Issues real-mode interrupt 33h through DPMI function 0300h with the register block at rm_regs (a struct dpmi_rm_regs that
-   holds the real-mode registers to load and receives the registers on return).
-   STANDIN: the far pointer object is what makes this file's _BSS paragraph-aligned (docs/BSS.md). */
+   holds the real-mode registers to load and receives the registers on return). */
 void pf_rm_int33(void *rm_regs)
 {
     union REGS regs; struct SREGS sregs;

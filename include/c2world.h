@@ -58,7 +58,6 @@ extern char*g_msg_stepping_on;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern void *g_msgline_saved_rect;
 #endif
-extern unsigned char g_pad_5d683[1];
 extern int g_party_cell_saved;
 extern int g_party_facing;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */

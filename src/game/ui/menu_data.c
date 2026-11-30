@@ -1,6 +1,5 @@
 /* @fragment CODE2:m13a78:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 char g_fcb_wildcard[48];
 struct LSP *g_spellbook_rows[6];
 void *g_ui_saved_strips[10];
@@ -70,7 +69,6 @@ char *g_option_labels[10] = {
     "Double Click Speed", "Floors", "Ceiling", "Sky", "Sprite Dithering", "Distancing", "Sound", "Music", "Palette Intensity", "Step Movement"
 };
 char *g_game_opt_name = "GAME.OPT";
-unsigned char g_pad_0005613c[3] = { 0, 0, 0 };   /* unnamed data */
 unsigned char g_mage_max_level_by_int[20] = { 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9 };
 unsigned char g_mage_max_spells_by_int[13] = { 9, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7 };   /* only other modules name it: bytes */
 unsigned char g_priest_bonus_by_wis[168] = {

@@ -1,7 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2res.h"
-#include "bssalign.h"
 extern unsigned char g_spell_list_tail[6095];
 extern char g_spell_list[33];
 /* @fragment CODE2:m32e40:2 */

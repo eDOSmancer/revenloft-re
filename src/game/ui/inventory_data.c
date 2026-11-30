@@ -1,6 +1,5 @@
 /* @fragment CODE2:m1eee0:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 struct doll_hotspot *g_doll_hotspots;
 /* BSS end */
 /* @modular CODE2 */
@@ -113,7 +112,6 @@ char *g_spell_scribed = " SPELL SCRIBED.";
 char *g_spell_already_known = "that spell is already in your spell book.";
 unsigned g_desc_msg_until = 0;
 unsigned char g_desc_msg_active = 0;
-unsigned char g_pad_00056dad[1] = { 0x2c };   /* STANDIN: one filler byte before the next name (alignment in the original: compiler buffer contents) */
 short g_detect_magic_count = 0;
 /* Paper-doll hot spots, 10 records of struct doll_hotspot (ints: equipment slot, click mask, x0, y0, x1, y1) per race size. */
 char g_doll_hotspots_medium[240] = {

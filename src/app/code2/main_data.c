@@ -1,6 +1,5 @@
 /* @fragment CODE2:m2c0c0:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 #include "records.h"
 /* BSS end */
 #include "c2state.h"
@@ -58,7 +57,6 @@ int g_speech_voice = 0;
 int g_view_overlay_mode = 0;
 unsigned char g_pad_0005bf34[4] = { 0, 0, 0, 0 };   /* no name in the sources */
 unsigned char g_world_active = 1;
-unsigned char g_pad_0005bf39[11] = { 0x3b, 0xd, 0xa, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
 int g_pending_story_event = 0;
 void *g_frame_strip_left = 0;
 void *g_frame_strip_right = 0;
@@ -101,7 +99,6 @@ unsigned char g_opt_step_movement = 0;
 unsigned char g_opt_tail[4] = { 0, 0, 0, 0x6e };   /* no name in the sources */
 int g_palette_set = 0;
 int g_missile_count = 0;   /* type from another module's declaration */
-unsigned char g_pad_0005c03c[4] = { 1, 0x74, 0x20, 0x70 };   /* no name in the sources */
 void *g_view_side_image = 0;
 int g_view_subcell_row = 0;
 int g_view_subcell_col = 0;
@@ -142,10 +139,9 @@ unsigned char *g_level_col_doors[130] = { 0 };
 unsigned char *g_level_trigger_scripts = 0;
 short g_mouse_pointer_mode = 1;   /* type from another module's declaration */
 unsigned char g_mouse_toggle_request = 0;
-unsigned char g_pad_0005cf4b[1] = { 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
 unsigned g_time_of_day = 0;
 unsigned char g_doors_moving = 0;   /* type from another module's declaration */
-unsigned char g_pad_0005cf51[3] = { 0, 0, 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_pad_0005cf51[3] = { 0, 0, 0 };   /* defect B330: view_cast (raycast.asm, raycast.c) tests the one-byte door count g_doors_moving as a dword - these are its upper three bytes (always 0); the pair is in link/modular/adjacent.txt, gate b checks the distance */
 int g_msg_expire_tick = -1;
 unsigned char g_frame_recapture = 1;
 unsigned char g_msg_pending = 0;
@@ -153,10 +149,9 @@ unsigned char g_portrait_dirty = 0;
 unsigned char g_portrait_dirty_1 = 0;
 unsigned char g_portrait_dirty_2 = 0;
 unsigned char g_portrait_dirty_3 = 0;
-unsigned char g_pad_0005cf5e[2] = { 0, 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_pad_0005cf5e[2] = { 0, 0 };   /* defect B202: story_possess_member sets a fifth portrait flag when no member qualifies - the first of these two bytes, which nothing reads; the pair is in link/modular/adjacent.txt, gate b checks the distance */
 int g_hand_glyph_mask[2] = { 0x88000, 0x80100 };
 unsigned char g_active_hand = 0;
-unsigned char g_pad_0005cf69[3] = { 0, 0, 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
 int g_view_spin = 0;
 unsigned char g_status_tint_0_2[768] = {
     0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7,

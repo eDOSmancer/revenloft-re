@@ -1,8 +1,8 @@
 /* @fragment CODE1:m17f50:1 */
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 volatile unsigned char g_kbd_held_keys[24];
 /* @fragment CODE2:m40700:1 */
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 unsigned char g_kbd_held_keys[12];
 /* @fragment CODE1:m17f50:2 CODE2:m40700:2 */
 /* BSS end */
@@ -52,9 +52,7 @@ void (__interrupt __far *g_irq_old_div)() = 0;
 void (__interrupt __far *g_irq_old_timer)() = 0;
 volatile unsigned char g_kbd_held_count = 0;
 /* @fragment CODE1:m17f50:29 */
-unsigned char g_pad_00032931[3] = { 0x55, 0x49, 0x20 };   /* STANDIN: three filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents) */
 /* @fragment CODE2:m40700:29 */
-unsigned char g_kbd_pad[3] = { 0xa, 0x74, 0x79 };   /* STANDIN: filler bytes before the next object (compiler buffer contents in the original; they exist only to reproduce the data image) */
 /* @fragment CODE1:m17f50:30 CODE2:m40700:30 */
 volatile int g_ticks = 0;
 /* @fragment CODE1:m17f50:31 */

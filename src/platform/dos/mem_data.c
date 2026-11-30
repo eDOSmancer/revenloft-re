@@ -1,6 +1,5 @@
 /* @fragment CODE2:m40d80:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 char g_cwd_saved[81];
 struct find_t g_dos_find_buf;
 /* BSS end */

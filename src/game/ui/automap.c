@@ -4,7 +4,6 @@
 #include "c2res.h"
 #include "lev_fmt.h"
 #include "resfiles.h"
-#include "bssalign.h"
 extern short g_automap_width;
 extern short g_automap_height;
 extern int g_automap_border_seed;

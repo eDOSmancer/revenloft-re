@@ -22,7 +22,6 @@ extern void spellpanel_click(int,int,int);
 extern void spellpanel_draw(int,int);
 extern void spellpanel_toggle(int);
 extern char*g_done;
-extern unsigned char g_pad_0005613c[3];
 extern char*g_spell_level_fmt;
 extern char g_spell_list[33];
 extern unsigned char g_spell_list_tail[6095];

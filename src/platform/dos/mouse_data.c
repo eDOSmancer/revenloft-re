@@ -1,13 +1,10 @@
 /* @fragment CODE2:m43aa0:1 */
-#include "farproc.h"
 /* @fragment CODE1:m1cef0:1 CODE2:m43aa0:2 */
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 short g_mouse_status_row;
 short g_mouse_status_col;
 /* @fragment CODE1:m1cef0:2 */
-short g_pad_00038a62;   /* no code references it */
 /* @fragment CODE2:m43aa0:3 */
-short g_mouse_unused;   /* no code references it */
 /* @fragment CODE1:m1cef0:3 CODE2:m43aa0:4 */
 short g_mouse_status_buttons;
 short g_mouse_swift;
@@ -44,4 +41,3 @@ unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g
 unsigned char *g_mouse_rm_buf = 0;
 unsigned g_mouse_rm_seg = 0;
 unsigned short g_mouse_rm_sel = 0;
-unsigned char g_mouse_pad_fd1a[6] = { 0, 0, 0, 0, 0, 0 };   /* no name in the sources */

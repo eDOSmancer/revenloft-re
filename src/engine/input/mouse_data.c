@@ -1,6 +1,5 @@
 /* @fragment CODE2:m29c80:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 unsigned char g_clock_state_stack[16];
 /* BSS end */
 /* @modular CODE2 */
@@ -80,10 +79,8 @@ int g_click_defer_row = 0;
 int g_click_defer_col = 0;
 unsigned char g_click_defer_pending = 0;
 unsigned char g_level_save_inhibit = 0;
-unsigned char g_pad_0005a7aa[2] = { 1, 0 };   /* STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents) */
 int g_game_clock = 0;
 int g_clock_running = 0;
 unsigned char g_clock_state_depth = 0;
-unsigned char g_pad_0005a7ed[3] = { 0, 0xca, 0 };   /* STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents) */
 int g_mouse_saved_row = 0;
 int g_mouse_saved_col = 0;

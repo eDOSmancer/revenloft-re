@@ -7,7 +7,6 @@
 /* Working copy of the palette used by the fades. */
 unsigned char g_pal_work[768] = { 0 };
 /* @modular CODE2 */
-#include "farproc.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"

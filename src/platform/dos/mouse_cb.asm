@@ -75,7 +75,6 @@ L_00016068:
     inc dx
     in al, dx
     mov byte ptr [s_mouse_cb_saved_read_map], al
-    org $
     pop eax
     pop edx
     pop ebx
@@ -107,7 +106,6 @@ L_000160bc:
     mov ah, byte ptr [s_mouse_cb_saved_read_map]
     out dx, ax
     mov al, byte ptr [s_mouse_cb_saved_gc_index]
-    org $
     out dx, al
     pop eax
     pop edx

@@ -39,10 +39,6 @@ extern void snd_sfx_set_enabled(unsigned char);
 extern void snd_sfx_set_res_type(int);
 extern void snd_sfx_shutdown(void);
 extern void snd_sfx_stop(void);
-extern unsigned char g_pad_5ee6a[2];
-extern unsigned char g_pad_5ee89[3];
-extern unsigned char g_pad_5ee9a[2];
-extern unsigned char g_pad_5eef6[2];
 extern struct game_config *g_snd_cfg;   /* 4.T4: the configuration block (records.h) */
 extern int g_snd_cur_group;
 extern int g_snd_cur_handle;

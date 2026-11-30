@@ -1,9 +1,8 @@
 /* @fragment CODE2:m3e340:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 struct res_header g_res_header;
 /* @fragment CODE1:m184d0:1 */
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 char g_numstr_buf[34];
 /* @fragment CODE2:m3e340:2 */
 char g_numstr_buf[34];
@@ -128,9 +127,7 @@ unsigned char g_res_install_path[80] = { 0 };
 unsigned char g_sys_flags = 0;
 unsigned char g_sys_quit_prompt_busy = 0;
 /* @fragment CODE1:m184d0:84 */
-unsigned char g_pad_00032b03[1] = { 0 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE2:m3e340:89 */
-unsigned char g_sys_pad_f0b3[1] = { 0 };   /* bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image */
 /* @fragment CODE1:m184d0:85 CODE2:m3e340:90 */
 int g_res_group_count = 0;
 /* @fragment CODE1:m184d0:86 */
@@ -145,9 +142,7 @@ char *g_game_title = 0;
 int g_ui_font_index = -1;
 unsigned char g_msgbox_colour = 0;
 /* @fragment CODE1:m184d0:89 */
-unsigned char g_pad_00032b15[3] = { 0, 0, 0x66 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE2:m3e340:94 */
-unsigned char g_sys_pad_f0c5[3] = { 0, 0, 0x5f };   /* bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image */
 /* @fragment CODE1:m184d0:90 */
 void (*g_sys_idle_hook)(void) = 0;
 /* @fragment CODE2:m3e340:95 */
@@ -159,4 +154,3 @@ void (*g_res_load_hook)(int, int) = 0;
 /* @fragment CODE1:m184d0:92 CODE2:m3e340:97 */
 unsigned char g_pagestack_depth = 0;
 /* @fragment CODE1:m184d0:93 */
-unsigned char g_pad_00032b21[7] = { 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */

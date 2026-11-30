@@ -1,7 +1,6 @@
 /* @fragment CODE2:m23f70:1 */
-#include "farproc.h"
 #include "records.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 short g_handover_items[22];
 int g_handover_ident_bits;
 struct dialogue_timer g_dialogue_timers[5];
@@ -956,7 +955,6 @@ void dialogue_start_encounter(int encounter)
 /* Initialised data of the module. */
 char *g_drop_member_prompt = "You need to drop one of your party members.  Who will it be?";
 unsigned char g_dialogue_in_call = 0;
-unsigned char g_pad_00057fb9[3] = { 0x73, 0x74, 0x28 };   /* filler bytes before the next name (alignment in the original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout */
 int g_dialogue_member_greyed[4] = { 0 };
 int g_dialogue_script_base = 0;
 int g_dialogue_local_flags = 0;
@@ -974,7 +972,6 @@ unsigned char g_dialogue_text_remap_tail[228] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 unsigned char g_dialogue_done = 0;
 unsigned char g_dialogue_abort = 0;
 unsigned char g_dialogue_menu_active = 0;
-unsigned char g_pad_00058103[1] = { 0 };   /* filler bytes before the next name (alignment in the original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout */
 struct named_npc g_named_npc_table[10] = {
     "GLORIANNA", 0x181, 0x43,
     "VELIKA", 0x231, 0x9e,

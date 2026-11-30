@@ -25,6 +25,14 @@ options:
   --require-layout     fail also if a data symbol moved (default: the data layout is a verdict, not a condition)
   --adjacent FILE      pairs of objects the original reads across at run time (link/modular/adjacent.txt:
                        `[CODE1:|CODE2:]FIRST SECOND Bnnn`): SECOND must lie at the same distance behind FIRST in B
+  --fillers FILE       objects of the original image that were alignment filler, or that nothing refers to, and that
+                       the sources no longer define (link/modular/fillers.txt: `[CODE1:|CODE2:]NAME STEP  # note`, lane
+                       4.A1: the data layout is no longer the original's).  A listed object that B does not have is not
+                       missing when no relocation of A points into it (shown from the build: an object some code or data
+                       of A refers to is refused, `fillers: BROKEN`, gate b fails).  The compiler's alignment gaps
+                       then lie elsewhere in B and carry no name: a data object whose extent in B is 1 to 3 bytes (of
+                       any content: the compiler's buffer) longer than in A, up to a next symbol on an even address, is compared at its size in A (only
+                       while B lacks a listed filler).  A listed object that B still has is compared as any other
   B built with C references of assembler routines (tools/build.py --impl c, `make IMPL=c`: B's link directory has
   IMPL.TXT): the routines it lists as replaced are allowed to differ (the C version has their name, the assembler
   version is there as NAME_asm, a symbol only in B), and the local data labels it made public are not symbols of B
@@ -477,9 +485,13 @@ def trim(code):
 
 def show(t): return 'constant %r+%x' % (t[1][:60], t[2]) if t[0] in ('const', 'textconst', 'table') else '%s+%x' % t[:2]
 
-def compare_symbol(A, B, name):
-    """None if equivalent, else a reason"""
+def compare_symbol(A, B, name, slack=0):
+    """None if equivalent, else a reason; slack (--fillers: B no longer has A's alignment fillers): a data object's
+    extent in B may run on over an alignment gap - up to 3 bytes more than in A (WCC386 leaves its buffer's contents
+    there, not zeros), ending where the next symbol starts on an even address - not part of the object, not compared"""
     a0, a1 = A.extent(name); b0, b1 = B.extent(name); x = A.bytes(a0, a1 - a0); y = B.bytes(b0, b1 - b0); code = a0 < A.code_end
+    if not code and slack and 0 < len(y) - len(x) <= 3 and b1 % 2 == 0 and not any(b0 + k in B.rel for k in range(max(0, len(x) - 3), len(y))):
+        b1 = b0 + len(x); y = y[:len(x)]
     if code: n = max(trim(x), trim(y)) if abs(trim(x) - trim(y)) > 8 else min(trim(x), trim(y), len(x), len(y))
     else: n = min(len(x), len(y))
     if not code and len(x) != len(y) and not (A.parts and B.parts) and not (x[n:].count(0) == len(x) - n and y[n:].count(0) == len(y) - n): return 'size %d -> %d' % (len(x), len(y))
@@ -533,6 +545,21 @@ def read_adjacent(path, prog=None):
         out.append((n2o.get(m.group(2), m.group(2)), n2o.get(m.group(3), m.group(3)), m.group(4)))
     return out
 
+def read_fillers(path, prog=None):
+    """the original names of a filler list (link/modular/fillers.txt, the line format of the allow-list) for prog"""
+    if not path or not os.path.exists(path): return set()
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(root, 'names', prog + '.csv'), newline=''))} if prog else {}
+    out = set()
+    for k, l in enumerate(open(path), 1):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        m = re.match(r'(?:(CODE[12]):)?([A-Za-z_]\w*)\s+(4\.[A-Z][0-9]*[a-z]?)\s*$', l)
+        if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]NAME STEP`: %r' % (path, k, l))
+        if m.group(1) and prog and m.group(1) != prog: continue
+        out.add(n2o.get(m.group(2), m.group(2)))
+    return out
+
 ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?|4\.0|4\.[A-Z][0-9]*[a-z]?)\s+(\S.*)$')
 PHASE4_DIR = 'phase4'                                # link/modular/phase4/<lane>.txt: the phase 4 lists (docs/refactor/phase4-rules.md)
 
@@ -578,7 +605,7 @@ def read_allow(path, prog=None):
         elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
     return out
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None, statemap_a=None):
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None, statemap_a=None, fillers=()):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
     A = Build(a_exe, a_map, names_a, statemap_a); B = Build(b_exe, b_map, names_b, statemap); la, lb = A.le, B.le
@@ -603,16 +630,28 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     unknown = sorted(set(allow) - {n for a, n, m in game})
     res = {}; detail = {}
     extra = sorted({n for a, n, m in B.syms if B.is_game(m)} - {n for a, n, m in game})
+    # --fillers (lane 4.A1): listed objects of A that B no longer has.  Each must be unreferenced in A (no relocation
+    # into its extent)
+    fill_gone = {n for n in fillers if n in A.byname and n not in B.byname and A.byname[n] >= A.code_end}; fill_bad = []; fill_ref = set()
+    if fill_gone:
+        tg = sorted(set(A.rel.values()))
+        for n in sorted(fill_gone):
+            f0, f1 = A.extent(n); k = bisect.bisect_left(tg, f0)
+            if k < len(tg) and tg[k] < f1:
+                src = next(s_ for s_, t_ in A.rel.items() if t_ == tg[k]); fill_ref.add(n); fill_bad.append('%s is referred to in A (by %s+0x%x)' % ((label(n),) + A.sym(src)))
+        fill_gone -= fill_ref                             # a referenced one stays an ordinary symbol: missing in B
+    res['fillers'] = not fill_bad
     for kind, sel in (('functions', lambda a: a < A.code_end), ('data objects', lambda a: a >= A.code_end and (A.bss is None or a < A.bss)),
                       ('uninitialised', lambda a: A.bss is not None and a >= A.bss)):
         bad = []; missing = []; ok = 0; moved_syms = 0; allowed_bad = []; allowed_ok = []
         for a, n, m in game:
             if not sel(a): continue
+            if n in fill_gone: continue
             if n not in B.byname:
                 if n in allow: allowed_bad.append((n, 'missing in B'))
                 else: missing.append(n)
                 continue
-            r = compare_symbol(A, B, n)
+            r = compare_symbol(A, B, n, bool(fill_gone))
             if r and n in allow: allowed_bad.append((n, r))
             elif r: bad.append((n, r))
             else:
@@ -635,7 +674,7 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     if ca != cb:
         for x in list((ca - cb).elements())[:cut]: print('      only in A: %r' % x[:60])
         for x in list((cb - ca).elements())[:cut]: print('      only in B: %r' % x[:60])
-    data = [(a, n) for a, n, m in game if a >= A.code_end]; mv = [(n, a, B.byname.get(n)) for a, n in data if B.byname.get(n) != a and n not in allow]
+    data = [(a, n) for a, n, m in game if a >= A.code_end]; mv = [(n, a, B.byname.get(n)) for a, n in data if B.byname.get(n) != a and n not in allow and n not in fill_gone]
     res['layout'] = not mv
     print('    data layout:    %s  (%d data and uninitialised symbols%s)' % ('IDENTICAL' if not mv else 'moved', len(data),
           '' if not mv else ', %d at another address in B' % len(mv)))
@@ -658,12 +697,14 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
         print('    state objects:  %s  (%s)' % ('MAPPED' if not B.state_errors else 'BROKEN', '; '.join('%s: %d members, %d bytes' % (o, len(mem), sum(z for _, _, z in mem)) for o, (a, m, mem) in sorted(B.states.items())) or 'none in B'))
         for e in B.state_errors: print('      ' + e)
     res['callmap'] = not callmap_errors
+    if fillers: print('    fillers:        %s  (%d objects of A that were alignment filler or unreferenced are gone in B%s)' % (
+        'DROPPED' if not fill_bad else 'BROKEN', len(fill_gone), '' if not fill_bad else ': ' + '; '.join(fill_bad[:cut])))
     if callmap:
         print('    call map:       %s  (%d pass-throughs to platform functions verified%s)' % ('VERIFIED' if not callmap_errors else 'BROKEN', len(B.alias), '' if not callmap_errors else ', %d not' % len(callmap_errors)))
         for e in callmap_errors: print('      ' + e)
     newdata = [n for n in extra if B.byname[n] >= B.code_end]
     if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
-    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and res['callmap'] and (res['layout'] or not require_layout)
+    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and res['callmap'] and res['fillers'] and (res['layout'] or not require_layout)
     notneeded = [n for k in detail.values() if isinstance(k, dict) for n in k.get('allowed_equivalent', ())]
     print('    allow-list:     %s' % ('every entry of this program differs' if not notneeded else
           'NOT NEEDED (equivalent, remove the line unless its step still changes it): ' + ' '.join(label(n) for n in notneeded)))
@@ -694,7 +735,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]; opts = {}; args = []
     while argv:
         x = argv.pop(0)
-        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--statemap-a', '--names-csv-a', '--callmap'):
+        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--statemap-a', '--names-csv-a', '--callmap', '--fillers'):
             if not argv: print(__doc__); sys.exit(2)
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
@@ -711,5 +752,6 @@ if __name__ == '__main__':
              allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts,
              adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')), statemap=read_statemap(opts.get('--statemap'), opts.get('--prog')),
              callmap=read_callmap(opts.get('--callmap'), opts.get('--prog')),
-             statemap_a=read_statemap(opts.get('--statemap-a'), opts.get('--prog'), opts.get('--names-csv-a')))
+             statemap_a=read_statemap(opts.get('--statemap-a'), opts.get('--prog'), opts.get('--names-csv-a')),
+             fillers=read_fillers(opts.get('--fillers'), opts.get('--prog')))
     sys.exit(0 if r[2] else 1)

@@ -46,7 +46,6 @@ extern char*g_msg_need_sling_stone;
 extern char*g_msg_no_arrows;
 extern char*g_msg_no_quiver;
 extern char*g_msg_no_stones;
-extern unsigned char g_pad_5d8dc[4];
 extern int g_piece_count;
 extern char*g_scribe_not_understood;
 extern char*g_spell_already_known;

@@ -5,7 +5,6 @@
 #include "c2state.h"
 #include "c2svc.h"
 #include "c2lib.h"
-#include "farproc.h"
 #include "records.h"
 #include "codes.h"
 #include "c2clock.h"

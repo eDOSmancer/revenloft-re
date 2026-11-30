@@ -2,7 +2,6 @@
 #include "c2state.h"
 #include "c2cine.h"
 #include "c2lib.h"
-#include "bssalign.h"
 #include "records.h"
 /* @fragment CODE2:m307e8:2 */
 #include "codes.h"

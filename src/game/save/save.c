@@ -1,7 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
-#include "bssalign.h"
 extern char g_fcb_wildcard[48];
 extern void *g_ui_saved_strips[10];
 extern char g_save_path[160];

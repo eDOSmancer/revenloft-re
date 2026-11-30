@@ -1,5 +1,4 @@
 /* @modular CODE2 */
-#include "farproc.h"
 extern unsigned char g_clock_state_stack[16];
 /* @fragment CODE2:m29c80:2 */
 #include "c2clock.h"

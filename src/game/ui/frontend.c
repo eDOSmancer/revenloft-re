@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "bssalign.h"
 /* @fragment CODE2:m28d90:2 */
 #include "c2cine.h"
 #include "c2eng.h"

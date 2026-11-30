@@ -45,7 +45,6 @@ extern int g_quad_clip_row_min;
 extern char*g_quad_texture;
 extern int g_see_illusions_count;
 extern unsigned char g_shade_level;
-extern unsigned char g_shade_pad[3];
 extern int g_sky_last_hour;
 extern int g_sky_next_night_picture;
 extern int g_sky_night_picture;

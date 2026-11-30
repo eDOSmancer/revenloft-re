@@ -15,7 +15,6 @@ struct snd_block { short hdr_word[11]; int size; char flag_a, flag_b; };
    is read from file `fd` behind it. Returns the new block. */
 void *res_load_sound_block(struct res_header *res, int fd) { struct snd_block *src, *blk; src = (struct snd_block *)res->data; blk = pf_mem_alloc(0x1b + src->size); blk->hdr_word[0] = src->hdr_word[0]; blk->hdr_word[1] = src->hdr_word[1]; blk->hdr_word[2] = src->hdr_word[2]; blk->hdr_word[3] = src->hdr_word[3]; blk->hdr_word[4] = src->hdr_word[4]; blk->hdr_word[5] = src->hdr_word[5]; blk->hdr_word[6] = src->hdr_word[6]; blk->hdr_word[7] = src->hdr_word[7]; blk->hdr_word[8] = src->hdr_word[8]; blk->hdr_word[9] = src->hdr_word[9]; blk->hdr_word[10] = src->hdr_word[10]; blk->size = src->size; blk->flag_a = src->flag_a; blk->flag_b = src->flag_b; pf_file_read(blk + 1, blk->size - 1, fd); return blk; }
 /* @fragment CODE2:m474e0:1 */
-#include "farproc.h"
 #include "c2pf.h"
 #include "c2res.h"
 #include "records.h"

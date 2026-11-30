@@ -1,0 +1,57 @@
+# Objects of the original image that were alignment filler (the compiler's buffer contents between two objects) or that
+# nothing refers to, and that the sources no longer define (lane 4.A1: the data layout is no longer the original's).
+# Gates b and b4 (tools/refactor/lediff.py --fillers) drop a listed object that the build no longer has when no
+# relocation of the reference (b4: of the phase 3 build) points into it; an object something refers to is refused.
+# One per line, `[CODE1:|CODE2:]NAME STEP  # note`, names new or original.  Docs: docs/refactor/phase4-rules.md section 8.
+CODE1:g_pad_000304c6         4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032409         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032879         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE1:g_pad_0003290c         4.A1  # 12 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032931         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032b03         4.A1  # 1 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032b15         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032b21         4.A1  # 7 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032b95         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032ba6         4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032c02         4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00032f72         4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE1:g_pad_00038998         4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE1:g_pad_000389a0         4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE1:g_pad_000389a8         4.A1  # 12 bytes, uninitialised, nothing refers to it
+CODE1:g_pad_000389bc         4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE1:g_pad_000389c0         4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE1:g_pad_00038a1c         4.A1  # 12 bytes, uninitialised, nothing refers to it
+CODE1:g_pad_00038a62         4.A1  # 2 bytes, uninitialised, nothing refers to it
+CODE2:g_automap_pad_4e       4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005613c         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_00056dad         4.A1  # 1 bytes, initialised data, nothing refers to it
+CODE2:g_pad_00057f81         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_00057f8d         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_00057fb9         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_00058103         4.A1  # 1 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005a7aa         4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005a7ed         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005bf39         4.A1  # 11 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005c03c         4.A1  # 4 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005cf4b         4.A1  # 1 bytes, initialised data, nothing refers to it
+CODE2:g_pad_0005cf69         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5d683            4.A1  # 1 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5d8dc            4.A1  # 4 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5ee6a            4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5ee89            4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5ee9a            4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5eef6            4.A1  # 2 bytes, initialised data, nothing refers to it
+CODE2:g_pad_5efd8            4.A1  # 8 bytes, initialised data, nothing refers to it
+CODE2:g_sys_pad_f0b3         4.A1  # 1 bytes, initialised data, nothing refers to it
+CODE2:g_sys_pad_f0c5         4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_rle_pad              4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_kbd_pad              4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_shade_pad            4.A1  # 3 bytes, initialised data, nothing refers to it
+CODE2:g_mouse_pad_fd1a       4.A1  # 6 bytes, initialised data, nothing refers to it
+CODE2:g_unused_b690          4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE2:g_unused_b69c          4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE2:g_unused_b6a0          4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE2:g_unused_b6a8          4.A1  # 12 bytes, uninitialised, nothing refers to it
+CODE2:g_unused_b6b8          4.A1  # 4 bytes, uninitialised, nothing refers to it
+CODE2:g_mouse_unused         4.A1  # 2 bytes, uninitialised, nothing refers to it
+CODE2:g_pad_5ef71            4.A1  # 3 bytes, initialised data, nothing refers to it

@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "bssalign.h"
 #include "c2amap.h"
 #include "c2combat.h"
 #include "c2eng.h"
@@ -65,5 +64,4 @@ char *g_msg_need_sling_stone = "YOU MUST HOLD A SLING STONE OR SLING POUCH IN TH
 char *g_fmt_no_healing_needed = "%s does not need healing.";
 char *g_fmt_feels_better = "%s feels better.";
 char *g_fmt_no_ointment_needed = "%s does not need keoghtom's ointment";
-unsigned char g_pad_5d8dc[4] = { 0, 0, 0, 0 };   /* filler bytes no code names */
 /* ---- end of module data _DATA */

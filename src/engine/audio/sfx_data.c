@@ -11,7 +11,6 @@ extern int g_snd_sfx_ready, g_snd_sfx_driver;
 
 int g_snd_sfx_ready = 0;
 /* @modular CODE2 */
-#include "farproc.h"
 #include "c2ail.h"
 #include "c2pf.h"
 #include "c2snd.h"
@@ -47,9 +46,7 @@ void *g_snd_sfx_buf = 0;
 int g_snd_sfx_buf_seg = 0;
 unsigned short g_snd_sfx_buf_sel = 0;
 /* @fragment CODE1:m1c2d0:21 */
-unsigned char g_pad_00032f72[2] = { 0x20, 0x75 };   /* STANDIN: two filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents) */
 /* @fragment CODE2:m37d20:20 */
-unsigned char g_pad_5ee6a[2] = { 0x68, 0x79 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE1:m1c2d0:22 CODE2:m37d20:21 */
 int g_snd_sfx_driver = 0;
 /* @fragment CODE1:m1c2d0:23 */
@@ -57,6 +54,6 @@ char g_snd_sfx_enabled = 1;
 /* @fragment CODE2:m37d20:22 */
 unsigned char g_snd_sfx_enabled = 1;
 /* @fragment CODE1:m1c2d0:24 */
-unsigned char g_snd_sfx_unused[15] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources: 15 bytes after the driver handle, never referenced */
+unsigned char g_snd_sfx_unused[15] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* nothing refers to these 15 bytes after the driver handle; they stay defined because they are the end of this module's data as the tests take it (t_snd: region m37d20.data of docs/refactor/globals.csv) */
 /* @fragment CODE2:m37d20:23 */
 

@@ -1,5 +1,5 @@
 /* @fragment CODE1:m10010:1 */
-/* BSS: the uninitialised data of this module (docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 #include "records.h"
 unsigned char g_draw_page[4];
 int g_cursor_res_base;
@@ -84,7 +84,6 @@ char *g_err_open_text = "Error opening T";
 /* 1 once member 0 / member 1 has been created */
 unsigned char g_chargen_made[1] = { 0 };
 unsigned char g_chargen_made_1 = 0;
-unsigned char g_pad_000304c6[2] = { 0x65, 0x66 };   /* STANDIN: two bytes the original has before the next object (alignment filler: leftover compiler buffer contents) */
 /* mouse buttons of the last click on a card (bit 0 = left button); also entry 0 of CON_HP_TABLE, the table that follows */
 int g_chargen_buttons = 0;
 unsigned char g_con_hp_adjust[164] = { 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 0xfd, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 1, 3, 1, 2 };   /* NOTE: g_chargen_buttons, the int before this table, is entry 0 of the same table: CON_HP_TABLE views both as 2 rows of 19 ints */

@@ -24,7 +24,6 @@
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 void pagestack_push(int page) { if (g_pagestack_depth == PAGE_STACK_SIZE) sys_fatal("Page Stack Overflow"); g_pagestack[g_pagestack_depth++] = g_vmode_draw_page; gfx_set_draw_page(page); }
 /* @modular CODE2 */
-#include "farproc.h"
 extern unsigned char g_pagestack[10];
 #include "c2ail.h"
 #include "c2eng.h"

@@ -17,12 +17,8 @@ extern void ui_show_picture(int);
 extern char*g_fmt_time_of_day;
 extern char*g_msg_game_paused;
 extern unsigned char g_pad_0005bf34[4];
-extern unsigned char g_pad_0005bf39[11];
-extern unsigned char g_pad_0005c03c[4];
-extern unsigned char g_pad_0005cf4b[1];
 extern unsigned char g_pad_0005cf51[3];
 extern unsigned char g_pad_0005cf5e[2];
-extern unsigned char g_pad_0005cf69[3];
 /* 4.H: the screen box of a draw list entry (interact.c; struct draw_entry: records.h) */
 struct draw_entry;
 extern int view_sprite_screen_box(struct draw_entry*,int);

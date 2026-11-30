@@ -100,7 +100,6 @@ L_0001dc47:
     pop ax
     mov bx, word ptr [ebp - 6]
     mov byte ptr [ebx + s_lzss_ring], al
-    org $
     inc bx
     and bx, 0xfff
     mov word ptr [ebp - 6], bx
@@ -363,7 +362,6 @@ L_000477c7:
     pop ax
     mov bx, word ptr [ebp - 6]
     mov byte ptr [ebx + s_lzss_ring], al
-    org $
     inc bx
     and bx, 0xfff
     mov word ptr [ebp - 6], bx

@@ -173,7 +173,6 @@ view_fill_floor:
 L_00043e07:
     db 08ah, 0c4h    ; mov al, ah (WASM encodes it differently)
     sub al, byte ptr [ebx + g_view_row_shade]
-    org $
     mov ecx, 0x40
     rep stosb
     sub edi, 0x90
@@ -312,7 +311,6 @@ L_00043f98:
     pop ecx
     jae short L_00043faf
     inc dword ptr [s_quad_col]
-    org $
     dec ecx
     jne short L_00043f98
 L_00043faf:
@@ -421,7 +419,6 @@ L_0004406d:
     mov dword ptr [edi + 0x1c], eax
     mov eax, dword ptr [ebx + s_quad_vertices]
     sub eax, dword ptr [esi + s_quad_vertices]
-    org $
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     mov ebx, dword ptr [edi + 4]
     shl ebx, 0x10
@@ -545,7 +542,6 @@ L_00044234:
     db 003h, 0f2h    ; add esi, edx (WASM encodes it differently)
     sar esi, 0x10
     add esi, dword ptr [g_quad_texture]
-    org $
     add ebx, 0x50
     dec ecx
     jne short L_00044234
@@ -641,7 +637,6 @@ L_000442e4:
     pop edx
     pop eax
     push dword ptr [s_plane_ret_save]
-    org $
     xchg ebx, ebx
     nop
 ; Textured plane helper (unrolled): writes 64 consecutive texels of one plane. Per texel: u += step_u (ebx), v +=
@@ -1014,7 +1009,6 @@ L_00044350:
     shld esi, edx, 6
     shld esi, eax, 6
     add esi, dword ptr [s_plane_texture]
-    org $
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1222,7 +1216,6 @@ L_00044350:
     shld esi, edx, 6
     shld esi, eax, 6
     add esi, dword ptr [s_plane_texture]
-    org $
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb

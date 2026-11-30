@@ -83,6 +83,16 @@ def build_program(t, prog, cfg):
                 open(os.path.join(d, n + '.ASM'), 'w').write(testrun.state_asm(prog, [x for x in testrun.state_objects(prog) if x in pub], bss=True))
                 cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s.ASM > %s.LOG' % (n, n)] + (['set PATH=C:\\BIN'] if asm10 else [])
     lines = []; placed = False; lnk = os.path.join(testrun.bdir(prog), 'link', 'LINK.LNK')
+    # lane 4.A1: the build no longer links xib.asm (an empty paragraph-aligned XIB segment, a layout stand-in).  It was
+    # also the first object to name XIB, ahead of the fakes; a fake that puts an initialiser into XI (fake/script/cover.asm)
+    # would now open XI before the library's start-up objects declare XIB, XI, XIE in that order, and WLINK would place
+    # the table's begin marker behind its entries.  A generated object declares the three (empty, word-aligned as the
+    # library's) ahead of the fakes when the build's link has no XIB.OBJ
+    xiord = not any(re.match(r'file XIB\.OBJ$', l.strip(), re.I) for l in open(lnk))
+    if xiord:
+        open(os.path.join(d, 'XIORD.ASM'), 'w').write('.386p\nDGROUP group XIB,XI,XIE\nXIB segment word public use32 \'DATA\'\nXIB ends\n'
+            'XI segment word public use32 \'DATA\'\nXI ends\nXIE segment word public use32 \'DATA\'\nXIE ends\nend\n')
+        cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf XIORD.ASM > XIORD.LOG'] + (['set PATH=C:\\BIN'] if asm10 else [])
     for l in open(lnk):
         l = l.rstrip('\r\n'); m = re.match(r'file (\S+)$', l)
         if m and m.group(1) in replace:
@@ -100,6 +110,7 @@ def build_program(t, prog, cfg):
     if len(replace) != sum(1 for l in open(lnk) if re.match(r'file (\S+)', l) and l.split()[1] in replace):
         raise SystemExit('%s: replace= names a module that is not in the link' % t.name)
     lines = [l for l in lines if not l.startswith('name ')] + ['name RELINK']
+    if xiord: k = next(i for i, l in enumerate(lines) if l.startswith('file ')); lines.insert(k + 1, 'file XIORD.OBJ')
     if testrun.PERTURB:                    # the layout-independence gate (testrun.perturb_files): one object ahead of the game's first
         fl = [k for k, l in enumerate(lines) if l.startswith('file ')]          # object (behind the library's istable), one in the data spine
         for p in testrun.perturb_files(d, testrun.PERTURB): cmds.insert(0, 'wcc386 -3s -s -w0 %s.C > %s.LOG' % (p, p))

@@ -80,8 +80,6 @@ extern short g_mouse_status_buttons;
 extern short g_mouse_status_col;
 extern short g_mouse_status_row;
 extern short g_mouse_swift;
-extern unsigned char g_pad_00032931[3];
-extern short g_pad_00038a62;
 extern volatile int g_ticks;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern char g_cwd[89];

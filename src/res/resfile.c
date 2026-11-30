@@ -38,7 +38,6 @@ char *str_long_to_dec(int value);
 extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
 void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
 /* @modular CODE2 */
-#include "farproc.h"
 extern struct res_header g_res_header;
 extern unsigned g_frame_mark_tick;
 #include "c2ail.h"

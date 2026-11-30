@@ -2,7 +2,6 @@
 #include "c2state.h"
 #include "c2lib.h"
 #include "c2res.h"
-#include "bssalign.h"
 extern unsigned char g_ui_colour_map[256];
 /* @fragment CODE2:m13a78:2 */
 #include "codes.h"

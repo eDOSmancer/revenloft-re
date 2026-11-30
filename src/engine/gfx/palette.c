@@ -14,7 +14,6 @@
 #include "records.h"
 void pal_apply_brightness(unsigned char *pal) { int peak; unsigned char *comp; int entry; int val; int c; int level; unsigned char *row; int j; level = g_cfg->brightness; if (level > 0x3f) level = 0x3f; if (level < 0) level = 0; if (level) for (entry = 0; entry <= 0xff; entry++) { peak = 0; row = pal + entry * 3; for (j = 0; j < 3; j++) { val = row[j]; if (val > peak) peak = val; } val = 0x3f - peak; j = (val * level + 0x1f) / 0x3f + peak; for (c = 0; c < 3; c++) if (j && *(comp = row + c)) *comp = (*comp * j + (peak >> 1)) / peak; } }
 /* @fragment CODE2:m42150:1 */
-#include "farproc.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"

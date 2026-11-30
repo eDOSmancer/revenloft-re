@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
 #include "records.h"
 #include "codes.h"
 #include "c2clock.h"

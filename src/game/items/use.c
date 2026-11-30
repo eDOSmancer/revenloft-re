@@ -1,7 +1,6 @@
 /* @fragment CODE2:m33df0:1 */
 #include "c2state.h"
 #include "c2lib.h"
-#include "farproc.h"
 #include "c2amap.h"
 #include "c2cine.h"
 #include "c2combat.h"

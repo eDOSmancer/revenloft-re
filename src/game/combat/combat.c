@@ -1,6 +1,5 @@
 /* @fragment CODE2:m1c704:1 */
 #include "c2state.h"
-#include "farproc.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"

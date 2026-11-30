@@ -1,7 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
-#include "bssalign.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"

@@ -38,7 +38,6 @@ extern int g_frame_mark_tick;
 #include "keys.h"
 #include "pfcodes.h"
 /* @modular CODE2 */
-#include "farproc.h"
 extern unsigned g_frame_mark_tick;
 /* @fragment CODE2:m3e340:6 */
 #include "c2ail.h"

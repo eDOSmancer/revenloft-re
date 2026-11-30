@@ -27,7 +27,6 @@ int dice_roll(int count, int sides, int per_die_bonus, int bonus)
     return total;
 }
 /* @modular CODE2 */
-#include "farproc.h"
 #include "records.h"
 #include "codes.h"
 #include "c2clock.h"

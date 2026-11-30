@@ -338,6 +338,38 @@ Assembler users (`g_x equ g_game+0XXXXh ; state member`) give the same relocatio
 same rule.  The rule's own cases (tools/refactor/b4rule.py: 23 cases, the negative ones above among them) run first
 in every b4 (`make`, `make check-b4`; a failing case fails b4).
 
+**The filler rule of gates b and b4 (lane 4.A1; a gate change made by the lane that frees the data layout - for the owner's review).**
+The alignment fillers of the original image (`g_pad_*`: the bytes WCC386 leaves between two objects when it aligns the
+second, defined as objects of their own while the image was reproduced) and the objects nothing refers to are no longer
+defined.  They are listed in link/modular/fillers.txt (`[CODE1:|CODE2:]NAME STEP  # note`), which both gates read
+(lediff.py `--fillers`):
+- a listed object that the build no longer has is not missing, **provided no relocation of side A points into its
+  extent** (the reference for gate b, the phase 3 build for b4): "nothing refers to it" is shown from the build, as for a
+  deleted pass-through; an object some code or data refers to is refused (`fillers: BROKEN`, the gate fails).  A read
+  that reaches a filler *across* the object ahead of it is no relocation into it: such a pair is a defect of
+  link/modular/adjacent.txt and its filler stays defined (B330: g_doors_moving and the three bytes behind it; B202: the
+  fifth portrait flag behind g_portrait_dirty_3; B098: the short that keeps g_lzss_sprite_mode the last byte ahead of
+  g_kbd_held_keys).  Before a filler is listed, the accesses to the object ahead of it are checked in the reference's
+  code for an operand that runs past its end (lane 4.A1 did so with a disassembly of every relocated instruction: only
+  B330's) - and the whole suite decides: an index that runs past an object shows in no relocation (the tests found
+  g_automap_pad_0d, a byte of the automap's wall tile table that the code indexes past its eight named entries: it is
+  data and stays defined);
+- the compiler still aligns, so the gaps exist in B without a name and elsewhere: while B lacks a listed filler, a data
+  object whose extent in B is 1 to 3 bytes longer than in A, up to a next symbol on an even address, with no relocation
+  in the extra bytes, is compared at its size in A (the gap holds the compiler's buffer contents, not zeros);
+- a listed object that B still has is compared as any other; nothing else changes.
+The fakes of the platform (src/platform/fake) keep their own definitions of four of these names: test-side files, left
+as they are so that the mutation records keyed by them stay valid.
+*Unit tests.*  A test that takes the CRC of a module's data region (t_region: the objects of docs/refactor/globals.csv
+from the first to the last, the bytes between them included) covers the fillers' bytes, which in the reference are the
+compiler's buffer contents and in the build now unwritten gaps (zero after the link).  The runner writes the reference
+image's bytes of each listed filler into the test's copy of the module object (testrun.fill_gaps: one LEDATA record
+per filler, only where the object ahead of it is a symbol of the file and the gap behind it is there), so the regions
+keep the reference's values and no expected line changes; the product's objects are not touched.  An unreferenced
+object that is the *end* of such a region stays defined (CODE.1 g_snd_sfx_unused: t_snd's region m37d20.data).  The
+relinked games of the integration tests get a generated object that declares XIB, XI, XIE in that order ahead of the
+fakes (relink.py), which xib.asm did as a side effect.
+
 Logs: every log and output file of your runs goes under build/ of your own worktree (make gates writes build/gates/),
 never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each
 other's files there.

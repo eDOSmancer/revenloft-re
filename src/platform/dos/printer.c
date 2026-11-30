@@ -1,5 +1,4 @@
 /* @modular CODE2 */
-#include "farproc.h"
 #include "c2pf.h"
 /* @fragment CODE2:m106c0:3 */
 

@@ -5,7 +5,6 @@
 #    the data layout of the exact build)
 lib  istable  CLIB3S.LIB
 c    m10010   src/game/script/trigger.c                    -3s -ox -oe -oa -ot -w0
-asm  xib      src/platform/dos/xib.asm                     -3p -c
 c    d106c0   src/game/ui/automap_data.c                   -3s -ox -oe -oa -ot -j -w0
 c    m13810   src/res/sintab.c                             -3s -ox -oe -ot -w0
 c    d13a78   src/game/ui/menu_data.c                      -3s -ox -oe -oa -ot -j -w0
@@ -39,7 +38,6 @@ c    d3c800   src/game/party/move_data.c                   -3s -ot -d2 -oe -s -w
 c    d3e340   src/engine/core/sys_data.c                   -3s -ox -oe -oa -ot -w0
 c    d3f960   src/engine/gfx/text_data.c                   -3s -ox -oe -oa -ot -w0
 c    d40700   src/platform/dos/irq_data.c                  -3s -ox -oe -ot -w0
-lib  rand     CLIB3S.LIB
 lib  memmove  CLIB3S.LIB
 lib  set386   CLIB3S.LIB
 lib  int386   CLIB3S.LIB

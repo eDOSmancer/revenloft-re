@@ -1,7 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2res.h"
-#include "bssalign.h"
 /* @fragment CODE2:m1eee0:2 */
 #include "codes.h"
 #include "c2amap.h"

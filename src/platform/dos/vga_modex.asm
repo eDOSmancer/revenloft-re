@@ -198,7 +198,6 @@ L_00019dc6:
     mov dword ptr [s_vga_unused_45], ebx
     mov ax, 0x20d
     mov dword ptr [s_vga_noclear], 0
-    org $
     mov edi, dword ptr [ebp + 0xc]
     mov byte ptr [edi + 1], ah
     mov word ptr [edi + 3], bx
@@ -254,7 +253,6 @@ pf_video_set_text_mode:
     out dx, ax
     mov dx, 0x3ce
     mov ah, byte ptr [g_vga_state]
-    org $
     mov al, 3
     out dx, ax
     mov al, byte ptr [ebx]
@@ -298,9 +296,7 @@ L_00019e8c:
     push ebx
     mov ebx, dword ptr [ebp + 8]
     mov al, byte ptr cs:[ebx + L_00019ea3]
-    org $
     mov byte ptr [g_vga_state], al
-    org $
     pop ebx
     leave
     ret
@@ -465,7 +461,6 @@ L_0001a0a9:
     db 03bh, 0d9h    ; cmp ebx, ecx (WASM encodes it differently)
     jle short L_0001a0be
     mov dword ptr [ebp - 0xc], offset L_0001a1d4
-    org $
     xchg ecx, ebx
 L_0001a0be:
     shl ebx, 1
@@ -755,7 +750,6 @@ L_0001a1e9:
 L_0001a1fb:
     out dx, ax
     xchg dword ptr [s_vga_line_x1], eax
-    org $
     add esi, dword ptr [ebp - 8]
     dec ecx
     jne short L_0001a1d7
@@ -813,7 +807,6 @@ L_0001a269:
     neg ecx
     mov edi, dword ptr [s_vga_page_base]
     mov eax, dword ptr [s_vga_page_paragraphs]
-    org $
     shl eax, 4
     db 003h, 0f8h    ; add edi, eax (WASM encodes it differently)
     dec edi
@@ -895,7 +888,6 @@ L_0001a308:
     dec esi
     dec edi
     mov ebx, dword ptr [s_vga_row_bytes]
-    org $
     mul ebx
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     mov dx, 0x3ce
@@ -938,7 +930,6 @@ pf_video_show_page:
     push ebx
     mov eax, dword ptr [ebp + 8]
     mov edx, dword ptr [s_vga_page_paragraphs]
-    org $
     shr edx, 4
     mul edx
     db 08ah, 0f8h    ; mov bh, al (WASM encodes it differently)
@@ -974,7 +965,6 @@ pf_video_copy_page:
     mov ax, 0xf02
     out dx, ax
     mov ecx, dword ptr [s_vga_page_paragraphs]
-    org $
     shl cx, 4
     rep movsb
     mov dx, 0x3ce
@@ -1187,7 +1177,6 @@ pf_video_blit_remap:
     mov eax, dword ptr [ebp + 0x18]
     mov dword ptr [L_0001a97b], eax
     mov dword ptr [L_0001a9e2], eax
-    org $
     mov edx, dword ptr [ebp + 8]
     mov ecx, dword ptr [ebp + 0xc]
     mov ebx, dword ptr [ebp + 0x10]
@@ -1481,7 +1470,6 @@ pf_video_blit_shaded:
     mov eax, dword ptr [ebp + 0x18]
     mov byte ptr [L_0001a866], al
     mov byte ptr [L_0001a8bf], al
-    org $
     mov edx, dword ptr [ebp + 8]
     mov ecx, dword ptr [ebp + 0xc]
     mov ebx, dword ptr [ebp + 0x10]
@@ -2035,7 +2023,6 @@ L_0001acbf:
     mov ah, 0x11
     add ecx, 4
     sub ecx, dword ptr [s_vga_blit_c]
-    org $
     and ecx, 3
     shl ah, cl
     push eax
@@ -2398,7 +2385,6 @@ L_0001aedc:
     add eax, 0xa000
     shl eax, 4
     mov dword ptr [s_vga_page_base], eax
-    org $
     pop edx
     pop eax
     ret
@@ -2724,7 +2710,6 @@ L_00039a56:
     mov dword ptr [s_vga_rows], ebx
     mov ax, 0x20d
     mov dword ptr [s_vga_keep_screen], 0
-    org $
     mov edi, dword ptr [ebp + 0xc]
     mov byte ptr [edi + 1], ah
     mov word ptr [edi + 3], bx
@@ -2785,7 +2770,6 @@ pf_video_put_pixel:
     out dx, ax
     mov dx, 0x3ce
     mov ah, byte ptr [g_vga_state]
-    org $
     mov al, 3
     out dx, ax
     mov al, byte ptr [ebx]
@@ -2829,9 +2813,7 @@ L_00039b1c:
     push ebx
     mov ebx, dword ptr [ebp + 8]
     mov al, byte ptr cs:[ebx + L_00039b33]
-    org $
     mov byte ptr [g_vga_state], al
-    org $
     pop ebx
     leave
     ret
@@ -2996,7 +2978,6 @@ L_00039d39:
     db 03bh, 0d9h    ; cmp ebx, ecx (WASM encodes it differently)
     jle short L_00039d4e
     mov dword ptr [ebp - 0xc], offset L_00039e64
-    org $
     xchg ecx, ebx
 L_00039d4e:
     shl ebx, 1
@@ -3286,7 +3267,6 @@ L_00039e79:
 L_00039e8b:
     out dx, ax
     xchg dword ptr [s_vga_scratch], eax
-    org $
     add esi, dword ptr [ebp - 8]
     dec ecx
     jne short L_00039e67
@@ -3344,7 +3324,6 @@ L_00039ef9:
     neg ecx
     mov edi, dword ptr [s_vga_draw_base]
     mov eax, dword ptr [s_vga_page_size_div16]
-    org $
     shl eax, 4
     db 003h, 0f8h    ; add edi, eax (WASM encodes it differently)
     dec edi
@@ -3426,7 +3405,6 @@ L_00039f98:
     dec esi
     dec edi
     mov ebx, dword ptr [s_vga_row_bytes]
-    org $
     mul ebx
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     mov dx, 0x3ce
@@ -3469,7 +3447,6 @@ pf_video_show_page:
     push ebx
     mov eax, dword ptr [ebp + 8]
     mov edx, dword ptr [s_vga_page_size_div16]
-    org $
     shr edx, 4
     mul edx
     db 08ah, 0f8h    ; mov bh, al (WASM encodes it differently)
@@ -3505,7 +3482,6 @@ pf_video_copy_page:
     mov ax, 0xf02
     out dx, ax
     mov ecx, dword ptr [s_vga_page_size_div16]
-    org $
     shl cx, 4
     rep movsb
     mov dx, 0x3ce
@@ -3718,7 +3694,6 @@ pf_video_blit_remap:
     mov eax, dword ptr [ebp + 0x18]
     mov dword ptr [L_0003a60b], eax
     mov dword ptr [L_0003a672], eax
-    org $
     mov edx, dword ptr [ebp + 8]
     mov ecx, dword ptr [ebp + 0xc]
     mov ebx, dword ptr [ebp + 0x10]
@@ -4012,7 +3987,6 @@ pf_video_blit_shaded:
     mov eax, dword ptr [ebp + 0x18]
     mov byte ptr [L_0003a4f6], al
     mov byte ptr [L_0003a54f], al
-    org $
     mov edx, dword ptr [ebp + 8]
     mov ecx, dword ptr [ebp + 0xc]
     mov ebx, dword ptr [ebp + 0x10]
@@ -4566,7 +4540,6 @@ L_0003a94f:
     mov ah, 0x11
     add ecx, 4
     sub ecx, dword ptr [s_clip_phase]
-    org $
     and ecx, 3
     shl ah, cl
     push eax
@@ -4927,7 +4900,6 @@ L_0003ab6c:
     add eax, 0xa000
     shl eax, 4
     mov dword ptr [s_vga_draw_base], eax
-    org $
     pop edx
     pop eax
     ret

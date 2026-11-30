@@ -1,5 +1,4 @@
 /* @modular CODE2 */
-#include "farproc.h"
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2gfx.h"

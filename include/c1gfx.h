@@ -34,7 +34,6 @@ extern int pal_open_file(char*);
 extern void pal_rotate(unsigned char*,int,int,int);
 extern int g_clip_rec_depth;
 extern int g_dos_error_code;
-extern unsigned char g_pad_00032409[3];
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern unsigned char g_pal_work[768];
 extern void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char);

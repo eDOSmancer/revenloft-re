@@ -14,7 +14,6 @@
 #include <dos.h>
 #include <malloc.h>
 /* @modular CODE2 */
-#include "farproc.h"
 /* @fragment CODE2:m40d80:2 */
 #include "c2eng.h"
 #include "c2gfx.h"

@@ -237,7 +237,6 @@ gfx_blit_scaled_x_keyed:
     mov word ptr [L_0001c961], ax
     mov al, byte ptr [esi + 8]
     mov byte ptr [L_0001c970], al
-    org $
     db 08bh, 0d3h    ; mov edx, ebx (WASM encodes it differently)
     shr edx, 1
     add esi, 8
@@ -320,7 +319,6 @@ L_0001c9b5:
     db 078h, 056h, 000h, 000h
 L_0001c9b9:
     mov byte ptr [L_0001c9ae], al
-    org $
     dec ecx
     jne near ptr L_0001c93f
     mov ax, 0xff02
@@ -368,7 +366,6 @@ gfx_blit_scaled_xy_keyed:
     mov word ptr [L_0001ca63], ax
     mov al, byte ptr [esi + 8]
     mov byte ptr [L_0001ca70], al
-    org $
     mov edx, dword ptr [ebp + 0xc]
     shr edx, 1
     add esi, 8
@@ -443,7 +440,6 @@ L_0001cab1:
     db 078h, 056h, 000h, 000h
 L_0001cab5:
     mov byte ptr [L_0001caaa], al
-    org $
     dec ecx
     jne short L_0001ca43
     mov ax, 0xff02
@@ -562,7 +558,6 @@ L_0001cbb3:
     db 078h, 056h, 000h, 000h
 L_0001cbb7:
     mov byte ptr [L_0001cbac], ah
-    org $
     dec ecx
     jne near ptr L_0001cb3b
     mov ax, 0xff02

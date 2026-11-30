@@ -22,7 +22,6 @@
    Terminates the program through sys_fatal when the file is missing. */
 #include <string.h>
 /* @modular CODE2 */
-#include "farproc.h"
 /* @fragment CODE2:m38210:3 */
 #include "c2ail.h"
 #include "c2eng.h"

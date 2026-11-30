@@ -5,13 +5,11 @@
 #    the data layout of the exact build)
 lib  istable  CLIB3S.LIB
 c    d10010   src/app/code1/main_data.c                    -3s -s -of+ -ot -d1+ -ol -w0
-asm  xib      src/platform/dos/xib.asm                     -3p -c
 c    d150c0   src/engine/gfx/cursor_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    pfregs   src/platform/dos/regs_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    d15880   src/engine/gfx/colormatch_data.c             -3s -s -of+ -ot -d1+ -ol -w0
 c    d15d90   src/game/chargen/equipment_data.c            -3s -s -of+ -ot -d1+ -ol -w0
 asm  a16060   src/platform/dos/mouse_cb.asm                -3p -mf -c
-lib  rand     CLIB3S.LIB
 c    d161c0   src/platform/dos/file_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    d164b0   src/engine/gfx/draw_data.c                   -3s -s -of+ -ot -d1+ -ol -w0
 lib  strlen   CLIB3S.LIB

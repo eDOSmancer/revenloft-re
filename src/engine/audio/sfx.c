@@ -19,7 +19,6 @@ extern struct ail_driver_info *ail_describe_driver(int);
 
 #pragma aux lx_load modify [eax ebx ecx edx];
 /* @fragment CODE2:m37d20:1 */
-#include "farproc.h"
 #include "c2ail.h"
 #include "c2pf.h"
 #include "c2snd.h"

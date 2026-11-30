@@ -38,7 +38,6 @@
    `seed` is 0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = (unsigned short)pf_boot_ticks(); rng_seed(seed); return seed; }
 /* @fragment CODE2:m390d0:1 */
-#include "farproc.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"

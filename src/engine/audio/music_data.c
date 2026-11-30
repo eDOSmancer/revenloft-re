@@ -1,10 +1,8 @@
 /* @fragment CODE1:m1b060:1 */
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-int g_pad_00038a1c[3];   /* no code references it */
+/* Uninitialised data of this module. */
 struct game_config *g_snd_cfg;
 /* @fragment CODE2:m38210:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 struct game_config *g_snd_cfg;
 /* @fragment CODE1:m1b060:2 CODE2:m38210:2 */
 /* BSS end */
@@ -61,18 +59,14 @@ int g_snd_timbre_cache_size = 0;
 int g_snd_music_driver = 0;
 unsigned char g_snd_timbres_loaded = 0;
 /* @fragment CODE1:m1b060:40 */
-unsigned char g_pad_00032b95[3] = { 0x75, 0x66, 0x66 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE2:m38210:40 */
-unsigned char g_pad_5ee89[3] = { 0x65, 0x5f, 0x63 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE1:m1b060:41 CODE2:m38210:41 */
 void *g_snd_timbre_bank = 0;
 void *g_snd_seq_buf = 0;
 int g_snd_seq_buf_seg = 0;
 unsigned short g_snd_seq_buf_sel = 0;
 /* @fragment CODE1:m1b060:42 */
-unsigned char g_pad_00032ba6[2] = { 0x76, 0x65 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE2:m38210:42 */
-unsigned char g_pad_5ee9a[2] = { 0x65, 0x64 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE1:m1b060:43 CODE2:m38210:43 */
 void *g_snd_state_buf[8] = { 0 };
 int g_snd_state_buf_seg[8] = { 0 };
@@ -81,9 +75,7 @@ void *g_snd_timbre_cache = 0;
 int g_snd_timbre_cache_seg = 0;
 unsigned short g_snd_timbre_cache_sel = 0;
 /* @fragment CODE1:m1b060:44 */
-unsigned char g_pad_00032c02[2] = { 0, 0 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE2:m38210:44 */
-unsigned char g_pad_5eef6[2] = { 0, 0 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 /* @fragment CODE1:m1b060:45 CODE2:m38210:45 */
 int g_snd_state_size = 0;
 int g_snd_song_handle[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };

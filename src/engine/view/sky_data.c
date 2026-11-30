@@ -1,6 +1,5 @@
 /* @fragment CODE2:m414b0:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 struct SKY **g_sky_sets;
 short g_sky_tile_base[10];
 /* BSS end */
@@ -23,7 +22,6 @@ extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_amb
 int g_sky_night_picture = -1;
 int g_sky_next_night_picture = 0;
 unsigned char g_shade_level = 0;
-unsigned char g_shade_pad[3] = { 0x73, 0x74, 0x28 };   /* STANDIN: bytes before the next name: filler bytes that exist only to reproduce the data image */
 int g_light_boost = 0;
 int g_ambient_level = 0;
 short g_hour_darkness[24] = { 10, 10, 10, 10, 10, 10, 10, 9, 8, 7, 5, 4, 2, 1, 0, 1, 2, 4, 5, 7, 8, 9, 10, 10 };

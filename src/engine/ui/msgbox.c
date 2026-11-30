@@ -70,7 +70,6 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
 void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = title; g_msgbox_colour = colour; }
 /* @modular CODE2 */
-#include "farproc.h"
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2gfx.h"

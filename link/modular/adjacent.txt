@@ -25,6 +25,7 @@ CODE2:g_mouse g_mouse_col B400                  # struct mouse_state over g_mous
 CODE2:g_mouse_buttons g_cursor_shown_count B400 # (the mouse record)
 CODE2:g_mouse_col g_mouse_buttons B400          # (the mouse record)
 CODE2:g_opt_step_movement g_opt_tail B260   # options_save / options_load move GAME.OPT's 14 bytes: the last 3 are g_opt_tail's first
+CODE2:g_portrait_dirty_3 g_pad_0005cf5e B202   # story_possess_member sets portrait flag 4, the byte behind the four flags (lane 4.A1: the two bytes stay defined)
 CODE2:g_ray_aux_offset g_snd_base_dialogue B200   # (the same: from g_camera on into world_data.c's level header)
 CODE2:g_sintab_block_a_part g_level B161        # view_draw_walls: the plane mask of a run longer than 8 columns
 CODE2:g_sintab_table_dl g_level_map B204   # spell_ray_fan reads (and may open) cells ahead of the map: struct game_state keeps tiles ahead of level_map (lane 4.G2)

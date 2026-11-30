@@ -9,7 +9,6 @@
    `res` (the resource entry) is unused. Returns the block. */
 unsigned short *res_load_packed_blob(struct res_header *res, int fd) { unsigned short len; unsigned short *blk; pf_file_read(&len, 2, fd); blk = pf_mem_alloc(len + 2); *blk = len; stream_set_file(fd); stream_begin(); lzss_unpack_start(0, 0, blk + 1, len, 0); return blk; }
 /* @fragment CODE2:m47590:1 */
-#include "farproc.h"
 #include "c2pf.h"
 #include "c2res.h"
 /* Resource loader for the packed-blob resource types (6 and 7: a length-prefixed LZSS block), and its free routine.

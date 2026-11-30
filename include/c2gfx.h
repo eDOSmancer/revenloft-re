@@ -54,8 +54,6 @@ extern unsigned char g_last_clip_rows[2];
 extern unsigned char g_pad_5ef49[4];
 extern unsigned char g_pad_5ef4f[4];
 extern unsigned char g_pad_5ef65[3];
-extern unsigned char g_pad_5ef71[3];
-extern unsigned char g_pad_5efd8[8];
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern unsigned char g_pal_work[768];
 extern void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char);

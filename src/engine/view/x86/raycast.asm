@@ -772,7 +772,6 @@ L_00042f1e:
     call L_000433bc
     movsx ecx, word ptr [g_ray_y+2]
     movsx ebx, word ptr [g_ray_x+2]
-    org $
     jmp near ptr L_000429b2
     xchg ebx, ebx
 ; Local helper: marks the column record of the current column (index g_view_scratch_c6f4 + 8) as "nothing hit": zero
@@ -905,7 +904,6 @@ L_00043110:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_0004311d
     mov dword ptr [g_pad_0005bf34], eax
-    org $
 L_0004311d:
     pop edi
     pop esi
@@ -1097,7 +1095,6 @@ L_000433a8:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000433b5
     mov dword ptr [g_pad_0005bf34], eax
-    org $
 L_000433b5:
     pop edi
     pop esi
@@ -1173,7 +1170,6 @@ L_000434b0:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000434bd
     mov dword ptr [g_pad_0005bf34], eax
-    org $
 L_000434bd:
     pop edi
     pop esi

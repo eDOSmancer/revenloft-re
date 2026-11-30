@@ -1,7 +1,6 @@
 /* @fragment CODE2:m10010:1 */
 #include "c2state.h"
 #include "c2svc.h"
-#include "farproc.h"
 #include "c2cine.h"
 #include "c2combat.h"
 #include "c2eng.h"

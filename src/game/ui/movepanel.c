@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "bssalign.h"
 #include "c2clock.h"
 #include "c2eng.h"
 #include "c2gfx.h"

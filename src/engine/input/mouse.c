@@ -62,7 +62,6 @@ void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
 /* @modular CODE2 */
 #include "c2state.h"
 extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
-#include "farproc.h"
 #include "c2clock.h"
 #include "c2eng.h"
 #include "c2gfx.h"

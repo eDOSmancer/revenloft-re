@@ -1,6 +1,5 @@
 /* @fragment CODE2:m307e8:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 /* none left here (lane 4.G3): the module's uninitialised objects are the state objects g_world (src/game/world/wstate.c),
    g_camera (src/engine/view/camera.c) and g_world_data (src/game/world/world_data.c), linked directly behind this file */
 /* BSS end */
@@ -66,7 +65,6 @@ struct inventory_messages g_msg_inventory_full = { "NOT ENOUGH SPACE IN INVENTOR
 unsigned char g_ui_screen = 0;
 unsigned char g_spellpanel_open = 0;
 unsigned char g_spellpanel_open_1 = 0;
-unsigned char g_pad_5d683[1] = { 0x6e };   /* STANDIN: alignment filler: bytes between two names of the original image (the compiler's buffer contents) */
 /* Click boxes (x0, y0, x1, y1) in game screen coordinates; the index is the case number of interact_click; ends with -1. */
 struct click_box g_click_boxes[22] = {
     4, 0x20, 0x103, 0x11f,

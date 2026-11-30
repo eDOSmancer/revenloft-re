@@ -1,6 +1,5 @@
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
 /* struct decal_corner, one projected cell corner: records.h (through c2state.h) */
 extern unsigned char g_decal_far_valid[32];
 extern unsigned char g_decal_near_valid[32];

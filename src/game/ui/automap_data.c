@@ -1,6 +1,5 @@
 /* @fragment CODE2:m106c0:1 */
-#include "farproc.h"
-/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
+/* Uninitialised data of this module. */
 short g_automap_width;
 short g_automap_height;
 int g_automap_border_seed;
@@ -50,13 +49,12 @@ char g_automap_file_name[22] = {
     0x2e, 0x4d, 0x41, 0x50, 0, 0x6f
 };
 unsigned g_automap_wall_tiles[8] = { 6, 0xf, 0xe, 5, 0xc, 4, 0, 10 };
-unsigned char g_automap_pad_0d[1] = { 0xd };   /* unnamed data */
+unsigned char g_automap_pad_0d[1] = { 0xd };   /* no name of its own in the original, but data: the low byte of entry 8 of the wall tile table above, which the code indexes past its eight entries (the bytes of g_automap_print_glyphs_low are the rest of the entries 8 .. 15) */
 unsigned char g_automap_print_glyphs_low[31] = { 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 9, 0, 0, 0, 2, 0, 0, 0, 7, 0, 0, 0, 8, 0, 0, 0, 0xb };
 unsigned char g_automap_print_glyph_solid = 0xdb;
 unsigned char g_automap_print_glyphs[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc, 0xdd, 0xde, 0xcd, 0xcd, 0xba, 0xba, 0xfa, 0xfa, 0xfa, 0xfa, 0xe9, 0xb0, 9, 0xb2, 1, 0xf3, 0 };   /* unnamed data */
 struct placed_object *g_automap_saved_fixtures = 0;
 short g_automap_saved_fixture_count = 0;
-unsigned char g_automap_pad_4e[2] = { 0x1a, 1 };   /* STANDIN: bytes before the next name; alignment filler in the original (compiler buffer contents), reproduced only to keep the data layout */
 struct automap_notes g_automap_saved_notes = { 0 };
 unsigned char g_automap_title[52] = { 0 };
 

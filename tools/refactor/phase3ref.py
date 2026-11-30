@@ -118,7 +118,8 @@ def b4(progs=('CODE1', 'CODE2'), verbose=False):
         sm_b = lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), P)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            r = lediff.main(exe(prog), map_path(prog), b_exe, b_map, verbose=verbose, allow=allow, statemap=sm_b, statemap_a=sm_a)
+            r = lediff.main(exe(prog), map_path(prog), b_exe, b_map, verbose=verbose, allow=allow, statemap=sm_b, statemap_a=sm_a,
+                            fillers=lediff.read_fillers(os.path.join(ROOT, 'link', 'modular', 'fillers.txt'), P))   # lane 4.A1
         txt = buf.getvalue()
         print('gate b4 %s (A = tag %s modular build, B = build/modular; allowed: the phase 4 lists, %d symbols)' % (P, TAG, len(allow)))
         for l in txt.splitlines():

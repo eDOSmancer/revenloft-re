@@ -120,7 +120,7 @@ read-only: a wild delete or a `..` too many (a mutant) reaches its own wrapper o
 (relink.py): D: is the test's run directory, a copy; the game's CD image is E:.
 Every test also links tests/t.c and the generated STUBS.C, which holds the stub table (names for failure messages)
 and the data regions of the linked modules for t_region() (from docs/refactor/globals.csv)."""
-import sys, os, re, csv, shutil, struct, time, hashlib, json, threading
+import sys, os, re, csv, bisect, shutil, struct, time, hashlib, json, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build, dos, omflib, objdiff, twins, reference, cache
@@ -369,6 +369,52 @@ def ref_stubs(t, prog, cfg, libs, asmpub, ref_srcs):
     for o in dict.fromkeys(objs):
         a, b = names(os.path.join(bdir(prog, 'reference'), 'cc', o.upper() + '.OBJ')); have |= a; want += b
     return [n for n in dict.fromkeys(want) if n not in have]
+
+def gone_fillers(prog):
+    """the original names of link/modular/fillers.txt for prog (lane 4.A1): objects of the reference - alignment fillers,
+    objects nothing refers to - that the sources no longer define"""
+    if ('gone', prog) not in _cache:
+        import lediff
+        _cache['gone', prog] = lediff.read_fillers(os.path.join(ROOT, 'link', 'modular', 'fillers.txt'), PDIR[prog])
+    return _cache['gone', prog]
+
+def fill_gaps(path, prog, cfg):
+    """lane 4.A1: a unit test's copy of a module object, where an alignment filler of the reference is no longer defined
+    (link/modular/fillers.txt): the compiler leaves the gap unwritten (zero after the link), the reference has its
+    buffer's contents there, and a test's CRC of the module's data region (t_region) covers them.  For each such filler
+    that lay directly behind an object P of the reference: when P is a symbol of this object file and the next symbol
+    of its segment lies at least the filler's size behind P's end, the reference image's bytes of the filler are
+    written there (one LEDATA record ahead of MODEND).  The region then has the reference's bytes; where the gap is
+    not there (the objects were laid out otherwise) nothing is written and the region differs, as it should.
+    Returns the number of fillers written"""
+    gone = gone_fillers(prog)
+    if not gone: return 0
+    import layers
+    mr = mapinfo(prog, reference.map_path(prog)); syms = layers.Obj(path).syms
+    at = {n: (si, off) for si, off, n, pub in syms}
+    byaddr = sorted((v[1], n) for n, v in mr.items() if v[0] == 2); addrs = [a for a, n in byaddr]
+    recs = []; done = 0
+    for f in sorted(gone, key=lambda n: mr.get(n, (0, 0, 0))[1]):
+        if f not in mr or mr[f][0] != 2 or f in at: continue
+        fa, fz = mr[f][1], mr[f][2]
+        k = bisect.bisect_left(addrs, fa) - 1; skip = 0                  # the object ahead of the filler (over a run of fillers)
+        while k >= 0 and byaddr[k][1] in gone and byaddr[k][1] not in at: k -= 1
+        if k < 0 or byaddr[k][1] not in at: continue
+        pn = byaddr[k][1]; si, po = at[pn]; skip = fa - byaddr[k][0]    # filler's distance behind P's start
+        nxt = min([off for s2, off, n, pub in syms if s2 == si and off > po], default=None)
+        if nxt is None or nxt < po + skip + fz: continue
+        b = image_bytes(prog, cfg, 2, fa, fz)
+        if not any(b): continue
+        d = bytes([si]) + struct.pack('<I', po + skip) + b
+        recs.append(bytes([0xa1]) + struct.pack('<H', len(d) + 1) + d + b'\0'); done += 1
+    if recs:
+        b = open(path, 'rb').read(); o = 0; end = None
+        while o + 3 <= len(b):
+            if b[o] in (0x8a, 0x8b): end = o; break
+            o += 3 + struct.unpack_from('<H', b, o + 1)[0]
+        if end is None: raise SystemExit('%s: no MODEND record' % path)
+        open(path, 'wb').write(b[:end] + b''.join(recs) + b[end:])
+    return done
 
 def same_layout(path, objs):
     """do the region's objects [(name, extent)] lie in the object file `path` in the reference's order and distances?
@@ -656,6 +702,7 @@ def prepare(t, prog, cfg, root, libs):
                 shutil.copy(src, os.path.join(d, o.upper() + '.OBJ')); modobjs.append((o, m)); lastobjs.append(o.upper() + '.OBJ')   # linked last: its data must not move the stubs' addresses
     pubs = {}
     for o, m in modobjs:
+        if CONFIG in MOD and CONFIG != 'phase3': fill_gaps(os.path.join(d, o.upper() + '.OBJ'), prog, cfg)   # lane 4.A1
         pub, ext = names(os.path.join(d, o.upper() + '.OBJ')); pubs[o] = pub; have |= pub; want += ext
     code, data = [], []
     smap = state_map(prog) if CONFIG in MOD else {}; sobj = set(state_objects(prog)) if CONFIG in MOD else set()

@@ -1,7 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
-#include "bssalign.h"
 extern void *g_ui_saved_strips[10];
 extern char g_save_path[160];
 extern char g_save_name_edit[80];

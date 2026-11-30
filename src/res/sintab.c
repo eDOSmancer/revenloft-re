@@ -1,6 +1,5 @@
 /* @fragment CODE2:m13810:1 */
 #include "c2state.h"
-#include "farproc.h"
 #include "c2pf.h"
 #include "c2res.h"
 #include "c2world.h"

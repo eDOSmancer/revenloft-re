@@ -20,7 +20,6 @@ extern struct find_t g_find_record;
 /* Returns the BIOS timer tick count (doubleword at 0040:006C, 18.2 ticks per second). */
 int pf_boot_ticks(void) { return *(int *)0x46c; }
 /* @fragment CODE2:m411e0:1 */
-#include "farproc.h"
 #include "c2pf.h"
 /* Platform layer: DOS file, directory and drive services (thin wrappers over the C library), the BIOS tick counter
    and the DOS console print.  Entry points: pf_file_open_read / pf_file_open_rw / pf_file_create / pf_file_read /

@@ -1,5 +1,12 @@
 # Uninitialised data (_BSS)
 
+> **History (lane 4.A1, phase 4).**  The data layout is no longer the original's: the alignment fillers, the objects
+> nothing refers to, `farproc.h` / `bssalign.h` (the paragraph alignment of `_BSS`) and `xib.asm` are gone, and the
+> `/* Uninitialised data of this module. */` blocks no longer have to keep the order described here (gates b and b4
+> compare by symbol; link/modular/fillers.txt, docs/refactor/phase4-rules.md section 8).  The file describes how the
+> original layout was reproduced up to tag `phase3`; the names database still holds the fitted names as the objects'
+> original names.
+
 The original programs defined their uninitialised variables in the C files.  `wcc386` does not write a module's `_BSS`
 in the order of the definitions, so the layout depends on the names, which are not known.  This file states the rule
 both compilers follow, the naming scheme that reproduces the original layout with it, what `tools/bssfit.py` does, and

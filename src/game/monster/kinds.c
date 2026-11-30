@@ -7,7 +7,6 @@
    so the predicates stay ahead of them in one file (view_target_at_cursor would be game/ui/target.c otherwise). */
 #include "c2state.h"
 #include "c2lib.h"
-#include "farproc.h"
 #include "records.h"
 #include "c2eng.h"
 #include "c2gfx.h"

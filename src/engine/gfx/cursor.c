@@ -68,7 +68,6 @@ extern void pf_video_copy_page(int), pagestack_pop(void); extern short g_cursor_
 void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cursor_save.pg; g_cursor_busy = 1; pagestack_push(g_vmode_show_page); pf_video_copy_page(g_vmode_show_page ^ 1); g_cursor_save.pg = g_vmode_show_page ^ 1; memmove(g_cursor_save_under[g_cursor_save.pg], g_cursor_save_under[old_page], CURSOR_SAVE_SIZE); cursor_hide(); pagestack_pop(); g_cursor_save.pg = old_page; g_cursor_busy = 0; g_cursor_draw_depth++; } }
 /* @modular CODE2 */
 #include "c2state.h"
-#include "farproc.h"
 #include "c2clock.h"
 #include "c2eng.h"
 #include "c2gfx.h"

@@ -66,7 +66,6 @@ extern char*g_err_open_text;
 extern void*g_member_card_0;
 extern void*g_member_card_1;
 extern char*g_msg_click_accept;
-extern unsigned char g_pad_000304c6[2];
 extern unsigned char g_text_colour_map_hi[248];
 /* 4.T3b: the tables and buffers of the character generator (defined in main_data.c; g_chargen_msg in cursor_data.c) */
 struct card_pos_entry { int x, y; };                /* screen position of a card (g_card_pos) */

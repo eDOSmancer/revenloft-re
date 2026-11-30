@@ -2,7 +2,6 @@
 #include "c2state.h"
 #include "c2lib.h"
 #include "c2pf.h"
-#include "farproc.h"
 /* @fragment CODE2:m414b0:2 */
 #include "c2clock.h"
 #include "c2gfx.h"
