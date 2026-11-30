@@ -3695,7 +3695,7 @@ measured and left.**
   (gh->monsters, gh->msg_text, gv->columns).  One function changes: sintab_load (two objects in one loop).
 - *pf_dos_print (group 4).*  Both programs: the string goes to the DOS call as the pragma's argument in edx - the
   byte-coded load from the frame slot and CODE.2's `modify [esp]` are gone; CODE.2's parameter is `char *` as CODE.1's.
-- *Functions on list 4.A1c.txt* (8, each tested first, review and mutation record in the commit before the change):
+- *Functions on list 4.A1c.txt* (7, each tested first, review and mutation record in the commit before the change):
   automap_note_mode, automap_delete_note_mode, res_load_game_data, sintab_load (rule 2a parts), chargen_keep_or_delete
   (lane 4.G1's block, first entry), pf_dos_print x 2 (new blocks, with a device line).  Mutation: all killed.  Records
   rerun because their tests' files changed: comb2 (6), lev1 (4), shade (2), numbers as in the blocks (level_enter's
@@ -3712,7 +3712,7 @@ measured and left.**
   _dice_sides and g_race_ability_min_max / _max are cut the same way (seen, not on this pass's list).
 - *Marks* (`make phase4-status`, before -> after): standin-view 19 -> 17, standin-tie 3 -> 2,
   standin-other 6 -> 4, name-view 18 -> 16; standin-cast 1, standin-align 1, multitype 31, packing 1, ptr-int 28 unchanged;
-  total 506 -> 499.  Gate b4 equivalent: CODE1 409 -> 407, CODE2 726 -> 725 (the eight listed functions less the three
+  total 506 -> 499.  Gate b4 equivalent: CODE1 409 -> 407, CODE2 726 -> 725 (the seven listed functions less the four
   already on earlier lists).
 - *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: B1060 (B1061-B1079 unused).
 
