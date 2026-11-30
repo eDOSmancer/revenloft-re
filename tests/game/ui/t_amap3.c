@@ -82,7 +82,7 @@
  *   4.A1: pnt->mouse.x, pnt->mouse.y: members of g_pointer (include/c2state.h; the original's g_mouse, g_mouse_col),
  *         no -oa memory nodes: other registers and addressing; the text is otherwise as the earlier lanes left it,
  *         the branches are those above (rule 2a)
- *   mutate-branches: 18 of 18 killed (CONFIG=modular)
+ *   mutate-branches: 16 of 16 killed (CONFIG=modular: the code as lane 4.U4 left it, run on 2026-11-30 before the 4.A1 change)
  */
 /* covers: automap_draw_screen_frame automap_redraw_page automap_edit_note automap_note_mode automap_delete_note_mode */
 extern void automap_draw_screen_frame(void), automap_redraw_page(int t), automap_edit_note(int x, int y, int ml, void *img), automap_note_mode(void), automap_delete_note_mode(void);
