@@ -191,6 +191,11 @@
  *   mutate-branches: 74 of 75 killed (CONFIG=modular); survivors: +0x888 je (the node that separates item 0x7c from the
  *           ids without a case: story_use_golden_dust, called for real, finds no monster of type 0x3b / 0x3c in this
  *           test's world and does nothing observable there - its branches are items2's golden_dust sweep)
+ *   cases added: golden dust at the monster (4.A1d) - the survivor's explanation checked in the modular object (+0x885 cmp
+ *           ebp, 0x7c; +0x888 je to the call of story_use_golden_dust, else the common exit), then the case: a monster of
+ *           type 0x3b on a cell in view, so that the 0x7c arm shows (dialogue_start_encounter(25), quest flag 0x35,
+ *           the hand cleared)
+ *   mutate-branches: 75 of 75 killed (CONFIG=modular; with the case added by lane 4.A1d)
  */
 #include "lg.h"
 #include "records.h"
@@ -449,6 +454,10 @@ int main(void)
     t_check("stub report above", 1, 1);
     /* cases added by lane 4.S5 (after the stub report, so that its counts stay as they were): the pick at the dig site
        (story_dig_with_pick does something, so the 0x65 arm shows), and an item number inside 0x66 .. 0x72 without a case */
+    /* case added by lane 4.A1d: the golden dust with a monster of type 0x3b on a cell in view - story_use_golden_dust
+       starts the encounter and uses the dust up, so the 0x7c arm shows (the survivor +0x888 of lane 4.A1b's run); ahead of the
+       cases of lane 4.S5, whose prep() leaves the world as it was at the end of the run */
+    prep(0x7c, 1); g_level_header.n_monsters = 1; ent(0, 0x3b, 77, 0); g_level_map[77] = 0x40; run("golden dust at the monster", 0x7c, 0, 0);
     prep(0x65, 1); g_level = 0xb; g_party_x = (3 << 16) + 0x40; g_party_y = (0x78 << 16) + 0x80; run("pick at the dig site", 0x65, 0, 0);
     prep(0x70, 1); run("unlabelled", 0x70, 1, 0);
     return t_done();

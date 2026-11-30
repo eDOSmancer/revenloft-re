@@ -1,9 +1,9 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "5e07ca12634fd9f0a1c2d2c4ca166ee57379ae4b",
  "config": "modular",
- "files": "f997d0c2ecfdb55395dac6e5f67e76c573fa002a",
+ "files": "01c033da1d5d076d9cd4be3cc2945096e2056cf1",
  "function": "item_use_hand",
- "killed": 74,
+ "killed": 75,
  "object": "USE.OBJ",
  "program": "CODE2",
  "sites": [
@@ -180,7 +180,7 @@
   [
    "+0x888",
    "je 0x2fde",
-   "SURVIVED"
+   "killed"
   ],
   [
    "+0x89e",
@@ -384,6 +384,6 @@
   ]
  ],
  "test": "items3",
- "time": 1796011438,
+ "time": 1796048189,
  "total": 75
 }
