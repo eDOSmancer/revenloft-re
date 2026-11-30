@@ -3650,6 +3650,72 @@ measured and left.**
 - *Gates* at the last commit: see the lane report (make gates J=6).  Original defects: none new (B1040-B1079 unused);
   B202's pair added to adjacent.txt.
 
+**Status: 4.A1c (branch `refactor-4a1c`): the data layout, second pass - the piece-wise named tables, the time of day,
+the g_view split and pf_dos_print are done; the THAC0 table, three saved scalars and the two assembler moves are
+measured and left.**
+- *The piece-wise tables (group 1).*  Nine objects that the original image names piece by piece are one object each
+  with their real parts as members, state objects with a definitions file each, so that gates b / b4 compare every
+  piece by its original name + offset.  CODE.2: g_level_env (`struct level_env level[33]`; levelenv.c), g_automap_tables
+  (the 13 button rectangles over g_automap_buttons, the eight g_automap_note_btn_* / _del_btn_* words and `_rest`; the 16
+  wall tiles over g_automap_wall_tiles, g_automap_pad_0d and g_automap_print_glyphs_low - the index past eight entries is
+  inside the table now; the printer characters, `[tile - 0x20]`; amtables.c), g_combat_tables (`save_death[6][23]`,
+  `save_spell[6][23]`; cmbtable.c), g_switch_tables (`struct switch_hit hit[18]`, `struct wall_sound sound[17]`, with
+  g_door_sound_table and g_lock_wall_types between them in the original order; swtables.c), g_dialogue (`text_remap[256]`;
+  dlgstate.c), g_spell_lists (`struct spellpanel_line line[2][90]`; splists.c).  CODE.1: g_chargen gains card_sprites[4],
+  flyer_frames / flyer_flip, text_colour_map[256] and made[2]; g_chargen_rules (`buttons`, `con_hp_adjust[2][19]`, the
+  THAC0 bytes; cgrules.c); g_rle (`run[132]`; rlebuf.c).  tools/refactor/statemap.py reads `/* +: ... */` member lines:
+  further members of the group of the member ahead, for originals whose names cut the parts otherwise than they are
+  (phase4-rules section 8; a tool change, **for the owner's review**); tools/port/hosttest.py gives a state member the
+  reference image's non-zero content as testrun.state_asm does (the host stubs of the tables were zero).
+- *What the names hid.*  A table indexed from 1 has its label one element ahead of it (the address the compiler
+  computes): g_chargen_buttons is the int ahead of CODE.1's constitution table (kept as the member ahead of it, so that
+  the address is the object's), g_automap_print_glyphs_low lies 0x20 bytes ahead of the printer characters, inside the
+  wall tiles.  CODE.2's combat block is cut one byte early throughout: its real parts are item_charges[15],
+  con_hp_bonus[2][19], class_hit_die[6], thac0[6] (points, levels per step), str_hit_adj[25], str_dmg_adj[25] and a
+  third 25-entry constitution table without a user - so B149 (save_write copies "15 bytes of the 14-byte charge
+  table") is probably the mis-cut, not a defect (not re-registered here).
+- *What the suite found* (each kept inside the object, with the defect at the member).  B139: the switch hit table's
+  scan runs on into the door sound table (inter2 sw.overrun) - the four tables stay in the original order.  B1060
+  (new): the card drawing indexes the four card sprites by the card's number; chgen4 / chgen5 read cards 4 .. 8 from
+  the flyer tables - they are the members behind card_sprites.  res_load_game_data's code follows the declarations
+  ahead of it (one store moves; listed).  comb2 reads the data region of m1c704 object by object once the saving throw
+  tables leave that file, and its own 32-byte g_str_dmg_adj fixture is then the object read: sized 51, the region CRC
+  taken behind the fixture's writes (no expected line changes).
+- *lev1 natively.*  The driver's file buffers start defined: zero, byte 0 of a work file (which level_save_work never
+  writes) 0x28 as the DOS heap had it; a write from a null source writes zeros.  The expected file is unchanged and the
+  reference gives every line with it, so no golden was regenerated; lev1 is in tests/host.txt (90 ok).
+- *The saved scalars (group 2), measured* as members of an initialised state object, functions whose code changes
+  besides relocations: g_time_of_day none; g_missile_count 2 (world_step, save_image_collect); g_level 4 (rest_blocked,
+  save_image_collect, game_menu, story_check_seed_puzzle); g_party_facing 5 (save_image_collect, spell_cast,
+  floor_item_drop, story_gather_relics_scene, main).  Done: `struct game_vars g_vars` with time_of_day
+  (src/game/gvars.c); the other three wait for save_image_collect's test (save4, the parallel pass 4.A1b's).
+- *The g_view split (group 3).*  g_head {msg_text, monsters} | g_view {scale_table, columns} | g_game {floor_items,
+  tiles, level_map, party, quest_flags}, three files linked one behind the other (ghead.c, engine/view/viewst.c,
+  state.c): B201 and B203 are adjacent.txt pairs across the objects (22 pairs KEPT), no test changes; 26 C files
+  (gh->monsters, gh->msg_text, gv->columns).  One function changes: sintab_load (two objects in one loop).
+- *pf_dos_print (group 4).*  Both programs: the string goes to the DOS call as the pragma's argument in edx - the
+  byte-coded load from the frame slot and CODE.2's `modify [esp]` are gone; CODE.2's parameter is `char *` as CODE.1's.
+- *Functions on list 4.A1c.txt* (8, each tested first, review and mutation record in the commit before the change):
+  automap_note_mode, automap_delete_note_mode, res_load_game_data, sintab_load (rule 2a parts), chargen_keep_or_delete
+  (lane 4.G1's block, first entry), pf_dos_print x 2 (new blocks, with a device line).  Mutation: all killed.  Records
+  rerun because their tests' files changed: comb2 (6), lev1 (4), shade (2), numbers as in the blocks (level_enter's
+  record is now of today's code, 16 jumps).
+- *Left, with the reason.*  (a) **The THAC0 table** (g_thac0_table / _div0 / _rest): its real extent ends with the first
+  byte of g_str_hit_adj, whose 25th entry is the first byte of g_str_dmg_adj; advance_thac0 with class code -1 (class
+  slot 1 empty, slot 2 used: comb2's seeded members) reads thac0[-1], the last bytes of g_class_hit_die, and the hit die
+  of class -1 is the last byte of g_con_hp_bonus - so the object is the whole run from g_item_charges to the end of
+  g_str_dmg_adj (the part from g_class_hit_die on was built: every function equivalent), and t_crule.c / t_comb2.c define g_str_dmg_adj
+  themselves (T_STATEDEF4, zeroed at the start, 15 records) while svgame1 / svgame4 span g_item_charges:g_con_hp_bonus
+  (save4: pass 4.A1b's).  (b) g_level, g_party_facing, g_missile_count (above).  (c) The assembler moves:
+  pf_video_set_plane_mask and view_draw_scaled_sprite are not relocation-only (lane 4.M1's finding stands: the helpers
+  behind / beside them are reached by relative calls without a fixup).  (d) CODE.1's g_age_base / _dice_count /
+  _dice_sides and g_race_ability_min_max / _max are cut the same way (seen, not on this pass's list).
+- *Marks* (`make phase4-status`, before -> after): standin-view 19 -> 17, standin-tie 3 -> 2,
+  standin-other 6 -> 4, name-view 18 -> 16; standin-cast 1, standin-align 1, multitype 31, packing 1, ptr-int 28 unchanged;
+  total 506 -> 499.  Gate b4 equivalent: CODE1 409 -> 407, CODE2 726 -> 725 (the eight listed functions less the three
+  already on earlier lists).
+- *Gates* at the last commit: see the lane report (make gates J=4).  Original defects: B1060 (B1061-B1079 unused).
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
