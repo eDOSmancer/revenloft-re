@@ -7,7 +7,6 @@ CODE2:dialogue_expand_alternatives    4.S6  dlg1     # member status view -> g->
 CODE2:dialogue_select_variant         4.S6  dlg1     # speaker record bytes -> struct party_member members; the `one` stand-in removed
 CODE2:party_load_npc_template         4.S6  dlg1     # party / template views -> struct party_member; pointer in int removed
 CODE2:party_receive_handed_items      4.S6  dlg1     # member inventory view -> g->party[].inv
-CODE2:item_count_in_container         4.S6  dlg1     # item type / container type views -> g_item_types[], g_container_types[]
 CODE2:party_has_all_item_pieces       4.S6  dlg1     # member views -> g->party[]
 CODE2:dialogue_draw_party_panel       4.S6  dlg1     # party / tint table views -> g->party[], g_status_tint_0_2 rows
 CODE2:dialogue_choose_member_to_drop  4.S6  dlg2     # member views -> g->party[]; the mouse record read as g_mouse / g_mouse_col / g_mouse_buttons (B400)

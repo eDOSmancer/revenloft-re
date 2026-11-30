@@ -1,13 +1,10 @@
 # Phase 4 list of lane 4.S1 (inventory screen, first half of src/game/ui/inventory.c in file order; docs/refactor/phase4-rules.md section 7).
 # One symbol per line, the format of link/modular/allow.txt:  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]  # note.  This lane edits only this file.
-CODE2:party_wears_body_armour         4.S1   item     # the returned condition; struct item_type member instead of the byte view
 CODE2:item_armour_enchant_bonus       4.S1   item     # copy chains removed; struct item_type members
-CODE2:item_armour_ac_value            4.S1   item     # ac_bonus member instead of the byte view
 CODE2:party_armour_class              4.S1   ac,inv1  # MEMBER_S16 / party_bytes views -> struct party_member members
 CODE2:item_container_holds            4.S1   item     # container_type / item_type members; copy chain removed
 CODE2:item_container_remove           4.S1   item     # container_type / item_type members
 CODE2:party_remove_item               4.S1   item     # member loop on struct party_member instead of byte offsets
-CODE2:item_container_weight           4.S1   item     # container_type / item_type members; named temp removed
 CODE2:inventory_describe_item         4.S1   inv1     # struct item_type instead of the local struct IT; declaration-order stand-in removed
 CODE2:inventory_draw_portrait_box     4.S1   inv1     # member views -> struct party_member; cast view of gfx_draw_res_remap removed
 CODE2:inventory_draw_character_sheet  4.S1   inv1     # member views -> struct party_member; record-offset copies and sizeof product removed
