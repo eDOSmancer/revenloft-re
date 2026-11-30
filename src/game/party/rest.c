@@ -87,7 +87,7 @@ int rest_blocked(void)
         return 0;
     }
     for (monster = 0; monster < gd->level_header.n_monsters; monster++) {
-        m = &g->monsters[monster];
+        m = &gh->monsters[monster];
         if (m->absent) continue;
         if (!mon_type_is_hostile(m->type)) continue;
         if (MAPC[m->cell].in_view) return 1;
@@ -119,36 +119,36 @@ int rest_wandering_monster(void)
     for (type_slot = 0; type_slot < 3; type_slot++) {
         type = gd->level_header.respawn_types[type_slot];
         for (monster = 0; monster < gd->level_header.n_monsters; monster++) {
-            if ((*(struct monster_rec (*)[])&g->monsters)[monster].absent) continue;
-            if (MAPC[(*(struct monster_rec (*)[])&g->monsters)[monster].cell].in_view) continue;
-            if ((*(struct monster_rec (*)[])&g->monsters)[monster].type != type) continue;
+            if ((*(struct monster_rec (*)[])&gh->monsters)[monster].absent) continue;
+            if (MAPC[(*(struct monster_rec (*)[])&gh->monsters)[monster].cell].in_view) continue;
+            if ((*(struct monster_rec (*)[])&gh->monsters)[monster].type != type) continue;
             found = 0;
-            if (abs((*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i - ((short *)&gw->party_x)[1]) > 10 &&
-                abs((*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i - ((short *)&gw->party_y)[1]) > 10) {
-                old_row = (*(struct monster_rec (*)[])&g->monsters)[monster].y.v;
-                old_col = (*(struct monster_rec (*)[])&g->monsters)[monster].x.v;
-                (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = gw->party_x;
-                (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = gw->party_y;
-                (*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i++;
-                if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                    (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = gw->party_y;
-                    (*(struct monster_rec (*)[])&g->monsters)[monster].y.s.i--;
-                    if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                        (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = gw->party_y;
-                        (*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i--;
-                        if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                            (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = gw->party_y;
-                            (*(struct monster_rec (*)[])&g->monsters)[monster].x.s.i++;
-                            if (!move_can_stand_at((*(struct monster_rec (*)[])&g->monsters)[monster].y.v, (*(struct monster_rec (*)[])&g->monsters)[monster].x.v, monster)) {
-                                (*(struct monster_rec (*)[])&g->monsters)[monster].x.v = old_col;
-                                (*(struct monster_rec (*)[])&g->monsters)[monster].y.v = old_row;
+            if (abs((*(struct monster_rec (*)[])&gh->monsters)[monster].x.s.i - ((short *)&gw->party_x)[1]) > 10 &&
+                abs((*(struct monster_rec (*)[])&gh->monsters)[monster].y.s.i - ((short *)&gw->party_y)[1]) > 10) {
+                old_row = (*(struct monster_rec (*)[])&gh->monsters)[monster].y.v;
+                old_col = (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v;
+                (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v = gw->party_x;
+                (*(struct monster_rec (*)[])&gh->monsters)[monster].y.v = gw->party_y;
+                (*(struct monster_rec (*)[])&gh->monsters)[monster].y.s.i++;
+                if (!move_can_stand_at((*(struct monster_rec (*)[])&gh->monsters)[monster].y.v, (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v, monster)) {
+                    (*(struct monster_rec (*)[])&gh->monsters)[monster].y.v = gw->party_y;
+                    (*(struct monster_rec (*)[])&gh->monsters)[monster].y.s.i--;
+                    if (!move_can_stand_at((*(struct monster_rec (*)[])&gh->monsters)[monster].y.v, (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v, monster)) {
+                        (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v = gw->party_y;
+                        (*(struct monster_rec (*)[])&gh->monsters)[monster].x.s.i--;
+                        if (!move_can_stand_at((*(struct monster_rec (*)[])&gh->monsters)[monster].y.v, (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v, monster)) {
+                            (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v = gw->party_y;
+                            (*(struct monster_rec (*)[])&gh->monsters)[monster].x.s.i++;
+                            if (!move_can_stand_at((*(struct monster_rec (*)[])&gh->monsters)[monster].y.v, (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v, monster)) {
+                                (*(struct monster_rec (*)[])&gh->monsters)[monster].x.v = old_col;
+                                (*(struct monster_rec (*)[])&gh->monsters)[monster].y.v = old_row;
                             } else found = 1;
                         } else found = 1;
                     } else found = 1;
                 } else found = 1;
             }
             if (found) {
-                (*(struct monster_rec (*)[])&g->monsters)[monster].state = 1;
+                (*(struct monster_rec (*)[])&gh->monsters)[monster].state = 1;
                 return 1;
             }
         }

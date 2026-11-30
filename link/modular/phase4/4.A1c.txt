@@ -4,3 +4,4 @@ CODE1:chargen_keep_or_delete          4.A1c  chgen5   # g_chargen_made[] -> cg->
 CODE2:automap_note_mode               4.A1c  amap3    # g_automap_note_btn_* -> amt->buttons[AUTOMAP_BTN_ADD_NOTE] (a record of the button table: other registers)
 CODE2:automap_delete_note_mode        4.A1c  amap3    # g_automap_del_btn_* -> amt->buttons[AUTOMAP_BTN_DELETE_NOTE] (the same)
 CODE2:res_load_game_data              4.A1c  ldr1     # code only: the headers ahead of it changed (the externs of the tables that became state members), one store placed two instructions earlier
+CODE2:sintab_load                     4.A1c  sintab   # the scale table is g_view's (gv->scale_table), the tile pointers g_game's: the loop addresses two objects

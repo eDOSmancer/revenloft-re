@@ -55,7 +55,7 @@ void story_strahd_returns(void)
     dialogue_start_encounter(0x1c);
     quest_flag_set(QUEST_STRAHD_RETURNED);
     for (i = 0; i < gd->level_header.n_monsters; i++)
-        if (g->monsters[i].type == MONSTER_TYPE_STRAHD) g->monsters[i].absent = 0;
+        if (gh->monsters[i].type == MONSTER_TYPE_STRAHD) gh->monsters[i].absent = 0;
     world_step_and_render();
 }
 

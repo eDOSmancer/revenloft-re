@@ -48,9 +48,9 @@ void member_detect_enemies(int member)
 /* The staff holds monster `mon`: unless it is of type 8 it gets flag 8 and a timer of 0 .. 4 times 180 ticks. */
 void item_staff_hold(int mon)
 {
-    if (g->monsters[mon].type != 8) {
-        g->monsters[mon].flags |= 8;
-        g->monsters[mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
+    if (gh->monsters[mon].type != 8) {
+        gh->monsters[mon].flags |= 8;
+        gh->monsters[mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
     }
 }
 

@@ -118,7 +118,7 @@ void level_save_work(int level_no)
             while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
         level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
     }
-    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g->monsters, gd->level_header.n_monsters, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)gh->monsters, gd->level_header.n_monsters, 0);
     level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, gw->fixtures, gd->level_header.n_fixtures, 1);
     level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, g->floor_items, gd->level_header.n_floor_items, 0);
     level_fmt_put_scripts(&writer, g_level_trigger_scripts);
@@ -158,7 +158,7 @@ void story_possessed_speaks(void)
 }
 
 #include "world.h"
-#define monster_table ((struct monster_view *)g->monsters)
+#define monster_table ((struct monster_view *)gh->monsters)
 /* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT_0B in byte 3 */
 #pragma pack(1)
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
@@ -247,7 +247,7 @@ void level_set_monster_presence(void)
    belong to arriving in certain levels are applied. */
 #include <string.h>
 #include "world.h"
-#define monster_table ((struct level_entity *)g->monsters)
+#define monster_table ((struct level_entity *)gh->monsters)
 #define floor_item_table ((struct level_entity *)g->floor_items)
 #define level_map_words ((short *)g->level_map)
 #define fixture_table ((struct level_entity *)gw->fixtures)

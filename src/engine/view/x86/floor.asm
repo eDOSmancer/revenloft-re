@@ -20,9 +20,9 @@ extrn g_view_subcell_row:byte
 extrn g_view_subcell_col:byte
 extrn g_party_facing:byte
 extrn g_sintab_block_a:byte
-g_sintab_table_hm equ g_game+004e60h        ; state member g_game.sintab_table_hm (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_sintab_table_hm equ g_game+001dc8h        ; state member g_game.sintab_table_hm (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_game:byte
-g_sintab_table_dl equ g_game+0050e0h        ; state member g_game.sintab_table_dl (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_sintab_table_dl equ g_game+002048h        ; state member g_game.sintab_table_dl (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 _DATA segment dword public use32 'DATA'
 s_quad_col label byte
     db 000h, 000h, 000h, 000h    ; 0005fd20  ....

@@ -50,9 +50,9 @@ void view_add_light_source(int strength, int source_cell)
     int last_cell, j, i, shade;
     last_cell = -1;
     for (i = 0; i < 0x100; i++) {
-        if (last_cell != g->view.columns[i].cell) {
-            last_cell = g->view.columns[i].cell;
-            shade = g->view.columns[i].shade;
+        if (last_cell != gv->columns[i].cell) {
+            last_cell = gv->columns[i].cell;
+            shade = gv->columns[i].shade;
             if (last_cell == source_cell) shade += strength;
             else {
                 if (strength > 1) {
@@ -67,7 +67,7 @@ void view_add_light_source(int strength, int source_cell)
                 }
             }
         }
-        g->view.columns[i].shade = shade;
+        gv->columns[i].shade = shade;
     }
 }
 

@@ -77,7 +77,7 @@ void view_render_scene(void)
         view_build_plane_table();
     }
     if (gw->ray_max_depth != 0x800) {
-        b = g->view.scale_table[gw->ray_max_depth / 8];
+        b = gv->scale_table[gw->ray_max_depth / 8];
         g_plane_row_count = 0x80 - b / 2 + b / 8;
     } else {
         g_plane_row_count = 0x80;

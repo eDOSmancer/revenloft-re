@@ -47,12 +47,12 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
     int i, reach; unsigned col_lo, col_hi, row_lo, row_hi;
     for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (i == skip) continue;
-        if (g->monsters[i].absent) continue;
-        reach = gw->monster_types[g->monsters[i].type].radius + 1000;
-        col_lo = g->monsters[i].col - reach;
-        col_hi = g->monsters[i].col + reach;
-        row_lo = g->monsters[i].row - reach;
-        row_hi = g->monsters[i].row + reach;
+        if (gh->monsters[i].absent) continue;
+        reach = gw->monster_types[gh->monsters[i].type].radius + 1000;
+        col_lo = gh->monsters[i].col - reach;
+        col_hi = gh->monsters[i].col + reach;
+        row_lo = gh->monsters[i].row - reach;
+        row_hi = gh->monsters[i].row + reach;
         if (col >= col_lo && col <= col_hi && row >= row_lo && row <= row_hi) return 1;
     }
     return 0;
@@ -65,13 +65,13 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
     int i, radius; unsigned col_lo, col_hi, row_lo, row_hi;
     for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (i == skip) continue;
-        if (!mon_type_is_hostile(g->monsters[i].type)) continue;
-        if (g->monsters[i].absent) continue;
-        radius = gw->monster_types[g->monsters[i].type].radius;
-        col_lo = g->monsters[i].col - radius;
-        col_hi = g->monsters[i].col + radius;
-        row_lo = g->monsters[i].row - radius;
-        row_hi = g->monsters[i].row + radius;
+        if (!mon_type_is_hostile(gh->monsters[i].type)) continue;
+        if (gh->monsters[i].absent) continue;
+        radius = gw->monster_types[gh->monsters[i].type].radius;
+        col_lo = gh->monsters[i].col - radius;
+        col_hi = gh->monsters[i].col + radius;
+        row_lo = gh->monsters[i].row - radius;
+        row_hi = gh->monsters[i].row + radius;
         if (col >= col_lo && col <= col_hi && row >= row_lo && row <= row_hi) return 1;
     }
     return 0;
@@ -165,7 +165,7 @@ struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short c
 #pragma pack()
 
 #define fixture_table ((struct SO *)gw->fixtures)
-#define monster_table ((struct O *)g->monsters)
+#define monster_table ((struct O *)gh->monsters)
 #define party_col_fx gw->party_x
 #define party_row_fx gw->party_y
 
@@ -382,15 +382,15 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     old_level = g_level;
     level_enter(new_level);
     for (i = 0; i < gd->level_header.n_monsters; i++) {
-        if (g->monsters[i].absent) continue;
-        radius = gw->monster_types[g->monsters[i].type].radius;
-        col_lo = g->monsters[i].col - radius * 2;
-        col_hi = g->monsters[i].col + radius * 2;
-        row_lo = g->monsters[i].row - radius * 2;
-        row_hi = g->monsters[i].row + radius * 2;
+        if (gh->monsters[i].absent) continue;
+        radius = gw->monster_types[gh->monsters[i].type].radius;
+        col_lo = gh->monsters[i].col - radius * 2;
+        col_hi = gh->monsters[i].col + radius * 2;
+        row_lo = gh->monsters[i].row - radius * 2;
+        row_hi = gh->monsters[i].row + radius * 2;
         if ((unsigned)gw->party_x >= col_lo && (unsigned)gw->party_x <= col_hi && (unsigned)gw->party_y >= row_lo && (unsigned)gw->party_y <= row_hi) {
             for (type_slot = 0; type_slot < 3; type_slot++) {
-                if (g->monsters[i].type == gd->level_header.respawn_types[type_slot]) {
+                if (gh->monsters[i].type == gd->level_header.respawn_types[type_slot]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }
@@ -408,7 +408,7 @@ struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, 
 #pragma pack(1)
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
-#define monster_table ((struct O *)g->monsters)
+#define monster_table ((struct O *)gh->monsters)
 
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 #define door_try_toggle ((void (*)(int, int, struct MK *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */

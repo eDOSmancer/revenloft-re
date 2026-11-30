@@ -17,7 +17,7 @@ CODE2:g_item_charges g_con_hp_bonus B149       # save_write / save_read copy 15 
 CODE2:g_kbd_held_keys g_dos_find_buf B163      # pf_key_held_add stores behind the 12-byte list
 CODE2:g_lzss_sprite_mode g_kbd_held_keys B098   # pf_key_held_remove reads the last held key as g_lzss_sprite_mode[count]
 CODE2:g_missiles g_party_x B200            # spell_ray_fan appends records past the 150-record table (step 3.10 keeps g_missiles a global of its own)
-CODE2:g_monsters g_view_scale_table B201   # spell_ray_fan reads monster record n_monsters: past the table with 100 monsters (the same)
+CODE2:g_monsters g_view_scale_table B201   # spell_ray_fan reads monster record n_monsters: past the table with 100 monsters - g_head ends where g_view begins (lane 4.A1c: objects of their own, linked one behind the other)
 CODE2:g_mouse g_mouse_col B400                  # struct mouse_state over g_mouse, g_mouse_col, g_mouse_buttons, g_cursor_shown_count, g_cursor_page
 CODE2:g_mouse_buttons g_cursor_shown_count B400 # (the mouse record)
 CODE2:g_mouse_col g_mouse_buttons B400          # (the mouse record)
@@ -26,4 +26,4 @@ CODE2:g_portrait_dirty_3 g_pad_0005cf5e B202   # story_possess_member sets portr
 CODE2:g_ray_aux_offset g_snd_base_dialogue B200   # (the same: from g_camera on into world_data.c's level header)
 CODE2:g_sintab_block_a_part g_level B161        # view_draw_walls: the plane mask of a run longer than 8 columns
 CODE2:g_sintab_table_dl g_level_map B204   # spell_ray_fan reads (and may open) cells ahead of the map: struct game_state keeps tiles ahead of level_map (lane 4.G2)
-CODE2:g_view_columns g_floor_items B203   # view_draw_scaled_sprite reads columns 256..299 behind the 256 records: g_game.view stays ahead of floor_items (lane 4.G2)
+CODE2:g_view_columns g_floor_items B203   # view_draw_scaled_sprite reads columns 256..299 behind the 256 records: g_view lies directly ahead of g_game, whose first member is floor_items (lanes 4.G2, 4.A1c)

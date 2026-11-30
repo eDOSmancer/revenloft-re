@@ -22,7 +22,7 @@
 
 #define LINE(b, k) (*(unsigned short *)((b) + 2 * (k)))             /* offset from B of the code of line k */
 #define SCALE(b, k) (*(unsigned short *)((b) + 0x102 + 2 * (k)))    /* rows of line k, columns of column k */
-#define HEIGHT(c) ((*(int (*)[])&g->view.columns)[(c) * 7])                         /* wall height of screen column c */
+#define HEIGHT(c) ((*(int (*)[])&gv->columns)[(c) * 7])                         /* wall height of screen column c */
 
 /* L_00046b9c: from the last line backwards, the 16-bit sum of the line heights; the line after the first one at
    which the sum exceeds over, at most 0x7f (so the last line is cut even when it alone does not reach over) */

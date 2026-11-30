@@ -83,13 +83,13 @@ int view_target_at_cursor(int x, int y)
     entry = (struct DE2 *)((char *)g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES);
     for (i = 0; i < g_view_draw_count[g_draw_page ^ 1]; i++) {
         if (entry[i].kind == 0) {
-            if (mon_type_is_hostile(g->monsters[entry[i].idx].type)) {
+            if (mon_type_is_hostile(gh->monsters[entry[i].idx].type)) {
                 if ((int)(entry[i].dist - DIST_DRAWN) >> 3 < 0x39) continue;
             }
         }
         if ((entry[i].box_x0 <= x && entry[i].box_x1 >= x) && (entry[i].box_y0 <= y && entry[i].box_y1 >= y)) {
             if (entry[i].kind == 0) {
-                type = g->monsters[entry[i].idx].type;
+                type = gh->monsters[entry[i].idx].type;
                 if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) return 2;
                 if (mon_type_is_hostile(type)) return 1;
             } else if (entry[i].kind == 1) {
@@ -109,10 +109,10 @@ int mon_nearest_hostile_dist(void)
         int i, nearest, dist;
         nearest = 0xf;
         for (i = 0; i < gd->level_header.n_monsters; i++) {
-            if (g->monsters[i].absent) continue;
-            if (g->monsters[i].type == 8) continue;
-            if (mon_type_is_hostile(g->monsters[i].type)) {
-                dist = math_abs(g->monsters[i].col - gw->party_x) > math_abs(g->monsters[i].row - gw->party_y) ? math_abs(g->monsters[i].col - gw->party_x) : math_abs(g->monsters[i].row - gw->party_y);
+            if (gh->monsters[i].absent) continue;
+            if (gh->monsters[i].type == 8) continue;
+            if (mon_type_is_hostile(gh->monsters[i].type)) {
+                dist = math_abs(gh->monsters[i].col - gw->party_x) > math_abs(gh->monsters[i].row - gw->party_y) ? math_abs(gh->monsters[i].col - gw->party_x) : math_abs(gh->monsters[i].row - gw->party_y);
                 dist += 0x8000;
                 dist >>= 16;
                 if (dist < nearest) nearest = dist;

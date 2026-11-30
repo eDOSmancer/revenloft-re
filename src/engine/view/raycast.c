@@ -46,7 +46,7 @@ static void mark_cell(void)
     g_view_cast_cells[i >> 5] |= 1UL << (i & 31);
 }
 
-static long *column_record(void) { return (long *)((unsigned char *)(*(int (*)[])&g->view.columns) + (u32)SCR(8) * 0x1cUL); }
+static long *column_record(void) { return (long *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)SCR(8) * 0x1cUL); }
 
 /* L_00042f4c: the "nothing hit" record */
 static void column_none(void)
@@ -365,7 +365,7 @@ static void draw_run(u32 *slot)
     u32 dst, h, half, sh, tile, t1c, sel, l20, l24, l28, l2c, off, v; long r; unsigned char save, m;
     if (SCR(0xc) == 0x93) return;
     dst = ((u32)vid->draw_page * 0x800UL + 0xa000UL) << 4;
-    h = *(u32 *)((unsigned char *)(*(int (*)[])&g->view.columns) + (u32)SCR(4) * 0x1cUL);
+    h = *(u32 *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)SCR(4) * 0x1cUL);
     half = (h & 0xfff8UL) >> 1;
     sh = gd->shade_table[0];
     if (SCR(0xc) < 0x242 || SCR(0xc) > 0x24d) {
@@ -443,7 +443,7 @@ static void *res_get_slot(int id, u32 *slot) { void *p = res_get(id, 4); *slot =
 
 void view_draw_walls(void)
 {
-    long *rec = (long *)(*(int (*)[])&g->view.columns), i = 0; u32 slot = 0;
+    long *rec = (long *)(*(int (*)[])&gv->columns), i = 0; u32 slot = 0;
     s_wall_pass = 1;
     SCR(0) = 1;
     SCR(4) = 0;
@@ -478,7 +478,7 @@ next1:                                              /* L_000436e2 */
     if (i != g_sintab_param1) goto loop1;
     draw_run(&slot);
 pass2:                                              /* L_000436f7 */
-    rec = (long *)(*(int (*)[])&g->view.columns); i = 0;
+    rec = (long *)(*(int (*)[])&gv->columns); i = 0;
     s_wall_pass = 0;
     SCR(0) = 1;
     SCR(4) = 0;
@@ -507,7 +507,7 @@ pass2:                                              /* L_000436f7 */
    the low 16 bits of *vrow are set to 0xffff (the upper half keeps the caller's value) */
 void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *vrow, int *cx, int *cy)
 {
-    long *rec = (long *)((unsigned char *)(*(int (*)[])&g->view.columns) + (u32)col * 0x1cUL), sum, base, v, k;
+    long *rec = (long *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)col * 0x1cUL), sum, base, v, k;
     u32 idx, w; unsigned short *t;
     *tex = (int)rec[2];
     *pos = (int)((u32)rec[4] >> 6);
@@ -516,7 +516,7 @@ void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *v
     *cy = (int)(idx / w);
     *(unsigned short *)vrow = 0xffff;
     if ((u32)size >= (u32)g_sintab_tile_count) return;
-    v = g->view.scale_table[size];
+    v = gv->scale_table[size];
     if (v == 0) return;
     t = (unsigned short *)((unsigned char *)(*(unsigned char *(*)[])&g->tiles.tile_data)[size] - 0x102);
     base = (long)(((u32)v >> 3) + 0x84UL - ((u32)v >> 1));

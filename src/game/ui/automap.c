@@ -123,7 +123,7 @@ int automap_find_monster_at(int col, int row, int index)
 {
     const struct monster *m;
     for (; index < gd->level_header.n_monsters; index++) {
-        m = &g->monsters[index];
+        m = &gh->monsters[index];
         if (m->absent) continue;
         if (!mon_type_is_hostile(m->type) || POS_CELL(m->col) != col || POS_CELL(m->row) != row) continue;
         if (g_detect_enemies_count) return index;
@@ -143,7 +143,7 @@ int automap_find_ally_at(int col, int row, int start)
     const struct monster *m;
     int k;
     for (k = start; k < gd->level_header.n_monsters; k++) {
-        m = &g->monsters[k];
+        m = &gh->monsters[k];
         if (!m->absent && (mon_type_is_talk_target(m->type) || mon_type_is_bystander(m->type))
             && POS_CELL(m->col) == col && POS_CELL(m->row) == row)
             return k;
@@ -279,7 +279,7 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
         }
         if (g_automap_live)
             for (k = automap_find_floor_item_at(col, row, 0); k != -1; k = automap_find_floor_item_at(col, row, k + 1)) {
-                m = &g->monsters[k];                                    /* B031: the monster table */
+                m = &gh->monsters[k];                                    /* B031: the monster table */
                 gfx_draw_res(AUTOMAP_ICON_FLOOR_ITEM, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
             }
         if (g_automap_live)
@@ -288,13 +288,13 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
                 gfx_draw_res(AUTOMAP_ICON_SECRET_DOOR, screen_x - 1 + POS_FRAC(f->col) / 0x2000, POS_FRAC(f->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
             }
         for (k = automap_find_ally_at(col, row, 0); k != -1; k = automap_find_ally_at(col, row, k + 1)) {
-            m = &g->monsters[k];
+            m = &gh->monsters[k];
             gfx_draw_res(AUTOMAP_ICON_ALLY, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
     }
     if (g_automap_live)
         for (k = automap_find_monster_at(col, row, 0); k != -1; k = automap_find_monster_at(col, row, k + 1)) {
-            m = &g->monsters[k];
+            m = &gh->monsters[k];
             gfx_draw_res(AUTOMAP_ICON_MONSTER, screen_x - 1 + POS_FRAC(m->col) / 0x2000, POS_FRAC(m->row) / 0x3333 + screen_y, gd->res_base_hud + 0x34, 0);
         }
     if (g_automap_live && POS_CELL(gw->party_x) == col && POS_CELL(gw->party_y) == row)

@@ -543,7 +543,7 @@ void item_fire_sling(int member, int sling_item, int slot)
                         if (g_view_draw_list[g_draw_page ^ 1][k].order == depth) break;
                     }
                     entry = &g_view_draw_list[g_draw_page ^ 1][k];
-                    if (entry->kind == 0 && g->monsters[entry->index].type < 0x22) {
+                    if (entry->kind == 0 && gh->monsters[entry->index].type < 0x22) {
                         thrown_item_throw(ammo_item, ammo_flag, entry->col, member);
                         break;
                     }
@@ -579,9 +579,9 @@ void story_use_rod_of_rebirth(void)
             gd->level_header.n_fixtures--;
             quest_flag_set(0x30);
             for (j = 0; j < gd->level_header.n_monsters; j++) {
-                if (g->monsters[j].type == 0x2c) g->monsters[j].absent = 0;
-                if (g->monsters[j].type == 0x29) g->monsters[j].absent = 1;
-                if (g->monsters[j].type == 0x2a) g->monsters[j].absent = 0;
+                if (gh->monsters[j].type == 0x2c) gh->monsters[j].absent = 0;
+                if (gh->monsters[j].type == 0x29) gh->monsters[j].absent = 1;
+                if (gh->monsters[j].type == 0x2a) gh->monsters[j].absent = 0;
             }
             return;
         }
@@ -599,14 +599,14 @@ void story_use_tome_of_evil(void)
     int mon, mon2;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
         for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
-            if (g->monsters[mon].type == 0x39 && (g->level_map[g->monsters[mon].cell] & CELL_IN_VIEW)) {
+            if (gh->monsters[mon].type == 0x39 && (g->level_map[gh->monsters[mon].cell] & CELL_IN_VIEW)) {
                 quest_flag_set(0x2c);
                 dialogue_start_encounter(0x17);
                 for (mon2 = 0; mon2 < gd->level_header.n_monsters; mon2++) {
-                    if (g->monsters[mon2].type == 0x29) g->monsters[mon2].absent = 1;
-                    if (g->monsters[mon2].type == 0x2a) g->monsters[mon2].absent = 0;
-                    if (g->monsters[mon2].type == 0x39) g->monsters[mon2].absent = 1;
-                    if (g->monsters[mon2].type == 0x3a) g->monsters[mon2].absent = 0;
+                    if (gh->monsters[mon2].type == 0x29) gh->monsters[mon2].absent = 1;
+                    if (gh->monsters[mon2].type == 0x2a) gh->monsters[mon2].absent = 0;
+                    if (gh->monsters[mon2].type == 0x39) gh->monsters[mon2].absent = 1;
+                    if (gh->monsters[mon2].type == 0x3a) gh->monsters[mon2].absent = 0;
                 }
                 break;
             }
@@ -629,7 +629,7 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
     if (quest_flag_test(0x27) == 1) return;
     found = 0;
     for (k = 0; k < gd->level_header.n_monsters; k++) {
-        if (g->monsters[k].type == 0x37 && (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) && quest_flag_test(0x43) == 1) {
+        if (gh->monsters[k].type == 0x37 && (g->level_map[gh->monsters[k].cell] & CELL_IN_VIEW) && quest_flag_test(0x43) == 1) {
             quest_flag_set(scroll_flag);
             hud_clear_hand(member, hand);
             found = 1;
@@ -637,7 +637,7 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
                 quest_flag_set(0x27);
                 dialogue_start_encounter(0x15);
                 for (j = 0; j < gd->level_header.n_monsters; j++) {
-                    if (g->monsters[j].type == 0x37) g->monsters[j].absent = 1;
+                    if (gh->monsters[j].type == 0x37) gh->monsters[j].absent = 1;
                 }
                 break;
             }
@@ -653,14 +653,14 @@ void story_use_golden_dust(int member, int hand)
 {
     int k;
     for (k = 0; k < gd->level_header.n_monsters; k++) {
-        if (g->monsters[k].type == 0x3b && quest_flag_test(0x35) == 0) {
-            if (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) {
+        if (gh->monsters[k].type == 0x3b && quest_flag_test(0x35) == 0) {
+            if (g->level_map[gh->monsters[k].cell] & CELL_IN_VIEW) {
                 dialogue_start_encounter(0x19);
                 quest_flag_set(0x35);
                 hud_clear_hand(member, hand);
             }
-        } else if (g->monsters[k].type == 0x3c && quest_flag_test(0x36) == 0) {
-            if (g->level_map[g->monsters[k].cell] & CELL_IN_VIEW) {
+        } else if (gh->monsters[k].type == 0x3c && quest_flag_test(0x36) == 0) {
+            if (g->level_map[gh->monsters[k].cell] & CELL_IN_VIEW) {
                 dialogue_start_encounter(0x1a);
                 quest_flag_set(0x36);
                 hud_clear_hand(member, hand);

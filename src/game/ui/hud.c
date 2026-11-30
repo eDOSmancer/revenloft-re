@@ -38,7 +38,7 @@ extern int g_draw_page;
 void hud_msg_post(const char *text)
 {
     g_msg_expire_tick = clock_ticks() + 0x5a;
-    strcpy(g->msg_text, text);
+    strcpy(gh->msg_text, text);
     g_msg_pending = 1;
 }
 
@@ -48,7 +48,7 @@ void hud_msg_draw(void)
     if (g_msg_pending) {
         gfx_set_draw_page(g_draw_page);
         gfx_draw_image(0, 0x106, 0x20, gw->msgline_saved_rect);
-        text_draw_at(0x107, 0x22, g->msg_text, 1);
+        text_draw_at(0x107, 0x22, gh->msg_text, 1);
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
         g_msg_pending = 0;
     }

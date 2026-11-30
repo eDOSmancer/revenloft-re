@@ -409,7 +409,7 @@ void world_step(void)
     int i; struct monster *monster; struct monster_type *type; struct placed_object *obj; unsigned char *object_type;
     if (g_world_active) {
         for (i = 0; i < gd->level_header.n_monsters; i++) {
-            monster = &g->monsters[i];
+            monster = &gh->monsters[i];
             type = &gw->monster_types[monster->type];
             if (monster->absent) continue;
             if (monster->timer == 0) {

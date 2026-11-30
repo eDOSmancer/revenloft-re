@@ -350,11 +350,11 @@ int combat_find_target_on_side(int side)
             if (list[entry].order == order) break;
         drawn = &list[entry];
         if (drawn->kind) continue;
-        if (g->monsters[drawn->index].absent) continue;
+        if (gh->monsters[drawn->index].absent) continue;
         if (side == 0 && drawn->col > 0x80) continue;
         if (side == 1 && drawn->col <= 0x80) continue;
         if ((drawn->distance - 0x7d00) >> 3 < 0x3b) continue;
-        if (g->monsters[drawn->index].ai & 1) return drawn->index;
+        if (gh->monsters[drawn->index].ai & 1) return drawn->index;
     }
     return -1;
 }
@@ -452,7 +452,7 @@ int mon_type18_has_company(void)
 {
     int i, count = 0;
     for (i = 0; i < gd->level_header.n_monsters; i++)
-        if (!g->monsters[i].absent && g->monsters[i].type == 0x18) count++;
+        if (!gh->monsters[i].absent && gh->monsters[i].type == 0x18) count++;
     return count != 1;
 }
 
@@ -487,20 +487,20 @@ int mon_respawn_random_cell(int monster)
         if (abs(col - ((short *)&gw->party_x)[1]) < RESPAWN_MIN_DISTANCE) continue;
         if (abs(row - ((short *)&gw->party_y)[1]) < RESPAWN_MIN_DISTANCE) continue;
         for (k = 0; k < gd->level_header.n_monsters; k++)
-            if (!(*(struct monster_view (*)[])&g->monsters)[k].ai.absent && (*(struct monster_view (*)[])&g->monsters)[k].cell == cell) break;
+            if (!(*(struct monster_view (*)[])&gh->monsters)[k].ai.absent && (*(struct monster_view (*)[])&gh->monsters)[k].cell == cell) break;
         if (k >= gd->level_header.n_monsters) break;
     }
     if (tries != RESPAWN_TRIES) {
-        (*(struct monster_view (*)[])&g->monsters)[monster].col.part.whole = col;
-        (*(struct monster_view (*)[])&g->monsters)[monster].row.part.frac = 0x8000;
-        (*(struct monster_view (*)[])&g->monsters)[monster].col.part.frac = 0x8000;
-        (*(struct monster_view (*)[])&g->monsters)[monster].row.part.whole = row;
-        (*(struct monster_view (*)[])&g->monsters)[monster].cell = cell;
-        (*(struct monster_view (*)[])&g->monsters)[monster].hp = dice_roll(gw->monster_types[(*(struct monster_view (*)[])&g->monsters)[monster].type].hit_dice, 6, 0, 0);
-        (*(struct monster_view (*)[])&g->monsters)[monster].b1 = 0;
-        (*(struct monster_view (*)[])&g->monsters)[monster].b6 = 0;
-        (*(struct monster_view (*)[])&g->monsters)[monster].ai = *(struct monster_ai *)&MTYPE_MONSTER_FLAGS(&gw->monster_types[(*(struct monster_view (*)[])&g->monsters)[monster].type]);
-        (*(struct monster_view (*)[])&g->monsters)[monster].timer = 0;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].col.part.whole = col;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].row.part.frac = 0x8000;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].col.part.frac = 0x8000;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].row.part.whole = row;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].cell = cell;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].hp = dice_roll(gw->monster_types[(*(struct monster_view (*)[])&gh->monsters)[monster].type].hit_dice, 6, 0, 0);
+        (*(struct monster_view (*)[])&gh->monsters)[monster].b1 = 0;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].b6 = 0;
+        (*(struct monster_view (*)[])&gh->monsters)[monster].ai = *(struct monster_ai *)&MTYPE_MONSTER_FLAGS(&gw->monster_types[(*(struct monster_view (*)[])&gh->monsters)[monster].type]);
+        (*(struct monster_view (*)[])&gh->monsters)[monster].timer = 0;
         return 1;
     }
     return 0;
@@ -591,12 +591,12 @@ int party_attack(int member, int hand, unsigned weapon, int target)
     struct monster *mon;
     party_attack_resolve(member, weapon, target, &blow);
     if (blow.hit) {
-        mon = &g->monsters[blow.monster];
+        mon = &gh->monsters[blow.monster];
         if (blow.sfx != -1) snd_sfx_queue(gd->snd_base_combat + blow.sfx, 0xff, 0, 0);
         combat_damage_monster(mon, &gw->monster_types[mon->type], blow.monster, blow.damage, 0);
     } else {
         if (blow.monster != -1) {
-            sprintf(g_text_buf, g_fmt_member_misses, g->party[member].name, gw->monster_types[g->monsters[blow.monster].type].name);
+            sprintf(g_text_buf, g_fmt_member_misses, g->party[member].name, gw->monster_types[gh->monsters[blow.monster].type].name);
             hud_msg_post(g_text_buf);
         }
         snd_sfx_queue(gd->snd_base_world + 9, 0xff, 1, 1);

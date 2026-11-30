@@ -202,7 +202,7 @@ int spell_monster_at_point(int x, int y)
             if (g_view_draw_list[g_draw_page ^ 1][entry].order == order) break;
         }
         ent = &g_view_draw_list[g_draw_page ^ 1][entry];
-        if (ent->kind == 0 && mon_type_is_hostile(g->monsters[ent->index].type) && view_sprite_screen_box(ent, 0)
+        if (ent->kind == 0 && mon_type_is_hostile(gh->monsters[ent->index].type) && view_sprite_screen_box(ent, 0)
             && x >= ent->top && x < ent->bottom && y >= ent->left && y < ent->right)
             return ent->index;
     }
@@ -716,7 +716,7 @@ int spell_dexterity_boost(int member)
    NOTE (original behaviour): the cell's coordinates are computed as pos % width and pos % height; the row should be pos / width. */
 void spell_lock_door(int column)
 {
-    int cell_index = g->view.columns[column].cell;
+    int cell_index = gv->columns[column].cell;
     int cell_x, cell_y;
     struct cell_object *object;
     cell_x = cell_index % gd->level_header.width;
@@ -734,7 +734,7 @@ extern void script_run_trigger(int), hud_party_say(int, int);  extern int intera
    NOTE (original behaviour): the cell's coordinates are computed as pos % width and pos % height; the row should be pos / width. */
 void spell_knock(int column)
 {
-    int cell_index = g->view.columns[column].cell;
+    int cell_index = gv->columns[column].cell;
     int cell_x, cell_y, saved_open; struct cell_object *object;
     cell_x = cell_index % gd->level_header.width;
     cell_y = cell_index % gd->level_header.height;
@@ -822,7 +822,7 @@ void spell_death_spell(int who)
     snd_sfx_queue(gd->snd_base_combat + 0x12, 0xff, 0, 1);
     spell_death_spell_begin(&ds, kills_left);
     while (spell_death_spell_next(&ds, &hit)) {
-        m = &g->monsters[hit.monster];
+        m = &gh->monsters[hit.monster];
         combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
     }
 }
@@ -845,7 +845,7 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
     g_opt_step_movement = 0;
     spell_ray_fan_begin(&rf, angle_first, angle_last, range, damage, immunity_mask, mark_cells, kind, origin_x, origin_y);
     while ((fired = spell_ray_fan_next(&rf, &hit)) == RAYS_HIT) {
-        m = &g->monsters[hit.monster];
+        m = &gh->monsters[hit.monster];
         combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
     }
     if (fired == RAYS_DONE) {
@@ -875,7 +875,7 @@ void spell_flame_strike(int monster)
 {
     struct spell_hit hit; struct monster *m;
     if (spell_flame_strike_hit(monster, &hit)) {
-        m = &g->monsters[hit.monster];
+        m = &gh->monsters[hit.monster];
         combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
     }
     snd_sfx_queue(gd->snd_base_combat + 0x20, 0xff, 0, 1);
@@ -916,7 +916,7 @@ void spell_turn_undead(int caster, int is_paladin)
     else turn_level = party_class_level(caster, 3);
     turn_budget = dice_roll(2, 6, 0, 0);
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
-        m = &g->monsters[mon];
+        m = &gh->monsters[mon];
         type = &gw->monster_types[m->type];
         if (!MAP_CELLS[m->cell].in_view) continue;
         if (!(type->flags & MTYPE_UNDEAD)) continue;
@@ -946,8 +946,8 @@ void spell_mark_undead(void)
 {
     int mon;
     for (mon = 0; mon < gd->level_header.n_monsters; mon++)
-        if (!(MONSTER_FLAG_WORD(&g->monsters[mon]) & MONSTER_ABSENT) && (gw->monster_types[g->monsters[mon].type].flags & MTYPE_UNDEAD))
-            MONSTER_FLAG_WORD(&g->monsters[mon]) |= 0x200;
+        if (!(MONSTER_FLAG_WORD(&gh->monsters[mon]) & MONSTER_ABSENT) && (gw->monster_types[gh->monsters[mon].type].flags & MTYPE_UNDEAD))
+            MONSTER_FLAG_WORD(&gh->monsters[mon]) |= 0x200;
 }
 
 
@@ -988,7 +988,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             party_break_invisibility(caster);
-            spell_ray_fan(-0xb4, 0xb4, 7, dice_roll(3, 0xa, 0, 0), 0x900, 1, 9, 0x2c, g->monsters[temp].col, g->monsters[temp].row);
+            spell_ray_fan(-0xb4, 0xb4, 7, dice_roll(3, 0xa, 0, 0), 0x900, 1, 9, 0x2c, gh->monsters[temp].col, gh->monsters[temp].row);
         } else result = 0;
         break;
     case 0:
@@ -1120,7 +1120,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x43, 0xff, 0, 1);
-            if (!(gw->monster_types[g->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&g->monsters[temp]) |= MONSTER_SLOW;
+            if (!(gw->monster_types[gh->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&gh->monsters[temp]) |= MONSTER_SLOW;
         } else {
             result = -1;
         }
@@ -1129,9 +1129,9 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x2a, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x102)) {
-                MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
-                g->monsters[temp].timer = (party_class_level(CLASS_MAGE, caster) + dice_roll(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x102)) {
+                MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
+                gh->monsters[temp].timer = (party_class_level(CLASS_MAGE, caster) + dice_roll(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
             }
         } else {
             result = -1;
@@ -1141,9 +1141,9 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x27, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x108)) {
-                MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
-                g->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
+                MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
+                gh->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
         } else {
             result = -1;
@@ -1153,9 +1153,9 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x28, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x108)) {
-                MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
-                g->monsters[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
+                MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
+                gh->monsters[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
         } else {
             result = -1;
@@ -1165,9 +1165,9 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x29, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[g->monsters[temp].type]) & 0x110)) {
-                MONSTER_FLAG_WORD(&g->monsters[temp]) |= 8;
-                g->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
+            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x110)) {
+                MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
+                gh->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
             }
         } else {
             result = -1;

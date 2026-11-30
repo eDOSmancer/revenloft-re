@@ -521,18 +521,18 @@ void dialogue_hide_monsters(void)
     int k; unsigned short type;
     type = script_words[g_dialogue_pc++];
     for (k = 0; k < gd->level_header.n_monsters; k++) {
-        if (!g->monsters[k].absent) {
+        if (!gh->monsters[k].absent) {
             if (type == 0xffff) {
-                if (g->monsters[k].type == 0x18) g->monsters[k].absent = 1;
-            } else if (type == g->monsters[k].type) {
-                g->monsters[k].hp = 0;
-                g->monsters[k].absent = 1;
+                if (gh->monsters[k].type == 0x18) gh->monsters[k].absent = 1;
+            } else if (type == gh->monsters[k].type) {
+                gh->monsters[k].hp = 0;
+                gh->monsters[k].absent = 1;
             }
         }
     }
     if (type == 0x29) {
         for (k = 0; k < gd->level_header.n_monsters; k++)
-            if (!g->monsters[k].absent && g->monsters[k].type == 0x2a) g->monsters[k].absent = 0;   /* B510 */
+            if (!gh->monsters[k].absent && gh->monsters[k].type == 0x2a) gh->monsters[k].absent = 0;   /* B510 */
     }
 }
 

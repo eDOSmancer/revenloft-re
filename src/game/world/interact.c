@@ -53,7 +53,7 @@ extern void move_step_vector(int *, int *, int, int);
 void mon_grid_step_vector(int monster, int turn, int *out_row, int *out_col)
 {
     int step_dist = 0;
-    int angle = ((8 - g->monsters[monster].face + 4 + turn) & 7) * 45;
+    int angle = ((8 - gh->monsters[monster].face + 4 + turn) & 7) * 45;
     if (angle >= DEG_360) angle -= DEG_360;
     move_step_vector(out_col, out_row, step_dist, angle);
 }
@@ -61,12 +61,12 @@ void mon_grid_step_vector(int monster, int turn, int *out_row, int *out_col)
 #include "world.h"
 
 extern int mon_type_is_hostile(int); extern short move_can_stand_at(int, int, int); 
-#define MON_FLAGS(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xb))
-#define MON_TYPE(mon) (*(unsigned short *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xe))
-#define MON_ROW(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE))
-#define MON_COL(mon) (*(int *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 4))
+#define MON_FLAGS(mon) (*(int *)((*(char (*)[])&gh->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xb))
+#define MON_TYPE(mon) (*(unsigned short *)((*(char (*)[])&gh->monsters) + (mon) * OBJECT_RECORD_SIZE + 0xe))
+#define MON_ROW(mon) (*(int *)((*(char (*)[])&gh->monsters) + (mon) * OBJECT_RECORD_SIZE))
+#define MON_COL(mon) (*(int *)((*(char (*)[])&gh->monsters) + (mon) * OBJECT_RECORD_SIZE + 4))
 struct monster_dir_bits { unsigned short lo : 3, dir : 3, hi : 10; };
-#define MON_DIR(mon) (*(struct monster_dir_bits *)((*(char (*)[])&g->monsters) + (mon) * OBJECT_RECORD_SIZE + 0x14))
+#define MON_DIR(mon) (*(struct monster_dir_bits *)((*(char (*)[])&gh->monsters) + (mon) * OBJECT_RECORD_SIZE + 0x14))
 /* Entering stepping mode: every hostile monster that is in play is centred on its cell (the fraction words of row and
    column become CELL_CENTRE) and its facing is rounded to a multiple of 90 degrees (bit 0 of the 45-degree
    direction is cleared). Then each of them whose cell is blocked tries one step in a random direction (rand picks
@@ -77,8 +77,8 @@ void mon_snap_to_grid(void)
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
-        *(short *)((*(char (*)[])&g->monsters) + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
-        *(short *)((*(char (*)[])&g->monsters) + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
+        *(short *)((*(char (*)[])&gh->monsters) + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
+        *(short *)((*(char (*)[])&gh->monsters) + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
         MON_DIR(mon).dir &= 6;
     }
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
@@ -617,9 +617,9 @@ extern int mon_type_is_talk_target(int); extern void dialogue_start_encounter(in
    started. */
 int interact_talk_npc(int monster, int sprite_kind)
 {
-    if (sprite_kind == 0 && mon_type_is_talk_target(g->monsters[monster].type)) {
-        if (g->monsters[monster].type == 0x52) dialogue_start_encounter(0x25);
-        else dialogue_start_encounter(g->monsters[monster].type - 0x22);
+    if (sprite_kind == 0 && mon_type_is_talk_target(gh->monsters[monster].type)) {
+        if (gh->monsters[monster].type == 0x52) dialogue_start_encounter(0x25);
+        else dialogue_start_encounter(gh->monsters[monster].type - 0x22);
         return 1;
     }
     return 0;
@@ -632,8 +632,8 @@ extern int mon_type_is_bystander(int); extern void story_party_remark(int, int, 
 int interact_greet_npc(int monster, int sprite_kind)
 {
     int spoke = 0;
-    if (sprite_kind == 0 && mon_type_is_bystander(g->monsters[monster].type)) {
-        switch (g->monsters[monster].type) {
+    if (sprite_kind == 0 && mon_type_is_bystander(gh->monsters[monster].type)) {
+        switch (gh->monsters[monster].type) {
         case 0x48: spoke = 1; story_party_remark(-1, 0x21, 0x34, -1, -1, -1, -1, -1, -1); break;
         case 0x49: spoke = 1; story_party_remark(-1, 0x21, 0x33, -1, -1, -1, -1, -1, -1); break;
         case 0x4a: spoke = 1; story_party_remark(-1, 0x21, 0x31, -1, -1, -1, -1, -1, -1); break;
@@ -900,11 +900,11 @@ int interact_click_sprites(int x, int y, int fl)
             return 1;
         }
         if (entry->kind == SPRITE_KIND_MONSTER) {
-            type = g->monsters[entry->index].type;
+            type = gh->monsters[entry->index].type;
             if (mon_type_is_talk_target(type) && (fl & 1)) return interact_talk_npc(index, kind);
             if (mon_type_is_bystander(type) && (fl & 1)) return interact_greet_npc(index, kind);
             if (!mon_type_is_hostile(type)) continue;
-            if (g->monsters[entry->index].absent) continue;
+            if (gh->monsters[entry->index].absent) continue;
             if (((ENTRY_WORD(entry, 2) - 0x7d00) >> 3) < ATTACK_MIN_SCALE) continue;
             if ((fl & 1) && member_hand_usable(g_active_hand / 2, g_active_hand % 2) && member_hand_can_attack(g_active_hand / 2, g_active_hand % 2))
                 item_use_hand(g_active_hand / 2, g_active_hand % 2, entry->index);
@@ -930,7 +930,7 @@ int interact_click_sprites(int x, int y, int fl)
 void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row)
 {
     struct view_column *rec; int k, span, base;
-    rec = &g->view.columns[column];
+    rec = &gv->columns[column];
     *out_wall_tex = rec->tex_wall;
     *out_tex_col = rec->tex_col >> 6;
     *out_cell_col = rec->cell % gd->level_header.width;
@@ -983,7 +983,7 @@ void interact_click(int x, int y, int fl)
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {
-                wall_size = g->view.columns[y].height / 8;
+                wall_size = gv->columns[y].height / 8;
                 if (wall_size >= 0x2d) {
                     if (wall_size >= g_sintab_tile_count) interact_wall_hit_far(wall_size, x, y, &wall_tex, &tex_col, &tex_row, &cell_col, &cell_row);
                     else view_pick_wall_point(wall_size, x, y, &wall_tex, &tex_col, &tex_row, &cell_col, &cell_row);

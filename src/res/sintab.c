@@ -52,12 +52,12 @@ void sintab_load(void)
     pf_file_read(gd->shade_table, (g_sintab_shade_max + 1) * 2, file);
     pf_file_read(&g_sintab_pool_size, 4, file);
     g_sintab_pool = pf_mem_alloc(g_sintab_pool_size);
-    g->view.scale_table[0] = 0;
+    gv->scale_table[0] = 0;
     for (tile = 1; tile <= g_sintab_tile_count; tile++) {
         size = 0;
         pf_file_read(&size, 2, file);
         g->tiles.tile_data[tile] = sintab_pool_alloc(size);
-        g->view.scale_table[tile] = tile * 4;
+        gv->scale_table[tile] = tile * 4;
         pf_file_read(g->tiles.tile_data[tile], size, file);
         g->tiles.tile_data[tile] += 0x204;
     }

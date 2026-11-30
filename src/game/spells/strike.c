@@ -120,7 +120,7 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
             break;
         case RAYS_MONSTERS:                     /* the monsters of the cell just marked, from rf->monster on */
             for (; rf->monster <= gd->level_header.n_monsters; rf->monster++) {
-                m = &g->monsters[rf->monster];
+                m = &gh->monsters[rf->monster];
                 if (!(MONSTER_FLAG_WORD(m) & MONSTER_ABSENT) && m->cell == rf->cell && (MONSTER_FLAG_WORD(m) & MONSTER_HUNTING) && m->hp != 0) {
                     if (rf->kind == 0xb) {
                         if (m->type == 8 && m->hp <= 10) {
@@ -165,7 +165,7 @@ void spell_missiles_remove_kind(int kind)
    immune.  The record stays until spell_flame_strike has shown it (it removes the last record). */
 int spell_flame_strike_hit(int monster, struct spell_hit *hit)
 {
-    int damage; struct placed_object *blast; struct monster *m = &g->monsters[monster];
+    int damage; struct placed_object *blast; struct monster *m = &gh->monsters[monster];
     blast = &gw->missiles[g_missile_count];
     blast->type = 10;
     blast->col = m->col;
@@ -207,7 +207,7 @@ int spell_death_spell_next(struct death_spell *ds, struct spell_hit *hit)
             if (cell_x < 0 || cell_x >= gd->level_header.width) continue;
             cell_index = gd->level_header.width * cell_y + cell_x;
             for (; ds->monster < gd->level_header.n_monsters; ds->monster++) {
-                m = &g->monsters[ds->monster];
+                m = &gh->monsters[ds->monster];
                 if (!m->absent && mon_type_is_hostile(m->type) && m->type != 8 && m->cell == cell_index) {
                     if (ds->kills_left <= 0) {
                         ds->row_off = 2;                /* the kills are used up: nothing more */

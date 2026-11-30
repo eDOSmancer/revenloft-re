@@ -12,36 +12,47 @@
 #include "records.h"
 #include "world.h"     /* struct level_header (struct world_data) */
 
-/* the view state (docs/REFACTOR.md 4.5; lane 4.G2): the tables of the first-person view that lie in the m2c0c0 block,
-   as two structs of their own.  They stay members of g_game, each at the place its tables had in the original, because
-   the original reads across from and into its neighbours at run time, and a separate object would change what lies
-   there (see the members of struct game_state below; docs/REFACTOR.md 6.5 "Status: 4.G2" for the split that this
-   blocks).  Code reaches them as g->view.columns[i], g->tiles.floor_dl[k]: the same instructions and relocations as
-   the flat members had. */
+/* The original's module m2c0c0 (0x64580 - 0x72220, docs/BSS.md) is three state objects that follow each other in the
+   original order, each defined in a file of its own and linked one directly behind the other
+   (link/modular/CODE2/order.txt): g_head (game: the message text and the monsters), g_view (engine: the ray caster's
+   tables) and g_game (game: the floor items, the SINTAB tables, the map, the party, the quest flags).  The order is
+   kept whole because the original reads across these tables at run time: what lies next to a table stays there - the
+   comments at the members name the defects (docs/refactor/original-bugs.md) and the pairs of
+   link/modular/adjacent.txt (lane 4.A1c; the split is that of "Status: 4.X4", docs/REFACTOR.md 6.5). */
+/* the message line's text and the monsters of the level (game).  Defined in src/game/ghead.c. */
+struct game_head {
+    char msg_text[2048];                /* g_msg_text: the text of the message line (view / HUD) */
+    /* B201: spell_ray_fan reads the monster record behind the last one - with 100 monsters the first 22 bytes of
+     * g_view.scale_table: g_view lies directly behind this object (adjacent.txt g_monsters / g_view_scale_table) */
+    struct monster monsters[100];       /* g_monsters: the monsters of the level (level file) */
+};
+extern struct game_head g_head;
+#define gh (&g_head)
+
+/* the view state (docs/REFACTOR.md 4.5; lanes 4.G2, 4.A1c): the tables of the first-person view - the engine's object
+   g_view (src/engine/view/viewst.c) and the SINTAB tables, a struct inside the game state (struct view_tiles: B204
+   keeps them ahead of the map). */
 struct view_state {                     /* the ray caster's output and the projection (engine view) */
+    /* B201: g_head.monsters ends directly ahead of scale_table (above).  B203: the sprite drawer reads the columns
+     * 256..299 of the 300-column view from the 1232 bytes behind columns: g_game, whose first member is floor_items,
+     * lies directly behind this object (adjacent.txt g_view_columns / g_floor_items) */
     int scale_table[256];               /* g_view_scale_table: the projection scale per distance / tile (SINTAB loader) */
     struct view_column columns[256];    /* g_view_columns: one record per screen column, written by the ray caster */
 };
+extern struct view_state g_view;
+#define gv (&g_view)
 struct view_tiles {                     /* the view's tables of the SINTAB file (res/sintab.c fills them) */
     char *tile_data[256];               /* g_tile_data_ptr: the wall tiles (the column scaler code of each), 0 repeats 1 */
     short floor_hm[320];                /* g_sintab_table_hm: floor / ceiling plane factors, 128 read from SINTAB */
     short floor_dl[320];                /* g_sintab_table_dl: floor / ceiling plane factors, 128 read from SINTAB */
 };
 
-/* the game state: the shared tables of the original's module m2c0c0 (0x64580 - 0x72220, docs/BSS.md), one object in the
-   original order.  The order is kept whole because the original reads across these tables at run time: what lies next
-   to a table must stay there - the comments at the members name the defects (docs/refactor/original-bugs.md) and the
-   pairs of link/modular/adjacent.txt.  So the block also holds the view state of section 4.5 (view, tiles) and the
-   message text.  The tables of m307e8 (fixtures, missiles, level header) lie between named scalars, which cannot be
-   members (above), and stay globals (B200). */
+/* the game state: the tables of the level and the party (the tail of the original's module m2c0c0, behind g_view).
+   The order of the members is the original's (B203, B204 below).  The tables of m307e8 (fixtures, missiles, level
+   header) are the objects g_world / g_world_data below. */
 struct game_state {
-    char msg_text[2048];                /* g_msg_text: the text of the message line (view / HUD) */
-    /* B201: spell_ray_fan reads the monster record behind the last one - with 100 monsters view.scale_table's first
-     * 22 bytes: view stays directly behind monsters (adjacent.txt) */
-    struct monster monsters[100];       /* g_monsters: the monsters of the level (level file) */
-    /* B203: the sprite drawer reads the columns 256..299 of the 300-column view from the 1232 bytes behind
-     * view.columns: floor_items stays directly behind view (adjacent.txt) */
-    struct view_state view;             /* the column records and the scale table (struct view_state above) */
+    /* B203: the columns 256..299 that the sprite drawer reads behind g_view.columns are the first 1232 bytes of
+     * floor_items: floor_items is the first member, and g_view lies directly ahead of this object (adjacent.txt) */
     struct placed_object floor_items[300];  /* g_floor_items: the items lying or thrown on the level (level file) */
     /* B204: a fan ray that leaves the map at the top or the left reads (and may open) the cells ahead of level_map -
      * tiles.floor_dl and what lies ahead of it; automap_cells' relocations ahead of the map land there too: tiles stays

@@ -42,11 +42,12 @@ extrn g_sintab_table_400:byte
 extrn g_doors_moving:byte
 extrn g_vmode:byte
 g_gfx_draw_page equ g_vmode+000011h        ; state member g_vmode.draw_page (include/c2state.h; tools/refactor/statemap.py keeps the offset)
-g_view_scale_table equ g_game+001098h        ; state member g_game.view_scale_table (include/c2state.h; tools/refactor/statemap.py keeps the offset)
-g_view_columns equ g_game+001498h        ; state member g_game.view_columns (include/c2state.h; tools/refactor/statemap.py keeps the offset)
-g_tile_data_ptr equ g_game+004a60h        ; state member g_game.tile_data_ptr (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+extrn g_view:byte
+g_view_scale_table equ g_view+000000h        ; state member g_view.scale_table (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_view_columns equ g_view+000400h        ; state member g_view.columns (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_tile_data_ptr equ g_game+0019c8h        ; state member g_game.tile_data_ptr (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_game:byte
-g_level_map equ g_game+005360h        ; state member g_game.level_map (include/c2state.h; tools/refactor/statemap.py keeps the offset)
+g_level_map equ g_game+0022c8h        ; state member g_game.level_map (include/c2state.h; tools/refactor/statemap.py keeps the offset)
 extrn g_view_cast_cells:byte
 extrn g_world:byte
 g_ray_max_depth equ g_world+000000h        ; state member g_world.ray_max_depth (include/c2state.h; tools/refactor/statemap.py keeps the offset)

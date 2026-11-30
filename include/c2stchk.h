@@ -8,18 +8,20 @@
 #define STATE_CHECKM(tag, id, m, off, n) extern char state_check_##tag##_##id[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
 #include <stddef.h>
 #define STATE_CHECKR(tag, m, last, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && offsetof(struct tag, last) + sizeof(((struct tag *)0)->last) == (off) + (n) ? 1 : -1]
-STATE_CHECK(game_state, msg_text, 0x0, 0x800);
-STATE_CHECK(game_state, monsters, 0x800, 0x898);
-STATE_CHECKM(game_state, view_scale_table, view.scale_table, 0x1098, 0x400);
-STATE_CHECKM(game_state, view_columns, view.columns, 0x1498, 0x1c00);
-STATE_CHECK(game_state, floor_items, 0x3098, 0x19c8);
-STATE_CHECKM(game_state, tiles_tile_data, tiles.tile_data, 0x4a60, 0x400);
-STATE_CHECKM(game_state, tiles_floor_hm, tiles.floor_hm, 0x4e60, 0x280);
-STATE_CHECKM(game_state, tiles_floor_dl, tiles.floor_dl, 0x50e0, 0x280);
-STATE_CHECK(game_state, level_map, 0x5360, 0x8000);
-STATE_CHECK(game_state, party, 0xd360, 0x920);
-STATE_CHECK(game_state, quest_flags, 0xdc80, 0x20);
-STATE_SIZE(game_state, 0xdca0);
+STATE_CHECK(game_head, msg_text, 0x0, 0x800);
+STATE_CHECK(game_head, monsters, 0x800, 0x898);
+STATE_SIZE(game_head, 0x1098);
+STATE_CHECK(view_state, scale_table, 0x0, 0x400);
+STATE_CHECK(view_state, columns, 0x400, 0x1c00);
+STATE_SIZE(view_state, 0x2000);
+STATE_CHECK(game_state, floor_items, 0x0, 0x19c8);
+STATE_CHECKM(game_state, tiles_tile_data, tiles.tile_data, 0x19c8, 0x400);
+STATE_CHECKM(game_state, tiles_floor_hm, tiles.floor_hm, 0x1dc8, 0x280);
+STATE_CHECKM(game_state, tiles_floor_dl, tiles.floor_dl, 0x2048, 0x280);
+STATE_CHECK(game_state, level_map, 0x22c8, 0x8000);
+STATE_CHECK(game_state, party, 0xa2c8, 0x920);
+STATE_CHECK(game_state, quest_flags, 0xabe8, 0x20);
+STATE_SIZE(game_state, 0xac08);
 STATE_CHECK(world_state, ray_max_depth, 0x0, 0x4);
 STATE_CHECK(world_state, text_fd, 0x4, 0x4);
 STATE_CHECK(world_state, unused_72228, 0x8, 0x4);
