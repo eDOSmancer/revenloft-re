@@ -1,60 +1,60 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
- "code": "bc9124f8d85e7cfc5b35b3bfbc6fdc60b46e0362",
- "config": "reference",
+ "base": "a233a67a1f391ad9e45898e55d9560a622a4b331",
+ "code": "75c3ebed1690d33e93a88483a2214bec4d41a25b",
+ "config": "modular",
  "files": "37b0ee9e32add5839d4ebb465e5f0fb5eaad1d55",
  "function": "party_init_new",
  "killed": 9,
- "object": "M26810.OBJ",
+ "object": "NEWPARTY.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0xe0",
-   "jne 0x49c",
+   "+0xe7",
+   "jne 0x218",
    "killed"
   ],
   [
-   "+0x10d",
-   "jne 0x3f3",
+   "+0x10e",
+   "jne 0x18d",
    "killed"
   ],
   [
-   "+0x131",
-   "je 0x417",
+   "+0x12c",
+   "je 0x1a8",
    "killed"
   ],
   [
-   "+0x13d",
-   "je 0x417",
+   "+0x135",
+   "je 0x1a8",
    "killed"
   ],
   [
-   "+0x149",
-   "jne 0x430",
+   "+0x13e",
+   "jne 0x1be",
    "killed"
   ],
   [
-   "+0x16e",
-   "jne 0x454",
+   "+0x15d",
+   "jne 0x1dc",
    "killed"
   ],
   [
-   "+0x192",
-   "jne 0x478",
+   "+0x17b",
+   "jne 0x1fa",
    "killed"
   ],
   [
-   "+0x1b6",
-   "jne 0x49c",
+   "+0x199",
+   "jne 0x218",
    "killed"
   ],
   [
-   "+0x1e6",
-   "jl 0x33f",
+   "+0x1c0",
+   "jl 0xd9",
    "killed"
   ]
  ],
  "test": "ldr1",
- "time": 1795982880,
+ "time": 1796128326,
  "total": 9
 }

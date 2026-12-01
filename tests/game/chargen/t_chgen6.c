@@ -33,6 +33,10 @@
  *   4.G1: g_chargen_party now a member of the CODE.1 state object (include/c1state.h: cg->party); the code is the same
  *          but for the relocations (gate b with the state map), the branches are those above
  *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.G1)
+ *   4.X5: the size of the cleared run-time part (hand_cooldown to the end of the record) as sizeof - offsetof, a constant
+ *          (was: the difference of two record addresses, computed at run time); no branch is added or removed, the
+ *          branches are those above; the cleared bytes are in the record the chars.* cases write
+ *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.X5: the record of 4.X1's rerun, today's code)
  */
 /* branch-review: chargen_draw_title_sign CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt
