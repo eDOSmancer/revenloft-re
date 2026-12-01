@@ -400,6 +400,29 @@ object that is the *end* of such a region stays defined (CODE.1 g_snd_sfx_unused
 relinked games of the integration tests get a generated object that declares XIB, XI, XIE in that order ahead of the
 fakes (relink.py), which xib.asm did as a side effect.
 
+**Platform code by design (lane 4.X1; an inventory rule, not a gate - for the owner's review).**  The inventory
+(`make phase4-status`, docs/refactor/phase4-work.csv column `scope`; tools/refactor/phase4work.py scope_of) gives every
+remaining mark one of three scopes, and the exit number of phase 4 is the count of the first:
+- `open`: work that is left.  Every stand-in, view, cast, packing and incomplete-array class wherever it lies; the
+  sources' own declarations of C library functions wherever they lie (they concern every compiler, Open Watcom 2 on
+  DOS included); and every DOS construct (`__far`, `__interrupt`, int386, port access, <dos.h> ..., inline `#pragma
+  aux` code, real-mode addresses, pointer / integer casts of the 64-bit probe) in a file above the platform
+  interface - game, engine, res, app, core, the fake backend and every header they include.
+- `dos`: the classes dos-construct, inline-pragma, absolute-address and ptr-int in a file of the DOS backend
+  (src/platform/dos/), of the DOS sound library (src/thirdparty/ail/) or of a header only the backends include
+  (phase4work.DOS_HEADERS: pf_dos.h, c1pfdos.h, c2pfdos.h).  This code *is* the DOS platform (handlers, DPMI and BIOS
+  calls, VGA registers, driver callbacks, arithmetic on real-mode addresses); DOS stays a target (the owner's decision
+  of 2026-11-29), it is never compiled for another one, so it is not a mark to remove.
+- `cref`: port access and video memory addresses in the C reference of an assembler routine outside the DOS backend
+  (a `cref` line of link/modular/<PROG>/order.txt under src/engine).  The twin of a DOS fast path, compared with it
+  on the emulated VGA (`make cref`); not open for phase 4, but listed with its own number: on a new target the C
+  reference is the implementation and has to draw through the video interface (phase 5, decision 6).
+Nothing is reclassified by moving a comment: the scope follows from the file and the class alone.  The tool checks
+the rule's premises with every run (scope_check; `SCOPE RULE BROKEN` lines, exit status 1): a DOS header included by
+a file outside the two backends is an error (so c1ail.h / c2ail.h, which engine, res and core files include, are not
+DOS headers: their `__far` prototypes count as open), and thirteen fixed cases of the rule (a mark above the
+interface is open whatever its class; a stand-in is open inside the DOS backend too; a cref mark is never `dos`).
+
 Logs: every log and output file of your runs goes under build/ of your own worktree (make gates writes build/gates/),
 never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each
 other's files there.

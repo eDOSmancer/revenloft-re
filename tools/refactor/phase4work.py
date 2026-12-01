@@ -54,6 +54,11 @@ docs/refactor/phase4-work.csv, one row per (prog, file, function, class), sorted
   tests     the tests of tests/manifest.txt whose `covers:` lines name the function (coverage.targets), space-separated
   review    tools/refactor/phase4check.py review_status()[(prog, original name)] when that exists, otherwise `recorded`
             when a file under tests/ holds `branch-review: NAME` (new or original name), else empty
+  scope     (lane 4.X1; docs/refactor/phase4-rules.md section 8, "Platform code by design")  `open`: phase 4 work
+            that is left; `dos`: a construct of the DOS backend that stays as long as DOS is a target (scope_of rule 1);
+            `cref`: a DOS device access in the C reference of an assembler routine (rule 2: not open for the DOS
+            target, but work of phase 5 - on a new target the C reference is the implementation).  The exit number
+            of phase 4 is the `open` count; `status` prints the three and checks the rule's premises (scope_check)
   lane      lane_of(row, lanes) over docs/refactor/phase4-lanes.csv (lane,classes,files,functions,prereq,note; classes
             space-separated or `*`, files fnmatch globs (empty: any), functions names (empty: any)): the first match
 Comments and string literals are not scanned (the literals of a #pragma line are).  The output is deterministic."""
@@ -65,7 +70,7 @@ import names as N, fragments
 D = os.path.join(ROOT, 'docs', 'refactor')
 OUT = os.path.join(D, 'phase4-work.csv'); LANES = os.path.join(D, 'phase4-lanes.csv')
 DIAGS = os.path.join(ROOT, 'build', 'port', 'probe', 'diags.txt')
-COLS = ['prog', 'file', 'layer', 'function', 'class', 'count', 'tests', 'review', 'lane']
+COLS = ['prog', 'file', 'layer', 'function', 'class', 'count', 'tests', 'review', 'lane', 'scope']
 STANDIN = {'view': 'standin-view', 'register tie': 'standin-tie', 'copy chain': 'standin-copy', 'retyping cast macro': 'standin-cast',
            'alignment': 'standin-align', 'dead read': 'standin-dead', 'duplicate struct': 'standin-struct', 'other': 'standin-other'}
 CLASSES = list(STANDIN.values()) + ['multitype', 'name-view', 'cross-object', 'incomplete-array', 'packing', 'open-flags',
@@ -86,6 +91,67 @@ RX = {
     'dos-construct': re.compile(r'\b__far\b|\b__interrupt\b|\bint386x?\s*\(|\b_dos_\w+|\b(?:inp|outp|inpw|outpw)\s*\(|\bunion\s+REGS\b|\bstruct\s+SREGS\b'
                                 r'|#[ \t]*include[ \t]*<(?:dos|i86|conio|direct|io)\.h>'),
 }
+
+# ---- platform code by design (lane 4.X1; docs/refactor/phase4-rules.md section 8) ---------------------------------
+DOS_CLASSES = ('dos-construct', 'inline-pragma', 'absolute-address', 'ptr-int')   # what a DOS backend consists of
+DOS_DIRS = ('src/platform/dos/', 'src/thirdparty/ail/')     # the DOS backend; the DOS sound library (transcribed AIL)
+DOS_HEADERS = ('include/pf_dos.h', 'include/c1pfdos.h', 'include/c2pfdos.h')
+#   a DOS header may be included by the DOS backend and by the fake backend (which defines the same symbols for the
+#   tests under DOS) only: scope_check lists every other includer as an error.  The AIL headers (c1ail.h, c2ail.h) are
+#   NOT among them: engine, res and core files include them, so their __far prototypes are open (pf_audio.h, phase 5)
+CREF_CLASSES = ('dos-construct', 'absolute-address')
+
+def cref_files():
+    """the C references of assembler routines: the `cref` lines of link/modular/<PROG>/order.txt (linked with IMPL=c only)"""
+    out = set()
+    for P in N.PROGS:
+        for l in open(os.path.join(ROOT, 'link', 'modular', P, 'order.txt')):
+            w = l.split('#')[0].split()
+            if len(w) >= 3 and w[0] == 'cref': out.add(w[2])
+    return out
+
+def scope_of(f, cls, crefs):
+    """'dos', 'cref' or 'open' for a mark of class cls in file f:
+    1. dos   a class of DOS_CLASSES in a file of the DOS backend (src/platform/dos/), of the DOS sound library
+             (src/thirdparty/ail/) or in a header only the backends include (DOS_HEADERS; scope_check): the code that IS the
+             DOS platform - interrupt handlers, DPMI and BIOS calls, VGA registers, the driver callbacks, 32-bit
+             pointer arithmetic on real-mode addresses.  It stays while DOS is a target and is never built elsewhere.
+    2. cref  port access / video memory addresses (CREF_CLASSES) in the C reference of an assembler routine outside
+             the DOS backend (a `cref` line of order.txt under src/engine): the twin of a DOS fast path, compared with
+             it on the emulated VGA (make cref).  Not open for phase 4; listed, because a new target needs it drawn
+             through the video interface (phase 5).
+    3. open  everything else - every stand-in, view and cast class anywhere, the own C library declarations and the
+             incomplete arrays anywhere (they concern every compiler, Open Watcom 2 on DOS included), and every DOS
+             construct above the platform interface (game, engine, res, app, core and the headers they include)"""
+    if cls in DOS_CLASSES and (f.startswith(DOS_DIRS) or f in DOS_HEADERS): return 'dos'
+    if cls in CREF_CLASSES and f in crefs and not f.startswith(DOS_DIRS): return 'cref'
+    return 'open'
+
+def scope_check():
+    """[problems] with the premises of scope_of (the self-check; `status` prints them and exits 1): a DOS header is
+    included only by files of the DOS backend, the fake backend or another DOS header; the rule's own cases (a mark above the interface is open whatever its class; a stand-in is open
+    everywhere; a cref mark is not `dos`)"""
+    errs = []
+    for f in c_files():
+        if f in DOS_HEADERS: continue
+        try: txt = open(os.path.join(ROOT, f), encoding='latin-1').read()
+        except OSError: continue
+        for m in re.finditer(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', txt, re.M):
+            h = 'include/' + m.group(1)
+            if h not in DOS_HEADERS: continue
+            if not f.startswith(DOS_DIRS + ('src/platform/fake/',)): errs.append('%s includes the DOS backend header %s: its marks are not "by design" while code above the platform interface sees them' % (f, h))
+    crefs = {'src/engine/gfx/misc.c', 'src/platform/dos/vga_modex.c'}
+    cases = [(('src/platform/dos/irq.c', 'dos-construct'), 'dos'), (('src/platform/dos/mem.c', 'ptr-int'), 'dos'),
+             (('src/platform/dos/file.c', 'libc-decl'), 'open'), (('src/platform/dos/mouse.c', 'standin-tie'), 'open'),
+             (('src/engine/core/sys.c', 'dos-construct'), 'open'), (('src/game/ui/menu.c', 'inline-pragma'), 'open'),
+             (('src/engine/gfx/misc.c', 'absolute-address'), 'cref'), (('src/engine/gfx/misc.c', 'ptr-int'), 'open'),
+             (('src/platform/dos/vga_modex.c', 'dos-construct'), 'dos'), (('include/c2pf.h', 'dos-construct'), 'open'),
+             (('include/pf_dos.h', 'dos-construct'), 'dos'), (('include/c2ail.h', 'dos-construct'), 'open'), (('src/platform/fake/irq_c2.c', 'dos-construct'), 'open'),
+             (('src/engine/view/raycast.c', 'dos-construct'), 'open')]        # not in this crefs set: open
+    for (f, c), want in cases:
+        got = scope_of(f, c, crefs)
+        if got != want: errs.append('scope rule self-check: %s %s is %s, expected %s' % (f, c, got, want))
+    return errs
 
 def rel(p): return os.path.relpath(p, ROOT)
 def layer(f): return 'include' if f.startswith('include/') else f.split('/')[1] if f.startswith('src/') else '?'
@@ -424,14 +490,14 @@ def write():
         for p in t.progs:
             P = testrun.PDIR[p]
             for n in coverage.targets(t, P, alln[P]): tests[P, n].add(t.name)
-    rev, _ = reviews(); lanes = load_lanes(); rows = []
+    rev, _ = reviews(); lanes = load_lanes(); rows = []; crefs = cref_files()
     for (prog, f, fn, cls), n in sorted(inv.items()):
         ps = N.PROGS if prog == 'both' else (prog,); k = key_name(fn)
         on = {p: orig[p].get(k, k) for p in ps}
         ts = sorted(set().union(*(tests.get((p, on[p]), set()) for p in ps)))
         rv = [rev.get((p, on[p]), '') for p in ps]; rv = rv[0] if len(set(rv)) == 1 else ' '.join('%s:%s' % (p, v) for p, v in zip(ps, rv) if v)
         row = dict(prog=prog, file=f, layer=layer(f), function=fn, original=on[ps[0]], area=next((areas[p, on[p]] for p in ps if areas.get((p, on[p]))), ''), **{'class': cls})
-        rows.append(dict(row, count=n, tests=' '.join(ts), review=rv, lane=lane_of(row, lanes)))
+        rows.append(dict(row, count=n, tests=' '.join(ts), review=rv, lane=lane_of(row, lanes), scope=scope_of(f, cls, crefs)))
     rows.sort(key=lambda r: (r['prog'], r['file'], r['function'], r['class']))
     with open(OUT, 'w', newline='') as h:
         w = csv.DictWriter(h, COLS, extrasaction='ignore', lineterminator='\n'); w.writeheader(); w.writerows(rows)
@@ -439,6 +505,9 @@ def write():
     for r in rows: c[r['class']] += r['count']
     print('%s: %d rows in %.1f s' % (rel(OUT), len(rows), time.time() - t0))
     print('  ' + ', '.join('%s %d' % (k, c[k]) for k in CLASSES))
+    sc = collections.Counter()
+    for r in rows: sc[r['scope']] += r['count']
+    print('  scope: open %d, dos (the DOS backend, by design) %d, cref (C references of DOS fast paths) %d' % (sc['open'], sc['dos'], sc['cref']))
     for k, v in sorted(notes.items()): print('  %s: %s' % (k, v))
 
 def listfile(path):
@@ -475,11 +544,22 @@ def status(probe):
                   'stale': 'probe data STALE (older than the sources; PROBE=0): ptr-int / incomplete-array as of %s - not comparable' % when(),
                   'absent': 'NO probe data (PROBE=0): ptr-int not counted, incomplete-array by regex scan - not comparable'}[st]
     inv, notes = inventory()
-    cls = collections.Counter(); lay = collections.defaultdict(collections.Counter)
-    for (p, f, fn, c), n in inv.items(): cls[c] += n; lay[layer(f)][c] += n
+    cls = collections.Counter(); lay = collections.defaultdict(collections.Counter); crefs = cref_files()
+    scp = collections.defaultdict(collections.Counter); openf = collections.defaultdict(collections.Counter)
+    for (p, f, fn, c), n in inv.items():
+        cls[c] += n; lay[layer(f)][c] += n; sc = scope_of(f, c, crefs); scp[sc][c] += n
+        if sc != 'dos': openf[sc, c][f] += n
     print('\nremaining marks per class (fresh inventory):')
     print('  ' + ', '.join('%s %d' % (k, cls[k]) for k in CLASSES if cls[k]) + '   total %d   (%s)' % (sum(cls.values()), probe_note))
     for k, v in sorted(notes.items()): print('  %s: %s' % (k, v))
+    errs = scope_check()
+    print('\nby scope (docs/refactor/phase4-rules.md section 8, "Platform code by design"; the exit number of phase 4 is OPEN):')
+    for sc, what in (('open', 'OPEN'), ('cref', 'cref (C references of DOS fast paths: phase 5)'), ('dos', 'dos  (the DOS backend, by design)')):
+        print('  %-52s %4d   %s' % (what, sum(scp[sc].values()), ', '.join('%s %d' % (k, scp[sc][k]) for k in CLASSES if scp[sc][k]) or '-'))
+    for (sc, c), fs in sorted(openf.items(), key=lambda kv: (kv[0][0] != 'open', CLASSES.index(kv[0][1]))):
+        print('  %-5s %-17s %s' % (sc, c, ', '.join('%s %d' % (f.replace('src/', '', 1), n) for f, n in sorted(fs.items()))))
+    for e in errs: print('  SCOPE RULE BROKEN: ' + e)
+    status.rc = 1 if errs else 0
     AB = {'multitype': 'multi', 'name-view': 'nview', 'cross-object': 'xobj', 'incomplete-array': 'incarr', 'packing': 'pack',
           'open-flags': 'open', 'inline-pragma': 'pragma', 'absolute-address': 'abs', 'ptr-int': 'ptrint', 'libc-decl': 'libc',
           'dos-construct': 'dos'}
@@ -530,5 +610,5 @@ def status(probe):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a == ['write']: write()
-    elif a[:1] == ['status'] and set(a[1:]) <= {'--probe', '--no-probe'} and len(a) <= 2: status(True if '--probe' in a else False if '--no-probe' in a else None)
+    elif a[:1] == ['status'] and set(a[1:]) <= {'--probe', '--no-probe'} and len(a) <= 2: status(True if '--probe' in a else False if '--no-probe' in a else None); sys.exit(getattr(status, 'rc', 0))
     else: print(__doc__); sys.exit(2)
