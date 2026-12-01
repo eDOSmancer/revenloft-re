@@ -5,6 +5,7 @@
 #include <dos.h>
 /* @modular CODE1 */
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "c1gfx.h"
 /* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code (the database name of the 4 byte
    object in front of g_vmode; it is the DOS error code) and ignores the error (returns 0). */
@@ -16,6 +17,7 @@ int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned 
 }
 /* @modular CODE2 */
 #include "c2pf.h"
+#include "c2pfdos.h"
 /* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code and ignores the error (returns 0). */
 int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {

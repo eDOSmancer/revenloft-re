@@ -3,12 +3,9 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2PF_H
 #define _C2PF_H
-extern void __interrupt __far pf_irq_divide_handler(void);
 extern void pf_irq_install(void);
 extern int pf_irq_installed(void);
-extern void __interrupt __far pf_irq_keyboard_handler(void);
 extern void pf_irq_uninstall(void);
-extern void __interrupt __far pf_irq_timer_handler(void);
 extern void pf_key_clear_held(void);
 extern void pf_key_empty_stub(void);
 extern void pf_key_held_add(int);
@@ -18,7 +15,6 @@ extern int pf_key_take_space(void);
 extern void pf_mem_fatal_error(void);
 extern void pf_mem_free(void*);
 extern int pf_mouse_button_count(void);
-extern void __far pf_mouse_callback_stub();
 extern void pf_mouse_event_callback(int,int,int,int,short*);
 extern void mouse_install_handler(int);
 extern int pf_mouse_is_swift(void);
@@ -68,9 +64,6 @@ extern void sys_check_disk_space(void);
 extern int __far pf_critical_error_handler(unsigned,unsigned,unsigned __far*);
 extern unsigned g_dos_error_code;
 extern unsigned char g_irq_installed;
-extern void(__interrupt __far*g_irq_old_div)();
-extern void(__interrupt __far*g_irq_old_kbd)();
-extern void(__interrupt __far*g_irq_old_timer)();
 extern volatile unsigned char g_kbd_held_count;
 extern volatile unsigned char g_kbd_key;
 extern unsigned char g_kbd_last_move_key;

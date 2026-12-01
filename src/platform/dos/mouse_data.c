@@ -16,6 +16,7 @@ struct dpmi_rm_regs g_dpmi_rm_regs;
 #include "c1ail.h"
 #include "c1eng.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "pf_dos.h"
 #include "c1snd.h"
 #include <stdlib.h>
@@ -31,6 +32,7 @@ unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "pf_dos.h"
 #include "c2snd.h"
 #include <i86.h>

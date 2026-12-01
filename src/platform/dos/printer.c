@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2pf.h"
+#include "c2pfdos.h"
 /* @fragment CODE2:m106c0:3 */
 
 /* True when the first printer is ready: BIOS INT 17h function 2 (printer status) reports not busy, not out of

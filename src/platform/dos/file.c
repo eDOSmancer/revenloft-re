@@ -4,6 +4,7 @@ extern struct find_t g_find_record;
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "c1res.h"
 /* Platform layer of the title / character creation program: thin wrappers over DOS and the C library
    for printing, file access (open / read / write / seek / find / delete), drives and directories, and the
@@ -21,6 +22,7 @@ extern struct find_t g_find_record;
 int pf_boot_ticks(void) { return *(int *)0x46c; }
 /* @fragment CODE2:m411e0:1 */
 #include "c2pf.h"
+#include "c2pfdos.h"
 /* Platform layer: DOS file, directory and drive services (thin wrappers over the C library), the BIOS tick counter
    and the DOS console print.  Entry points: pf_file_open_read / pf_file_open_rw / pf_file_create / pf_file_read /
    pf_file_write / pf_file_seek / pf_file_close, pf_find_first / pf_find_next, pf_chdir and the drive functions.

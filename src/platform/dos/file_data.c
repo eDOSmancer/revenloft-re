@@ -7,6 +7,7 @@ struct find_t g_find_record;
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "c1res.h"
 #include "pfcodes.h"
 #include "vmode.h"

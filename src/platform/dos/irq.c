@@ -7,6 +7,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "c1res.h"
 #include <string.h>
 /* Timer and keyboard interrupts of the title / character creation program: the tick counter, the
@@ -32,6 +33,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "c2world.h"
 #include "c2res.h"
 #include <string.h>

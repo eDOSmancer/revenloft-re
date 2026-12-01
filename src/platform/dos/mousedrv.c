@@ -6,11 +6,13 @@
    files, docs/refactor/reclass.csv); compiled with their options (link/modular/CODE<n>/order.txt). */
 /* @modular CODE1 */
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "pf_host.h"
 /* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
 int pf_mouse_present(void) { return *g_mouse_state; }
 /* @modular CODE2 */
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "pf_host.h"
 
 /* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */

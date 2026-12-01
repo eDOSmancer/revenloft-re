@@ -3,6 +3,7 @@
 #include "c1ail.h"
 #include "c1eng.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "pf_dos.h"
 #include "c1snd.h"
 /* Mouse driver interface (INT 33h) of the title / character creation program: reset and detection
@@ -17,6 +18,7 @@
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "pf_dos.h"
 #include "c2snd.h"
 /* Mouse driver interface (int 33h, through DPMI real-mode calls and inline assembler): reset and detection, cursor

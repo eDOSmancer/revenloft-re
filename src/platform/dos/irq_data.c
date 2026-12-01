@@ -11,6 +11,7 @@ unsigned char g_kbd_held_keys[12];
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "c1res.h"
 #include "vmode.h"
 #include "keys.h"
@@ -24,6 +25,7 @@ volatile unsigned char g_kbd_port61 = 0;
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "c2world.h"
 #include "keys.h"
 #include <i86.h>

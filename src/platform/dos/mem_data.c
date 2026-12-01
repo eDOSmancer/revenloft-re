@@ -8,6 +8,7 @@ struct find_t g_dos_find_buf;
 #include "c2gfx.h"
 #include "c2lib.h"
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "c2res.h"
 #include <dos.h>
 #include <stdlib.h>

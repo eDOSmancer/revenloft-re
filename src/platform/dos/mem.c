@@ -4,6 +4,7 @@
 #include "c1gfx.h"
 #include "c1lib.h"
 #include "c1pf.h"
+#include "c1pfdos.h"
 #include "c1res.h"
 /* Memory services of the title / character creation program: DPMI (INT 31h) wrappers for DOS memory
    blocks and extended memory blocks, and the checked heap allocator pf_mem_alloc / pf_mem_free that every
@@ -19,6 +20,7 @@
 #include "c2gfx.h"
 #include "c2lib.h"
 #include "c2pf.h"
+#include "c2pfdos.h"
 #include "c2res.h"
 /* Memory services: DOS memory blocks and linear-address queries through DPMI (int 31h), and the game's checked
    heap (pf_mem_alloc / pf_mem_free: every block carries a 10-byte header with a magic word; running out of memory frees
