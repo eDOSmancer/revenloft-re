@@ -195,3 +195,7 @@ CODE2:g_portrait_dirty_1           g_panels     0x00013  0x00001
 CODE2:g_portrait_dirty_2           g_panels     0x00014  0x00001
 CODE2:g_portrait_dirty_3           g_panels     0x00015  0x00001
 CODE2:g_pad_0005cf5e               g_panels     0x00016  0x00002
+CODE2:g_member_sheet_mode          g_panels     0x00018  0x00004
+CODE2:g_member_sheet_mode_1        g_panels     0x0001c  0x00004
+CODE2:g_member_sheet_mode_2        g_panels     0x00020  0x00004
+CODE2:g_member_sheet_mode_3        g_panels     0x00024  0x00004

@@ -33,9 +33,11 @@ extern void inventory_toggle_sheet(int,int);
 extern void*g_desc_bar_save;
 extern unsigned char g_desc_msg_active;
 extern unsigned g_desc_msg_until;
+#ifdef TEST_CODE2   /* lane 4.A1d: the original names for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern int g_member_sheet_mode_1;
 extern int g_member_sheet_mode_2;
 extern int g_member_sheet_mode_3;
+#endif
 extern int g_panel_selected;
 extern int g_panel_y;
 /* 4.T3b: the hot spots of the paper doll and the sheet modes of the members (inventory_data.c) */
@@ -43,5 +45,7 @@ struct doll_hotspot { int slot, mask, x0, y0, x1, y1; };   /* a slot of the pape
 extern struct doll_hotspot *g_doll_hotspots;     /* the table of the current member's size */
 extern char g_doll_hotspots_medium[240];         /* 10 struct doll_hotspot each */
 extern char g_doll_hotspots_small[240];
+#ifdef TEST_CODE2   /* lane 4.A1d: the original names for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern int g_member_sheet_mode;                  /* member 0 shows the character sheet (g_member_sheet_mode_1.._3 follow) */
+#endif
 #endif

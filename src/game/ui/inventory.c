@@ -815,17 +815,16 @@ void inventory_draw_pack_grid(int member)
 }
 
 /* inventory_redraw_member: Redraw the whole panel of a member at g_panel_y: an empty panel picture for a member who
-   is gone, else the portrait box plus the character sheet or the pack grid (by g_member_sheet_mode); the selected
+   is gone, else the portrait box plus the character sheet or the pack grid (by pnl->member_sheet_mode); the selected
    member (g_panel_selected, while members are swapped) gets a frame. */
 #include "chars.h"
 extern void gfx_draw_resource_picture(int, int, int, int); extern void gfx_draw_frame(int, int, int, int, unsigned char);
-#define g_member_sheet_mode ((int *)&g_member_sheet_mode) /* STANDIN: view, the sheet modes of the four members (g_member_sheet_mode_1.._3 follow) as an array */
 void inventory_redraw_member(int member)
 {
     if (g->party[member].status & MEMBER_GONE) gfx_draw_resource_picture(0, g_panel_y, 2, 2);
     else {
         inventory_draw_portrait_box(member);
-        if (g_member_sheet_mode[member]) inventory_draw_character_sheet(member);
+        if (pnl->member_sheet_mode[member]) inventory_draw_character_sheet(member);
         else inventory_draw_pack_grid(member);
     }
     if (member == g_panel_selected) gfx_draw_frame(0, member * 80, 0x190, 0x50, 0x1a);
@@ -999,15 +998,15 @@ void inventory_toggle_sheet(int member, int mode)
 {
     int k, new_mode;
     if (mode & CLICK_RIGHT) {
-        new_mode = g_member_sheet_mode[member] ^ 1;
+        new_mode = pnl->member_sheet_mode[member] ^ 1;
         gfx_set_draw_page(g_draw_page);
         for (k = 0; k < PARTY_SIZE; k++) {
             g_panel_y = k * 0x50;
-            g_member_sheet_mode[k] = new_mode;
+            pnl->member_sheet_mode[k] = new_mode;
             inventory_redraw_member(k);
         }
     } else {
-        g_member_sheet_mode[member] ^= 1;
+        pnl->member_sheet_mode[member] ^= 1;
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(member);
     }
@@ -1035,7 +1034,7 @@ int inventory_click_container(int member, int x, int y, int mode)
 {
     int held, old_identified, row, slot, type, held_identified, old_item;
     struct container_type *ct;
-    if ((mode & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
+    if ((mode & CLICK_RIGHT) || pnl->member_sheet_mode[member]) return 0;
     type = g_open_container[member].type;
     ct = &g_container_types[type];
     if (y >= ct->slot_y0 && y <= ct->slot_y0 + ct->slots_per_col * 0x12) {
@@ -1069,7 +1068,7 @@ int inventory_click_container(int member, int x, int y, int mode)
 int inventory_click_pack_grid(int member, int x, int y, int mode)
 {
     int slot;
-    if ((mode & CLICK_RIGHT) || g_member_sheet_mode[member] != 0) return 0;
+    if ((mode & CLICK_RIGHT) || pnl->member_sheet_mode[member] != 0) return 0;
     slot = (x - 0x129) / 0x22 % 0x20 * 4;
     slot += (y - 5) / 0x12 % 0x10;
     inventory_swap_hand_slot(member, slot, 1);
@@ -1154,7 +1153,7 @@ int inventory_click_doll(int member, int x, int y, int click)
     struct party_member *pm = &g->party[member];
     int slot, held, k, slot_item;
     slot = -1;
-    if ((click & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
+    if ((click & CLICK_RIGHT) || pnl->member_sheet_mode[member]) return 0;
     held = pnt->cursor.held_item;
     if (held != -1) slot = member_doll_slot_for_item(member, held, y);   /* the rule (src/game/items/invrules.c, lane 4.U4) */
     else {
@@ -1213,9 +1212,9 @@ void party_swap_members(int member)
         pnl->spellpanel_open[0] = 0;
         pnl->spellpanel_open[1] = 0;
         party_members_swap(member, other);   /* the rule (src/game/party/order.c, lane 4.U4): records, missile and floor item owners */
-        mode = g_member_sheet_mode[member];
-        g_member_sheet_mode[member] = g_member_sheet_mode[other];
-        g_member_sheet_mode[other] = mode;
+        mode = pnl->member_sheet_mode[member];
+        pnl->member_sheet_mode[member] = pnl->member_sheet_mode[other];
+        pnl->member_sheet_mode[other] = mode;
         open = g_open_container[member];
         g_open_container[member] = g_open_container[other];
         g_open_container[other] = open;
@@ -1248,7 +1247,7 @@ void inventory_show_effects(int member)
         gfx_set_draw_page(g_draw_page);
         inventory_draw_portrait_box(member);
         gfx_draw_resource_picture(0x73, g_panel_y, 0x25, 2);
-        if (!g_member_sheet_mode[member]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
+        if (!pnl->member_sheet_mode[member]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
         x = 0x88;
         for (k = 0, shown = 0, bit_mask = 1; bit_mask <= 0x2000000 && shown < 14; k++, bit_mask <<= 1) {
             if (g->party[member].effects & bit_mask) {
@@ -1289,7 +1288,7 @@ void inventory_show_load(int member)
     gfx_set_draw_page(g_draw_page);
     inventory_draw_portrait_box(member);
     gfx_draw_resource_picture(0x73, g_panel_y, 0x25, 2);
-    if (!g_member_sheet_mode[member]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
+    if (!pnl->member_sheet_mode[member]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
     carried = party_carried_weight(member);
     band = party_encumbrance_level(member);
     max_carry = party_max_carry(member);
@@ -1332,7 +1331,7 @@ void inventory_show_ailments(int member)
         gfx_set_draw_page(g_draw_page);
         inventory_draw_portrait_box(member);
         gfx_draw_resource_picture(0x73, g_panel_y, 0x25, 2);
-        if (!g_member_sheet_mode[member]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
+        if (!pnl->member_sheet_mode[member]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
         x = 0x88;
         for (k = 0, bit_mask = MEMBER_POSSESSED; bit_mask <= MEMBER_PARALYSED; k++, bit_mask <<= 1) {
             if (g->party[member].status & bit_mask) {

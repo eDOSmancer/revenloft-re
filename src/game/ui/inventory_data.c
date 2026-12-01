@@ -146,11 +146,6 @@ char g_doll_hotspots_small[240] = {
     0x23, 1, 0, 0, 0x1a, 0, 0, 0, 0xf, 0, 0, 0, 1, 0, 0, 0,
     -0x80, 0, 0, 0, 0x35, 0, 0, 0, 0x23, 1, 0, 0, 0x4c
 };
-/* Per member: 1 when the panel shows the character sheet, 0 for the pack grid (the four ints are one array). */
-int g_member_sheet_mode = 0;
-int g_member_sheet_mode_1 = 0;   /* type from another module's declaration */
-int g_member_sheet_mode_2 = 0;   /* type from another module's declaration */
-int g_member_sheet_mode_3 = 0;   /* type from another module's declaration */
 /* Per member: the open container window of the off hand (kind, type, state, item), all -1 when closed. */
 struct open_container g_open_container[4] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 /* Dexterity armour class adjustments (indexed from 1: 18 entries and two unused bytes), and behind them the slot lists

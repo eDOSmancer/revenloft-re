@@ -200,10 +200,10 @@ int save_read(void)
     pnl->portrait_dirty[3] = 1;
     shade_set_ambient(img->ambient_level);
     shade_set_boost(img->light_boost);
-    g_member_sheet_mode = 0;
-    g_member_sheet_mode_1 = 0;
-    g_member_sheet_mode_2 = 0;
-    g_member_sheet_mode_3 = 0;
+    pnl->member_sheet_mode[0] = 0;
+    pnl->member_sheet_mode[1] = 0;
+    pnl->member_sheet_mode[2] = 0;
+    pnl->member_sheet_mode[3] = 0;
     g_level = -1;
     level_enter(img->level);
     g_pending_story_event = 9999;

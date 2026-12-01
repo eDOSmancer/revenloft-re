@@ -130,5 +130,6 @@ STATE_CHECK(panel_state, spellpanel_busy_until, 0x8, 0x8);
 STATE_CHECK(panel_state, spellpanel_open, 0x10, 0x2);
 STATE_CHECK(panel_state, portrait_dirty, 0x12, 0x4);
 STATE_CHECK(panel_state, portrait_dirty_spill, 0x16, 0x2);
-STATE_SIZE(panel_state, 0x18);
+STATE_CHECK(panel_state, member_sheet_mode, 0x18, 0x10);
+STATE_SIZE(panel_state, 0x28);
 #endif

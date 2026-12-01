@@ -325,6 +325,7 @@ struct panel_state {
      * these two bytes, which lay behind the four flags in the original and which nothing reads; they stay directly
      * behind portrait_dirty (link/modular/adjacent.txt) */
     unsigned char portrait_dirty_spill[2];  /* g_pad_0005cf5e: the bytes behind the four flags (B202) */
+    int member_sheet_mode[4];           /* g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3: member k's panel shows the character sheet (1) or the pack grid (0) */
 };
 extern struct panel_state g_panels;
 #define pnl (&g_panels)
