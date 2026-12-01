@@ -31,6 +31,7 @@
  *          place, teleport.all passed through them); the other branches are those above
  *   4.X1: mutate-branches: 16 of 17 killed (CONFIG=modular, the code before the 4.X1 change); survivors: +0x1d4 jne
  *          (the first operand of if#8, as above: the survivor of the reference at its modular offset)
+ *   4.X1: today's code (if#8 gone): mutate-branches: 16 of 16 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <string.h>

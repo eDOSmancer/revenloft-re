@@ -432,10 +432,6 @@ void game_init(int arg)
     g_clock_running = 1;
 }
 
-struct party_pos_view { unsigned short frac; short cell; };
-/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (world_step_and_render needs their -oa memory nodes), main needs no node for them */
-#define PARTY_X (*(struct party_pos_view *)((char *)&gd->level_header - 0x48))
-#define PARTY_Y (*(struct party_pos_view *)((char *)&gd->level_header - 0x44))
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode
    unless code is 10 or 12. */
 void game_exit(int code)
@@ -486,10 +482,8 @@ void main(void)
     g->quest_flags[1] = 0;
     g->quest_flags[2] = 0;
     g->quest_flags[3] = 0;
-    PARTY_X.frac = 0x8000;
-    PARTY_Y.frac = 0x8000;
-    PARTY_X.cell = start_x;
-    PARTY_Y.cell = start_y;
+    gw->party_x = start_x << 16 | 0x8000;        /* 16.16: the centre of the cell */
+    gw->party_y = start_y << 16 | 0x8000;
     gvr->party_facing = start_facing;
     game_init(start_level);
     g_pending_story_event = 0x270f;

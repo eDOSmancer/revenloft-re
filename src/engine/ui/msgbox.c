@@ -181,12 +181,11 @@ extern unsigned char g_msgbox_colour; extern int g_ui_font_index;
 /* Message box: saves the top strip of the screen (g_gfx_msgbox_rows rows), draws msg centred in a shaded band in the UI
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or
    T.  Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed box).  Without graphics
-   (video mode 0xff) prints msg in text mode and returns 0.
-   STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa. */
+   (video mode 0xff) prints msg in text mode and returns 0. */
 int ui_msgbox(char *msg, int mode)
 {
     struct eng_event ev;
-    int saved_col; unsigned char saved_page; int saved_row; int key, width, row, max_split_row; unsigned char saved_split_row; void *saved_pixels;
+    int key, width, row, max_split_row, saved_row, saved_col; unsigned char saved_page, saved_split_row; void *saved_pixels;
     if (vid->mode != 0xff) {
     saved_split_row = 0xff;
     saved_page = vid->draw_page;

@@ -1,6 +1,6 @@
 {
- "base": "853041307dd2aed81d5261883150e66a979bd74a",
- "code": "763777e60b50f517c343935f88fe88134daa0e56",
+ "base": "cacdff6e850cf802354b4e9652fde960ec35edf1",
+ "code": "889c791d2d42f6350a4580c6c282f2cf785ef0c8",
  "config": "modular",
  "files": "51ccdb13b503e836b21d9b1aa230efa7d1e99579",
  "function": "party_teleport",
@@ -84,17 +84,12 @@
    "killed"
   ],
   [
-   "+0x1d4",
-   "jne 0xce2",
-   "SURVIVED"
-  ],
-  [
-   "+0x1de",
-   "je 0xcfb",
+   "+0x1d1",
+   "je 0xcee",
    "killed"
   ]
  ],
  "test": "mfix",
- "time": 1796115709,
- "total": 17
+ "time": 1796115939,
+ "total": 16
 }

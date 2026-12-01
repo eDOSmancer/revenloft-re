@@ -1,0 +1,5 @@
+# Phase 4 list of lane 4.X1 (the exit of phase 4: the last stand-ins and layering leftovers;
+# docs/refactor/phase4-rules.md section 7).  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]   # what changed
+CODE2:ui_msgbox                       4.X1   sys2     # the locals declared by kind, not in the order of the original's frame slots (other frame offsets)
+CODE2:main                            4.X1   world1   # the start position stored as two 16.16 values through gw->party_x / party_y (was: the halves through a view)
+CODE2:party_teleport                  4.X1   mfix     # the empty if (level 0xa before and after) deleted: two compares less

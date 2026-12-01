@@ -396,7 +396,6 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     if (old_level == g_level) play_sound = 1;
     if (old_level == 5 && g_level != 5) story_vladislav_leaves();
     if (g_level == 0xb && old_level != 0xb) story_irmgarde_leaves();
-    if (g_level == 0xa && old_level == 0xa) ;
     if (play_sound) snd_sfx_queue(7, 0xff, 1, 1);
 }
 
