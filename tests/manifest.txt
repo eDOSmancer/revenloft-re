@@ -203,3 +203,4 @@ crule1    2     game/combat/t_crule.c    link=src/game/combat/combrule.c stubs m
 irule1    2     game/items/t_irule.c     link=src/game/items/itemrule.c stubs modular-only
 dlgop     2     game/script/t_dlgop.c    link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
 mouse4    1,2   platform/dos/t_mouse4.c    link=src/platform/dos/mouse.c stubs
+herr      1,2   platform/dos/t_herr.c      link=src/engine/core/sys.c,pf_critical_error_handler stubs

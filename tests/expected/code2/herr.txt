@@ -1,0 +1,10 @@
+# herr CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5784cda75547
+init: cfg=argument log=II;RNG0;MR;MX0,638;MY0,199;
+vector24: changed by sys_init; error code object after sys_init=dead
+raise.0 code=000c -> al=0 stored=c
+raise.1 code=0002 -> al=0 stored=2
+raise.2 code=0000 -> al=0 stored=0
+raise.3 code=00ff -> al=0 stored=ff
+raise.4 code=1234 -> al=0 stored=1234
+stubs hit total=0
+PASSED

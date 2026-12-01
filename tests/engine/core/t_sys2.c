@@ -15,10 +15,42 @@
 #include <stdlib.h>
 #include <string.h>
 #include <setjmp.h>
+#include <conio.h>
 #include "t.h"
 #ifdef TEST_MODULAR
 #include "pf_host.h"                       /* step 3.13: the engine's fatal error registered with the platform (as sys_register_hooks does) */
 #endif
+/* branch-review: sys_init CODE1 (4.X5)
+ *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code1/sys2.txt
+ *   if#1    _argc != 2: taken init.0 .. init.11 (cfg=own, A256); not taken init.12 .. init.23 (cfg=argument)
+ *   if#2    !g_cfg->loaded: taken init.0 .. init.17 (O(sound.cfg);R59@55;C55); not taken init.18 .. init.23
+ *   if#3    device word != 0x71: taken init.19 init.20 init.22 init.23 (MUS(22,1,2,3,4)); not taken init.18 init.21 (MR then MX)
+ *   if#4    the sound-effect word: taken init.22 init.23 (SFX(36,544,7,1,5)); not taken init.19 init.20
+ *   if#5    res_name: taken init.3 init.7 init.19 init.23 (O(INFO.DAT) ... X1: res_open_files ends the run); not taken init.0
+ *   mutate-branches: 5 of 5 killed (CONFIG=reference)
+ *   device: none in this function; it calls _harderr(pf_critical_error_handler) first of its calls (HE(module); in the log:
+ *           the library call is faked here; test herr runs the real one and sees the vector of interrupt 24h change and
+ *           the handler answer), then pf_irq_install (II;).  The change may hand the install to a platform service that
+ *           makes the same library call with the same handler, at the same place in the order of the calls
+ */
+/* branch-review: sys_init CODE2 (4.X5)
+ *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code2/sys2.txt
+ *   if#1    _argc != 2: taken init.0 .. init.11 (cfg=own, A256); not taken init.12 .. init.23 (cfg=argument)
+ *   if#2    !g_cfg->loaded: taken init.0 .. init.17 (O(sound.cfg);R59@55;C55); not taken init.18 .. init.23
+ *   if#3    device word != 0x71: taken init.19 init.20 init.22 init.23 (MUS(22,1,2,3,4)); not taken init.18 init.21 (MR then MX)
+ *   if#4    device word == 0x79: taken mixer.0 (the two port writes: colour 83 becomes 0b 26 27) and init.19 init.22 (not
+ *           visible there); not taken mixer.1 (15 16 17 stays) init.20 init.23
+ *   if#5    the sound-effect word: taken init.22 init.23 (SFX(36,544,7,1,5)); not taken init.19 init.20 mixer.0
+ *   if#6    res_name: taken init.3 init.7 init.19 init.23 (O(INFO.DAT) ... X1: res_open_files ends the run); not taken init.0
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ *   cases added: mixer.0 mixer.1 mixer.2 (4.X5) - before them the jump of if#4 survived: no case saw the mixer write
+ *   device: the two port writes of if#4 (index 0x83, data 0x0b at io + 4 / io + 5; pf_mixer_write since step 3.1) stay as
+ *           they are, between pf_mouse_reset and the sound initialisation.  _harderr(pf_critical_error_handler) is the first
+ *           of the function's calls (HE(module); the library call is faked here; test herr runs the real one and sees the
+ *           vector of interrupt 24h change and the handler answer), then pf_irq_install (II;).  The change may hand the
+ *           install to a platform service that makes the same library call with the same handler, at the same place in
+ *           the order of the calls
+ */
 /* branch-review: ui_msgbox CODE1 (4.V2)
  *   source: src/engine/ui/msgbox.c at phase3; case ids of tests/expected/code1/sys2.txt (`msgbox` rows named by
  *           their mode= / pages=draw/show / ans= / split= columns; all printed rows have font=3 msg=1)
@@ -275,6 +307,26 @@ int main(void)
           a_int = (i % 4 == 3) ? (int)"RES" : 0; a_int2 = 2; guarded_exit(f_init); _argc = sa; _argv = sv; }
         t_line("init.%d argc=%d cfg=%s b64=%d flags: 182=%04x rows=%d f68=%d mode=%02x font=%d title=%s log=%s", i, myargc, g_cfg == (char *)cfg ? "argument" : "own", g_cfg[0x64],
                (unsigned short)GFX_182, GFX_ROWS, GFX_F68, GFX_MODE, g_ui_font_index, g_game_title ? g_game_title : "-", lg);
+    }
+    /* lane 4.X5: the mixer write of device code 0x79 seen on a device.  sys_init writes 0x83 to the port io + 4 and 0x0b to the
+       port io + 5 of the sound card (io = configuration word 0x0a: the mixer's index and data ports); the cases above cannot see
+       a write to 0x224 / 0x225.  Here io = 0x3c4, so the pair is the VGA palette's write index and data ports 0x3c8 / 0x3c9:
+       the write selects colour 0x83 and gives its red component, 0x0b.  The palette takes a colour with its third component,
+       so the test writes two more (26 27) after sys_init: with the mixer write colour 0x83 is then 0b 26 27; without it the
+       two bytes are the start of the colour after the one the test set last (0x83 = 15 16 17 stays).  Colours 0x83 and
+       0x84 are restored after each case. */
+    for (i = 0; i < 3; i++) {
+        static const int cw[] = { 0x79, 0x05, 0x71 };
+        char argbuf[16]; static char *av[2]; unsigned char old[6], now[3];
+        clear(); memset(cfg, 0, sizeof cfg); *(short *)(cfg + 8) = (short)cw[i]; cfg[0x64] = 1; *(short *)(cfg + 0xa) = 0x3c4;
+        sprintf(argbuf, "%lu", (unsigned long)cfg); av[0] = "game"; av[1] = argbuf;
+        outp(0x3c7, 0x83); for (k = 0; k < 6; k++) old[k] = (unsigned char)inp(0x3c9);
+        outp(0x3c8, 0x83); outp(0x3c9, 0x15); outp(0x3c9, 0x16); outp(0x3c9, 0x17);
+        { int sa = _argc; char **sv = _argv; _argc = 2; _argv = av; g_res_groups = 0; a_int = 0; a_int2 = 2; guarded_exit(f_init); _argc = sa; _argv = sv; }
+        outp(0x3c9, 0x26); outp(0x3c9, 0x27);
+        outp(0x3c7, 0x83); now[0] = (unsigned char)inp(0x3c9); now[1] = (unsigned char)inp(0x3c9); now[2] = (unsigned char)inp(0x3c9);
+        outp(0x3c8, 0x83); for (k = 0; k < 6; k++) outp(0x3c9, old[k]);
+        t_line("mixer.%d device=%02x colour 83 (ports io+4 / io+5): 15 16 17 -> %02x %02x %02x log=%s", i, cw[i], now[0], now[1], now[2], lg);
     }
     (void)md; (void)ds;
     return t_done();

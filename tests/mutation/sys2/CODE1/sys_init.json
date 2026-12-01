@@ -1,0 +1,40 @@
+{
+ "base": "3be47e009203cc0e7b6954eb2f8a9c99791ffa3b",
+ "code": "59255e8cfc2bae7addd49bc9663e289571c956ac",
+ "config": "reference",
+ "files": "6014244e54b186fb6306c75bc609116e6f1d9fff",
+ "function": "sys_init",
+ "killed": 5,
+ "object": "M184D0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x50",
+   "je 0x1162",
+   "killed"
+  ],
+  [
+   "+0x94",
+   "jne 0x11bd",
+   "killed"
+  ],
+  [
+   "+0xe6",
+   "je 0x121a",
+   "killed"
+  ],
+  [
+   "+0xed",
+   "je 0x11fb",
+   "killed"
+  ],
+  [
+   "+0x150",
+   "je 0x124e",
+   "killed"
+  ]
+ ],
+ "test": "sys2",
+ "time": 1796125636,
+ "total": 5
+}

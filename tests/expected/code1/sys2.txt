@@ -1,4 +1,4 @@
-# sys2 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 585871813446
+# sys2 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 13a06bfcc0aa
 msgbox mode=ff pages=0/1 font=3 msg=1 ans=0 split=150 -> 0 log=P(Hello box);
 msgbox mode=00 pages=0/1 font=3 msg=1 ans=0 split=150 -> 32 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP0;TP11,22;
 msgbox mode=00 pages=0/1 font=3 msg=1 ans=0 split=199 -> 32 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP0;TP11,22;
@@ -107,4 +107,7 @@ init.20 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 
 init.21 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;MX0,638;MY0,199;
 init.22 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;SFX(36,544,7,1,5);MUS(22,1,2,3,4);MX0,638;MY0,199;
 init.23 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;SFX(36,544,7,1,5);MUS(22,1,2,3,4);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;SS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+mixer.0 device=79 colour 83 (ports io+4 / io+5): 15 16 17 -> 15 16 17 log=HE(module);II;RNG0;MR;MUS(22,0,0,0,0);MX0,638;MY0,199;
+mixer.1 device=05 colour 83 (ports io+4 / io+5): 15 16 17 -> 15 16 17 log=HE(module);II;RNG0;MR;MUS(22,0,0,0,0);MX0,638;MY0,199;
+mixer.2 device=71 colour 83 (ports io+4 / io+5): 15 16 17 -> 15 16 17 log=HE(module);II;RNG0;MR;MX0,638;MY0,199;
 PASSED

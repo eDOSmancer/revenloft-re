@@ -1,0 +1,45 @@
+{
+ "base": "3be47e009203cc0e7b6954eb2f8a9c99791ffa3b",
+ "code": "c908bbd39cd50c96b229a9f06771fbe93d16d6f9",
+ "config": "reference",
+ "files": "6014244e54b186fb6306c75bc609116e6f1d9fff",
+ "function": "sys_init",
+ "killed": 6,
+ "object": "M3E340.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0x4d",
+   "je 0x101f",
+   "killed"
+  ],
+  [
+   "+0x91",
+   "jne 0x1076",
+   "killed"
+  ],
+  [
+   "+0xe1",
+   "je 0x10ee",
+   "killed"
+  ],
+  [
+   "+0xe6",
+   "jne 0x10a8",
+   "killed"
+  ],
+  [
+   "+0x101",
+   "je 0x10cf",
+   "killed"
+  ],
+  [
+   "+0x165",
+   "je 0x1123",
+   "killed"
+  ]
+ ],
+ "test": "sys2",
+ "time": 1796125640,
+ "total": 6
+}
