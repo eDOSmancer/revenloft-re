@@ -1,9 +1,10 @@
 {
- "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "30fca2df4264885486cbee8357ca7f04c21515c2",
  "config": "modular",
  "files": "35eb8f9b45801b165c7b672c54554d1227af33b8",
  "function": "options_drag_distancing",
- "killed": 5,
+ "killed": 4,
  "object": "MENU.OBJ",
  "program": "CODE2",
  "sites": [
@@ -26,14 +27,9 @@
    "+0x37",
    "je 0x825",
    "killed"
-  ],
-  [
-   "+0x100",
-   "jp 0x930",
-   "killed"
   ]
  ],
  "test": "opts1",
- "time": 1795599494,
- "total": 5
+ "time": 1796110787,
+ "total": 4
 }

@@ -1,5 +1,6 @@
 {
- "base": "b8bdf0274807dbbc9a66a2babbf633f6dae84f12",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "a6a5724ca4cd326efd1ebb819833692578768e32",
  "config": "modular",
  "files": "cdd145de4b88e0ccfd45f86e67939078b4339cc1",
  "function": "combat_monster_hit_roll",
@@ -44,6 +45,6 @@
   ]
  ],
  "test": "comb2",
- "time": 1796045472,
+ "time": 1796109316,
  "total": 7
 }

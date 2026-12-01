@@ -1,5 +1,6 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "code": "b406c9f30bed4b0f62c853de77c044de5129e8df",
  "config": "reference",
  "files": "e5fec7096adb2c59e8c8b1dc49527c5abceb67a4",
  "function": "party_load_npc_template",

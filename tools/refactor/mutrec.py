@@ -8,14 +8,25 @@ the tests (lane 4.V5): one small JSON file per test, program and function key un
 so that a lane's records travel with its branch and two lanes' records merge without conflict (a conflict means two
 runs of the same test and function: keep the one whose `files` is the test's current key, or run again).  Sorted keys,
 one field per line.  Fields: test, program, function (the key), config, object, files (testrun.files_key without the
-review blocks), killed, total, sites, time (seconds; when it was run) and base (the commit HEAD named when it was run).
+review blocks), killed, total, sites, time (seconds; when it was run), base (the commit HEAD named when it was run)
+and code (lane 4.X1: testrun.code_key of the function's code that was mutated - its object bytes in the record's
+configuration, relocated fields zeroed, the relocations normalised as gate b4 does).
+
+A record is **stale** (stale() below; phase4check drops it, --strict fails the entry) when its `code` is not the key of
+the function in today's build of the record's configuration, or when it has no `code` (a record of before lane 4.X1):
+`files` alone does not notice that the function was changed after the run.  A record of CONFIG=reference is of the
+reference's code, which never changes; a record of a modular configuration goes stale with every change of the
+function's code and is run again on the changed code.
 
 "Made after commit C" (rule 2a: the run is of the code an earlier lane left; the transition entries: of the changed
 code) is decided by `base`: C is an ancestor of, or the same as, base.  A record without base (imported from a
 worktree's build/test/mutate-branches.json of before lane 4.V5) is decided by its time against C's commit time, as
 before.
 
-usage: tools/refactor/mutrec.py import [FILE]     merge a build/test/mutate-branches.json (default: this worktree's)
+usage: tools/refactor/mutrec.py stale [TEST ...]   the stale records, one line each with the command that reruns it
+                                                   (exit 1 if any; needs the builds of the records' configurations)
+       tools/refactor/mutrec.py key-reference     records of CONFIG=reference without a code key get the reference build's
+       tools/refactor/mutrec.py import [FILE]     merge a build/test/mutate-branches.json (default: this worktree's)
                                                    into tests/mutation/ (a record already there with a newer time wins)
        tools/refactor/mutrec.py list [TEST ...]    one line per record
        tools/refactor/mutrec.py rekey REV          after a rename (link/modular/renames.txt; lane 4.R1): the records of
@@ -77,6 +88,48 @@ def when(rec):
     import time
     s = time.strftime('%Y-%m-%d %H:%M', time.localtime(rec.get('time', 0)))
     return s + (' on %s' % rec['base'][:10] if rec.get('base') else '')
+
+def stale(rec, t, prog, key):
+    """None if record rec (of test object t, program 'CODE.n', function key) is of the function's code as today's
+    build of the record's configuration has it, else the reason (lane 4.X1)"""
+    import testrun
+    if not rec.get('code'): return 'the mutation run on record carries no code key (made before lane 4.X1): rerun make mutate-branches'
+    k2 = key if ':' in key or not rec.get('object') else '%s:%s' % (os.path.splitext(rec['object'])[0], key)
+    k, why = testrun.record_code_key(t, prog, k2, rec.get('config'))
+    if k is None: return 'the code of the mutation run on record cannot be compared with the %s build: %s' % (rec.get('config'), why)
+    if k != rec['code']: return 'the mutation run on record (%s, CONFIG=%s) is of other code than the build has now: the function changed since; rerun make mutate-branches' % (when(rec), rec.get('config'))
+    return None
+
+def stale_list(only=()):
+    import testrun
+    tests = {t.name: t for t in testrun.manifest()}; n = bad = 0
+    for tn, v in sorted(load().items()):
+        if only and tn not in only: continue
+        for P, fs in sorted(v.items()):
+            for key, r in sorted(fs.items()):
+                n += 1; t = tests.get(tn)
+                why = 'test %s is not in tests/manifest.txt' % tn if not t else stale(r, t, 'CODE.' + P[-1], key)
+                if not why and r.get('files') not in testrun.files_keys(t, reviews=None): why = 'the record is for other test files'
+                if why:
+                    bad += 1; w = str(r.get('config', 'modular')).split()
+                    print('%-8s %s %-34s %s\n    make mutate-branches F=%s T=%s CONFIG=%s%s' % (tn, P, key, why, key, tn, w[0], ''.join(' ' + x for x in w[1:])))
+    print('mutrec stale: %d of %d record(s) stale' % (bad, n)); return 1 if bad else 0
+
+def key_reference():
+    """a record of CONFIG=reference without `code` gets the key of the function in the reference build (lane 4.X1, once:
+    the reference is the build of tag phase2 and does not change, so the code its run mutated is the code that build
+    has; a record of a modular configuration cannot be keyed after the fact - it is run again)"""
+    import testrun
+    tests = {t.name: t for t in testrun.manifest()}; n = 0
+    for tn, v in sorted(load().items()):
+        for P, fs in sorted(v.items()):
+            for key, r in sorted(fs.items()):
+                if r.get('code') or r.get('config') != 'reference' or tn not in tests: continue
+                k2 = key if ':' in key or not r.get('object') else '%s:%s' % (os.path.splitext(r['object'])[0], key)
+                k, why = testrun.record_code_key(tests[tn], 'CODE.' + P[-1], k2, 'reference')
+                if not k: print('mutrec key-reference: %s %s %s: %s' % (tn, P, key, why)); continue
+                write(tn, P, key, dict(r, code=k)); n += 1
+    print('mutrec key-reference: %d record(s) keyed' % n)
 
 def import_json(p):
     d = json.load(open(p)); n = new = 0
@@ -163,6 +216,8 @@ def main():
     a = sys.argv[1:]
     if a[:1] == ['import']: import_json(a[1] if len(a) > 1 else LEGACY); return 0
     if a[:1] == ['rekey'] and len(a) == 2: rekey(a[1]); return 0
+    if a[:1] == ['key-reference']: key_reference(); return 0
+    if a[:1] == ['stale']: return stale_list(a[1:])
     if a[:1] == ['list']:
         for tn, v in sorted(load().items()):
             if a[1:] and tn not in a[1:]: continue

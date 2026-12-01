@@ -1,5 +1,6 @@
 {
- "base": "d1ec79283e263d3e117a7b5af45c9045e1879151",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "3c3996b85e0717411238d625d52ca1fc9457fbb9",
  "config": "modular IMPL=c",
  "files": "0d71a5cdfdb1002aa3d678b35c68994d079e3893",
  "function": "quad_span",
@@ -39,6 +40,6 @@
   ]
  ],
  "test": "floor",
- "time": 1796043980,
+ "time": 1796109737,
  "total": 6
 }

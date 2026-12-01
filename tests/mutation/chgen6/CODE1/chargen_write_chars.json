@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "b7aadb139e757e945c61f9059918eddeee738825",
  "config": "modular",
  "files": "476aba7f76d71c5f0c9c807020d5668c53b00879",
  "function": "chargen_write_chars",
@@ -48,6 +50,6 @@
   ]
  ],
  "test": "chgen6",
- "time": 1795588370,
+ "time": 1796109218,
  "total": 8
 }

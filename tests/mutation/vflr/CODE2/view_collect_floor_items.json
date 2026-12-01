@@ -1,5 +1,6 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "code": "14a697629d4534c838d70832e38ef56f49e73687",
  "config": "reference",
  "files": "53397acc5a5688fd01f7ee8e08d71666ae9dd00a",
  "function": "view_collect_floor_items",

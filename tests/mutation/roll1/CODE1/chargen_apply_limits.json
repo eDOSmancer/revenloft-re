@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "dce34dc0b7c98ebf7fccf8a32b29e1e29d799918",
  "config": "modular",
  "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
  "function": "chargen_apply_limits",
@@ -178,6 +180,6 @@
   ]
  ],
  "test": "roll1",
- "time": 1795588278,
+ "time": 1796111099,
  "total": 34
 }

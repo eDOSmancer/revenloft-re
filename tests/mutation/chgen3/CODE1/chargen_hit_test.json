@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "0e21ddccdc7dc3cb5024722ac52d7f3322297e40",
  "config": "modular",
  "files": "f0be194ee96ec7a5e9a9993a38fd90d119287613",
  "function": "chargen_hit_test",
@@ -88,6 +90,6 @@
   ]
  ],
  "test": "chgen3",
- "time": 1795587908,
+ "time": 1796108988,
  "total": 16
 }

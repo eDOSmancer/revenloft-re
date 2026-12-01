@@ -1,5 +1,6 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "code": "6b067dff981db83f21d088c79a1f3127c00bd42e",
  "config": "reference",
  "files": "ba18745641703d07d1c80292a978d1f2b9dd6309",
  "function": "res_sprite_load",

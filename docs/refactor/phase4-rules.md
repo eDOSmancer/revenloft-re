@@ -75,6 +75,25 @@ For every function F the change will make differ from the phase 3 build (gate b4
    fakes=, replace=, script=, setup=, ... - and a fake shared by two tests is a file of both), except `serial`,
    `stubpack` and `timeout=` (lane 4.X2: raising a time limit leaves the records valid; a record written before
    still counts while its timeout= is unchanged).
+   **The record's code key (lane 4.X1).**  The test's files are half of what a record depends on; the other half is the
+   code that was mutated.  A record therefore carries `code`: the SHA-1 of F's bytes in the object the run mutated, in
+   the record's configuration, with every relocated field zeroed and each relocation as (offset, kind, target), the
+   target normalised as gate b4 normalises it (a member of a state object is its original name + the offset inside the
+   member, so a member that moves keeps the key; another symbol its name + addend; a target inside the file's own
+   segments - a literal, a static object - the segment's name; testrun.code_key).  A record is **stale** when its
+   `code` is not the key of F in today's build of that configuration, or when it has none: `make phase4-check` then
+   treats it as absent (a note; `--strict`, the gates' mode: the entry fails), exactly as a record for other test
+   files.  Consequences: a record of `CONFIG=reference` is of the reference's code and never goes stale by code (the
+   reference does not change); a record of a modular configuration goes stale with every change of F's code -
+   **after a change of a function whose record is modular, run `make mutate-branches` again on the changed code** and
+   put today's result into the block by *adding* a line (`*   4.X1: today's code: mutate-branches: K of N killed
+   (CONFIG=modular)`; the check compares the block's last such line with the record; earlier lines stay as the history
+   of what the review saw), a new survivor named with its reason or given a case (step 5).  `python3
+   tools/refactor/mutrec.py stale` lists the stale records with their commands; the check runs a self-check of the
+   key with every run (phase4check.code_key_check: a record with the key of a one-jump mutant of the object, and one
+   without a key, must be refused - a failing row `code key` otherwise).  Found by lanes 4.A1b / 4.A1d: seven records
+   on file were of code older than the build's and nothing noticed.  At the introduction the 211 records of
+   CONFIG=reference were keyed from the reference build (`mutrec.py key-reference`) and the 170 modular ones run again.
 5. **Missing cases first.** A branch without a case and without a valid `unreached:` reason gets a case: extend the
    test, take its golden from the reference (`make goldens T=test`) - or from the phase 3 build (`make goldens
    CONFIG=phase3 T=test`, modular-only tests only) - and check that only lines were **added** to the expected file
@@ -108,6 +127,9 @@ for every entry whose function an earlier list names as well:
    text has; and a mutation record of the test, when there is one with the test's current files, was made on a
    modular configuration and after L1's entry commit (on a tree holding it: the record's `base`, step 4).  Without a record the entry is
    noted, as any other (`--strict`: fails).
+   Since lane 4.X1 the record must also be of today's code (step 4, the code key): the run made before L2's change
+   is the evidence the review needs at the test commit, and it goes stale with L2's change - run it again after the
+   change and add the line with today's numbers; the commit of the change (or the one after it) carries the new record.
 4. The rest is as for any entry: L2's test passed on the reference (or the phase 3 build) with its current files, the
    list line in the commit of the change.
 5. **Transition (integrator's; confirmed by the owner on 2026-11-25).**  Entries of lanes 4.V1 / 4.V2 merged before this rule

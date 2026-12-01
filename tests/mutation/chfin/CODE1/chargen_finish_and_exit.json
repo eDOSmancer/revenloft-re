@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "833fe49a329e8358a3eda3e664793432790ee53f",
  "config": "modular",
  "files": "417a62060c4b1488fc00ad84a20c3fd10eb30772",
  "function": "chargen_finish_and_exit",
@@ -28,6 +30,6 @@
   ]
  ],
  "test": "chfin",
- "time": 1795588378,
+ "time": 1796108844,
  "total": 4
 }

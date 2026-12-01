@@ -1,5 +1,6 @@
 {
- "base": "a95986e0e33b51c86023e7c67f76660edf0801da",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "f3622f82edcf7206bc99bb7d4a2b43de682a6ae5",
  "config": "modular",
  "files": "2c2a89ca3e2b5d239f019c5a59ba3b0ed37e4588",
  "function": "automap_screen",
@@ -9,46 +10,46 @@
  "sites": [
   [
    "+0x18",
-   "jl 0x2c18",
+   "jl 0x2b80",
    "killed"
   ],
   [
    "+0x5d",
-   "jge 0x2c75",
+   "jge 0x2bdd",
    "killed"
   ],
   [
    "+0x70",
-   "jge 0x2c88",
+   "jge 0x2bf0",
    "killed"
   ],
   [
    "+0x128",
-   "jne 0x2d5c",
+   "jne 0x2cc4",
    "killed"
   ],
   [
    "+0x131",
-   "je 0x2d44",
+   "je 0x2cac",
    "killed"
   ],
   [
    "+0x140",
-   "jne 0x2d55",
+   "jne 0x2cbd",
    "killed"
   ],
   [
    "+0x157",
-   "je 0x2db4",
+   "je 0x2cd2",
    "killed"
   ],
   [
-   "+0x1af",
-   "je 0x2dc1",
+   "+0x165",
+   "je 0x2cdf",
    "killed"
   ]
  ],
  "test": "amap4",
- "time": 1795600910,
+ "time": 1796108815,
  "total": 8
 }

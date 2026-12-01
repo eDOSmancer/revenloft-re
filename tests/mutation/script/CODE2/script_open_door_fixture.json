@@ -1,5 +1,6 @@
 {
  "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "code": "643fa5a70dd1bbd9c02361c9b823717f548e9695",
  "config": "reference",
  "files": "7b49a78e97f9954ee23f72fc0246445c67e8b5b8",
  "function": "script_open_door_fixture",

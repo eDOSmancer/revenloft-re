@@ -161,6 +161,9 @@
  *           above, with the same cases; the rules (all of them) go to container_put_slot (src/game/items/invrules.c), which
  *           returns the free slot or -1; the draw page and the store stay; mutation run again on that code (rule 2a)
  *   mutate-branches: 23 of 23 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 1 of 1 killed (CONFIG=modular) - the function as lane 4.U4
+ *          left it (the search is the rule function's); the 23 of 23 above was the run on the code before
  */
 #include <stdio.h>
 #include <string.h>

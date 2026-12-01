@@ -1,5 +1,6 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "code": "6454e0ccb0179b275fb932e5ff90ef765ec9c1a7",
  "config": "reference",
  "files": "23c4ec4cf4dc3147921a5de021caaf94b3cfce8d",
  "function": "rest_area_enclosed",

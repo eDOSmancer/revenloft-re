@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "a1241674cddea0161d584b12b4037e00de7b2378",
  "config": "modular",
  "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
  "function": "chargen_allowed_alignments",
@@ -8,41 +10,41 @@
  "sites": [
   [
    "+0x29",
-   "jl 0x24fd",
+   "jl 0x24f5",
    "killed"
   ],
   [
    "+0x2f",
-   "jne 0x2534",
+   "jne 0x252c",
    "killed"
   ],
   [
    "+0x50",
-   "je 0x2546",
+   "je 0x253e",
    "killed"
   ],
   [
    "+0x56",
-   "je 0x2546",
+   "je 0x253e",
    "killed"
   ],
   [
    "+0x5c",
-   "jne 0x254f",
+   "jne 0x2547",
    "killed"
   ],
   [
    "+0x6b",
-   "je 0x255b",
+   "je 0x2553",
    "killed"
   ],
   [
    "+0x71",
-   "jne 0x2579",
+   "jne 0x2571",
    "killed"
   ]
  ],
  "test": "chgen1",
- "time": 1795588142,
+ "time": 1796108849,
  "total": 7
 }

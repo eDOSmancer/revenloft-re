@@ -1,5 +1,6 @@
 {
- "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "22c5b9c1fb3c590d7a8c79b1b1b44ecab7ff34f3",
  "config": "modular",
  "files": "476aba7f76d71c5f0c9c807020d5668c53b00879",
  "function": "chargen_edit_attributes",
@@ -9,56 +10,56 @@
  "sites": [
   [
    "+0x66",
-   "jne 0x369a",
+   "jne 0x36a2",
    "killed"
   ],
   [
    "+0x75",
-   "je 0x36a4",
+   "je 0x36ac",
    "killed"
   ],
   [
    "+0x7a",
-   "jne 0x3701",
+   "jne 0x3709",
    "killed"
   ],
   [
    "+0x90",
-   "je 0x375c",
+   "je 0x3764",
    "killed"
   ],
   [
    "+0xd5",
-   "jne 0x36f6",
+   "jne 0x36fe",
    "killed"
   ],
   [
    "+0xdc",
-   "jne 0x375c",
+   "jne 0x3764",
    "killed"
   ],
   [
    "+0x132",
-   "jne 0x3753",
+   "jne 0x375b",
    "killed"
   ],
   [
    "+0x136",
-   "je 0x3685",
+   "je 0x368d",
    "killed"
   ],
   [
    "+0x195",
-   "je 0x37d7",
+   "je 0x37df",
    "killed"
   ],
   [
    "+0x1b6",
-   "je 0x37f8",
+   "je 0x3800",
    "killed"
   ]
  ],
  "test": "chgen6",
- "time": 1795592653,
+ "time": 1796109175,
  "total": 10
 }

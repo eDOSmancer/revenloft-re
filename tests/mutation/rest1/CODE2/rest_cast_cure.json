@@ -1,5 +1,6 @@
 {
- "base": "d13859b1d424a8f239cf0dbdbf19aef9e14db33f",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "f9e8453b23fad69d6087c6183028e69033ca8ce5",
  "config": "modular",
  "files": "cc77f94e5ace7fd9b327a654850581debc06a19e",
  "function": "rest_cast_cure",
@@ -9,16 +10,16 @@
  "sites": [
   [
    "+0x2e",
-   "je 0x4e2",
+   "je 0x4da",
    "killed"
   ],
   [
    "+0x3d",
-   "je 0x4de",
+   "je 0x4d6",
    "killed (hang)"
   ]
  ],
  "test": "rest1",
- "time": 1795986772,
+ "time": 1796110804,
  "total": 2
 }

@@ -51,6 +51,8 @@
  *   4.U4: reviewed on the text as 4.S12 / 4.V4 left it: loop#1, if#1 .. if#3 above, with the same cases; the limit
  *           computed after the drag (straight-line) goes to view_fog_limit_for (src/game/level/fog.c); mutation run again (rule 2a)
  *   mutate-branches: 5 of 5 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 4 of 4 killed (CONFIG=modular)
  */
 /* branch-review: options_save CODE2 (4.V1)
  *   source: src/game/ui/menu.c at phase3; case ids of tests/expected/code2/opts1.txt

@@ -1,5 +1,6 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "code": "93f4b545ece8fb203b5768848cf67743030b0c6b",
  "config": "reference",
  "files": "ba18745641703d07d1c80292a978d1f2b9dd6309",
  "function": "res_font_load",

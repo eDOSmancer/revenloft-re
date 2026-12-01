@@ -336,6 +336,41 @@ def rename_check():
                 out.append((where, '%s still holds %s as a code token' % (f, o)))
     return out
 
+def code_key_check(tests, mutdb):
+    """[problems]: the self-check of the mutation records' code key (lane 4.X1; mutrec.stale, testrun.code_key), run with
+    every check on the first record of a modular configuration whose function has a conditional jump and is built:
+    the record must be accepted with the key of today's object; a record with the key of a mutant of that object (one
+    jump inverted in a copy: other code, the same test files) must be refused, as must one without a key; the key
+    must not depend on where the object's other functions lie (the copy's key before the mutation is the object's)"""
+    import testrun, mutrec, shutil
+    for tn, v in sorted(mutdb.items()):
+        t = tests.get(tn)
+        for P, fs in sorted(v.items() if t else ()):
+            prog = 'CODE.' + P[-1]
+            for key, r in sorted(fs.items()):
+                if not str(r.get('config', '')).startswith('modular') or not r.get('total') or not r.get('object'): continue
+                k2 = key if ':' in key else '%s:%s' % (os.path.splitext(r['object'])[0], key)
+                good, why = testrun.record_code_key(t, prog, k2, r['config'])
+                if not good: continue
+                save = testrun.CONFIG, testrun.IMPL
+                try:
+                    w = r['config'].split(); testrun.CONFIG = w[0]; testrun.IMPL = 'c' if len(w) > 1 else None
+                    objpath, n, _ = testrun.mutation_object(t, prog, k2); sm = testrun.state_map(prog) if w[0] == 'modular' else None
+                finally: testrun.CONFIG, testrun.IMPL = save
+                d = os.path.join(ROOT, 'build', 'test', 'codekey'); os.makedirs(d, exist_ok=True)
+                cp = os.path.join(d, os.path.basename(objpath)); shutil.copyfile(objpath, cp)
+                errs = []
+                if testrun.code_key(cp, n, prog, sm) != good: errs.append('a copy of %s gives another key for %s' % (os.path.basename(objpath), key))
+                if not testrun.branch_mutate_obj(cp, n, 0): errs.append('%s: no jump to invert in %s' % (key, os.path.basename(objpath)))
+                bad = testrun.code_key(cp, n, prog, sm)
+                if bad == good: errs.append('a mutant of %s (one jump inverted) has the key of the original' % key)
+                if mutrec.stale(dict(r, code=good), t, prog, key): errs.append('a record of today\'s code of %s is called stale' % key)
+                if not mutrec.stale(dict(r, code=bad), t, prog, key): errs.append('NEGATIVE CASE PASSED: a record with the key of a mutant of %s is accepted' % key)
+                nk = dict(r); nk.pop('code', None)
+                if not mutrec.stale(nk, t, prog, key): errs.append('NEGATIVE CASE PASSED: a record of %s without a code key is accepted' % key)
+                return errs
+    return []          # no record of a built modular function: nothing to check with
+
 def is_ancestor(a, b): return subprocess.run(['git', 'merge-base', '--is-ancestor', a, b], cwd=ROOT).returncode == 0
 
 def commit_time(c): return int(git('show', '-s', '--format=%ct', c).strip())
@@ -440,6 +475,10 @@ def later_lane_check(P, name, names_, step, where, tl, tests, prog, earlier, mut
         errs.append('the %s review of %s (commit %s) is not committed before the entry (commit %s): the test first' % (step, name, c[:10], ce[:10]))
     mut = next((mutdb.get(t.name, {}).get(P, {}).get(n) for n in names_ if mutdb.get(t.name, {}).get(P, {}).get(n)), None)
     if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): mut = None
+    if mut:
+        import mutrec
+        why = mutrec.stale(mut, t, prog, mut.get('function') or name)
+        if why: notes.append(why); mut = None
     cf = current_file(P, names_)
     if cf:
         tc = text_at(c, cf, names_); tb = text_at((ce + '^') if ce else 'HEAD', cf, names_)
@@ -615,6 +654,9 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                 if not t3: notes.append('function text at phase3 not found: branch counts not checked')
                 mut = next((mutdb.get(t.name, {}).get(P, {}).get(n) for n in nm_ if mutdb.get(t.name, {}).get(P, {}).get(n)), None)
                 if mut and mut.get('files') not in testrun.files_keys(t, reviews=None): notes.append('the mutation run on record is for other test files: rerun make mutate-branches'); mut = None
+                if mut:                               # lane 4.X1: the record is of the function's code as built today
+                    why = mutrec.stale(mut, t, prog, mut.get('function') or name)
+                    if why: notes.append(why); mut = None
                 if not mut: (errs if strict else notes).append('no mutation run on record (make mutate-branches F=%s T=%s CONFIG=%s)' % (name, t.name, 'reference' if in_ref else 'modular'))
                 errs += check_block(bl, counts, case_ids(t, prog), mut)
                 if history:
@@ -656,6 +698,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
             ok_all = ok_all and not errs
             report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
     for where, msg in rename_check(): report.append((False, where, '-', 'rename', ['rename list: ' + msg]))
+    for msg in code_key_check(tests, mutdb): report.append((False, 'tools/refactor/mutrec.py', '-', 'code key', ['self-check of the records\' code key: ' + msg]))
     for good, where, P, name, msgs in report:
         print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
     n = len(report); ok_all = ok_all and all(r[0] for r in report)     # a refused transition line fails as well

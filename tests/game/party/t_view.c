@@ -39,6 +39,12 @@
  *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/view.txt
  *   if#1    object && object[0] == 6 && (*(int *)(object + 1) & 4) && object[6]: all four true lectern (hits=16); object null lectern (the "lectern no list" line); kind not 6 lectern (t != 6); flag 4 clear lectern (f = 0); byte +6 zero lectern (p6 = 0)
  *   mutate-branches: 4 of 23 killed (CONFIG=modular: the phase 3 code, allow.txt 3.5); survivors: +0xaf je, +0x196 jge, +0x1a6 jle, +0x1ef jne, +0x1ff jne, +0x211 je, +0x21d je, +0x229 jne, +0x23c je, +0x248 je, +0x254 jne, +0x267 jne, +0x2ef je, +0x325 jl, +0x350 jne, +0x35d jne, +0x3c2 jne, +0x3e4 jne, +0x3f1 jne (the body of save_read, which WCC386 placed in this function's extent - allow.txt 3.5; view does not call save_read; reviewed in svgame4, where 18 of the 23 are killed)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 4 of 23 killed (CONFIG=modular); survivors: the 19 of the line
+ *          above, the first twelve two bytes on - +0xb1 je, +0x198 jge, +0x1a8 jle, +0x1f1 jne, +0x201 jne, +0x213
+ *          je, +0x21f je, +0x22b jne, +0x23e je, +0x24a je, +0x256 jne, +0x269 jne (the same branches with the same
+ *          reasons: checked in the object, the member loop's cmp eax, 0x920 / jne is +0x269), then +0x2ef je, +0x325
+ *          jl, +0x350 jne, +0x35d jne, +0x3c2 jne, +0x3e4 jne, +0x3f1 jne as before
  */
 /* branch-review: rest_area_enclosed CODE2 (4.G3)
  *   source: src/game/party/rest.c at phase3; case ids of tests/expected/code2/view.txt (view.s<n>: a random room with interior walls and

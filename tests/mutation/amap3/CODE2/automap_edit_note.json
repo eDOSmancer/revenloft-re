@@ -1,104 +1,80 @@
 {
- "base": "3597dffccc0a93764d2632b312c1c96a5709d8d3",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "4f9f04561c8d0fe5cc20bf54d4d0a9b61a82d207",
  "config": "modular",
  "files": "bc7c78163b920f9d0b541eab5d67a32f55ada1d8",
  "function": "automap_edit_note",
- "killed": 18,
+ "killed": 13,
  "object": "AUTOMAP.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x14",
-   "je 0x15ee",
+   "+0x3a",
+   "je 0x17e8",
    "killed"
   ],
   [
-   "+0x24",
-   "jne 0x15de",
+   "+0x78",
+   "je 0x169e",
    "killed"
   ],
   [
-   "+0x36",
-   "jge 0x1854",
+   "+0xf0",
+   "jne 0x16ce",
    "killed"
   ],
   [
-   "+0xa0",
-   "je 0x16cc",
+   "+0xf7",
+   "je 0x177f",
    "killed"
   ],
   [
-   "+0x11e",
-   "jne 0x16fc",
+   "+0x109",
+   "jne 0x1715",
    "killed"
   ],
   [
-   "+0x125",
-   "je 0x17d3",
+   "+0x112",
+   "je 0x177f",
    "killed"
   ],
   [
-   "+0x137",
-   "jne 0x175f",
+   "+0x120",
+   "jge 0x1708",
    "killed"
   ],
   [
-   "+0x146",
-   "je 0x1720",
+   "+0x160",
+   "jne 0x1740",
    "killed"
   ],
   [
-   "+0x156",
-   "jne 0x1710",
+   "+0x16f",
+   "jne 0x1740",
    "killed"
   ],
   [
-   "+0x162",
-   "jge 0x17d3",
+   "+0x176",
+   "jne 0x177f",
    "killed"
   ],
   [
-   "+0x16c",
-   "jge 0x1752",
+   "+0x17f",
+   "je 0x177f",
    "killed"
   ],
   [
-   "+0x1aa",
-   "jne 0x178a",
+   "+0x193",
+   "jge 0x177f",
    "killed"
   ],
   [
-   "+0x1b9",
-   "jne 0x178a",
-   "killed"
-  ],
-  [
-   "+0x1c0",
-   "jne 0x17d3",
-   "killed"
-  ],
-  [
-   "+0x1d1",
-   "jge 0x17d3",
-   "killed"
-  ],
-  [
-   "+0x1e7",
-   "jge 0x17d3",
-   "killed"
-  ],
-  [
-   "+0x210",
-   "jne 0x1666",
+   "+0x1bc",
+   "jne 0x163e",
    "killed (hang)"
-  ],
-  [
-   "+0x21b",
-   "jne 0x17f5",
-   "killed"
   ]
  ],
  "test": "amap3",
- "time": 1795599504,
- "total": 18
+ "time": 1796108645,
+ "total": 13
 }

@@ -1,5 +1,6 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "code": "d7e9498245abb4b92c25e778dad9ad4400456a35",
  "config": "reference",
  "files": "beafa4d7a81951b2be3407e0c2fa3eecf6316d0d",
  "function": "move_hits_monster",

@@ -1,5 +1,6 @@
 {
  "base": "50a332e8d38e5bdd1c79997183c3f429f534b7e6",
+ "code": "1a07a7f5a412abe5d5c44aba4249bdae6fcfb052",
  "config": "reference",
  "files": "119cb90210b4ab6b3cc5ec43c4afe519fc082206",
  "function": "mon_cannot_see_party",

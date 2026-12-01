@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "b761269525d563768ebed7ab22c3443d77df741a",
  "config": "modular",
  "files": "f5685e29f696ae7a66b30f8d0fdb18c89de161d2",
  "function": "spellbook_leave_palette",
@@ -18,6 +20,6 @@
   ]
  ],
  "test": "spbk1",
- "time": 1795587295,
+ "time": 1796111274,
  "total": 2
 }

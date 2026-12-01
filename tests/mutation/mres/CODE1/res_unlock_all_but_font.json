@@ -1,4 +1,5 @@
 {
+ "code": "7836b00226197a9d50b9aa8cf344717243c9fd61",
  "config": "reference",
  "files": "c10f02c5cebf5312a89baf81b3612983ab984c64",
  "function": "res_unlock_all_but_font",

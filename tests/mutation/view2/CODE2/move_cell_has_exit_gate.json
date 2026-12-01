@@ -1,5 +1,6 @@
 {
  "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "code": "59b57f8a1ece80bb2913175486638a59d98d89e6",
  "config": "reference",
  "files": "beafa4d7a81951b2be3407e0c2fa3eecf6316d0d",
  "function": "move_cell_has_exit_gate",

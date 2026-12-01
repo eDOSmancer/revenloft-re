@@ -55,6 +55,11 @@
  *           +0x2f8 jne (an inlined strcat copy loop, as above), +0x32b jne (an inlined strcat copy loop, as above),
  *           +0x352 jne (an inlined strcat copy loop, as above), +0x45b jne (an inlined strcat copy loop, as above),
  *           +0x492 je (an inlined strcat copy loop, as above), +0x4a2 jne (an inlined strcat copy loop, as above)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 31 of 52 killed (CONFIG=modular); survivors: the 21 of the
+ *          modular line above, two of them at other offsets - +0x242 je and +0x252 jne (the pair listed as +0x23e /
+ *          +0x24e: an inlined strcat copy loop, as above; checked in the object: mov [edi], al / cmp al, 0 / je and
+ *          add edi, 2 / cmp al, 0 / jne)
  */
 /* branch-review: inventory_draw_ac_badge CODE2 (4.S1)
  *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt

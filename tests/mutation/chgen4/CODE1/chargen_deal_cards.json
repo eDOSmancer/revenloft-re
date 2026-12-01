@@ -1,5 +1,6 @@
 {
- "base": "7c5ecbe50ea3df021e51dc876799963dc1dee70e",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "61b9dd18d954c64d1c44b3015cc21a4d6676303f",
  "config": "modular",
  "files": "4338027af031ca3f3da510598230f21219e4673e",
  "function": "chargen_deal_cards",
@@ -59,6 +60,6 @@
   ]
  ],
  "test": "chgen4",
- "time": 1795592576,
+ "time": 1796109002,
  "total": 10
 }

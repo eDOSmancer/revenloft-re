@@ -1,5 +1,6 @@
 {
- "base": "90718a7821c436d13221c94a9c0c866e092d129c",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "d7046148b814704aa844efb6ce58297e62de32de",
  "config": "modular",
  "files": "60c2d89ce5a44d7c3ecf475741f5437be2ca8f91",
  "function": "sintab_load",
@@ -9,16 +10,16 @@
  "sites": [
   [
    "+0x1b3",
-   "jg 0x23a",
+   "jg 0x235",
    "killed"
   ],
   [
-   "+0x210",
+   "+0x20b",
    "jle 0x1e2",
    "killed (hang)"
   ]
  ],
  "test": "sintab",
- "time": 1796036382,
+ "time": 1796108128,
  "total": 2
 }

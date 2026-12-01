@@ -25,7 +25,7 @@ def records(b):
 def idx(d, o): return (((d[o] & 0x7f) << 8) | d[o + 1], o + 2) if d[o] & 0x80 else (d[o], o + 1)
 
 def load(path):
-    """dict: segs {name: bytearray}, cuts {name: [offset]}, fix [(seg, offset, descr)], pubs {seg: [(off, name)]}, other {kind: digest}"""
+    """dict: segnames [name by segment index], segs {name: bytearray}, cuts {name: [offset]}, fix [(seg, offset, descr)], pubs {seg: [(off, name)]}, other {kind: digest}"""
     b = open(path, 'rb').read(); ln = ['']; segs = ['']; exts = ['']; S = {}; cuts = {}; fix = []; pubs = {}; names = hashlib.sha1(); dbg = hashlib.sha1(); last = None
     for t, d in records(b):
         if t == 0x88:
@@ -72,7 +72,7 @@ def load(path):
                     if not isf or m < 3: _, p = idx(d, p)
         elif t in (0x94, 0x95): dbg.update(d)
     for s in pubs: pubs[s].sort()
-    return dict(segs=S, cuts=cuts, fix=fix, pubs=pubs, names=names.hexdigest(), dbg=dbg.hexdigest(), raw=hashlib.sha1(b''.join(bytes([t]) + d for t, d in records(b) if not (t == 0x88 and len(d) >= 2 and d[1] == 0xE9))).hexdigest())
+    return dict(segnames=segs, segs=S, cuts=cuts, fix=fix, pubs=pubs, names=names.hexdigest(), dbg=dbg.hexdigest(), raw=hashlib.sha1(b''.join(bytes([t]) + d for t, d in records(b) if not (t == 0x88 and len(d) >= 2 and d[1] == 0xE9))).hexdigest())
 
 DEBUGSEG = ('$$SYMBOLS', '$$TYPES')
 def verdict(a, b):

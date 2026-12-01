@@ -1077,6 +1077,84 @@ def mutation_target(func):
     if not re.fullmatch(r'[A-Za-z_]\w*', rest): raise SystemExit('--mutate-branches=%s: NAME, OBJ:NAME or OBJ:A-B' % func)
     return (obj.upper() or None), rest
 
+FIX_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 4, 11: 6, 13: 4}     # OMF fixup location type: bytes of the field
+
+def code_key(path, sym, prog=None, states=None):
+    """the key of a function's code in an OMF object (lane 4.X1; docs/refactor/phase4-rules.md section 2, step 4): SHA-1
+    over the bytes of function sym (function_code: a public or static name, or a code range) with every relocated
+    field zeroed, and over each relocation of it as (offset in the function, kind, target) - the target normalised as
+    gate b4 does on the linked image: a symbol of the state map `states` ({original: (state object, offset, size)},
+    testrun.state_map) is the member's original name + the offset inside the member, so a member that moves inside or
+    between state objects keeps the key; another external symbol is its name + addend; a target inside the object's
+    own segments (a literal, a static object, a jump table) is the segment's name alone, since its offset moves with
+    every other literal of the file.  None when sym is not in the object.  A mutation record carries the key of the
+    code it mutated (`code`); phase4check compares it with the key of today's build in the record's configuration"""
+    r = function_code(path, sym)
+    if not r: return None
+    b, pos, start, end = r
+    o = objdiff.load(path); recs = _obj_records(b)
+    if isinstance(sym, tuple): si = 1
+    else:
+        syms = _obj_syms(b, recs)
+        hit = [s for t, s, nm, off in syms if nm == sym and t in (0x90, 0x91)] or [s for t, s, nm, off in syms if nm == sym and t in (0xb6, 0xb7)]
+        si = hit[0]
+    seg = o['segnames'][si]
+    code = bytearray(b[pos[x][0]] if x in pos else 0 for x in range(start, end))
+    members = {}
+    for orig, (so, off, z) in (states or {}).items(): members.setdefault(so, []).append((off, z, orig))
+    for v in members.values(): v.sort()
+    h = hashlib.sha1(); fx = []
+    for s, off, d in o['fix']:
+        if s != seg or not start <= off < end: continue
+        loc, rel, tg = d.split('/', 2); tg, _, disp = tg.rpartition('+'); n = FIX_SIZE.get(int(loc), 4)
+        k = off - start; field = bytes(code[k:k + n]); code[k:k + n] = bytes(len(field))
+        add = (int.from_bytes(field[:4], 'little') + int(disp, 16)) & 0xffffffff
+        if tg.startswith('ext:'):
+            nm = tg[4:]
+            if nm in members:
+                m = [(mo, z, orig) for mo, z, orig in members[nm] if mo <= add < mo + max(z, 1)]
+                if not m and rel == '1': m = [x for x in members[nm] if x[0] > add][:1]     # an address ahead of a member (tbl[k - 1])
+                if m: tg = 'member:%s' % m[0][2]; add = (add - m[0][0]) & 0xffffffff
+            tg = '%s+%x' % (tg, add if rel == '1' else 0)       # a self-relative field (call, jmp) holds no addend of its own
+        fx.append('%x/%s/%s/%s' % (k, loc, rel, tg))
+    h.update(bytes(code)); h.update('\n'.join(fx).encode())
+    return h.hexdigest()
+
+def mutation_object(t, prog, func):
+    """(object path or None, the name or code range n, label) of --mutate-branches=func for test t and prog in the
+    current configuration (CONFIG, IMPL): the object of the test's link (a unit test) or of the relinked game (an
+    integration test) that holds the function"""
+    obj, target = mutation_target(func)
+    n = names_lookup(prog, target) if isinstance(target, str) else target
+    if prog == 'CODE.1' and t.twin and isinstance(n, str): n = twins.mapping().get(n, n)
+    if t.program:
+        import relink
+        paths = relink.linked_objects(t, prog)
+        objpath = _find_code(paths, obj, n, 'the relinked game of %s' % t.name)
+    else:
+        paths = []
+        for item in t.link + (t.newlink if CONFIG in MOD else []):
+            if item.startswith('src/') or not item.endswith(('.c', '.asm')):
+                try: paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, m in link_objects(item, prog)]
+                except SystemExit: pass
+        paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, f in phase3_objects(prog)] if CONFIG in MOD else []
+        objpath = _find_code(paths, obj, n, t.name)
+    return objpath, n, ('%s (%s)' % (func, n) if isinstance(n, str) else func)
+
+def record_code_key(t, prog, key, config):
+    """the code key (code_key) of the function a mutation record of test t is about, in the build of the record's
+    configuration (`modular`, `reference`, `phase3`, `modular IMPL=c`) as it is now; (key or None, why not)"""
+    global CONFIG, IMPL
+    w = str(config or 'modular').split(); save = CONFIG, IMPL
+    try:
+        CONFIG = w[0]; IMPL = next((x[5:] for x in w[1:] if x.startswith('IMPL=')), None)
+        if CONFIG not in CONFIGS: return None, 'configuration %s unknown' % config
+        try: objpath, n, _ = mutation_object(t, prog, key)
+        except (SystemExit, OSError) as e: return None, str(e)
+        if not objpath: return None, 'the function is in no object the test links in the %s build (not built: %s%s?)' % (config, MAKE.get(CONFIG, 'make'), ' IMPL=%s' % IMPL if IMPL else '')
+        return code_key(objpath, n, prog, state_map(prog) if CONFIG == 'modular' else None), None
+    finally: CONFIG, IMPL = save
+
 def _find_code(paths, obj, n, what):
     """the one object of paths that holds n (or the given object); SystemExit when n is in several of them"""
     hit = [p for p in paths if (not obj or os.path.splitext(os.path.basename(p))[0].upper() == obj) and os.path.exists(p) and function_code(p, n)]
@@ -1117,21 +1195,7 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
         if not mine: continue
         P = PDIR[prog]
         for t in mine:
-            n = names_lookup(prog, target) if isinstance(target, str) else target
-            if prog == 'CODE.1' and t.twin and isinstance(n, str): n = tw.get(n, n)
-            if t.program:
-                import relink
-                paths = relink.linked_objects(t, prog)
-                objpath = _find_code(paths, obj, n, 'the relinked game of %s' % t.name)
-            else:
-                paths = []
-                for item in t.link + (t.newlink if CONFIG in MOD else []):
-                    if item.startswith('src/') or not item.endswith(('.c', '.asm')):
-                        try: paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, m in link_objects(item, prog)]
-                        except SystemExit: pass
-                paths += [os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ') for o, f in phase3_objects(prog)] if CONFIG in MOD else []
-                objpath = _find_code(paths, obj, n, t.name)
-            label = '%s (%s)' % (func, n) if isinstance(n, str) else func
+            objpath, n, label = mutation_object(t, prog, func)
             if not objpath:
                 why = 'not in an object the relinked game links (a module replace= / backend= takes out?)' if t.program else \
                       'not in an object the test links' + ('' if IMPL else ' (a C reference of an assembler routine: IMPL=c)')
@@ -1141,7 +1205,8 @@ def run_branch_mutation(tests, cfg, only, func, named=()):
             for k, (off, txt, _) in enumerate(sites):
                 m = Test(' '.join(['b%03d' % k, ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (kk, v) if v is not True else kk for kk, v in t.opt.items()]), 0)
                 m.mutate = n; m.mutate_k = k; m.mutate_obj = ob; m.parent = t; ms.append(m)
-            rec = dict(files=files_key(t, reviews=False), config=CONFIG + (' IMPL=%s' % IMPL if IMPL else ''), object=ob, time=int(time.time()), base=base)
+            rec = dict(files=files_key(t, reviews=False), config=CONFIG + (' IMPL=%s' % IMPL if IMPL else ''), object=ob, time=int(time.time()), base=base,
+                       code=code_key(objpath, n, prog, state_map(prog) if CONFIG == 'modular' else None))   # the code mutated (lane 4.X1)
             keys = [func] + ([target] if obj and isinstance(target, str) else [])
             if not ms:                               # nothing to invert: recorded as 0 of 0 (phase4check --strict accepts it)
                 print('%-8s %s  %s in %s: no conditional jump: 0 of 0 conditional jumps killed (recorded)' % (t.name, prog, label, ob))

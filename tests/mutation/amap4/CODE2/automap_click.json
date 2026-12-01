@@ -1,5 +1,6 @@
 {
- "base": "256470aad04be1084f8ae32d69df3e5193702c15",
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "1cfc3b1ba94eccbaaa55df861ed62e7cafbe6132",
  "config": "modular",
  "files": "2c2a89ca3e2b5d239f019c5a59ba3b0ed37e4588",
  "function": "automap_click",
@@ -9,141 +10,141 @@
  "sites": [
   [
    "+0x1c",
-   "jl 0x245b",
+   "jl 0x2303",
    "killed (hang)"
   ],
   [
    "+0x27",
-   "jg 0x245b",
+   "jg 0x2303",
    "killed"
   ],
   [
    "+0x32",
-   "jl 0x245b",
+   "jl 0x2303",
    "killed"
   ],
   [
    "+0x3d",
-   "jle 0x246b",
+   "jle 0x2313",
    "killed (hang)"
   ],
   [
    "+0x4d",
-   "jne 0x2436",
+   "jne 0x22de",
    "killed"
   ],
   [
    "+0x5a",
-   "jne 0x2490",
+   "jne 0x2338",
    "killed"
   ],
   [
    "+0x67",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ],
   [
    "+0x79",
-   "je 0x24aa",
+   "je 0x2352",
    "killed"
   ],
   [
    "+0x7d",
-   "jl 0x24a0",
+   "jl 0x2348",
    "killed"
   ],
   [
    "+0x82",
-   "jle 0x24a7",
+   "jle 0x234f",
    "killed"
   ],
   [
    "+0x97",
-   "ja 0x2b38",
+   "ja 0x29e0",
    "killed"
   ],
   [
    "+0xe2",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ],
   [
    "+0xef",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ],
   [
    "+0x1c1",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ],
   [
    "+0x1ce",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ],
   [
    "+0x2ab",
-   "jle 0x26d3",
+   "jle 0x257b",
    "killed"
   ],
   [
    "+0x2d1",
-   "je 0x2727",
+   "je 0x25cf",
    "killed"
   ],
   [
    "+0x2f1",
-   "jge 0x2711",
+   "jge 0x25b9",
    "killed"
   ],
   [
    "+0x301",
-   "jle 0x273c",
+   "jle 0x25e4",
    "killed"
   ],
   [
    "+0x330",
-   "je 0x26ba",
+   "je 0x2562",
    "killed"
   ],
   [
    "+0x39b",
-   "jge 0x27c3",
+   "jge 0x266b",
    "killed (hang)"
   ],
   [
    "+0x3c1",
-   "je 0x2817",
+   "je 0x26bf",
    "killed"
   ],
   [
    "+0x3e1",
-   "jge 0x2801",
+   "jge 0x26a9",
    "killed"
   ],
   [
    "+0x3f1",
-   "jle 0x282c",
+   "jle 0x26d4",
    "killed"
   ],
   [
    "+0x420",
-   "je 0x27aa",
+   "je 0x2652",
    "killed"
   ],
   [
    "+0x527",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ],
   [
    "+0x5f5",
-   "je 0x2b38",
+   "je 0x29e0",
    "killed"
   ]
  ],
  "test": "amap4",
- "time": 1795593833,
+ "time": 1796108744,
  "total": 27
 }

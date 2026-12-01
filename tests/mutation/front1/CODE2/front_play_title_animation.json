@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "cbf7dabc4c43f0526ac973d4e155ff19c282844d",
  "config": "modular",
  "files": "f2befbdb1df976fb3bae67ade47e749b9934255c",
  "function": "front_play_title_animation",
@@ -8,36 +10,36 @@
  "sites": [
   [
    "+0x53",
-   "jne 0xa84",
+   "jne 0xa74",
    "killed"
   ],
   [
    "+0xab",
-   "jbe 0xacb",
+   "jbe 0xabb",
    "killed"
   ],
   [
    "+0xbd",
-   "je 0xaa4",
+   "je 0xa94",
    "killed"
   ],
   [
    "+0xc4",
-   "jne 0xaa4",
+   "jne 0xa94",
    "killed"
   ],
   [
    "+0xcd",
-   "jne 0xad9",
+   "jne 0xac9",
    "killed"
   ],
   [
    "+0xd3",
-   "jl 0xa30",
+   "jl 0xa20",
    "killed"
   ]
  ],
  "test": "front1",
- "time": 1795587402,
+ "time": 1796109800,
  "total": 6
 }

@@ -1,5 +1,6 @@
 {
  "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "code": "faa15e1bade1f90c3c8a4068c530cdee4e91f55a",
  "config": "reference",
  "files": "b2025b58db4dfbf4aa38b9112d3f2d7fdbf7ddc3",
  "function": "combat_member_attack_roll",

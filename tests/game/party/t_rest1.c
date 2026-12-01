@@ -136,6 +136,8 @@
  *   cases added: prompt.* (4.V6: the text the confirmation dialogue shows; the survivor +0xb9 jne of the first run, the
  *           ?: above, is killed by them)
  *   mutate-branches: 20 of 20 killed (CONFIG=modular, the code 4.U1 left)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 21 of 21 killed (CONFIG=modular)
  */
 #include <stdio.h>
 #include <stdlib.h>

@@ -105,6 +105,8 @@
  *           notes (if#1) and their return for the live level (if#2 taken) go to automap_notes_stash /
  *           automap_notes_restore (src/game/level/amnotes.c); mutation run again on that code (rule 2a)
  *   mutate-branches: 7 of 7 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 8 of 8 killed (CONFIG=modular)
  */
 /* branch-review: automap_click CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap4.txt (click.bB: a click at button B's corner, B = 12 none; left, right

@@ -283,6 +283,11 @@
  *   mutate-branches: 45 of 47 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.A1d
  *          change); survivors: +0x28a jle (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x29f jl (if#25:
  *          the same dead arm) - the two survivors of the reference at their modular offsets
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 45 of 47 killed (CONFIG=modular); survivors: +0x328 jle
+ *          (if#24: the dead f <= 0 arm inside 5..355, unreachable), +0x343 jl (if#25: the same dead arm) - the two
+ *          survivors above at today's offsets, checked in the object (cmp facing, 0x159 / jle; cmp facing, 0x168 /
+ *          jl)
  */
 /* branch-review: interact_click_sprites CODE2 (4.S7)
  *   source: src/game/world/interact.c at phase3; case ids of tests/expected/code2/inter2.txt

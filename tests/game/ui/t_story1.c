@@ -150,6 +150,10 @@
  *         looks for the relics when it is made (if#14 in story_relics_line, after the first remark as before: the log
  *         of event 47 shows the hasitem calls after the first says); this function plays the steps and clears the event
  *   mutate-branches: 135 of 135 killed (CONFIG=modular, rule 2a: the code 4.S10 left)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 3 of 3 killed (CONFIG=modular) - the function is the
+ *          dispatcher that lane 4.U3 left (the plan is story_event_plan's, the lines above are of the phase 3 text);
+ *          the 135 of 135 above was the run on the code before that split
  */
 /* branch-review: party_poison_disease_tick CODE2 (4.S11)
  *   source: src/game/party/party.c at phase3; case ids of tests/expected/code2/story1.txt (72 seeded cases, CRC line

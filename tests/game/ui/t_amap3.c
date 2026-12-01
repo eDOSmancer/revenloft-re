@@ -74,6 +74,8 @@
  *           (if#11) go to automap_note_start / automap_notes_have_room / automap_note_end (src/game/level/amnotes.c), the
  *           keys and the drawing stay; mutation run again on that code (rule 2a)
  *   mutate-branches: 18 of 18 killed (CONFIG=modular, rule 2a: the code as the earlier lanes left it, before the 4.U4 change)
+ *   4.X1: today's code (the record carries its code key since lane 4.X1, phase4-rules section 2 step 4; run again on
+ *          the build of 2026-12-01): mutate-branches: 13 of 13 killed (CONFIG=modular)
  */
 /* branch-review: automap_delete_note_mode CODE2 (4.S8)
  *   source: src/game/ui/automap.c at phase3; case ids of tests/expected/code2/amap3.txt (each script ends with a click on the delete button)

@@ -1,5 +1,6 @@
 {
  "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "code": "961610759c965f076f82c1e70b9f6811e09e3f77",
  "config": "reference",
  "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
  "function": "spell_lock_door",

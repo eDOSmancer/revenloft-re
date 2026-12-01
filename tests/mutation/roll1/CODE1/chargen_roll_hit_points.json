@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "5dff26af2c95750713ade4694b165bec8f0abc87",
  "config": "modular",
  "files": "30503ae4317db3cdda736363e2c9e0f93087eb86",
  "function": "chargen_roll_hit_points",
@@ -23,6 +25,6 @@
   ]
  ],
  "test": "roll1",
- "time": 1795588326,
+ "time": 1796111146,
  "total": 3
 }

@@ -1,5 +1,6 @@
 {
  "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "code": "8fbc7bfd39d16c3e68e1bf0687c549684d73612e",
  "config": "reference",
  "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
  "function": "spell_apply_cure",

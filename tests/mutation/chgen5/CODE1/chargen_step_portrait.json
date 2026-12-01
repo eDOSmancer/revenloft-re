@@ -1,4 +1,6 @@
 {
+ "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "code": "2175f5fb5de08fc8cdf7f309c876d7bebb097dbd",
  "config": "modular",
  "files": "a12b04396b00eddfd0d819516302c4c3bbab5582",
  "function": "chargen_step_portrait",
@@ -8,136 +10,136 @@
  "sites": [
   [
    "+0x2f",
-   "jne 0x29dd",
+   "jne 0x29d5",
    "killed"
   ],
   [
    "+0x49",
-   "jne 0x26b1",
+   "jne 0x26a9",
    "killed"
   ],
   [
    "+0x5f",
-   "jl 0x269d",
+   "jl 0x2695",
    "killed"
   ],
   [
    "+0x7c",
-   "jne 0x26f9",
+   "jne 0x26f1",
    "killed"
   ],
   [
    "+0x85",
-   "je 0x26f9",
+   "je 0x26f1",
    "killed"
   ],
   [
    "+0x95",
-   "jne 0x26f9",
+   "jne 0x26f1",
    "killed"
   ],
   [
    "+0xb8",
-   "jne 0x271b",
+   "jne 0x2713",
    "killed"
   ],
   [
    "+0xe9",
-   "jl 0x26b3",
+   "jl 0x26ab",
    "killed"
   ],
   [
    "+0xf3",
-   "je 0x2788",
+   "je 0x2780",
    "killed"
   ],
   [
    "+0x14b",
-   "jne 0x2794",
+   "jne 0x278c",
    "killed"
   ],
   [
    "+0x15b",
-   "jne 0x2909",
+   "jne 0x2901",
    "killed"
   ],
   [
    "+0x17e",
-   "je 0x27a4",
+   "je 0x279c",
    "killed"
   ],
   [
    "+0x192",
-   "jle 0x286f",
+   "jle 0x2867",
    "killed"
   ],
   [
    "+0x19e",
-   "je 0x286f",
+   "je 0x2867",
    "killed"
   ],
   [
    "+0x1a9",
-   "je 0x286f",
+   "je 0x2867",
    "killed"
   ],
   [
    "+0x223",
-   "jle 0x2901",
+   "jle 0x28f9",
    "killed"
   ],
   [
    "+0x230",
-   "je 0x2901",
+   "je 0x28f9",
    "killed"
   ],
   [
    "+0x23e",
-   "je 0x2901",
+   "je 0x28f9",
    "killed"
   ],
   [
    "+0x2d6",
-   "jl 0x279f",
+   "jl 0x2797",
    "killed"
   ],
   [
    "+0x2dc",
-   "je 0x297d",
+   "je 0x2975",
    "killed"
   ],
   [
    "+0x2e3",
-   "je 0x297d",
+   "je 0x2975",
    "killed"
   ],
   [
    "+0x2ea",
-   "je 0x29cf",
+   "je 0x29c7",
    "killed"
   ],
   [
    "+0x334",
-   "jne 0x29ae",
+   "jne 0x29a6",
    "killed"
   ],
   [
    "+0x352",
-   "je 0x279f",
+   "je 0x2797",
    "killed"
   ],
   [
    "+0x362",
-   "jne 0x29cf",
+   "jne 0x29c7",
    "killed"
   ],
   [
    "+0x381",
-   "je 0x279f",
+   "je 0x2797",
    "killed"
   ]
  ],
  "test": "chgen5",
- "time": 1795588150,
+ "time": 1796109146,
  "total": 26
 }
