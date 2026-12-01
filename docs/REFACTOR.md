@@ -4035,6 +4035,11 @@ met" (a), (b), (c) is done, (d) is counted and partly done; the tag `phase4` is 
   beside the others at J=6: irqauto or irqhw went DIFF in four of five runs of this lane and passed every time
   alone (`make test-slow J=1`).
 
+**Phase 4 exit accepted by the owner on 2026-12-01.**  Approved: the scope rule open / dos / cref of
+phase4-rules section 8 (exit number 44 at 4.X1; 120 at 4.X5 after the class `addr-cast` was added to the count, 35
+without it); the three rewordings without the word STANDIN (B009, B154, `struct inventory_messages`); the tag
+`phase4` on the merged state of lane 4.X5.  The open marks listed in "Status: 4.X5" go on into phase 5.
+
 
 ### 6.6 Phase 5 - portability (gate e)
 

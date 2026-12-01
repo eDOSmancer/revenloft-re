@@ -426,7 +426,7 @@ object that is the *end* of such a region stays defined (CODE.1 g_snd_sfx_unused
 relinked games of the integration tests get a generated object that declares XIB, XI, XIE in that order ahead of the
 fakes (relink.py), which xib.asm did as a side effect.
 
-**Platform code by design (lane 4.X1; an inventory rule, not a gate - for the owner's review).**  The inventory
+**Platform code by design (lane 4.X1; an inventory rule, not a gate; approved by the owner on 2026-12-01).**  The inventory
 (`make phase4-status`, docs/refactor/phase4-work.csv column `scope`; tools/refactor/phase4work.py scope_of) gives every
 remaining mark one of three scopes, and the exit number of phase 4 is the count of the first:
 - `open`: work that is left.  Every stand-in, view, cast, packing and incomplete-array class wherever it lies; the
