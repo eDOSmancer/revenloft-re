@@ -194,24 +194,30 @@ static int hand_calls, hand_arg, snd_calls, snd_arg;
 void cursor_set_held_item(short v, unsigned char f) { hand_calls++; hand_arg = v; g_held_item = v; (void)f; }
 void gfx_set_draw_page(unsigned char v) { snd_calls++; snd_arg = v; }
 
+/* the module's data region as bytes in the reference's order, wherever its objects lie now (tests/tregio.c, lane 4.X1) */
+extern unsigned t_region_size(const unsigned char *lo, const unsigned char *hi);
+extern unsigned t_region_get(const unsigned char *lo, const unsigned char *hi, unsigned char *buf);
+extern void t_region_put(unsigned char *lo, unsigned char *hi, const unsigned char *buf);
+extern long t_region_offset(const unsigned char *lo, const unsigned char *hi, const void *p);
+extern const unsigned char *t_region_base(const unsigned char *lo, const unsigned char *hi);
 static unsigned char *dlo, *dhi, *blo, *bhi;
-static unsigned char dsave[0x1300], dorig[0x1300], dmask[0x1300], pcsave[sizeof g_party];
+static unsigned char dsave[0x1300], dorig[0x1300], dmask[0x1300], dnow[0x1300], pcsave[sizeof g_party];
 
 /* CRC of the data region with the 62 `slots` pointers of the container table cleared: they hold absolute addresses of the
    test program's data, which move whenever the framework or the fakes change size */
 static unsigned long region_crc(void)
 {
-    int j; unsigned n = (unsigned)(dhi - dlo);
-    memcpy(dmask, dlo, n);
+    int j; unsigned n; long o; const unsigned char *base = t_region_base(dlo, dhi);
+    n = t_region_get(dlo, dhi, dmask);
     for (j = 0; j < 62; j++) {
-        unsigned char *q = (unsigned char *)&g_container_types[j].slots;
-        if (q >= dlo && q + 4 <= dhi) memset(dmask + (q - dlo), 0, 4);
+        o = t_region_offset(dlo, dhi, &g_container_types[j].slots);
+        if (o >= 0 && o + 4 <= (long)n) memset(dmask + o, 0, 4);
     }
     /* and every other address of code or constants the region holds (string and function pointers): they depend on the
        link layout (the exact and the modular configuration place code and constants differently) */
-    for (j = (int)((4 - ((unsigned long)dlo & 3)) & 3); j + 4 <= (int)n; j += 4) {
+    for (j = (int)((4 - ((unsigned long)base & 3)) & 3); j + 4 <= (int)n; j += 4) {
         unsigned long v; memcpy(&v, dmask + j, 4);
-        if (v >= 0x10000UL && v < (unsigned long)dlo) memset(dmask + j, 0, 4);
+        if (v >= 0x10000UL && v < (unsigned long)base) memset(dmask + j, 0, 4);
     }
     return t_crc(0, dmask, n);
 }
@@ -254,14 +260,15 @@ static void mk_slots(unsigned long seed, unsigned dens)
     }
 }
 
-static void snap(void) { memcpy(dsave, dlo, (unsigned)(dhi - dlo)); memcpy(pcsave, g_party, sizeof pcsave); }
-static void restore(void) { memcpy(dlo, dsave, (unsigned)(dhi - dlo)); }
+static void snap(void) { t_region_get(dlo, dhi, dsave); memcpy(pcsave, g_party, sizeof pcsave); }
+static void restore(void) { t_region_put(dlo, dhi, dsave); }
 
 /* report of the differences against the snapshot: count and CRC of the offsets and new bytes, in the module data and in the party records */
 static void diff(char *out, int allow_lo, int allow_hi)
 {
-    unsigned i, nd = 0, np = 0, bad = 0; unsigned long cd = 0, cp = 0;
-    for (i = 0; i < (unsigned)(dhi - dlo); i++) if (dlo[i] != dsave[i]) { nd++; cd = t_crc_long(cd, (long)i); cd = t_crc(cd, dlo + i, 1); }
+    unsigned i, n, nd = 0, np = 0, bad = 0; unsigned long cd = 0, cp = 0;
+    n = t_region_get(dlo, dhi, dnow);
+    for (i = 0; i < n; i++) if (dnow[i] != dsave[i]) { nd++; cd = t_crc_long(cd, (long)i); cd = t_crc(cd, dnow + i, 1); }
     for (i = 0; i < sizeof pcsave; i++) if (((unsigned char *)g_party)[i] != pcsave[i]) {
         np++; cp = t_crc_long(cp, (long)i); cp = t_crc(cp, (unsigned char *)g_party + i, 1);
         if ((int)(i % 0x248) < allow_lo || (int)(i % 0x248) >= allow_hi) bad++;
@@ -291,8 +298,8 @@ int main(void)
     t_check("sizeof(struct PC)", sizeof(struct party_member), 0x248);
     t_check("region m1eee0.data known", t_region("m1eee0.data", &dlo, &dhi), 1);
     t_check("region m1eee0.bss known", t_region("m1eee0.bss", &blo, &bhi), 1);
-    t_prop("data region fits the save buffer", (unsigned)(dhi - dlo) <= sizeof dsave);
-    memcpy(dorig, dlo, (unsigned)(dhi - dlo));
+    t_prop("data region fits the save buffer", t_region_size(dlo, dhi) <= sizeof dsave);
+    t_region_get(dlo, dhi, dorig);
     mk_items(1);
 
     /* ---- pure table functions: exhaustive over a wide domain ---- */
@@ -382,9 +389,9 @@ int main(void)
         if (k == 0 || k == 7 || i % 13 == 0) t_line("f274/f290.t%d.bit%d get=%d set1=%d,%02x,%08lx set0=%d,%02x,%08lx %s", i, k, v, r, w, crc, s, c, crc2, dbuf);
         crc = 0;
     }
-    memcpy(dlo, dorig, (unsigned)(dhi - dlo));
+    t_region_put(dlo, dhi, dorig);
     { unsigned char *fl = (unsigned char *)&g_container_types[5].id_mask; *fl = 0; snap(); container_set_slot_identified(5, 2, 3); t_line("f290.val3.bit2 flags=%02x", *fl);
-      diff(dbuf, 0, 0x248); t_line("f290.val3.bit2 %s", dbuf); memcpy(dlo, dorig, (unsigned)(dhi - dlo)); }
+      diff(dbuf, 0, 0x248); t_line("f290.val3.bit2 %s", dbuf); t_region_put(dlo, dhi, dorig); }
 
     /* ---- container recursion: contents, search, removal, weights ---- */
     for (c = 0; c < 3; c++) {

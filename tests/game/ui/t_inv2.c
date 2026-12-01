@@ -238,6 +238,12 @@ extern void (*fk_poll_hook)(int), (*fk_dispatch_hook)(int);
                                record ahead of it are pinned, so that no read depends on what the linker put around it */
 static unsigned char itemtab_area[(1 + NTABLE) * ITSZ];
 #define itemtab (itemtab_area + ITSZ)
+/* the module's data region as bytes in the reference's order, wherever its objects lie now (tests/tregio.c, lane 4.X1) */
+extern unsigned t_region_size(const unsigned char *lo, const unsigned char *hi);
+extern unsigned t_region_get(const unsigned char *lo, const unsigned char *hi, unsigned char *buf);
+extern void t_region_put(unsigned char *lo, unsigned char *hi, const unsigned char *buf);
+extern long t_region_offset(const unsigned char *lo, const unsigned char *hi, const void *p);
+extern const unsigned char *t_region_base(const unsigned char *lo, const unsigned char *hi);
 static unsigned char *dlo, *dhi, *blo, *bhi, dsv[0x2000];
 static t_span ex[24]; static int nex, bad;
 #define EX(ptr, len) do { ex[nex].p = (ptr); ex[nex].n = (len); nex++; } while (0)
@@ -303,7 +309,7 @@ static void make_party(unsigned seed)
 static void reset(void)
 {
     int i;
-    memcpy(dlo, dsv, (unsigned)(dhi - dlo));
+    t_region_put(dlo, dhi, dsv);
     fk_log = 1; fk_maxlines = 20; fk_ticks = 1000; g_draw_page = 0; g_pending_story_event = 0; g_desc_msg_active = 0; g_detect_magic_count[0] = 0; g_held_item = -1; g_held_item_flag = 0;
     g_panel_y = 80; g_panel_selected = -1; g_res_base_item_icons[0] = 1000; g_res_base_portraits = 2000; g_res_base_hud = 3000; g_ui_screen = 0; g_desc_bar_save = fk_alloc;
     for (i = 0; i < 4; i++) { g_member_sheet_mode[i] = 0; fk_usable[i][0] = i & 1; fk_usable[i][1] = 1; fk_icon[i] = i % 3; }
@@ -331,8 +337,8 @@ int main(void)
     int i, j, k, m, r;
     t_check("region m1eee0.bss known", t_region("m1eee0.bss", &blo, &bhi), 1);
     t_check("region m1eee0.data known", t_region("m1eee0.data", &dlo, &dhi), 1);
-    t_check("module data fits the copy", (long)(dhi - dlo) <= (long)sizeof dsv, 1);
-    memcpy(dsv, dlo, (unsigned)(dhi - dlo));
+    t_check("module data fits the copy", (long)t_region_size(dlo, dhi) <= (long)sizeof dsv, 1);
+    t_region_get(dlo, dhi, dsv);
     make_items();
 
     /* ================= member_scribe_scroll ================= */

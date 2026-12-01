@@ -1,9 +1,11 @@
 {
+ "base": "d8efe7ea4cb8668126294674fac3794630165052",
  "code": "6dbfde3e99c869d564efdd83b1688bcc7036e739",
  "config": "reference",
- "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "files": "21b78a67a2e3dfc29f925070e7c084d07c484e03",
  "function": "item_armour_enchant_bonus",
  "killed": 3,
+ "object": "M1EEE0.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -23,6 +25,6 @@
   ]
  ],
  "test": "item",
- "time": 1795542661,
+ "time": 1796116983,
  "total": 3
 }

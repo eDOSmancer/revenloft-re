@@ -49,7 +49,7 @@ spells    2     game/spells/t_spells.c   link=src/game/spells/book.c,src/game/ui
 view      2     game/party/t_view.c     link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/game/party/move.c,src/engine/view/sprites.c,src/thirdparty/ail/ail.asm stubs
 items     2     game/items/t_items.c    link=src/game/items/use.c stubs stubcrc=g_item_types
 comb      2     game/combat/t_comb.c     link=src/game/combat/combat.c,src/game/party/advance.c,src/game/items/use.c,src/engine/gfx/draw.c stubs stubcrc=g_monster_types,g_item_types
-item      2     game/ui/t_item.c     link=src/game/ui/inventory.c,fix/zerotail.asm stubs
+item      2     game/ui/t_item.c     link=src/game/ui/inventory.c,fix/zerotail.asm,tregio.c stubs
 ac        2     game/ui/t_ac.c       link=src/game/ui/inventory.c,src/game/items/use.c stubs stubcrc=g_item_types
 chgen1    1     game/chargen/t_chgen1.c   link=game/chargen/p_kd.c,game/chargen/p_chgn.c,game/chargen/p_palmap.c,game/chargen/p_equip.c,game/chargen/p_curpos.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c,src/engine/gfx/colormatch.c,src/game/chargen/equipment.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs
 # twin tests of the shared library (T5)
@@ -78,7 +78,7 @@ dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/sc
 dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs span=g_portrait_dirty:g_portrait_dirty_3,g_spellpanel_open:g_spellpanel_open_1,g_spellpanel_member:g_spellpanel_member_1 timeout=60
 cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c newlink=src/game/story/cine_story.c stubs timeout=60
 inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=60
-inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs span=g_item_types:g_level_header timeout=90
+inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c,tregio.c stubs span=g_item_types:g_level_header timeout=90
 clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
 mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs span=g_party_x:g_level_header timeout=60
 ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c,party_init_new stubs timeout=60

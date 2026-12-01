@@ -52,6 +52,9 @@
  *         g_spellpanel_open, _1, g_spellpanel_member, _1), no -oa memory nodes: other registers and addressing; the
  *         text is otherwise as the earlier lanes left it, the branches are those above (rule 2a)
  *   mutate-branches: 6 of 7 killed (CONFIG=modular); survivors: +0x5d jne (named above)
+ *   4.X1: the four sheet modes are cleared as pnl->member_sheet_mode[0..3] (members of g_panels, include/c2state.h)
+ *          instead of four globals of inventory_data.c: the same four stores of 0 at the same place, no branch
+ *          changes - the branches are those above
  */
 /* branch-review: save_image_collect CODE2 (4.A1)
  *   source: src/game/save/save.c at phase3 (made in phase 3, step 3.5: the copy of the game state into the image of SAVE.DAT; static,

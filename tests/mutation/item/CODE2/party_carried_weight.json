@@ -1,9 +1,11 @@
 {
+ "base": "d8efe7ea4cb8668126294674fac3794630165052",
  "code": "3a7c6dfc7e6cdbe6bdefd870bde46084be3387a2",
  "config": "reference",
- "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "files": "21b78a67a2e3dfc29f925070e7c084d07c484e03",
  "function": "party_carried_weight",
  "killed": 3,
+ "object": "M1EEE0.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -23,6 +25,6 @@
   ]
  ],
  "test": "item",
- "time": 1795542813,
+ "time": 1796117089,
  "total": 3
 }

@@ -1,9 +1,11 @@
 {
+ "base": "d8efe7ea4cb8668126294674fac3794630165052",
  "code": "ca0754795f4f16e9f879447db62f2dfe2a24f9cd",
  "config": "reference",
- "files": "1e8cf59e87e1b4fbca3318e4cf6e9f5cf0b1c49f",
+ "files": "21b78a67a2e3dfc29f925070e7c084d07c484e03",
  "function": "party_set_slot_identified",
  "killed": 1,
+ "object": "M1EEE0.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -13,6 +15,6 @@
   ]
  ],
  "test": "item",
- "time": 1795542675,
+ "time": 1796117144,
  "total": 1
 }
