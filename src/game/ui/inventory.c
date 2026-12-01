@@ -694,23 +694,23 @@ void inventory_draw_paper_doll(int member)
     unsigned char *sprite_data;
     small_race = party_race_is_medium(member) ^ 1;
     gfx_draw_resource_picture(0x72, g_panel_y, pm->sex + small_race * 2 + 5, 2);
-    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, gw->item_types[6].icon + gd->res_base_item_icons[0], 6); /* key slot: always the key sprite of item 6 */
+    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, gw->item_types[6].icon + gd->res_base_item_icons, 6); /* key slot: always the key sprite of item 6 */
     if (pm->inv[SLOT_BODY] >= 0) {
         item = pm->inv[SLOT_BODY];
-        inventory_draw_item_icon(0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons[0] + small_race, item);
+        inventory_draw_item_icon(0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons + small_race, item);
     }
     if (pm->inv[SLOT_AMULET] >= 0) {
         item = pm->inv[SLOT_AMULET];
-        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons[0], item);
+        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons, item);
     }
     if (pm->inv[SLOT_HEAD] >= 0) {
         item = pm->inv[SLOT_HEAD];
-        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons[0], item);
+        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons, item);
     }
     if (pm->inv[SLOT_GLOVES] >= 0) {
         /* the glove slot: drawn at the top and, mirrored, at the bottom of the doll */
         item = pm->inv[SLOT_GLOVES];
-        sprite = gw->item_types[item].icon + gd->res_base_item_icons[0];
+        sprite = gw->item_types[item].icon + gd->res_base_item_icons;
         sprite_data = res_get(sprite, 1);
         x = small_race * 0x12 + 0x72;
         inventory_draw_item_icon(x, g_panel_y, sprite, item);
@@ -730,10 +730,10 @@ void inventory_draw_paper_doll(int member)
     }
     if (pm->inv[SLOT_HAND0] >= 0) {
         x = small_race * 0x12 + 0x72;
-        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, gw->item_types[6].icon + gd->res_base_item_icons[0] + 1, 6);
+        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, gw->item_types[6].icon + gd->res_base_item_icons + 1, 6);
         else {
             item = pm->inv[SLOT_HAND0];
-            inventory_draw_item_icon(x, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons[0], item);
+            inventory_draw_item_icon(x, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons, item);
         }
     }
     if (pm->inv[SLOT_HAND1] >= 0) {
@@ -742,10 +742,10 @@ void inventory_draw_paper_doll(int member)
             /* the off hand: drawn mirrored at the bottom of the doll (a key shows the key sprite) */
             if (item_is_key(pm->inv[SLOT_HAND1])) {
                 item = 6;
-                sprite = gw->item_types[6].icon + gd->res_base_item_icons[0] + 1;
+                sprite = gw->item_types[6].icon + gd->res_base_item_icons + 1;
             } else {
                 item = pm->inv[SLOT_HAND1];
-                sprite = gw->item_types[item].icon + gd->res_base_item_icons[0];
+                sprite = gw->item_types[item].icon + gd->res_base_item_icons;
             }
             sprite_data = res_get(sprite, 1);
             gfx_image_mirror(0, sprite_data);

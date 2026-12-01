@@ -46,8 +46,10 @@ struct cell_object {
                   back : 1,             /*      bit 5: the decal is on the ceiling */
                   bit6 : 1, bit7 : 1;
     signed char script;                 /* +2 trigger script a switch runs */
-    unsigned char unk_3, row, col;      /* +3; +4 / +5 the map cell a switch acts on */
-    unsigned char key, unk_7[2];        /* +6 a lock's / door's key item (cast.c), +7 */
+    signed char script_leave;           /* +3 a marker (kind 3): the trigger script run when the party leaves the cell (move.c) */
+    unsigned char row, col;             /* +4 / +5 the map cell a switch acts on */
+    unsigned char key, unk_7[2];        /* +6 a lock's / door's key item (cast.c); a teleporter's facing flag, a turntable's mode (move.c);
+                                           +7 / +8 a teleporter's target (party_teleport), +7 of a door: monsters cannot open it */
     unsigned char pic;                  /* +9 the decal's texture */
 };
 #pragma pack()

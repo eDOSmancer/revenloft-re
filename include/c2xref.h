@@ -39,7 +39,8 @@ extern int g_party_facing, g_view_page_base, g_res_base_hud;   /* lane 4.A1d: g_
 extern int g_view_page_base;
 extern unsigned char g_gfx_draw_page;
 #endif
-extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */
+extern int g_compass_last_angle;                   /* the compass angle last drawn on page 0 ... */
+extern int g_compass_last_angle_page1;             /* ... and on page 1 */
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
 extern void gfx_set_clip(int row0, int col0, int row1, int col1);
 extern void gfx_draw_image_clipped(int a, int row, int col, void *image);   /* the type of c2gfx.h */

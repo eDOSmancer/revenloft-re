@@ -432,7 +432,7 @@ static void draw_run(u32 *slot)
 
 /* two passes over the column records: pass 1 the see-through records (+0xc == 1) with their first texture (+4), pass
    2 every record with the second (+8); a run continues while height (+0) and texture column (+0x10) equal the
-   previous record's (the texture id is not compared).  STANDIN: slot stands for the stack slot the assembler's direct
+   previous record's (the texture id is not compared).  B154 (original defect, pinned): slot stands for the stack slot the assembler's direct
    scaler reads uninitialised; it starts at 0 here and follows what the routines of this module leave in it (the
    direct scaler's clipped start, the pass-1 tile base); the caller's ecx that the pass-2 thunk leaves there and the
    frames of res_get and of the caller are not known to C. */

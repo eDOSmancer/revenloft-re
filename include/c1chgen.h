@@ -56,7 +56,7 @@ extern void chargen_write_chars(void);
 struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS]; };
 extern struct start_equipment g_start_equipment[15][6];
 extern int g_cursor_res_base;
-extern unsigned char g_draw_page[4];
+extern int g_draw_page;
 extern char*g_err_open_init;
 extern char*g_err_open_text;
 extern char*g_msg_click_accept;

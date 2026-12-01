@@ -94,7 +94,7 @@ void gfx_draw_picture_clip(int y, int x, void *img) { gfx_draw_picture_part_clip
 /* @fragment CODE1:m184d0:12 */
 
 /* Like gfx_draw_picture_part_clip, but without clipping (gfx_draw_image). */
-void gfx_draw_picture_part(int y, int x, int first, int count, unsigned short *img) { int k, advance; if (count == -1) count = img[1]; else count += first; for (k = first, advance = img[2]; k < count; k++, y += advance) gfx_draw_image(k, y, x, (int)img); }
+void gfx_draw_picture_part(int y, int x, int first, int count, unsigned short *img) { int k, advance; if (count == -1) count = img[1]; else count += first; for (k = first, advance = img[2]; k < count; k++, y += advance) gfx_draw_image(k, y, x, img); }
 /* @fragment CODE2:m3e340:14 */
 
 /* Like gfx_draw_picture_part_clip, but without clipping and drawing the masked images (gfx_draw_image). */

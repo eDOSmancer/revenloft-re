@@ -107,11 +107,11 @@ extern short g_lock_wall_types[24];
 /* 4.T3a: multi-type symbols of the world (2), one declaration each (docs/refactor/phase4-lanes.md) */
 struct click_box { short x0, y0, x1, y1; };   /* a click box of interact_click in game screen coordinates */
 extern struct click_box g_click_boxes[22];
-struct inventory_messages { char *inventory_full; char *you_pick_up; };   /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
+struct inventory_messages { char *inventory_full; char *you_pick_up; };   /* the two messages of picking an item up: one object of two pointers in the original (interact_data.c) */
 extern struct inventory_messages g_msg_inventory_full;
 /* 4.T3a: the first resource / sound numbers of the loaded tables (res_init_read_entry) */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern int g_res_base_item_icons[1];   /* STANDIN: an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (inventory.c) */
+extern int g_res_base_item_icons[1];   /* the drivers' name of gd->res_base_item_icons (t_inv1.c, t_inv2.c index it) */
 extern int g_snd_base_ui;
 #endif
 /* 4.T3a: the open flag of the left spell panel (g_spellpanel_open_1, the right one, follows it) */

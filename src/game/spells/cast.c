@@ -828,7 +828,6 @@ void spell_death_spell(int who)
 }
 
 #define MAP_CELLS ((struct map_cell *)g->level_map)
-#define MONSTER_TYPE_DWORD_31(t) (*(int *)&(t)->flags_31) /* STANDIN: view, the dword at +0x31 of the monster type (overlaps immunity at +0x32; 4.H) */
 /* Fires rays for the damage spells (the UI side; the rule is spell_ray_fan_next, include/c2strike.h): the rays from
    `angle_first` to `angle_last` (relative to the party facing) leave temporary records of type `kind` in g_missiles and
    damage the monsters they reach (`range`, `damage`, `immunity_mask`, `mark_cells`, the origin: see the rule; the damage
@@ -931,7 +930,7 @@ void spell_turn_undead(int caster, int is_paladin)
                 combat_damage_monster(m, type, mon, m->hp, 0);
                 if (g_turn_undead_table[table_index] == -2) remaining_by_hd[hit_dice - 1] = dice_roll(2, 4, 0, 0);
             } else {
-                if (MONSTER_TYPE_DWORD_31(type) & 4) roll -= 4;
+                if (MTYPE_WORD_31(type) & 4) roll -= 4;
                 if (g_turn_undead_table[table_index] <= roll) {
                     turn_budget--;
                     MONSTER_FLAG_WORD(m) |= MONSTER_FLEES;
@@ -1129,7 +1128,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x2a, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x102)) {
+            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x102)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = (party_class_level(CLASS_MAGE, caster) + dice_roll(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
             }
@@ -1141,7 +1140,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x27, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
+            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
@@ -1153,7 +1152,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x28, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
+            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
@@ -1165,7 +1164,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x29, 0xff, 0, 1);
-            if (!(MONSTER_TYPE_DWORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x110)) {
+            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x110)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
             }

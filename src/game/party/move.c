@@ -31,7 +31,7 @@ extern int g_party_prev_row;
    function below sees a symbol with another type, it reads it through a cast view of that one symbol
    (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for calls) instead of a second extern
    name: an extra EXTDEF name would fill the object writer's name buffer and move the record cuts of the object file.
-   The #define lines that rename struct tags (O, SO, CELL, MK, FX) have the same purpose. */
+   The #define lines that rename struct tags (O, SO, CELL, FX) have the same purpose. */
 
 /* the mover argument of the collision tests */
 #define MOVER_PARTY    (-1)
@@ -108,7 +108,6 @@ int move_cell_has_exit_gate(int col, int row)
 }
 
 
-#define g_member0_flags ((unsigned short *)((char *)&g->party + 16)) /* STANDIN: view, g_party + 0x10 */
 /* The ending: puts the party at the gate (column 0x26, row 0x37, facing 90), enters level 0x18 and sets story event
    0x12; Vladislav and Irmgarde (if still alive) and Tatiana, if they are in the party, are dropped from it (their
    packs are dropped, quest flags changed, the slot marked gone), then checks whether the party is still standing. */
@@ -402,14 +401,11 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
 }
 
 #define O T12_O
-struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #pragma pack(1)
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #pragma pack()
 #define monster_table ((struct O *)gh->monsters)
 
-#define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
-#define door_try_toggle ((void (*)(int, int, struct MK *))door_try_toggle) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 
 /* Can the mover who stand at (row, col) (16.16)?  MOVER_PARTY, MOVER_PROBE (no side effects), a monster index or
    MOVER_MISSILE.  Scans the cells under a box of half-size 0x5800 around the point for walls, doors (monsters that can
@@ -418,7 +414,7 @@ struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short c
    A wall texture in the mirror range touched by the party goes to story_mirror_touch. */
 short move_can_stand_at(int row, int col, int who)
 {
-    int row_lo, col_lo, row_hi, col_hi, blocked, unused_zero, last, cell, i, j, fixture_result, door, saved_on, edge; struct MK *marker;
+    int row_lo, col_lo, row_hi, col_hi, blocked, unused_zero, last, cell, i, j, fixture_result, door, saved_on, edge; struct cell_object *marker;
     edge = row; edge += -0x5800; row_lo = ((short *)&edge)[1];
     edge = col; edge += -0x5800; col_lo = ((short *)&edge)[1];
     edge = row; edge += 0x5800; row_hi = ((short *)&edge)[1];
@@ -434,19 +430,19 @@ short move_can_stand_at(int row, int col, int who)
             if (i < 0 || i >= gd->level_header.width) continue;
             if (last != cell) {
                 last = cell;
-                marker = level_find_cell_object(i, j);
+                marker = (struct cell_object *)level_find_cell_object(i, j);
             }
             if ((*(struct map_cell (*)[])&g->level_map)[cell].door) {
                 door = level_door_open_state(cell);
                 if (door) {
                     if (marker && marker->kind != 8) {
                         if (door == 0x8000) {
-                            if (marker->on && !marker->lock && (who >= 0 && who < MOVER_MISSILE) && gw->monster_types[monster_table[who].type].opens_doors) {
-                                if (!marker->a7) {
-                                    saved_on = marker->on;
-                                    marker->on = 1;
-                                    door_try_toggle(i, j, marker);
-                                    marker->on = saved_on;
+                            if (marker->enabled && !marker->bit6 && (who >= 0 && who < MOVER_MISSILE) && gw->monster_types[monster_table[who].type].opens_doors) {
+                                if (!marker->unk_7[0]) {
+                                    saved_on = marker->enabled;
+                                    marker->enabled = 1;
+                                    door_try_toggle(i, j, (unsigned char *)marker);
+                                    marker->enabled = saved_on;
                                 } else blocked = 1;
                             } else {
                                 if (who != MOVER_PROBE) blocked = 1;
@@ -471,7 +467,7 @@ short move_can_stand_at(int row, int col, int who)
                             case 8:
                                 if (who == MOVER_MISSILE) blocked = 1;
                                 else if (who == MOVER_PARTY) {
-                                    party_teleport(i, j, marker->a7, marker->a8, marker->a9, marker->a6);
+                                    party_teleport(i, j, marker->unk_7[0], marker->unk_7[1], marker->pic, marker->key);
                                     g_party_teleported = 1;
                                     return 1;
                                 }
@@ -503,7 +499,6 @@ short move_can_stand_at(int row, int col, int who)
 
 #undef monster_table
 #undef O
-#define g_member0_race ((unsigned char *)((char *)&g->party + 20)) /* STANDIN: view, g_party + 0x14 */
  
 extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* The first member able to act who is an elf has a 1 in 2 chance of a vision (the member says string 0x2cd). */
@@ -533,13 +528,13 @@ void party_spot_secret_door(int cell)
         if (cell_view[g_cell_ring1[i] + cell].mark) {
             if (!cell_view[g_cell_ring1[i] + (cell + g_cell_ring1[i])].seen) {
                 for (j = 0; j < 4; j++) {
-                    if (*(unsigned short *)((char *)g_member0_flags + j * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
-                    if (g_member0_race[j * MEMBER_SIZE] == RACE_ELF) {
+                    if (g->party[j].status & MEMBER_CANNOT_ACT) continue;
+                    if (g->party[j].race == RACE_ELF) {
                         if (dice_roll(1, 6, 0, 0) == 1) {
                             hud_party_say(j, 0x2cc);
                             break;
                         }
-                    } else if (g_member0_race[j * MEMBER_SIZE] == RACE_DWARF) {
+                    } else if (g->party[j].race == RACE_DWARF) {
                         if (dice_roll(1, 6, 0, 0) <= 4) {
                             hud_party_say(j, 0x2cc);
                             break;
@@ -554,11 +549,8 @@ void party_spot_secret_door(int cell)
 
 #undef CELL
 #undef cell_view
-#define MK T15_MK
 #define cell_view ((struct map_cell *)(*(struct map_cell (*)[])&g->level_map))
 
-struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
-#define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
 #define party_col_fx gw->party_x
 #define party_row_fx gw->party_y
 
@@ -569,7 +561,7 @@ struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed cha
    party_teleport; kind 6: turns the party round, or starts the spin when a6 is set). */
 void party_move(int d_row, int d_col)
 {
-    int old_row, old_col, cell; struct MK *marker;
+    int old_row, old_col, cell; struct cell_object *marker;
     g_party_prev_row = party_row_fx;
     g_party_prev_col = party_col_fx;
     old_row = party_row_fx;
@@ -597,15 +589,15 @@ void party_move(int d_row, int d_col)
             snd_sfx_queue(gd->snd_base_world + 10, 0xff, 1, 4);
         }
         if (g_party_last_row != -1 && !g_party_teleported) {
-            marker = level_find_cell_object(g_party_last_col, g_party_last_row);
+            marker = (struct cell_object *)level_find_cell_object(g_party_last_col, g_party_last_row);
             if (marker) {
                 switch (marker->kind) {
                 case 3:
-                    if (marker->on) script_run_trigger(marker->a3);
+                    if (marker->enabled) script_run_trigger(marker->script_leave);
                     break;
                 case 6:
-                    if (marker->on) {
-                        if (marker->a6) g_view_spin = 0;
+                    if (marker->enabled) {
+                        if (marker->key) g_view_spin = 0;
                     }
                     break;
                 }
@@ -619,18 +611,18 @@ void party_move(int d_row, int d_col)
             g_party_cell_saved = cell_view[cell].wall;
             cell_view[cell].wall = 0;
         }
-        marker = level_find_cell_object(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1]);
+        marker = (struct cell_object *)level_find_cell_object(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1]);
         if (marker) {
             switch (marker->kind) {
             case 3:
-                if (marker->on) script_run_trigger(marker->a2);
+                if (marker->enabled) script_run_trigger(marker->script);
                 break;
             case 8:
-                party_teleport(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1], marker->a7, marker->a8, marker->a9, marker->a6);
+                party_teleport(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1], marker->unk_7[0], marker->unk_7[1], marker->pic, marker->key);
                 break;
             case 6:
-                if (marker->on) {
-                    if (!marker->a6) gvr->party_facing = (gvr->party_facing + DEG_180) % DEG_360;
+                if (marker->enabled) {
+                    if (!marker->key) gvr->party_facing = (gvr->party_facing + DEG_180) % DEG_360;
                     else g_view_spin = 1;
                 }
                 break;
@@ -644,8 +636,6 @@ void party_move(int d_row, int d_col)
 #undef cell_view
 #undef party_col_fx
 #undef party_row_fx
-#undef level_find_cell_object
-#undef MK
 extern unsigned char g_opt_step_movement; extern struct sintab_masks g_sintab_block_a_part;
 
 /* Computes the movement for distance dist (16.16) in direction ang (degrees): *row_step and *col_step.  Normally the

@@ -10,7 +10,6 @@
 #include "c2eng.h"
 #include "c2rules.h"
 #include "c2world.h"
-#define g_click_boxes ((short (*)[4])g_click_boxes) /* STANDIN: view of the click boxes as rows of four shorts (x0, y0, x1, y1) */
 extern int dice_roll(int, int, int, int), party_class_level(int, int);
 #pragma aux dice_roll modify [ebx ecx edx];
 
@@ -20,7 +19,7 @@ int spell_member_at_click(int click_x, int click_y)
 {
     int box;
     for (box = 4; box <= 16; box += 4)
-        if (click_x >= g_click_boxes[box][0] && click_x <= g_click_boxes[box][2] && click_y >= g_click_boxes[box][1] && click_y <= g_click_boxes[box][3]) return box / 4 - 1;
+        if (click_x >= g_click_boxes[box].x0 && click_x <= g_click_boxes[box].x1 && click_y >= g_click_boxes[box].y0 && click_y <= g_click_boxes[box].y1) return box / 4 - 1;
     return -1;
 }
 

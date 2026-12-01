@@ -112,7 +112,7 @@ void res_load_game_data(void)
     res_load_item_types();
     fd = pf_file_open_read("INIT");
     gd->res_base_hud = res_init_read_entry(0, fd);
-    gd->res_base_item_icons[0] = res_init_read_entry(1, fd);
+    gd->res_base_item_icons = res_init_read_entry(1, fd);
     gd->res_base_portraits = res_init_read_entry(2, fd);
     g_view_sprite_base[0] = res_init_read_entry(3, fd);
     g_view_sprite_base[1] = res_init_read_entry(4, fd);

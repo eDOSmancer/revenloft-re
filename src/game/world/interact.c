@@ -853,7 +853,6 @@ extern int interact_greet_npc(int monster, int sprite_kind); /* module prototype
 #define CLICK_MIN_SCALE         0x1e    /* sprites smaller than this scale level cannot be clicked */
 #define ATTACK_MIN_SCALE        0x39    /* monsters farther than this scale level cannot be attacked by a click */
 extern int g_draw_page;
-#define ENTRY_WORD(entry, offset) (*(unsigned short *)((char *)(entry) + (offset)))   /* STANDIN: view, the distance (+2) and the click box (+0xe top, +0x10 bottom, +0x12 left, +0x14 right) of struct draw_entry have no member names yet (lane 4.H) */
 /* Mouse click at (x, y) with button flags fl (bit 0 = main button) on the 3D view. The draw list of the page that is
    on screen is scanned from the front (highest draw order) to the back for the first sprite whose box contains the
    click (missiles, non-clickable fixtures and too small sprites are skipped). A floor item is picked up
@@ -879,7 +878,7 @@ int interact_click_sprites(int x, int y, int fl)
         if (!view_sprite_screen_box(entry, CLICK_MIN_SCALE)) continue;
         index = entry->index;
         kind = entry->kind;
-        if (ENTRY_WORD(entry, 0xe) > x || ENTRY_WORD(entry, 0x10) < x || ENTRY_WORD(entry, 0x12) > y || ENTRY_WORD(entry, 0x14) < y) continue;
+        if (entry->top > x || entry->bottom < x || entry->left > y || entry->right < y) continue;
         if (kind == SPRITE_KIND_FLOOR_ITEM && (fl & 1)) {
             item = g->floor_items[index].type;
             floor_item_take(index);
@@ -903,7 +902,7 @@ int interact_click_sprites(int x, int y, int fl)
             if (mon_type_is_bystander(type) && (fl & 1)) return interact_greet_npc(index, kind);
             if (!mon_type_is_hostile(type)) continue;
             if (gh->monsters[entry->index].absent) continue;
-            if (((ENTRY_WORD(entry, 2) - 0x7d00) >> 3) < ATTACK_MIN_SCALE) continue;
+            if (((entry->distance - 0x7d00) >> 3) < ATTACK_MIN_SCALE) continue;
             if ((fl & 1) && member_hand_usable(g_active_hand / 2, g_active_hand % 2) && member_hand_can_attack(g_active_hand / 2, g_active_hand % 2))
                 item_use_hand(g_active_hand / 2, g_active_hand % 2, entry->index);
             party_select_next_hand();
@@ -917,7 +916,6 @@ int interact_click_sprites(int x, int y, int fl)
     return 0;
 }
 
-#undef ENTRY_WORD
 /* Texture hit test for a wall that is large on screen (scale size >= the tile count of the sine table). The wall
    column `column` of the view column table gives the wall texture (*out_wall_tex), the texture column
    (*out_tex_col, the stored value >> 6) and the map cell (*out_cell_col, *out_cell_row, from the cell index and the

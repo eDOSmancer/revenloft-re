@@ -5,19 +5,17 @@
 #include "records.h"
 #include "c2res.h"
 
-struct sprite_entry { unsigned short col, dist, sprite; short index, kind, order, unk_c, top, bottom, left, right; };
 /* Scales the sprite of draw list entry `entry` and stores its screen box in the entry (top, bottom, left, right).
    The scale level is derived from the stored distance (dist - 0x7d00, in eighths); sprites below min_scale are not
    drawn and the function returns 0, otherwise 1. The sprite resource header gives width, left and right offset, top
    and bottom of the image at scale 128; each is scaled and rounded, the box is centred on the entry's column and
    clipped at 0x104. */
-int view_sprite_screen_box(struct draw_entry *entry_rec, int min_scale)
+int view_sprite_screen_box(struct draw_entry *entry, int min_scale)
 {
-#define entry ((struct sprite_entry *)entry_rec)   /* STANDIN: the draw list entry (struct draw_entry) through this function's view of it */
     int level, sprite, col, result, scale, quarter, base, width, height, half_w, left_off, top_off;
     short *header;
-    level = (entry->dist - 32000) >> 3;
-    sprite = entry->sprite;
+    level = (entry->distance - 32000) >> 3;
+    sprite = entry->image;
     col = entry->col;
     if (level >= min_scale) {
         result = 1;
@@ -48,4 +46,3 @@ int view_sprite_screen_box(struct draw_entry *entry_rec, int min_scale)
     } else result = 0;
     return result;
 }
-#undef entry

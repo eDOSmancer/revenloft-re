@@ -4,7 +4,7 @@
 #ifndef _C1GFX_H
 #define _C1GFX_H
 extern void gfx_draw_frame(int,int,int,int,unsigned char);
-extern void gfx_draw_image(int,int,int,int);
+extern void gfx_draw_image(int,int,int,void*);
 extern void gfx_draw_image_mono(int,int,int,unsigned char*,unsigned char);
 extern int gfx_draw_image_mono_clipped(int,int,int,unsigned char*,unsigned char);
 extern void gfx_draw_picture(int,int,void*);

@@ -1,7 +1,7 @@
 /* @fragment CODE1:m10010:1 */
 /* Uninitialised data of this module. */
 #include "records.h"
-unsigned char g_draw_page[4];
+int g_draw_page;
 int g_cursor_res_base;
 unsigned char g_palette[768];
 /* BSS end */

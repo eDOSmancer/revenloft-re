@@ -144,7 +144,7 @@ struct world_data {
     int res_base_dialogue;              /* g_res_base_dialogue: INIT 15, the first dialogue picture */
     int snd_base_ui;                    /* g_snd_base_ui: INIT 9, the first interface sound */
     int snd_base_combat;                /* g_snd_base_combat: INIT 12, the first combat and spell sound */
-    int res_base_item_icons[1];         /* g_res_base_item_icons: INIT 1, the first item icon (one element, as the original) */
+    int res_base_item_icons;            /* g_res_base_item_icons: INIT 1, the first item icon */
     int res_base_hud;                   /* g_res_base_hud: INIT 0, the first interface sprite */
     int fixture_type_count;             /* g_fixture_type_count: the number of fixture type records */
     int res_base_portraits;             /* g_res_base_portraits: INIT 2, the first portrait */

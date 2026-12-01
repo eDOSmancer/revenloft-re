@@ -9,7 +9,7 @@ extern int pf_file_read(void *buf, unsigned count, int fd); extern long pf_file_
 int res_init_read_entry(int index, int f)
 {
     pf_file_seek(index * 2, 0, f);
-    pf_file_read((void *)&f, 2, f); /* STANDIN: the entry is read over the file parameter itself (the high half of the handle stays: chgen6 load_init.s1 reads with the handle -1) */
+    pf_file_read((void *)&f, 2, f); /* B009 (original defect, kept): the entry is read over the file parameter itself - the high half of the handle stays in the result (chgen6 load_init.s1 reads with the handle -1) */
     return f;
 }
 
