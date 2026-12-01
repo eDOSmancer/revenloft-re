@@ -116,6 +116,10 @@ struct sintab_masks g_sintab_block_a_part = {
     { 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       1, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 1, 3 }
 };   /* 4.T4: struct sintab_masks (records.h) */
+/* B161 (original defect, kept): the wall drawing looks the plane masks of a run of n equal columns up at +0x44 + 8 *
+   plane + n without a bound on n, so a run of more than eight columns reads on into the objects below - g_level, the
+   SINTAB parameters, the movement intents, the scratch block and the head of g_sintab_table_400 (a view of 300
+   columns reaches +0x187).  They stay in this order directly behind the table: link/modular/adjacent.txt. */
 int g_level = -1;
 int g_sintab_param7 = 0;   /* type from another module's declaration */
 int g_sintab_param3 = 0;   /* type from another module's declaration */

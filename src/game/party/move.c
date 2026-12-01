@@ -27,11 +27,9 @@ extern int g_party_prev_row;
    finale gate, the magic mirror, Vladislav and Irmgarde leaving).  Positions are 16.16 fixed point (the high word is
    the cell); g_party_x is the column, g_party_y the row.  Entry points: party_motion_update, party_move,
    move_can_stand_at, party_teleport.
-   STANDIN (whole file): every external has one declaration; where a
-   function below sees a symbol with another type, it reads it through a cast view of that one symbol
-   (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for calls) instead of a second extern
-   name: an extra EXTDEF name would fill the object writer's name buffer and move the record cuts of the object file.
-   The #define lines that rename struct tags (O, SO, CELL, FX) have the same purpose. */
+   Two views remain: the map's cell words read as struct map_cell (cell_view; world.h) and the party position read
+   by its halves (the cell is the high word).  The #define lines that rename struct tags (CELL, FX) keep one tag
+   from meaning two types in one translation unit. */
 
 /* the mover argument of the collision tests */
 #define MOVER_PARTY    (-1)
@@ -155,15 +153,7 @@ void story_finale_enter(void)
     party_check_all_down();
 }
 
-#define O T5_O
-#define SO T5_SO
-#pragma pack(1)
-struct SO { int a, b; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
-struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#pragma pack()
 
-#define fixture_table ((struct SO *)gw->fixtures)
-#define monster_table ((struct O *)gh->monsters)
 #define party_col_fx gw->party_x
 #define party_row_fx gw->party_y
 
@@ -175,20 +165,20 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
 {
     int i; unsigned col_lo, col_hi, row_lo, row_hi; unsigned char *ftype;
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
-        col_hi = fixture_table[i].b;
+        col_hi = gw->fixtures[i].col;
         col_lo = col_hi;
-        row_hi = fixture_table[i].a;
+        row_hi = gw->fixtures[i].row;
         row_lo = row_hi;
-        if (*(unsigned short *)(gw->fixture_types + fixture_table[i].type * 7 + 2) <= 1) continue;
-        ftype = gw->fixture_types + fixture_table[i].type * 7;
+        if (*(unsigned short *)(gw->fixture_types + gw->fixtures[i].type * 7 + 2) <= 1) continue;
+        ftype = gw->fixture_types + gw->fixtures[i].type * 7;
         col_lo -= *(unsigned short *)(ftype + 2);
         col_hi += *(unsigned short *)(ftype + 2);
         row_lo -= *(unsigned short *)(ftype + 2);
         row_hi += *(unsigned short *)(ftype + 2);
         if ((col >= col_lo && col <= col_hi) && (row >= row_lo && row <= row_hi)) {
             if (who == MOVER_PARTY) {
-                if (fixture_table[i].type == 0x54) {
-                    if (fixture_table[i].st == 1) {
+                if (gw->fixtures[i].type == 0x54) {
+                    if (gw->fixtures[i].frame == 1) {
                         if (g_level == 0x17) {
                             ((short *)&party_col_fx)[1] = 3;
                             ((short *)&party_col_fx)[0] = (short)CELL_CENTRE;
@@ -207,13 +197,13 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
                             return 2;
                         }
                     }
-                } else if (fixture_table[i].type == 0x7a) {
+                } else if (gw->fixtures[i].type == 0x7a) {
                     story_finale_enter();
                     return 2;
                 } else return 1;
             } else {
                 if (who >= 0 && who < 400) {
-                    if (gw->monster_types[monster_table[who].type].ghost) return 0;
+                    if (gw->monster_types[gh->monsters[who].type].ghost) return 0;
                 }
                 return 1;
             }
@@ -222,12 +212,8 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
     return 0;
 }
 
-#undef monster_table
-#undef fixture_table
 #undef party_col_fx
 #undef party_row_fx
-#undef O
-#undef SO
 
 extern void hud_draw_view_frame(void), gfx_present_page(void), level_enter(int);
 /* The closing mirror flight: plays the 0x47 pictures of the flight (Esc skips the rest), rendering the view for the
@@ -399,11 +385,6 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     if (play_sound) snd_sfx_queue(7, 0xff, 1, 1);
 }
 
-#define O T12_O
-#pragma pack(1)
-struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#pragma pack()
-#define monster_table ((struct O *)gh->monsters)
 
 
 /* Can the mover who stand at (row, col) (16.16)?  MOVER_PARTY, MOVER_PROBE (no side effects), a monster index or
@@ -436,7 +417,7 @@ short move_can_stand_at(int row, int col, int who)
                 if (door) {
                     if (marker && marker->kind != 8) {
                         if (door == 0x8000) {
-                            if (marker->enabled && !marker->bit6 && (who >= 0 && who < MOVER_MISSILE) && gw->monster_types[monster_table[who].type].opens_doors) {
+                            if (marker->enabled && !marker->bit6 && (who >= 0 && who < MOVER_MISSILE) && gw->monster_types[gh->monsters[who].type].opens_doors) {
                                 if (!marker->unk_7[0]) {
                                     saved_on = marker->enabled;
                                     marker->enabled = 1;
@@ -448,7 +429,7 @@ short move_can_stand_at(int row, int col, int who)
                             }
                         } else {
                             if (who >= 0 && who < MOVER_MISSILE) {
-                                if (!gw->monster_types[monster_table[who].type].ghost) blocked = 1;
+                                if (!gw->monster_types[gh->monsters[who].type].ghost) blocked = 1;
                             } else blocked = 1;
                         }
                     }
@@ -496,8 +477,6 @@ short move_can_stand_at(int row, int col, int who)
     return !blocked;
 }
 
-#undef monster_table
-#undef O
  
 extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* The first member able to act who is an elf has a 1 in 2 chance of a vision (the member says string 0x2cd). */
