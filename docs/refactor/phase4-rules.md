@@ -446,8 +446,19 @@ remaining mark one of three scopes, and the exit number of phase 4 is the count 
 Nothing is reclassified by moving a comment: the scope follows from the file and the class alone.  The tool checks
 the rule's premises with every run (scope_check; `SCOPE RULE BROKEN` lines, exit status 1): a DOS header included by
 a file outside the two backends is an error (so c1ail.h / c2ail.h, which engine, res and core files include, are not
-DOS headers: their `__far` prototypes count as open), and thirteen fixed cases of the rule (a mark above the
-interface is open whatever its class; a stand-in is open inside the DOS backend too; a cref mark is never `dos`).
+DOS headers: their `__far` prototypes count as open), and sixteen fixed cases of the rule (a mark above the
+interface is open whatever its class; a stand-in and an address cast are open inside the DOS backend too; a cref mark
+is never `dos`).
+**The class `addr-cast` (lane 4.X5).**  The exit lane found casts of an object's address to another pointer type that
+no class counted (`(T *)&object`: a 16.16 position read by halves, the map's words as struct map_cell, a flag word
+laid over record fields, a table as bytes).  The inventory counts them now: one per cast in the code, any `T`
+(`void` too); a macro whose text holds such a cast - directly or through another such macro - counts at each of its
+uses, not at its `#define` (in the file that defines it; in every file when a header defines it).  It is a cast
+class: open wherever it lies, the DOS backend included, and so part of the exit number.  Self-check with every run
+(phase4work.addr_cast_check: thirteen texts with the number of casts they hold - the forms that count and the
+look-alikes that do not, `(a * b) & c`, `(int)&x`, `(T *)p`; a failing line `SCOPE RULE BROKEN`).  Not counted, because
+the form is another: a cast of a pointer value (`(char *)p + k`, `(struct T *)g->table`), which is `cross-object` /
+`standin-view` where it is one.
 
 Logs: every log and output file of your runs goes under build/ of your own worktree (make gates writes build/gates/),
 never into a directory other agents share (a common scratch or /tmp directory): parallel agents overwrite each

@@ -28,6 +28,12 @@ docs/refactor/phase4-work.csv, one row per (prog, file, function, class), sorted
                             name databases (names/*.csv, new or original): an original object name made a view
             cross-object    `(char *)&X + 0x..` / `- n` address arithmetic from one object to another (not on a
                             #define line: those are name-view / standin-view)
+            addr-cast       (lane 4.X5) a cast of an object's address to a pointer type, `(T *)&object` (any T, `void` too; any
+                            number of `*`): the object is read or written as something its declaration does not say (a
+                            word as two halves, a record as another record, a table as bytes).  One per cast in the
+                            code; a macro whose text holds such a cast (directly or through another such macro) counts
+                            at each of its uses, not at its #define - in the file that defines it, or in every file when
+                            a header defines it.  Open wherever it lies (a cast class: scope_of rule 3)
             incomplete-array  an array of a struct type not defined at that point: from the gcc32 diagnostics of
                             build/port/probe/diags.txt (tools/port/probe.py) when present, otherwise by scanning: per
                             translation unit (the modular text of the file per program, headers followed through their
@@ -73,7 +79,7 @@ DIAGS = os.path.join(ROOT, 'build', 'port', 'probe', 'diags.txt')
 COLS = ['prog', 'file', 'layer', 'function', 'class', 'count', 'tests', 'review', 'lane', 'scope']
 STANDIN = {'view': 'standin-view', 'register tie': 'standin-tie', 'copy chain': 'standin-copy', 'retyping cast macro': 'standin-cast',
            'alignment': 'standin-align', 'dead read': 'standin-dead', 'duplicate struct': 'standin-struct', 'other': 'standin-other'}
-CLASSES = list(STANDIN.values()) + ['multitype', 'name-view', 'cross-object', 'incomplete-array', 'packing', 'open-flags',
+CLASSES = list(STANDIN.values()) + ['multitype', 'name-view', 'cross-object', 'addr-cast', 'incomplete-array', 'packing', 'open-flags',
                                     'inline-pragma', 'absolute-address', 'ptr-int', 'libc-decl', 'dos-construct']
 LAYERS = ['core', 'platform', 'res', 'engine', 'game', 'app', 'thirdparty', 'include']
 LIBC = ('memset memcpy memmove memcmp memchr strlen strcpy strncpy strcat strncat strcmp strncmp strchr strrchr strstr strupr '
@@ -84,6 +90,7 @@ LIBC = ('memset memcpy memmove memcmp memchr strlen strcpy strncpy strcat strnca
 RX = {
     'name-view': re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+\([ \t]*(?:\*[ \t]*)?\((?:const\s+|volatile\s+)*(?:struct\s+|union\s+)?\w+(?:\s+\w+)*\s*\*', re.M),
     'cross-object': re.compile(r'\(\s*(?:(?:un)?signed\s+)?char\s*\*\s*\)\s*&\s*\w+(?:\s*(?:\.|->)\s*\w+|\s*\[[^\]]*\])*\s*[-+]\s*(?:0x[0-9a-fA-F]+|\d+)'),
+    'addr-cast': re.compile(r'\(\s*(?:(?:const|volatile|unsigned|signed|struct|union|enum)\s+)*[A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*\s*\*+\s*\)\s*&\s*[A-Za-z_(]'),
     'inline-pragma': re.compile(r'^[ \t]*#[ \t]*pragma[ \t]+aux[ \t]+(\w+)[ \t]*=', re.M),
     'absolute-address': re.compile(r'\b0[xX]0*(?:[aA]0000|46[cC]|4006[cC])[uUlL]*\b|\b0[xX][aA]000[uUlL]*\s*\)\s*<<\s*4'),
     'libc-decl': re.compile(r'(?:^|[;{}])[ \t]*(?:extern\s+)?(?:(?:const|unsigned|signed|struct\s+\w+|volatile)\s+)*(?!return\b|else\b|case\b|goto\b)'
@@ -130,7 +137,7 @@ def scope_of(f, cls, crefs):
 def scope_check():
     """[problems] with the premises of scope_of (the self-check; `status` prints them and exits 1): a DOS header is
     included only by files of the DOS backend, the fake backend or another DOS header; the rule's own cases (a mark above the interface is open whatever its class; a stand-in is open
-    everywhere; a cref mark is not `dos`)"""
+    everywhere; a cref mark is not `dos`; an address cast is open everywhere), and the self-check of the class addr-cast (addr_cast_check)"""
     errs = []
     for f in c_files():
         if f in DOS_HEADERS: continue
@@ -147,10 +154,56 @@ def scope_check():
              (('src/engine/gfx/misc.c', 'absolute-address'), 'cref'), (('src/engine/gfx/misc.c', 'ptr-int'), 'open'),
              (('src/platform/dos/vga_modex.c', 'dos-construct'), 'dos'), (('include/c2pf.h', 'dos-construct'), 'open'),
              (('include/pf_dos.h', 'dos-construct'), 'dos'), (('include/c2ail.h', 'dos-construct'), 'open'), (('src/platform/fake/irq_c2.c', 'dos-construct'), 'open'),
-             (('src/engine/view/raycast.c', 'dos-construct'), 'open')]        # not in this crefs set: open
+             (('src/engine/view/raycast.c', 'dos-construct'), 'open'),        # not in this crefs set: open
+             (('src/game/party/move.c', 'addr-cast'), 'open'), (('src/platform/dos/mem.c', 'addr-cast'), 'open')]   # lane 4.X5: a cast class is open everywhere
     for (f, c), want in cases:
         got = scope_of(f, c, crefs)
         if got != want: errs.append('scope rule self-check: %s %s is %s, expected %s' % (f, c, got, want))
+    return errs + addr_cast_check()
+
+DEFINE = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)((?:[^\n\\]|\\\n|\\)*)', re.M)
+PPLINE = re.compile(r'^[ \t]*#(?:[^\n\\]|\\\n|\\)*', re.M)
+
+def addr_cast_macros(codes):
+    """{macro name: {files that define it}} of the macros whose text holds an address cast, directly or through another
+    such macro (codes: {file: text without comments and literals})"""
+    defs = [(f, m.group(1), m.group(2)) for f, c in codes.items() for m in DEFINE.finditer(c)]
+    out = {}
+    for f, n, body in defs:
+        if RX['addr-cast'].search(body): out.setdefault(n, set()).add(f)
+    while True:
+        more = [(f, n) for f, n, body in defs if f not in out.get(n, ()) and any(
+            t in out and (f in out[t] or any(h.startswith('include/') for h in out[t])) for t in re.findall(r'[A-Za-z_]\w*', body))]
+        if not more: return out
+        for f, n in more: out.setdefault(n, set()).add(f)
+
+def addr_casts(f, code, macros):
+    """[offset] of the address casts of file f (code: its text without comments and literals): each `(T *)&object`
+    outside a preprocessor line, and each use outside a preprocessor line of a macro of `macros` (addr_cast_macros)
+    that f defines or a header defines"""
+    pp = [(m.start(), m.end()) for m in PPLINE.finditer(code)]
+    inpp = lambda o: any(a <= o < b for a, b in pp)
+    out = [m.start() for m in RX['addr-cast'].finditer(code) if not inpp(m.start())]
+    for m in re.finditer(r'[A-Za-z_]\w*', code):
+        fs = macros.get(m.group(0))
+        if fs and (f in fs or any(h.startswith('include/') for h in fs)) and not inpp(m.start()): out.append(m.start())
+    return sorted(out)
+
+def addr_cast_check():
+    """[problems]: the self-check of the class addr-cast (run by `status` with scope_check): fixed texts with the number
+    of casts they hold - the forms that must count and the look-alikes that must not"""
+    cases = [('x = *(short *)&g_pos;', 1), ('p = (struct map_cell *)&g->map[k];', 1), ('q = (unsigned char **)&ptr;', 1),
+             ('f((void *)&r, (volatile unsigned char *)&g_flag);', 2), ('lo = *(unsigned short *)&(m)->pos;', 1),
+             ('n = (a * b) & c;', 0), ('y = (int)&x;', 0), ('z = (struct T *)p;', 0), ('w = (char *)buf + 2;', 0), ('if ((a) && b) c = &d;', 0),
+             ('#define V(k) (*(short *)&tbl[k])\nint f(void) { return V(1) + V(2); }', 2),                     # the uses, not the #define
+             ('#define V(k) (*(short *)&tbl[k])\n#define W(k) (V(k) + 1)\nint f(void) { return W(1); }\n#undef V', 1),   # through another macro
+             ('#define N 3\nint f(void) { return N; }', 0)]
+    errs = []
+    for text, want in cases:
+        code = blank(text); got = len(addr_casts('src/x.c', code, addr_cast_macros({'src/x.c': code})))
+        if got != want: errs.append('addr-cast self-check: %r counts %d, expected %d' % (text, got, want))
+    hm = addr_cast_macros({'include/h.h': blank('#define HV(m) (*(int *)&(m)->x)'), 'src/a.c': blank('#define LV (*(char *)&g)')})
+    if len(addr_casts('src/b.c', blank('int f(void) { return HV(p) + LV; }'), hm)) != 1: errs.append('addr-cast self-check: a header macro counts in every file, a file\'s macro in that file only')
     return errs
 
 def rel(p): return os.path.relpath(p, ROOT)
@@ -404,6 +457,7 @@ def inventory():
                 if r != 'unknown': tags.setdefault(tag, (r[1][0], r[1][1]))
     numeric_open = any(re.search(r'^[ \t]*#[ \t]*define[ \t]+(?:OPEN_READ_BINARY|OPEN_RDWR_BINARY|CREATE_PERMISSIONS)[ \t]+\(?[ \t]*(?:0x[0-9a-fA-F]+|\d+)[ \t]*\)?[ \t]*$', x.code, re.M)
                        for x in srcs.values())
+    amac = addr_cast_macros({f: s.code for f, s in srcs.items()})      # lane 4.X5
     for f, s in sorted(srcs.items()):
         c = s.code
         for m in RX['name-view'].finditer(c):
@@ -415,6 +469,7 @@ def inventory():
                 if k == 'absolute-address' and re.match(r'\s*#\s*define\s+\w+\s+0[xX]\w+\s*$', ln): continue   # a number (16.16)
                 add(f, m.start(), k)
         for m in RX['inline-pragma'].finditer(c): add(f, m.start(), 'inline-pragma', m.group(1))
+        for o in addr_casts(f, c, amac): add(f, o, 'addr-cast')
         for m in RX['libc-decl'].finditer(c):
             st = c.rfind("\n", 0, m.start(1)) + 1
             if not c[st:m.start(1)].lstrip().startswith("#"): add(f, m.start(1), "libc-decl")
@@ -561,7 +616,7 @@ def status(probe):
     for e in errs: print('  SCOPE RULE BROKEN: ' + e)
     status.rc = 1 if errs else 0
     AB = {'multitype': 'multi', 'name-view': 'nview', 'cross-object': 'xobj', 'incomplete-array': 'incarr', 'packing': 'pack',
-          'open-flags': 'open', 'inline-pragma': 'pragma', 'absolute-address': 'abs', 'ptr-int': 'ptrint', 'libc-decl': 'libc',
+          'addr-cast': 'acast', 'open-flags': 'open', 'inline-pragma': 'pragma', 'absolute-address': 'abs', 'ptr-int': 'ptrint', 'libc-decl': 'libc',
           'dos-construct': 'dos'}
     ab = lambda c: AB.get(c, c.replace('standin-', 's-'))
     cs = [k for k in CLASSES if cls[k]]; wd = [max(len(ab(k)), 5) for k in cs]
