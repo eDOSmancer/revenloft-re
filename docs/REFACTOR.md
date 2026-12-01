@@ -3964,6 +3964,8 @@ met" (a), (b), (c) is done, (d) is counted and partly done; the tag `phase4` is 
   sets - mlib2 could record nothing of them.  Mutation: reference runs before, modular runs on the changed code
   (pf_mouse_reset 7 of 7 in both programs, the others 1 of 1).  In CODE.2 pf_mouse_reset the compiler now stores
   g_mouse_swift ahead of g_mouse_button_count (two plain stores of objects no handler reads; said in the block).
+  The host shim of the pragmas (tools/port/host/dosshim.c) has the new signatures and answers as a machine without
+  a mouse (not installed, no buttons, 0 0) - the zeros the frame slots held there; host test mlib2 is unchanged.
 - *Warnings (T2).*  The warn gate has a fourth compiler row, **ow2-wx**: Open Watcom 2 at -wx with every diagnostic
   counted (tools/port/probe.py configuration ow2-wx; the three existing rows unchanged).  Its 259 baseline rows
   started at the counts of that day - 98 warnings in 19 units (109 before the mouse change) - a check added, no

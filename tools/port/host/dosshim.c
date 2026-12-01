@@ -138,8 +138,9 @@ int spawnl(int mode, const char *path, const char *arg0, ...)
 
 /* functions the sources define only as inline machine code (#pragma aux NAME = bytes): their host stand-ins.  The
    ones that reach a device or DOS do nothing; the interrupt flag pair is a no-op pair; addr_out returns its first
-   argument (the pragma's "value [ebx]" with the first parameter in ebx).  The CODE.1 mouse calls ms_* store into
-   their caller's frame (mov [ebp-n], ...): no host equivalent - they do nothing here. */
+   argument (the pragma's "value [ebx]" with the first parameter in ebx).  The mouse calls ms_* / mouse_* (int 33h; since
+   lane 4.X5 they take and return values as C functions do) answer as a machine without a mouse driver: not installed,
+   no buttons, position 0 0 - the zeros CODE.2's zero-initialised frame slots held here before. */
 unsigned input_irq_off(void) { shim_calls[8]++; return 0x200; }
 void input_irq_restore(unsigned flags) { (void)flags; shim_calls[8]++; }
 unsigned flags_save_cli(void) { shim_calls[8]++; return 0x200; }                   /* 4.V2: src/platform/dos/intflag.c */
@@ -149,11 +150,11 @@ void fcb_delete(const char *fcb) { (void)fcb; shim_calls[8]++; }
 unsigned bios_video(unsigned ax) { shim_calls[8]++; return ax; }
 unsigned char *addr_out(unsigned a, unsigned plane, unsigned row) { (void)plane; (void)row; return (unsigned char *)(unsigned long)a; }
 void dos_print(void) { shim_calls[8]++; }
-void ms_reset(void) { shim_calls[8]++; }
-void ms_setpos(void) { shim_calls[8]++; }
-void ms_status(void) { shim_calls[8]++; }
-void ms_xrange(void) { shim_calls[8]++; }
-void ms_yrange(void) { shim_calls[8]++; }
+int ms_reset(int *buttons) { shim_calls[8]++; *buttons = 0; return 0; }
+void ms_setpos(int row, int col) { (void)row; (void)col; shim_calls[8]++; }
+void ms_status(short *status) { shim_calls[8]++; status[0] = status[1] = status[2] = 0; }   /* struct ms_status_words: buttons, x, y */
+void ms_xrange(int lo, int hi) { (void)lo; (void)hi; shim_calls[8]++; }
+void ms_yrange(int lo, int hi) { (void)lo; (void)hi; shim_calls[8]++; }
 void mouse_setpos(int row, int col) { (void)row; (void)col; shim_calls[8]++; }
 void mouse_xrange(int lo, int hi) { (void)lo; (void)hi; shim_calls[8]++; }
 void mouse_yrange(int lo, int hi) { (void)lo; (void)hi; shim_calls[8]++; }
