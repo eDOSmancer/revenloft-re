@@ -38,6 +38,11 @@
  *           one call with the same function number, no access before it, and the stores to g_mouse_present /
  *           g_mouse_button_count / g_mouse_swift follow it in the same order.  The DPMI calls (pf_dosmem_alloc, pf_rm_int33
  *           through pf_mouse_query_swift, pf_dosmem_free) are calls of other functions and unchanged
+ *   4.X5: today's code: mutate-branches: 7 of 7 killed (CONFIG=modular) - ms_reset returns eax and stores ebx through esi
+ *           (lea esi, [frame slot]; mov eax, 0; int 33h; mov [esi], ebx).  In CODE.2 the compiler now stores g_mouse_swift = 0
+ *           ahead of g_mouse_button_count (plain stores of two objects no handler reads - docs/refactor/isr_shared.csv has
+ *           neither -, both after the driver call and before the test of the installed flag): not "the same order" as the
+ *           device line above says of the stores, and not observable
  */
 #include <stdio.h>
 #include <stdlib.h>

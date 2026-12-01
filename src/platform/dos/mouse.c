@@ -84,30 +84,31 @@ int pf_mouse_query_swift(void)
 extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 /* @fragment CODE1:m1cef0:11 */
 
-/* STANDIN: the driver calls below are inline machine code (#pragma aux); the moves between the driver's
-   registers and the C parameters / locals are coded as raw bytes (ebp-relative with 32-bit displacements,
-   a form the pragma assembler does not produce). The locals ax, bx, cx, dy of the callers are therefore
-   the slots those bytes write: they must keep their declaration order. */
+/* The driver calls below are inline machine code (#pragma aux: `int 33h`); arguments go in the driver's registers,
+   results come back in a register or through a pointer in esi, which the driver call leaves alone (lane 4.X5: the
+   original moved the registers to and from frame slots by byte-coded instructions inside the pragmas). */
 
 /* Sound configuration block (SOUND.CFG, see g_cfg); only these two device words are used here. */
 #include "records.h"
 extern struct game_config *g_cfg;
 extern void pf_dos_print(char *);
-/* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0, then mov [ebp-8], eax (installed flag -> ax);
-   mov [ebp-0ch], ebx (button count -> bx) */
-void ms_reset(void);
-#pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xf8 0xff 0xff 0xff 0x89 0x9d 0xf4 0xff 0xff 0xff modify [eax ebx];
-/* mov edx, [ebp+8] (row); mov ecx, [ebp+0ch] (col); col * 2; int 33h fn 4 */
-void ms_setpos(void);
-#pragma aux ms_setpos = 0x8b 0x95 0x08 0x00 0x00 0x00 0x8b 0x8d 0x0c 0x00 0x00 0x00 "shl ecx, 1" "mov eax, 4" "int 33h" modify [eax ecx edx];
-/* int 33h fn 3, then mov [ebp-10h], bx (buttons -> bx); mov [ebp-8], dx (row -> dy); mov [ebp-0ch], cx (col * 2 -> cx) */
-void ms_status(void);
-#pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x9d 0xf0 0xff 0xff 0xff 0x66 0x89 0x95 0xf8 0xff 0xff 0xff 0x66 0x89 0x8d 0xf4 0xff 0xff 0xff modify [eax ebx ecx edx];
-/* mov ecx, [ebp+8] (lo); mov edx, [ebp+0ch] (hi); int 33h fn 7 (ms_yrange: fn 8) */
-void ms_xrange(void);
-#pragma aux ms_xrange = 0x8b 0x8d 0x08 0x00 0x00 0x00 0x8b 0x95 0x0c 0x00 0x00 0x00 "mov eax, 7" "int 33h" modify [eax ecx edx];
-void ms_yrange(void);
-#pragma aux ms_yrange = 0x8b 0x8d 0x08 0x00 0x00 0x00 0x8b 0x95 0x0c 0x00 0x00 0x00 "mov eax, 8" "int 33h" modify [eax ecx edx];
+/* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0 (reset); returns the installed
+   flag (ax) and stores the button count (bx) in *buttons (mov [esi], ebx) */
+int ms_reset(int *buttons);
+#pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x1e parm [esi] value [eax] modify [ebx];
+/* int 33h fn 4 (set position): row in dx, col * 2 in cx */
+void ms_setpos(int row, int col);
+#pragma aux ms_setpos = "shl ecx, 1" "mov eax, 4" "int 33h" parm [edx] [ecx] modify [eax ecx edx];
+/* int 33h fn 3 (status): the driver's bx (buttons), cx (x) and dx (y) stored in *status (mov [esi], bx; mov [esi+2], cx;
+   mov [esi+4], dx) */
+struct ms_status_words { short buttons, x, y; };
+void ms_status(struct ms_status_words *status);
+#pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x1e 0x66 0x89 0x4e 0x02 0x66 0x89 0x56 0x04 parm [esi] modify [eax ebx ecx edx];
+/* int 33h fn 7 (ms_yrange: fn 8): lo in cx, hi in dx */
+void ms_xrange(int lo, int hi);
+#pragma aux ms_xrange = "mov eax, 7" "int 33h" parm [ecx] [edx] modify [eax ecx edx];
+void ms_yrange(int lo, int hi);
+#pragma aux ms_yrange = "mov eax, 8" "int 33h" parm [ecx] [edx] modify [eax ecx edx];
 
 /* Resets the mouse driver (INT 33h fn 0) and records presence (g_mouse_present) and button count. With a
    mouse, allocates a 0x40-byte DOS buffer and tests for the SWIFT extension (g_mouse_swift = first byte
@@ -117,10 +118,9 @@ void ms_yrange(void);
    Returns the address of the mouse record (g_mouse_present). */
 short *pf_mouse_reset(void)
 {
-    volatile int ax, bx; struct game_config *cfg;
-    ms_reset();
-    g_mouse_present = ax;
-    g_mouse_button_count = bx;
+    int buttons, sound_ready; struct game_config *cfg;
+    g_mouse_present = ms_reset(&buttons);
+    g_mouse_button_count = buttons;
     g_mouse_swift = 0;
     if (g_mouse_present) {
         if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
@@ -130,11 +130,11 @@ short *pf_mouse_reset(void)
     } else {
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
         cfg = g_cfg;
-        ax = g_snd_music_ready | g_snd_sfx_ready;
+        sound_ready = g_snd_music_ready | g_snd_sfx_ready;
         if (cfg->device != 0x71) {
             if (cfg->sfx_present) pf_host_sfx_shutdown();
             pf_host_music_shutdown();
-            if (ax) ail_shutdown(0);
+            if (sound_ready) ail_shutdown(0);
         }
         pf_irq_uninstall();
         exit(1);
@@ -144,17 +144,17 @@ short *pf_mouse_reset(void)
 /* @fragment CODE2:m43aa0:11 */
 
 /* pf_mouse_reset and pf_mouse_read_status: mouse driver reset and status (int 33h); twins of the CODE.1 routines.
-   STANDIN: the moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit
-   displacement forms); "modify [esp]" gives the ebp frame; the locals the inline code writes are volatile. */
+   The pragmas return the driver's results in a register or store them through a pointer in esi, which the driver
+   call leaves alone (lane 4.X5: the original moved them to frame slots by byte-coded instructions). */
 
 #include "records.h"
 extern struct game_config *g_cfg;
 
 
-/* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0, then mov [ebp-4], eax (installed);
-   mov [ebp-8], ebx (button_count) */
-void ms_reset(void);
-#pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xfc 0xff 0xff 0xff 0x89 0x9d 0xf8 0xff 0xff 0xff modify [eax ebx esp];
+/* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0 (reset); returns the installed
+   flag (ax) and stores the button count (bx) in *button_count (mov [esi], ebx) */
+int ms_reset(int *button_count);
+#pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x1e parm [esi] value [eax] modify [ebx];
 
 /* Resets the mouse driver (int 33h function 0: ax = installed flag, bx = number of buttons) and records both in
    g_mouse_present / g_mouse_button_count.  With a mouse, allocates a 0x40-byte DOS buffer and probes the "swift"
@@ -164,10 +164,8 @@ void ms_reset(void);
    Returns the address of g_mouse_present. */
 short *pf_mouse_reset(void)
 {
-    volatile int installed, button_count;
-    installed = button_count = 0;
-    ms_reset();
-    g_mouse_present = installed;
+    int button_count;
+    g_mouse_present = ms_reset(&button_count);
     g_mouse_button_count = button_count;
     g_mouse_swift = 0;
     if (g_mouse_present) {
@@ -176,14 +174,14 @@ short *pf_mouse_reset(void)
             if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
-        struct game_config *config;
+        struct game_config *config; int sound_ready;
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
         config = g_cfg;
-        installed = g_snd_music_ready | g_snd_sfx_ready;
+        sound_ready = g_snd_music_ready | g_snd_sfx_ready;
         if (config->device != 0x71) {
             if (config->sfx_present) pf_host_sfx_shutdown();
             pf_host_music_shutdown();
-            if (installed) ail_shutdown(0);
+            if (sound_ready) ail_shutdown(0);
         }
         pf_irq_uninstall();
         exit(1);
@@ -192,11 +190,10 @@ short *pf_mouse_reset(void)
 }
 /* @fragment CODE1:m1cef0:12 */
 
-/* Moves the pointer to (row, col) when a mouse is present (INT 33h fn 4: DX = row, CX = col * 2).
-   The arguments are read by the inline code from the stack frame. */
+/* Moves the pointer to (row, col) when a mouse is present (INT 33h fn 4: DX = row, CX = col * 2). */
 void pf_mouse_set_pos(int row, int col)
 {
-    if (pf_mouse_present()) ms_setpos();
+    if (pf_mouse_present()) ms_setpos(row, col);
 }
 /* @fragment CODE2:m43aa0:12 */
 
@@ -211,15 +208,15 @@ void pf_mouse_set_pos(int row, int col) { if (pf_mouse_present()) mouse_setpos(r
 /* Reads the mouse status (INT 33h fn 3) when a mouse is present: button bits into g_mouse_status_buttons,
    the driver's vertical position into g_mouse_status_row and the horizontal one divided by 2 into
    g_mouse_status_col. Returns the address of the record (its first word is the button bits, so the result
-   is non-zero while a button is held). bx, cx, dy stand for the driver output registers. */
+   is non-zero while a button is held). */
 short *pf_mouse_read_status(void)
 {
-    volatile int dy, cx, bx;
+    struct ms_status_words status;
     if (pf_mouse_present()) {
-        ms_status();
-        g_mouse_status_buttons = bx;
-        g_mouse_status_row = dy;
-        g_mouse_status_col = (short)cx >> 1;
+        ms_status(&status);
+        g_mouse_status_buttons = status.buttons;
+        g_mouse_status_row = status.y;
+        g_mouse_status_col = status.x >> 1;
     }
     return &g_mouse_status_buttons;
 }
@@ -227,23 +224,20 @@ short *pf_mouse_read_status(void)
 
 /* Reads the mouse state (int 33h function 3) when a mouse is present: g_mouse_status_buttons = button bits,
    g_mouse_status_col = driver x / 2 (screen column), g_mouse_status_row = y.  Returns the address of
-   g_mouse_status_buttons (so callers can poll "*p" for any button down).
-   STANDIN: the short casts keep this function from being expanded inline into mouse_wait_release and
-   mouse_wait_click_or_key (21 expression nodes, over the inlining threshold of 20).  Kept in phase 4 (lane 4.D): it is
-   not only a code-generation tie - expanded inline into a caller, the frame slots ms_status writes ([ebp-0ch] .. [ebp-4])
-   would no longer be these three locals, so the casts stay until phase 5 replaces the pragma. */
-/* inline-pragma: int 33h fn 3, then mov [ebp-0ch], bx (button_bits); mov [ebp-8], dx (mouse_y); mov [ebp-4], cx (mouse_x2) */
-void ms_status(void);
-#pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x9d 0xf4 0xff 0xff 0xff 0x66 0x89 0x95 0xf8 0xff 0xff 0xff 0x66 0x89 0x8d 0xfc 0xff 0xff 0xff modify [eax ebx ecx edx esp];
+   g_mouse_status_buttons (so callers can poll "*p" for any button down). */
+/* inline-pragma: int 33h fn 3 (status): the driver's bx (buttons), cx (x) and dx (y) stored in *status (mov [esi], bx;
+   mov [esi+2], cx; mov [esi+4], dx) */
+struct ms_status_words { short buttons, x, y; };
+void ms_status(struct ms_status_words *status);
+#pragma aux ms_status = "mov eax, 3" "int 33h" 0x66 0x89 0x1e 0x66 0x89 0x4e 0x02 0x66 0x89 0x56 0x04 parm [esi] modify [eax ebx ecx edx];
 short *pf_mouse_read_status(void)
 {
-    volatile int mouse_x2, mouse_y, button_bits;
-    button_bits = mouse_y = mouse_x2 = 0;
+    struct ms_status_words status;
     if (pf_mouse_present()) {
-        ms_status();
-        g_mouse_status_buttons = (short)button_bits;
-        g_mouse_status_row = (short)mouse_y;
-        g_mouse_status_col = (short)((short)mouse_x2 >> 1);
+        ms_status(&status);
+        g_mouse_status_buttons = status.buttons;
+        g_mouse_status_row = status.y;
+        g_mouse_status_col = status.x >> 1;
     }
     return &g_mouse_status_buttons;
 }
@@ -252,7 +246,7 @@ short *pf_mouse_read_status(void)
 /* Limits the horizontal range of the pointer to lo..hi (driver units, INT 33h fn 7) when a mouse is present. */
 void pf_mouse_set_range_x(int lo, int hi)
 {
-    if (pf_mouse_present()) ms_xrange();
+    if (pf_mouse_present()) ms_xrange(lo, hi);
 }
 /* @fragment CODE2:m43aa0:14 */
 
@@ -268,7 +262,7 @@ void pf_mouse_set_range_x(int lo, int hi) { if (pf_mouse_present()) mouse_xrange
 /* Limits the vertical range of the pointer to lo..hi (driver units, INT 33h fn 8) when a mouse is present. */
 void pf_mouse_set_range_y(int lo, int hi)
 {
-    if (pf_mouse_present()) ms_yrange();
+    if (pf_mouse_present()) ms_yrange(lo, hi);
 }
 /* @fragment CODE2:m43aa0:15 */
 

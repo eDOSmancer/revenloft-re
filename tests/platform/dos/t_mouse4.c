@@ -19,6 +19,7 @@
  *           reads the two arguments from the frame by byte-coded instructions inside the pragma; the change may pass them in
  *           the registers instead (as CODE.2's pragma does already): the same call, the same values in ax, cx, dx (the lines'
  *           ax= cx= dx=).  bx is not loaded by the original CODE.1 call and not looked at by function 4
+ *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - CODE.1 only: ms_setpos(row, col) with parm [edx] [ecx]
  */
 /* branch-review: pf_mouse_read_status (4.X5)
  *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2); case ids of tests/expected/code1/mouse4.txt and code2/mouse4.txt
@@ -31,6 +32,8 @@
  *           register the driver call does not touch.  The same one call, nothing before it; the stores to
  *           g_mouse_status_buttons / _row / _col follow it (buttons= row= col=; the column an arithmetic shift of the signed
  *           16-bit x: st.neg, st.odd)
+ *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - ms_status(&status): the three words stored through
+ *           esi into a struct of three shorts; the stores to the status objects in the order buttons, row, column as before
  */
 /* branch-review: pf_mouse_set_range_x (4.X5)
  *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2); case ids of tests/expected/code1/mouse4.txt and code2/mouse4.txt
@@ -38,12 +41,14 @@
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
  *   device: one driver call, int 33h function 7 with cx = lo, dx = hi (cx= dx=); CODE.1 reads them from the frame inside the
  *           pragma, the change may pass them in the registers (CODE.2's form): the same call with the same values
+ *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - CODE.1 only: ms_xrange(lo, hi) with parm [ecx] [edx]
  */
 /* branch-review: pf_mouse_set_range_y (4.X5)
  *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2); case ids of tests/expected/code1/mouse4.txt and code2/mouse4.txt
  *   if#1    pf_mouse_present(): taken yr.full yr.part yr.wide yr.flag5 (calls=1 ax=0008); not taken yr.nomouse (calls=0)
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
  *   device: one driver call, int 33h function 8 with cx = lo, dx = hi (cx= dx=); as pf_mouse_set_range_x
+ *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - CODE.1 only: ms_yrange(lo, hi) with parm [ecx] [edx]
  */
 #include <stdio.h>
 #include <string.h>
