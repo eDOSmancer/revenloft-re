@@ -1,0 +1,35 @@
+{
+ "base": "7bb151bebfcb12177ff3b807b685d99d66d0e9e6",
+ "code": "2012b1ba335df14f385365312e5f4c3a85e0e716",
+ "config": "reference",
+ "files": "2784639ed520ea77a8ef8fb51622e0ab578e00e6",
+ "function": "text_draw_string_n",
+ "killed": 4,
+ "object": "M172D0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0x1a",
+   "je 0xa93",
+   "killed"
+  ],
+  [
+   "+0x26",
+   "je 0xa93",
+   "killed"
+  ],
+  [
+   "+0x30",
+   "je 0xa93",
+   "killed"
+  ],
+  [
+   "+0x3d",
+   "je 0xa49",
+   "killed"
+  ]
+ ],
+ "test": "text1",
+ "time": 1796125035,
+ "total": 4
+}

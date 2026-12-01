@@ -1,4 +1,4 @@
-# text1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 726e34b6aa8e
+# text1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4b95353e0474
 width.s0.f0 -> 0 n=1 crc=32cb9ec8 | res_get(0,0)
 widthn.s0.f0.n-1 -> 0 (1 calls)
 widthn.s0.f0.n2 -> 0 (1 calls)
@@ -388,6 +388,10 @@ at.s5 n=26 crc=de3bd0dd | res_get(2,0) image(84,5,6,H) image(72,5,13,H) image(69
 clipped.s5.w200 n=26 crc=e4d8206b | res_get(2,0) remap(84,8,9,H,9) remap(72,8,16,H,9) remap(69,8,17,H,9) remap(32,8,23,H,9) remap(81,8,30,H,9) remap(85,8,42,H,9) remap(73,8,43,H,9) remap(67,8,51,H,9) remap(75,8,56,H,9) remap(32,8,65,H,9) remap(66,8,72,H,9) remap(82,8,83,H,9) remap(79,8 ...
   cursor 8,184
 null strings n=1 crc=0fabb778 | res_get(1,0)
+nullstr.string n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+nullstr.stringn n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
 grab.s0 n=3 crc=36679fef | size(1,0,1,8,255) alloc(9) getblock(1,0,0,8,D)
   header 0100 0100 0000 01 00
   free n=1 crc=ac3ac145 | free(@0)

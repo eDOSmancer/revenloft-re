@@ -4,6 +4,38 @@
    the allocator, the block copy and the fatal error are driver-side fakes that log their arguments; the font is a
    buffer with a width table (width of character c = 1 + (c * 7 + 3) % 13) and a header array whose third entry is the
    height.  Every other import is a counted stub.  The output of a case: result, text cursor, and the ordered log. */
+/* branch-review: text_width CODE1 (4.X5)
+ *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
+ *   if#1    s: taken width.s0.f0 .. width.s5.f2; not taken width.null (-> 0, res_get still called: line null)
+ *   loop#1  while (*s): exit at the end of the string width.s1.f0 .. width.s5.f2 (the sum of the widths); not entered width.s0.f0
+ *           (the empty string, 0)
+ *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ */
+/* branch-review: text_width_n CODE1 (4.X5)
+ *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
+ *   if#1    s: taken widthn.s0.f0.n-1 .. widthn.s5.f2.n11; not taken width.null (its second number, 0)
+ *   loop#1  while (*s && n): exit at the end of the string widthn.s2.f0.n-1 (65, the whole string) and widthn.s1.f0.n5;
+ *           exit at n == 0 widthn.s2.f0.n2 (7) widthn.s2.f0.n5 (24); not entered widthn.s0.f0.n2 (the empty string)
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
+/* branch-review: text_draw_string CODE1 (4.X5)
+ *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
+ *   if#1    s: taken string.map0.s0 .. string.map1.s5; not taken nullstr.string (res_get alone, the cursor stays)
+ *   loop#1  while (*s): exit at the end of the string string.map0.s1 .. string.map1.s5; not entered string.map0.s0
+ *   if#2    g_text_colour: taken string.map1.s1 .. string.map1.s5 (remap(...) with the colour map); not taken string.map0.s1 ..
+ *           string.map0.s5 (image(...))
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   cases added: nullstr.string (4.X5)
+ */
+/* branch-review: text_draw_string_n CODE1 (4.X5)
+ *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
+ *   if#1    s: taken stringn.map0.s0.n0 .. stringn.map1.s5.n8; not taken nullstr.stringn (res_get alone, the cursor stays)
+ *   loop#1  while (*s && max_chars): exit at the count stringn.map0.s3.n4 (four characters drawn) and at once
+ *           stringn.map0.s3.n0; exit at the end of the string stringn.map0.s1.n8; not entered stringn.map0.s0.n4
+ *   if#2    g_text_colour: taken stringn.map1.s3.n4 (remap); not taken stringn.map0.s3.n4 (image)
+ *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   cases added: nullstr.stringn (4.X5)
+ */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
@@ -77,6 +109,9 @@ int main(void)
         g_text_colour = 0;
     }
     lreset(); text_draw_centred(1, 2, 3, 0, 1); text_draw_right(1, 2, 0, 1); text_draw_clipped(1, 2, 0, 1, 50); lprint("null strings");
+    /* lane 4.X5: a null string handed to the two string drawers themselves (the callers above return before them) */
+    text_set_pos(3, 4); lreset(); text_draw_string(0, 1); lprint("nullstr.string"); t_line("  cursor %d,%d", text_get_row(), text_get_col());
+    text_set_pos(3, 4); lreset(); text_draw_string_n(0, 1, 3); lprint("nullstr.stringn"); t_line("  cursor %d,%d", text_get_row(), text_get_col());
     /* the sprite grab: valid and invalid alignment, with / without a key colour */
     for (i = 0; i < 8; i++) {
         static const int x[] = { 0, 4, 8, 3, 0, 12, 16, 0 }, y[] = { 0, 10, 20, 5, 7, 9, 0, 1 }, w[] = { 8, 16, 24, 8, 12, 32, 8, 40 }, key[] = { 0xff, 0, 7, 0xff, 3, 0xff, 255, 1 };
