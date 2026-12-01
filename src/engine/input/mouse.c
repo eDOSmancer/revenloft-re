@@ -33,6 +33,7 @@ extern short g_cursor_drawn_x;
    redraw); the new button state is recorded either way.  The cursor record keeps the row in .x and the column in .y. */
 void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
 {
+    (void)event;
     if (pf_mouse_is_swift()) {
         row = ((swift_pos[1] + 0x1fc0) * CURSOR_MAX_X + 0x1fa0) / 0x3f40;
         col = ((swift_pos[0] + 0x1fc0) * CURSOR_MAX_Y + 0x1fa0) / 0x3f40;

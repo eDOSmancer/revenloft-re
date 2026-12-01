@@ -297,6 +297,7 @@ extern int g_snd_music_ready;
 void *snd_music_read_block(void *unused, int fd)
 {
     int length; int *block;
+    (void)unused;
     if (g_snd_music_ready) {
         pf_file_read(&length, 4, fd);
         block = pf_mem_alloc(length + 4);
@@ -315,6 +316,7 @@ void *snd_music_read_block(void *unused, int fd)
 void *snd_music_read_block(void *unused, int fd)
 {
     int length; void *block;
+    (void)unused;
     if (g_snd_music_ready) {
         pf_file_read(&length, 4, fd);
         block = pf_mem_alloc(length + 4);
@@ -353,12 +355,12 @@ int snd_music_volume_scaled(void)
 /* Register song slot `k` of the current group with the driver (once) and install every timbre the sequence asks for
    from the timbre bank. When a requested timbre is missing from the bank the song stays unloaded.  The sound
    library's prototypes (c1ail.h) take the buffers and the timbre address as 32-bit integers. */
-extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int g_snd_music_ready, g_snd_music_driver; extern unsigned char g_snd_timbres_loaded;
+extern int ail_register_sequence(int, void *, int, void *, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, void *); extern int g_snd_music_ready, g_snd_music_driver; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_song(int k)
 {
     unsigned short request, bank, patch; char *timbre;
     if (g_snd_music_ready && !g_snd_song_loaded[k]) {
-        g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, (int)g_snd_seq_buf, k, (int)g_snd_state_buf[k], 0);
+        g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0);
         if (g_snd_song_handle[k] != -1) {
             if (g_snd_timbres_loaded) {
                 while ((request = ail_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) {
@@ -366,7 +368,7 @@ void snd_music_load_song(int k)
                     patch = request % 256;
                     timbre = snd_music_find_timbre(bank, patch);
                     if (!timbre) return;
-                    ail_install_timbre(g_snd_music_driver, bank, patch, (int)timbre);
+                    ail_install_timbre(g_snd_music_driver, bank, patch, timbre);
                 }
             }
             g_snd_song_loaded[k] = 1;
@@ -380,7 +382,7 @@ void snd_music_load_song(int k)
    from the timbre bank. When a requested timbre is missing from the bank the song stays unloaded. */
 void snd_music_load_song(int k)
 {
-    unsigned short bank, patch; int request, timbre;
+    unsigned short bank, patch; int request; char *timbre;
     if (g_snd_music_ready && g_snd_song_loaded[k] == 0) {
         g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0);
         if (g_snd_song_handle[k] != -1) {

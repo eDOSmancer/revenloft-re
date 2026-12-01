@@ -77,8 +77,8 @@ void mon_snap_to_grid(void)
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
-        *(short *)((*(char (*)[])&gh->monsters) + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
-        *(short *)((*(char (*)[])&gh->monsters) + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
+        *(short *)((*(char (*)[])&gh->monsters) + mon * OBJECT_RECORD_SIZE) = (short)CELL_CENTRE;
+        *(short *)((*(char (*)[])&gh->monsters) + mon * OBJECT_RECORD_SIZE + 4) = (short)CELL_CENTRE;
         MON_DIR(mon).dir &= 6;
     }
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
@@ -193,8 +193,8 @@ int door_try_toggle(int x, int y, unsigned char *door)
 {
     union fixed_pos pos_x, pos_y;
     if ((*(int *)(door + 1) & 4) && !(*(int *)(door + 1) & 0x40) && door[7] == 0) {
-        pos_y.h.cell = y; pos_y.h.frac = CELL_CENTRE;
-        pos_x.h.cell = x; pos_x.h.frac = CELL_CENTRE;
+        pos_y.h.cell = y; pos_y.h.frac = (short)CELL_CENTRE;
+        pos_x.h.cell = x; pos_x.h.frac = (short)CELL_CENTRE;
         if (move_hits_monster(pos_y.packed, pos_x.packed, -1) == 0) {
             if (move_point_in_hostile(pos_y.packed, pos_x.packed, -1) == 0) {
                 if (move_point_near_party(pos_y.packed, pos_x.packed) == 0) {

@@ -17,7 +17,6 @@ char g_chargen_msg[56];
 #include "c1pf.h"
 #include "pfcodes.h"
 #include "vmode.h"
-#include <i86.h>
 /* @fragment CODE1:m150c0:7 */
 
 /* Set while a page flip or copy redraws the cursor; the mouse handler then skips its redraw. */

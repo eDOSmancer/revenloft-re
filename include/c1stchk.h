@@ -3,9 +3,9 @@
 #ifndef _C1STCHK_H
 #define _C1STCHK_H
 #include "c1state.h"
-#define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
-#define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]
 #include <stddef.h>
+#define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
+#define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]
 #define STATE_CHECKR(tag, m, last, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && offsetof(struct tag, last) + sizeof(((struct tag *)0)->last) == (off) + (n) ? 1 : -1]
 STATE_CHECK(chargen_state, party, 0x0, 0x920);
 STATE_CHECK(chargen_state, slot, 0x920, 0x4);

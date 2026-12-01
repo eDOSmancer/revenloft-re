@@ -10,6 +10,7 @@
 #ifndef O_TEXT
 #define O_TEXT 0
 #endif
+int creat(const char *, int);   /* Watcom's prototype: port_creat (tools/port/compat.h) */
 long tell(int fd);
 long filelength(int fd);
 int eof(int fd);

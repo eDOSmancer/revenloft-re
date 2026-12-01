@@ -18,6 +18,7 @@
 #include "c2spell.h"
 #include "c2view.h"
 #include "c2world.h"
+#include "c2lib.h"     /* rng_next */
 #include "chars.h"
 #include "spells.h"
 #define PARTY_HIT_RADIUS        0x8fa0  /* 16.16: distance within which a missile can hurt the party */

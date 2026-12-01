@@ -251,7 +251,7 @@ void snd_sfx_stop(void)
    bytes, stores the size in the first word and the data behind it. Returns the block, or 0 when the
    effects are not running (nothing is read then). `res` (the resource entry) is unused. */
 extern int g_snd_sfx_ready;
-void *snd_sfx_read_block(void *res, int fd) { volatile int size; int *block; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = pf_mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
+void *snd_sfx_read_block(void *res, int fd) { volatile int size; int *block; (void)res; if (g_snd_sfx_ready) { pf_file_read((void *)&size, 4, fd); block = pf_mem_alloc(size + 4); *block = size; pf_file_read(block + 1, size, fd); return block; } return 0; }
 /* @fragment CODE2:m37d20:8 */
 
 
@@ -261,6 +261,7 @@ void *snd_sfx_read_block(void *res, int fd) { volatile int size; int *block; if 
 void *snd_sfx_read_block(void *unused, int fd)
 {
     int n; void *p;
+    (void)unused;
     if (g_snd_sfx_ready) {
         pf_file_read(&n, 4, fd);
         p = pf_mem_alloc(n + 4);
@@ -392,7 +393,7 @@ void snd_sfx_queue_pan_stub(void)
 
 
 /* Empty stub (a pan control that does nothing in this build). */
-void snd_sfx_queue_pan_stub(int a, int b, unsigned char c) {}
+void snd_sfx_queue_pan_stub(int a, int b, unsigned char c) { (void)a; (void)b; (void)c; }
 /* @fragment CODE1:m1c2d0:16 */
 
 /* Plays the queued sound effects and empties the queue: if both slots are filled the one with the smaller

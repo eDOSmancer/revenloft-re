@@ -75,7 +75,7 @@ void hud_msg_expire(void)
    rounded to 32 x 16 units on page win. */
 void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 {
-    int i, j, k, e;
+    int i, j;
     if (w < 0x40) w = 0x40;
     if (h < 0x50) h = 0x50;
     w = w + 0x1f & ~0x1f;

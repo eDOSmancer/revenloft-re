@@ -34,9 +34,9 @@ extern int g_snd_sfx_q0_id, g_snd_sfx_q1_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_pri
 extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern void *g_snd_timbre_bank, *g_snd_seq_buf;
 extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern struct game_config *g_cfg;
 extern void snd_sfx_play(int), snd_music_start(int), snd_music_start_fade_in(int, int), pf_mem_free(void *);
-void *memmove(void *, const void *, unsigned);
-extern int ail_register_sequence(int, int, int, int, int), ail_timbre_request(int, int);
-extern void ail_install_timbre(int, int, int, int);
+#include <string.h>   /* memmove */
+extern int ail_register_sequence(int, void *, int, void *, int), ail_timbre_request(int, int);
+extern void ail_install_timbre(int, int, int, void *);
 #pragma aux ail_register_sequence modify [eax ebx ecx edx];
 #pragma aux ail_timbre_request modify [eax ebx ecx edx];
 #pragma aux ail_install_timbre modify [eax ebx ecx edx];

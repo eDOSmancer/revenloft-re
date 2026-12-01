@@ -20,6 +20,7 @@ extern void pf_dos_print(char *);
    DOS gives for an unknown command and exits with 1.  Otherwise: initialise, run character creation, leave with its result. */
 void main(int argc, char **argv)
 {
+    (void)argv;
     if (argc != 2) {
         pf_dos_print("Bad command or file name\n");
         exit(1);

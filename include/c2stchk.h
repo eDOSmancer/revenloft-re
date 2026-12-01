@@ -3,10 +3,10 @@
 #ifndef _C2STCHK_H
 #define _C2STCHK_H
 #include "c2state.h"
-#define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
-#define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]
-#define STATE_CHECKM(tag, id, m, off, n) extern char state_check_##tag##_##id[(unsigned)&((struct tag *)0)->m == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
 #include <stddef.h>
+#define STATE_CHECK(tag, m, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
+#define STATE_SIZE(tag, n) extern char state_size_##tag[sizeof(struct tag) == (n) ? 1 : -1]
+#define STATE_CHECKM(tag, id, m, off, n) extern char state_check_##tag##_##id[offsetof(struct tag, m) == (off) && sizeof(((struct tag *)0)->m) == (n) ? 1 : -1]
 #define STATE_CHECKR(tag, m, last, off, n) extern char state_check_##tag##_##m[offsetof(struct tag, m) == (off) && offsetof(struct tag, last) + sizeof(((struct tag *)0)->last) == (off) + (n) ? 1 : -1]
 STATE_CHECK(game_head, msg_text, 0x0, 0x800);
 STATE_CHECK(game_head, monsters, 0x800, 0x898);

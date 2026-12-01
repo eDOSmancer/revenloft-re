@@ -817,6 +817,7 @@ void spell_death_spell(int who)
 {
     struct death_spell ds; struct spell_hit hit; struct monster *m;
     int kills_left;
+    (void)who;
     kills_left = dice_roll(4, 20, 0, 0);
     snd_sfx_queue(gd->snd_base_combat + 0x12, 0xff, 0, 1);
     spell_death_spell_begin(&ds, kills_left);

@@ -102,7 +102,7 @@ char *pf_selector_base(unsigned short sel)
 /* Allocates `size` bytes of DOS memory (_dos_allocmem; 0 if size does not fit 64K paragraphs or on
    failure). Returns the linear address; the block starts with a 6-byte header: the selector (word) and
    a zero int. */
-char *pf_dosmem_alloc_hdr(int size) { unsigned sel; char *blk; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (unsigned short *)&sel)) return 0; blk = pf_selector_base(sel); *(short *)blk = sel; *(int *)(blk + 2) = 0; return blk; }
+char *pf_dosmem_alloc_hdr(int size) { unsigned sel; char *blk; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (void *)&sel)) return 0; blk = pf_selector_base(sel); *(short *)blk = sel; *(int *)(blk + 2) = 0; return blk; }
 /* @fragment CODE2:m40d80:8 */
 
 /* Allocates bytes of DOS memory (rounded up to paragraphs; the parameter is reused for the paragraph count) and
@@ -114,7 +114,7 @@ char *pf_dosmem_alloc_hdr(int bytes)
     bytes = (bytes + 15) / 16;
     if (bytes > 0xffff) block = 0;
     else {
-        if (_dos_allocmem(bytes, (unsigned short *)&segment)) return 0;
+        if (_dos_allocmem(bytes, (void *)&segment)) return 0;
         regs.w.bx = segment;
         regs.w.ax = 6;
         int386(0x31, &regs, &regs);

@@ -40,7 +40,9 @@ extern char*g_member_resurrected;
 extern char*g_member_still_alive;
 extern char*g_no_resurrect_elf;
 /* 4.T3b: the spell tables and the entry points of casting (cast.c, cast_data.c) */
+#pragma pack(1)
 struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };   /* a spell effect animation */
+#pragma pack()
 extern struct spell_fx_anim g_spell_fx_anims[6];
 extern short g_spell_item_ids[9];           /* the items the conjuring spells create */
 extern signed char g_turn_undead_table[24];

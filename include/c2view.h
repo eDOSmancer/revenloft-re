@@ -69,9 +69,8 @@ struct SKY { short id, ang, w, y; };   /* a sky object of a sky set (view_draw_s
 extern struct SKY**g_sky_sets;
 extern short g_sky_tile_base[10];
 /* 4.H: the draw lists, one per page (sprites_data.c; struct draw_entry: records.h) */
-struct draw_entry;
+#include "records.h"
 extern struct draw_entry g_view_draw_list[2][400];
 /* 4.H: the decal corner tables (decal_data.c; struct decal_corner: records.h) */
-struct decal_corner;
 extern struct decal_corner g_decal_near_corner[32], g_decal_far_corner[32];
 #endif

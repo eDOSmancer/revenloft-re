@@ -44,7 +44,7 @@ void quest_flag_toggle(int i) { g->quest_flags[i / 32] ^= 1 << (i % 32); }
 /* Returns 1 if quest flag i is set, else 0. */
 int quest_flag_test(int i) { return (g->quest_flags[i / 32] & (1 << (i % 32))) >> (i % 32); }
 /* @modular CODE2 */
-char *strcpy(char *, const char *);
+#include <string.h>
 #pragma intrinsic(strcpy)
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)

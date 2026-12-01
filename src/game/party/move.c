@@ -192,17 +192,17 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
                     if (fixture_table[i].st == 1) {
                         if (g_level == 0x17) {
                             ((short *)&party_col_fx)[1] = 3;
-                            ((short *)&party_col_fx)[0] = CELL_CENTRE;
+                            ((short *)&party_col_fx)[0] = (short)CELL_CENTRE;
                             ((short *)&party_row_fx)[1] = 0xa;
-                            ((short *)&party_row_fx)[0] = CELL_CENTRE;
+                            ((short *)&party_row_fx)[0] = (short)CELL_CENTRE;
                             view_set_facing(DEG_180);
                             level_enter(0x13);
                             return 2;
                         } else if (g_level == 0xa) {
                             ((short *)&party_col_fx)[1] = 6;
-                            ((short *)&party_col_fx)[0] = CELL_CENTRE;
+                            ((short *)&party_col_fx)[0] = (short)CELL_CENTRE;
                             ((short *)&party_row_fx)[1] = 0x3e;
-                            ((short *)&party_row_fx)[0] = CELL_CENTRE;
+                            ((short *)&party_row_fx)[0] = (short)CELL_CENTRE;
                             view_set_facing(DEG_180);
                             level_enter(6);
                             return 2;

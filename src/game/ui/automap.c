@@ -1171,6 +1171,7 @@ void automap_scroll(void)
 void automap_screen(int unused)
 {
     int i;
+    (void)unused;
     clock_state_push(0);
     for (i = 0; i < 0x100; i++) g_text_buf[i] = i;
     g_automap_title[0] = 0;

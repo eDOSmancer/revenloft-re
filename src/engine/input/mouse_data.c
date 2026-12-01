@@ -17,7 +17,6 @@ unsigned char g_clock_state_stack[16];
 #include "pfcodes.h"
 #include "rescodes.h"
 #include "records.h"
-#include <i86.h>
 #include "world.h"
 /* @fragment CODE2:m29c80:11 */
 

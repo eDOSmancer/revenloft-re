@@ -27,6 +27,7 @@ int pf_boot_ticks(void) { return *(int *)0x46c; }
    The argument order of pf_file_read / write / seek differs from the C library (the handle comes last). */
 
 #include "pfcodes.h"
+#include <io.h>          /* access, open, creat, close, read, write, lseek, unlink (lane 4.X1: no own declarations) */
 #include "pf_open.h"     /* the open() / creat() modes */
 
 /* Returns the BIOS timer tick count (18.2 Hz, doubleword at 0040:006C) read directly from low memory. */
@@ -71,7 +72,6 @@ int pf_file_exists(const char *path, unsigned short mode) { return access(path, 
 /* @fragment CODE2:m411e0:3 */
 
 /* Returns 1 if the file path can be accessed with the access() mode word, else 0. */
-int access(const char *, int);
 int pf_file_exists(const char *path, unsigned short mode) { return access(path, mode) == 0; }
 /* @fragment CODE1:m161c0:5 */
 
@@ -130,7 +130,6 @@ int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY)
 /* @fragment CODE2:m411e0:8 */
 
 /* Opens an existing file for reading in binary mode; returns the handle or -1. */
-int open(const char *, int, ...);
 int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY); }
 /* @fragment CODE1:m161c0:10 */
 
@@ -139,17 +138,14 @@ int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE2:m411e0:9 */
 
 /* Opens an existing file for reading and writing in binary mode; returns the handle or -1. */
-int open(const char *, int, ...);
 int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
 /* @fragment CODE1:m161c0:11 */
 
 /* Creates (or truncates) the file `name` with read / write permission. Returns the handle, or -1. */
-int creat(const char *, int);   /* own declaration: the port probe maps it to port_creat (tools/port/compat.h) */
 int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE2:m411e0:10 */
 
 /* Creates (or truncates) a file with owner read/write permission; returns the handle or -1. */
-int creat(const char *, int);
 int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE1:m161c0:12 */
 
@@ -157,7 +153,6 @@ int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
 /* @fragment CODE2:m411e0:11 */
 
 /* Closes a file handle. */
-int close(int);
 /* @fragment CODE1:m161c0:13 CODE2:m411e0:12 */
 void pf_file_close(int fd) { close(fd); }
 /* @fragment CODE1:m161c0:14 */
@@ -168,7 +163,6 @@ int pf_file_read(void *buf, unsigned count, int fd) { return read(fd, buf, count
 
 /* File I/O wrappers: the arguments are in the order (buffer, length, handle) instead of the library's
    (handle, buffer, length).  pf_file_read and pf_file_write return the byte count transferred. */
-int read(int, void *, unsigned); int write(int, const void *, unsigned); long lseek(int, long, int);
 int pf_file_read(void *buf, unsigned len, int fd) { return read(fd, buf, len); }
 /* @fragment CODE1:m161c0:15 */
 
@@ -210,7 +204,6 @@ void pf_file_delete(const char *path) { unlink(path); }
 /* @fragment CODE2:m411e0:17 */
 
 /* Deletes a file. */
-int unlink(const char *);
 void pf_file_delete(const char *name) { unlink(name); }
 /* @fragment CODE1:m161c0:19 */
 
