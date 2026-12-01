@@ -1,20 +1,20 @@
 {
- "base": "3c409ccd829b2d103d931e1f7f3b22658b92386f",
- "code": "b0f133095a369adf759d5e353fd4441d1ca92ee9",
- "config": "reference",
+ "base": "853041307dd2aed81d5261883150e66a979bd74a",
+ "code": "7f52c1f4e9a8052d81657950f02445481a143cd2",
+ "config": "modular",
  "files": "b6e0f3ea2afc5b7a3067b547526d4068e880db34",
  "function": "main",
  "killed": 1,
- "object": "M2C0C0.OBJ",
+ "object": "MAIN.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0x24",
-   "je 0x45ce",
+   "je 0x1126",
    "killed"
   ]
  ],
  "test": "world1",
- "time": 1796047938,
+ "time": 1796115730,
  "total": 1
 }

@@ -19,3 +19,6 @@ call exit 77
 #   4.A1d: on no list until now (the code that of tag phase3: gate b4).  g_party_facing is a member of g_vars
 #           (gvr->party_facing = start_facing behind if#1, include/c2state.h): the three values of the default start
 #           are kept in other registers; if#1 above with the same case - dump.txt shows the facing 270 the store sets
+#   4.X1: the start position is stored as two 16.16 values (cell << 16 | 0x8000) through gw->party_x / party_y
+#           instead of the two halves through a view of the level header's neighbours; if#1 as above with the same
+#           case - dump.txt shows pos 00048000,00048000 and the cell (4, 4)

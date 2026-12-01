@@ -27,6 +27,10 @@
  *   mutate-branches: 16 of 17 killed (CONFIG=reference); survivors: +0x1d1 jne (the first operand of if#8, whose body is empty:
  *           an equivalent mutant)
  *   cases added: teleport.repeat (4.S11)
+ *   4.X1: if#8 and its empty statement are deleted (two compares without effect: both arms continue at the same
+ *          place, teleport.all passed through them); the other branches are those above
+ *   4.X1: mutate-branches: 16 of 17 killed (CONFIG=modular, the code before the 4.X1 change); survivors: +0x1d4 jne
+ *          (the first operand of if#8, as above: the survivor of the reference at its modular offset)
  */
 #include <stdio.h>
 #include <string.h>
