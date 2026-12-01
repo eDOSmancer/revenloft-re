@@ -1,0 +1,28 @@
+# mouse4 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 67808c6b68ca
+pos.nomouse: calls=0 ax=eeee cx=eeee dx=eeee
+xr.nomouse: calls=0 ax=eeee cx=eeee dx=eeee
+yr.nomouse: calls=0 ax=eeee cx=eeee dx=eeee
+st.nomouse: calls=0 ax=eeee ret=&buttons buttons=11 col=22 row=33
+pos.plain: calls=1 ax=0004 cx=0064 dx=0064
+pos.zero: calls=1 ax=0004 cx=0000 dx=0000
+pos.wide: calls=1 ax=0004 cx=8642 dx=2345
+pos.neg: calls=1 ax=0004 cx=fffa dx=fffe
+pos.max: calls=1 ax=0004 cx=027e dx=018f
+xr.full: calls=1 ax=0007 cx=0000 dx=027f
+xr.part: calls=1 ax=0007 cx=0011 dx=012c
+xr.wide: calls=1 ax=0007 cx=0005 dx=ffff
+yr.full: calls=1 ax=0008 cx=0000 dx=018f
+yr.part: calls=1 ax=0008 cx=0009 dx=0078
+yr.wide: calls=1 ax=0008 cx=0007 dx=fffe
+st.plain: calls=1 ax=0003 ret=&buttons buttons=1 col=100 row=77
+st.odd: calls=1 ax=0003 ret=&buttons buttons=2 col=319 row=399
+st.neg: calls=1 ax=0003 ret=&buttons buttons=-1 col=-16383 row=-32767
+st.zero: calls=1 ax=0003 ret=&buttons buttons=0 col=0 row=0
+st.one: calls=1 ax=0003 ret=&buttons buttons=4 col=0 row=1
+st.nomouse2: calls=0 ax=eeee ret=&buttons buttons=11 col=22 row=33
+st.flag5: calls=1 ax=0003 ret=&buttons buttons=3 col=5 row=20
+pos.flag5: calls=1 ax=0004 cx=0004 dx=0001
+xr.flag5: calls=1 ax=0007 cx=0003 dx=0004
+yr.flag5: calls=1 ax=0008 cx=0005 dx=0006
+stubs hit total=0
+PASSED

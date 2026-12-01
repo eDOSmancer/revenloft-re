@@ -1,0 +1,20 @@
+{
+ "base": "01660b777d9c891647a326d410d121fc00b75198",
+ "code": "cb980f38eacacb865d033f4dc1d20f64bbac900b",
+ "config": "reference",
+ "files": "1fa632859445e9ac6960de2403518cc453d98e2c",
+ "function": "pf_mouse_read_status",
+ "killed": 1,
+ "object": "M1CEF0.OBJ",
+ "program": "CODE1",
+ "sites": [
+  [
+   "+0xe",
+   "je 0x20e",
+   "killed"
+  ]
+ ],
+ "test": "mouse4",
+ "time": 1796123910,
+ "total": 1
+}

@@ -16,6 +16,29 @@
    Run with no argument the program drives the other arms and starts itself three times for the exit arms (spawnl, P_WAIT).  Not reached: the exit status 1 (the atexit hook cannot see it; "pf_mouse_reset
    returned" would show a mutant that returns).
    covers: pf_rm_int33 pf_mouse_query_swift pf_mouse_reset */
+/* branch-review: pf_mouse_reset (4.X5)
+ *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2: the same seven branches in the same order); case ids of
+ *           tests/expected/code1/mouse3.txt and code2/mouse3.txt
+ *   if#1    g_mouse_present: taken reset [swift], [noswift], [zero byte], [noalloc]; not taken the children n1 .. n3 (no mouse,
+ *           case 1 .. 3: the handler answers function 0 with ax = 0)
+ *   if#2    (g_mouse_rm_buf = pf_dosmem_alloc(...)) != 0: taken reset [swift] [noswift] [zero byte]; not taken reset [noalloc]
+ *           (noalloc: one call, dosmem_alloc, and nothing else)
+ *   if#3    pf_mouse_query_swift(): taken reset [swift] (swift=90, the handler's byte) and [zero byte]; not taken reset [noswift]
+ *   if#4    !g_mouse_swift: taken reset [noswift] and [zero byte] (dosmem_free(119)); not taken reset [swift] (no dosmem_free)
+ *   if#5    device word != 0x71: taken no mouse, case 2 and 3 (music_shutdown); not taken no mouse, case 1 (calls=2: dos_print,
+ *           irq_restore)
+ *   if#6    sfx_present: taken no mouse, case 2 (sfx_shutdown); not taken no mouse, case 3
+ *   if#7    the two ready flags: taken no mouse, case 2 (ail_shutdown(0)); not taken no mouse, case 3
+ *   unreached: the return after exit(1) - exit does not return (`mouse_reset returned` would show it)
+ *   mutate-branches: 7 of 7 killed (CONFIG=reference)
+ *   device: one driver call, int 33h function 0 (inline `int 33h`), first in the function; its results are the installed flag
+ *           (ax; the case's present word: present=-1 / 1 / the no-mouse arm) and the button count (bx; buttons=3, the
+ *           handler's answer).  The original moves eax / ebx to two frame slots by byte-coded instructions; the change may
+ *           hand them over otherwise (a result register, a store through a pointer the driver call does not touch): the same
+ *           one call with the same function number, no access before it, and the stores to g_mouse_present /
+ *           g_mouse_button_count / g_mouse_swift follow it in the same order.  The DPMI calls (pf_dosmem_alloc, pf_rm_int33
+ *           through pf_mouse_query_swift, pf_dosmem_free) are calls of other functions and unchanged
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
