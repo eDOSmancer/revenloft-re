@@ -37,6 +37,7 @@
  *          (was: the difference of two record addresses, computed at run time); no branch is added or removed, the
  *          branches are those above; the cleared bytes are in the record the chars.* cases write
  *   mutate-branches: 8 of 8 killed (CONFIG=modular, the code before 4.X5: the record of 4.X1's rerun, today's code)
+ *   4.X5: today's code: mutate-branches: 8 of 8 killed (CONFIG=modular) - the constant size 0x13d in place of the subtraction
  */
 /* branch-review: chargen_draw_title_sign CODE1 (4.S14)
  *   source: src/game/chargen/chargen.c at phase3; case ids of tests/expected/code1/chgen6.txt

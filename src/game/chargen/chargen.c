@@ -1719,12 +1719,13 @@ void chargen_init(void)
    res/record_fmt.c): the run-time
    part of each record is cleared, armour class base 10, hit points = maximum, the current ability scores = the rolled
    ones, and the caster flags follow the classes (cleric: priest, mage: mage). */
+#include <stddef.h>
 void chargen_write_chars(void)
 {
     int k, member;
     for (member = 0; member < 2; member++) {
         struct party_member *p = &cg->party[member];
-        memset(p->hand_cooldown, 0, (char *)&cg->party[member + 1] - (char *)p->hand_cooldown);
+        memset(p->hand_cooldown, 0, sizeof *p - offsetof(struct party_member, hand_cooldown));
         p->ac_base = 10;
         p->hp = p->hp_max;
         for (k = 0; k < 7; k++) p->ability[k][1] = p->ability[k][AB_ROLLED];

@@ -10,3 +10,5 @@ CODE1:text_width_n                    4.X5   text1    # as text_width
 CODE1:text_draw_string                4.X5   text1    # as text_width
 CODE1:text_draw_string_n              4.X5   text1    # as text_width
 sys_init                              4.X5   sys2,herr   # the critical-error handler is installed through the platform service pf_critical_error_install (was: _harderr(pf_critical_error_handler) called here, <dos.h> in an engine file)
+CODE1:chargen_write_chars             4.X5   chgen6   # the size of the cleared run-time part as sizeof - offsetof (was: the difference of two record addresses through char * casts)
+CODE2:party_init_new                  4.X5   ldr1     # the two sizes of the cleared run-time parts as sizeof - offsetof (were: differences of two record addresses through char * casts)

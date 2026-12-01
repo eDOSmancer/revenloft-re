@@ -4,6 +4,7 @@
    in a resource file, docs/refactor/reclass.csv), in their order there; compiled with that module's options (m26810,
    link/modular/CODE2/order.txt).  The table g_newparty_mage_clear_spells stays defined in gamedata.c (data layout). */
 #include <string.h>
+#include <stddef.h>
 #include "c2state.h"
 #include "c2svc.h"
 #include "c2party.h"
@@ -39,8 +40,8 @@ void party_init_new(void)
     g->party[1].status = 0;
     g->party[2].status = 0x8000;
     g->party[3].status = 0x8000;
-    memset(g->party[0].hand_cooldown, 0, (char *)&g->party[1] - (char *)g->party[0].hand_cooldown);
-    memset(g->party[1].hand_cooldown, 0, (char *)&g->party[2] - (char *)g->party[1].hand_cooldown);
+    memset(g->party[0].hand_cooldown, 0, sizeof g->party[0] - offsetof(struct party_member, hand_cooldown));
+    memset(g->party[1].hand_cooldown, 0, sizeof g->party[1] - offsetof(struct party_member, hand_cooldown));
     for (member = 0; member < 4; member++) {
         m = &g->party[member];
         memset(m->mage_spell, 0xff, 0x50);

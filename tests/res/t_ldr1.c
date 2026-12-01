@@ -31,6 +31,7 @@
  *          sizeof - offsetof, constants (were: differences of two record addresses); no branch is added or removed, the
  *          branches are those above; the cleared bytes are in the party CRC of every init_new line
  *   mutate-branches: 9 of 9 killed (CONFIG=modular, the code before 4.X5 = 4.S18's code)
+ *   4.X5: today's code: mutate-branches: 9 of 9 killed (CONFIG=modular) - the constant size 0x13d in place of the two subtractions
  */
 /* branch-review: res_load_game_data CODE2 (4.S18)
  *   source: src/res/gamedata.c at phase3; case ids of tests/expected/code2/ldr1.txt (game_data: three INIT variants, the log of every call and every base read)

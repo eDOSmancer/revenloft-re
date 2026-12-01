@@ -1,6 +1,6 @@
 {
- "base": "151256aac0519625add547ce09fe34c1eb7842a9",
- "code": "b7aadb139e757e945c61f9059918eddeee738825",
+ "base": "accff169892e70575558d4ecf71a9c7a2b2b0a32",
+ "code": "b61b03a42c14ba596f5ef87c7c6c0afede241959",
  "config": "modular",
  "files": "476aba7f76d71c5f0c9c807020d5668c53b00879",
  "function": "chargen_write_chars",
@@ -9,47 +9,47 @@
  "program": "CODE1",
  "sites": [
   [
-   "+0x51",
-   "jl 0x4659",
+   "+0x43",
+   "jl 0x464b",
    "killed"
   ],
   [
-   "+0x5e",
-   "je 0x4680",
+   "+0x50",
+   "je 0x4672",
    "killed"
   ],
   [
-   "+0x64",
-   "je 0x4680",
+   "+0x56",
+   "je 0x4672",
    "killed"
   ],
   [
-   "+0x6a",
-   "jne 0x4687",
+   "+0x5c",
+   "jne 0x4679",
    "killed"
   ],
   [
-   "+0x77",
-   "je 0x4699",
+   "+0x69",
+   "je 0x468b",
    "killed"
   ],
   [
-   "+0x7d",
-   "je 0x4699",
+   "+0x6f",
+   "je 0x468b",
    "killed"
   ],
   [
-   "+0x83",
-   "jne 0x46a0",
+   "+0x75",
+   "jne 0x4692",
    "killed"
   ],
   [
-   "+0x90",
+   "+0x82",
    "jl 0x461b",
    "killed"
   ]
  ],
  "test": "chgen6",
- "time": 1796109218,
+ "time": 1796128461,
  "total": 8
 }
