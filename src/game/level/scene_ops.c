@@ -34,8 +34,8 @@ struct view_scene_ops {
 static const struct view_scene_ops view_scene_ops = { level_find_cell_object, fixture_type_is_clickable, level_door_open_state, level_cell_object_facing };
 extern void view_set_scene_ops(const struct view_scene_ops *);
 static const struct view_scene view_scene = {
-    &gd->level_header, g_game.level_map, g_head.monsters, ((struct monster_type **)&gw->monster_types), gw->fixtures, ((unsigned char **)&gw->fixture_types),
-    g_game.floor_items, ((struct item_type **)&gw->item_types), gw->missiles, &gvr->missile_count, ((unsigned char **)&gw->missile_types), &gw->party_x, &gw->party_y,
+    &gd->level_header, g_game.level_map, g_head.monsters, &gw->monster_types, gw->fixtures, &gw->fixture_types,
+    g_game.floor_items, &gw->item_types, gw->missiles, &gvr->missile_count, &gw->missile_types, &gw->party_x, &gw->party_y,
     g_game.party, &gd->res_base_hud, &gd->res_base_textures, &gd->snd_base_ui
 };
 void scene_ops_register(void) { view_set_scene_ops(&view_scene_ops); view_set_scene(&view_scene); }

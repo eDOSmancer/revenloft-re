@@ -8,12 +8,7 @@
 #include "c2world.h"
 #include "c2hud.h"
 #include "c2spbook.h"
-#define MEMBER_SIZE      0x248
 #define MEMBER_DOWN_MASK 0xd040     /* gone, dead, paralysed or state 0x40 */
-#define REC(m) ((char *)&g->party + (m) * MEMBER_SIZE)
-#define I32(m, off) (*(int *)(REC(m) + (off)))
-#define I16(m, off) (*(short *)(REC(m) + (off)))
-#define U16(m, off) (*(unsigned short *)(REC(m) + (off)))
 extern int quest_flag_test(int);
 
 /* Member `member` takes `dmg` points at game clock `now`: records the damage and the tick until which the member shows
@@ -23,29 +18,29 @@ extern int quest_flag_test(int);
    disease / poison / paralysis cleared) and 1 is returned, else 0. */
 int combat_member_absorb_damage(int member, int dmg, int now)
 {
-    I32(member, 0x1b2) = dmg;
-    I32(member, 0x1a6) = now + 0x36;
-    if (I32(member, 0x117) != 0) {
-        I32(member, 0x117) -= dmg;
-        if (I32(member, 0x117) <= 0) {
-            I32(member, 0x117) = 0;
-            I32(member, 0x132) &= ~1;
+    g->party[member].last_damage[2] = dmg;
+    g->party[member].hand_ready[2] = now + 0x36;
+    if (g->party[member].armour_absorb != 0) {
+        g->party[member].armour_absorb -= dmg;
+        if (g->party[member].armour_absorb <= 0) {
+            g->party[member].armour_absorb = 0;
+            g->party[member].effects &= ~1;
         }
     }
-    if (I32(member, 0x1ea) != 0) {
-        if (dmg >= I32(member, 0x1ea)) { dmg -= I32(member, 0x1ea); I32(member, 0x1ea) = 0; }
-        else { I32(member, 0x1ea) -= dmg; dmg = 0; }
+    if (g->party[member].absorb_extra != 0) {
+        if (dmg >= g->party[member].absorb_extra) { dmg -= g->party[member].absorb_extra; g->party[member].absorb_extra = 0; }
+        else { g->party[member].absorb_extra -= dmg; dmg = 0; }
     }
-    if (I32(member, 0x113) != 0) {
-        if (dmg >= I32(member, 0x113)) { dmg -= I32(member, 0x113); I32(member, 0x113) = 0; }
-        else { I32(member, 0x113) -= dmg; dmg = 0; }
+    if (g->party[member].temp_hp != 0) {
+        if (dmg >= g->party[member].temp_hp) { dmg -= g->party[member].temp_hp; g->party[member].temp_hp = 0; }
+        else { g->party[member].temp_hp -= dmg; dmg = 0; }
     }
-    I16(member, 0x1c) -= dmg;
+    g->party[member].hp -= dmg;
     pnl->portrait_dirty[member] = 1;
-    if (I16(member, 0x1c) > 0) return 0;
-    I16(member, 0x1c) = 0;
-    U16(member, 0x10) |= 0x4000;
-    U16(member, 0x10) &= 0xe3ff;
+    if (g->party[member].hp > 0) return 0;
+    g->party[member].hp = 0;
+    g->party[member].status |= 0x4000;
+    g->party[member].status &= 0xe3ff;
     return 1;
 }
 
@@ -66,5 +61,5 @@ void combat_member_died(int member, int irmgarde)
 /* Is the whole party out of action (every member gone, dead, paralysed or in state 0x40)? */
 int combat_party_all_down(void)
 {
-    return (U16(0, 0x10) & MEMBER_DOWN_MASK) && (U16(1, 0x10) & MEMBER_DOWN_MASK) && (U16(2, 0x10) & MEMBER_DOWN_MASK) && (U16(3, 0x10) & MEMBER_DOWN_MASK);
+    return (g->party[0].status & MEMBER_DOWN_MASK) && (g->party[1].status & MEMBER_DOWN_MASK) && (g->party[2].status & MEMBER_DOWN_MASK) && (g->party[3].status & MEMBER_DOWN_MASK);
 }

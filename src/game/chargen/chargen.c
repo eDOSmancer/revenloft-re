@@ -1677,7 +1677,7 @@ void chargen_load_init(void)
    g_item_type_count and g_chargen_item_types. */
 void chargen_load_item_types(void)
 {
-    res_item_types_load("OBJECTS.DAT", &cg->item_type_count, ((unsigned char **)&cg->item_types));
+    res_item_types_load("OBJECTS.DAT", &cg->item_type_count, &cg->item_types);
 }
 
 /* Initialises the program: system and resources ("RES"), message box style, item types and INIT / T files, graphics mode 3,

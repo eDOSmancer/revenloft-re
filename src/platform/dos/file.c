@@ -211,11 +211,11 @@ void pf_file_delete(const char *name) { unlink(name); }
 
 /* Selects the current drive `drive` (1 = A:) through DOS and returns the number of drives (as reported
    by _dos_setdrive). */
-int pf_drive_set(int drive) { int drives; _dos_setdrive(drive, (unsigned *)&drives); return drives; }
+int pf_drive_set(int drive) { unsigned drives; _dos_setdrive(drive, &drives); return drives; }
 /* @fragment CODE2:m411e0:18 */
 
 /* Selects drive (0 = A:) and returns the number of drives that DOS reports in the same call. */
-int pf_drive_set(int drive) { int drive_count; _dos_setdrive(drive, (unsigned *)&drive_count); return drive_count; }
+int pf_drive_set(int drive) { unsigned drive_count; _dos_setdrive(drive, &drive_count); return drive_count; }
 /* @fragment CODE1:m161c0:20 */
 
 /* Returns the current drive (1 = A:). */

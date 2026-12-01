@@ -138,25 +138,21 @@ void advance_drain_level(int member)
 
 #include "chars.h"
 
-#define REC_S8(member, o) (*(signed char *)(CHAR_REC(member) + (o)))
-#define REC_S16(member, o) (*(short *)(CHAR_REC(member) + (o)))
 /* THAC0 of member `member` from its highest class level: 20 minus (level divided by the class's levels-per-step) times the
    class's points per step (cmbt->thac0, a pair per class). */
 int advance_thac0(int member)
 {
     int class_count, k, best_level, best_slot;
     class_count = 1;
-    if (REC_S8(member, 0x16) != -1) class_count = 2;
-    if (REC_S8(member, 0x17) != -1) class_count++;
+    if (g->party[member].cls[1] != -1) class_count = 2;
+    if (g->party[member].cls[2] != -1) class_count++;
     best_level = 0;
     for (k = 0; k < class_count; k++) {
-        if (REC_S16(member, 0x20 + k * 2) > best_level) { best_level = REC_S16(member, 0x20 + k * 2); best_slot = k; }
+        if (g->party[member].level[k] > best_level) { best_level = g->party[member].level[k]; best_slot = k; }
     }
-    return 0x14 - best_level / cmbt->thac0[REC_S8(member, 0x15 + best_slot)].levels * cmbt->thac0[REC_S8(member, 0x15 + best_slot)].points;
+    return 0x14 - best_level / cmbt->thac0[g->party[member].cls[best_slot]].levels * cmbt->thac0[g->party[member].cls[best_slot]].points;
 }
 
-#undef REC_S8
-#undef REC_S16
 
 #pragma aux dice_roll modify [ebx ecx edx];
 

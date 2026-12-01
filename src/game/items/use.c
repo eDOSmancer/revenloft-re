@@ -721,15 +721,13 @@ void story_dig_with_pick(void)
    reorders the two stores. */
 #include "chars.h"
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int);
-#define PACK_ITEM(member, k) (*(short *)(CHAR_REC(member) + 0x40 + (k) * 2))
-#define HAND_ITEM(member, k) (*(short *)(CHAR_REC(member) + 0x5c + (k) * 2))
 void member_rearm_hand(int member, int hand, int item)
 {
     int k;
     for (k = 0; k < 12; k++) {
-        if (PACK_ITEM(member, k) == item) {
-            HAND_ITEM(member, hand) = item;
-            PACK_ITEM(member, k) = -1;
+        if (g->party[member].inv[k] == item) {
+            g->party[member].inv[SLOT_HAND0 + hand] = item;
+            g->party[member].inv[k] = -1;
             party_set_slot_identified(member, hand + 0xe, party_slot_identified(member, k));
             party_set_slot_identified(member, k, 0);
             pnl->portrait_dirty[member] = 1;
@@ -738,8 +736,6 @@ void member_rearm_hand(int member, int hand, int item)
     }
 }
 
-#undef PACK_ITEM
-#undef HAND_ITEM
 
 /* Healing potion: heals party member `member` by `amount` hit points (capped at the maximum) and uses the potion up
    (clears hand `hand`, then a short cooldown).  Prints "<name> does not need healing." and keeps the potion when the member is

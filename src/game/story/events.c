@@ -47,17 +47,13 @@ int quest_flag_test(int i) { return (g->quest_flags[i / 32] & (1 << (i % 32))) >
 #include <string.h>
 #pragma intrinsic(strcpy)
 #include "chars.h"
-#define M000718e0_iO ((char *)&g->party)
 void hud_party_say(int member, int string_no);
-#undef M000718e0_iO
 #include "chars.h"
 int party_random_able_member(void);
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g->party)
 int party_find_by_condition(int condition);
 /* @fragment CODE2:m2c0c0:9 */
 
-#undef M000718e0_iO
  
 /* Unless one-shot flag f+0x80 is set: says the first of up to four (condition, string) lines whose condition
    is met (33 = any member), then sets the flag. */

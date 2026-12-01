@@ -135,7 +135,6 @@ void save_update_fixture_flag(void)
    The last three blocks count only when complete; the item charges are read through g_save_path, the templates and
    the open container through the allocated block, as the original did.
    Returns 1 when the file cannot be opened, else 0. */
-#define PARTY_MEMBERS ((struct party_member *)&g->party)
 int save_read(void)
 {
     struct save_image *img = &save_fmt_image; int file, member, t, n, i; void *buffer;
@@ -166,14 +165,14 @@ int save_read(void)
     gvr->time_of_day = img->time_of_day;
     cursor_set_held_item(img->held_item, img->held_flag);
     save_fmt_read(file, img, SAVE_PARTY, SAVE_SPELLPANEL);
-    memcpy(PARTY_MEMBERS, img->party, sizeof img->party);
+    memcpy(g->party, img->party, sizeof img->party);
     n = img->missile_count < 0 ? 0 : img->missile_count > SAVE_MISSILES_MAX ? SAVE_MISSILES_MAX : img->missile_count;
     memcpy(gw->missiles, img->missiles, n * OBJECT_RECORD_SIZE);
     for (member = 0; member < PARTY_SIZE; member++) {
-        if (PARTY_MEMBERS[member].status & MEMBER_GONE) continue;
-        if (PARTY_MEMBERS[member].cls[0] == CLASS_PALADIN) PARTY_MEMBERS[member].caster |= CASTER_PALADIN;
-        if (PARTY_MEMBERS[member].cls[0] == CLASS_MAGE || PARTY_MEMBERS[member].cls[1] == CLASS_MAGE || PARTY_MEMBERS[member].cls[2] == CLASS_MAGE) PARTY_MEMBERS[member].caster |= CASTER_MAGE;
-        if (PARTY_MEMBERS[member].cls[0] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[1] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[2] == CLASS_CLERIC) PARTY_MEMBERS[member].caster |= CASTER_PRIEST;
+        if (g->party[member].status & MEMBER_GONE) continue;
+        if (g->party[member].cls[0] == CLASS_PALADIN) g->party[member].caster |= CASTER_PALADIN;
+        if (g->party[member].cls[0] == CLASS_MAGE || g->party[member].cls[1] == CLASS_MAGE || g->party[member].cls[2] == CLASS_MAGE) g->party[member].caster |= CASTER_MAGE;
+        if (g->party[member].cls[0] == CLASS_CLERIC || g->party[member].cls[1] == CLASS_CLERIC || g->party[member].cls[2] == CLASS_CLERIC) g->party[member].caster |= CASTER_PRIEST;
     }
     save_fmt_read(file, img, SAVE_SPELLPANEL, SAVE_CONTAINERS);
     pnl->spellpanel_member[0] = img->spellpanel_member[0];
@@ -211,7 +210,6 @@ int save_read(void)
     save_update_fixture_flag();
     return 0;
 }
-#undef PARTY_MEMBERS
 
 
 /* Reads the name of each of the ten save slots (the first SAVE_NAME_SIZE bytes of SAVEnn\SAVE.DAT with nn = 01..10,

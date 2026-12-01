@@ -212,7 +212,6 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
    Does nothing for cells that are not shown (class byte 0xff).
    NOTE (code generation): the product width * row is kept in its own temporary before adding col. */
 #include "world.h"
-#define MAP_WORDS ((unsigned short *)&g->level_map)
 
 void automap_draw_cell(int col, int row, int screen_x, int screen_y)
 {
@@ -222,7 +221,7 @@ void automap_draw_cell(int col, int row, int screen_x, int screen_y)
     tile = g_automap_cells[cell_index];
     if (tile == AUTOMAP_CLASS_NONE) return;
     if (tile < AUTOMAP_CLASS_WALL_LIMIT) tile = automap_pick_wall_tile(cell_index, col, row);
-    wall_type = MAP_WORDS[cell_index] & 0x3f;
+    wall_type = g->level_map[cell_index] & 0x3f;
     g_sprite_colour_a = gd->level_header.unk_20a[wall_type * 2];
     g_sprite_colour_b = (gd->level_header.unk_20a + 1)[wall_type * 2];
     gfx_draw_res(tile, screen_x, screen_y, gd->res_base_hud + 0x34, 0);
@@ -230,7 +229,6 @@ void automap_draw_cell(int col, int row, int screen_x, int screen_y)
     g_sprite_colour_b = 0xb5;
 }
 
-#undef MAP_WORDS
 /* Draws the party marker at screen position (x, y): the marker sprite, plus a line of 8 steps of the unit step
    vector of the party facing (16.16 fixed point, kept in a union), unless its end lies off the map window.
    NOTE (code generation): the low-word zero stores precede the high-word stores, as in the original. */

@@ -10,7 +10,7 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 | `pf_dos.h` | both | record types of the DOS backend's own data (`struct dpmi_rm_regs`, the DPMI real-mode register block of `g_dpmi_rm_regs`); types only, included by the backend files that use them |
 | `c1pfdos.h`, `c2pfdos.h` | CODE.1, CODE.2 | the DOS backend's own declarations with DOS types (`__interrupt`, `__far`): the interrupt handlers, the saved vectors, the real-mode mouse callback stub; included by `src/platform/dos` and `src/platform/fake` only (lane 4.X1; `phase4work.py` scope_check) |
 | `vmode.h` | CODE.1 | `struct video_mode` (`g_vmode`, packed) |
-| `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
+| `chars.h` | CODE.2 | the party record: `g->party` (c2state.h) and struct party_member (records.h) |
 | `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, `MAGE_SPELL` / `PRIEST_SPELL`), game clock, record sizes and byte offsets of the item / monster type records, monster flags, item / monster / fixture type numbers, container kinds, class combinations, map cell bits, angles, screen ids, draw list, sound; included by the files that use them, not by `records.h` |
 | `keys.h` | both | character codes (`KEY_*`), scan codes (`SCAN_*`), shift bits, `g_sys_flags` bits, `clock_wait_ticks` flags, mouse button bits |
 | `pfcodes.h` | both | palette and video constants, cursor sizes; includes `pf_open.h` |

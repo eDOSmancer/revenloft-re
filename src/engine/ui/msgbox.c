@@ -143,7 +143,7 @@ int ui_msgbox(char *msg, int mode)
             text_draw_string(msg, g_ui_font_index);
         }
         if (g_vmode_mode == 5 && g_vmode_show_page) {
-            saved_split_row = *(unsigned char *)&g_vmode_split_row;
+            saved_split_row = (unsigned char)g_vmode_split_row;
             if (g_vmode_split_row > SCREEN_ROWS - g_vmode_msgbox_rows) pf_video_set_split_row(SCREEN_ROWS - g_vmode_msgbox_rows);
         }
         if (mode > 1) clock_wait_ticks(mode, 0);
