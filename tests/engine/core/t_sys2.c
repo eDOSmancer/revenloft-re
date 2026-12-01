@@ -53,8 +53,6 @@
  *   unreached: the result of a timed box (mode > 1) is the unassigned local key - masked by the driver (r = -1,
  *           CODE.1 leftover 2), not a branch; B760 (pinned: key stays unassigned there)
  *   mutate-branches: 21 of 21 killed (CONFIG=reference)
- *   4.X1: (CODE.2) the declaration order of the locals, which was written in the order of the original's frame
- *          slots: no statement and no branch changes - the branches are those above; CODE.1's text stays as it is
  */
 /* branch-review: ui_msgbox CODE2 (4.V2)
  *   source: src/engine/ui/msgbox.c at phase3; case ids of tests/expected/code2/sys2.txt (`msgbox` rows named by
@@ -89,6 +87,8 @@
  *   unreached: the result of a timed box (mode > 1) is the unassigned local key - masked by the driver (r = -1,
  *           CODE.2 leftover 1), not a branch; B760 (pinned: key stays unassigned there)
  *   mutate-branches: 21 of 21 killed (CONFIG=reference)
+ *   4.X1: the declaration order of the locals, which was written in the order of the original's frame
+ *          slots: no statement and no branch changes - the branches are those above; CODE.1's text stays as it is
  */
 /* covers: ui_msgbox sys_poll_quit sys_request_quit sys_shutdown_devices sys_shutdown sys_exit sys_fatal sys_init */
 extern int ui_msgbox(char *msg, int mode);
