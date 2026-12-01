@@ -3,7 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1LIB_H
 #define _C1LIB_H
-extern void chargen_swap_bytes(char*,char*);
+extern void chargen_swap_bytes(signed char*,signed char*);
 extern int dice_roll(int,int,int,int);
 extern int math_sign(int);
 extern unsigned pf_mem_largest(void);

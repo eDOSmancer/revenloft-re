@@ -119,7 +119,8 @@ int combat_apply_resistance(int damage, struct monster_type *monster_type, int i
     switch (weapon_kind) {
     case ITEM_CLASS_BLUNT:  if (immunity & 0x8000) adjusted = 0; break;
     case ITEM_CLASS_EDGED: if (immunity & 0x4000) adjusted = 0; break;
-    case 11:
+    case 11:          /* B055 (kept): the enchantment byte is unsigned, so the first test is always true and the second never
+                         (Open Watcom 2 -wx: "Comparison result always 1" / "always 0" - the two warnings of this file) */
         if ((immunity & 0x20000) && item_rec[0x37] >= -2) adjusted = 0;
         if ((immunity & 0x40000) && item_rec[0x37] < -2) adjusted = 0;
         break;

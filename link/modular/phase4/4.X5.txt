@@ -5,3 +5,7 @@ pf_mouse_read_status                  4.X5   mouse4   # int 33h fn 3 through a p
 CODE1:pf_mouse_set_pos                4.X5   mouse4   # row and column handed to the pragma in edx / ecx (was: read from the frame by byte-coded instructions)
 CODE1:pf_mouse_set_range_x            4.X5   mouse4   # lo / hi handed to the pragma in ecx / edx (was: read from the frame by byte-coded instructions)
 CODE1:pf_mouse_set_range_y            4.X5   mouse4   # lo / hi handed to the pragma in ecx / edx (was: read from the frame by byte-coded instructions)
+CODE1:text_width                      4.X5   text1    # the string parameter is char * (was signed char *); the glyph index is read as (signed char): the font pointer is loaded after the character
+CODE1:text_width_n                    4.X5   text1    # as text_width
+CODE1:text_draw_string                4.X5   text1    # as text_width
+CODE1:text_draw_string_n              4.X5   text1    # as text_width

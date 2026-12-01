@@ -93,7 +93,8 @@ extern void pf_file_close(int), pf_mem_free(void *), ail_startup(void), ail_shut
    when the configured device needs a timbre bank (device not 0 and not 3). Sets g_snd_music_ready on success; on
    failure everything is released again. Shares the AIL startup with the sound effects (g_snd_sfx_ready).
    NOTE (original behaviour): the cleanup after a failed timbre-cache allocation frees g_snd_state_buf_sel[i] with
-   `i` never assigned, so it frees one arbitrary entry eight times instead of all eight. */
+   `i` never assigned, so it frees one arbitrary entry eight times instead of all eight (B022, kept: the one warning
+   of this file under -wx, "'i' has been referenced but never assigned a value"). */
 void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd; int k; int j; int i; void *file_image; void *driver_code;
@@ -175,7 +176,8 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
    when the configured device needs a timbre bank (device not 0 and not 3). Sets g_snd_music_ready on success; on
    failure everything is released again. Shares the AIL startup with the sound effects (g_snd_sfx_ready).
    NOTE (original behaviour): the cleanup after a failed timbre-cache allocation frees g_snd_state_buf_sel[i] with
-   `i` never assigned, so it frees one arbitrary (stale register) entry eight times instead of all eight. */
+   `i` never assigned, so it frees one arbitrary (stale register) entry eight times instead of all eight (B088, kept:
+   the one warning of this file under -wx, "'i' has been referenced but never assigned a value"). */
 void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd; int k; int j; int i; void *file_image; void *driver_code;

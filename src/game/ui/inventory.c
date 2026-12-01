@@ -483,7 +483,7 @@ void inventory_draw_ac_badge(int member)
 {
     gfx_draw_res(party_encumbrance_level(member), 0x10, g_panel_y + 0x44, 0x11, 2);
     gfx_draw_res(0, 0x10, g_panel_y + 0x38, 0x10, 2);
-    text_draw_centred(0x16, g_panel_y + 0x38, 0xe, (signed char *)str_int_to_dec(party_armour_class(member)), 0);
+    text_draw_centred(0x16, g_panel_y + 0x38, 0xe, str_int_to_dec(party_armour_class(member)), 0);
 }
 
 /* inventory_draw_portrait_box: Draw the portrait box at the top of a member panel: the frame, the name, the portrait
@@ -497,7 +497,7 @@ void inventory_draw_portrait_box(int member)
     struct party_member *pm = &g->party[member];
     int status_icon, portrait, hp, hp_max, bar_len, bar_x;
     gfx_draw_resource_picture(0, g_panel_y, 0, 2);
-    text_draw_centred(2, g_panel_y, 0x50, (signed char *)pm->name, 1);
+    text_draw_centred(2, g_panel_y, 0x50, pm->name, 1);
     status_icon = party_status_icon(member);
     portrait = pm->sex * 0x17 + gd->res_base_portraits + pm->face;
     if (pm->status & MEMBER_POSSESSED) portrait += 0x2e;

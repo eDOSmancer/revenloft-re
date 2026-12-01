@@ -6,22 +6,22 @@
 extern void text_draw_centred(int,int,int,char*,int);
 extern void text_draw_char(int,int);
 extern void text_draw_clipped(int,int,unsigned char*,int,int);
-extern void text_draw_string_n(signed char*,int,int);
+extern void text_draw_string_n(char*,int,int);
 extern int text_font_height(int);
 extern int text_get_col(void);
 extern int text_get_row(void);
 extern void text_set_pos(int,int);
-extern int text_width_n(signed char*,int,int);
+extern int text_width_n(char*,int,int);
 extern int g_text_col;
 extern int g_stream_fd;
 extern unsigned char *g_text_colour;
 extern int g_text_row;
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
-extern int text_width(signed char*,int);
+extern int text_width(char*,int);
 extern int text_char_width(signed char,int);
-extern void text_draw_string(signed char*,int);
-extern void text_draw_at(int,int,signed char*,int);
-extern void text_draw_right(int,int,signed char*,int);
+extern void text_draw_string(char*,int);
+extern void text_draw_at(int,int,char*,int);
+extern void text_draw_right(int,int,char*,int);
 extern void text_set_colour(unsigned char*);
 extern unsigned char*g_text_font;
 #endif

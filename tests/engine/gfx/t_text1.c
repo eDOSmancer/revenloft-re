@@ -10,6 +10,7 @@
  *   loop#1  while (*s): exit at the end of the string width.s1.f0 .. width.s5.f2 (the sum of the widths); not entered width.s0.f0
  *           (the empty string, 0)
  *   mutate-branches: 2 of 2 killed (CONFIG=reference)
+ *   4.X5: today's code: mutate-branches: 2 of 2 killed (CONFIG=modular) - the parameter is char *, the character read as (signed char): the font pointer is loaded after the character (two loads swapped; both read nothing the other writes)
  */
 /* branch-review: text_width_n CODE1 (4.X5)
  *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
@@ -17,6 +18,7 @@
  *   loop#1  while (*s && n): exit at the end of the string widthn.s2.f0.n-1 (65, the whole string) and widthn.s1.f0.n5;
  *           exit at n == 0 widthn.s2.f0.n2 (7) widthn.s2.f0.n5 (24); not entered widthn.s0.f0.n2 (the empty string)
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ *   4.X5: today's code: mutate-branches: 3 of 3 killed (CONFIG=modular) - the parameter is char *, the character read as (signed char): the font pointer is loaded after the character (two loads swapped; both read nothing the other writes)
  */
 /* branch-review: text_draw_string CODE1 (4.X5)
  *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
@@ -26,6 +28,7 @@
  *           string.map0.s5 (image(...))
  *   mutate-branches: 3 of 3 killed (CONFIG=reference)
  *   cases added: nullstr.string (4.X5)
+ *   4.X5: today's code: mutate-branches: 3 of 3 killed (CONFIG=modular) - the parameter is char *, the character read as (signed char): the font pointer is loaded after the character (two loads swapped; both read nothing the other writes)
  */
 /* branch-review: text_draw_string_n CODE1 (4.X5)
  *   source: src/engine/gfx/text.c at phase3; case ids of tests/expected/code1/text1.txt
@@ -35,6 +38,7 @@
  *   if#2    g_text_colour: taken stringn.map1.s3.n4 (remap); not taken stringn.map0.s3.n4 (image)
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
  *   cases added: nullstr.stringn (4.X5)
+ *   4.X5: today's code: mutate-branches: 4 of 4 killed (CONFIG=modular) - the parameter is char *, the character read as (signed char): the font pointer is loaded after the character (two loads swapped; both read nothing the other writes)
  */
 #include <stdio.h>
 #include <string.h>

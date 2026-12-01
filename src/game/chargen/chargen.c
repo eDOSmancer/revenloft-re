@@ -631,9 +631,9 @@ void chargen_step_race(void)
 }
 
 /* Exchanges the two bytes. */
-void chargen_swap_bytes(char *first, char *second)
+void chargen_swap_bytes(signed char *first, signed char *second)
 {
-    char tmp = *first;
+    signed char tmp = *first;
     *first = *second;
     *second = tmp;
 }

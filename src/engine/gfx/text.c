@@ -42,32 +42,32 @@ char *str_shift_chars(char *str, char k)
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
    Also makes that font current (g_text_font). */
 
-int text_width(signed char *s, int font) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s) { width += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; } return width; }
+int text_width(char *s, int font) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s) { width += (g_text_font + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; } return width; }
 /* @fragment CODE2:m3f960:27 */
 
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
    Also makes that font current (g_text_font).  Expanded inline into the centre and right-align routines. */
-int text_width(signed char *s, int font)
+int text_width(char *s, int font)
 {
     int width;
     g_text_font = res_get(font, 0);
     width = 0;
-    if (s) while (*s) { width += g_text_font[*s + FONT_WIDTHS_OFFSET]; s++; }
+    if (s) while (*s) { width += g_text_font[(signed char)*s + FONT_WIDTHS_OFFSET]; s++; }
     return width;
 }
 /* @fragment CODE1:m172d0:29 */
 
 /* Like text_width, but only the first n characters count. */
-int text_width_n(signed char *s, int font, int n) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s && n) { width += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; n--; } return width; }
+int text_width_n(char *s, int font, int n) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s && n) { width += (g_text_font + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; n--; } return width; }
 /* @fragment CODE2:m3f960:28 */
 
 /* Like text_width, but only the first n characters count. */
-int text_width_n(signed char *s, int font, int n)
+int text_width_n(char *s, int font, int n)
 {
     int width;
     g_text_font = res_get(font, 0);
     width = 0;
-    if (s) while (*s && n) { width += g_text_font[*s++ + FONT_WIDTHS_OFFSET]; n--; }
+    if (s) while (*s && n) { width += g_text_font[(signed char)*s++ + FONT_WIDTHS_OFFSET]; n--; }
     return width;
 }
 /* @fragment CODE1:m172d0:30 */
@@ -114,30 +114,30 @@ void text_draw_char(int c, int font)
 
 /* Draws the string s at the text position in font number font in the current text colour; the position advances
    along the string. */
-void text_draw_string(signed char *s, int font) { g_text_font = res_get(font, 0); if (s) while (*s) { if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour); else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font); g_text_col += (g_text_font + FONT_WIDTHS_OFFSET)[*s]; s++; } }
+void text_draw_string(char *s, int font) { g_text_font = res_get(font, 0); if (s) while (*s) { if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour); else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font); g_text_col += (g_text_font + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; } }
 /* @fragment CODE2:m3f960:32 */
 
 /* Draws the string s at the text position (g_text_row, g_text_col) in the current text colour; the position advances along the string. */
-void text_draw_string(signed char *s, int font)
+void text_draw_string(char *s, int font)
 {
     g_text_font = res_get(font, 0);
     if (s) while (*s) {
-        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += g_text_font[*s + FONT_WIDTHS_OFFSET];
+        if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
+        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font);
+        g_text_col += g_text_font[(signed char)*s + FONT_WIDTHS_OFFSET];
         s++;
     }
 }
 /* @fragment CODE1:m172d0:34 */
 
 /* Draws at most max_chars characters of the string s (like text_draw_string). */
-void text_draw_string_n(signed char *s, int font, int max_chars)
+void text_draw_string_n(char *s, int font, int max_chars)
 {
     g_text_font = res_get(font, 0);
     if (s) while (*s && max_chars) {
-        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += *(g_text_font + FONT_WIDTHS_OFFSET + *s);
+        if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
+        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font);
+        g_text_col += *(g_text_font + FONT_WIDTHS_OFFSET + (signed char)*s);
         s++;
         max_chars--;
     }
@@ -145,13 +145,13 @@ void text_draw_string_n(signed char *s, int font, int max_chars)
 /* @fragment CODE2:m3f960:33 */
 
 /* Draws at most n characters of the string s (like text_draw_string). */
-void text_draw_string_n(signed char *s, int font, int max_chars)
+void text_draw_string_n(char *s, int font, int max_chars)
 {
     g_text_font = res_get(font, 0);
     if (s) while (*s && max_chars) {
-        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += g_text_font[*s + FONT_WIDTHS_OFFSET];
+        if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
+        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font);
+        g_text_col += g_text_font[(signed char)*s + FONT_WIDTHS_OFFSET];
         s++;
         max_chars--;
     }
@@ -169,7 +169,7 @@ void text_draw_centred(int row, int left, int span_width, char *s, int font) { i
 /* @fragment CODE2:m3f960:35 */
 
 /* Draws the string s in font number font on row, centred in the span of width pixels that starts at column left. */
-void text_draw_centred(int row, int left, int span_width, signed char *s, int font)
+void text_draw_centred(int row, int left, int span_width, char *s, int font)
 {
     int text_w;
     if (s) {
@@ -200,11 +200,11 @@ void text_set_colour(unsigned char *colour) { g_text_colour = colour; }
 /* @fragment CODE1:m172d0:40 */
 
 /* Draws the string s so that it ends at column right_col (right-aligned) on `row`; nothing for a null string. */
-void text_draw_right(int row, int right_col, signed char *s, int font) { if (s) { text_set_pos(row, right_col - text_width(s, font)); text_draw_string(s, font); } }
+void text_draw_right(int row, int right_col, char *s, int font) { if (s) { text_set_pos(row, right_col - text_width(s, font)); text_draw_string(s, font); } }
 /* @fragment CODE2:m3f960:41 */
 
 /* Draws the string s so that it ends at column right_col (right-aligned) on row. */
-void text_draw_right(int row, int right_col, signed char *s, int font)
+void text_draw_right(int row, int right_col, char *s, int font)
 {
     int text_w;
     if (s) { text_w = text_width(s, font); text_draw_at(row, right_col - text_w, s, font); }
@@ -212,11 +212,11 @@ void text_draw_right(int row, int right_col, signed char *s, int font)
 /* @fragment CODE1:m172d0:41 */
 
 /* Draws the string s at (row, col). */
-void text_draw_at(int row, int col, signed char *s, int font) { text_set_pos(row, col); text_draw_string(s, font); }
+void text_draw_at(int row, int col, char *s, int font) { text_set_pos(row, col); text_draw_string(s, font); }
 /* @fragment CODE2:m3f960:42 */
 
 /* Draws the string s at (row, col). */
-void text_draw_at(int row, int col, signed char *s, int font)
+void text_draw_at(int row, int col, char *s, int font)
 {
     g_text_row = row; g_text_col = col;
     text_draw_string(s, font);

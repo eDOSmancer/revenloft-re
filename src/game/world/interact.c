@@ -347,7 +347,7 @@ int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct ce
             goto fail;
         }
     }
-    if (swt->hit[k].tex == 0xffffffff) goto fail;
+    if (swt->hit[k].tex == 0xffffffff) goto fail;       /* B139 (kept): a zero-extended word is never 0xffffffff (Open Watcom 2 -wx: "Comparison result always 0", the one warning of this file) */
     wall_type = sw->col + gd->level_header.width * sw->row;
     wall_type = gd->level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     sound = SWITCH_SOUND_DEFAULT;
