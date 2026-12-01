@@ -32,6 +32,9 @@
  *           the library call is faked here; test herr runs the real one and sees the vector of interrupt 24h change and
  *           the handler answer), then pf_irq_install (II;).  The change may hand the install to a platform service that
  *           makes the same library call with the same handler, at the same place in the order of the calls
+ *   4.X5: today's code: mutate-branches: 5 of 5 killed (CONFIG=modular) - one call of pf_critical_error_install() where the two
+ *           pushes and the call of _harderr were; the fake of the service writes HE(module); (rule 2b: the old fake for the
+ *           reference and tag phase3), test herr runs the real service
  */
 /* branch-review: sys_init CODE2 (4.X5)
  *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code2/sys2.txt
@@ -50,6 +53,9 @@
  *           vector of interrupt 24h change and the handler answer), then pf_irq_install (II;).  The change may hand the
  *           install to a platform service that makes the same library call with the same handler, at the same place in
  *           the order of the calls
+ *   4.X5: today's code: mutate-branches: 6 of 6 killed (CONFIG=modular) - one call of pf_critical_error_install() where the two
+ *           pushes and the call of _harderr were; the fake of the service writes HE(module); (rule 2b: the old fake for the
+ *           reference and tag phase3), test herr runs the real service
  */
 /* branch-review: ui_msgbox CODE1 (4.V2)
  *   source: src/engine/ui/msgbox.c at phase3; case ids of tests/expected/code1/sys2.txt (`msgbox` rows named by
@@ -208,8 +214,13 @@ static int ncloses_hook; static void hook(void) { ln += sprintf(lg + ln, "IDLE;"
 #ifdef TEST_CODE1
 void FUN_00015014(int c) { ln += sprintf(lg + ln, "CHARGEN%d;", c); }
 #endif
+#if !defined(TEST_MODULAR) || defined(TEST_PHASE3)     /* reference and tag phase3: sys_init calls the library's _harderr itself */
 void *_harderr_h;
 void _harderr(int (__far *h)(unsigned, unsigned, unsigned __far *)) { extern int __far pf_critical_error_handler(unsigned, unsigned, unsigned __far *); ln += sprintf(lg + ln, "HE(%s);", h == pf_critical_error_handler ? "module" : "other"); }
+#else                                                    /* phase 4 (lane 4.X5): sys_init calls the platform's install service; its fake writes the
+                                                            same log line (test herr runs the real service and sees the handler installed) */
+void pf_critical_error_install(void) { ln += sprintf(lg + ln, "HE(module);"); }
+#endif
 
 static void clear(void) { ln = 0; lg[0] = 0; abump = 0; nexit = 0; exit_code = 0; keyi = 0; tickv = 0; title_seen[0] = 0; }
 static int guarded_exit(void (*f)(void)) { exit_armed = 1; if (setjmp(jb) == 0) { f(); exit_armed = 0; return 0; } return 1; }

@@ -9,3 +9,4 @@ CODE1:text_width                      4.X5   text1    # the string parameter is 
 CODE1:text_width_n                    4.X5   text1    # as text_width
 CODE1:text_draw_string                4.X5   text1    # as text_width
 CODE1:text_draw_string_n              4.X5   text1    # as text_width
+sys_init                              4.X5   sys2,herr   # the critical-error handler is installed through the platform service pf_critical_error_install (was: _harderr(pf_critical_error_handler) called here, <dos.h> in an engine file)

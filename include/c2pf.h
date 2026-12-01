@@ -61,7 +61,7 @@ extern void pf_video_set_split_row(int);
 extern void pf_video_set_text_mode(void);
 extern void pf_video_show_page(int);
 extern void sys_check_disk_space(void);
-extern int __far pf_critical_error_handler(unsigned,unsigned,unsigned __far*);
+extern void pf_critical_error_install(void);
 extern unsigned g_dos_error_code;
 extern unsigned char g_irq_installed;
 extern volatile unsigned char g_kbd_held_count;

@@ -1,7 +1,7 @@
 /* @modular CODE1 CODE2 */
-/* The DOS critical-error handler that sys_init installs with _harderr (docs/REFACTOR.md 6.4 "Phase 3 exit": a direct
-   DOS service of the engine).  Moved here from src/engine/core/sys.c by lane 4.M1; compiled with its options
-   (link/modular/CODE<n>/order.txt). */
+/* The DOS critical-error handler and its installation (pf_critical_error_install, called by sys_init; lane 4.X5: until
+   then sys_init called the C library's _harderr itself).  The handler was moved here from src/engine/core/sys.c by
+   lane 4.M1; compiled with its options (link/modular/CODE<n>/order.txt). */
 #include <dos.h>
 /* @modular CODE1 */
 #include "c1pf.h"
@@ -15,6 +15,8 @@ int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned 
     g_dos_error_code = errcode;
     return 0;
 }
+/* Installs pf_critical_error_handler as the program's DOS critical-error handler (interrupt 24h, through the C library). */
+void pf_critical_error_install(void) { _harderr(pf_critical_error_handler); }
 /* @modular CODE2 */
 #include "c2pf.h"
 #include "c2pfdos.h"
@@ -25,3 +27,5 @@ int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned 
     g_dos_error_code = errcode;
     return 0;
 }
+/* Installs pf_critical_error_handler as the program's DOS critical-error handler (interrupt 24h, through the C library). */
+void pf_critical_error_install(void) { _harderr(pf_critical_error_handler); }

@@ -12,7 +12,9 @@
    run ends or differs): a build whose sys_init does not install the handler cannot pass.
    The other callees of sys_init are driver-side fakes that log (as in sys2): the configuration block is the test's own
    (device word 0x71: no sound initialisation), no resource files.
-   covers: sys_init pf_critical_error_handler */
+   Since lane 4.X5 the install is the platform service pf_critical_error_install (src/platform/dos/criterr.c, linked here
+   with the handler), which sys_init calls: the same lines.
+   covers: sys_init pf_critical_error_handler pf_critical_error_install */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

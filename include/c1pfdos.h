@@ -5,6 +5,7 @@
 #ifndef _C1PFDOS_H
 #define _C1PFDOS_H
 extern void __far pf_mouse_callback_stub();
+extern int __far pf_critical_error_handler(unsigned,unsigned,unsigned __far*);
 extern void(__interrupt __far*g_irq_old_div)();
 extern void(__interrupt __far*g_irq_old_kbd)();
 extern void(__interrupt __far*g_irq_old_timer)();

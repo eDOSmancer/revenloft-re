@@ -27,4 +27,7 @@ unsigned _dos_allocmem(unsigned paragraphs, unsigned short *seg);
 unsigned _dos_freemem(unsigned short seg);
 void (*_dos_getvect(unsigned intno))();
 void _dos_setvect(unsigned intno, void (*handler)());
+/* the critical-error handler install of Watcom's <dos.h> (lane 4.X5: only the DOS backend calls it now -
+   src/platform/dos/criterr.c pf_critical_error_install; __far is empty here, compat.h) */
+void _harderr(int (*handler)(unsigned deverr, unsigned errcode, unsigned *devhdr));
 #endif
