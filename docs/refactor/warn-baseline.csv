@@ -123,11 +123,11 @@ src/engine/core/hostreg.c,CODE2,gcc32-rec,0,0
 src/engine/core/hostreg.c,CODE2,ow2-dos,0,0
 src/engine/core/hostreg.c,CODE2,ow2-wx,0,0
 src/engine/core/hostreg.c,CODE2,wcc-orig,0,0
-src/engine/core/sys.c,CODE1,gcc32-rec,0,1
+src/engine/core/sys.c,CODE1,gcc32-rec,0,0
 src/engine/core/sys.c,CODE1,ow2-dos,0,0
 src/engine/core/sys.c,CODE1,ow2-wx,0,0
 src/engine/core/sys.c,CODE1,wcc-orig,0,0
-src/engine/core/sys.c,CODE2,gcc32-rec,0,1
+src/engine/core/sys.c,CODE2,gcc32-rec,0,0
 src/engine/core/sys.c,CODE2,ow2-dos,0,0
 src/engine/core/sys.c,CODE2,ow2-wx,0,0
 src/engine/core/sys.c,CODE2,wcc-orig,0,0
@@ -265,7 +265,7 @@ src/engine/gfx/sprops.c,CODE2,ow2-wx,0,0
 src/engine/gfx/sprops.c,CODE2,wcc-orig,0,0
 src/engine/gfx/text.c,CODE1,gcc32-rec,0,0
 src/engine/gfx/text.c,CODE1,ow2-dos,0,0
-src/engine/gfx/text.c,CODE1,ow2-wx,0,2
+src/engine/gfx/text.c,CODE1,ow2-wx,0,0
 src/engine/gfx/text.c,CODE1,wcc-orig,0,0
 src/engine/gfx/text.c,CODE2,gcc32-rec,0,0
 src/engine/gfx/text.c,CODE2,ow2-dos,0,0
@@ -281,7 +281,7 @@ src/engine/gfx/text_data.c,CODE2,ow2-wx,0,0
 src/engine/gfx/text_data.c,CODE2,wcc-orig,0,0
 src/engine/gfx/textwrap.c,CODE2,gcc32-rec,0,0
 src/engine/gfx/textwrap.c,CODE2,ow2-dos,0,0
-src/engine/gfx/textwrap.c,CODE2,ow2-wx,0,2
+src/engine/gfx/textwrap.c,CODE2,ow2-wx,0,0
 src/engine/gfx/textwrap.c,CODE2,wcc-orig,0,0
 src/engine/gfx/vstate.c,CODE2,gcc32-rec,0,0
 src/engine/gfx/vstate.c,CODE2,ow2-dos,0,0
@@ -345,11 +345,11 @@ src/engine/input/queue.c,CODE2,ow2-wx,0,0
 src/engine/input/queue.c,CODE2,wcc-orig,0,0
 src/engine/ui/msgbox.c,CODE1,gcc32-rec,0,0
 src/engine/ui/msgbox.c,CODE1,ow2-dos,0,0
-src/engine/ui/msgbox.c,CODE1,ow2-wx,0,2
+src/engine/ui/msgbox.c,CODE1,ow2-wx,0,0
 src/engine/ui/msgbox.c,CODE1,wcc-orig,0,0
 src/engine/ui/msgbox.c,CODE2,gcc32-rec,0,0
 src/engine/ui/msgbox.c,CODE2,ow2-dos,0,0
-src/engine/ui/msgbox.c,CODE2,ow2-wx,0,2
+src/engine/ui/msgbox.c,CODE2,ow2-wx,0,0
 src/engine/ui/msgbox.c,CODE2,wcc-orig,0,0
 src/engine/ui/pagestack.c,CODE1,gcc32-rec,0,0
 src/engine/ui/pagestack.c,CODE1,ow2-dos,0,0
@@ -429,7 +429,7 @@ src/game/chargen/cgrules.c,CODE1,ow2-wx,0,0
 src/game/chargen/cgrules.c,CODE1,wcc-orig,0,0
 src/game/chargen/chargen.c,CODE1,gcc32-rec,0,0
 src/game/chargen/chargen.c,CODE1,ow2-dos,0,0
-src/game/chargen/chargen.c,CODE1,ow2-wx,0,17
+src/game/chargen/chargen.c,CODE1,ow2-wx,0,0
 src/game/chargen/chargen.c,CODE1,wcc-orig,0,0
 src/game/chargen/equipment.c,CODE1,gcc32-rec,0,0
 src/game/chargen/equipment.c,CODE1,ow2-dos,0,0
@@ -593,11 +593,11 @@ src/game/party/restrule.c,CODE2,ow2-wx,0,0
 src/game/party/restrule.c,CODE2,wcc-orig,0,0
 src/game/save/save.c,CODE2,gcc32-rec,0,0
 src/game/save/save.c,CODE2,ow2-dos,0,0
-src/game/save/save.c,CODE2,ow2-wx,0,3
+src/game/save/save.c,CODE2,ow2-wx,0,0
 src/game/save/save.c,CODE2,wcc-orig,0,0
 src/game/script/dialogue.c,CODE2,gcc32-rec,0,0
 src/game/script/dialogue.c,CODE2,ow2-dos,0,0
-src/game/script/dialogue.c,CODE2,ow2-wx,0,2
+src/game/script/dialogue.c,CODE2,ow2-wx,0,0
 src/game/script/dialogue.c,CODE2,wcc-orig,0,0
 src/game/script/dlgstate.c,CODE2,gcc32-rec,0,0
 src/game/script/dlgstate.c,CODE2,ow2-dos,0,0
@@ -613,7 +613,7 @@ src/game/script/trigops.c,CODE2,ow2-wx,0,0
 src/game/script/trigops.c,CODE2,wcc-orig,0,0
 src/game/spells/book.c,CODE2,gcc32-rec,0,0
 src/game/spells/book.c,CODE2,ow2-dos,0,0
-src/game/spells/book.c,CODE2,ow2-wx,0,8
+src/game/spells/book.c,CODE2,ow2-wx,0,0
 src/game/spells/book.c,CODE2,wcc-orig,0,0
 src/game/spells/boost.c,CODE2,gcc32-rec,0,0
 src/game/spells/boost.c,CODE2,ow2-dos,0,0
@@ -665,7 +665,7 @@ src/game/ui/amtables.c,CODE2,ow2-wx,0,0
 src/game/ui/amtables.c,CODE2,wcc-orig,0,0
 src/game/ui/automap.c,CODE2,gcc32-rec,0,0
 src/game/ui/automap.c,CODE2,ow2-dos,0,0
-src/game/ui/automap.c,CODE2,ow2-wx,0,3
+src/game/ui/automap.c,CODE2,ow2-wx,0,0
 src/game/ui/automap.c,CODE2,wcc-orig,0,0
 src/game/ui/automap_data.c,CODE2,gcc32-rec,0,0
 src/game/ui/automap_data.c,CODE2,ow2-dos,0,0
@@ -673,7 +673,7 @@ src/game/ui/automap_data.c,CODE2,ow2-wx,0,0
 src/game/ui/automap_data.c,CODE2,wcc-orig,0,0
 src/game/ui/credits.c,CODE2,gcc32-rec,0,0
 src/game/ui/credits.c,CODE2,ow2-dos,0,0
-src/game/ui/credits.c,CODE2,ow2-wx,0,2
+src/game/ui/credits.c,CODE2,ow2-wx,0,0
 src/game/ui/credits.c,CODE2,wcc-orig,0,0
 src/game/ui/credits_data.c,CODE2,gcc32-rec,0,0
 src/game/ui/credits_data.c,CODE2,ow2-dos,0,0
@@ -681,7 +681,7 @@ src/game/ui/credits_data.c,CODE2,ow2-wx,0,0
 src/game/ui/credits_data.c,CODE2,wcc-orig,0,0
 src/game/ui/frontend.c,CODE2,gcc32-rec,0,0
 src/game/ui/frontend.c,CODE2,ow2-dos,0,0
-src/game/ui/frontend.c,CODE2,ow2-wx,0,3
+src/game/ui/frontend.c,CODE2,ow2-wx,0,0
 src/game/ui/frontend.c,CODE2,wcc-orig,0,0
 src/game/ui/frontend_data.c,CODE2,gcc32-rec,0,0
 src/game/ui/frontend_data.c,CODE2,ow2-dos,0,0
@@ -689,11 +689,11 @@ src/game/ui/frontend_data.c,CODE2,ow2-wx,0,0
 src/game/ui/frontend_data.c,CODE2,wcc-orig,0,0
 src/game/ui/hud.c,CODE2,gcc32-rec,0,0
 src/game/ui/hud.c,CODE2,ow2-dos,0,0
-src/game/ui/hud.c,CODE2,ow2-wx,0,3
+src/game/ui/hud.c,CODE2,ow2-wx,0,0
 src/game/ui/hud.c,CODE2,wcc-orig,0,0
 src/game/ui/inventory.c,CODE2,gcc32-rec,0,0
 src/game/ui/inventory.c,CODE2,ow2-dos,0,0
-src/game/ui/inventory.c,CODE2,ow2-wx,0,28
+src/game/ui/inventory.c,CODE2,ow2-wx,0,0
 src/game/ui/inventory.c,CODE2,wcc-orig,0,0
 src/game/ui/inventory_data.c,CODE2,gcc32-rec,0,0
 src/game/ui/inventory_data.c,CODE2,ow2-dos,0,0
@@ -701,7 +701,7 @@ src/game/ui/inventory_data.c,CODE2,ow2-wx,0,0
 src/game/ui/inventory_data.c,CODE2,wcc-orig,0,0
 src/game/ui/menu.c,CODE2,gcc32-rec,0,0
 src/game/ui/menu.c,CODE2,ow2-dos,0,0
-src/game/ui/menu.c,CODE2,ow2-wx,0,15
+src/game/ui/menu.c,CODE2,ow2-wx,0,0
 src/game/ui/menu.c,CODE2,wcc-orig,0,0
 src/game/ui/menu_data.c,CODE2,gcc32-rec,0,0
 src/game/ui/menu_data.c,CODE2,ow2-dos,0,0
@@ -721,7 +721,7 @@ src/game/ui/pointer.c,CODE2,ow2-wx,0,0
 src/game/ui/pointer.c,CODE2,wcc-orig,0,0
 src/game/ui/spellpanel.c,CODE2,gcc32-rec,0,0
 src/game/ui/spellpanel.c,CODE2,ow2-dos,0,0
-src/game/ui/spellpanel.c,CODE2,ow2-wx,0,1
+src/game/ui/spellpanel.c,CODE2,ow2-wx,0,0
 src/game/ui/spellpanel.c,CODE2,wcc-orig,0,0
 src/game/ui/spellpanel_data.c,CODE2,gcc32-rec,0,0
 src/game/ui/spellpanel_data.c,CODE2,ow2-dos,0,0

@@ -1,17 +1,17 @@
 prog,file,layer,function,class,count,tests,review,lane,scope
 CODE1,include/c1ail.h,include,(file scope),dos-construct,2,,,4.H,open
-CODE1,include/c1pf.h,include,(file scope),dos-construct,2,,,4.H,open
-CODE1,include/c1pfdos.h,include,(file scope),dos-construct,7,,,4.H,dos
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16,open
+CODE1,include/c1pfdos.h,include,(file scope),dos-construct,9,,,4.H,dos
+CODE1,src/engine/audio/sfx.c,engine,snd_sfx_read_block,addr-cast,1,snd,,4.S16,open
 CODE1,src/engine/gfx/scaleblt.c,engine,"(file scope, before rol8)",dos-construct,1,,,4.S15,cref
 CODE1,src/engine/gfx/scaleblt.c,engine,blit_x,dos-construct,2,,,4.S15,cref
 CODE1,src/engine/gfx/scaleblt.c,engine,blit_xy,dos-construct,2,,,4.S15,cref
-CODE1,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D,dos
+CODE1,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,herr mres,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,3,mlib1,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,pf_drive_set,dos-construct,1,pfile,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_file_seek_entry,addr-cast,1,pfile,,4.D,open
 CODE1,src/platform/dos/file.c,platform,pf_file_size,dos-construct,1,pfile,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,pf_find_first,dos-construct,1,pfile,,4.D,dos
 CODE1,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D,dos
@@ -25,9 +25,11 @@ CODE1,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq 
 CODE1,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,pf_key_held_remove,addr-cast,2,irq irqauto irqhw irqint,,4.D,open
 CODE1,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,2,,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,addr-cast,1,mem1,,4.D,open
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,1,mem1,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free_seg,dos-construct,1,mem1,,4.D,dos
@@ -37,13 +39,13 @@ CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D,do
 CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,3,mem1,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D,dos
-CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_reset)",standin-tie,1,mouse3,,4.D,open
 CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D,dos
 CODE1,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/dos/mouse.c,platform,ms_setpos,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/dos/mouse.c,platform,ms_xrange,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/dos/mouse.c,platform,ms_yrange,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,pf_mouse_reset,addr-cast,1,mouse3,ok,4.D,open
 CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,5,mouse3,,4.D,dos
 CODE1,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D,dos
@@ -53,15 +55,15 @@ CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev,,4.D,open
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
+CODE1,src/res/initread.c,res,res_init_read_entry,addr-cast,1,chgen6,ok,4.S18,open
 CODE1,src/res/sprite.c,res,"(file scope, before lzss_put_byte)",ptr-int,1,sprdat strm,recorded,4.S18,open
 CODE1,src/res/sprite.c,res,res_sprite_load,ptr-int,1,sprdat strm,recorded,4.S18,open
 CODE1,src/thirdparty/ail/lx.c,thirdparty,"(file scope, before lx_read)",dos-construct,1,lx1,,4.S18,dos
 CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_image_size,ptr-int,1,lx1,ok,4.S18,dos
 CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_load,ptr-int,2,lx1,ok,4.S18,dos
 CODE2,include/c2ail.h,include,(file scope),dos-construct,2,,,4.H,open
-CODE2,include/c2pf.h,include,(file scope),dos-construct,2,,,4.H,open
-CODE2,include/c2pfdos.h,include,(file scope),dos-construct,13,,,4.H,dos
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16,open
+CODE2,include/c2pfdos.h,include,(file scope),dos-construct,15,,,4.H,dos
+CODE2,src/engine/audio/sfx.c,engine,snd_sfx_queue,addr-cast,5,mlib1 snd,,4.S16,open
 CODE2,src/engine/gfx/misc.c,engine,"(file scope, before gfx_put_linear_row)",dos-construct,1,misc,,4.S15,cref
 CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,absolute-address,1,misc,,4.S15,cref
 CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,dos-construct,1,misc,,4.S15,cref
@@ -71,12 +73,35 @@ CODE2,src/engine/gfx/misc.c,engine,compass_shade,dos-construct,3,,,4.S15,cref
 CODE2,src/engine/gfx/misc.c,engine,compass_shade,ptr-int,1,,,4.S15,open
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,absolute-address,1,misc,,4.S15,cref
 CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,dos-construct,2,misc,,4.S15,cref
+CODE2,src/engine/view/floor.c,engine,quad_span,addr-cast,1,,,4.S17,open
 CODE2,src/engine/view/raycast.c,engine,"(file scope, before mark_cell)",dos-construct,1,,,4.S17,cref
+CODE2,src/engine/view/raycast.c,engine,cast_rays,addr-cast,1,,,4.S17,open
 CODE2,src/engine/view/raycast.c,engine,draw_run,absolute-address,1,,,4.S17,cref
 CODE2,src/engine/view/raycast.c,engine,draw_run,ptr-int,6,,,4.S17,open
+CODE2,src/engine/view/raycast.c,engine,hit_door,addr-cast,1,,,4.S17,open
 CODE2,src/engine/view/raycast.c,engine,pf_video_set_plane_mask,dos-construct,1,cast,,4.S17,cref
 CODE2,src/engine/view/sprscale.c,engine,draw_columns,absolute-address,1,,,4.S17,cref
-CODE2,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D,dos
+CODE2,src/game/combat/combat.c,game,combat_apply_resistance,addr-cast,1,comb,ok,4.S9,open
+CODE2,src/game/combat/combat.c,game,combat_member_attack_roll,addr-cast,2,comb,ok,4.S9,open
+CODE2,src/game/combat/combat.c,game,mon_respawn_random_cell,addr-cast,3,comb,ok,4.S9,open
+CODE2,src/game/combat/combrule.c,game,combat_monster_hit_roll,addr-cast,1,,,4.S9,open
+CODE2,src/game/items/use.c,game,ui_magnifier_run,addr-cast,2,items2,,4.S5,open
+CODE2,src/game/level/load.c,game,level_save_work,addr-cast,1,lev1 levels2,ok,4.S13,open
+CODE2,src/game/level/load.c,game,level_set_monster_presence,addr-cast,2,lev1,,4.S13,open
+CODE2,src/game/party/move.c,game,move_can_stand_at,addr-cast,4,move2,,4.S11,open
+CODE2,src/game/party/move.c,game,move_fixture_blocks,addr-cast,8,mfix,,4.S11,open
+CODE2,src/game/party/move.c,game,party_move,addr-cast,8,move2,,4.S11,open
+CODE2,src/game/party/rest.c,game,rest_area_enclosed,addr-cast,2,view,ok,4.S11,open
+CODE2,src/game/party/rest.c,game,rest_blocked,addr-cast,2,view,ok,4.S11,open
+CODE2,src/game/party/rest.c,game,rest_wandering_monster,addr-cast,3,rest1,,4.S11,open
+CODE2,src/game/save/save.c,game,save_read,addr-cast,2,save3 svgame1 svgame4,ok,4.S12,open
+CODE2,src/game/spells/cast.c,game,spell_cast,addr-cast,9,spl2,ok,4.S3,open
+CODE2,src/game/spells/cast.c,game,spell_mark_undead,addr-cast,2,spl2 spl3,ok,4.S3,open
+CODE2,src/game/spells/cast.c,game,spell_turn_undead,addr-cast,2,spl2,ok,4.S3,open
+CODE2,src/game/spells/strike.c,game,spell_ray_fan_next,addr-cast,3,,,,open
+CODE2,src/game/ui/automap.c,game,automap_build_cells,addr-cast,9,amap1,ok,4.S8,open
+CODE2,src/game/ui/automap.c,game,automap_screen,addr-cast,1,amap4,ok,4.S8,open
+CODE2,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,herr mres,,4.D,dos
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,1,mlib1,,4.D,dos
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_drive_get)",dos-construct,2,pfile,,4.D,dos
 CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_find_first)",dos-construct,1,pfile,,4.D,dos
@@ -104,6 +129,7 @@ CODE2,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,4,,,4.D,do
 CODE2,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D,dos
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D,dos
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,ptr-int,1,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,addr-cast,1,mem1,,4.D,open
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,3,mem1,,4.D,dos
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,ptr-int,1,mem1,,4.D,dos
 CODE2,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D,dos
@@ -116,14 +142,13 @@ CODE2,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,5,mem1,,4
 CODE2,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D,dos
 CODE2,src/platform/dos/mem.c,platform,pf_selector_base,ptr-int,1,mem1,,4.D,dos
 CODE2,src/platform/dos/mem_data.c,platform,(file scope),dos-construct,2,,,4.D,dos
-CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_read_status)",standin-cast,1,mlib2,,4.D,open
-CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_reset)",standin-tie,1,mouse3,,4.D,open
 CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D,dos
 CODE2,src/platform/dos/mouse.c,platform,mouse_setpos,inline-pragma,1,,,4.D,dos
 CODE2,src/platform/dos/mouse.c,platform,mouse_xrange,inline-pragma,1,,,4.D,dos
 CODE2,src/platform/dos/mouse.c,platform,mouse_yrange,inline-pragma,1,,,4.D,dos
 CODE2,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D,dos
 CODE2,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,pf_mouse_reset,addr-cast,1,mouse3,ok,4.D,open
 CODE2,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,4,mouse3,,4.D,dos
 CODE2,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D,dos
 CODE2,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D,dos
@@ -143,9 +168,10 @@ CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before fk_count)",dos-co
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev kbdev2,,4.D,open
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
+CODE2,src/res/gamedata.c,res,res_load_game_data,addr-cast,1,ldr1,ok,4.S18,open
 CODE2,src/res/sprite.c,res,lzss_put_byte,ptr-int,1,evict1 sprdat strm,ok,4.S18,open
 CODE2,src/res/sprite.c,res,res_sprite_load,ptr-int,1,evict1 sprdat strm,ok,4.S18,open
-both,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,1,mres,,4.D,dos
+both,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,1,herr mres,,4.D,dos
 both,src/platform/dos/intflag.c,platform,flags_load,inline-pragma,1,,,4.D,dos
 both,src/platform/dos/intflag.c,platform,flags_save_cli,inline-pragma,1,,,4.D,dos
 both,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,6,,,4.D,dos

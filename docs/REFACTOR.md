@@ -3951,6 +3951,88 @@ the exit statement for the owner's decision.**
 - *Gates* at the last commit: see the lane report (make gates J=6).  The slow interrupt tests went DIFF three
   times under gates-quick at J=6 (irqhw CODE.1, irqhw CODE.2, irqauto CODE.2; one per run) and passed every time alone.
 
+**Status: 4.X5 (branch `refactor-4x5`; 2026-12-01): the follow-up of the exit lane.**  What 4.X1 left under "not
+met" (a), (b), (c) is done, (d) is counted and partly done; the tag `phase4` is still not set.
+- *Stand-ins (T1).*  **`grep STANDIN` over src/ and include/: 3 marks -> 0** (one line left: the word UNDERSTANDING
+  in a text table).  The int 33h pragmas of src/platform/dos/mouse.c take and return values in registers: ms_reset
+  returns ax and stores bx through a pointer in esi, ms_status stores bx, cx, dx through esi into a struct of three
+  shorts, CODE.1's set calls take their arguments in edx / ecx (CODE.2's form).  No byte-coded frame moves, no
+  volatile locals, no declaration order to keep, no short casts.  Seven device functions under the procedure (CODE.1
+  and CODE.2 pf_mouse_reset, pf_mouse_read_status; CODE.1 pf_mouse_set_pos, _set_range_x, _set_range_y): review blocks
+  with a device line, tests first.  New test **mouse4** (both programs): the four calls against a real-mode int 33h
+  handler of the test that records ax, cx, dx and the number of calls and answers function 3 with words the case
+  sets - mlib2 could record nothing of them.  Mutation: reference runs before, modular runs on the changed code
+  (pf_mouse_reset 7 of 7 in both programs, the others 1 of 1).  In CODE.2 pf_mouse_reset the compiler now stores
+  g_mouse_swift ahead of g_mouse_button_count (two plain stores of objects no handler reads; said in the block).
+- *Warnings (T2).*  The warn gate has a fourth compiler row, **ow2-wx**: Open Watcom 2 at -wx with every diagnostic
+  counted (tools/port/probe.py configuration ow2-wx; the three existing rows unchanged).  Its 259 baseline rows
+  started at the counts of that day - 98 warnings in 19 units (109 before the mouse change) - a check added, no
+  row raised.  Then **98 -> 5**: the text functions took `signed char *` and nearly every caller hands a `char *`
+  (87 "sign specifier mismatch"); they take `char *` now and read the characters as `(signed char)`, the
+  original's sign extension said in the code; chargen_swap_bytes takes the `signed char *` its calls pass (6).
+  Every function's code key unchanged except CODE.1 text_width, text_width_n, text_draw_string,
+  text_draw_string_n (the font pointer is loaded after the character: two loads swapped) - these four went through
+  the procedure (blocks in t_text1.c, two null-string cases added, reference and modular runs).  The 5 left are
+  registered defects, named at the line: music.c `i` never assigned (B022, B088), combat.c two constant
+  comparisons (B055), interact.c one (B139).  Rows, 4.X1 -> now: **wcc-orig 13 -> 2** (music.c, B022 / B088),
+  **ow2-dos 0 -> 0**, **gcc32-rec 2 -> 0**, **ow2-wx (109 uncounted) -> 5**; baseline 771 -> 1030 rows, lowered only.
+- *Critical-error install (T3).*  sys_init of both programs calls **pf_critical_error_install()**
+  (src/platform/dos/criterr.c: `_harderr(pf_critical_error_handler)`); `<dos.h>` left engine/core/sys.c and the
+  handler's `__far` prototype moved to the backend-only headers: the 6 dos-construct marks above the interface are
+  gone.  New test **herr** (both programs) runs sys_init with the library's real _harderr and sees the handler
+  installed: the protected-mode vector of interrupt 24h changes, and an `int 24h` raised by the test with five
+  error codes comes back through the library's stub with each code stored and al = 0.  With an empty service herr
+  ends without PASSED and sys2 still passes (checked by hand): sys2 alone never saw the install.  sys2 got review
+  blocks for sys_init and three cases (mixer.0 .. 2) - CODE.2's jump for device code 0x79 survived on the reference
+  because no case saw the mixer's two port writes; the cases lay the index / data pair over the VGA palette ports
+  and read the colour back.  sys2's fake follows rule 2b.  The gcc shim of `<dos.h>` (tools/port/include/dos.h)
+  declares _harderr, which only a backend file calls now: gcc32-rec sys.c 2 -> 0 without a row raised
+  (**for the owner's review**: the alternative keeps two warnings in criterr.c and needs its two rows raised from 0).
+- *The code of every listed function (T4).*  `make phase4-check` closes the hole 4.X1 named: for an entry whose
+  accepted record is of CONFIG=reference, the function's code key in today's modular build must be the key of
+  its line in **link/modular/codekeys.txt** (165 functions; the keys of the build of this day), else the strict
+  check fails until a modular mutation run on today's code is on record.  The list is closed against the commit
+  that added it (git; nothing outside the repository); self-check with six negative cases in every run.  Shown on
+  a real change: a volatile probe put into pf_dos_print passes gate b4 (it is listed) and fails the check.  From
+  here every function changed in phase 4 needs a modular run after its change (phase4-rules section 2 step 4).
+- *Address casts (T5).*  New inventory class **addr-cast** (`(T *)&object`; a macro holding one counts per use;
+  open wherever it lies; self-checked): **144** at the start (game 123, engine 10, res 2, platform/dos 9; 4.X1's
+  one-off 120 above the platform was by a rule it did not record - this rule gives 135 there).  **144 -> 85**: 56
+  removed with every function's code key unchanged (the party record by its members in damage.c, advance.c,
+  use.c - 35, and CHAR_REC of chars.h with its last user; casts to the type the object already has - 18;
+  pf_drive_set 2; ui_msgbox CODE.1 1) and 3 under rule 2a (chargen_write_chars, party_init_new: the cleared
+  record tail as sizeof - offsetof).  **What remains (85), by reason:** 16.16 positions read or written by halves,
+  26 (move.c 20, combat.c 2, rest.c 2, save.c 2: gw->party_x / party_y are long members of the state object; the
+  natural form is a 16.16 union member, a type change of the member with every user's text); the flag words laid
+  over fields of file-format records, 20 (records.h MONSTER_FLAG_WORD / MTYPE_WORD_31 in cast.c 13, strike.c 3,
+  combat.c 3, combrule.c 1); the map's words as struct map_cell, 14 (rest.c 5, automap.c 9); the sound queue's
+  five objects as an array of struct SND, 5, and a volatile local handed to a read, 1 (sfx.c); a monster record's
+  flag block as struct monster_ai, 1 (combat.c); a forced re-read through a volatile cast, 1 (automap.c: a code
+  tie in all but name); byte 0xb of a monster record 2 and an unaligned int in a byte table 1 (load.c); registered
+  defect pins, 4 (use.c B210 x 2, gamedata.c B700, initread.c B009 - B009 is with the owner); C references of
+  assembler routines, 3 (floor.c 1, raycast.c 2); the DOS backend, 7 (mouse.c 2: the unsigned segment word handed
+  to pf_dosmem_alloc's int *, its shift is unsigned; mem.c 2: an unsigned for _dos_allocmem's unsigned short *;
+  irq.c 2: memmove of a volatile array; file.c 1: a volatile local).  None of these goes without a change of code or
+  of a shared type; they were not forced.
+- *Numbers, 4.X1 -> 4.X5* (`make phase4-status`).  Marks: standin-tie 2 -> 0, standin-cast 1 -> 0, addr-cast (not
+  counted; 144 by today's rule) -> 85, inline-pragma 32, absolute-address 12, ptr-int 19 unchanged, dos-construct
+  339 -> 337.  Scope: **open 44 -> 120** (addr-cast 85, ptr-int 11, dos-construct 24: the fake backend's handlers
+  20, c1ail.h / c2ail.h 4) - without the new class it is 44 -> 35; dos 341 -> 345 (dos-construct 294 -> 298: the
+  handler prototype in the backend headers, criterr.c); cref 20.  Strict check: 485 -> **500 entries** of 41
+  lists (4.X5.txt: 12 lines, 15 entries), 0 failing; mutation records 381 -> 397, 3923 of 4014 inverted jumps
+  killed, every survivor named.  Gate b4: CODE.1 407 -> 397 equivalent, 59 -> 69 listed and different; CODE.2
+  725 -> 722 / 266 -> 269.  Tests: two more (mouse4, herr: 4 units; units per configuration in the lane report's
+  gate table), cases added to sys2 and text1; host tests 79 (90 units) unchanged.  Defects: none registered
+  (B1063-B1079 unused).  adjacent.txt: 32 pairs, unchanged.
+- *Exit criteria of 6.5 after this lane.*  **Met now:** no STANDIN mark; -wx of the original compilers and of Open
+  Watcom 2 clean but for registered defects (2 and 5 warnings), held by the gate; no DOS construct above the
+  interface outside the fake backend's handlers and AIL's `__far` buffers (both phase 5, with the owner).
+  **Not met:** the 85 address casts above, counted now.  Not acted on (owner's decisions pending): the scope rule
+  itself, the three rewordings, the fake backend's handler definitions, c?ail.h, ptr-int, g_level / B161, assembler.
+- *Gates* at the last commit: see the lane report (make gates J=6).  gates-quick runs the slow interrupt tests
+  beside the others at J=6: irqauto or irqhw went DIFF in four of five runs of this lane and passed every time
+  alone (`make test-slow J=1`).
+
 
 ### 6.6 Phase 5 - portability (gate e)
 
