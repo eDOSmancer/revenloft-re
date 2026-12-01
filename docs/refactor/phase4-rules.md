@@ -316,6 +316,11 @@ plus `phase4-check`, `warn` and `host-test` (tools/refactor/gates.py --list).
                        program and compiler the errors and warnings must not exceed docs/refactor/warn-baseline.csv
                        (the counts of tag phase3; a new file must be clean).  Lanes do not write the baseline: WRITE=1
                        lowers it on the integration branch after a merge (a ratchet; counts are only ever lowered)
+                       Since lane 4.X5 a fourth compiler row, `ow2-wx`: Open Watcom 2 at -wx with EVERY diagnostic
+                       counted (the rows ow2-dos / gcc32-rec count errors and the probe's portability classes only, ow2-dos
+                       at -w1; they are unchanged).  It is a check added beside the others: its baseline rows started at
+                       the counts of the day it was introduced (98 warnings in 19 units; warn.py --write introduces a
+                       compiler the baseline has no row of at that run's counts, once) and are only lowered since
     make host-test     not worse: every unit of tests/host.txt ok natively (gcc -m32); a test that newly passes may be
                        added to tests/host.txt (one line)
     make phase4-status the remaining work per class and layer, the lists, b4 counts, host tests, syntax passes

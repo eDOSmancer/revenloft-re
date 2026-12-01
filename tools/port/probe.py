@@ -8,6 +8,8 @@ Compiles every C file under src/ once per program it belongs to - the text the m
 tools/build.py does; the headers of include/ the same way) - with the host's compilers, without touching a source:
 
   ow2-dos     Open Watcom 2 wcc386, -bt=dos -3s, its own DOS headers        (same dialect, other compiler)
+  ow2-wx      the same at the highest warning level (-wx in place of -w1); EVERY diagnostic of it counts as an error
+              or a warning, whatever its class (lane 4.X5: the warn gate's row for "no warning under Open Watcom 2 -wx")
   gcc32-raw   gcc -m32 -std=gnu89 -fsyntax-only, nothing added              (what the sources need as they are)
   gcc32       the same with -include tools/port/compat.h and the shim headers of tools/port/include
   gcc32-rec   gcc32 plus -include records.h (the header that defines the record structs some headers name in arrays)
@@ -59,6 +61,7 @@ CLASSES = [
 ]
 COUNTED_WARNINGS = ('ptr-int-size', 'ptr-int-conv', 'ptr-type', 'multi-type', 'implicit-decl', 'implicit-int',
                     'return-mismatch', 'int-size-long', 'array-bounds', 'packing', 'pragma-machine-code')
+COUNT_ALL = ('ow2-wx',)      # configurations whose warnings all count (not only the portability classes above)
 LAYERS = ('core', 'platform/dos', 'platform/fake', 'res', 'engine', 'game', 'app', 'thirdparty')
 
 def layer(path):
@@ -110,11 +113,12 @@ def compilers():
     cw = ['-std=gnu89', '-fsyntax-only', '-Wno-everything', '-Wint-conversion', '-Wincompatible-pointer-types',
           '-Wimplicit-function-declaration', '-Wimplicit-int', '-Wreturn-type', '-ferror-limit=200']
     out = {}; inc2 = lambda inc: ['-I', inc, '-I', os.path.join(ROOT, 'tests', 'fake', 'script')]   # the fake backend includes script.h
-    ow = lambda zp: (lambda inc, src: [os.path.join(WATCOM, 'binl64', 'wcc386'), '-zq', '-3s', '-bt=dos', '-w1', '-ei'] + zp +
-                     ['-i=' + inc, '-i=' + os.path.join(ROOT, 'tests', 'fake', 'script'), '-i=' + os.path.join(WATCOM, 'h'), '-fo=' + src + '.ow.o', src])
+    ow = lambda zp, w='-w1', tag='ow': (lambda inc, src: [os.path.join(WATCOM, 'binl64', 'wcc386'), '-zq', '-3s', '-bt=dos', w, '-ei'] + zp +
+                     ['-i=' + inc, '-i=' + os.path.join(ROOT, 'tests', 'fake', 'script'), '-i=' + os.path.join(WATCOM, 'h'), '-fo=' + src + '.%s.o' % tag, src])
     if os.path.exists(os.path.join(WATCOM, 'binl64', 'wcc386')):
         out['ow2-dos-default'] = ow([])               # OW2's own default packing
         out['ow2-dos'] = ow(['-zp1'])                 # the original compilers' default packing
+        out['ow2-wx'] = ow(['-zp1'], '-wx', 'owx')    # the same, every warning (COUNT_ALL); its own object name: the runs are parallel
     pk = ['-fpack-struct=1']
     out['gcc32-raw'] = lambda inc, src: ['gcc', '-m32'] + gw + inc2(inc) + [src]
     out['gcc32'] = lambda inc, src: ['gcc', '-m32'] + gw + pk + shim + inc2(inc) + [src]
@@ -142,7 +146,7 @@ def run(comp, cmd, src):
             except OSError: lines[path] = []
         text = lines[path][n - 1] if 0 < n <= len(lines[path]) else ''
         diags.append((kind, classify(msg, text), msg, os.path.basename(path), n))
-    try: os.remove(src + '.ow.o')
+    try: os.remove(src + '.%s.o' % ('owx' if comp == 'ow2-wx' else 'ow'))
     except OSError: pass
     return p.returncode, diags
 
@@ -163,7 +167,7 @@ def main():
         for fu in concurrent.futures.as_completed(futs):
             f, p, c = futs[fu]; rc, diags = fu.result()
             detail += ['%s %s %s %s %s:%d %s' % (c, p, f, d[0], d[3], d[4], d[1] + ': ' + d[2]) for d in diags]
-            errs = [d for d in diags if d[0] == 'error']; warns = [d for d in diags if d[0] == 'warning' and d[1] in COUNTED_WARNINGS]
+            errs = [d for d in diags if d[0] == 'error']; warns = [d for d in diags if d[0] == 'warning' and (d[1] in COUNTED_WARNINGS or c in COUNT_ALL)]
             res = 'error' if errs or rc != 0 else ('warn' if warns else 'ok')
             cls = collections.Counter(d[1] + ('' if d[0] == 'error' else '(w)') for d in errs + warns)
             rows.append(dict(file=f, prog=p, layer=layer(f), compiler=c, result=res, errors=len(errs), warnings=len(warns),

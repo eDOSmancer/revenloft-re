@@ -12,6 +12,9 @@ program and compiler:
              INC/, `make` first; the C references from build/modular-c, `make IMPL=c`, when that exists)
   ow2-dos    Open Watcom 2 wcc386 -bt=dos -zp1 } through tools/port/probe.py (native compilers; the counts of its
   gcc32-rec  gcc -m32 -fsyntax-only + shims   } configurations of the same names, docs/refactor/port-probe.md)
+  ow2-wx     Open Watcom 2 wcc386 -bt=dos -zp1 -wx through the probe as well: EVERY diagnostic counts (lane 4.X5).  The
+             two rows above count errors and the probe's portability classes only (ow2-dos at -w1); this row is the
+             check of "no warning under Open Watcom 2 -wx" and was added beside them - no existing row changed
 
 Baseline: docs/refactor/warn-baseline.csv (file, prog, compiler, errors, warnings), the counts of tag phase3 at the
 start of phase 4.  The gate fails if any file has more errors or more warnings under any compiler than its baseline
@@ -19,6 +22,10 @@ row (a file without a row counts from 0: a new file must be clean); it lists the
 rewrites the baseline from this run, but never raises a count (the ratchet; a file that got worse keeps its row and
 the gate still fails).  Lanes do not write the baseline: it is lowered on the integration branch after a merge (merge
 hygiene of docs/refactor/phase4-rules.md).  Diagnostics of this run: build/warn/<PROG>/*.WRN, build/warn/report.txt.
+A compiler row that the baseline does not know at all (a check added later: ow2-wx) is introduced by --write at the
+counts of that run - once: as soon as the baseline has a row of the compiler, its rows are only lowered and a new
+file counts from 0, as for the others.  Without --write such a compiler's rows count from 0 (the gate fails until the
+baseline is written with them).
 Exit status 0 if no file got worse.
 """
 import sys, os, re, csv, shutil, subprocess, collections, concurrent.futures
@@ -28,7 +35,7 @@ import dos, build
 OUT = os.path.join(ROOT, 'build', 'warn')
 BASE = os.path.join(ROOT, 'docs', 'refactor', 'warn-baseline.csv')
 PROGS = {'CODE1': 'WATCOM95', 'CODE2': 'WATCOM10A'}
-COMPILERS = ('wcc-orig', 'ow2-dos', 'gcc32-rec')
+COMPILERS = ('wcc-orig', 'ow2-dos', 'gcc32-rec', 'ow2-wx')
 
 def order(P):
     """[(kind, object, source, flags)] of the c / cref lines of link/modular/<P>/order.txt"""
@@ -123,8 +130,11 @@ def main():
     for l in better[:40]: print('  better: ' + l)
     for l in worse: print('  WORSE:  ' + l)
     if '--write' in a:                                   # the ratchet: rows only lowered; files that no longer exist dropped
+        known = {k[2] for k in base} if base is not None else set()    # a compiler without any row: introduced at this run's counts
+        added = sorted({k[2] for k in cur} - known) if base is not None else []
         new = {k: v for k, v in cur.items() if v[0] >= 0} if base is None else \
-              {k: (min(v[0], base[k][0]), min(v[1], base[k][1])) if k in base else (0, 0) for k, v in cur.items() if v[0] >= 0}
+              {k: (min(v[0], base[k][0]), min(v[1], base[k][1])) if k in base else (v if k[2] not in known else (0, 0)) for k, v in cur.items() if v[0] >= 0}
+        for c in added: print('warn: compiler row %s introduced at this run\'s counts (%d units, %d errors, %d warnings)' % (c, tot[c][2], tot[c][0], tot[c][1]))
         write_base(new); print('warn: baseline %s written (%d rows; counts only lowered)' % (os.path.relpath(BASE, ROOT), len(new)))
     if base is None and '--write' not in a: print('warn: no baseline (%s): run make warn WRITE=1 once' % os.path.relpath(BASE, ROOT)); return 1
     print('warn: %s (%d units compared, %d worse, %d better)' % ('PASS' if not worse else 'FAIL', len(cur), len(worse), len(better)))
