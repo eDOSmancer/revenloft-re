@@ -94,6 +94,27 @@ For every function F the change will make differ from the phase 3 build (gate b4
    without a key, must be refused - a failing row `code key` otherwise).  Found by lanes 4.A1b / 4.A1d: seven records
    on file were of code older than the build's and nothing noticed.  At the introduction the 211 records of
    CONFIG=reference were keyed from the reference build (`mutrec.py key-reference`) and the 170 modular ones run again.
+   **The code a listed function has today (lane 4.X5).**  The code key left one hole: a record of `CONFIG=reference` is of
+   the code *before* the function's first change and never goes stale, so a function whose only record is such a one
+   could be changed again - it is on a list, gate b4 lets it differ - and nothing noticed.  `make phase4-check` therefore
+   also asks, for every entry whose accepted record is not of a modular configuration, whether the function's code in
+   today's modular build is known: its key (testrun.code_key, the build of `make`) must be the key of its line in
+   **link/modular/codekeys.txt**, the snapshot taken on the day the check was introduced (165 functions, `PROG ORIGINAL
+   KEY  # new name, test (STEP)`; `phase4check.py --snapshot` wrote it once and refuses to write it again).  No line, or
+   another key: a note, and with `--strict` (the gates) **the entry fails** - until a mutation run of a modular
+   configuration on today's code is on record (`make mutate-branches F=... T=... CONFIG=modular`, its numbers added to
+   the block as above), which is exactly "its records were rerun".  The snapshot is **closed**: the check compares the
+   file with its lines in the commit that added it (git; nothing is stored outside the repository) and fails a line
+   that was added or whose key was changed (row `code snapshot`); a line may only be removed, when the function has
+   its modular run.  So for every change after lane 4.X5: **a function changed in phase 4 needs a mutation run of
+   CONFIG=modular on the changed code** - also a function changed for the first time, whose review evidence before the
+   change is the reference run (the reference run stays the evidence of step 3; the modular run after the change
+   replaces the record, and the block gets the `today's code` line).  Self-check with every run
+   (phase4check.snapshot_check, failing row `code snapshot`): the key of a one-jump mutant of a snapshot function's
+   object, a missing line, a function that cannot be keyed, a line added to the closed list, a line with a new key and
+   a malformed line must each be refused; today's code with its own key and a modular record without a line accepted.
+   The function extents are the object's symbols (as for the record key): the last function of an object ends with the
+   segment, so a function added behind it changes its key - the safe side.
 5. **Missing cases first.** A branch without a case and without a valid `unreached:` reason gets a case: extend the
    test, take its golden from the reference (`make goldens T=test`) - or from the phase 3 build (`make goldens
    CONFIG=phase3 T=test`, modular-only tests only) - and check that only lines were **added** to the expected file

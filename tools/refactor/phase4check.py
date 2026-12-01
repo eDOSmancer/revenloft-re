@@ -371,6 +371,149 @@ def code_key_check(tests, mutdb):
                 return errs
     return []          # no record of a built modular function: nothing to check with
 
+# ------------------------------------------------------------------ the code a listed function has today (lane 4.X5)
+SNAPSHOT = os.path.join(ROOT, 'link', 'modular', 'codekeys.txt')
+
+def snapshot_lines(text):
+    """[(PROG, original name, key)] of the text of link/modular/codekeys.txt: `PROG ORIGINAL KEY  # new name, test`"""
+    out = []
+    for l in text.splitlines():
+        w = l.split('#')[0].split()
+        if len(w) == 3 and w[0] in ('CODE1', 'CODE2') and re.fullmatch(r'[0-9a-f]{40}', w[2]): out.append((w[0], w[1], w[2]))
+        elif w: out.append((None, l.strip(), None))             # not a line of the format: closed_check refuses it
+    return out
+
+def snapshot():
+    """{(PROG, original name): key} of link/modular/codekeys.txt, the snapshot of lane 4.X5: the code key (testrun.code_key)
+    that the modular build had on the day the check was introduced for each listed function whose mutation record is of
+    CONFIG=reference - a record that says nothing about the function's code after its lane's change"""
+    if not os.path.exists(SNAPSHOT): return {}
+    return {(P, n): k for P, n, k in snapshot_lines(open(SNAPSHOT).read()) if P}
+
+def closed_check(lines, first):
+    """[problems]: the snapshot is closed - every line of it now (lines) is a line of the commit that introduced the file
+    (first, its lines then; None while the file is not committed: nothing to compare with).  A line can only go
+    (the function got a mutation run on its modular code), never come or change: a changed function cannot be given
+    a new key by editing the file"""
+    errs = ['not a snapshot line: %s' % n for P, n, k in lines if P is None]
+    if first is not None:
+        was = set(first)
+        errs += ['%s %s: a line the snapshot did not have when it was introduced (the list is closed: a changed function needs a mutation run on '
+                 'the modular build, make mutate-branches CONFIG=modular, not a new key)' % (P, n) for P, n, k in lines if P and (P, n, k) not in was]
+    seen = collections.Counter((P, n) for P, n, k in lines if P)
+    errs += ['%s %s: %d lines' % (P, n, c) for (P, n), c in sorted(seen.items()) if c > 1]
+    return errs
+
+def snapshot_first():
+    """the lines of link/modular/codekeys.txt in the commit that added it, or None (not committed)"""
+    rel = os.path.relpath(SNAPSHOT, ROOT)
+    c = (git('log', '--diff-filter=A', '--format=%H', '--', rel) or '').split()
+    if not c: return None
+    t = git('show', '%s:%s' % (c[-1], rel))
+    return snapshot_lines(t) if t is not None else None
+
+def modular_key(t, prog, mut, name):
+    """(key or None, why not): testrun.code_key of the function of mutation record mut in today's modular build (the
+    product: CONFIG=modular without IMPL) - whatever configuration the record is of.  A record keyed OBJ:NAME names
+    the object of its own configuration; the modular build is asked for NAME"""
+    import testrun
+    key = mut.get('function') or name
+    if ':' in key:
+        fn = key.rpartition(':')[2]
+        if not re.fullmatch(r'[A-Za-z_]\w*', fn): return None, 'the record is of a code range (%s)' % key
+        key = fn
+    return testrun.record_code_key(t, prog, key, 'modular')
+
+def code_current(config, today, snap):
+    """None, or why the code of a listed function is not covered by its accepted mutation record (lane 4.X5; pure, so
+    that the self-check can feed it).  config: the record's configuration; today: the function's code key in the
+    modular build; snap: its key in the snapshot or None.
+    - a record of a modular configuration that the check accepted is of today's code (mutrec.stale compared its key);
+    - a record of CONFIG=reference (or phase3) is of the code before the first change and says nothing about the code
+      the build has now: the function must have the key the snapshot holds for it.  No line, or another key: the
+      function was changed and no mutation run saw the changed code"""
+    if str(config or '').startswith('modular'): return None
+    if today is None: return 'its code in the modular build cannot be keyed'
+    if snap is None: return ('its only mutation run is of CONFIG=%s (the code before the change) and link/modular/codekeys.txt has no line for it: '
+                             'run make mutate-branches on the changed code (CONFIG=modular)' % config)
+    if snap != today: return ('its code is not the code of its line in link/modular/codekeys.txt and its only mutation run is of CONFIG=%s: the function '
+                              'changed since and no run saw the changed code; run make mutate-branches CONFIG=modular' % config)
+    return None
+
+def snapshot_check(tests, mutdb, snap, n2o):
+    """[problems]: the self-check of the rule above, run with every check.  The closed list: a line added to the lines of
+    the introducing commit, a line with another key and a malformed line must each be refused.  The decision: with the
+    first snapshot line whose function has a record of CONFIG=reference and is built - its key today must be accepted;
+    the key of a one-jump mutant of today's object (another code, testrun.branch_mutate_obj on a copy), a missing
+    line and an unkeyed function must each be refused; a modular record is accepted without a line"""
+    import testrun, shutil
+    errs = []
+    L = [('CODE2', 'FUN_a', 'a' * 40), ('CODE1', 'FUN_b', 'b' * 40)]
+    if closed_check(L, L): errs.append('the unchanged list is refused')
+    if closed_check(L[:1], L): errs.append('a list that lost a line is refused')
+    if not closed_check(L + [('CODE2', 'FUN_c', 'c' * 40)], L): errs.append('NEGATIVE CASE PASSED: a line added to the closed list is accepted')
+    if not closed_check([('CODE2', 'FUN_a', 'd' * 40), L[1]], L): errs.append('NEGATIVE CASE PASSED: a line with a new key is accepted')
+    if not closed_check(snapshot_lines('CODE2 FUN_a 1234\n'), None): errs.append('NEGATIVE CASE PASSED: a malformed line is accepted')
+    if code_current('modular', 'x', None) or code_current('modular IMPL=c', None, None): errs.append('a record of a modular configuration needs a line')
+    if not code_current('reference', 'x', None): errs.append('NEGATIVE CASE PASSED: a reference record without a snapshot line is accepted')
+    if not code_current('reference', None, 'x'): errs.append('NEGATIVE CASE PASSED: a function that cannot be keyed is accepted')
+    if not code_current('phase3', 'x', 'y'): errs.append('NEGATIVE CASE PASSED: a phase3 record with another key is accepted')
+    for tn, v in sorted(mutdb.items()):
+        t = tests.get(tn)
+        for P, fs in sorted(v.items() if t else ()):
+            prog = 'CODE.' + P[-1]
+            for key, r in sorted(fs.items()):
+                if r.get('config') != 'reference' or ':' in key or not r.get('total') or (P, n2o[P].get(key, key)) not in snap: continue
+                good, why = modular_key(t, prog, r, key)
+                if not good: continue
+                save = testrun.CONFIG, testrun.IMPL
+                try:
+                    testrun.CONFIG = 'modular'; testrun.IMPL = None
+                    objpath, n, _ = testrun.mutation_object(t, prog, key)
+                finally: testrun.CONFIG, testrun.IMPL = save
+                d = os.path.join(ROOT, 'build', 'test', 'codekey'); os.makedirs(d, exist_ok=True)
+                cp = os.path.join(d, 'S' + os.path.basename(objpath)); shutil.copyfile(objpath, cp)
+                if not testrun.branch_mutate_obj(cp, n, 0): continue
+                bad = testrun.code_key(cp, n, prog, testrun.state_map(prog))
+                if bad == good: errs.append('a mutant of %s has the key of the original' % key)
+                if code_current('reference', good, good): errs.append('today\'s code of %s with its own key is refused' % key)
+                if not code_current('reference', bad, good): errs.append('NEGATIVE CASE PASSED: a mutant of %s (one jump inverted) is accepted with the snapshot key of the original' % key)
+                return errs
+    return errs       # no snapshot line with a reference record that is built: only the fixed cases ran
+
+def snapshot_write():
+    """`phase4check.py --snapshot`: link/modular/codekeys.txt from today's build - one line per listed function whose
+    accepted mutation record is not of a modular configuration.  Only when the file does not exist (the introduction,
+    lane 4.X5): afterwards the list is closed and lines can only be removed by hand, when the function has a modular run"""
+    import testrun, names, mutrec
+    if os.path.exists(SNAPSHOT): raise SystemExit('%s exists: the snapshot is closed (a changed function needs make mutate-branches CONFIG=modular)' % os.path.relpath(SNAPSHOT, ROOT))
+    tests = {t.name: t for t in testrun.manifest()}; mutdb = mutrec.load(); out = []; bad = 0
+    rows = {P: names.load(P) for P in ('CODE1', 'CODE2')}; n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
+    for where, pfx, name, step, tl in entries():
+        if list_note(where).startswith('deleted'): continue
+        for P in ([pfx] if pfx else ['CODE1', 'CODE2']):
+            orig = n2o[P].get(name, name); new = o2n[P].get(orig, name); prog = 'CODE.' + P[-1]
+            nm_ = tuple(dict.fromkeys((name, new, orig) + tuple(aliases(P, name)) + tuple(aliases(P, new))))
+            for x in tl:
+                t = tests.get(x)
+                mut = next((mutdb.get(x, {}).get(P, {}).get(n) for n in nm_ if mutdb.get(x, {}).get(P, {}).get(n)), None) if t and prog in t.progs else None
+                if not mut: continue
+                if str(mut.get('config') or '').startswith('modular'): break
+                k, why = modular_key(t, prog, mut, name)
+                if not k: print('snapshot: %s %s (%s): %s' % (P, name, x, why)); bad += 1
+                else: out.append('%s %-14s %s  # %s, %s (%s)' % (P, orig, k, new, x, step))
+                break
+    out = sorted(dict.fromkeys(out))
+    with open(SNAPSHOT, 'w') as f:
+        f.write('# Code keys (testrun.code_key) of the modular build of 2026-12-01 for the phase-4-listed functions whose mutation record is of\n'
+                '# CONFIG=reference: the code their lanes left, which no mutation run saw (lane 4.X5; docs/refactor/phase4-rules.md section 2,\n'
+                '# "The code a listed function has today").  make phase4-check fails (STRICT=1) a function whose key in the build differs\n'
+                '# from its line here unless it has a mutation run of a modular configuration on today\'s code.  The list is CLOSED: a line\n'
+                '# may be removed (when the function has such a run), never added or changed - the check compares with the commit that\n'
+                '# added this file.   PROG ORIGINAL KEY  # new name, test (STEP)\n' + '\n'.join(out) + '\n')
+    print('snapshot: %d line(s) written to %s; %d function(s) not keyed' % (len(out), os.path.relpath(SNAPSHOT, ROOT), bad))
+    return 1 if bad else 0
+
 def is_ancestor(a, b): return subprocess.run(['git', 'merge-base', '--is-ancestor', a, b], cwd=ROOT).returncode == 0
 
 def commit_time(c): return int(git('show', '-s', '--format=%ct', c).strip())
@@ -568,6 +711,7 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
     tests = {t.name: t for t in testrun.manifest()}
     res = {c: json.load(open(testrun.results_path(c))) if os.path.exists(testrun.results_path(c)) else {} for c in ('reference', 'phase3')}
     import mutrec; mutdb = mutrec.load()          # the committed mutation records, tests/mutation/ (lane 4.V5)
+    snap = snapshot()                             # lane 4.X5: the code keys of the functions with a reference record only
     rows = {P: names.load(P) for P in ('CODE1', 'CODE2')}
     n2o = {P: {r['new']: r['original'] for r in rows[P]} for P in rows}; o2n = {P: {r['original']: r['new'] for r in rows[P]} for P in rows}
     fr, ci = p3_tools()
@@ -658,6 +802,10 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
                     why = mutrec.stale(mut, t, prog, mut.get('function') or name)
                     if why: notes.append(why); mut = None
                 if not mut: (errs if strict else notes).append('no mutation run on record (make mutate-branches F=%s T=%s CONFIG=%s)' % (name, t.name, 'reference' if in_ref else 'modular'))
+                elif not str(mut.get('config') or '').startswith('modular'):      # lane 4.X5: a record of the code before the change
+                    today, _ = modular_key(t, prog, mut, name)
+                    why = code_current(mut.get('config'), today, snap.get((P, orig)))
+                    if why: (errs if strict else notes).append('%s: %s (F=%s T=%s)' % (name, why, name, t.name))
                 errs += check_block(bl, counts, case_ids(t, prog), mut)
                 if history:
                     tf = 'tests/' + f
@@ -699,6 +847,10 @@ def run(only=(), history=True, strict=False, verbose=False, run_missing=False):
             report.append((not errs, where, P, name, errs + (['note: ' + n for n in notes] if verbose or errs else [])))
     for where, msg in rename_check(): report.append((False, where, '-', 'rename', ['rename list: ' + msg]))
     for msg in code_key_check(tests, mutdb): report.append((False, 'tools/refactor/mutrec.py', '-', 'code key', ['self-check of the records\' code key: ' + msg]))
+    sw = os.path.relpath(SNAPSHOT, ROOT)
+    if os.path.exists(SNAPSHOT):
+        for msg in closed_check(snapshot_lines(open(SNAPSHOT).read()), snapshot_first() if history else None): report.append((False, sw, '-', 'code snapshot', ['closed list: ' + msg]))
+    for msg in snapshot_check(tests, mutdb, snap, n2o): report.append((False, sw, '-', 'code snapshot', ['self-check of the listed functions\' code check: ' + msg]))
     for good, where, P, name, msgs in report:
         print('%-6s %s %s (%s)%s' % ('ok' if good else 'FAIL', P, name, where, ''.join('\n         ' + m for m in msgs)))
     n = len(report); ok_all = ok_all and all(r[0] for r in report)     # a refused transition line fails as well
@@ -744,6 +896,7 @@ def main(a):
     """--run-missing [-j N]: the tests without a current pass on the configuration an entry needs are run first (make
     test CONFIG=... T=...), then the check runs again"""
     jobs = 6
+    if a == ['--snapshot']: return snapshot_write()
     if '-j' in a: i = a.index('-j'); jobs = int(a[i + 1]); del a[i:i + 2]
     kw = dict(only=[x for x in a if not x.startswith('-')], history='--no-history' not in a, strict='--strict' in a, verbose='-v' in a)
     rm = '--run-missing' in a
