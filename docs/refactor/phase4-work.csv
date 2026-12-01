@@ -1,227 +1,193 @@
-prog,file,layer,function,class,count,tests,review,lane
-CODE1,include/c1ail.h,include,(file scope),dos-construct,2,,,4.H
-CODE1,include/c1pf.h,include,(file scope),dos-construct,9,,,4.H
-CODE1,include/c1stchk.h,include,(file scope),ptr-int,1,,,4.H
-CODE1,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,ok,4.S16
-CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16
-CODE1,src/engine/gfx/cursor_data.c,engine,(file scope),dos-construct,1,,,4.S15
-CODE1,src/engine/gfx/draw.c,engine,"(file scope, before gfx_draw_image)",ptr-int,1,gfx,,4.S15
-CODE1,src/engine/gfx/picture.c,engine,"(file scope, before gfx_draw_picture_part)",ptr-int,1,mdraw,,4.S15
-CODE1,src/engine/gfx/scaleblt.c,engine,"(file scope, before rol8)",dos-construct,1,,,4.S15
-CODE1,src/engine/gfx/scaleblt.c,engine,blit_x,dos-construct,2,,,4.S15
-CODE1,src/engine/gfx/scaleblt.c,engine,blit_xy,dos-construct,2,,,4.S15
-CODE1,src/game/chargen/chargen.c,game,chargen_pick_card_anim,standin-other,1,chgen4,recorded,4.S14
-CODE1,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,3,mlib1,,4.D
-CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_file_create)",libc-decl,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D
-CODE1,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,pf_drive_set,dos-construct,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,pf_file_size,dos-construct,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,pf_find_first,dos-construct,1,pfile,,4.D
-CODE1,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D
-CODE1,src/platform/dos/file_data.c,platform,(file scope),dos-construct,3,,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_uninstall)",dos-construct,1,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev,,4.D
-CODE1,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,2,,,4.D
-CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,1,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free_seg,dos-construct,1,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,3,mem1,,4.D
-CODE1,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D
-CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_reset)",standin-tie,1,mouse3,,4.D
-CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D
-CODE1,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse.c,platform,ms_setpos,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse.c,platform,ms_xrange,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse.c,platform,ms_yrange,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,5,mouse3,,4.D
-CODE1,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D
-CODE1,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D
-CODE1,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D
-CODE1,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D
-CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D
-CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev,,4.D
-CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE1,src/res/sprite.c,res,"(file scope, before lzss_put_byte)",ptr-int,1,sprdat strm,recorded,4.S18
-CODE1,src/res/sprite.c,res,res_sprite_load,ptr-int,1,sprdat strm,recorded,4.S18
-CODE1,src/thirdparty/ail/lx.c,thirdparty,"(file scope, before lx_read)",dos-construct,1,lx1,,4.S18
-CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_image_size,ptr-int,1,lx1,ok,4.S18
-CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_load,ptr-int,2,lx1,ok,4.S18
-CODE2,include/c2ail.h,include,(file scope),dos-construct,2,,,4.H
-CODE2,include/c2pf.h,include,(file scope),dos-construct,15,,,4.H
-CODE2,include/c2spell.h,include,spell_fx_anim,packing,1,,,4.H
-CODE2,include/c2stchk.h,include,(file scope),ptr-int,2,,,4.H
-CODE2,include/c2view.h,include,g_decal_near_corner,incomplete-array,1,,,4.H
-CODE2,include/c2view.h,include,g_view_draw_list,incomplete-array,1,,,4.H
-CODE2,include/c2world.h,include,(file scope),standin-other,1,,,4.H
-CODE2,include/c2world.h,include,(file scope),standin-view,1,,,4.H
-CODE2,include/snd.h,include,(file scope),libc-decl,1,,,4.H
-CODE2,src/app/code2/main.c,app,"(file scope, before game_exit)",standin-other,1,hud2,,4.S13
-CODE2,src/engine/audio/music.c,engine,snd_music_load_song,ptr-int,2,snd,recorded,4.S16
-CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16
-CODE2,src/engine/gfx/misc.c,engine,"(file scope, before gfx_put_linear_row)",dos-construct,1,misc,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,absolute-address,1,misc,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,dos-construct,1,misc,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,cine_copy_planar_picture,absolute-address,1,misc,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,cine_copy_planar_picture,dos-construct,1,misc,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,compass_shade,dos-construct,3,,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,compass_shade,ptr-int,1,,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,absolute-address,1,misc,,4.S15
-CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,dos-construct,2,misc,,4.S15
-CODE2,src/engine/input/mouse_data.c,engine,(file scope),dos-construct,1,,,4.S16
-CODE2,src/engine/ui/msgbox.c,engine,"(file scope, before ui_msgbox)",standin-align,1,sys2,ok,4.A1
-CODE2,src/engine/view/raycast.c,engine,"(file scope, before mark_cell)",dos-construct,1,,,4.S17
-CODE2,src/engine/view/raycast.c,engine,draw_run,absolute-address,1,,,4.S17
-CODE2,src/engine/view/raycast.c,engine,draw_run,ptr-int,6,,,4.S17
-CODE2,src/engine/view/raycast.c,engine,pf_video_set_plane_mask,dos-construct,1,cast,,4.S17
-CODE2,src/engine/view/sprscale.c,engine,draw_columns,absolute-address,1,,,4.S17
-CODE2,src/game/party/move.c,game,"(file scope, before move_can_stand_at)",standin-view,2,move2,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before move_hits_monster)",standin-view,1,view2,ok,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before party_elf_vision)",standin-view,1,story,,4.S11
-CODE2,src/game/party/move.c,game,"(file scope, before story_finale_enter)",standin-view,1,story,ok,4.S11
-CODE2,src/game/party/move.c,game,g_member0_flags,name-view,1,,,4.S11
-CODE2,src/game/party/move.c,game,g_member0_race,name-view,1,,,4.S11
-CODE2,src/game/party/move.c,game,level_find_cell_object,name-view,2,mapq,,4.S11
-CODE2,src/game/spells/cast.c,game,"(file scope, before spell_ray_fan)",standin-view,1,spl2,ok,4.S3
-CODE2,src/game/story/events.c,game,"(file scope, before story_party_remark)",libc-decl,1,story1,,4.S10
-CODE2,src/game/ui/inventory.c,game,"(file scope, before inventory_redraw_member)",standin-view,1,inv1,recorded,4.S1
-CODE2,src/game/ui/inventory.c,game,g_member_sheet_mode,name-view,1,,,4.S1
-CODE2,src/game/world/interact.c,game,"(file scope, before interact_click_sprites)",standin-view,1,inter2,ok,4.S7
-CODE2,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_drive_get)",dos-construct,2,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_close)",libc-decl,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_create)",libc-decl,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_delete)",libc-decl,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_exists)",libc-decl,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_open_read)",libc-decl,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_open_rw)",libc-decl,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_file_read)",libc-decl,3,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_find_first)",dos-construct,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_chdir,dos-construct,4,pfile,ok,4.D
-CODE2,src/platform/dos/file.c,platform,pf_drive_count,dos-construct,2,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_drive_set,dos-construct,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_file_size,dos-construct,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_find_first,dos-construct,1,pfile,,4.D
-CODE2,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_installed)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev kbdev2,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_uninstall)",dos-construct,1,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_ticks_set)",dos-construct,1,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev kbdev2,,4.D
-CODE2,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,4,,,4.D
-CODE2,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,ptr-int,1,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,3,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,ptr-int,1,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_free_seg,dos-construct,1,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,5,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D
-CODE2,src/platform/dos/mem.c,platform,pf_selector_base,ptr-int,1,mem1,,4.D
-CODE2,src/platform/dos/mem_data.c,platform,(file scope),dos-construct,2,,,4.D
-CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_read_status)",standin-cast,1,mlib2,,4.D
-CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_reset)",standin-tie,1,mouse3,,4.D
-CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D
-CODE2,src/platform/dos/mouse.c,platform,mouse_setpos,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/mouse.c,platform,mouse_xrange,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/mouse.c,platform,mouse_yrange,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,4,mouse3,,4.D
-CODE2,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D
-CODE2,src/platform/dos/printer.c,platform,"(file scope, before pf_printer_ready)",dos-construct,1,prn1 prn2,,4.D
-CODE2,src/platform/dos/printer.c,platform,pf_printer_ready,dos-construct,2,prn1 prn2,,4.D
-CODE2,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D
-CODE2,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D
-CODE2,src/platform/dos/services.c,platform,fcb_delete,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/services.c,platform,motion_read,inline-pragma,1,,,4.D
-CODE2,src/platform/dos/services.c,platform,pf_disk_free,dos-construct,1,,,4.D
-CODE2,src/platform/dos/services.c,platform,pf_find_more,dos-construct,1,,,4.D
-CODE2,src/platform/dos/services.c,platform,pf_find_open,dos-construct,1,,,4.D
-CODE2,src/platform/dos/services.c,platform,pf_mixer_write,dos-construct,2,,,4.D
-CODE2,src/platform/dos/vga_modex.c,platform,pf_video_put_pixel,dos-construct,4,vgapx2,,4.D
-CODE2,src/platform/dos/vpage.c,platform,pf_video_page_base,absolute-address,1,,,4.D
-CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before fk_count)",dos-construct,8,,,4.D
-CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev kbdev2,,4.D
-CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D
-CODE2,src/res/sprite.c,res,lzss_put_byte,ptr-int,1,evict1 sprdat strm,ok,4.S18
-CODE2,src/res/sprite.c,res,res_sprite_load,ptr-int,1,evict1 sprdat strm,ok,4.S18
-both,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,1,mres,,4.D
-both,src/platform/dos/intflag.c,platform,flags_load,inline-pragma,1,,,4.D
-both,src/platform/dos/intflag.c,platform,flags_save_cli,inline-pragma,1,,,4.D
-both,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,6,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,"(file scope, before save_vga)",dos-construct,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_eax,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_ebx,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_ecx,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_edx,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_enter,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_es_ds,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_esi,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_leave,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_load_esp,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_load_ss,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_save_esp,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,cb_save_ss,inline-pragma,1,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,restore_vga,dos-construct,5,,,4.D
-both,src/platform/dos/mouse_cb.c,platform,save_vga,dos-construct,8,,,4.D
-both,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,1,,,4.D
-both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_get_motion)",dos-construct,5,,,4.D
-both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,1,,,4.D
-both,src/platform/dos/services.c,platform,pf_mouse_install_callback,dos-construct,2,,,4.D
-both,src/platform/dos/vga_modex.c,platform,"(file scope, before wait_retrace)",dos-construct,2,,,4.D
-both,src/platform/dos/vga_modex.c,platform,bios_video,inline-pragma,1,,,4.D
-both,src/platform/dos/vga_modex.c,platform,blit,dos-construct,4,,,4.D
-both,src/platform/dos/vga_modex.c,platform,blit_clip,dos-construct,2,,,4.D
-both,src/platform/dos/vga_modex.c,platform,latch_on,dos-construct,2,,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_copy_page,absolute-address,1,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_copy_page,dos-construct,1,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_copy_rect,dos-construct,1,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_draw_line,dos-construct,11,vga2,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_fill_rect,dos-construct,9,vga2,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_read_rect,dos-construct,1,vga2,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_scroll_cols,dos-construct,1,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_scroll_rows,dos-construct,1,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_set_mode,absolute-address,1,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_set_mode,dos-construct,19,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_set_palette,dos-construct,3,vga1,,4.D
-both,src/platform/dos/vga_modex.c,platform,pf_video_write_rect,dos-construct,2,vga2,,4.D
-both,src/platform/dos/vga_modex.c,platform,set_page,absolute-address,1,,,4.D
-both,src/platform/dos/vga_modex.c,platform,set_split,dos-construct,7,,,4.D
-both,src/platform/dos/vga_modex.c,platform,set_start,dos-construct,2,,,4.D
-both,src/platform/dos/vga_modex.c,platform,vram_clear,absolute-address,1,,,4.D
-both,src/platform/dos/vga_modex.c,platform,vram_clear,dos-construct,1,,,4.D
-both,src/platform/dos/vga_modex.c,platform,wait_retrace,dos-construct,2,,,4.D
+prog,file,layer,function,class,count,tests,review,lane,scope
+CODE1,include/c1ail.h,include,(file scope),dos-construct,2,,,4.H,open
+CODE1,include/c1pf.h,include,(file scope),dos-construct,2,,,4.H,open
+CODE1,include/c1pfdos.h,include,(file scope),dos-construct,7,,,4.H,dos
+CODE1,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16,open
+CODE1,src/engine/gfx/scaleblt.c,engine,"(file scope, before rol8)",dos-construct,1,,,4.S15,cref
+CODE1,src/engine/gfx/scaleblt.c,engine,blit_x,dos-construct,2,,,4.S15,cref
+CODE1,src/engine/gfx/scaleblt.c,engine,blit_xy,dos-construct,2,,,4.S15,cref
+CODE1,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,3,mlib1,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_drive_set,dos-construct,1,pfile,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_file_size,dos-construct,1,pfile,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_find_first,dos-construct,1,pfile,,4.D,dos
+CODE1,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D,dos
+CODE1,src/platform/dos/file_data.c,platform,(file scope),dos-construct,3,,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_uninstall)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
+CODE1,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,2,,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,1,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_free_seg,dos-construct,1,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,3,mem1,,4.D,dos
+CODE1,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_reset)",standin-tie,1,mouse3,,4.D,open
+CODE1,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,ms_setpos,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,ms_xrange,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,ms_yrange,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,5,mouse3,,4.D,dos
+CODE1,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D,dos
+CODE1,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D,dos
+CODE1,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D,dos
+CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
+CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev,,4.D,open
+CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
+CODE1,src/res/sprite.c,res,"(file scope, before lzss_put_byte)",ptr-int,1,sprdat strm,recorded,4.S18,open
+CODE1,src/res/sprite.c,res,res_sprite_load,ptr-int,1,sprdat strm,recorded,4.S18,open
+CODE1,src/thirdparty/ail/lx.c,thirdparty,"(file scope, before lx_read)",dos-construct,1,lx1,,4.S18,dos
+CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_image_size,ptr-int,1,lx1,ok,4.S18,dos
+CODE1,src/thirdparty/ail/lx.c,thirdparty,lx_load,ptr-int,2,lx1,ok,4.S18,dos
+CODE2,include/c2ail.h,include,(file scope),dos-construct,2,,,4.H,open
+CODE2,include/c2pf.h,include,(file scope),dos-construct,2,,,4.H,open
+CODE2,include/c2pfdos.h,include,(file scope),dos-construct,13,,,4.H,dos
+CODE2,src/engine/core/sys.c,engine,"(file scope, before sys_init)",dos-construct,1,sys2,,4.S16,open
+CODE2,src/engine/gfx/misc.c,engine,"(file scope, before gfx_put_linear_row)",dos-construct,1,misc,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,absolute-address,1,misc,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,cine_apply_column_delta,dos-construct,1,misc,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,cine_copy_planar_picture,absolute-address,1,misc,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,cine_copy_planar_picture,dos-construct,1,misc,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,compass_shade,dos-construct,3,,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,compass_shade,ptr-int,1,,,4.S15,open
+CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,absolute-address,1,misc,,4.S15,cref
+CODE2,src/engine/gfx/misc.c,engine,gfx_put_linear_row,dos-construct,2,misc,,4.S15,cref
+CODE2,src/engine/view/raycast.c,engine,"(file scope, before mark_cell)",dos-construct,1,,,4.S17,cref
+CODE2,src/engine/view/raycast.c,engine,draw_run,absolute-address,1,,,4.S17,cref
+CODE2,src/engine/view/raycast.c,engine,draw_run,ptr-int,6,,,4.S17,open
+CODE2,src/engine/view/raycast.c,engine,pf_video_set_plane_mask,dos-construct,1,cast,,4.S17,cref
+CODE2,src/engine/view/sprscale.c,engine,draw_columns,absolute-address,1,,,4.S17,cref
+CODE2,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,2,mres,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_boot_ticks)",dos-construct,1,mlib1,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_drive_get)",dos-construct,2,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,"(file scope, before pf_find_first)",dos-construct,1,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,dos_print,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_boot_ticks,absolute-address,1,mlib1,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_chdir,dos-construct,4,pfile,ok,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_drive_count,dos-construct,2,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_drive_get,dos-construct,1,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_drive_set,dos-construct,1,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_file_size,dos-construct,1,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_find_first,dos-construct,1,pfile,,4.D,dos
+CODE2,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_installed)",dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev kbdev2,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_uninstall)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_ticks_set)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev kbdev2,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
+CODE2,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,4,,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc,ptr-int,1,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,dos-construct,3,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_alloc_hdr,ptr-int,1,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_free,dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_free_seg,dos-construct,1,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dosmem_largest,dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_alloc,ptr-int,1,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dpmi_block_free,dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_dpmi_free_bytes,dos-construct,5,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_selector_base,dos-construct,2,mem1,,4.D,dos
+CODE2,src/platform/dos/mem.c,platform,pf_selector_base,ptr-int,1,mem1,,4.D,dos
+CODE2,src/platform/dos/mem_data.c,platform,(file scope),dos-construct,2,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_read_status)",standin-cast,1,mlib2,,4.D,open
+CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_mouse_reset)",standin-tie,1,mouse3,,4.D,open
+CODE2,src/platform/dos/mouse.c,platform,"(file scope, before pf_rm_int33)",dos-construct,1,mouse3,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,mouse_setpos,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,mouse_xrange,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,mouse_yrange,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,ms_reset,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,ms_status,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse.c,platform,pf_rm_int33,dos-construct,4,mouse3,,4.D,dos
+CODE2,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D,dos
+CODE2,src/platform/dos/printer.c,platform,"(file scope, before pf_printer_ready)",dos-construct,1,prn1 prn2,,4.D,dos
+CODE2,src/platform/dos/printer.c,platform,pf_printer_ready,dos-construct,2,prn1 prn2,,4.D,dos
+CODE2,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,fcb_delete,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,motion_read,inline-pragma,1,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,pf_disk_free,dos-construct,1,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,pf_find_more,dos-construct,1,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,pf_find_open,dos-construct,1,,,4.D,dos
+CODE2,src/platform/dos/services.c,platform,pf_mixer_write,dos-construct,2,,,4.D,dos
+CODE2,src/platform/dos/vga_modex.c,platform,pf_video_put_pixel,dos-construct,4,vgapx2,,4.D,dos
+CODE2,src/platform/dos/vpage.c,platform,pf_video_page_base,absolute-address,1,,,4.D,dos
+CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before fk_count)",dos-construct,8,,,4.D,open
+CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
+CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev kbdev2,,4.D,open
+CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
+CODE2,src/res/sprite.c,res,lzss_put_byte,ptr-int,1,evict1 sprdat strm,ok,4.S18,open
+CODE2,src/res/sprite.c,res,res_sprite_load,ptr-int,1,evict1 sprdat strm,ok,4.S18,open
+both,src/platform/dos/criterr.c,platform,"(file scope, before pf_critical_error_handler)",dos-construct,1,mres,,4.D,dos
+both,src/platform/dos/intflag.c,platform,flags_load,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/intflag.c,platform,flags_save_cli,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,6,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,"(file scope, before save_vga)",dos-construct,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_eax,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_ebx,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_ecx,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_edx,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_enter,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_es_ds,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_esi,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_leave,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_load_esp,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_load_ss,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_save_esp,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,cb_save_ss,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,restore_vga,dos-construct,5,,,4.D,dos
+both,src/platform/dos/mouse_cb.c,platform,save_vga,dos-construct,8,,,4.D,dos
+both,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,1,,,4.D,dos
+both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_get_motion)",dos-construct,5,,,4.D,dos
+both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,1,,,4.D,dos
+both,src/platform/dos/services.c,platform,pf_mouse_install_callback,dos-construct,2,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,"(file scope, before wait_retrace)",dos-construct,2,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,bios_video,inline-pragma,1,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,blit,dos-construct,4,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,blit_clip,dos-construct,2,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,latch_on,dos-construct,2,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_copy_page,absolute-address,1,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_copy_page,dos-construct,1,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_copy_rect,dos-construct,1,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_draw_line,dos-construct,11,vga2,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_fill_rect,dos-construct,9,vga2,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_read_rect,dos-construct,1,vga2,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_scroll_cols,dos-construct,1,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_scroll_rows,dos-construct,1,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_set_mode,absolute-address,1,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_set_mode,dos-construct,19,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_set_palette,dos-construct,3,vga1,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,pf_video_write_rect,dos-construct,2,vga2,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,set_page,absolute-address,1,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,set_split,dos-construct,7,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,set_start,dos-construct,2,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,vram_clear,absolute-address,1,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,vram_clear,dos-construct,1,,,4.D,dos
+both,src/platform/dos/vga_modex.c,platform,wait_retrace,dos-construct,2,,,4.D,dos

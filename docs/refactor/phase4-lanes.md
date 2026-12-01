@@ -93,6 +93,9 @@ Lane 4.A1 (2026-11-30) is partly done - fillers, farproc.h / bssalign.h, xib.asm
 video state; what is left (the mouse / cursor records, the panel flags, the piece-wise named tables, B098 / B163, the
 scalars, the assembler's db lines) is listed with its measurements in docs/REFACTOR.md 6.5 "Status: 4.A1".
 
+Lane 4.X1 (2026-12-01): the exit statement is docs/REFACTOR.md 6.5 "Status: 4.X1 / Phase 4 exit" (criteria met and
+not met, the open list of 44 marks with their scope); the tag `phase4` is the integrator's after the owner has seen it.
+
 Concurrency summary: wave A at most 3 lanes at once (listed above); wave B 21 lanes at once (4.S2 waits for 4.S1);
 4.M1 alone; wave D 3; wave E 2 chains; wave F 4; wave G one after the other; 4.C1 with anything (it touches only
 assembler files, new cref files and order.txt `cref` lines).

@@ -3828,6 +3828,130 @@ sheet modes are measured and left.**
 - *Gates* at the last commit: see the lane report (make gates J=6).
 
 
+**Status: 4.X1 / Phase 4 exit (branch `refactor-4x1`; 2026-12-01).  The tag `phase4` is not set: this paragraph is
+the exit statement for the owner's decision.**
+- *Checker (T1).*  A mutation record carries the key of the code it mutated (`code`: SHA-1 of the function's object
+  bytes in the record's configuration, relocated fields zeroed, relocations normalised as gate b4 does;
+  testrun.code_key) and `make phase4-check` drops a record whose key is not that of today's build - strict, the
+  gates' mode: the entry fails (phase4-rules section 2 step 4 and 2a; self-check with two negative cases in every
+  run).  The 211 records of CONFIG=reference were keyed from the reference build (it does not change); the 170
+  modular ones were run again on today's build (about two hours).  Seven numbers differed from the blocks because
+  the functions had been changed after their runs (story_event_dispatch 135 -> 3, container_put_item 23 -> 1,
+  item_armour_ac_value 4 -> 1 - a record without an entry -, automap_edit_note 18 -> 13, automap_load_level 7 -> 8, options_drag_distancing 5 -> 4,
+  rest_party 20 -> 21: all killed) and three functions had their survivors at other offsets (checked in the object):
+  today's lines are added to the nine blocks.  No new survivor.  A weakness that remains, by design of the
+  procedure: a record of CONFIG=reference is of the code before the first change, so a function with only such a
+  record can change again unseen by b4 (it is listed) and by the key - every change of this lane was therefore also
+  compared function by function with the build before (code keys of every object; worktree build/x1/keysnap.py, not
+  committed: a candidate for a gate).  The function extents are the object's symbols: save_read's body lies in the
+  extent of save_update_fixture_flag (the original compiler put the entry elsewhere), as its block says.
+- *Marks (T2)* - `make phase4-status`, before -> after: standin-view 9 -> 0, standin-align 1 -> 0, standin-other
+  3 -> 0, name-view 5 -> 0, incomplete-array 2 -> 0, packing 1 -> 0, libc-decl 12 -> 0, ptr-int 28 -> 19,
+  standin-tie 2, standin-cast 1 unchanged; `grep STANDIN` over src/ and include/: 24 -> 3 lines (mouse.c), plus the
+  word UNDERSTANDING in a text table and one README row.  Done with every function's code unchanged (views and stand-ins
+  that were members already: the draw entry's members, struct click_box, the party record's members, struct cell_object in move.c
+  with script_leave named, the shared monster / fixture records in move.c, records.h's MTYPE_WORD_31 for cast.c's
+  own copy, CODE.1's g_draw_page as an int and gfx_draw_image's picture as a pointer, the item icon base as a
+  scalar member, the compass cache word by name in the C reference; the state checks through offsetof; the own
+  library declarations replaced by headers; the DOS-typed declarations of c1pf.h / c2pf.h in backend-only headers
+  c1pfdos.h / c2pfdos.h).  Done under the procedure (list 4.X1.txt, 4 entries, all rule 2a, tests first): ui_msgbox
+  (locals by kind), main (the start position as 16.16 values; the view through the level header's neighbours is
+  gone), party_teleport (the empty if deleted), save_read with **g_member_sheet_mode .. _3 as
+  pnl->member_sheet_mode[4]** - item and inv2 now read their module's data region through a region service of the
+  test side (tests/tregio.c: size, get, put, offset, base; a file of its own because tests/t.c is in every test's
+  key), expected files unchanged, their 21 records run again with the numbers they had.  Reworded, not removed
+  (**for the owner's review**): B009 (res_init_read_entry reads over its file parameter) and B154 (the wall
+  drawing's slot in the C reference) are registered defect pins that carried the word STANDIN; struct
+  inventory_messages is the original's one object of two pointers.
+- *The inventory's scope rule (T2; for the owner's review).*  `make phase4-status` now gives every mark a scope
+  (phase4-rules section 8 "Platform code by design"; phase4work.scope_of, self-checked): **open 44** - the exit
+  number, from 448 marks counted without the rule (108 of them open by the rule at the start) -, **dos 341**
+  (inline-pragma 32, absolute-address 7, ptr-int 8, dos-construct 294: the DOS backend src/platform/dos, AIL's
+  loader, the backend-only headers) and **cref 20** (port access and video addresses in the C references of
+  assembler routines: engine/gfx/misc.c, scaleblt.c, engine/view/raycast.c, sprscale.c - phase 5, decision 6).
+- *What is open (44), and where it belongs.*  (1) **mouse.c, 3 stand-ins** (CODE.1 / CODE.2 pf_mouse_reset,
+  pf_mouse_read_status, CODE.1 pf_mouse_set_pos / _set_range_x / _set_range_y): the int 33h pragmas move the driver's
+  registers to frame slots by byte-coded instructions, so the locals' order and the short casts are part of the
+  code.  Removable inside phase 4 (pragmas with `parm` / `value` registers; seven device functions without a list
+  entry: review blocks with a device line, reference mutation on mouse3 / mlib2, test-slow) but not done by this
+  lane (lane 4.D left them "until phase 5 replaces the pragma"); 11 of the 13 remaining -wx warnings of the original
+  compilers are theirs.  **Owner: do it in a lane 4.X1b before the tag, or accept it as phase 5's DOS backend work.**
+  (2) **dos-construct 30 above the interface**: the fake backend's handler definitions (irq_c1.c 6, irq_c2.c 14:
+  `__interrupt __far`, called by the test side's interrupt frames - the fake is a DOS program until phase 5's host
+  build); c1ail.h / c2ail.h 4 (`__far` buffers of AIL's API, included by engine, res and core files: pf_audio.h,
+  phase 5); sys_init of both programs calls `_harderr(pf_critical_error_handler)` itself (<dos.h> in
+  engine/core/sys.c 2, the handler's `__far` prototype in c1pf.h / c2pf.h 4, the two gcc32 warnings): a
+  pf_critical_error_install is a procedure-sized change, but no test sees the handler installed - it needs that test
+  first.  (3) **ptr-int 11**: engine/view/raycast.c 6 and engine/gfx/misc.c 1 (video and SINTAB addresses as
+  integers in C references), res/sprite.c 4 (the sprite set handed to the LZSS unpacker as int; the unpacker is
+  assembler with a C reference): the 64-bit step of phase 5 (64-bit last).
+- *Not counted by any class, stated so that "natural C" is not overclaimed.*  120 casts of an object's address to
+  another pointer type remain above the platform (game 104, engine 15, res 1; `(T *)&object` outside comments): the
+  map's words as struct map_cell, 16.16 positions by halves, the flag words and overlapping fields of file-format
+  records (records.h MTYPE_WORD_31, MTYPE_GROWL, MONSTER_FLAG_WORD), per-function record views of files no lane
+  rewrote completely.  The exit criterion "no cast view" is met for the classes the inventory counts (marked views,
+  name views, cross-object arithmetic: 0), not for these.
+- *Packing.*  No struct depends on -zp1 without saying so (packing 1 -> 0: struct spell_fx_anim).  The packed state
+  structs of 4.A1 - 4.A1d (video_state, combat_tables, pointer_state; CODE.1's chargen state and rules) are packed
+  because their members stand at the original's addresses (odd offsets), which gates b / b4 compare through the
+  state map (members must cover the object without a gap); B1061 and B1062 read across members of combat_tables.
+  They do not hurt the 32-bit host build (gcc honours the pragma; the 90 host units pass).  For 64-bit they are
+  no obstacle of their own (a state object with pointer members - CODE.1's chargen state has some - changes its
+  layout there anyway), but they are in-memory state, not file formats: once gates b / b4 are retired (phase 5), drop the pragma there and keep it for records.h / world.h.
+- *Warnings (T3).*  `make warn`, baseline -> now: **wcc-orig 105 -> 13 warnings** (CODE.1 mouse.c 11: the pragma
+  stand-ins above; music.c 2: `i` never assigned - the registered defects B022 / B088), **ow2-dos 3 errors -> 0**
+  (the selector of _dos_allocmem as void *, the own creat declaration gone), **gcc32-rec 69 -> 2** (_harderr in
+  sys.c).  Baseline rewritten (771 rows, counts only lowered).  **Not met: "no warning under Open Watcom 2 -wx".**
+  The gate compiles OW2 at -w1 and counts only the probe's portability classes, so it reports 0; the diagnostics
+  file lists 96 OW2 warnings at -w1 and 109 at -wx (one-off run): 93 "sign specifier mismatch" of pointer arguments
+  (char * / unsigned char * / signed char *: inventory.c 28, chargen.c 17, menu.c 15, book.c 8, msgbox.c 4, eleven
+  files with 3 or fewer), 3 constant comparisons, and at -wx the 13 above.  Code-neutral to fix (prototypes and
+  casts), mechanical, phase 5's first step (OW2); counting class `other` in the gate would raise the baseline, so
+  it is the owner's call.
+- *Leftovers (T4).*  **g_level** stays a global: B161's read has no bound on the run length and reaches g_level,
+  the SINTAB parameters, the movement intents, the scratch block and the head of g_sintab_table_400 - 16 objects
+  of three layers; adjacent.txt names them all now (17 -> 32 pairs, gate b), with the defect at the definition.
+  One object for them would be a struct across layers and changes four functions (4.A1c's measurement).  **B098 /
+  B163** stay pairs: an explicit form puts a res object and a platform object into the keyboard handler's list
+  (interrupt-level code).  **CODE.1 g_class_hit_die[9]** is six hit dice and three alignment bytes ahead of
+  g_step_table (0x30853 + 6 = 0x30859, the pointers at 0x3085c; CODE.2's twin is [6]); **CODE.2 g_xp_table_head**
+  is the element ahead of a table indexed from 1.  Both left: the first needs its names row cut in two, the second
+  a state object of its own in inventory_data.c's region (possible now that item / inv2 read the region through
+  the service).  **CODE.1 g_rle_left + 1**: verified - the first of the three alignment bytes g_pad_00032879
+  (fillers.txt) between the byte and g_rle_ptr; the object holds the compiler's buffer there (today "  /", in the
+  phase 3 build "our": source text), no relocation points at it.  **combat_monster_attack_roll** is not deleted:
+  the approved rule covers pass-throughs of tag phase3's call map only (phase4check.deleted_check), and it is a rule
+  function made in phase 4 with comb2's direct cases.  The two **assembler moves** stay as 4.A1c found them (not
+  relocation-only).
+- *Coverage (T5).*  The gate: every function that differs from the phase 3 build is on a list with a passing
+  strict check (485 entries of 40 lists, 0 failing; 381 mutation records, 3878 of 3969 inverted jumps killed, every
+  survivor named in its block).  Gate b4: CODE.1 407 functions and objects equivalent to the phase 3 build, 59
+  different (listed); CODE.2 725 equivalent, 266 different.  Made in phase 4 (code symbols of the modular build that
+  the phase 3 build has not): CODE.1 16 (5 declared by a test of their own, 11 reached through their callers'
+  tests), CODE.2 112 (70 / 42); gone since tag phase3: 16 / 26 (pass-throughs).  Tests: 204 manifest lines (the gate
+  table of the lane report gives the units per configuration), 79 host tests (90 units).  Defects: 192 entries,
+  none added or withdrawn by this lane (B1063-B1079 unused; Total line untouched).  adjacent.txt: 32 pairs
+  (CODE.1 2: B098, B163; CODE.2 30: B161 16, B200 4, B162 2, B098, B163, B201, B202, B203, B204, B210, B260, B330) -
+  each a read or store of the original past an object that natural C cannot keep without the neighbour.
+  Assembler: 14,420 lines in 9 files; 1,200 db / dw / dd lines inside code segments (instruction encodings:
+  vga_modex.asm 492, floor.asm 309, ail.asm 149, scale.asm 101, raycast.asm 71, lzss.asm 39, misc.asm 36,
+  mouse_cb.asm 3), 234 in data segments, 54 org lines with an address.
+- *Exit criteria of 6.5.*  **Met:** `make test` green in every configuration (lane report); coverage - no
+  untested function among those changed (strict check); no multi-type symbol, no marked view, no name view, no
+  cross-object arithmetic, no alignment stand-in, no own library declaration, no incomplete array, no implicit
+  packing; no error under Open Watcom 2.  **Not met:** (a) 3 STANDIN marks (mouse.c); (b) -wx of the original
+  compilers: 13 warnings (11 of (a), 2 registered defects); (c) OW2 -wx: 109 warnings, uncounted by the gate; (d)
+  what the header of 6.5 calls natural C beyond the counted classes: the 120 address casts above.  (a) and (b) are
+  one lane of an afternoon; (c) is phase 5's first step by its nature; (d) is the size of several stand-in lanes
+  and changes code function by function - the owner may tag without it (the tests are the certificate from here)
+  or schedule it.
+- *What phase 5 gets from tag phase4 (6.6).*  The modular build with its tests and goldens; the strict check with
+  code keys; an inventory that separates the DOS backend (341) from open work; OW2 compiling every unit; the host
+  suite (90 units, gcc -m32); the C references (82 routines) with their 20 device accesses listed.
+- *Gates* at the last commit: see the lane report (make gates J=6).  The slow interrupt tests went DIFF three
+  times under gates-quick at J=6 (irqhw CODE.1, irqhw CODE.2, irqauto CODE.2; one per run) and passed every time alone.
+
+
 ### 6.6 Phase 5 - portability (gate e)
 
 Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
