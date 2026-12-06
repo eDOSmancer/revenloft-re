@@ -240,3 +240,47 @@ What the step found (details in docs/REFACTOR.md 6.6 "Status: 5.A"):
 - tests: 228 of 234 test runs pass (unit 211, integration 19, the slow interrupt tests 4); 6 are listed in tests/ow2-skip.txt
   with their reason (expected values that hold a layout, a register or the C library's heap rounding of the original
   build); one original defect pinned (B1063).
+
+## 9. Update, lane 5.C (phase 5 step 2, branch `refactor-5c` from 74d6f12): the host configuration
+
+`make HOST=1` builds both programs natively for the host (gcc -m32, ILP32; `HOSTCC=clang`: clang -m32) with the fake
+backend, as the integration runs link them; `make test HOST=1` runs every test of the manifest that is not slow - the
+unit tests and the integration runs - natively against the same expected files (tools/port/hosttest.py --suite,
+tools/port/hostprog.py).  Rows `build HOST`, `test HOST` of `make gates`; `build HOST` in `make gates-quick`.  Numbers and the list of what cannot pass: docs/REFACTOR.md 6.6 "Status: 5.C", tests/host-skip.txt.
+
+What is what:
+
+| part | where | kind |
+|---|---|---|
+| compiler compatibility: Watcom keywords empty, the Watcom library names a host lacks, the file calls renamed to the DOS file services, packing (`-fpack-struct=1`), PF_VRAM_MODEL | tools/port/compat.h (force-included), tools/port/include/*.h (the DOS headers' declarations) | the host build's prefix header: one place, nothing in the sources |
+| VGA: planes, latches, write modes 0-3, map mask, bit mask, read map, CRTC (write-protect of 0-7), DAC (an entry changes on its third component), input status, BIOS int 10h mode set / query, the BIOS data area's mode byte and tick | src/platform/host/vga.c | backend service (the hardware the DOS backend's C reference and the engine's C drawing program) |
+| DOS file services: drives C: D: E:, `\` names case-insensitively, upper-case creation, text-mode handles (creat, open without O_BINARY), read-only attribute, directory search sorted by name, FCB delete (int 21h 13h), console print (int 21h 9), the handle numbering (3 and 4 taken: the first file gets 5) | src/platform/host/dosfs.c | backend service |
+| the mouse driver's callback (what pf_mouse_callback_stub does without its machine code) | src/platform/host/mousecb.c | backend service |
+| int386 / intdos / DPMI / vectors / speaker as counted no-ops, the interrupt flag (EFLAGS bit 9) as a variable, _harderr kept, Watcom library functions (itoa, filelength, ...) | tools/port/host/dosshim.c | scaffolding of the tests (the DOS run-time the tests' drivers and the DOS backend's files call) |
+| the launcher (configuration block, exit code line), the fake driver's far call, the coverage stand-ins | tools/port/host/launch.c, fire.c | scaffolding |
+| the assembler fixtures of tests/fix in GNU syntax | tools/port/wasm2gas.py | scaffolding |
+
+The sources: `include/vram.h` (every access to the video memory window by C code that draws into the planes - the DOS
+backend's vga_modex.c and the engine's C references misc.c, scaleblt.c, raycast.c, floor.c, colscale.h - and the BIOS
+data area reads of file.c's pf_boot_ticks): the plain access under the original compilers and Open Watcom 2, a call of
+the VGA model on the host.  The objects of the original compilers are unchanged: IMPL=c build tools/refactor/objdiff.py
+`same` for every object (CODE1 86, CODE2 188), gate b / b4 equivalent for the default build (file.c), names-check OK.
+
+What the host build models besides the hardware, and why:
+- **the original compilers' data layout**: the game objects' data are linked one object per section, alignment 1, in the
+  order of the DOS build's map (hostprog.data_layout; the unit tests: the same, the assembler fixtures behind the object
+  ahead of them in the test's link line).  The sources read across objects in places: the STANDIN views (e.g.
+  `(&g_move_limit)[axis]` of movement.c: Watcom lays the uninitialised g_move_limit .. _5 out in the order opposite to
+  their definitions, gcc in theirs - view1's walk turned by 2 degrees instead of 69) and the overruns of g_text_buf
+  (B120 / B261 / B550: a long string decoded into it wrote over g_detect_magic_count in gcc's order - world1's SAVE.DAT);
+- **writable literals** (B1081): the game objects' .rodata linked as data;
+- **the data of an assembler object that is not built** (its C references are): one block at the object's own label
+  distances (vga4 / vga5 read g_vga_state + 0x29);
+- **DOS's handle numbers, drive letters, the FCB delete, text-mode handles**: the integration run step1 needs the FCB
+  delete of the save slot's files (without it SAVE01 got a stale LEV022.DAT and the loaded game showed another page).
+
+Test-side changes (the output on the reference and the modular build unchanged, checked there): vgat.c, vgahw.c and the
+drivers t_vga1, t_floor, t_cast and the fakes prog_c2.c, view_fk.c, curs_fk.c read the planes through vram.h; t_sndq.c and
+t_sys2.c gave the functions under test an empty timbre directory / a configuration block where they read address 0;
+fchgen.c, t_fk13a78.c compile under gcc; t_mlib1.c reads the BIOS tick through vram.h; tests/include/tlib.h declares int386
+as Open Watcom 2 does for any non-Watcom compiler.

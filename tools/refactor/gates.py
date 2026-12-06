@@ -6,7 +6,7 @@ usage: tools/refactor/gates.py [-j N] [--from GATE | --only GATE[,GATE...]] [--l
                                                                    (`make gates [FROM=GATE | ONLY=GATE,GATE]`); on a failure
                                                                    it prints the command that resumes at that gate
        tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
-                                                                   (and b4), names-check, the Open Watcom 2 build and the tests affected by the files changed since
+                                                                   (and b4), names-check, the Open Watcom 2 and the host builds and the tests affected by the files changed since
                                                                    commit SINCE (default: the merge-base of HEAD with the branch's
                                                                    upstream, else with refactor-int - every change of the lane, committed
                                                                    or not, also after a merge; `make gates-quick SINCE=HEAD`: the
@@ -66,6 +66,12 @@ GATES = [
     ('build OW2',       ['all', 'OW2=1'],                            False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
     ('test OW2',        ['test', 'OW2=1'],                           True,  r'^tests \('),
     ('test-slow OW2',   ['test-slow', 'OW2=1'],                      True,  r'^tests \('),
+    # phase 5, gate e step 2 (docs/REFACTOR.md 5.10, 6.6 "Status: 5.C"): both programs built natively for the host with the
+    # fake and host backends, and the suite (unit tests and integration runs) run natively against the same expected
+    # files; tests/host-skip.txt lists, with its verdict, what cannot pass there (a listed test that passes fails); clang
+    # (make test HOST=1 HOSTCC=clang) builds and runs too, but its own differences are open: no row yet
+    ('build HOST',      ['all', 'HOST=1'],                           False, r'^host program CODE\.\d'),
+    ('test HOST',       ['test', 'HOST=1'],                          True,  r'^tests \('),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check'}
 
@@ -92,6 +98,7 @@ def run(name, margs, jobs, rx, extra=()):
     return rc, counts, dt, os.path.relpath(log, ROOT)
 
 def summarize(name, lines):
+    if name == 'build HOST': return '; '.join(' '.join(l.split()[2:5]) for l in lines)
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
         if not g and not g4: return '; '.join(' '.join(l.split()[1:4]) for l in lines if re.match(r'[0-9a-f]{40} ', l))   # OW2: no gate b
@@ -239,6 +246,9 @@ def main():
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # phase 5: the Open Watcom 2 build too (native tools, seconds)
             g = next(x for x in GATES if x[0] == 'build OW2')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 5.C: the host build of both programs (gcc, seconds)
+            g = next(x for x in GATES if x[0] == 'build HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)

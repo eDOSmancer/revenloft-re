@@ -1430,6 +1430,9 @@ The same test suites, built with another compiler or for another platform, again
 Row 1 is a build configuration since lane 5.A (6.6 "Status: 5.A"): `make OW2=1`, `make test OW2=1`, `make test-slow
 OW2=1`, rows `build OW2`, `test OW2`, `test-slow OW2` of `make gates`.  Gates a, a', b and b4 compare with the original
 compilers' output and do not apply to it; they stay as they are for the configurations of the original compilers.
+Row 2, native with the fake backend, is one since lane 5.C (6.6 "Status: 5.C"): `make HOST=1` (both programs, gcc -m32;
+`HOSTCC=clang`), `make test HOST=1` (the suite natively, the same expected files, tests/host-skip.txt), rows `build
+HOST`, `test HOST`.
 
 A static assertion per file-format record (`sizeof(struct PC) == 0x248`, `sizeof(struct LEV) == 0x2a4`, 22, 10, 0x41,
 0x45, 28, 9, 530, 2049) goes in at phase 1 and stays for ever.
@@ -4094,6 +4097,52 @@ every gate here), `SINTAB` code blobs, the launcher contract, and everything the
   lengths from the C library's heap header; OW2's heap rounds otherwise).  Each needs an expected-file or test change
   that is the owner's call (the fakes and drivers concerned are also the evidence of phase-4 entries).
 - *Defects:* B1063 registered (193 entries).  Not done here: the host build, SDL3, 64-bit (the next steps of 6.6).
+
+**Status: 5.C (branch `refactor-5c` from 74d6f12; 2026-12-07): the host build with the fake backend, the second step of
+5.10.**
+- *The configuration.*  `make HOST=1` builds both programs natively for the host, 32-bit (gcc -m32; `HOSTCC=clang`:
+  clang -m32), as the integration runs link them: every C object of the IMPL=c build (the C references in place of the
+  assembler: the plan's "C on new targets" - only AIL and the assembler mouse callback stubs are left, as stubs that
+  end a run if called; with no sound device and the fake mouse the game calls none), the fake backend, the host backend src/platform/host, the test harness's fakes
+  (tools/port/hosttest.py --build, tools/port/hostprog.py).  `make test HOST=1 [HOSTCC=clang]` runs every test of the
+  manifest that is not slow - 211 unit-test runs and the 19 integration runs - natively against the same expected
+  files; tests/host-skip.txt lists what cannot pass, with its verdict (a listed test that passes fails, as
+  tests/ow2-skip.txt).  Gate rows `build HOST`, `test HOST`; `build HOST` in gates-quick.  The suite
+  takes about 9 minutes (the integration runs most of it: a copy of the game directory per run); no existing
+  configuration or gate changed.
+- *Compiling.*  All 259 units of src/ compile with gcc -m32 and clang -m32 with the one prefix header
+  tools/port/compat.h (port-probe.md section 9: what is shim, what is backend).  The Watcom dialect stays out of the
+  sources: the only source change for the host is include/vram.h, the accesses to the VGA window and the BIOS data area
+  by the C that draws into the planes and by pf_boot_ticks, which expand to the plain accesses under the original
+  compilers (IMPL=c objects `same` by objdiff, gate b / b4 equivalent for file.c).
+- *Tests: 230 test runs (unit 211, integration 19): 177 pass natively (unit 162, integration 15), 53 are listed in
+  tests/host-skip.txt with their verdict* - DOS 23 (tests of the DOS backend's dealings with DOS, the BIOS, DPMI or the
+  hardware: real-mode handlers, interrupt vectors, machine code in the driver, the keyboard controller, the printer
+  BIOS), MEM 3 (the expected file holds what lies at address 0), HEAP 2 (res1, evict1: the original library's heap
+  headers), REG 2 (step1, time1: a void function's eax), LAY 7 (distances and bytes between objects of the original link;
+  fixtures behind an assembler object's data), OPEN 16 (cause not found yet; the first difference is noted).  Before
+  the lane the probe built and passed 108 of the 211 unit runs (hosttest.py --all) and no integration run.
+  `make test HOST=1 HOSTCC=clang`: 166 pass; 14 runs differ beyond the list (combat1, view1, view2, ac, amap1, items2,
+  pal2 x2, invr, amnr, crule1, res2 x2 as FAIL) and step1 passes - clang's own differences are open, no gate row.
+- *What the host had to model* (backend services, src/platform/host): the VGA (planes, latches, the four write modes,
+  map mask, bit mask, read map, CRTC write protect, DAC, retrace bit, BIOS mode set and query, the BIOS data byte and
+  tick), DOS's file services (drives C: D: E:, `\` and case-insensitive names, upper-case creation, text-mode handles,
+  read-only attribute, sorted directory search, FCB delete, console print, handle numbering from 5), the mouse driver's
+  callback without its machine code; and in the link: the original compilers' data layout (every game object's data in
+  the order of the DOS build's map, alignment 1 - the sources' views across objects and the overruns of g_text_buf
+  depend on it) and writable literals (B1081).  Test scaffolding (tools/port/host): the DOS run-time as counted no-ops,
+  the interrupt flag, the launcher, the fixtures in GNU assembler.
+- *What differed first and why* (integration runs): world1 - SAVE.DAT's detect-magic counter overwritten by the
+  decoded string 660, an overrun of g_text_buf (B120 family) that lands elsewhere in gcc's data order; view1 - the walk
+  turned 2 degrees for 69: `(&g_move_limit)[axis]` read g_monster_dir_rank in gcc's order (Watcom lays the uninitialised
+  g_move_limit .. _5 out in the order opposite to their definitions) - both by the map-order layout; view1 also - a
+  script line cut at the fake's 160-byte buffer two characters earlier because the host's addresses were longer (the
+  map's offsets are now section offsets); step1 - the save slot's stale LEV022.DAT, the FCB delete was a no-op; dlg2 -
+  the text wrapper writing into a literal (B1081); svgame3 - handle numbers 4 for 5.  Test side: four drivers / fakes
+  read address 0 or carried Watcom-only C (commit 6d059db1).
+- *Defects:* B1080 (a null slot list written to the save file from address 0), B1081 (the text wrapper writes into
+  string literals); 195 entries.  Not done here: the OPEN lines of tests/host-skip.txt (their cause), SDL3, the audio
+  replacement, 64-bit.
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 

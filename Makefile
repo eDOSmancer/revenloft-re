@@ -28,6 +28,12 @@
 #                  the DOS/4GW Professional loader: build/ow2/CODE.1, CODE.2.  No gate b / b4 (they compare with the original
 #                  compilers' output);  make test OW2=1 / make test-slow OW2=1: the same tests and expected files, every
 #                  test program built by Open Watcom 2 too, run under DOSBox-X (work directories build/test-ow2/)
+#   make HOST=1    phase 5, gate e step 2 (docs/REFACTOR.md 5.10, 6.6 "Status: 5.C"): both programs built natively for the
+#                  host (gcc -m32; HOSTCC=clang: clang) with the fake backend and the host backend src/platform/host, as the
+#                  integration runs link them (tools/port/hosttest.py --build, tools/port/hostprog.py);  make test HOST=1
+#                  [HOSTCC=clang]: every test of the manifest that is not slow (unit tests and integration runs) built and run
+#                  natively against the same expected files; a test listed in tests/host-skip.txt with its verdict is
+#                  SKIP-HOST, a listed test that passes fails (work directories build/port/host/)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
@@ -40,11 +46,17 @@ REFBUILD = build/ref/src/build
 IMPL ?=
 PERTURB ?=
 OW2 ?=
+HOST ?=
+HOSTCC ?=
+HOSTOPT = $(if $(HOSTCC),--cc=$(HOSTCC))
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
-ifneq ($(OW2),)
+ifneq ($(HOST),)
+all:
+	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT)
+else ifneq ($(OW2),)
 all:
 	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 -j $(J)
 else
@@ -134,7 +146,7 @@ T ?=
 #                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
 #                        modular-only test that can run there)
 test:
-	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(T)
+	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite $(HOSTOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(T))
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(T)
 goldens:

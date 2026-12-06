@@ -1,0 +1,86 @@
+# Tests that cannot pass in the host configuration (make test HOST=1; tools/port/hosttest.py --suite; docs/REFACTOR.md 6.6
+# "Status: 5.C"): the same expected files as every configuration, captured from the original compilers' build under
+# DOSBox-X.  Each line: NAME PROG(1|2) VERDICT REASON; VERDICT is the verdict the host gives (DIFF, FAIL, BUILD-FAIL,
+# SKIP), prefixed gcc: or clang: when it holds for that host compiler only.  A listed test with that verdict is
+# SKIP-HOST; with another verdict it fails; a listed test that passes fails (the line is stale).  Indented lines
+# continue the reason.  Classes:
+#   DOS  a test of the DOS backend's dealings with DOS, the BIOS, DPMI or the hardware (real-mode code, interrupt
+#        vectors, machine code in the driver): the host build has no DOS; these stay tests of the DOS configurations
+#   MEM  the expected file holds what lies at linear address 0 (the real-mode interrupt table under DOS/4GW)
+#   HEAP the expected file holds the original C library's heap block headers
+#   REG  the expected file holds a register the original code left (a void function's "return value")
+#   LAY  the expected file holds a distance or the bytes between objects of the original link
+#   OPEN the cause is not found yet (lane 5.C); what differs is noted
+# DOS
+herr     1  BUILD-FAIL DOS: the driver raises int 24h by inline machine code (raise24) to reach the critical-error handler
+herr     2  BUILD-FAIL DOS: the same (twin)
+irq      1  BUILD-FAIL DOS: the timer / keyboard handlers of irq.c fired by software interrupts (tests/hw.c soft_int8 / soft_int9: machine code)
+irq      2  BUILD-FAIL DOS: the same
+irqint   1  BUILD-FAIL DOS: the same handlers, interrupt-fired (tests/hw.c)
+irqint   2  BUILD-FAIL DOS: the same
+kbdev    1  DIFF DOS: the keyboard handler of irq.c reads its scan codes from port 60h, which the test fills through the keyboard
+            controller (tests/hw.c, port 64h command D2h): the host's port model has no keyboard controller (peek -> 0)
+kbdev    2  DIFF DOS: the same
+kbdev2   2  DIFF DOS: the same keyboard controller path, under the main loop
+mcb      1  BUILD-FAIL DOS: the mouse driver's far call into the callback stub (tests/fix/fire_mcb.asm) and the stub's own machine code
+            (src/platform/dos/mouse_cb.c cb_enter / cb_leave: segment registers, private stack, retf)
+mcb      2  BUILD-FAIL DOS: the same
+mouse3   1  DIFF DOS: the driver's real-mode int 33h handler (8086 code in a DOS memory block, vector set through DPMI 0201h)
+mouse3   2  DIFF DOS: the same
+mouse4   1  DIFF DOS: the same real-mode handler (function 3 / 4 / 7 / 8 calls)
+mouse4   2  DIFF DOS: the same
+mwait    1  BUILD-FAIL DOS: an int 33h handler of the driver installed by _dos_setvect (union INTPACK, __interrupt)
+mwait    2  BUILD-FAIL DOS: the same
+mem1     1  FAIL DOS: the DPMI services of mem.c: pf_dosmem_alloc hands back the linear address of a DOS memory block (segment << 4,
+            from the driver's scripted DPMI 0100h answer) and the case writes there: low memory, not mapped on the host
+mem1     2  FAIL DOS: the same
+prn1     2  DIFF DOS: the printer status table of the BIOS int 17h answers (by AH) as DOSBox-X gives them (the host table goes on
+            past b0: no BIOS)
+prn2     2  DIFF DOS: "the answer in the test emulator" of int 17h (DOSBox-X's printer emulation)
+vgapx1   1  BUILD-FAIL DOS: the driver calls pf_video_pixel_address through machine code (pixcall) to see the registers it returns
+vgapx2   2  BUILD-FAIL DOS: the same
+# MEM
+snd      1  FAIL MEM: the load_song cases 3 .. 11 mark the timbres loaded with the bank pointer 0: snd_music_find_timbre scans the
+            directory at address 0, and the cases' results are what that scan finds there (no match); a fault on the host
+snd      2  FAIL MEM: the same
+svgame4  2  FAIL MEM: the case read.classes saves a container type without a slot list: save_fmt_write hands the null pointer to the
+            file write (B1080), the driver's fake copies 2 bytes from address 0 into the file it checks
+# HEAP
+res1     2  DIFF HEAP: the fake reads each resource block's length from the C library's heap header (tests/fake/script/prog_c2.c
+            block_size: the original library's header, -14 from the block); glibc's header is another (as tests/ow2-skip.txt)
+evict1   2  DIFF HEAP: the same heap header read (tests/fake/script/evict_c2.c block_size)
+# REG
+step1    2  gcc:DIFF REG: the script calls the void rest_party and logs its "return value", the eax the original code leaves (16389;
+            the host's code leaves 0) - tests/fake/script/script.c fk_command `call` (as tests/ow2-skip.txt)
+time1    2  DIFF REG: the same for two void calls of the script (0 and 49664 under the original compilers)
+# LAY
+strm     1  FAIL LAY: the driver prints the distance between two of its own static arrays (as tests/ow2-skip.txt); on the host the
+            case's pointer arithmetic over that distance faults (FUN_0001767c header->count read)
+strm     2  FAIL LAY: the same (twin)
+spbk1    2  DIFF LAY: the driver's text hook CRCs 8 bytes from each label pointer whatever the label's length: the bytes behind a
+            short string literal (as tests/ow2-skip.txt)
+# LAY: assembler fixtures that must lie directly behind an assembler object's data (the host build lays out the data of an
+# assembler object that is not built - its C references are - as a block of its own, outside the game objects' order)
+remap    1  DIFF LAY: tests/fix/mapend.asm behind the colour map of scale.asm (a1c7a0): "colour map found" 0, the map not found
+            where the case looks for it
+strips   2  DIFF LAY: tests/fix/modend.asm behind lzss.asm's data (a476f0): the ring buffer's CRC (ring= / ringchanged=) differs
+strips1  1  DIFF LAY: the same (a1db80)
+item     2  DIFF LAY: tests/fix/zerotail.asm behind the module's data; the f274 / f290 set lines (the bytes behind the container
+            table) differ from line 668 on
+# OPEN: not explained yet (lane 5.C); the first difference
+amap4    2  DIFF OPEN: the automap notes' CRC after the load case (notes crc=4ec0d206 for ee71dbbf) and the click cases' call logs
+comb     2  DIFF OPEN: the place cases put the party at (16,41) for (41,16) - x and y exchanged - and the next cases follow
+comb2    2  DIFF OPEN: pattack.e5f0's CRC only (B1061 / B1062 territory: the class -1 slot reads ahead of a table)
+items    2  DIFF OPEN: door.s1 finds 2 doors for 1, then door.s2 .. s20 differ (ndoor / nent)
+mon1     2  DIFF OPEN: from the think cases on, the monster flag word fl differs in its top nibble (10000010 for 20000010)
+res2     1  DIFF OPEN: the evict cases' third field (the entries' age stamps) differs: evict.0 .. evict.3, evict.random
+res2     2  DIFF OPEN: the same
+rest1    2  DIFF OPEN: rest.2 makes 2576 calls for 1972 (rest.12, rest.16, rest.20 differ as well)
+spb1     2  DIFF OPEN: from boost.0 on the state CRC differs (4ff0c8aa for 4fb712dd), boost.1 refuses where the original takes
+spb2     2  DIFF OPEN: the same cases (spbcase.c)
+spells   2  DIFF OPEN: slots.mode1.tbl0: the slot table gets 0x04 0x03 0x03 in bytes 5 .. 7 (0505050500040303 for 0505050500000000)
+spl2     2  DIFF OPEN: effexp / expfx / playfx CRCs and the cure cases' status word (1c91 for 1900)
+spl3     2  DIFF OPEN: strength.crc / dexterity.crc and the stub region's size (66491 for 66489 bytes)
+text1    1  DIFF OPEN: the width of the string with bytes 80h, C3h, FFh: 27 for 19 (text_width reads the width table with those bytes)
+trig1    2  DIFF OPEN: ui.trig.crc only (the call log of the trigger UI cases)
+vdraw    2  DIFF OPEN: draw.13 .. draw.97: one call more or fewer in the sprite pass's call log (calls=16 for 15)
