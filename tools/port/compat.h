@@ -24,7 +24,6 @@
 #include <time.h>
 #include <setjmp.h>
 #include <signal.h>
-#include <math.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <malloc.h>
@@ -39,15 +38,19 @@ void *port_memset(void *, int, unsigned);
 void *port_memcpy(void *, const void *, unsigned);
 void *port_memmove(void *, const void *, unsigned);
 unsigned port_strlen(const char *);
-int port_read(int, void *, unsigned);
-int port_write(int, const void *, unsigned);
 #define memset port_memset
 #define memcpy port_memcpy
 #define memmove port_memmove
 #define strlen port_strlen
+#endif
+/* read / write / close of a handle: Watcom's text-mode handles (src/platform/host/dosfs.c); on a 64-bit host also the
+   sources' own declarations with Watcom's 32-bit size_t */
+int port_read(int, void *, unsigned);
+int port_write(int, const void *, unsigned);
+int port_close(int);
 #define read port_read
 #define write port_write
-#endif
+#define close port_close
 
 /* PORT_LONG32 (tools/port/hosttest.py --m64 --long32, test-side files only): the test framework and drivers keep CRCs
    and generator states in unsigned long, which they assume to be 32 bits (tests/t.c t_crc: ~c over 64 bits) */
@@ -74,8 +77,32 @@ int port_write(int, const void *, unsigned);
 #define __watcall
 #define __syscall
 
-/* Watcom's creat(const char *, int) against the host's creat(const char *, mode_t): the sources declare it themselves */
+/* the C library's file calls with a name: DOS names (drive letters, '\\', any case) through the host backend's DOS file
+   services (src/platform/host/dosfs.c); creat also because Watcom's is creat(const char *, int) against the host's
+   creat(const char *, mode_t), and the sources declare it themselves.  O_BINARY / O_TEXT: DOS's two modes, as bits the
+   host's open() does not use (port_open takes them off; a handle without O_BINARY is a text handle, as under Watcom) */
+#define O_BINARY 0x40000000
+#define O_TEXT   0x20000000
+#define open port_open
 #define creat port_creat
+#define fopen port_fopen
+#define access port_access
+#define unlink port_unlink
+#define remove port_remove
+#define rename port_rename
+#define chdir port_chdir
+#define getcwd port_getcwd
+#define rmdir port_rmdir
+int port_open(const char *, int, ...);
+int port_creat(const char *, int);
+FILE *port_fopen(const char *, const char *);
+int port_access(const char *, int);
+int port_unlink(const char *);
+int port_remove(const char *);
+int port_rename(const char *, const char *);
+int port_chdir(const char *);
+char *port_getcwd(char *, int);
+int port_rmdir(const char *);
 
 /* Watcom's stdio stream of the printer (LPT1) */
 extern FILE *port_stdprn;

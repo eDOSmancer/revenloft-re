@@ -18,8 +18,9 @@ extern struct find_t g_find_record;
 #include <direct.h>
 #include <ctype.h>
 #include "pf_open.h"
+#include "vram.h"
 /* Returns the BIOS timer tick count (doubleword at 0040:006C, 18.2 ticks per second). */
-int pf_boot_ticks(void) { return *(int *)0x46c; }
+int pf_boot_ticks(void) { return BIOS_INT(0x6c); }
 /* @fragment CODE2:m411e0:1 */
 #include "c2pf.h"
 #include "c2pfdos.h"
@@ -31,9 +32,10 @@ int pf_boot_ticks(void) { return *(int *)0x46c; }
 #include "pfcodes.h"
 #include <io.h>          /* access, open, creat, close, read, write, lseek, unlink (lane 4.X1: no own declarations) */
 #include "pf_open.h"     /* the open() / creat() modes */
+#include "vram.h"        /* the BIOS data area (the host build: its model) */
 
 /* Returns the BIOS timer tick count (18.2 Hz, doubleword at 0040:006C) read directly from low memory. */
-int pf_boot_ticks(void) { return *(volatile int *)0x46c; }
+int pf_boot_ticks(void) { return BIOS_VINT(0x6c); }
 /* @fragment CODE1:m161c0:3 */
 
 /* Prints the string `str` through DOS (INT 21h fn 9). Any '$' inside it is changed to '*' (permanently,

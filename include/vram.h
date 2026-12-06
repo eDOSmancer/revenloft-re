@@ -16,6 +16,9 @@
                    one by one through the model (the latches as after such reads) into a buffer of the model
      BIOS8(off)    the byte at 0040:off of the BIOS data area (the current video mode at 49h): on the host the
                    model's copy (src/platform/host/vga.c keeps the video mode there)
+     BIOS_INT(off) BIOS_VINT(off)  the doubleword there, a plain or a volatile read (the timer tick at 6Ch: the DOS
+                   backend's pf_boot_ticks, src/platform/dos/file.c; the model answers 0, the tick the integration
+                   runs pin)
    p is a pointer (vbyte * or any pointer type of the same address) evaluated once by VRD8 / VWR* / VBLOCK, twice by
    VSUB8.  The block forms are for the tests' drivers and fakes (they fill and read back pages). */
 #ifndef VRAM_H
@@ -39,6 +42,9 @@ extern unsigned char *pf_vram_block(unsigned long addr, unsigned long n);
 #define VBLOCK(p, n)        pf_vram_block((unsigned long)(p), (n))
 extern unsigned char pf_bios_data8(unsigned off);
 #define BIOS8(off)          pf_bios_data8(off)
+extern int pf_bios_data32(unsigned off);
+#define BIOS_INT(off)       pf_bios_data32(off)
+#define BIOS_VINT(off)      pf_bios_data32(off)
 #else
 #define VRD8(p)         (*(p))
 #define VWR8(p, v)      (*(p) = (v))
@@ -49,6 +55,8 @@ extern unsigned char pf_bios_data8(unsigned off);
 #define VMEMCPY_TO(p, s, n) memcpy((p), (s), (n))
 #define VBLOCK(p, n)        (p)
 #define BIOS8(off)          (*(volatile unsigned char *)(0x400 + (off)))
+#define BIOS_INT(off)       (*(int *)(0x400 + (off)))
+#define BIOS_VINT(off)      (*(volatile int *)(0x400 + (off)))
 #endif
 
 #endif

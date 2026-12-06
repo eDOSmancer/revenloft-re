@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 """Host build of the unit tests (docs/REFACTOR.md 6.6, phase 5, first rung; report docs/refactor/port-probe.md).
 
-usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--all] [-v] [TEST ...]       (`make host-test`: the tests of tests/host.txt)
+usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--all | --suite | --build] [--cc=gcc|clang] [-v] [TEST ...]
   (default)  every test of tests/host.txt: NAME PROGS per line (PROGS 1, 2 or 1,2; a subset of the manifest's)
-  TEST ...   only these (names of tests/manifest.txt; all their programs)
+             (`make host-test`)
+  TEST ...   only these (names of tests/manifest.txt; all their programs; an integration run - SOURCE `program` - is
+             built and run as tools/port/hostprog.py says)
   --all      every unit test of tests/manifest.txt that is not `slow` (the probe: which build, which run, which match)
+  --suite    (`make test HOST=1`, lane 5.C) every test of the manifest that is not `slow`, unit tests and integration
+             runs, against the same expected files; tests/host-skip.txt (host_skips): a listed test with its listed
+             verdict is SKIP-HOST, with another verdict or passing a failure; summary line `tests (modular HOST ...)`
+  --build    (`make HOST=1`) both whole programs with the fake backend (build_programs)
+  --cc=clang the host compiler (default gcc; work directories build/port/host/<arch>-clang)
   --m64      x86-64 instead of i386 (gcc -m64);  --pie  position-independent executables (default: -no-pie)
   --long32   (with --m64) the test-side files (driver, its C files, t.c) with `long` as int (compat.h PORT_LONG32):
              the framework's CRCs and the drivers' generators assume a 32-bit long; the game's code keeps the host's
@@ -45,7 +52,7 @@ T.CONFIG = 'modular'; T.IMPL = 'c'
 sys.modules.setdefault('testrun', T)
 PORT = os.path.join(ROOT, 'tools', 'port')
 HOSTLIST = os.path.join(ROOT, 'tests', 'host.txt')
-HOST_BACKEND = ['src/platform/host/vga.c']     # linked into every host test program (genuine backend services)
+HOST_BACKEND = ['src/platform/host/vga.c', 'src/platform/host/dosfs.c']     # linked into every host test program (genuine backend services)
 
 def objects(prog):
     """{object: (kind, source file, options)} of the IMPL=c build (OBJECTS.TXT and link/modular/<PROG>/order.txt)"""
@@ -67,10 +74,68 @@ def nm(path):
     return d, u
 
 class Host:
-    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False):
-        self.long32 = long32; self.gaps = gaps
+    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False, cc='gcc'):
+        self.long32 = long32; self.gaps = gaps; self.compiler = cc
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
-        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch); self.cfg = T.config(); self.inc = {}
+        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc)); self.cfg = T.config(); self.inc = {}
+    def cdrive(self):
+        """an empty directory: drive C: of the DOS file model (src/platform/host/dosfs.c), as the DOS runs have one"""
+        d = os.path.join(self.root, 'drive-c'); os.makedirs(d, exist_ok=True); return d
+    def dosshim(self, log):
+        """tools/port/host/dosshim.c compiled once (None on an error)"""
+        sh = os.path.join(self.root, 'dosshim%s.o' % ('-pie' if self.pie else ''))
+        if not os.path.exists(sh) or os.path.getmtime(sh) < os.path.getmtime(os.path.join(PORT, 'host', 'dosshim.c')):
+            if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-I', os.path.join(PORT, 'include')] + ([] if self.pie else ['-fno-pie']),
+                           os.path.join(PORT, 'host', 'dosshim.c'), sh, log): return None
+        return sh
+    def backend_objects(self, log):
+        """the host backend (HOST_BACKEND, src/platform/host) compiled once (None on an error)"""
+        out = []
+        for hb in HOST_BACKEND:
+            ho = os.path.join(self.root, 'hb_%s%s.o' % (os.path.splitext(os.path.basename(hb))[0], '-pie' if self.pie else ''))
+            if not os.path.exists(ho) or os.path.getmtime(ho) < os.path.getmtime(os.path.join(ROOT, hb)):
+                if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-strict-aliasing'] + ([] if self.pie else ['-fno-pie']), os.path.join(ROOT, hb), ho, log): return None
+            out.append(ho)
+        return out
+    def asm_blocks(self, prog, asm, pubs, have):
+        """the data of the assembler objects asm that are not built (their C references are): one block per object,
+        every data label at its distance from the first as the object lays them out (the IMPL=c build's map: the labels
+        inside a block such as g_vga_state are public there only), the bytes from the reference image (lane 5.C:
+        before, each label was a stub of its own, placed by the reference's map where it had one, so that a label the
+        reference does not name could land elsewhere - vga4 / vga5 read the clip variables from g_vga_state + 0x29).
+        Returns ([(labels [(name, offset)], bytes)], {label})"""
+        own = T.mapinfo(prog, os.path.join(T.bdir(prog), 'link', 'CODE.MAP')); refmap = T.mapinfo(prog, T.reference.map_path(prog))
+        ablocks = []; asmlabels = set()
+        for o in asm:
+            labs = sorted((own[n][1], n) for n in pubs[o] - have if n in own and own[n][0] == 2)
+            if not labs: continue
+            lo = labs[0][0]; hi = max(own[n][1] + own[n][2] for _, n in labs)
+            anchor = next(((off, n) for off, n in labs if n in refmap and refmap[n][0] == 2), None)
+            b_ = T.image_bytes(prog, self.cfg, 2, refmap[anchor[1]][1] - (anchor[0] - lo), hi - lo) if anchor else bytes(hi - lo)
+            ablocks.append(([(n, off - lo) for off, n in labs], b_)); asmlabels |= {n for _, n in labs}
+        return ablocks, asmlabels
+    @staticmethod
+    def write_asm_blocks(f, ablocks, sections=False):
+        """sections: each block in a section of its own, .data.<first label> (tools/port/hostprog.py lays the program's
+        data out in the order of the DOS build's map)"""
+        for labs, b_ in ablocks:
+            f.write('.section .data.%s,"aw"\n' % labs[0][0] if sections else '.balign 16\n'); at = {}
+            for n, off in labs: at.setdefault(off, []).append(n)
+            for k in range(len(b_)):
+                for n in at.get(k, []): f.write('.globl %s\n%s:\n' % (n, n))
+                f.write('    .byte %d\n' % b_[k])
+    def write_states(self, f, prog, states, init, sections=False):
+        """step 3.10: the state objects (testrun.state_asm): one block each, a label per member, zero bytes or the
+        reference image's for the members named in init= and, as state_asm does since lane 4.G1, for a member whose
+        original object has a non-zero content in the image (lane 4.A1c: the tables that are state objects), in the
+        order of the state map, each directly behind the one ahead of it (g_view ahead of g_game, B203)"""
+        smap = T.state_map(prog); refmap = T.mapinfo(prog, T.reference.map_path(prog))
+        for k, o in enumerate(states):
+            f.write(('.section .data.%s,"aw"\n' % o if sections else '.balign 16\n' if k == 0 else '') + '.globl %s\n%s:\n' % (o, o))
+            for off, z, m in sorted((off, z, m) for m, (oo, off, z) in smap.items() if oo == o):
+                b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if m in refmap else None
+                if b is not None and not (any(b) or m in init or '*' in init): b = None
+                f.write('.globl %s\n%s:\n' % (m, m) + (''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)) if b else '    .zero %d\n' % z))
     def headers(self, prog):
         if prog in self.inc: return self.inc[prog]
         d = os.path.join(self.root, T.PDIR[prog], 'INC'); os.makedirs(d, exist_ok=True)
@@ -85,11 +150,16 @@ class Host:
              '-fno-delete-null-pointer-checks', '-fpack-struct=1', '-fsigned-char' if signed else '-funsigned-char',
              '-include', os.path.join(PORT, 'compat.h'), '-I', os.path.join(PORT, 'include'), '-I', self.headers(prog)]
         if not self.pie: f += ['-fno-pie']
-        if game: f += ['-include', 'records.h', '-Dopen=port_open']     # Watcom's open() flag values (dosshim.c)
+        # the game's objects of a module in the order and at the distances the original compilers lay them out (a
+        # module's data in definition order, zero-initialised ones not moved to .bss, no extra alignment of arrays):
+        # the original's overruns of one object land on the next one as in the program (g_text_buf, B120 / B261 / B550)
+        if game: f += ['-include', 'records.h', '-fno-toplevel-reorder', '-fno-zero-initialized-in-bss', '-malign-data=abi', '-fdata-sections']
         else: f += (['-DPORT_LONG32'] if self.long32 else []) + ['-DTEST_CODE%s' % prog[-1], '-DTEST_MODULAR', '-DTEST_IMPL_C', '-Drand=rng_next', '-Dsrand=rng_seed']
         return f
     def cc(self, flags, src, obj, log):
-        p = subprocess.run(['gcc'] + flags + ['-c', src, '-o', obj], capture_output=True, text=True, errors='replace')
+        if self.compiler == 'clang':                  # what clang does not take: -fpermissive (C), gcc's data alignment option
+            flags = [f for f in flags if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin']
+        p = subprocess.run([self.compiler] + flags + ['-c', src, '-o', obj], capture_output=True, text=True, errors='replace')
         if p.returncode:
             log.append('%s: %s' % (os.path.basename(src), next((l for l in p.stderr.splitlines() if 'error' in l), p.stderr.strip()[:300])))
             return False
@@ -113,13 +183,19 @@ class Host:
             open(os.path.join(d, 'TEST.c'), 'w').write('#define t_done t_done_stubcrc\n' + srcs[0])
             shutil.copy(os.path.join(T.TESTS, 'tstub.c'), os.path.join(d, 'tstub.c')); units.append(('tstub.c', False, False))
         modobjs = []; asm = []
+        seq = []                                     # the game objects and fixtures in link order (data layout)
         for item in t.link + t.newlink:
             base = os.path.splitext(os.path.basename(item))[0]
             if item.startswith('src/') or not item.endswith(('.c', '.asm')):
                 for o, m in T.link_objects(item, prog):
-                    if o not in [x for x, _ in modobjs]: modobjs.append((o, m))
-            elif item.endswith('.asm'):
-                return None, ['asm fixture %s (WASM syntax: no host build)' % item]
+                    if o not in [x for x, _ in modobjs]: modobjs.append((o, m)); seq.append(('obj', o))
+            elif item.endswith('.asm'):                # an assembler fixture of tests/fix: GNU assembler (wasm2gas.py)
+                import wasm2gas
+                txt = T.original_names(item, open(os.path.join(T.TESTS, item), errors='replace').read(), prog, t.twin)
+                if tr: txt = tr(txt)
+                try: gas = wasm2gas.convert(txt, ['TEST_CODE%s' % prog[-1], 'TEST_MODULAR'], base)
+                except ValueError as e: return None, ['asm fixture %s: %s (no host build)' % (item, e)]
+                open(os.path.join(d, 'fx_%s.s' % base), 'w').write(gas); seq.append(('fix', 'fx_%s' % base))
             else:
                 srcs.append(copy(item, 'tc_' + base + '.c')); units.append(('tc_' + base + '.c', False, False))
                 if item in t.link: ref_srcs.append(srcs[-1])
@@ -134,17 +210,20 @@ class Host:
                 a, b = T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ')); pub_ |= a; ext_ |= set(b)
             add = [o for o, pub in p3 if o not in [x for x, _ in modobjs] and pub & (ext_ - pub_ - own)]
             if not add: break
-            modobjs += [(o, None) for o in add]
+            modobjs += [(o, None) for o in add]; seq += [('obj', o) for o in add]
         uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
             n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[1])
         if uses_rng:
             for o, m in T.rng_objects(prog):
-                if o not in [x for x, _ in modobjs]: modobjs.append((o, m))
+                if o not in [x for x, _ in modobjs]: modobjs.append((o, m)); seq.append(('obj', o))
         asmdata = set(); pubs = {}
         for o, m in modobjs:
             kind, src, opt = objs[o]
             pubs[o] = T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]
             if kind == 'asm': asm.append(o); asmdata |= pubs[o]; continue
+            import hostprog
+            if o in hostprog.HOST_REPLACED:            # the DOS backend's mouse callback stub: the host backend's callback
+                src = hostprog.HOST_REPLACED[o]; notes.append('%s: %s' % (o, src))
             fn = 'g_%s.c' % o
             open(os.path.join(d, fn), 'w', encoding='latin-1').write(game_text(prog, src))
             units.append((fn, True, ' -j' in ' ' + opt))
@@ -154,15 +233,10 @@ class Host:
         for fn, game, signed in units:
             o = os.path.join(d, fn[:-2] + '.o'); ofiles.append(o)
             ok &= self.cc(self.cflags(prog, game, signed), os.path.join(d, fn), o, log)
-        sh = os.path.join(self.root, 'dosshim%s.o' % ('-pie' if self.pie else '')); hbo = []
-        if not os.path.exists(sh) or os.path.getmtime(sh) < os.path.getmtime(os.path.join(PORT, 'host', 'dosshim.c')):
-            ok &= self.cc([self.m, '-std=gnu99', '-O1', '-w', '-I', os.path.join(PORT, 'include')] + ([] if self.pie else ['-fno-pie']),
-                          os.path.join(PORT, 'host', 'dosshim.c'), sh, log)
-        for hb in HOST_BACKEND:                     # the host backend (src/platform/host): the VGA model, ...
-            ho = os.path.join(self.root, 'hb_%s%s.o' % (os.path.splitext(os.path.basename(hb))[0], '-pie' if self.pie else ''))
-            if not os.path.exists(ho) or os.path.getmtime(ho) < os.path.getmtime(os.path.join(ROOT, hb)):
-                ok &= self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-strict-aliasing'] + ([] if self.pie else ['-fno-pie']), os.path.join(ROOT, hb), ho, log)
-            hbo.append(ho)
+        for kind_, x in seq:                          # the fixtures
+            if kind_ == 'fix':
+                o = os.path.join(d, x + '.o'); ofiles.append(o); ok &= self.cc([self.m], os.path.join(d, x + '.s'), o, log)
+        sh = self.dosshim(log); hbo = self.backend_objects(log); ok &= sh is not None and hbo is not None
         if not ok: return None, notes + log
         # stubs (testrun.prepare)
         have, want = set(), []
@@ -189,14 +263,7 @@ class Host:
         # a block such as g_vga_state are public there only), the bytes from the reference image (lane 5.C: before, each
         # label was a stub of its own, placed by the reference's map where it had one, so that a label the reference
         # does not name could land elsewhere - vga4 / vga5 read the clip variables from g_vga_state + 0x29)
-        own = T.mapinfo(prog, os.path.join(T.bdir(prog), 'link', 'CODE.MAP')); ablocks = []; asmlabels = set()
-        for o in asm:
-            labs = sorted((own[n][1], n) for n in pubs[o] - have if n in own and own[n][0] == 2)
-            if not labs: continue
-            lo = labs[0][0]; hi = max(own[n][1] + own[n][2] for _, n in labs)
-            anchor = next(((off, n) for off, n in labs if n in refmap and refmap[n][0] == 2), None)
-            b_ = T.image_bytes(prog, self.cfg, 2, refmap[anchor[1]][1] - (anchor[0] - lo), hi - lo) if anchor else bytes(hi - lo)
-            ablocks.append(([(n, off - lo) for off, n in labs], b_)); asmlabels |= {n for _, n in labs}
+        ablocks, asmlabels = self.asm_blocks(prog, asm, pubs, have)
         if 'stubs' in t.opt or asmdata:
             for n in dict.fromkeys(want):
                 if n in have or n in lib or n in asmlabels or n.startswith(('t_stub', 't_regions')): continue
@@ -305,26 +372,23 @@ class Host:
             # reference image's for the members named in init= and, as state_asm does since lane 4.G1, for a member
             # whose original object has a non-zero content in the image (lane 4.A1c: the tables that are state objects)
             # in the order of the state map, each directly behind the one ahead of it (g_view ahead of g_game, B203)
-            for k, o in enumerate(states):
-                f.write(('.balign 16\n' if k == 0 else '') + '.globl %s\n%s:\n' % (o, o))
-                for off, z, m in sorted((off, z, m) for m, (oo, off, z) in smap.items() if oo == o):
-                    b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if m in refmap else None
-                    if b is not None and not (any(b) or m in init or '*' in init): b = None
-                    f.write('.globl %s\n%s:\n' % (m, m) + (''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)) if b else '    .zero %d\n' % z))
-            for labs, b_ in ablocks:                  # the assembler objects' data blocks (above)
-                f.write('.balign 16\n'); at = {}
-                for n, off in labs: at.setdefault(off, []).append(n)
-                for k in range(len(b_)):
-                    for n in at.get(k, []): f.write('.globl %s\n%s:\n' % (n, n))
-                    f.write('    .byte %d\n' % b_[k])
+            self.write_states(f, prog, states, init)
+            self.write_asm_blocks(f, ablocks)          # the assembler objects' data blocks (above)
             f.write('.section .note.GNU-stack,"",@progbits\n')
         open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
         ok &= self.cc([self.m, '-w', '-O1'] + ([] if self.pie else ['-fno-pie']), os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
         ok &= self.cc([self.m], os.path.join(d, 'STUBDATA.s'), os.path.join(d, 'STUBDATA.o'), log)
         if not ok: return None, notes + log
         exe = os.path.join(d, 'test')
+        import hostprog                                # the game objects' data in the order of the DOS build's map
+        objo = {o: os.path.join(d, 'g_%s.o' % o) for o, m in modobjs}
+        fixtures, prev = [], None
+        for k_, x in seq:
+            if k_ == 'fix': fixtures.append((os.path.join(d, x + '.o'), prev))
+            elif os.path.exists(objo[x]): prev = objo[x]
+        layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures)
         lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh] + hbo + [
-              '-o', exe, '-lm', '-Wl,--allow-multiple-definition']
+              '-o', exe, '-lm', '-Wl,--allow-multiple-definition', '-Wl,-T,' + layout]
         p = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if p.returncode:
             und = sorted(set(re.findall(r"undefined reference to `([^']+)'", p.stderr)))
@@ -336,12 +400,45 @@ class Host:
         a = str(t.opt.get('args', '')).replace('_', ' ').split() if t.opt.get('args') not in (None, True) else []
         if t.data: a.append(os.path.join(self.cfg['GAMEDIR'], ''))
         try:
-            p = subprocess.run([exe] + a, cwd=os.path.dirname(exe), capture_output=True, timeout=max(30, t.timeout), env=dict(os.environ, PORT_SHIM_LOG='1'))
-            out, err, rc = p.stdout.decode('latin-1'), p.stderr.decode('latin-1'), p.returncode
+            p = subprocess.run([exe] + a, cwd=os.path.dirname(exe), capture_output=True, timeout=max(30, t.timeout), env=dict(os.environ, PORT_SHIM_LOG='1', PORT_DRIVE_D=os.path.dirname(os.path.dirname(exe)), PORT_DRIVE_C=self.cdrive()))   # D:\\NAME, as the DOS runs
+            out, err, rc = p.stdout.decode('utf-8', 'replace'), p.stderr.decode('latin-1'), p.returncode   # as testrun.py reads RESULT.TXT
         except subprocess.TimeoutExpired as e:
-            out, err, rc = (e.stdout or b'').decode('latin-1'), 'timeout', 'timeout'
+            out, err, rc = (e.stdout or b'').decode('utf-8', 'replace'), 'timeout', 'timeout'
         open(os.path.join(os.path.dirname(exe), 'RESULT.TXT'), 'w').write(out)
         return out, err, rc
+
+SKIPLIST = os.path.join(ROOT, 'tests', 'host-skip.txt')
+VERDICTS = ('DIFF', 'FAIL', 'BUILD-FAIL', 'SKIP')
+def host_skips(compiler='gcc'):
+    """{(name, prog): (verdict, reason)} of tests/host-skip.txt: the tests that cannot pass in the host configuration
+    with the expected files of the original compilers' build (docs/REFACTOR.md 6.6 "Status: 5.C"; the mechanism of
+    tests/ow2-skip.txt, stricter: the line names the verdict).  Under --suite a listed test with that verdict is
+    SKIP-HOST, with another verdict a failure, a pass a failure (the line is stale).  VERDICT may name the host
+    compiler the line is for (gcc:DIFF, clang:DIFF); without one it holds for both"""
+    out = {}
+    if os.path.exists(SKIPLIST):
+        for l in open(SKIPLIST):
+            if not l.strip() or l.lstrip().startswith('#') or l[0] in ' \t': continue
+            w = l.split(None, 3); cc, _, v = w[2].rpartition(':') if len(w) > 2 else ('', '', '')
+            if len(w) < 4 or w[1] not in ('1', '2') or v not in VERDICTS or cc not in ('', 'gcc', 'clang'): raise SystemExit('tests/host-skip.txt: NAME 1|2 [gcc:|clang:]VERDICT REASON expected: %s' % l.strip())
+            reason = w[3].strip()
+            # continuation lines (indented) belong to the reason
+            if cc in ('', compiler): out[w[0], 'CODE.' + w[1]] = (v, reason)
+    return out
+
+def build_programs(h):
+    """`make HOST=1`: both whole programs natively with the fake backend, as the integration runs build them (the fakes
+    of the first integration test of each program); prints a line per program, returns the number of failures"""
+    import hostprog
+    bad = 0
+    for prog in ('CODE.1', 'CODE.2'):
+        t = next(t for t in T.manifest() if t.program and prog in t.progs and t.opt.get('backend') == 'fake')
+        t0 = time.time(); d, notes = hostprog.build(h, t, prog)
+        if d is None: bad += 1; print('host program %s: BUILD-FAIL  %s' % (prog, '; '.join(notes[-3:])))
+        else:
+            exe = os.path.join(d, 'relink')
+            print('host program %s: %d bytes  %s  (%s, %s, %.0f s)' % (prog, os.path.getsize(exe), notes[-1], h.compiler, t.name, time.time() - t0))
+    return bad
 
 def load_list():
     out = []
@@ -352,12 +449,18 @@ def load_list():
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
-    h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags)
+    cc = next((f.split('=', 1)[1] for f in flags if f.startswith('--cc=')), 'gcc')
+    h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags, cc)
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
     T.reference.require()
-    tests = {t.name: t for t in T.manifest()}
+    if '--build' in flags: return 1 if build_programs(h) else 0
+    tests = {t.name: t for t in T.manifest()}; suite = '--suite' in flags; skips = host_skips(h.compiler) if suite else {}
+    for n, p in skips:
+        if n not in tests: raise SystemExit('tests/host-skip.txt: no test %s in the manifest' % n)
+    if suite and not h.cfg['GAMEDIR']: raise SystemExit('--suite: needs the game data (GAMEDIR), as make test')
     if args: todo = [(n, tests[n].progs) for n in args]
+    elif suite: todo = [(t.name, t.progs) for t in tests.values() if not t.slow]
     elif '--all' in flags: todo = [(t.name, t.progs) for t in tests.values() if not t.program and not t.slow]
     else: todo = load_list()
     t0 = time.time(); counts = {}; lines = []; bad = 0
@@ -368,10 +471,13 @@ def main():
             if t.data and not h.cfg['GAMEDIR']: st, notes = 'SKIP', ['data test: GAMEDIR not set']
             elif not os.path.exists(exp): st, notes = 'SKIP', ['no expected file %s' % os.path.relpath(exp, ROOT)]
             else:
-                exe, notes = h.build(t, prog)
-                if exe is None: st = 'SKIP' if notes and notes[-1].startswith('asm fixture') else 'BUILD-FAIL'
+                if t.program:                      # an integration run: the whole program (tools/port/hostprog.py)
+                    import hostprog
+                    out, notes = hostprog.run(t, prog, h); exe = out is not None; err, rc = '', 0
+                else: exe, notes = h.build(t, prog)
+                if not exe: st = 'SKIP' if notes and notes[-1].startswith('asm fixture') else 'BUILD-FAIL'
                 else:
-                    out, err, rc = h.run(t, prog, exe)
+                    if not t.program: out, err, rc = h.run(t, prog, exe)
                     a, b = T.body(open(exp).read()), T.body(out)
                     if t.verdict: a, b = a[-1:], b[-1:]
                     shim = [l for l in err.splitlines() if l.startswith('dosshim:')]
@@ -383,11 +489,16 @@ def main():
                         if h.verbose:
                             for k in diff[:6]: notes.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
                     notes += shim
+            if (name, prog) in skips:
+                v, why = skips[name, prog]
+                if st == 'ok': st = 'FAIL'; notes = ['listed in tests/host-skip.txt but passes: remove the line']
+                elif st == v: st = 'SKIP-HOST'; notes = ['tests/host-skip.txt: ' + why] + notes[:1]
+                else: notes = ['tests/host-skip.txt lists %s, the verdict is %s' % (v, st)] + notes
             counts[st] = counts.get(st, 0) + 1
-            if st != 'ok': bad += 1
+            if st not in ('ok', 'SKIP-HOST'): bad += 1
             line = '%-10s %-8s %s%s' % (st, name, prog, ('  ' + '; '.join(notes if h.verbose or st != 'ok' else [])) if notes and (h.verbose or st != 'ok') else '')
             print(line); lines.append(line); sys.stdout.flush()
-    summ = 'host tests (%s, gcc %s%s%s%s) in %.0f s: %s' % (h.arch, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
+    summ = '%s (%s%s, %s %s%s%s%s) in %.0f s: %s' % ('tests' if suite else 'host tests', 'modular HOST ' if suite else '', h.arch, h.compiler, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
     print('\n' + summ)
     os.makedirs(h.root, exist_ok=True); open(os.path.join(h.root, 'summary.txt'), 'w').write('\n'.join(lines + ['', summ]) + '\n')
     return 1 if bad else 0

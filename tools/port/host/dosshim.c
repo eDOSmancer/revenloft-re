@@ -33,6 +33,9 @@ static void shim_report(void)
     for (k = 0; k < 9; k++) if (shim_calls[k]) fprintf(stderr, "dosshim: %s x%lu\n", shim_name[k], shim_calls[k]);
 }
 
+/* a function the host program does not define (tools/port/hostprog.py STUBS.c: the AIL run-time, ...) was called */
+void port_unexpected(const char *name) { fprintf(stderr, "host: unexpected call of %s\n", name); fflush(stdout); _exit(0x7e); }
+
 /* glibc passes argc / argv to the initialisers: the Watcom start-up globals */
 __attribute__((constructor)) static void shim_init(int argc, char **argv)
 {
@@ -63,19 +66,13 @@ char *ltoa(long v, char *buf, int r)
 long tell(int fd) { return (long)lseek(fd, 0, SEEK_CUR); }
 long filelength(int fd) { struct stat st; return fstat(fd, &st) ? -1L : (long)st.st_size; }
 int eof(int fd) { long p = tell(fd), n = filelength(fd); return p < 0 || n < 0 ? -1 : p >= n; }
-int port_mkdir(const char *p) { return mkdir(p, 0777); }
-int port_creat(const char *p, int mode) { (void)mode; return open(p, O_CREAT | O_TRUNC | O_RDWR, 0666); }   /* DOS 3Ch: a read/write handle */
-/* the game's sources pass Watcom's open() flag values (include/pfcodes.h: 0x200 = O_RDONLY | O_BINARY, which is O_TRUNC
-   on Linux); tools/port/hosttest.py compiles them with -Dopen=port_open */
-int port_open(const char *p, int wflags, ...)
-{
-    int f = (wflags & 3) == 1 ? O_WRONLY : (wflags & 3) == 2 ? O_RDWR : O_RDONLY;
-    if (wflags & 0x10) f |= O_APPEND;
-    if (wflags & 0x20) f |= O_CREAT;
-    if (wflags & 0x40) f |= O_TRUNC;
-    if (wflags & 0x400) f |= O_EXCL;
-    return open(p, f, 0666);
-}
+/* open / creat / access / ... and the _dos_* file calls: the host backend's DOS file services, src/platform/host/dosfs.c */
+/* Watcom's near heap (malloc.h _nmalloc / _nfree): the flat model's heap is the near heap */
+void *_nmalloc(size_t n) { return malloc(n); }
+void _nfree(void *p) { free(p); }
+/* inline machine code of a test driver: t_cast.c's ecx_zero (xor ecx, ecx before returning from its res_get fake, for the
+   assembler view_draw_walls, which reads ecx after the call; the C reference does not): its value */
+void *ecx_zero(void *p) { return p; }
 unsigned _memmax(void) { return 0x1000000u; }
 unsigned _memavl(void) { return 0x1000000u; }
 
@@ -105,7 +102,9 @@ int intdos(union REGS *in, union REGS *out)
 /* Watcom <dos.h> _harderr: the host has no DOS critical errors; the handler is kept, never called */
 static int (*harderr_handler)(unsigned, unsigned, unsigned *);
 void _harderr(int (*handler)(unsigned deverr, unsigned errcode, unsigned *devhdr)) { harderr_handler = handler; }
-void segread(struct SREGS *seg) { memset(seg, 0, sizeof *seg); }
+/* the segment registers of a flat DOS/4GW program: selectors, never 0 (the tests' int386x fakes check that the caller
+   loaded ES / DS: cursor, mou3) */
+void segread(struct SREGS *seg) { seg->cs = 0x170; seg->ds = seg->es = seg->ss = seg->fs = 0x178; seg->gs = 0; }
 /* the CPU's interrupt flag (EFLAGS bit 9): no interrupt exists on the host, but code that saves, clears and restores
    it (the input queue's section, pf_irq_save / pf_irq_restore of the DOS backend) and the tests that check it see it
    change as the instructions would change it */
@@ -122,18 +121,10 @@ void nosound(void) { shim_calls[7]++; }
 int getch(void) { return 0; }
 int kbhit(void) { return 0; }
 
-unsigned _dos_findfirst(const char *path, unsigned attr, struct find_t *buf) { (void)path; (void)attr; (void)buf; shim_calls[3]++; return 18; }
-unsigned _dos_findnext(struct find_t *buf) { (void)buf; shim_calls[3]++; return 18; }
-unsigned _dos_findclose(struct find_t *buf) { (void)buf; return 0; }
-void _dos_getdrive(unsigned *drive) { shim_calls[3]++; *drive = 3; }
-void _dos_setdrive(unsigned drive, unsigned *total) { (void)drive; shim_calls[3]++; if (total) *total = 26; }
-unsigned _dos_getdiskfree(unsigned drive, struct diskfree_t *df) { (void)drive; shim_calls[3]++; memset(df, 0, sizeof *df); return 15; }
 unsigned _dos_allocmem(unsigned paragraphs, unsigned *seg) { (void)paragraphs; shim_calls[4]++; *(unsigned short *)seg = 0; return 8; }
 unsigned _dos_freemem(unsigned seg) { (void)seg; shim_calls[4]++; return 0; }
 void (*_dos_getvect(unsigned intno))() { (void)intno; shim_calls[5]++; return 0; }
 void _dos_setvect(unsigned intno, void (*handler)()) { (void)intno; (void)handler; shim_calls[5]++; }
-unsigned _dos_getfileattr(const char *path, unsigned *attr) { (void)path; shim_calls[3]++; *attr = 0; return 2; }
-unsigned _dos_setfileattr(const char *path, unsigned attr) { (void)path; (void)attr; shim_calls[3]++; return 2; }
 
 /* Watcom <process.h>: spawnl(P_WAIT, ...) runs the program and returns its exit status (-1 if it could not run) */
 int spawnl(int mode, const char *path, const char *arg0, ...)
@@ -159,9 +150,7 @@ void input_irq_restore(unsigned flags) { shim_calls[8]++; shim_if = (flags >> 9)
 unsigned flags_save_cli(void) { unsigned f = shim_eflags(); shim_calls[8]++; shim_if = 0; return f; }   /* 4.V2: src/platform/dos/intflag.c */
 void flags_load(unsigned flags) { shim_calls[8]++; shim_if = (flags >> 9) & 1; }
 unsigned motion_read(void) { shim_calls[8]++; return 0; }
-void fcb_delete(const char *fcb) { (void)fcb; shim_calls[8]++; }
 unsigned char *addr_out(unsigned a, unsigned plane, unsigned row) { (void)plane; (void)row; return (unsigned char *)(unsigned long)a; }
-void dos_print(void) { shim_calls[8]++; }
 int ms_reset(int *buttons) { shim_calls[8]++; *buttons = 0; return 0; }
 void ms_setpos(int row, int col) { (void)row; (void)col; shim_calls[8]++; }
 void ms_status(short *status) { shim_calls[8]++; status[0] = status[1] = status[2] = 0; }   /* struct ms_status_words: buttons, x, y */
@@ -177,12 +166,8 @@ void mouse_yrange(int lo, int hi) { (void)lo; (void)hi; shim_calls[8]++; }
 #undef memcpy
 #undef memmove
 #undef strlen
-#undef read
-#undef write
 void *port_memset(void *d, int c, unsigned n) { return memset(d, c, n); }
 void *port_memcpy(void *d, const void *s, unsigned n) { return memcpy(d, s, n); }
 void *port_memmove(void *d, const void *s, unsigned n) { return memmove(d, s, n); }
 unsigned port_strlen(const char *s) { return (unsigned)strlen(s); }
-int port_read(int fd, void *b, unsigned n) { return (int)read(fd, b, n); }
-int port_write(int fd, const void *b, unsigned n) { return (int)write(fd, b, n); }
 #endif

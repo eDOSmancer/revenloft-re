@@ -156,8 +156,10 @@ unsigned long bios_video(unsigned long ax)
     return ax;
 }
 
-/* the BIOS data area as far as the video BIOS keeps it: 49h the current mode */
+/* the BIOS data area as far as the host keeps it: 49h the current mode */
 unsigned char pf_bios_data8(unsigned off) { return off == 0x49 ? (unsigned char)bios_mode : 0; }
+/* the timer tick at 6Ch: 0, as the integration runs pin it (nothing on the host advances it) */
+int pf_bios_data32(unsigned off) { return off == 0x49 ? (int)bios_mode : 0; }
 
 __attribute__((constructor)) static void vga_init(void) { mode13_regs(); }
 

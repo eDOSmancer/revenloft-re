@@ -10,6 +10,7 @@
 #include <conio.h>
 #include <io.h>
 #include "script.h"
+#include "vram.h"
 extern void save_read(void), level_save_work(int);
 extern int save_write(int);
 extern int g_level, g_game_clock, g_party_facing, g_party_x, g_party_y;
@@ -22,7 +23,7 @@ static void screen(FILE *f)                 /* CRCs of the four planes of the sh
     int plane, oldidx, oldmap; unsigned char *page = (unsigned char *)0xa0000 + g_gfx_show_page * 0x8000;
     oldidx = inp(0x3ce); outp(0x3ce, 4); oldmap = inp(0x3cf);
     fprintf(f, "shown page %d planes", g_gfx_show_page);
-    for (plane = 0; plane < 4; plane++) { outp(0x3cf, plane); fprintf(f, " %08lx", crc(0, page, 32000)); }
+    for (plane = 0; plane < 4; plane++) { outp(0x3cf, plane); fprintf(f, " %08lx", crc(0, VBLOCK(page, 32000), 32000)); }
     outp(0x3cf, oldmap); outp(0x3ce, oldidx);
     fprintf(f, "\n");
 }

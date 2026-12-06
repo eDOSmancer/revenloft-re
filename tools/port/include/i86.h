@@ -16,8 +16,9 @@ void _enable(void);
 void delay(unsigned ms);
 void sound(unsigned hz);
 void nosound(void);
-/* a flat host pointer has no segment: FP_SEG is 0, FP_OFF the low 32 bits of the address */
-#define FP_SEG(p) ((unsigned short)0)
+/* a near pointer of the flat model: FP_SEG the data selector (as DOS/4GW gives DS; tools/port/host/dosshim.c segread), FP_OFF
+   the low 32 bits of the address */
+#define FP_SEG(p) ((unsigned short)0x178)
 #define FP_OFF(p) ((unsigned)(unsigned long)(p))
 #define MK_FP(s, o) ((void *)(unsigned long)(o))
 #endif

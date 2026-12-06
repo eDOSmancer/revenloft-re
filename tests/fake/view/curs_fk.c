@@ -24,6 +24,7 @@
 #include <string.h>
 #include <conio.h>
 #include "script.h"
+#include "vram.h"
 struct fk_rec22 { int row, col; unsigned int flags; unsigned short cell, type; short timer, count; unsigned short bits; };
 struct fk_lev { unsigned char unk_0; short width, height, scenery_right, scenery_left; unsigned char wall_height;
                 short wall_tex0[64], wall_tex1[64], wall_tex2[64], wall_tex3[64]; unsigned char unk_20a[0x80];
@@ -138,7 +139,7 @@ static void drawn(const char *what)
 {
     int p, oldidx, oldmap; unsigned long c[4]; unsigned char *page = (unsigned char *)0xa0000 + g_gfx_draw_page * 0x8000;
     oldidx = inp(0x3ce); outp(0x3ce, 4); oldmap = inp(0x3cf);
-    for (p = 0; p < 4; p++) { outp(0x3cf, p); c[p] = fk_crc(0, page, 32000); }
+    for (p = 0; p < 4; p++) { outp(0x3cf, p); c[p] = fk_crc(0, VBLOCK(page, 32000), 32000); }
     outp(0x3cf, oldmap); outp(0x3ce, oldidx);
     fk_out("    %s drawn %08lx %08lx %08lx %08lx", what, c[0], c[1], c[2], c[3]);
 }

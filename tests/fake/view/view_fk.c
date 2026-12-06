@@ -12,6 +12,7 @@
      fk_v_amap     automap_build_cells, then the number of shown cells and the CRC of g_automap_cells */
 #include <conio.h>
 #include "script.h"
+#include "vram.h"
 extern void view_cast(void), world_step_and_render(void), world_step(void);
 extern unsigned short g_level_map[128 * 128];
 extern unsigned char g_gfx_draw_page;
@@ -35,7 +36,7 @@ int fk_v_drawn(void)
 {
     int p, oldidx, oldmap; unsigned long c[4]; unsigned char *page = (unsigned char *)0xa0000 + g_gfx_draw_page * 0x8000;
     oldidx = inp(0x3ce); outp(0x3ce, 4); oldmap = inp(0x3cf);
-    for (p = 0; p < 4; p++) { outp(0x3cf, p); c[p] = fk_crc(0, page, 32000); }
+    for (p = 0; p < 4; p++) { outp(0x3cf, p); c[p] = fk_crc(0, VBLOCK(page, 32000), 32000); }
     outp(0x3cf, oldmap); outp(0x3ce, oldidx);
     fk_out("  drawn page %d planes %08lx %08lx %08lx %08lx", g_gfx_draw_page, c[0], c[1], c[2], c[3]);
     return 0;

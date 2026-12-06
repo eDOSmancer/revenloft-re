@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "vram.h"
 #include <stdlib.h>
 
 /* covers: stream_set_file sprite_set_size str_shift_chars text_set_pos text_get_row text_get_col text_set_colour */
@@ -244,7 +245,7 @@ static void part_mvid(void)
         r = rng_seed_from_ticks((unsigned short)seeds[i]); c = 0; for (k = 0; k < 8; k++) c = t_crc_long(c, rand());
         t_line("seed.%u ret=%u rand-crc=%08lx", seeds[i], r, c);
     }
-    r = rng_seed_from_ticks(0); t_prop("seed 0 returns the BIOS tick (low word, within 2 ticks)", (unsigned short)(*(unsigned short *)0x46c - r) <= 2);
+    r = rng_seed_from_ticks(0); t_prop("seed 0 returns the BIOS tick (low word, within 2 ticks)", (unsigned short)((unsigned short)BIOS_INT(0x6c) - r) <= 2);   /* the low word of the BIOS tick (vram.h) */
     for (i = 0; i < 6; i++) {
         pg = (unsigned char)(i * 51); gfx_set_draw_page(pg); gfx_set_show_page((unsigned char)(255 - pg));
         t_line("page.%d a=%d(%d) b=%d(%d) bytes=%d,%d", i, fa, na, fb, nb, VID[0x11], VID[0x12]);
