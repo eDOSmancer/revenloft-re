@@ -109,6 +109,9 @@ s_map_cell_count label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public view_cast
 public view_draw_walls
 public view_pick_wall_point

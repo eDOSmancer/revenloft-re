@@ -23,6 +23,11 @@
 #                  failure prints the command), ONLY='GATE,GATE' runs these only;  make gates-quick [SINCE=commit]
 #                  the product build + gate b (and b4) + names-check + the tests the files changed since SINCE reach (default:
 #                  the merge-base with the branch's upstream or refactor-int, so every change of the lane; SINCE=HEAD: uncommitted only)
+#   make OW2=1     phase 5, gate e step 1 (docs/REFACTOR.md 5.10): the modular configuration compiled, assembled and linked
+#                  with Open Watcom 2's native tools (build.cfg WATCOM2, default /opt/watcom; tools/ow2.py), its C library,
+#                  the DOS/4GW Professional loader: build/ow2/CODE.1, CODE.2.  No gate b / b4 (they compare with the original
+#                  compilers' output);  make test OW2=1 / make test-slow OW2=1: the same tests and expected files, every
+#                  test program built by Open Watcom 2 too, run under DOSBox-X (work directories build/test-ow2/)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
@@ -34,15 +39,21 @@ ALLOW ?= link/modular/allow.txt
 REFBUILD = build/ref/src/build
 IMPL ?=
 PERTURB ?=
+OW2 ?=
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
+ifneq ($(OW2),)
+all:
+	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 -j $(J)
+else
 all: reference phase3ref
 	$(PYTHON) tools/build.py all --config modular $(IMPLOPT) -j $(J)
 	$(GATE_B) CODE1
 	$(GATE_B) CODE2
 	$(GATE_B4)
+endif
 modular: all
 code1: reference
 	$(PYTHON) tools/build.py CODE.1 --config modular $(IMPLOPT) -j $(J)
@@ -123,9 +134,9 @@ T ?=
 #                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
 #                        modular-only test that can run there)
 test:
-	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(T)
 test-slow:
-	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(T)
 goldens:
 ifeq ($(CONFIG),phase3)
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --config=phase3 $(T)

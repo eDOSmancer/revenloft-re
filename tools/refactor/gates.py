@@ -6,7 +6,7 @@ usage: tools/refactor/gates.py [-j N] [--from GATE | --only GATE[,GATE...]] [--l
                                                                    (`make gates [FROM=GATE | ONLY=GATE,GATE]`); on a failure
                                                                    it prints the command that resumes at that gate
        tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
-                                                                   (and b4), names-check and the tests affected by the files changed since
+                                                                   (and b4), names-check, the Open Watcom 2 build and the tests affected by the files changed since
                                                                    commit SINCE (default: the merge-base of HEAD with the branch's
                                                                    upstream, else with refactor-int - every change of the lane, committed
                                                                    or not, also after a merge; `make gates-quick SINCE=HEAD`: the
@@ -60,6 +60,12 @@ GATES = [
     ('test-slow',       ['test-slow'],                               True,  r'^tests \('),
     ('warn',            ['warn'],                                    False, r'^warn: '),               # phase 4: no file gets more warnings
     ('host-test',       ['host-test'],                               False, r'^host tests '),  # phase 4: not worse than tests/host.txt
+    # phase 5, gate e step 1 (docs/REFACTOR.md 5.10): the same tree built with Open Watcom 2 (build/ow2), the same tests
+    # and expected files, the test programs built by it too; gates a / b / b4 compare with the original compilers' output
+    # and do not apply to this configuration
+    ('build OW2',       ['all', 'OW2=1'],                            False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('test OW2',        ['test', 'OW2=1'],                           True,  r'^tests \('),
+    ('test-slow OW2',   ['test-slow', 'OW2=1'],                      True,  r'^tests \('),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check'}
 
@@ -88,6 +94,7 @@ def run(name, margs, jobs, rx, extra=()):
 def summarize(name, lines):
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
+        if not g and not g4: return '; '.join(' '.join(l.split()[1:4]) for l in lines if re.match(r'[0-9a-f]{40} ', l))   # OW2: no gate b
         return ('gate b: ' + ' '.join(x.split(':', 1)[1].strip() for x in g) if g else '') + (' | ' + g4[-1] if g4 else '')
     if name.startswith('test'):
         return '; '.join(re.sub(r'^tests \(([^)]*)\) in \d+ s: ', '', l) for l in lines[-1:])
@@ -230,6 +237,9 @@ def main():
         if rc == 0:                                      # names-check too: in phase 4 it reads gate b4's fresh verdicts
             g = next(x for x in GATES if x[0] == 'names-check')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # phase 5: the Open Watcom 2 build too (native tools, seconds)
+            g = next(x for x in GATES if x[0] == 'build OW2')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)
             print('changed since %s: %d files; tests affected: %d%s' % (srange, len(ch), len(ts), (' (%s)' % note) if note else ''))
@@ -261,8 +271,8 @@ def main():
     for k, (n, margs, data, rx) in enumerate(sel):
         if margs[0] in ('test', 'test-slow') or n == 'phase4-check': calibrate(jobs)
         rc, c, dt, log = run(n, margs, jobs, rx)
-        if rc and n == 'test-slow':                      # hardware-timed: a DIFF that does not repeat is load, not a defect
-            rc, c, dt = slow_rerun(log, jobs, rx, rc, c, dt)
+        if rc and margs[0] == 'test-slow':               # hardware-timed: a DIFF that does not repeat is load, not a defect
+            rc, c, dt = slow_rerun(log, jobs, rx, rc, c, dt, margs[1:])
         rows.append((n, 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc:
             print('\n%s FAILED (exit %d); log: %s' % (n, rc, log)); failed = True
@@ -310,7 +320,7 @@ def machine_lines():
 
 RESULT = re.compile(r'^(ok|DIFF|FAIL|NO-EXPECTED)\s+(\S+)\s+(CODE\.\d)\b', re.M)
 
-def slow_rerun(log, jobs, rx, rc, counts, dt):
+def slow_rerun(log, jobs, rx, rc, counts, dt, more=()):
     """the test-slow gate failed: every slow test with a DIFF or FAIL is run twice more, alone (make test-slow T=NAME:
     nothing else of this worktree runs meanwhile, gates run one after the other).  A (test, program) that fails all
     three runs is a stable failure and the gate fails; one that passes in a rerun is "flaky under load (n of 3)", n the
@@ -322,7 +332,7 @@ def slow_rerun(log, jobs, rx, rc, counts, dt):
     fails = {k: 1 for k in bad}
     for k in range(2):
         for name in dict.fromkeys(t for t, p in bad):
-            r, c, d, lg = run('test-slow rerun %d %s' % (k + 1, name), ['test-slow'], jobs, rx, ['T=' + name]); dt += d
+            r, c, d, lg = run('test-slow%s rerun %d %s' % (''.join(' ' + x for x in more), k + 1, name), ['test-slow'] + list(more), jobs, rx, ['T=' + name]); dt += d
             got = {(t, p): st for st, t, p in RESULT.findall(open(os.path.join(ROOT, lg), errors='replace').read())}
             for tp in bad:
                 if tp[0] == name and got.get(tp) != 'ok': fails[tp] += 1

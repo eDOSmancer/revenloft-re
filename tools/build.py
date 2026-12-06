@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build CODE.1 and CODE.2 from the sources with the original Watcom tools and compare their SHA-1 with expected.sha1.
 
-usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular] [--impl c[:OBJ,...]] [--perturb N] [-j N]
+usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular] [--impl c[:OBJ,...]] [--perturb N] [--cc ow2] [-j N]
 
   -j N     (`make J=N`) up to N compiles at once (each still in its own fresh DOSBox-X, in the same work directory,
            with the same command line as one after the other; default 1).  The objects are those of a serial build.
@@ -22,6 +22,10 @@ Two configurations over the same sources (README.md "Two build configurations"; 
            Without --impl the `cref` lines are ignored.
   --perturb N  (modular only; `make PERTURB=N`) the same link with two perturbation objects (perturb_sources below),
            output build/modular-pN (or modular-c-pN): gate b must hold on it as well - the gate does not rest on the layout.
+  --cc ow2  (modular only; `make OW2=1`) the same sources and per-file options compiled, assembled and linked with Open
+           Watcom 2's native tools (tools/ow2.py; docs/REFACTOR.md 5.10 gate e, step 1), its C library searched in place
+           of the original library modules of order.txt, the DOS/4GW Professional loader bound as before: build/ow2/.
+           Gates a / b / b4 compare with the original compilers' output and do not apply to it; the test suite does.
 From phase 3 on the modular configuration is the product and the reference is the exact build of tag phase2
 (tools/refactor/reference.py runs this script in an export of the tag).  The exact configuration of the working tree
 stays buildable as a diagnostic: once a function body differs from the reference (link/modular/allow.txt has an
@@ -44,8 +48,9 @@ Configuration: build.cfg, each entry overridable by an environment variable of t
 import sys, os, re, csv, hashlib, shutil, struct, configparser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import dos, omflib, names, fragments, cache
+import dos, omflib, names, fragments, cache, ow2
 JOBS = 1                          # -j N: compiles at once (precompile)
+CC = None                         # --cc ow2 (`make OW2=1`): the modular configuration built with Open Watcom 2 (tools/ow2.py)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import objdiff
 
@@ -173,6 +178,7 @@ def compile_c(cfg, prog, name, flags, work, text, inc_key):
     """wcc386 <flags> -i=D:\\INC NAME.C in a fresh DOSBox-X (the result of one module depends on the compiler's run-time
     environment, see README "Caveats"; each compile therefore gets its own emulator run, as the sources were matched)."""
     N = name.upper(); watcom = cfg[PROGRAMS[prog]['cc']]; obj = os.path.join(work, N + '.OBJ')
+    if CC == 'ow2': return compile_ow2(name, flags, work, text, inc_key)
     h = hashlib.sha1(text + flags.encode() + watcom.encode() + inc_key)
     if stamp_ok(obj, h.hexdigest()): return obj
     for f in (obj, obj + '.stamp'):
@@ -189,6 +195,20 @@ def compile_c(cfg, prog, name, flags, work, text, inc_key):
     if cache.enabled(): cache.store('product', key, work, [N + '.OBJ', N + '.LOG'])
     return obj
 
+def compile_ow2(name, flags, work, text, inc_key):
+    """--cc ow2: the native Open Watcom 2 wcc386 with the file's options (tools/ow2.py adds -bt=dos -zp1)"""
+    N = name.upper(); obj = os.path.join(work, N + '.OBJ')
+    h = hashlib.sha1(b'ow2\0' + text + flags.encode() + ow2.tool('wcc386').encode() + str(os.path.getmtime(ow2.tool('wcc386'))).encode() + inc_key)
+    if stamp_ok(obj, h.hexdigest()): return obj
+    for f in (obj, obj + '.stamp'):
+        if os.path.exists(f): os.remove(f)
+    open(os.path.join(work, N + '.C'), 'wb').write(text)
+    rc = ow2.cc(flags.split(), N + '.C', N + '.OBJ', work, os.path.join(work, N + '.LOG'), inc=[os.path.join(work, 'INC')])
+    if rc != 0 or not os.path.exists(obj):
+        raise SystemExit('%s: compile failed (Open Watcom 2)\n%s' % (name, open(os.path.join(work, N + '.LOG'), errors='replace').read()))
+    open(obj + '.stamp', 'w').write(h.hexdigest())
+    return obj
+
 def precompile(cfg, prog, todo, work, inc_key):
     """-j N: compile_c for every (name, flags, text) of todo, N at a time (the build's loop then finds them stamped)"""
     if JOBS <= 1 or len(todo) < 2: return
@@ -199,6 +219,12 @@ def precompile(cfg, prog, todo, work, inc_key):
 def assemble(cfg, prog, files, work):
     """wasm <options> NAME.ASM for every (name, options, text), all in one DOSBox-X run"""
     watcom = cfg[ASM]; todo = []
+    if CC == 'ow2':                              # --cc ow2: Open Watcom 2's wasm on the host
+        for name, opts, text in files:
+            N = name.upper(); obj = os.path.join(work, N + '.OBJ'); open(os.path.join(work, N + '.ASM'), 'wb').write(text)
+            rc = ow2.wasm(opts.split(), N + '.ASM', N + '.OBJ', work, os.path.join(work, N + '.LOG'))
+            if rc != 0 or not os.path.exists(obj): raise SystemExit('%s.asm: assembly failed (Open Watcom 2)\n%s' % (name, open(os.path.join(work, N + '.LOG'), errors='replace').read()[-2000:]))
+        return
     for name, opts, text in files:
         N = name.upper(); obj = os.path.join(work, N + '.OBJ')
         key = hashlib.sha1(text + watcom.encode() + opts.encode()).hexdigest()
@@ -241,8 +267,14 @@ def patch(image, le, rows):
         else: raise SystemExit('alignfix: address %08x is in no object' % addr)
     return bytes(out)
 
+def out_dir_of(config='exact', impl=None, perturb=None):
+    """build/ (exact), build/modular[-c][-pN], build/ow2 (--cc ow2)"""
+    if config == 'exact': return os.path.join(ROOT, 'build')
+    if CC == 'ow2': return os.path.join(ROOT, 'build', 'ow2')
+    return os.path.join(ROOT, 'build', ('modular' if impl is None else 'modular-c') + ('-p' + perturb if perturb else ''))
+
 def build(prog, cfg, config='exact', impl=None, perturb=None):
-    d = PROGRAMS[prog]['dir']; out_dir = os.path.join(ROOT, 'build') if config == 'exact' else os.path.join(ROOT, 'build', ('modular' if impl is None else 'modular-c') + ('-p' + perturb if perturb else ''))
+    d = PROGRAMS[prog]['dir']; out_dir = out_dir_of(config, impl, perturb)
     work = os.path.join(out_dir, d); cc = os.path.join(work, 'cc'); lk = os.path.join(work, 'link')
     for p in (cc, lk, os.path.join(cc, 'INC')): os.makedirs(p, exist_ok=True)
     tr = names.translator(d); hs = names.headers(); inc = hashlib.sha1()
@@ -256,6 +288,7 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
     else:
         pieces = [(k, o, w, a) for k, o, w, a in modular_order(prog)
                   if k != 'cref' or (impl is not None and (not impl or o in impl))]       # cref: only in the IMPL=c configuration
+        if CC == 'ow2': pieces = [x for x in pieces if x[0] != 'lib']         # Open Watcom 2's C library is searched instead
         text = lambda kind, obj, what: tr(what, fragments.modular_text(d, what)).encode('latin-1')
     files = []; objects = []; crefs = {}
     precompile(cfg, prog, [(n, a, text(k, n, w)) for k, n, w, a in pieces if k == 'cref'], cc, inc.digest())
@@ -296,6 +329,7 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
     open(os.path.join(lk, 'OBJECTS.TXT'), 'w').write('# the game\'s objects of this link: object, kind, source files (tools/build.py)\n' + '\n'.join(objects) + '\n')
     opts = [l.strip() for l in open(os.path.join(ROOT, 'link', d, 'options.lnk')) if l.strip() and not l.startswith('#')]
     write_stub(os.path.join(lk, 'STUB.EXE'))
+    if CC == 'ow2': return link_ow2(prog, cfg, opts, files, lk, out_dir)
     with open(os.path.join(lk, 'LINK.LNK'), 'w') as f:
         f.write('\r\n'.join(opts + ['option stub=STUB.EXE', 'option map'] + ['file ' + n for n in files]) + '\r\n')
     for f in ('CODE.EXE', 'CODE.MAP', 'LINK.LOG'):
@@ -324,6 +358,27 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
           '; expected while link/modular/allow.txt has entries (%d): not a failure' % allowed if allowed else '')))
     return ok or (allowed and not bad)
 
+def link_ow2(prog, cfg, opts, files, lk, out_dir):
+    """--cc ow2: Open Watcom 2's wlink on the host, its clib3s.lib searched after the objects; LINK.LNK keeps the
+    directives with the plain file names (the relinked game of the integration tests reads it: tools/refactor/relink.py)"""
+    lines = opts + ['option stub=STUB.EXE', 'option map'] + ['file ' + n for n in files] + ['library CLIB3S.LIB']
+    open(os.path.join(lk, 'LINK.LNK'), 'w').write('\r\n'.join(lines) + '\r\n')
+    for f in ('CODE.EXE', 'CODE.MAP', 'LINK.LOG'):
+        if os.path.exists(os.path.join(lk, f)): os.remove(os.path.join(lk, f))
+    ow2.session(['wlink @LINK.LNK > LINK.LOG'], {'D': lk})
+    exe = os.path.join(lk, 'CODE.EXE'); log = open(os.path.join(lk, 'LINK.LOG'), errors='replace').read() if os.path.exists(os.path.join(lk, 'LINK.LOG')) else ''
+    bad = [l.strip() for l in log.splitlines() if re.search(r'\b(Error|Warning)!', l)]
+    for l in bad[:30]: print('  wlink: ' + l)
+    if not os.path.exists(exe): raise SystemExit('%s: wlink (Open Watcom 2) wrote no executable\n%s' % (prog, log[-2000:]))
+    image = ow2.le_at(open(exe, 'rb').read(), STUB_SIZE); open(exe, 'wb').write(image); le = STUB_SIZE   # as the original's wlink lays it out
+    loader = open(cfg['LOADER'], 'rb').read()
+    want = dict(l.split()[::-1] for l in open(os.path.join(ROOT, 'expected.sha1')) if l.strip())
+    if hashlib.sha1(loader).hexdigest() != want['LOADER']: raise SystemExit('%s is not the expected loader (SHA-1 %s)' % (cfg['LOADER'], want['LOADER']))
+    image = loader + image[le:]                                    # bind (what 4GWBIND did)
+    out = os.path.join(out_dir, prog); open(out, 'wb').write(image)
+    print('%s  %s  %d bytes  Open Watcom 2 (gate e: make test OW2=1)' % (hashlib.sha1(image).hexdigest(), prog, len(image)))
+    return not bad
+
 def allow_entries():
     """the number of entries of the allow-list link/modular/allow.txt (phase 3: function bodies changed on purpose)"""
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff        # with the phase 4 lists link/modular/phase4/
@@ -335,6 +390,10 @@ if __name__ == '__main__':
     if '--perturb' in args: i = args.index('--perturb'); perturb = args[i + 1] or None; del args[i:i + 2]
     if '--config' in args: i = args.index('--config'); conf = args[i + 1]; del args[i:i + 2]
     if '--impl' in args: i = args.index('--impl'); impl = args[i + 1]; del args[i:i + 2]
+    if '--cc' in args:
+        i = args.index('--cc'); CC = args[i + 1] or None; del args[i:i + 2]
+        if CC not in (None, 'ow2'): raise SystemExit('--cc ow2')
+        if CC and (conf != 'modular' or impl or perturb): raise SystemExit('--cc ow2: only with --config modular, without --impl / --perturb')
     if conf not in ('exact', 'modular'): raise SystemExit('--config exact|modular')
     impl = impl_selection(impl)
     if impl:                                                    # every named cref object is a line of one program at least

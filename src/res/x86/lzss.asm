@@ -21,6 +21,9 @@ s_lzss_ring label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public lzss_unpack
 public res_sprite_merge_strips
 ; lzss_unpack - streaming LZSS decoder for the packed resource files.
@@ -277,6 +280,9 @@ s_lzss_ring label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public app_exit_hook
 public lzss_unpack
 public res_sprite_merge_strips

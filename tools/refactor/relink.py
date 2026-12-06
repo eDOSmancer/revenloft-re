@@ -48,7 +48,7 @@ def lst(t, k): return [x for x in str(t.opt.get(k, '')).split(',') if x and x is
 def build_program(t, prog, cfg):
     """compile the fakes, assemble the launcher, link the relinked program; returns its work directory"""
     P = build.PROGRAMS[prog]; D = testrun.PDIR[prog]
-    d = os.path.join(ROOT, 'build', 'test', D, 'relink', t.name.upper()); os.makedirs(os.path.join(d, 'INC'), exist_ok=True)
+    d = os.path.join(testrun.TROOT(), D, 'relink', t.name.upper()); os.makedirs(os.path.join(d, 'INC'), exist_ok=True)
     for f in os.listdir(d):
         if f.endswith(('.OBJ', '.EXE', '.LOG', '.COM', '.MAP')) or f in ('PERTA.C', 'PERTB.C'): os.remove(os.path.join(d, f))
     testrun.copy_headers(prog, os.path.join(d, 'INC'))
@@ -116,14 +116,14 @@ def build_program(t, prog, cfg):
         for p in testrun.perturb_files(d, testrun.PERTURB): cmds.insert(0, 'wcc386 -3s -s -w0 %s.C > %s.LOG' % (p, p))
         pa, pb = build.perturb_positions([lines[k].split(None, 1)[1] for k in fl], testrun.PDIR[prog])
         lines.insert(fl[pb] + 1, 'file PERTB.OBJ'); lines.insert(fl[pa] + 1, 'file PERTA.OBJ')
-    libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']   # what the fakes use beyond the game's own library objects
+    libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' and not testrun.OW2 else ['CLIB3S.LIB']   # what the fakes use beyond the game's own library objects
     for k, l in enumerate(libs):
         if l in cfg: shutil.copy(cfg[l], os.path.join(d, 'CLIBP%d.LIB' % k)); lines.append('library CLIBP%d.LIB' % k)
         else: lines.append('library C:\\LIB386\\DOS\\' + l)
     open(os.path.join(d, 'RELINK.LNK'), 'w').write('\r\n'.join(lines) + '\r\n')
     cmds.append('wlink @RELINK.LNK > LINK.LOG')
     mounts = [('f', os.path.join(testrun.bdir(prog), 'link'), '')] + ([('e', cfg[build.ASM], '')] if asm10 else [])
-    dt = testrun.session(cfg, prog, d, cmds, 120, mounts).dt
+    dt = (testrun.native_session(cfg, prog, d, cmds, mounts) if testrun.OW2 else testrun.session(cfg, prog, d, cmds, 120, mounts)).dt
     exe = os.path.join(d, 'RELINK.EXE'); bad = testrun.logs(d)
     if not os.path.exists(exe) or not os.path.exists(os.path.join(d, 'LAUNCH.COM')):
         return None, ['relink failed'] + bad[:10]
@@ -215,7 +215,7 @@ def covered(prog, d, run):
 
 def run_dir(t, prog, k=None):
     """build/test/<PROG>/run/<NAME> (k: the directory of a run that goes beside the last one, NAME.k)"""
-    return os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper() + ('.%d' % k if k is not None else ''))
+    return os.path.join(testrun.TROOT(), testrun.PDIR[prog], 'run', t.name.upper() + ('.%d' % k if k is not None else ''))
 
 def prepare_run(t, prog, cfg, d, k, run=None):
     run = run or run_dir(t, prog)
@@ -240,6 +240,7 @@ def prepare_run(t, prog, cfg, d, k, run=None):
         if os.path.exists(os.path.join(run, f)): os.remove(os.path.join(run, f))
     for e in lst(t, 'setup'):
         a, b = e.split('>')
+        if testrun.OW2 and a.startswith('build/test/'): a = os.path.relpath(testrun.TROOT(), ROOT) + a[len('build/test'):]   # another test's run of this configuration
         src = os.path.join(ROOT, a) if a.startswith(('tests/', 'build/')) else os.path.join(run, a)
         if not os.path.exists(src): raise SystemExit('%s: setup file %s missing (made by another test?)' % (t.name, a))
         os.makedirs(os.path.dirname(os.path.join(run, b)), exist_ok=True); shutil.copy(src, os.path.join(run, b))
@@ -254,7 +255,7 @@ def same_but_data(a, b):
 def trim(prog, cfg, t):
     """remove the copied game files from the run directory (about 20 MB); what the run wrote stays (other tests
     take WORK files from it)"""
-    run = os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper())
+    run = run_dir(t, prog)
     for f in os.listdir(cfg['GAMEDIR']):
         p = os.path.join(run, f)
         if os.path.isfile(p) and os.path.isfile(os.path.join(cfg['GAMEDIR'], f)) and f.upper() not in ('CHARS',) and \
@@ -299,7 +300,9 @@ def layout_free(lines, d):
     import bisect
     mp = relink_map(d); objs = {}; so = {x for p in ('CODE.1', 'CODE.2') for x in testrun.state_objects(p)}
     for n, (o, off) in mp.items():
-        if n not in so: objs.setdefault(o, []).append((off, n))    # a state object is named by its members (step 3.10)
+        # a state object is named by its members (step 3.10); Open Watcom 2's wlink adds markers of the initialiser
+        # tables (_Start_XI, _End_YI, ...) that may share an address with a game object: never a name for it
+        if n not in so and not re.fullmatch(r'_(Start|End)_[XY][IB]?\w*', n): objs.setdefault(o, []).append((off, n))
     for o in objs: objs[o].sort()
     keys = {o: [a for a, n in v] for o, v in objs.items()}
     def sym(m):
@@ -312,6 +315,10 @@ def layout_free(lines, d):
 
 def run_test(t, prog, cfg):
     if not cfg['GAMEDIR']: return None, ['needs GAMEDIR']
+    for e in lst(t, 'setup'):                     # a file another test makes: missing when that test failed - this one fails
+        a = e.split('>')[0]
+        if testrun.OW2 and a.startswith('build/test/'): a = os.path.relpath(testrun.TROOT(), ROOT) + a[len('build/test'):]
+        if a.startswith('build/') and not os.path.exists(os.path.join(ROOT, a)): return None, ['setup file %s missing (made by another test, which failed?)' % a]
     d, notes = build_program(t, prog, cfg)
     if not d: return None, notes
     print('  %s %s: relinked (%s)' % (prog, t.name, notes[0]))
@@ -334,13 +341,13 @@ def run_test(t, prog, cfg):
                     if a != b: text.append('  run 1: %s\n  run n: %s' % (a, b)); break
     if getattr(t, 'want_cover', False):                     # one more run with the coverage armed: same result, functions that ran
         t0 = time.time(); out, o, dt = one_run(t, prog, cfg, d, 9, cover=True)
-        names_ = covered(prog, d, os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper()))
-        cd = os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'cover'); os.makedirs(cd, exist_ok=True)
+        names_ = covered(prog, d, run_dir(t, prog))
+        cd = os.path.join(testrun.TROOT(), testrun.PDIR[prog], 'cover'); os.makedirs(cd, exist_ok=True)
         if names_ is not None: open(os.path.join(cd, t.name + '.txt'), 'w').write(''.join(n + '\n' for n in names_))
         print('  %s %s: coverage run %.1f s: %s functions ran; result %s the first run\'s' % (prog, t.name, dt,
               'no COVER.TXT:' if names_ is None else len(names_), 'equal to' if same_but_data(out, results[0]) else 'DIFFERENT from'))
         t.cover_result = (names_, same_but_data(out, results[0]), dt)
     trim(prog, cfg, t)
     res = '\n'.join(text + ['PASSED' if ok else 'FAILED']) + '\n'
-    open(os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper() + '.TXT'), 'w').write(res)
+    open(os.path.join(testrun.TROOT(), testrun.PDIR[prog], 'run', t.name.upper() + '.TXT'), 'w').write(res)
     return res, []

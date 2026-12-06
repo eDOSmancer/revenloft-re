@@ -60,6 +60,9 @@ s_ail_max_drvr_size label byte
 _DATA ends
 _TEXT segment dword public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public ail_startup
 public ail_shutdown
 public ail_register_driver
@@ -1318,6 +1321,9 @@ s_sprite_shade_word label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public fixed_mul_trig
 public fixed_mul_frac
 public view_hit_column_height
@@ -1575,7 +1581,7 @@ L_00045878:
     db 0f2h, 0a5h    ; movsd dword ptr es:[edi], dword ptr [esi] (WASM encodes it differently)
     db 08ah, 0c8h    ; mov cl, al (WASM encodes it differently)
     and cl, 3
-    repne movsb
+    db 0f2h, 0a4h    ; repne movsb (the original's prefix; Open Watcom 2's wasm refuses REPNE on MOVS)
     pop edi
     lea eax, [edx + ebx]
     pop edi

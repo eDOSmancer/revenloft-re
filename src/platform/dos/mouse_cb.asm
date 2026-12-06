@@ -39,6 +39,9 @@ s_mouse_cb_saved_esp label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public pf_mouse_callback_stub
 ; Local helper of pf_mouse_callback_stub: saves the VGA state (copies the 0x55 bytes of g_vga_state to the callback
 ; stack area, reads and stores sequencer index and map mask, graphics controller index, mode and read map select) so

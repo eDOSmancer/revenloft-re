@@ -67,6 +67,9 @@ s_vga_blit_planes label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public pf_video_set_mode
 public pf_video_set_text_mode
 public pf_video_fill_rect
@@ -2579,6 +2582,9 @@ s_clip_plane_count label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+ifdef OW2_WASM
+assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
+endif
 public pf_video_set_mode
 public pf_video_set_text_mode
 public pf_video_put_pixel
