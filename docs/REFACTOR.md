@@ -4095,6 +4095,37 @@ every gate here), `SINTAB` code blobs, the launcher contract, and everything the
   that is the owner's call (the fakes and drivers concerned are also the evidence of phase-4 entries).
 - *Defects:* B1063 registered (193 entries).  Not done here: the host build, SDL3, 64-bit (the next steps of 6.6).
 
+**Status: 5.B (branch `refactor-5b` from 5.A; 2026-12-06): the Open Watcom 2 skips gone, the key chain tested end to end.**
+- *tests/ow2-skip.txt is empty* (the mechanism stays).  Each of the six runs printed a value the C implementation decides;
+  the tests now print what they are about, expected files regenerated from the reference, every changed line the
+  removed value: strm (both programs) the destination of gfx_get_block as its offset inside the driver's buffer, not
+  the distance between two of the driver's statics (12621 / 12622 -> 8 / 9); spbk1 the CRC of each label's own
+  characters, not of 8 bytes from its pointer (the six text-crc values are now the CRC-32 of the labels the line
+  prints); the script fake's `call` logs no result for a function named by a script line `void SYM` (read with the
+  script, no event): the "returned" line of every void game function the scripts call is gone - step1's rest_party
+  (16389: the original's eax) and, the same value class, res1 2, combat1 4, curs2 6, levels1 33, levels2 65, rstep1 1,
+  ring1 1, time1 4, view1 6 lines (they passed under OW2 by chance); res1 / evict1 take a resource block's length from
+  the resource file as its loader computes it, not from the C library's heap header (each `(Z)` grows by the 5..16
+  bytes the header reading cut off, the CRC covers the whole block; a side-by-side run of the reference gave the old
+  6739 lines from the old reading and the new ones from the new); evict1's resident map after the memory limit
+  states the relation - the unlocked resident entries are the newest of the group, loaded = resident, the locked
+  entries with their index CRC - without the number of blocks that fit, which is the library's heap (OW2 keeps 971
+  of group 3 where 10.0a keeps 999); evicting only on a failed allocation, one LRU entry at a time, stays the unit
+  tests' (mem1, res2).  Mutation records of strm, spbk1, world1, script run again: the same counts.
+- *keych* (slow, both programs): the real keyboard handler with IRQ1 unmasked, each scan code put into the controller
+  with command D2h, so that IRQ1 runs the handler; the keys read through eng_next_event -> pf_input_poll ->
+  pf_key_peek / pf_key_wait -> g_kbd_code_table, PEEK and WAIT logged: letters, digits, Backspace, Enter, a shifted
+  key, keypad and grey cursor keys held (repeated peeks, typematic repeat), keys released before they are taken
+  (lost; a held cursor key comes back), a WAIT that blocks until the key arrives, every index 0..88 of the table
+  (89 of 89 agree).  On the reference (no eng_next_event) the driver makes the event from pf_key_peek / pf_key_wait
+  (rule 2b).  kbd_on_key's mutation run with it: 17 of 17 / 18 of 18.
+- *Defects:* B1064 registered (194 entries): a press code 0x59..0x80 (0x80 counts as a press) indexes the key code
+  table behind its 89 entries - the Windows and menu keys arrive as 5B..5D; what the reference images hold there is
+  listed.  Pinned, not probed.
+- *Inventories:* phase4-work.csv (keych added to the irq rows), standins.csv (no marker left: unchanged) and
+  port-probe.csv regenerated (last written by the phase 5 probe before phase 4: now 259 units ok for gcc32 / clang32 /
+  ow2-dos, gcc64 5 errors and 7 warnings; port-probe.md keeps the probe's account of its day).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

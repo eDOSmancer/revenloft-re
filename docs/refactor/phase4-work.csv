@@ -18,14 +18,14 @@ CODE1,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D,d
 CODE1,src/platform/dos/file_data.c,platform,(file scope),dos-construct,3,,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
-CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev keych,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_uninstall)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D,dos
-CODE1,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev,,4.D,dos
+CODE1,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev keych,,4.D,dos
 CODE1,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
-CODE1,src/platform/dos/irq.c,platform,pf_key_held_remove,addr-cast,2,irq irqauto irqhw irqint,,4.D,open
+CODE1,src/platform/dos/irq.c,platform,pf_key_held_remove,addr-cast,2,irq irqauto irqhw irqint keych,,4.D,open
 CODE1,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,2,,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D,dos
 CODE1,src/platform/dos/mem.c,platform,pf_dosmem_alloc,dos-construct,2,mem1,,4.D,dos
@@ -53,7 +53,7 @@ CODE1,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D,d
 CODE1,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D,dos
 CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
-CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev,,4.D,open
+CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev keych,,4.D,open
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
 CODE1,src/res/initread.c,res,res_init_read_entry,addr-cast,1,chgen6,ok,4.S18,open
 CODE1,src/res/sprite.c,res,"(file scope, before lzss_put_byte)",ptr-int,1,sprdat strm,recorded,4.S18,open
@@ -117,13 +117,13 @@ CODE2,src/platform/dos/file.c,platform,pf_find_next,dos-construct,1,pfile,,4.D,d
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_install)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_installed)",dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
-CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev kbdev2,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,3,irq irqauto irqhw irqint kbdev kbdev2 keych,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_irq_uninstall)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,"(file scope, before pf_ticks_set)",dos-construct,1,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,pf_irq_divide_handler,dos-construct,2,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,pf_irq_install,dos-construct,6,irq irqauto irqhw irqint,,4.D,dos
-CODE2,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev kbdev2,,4.D,dos
+CODE2,src/platform/dos/irq.c,platform,pf_irq_keyboard_handler,dos-construct,6,irq irqauto irqhw irqint kbdev kbdev2 keych,,4.D,dos
 CODE2,src/platform/dos/irq.c,platform,pf_irq_uninstall,dos-construct,3,irq irqauto irqhw irqint,,4.D,dos
 CODE2,src/platform/dos/irq_data.c,platform,(file scope),dos-construct,4,,,4.D,dos
 CODE2,src/platform/dos/mem.c,platform,"(file scope, before pf_dosmem_alloc)",dos-construct,2,mem1,,4.D,dos
@@ -166,7 +166,7 @@ CODE2,src/platform/dos/vga_modex.c,platform,pf_video_put_pixel,dos-construct,4,v
 CODE2,src/platform/dos/vpage.c,platform,pf_video_page_base,absolute-address,1,,,4.D,dos
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before fk_count)",dos-construct,8,,,4.D,open
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
-CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev kbdev2,,4.D,open
+CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev kbdev2 keych,,4.D,open
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
 CODE2,src/res/gamedata.c,res,res_load_game_data,addr-cast,1,ldr1,ok,4.S18,open
 CODE2,src/res/sprite.c,res,lzss_put_byte,ptr-int,1,evict1 sprdat strm,ok,4.S18,open
