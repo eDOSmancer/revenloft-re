@@ -1427,6 +1427,10 @@ The same test suites, built with another compiler or for another platform, again
 | 64-bit | `sizeof(void *) == sizeof(int)` | pointers stored in `int` or in saved records (3.9); `struct CONT` and the 10-byte record that hold pointers; resource ids in `char *`; the 9-byte cache entry; `SINTAB` scaler code (x86-32 machine code as data) and all remaining assembler; the AIL drivers. Requires the save / level formats to be serialised field by field (step 3.5) and the C scalers (4.7). Found by `-Wpointer-to-int-cast`-class warnings, static asserts on every record size, and the suite |
 | big-endian | byte order | every raw `read` into a struct; fixed by the `le16` / `le32` readers of `res` (not a goal; falls out of step 3.5) |
 
+Row 1 is a build configuration since lane 5.A (6.6 "Status: 5.A"): `make OW2=1`, `make test OW2=1`, `make test-slow
+OW2=1`, rows `build OW2`, `test OW2`, `test-slow OW2` of `make gates`.  Gates a, a', b and b4 compare with the original
+compilers' output and do not apply to it; they stay as they are for the configurations of the original compilers.
+
 A static assertion per file-format record (`sizeof(struct PC) == 0x248`, `sizeof(struct LEV) == 0x2a4`, 22, 10, 0x41,
 0x45, 28, 9, 530, 2049) goes in at phase 1 and stays for ever.
 
@@ -4051,6 +4055,45 @@ replacing AIL; files; the launcher's role taken over by `app/`); 64-bit. Exit / 
 that configuration. New tests written from here take their goldens from the build of tag `phase4`.
 Risks: AIL replacement (sound is tested as a list of requests, not as samples - what the player hears is outside
 every gate here), `SINTAB` code blobs, the launcher contract, and everything the fake does not model: a real backend is exercised only by the handler tests of 5.8 (on DOS), the smoke run (5.9) and by play.
+
+**Status: 5.A (branch `refactor-5a` from tag `phase4`; 2026-12-06): Open Watcom 2 for DOS, the first step of 5.10.**
+- *The configuration.*  `make OW2=1` builds both programs with Open Watcom 2's native Linux tools (tools/ow2.py;
+  build.cfg `WATCOM2`, default /opt/watcom): the 241 C units of link/modular/<PROG>/order.txt (CODE.1 73, CODE.2 168)
+  with their own options plus `-bt=dos -zp1` (the original compilers' target and packing, which OW2 does not default
+  to), the 12 assembler objects with OW2's wasm, linked by OW2's wlink with OW2's `clib3s.lib` searched in place of the
+  174 original library modules the modular link lists, bound with the DOS/4GW Professional loader as before: build/ow2/.
+  The whole build takes about a second.  `make test OW2=1` / `make test-slow OW2=1` run the same manifest against the
+  same expected files: every test program (drivers, fakes, stubs, fixtures, the relinked game of the integration runs)
+  is compiled, assembled and linked by OW2 on the host (the runner's DOS batch lines run through tools/ow2.py session)
+  and run under DOSBox-X (work directories build/test-ow2/).  `make gates` has three rows more (build OW2, test OW2,
+  test-slow OW2), `make gates-quick` the OW2 build.  Gates a / a' / b / b4 do not apply (5.10); no existing gate or
+  configuration changed, `make` without arguments is as before.
+- *What OW2 needed.*  Compiling: nothing (phase 4 had removed the probe's 43 errors).  Assembling: `repne movsb` refused
+  (ail.asm: the same bytes as `db`), and a `CS:` prefix on every store to a code label under `assume ds:DGROUP` - the
+  self-modifying blitters of vga_modex.asm, scale.asm, floor.asm, raycast.asm, ... (a write through CS faults; the first
+  integration runs hung): the eight files with that `assume` add `assume ds:FLAT` under `ifdef OW2_WASM`, which only
+  tools/ow2.py defines; then OW2's objects equal 10.0a's byte for byte but for 24 register moves of ail.asm encoded with
+  the other opcode direction.  Linking: OW2's wlink puts the LE header at the stub's size rounded to 16; ow2.le_at moves
+  it behind the stub as the original's wlink does (the loader binds by that distance).  The original compilers' objects
+  are unchanged by all of it (gate b PASS, gate b4 0 different, names-check OK).
+- *Tests: 234 test runs (unit 211, integration 19, slow 4): 228 pass, 6 listed in tests/ow2-skip.txt.*  What differed
+  first (unit 200 of 211 ok, integration 15 of 19 ok after the assembler fix), by class: **(a) the source** - comb2:
+  advance_gain_level_hp adds an unassigned `gain` for a class outside 0..5 (B1062's empty slot); the original's
+  register holds the caller's new level: **B1063**, made explicit as `default: gain = new_level` (a listed function:
+  rule 2a, list link/modular/phase4/5.A.txt; review part and modular run before, today's code 9 of 9 after).  **(b)
+  the tests** - cursor, mou3, prn1, mem1 (both programs) did not compile: their fakes of int386 / int386x /
+  _dos_allocmem / _dos_freemem use the parameter types of the original headers (tests/include/tlib.h gives each compiler
+  its own; mou3's three mutation records run again, same numbers); mem1's malloc fake answered OW2's start-up, which
+  allocates before main (the fake now answers from main on); inv1, inv2 read a module's region 16 bytes past its last
+  object (the original's padding; OW2 packs the next object's data there): the runner puts 16 zero bytes behind the
+  game items of a unit test in this configuration (testrun TPAD); ring1 named an address by OW2's linker marker
+  `_End_YI` (relink.layout_free ignores the markers).  **(c) left, in tests/ow2-skip.txt** (a DIFF there is SKIP-OW2
+  with its reason, a FAIL stays one, a pass fails as a stale line): strm (both programs: the driver prints the distance
+  between two of its own static arrays), spbk1 (a CRC of 8 bytes behind each label pointer, also behind "A"), step1 (the
+  script logs the "return value" of the void rest_party: the original's eax), res1 and evict1 (the fakes read block
+  lengths from the C library's heap header; OW2's heap rounds otherwise).  Each needs an expected-file or test change
+  that is the owner's call (the fakes and drivers concerned are also the evidence of phase-4 entries).
+- *Defects:* B1063 registered (193 entries).  Not done here: the host build, SDL3, 64-bit (the next steps of 6.6).
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 

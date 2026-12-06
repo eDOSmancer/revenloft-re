@@ -12,7 +12,7 @@ sources as they are, with shims on the command line. Tools: `tools/port/probe.py
 |---|---|---|---|
 | gcc | 16.2.1 | `-m32` works (32-bit glibc headers and libraries present): compiles, links, runs | syntax pass, host build i386 and x86-64 |
 | clang | 23.1.4 | `-m32` works | syntax pass |
-| Open Watcom 2 (`/opt/watcom`, `binl64/wcc386`, `owcc`, `wcl386`) | 2.0 | `-bt=dos` (own DOS headers), `-bt=linux` libraries present | syntax pass (DOS target); not used to link |
+| Open Watcom 2 (`/opt/watcom`, `binl64/wcc386`, `owcc`, `wcl386`) | 2.0 | `-bt=dos` (own DOS headers), `-bt=linux` libraries present | syntax pass (DOS target); since lane 5.A also the build configuration `make OW2=1` (compile, assemble, link; section 8) |
 
 Nothing was installed. The original compilers (9.5b, 10.0a) run only under DOSBox-X, as before.
 
@@ -198,8 +198,8 @@ drivers / case files seen), `t.c` and the drivers' 32-bit `long`, 21 tests that 
 
 ## 6. Recommended ladder for phase 5
 
-1. **OW2, DOS target, `-zp1`, suite under DOSBox-X** (5.10 row 1): 146 of 189 units compile now; the 43 failures are
-   items 1 and the `volatile` / pointer mismatches. Smallest step, same dialect, `#pragma aux` and `int386` keep working.
+1. **OW2, DOS target, `-zp1`, suite under DOSBox-X** (5.10 row 1): done by lane 5.A (section 8). At this probe 146 of 189
+   units compiled; phase 4 removed the 43 failures (items 1 and the `volatile` / pointer mismatches).
 2. **gcc / clang `-m32` on the host with the fake backend and dosshim** (this probe's rung): 56 unit tests pass natively
    in 40 s today; items 1-2 open most of the rest, items 5-6 the drawing and VGA tests. Then the integration runs
    (`backend=fake`) natively - not tried here (they need the whole program, items 1-8).
@@ -218,3 +218,25 @@ drivers / case files seen), `t.c` and the drivers' 32-bit `long`, 21 tests that 
   expected values; their output must not change on the reference), and what replaces the 21 WASM fixtures.
 - **Absolute addresses in tests**: map a model of the VGA window for host tests, or drop such tests from the host set.
 - **Where the shims live**: `tools/port/` (probe only, as now) or a real `src/platform/host/` backend in phase 5.
+
+## 8. Update, lane 5.A (phase 5 step 1, tree of `refactor-5a` from tag `phase4`): the Open Watcom 2 configuration
+
+`make OW2=1` builds both programs with Open Watcom 2's native Linux tools (tools/ow2.py; build.cfg `WATCOM2`): every C
+file of link/modular/<PROG>/order.txt with its own options plus `-bt=dos -zp1` (the original compilers' target and
+packing), the 12 assembler files with OW2's wasm, linked by OW2's wlink with OW2's `clib3s.lib` in place of the
+original library modules, bound with the DOS/4GW Professional loader; output build/ow2/.  Native: the whole build
+takes seconds.  `make test OW2=1` / `make test-slow OW2=1` build every test program the same way (the runner's DOS
+batch lines are run on the host by tools/ow2.py) and run it under DOSBox-X against the committed expected files.
+What the step found (details in docs/REFACTOR.md 6.6 "Status: 5.A"):
+
+- compiling: no error in any unit (the probe's 43 were gone with phase 4); assembling: OW2's wasm refuses `repne movsb`
+  (one line of ail.asm, now the same bytes as `db`) and puts a `CS:` prefix on every access to a code label under
+  `assume ds:DGROUP` (the self-modifying blitters: a write through CS faults), where WASM 10.0a used DS: the eight
+  assembler files with such an `assume` say `assume ds:FLAT` under `ifdef OW2_WASM` (tools/ow2.py defines it), and the
+  objects are then byte-identical to 10.0a's but for 24 register-to-register moves of ail.asm that OW2 encodes with the
+  other opcode direction (same instructions);
+- linking: OW2's wlink puts the LE header at the stub's size rounded to 16; the build moves it back behind the stub
+  (ow2.le_at) as the original's wlink lays it out, so that the loader binds as before;
+- tests: 228 of 234 test runs pass (unit 211, integration 19, the slow interrupt tests 4); 6 are listed in tests/ow2-skip.txt
+  with their reason (expected values that hold a layout, a register or the C library's heap rounding of the original
+  build); one original defect pinned (B1063).
