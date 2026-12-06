@@ -14,6 +14,7 @@
 #include <string.h>
 #include <i86.h>
 #include "t.h"
+#include "tlib.h"
 /* covers: cursor_init cursor_shutdown cursor_poll_buttons cursor_flip_page_copy cursor_flip_page_copy_rect cursor_copy_rect cursor_sync_pages mouse_install_handler */
 extern void cursor_init(void), cursor_shutdown(void), cursor_flip_page(), cursor_flip_page_copy(int pg),
             cursor_flip_page_copy_rect(int pg, int x, int y, int w, int h), cursor_copy_rect(int pg, int x, int y, int w, int h),
@@ -61,7 +62,7 @@ void gfx_put_block(unsigned char *buf, int x, int y, int w, int h)
     { char t[24]; sprintf(t, "%08lx", t_crc(0, buf, 0x200)); strcat(log_, t); }
 }
 void gfx_draw_image_clipped(int k, int x, int y, void *img) { lg("draw_image(%d,%d,%d,img=%d)", k, x, y, (int)(t_crc(0, img, 0x20a) & 0xffff), 0, 0, 0); }
-int int386x(int n, union REGS *in, union REGS *out, struct SREGS *sr)
+int int386x(int n, T_REGS_IN *in, union REGS *out, struct SREGS *sr)
 {
     intcalls++; lg("int386x(%x) ax=%x cx=%x es_set=%d", n, in->w.ax, in->w.cx, in->x.edx != 0 && sr->es != 0, 0, 0, 0); return 0;
 }

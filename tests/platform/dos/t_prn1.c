@@ -7,10 +7,11 @@
 #include <string.h>
 #include <i86.h>
 #include "t.h"
+#include "tlib.h"
 /* covers: pf_printer_ready */
 extern int pf_printer_ready(void);
 static int status, calls, last_n, last_ax, last_dx;
-int int386(int n, union REGS *in, union REGS *out)
+int int386(int n, T_REGS_IN *in, union REGS *out)
 {
     calls++; last_n = n; last_ax = in->w.ax; last_dx = in->w.dx; out->w.ax = (unsigned short)(status << 8); out->x.eax = (unsigned long)(status << 8); return 0;
 }

@@ -30,6 +30,8 @@
 #include <string.h>
 #include <dos.h>
 #include <i86.h>
+#include <malloc.h>
+#include "tlib.h"
 #include "t.h"
 #include "lg.h"
 
@@ -70,11 +72,14 @@ int int386x(int n, const union REGS *in, union REGS *out, struct SREGS *sr)
     memset((void *)in->x.edi, 0, 48); *(unsigned *)in->x.edi = info_first;
     out->x.eax = rep.eax; out->x.cflag = rep.cflag; return 0;
 }
-unsigned _dos_allocmem(unsigned paras, unsigned short *seg) { lg("dos_allocmem", 1, paras); if (!alloc_rc) *seg = alloc_seg; return alloc_rc; }
-unsigned _dos_freemem(unsigned short seg) { lg("dos_freemem", 1, seg); return 0; }
+unsigned _dos_allocmem(unsigned paras, T_DOSSEG *seg) { lg("dos_allocmem", 1, paras); if (!alloc_rc) T_DOSSEG_STORE(seg, alloc_seg); return alloc_rc; }
+unsigned _dos_freemem(T_DOSSEG seg) { lg("dos_freemem", 1, seg); return 0; }
 unsigned _memmax(void) { lg("memmax", 0); return memmax_val; }
-void *malloc(size_t n) { int k = mal_n++; int ok = k < 8 ? mal_ok[k] : 1; lg("malloc", 2, n, ok); return ok ? (void *)pool : 0; }
-void free(void *p) { lg("free", 1, p == (void *)pool ? 0 : p ? 1 : -1); }
+/* t_live: set by main.  Before it the library's own start-up asks for memory (Open Watcom 2's: the environment, argv;
+   9.5b / 10.0a ask nothing before main): its own near heap answers, as without the fakes (gate e, tools/ow2.py) */
+static int t_live;
+void *malloc(size_t n) { int k; int ok; if (!t_live) return _nmalloc(n); k = mal_n++; ok = k < 8 ? mal_ok[k] : 1; lg("malloc", 2, n, ok); return ok ? (void *)pool : 0; }
+void free(void *p) { if (!t_live) { _nfree(p); return; } lg("free", 1, p == (void *)pool ? 0 : p ? 1 : -1); }
 /* the module's other imports */
 int res_evict_lru(int a) { int k = evict_n++; int v = k < 8 ? evict_v[k] : 0; lg("res_evict_lru", 2, a, v); return v; }
 void res_unlock_all_but_font(void) { lg("res_unlock_all_but_font", 0); }
@@ -106,7 +111,7 @@ static void bufhex(const char *id, int n) { t_hex(id, buf, n); }
 int main(void)
 {
     int i, r, seg; unsigned short sel; static const int sizes[] = { 0, 1, 15, 16, 17, 0x1000, 0x7fff0 }; char *p;
-    t_stub_counting = 1;
+    t_stub_counting = 1; t_live = 1;
 #ifdef TEST_MODULAR
     register_host();
 #endif
