@@ -77,6 +77,7 @@ val phase g_effect_tick_phase 4
 dump
 note hand lock timer of member 0, hand 0: 40 game ticks
 crc party g_party 0x920
+void hud_set_hand_cooldown
 call hud_set_hand_cooldown 0 0 0 40
 crc party g_party 0x920
 val gameclock g_game_clock 4
@@ -88,6 +89,7 @@ crc party g_party 0x920
 val gameclock g_game_clock 4
 dump
 note message deadline: posted, then expired
+void hud_msg_post
 call hud_msg_post g_msg_poison/4
 val msgtick g_msg_expire_tick 4
 val ticks g_ticks 4
@@ -97,10 +99,12 @@ frames 60
 val msgtick g_msg_expire_tick 4
 val ticks g_ticks 4
 note the game clock frozen and run again
+void clock_state_push
 call clock_state_push 0
 val gameclock g_game_clock 4
 frames 10
 val gameclock g_game_clock 4
+void clock_state_pop
 call clock_state_pop
 frames 10
 val gameclock g_game_clock 4

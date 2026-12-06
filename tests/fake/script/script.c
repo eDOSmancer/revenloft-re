@@ -39,6 +39,9 @@ void fk_fail(int code, const char *why)
     exit(0x60 + code);
 }
 
+static char void_fn[8][48]; static int nvoid;   /* `void SYM`: functions without a result (lane 5.B) */
+static int is_void(const char *tok) { int k; for (k = 0; k < nvoid; k++) if (!strcmp(tok, void_fn[k])) return 1; return 0; }
+
 static void add(int k, int a, int b) { if (nev < FK_MAX) { ev_kind[nev] = k; ev_a[nev] = a; ev_b[nev] = b; nev++; } }
 
 static void anchor(const char *rest)         /* "anchor @1:<offset of fk_anchor> @2:<offset of fk_clock>" (relink.py) */
@@ -82,6 +85,7 @@ static void load(void)
         rest[0] = 0; w[0] = 0;
         if (sscanf(line, "%15s %139[^\r\n]", w, rest) < 1 || w[0] == '#') continue;
         if (!strcmp(w, "anchor")) { anchor(rest); continue; }
+        if (!strcmp(w, "void")) { if (nvoid < 8) sscanf(rest, "%47s", void_fn[nvoid++]); continue; }   /* not an event */
         if (!strcmp(w, "call") && named_call(rest)) ;   /* call load / save / savelevel / dump / exit: below */
         else if (!strcmp(w, "until") || fk_is_command(w)) { add(strcmp(w, "until") ? FK_CMD : -4, 0, 0); if (nev <= FK_MAX) { ev_text[nev - 1] = strdup(line); ev_text[nev - 1][strcspn(line, "\r\n")] = 0; } continue; }
         if (!strcmp(w, "click") && sscanf(rest, "%d %d", &a, &b) == 2) add(FK_CLICK, a, b);
@@ -173,7 +177,7 @@ void fk_command(const char *line)
     if (!strcmp(w, "call")) {                   /* call @1:hex [args]: the game function, -3s convention */
         fk_fn f = (fk_fn)fk_addr(a[0]);
         v = f(fk_value(a[1]), fk_value(a[2]), fk_value(a[3]), fk_value(a[4]));
-        fk_log("  returned %ld", v);
+        if (!is_void(a[0])) fk_log("  returned %ld", v);   /* a void function's eax is whatever its code left there */
     } else if (!strcmp(w, "set")) {             /* set @2:hex W V */
         p = fk_addr(a[0]); k = atoi(a[1]); v = fk_value(a[2]);
         if (k == 1) *p = (unsigned char)v; else if (k == 2) *(short *)p = (short)v; else *(long *)p = v;

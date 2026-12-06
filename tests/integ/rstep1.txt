@@ -21,6 +21,7 @@ click 200 160
 frames 2
 auto 200 160 27
 note ---- level 0 (45 x 44)
+void level_enter
 call level_enter 0
 frames 1
 set g_opt_floors 1 1

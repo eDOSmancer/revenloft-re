@@ -19,6 +19,7 @@ note automap by clicks through the ring
 val show_notes_before g_automap_show_notes 1
 val live_before g_automap_live 1
 set g_sys_idle_hook 4 fk_idle_fn/4
+void automap_screen
 call automap_screen 0
 until g_ui_screen 1 4 20000
 wait 2500

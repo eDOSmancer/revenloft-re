@@ -3,13 +3,5 @@
 # Under OW2 a DIFF of a listed test is reported SKIP-OW2 with the reason below; a FAIL stays a failure; a pass fails
 # (the line is stale).  Each line: NAME PROG(1|2) REASON.  Removing a line needs a change of the test's expected file
 # (the owner's decision) or of the test so that its output no longer holds the value.
-strm   1  the driver prints the distance between two of its own static arrays (blk - arena, block=(12621,...): the
-          original compilers' layout of the driver's data; t_strm.c grabinto.*)
-strm   2  the same (twin)
-spbk1  2  the driver's text hook CRCs 8 bytes from each label pointer whatever the label's length (h_centred: "A", "done"):
-          the bytes behind a short string - the compiler's literal pool / buffer contents (drawlist.text.* text-crc)
-step1  2  the script calls rest_party (void) and logs its "return value": the register the original code left in eax
-          (16389); Open Watcom 2's code leaves 0 (tests/fake/script/script.c fk_command `call`)
-res1   2  the fake reads each resource block's length from the C library's heap header (prog_c2.c block_size: the
-          original library's block rounding); Open Watcom 2's heap rounds otherwise (122 for 118)
-evict1 2  the same heap header read (evict_c2.c block_size)
+# Empty since lane 5.B: the six runs listed by lane 5.A (strm x2, spbk1, step1, res1, evict1) print the relation their
+# test is about instead of the implementation's value (docs/REFACTOR.md 6.6 "Status: 5.B").
