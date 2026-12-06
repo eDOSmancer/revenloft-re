@@ -4126,6 +4126,10 @@ every gate here), `SINTAB` code blobs, the launcher contract, and everything the
   port-probe.csv regenerated (last written by the phase 5 probe before phase 4: now 259 units ok for gcc32 / clang32 /
   ow2-dos, gcc64 5 errors and 7 warnings; port-probe.md keeps the probe's account of its day).
 
+**Accepted by the owner on 2026-12-06 (lane 5.B):** the count of blocks left loaded in evict1 is no longer
+checked (a joint value of the program and the C library's heap), and the "returned" lines of void functions are
+gone from the integration scripts (step1 and nine more tests).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
