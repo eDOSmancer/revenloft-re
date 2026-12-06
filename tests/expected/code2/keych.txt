@@ -1,0 +1,184 @@
+# keych CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 39385fc90b2e
+-- nothing typed
+no key                             PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+-- typed: letters, digits, Backspace, Enter (press, PEEK, WAIT, release, PEEK)
+R                                  13   | key=13 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 052 (returned 1) polls 1 | key=13 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 052 (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         93   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+A                                  1e   | key=1e last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 041 (returned 1) polls 1 | key=1e last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 041 (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         9e   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+V                                  2f   | key=2f last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 056 (returned 1) polls 1 | key=2f last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 056 (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         af   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+1                                  02   | key=02 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 031 (returned 1) polls 1 | key=02 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 031 (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         82   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+9                                  0a   | key=0a last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 039 (returned 1) polls 1 | key=0a last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 039 (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         8a   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+Backspace                          0e   | key=0e last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 008 (returned 1) polls 1 | key=0e last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 008 (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         8e   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+Enter                              1c   | key=1c last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 00d (returned 1) polls 1 | key=1c last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 00d (returned 1) polls 0 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  released                         9c   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+-- a shifted key
+left Shift down                    2a   | key=00 last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+  shift bits                       PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+  pf_shift_state(15) 1
+Shift+A                            1e   | key=1e last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+  the key is current               PEEK -> type 1 code 041 (returned 1) polls 1 | key=1e last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+  taken                            WAIT -> type 1 code 041 (returned 1) polls 0 | key=00 last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+  released                         9e   | key=00 last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=1 held=0 sys=00 pause=0 intent=0,0
+left Shift up                      aa   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  pf_shift_state(15) 0
+-- a cursor key held: repeated PEEKs, the typematic repeat, WAIT, release
+keypad 8 (up) down                 48   | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek 1                           PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek 2                           PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek 3                           PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  typematic repeat                 48   | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek                             PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  taken                            WAIT -> type 1 code 148 (returned 1) polls 0 | key=00 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  still held, taken                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  released                         c8   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=3,-1
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=3,-1
+grey Up: E0 prefix                 e0   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  48                               48   | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek 1                           PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek 2                           PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  repeat: E0                       e0   | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  48                               48   | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek                             PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  taken                            WAIT -> type 1 code 148 (returned 1) polls 0 | key=00 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  release: E0                      e0   | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  peek                             PEEK -> type 1 code 148 (returned 1) polls 1 | key=48 last=48 shift=0 held=1 sys=00 pause=0 intent=3,-1
+  c8                               c8   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=3,-1
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=3,-1
+-- keys released before they are taken
+B down                             30   | key=30 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  peek                             PEEK -> type 1 code 042 (returned 1) polls 1 | key=30 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+B up                               b0   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  B lost                           PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+keypad 4 (left) down               4b   | key=4b last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+  taken                            WAIT -> type 1 code 14b (returned 1) polls 0 | key=00 last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+B down while left is held          30   | key=30 last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+  peek                             PEEK -> type 1 code 042 (returned 1) polls 1 | key=30 last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+B up                               b0   | key=4b last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+  B lost, left current again       PEEK -> type 1 code 14b (returned 1) polls 1 | key=4b last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+  taken                            WAIT -> type 1 code 14b (returned 1) polls 0 | key=00 last=4b shift=0 held=1 sys=00 pause=0 intent=2,-1
+left up                            cb   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=2,-1
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=2,-1
+-- WAIT with no key: the key (S) is typed at the third poll of the wait loop
+S arrives while waiting            WAIT -> type 1 code 053 (returned 1) polls 3 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+S up                               9f   | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+  after the release                PEEK -> type 0 code 000 (returned 0) polls 1 | key=00 last=00 shift=0 held=0 sys=00 pause=0 intent=0,0
+-- every index of g_kbd_code_table: the scan code pressed, PEEK (and WAIT when there is a key), released
+index 00 table 000: PEEK type 0 code 000 (no key), no WAIT | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 01 table 01b: PEEK type 1 code 01b = table, WAIT type 1 code 01b | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 02 table 031: PEEK type 1 code 031 = table, WAIT type 1 code 031 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 03 table 032: PEEK type 1 code 032 = table, WAIT type 1 code 032 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 04 table 033: PEEK type 1 code 033 = table, WAIT type 1 code 033 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 05 table 034: PEEK type 1 code 034 = table, WAIT type 1 code 034 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 06 table 035: PEEK type 1 code 035 = table, WAIT type 1 code 035 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 07 table 036: PEEK type 1 code 036 = table, WAIT type 1 code 036 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 08 table 037: PEEK type 1 code 037 = table, WAIT type 1 code 037 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 09 table 038: PEEK type 1 code 038 = table, WAIT type 1 code 038 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 0a table 039: PEEK type 1 code 039 = table, WAIT type 1 code 039 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 0b table 030: PEEK type 1 code 030 = table, WAIT type 1 code 030 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 0c table 02d: PEEK type 1 code 02d = table, WAIT type 1 code 02d | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 0d table 03d: PEEK type 1 code 03d = table, WAIT type 1 code 03d | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 0e table 008: PEEK type 1 code 008 = table, WAIT type 1 code 008 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 0f table 009: PEEK type 1 code 009 = table, WAIT type 1 code 009 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 10 table 051: PEEK type 1 code 051 = table, WAIT type 1 code 051 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 11 table 057: PEEK type 1 code 057 = table, WAIT type 1 code 057 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 12 table 045: PEEK type 1 code 045 = table, WAIT type 1 code 045 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 13 table 052: PEEK type 1 code 052 = table, WAIT type 1 code 052 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 14 table 054: PEEK type 1 code 054 = table, WAIT type 1 code 054 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 15 table 059: PEEK type 1 code 059 = table, WAIT type 1 code 059 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 16 table 055: PEEK type 1 code 055 = table, WAIT type 1 code 055 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 17 table 049: PEEK type 1 code 049 = table, WAIT type 1 code 049 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 18 table 04f: PEEK type 1 code 04f = table, WAIT type 1 code 04f | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 19 table 050: PEEK type 1 code 050 = table, WAIT type 1 code 050 | down: shift 0 held 0; sys 00 pause 1 intent 0,0 space 0
+index 1a table 05b: PEEK type 1 code 05b = table, WAIT type 1 code 05b | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 1b table 05d: PEEK type 1 code 05d = table, WAIT type 1 code 05d | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 1c table 00d: PEEK type 1 code 00d = table, WAIT type 1 code 00d | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 1d table 11d: PEEK type 0 code 000 (no key), no WAIT | down: shift 8 held 0; sys 00 pause 0 intent 0,0 space 0
+index 1e table 041: PEEK type 1 code 041 = table, WAIT type 1 code 041 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 1f table 053: PEEK type 1 code 053 = table, WAIT type 1 code 053 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 20 table 044: PEEK type 1 code 044 = table, WAIT type 1 code 044 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 21 table 046: PEEK type 1 code 046 = table, WAIT type 1 code 046 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 22 table 047: PEEK type 1 code 047 = table, WAIT type 1 code 047 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 23 table 048: PEEK type 1 code 048 = table, WAIT type 1 code 048 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 24 table 04a: PEEK type 1 code 04a = table, WAIT type 1 code 04a | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 25 table 04b: PEEK type 1 code 04b = table, WAIT type 1 code 04b | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 26 table 04c: PEEK type 1 code 04c = table, WAIT type 1 code 04c | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 27 table 03b: PEEK type 1 code 03b = table, WAIT type 1 code 03b | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 28 table 027: PEEK type 1 code 027 = table, WAIT type 1 code 027 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 29 table 060: PEEK type 1 code 060 = table, WAIT type 1 code 060 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 2a table 12a: PEEK type 0 code 000 (no key), no WAIT | down: shift 1 held 0; sys 00 pause 0 intent 0,0 space 0
+index 2b table 05c: PEEK type 1 code 05c = table, WAIT type 1 code 05c | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 2c table 05a: PEEK type 1 code 05a = table, WAIT type 1 code 05a | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 2d table 058: PEEK type 1 code 058 = table, WAIT type 1 code 058 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 2e table 043: PEEK type 1 code 043 = table, WAIT type 1 code 043 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 2f table 056: PEEK type 1 code 056 = table, WAIT type 1 code 056 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 30 table 042: PEEK type 1 code 042 = table, WAIT type 1 code 042 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 31 table 04e: PEEK type 1 code 04e = table, WAIT type 1 code 04e | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 32 table 04d: PEEK type 1 code 04d = table, WAIT type 1 code 04d | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 33 table 02c: PEEK type 1 code 02c = table, WAIT type 1 code 02c | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 34 table 02e: PEEK type 1 code 02e = table, WAIT type 1 code 02e | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 35 table 02f: PEEK type 1 code 02f = table, WAIT type 1 code 02f | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 36 table 136: PEEK type 0 code 000 (no key), no WAIT | down: shift 2 held 0; sys 00 pause 0 intent 0,0 space 0
+index 37 table 02a: PEEK type 1 code 02a = table, WAIT type 1 code 02a | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 38 table 138: PEEK type 0 code 000 (no key), no WAIT | down: shift 4 held 0; sys 00 pause 0 intent 0,0 space 0
+index 39 table 020: PEEK type 1 code 020 = table, WAIT type 1 code 020 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 1
+index 3a table 13a: PEEK type 1 code 13a = table, WAIT type 1 code 13a | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 3b table 13b: PEEK type 1 code 13b = table, WAIT type 1 code 13b | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 3c table 13c: PEEK type 1 code 13c = table, WAIT type 1 code 13c | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 3d table 13d: PEEK type 1 code 13d = table, WAIT type 1 code 13d | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 3e table 13e: PEEK type 1 code 13e = table, WAIT type 1 code 13e | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 3f table 13f: PEEK type 1 code 13f = table, WAIT type 1 code 13f | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 40 table 140: PEEK type 1 code 140 = table, WAIT type 1 code 140 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 41 table 141: PEEK type 1 code 141 = table, WAIT type 1 code 141 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 42 table 142: PEEK type 1 code 142 = table, WAIT type 1 code 142 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 43 table 143: PEEK type 0 code 000 (no key), no WAIT | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 44 table 144: PEEK type 1 code 144 = table, WAIT type 1 code 144 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 45 table 145: PEEK type 1 code 145 = table, WAIT type 1 code 145 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 46 table 146: PEEK type 1 code 146 = table, WAIT type 1 code 146 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 47 table 147: PEEK type 1 code 147 = table, WAIT type 1 code 147 | down: shift 0 held 1; sys 00 pause 0 intent 1,-1 space 0
+index 48 table 148: PEEK type 1 code 148 = table, WAIT type 1 code 148 | down: shift 0 held 1; sys 00 pause 0 intent 3,-1 space 0
+index 49 table 149: PEEK type 1 code 149 = table, WAIT type 1 code 149 | down: shift 0 held 1; sys 00 pause 0 intent 1,1 space 0
+index 4a table 14a: PEEK type 1 code 14a = table, WAIT type 1 code 14a | down: shift 0 held 1; sys 00 pause 0 intent 0,0 space 0
+index 4b table 14b: PEEK type 1 code 14b = table, WAIT type 1 code 14b | down: shift 0 held 1; sys 00 pause 0 intent 2,-1 space 0
+index 4c table 14c: PEEK type 1 code 14c = table, WAIT type 1 code 14c | down: shift 0 held 1; sys 00 pause 0 intent 0,0 space 0
+index 4d table 14d: PEEK type 1 code 14d = table, WAIT type 1 code 14d | down: shift 0 held 1; sys 00 pause 0 intent 2,1 space 0
+index 4e table 14e: PEEK type 1 code 14e = table, WAIT type 1 code 14e | down: shift 0 held 1; sys 00 pause 0 intent 0,0 space 0
+index 4f table 14f: PEEK type 1 code 14f = table, WAIT type 1 code 14f | down: shift 0 held 1; sys 00 pause 0 intent 0,0 space 0
+index 50 table 150: PEEK type 1 code 150 = table, WAIT type 1 code 150 | down: shift 0 held 1; sys 00 pause 0 intent 0,1 space 0
+index 51 table 151: PEEK type 1 code 151 = table, WAIT type 1 code 151 | down: shift 0 held 1; sys 00 pause 0 intent 0,0 space 0
+index 52 table 152: PEEK type 1 code 152 = table, WAIT type 1 code 152 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 53 table 153: PEEK type 1 code 153 = table, WAIT type 1 code 153 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 54 table 000: PEEK type 0 code 000 (no key), no WAIT | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 55 table 154: PEEK type 1 code 154 = table, WAIT type 1 code 154 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 56 table 000: PEEK type 0 code 000 (no key), no WAIT | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 57 table 157: PEEK type 1 code 157 = table, WAIT type 1 code 157 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+index 58 table 158: PEEK type 1 code 158 = table, WAIT type 1 code 158 | down: shift 0 held 0; sys 00 pause 0 intent 0,0 space 0
+indices whose key event has the table's code (or none) 89
+bytes the handler did not take (IRQ1)        0
+PASSED
