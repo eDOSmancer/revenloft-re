@@ -4130,6 +4130,59 @@ every gate here), `SINTAB` code blobs, the launcher contract, and everything the
 checked (a joint value of the program and the C library's heap), and the "returned" lines of void functions are
 gone from the integration scripts (step1 and nine more tests).
 
+**Status: 5.D (branch `refactor-5d` from tag `phase5a`; 2026-12-07): the portable audio engine, without SDL.**
+- *What.*  host/platform/audio (C99, prefix `pfa_`; one C++ file, the ymfm wrapper): what the game's AIL/32 drivers do,
+  as a library with all state in one context and a pull renderer (`pfa_render`: signed 16-bit stereo at the rate of
+  the configuration).  The XMIDI driver shell (pfa_seq.c: 8 sequence handles, the 120 Hz service, the tempo DDA, the
+  32-entry note queue with durations, FOR / NEXT, branches, channel lock / protect, callbacks, volume / tempo ramps in
+  ms, the logged controllers released on stop / end and re-sent on resume, beat / bar counts), the Ad Lib-class FM
+  driver model (pfa_fm.c: 16 / 20 voice slots on 9 / 18 voices, circular voice assignment, stealing by priority,
+  the 3584-byte LRU timbre cache, the level / pitch / vibrato / pan register arithmetic, the rhythm channel, sustain),
+  the OPL2 (ymfm::ym3812) or OPL3 (ymfm::ymf262) chip, the VOC player of the digital drivers (pfa_voc.c: blocks 1, 2,
+  3, 4, 6 / 7, 8; status STOPPED / PLAYING / DONE as AIL's) and the parsers (XMIDI, the timbre library SAMPLE.AD,
+  VOC).  The calls are AIL's driver functions (start / stop / resume / status / volume / tempo of a sequence, timbre
+  request / install, play / start / stop / status of a VOC), so a backend maps the game's `ail_*` calls one to one.
+  ymfm is vendored unchanged under src/thirdparty/ymfm (BSD-3-Clause, commit recorded in VENDOR.txt).
+- *Why host/ and not src/.*  Every `.c` under src/ is a fragment of CODE.1 or CODE.2 for tools/fragments.py (and the
+  build, the probe, phase4work ... through it): an unmarked file stops `make`.  The engine belongs to neither DOS
+  program; moving it into src/ needs a rule there (an owner / integrator decision, see the lane report).
+- *Sources of the behaviour.*  The AIL 2.14 release of John Miles (public domain since 26 May 2000; read from a mirror,
+  nothing copied): XMIDI.ASM, YAMAHA.INC, DMASOUND.ASM; the code is written from what they do, procedure by procedure.
+  Checked against the game's drivers on the local copy: the frequency, octave, velocity, operator / voice, 4-op and
+  controller-default tables of YAMAHA.INC / XMIDI.ASM are byte for byte in A32ADLIB / A32SBFM / A32SP1FM / A32SP2FM /
+  A32PASFM / A32PASOP / A32ALGFM.DLL (also the copyright string and DEF_TC_SIZE 3584); the VOC block dispatch of
+  A32SBDG / A32SBPDG / A32PASDG / A32ALGDG.DLL is AIL's (types 1..8, everything else skipped).  The control flow of
+  the 32-bit drivers was not disassembled: that they port XMIDI.ASM / YAMAHA.INC 1:1 is inferred from the tables.
+- *Found on the way.*  The game's effect 64 (RES6) is a VOC 1.20 file whose only block is type 9: every digital driver
+  of the game skips it, the original plays silence (`voc_block9` plays it; default off).  `ail_register_sound_buffer`
+  of src/thirdparty/ail/ail.asm is driver function 0x7b = AIL's play_VOC_file (name only; not changed here).  AIL
+  leaves the notes still queued at a sequence's end sounding: no file of the game has such notes (counted: 0).
+- *Tests: `make audio-test` (row `audio-test` of `make gates`).*  Four native builds (gcc / clang, -m32 / -m64; C99
+  `-Wall -Wextra -pedantic -Werror`, the wrapper -Werror, ymfm -Werror minus its two warning kinds); their outputs must
+  be identical.  t_audio (85 checks, inputs made in the test, expectations written by hand with their derivation in
+  comments): parsers (XMIDI, GTL, VOC), the sequencer's message log (S1: notes with durations, a FOR / NEXT loop, the
+  end; tempo 50 %; release while playing; a volume ramp step by step; stop / resume; a branch; lock / release of a
+  channel), the timbre cache (requests, LRU, protection), the FM model's register writes (reset, a note of a known
+  timbre: 13 writes, note off, a second note on the next voice with the pitch wheel, a volume change; OPL3 pan bits),
+  voice stealing, the mixer sample by sample (rates, repeat loop, silence, markers, stop / restart, the stereo law),
+  PCM determinism (hash, 120 services per second at 22050 / 44100 / 48000 Hz, comparable energy).  t_audio_replay:
+  the 239 cases of AIL call lists in tests/expected/code2/snd.txt (843 audio requests) replayed into the engine with
+  a hand-made song group and sample: requests -> answers + PCM hash, pinned in tests/audio/expected/.  t_audio_data
+  (with GAMEDIR; the speech RES10 read in place from GAMEISO): 248 sequences of RES5 (124 FM, 124 MT-32 / GM) and
+  485 samples (RES6 266, RES10 219) parse, have no unsupported event, reach their end (110) or endless loop (138)
+  within 30 minutes, find their timbres (SAMPLE.AD: 233), render 6 s on OPL2 and OPL3 without a saturated sample,
+  play to DONE in the frames their blocks give; the report (counts, lengths, hashes) is compared with the local
+  golden tests/expected-local/audio/gamedata.txt (never committed; `make audio-test UPDATE=1` writes it).
+- *Inventory of the game's files.*  Music events: 250844 notes, 55122 controllers, 2183 programs, 1687 pitch wheel,
+  52581 channel pressure, 0 sysex, 3551 meta; controllers 1, 7, 10, 11, 64, 116, 117, 121 interpreted, 65, 91, 93,
+  94 ignored (as by AIL's FM drivers); meta 2f, 51, 58 interpreted, 01, 21, 59 ignored; unsupported: none (the only
+  construct not modelled, the indirect controller prefix 115, does not occur).  The FM songs: notes on channels 2..10
+  only; ignored there 13643 events (11448 channel pressure, 1115 controllers, 1080 meta).  Samples: block types 0, 1,
+  2 and the one type 9; 8-bit unpacked, 11111 Hz (478), 10989 Hz (6), 11025 Hz (the type 9 file).
+- *Not done:* SDL3, the wiring into the programs, MT-32 / General MIDI (the alternative songs; A32MT32, the Gravis
+  GUSMID32, the Aria A32ARXM), the dual-OPL2 stereo of A32SP1FM / A32PASFM (played as OPL2 mono), TVFX timbres
+  (none in the game).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
