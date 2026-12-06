@@ -24,6 +24,7 @@
 #include <i86.h>
 #include "records.h"
 #include "t.h"
+#include "tlib.h"
 /* branch-review: gfx_page_show_with_item CODE2 (4.G3)
  *   source: src/engine/gfx/cursor.c at phase3; case ids of tests/expected/code2/mou3.txt (16 lines `show_with_item`: cursor absent / present
  *   x mouse off / on, each with item -1, item 3, item 3 already held, item -1 with 6 held; the log and the cursor state)
@@ -93,7 +94,7 @@ void gfx_draw_image_clipped(int shape, int x, int y, void *img) { L("draw(%d,%d,
 int view_target_at_cursor(int x, int y) { L("target(%d,%d)=%d", x, y, target, 0, 0); return target; }
 void move_reset_limits(void) { L("reset_limits", 0, 0, 0, 0, 0); }
 void move_set_limit(int i, int v) { L("limit(%d,%d)", i, v, 0, 0, 0); }
-int int386x(int n, union REGS *in, union REGS *out, struct SREGS *s) { L("int(%x,ax=%x,cx=%x,edx!=0:%d,es!=0:%d)", n, in->w.ax, in->w.cx, in->x.edx != 0, s->es != 0); out->x.eax = 0; return 0; }
+int int386x(int n, T_REGS_IN *in, union REGS *out, struct SREGS *s) { L("int(%x,ax=%x,cx=%x,edx!=0:%d,es!=0:%d)", n, in->w.ax, in->w.cx, in->x.edx != 0, s->es != 0); out->x.eax = 0; return 0; }
 
 static void state(const char *tag)
 {
