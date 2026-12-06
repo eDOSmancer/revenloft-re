@@ -66,8 +66,9 @@ GATES = [
     ('build OW2',       ['all', 'OW2=1'],                            False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
     ('test OW2',        ['test', 'OW2=1'],                           True,  r'^tests \('),
     ('test-slow OW2',   ['test-slow', 'OW2=1'],                      True,  r'^tests \('),
+    ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: host/platform/audio, 4 native builds; game data when present
 ]
-JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check'}
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
 def game_data():
     import testrun
