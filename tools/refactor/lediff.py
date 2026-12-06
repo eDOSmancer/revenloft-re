@@ -560,7 +560,7 @@ def read_fillers(path, prog=None):
         out.add(n2o.get(m.group(2), m.group(2)))
     return out
 
-ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?|4\.0|4\.[A-Z][0-9]*[a-z]?)\s+(\S.*)$')
+ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?|4\.0|[45]\.[A-Z][0-9]*[a-z]?)\s+(\S.*)$')   # 5.X: a lane of phase 5 under the phase 4 procedure
 PHASE4_DIR = 'phase4'                                # link/modular/phase4/<lane>.txt: the phase 4 lists (docs/refactor/phase4-rules.md)
 
 def allow_files(path):
@@ -583,7 +583,7 @@ def allow_entries(path, where=False):
             l = l.split('#')[0].strip()
             if not l: continue
             m = ALLOW_LINE.match(l)
-            if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]NAME STEP TEST[,TEST...]` (STEP like 3.4, 3.2a, 4.0, 4.S12, 4.D): %r' % (f, k, l))
+            if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]NAME STEP TEST[,TEST...]` (STEP like 3.4, 3.2a, 4.0, 4.S12, 4.D, 5.A): %r' % (f, k, l))
             tests = [t for t in re.split(r'[\s,]+', m.group(4)) if t]
             out.append(('%s:%d' % (os.path.relpath(f), k) if where else k, m.group(1), m.group(2), m.group(3), tests))
     return out

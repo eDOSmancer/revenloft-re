@@ -98,6 +98,8 @@
  *           where the unassigned gain is added (B1063: the original's register holds the caller's new level).  The change
  *           gives that way a `default` arm with the original's value, gain = new_level; the other branches are those above
  *   5.A: mutate-branches: 9 of 9 killed (CONFIG=modular) - the code as lane 4.S11 left it, before the change
+ *   5.A: today's code: mutate-branches: 9 of 9 killed (CONFIG=modular) - the `ja` past the cases now reaches the default
+ *           arm (gain = new_level, B1063); comb and comb2 unchanged on the modular build (and PERTURB=1)
 /* branch-review: combat_find_target_on_side CODE2 (4.S9)
  *   source: src/game/combat/combat.c at phase3; case ids of tests/expected/code2/comb.txt (1500 seeded cases, CRC farthest.dacc)
  *   loop#1  orders from the highest down: exit at the bound (nothing found, -1) farthest.empty view.s0; early exit (a monster

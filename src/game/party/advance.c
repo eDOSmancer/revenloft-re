@@ -173,6 +173,7 @@ void advance_gain_level_hp(int member, int class_slot, int new_level)
     case 4: if (new_level < 11) gain = hp_roll + con_bonus; else gain = con_bonus + 1; break;
     case 3: if (new_level < 10) gain = hp_roll + con_bonus; else gain = con_bonus + 2; break;
     case 5: if (new_level < 11) gain = hp_roll + con_bonus; else gain = con_bonus + 2; break;
+    default: gain = new_level; break;   /* B1063: no class (-1, B1062): the original adds what its register held - new_level */
     }
     if (gain < 1) gain = 1;
     if (p->cls[1] != CLASS_NONE) {

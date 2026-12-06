@@ -176,7 +176,7 @@ def blocks_full(text):
     `#` comment"""
     out = []; cur = None; script = False
     for l in text.splitlines():
-        m = re.search(r'branch-review:\s*([A-Za-z_]\w*)(?:\s+(CODE[12]))?(?:\s*\((4\.[A-Za-z0-9]+)\))?', l)
+        m = re.search(r'branch-review:\s*([A-Za-z_]\w*)(?:\s+(CODE[12]))?(?:\s*\(([45]\.[A-Za-z0-9]+)\))?', l)
         if m:
             cur = (m.group(1), m.group(2), m.group(3), l.strip(), []); out.append(cur); script = l.lstrip().startswith('#'); continue
         if cur is not None:

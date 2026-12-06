@@ -1,0 +1,3 @@
+# Phase 4 list of lane 5.A (phase 5 step 1, Open Watcom 2: a dependence on an unassigned value made explicit;
+# docs/refactor/phase4-rules.md sections 2a and 7).  [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]   # what changed
+CODE2:advance_gain_level_hp           5.A    comb     # B1063: a `default` arm gain = new_level for a class outside 0..5 (the original added its unassigned register, the caller's new level)
