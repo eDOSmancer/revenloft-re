@@ -70,10 +70,11 @@
 /* @modular CODE1 CODE2 */
 
 typedef unsigned long u32;
-typedef volatile unsigned char vbyte;
-#define VB(a)     (*(vbyte *)(a))                          /* a video memory byte at linear address a */
-#define VW(a)     (*(volatile unsigned short *)(a))
-#define LATCH(a)  (sink = VB(a))     /* a read that only loads the latches (into a volatile local `sink`: a discarded
+#include "vram.h"
+#define VBR(a)    VRD8((vbyte *)(a))                       /* a video memory byte at linear address a: read */
+#define VBW(a, v) VWR8((vbyte *)(a), v)                    /* write */
+#define VWW(a, v) VWR16((volatile unsigned short *)(a), v)  /* a word */
+#define LATCH(a)  (sink = VBR(a))    /* a read that only loads the latches (into a volatile local `sink`: a discarded
                                         volatile read is not emitted by the compilers) */
 #define ROL8(m)   ((unsigned char)((m) << 1 | (m) >> 7))
 
@@ -95,7 +96,7 @@ static void vram_clear(void)
     if (V_KEEP != 0) return;
     outpw(0x3c4, 0x0f02);
     d = (volatile u32 *)0xa0000UL;
-    for (n = 0x4000; n != 0; n--) *d++ = 0;
+    for (n = 0x4000; n != 0; n--) VWR32(d++, 0);
 }
 
 /* the draw page: page & 0xff, base 0xA0000 + page * page size */
@@ -139,8 +140,8 @@ static u32 pxaddr(u32 row, u32 col)
 
 /* write mode 1 (graphics controller 5 = 0x41), map mask 0x0f: n latch copies, forward or backward */
 static void latch_on(void) { outpw(0x3ce, 0x4105); outpw(0x3c4, 0x0f02); }
-static void latch_copy_up(u32 d, u32 s, u32 n) { while (n != 0) { VB(d) = VB(s); d++; s++; n--; } }
-static void latch_copy_down(u32 d, u32 s, u32 n) { while (n != 0) { VB(d) = VB(s); d--; s--; n--; } }
+static void latch_copy_up(u32 d, u32 s, u32 n) { while (n != 0) { VBW(d, VBR(s)); d++; s++; n--; } }
+static void latch_copy_down(u32 d, u32 s, u32 n) { while (n != 0) { VBW(d, VBR(s)); d--; s--; n--; } }
 
 int pf_video_set_mode(int mode, unsigned char *info)
 {
@@ -209,13 +210,13 @@ void pf_video_fill_rect(int row, int col, int rows, int cols, int colour)
         r = (u32)rows;
         do {
             outpw(0x3c4, lm << 8 | 2);
-            LATCH(a); VB(a) = (unsigned char)c; a++;
+            LATCH(a); VBW(a, (unsigned char)c); a++;
             if (mid != 0) {
                 outpw(0x3c4, 0xff02);
                 n = mid & 0xff; if (n == 0) n = 0x100;
-                do { LATCH(a); VB(a) = (unsigned char)c; a++; } while (--n);
+                do { LATCH(a); VBW(a, (unsigned char)c); a++; } while (--n);
             }
-            if (rm != 0) { outpw(0x3c4, rm << 8 | 2); LATCH(a); VB(a) = (unsigned char)c; a++; }
+            if (rm != 0) { outpw(0x3c4, rm << 8 | 2); LATCH(a); VBW(a, (unsigned char)c); a++; }
             a += stride;
         } while (--r);
         outpw(0x3ce, 3);
@@ -225,19 +226,19 @@ void pf_video_fill_rect(int row, int col, int rows, int cols, int colour)
     if (stride == 0 && (((u32)row & 0xffff0000UL) | lm << 8 | rm) == 0x0f0fUL) {
         outpw(0x3c4, 0xff02);
         n = (V_ROWB * (u32)rows) >> 1;
-        while (n != 0) { VW(a) = (unsigned short)cw; a += 2; n--; }
+        while (n != 0) { VWW(a, (unsigned short)cw); a += 2; n--; }
         return;
     }
     r = (u32)rows;
     do {
         outpw(0x3c4, lm << 8 | 2);
-        VB(a) = (unsigned char)c; a++;
+        VBW(a, (unsigned char)c); a++;
         outpw(0x3c4, 0xff02);
         if (mid != 0) {
-            for (n = mid >> 1; n != 0; n--) { VW(a) = (unsigned short)cw; a += 2; }
-            if (mid & 1) { VB(a) = (unsigned char)c; a++; }
+            for (n = mid >> 1; n != 0; n--) { VWW(a, (unsigned short)cw); a += 2; }
+            if (mid & 1) { VBW(a, (unsigned char)c); a++; }
         }
-        if (rm != 0) { outpw(0x3c4, rm << 8 | 2); VB(a) = (unsigned char)c; a++; }
+        if (rm != 0) { outpw(0x3c4, rm << 8 | 2); VBW(a, (unsigned char)c); a++; }
         a += stride;
     } while (--r);
 }
@@ -276,7 +277,7 @@ void pf_video_draw_line(int row0, int col0, int row1, int col1, int colour)
         n++;
         a = pxaddr(t, (u32)col0);
         outpw(0x3c4, ((1u << (col0 & 3)) & 0xff) << 8 | 2);
-        do { LATCH(a); VB(a) = c; a += step; } while (--n);
+        do { LATCH(a); VBW(a, c); a += step; } while (--n);
         outpw(0x3ce, 3);
         return;
     }
@@ -294,13 +295,13 @@ void pf_video_draw_line(int row0, int col0, int row1, int col1, int colour)
         /* (the assembler's test of bit 7 of the left mask is never taken: 0x0f << 0..3 is below 0x80) */
         if (n == 0) rm &= lm;
         else {
-            outpw(0x3c4, lm << 8 | 2); LATCH(a); VB(a) = c; a++;
+            outpw(0x3c4, lm << 8 | 2); LATCH(a); VBW(a, c); a++;
             if (--n != 0) {
                 outpw(0x3c4, 0xff02);
-                do { LATCH(a); VB(a) = c; a++; } while (--n);
+                do { LATCH(a); VBW(a, c); a++; } while (--n);
             }
         }
-        outpw(0x3c4, rm << 8 | 2); LATCH(a); VB(a) = c;
+        outpw(0x3c4, rm << 8 | 2); LATCH(a); VBW(a, c);
         outpw(0x3ce, 3);
         return;
     }
@@ -313,14 +314,14 @@ void pf_video_draw_line(int row0, int col0, int row1, int col1, int colour)
     n = major + 1;
     if ((long)dr <= (long)dc) {
         do {
-            LATCH(a); VB(a) = c;
+            LATCH(a); VBW(a, c);
             mask = (mask << 1) & 0x0f; if (mask == 0) { mask = 1; a++; }
             outpw(0x3c4, mask << 8 | 2);
             if (err & 0x80000000UL) err += e_lt; else { err += e_ge; a += step; }
         } while (--n);
     } else {
         do {
-            LATCH(a); VB(a) = c; a += step;
+            LATCH(a); VBW(a, c); a += step;
             if (err & 0x80000000UL) err += e_lt;
             else {
                 mask = (mask << 1) & 0x0f; if (mask == 0) { mask = 1; a++; }
@@ -407,7 +408,7 @@ void pf_video_copy_rect(int dst, int srow, int scol, int drow, int dcol, int row
     dstep -= w; sstep = V_ROWB - w;
     r = (u32)rows;
     do {
-        for (n = w; n != 0; n--) { VB(d) = VB(s); d++; s++; }
+        for (n = w; n != 0; n--) { VBW(d, VBR(s)); d++; s++; }
         d += dstep; s += sstep;
     } while (--r);
     outpw(0x3ce, 0x4005);
@@ -428,7 +429,7 @@ void pf_video_read_rect(unsigned char *buf, int row, int col, int rows, int cols
         outpw(0x3ce, plane << 8 | 4);
         s = s0; r = (u32)rows;
         do {
-            for (n = w; n != 0; n--) { *buf++ = VB(s); s++; }
+            for (n = w; n != 0; n--) { *buf++ = VBR(s); s++; }
             s += skip;
         } while (--r);
     }
@@ -444,7 +445,7 @@ void pf_video_write_rect(unsigned char *buf, int row, int col, int rows, int col
         outpw(0x3c4, mask << 8 | 2);
         d = d0; r = (u32)rows;
         do {
-            for (n = w; n != 0; n--) { VB(d) = *buf++; d++; }
+            for (n = w; n != 0; n--) { VBW(d, *buf++); d++; }
             d += skip;
         } while (--r);
     }
@@ -540,9 +541,9 @@ static void blit(u32 n, u32 row, u32 col, unsigned char *pic, int kind, unsigned
         for (;;) {
             p = d; r = h;
             do {
-                if (kind == 0) for (k = w8 << 1; k != 0; k--) { VB(p) = *s++; p++; }
-                else if (kind == 1) { k = w8 << 1; do { VB(p) = (unsigned char)(*s++ - shade); p++; } while (--k); }
-                else { k = (w8 << 1) & 0xffff; do { VB(p) = tab[*s++]; p++; } while (--k); }
+                if (kind == 0) for (k = w8 << 1; k != 0; k--) { VBW(p, *s++); p++; }
+                else if (kind == 1) { k = w8 << 1; do { VBW(p, (unsigned char)(*s++ - shade)); p++; } while (--k); }
+                else { k = (w8 << 1) & 0xffff; do { VBW(p, tab[*s++]); p++; } while (--k); }
                 p += stride;
             } while (--r);
             if (--planes == 0) break;
@@ -564,9 +565,9 @@ static void blit(u32 n, u32 row, u32 col, unsigned char *pic, int kind, unsigned
             k = (w8 << 1) & 0xff;
             do {
                 if (*s == key) { p++; s++; }
-                else if (kind == 0) { VB(p) = *s++; p++; }
-                else if (kind == 1) { VB(p) = (unsigned char)(*s++ - shade); p++; }
-                else { VB(p) = tab[*s++]; p++; }
+                else if (kind == 0) { VBW(p, *s++); p++; }
+                else if (kind == 1) { VBW(p, (unsigned char)(*s++ - shade)); p++; }
+                else { VBW(p, tab[*s++]); p++; }
             } while (--k);
             p += stride;
         } while (--r);
@@ -641,8 +642,8 @@ static void blit_clip(u32 n, u32 row, u32 col, u32 *c, unsigned char *pic, int s
             s += V_LEFT;
             do {
                 if (*s == key) { p++; s++; }
-                else if (shaded) { VB(p) = (unsigned char)(*s++ - shade); p++; }
-                else { VB(p) = *s++; p++; }
+                else if (shaded) { VBW(p, (unsigned char)(*s++ - shade)); p++; }
+                else { VBW(p, *s++); p++; }
             } while (--k);
             k = V_RIGHT; p += k; s += k;
             p += stride;
@@ -720,6 +721,6 @@ void pf_video_put_pixel(int row, int col, int colour)
     outpw(0x3c4, ((1u << plane) & 0xff) << 8 | 2);
     outpw(0x3ce, (unsigned)g_vga_state << 8 | 3);
     LATCH(a);
-    VB(a) = (unsigned char)colour;
+    VBW(a, (unsigned char)colour);
     outpw(0x3ce, 3);
 }

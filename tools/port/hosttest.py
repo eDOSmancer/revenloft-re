@@ -45,6 +45,7 @@ T.CONFIG = 'modular'; T.IMPL = 'c'
 sys.modules.setdefault('testrun', T)
 PORT = os.path.join(ROOT, 'tools', 'port')
 HOSTLIST = os.path.join(ROOT, 'tests', 'host.txt')
+HOST_BACKEND = ['src/platform/host/vga.c']     # linked into every host test program (genuine backend services)
 
 def objects(prog):
     """{object: (kind, source file, options)} of the IMPL=c build (OBJECTS.TXT and link/modular/<PROG>/order.txt)"""
@@ -153,14 +154,19 @@ class Host:
         for fn, game, signed in units:
             o = os.path.join(d, fn[:-2] + '.o'); ofiles.append(o)
             ok &= self.cc(self.cflags(prog, game, signed), os.path.join(d, fn), o, log)
-        sh = os.path.join(self.root, 'dosshim%s.o' % ('-pie' if self.pie else ''))
+        sh = os.path.join(self.root, 'dosshim%s.o' % ('-pie' if self.pie else '')); hbo = []
         if not os.path.exists(sh) or os.path.getmtime(sh) < os.path.getmtime(os.path.join(PORT, 'host', 'dosshim.c')):
             ok &= self.cc([self.m, '-std=gnu99', '-O1', '-w', '-I', os.path.join(PORT, 'include')] + ([] if self.pie else ['-fno-pie']),
                           os.path.join(PORT, 'host', 'dosshim.c'), sh, log)
+        for hb in HOST_BACKEND:                     # the host backend (src/platform/host): the VGA model, ...
+            ho = os.path.join(self.root, 'hb_%s%s.o' % (os.path.splitext(os.path.basename(hb))[0], '-pie' if self.pie else ''))
+            if not os.path.exists(ho) or os.path.getmtime(ho) < os.path.getmtime(os.path.join(ROOT, hb)):
+                ok &= self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-strict-aliasing'] + ([] if self.pie else ['-fno-pie']), os.path.join(ROOT, hb), ho, log)
+            hbo.append(ho)
         if not ok: return None, notes + log
         # stubs (testrun.prepare)
         have, want = set(), []
-        for o in ofiles + [sh]:
+        for o in ofiles + [sh] + hbo:
             a, b = nm(o); have |= a; want += sorted(b)
         # the stub numbers in the order testrun.py gives them (the imports of the linked objects in link order: the
         # stub report prints in that order), then what only the host objects import
@@ -178,9 +184,22 @@ class Host:
         libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
         os.makedirs(os.path.join(ROOT, 'build', 'test', P), exist_ok=True)
         lib = T.libpublics(prog, self.cfg, libs)            # the Watcom C library's names: the host C library / dosshim.c has them
+        # the data of an assembler object that is not built (its C references are): one block per object, every data
+        # label at its distance from the first as the object lays them out (the IMPL=c build's map: the labels inside
+        # a block such as g_vga_state are public there only), the bytes from the reference image (lane 5.C: before, each
+        # label was a stub of its own, placed by the reference's map where it had one, so that a label the reference
+        # does not name could land elsewhere - vga4 / vga5 read the clip variables from g_vga_state + 0x29)
+        own = T.mapinfo(prog, os.path.join(T.bdir(prog), 'link', 'CODE.MAP')); ablocks = []; asmlabels = set()
+        for o in asm:
+            labs = sorted((own[n][1], n) for n in pubs[o] - have if n in own and own[n][0] == 2)
+            if not labs: continue
+            lo = labs[0][0]; hi = max(own[n][1] + own[n][2] for _, n in labs)
+            anchor = next(((off, n) for off, n in labs if n in refmap and refmap[n][0] == 2), None)
+            b_ = T.image_bytes(prog, self.cfg, 2, refmap[anchor[1]][1] - (anchor[0] - lo), hi - lo) if anchor else bytes(hi - lo)
+            ablocks.append(([(n, off - lo) for off, n in labs], b_)); asmlabels |= {n for _, n in labs}
         if 'stubs' in t.opt or asmdata:
             for n in dict.fromkeys(want):
-                if n in have or n in lib or n.startswith(('t_stub', 't_regions')): continue
+                if n in have or n in lib or n in asmlabels or n.startswith(('t_stub', 't_regions')): continue
                 if n not in mi and 'FUN_' not in n and n not in asmdata: continue          # the host C library's
                 if 'stubs' not in t.opt and n not in asmdata: continue
                 s, off, z = mi.get(n, (1 if 'FUN_' in n else 2, 0, 4))
@@ -190,7 +209,7 @@ class Host:
                     data.append((n, z, b))
         # the data of an assembler object that is not built: all of its labels, in address order, from the image (the
         # C references and t_region() read it as the DOS build has it)
-        for n in sorted(asmdata - have - {x[0] for x in data}):
+        for n in sorted(asmdata - have - asmlabels - {x[0] for x in data}):
             if n in refmap and refmap[n][0] == 2:
                 s_, off, z = mi.get(n); data.append((n, z, T.image_bytes(prog, self.cfg, s_, off, z)))
         fill_at = {}                                    # span=: filler between the stubs of a span (testrun.span_fills)
@@ -292,13 +311,19 @@ class Host:
                     b = T.image_bytes(prog, self.cfg, *refmap[m][:2], z) if m in refmap else None
                     if b is not None and not (any(b) or m in init or '*' in init): b = None
                     f.write('.globl %s\n%s:\n' % (m, m) + (''.join('    .byte %s\n' % ','.join(str(x) for x in b[k:k + 16]) for k in range(0, len(b), 16)) if b else '    .zero %d\n' % z))
+            for labs, b_ in ablocks:                  # the assembler objects' data blocks (above)
+                f.write('.balign 16\n'); at = {}
+                for n, off in labs: at.setdefault(off, []).append(n)
+                for k in range(len(b_)):
+                    for n in at.get(k, []): f.write('.globl %s\n%s:\n' % (n, n))
+                    f.write('    .byte %d\n' % b_[k])
             f.write('.section .note.GNU-stack,"",@progbits\n')
         open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
         ok &= self.cc([self.m, '-w', '-O1'] + ([] if self.pie else ['-fno-pie']), os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
         ok &= self.cc([self.m], os.path.join(d, 'STUBDATA.s'), os.path.join(d, 'STUBDATA.o'), log)
         if not ok: return None, notes + log
         exe = os.path.join(d, 'test')
-        lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh,
+        lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh] + hbo + [
               '-o', exe, '-lm', '-Wl,--allow-multiple-definition']
         p = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if p.returncode:

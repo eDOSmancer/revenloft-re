@@ -12,8 +12,7 @@
    captured from the assembler, gfx_set_colour_map by the test remap (docs/refactor/cref.csv). */
 #include <conio.h>
 #include "c1xref.h"
-
-typedef volatile unsigned char vbyte;
+#include "vram.h"
 
 static unsigned char rol8(unsigned char v, int *carry) { *carry = v >> 7; return (unsigned char)(v << 1 | v >> 7); }
 
@@ -40,7 +39,7 @@ static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long d
                 acc2 += num_add;
                 if (acc2 >= den) {
                     px = map ? map[*sp] : *sp;
-                    do { if (px != key) *d = px; d += 80; acc2 -= den; } while (acc2 >= den);
+                    do { if (px != key) VWR8(d, px); d += 80; acc2 -= den; } while (acc2 >= den);
                 }
                 sp += rowstep;
             } while (--r);
@@ -74,8 +73,8 @@ static void blit_xy(unsigned long nx, unsigned long dx, unsigned long ny, unsign
             do {
                 acc2 += ny;
                 if (acc2 >= dy) {
-                    if (map) { px = map[*sp]; do { *d = px; d += 80; acc2 -= dy; } while (acc2 >= dy); }
-                    else { px = *sp; do { if (px != key) *d = px; d += 80; acc2 -= dy; } while (acc2 >= dy); }
+                    if (map) { px = map[*sp]; do { VWR8(d, px); d += 80; acc2 -= dy; } while (acc2 >= dy); }
+                    else { px = *sp; do { if (px != key) VWR8(d, px); d += 80; acc2 -= dy; } while (acc2 >= dy); }
                 }
                 sp += w2;
             } while (--r);

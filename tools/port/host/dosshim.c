@@ -79,14 +79,21 @@ int port_open(const char *p, int wflags, ...)
 unsigned _memmax(void) { return 0x1000000u; }
 unsigned _memavl(void) { return 0x1000000u; }
 
-int int386(int intno, union REGS *in, union REGS *out)
+extern unsigned long bios_video(unsigned long ax);         /* the BIOS video service of the VGA model (vga.c) */
+int int386(int intno, const union REGS *in, union REGS *out)
 {
-    (void)intno; shim_calls[0]++;
+    if (intno == 0x10) {                                    /* int 10h: the VGA model's BIOS */
+        unsigned long ax = in->x.eax;
+        if (out != in) *out = *in;
+        out->x.eax = (unsigned)bios_video(ax); out->x.cflag = 0;
+        return (int)out->x.eax;
+    }
+    shim_calls[0]++;
     if (out != in) *out = *in;
     out->x.cflag = 1;
     return (int)out->x.eax;
 }
-int int386x(int intno, union REGS *in, union REGS *out, struct SREGS *seg) { (void)seg; return int386(intno, in, out); }
+int int386x(int intno, const union REGS *in, union REGS *out, struct SREGS *seg) { (void)seg; return int386(intno, in, out); }
 int intdos(union REGS *in, union REGS *out)
 {
     if (in->h.ah != 0x68) shim_calls[1]++;              /* AH=68h: commit a file (t.c's t_flush): nothing to do on the host */
@@ -95,17 +102,23 @@ int intdos(union REGS *in, union REGS *out)
     if (in->h.ah == 0x68) fflush(stdout);
     return (int)out->x.eax;
 }
+/* Watcom <dos.h> _harderr: the host has no DOS critical errors; the handler is kept, never called */
+static int (*harderr_handler)(unsigned, unsigned, unsigned *);
+void _harderr(int (*handler)(unsigned deverr, unsigned errcode, unsigned *devhdr)) { harderr_handler = handler; }
 void segread(struct SREGS *seg) { memset(seg, 0, sizeof *seg); }
-void _disable(void) { shim_calls[6]++; }
-void _enable(void) { shim_calls[6]++; }
+/* the CPU's interrupt flag (EFLAGS bit 9): no interrupt exists on the host, but code that saves, clears and restores
+   it (the input queue's section, pf_irq_save / pf_irq_restore of the DOS backend) and the tests that check it see it
+   change as the instructions would change it */
+static unsigned shim_if = 1;
+static unsigned shim_eflags(void) { return 0x202u & (shim_if ? ~0u : ~0x200u); }
+unsigned t_flags(void) { return shim_eflags(); }                /* pushfd / pop eax of the tests (tests/engine/input/t_queue.c) */
+void _disable(void) { shim_calls[6]++; shim_if = 0; }
+void _enable(void) { shim_calls[6]++; shim_if = 1; }
 void delay(unsigned ms) { (void)ms; shim_calls[7]++; }
 void sound(unsigned hz) { (void)hz; shim_calls[7]++; }
 void nosound(void) { shim_calls[7]++; }
 
-unsigned inp(unsigned port) { (void)port; shim_calls[2]++; return 0; }
-unsigned inpw(unsigned port) { (void)port; shim_calls[2]++; return 0; }
-unsigned outp(unsigned port, unsigned v) { (void)port; shim_calls[2]++; return v; }
-unsigned outpw(unsigned port, unsigned v) { (void)port; shim_calls[2]++; return v; }
+/* port I/O (inp / outp / inpw / outpw): the host backend's VGA model, src/platform/host/vga.c (other ports read 0) */
 int getch(void) { return 0; }
 int kbhit(void) { return 0; }
 
@@ -115,8 +128,8 @@ unsigned _dos_findclose(struct find_t *buf) { (void)buf; return 0; }
 void _dos_getdrive(unsigned *drive) { shim_calls[3]++; *drive = 3; }
 void _dos_setdrive(unsigned drive, unsigned *total) { (void)drive; shim_calls[3]++; if (total) *total = 26; }
 unsigned _dos_getdiskfree(unsigned drive, struct diskfree_t *df) { (void)drive; shim_calls[3]++; memset(df, 0, sizeof *df); return 15; }
-unsigned _dos_allocmem(unsigned paragraphs, unsigned short *seg) { (void)paragraphs; shim_calls[4]++; *seg = 0; return 8; }
-unsigned _dos_freemem(unsigned short seg) { (void)seg; shim_calls[4]++; return 0; }
+unsigned _dos_allocmem(unsigned paragraphs, unsigned *seg) { (void)paragraphs; shim_calls[4]++; *(unsigned short *)seg = 0; return 8; }
+unsigned _dos_freemem(unsigned seg) { (void)seg; shim_calls[4]++; return 0; }
 void (*_dos_getvect(unsigned intno))() { (void)intno; shim_calls[5]++; return 0; }
 void _dos_setvect(unsigned intno, void (*handler)()) { (void)intno; (void)handler; shim_calls[5]++; }
 unsigned _dos_getfileattr(const char *path, unsigned *attr) { (void)path; shim_calls[3]++; *attr = 0; return 2; }
@@ -141,13 +154,12 @@ int spawnl(int mode, const char *path, const char *arg0, ...)
    argument (the pragma's "value [ebx]" with the first parameter in ebx).  The mouse calls ms_* / mouse_* (int 33h; since
    lane 4.X5 they take and return values as C functions do) answer as a machine without a mouse driver: not installed,
    no buttons, position 0 0 - the zeros CODE.2's zero-initialised frame slots held here before. */
-unsigned input_irq_off(void) { shim_calls[8]++; return 0x200; }
-void input_irq_restore(unsigned flags) { (void)flags; shim_calls[8]++; }
-unsigned flags_save_cli(void) { shim_calls[8]++; return 0x200; }                   /* 4.V2: src/platform/dos/intflag.c */
-void flags_load(unsigned flags) { (void)flags; shim_calls[8]++; }
+unsigned input_irq_off(void) { unsigned f = shim_eflags(); shim_calls[8]++; shim_if = 0; return f; }
+void input_irq_restore(unsigned flags) { shim_calls[8]++; shim_if = (flags >> 9) & 1; }
+unsigned flags_save_cli(void) { unsigned f = shim_eflags(); shim_calls[8]++; shim_if = 0; return f; }   /* 4.V2: src/platform/dos/intflag.c */
+void flags_load(unsigned flags) { shim_calls[8]++; shim_if = (flags >> 9) & 1; }
 unsigned motion_read(void) { shim_calls[8]++; return 0; }
 void fcb_delete(const char *fcb) { (void)fcb; shim_calls[8]++; }
-unsigned bios_video(unsigned ax) { shim_calls[8]++; return ax; }
 unsigned char *addr_out(unsigned a, unsigned plane, unsigned row) { (void)plane; (void)row; return (unsigned char *)(unsigned long)a; }
 void dos_print(void) { shim_calls[8]++; }
 int ms_reset(int *buttons) { shim_calls[8]++; *buttons = 0; return 0; }

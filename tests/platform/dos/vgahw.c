@@ -18,6 +18,7 @@
 #include <conio.h>
 #include "t.h"
 #include "vgahw.h"
+#include "vram.h"
 
 unsigned char vh_pat[4][0x10000];      /* the pattern, per plane */
 unsigned char vh_cur[4][0x10000];      /* the last read-back */
@@ -48,7 +49,7 @@ void vh_write_all(void)
 {
     int p;
     vh_regs();
-    for (p = 0; p < 4; p++) { vh_seq_w(2, 1 << p); memcpy((void *)VH_VRAM, vh_pat[p], 0x10000); }
+    for (p = 0; p < 4; p++) { vh_seq_w(2, 1 << p); VMEMCPY_TO((void *)VH_VRAM, vh_pat[p], 0x10000); }
     vh_seq_w(2, 0x0f);
 }
 void vh_fill(unsigned long seed) { vh_make(seed); vh_write_all(); }
@@ -57,7 +58,7 @@ void vh_fill(unsigned long seed) { vh_make(seed); vh_write_all(); }
 void vh_read(void)
 {
     int p;
-    for (p = 0; p < 4; p++) { vh_gc_w(4, p); memcpy(vh_cur[p], (void *)VH_VRAM, 0x10000); }
+    for (p = 0; p < 4; p++) { vh_gc_w(4, p); memcpy(vh_cur[p], VBLOCK((void *)VH_VRAM, 0x10000), 0x10000); }
     vh_gc_w(4, 0);
 }
 
@@ -96,7 +97,7 @@ void vh_restore(void)
     int p;
     vh_regs();
     for (p = 0; p < 4; p++) if (vh_hi[p] >= 0) {
-        vh_seq_w(2, 1 << p); memcpy((void *)(VH_VRAM + vh_lo[p]), vh_pat[p] + vh_lo[p], (unsigned)(vh_hi[p] - vh_lo[p] + 1));
+        vh_seq_w(2, 1 << p); VMEMCPY_TO((void *)(VH_VRAM + vh_lo[p]), vh_pat[p] + vh_lo[p], (unsigned)(vh_hi[p] - vh_lo[p] + 1));
         vh_lo[p] = 0x10000L; vh_hi[p] = -1;
     }
     vh_seq_w(2, 0x0f);

@@ -54,6 +54,7 @@
 #include <conio.h>
 #include <i86.h>
 #include "t.h"
+#include "vram.h"
 #include "lg.h"
 
 extern void view_cast(void), view_draw_walls(void), pf_video_set_plane_mask(int);
@@ -221,14 +222,14 @@ static void world(void)
 static void vga_mode(int m)
 {
     union REGS r; memset(&r, 0, sizeof r); r.w.ax = (unsigned short)m; int386(0x10, &r, &r);
-    if (m == 0x13) { outpw(0x3c4, 0x0604); outpw(0x3d4, 0x0014); outpw(0x3d4, 0xe317); outpw(0x3c4, 0x0f02); memset((void *)0xa0000, 0, 0x10000); }
+    if (m == 0x13) { outpw(0x3c4, 0x0604); outpw(0x3d4, 0x0014); outpw(0x3d4, 0xe317); outpw(0x3c4, 0x0f02); VMEMSET((void *)0xa0000, 0, 0x10000); }
 }
-static void page_clear(void) { outpw(0x3c4, 0x0f02); memset((void *)0xa0000, 0, 0x10000); }
+static void page_clear(void) { outpw(0x3c4, 0x0f02); VMEMSET((void *)0xa0000, 0, 0x10000); }
 static void page_crc(char *out, int page)
 {
     int p; unsigned long c[4], all = 0;
-    for (p = 0; p < 4; p++) { outp(0x3ce, 4); outp(0x3cf, p); c[p] = t_crc(0, (unsigned char *)0xa0000 + page * 0x8000, 0x8000); all = t_crc_long(all, (long)c[p]); }
-    { unsigned long o = t_crc(0, (unsigned char *)0xa0000 + (page ^ 1) * 0x8000, 0x8000); outp(0x3cf, 0);
+    for (p = 0; p < 4; p++) { outp(0x3ce, 4); outp(0x3cf, p); c[p] = t_crc(0, VBLOCK((unsigned char *)0xa0000 + page * 0x8000, 0x8000), 0x8000); all = t_crc_long(all, (long)c[p]); }
+    { unsigned long o = t_crc(0, VBLOCK((unsigned char *)0xa0000 + (page ^ 1) * 0x8000, 0x8000), 0x8000); outp(0x3cf, 0);
       sprintf(out, "page%d %08lx %08lx %08lx %08lx other=%08lx", page, c[0], c[1], c[2], c[3], o); }
 }
 

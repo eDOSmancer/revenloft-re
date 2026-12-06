@@ -23,8 +23,8 @@ unsigned _dos_findclose(struct find_t *buf);
 void _dos_getdrive(unsigned *drive);
 void _dos_setdrive(unsigned drive, unsigned *total);
 unsigned _dos_getdiskfree(unsigned drive, struct diskfree_t *df);
-unsigned _dos_allocmem(unsigned paragraphs, unsigned short *seg);
-unsigned _dos_freemem(unsigned short seg);
+unsigned _dos_allocmem(unsigned paragraphs, unsigned *seg);        /* as Open Watcom 2 declares it */
+unsigned _dos_freemem(unsigned seg);
 void (*_dos_getvect(unsigned intno))();
 void _dos_setvect(unsigned intno, void (*handler)());
 /* the critical-error handler install of Watcom's <dos.h> (lane 4.X5: only the DOS backend calls it now -

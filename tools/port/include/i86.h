@@ -8,8 +8,8 @@ struct BYTEREGS { unsigned char al, ah; unsigned short _1; unsigned char bl, bh;
                   unsigned char cl, ch; unsigned short _3; unsigned char dl, dh; unsigned short _4; };
 union REGS { struct DWORDREGS x; struct WORDREGS w; struct BYTEREGS h; };
 struct SREGS { unsigned short es, cs, ss, ds, fs, gs; };
-int int386(int intno, union REGS *in, union REGS *out);
-int int386x(int intno, union REGS *in, union REGS *out, struct SREGS *seg);
+int int386(int intno, const union REGS *in, union REGS *out);       /* const as Open Watcom 2 declares them */
+int int386x(int intno, const union REGS *in, union REGS *out, struct SREGS *seg);
 void segread(struct SREGS *seg);
 void _disable(void);
 void _enable(void);

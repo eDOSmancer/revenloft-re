@@ -15,8 +15,7 @@
    from the assembler (docs/refactor/cref.csv). */
 #include "c2xref.h"
 #include "c2res.h"
-
-typedef volatile unsigned char vbyte;
+#include "vram.h"
 
 /* ------------------------------------------------------------------------------------------------------------ */
 /* flat fills: 128 rows of 64 bytes, all four planes; row k (k = 0 from the start row) is colour minus
@@ -29,7 +28,7 @@ void view_fill_floor(int colour)
     d = (vbyte *)((unsigned long)g_view_page_base + 0x50f8UL);
     for (i = 0x80; i != 0; i--) {
         v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
-        for (k = 0; k < 0x40; k++) *d++ = v;
+        for (k = 0; k < 0x40; k++) VWR8(d++, v);
         d -= 0x90;
     }
 }
@@ -41,7 +40,7 @@ void view_fill_ceiling(int colour)
     d = (vbyte *)((unsigned long)g_view_page_base + 0x148UL);
     for (i = 0x80; i != 0; i--) {
         v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
-        for (k = 0; k < 0x40; k++) *d++ = v;
+        for (k = 0; k < 0x40; k++) VWR8(d++, v);
         d += 0x10;
     }
 }
@@ -147,7 +146,7 @@ static void quad_span(void)
     cnt = (unsigned long)(bot - top + 1);
     k = top;
     do {
-        *d = (unsigned char)(tex[idx] - shade[k]);
+        VWR8(d, (unsigned char)(tex[idx] - shade[k]));
         k++;
         ADD(u, s_quad_span_du);
         ADD(v, s_quad_span_dv);
@@ -248,7 +247,7 @@ static void plane_run(unsigned u, unsigned v, unsigned du, unsigned dv, unsigned
     for (k = 0; k < 0x40; k++) {
         u = (u + du) & 0xffffU;
         v = (v + dv) & 0xffffU;
-        *d++ = (unsigned char)(t[(u >> 10) << 6 | (v >> 10)] - shade);
+        VWR8(d++, (unsigned char)(t[(u >> 10) << 6 | (v >> 10)] - shade));
     }
 }
 

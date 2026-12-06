@@ -12,8 +12,7 @@
 #include <conio.h>
 #include "c2xref.h"
 #include "c2res.h"
-
-typedef volatile unsigned char vbyte;
+#include "vram.h"
 
 /* one row of linear pixels to a page: dest = 0xA0000 + page * 0x8000 + row * 80 + col4 * 4; plane p (map mask 0x11
    rotated) gets count bytes src[p], src[p + 4], ...; the map mask is left at 0xff */
@@ -26,7 +25,7 @@ void gfx_put_linear_row(unsigned char *src, int row, int col4, int count, int pa
         outpw(0x3c4, (unsigned short)(mask << 8 | 2));
         mask = (unsigned char)(mask << 1 | mask >> 7);
         s = src + plane; d = (vbyte *)dst; n = (unsigned long)count;
-        do { *d++ = *s; s += 4; } while (--n);
+        do { VWR8(d++, *s); s += 4; } while (--n);
     }
     outpw(0x3c4, 0xff02);
 }
@@ -39,7 +38,7 @@ void cine_copy_planar_picture(int page)
     for (plane = 0; plane < 4; plane++) {
         outpw(0x3c4, (unsigned short)((unsigned char)(1 << plane) << 8 | 2));
         d = (vbyte *)base;
-        for (n = 0; n < 0x5000UL; n++) *d++ = *s++;
+        for (n = 0; n < 0x5000UL; n++) VWR8(d++, *s++);
     }
 }
 
@@ -61,7 +60,7 @@ void cine_apply_column_delta(int page)
             row += cine_u16();
             n = cine_u16();
             d = (vbyte *)(row * 80UL + (x >> 2) + ((unsigned long)page << 15 | 0xa0000UL));
-            do { *d = (unsigned char)cine_u8(); d += 80; row++; } while (--n);
+            do { VWR8(d, (unsigned char)cine_u8()); d += 80; row++; } while (--n);
             pairs--;
         }
         groups--;
@@ -104,15 +103,15 @@ static void compass_shade(void)
         outpw(0x3ce, (unsigned short)(plane << 8 | 4));
         v = s_compass_edge_shade[col]; q = p;
         if (v == 8) {
-            *q = 0x0d; q += 80; *q = 0x50; q += 80;
-            for (k = 0; k < 10; k++) { *q -= v; q += 80; }
-            *q = 0x50; q += 80; *q = 0x0d;
+            VWR8(q, 0x0d); q += 80; VWR8(q, 0x50); q += 80;
+            for (k = 0; k < 10; k++) { VSUB8(q, v); q += 80; }
+            VWR8(q, 0x50); q += 80; VWR8(q, 0x0d);
         } else if (v == 6) {
-            *q = 0x50; q += 80;
-            for (k = 0; k < 12; k++) { *q -= v; q += 80; }
-            *q = 0x50;
+            VWR8(q, 0x50); q += 80;
+            for (k = 0; k < 12; k++) { VSUB8(q, v); q += 80; }
+            VWR8(q, 0x50);
         } else if (v != 0) {
-            for (k = 0; k < 14; k++) { *q -= v; q += 80; }
+            for (k = 0; k < 14; k++) { VSUB8(q, v); q += 80; }
         }
         plane = (unsigned char)((plane + 1) & 3);
         carry = (unsigned char)(mask >> 7); mask = (unsigned char)(mask << 1 | carry); p += carry;

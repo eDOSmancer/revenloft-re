@@ -46,6 +46,7 @@
 #include <string.h>
 #include "t.h"
 #include "vgahw.h"
+#include "vram.h"
 
 /* covers: pf_video_set_mode pf_video_set_draw_page pf_video_show_page pf_video_set_split_row pf_video_set_palette */
 /* covers: pf_video_copy_page pf_video_scroll_cols pf_video_scroll_rows pf_video_copy_rect */
@@ -68,7 +69,7 @@ static char *state(char *b)
             sv(0x19), sv(0x1d), sv(0x21) - 0xa0000L, sv(0x25) * 16, g_vga_state);
     return b;
 }
-static int bios_mode(void) { return *(volatile unsigned char *)0x449; }
+static int bios_mode(void) { return BIOS8(0x49); }
 static char *regs(char *b)
 {
     sprintf(b, "bios=%02x seq4=%02x gc3=%02x gc5=%02x gc6=%02x crtc9=%02x 14=%02x 17=%02x start=%02x%02x lc=%02x c7=%02x",
@@ -178,7 +179,7 @@ static void part_pal(void)
 }
 
 /* the latches: a read of video memory byte o (all four planes) */
-static void latch(long o) { volatile unsigned char x = VH_VRAM[o]; (void)x; }
+static void latch(long o) { volatile unsigned char x = VRD8(VH_VRAM + o); (void)x; }
 
 /* page p (of the current page size) of the last read-back equals page q of the pattern; -1 = all of it */
 static long same_page(int p, int q, long psz)

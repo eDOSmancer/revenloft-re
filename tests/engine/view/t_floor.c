@@ -29,6 +29,7 @@
 #include <conio.h>
 #include <i86.h>
 #include "t.h"
+#include "vram.h"
 
 extern void view_fill_floor(int), view_fill_ceiling(int), view_draw_decal_quad(int *), view_build_plane_table(void), view_draw_textured_plane(void);
 extern unsigned char *g_view_page_base, *g_quad_texture;
@@ -71,22 +72,22 @@ static void vga_mode(int m)
     union REGS r; memset(&r, 0, sizeof r); r.w.ax = (unsigned short)m; int386(0x10, &r, &r);
     if (m == 0x13) { outpw(0x3c4, 0x0604); outpw(0x3d4, 0x0014); outpw(0x3d4, 0xe317); }
 }
-static void clear(void) { outpw(0x3c4, 0x0f02); memset((void *)0xa0000, 0, 0x10000); }
+static void clear(void) { outpw(0x3c4, 0x0f02); VMEMSET((void *)0xa0000, 0, 0x10000); }
 static int page;
 static void result(const char *id, const char *extra)
 {
     int p, k, n[4]; unsigned long c[4]; unsigned char *b = (unsigned char *)0xa0000 + page * 0x8000; unsigned long other;
     for (p = 0; p < 4; p++) {
-        outp(0x3ce, 4); outp(0x3cf, p); c[p] = t_crc(0, b, 0x8000);
-        for (n[p] = 0, k = 0; k < 0x8000; k++) if (b[k]) n[p]++;
+        outp(0x3ce, 4); outp(0x3cf, p); { unsigned char *v = VBLOCK(b, 0x8000); c[p] = t_crc(0, v, 0x8000);
+        for (n[p] = 0, k = 0; k < 0x8000; k++) if (v[k]) n[p]++; }
     }
-    other = t_crc(0, (unsigned char *)0xa0000 + (page ^ 1) * 0x8000, 0x8000); outp(0x3cf, 0);
+    other = t_crc(0, VBLOCK((unsigned char *)0xa0000 + (page ^ 1) * 0x8000, 0x8000), 0x8000); outp(0x3cf, 0);
     t_line("%s page%d %08lx/%d %08lx/%d %08lx/%d %08lx/%d other=%08lx%s", id, page, c[0], n[0], c[1], n[1], c[2], n[2], c[3], n[3], other, extra);
 }
 static int px(int row, int colpix)           /* one pixel of the current page */
 {
     outp(0x3ce, 4); outp(0x3cf, colpix & 3);
-    return ((unsigned char *)0xa0000)[page * 0x8000 + row * 80 + colpix / 4];
+    return VRD8((unsigned char *)0xa0000 + (page * 0x8000 + row * 80 + colpix / 4));
 }
 static void setpage(int p) { page = p; g_view_page_base = (unsigned char *)0xa0000 + p * 0x8000; }
 
@@ -159,7 +160,7 @@ int main(void)
           d[0] = (int)t_rand_n(4); d[1] = 4 + (int)t_rand_n(4); d[2] = 8 + (int)t_rand_n(4); d[3] = 12 + (int)t_rand_n(4);
           for (j = 0; j < 4; j++) { v[2 * j] = cy + r * dc[(d[j] + 12) & 15] / 100; v[2 * j + 1] = cx + r * dc[d[j]] / 100; }
           setpage(s & 1); clear(); view_draw_decal_quad(v);
-          for (j = 0; j < 4; j++) { outp(0x3ce, 4); outp(0x3cf, j); cr = t_crc(cr, (unsigned char *)0xa0000 + page * 0x8000, 0x8000); }
+          for (j = 0; j < 4; j++) { outp(0x3ce, 4); outp(0x3cf, j); cr = t_crc(cr, VBLOCK((unsigned char *)0xa0000 + page * 0x8000, 0x8000), 0x8000); }
           if (s < 3) { char id[20]; sprintf(id, "quad.rand%d", s); result(id, ""); }
       }
       t_line("quad.random crc=%08lx", cr); }
@@ -193,7 +194,7 @@ int main(void)
             g_party_facing = f; view_build_plane_table(); g_plane_row_count = 0x80; g_view_subcell_row = f; g_view_subcell_col = 2 * f;
             g_plane_direction = 1; g_plane_row_step = 0x50; g_plane_start_offset = 0x148; clear(); view_draw_textured_plane();
             g_plane_direction = -1; g_plane_row_step = -0x50; g_plane_start_offset = 0x50f8; view_draw_textured_plane();
-            for (j = 0; j < 4; j++) { outp(0x3ce, 4); outp(0x3cf, j); cr = t_crc(cr, (unsigned char *)0xa0000 + page * 0x8000, 0x8000); }
+            for (j = 0; j < 4; j++) { outp(0x3ce, 4); outp(0x3cf, j); cr = t_crc(cr, VBLOCK((unsigned char *)0xa0000 + page * 0x8000, 0x8000), 0x8000); }
         }
         t_line("plane.sweep crc=%08lx", cr); }
       setpage(0); }

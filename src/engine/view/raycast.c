@@ -21,8 +21,7 @@
 #include "c2xref.h"
 #include "c2res.h"
 #include "world.h"
-
-typedef volatile unsigned char vbyte;
+#include "vram.h"
 typedef unsigned long u32;
 
 #define SCR(o)      (*(long *)(g_view_scratch_c6f4 + (o)))                  /* the dwords of the scratch block */
@@ -350,7 +349,7 @@ static void scale_direct(u32 shade, long size, u32 src, u32 dst, u32 *slot)
     n = (unsigned char)cnt;                         /* a byte counter: 0 counts 256 */
     lo = (unsigned char)shade; hi = (unsigned char)(shade >> 8);
     do {
-        *d = (unsigned char)(*(unsigned char *)(src + (pos >> 16)) - lo);
+        VWR8(d, (unsigned char)(*(unsigned char *)(src + (pos >> 16)) - lo));
         d += 0x50; pos += (u32)step;
         x = lo; lo = hi; hi = x;
     } while (--n);

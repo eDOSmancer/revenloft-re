@@ -55,6 +55,9 @@ int port_write(int, const void *, unsigned);
 #define long int
 #endif
 
+/* video memory: the accesses of include/vram.h go to the VGA model of the host backend (src/platform/host/vga.c) */
+#define PF_VRAM_MODEL 1
+
 /* Watcom memory-model and calling-convention keywords: no meaning in a flat 32/64-bit host program */
 #define __far
 #define __near

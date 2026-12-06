@@ -15,6 +15,7 @@
    ecx across the call. */
 #ifndef _COLSCALE_H
 #define _COLSCALE_H
+#include "vram.h"
 
 static void column_scale(unsigned char *code, unsigned long shade, unsigned char *src, volatile unsigned char *dst)
 {
@@ -34,8 +35,8 @@ static void column_scale(unsigned char *code, unsigned long shade, unsigned char
             return;
         case 0x88:                                          /* mov ah, al / mov [edi + d32], al / ah */
             if (pc[1] == 0xc4) { ah = al; pc += 2; break; }
-            if (pc[1] == 0x87) { dst[*(int *)(pc + 2)] = al; pc += 6; break; }
-            if (pc[1] == 0xa7) { dst[*(int *)(pc + 2)] = ah; pc += 6; break; }
+            if (pc[1] == 0x87) { VWR8(dst + *(int *)(pc + 2), al); pc += 6; break; }
+            if (pc[1] == 0xa7) { VWR8(dst + *(int *)(pc + 2), ah); pc += 6; break; }
             return;
         case 0x29:                                          /* sub eax, ecx: the low word with the borrow into ah */
             if (pc[1] != 0xc8) return;

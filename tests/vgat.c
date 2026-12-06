@@ -4,6 +4,7 @@
 #include <string.h>
 #include "t.h"
 #include "vgat.h"
+#include "vram.h"
 
 #define VMEM ((volatile unsigned char *)0xa0000)
 
@@ -49,11 +50,11 @@ void vt_fill(unsigned long seed)
 {
     int p;
     mkpat(seed);
-    for (p = 0; p < 4; p++) { vt_planes(1 << p); memcpy((void *)VMEM, pat[p], 0x10000u); }
+    for (p = 0; p < 4; p++) { vt_planes(1 << p); VMEMCPY_TO((void *)VMEM, pat[p], 0x10000u); }
     vt_planes(0x0f);
 }
-int vt_get(int plane, unsigned off) { readmap(plane); return VMEM[off & 0xffff]; }
-void vt_put(int plane, unsigned off, int v) { vt_planes(1 << plane); VMEM[off & 0xffff] = (unsigned char)v; vt_planes(0x0f); }
+int vt_get(int plane, unsigned off) { readmap(plane); return VRD8(VMEM + (off & 0xffff)); }
+void vt_put(int plane, unsigned off, int v) { vt_planes(1 << plane); VWR8(VMEM + (off & 0xffff), (unsigned char)v); vt_planes(0x0f); }
 
 void vt_compare(unsigned long seed, vt_diff *d, long row0, long row1, long col0, long col1, unsigned page_base)
 {
@@ -61,7 +62,7 @@ void vt_compare(unsigned long seed, vt_diff *d, long row0, long row1, long col0,
     mkpat(seed);
     d->changed = d->inside = 0; d->crc = 0; d->first = d->last = -1;
     for (p = 0; p < 4; p++) {
-        readmap(p); memcpy(rd, (void *)VMEM, 0x10000u);
+        readmap(p); memcpy(rd, VBLOCK((void *)VMEM, 0x10000u), 0x10000u);
         for (o = 0; o < 0x10000u; o++) {
             v = rd[o];
             if (v == pat[p][o]) continue;
@@ -80,7 +81,7 @@ unsigned long vt_crc_rect(unsigned page_base, int row0, int row1, int col0, int 
     int p, r, c; unsigned long crc = 0; unsigned char v;
     for (p = 0; p < 4; p++) {
         readmap(p);
-        for (r = row0; r < row1; r++) for (c = col0; c < col1; c++) { v = VMEM[(page_base + (unsigned)(r * 80 + c)) & 0xffff]; crc = t_crc(crc, &v, 1); }
+        for (r = row0; r < row1; r++) for (c = col0; c < col1; c++) { v = VRD8(VMEM + ((page_base + (unsigned)(r * 80 + c)) & 0xffff)); crc = t_crc(crc, &v, 1); }
     }
     return crc;
 }
