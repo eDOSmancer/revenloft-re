@@ -588,7 +588,7 @@ long fk_ret_gfx_draw_text_wrapped;
 int gfx_draw_text_wrapped(int a1, int a2, int a3, int a4, int a5, void *a6, int a7)
 {
     fk_L(" gfx_draw_text_wrapped(%d,%d,%d,%d,%d,%d,%d)", (int)a1, (int)a2, (int)a3, (int)a4, (int)a5, (a6 != 0), (int)a7);
-    return (int)(fk_fn_gfx_draw_text_wrapped ? (long)fk_fn_gfx_draw_text_wrapped((int)a1, (int)a2, (int)a3, (int)a4, (int)a5, (int)a6, (int)a7) : fk_ret_gfx_draw_text_wrapped);
+    return (int)(fk_fn_gfx_draw_text_wrapped ? (long)fk_fn_gfx_draw_text_wrapped((int)a1, (int)a2, (int)a3, (int)a4, (int)a5, (int)a6) : fk_ret_gfx_draw_text_wrapped);
 }
 
 int (*fk_fn_clock_state_push)(int, int, int, int, int, int);

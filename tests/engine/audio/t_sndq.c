@@ -100,14 +100,26 @@ static int is_ail(const char *n)            /* the sound library: CODE.2 a45680.
     return a >= 0x45680UL && a < 0x474e0UL;
 #endif
 }
+/* snd_music_find_timbre reads the directory of the timbre bank, which snd_music_load_timbres has not loaded here (the
+   pointer is 0): under DOS/4GW the scan read whatever lies at address 0 (lane 5.C: the real-mode interrupt table there,
+   a fault elsewhere).  It gets an empty directory for its call (the end mark first); nothing it does calls out either way */
+extern void *g_snd_timbre_bank;
+static const unsigned char no_timbres[6] = { 0, 0xff, 0, 0, 0, 0 };
+/* the configuration block: the music functions read its mode word (the volume and the song paths); the start-up that
+   sets g_cfg has not run here, and with g_cfg = 0 they read the same address 0 (lane 5.C): a block of zeros (mode 0: no
+   path that calls out depends on it - the play paths stop at the ready flag first) */
+extern unsigned char *g_cfg;
+static unsigned char no_cfg[256];
 int main(void)
 {
     int i, k, ail = 0, other = 0, quiet = 0;
-    t_stub_counting = 1;
+    t_stub_counting = 1; g_cfg = no_cfg;
     for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
         t_stub_reset();
         printf("%s:", T[i].name); fflush(stdout);
+        if (T[i].f == snd_music_find_timbre) g_snd_timbre_bank = (void *)no_timbres;
         T[i].f(0, 0, 0, 0, 0);
+        if (T[i].f == snd_music_find_timbre) g_snd_timbre_bank = 0;
         for (k = 0, other = 0; k < t_stub_count; k++) if (t_stub_hits[k]) {
             printf(" %s x%d", t_stub_name[k], t_stub_hits[k]); other++;
             if (t_stub_name[k][0] == '_' || is_ail(t_stub_name[k])) ail++;

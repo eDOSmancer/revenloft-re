@@ -268,7 +268,10 @@ int main(void)
         r = ui_msgbox("x", k < 2 ? 0 : 1); t_line("msgbox.key %02x mode=%d -> %02x reads=%d", ks[k], k < 2 ? 0 : 1, r, keyi);
     }
 
-    /* sys_poll_quit / sys_request_quit */
+    /* sys_poll_quit / sys_request_quit.  The exit path shuts the devices down by the configuration block's device words
+       (+8: 0x71 = none; +14h: music); before lane 5.C g_cfg was still 0 here and the words were read from address 0 (under
+       DOS/4GW the real-mode interrupt table: +8 not 0x71, +14h not 0).  A block with those values instead */
+    { static unsigned char cfg0[0x100]; *(short *)(cfg0 + 0x14) = 1; g_cfg = (char *)cfg0; }
     crc = 0; c2 = 0;
     for (fl = 0; fl < 7; fl++) for (bz = 0; bz < 2; bz++) for (hk = 0; hk < 2; hk++) for (tl = 0; tl < 2; tl++) for (an = 0; an < 3; an++) for (k = 0; k < 2; k++) {
         static const int flags[] = { 0, 1, 2, 3, 0x80, 0x81, 0x82 }, ans[] = { 0x4e, 0x59, 0x53 };

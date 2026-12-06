@@ -7,6 +7,7 @@
 /* declarations shared with tests/unit/fchgen.c (the runner copies only t.h next to the sources: no header of its own) */
 void flogv(const char *name, const char *kinds, ...);   /* append "name(args)"; kinds: i = int, p = pointer (printed P or 0) */
 void flog_reset(void);
+static void put(const char *s);
 void flogs(const char *name, int a, int b, const char *s, int d) { char t[160]; sprintf(t, "%s(%d,%d,\"%.60s\",%d)", name, a, b, s, d); put(t); }
 void flog_print(const char *label);          /* one line: label, call count, CRC of the whole log, the first 330 characters */
 extern int flog_n;
