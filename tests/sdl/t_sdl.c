@@ -168,6 +168,7 @@ static void t_vga(void)
     crtc(0x0c, 0); crtc(0x18, 0xff); crtc(7, 0x1f); crtc(9, 0x40);
 }
 
+#ifndef PF_NATIVE
 /* ------------------------------------------------------------------ the machine */
 static int timer_calls, kbd_n, cb_n, cb_ax, cb_bx, cb_cx, cb_dx; static unsigned char kbd_bytes[16];
 static void my_timer(void) { timer_calls++; }
@@ -304,6 +305,79 @@ static void t_delivery(void)
     pfm_init(PFM_LOCKSTEP); pfm_program_start(2);
 }
 
+#else
+/* ------------------------------------------------------------------ the direct backend's events (lane 5.K; PF_NATIVE:
+   tools/port/sdltest.py --backend=direct links src/platform/native/events.c in place of the machine) */
+#include "native.h"
+static int ticks_n, keys_n, mouse_n, m_ev, m_b, m_x, m_y; static unsigned char key_bytes[16];
+static void d_tick(void) { ticks_n++; }
+static void d_key(int b) { key_bytes[keys_n++ & 15] = (unsigned char)b; }
+static void d_mouse(int ev, int b, int x, int y) { mouse_n++; m_ev = ev; m_b = b; m_x = x; m_y = y; }
+static int nested_ticks;
+static void d_nesting_tick(void) { nested_ticks++; pfn_release(pfn_hold()); pfn_point(); pfm_tick_read(); }
+static const struct pfn_handlers dh = { d_tick, d_key }, dh_nest = { d_nesting_tick, d_key };
+static void t_direct(void)
+{
+    int b, x, y, mx, my, s; void *p; unsigned h, h2; struct pfm_stats s0;
+    pfm_init(PFM_LOCKSTEP); pfm_bind_game_thread(); pfm_program_start(2);
+    /* before pf_irq_install: a tick reaches nobody, a key byte is lost (DOS: the BIOS's handlers) */
+    pfm_post_timer(); pfm_post_key(0x1e); pfm_service();
+    checkl(ticks_n + keys_n, 0, "no handlers attached: nothing delivered");
+    pfn_attach(&dh);
+    pfm_tick_read(); pfm_tick_read(); pfm_tick_read(); checkl(ticks_n, 3, "lock step: each tick read delivers one tick first");
+    checkl((long)pfm_tick_reads(), 3, "the reads counted");
+    checkl((long)pfm_bios_ticks(), 0, "lock step: the time of day stays pinned");
+    /* holding: what comes meanwhile waits; the release delivers (DOS: cli ... sti) */
+    s = pfn_hold(); checkl(s, 0, "pfn_hold: open before");
+    pfm_post_key(0x1e); pfm_post_key(0x9e); pfm_service(); pfn_point(); checkl(keys_n, 0, "held: no delivery at an entry point");
+    checkl(pfn_hold(), 1, "pfn_hold inside a held section: held before");
+    pfn_release(1); checkl(keys_n, 0, "released to held: still held");
+    pfn_release(s); checkl(keys_n, 2, "released: both bytes delivered");
+    checkl(key_bytes[0], 0x1e, "the make code as posted"); checkl(key_bytes[1], 0x9e, "the break code as posted");
+    pfm_post_key(0xe0); pfm_post_key(0x48); pfm_service(); checkl(keys_n, 4, "E0 prefix and code: two bytes, as port 60h gives them");
+    checkl(key_bytes[2], 0xe0, "E0 delivered as a byte");
+    /* a handler is never entered twice; its own release does not deliver inside it; a hold inside it ends with it */
+    pfn_attach(&dh_nest); s0 = pfm_stats;
+    pfm_post_timer(); pfm_post_timer(); pfm_post_timer(); pfm_service();
+    checkl(nested_ticks, 3, "three ticks, one after the other");
+    checkl((long)(pfm_stats.dispatched[0] - s0.dispatched[0]), 3, "stats: 3 dispatched");
+    checkl(pfn_hold(), 0, "after a handler that held: open again (its section ended with it)"); pfn_release(0);
+    pfn_attach(&dh);
+    /* the pointer: reset to 320, 100 in 0..639 x 0..199, the program's ranges and position, events with the mask */
+    checkl(pfn_mouse_reset(&b), 0xffff, "reset: present (0xffff, as int 33h fn 0)"); checkl(b, 2, "two buttons");
+    pfn_mouse_status(&b, &x, &y); checkl(x, 320, "start x 320"); checkl(y, 100, "start y 100"); checkl(b, 0, "no button");
+    pfn_mouse_range_x(0x27e, 0); pfn_mouse_range_y(0, 0xc7);
+    { int r[4]; pfm_mouse_range(r); checkl(r[0], 0, "x range swapped: 0"); checkl(r[1], 0x27e, "x max 27Eh"); checkl(r[3], 0xc7, "y max C7h"); }
+    pfn_mouse_set(2 * 160, 1000); pfn_mouse_status(&b, &x, &y); checkl(x, 320, "set x 320"); checkl(y, 0xc7, "set y clamped to C7h");
+    pfn_mouse_attach(0x1f, d_mouse);
+    checkl((long)pfm_mouse_callback_mask(), 0x1f, "the mask");
+    pfm_post_mouse(100 * 65536 / 639 + 1, 50 * 65536 / 200 + 1, 1, 4, -6); pfm_service();
+    checkl(mouse_n, 1, "one mouse event"); checkl(m_ev, 3, "moved + left down"); checkl(m_b, 1, "left held");
+    checkl(m_x, 100, "x 100 (unit -> range 0..27Eh)"); checkl(m_y, 50, "y 50");
+    pfn_mouse_motion(&mx, &my); checkl(mx, 4, "motion x 4 mickeys"); checkl(my, -6, "motion y -6");
+    pfn_mouse_motion(&mx, &my); checkl(mx | my, 0, "motion read: cleared");
+    pfn_mouse_attach(4, d_mouse); pfm_post_mouse(65535, 65535, 0, 0, 0); pfm_service();
+    checkl(m_ev, 4, "masked to left up only"); checkl(m_x, 0x27e, "corner x"); checkl(m_y, 0xc7, "corner y");
+    /* blocks: zeroed, the extent from an address inside, freed */
+    p = pfn_block_alloc(500, &h); check(p != 0, "a block");
+    if (p) { checkl(((unsigned char *)p)[499], 0, "zeroed"); checkl((long)pfm_dos_block_size((char *)p + 12), 500, "extent: 500 rounded to 512, less the 12 in front"); }
+    p = pfn_block_alloc(8, &h2); checkl(pfn_block_free(h2), 0, "freed"); checkl(pfn_block_free(h2), -1, "freed twice: error");
+    checkl((long)pfm_dos_block_size(&b), 0, "not in a block: 0");
+    /* the delivery mode: sync only; the signal is refused, the safety net does nothing */
+    pfm_set_delivery(PFM_DELIVER_SIGNAL); checkl(pfm_delivery(), PFM_DELIVER_SYNC, "--irq signal: refused, sync");
+    pfm_safety_net(0); checkl((long)pfm_stats.safety_net, 0, "no safety net");
+    /* a program's start: no handlers, no mouse entry, the blocks freed, pending events dropped */
+    pfm_post_timer(); pfm_program_start(1);
+    checkl((long)pfm_mouse_callback_mask(), 0, "program start: no mouse entry"); checkl(pfm_program(), 1, "program 1");
+    pfm_service(); checkl(ticks_n, 3, "program start: the last run's event dropped, no handler");
+    checkl(pfn_block_free(h), -1, "program start: blocks freed");
+    pfm_init(PFM_REALTIME); pfm_program_start(2);
+    pfn_attach(&dh); pfm_post_timer(); pfm_tick_read(); checkl(ticks_n, 4, "real time: a tick read delivers");
+    pfm_init(PFM_LOCKSTEP); pfm_program_start(2);
+}
+static void *blocks_alloc(unsigned bytes, unsigned *seg, unsigned *sel) { *seg = 0; return pfn_block_alloc(bytes, sel); }
+#define pfm_dos_alloc blocks_alloc              /* the AIL adapter's buffers: the direct backend's blocks */
+#endif
 /* ------------------------------------------------------------------ the DOS file names */
 extern int port_open(const char *path, int flags, ...);
 extern void pf_dosfs_mount(int drive, const char *dir);
@@ -333,6 +407,7 @@ extern void pfsdl_ail_start_sequence(int, int), pfsdl_ail_stop_sequence(int, int
 extern void pfsdl_ail_register_sound_buffer(int, void *, int, int), pfsdl_ail_start_digital_playback(int), pfsdl_ail_release_sequence_handle(int, int);
 extern struct { int min_api_version, type; } *pfsdl_ail_describe_driver(int);
 extern unsigned long pfsdl_iff_size(const void *data, unsigned long limit);
+
 static char tlog[4096];
 static void trace(const char *l) { strcat(tlog, l); strcat(tlog, "\n"); }
 static void t_ail(void)
@@ -399,7 +474,11 @@ static void t_ail(void)
 
 int main(void)
 {
+#ifndef PF_NATIVE
     t_keys(); t_view(); t_vga(); t_machine(); t_delivery(); t_files(); t_ail();
+#else
+    t_keys(); t_view(); t_vga(); t_direct(); t_files(); t_ail();
+#endif
     printf("t_sdl: %d checks, %d failed\n", checks, failed);
     return failed != 0;
 }

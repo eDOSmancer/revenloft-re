@@ -83,6 +83,13 @@ GATES = [
     # phase 5 lane 5.G (docs/REFACTOR.md 6.6 "Status: 5.G"): the SDL program in real time (timer rate, keys, no
     # re-entry, the audio lock, shutdown by closing the window, 20 cycles of R.EXE's sequence without memory growth)
     ('sdl-rt',          ['sdl-test', 'T=--rt'],                      False, r'^(?:rt|sdl tests):'),
+    # phase 5 lane 5.K (docs/REFACTOR.md 6.6 "Status: 5.K"): the same program on the direct backend (src/platform/native:
+    # no DOS backend object but the mode-X primitives, no machine model; the build checks that no object references a
+    # DOS / BIOS / DPMI / mouse driver / interrupt service); the same unit tests where they apply, the backend contract,
+    # the 6 lock-step scenarios against the fake runs and the real-time tests
+    ('build SDL direct', ['all', 'SDL=1', 'BACKEND=direct'],          False, r'^SDL program|^direct backend'),
+    ('sdl-test direct', ['sdl-test', 'BACKEND=direct'],              False, r'^(?:unit|e2e|contract|sdl tests):?'),
+    ('sdl-rt direct',   ['sdl-test', 'T=--rt', 'BACKEND=direct'],    False, r'^(?:rt|sdl tests):'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
@@ -110,8 +117,9 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name == 'build SDL': return '; '.join(l for l in lines if 'bytes' in l)
-    if name in ('sdl-test', 'sdl-rt'): return '; '.join(lines[-1:])
+    if name in ('build SDL', 'build SDL direct'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct'): return '; '.join(lines[-1:])
+    if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
         if not g and not g4: return '; '.join(' '.join(l.split()[1:4]) for l in lines if re.match(r'[0-9a-f]{40} ', l))   # OW2: no gate b
@@ -264,9 +272,10 @@ def main():
             g = next(x for x in GATES if x[0] == 'build HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
-            for gname in ('build SDL', 'sdl-test'):
+            for gname in ('build SDL', 'sdl-test', 'build SDL direct', 'sdl-test direct'):   # lane 5.K: the direct backend too
                 g = next(x for x in GATES if x[0] == gname)
-                rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if gname == 'sdl-test' else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if gname == 'sdl-test' else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
+                unit = gname.startswith('sdl-test')
+                rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
                 if rc: break
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)

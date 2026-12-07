@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The tests of the SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F"; `make sdl-test`).
 
-usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [-v]      (default: unit and e2e; --rt: lane 5.G, rt() below)
+usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
+       --backend=direct: lane 5.K, build/sdl-direct/ravenloft; the unit tests t_sdl.c on events.c and the contract run for both)
 
 unit  tests/sdl/t_sdl.c with the machine, the mappings, the AIL adapter on the audio engine and the host backend's VGA
       and DOS file models (no SDL library): key table, mouse coordinates, timer rate, the VGA's picture with exact
@@ -26,8 +27,10 @@ sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join
 os.environ.setdefault('CONFIG', 'modular')
 OUT = os.path.join(ROOT, 'build', 'sdl', 'test')
 # lane 5.G: RAVENLOFT_EXE runs the tests on another build of the program (the sanitizer builds: sdlprog.py --sanitize)
-EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', 'sdl', 'ravenloft'))
-if os.environ.get('RAVENLOFT_EXE'): OUT = os.path.join(os.path.dirname(EXE), 'test')
+# lane 5.K: --backend=direct tests the direct backend's program (build/sdl-direct/ravenloft, make SDL=1 BACKEND=direct)
+DIRECT = '--backend=direct' in sys.argv[1:]
+EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', 'sdl-direct' if DIRECT else 'sdl', 'ravenloft'))
+if os.environ.get('RAVENLOFT_EXE') or DIRECT: OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
 
 def sh(cmd, **kw):
@@ -37,11 +40,11 @@ def unit(verbose):
     d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)
     inc = ['-I', P('src/platform/sdl'), '-I', P('src/platform/audio'), '-I', P('tools/port/include')] + sh(['pkg-config', '--cflags', 'sdl3']).stdout.split()
     objs = []
-    for f in ['src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/ail.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
+    for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/ail.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
              ['src/platform/audio/' + x for x in ('pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c')]:
         o = os.path.join(d, os.path.basename(f)[:-2] + '.o'); objs.append(o)
         w = ['-w'] if f.startswith('src/platform/host/') else ['-Wall', '-Wextra', '-Werror']
-        p = sh(['gcc', '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + w + inc + ['-c', P(f), '-o', o])
+        p = sh(['gcc', '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + w + inc + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
         if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     for f, std in (('src/platform/audio/pfa_opl.cpp', ['-I', P('src/platform/audio'), '-isystem', P('src/thirdparty/ymfm')]),
                    ('src/thirdparty/ymfm/ymfm_opl.cpp', []), ('src/thirdparty/ymfm/ymfm_adpcm.cpp', []), ('src/thirdparty/ymfm/ymfm_pcm.cpp', [])):
@@ -60,6 +63,76 @@ def unit(verbose):
     last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
     print('unit: %s' % last)
     return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last
+
+# ------------------------------------------------------------------ the backend contract (lane 5.K)
+CONTRACT_DOS = {'CODE.1': ['irq.c', 'irq_data.c', 'mouse.c', 'mouse_data.c', 'mousedrv.c', 'services.c', 'intflag.c', 'mem.c', 'file.c', 'file_data.c', 'regs_data.c'],
+                'CODE.2': ['irq.c', 'irq_data.c', 'mouse.c', 'mouse_data.c', 'mousedrv.c', 'services.c', 'intflag.c', 'mem.c', 'mem_data.c', 'file.c', 'regs_data.c', 'printer.c']}
+
+def contract(verbose):
+    """tests/sdl/t_contract.c, per program, built twice - on the DOS backend over the machine (src/platform/dos's files of
+    CONTRACT_DOS, src/platform/sdl/machine.c) and on the direct backend (src/platform/native/native.c, events.c) - with the
+    shared src/platform/common, the engine's kbd_on_key, the host backend's VGA / DOS file models and mouse guard; run in
+    a directory of their own (drive C:); the two outputs must be identical, and some lines are checked against the DOS
+    backend's source by hand (contract_expect)"""
+    import hosttest as H, names as N, testrun as T
+    h = H.Host(); log = []; ok_all = True
+    d0 = os.path.join(OUT, 'contract'); os.makedirs(d0, exist_ok=True)
+    sh_ = h.dosshim(log)
+    for prog in ('CODE.1', 'CODE.2'):
+        k = prog[-1]; tr = N.translator(T.PDIR[prog]); outs = {}
+        for variant in ('machine', 'direct'):
+            d = os.path.join(d0, '%s-%s' % (T.PDIR[prog], variant)); os.makedirs(d, exist_ok=True); objs = []
+            game = ['src/platform/common/pfhost.c', 'src/platform/common/keyev.c', 'src/engine/input/hwevent.c']
+            if variant == 'machine': game += ['src/platform/dos/' + f for f in CONTRACT_DOS[prog]]
+            for f in game + ['src/platform/host/mousecb.c']:
+                fn = os.path.join(d, 'g_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
+                o = fn[:-2] + '.o'; objs.append(o)
+                if not h.cc(h.cflags(prog, True) + ['-fdata-sections'], fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
+            tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT'] if variant == 'direct' else [])]
+            if variant == 'direct': tests.append(('src/platform/native/native.c', ['-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter']))
+            for f, extra in tests:
+                fn = os.path.join(d, 't_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(tr(f, open(P(f), encoding='latin-1').read()))
+                o = fn[:-2] + '.o'; objs.append(o)
+                if not h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'),
+                             '-I', h.headers(prog), '-I', P('src/platform/native')] + extra, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
+            for f in (['src/platform/native/events.c'] if variant == 'direct' else ['src/platform/sdl/machine.c']) + ['src/platform/sdl/map.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c']:
+                o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
+                p = sh(['gcc', '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w', '-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
+                       sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-c', P(f), '-o', o])
+                if p.returncode: print('BUILD-FAIL contract %s: %s' % (f, p.stderr.strip()[-600:])); return False
+            exe = os.path.join(d, 't_contract')
+            # the data of the program's objects in the order of the DOS build's map, as the SDL program has it (the
+            # backends' records are read across objects: the mouse record's words, g_mouse_state[1] / [2])
+            import hostprog as HP
+            lay = HP.data_layout(prog, d, [o for o in objs if os.path.basename(o).startswith(('g_', 't_native'))])
+            p = sh(['gcc', '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition', '-Wl,-T,' + lay, '-lpthread'])
+            if p.returncode: print('BUILD-FAIL contract %s %s: %s' % (prog, variant, p.stderr.strip()[-800:])); return False
+            run = os.path.join(d, 'run'); os.makedirs(run, exist_ok=True)
+            env = dict(os.environ, PORT_DRIVE_C=run)
+            p = sh([exe, k], cwd=run, timeout=60, env=env)
+            outs[variant] = p.stdout.replace('(%s backend)' % variant, '(backend)')
+            if p.returncode or 'contract done' not in p.stdout: print('contract %s %s: FAIL (exit %s) %s' % (prog, variant, p.returncode, (p.stderr or p.stdout).strip()[-400:])); ok_all = False
+            open(os.path.join(d0, '%s-%s.txt' % (T.PDIR[prog], variant)), 'w').write(p.stdout)
+        a, b = outs['machine'].splitlines(), outs['direct'].splitlines()
+        diff = [(i, x, y) for i, (x, y) in enumerate(zip(a, b)) if x != y] + ([(min(len(a), len(b)), 'lines %d' % len(a), 'lines %d' % len(b))] if len(a) != len(b) else [])
+        exp = contract_expect(prog, a)
+        print('contract %s: %s (%d lines compared, %d differ; %d hand checks, %d failed)' % (prog, 'PASS' if not diff and not exp else 'FAIL', len(a), len(diff), len(CONTRACT_EXPECT), len(exp)))
+        for i, x, y in diff[:12]: print('  line %d: machine %r\n          direct  %r' % (i + 1, x, y))
+        for e in exp: print('  expected: %s' % e)
+        ok_all &= not diff and not exp
+    return ok_all
+
+# lines the DOS backend's source decides (irq.c / irq_data.c, hwevent.c kbd_on_key, mem.c, mouse.c, file.c): both
+# outputs must also contain these
+CONTRACT_EXPECT = ['ticks: seen 2 count 2', 'ticks set 100: 100', 'section: flags 202, a tick posted inside: seen 2',
+                   'nested section: flags 002', 'outer restore: seen 3 count 101', 'boot ticks (lock step): 0', '  wait 041',
+                   'scan 1e: code 041 after break: peek 0 000 shift 0', 'scan 1c: code 00d after break: peek 0 000 shift 0',
+                   'scan 48: code 148 after break: peek 0 000 shift 0', 'scan 43: none after break: peek 0 000 shift 0',
+                   'mouse: present 1 buttons 2 swift 0', 'status after set pos 200, 160: buttons 0 col 160 row 199',
+                   'mem alloc: magic 12345678', 'dos memory: block, zero 1, extent 1008', 'dos memory free: 0, again -1',
+                   'print: the string after: a*b', 'open missing: -1', 'size 28', 'entry 1: 4 bytes EFGH, at 24', 'deleted: size -1']
+def contract_expect(prog, lines):
+    return [e for e in CONTRACT_EXPECT if e not in lines]
 
 # ------------------------------------------------------------------ end to end
 BLOCK = '64:1,08:71,72:1'           # the integration runs' configuration: SOUND.CFG read, no sound device, intro done
@@ -269,7 +342,7 @@ def rt(verbose):
         nonlocal ok_all
         ok_all &= bool(good)
         print('rt %-14s %-22s %s  %s' % (name, what, 'ok  ' if good else 'FAIL', detail))
-    for mode in ('signal', 'sync'):
+    for mode in (('sync',) if DIRECT else ('signal', 'sync')):     # lane 5.K: the direct backend has no signal
         nm = 'intro-' + mode
         rc, st, err, dt, run = rt_run(cfg, nm, ['--irq', mode], {'RAVENLOFT_QUIT_AFTER': '6', 'RAVENLOFT_CLOSE_AGAIN': '1',
                                                                    'RAVENLOFT_TYPE': '60', 'RAVENLOFT_TYPE_AT': '1'})
@@ -313,7 +386,7 @@ def main():
     a = sys.argv[1:]; verbose = '-v' in a
     want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ['--unit', '--e2e']
     t0 = time.time(); res = {}
-    if '--unit' in want: res['unit'] = unit(verbose)
+    if '--unit' in want: res['unit'] = unit(verbose) & contract(verbose)
     if '--e2e' in want: res['e2e'] = e2e(verbose)
     if '--rt' in want: res['rt'] = rt(verbose)
     ok = all(res.values())
