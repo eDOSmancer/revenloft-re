@@ -688,6 +688,14 @@ void pf_video_sprite_remap(int n, unsigned char *table, unsigned char *pic)
         do { *p = table[*p]; p++; } while (--cnt);
     }
 }
+#if defined(PF_VRAM_MODEL)
+/* lane 5.O (host configurations only: the original compilers and Open Watcom 2 never compile it, the object stays the
+   same): the module's state block - the raster op byte g_vga_state and the 84 bytes behind it - saved and restored for
+   the guard around a mouse event (src/platform/host/mousecb.c), so that no other file reads it */
+#include <string.h>
+void pf_video_state_save(unsigned char *buf) { memcpy(buf, (const void *)&g_vga_state, 0x55); }
+void pf_video_state_restore(const unsigned char *buf) { memcpy((void *)&g_vga_state, buf, 0x55); }
+#endif
 /* @modular CODE1 */
 
 void pf_video_set_text_mode(void)

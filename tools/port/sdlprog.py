@@ -31,7 +31,8 @@ Nothing of the game's sources changes; a program sees the other one's names nowh
 
 --backend=direct (lane 5.K, `make SDL=1 BACKEND=direct`: build/sdl-direct/ravenloft): the same program without the DOS
 backend and without the machine.  Per program, no object of src/platform/dos is linked but the mode-X primitives
-(vga_modex.c, the C reference; the VGA model stays, decision 6): the direct backend src/platform/native/native.c
+(vga_modex.c, the C reference; the VGA model stays, decision 6; lane 5.O: with its linear storage, PF_VGA_LINEAR - one
+byte per pixel, docs/refactor/native-inventory.md section 9): the direct backend src/platform/native/native.c
 (compiled per program with its names, as the glue) defines every pf_ function and variable the other layers take from
 the DOS backend, on src/platform/native/events.c (linked in place of machine.c: the events delivered at the backend's
 entry points, the front end's API of machine.h); the platform-independent files of src/platform/common are shared by
@@ -78,7 +79,30 @@ PORT_IO = {'inp', 'outp', 'inpw', 'outpw'}
 VGA_ALLOWED = {'src/platform/dos/vga_modex.c': {'_disable', '_enable'}}
 # the VGA code: the mode-X primitives, the VGA guard around a mouse event, the engine's C references of drawing
 # assembler that program the sequencer / graphics controller (docs/refactor/native-inventory.md section 5)
-PORT_IO_FILES = ('src/platform/dos/vga_modex.c', 'src/platform/host/mousecb.c', 'src/engine/gfx/misc.c', 'src/engine/gfx/scaleblt.c', 'src/engine/view/raycast.c')
+# (lane 5.O: the engine's C references program the registers through include/vram.h's services, VMAPMASK & co.: port
+# I/O is the platform's alone)
+PORT_IO_FILES = ('src/platform/dos/vga_modex.c', 'src/platform/host/mousecb.c')
+# lane 5.O, the linear target (docs/refactor/native-inventory.md section 9): what a planar object references - the VGA
+# model's accesses and register services of include/vram.h, the planar addresses the platform hands out, the engine's
+# own plane-mask routine (the cref of raycast.asm's) - and the objects above the platform still allowed to: the planar C
+# references of drawing assembler that have no linear implementation yet.  The set only shrinks: a file of it whose
+# object no longer references a planar name fails the check (take it out).
+PLANAR = {'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block', 'pf_vram_map_mask',
+          'pf_vram_read_map', 'pf_vram_gc_mode', 'pf_video_page_base', 'pf_video_pixel_address', 'pf_video_set_plane_mask',
+          'g_view_page_base'}
+PLANAR_LEFT = ('src/engine/gfx/misc.c', 'src/engine/gfx/scaleblt.c', 'src/engine/view/raycast.c', 'src/engine/view/floor.c',
+               'src/engine/view/sprscale.c', 'src/engine/view/frame.c')
+# a VGA address or register port written in the source of the drawing code above the platform (the window, its pages,
+# the sequencer / graphics controller / CRT controller / DAC / status ports): the self-check's texts below must be decided so
+VGA_LITERAL = re.compile(r'\b0[xX](?:[aA]0000|[aA]8000|[aA]000|3[cC][4-9a-fA-F]|3[dD][45aA])(?:[uU]?[lL]?)\b')
+VGA_LITERAL_CASES = [('d = (vbyte *)0xa0000;', 1), ('x = page << 15 | 0xA0000UL;', 1), ('outpw(0x3c4, m);', 1), ('outp(0x3DA);', 1),
+                     ('s = (p * 0x800 + 0xa000) << 4;', 1), ('n = 0xa00000; k = 0x3c40; v = 0x13c4;', 0), ('/* 0xa0000 */ x = 1;', 0),
+                     ('s = "0x3c4";', 0)]
+def vga_literals(text):
+    """the VGA addresses / ports written in C text, comments and literals left out"""
+    t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.S)
+    t = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', t)
+    return VGA_LITERAL.findall(t)
 HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status']   # glue.c
 
 # lane 5.G: --sanitize builds build/sdl-san/ravenloft with AddressSanitizer and UBSan (recoverable: every finding is
@@ -215,14 +239,44 @@ def direct_check(prog, objs, srcof, log):
         if p: ports[src] = p
     for src in sorted(ports):
         if src not in PORT_IO_FILES: bad.append('%s does port I/O (%s) and is not VGA code' % (src, ' '.join(sorted(ports[src]))))
+    planar = planar_check(objs, srcof, bad)
     sound = ail_check(prog, objs, srcof, bad)
     if bad:
         log.append('direct backend %s: %s' % (prog, '; '.join(bad)))
         print('direct backend %s: FAIL %s' % (prog, '; '.join(bad)))
         return False
-    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s; %s' %
-          (prog, len(objs), ', '.join(sorted(ports)), sound))
+    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s; %s; %s' %
+          (prog, len(objs), ', '.join(sorted(ports)), sound, planar))
     return True
+
+def above_platform(src):
+    return src.startswith('src/') and not src.startswith('src/platform/')
+
+def planar_check(objs, srcof, bad):
+    """lane 5.O: above the platform no VGA address or port in the source (vga_literals) and no planar name referenced
+    (PLANAR) but by the files of PLANAR_LEFT, each of which must still need it; with the literal rule's self-check.
+    Returns the report's words"""
+    for text, n in VGA_LITERAL_CASES:
+        if len(vga_literals(text)) != n: bad.append('VGA LITERAL RULE BROKEN: %r gives %d, not %d' % (text, len(vga_literals(text)), n))
+    left = {}
+    for o in objs:
+        src = srcof.get(o, os.path.basename(o))
+        if not above_platform(src): continue
+        text = open(os.path.join(ROOT, src), encoding='latin-1').read()
+        names = {n[1:] if n.startswith('_') else n for n in H.nm(o)[1] | H.nm(o)[0]}
+        u = names & PLANAR
+        # the drawing code: a file that includes the video headers or names a video service (elsewhere such numbers are
+        # the game's own: 0xa0000 is ten cells in 16.16 for the spells and monsters)
+        if re.search(r'#\s*include\s*"(?:vram|colscale|pf_video)\.h"', text) or u or any(n.startswith('pf_video_') for n in names):
+            lit = vga_literals(text)
+            if lit: bad.append('%s writes VGA addresses / ports (%s)' % (src, ' '.join(sorted(set(lit)))))
+        if u:
+            if src in PLANAR_LEFT: left[src] = u
+            else: bad.append('%s references the planar video (%s)' % (src, ' '.join(sorted(u))))
+    progfiles = {srcof.get(o) for o in objs}
+    for src in PLANAR_LEFT:
+        if src in progfiles and src not in left: bad.append('%s no longer references the planar video: take it out of PLANAR_LEFT' % src)
+    return 'above the platform no VGA address or port in the source; planar video only in %s' % (', '.join(sorted(left)) or 'no object')
 
 def ail_rule(prog, objs, srcof, iface_defs):
     """lane 5.N: [(object source, problem)] of the AIL rule for the program's objects: nothing of src/thirdparty/ail,
@@ -261,6 +315,7 @@ def shared_objects(h, log, cc):
         if NATIVE and f == 'src/platform/sdl/machine.c': f = 'src/platform/native/events.c'
         o = os.path.join(d, os.path.basename(os.path.dirname(f)) + '_' + os.path.basename(f)[:-2] + '.o')
         warn = ['-Wall', '-Wextra', '-Werror'] if f.startswith((SDLDIR, 'src/app/', 'src/platform/native/')) else ['-w']
+        if NATIVE and f == 'src/platform/host/vga.c': warn += ['-DPF_VGA_LINEAR']   # lane 5.O: the linear back buffer (native-inventory.md section 9)
         if not run([cc, '-m32', '-std=gnu99', '-O2', '-g', '-fno-pie', '-fno-strict-aliasing'] + warn + inc + ['-c', os.path.join(ROOT, f), '-o', o], log): return None
         out.append(o)
     for f in AUDIO_C:
@@ -285,7 +340,7 @@ def shared_objects(h, log, cc):
 
 def build(cc='gcc', verbose=False):
     t0 = time.time(); log = []
-    h = H.Host(cc=cc)
+    h = H.Host(cc=cc, linear=bool(NATIVE))         # lane 5.O: the direct build's game objects with PF_VIDEO_LINEAR
     if SAN:                                     # the game's objects and the glue: sanitizer flags without global redzones
         cc0 = h.cc
         h.cc = lambda flags, src, obj, log: cc0(flags + (san_flags(cc, True) if src.endswith('.c') else []), src, obj, log)

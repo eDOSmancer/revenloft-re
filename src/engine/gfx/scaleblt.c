@@ -10,7 +10,6 @@
    rotated per output column through the sequencer map mask (3C4h index 2, left at 0xff), nothing clipped.  The colour
    map stays in the assembler object (s_blit_colour_map).  Certified by the test scale with the expected file
    captured from the assembler, gfx_set_colour_map by the test remap (docs/refactor/cref.csv). */
-#include <conio.h>
 #include "c1xref.h"
 #include "vram.h"
 
@@ -33,7 +32,7 @@ static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long d
         while (acc >= den) {
             acc -= den;
             acc2 = den >> 1;
-            outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+            VMAPMASK(mask);
             sp = s; d = dst; r = rows;
             do {
                 acc2 += num_add;
@@ -48,7 +47,7 @@ static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long d
         s = s0 + colstep;
         smask = rol8(smask, &carry); if (carry) s -= back;
     } while (--n);
-    outpw(0x3c4, 0xff02);
+    VMAPMASK(0xff);
 }
 
 /* the two xy blitters: columns num_x / den_x, rows num_y / den_y; source pixel (c, r) = spr + 9 + r * 2w + column
@@ -68,7 +67,7 @@ static void blit_xy(unsigned long nx, unsigned long dx, unsigned long ny, unsign
         while (acc >= dx) {
             acc -= dx;
             acc2 = dy >> 1;
-            outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+            VMAPMASK(mask);
             sp = s; d = dst; r = rows;
             do {
                 acc2 += ny;
@@ -83,7 +82,7 @@ static void blit_xy(unsigned long nx, unsigned long dx, unsigned long ny, unsign
         s = s0 + colstep;
         smask = rol8(smask, &carry); if (carry) s -= back;
     } while (--n);
-    outpw(0x3c4, 0xff02);
+    VMAPMASK(0xff);
 }
 
 void gfx_blit_scaled_x_mapped_keyed(int num, int den, unsigned char *spr, int row, int col)

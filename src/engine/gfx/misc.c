@@ -9,7 +9,6 @@
    in the same order; the registers are left as the assembler leaves them.  The compass edge table stays in the
    assembler object (s_compass_edge_shade).  Certified by the test misc with the expected file captured from the
    assembler (docs/refactor/cref.csv). */
-#include <conio.h>
 #include "c2xref.h"
 #include "c2res.h"
 #include "vram.h"
@@ -18,25 +17,25 @@
    rotated) gets count bytes src[p], src[p + 4], ...; the map mask is left at 0xff */
 void gfx_put_linear_row(unsigned char *src, int row, int col4, int count, int page)
 {
-    unsigned long dst = (((unsigned long)page << 11) + 0xa000UL) << 4;
+    unsigned long dst = VPAGE(page);
     unsigned char mask = 0x11, *s; vbyte *d; unsigned long n; int plane;
     dst += (unsigned long)row * 80UL; dst += (unsigned long)col4 << 2;
     for (plane = 0; plane < 4; plane++) {
-        outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+        VMAPMASK(mask);
         mask = (unsigned char)(mask << 1 | mask >> 7);
         s = src + plane; d = (vbyte *)dst; n = (unsigned long)count;
         do { VWR8(d++, *s); s += 4; } while (--n);
     }
-    outpw(0x3c4, 0xff02);
+    VMAPMASK(0xff);
 }
 
 /* frame type 8: 4 x 0x5000 bytes from the start of g_cine_buf (g_cine_pos is not used) to the page from byte 0xff0,
    plane p with map mask 1 << p (left at 8) */
 void cine_copy_planar_picture(int page)
 {
-    unsigned char *s = g_cine_buf; vbyte *d; unsigned long base = ((unsigned long)page << 15 | 0xa0000UL) + 0xff0UL, n; int plane;
+    unsigned char *s = g_cine_buf; vbyte *d; unsigned long base = VPAGE(page) + 0xff0UL, n; int plane;
     for (plane = 0; plane < 4; plane++) {
-        outpw(0x3c4, (unsigned short)((unsigned char)(1 << plane) << 8 | 2));
+        VMAPMASK((unsigned char)(1 << plane));
         d = (vbyte *)base;
         for (n = 0; n < 0x5000UL; n++) VWR8(d++, *s++);
     }
@@ -55,11 +54,11 @@ void cine_apply_column_delta(int page)
         x += cine_u16();
         pairs = cine_u16();
         row = 0;
-        outpw(0x3c4, (unsigned short)((unsigned char)(0x11 << (x & 3)) << 8 | 2));
+        VMAPMASK((unsigned char)(0x11 << (x & 3)));
         while (pairs) {
             row += cine_u16();
             n = cine_u16();
-            d = (vbyte *)(row * 80UL + (x >> 2) + ((unsigned long)page << 15 | 0xa0000UL));
+            d = (vbyte *)(row * 80UL + (x >> 2) + VPAGE(page));
             do { VWR8(d, (unsigned char)cine_u8()); d += 80; row++; } while (--n);
             pairs--;
         }
@@ -97,10 +96,10 @@ static void compass_shade(void)
 {
     vbyte *p = (vbyte *)(g_view_page_base + 0x5663), *q;
     unsigned char mask = 0x11, plane = 0, v, carry; int col, k;
-    outpw(0x3ce, 0x4005);
+    VGCMODE(0x40);
     for (col = 0; col < 40; col++) {
-        outpw(0x3c4, (unsigned short)(mask << 8 | 2));
-        outpw(0x3ce, (unsigned short)(plane << 8 | 4));
+        VMAPMASK(mask);
+        VREADMAP(plane);
         v = s_compass_edge_shade[col]; q = p;
         if (v == 8) {
             VWR8(q, 0x0d); q += 80; VWR8(q, 0x50); q += 80;
