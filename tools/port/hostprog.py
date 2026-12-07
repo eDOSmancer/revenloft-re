@@ -27,7 +27,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join
 import testrun as T, relink as R
 PORT = os.path.join(ROOT, 'tools', 'port')
 HOST_REPLACED = {'mousecbc': 'src/platform/host/mousecb.c'}        # DOS backend objects the host backend replaces
-HOST_EXTRA = ['src/platform/host/mousecb.c']                         # host backend files compiled as game code
+HOST_EXTRA = ['src/platform/host/mousecb.c']
+HEAP_CALLS = ('malloc', 'free', 'calloc', 'realloc', 'strdup')       # lane 5.I: renamed to tools/port/host/heap.c's                         # host backend files compiled as game code
 
 def cd_root():
     """the CD image's files, extracted once (build/port/cd): drive E: of the runs"""
@@ -85,7 +86,7 @@ def build(h, t, prog):
     for dp, dn, fn in os.walk(os.path.join(T.TESTS, 'fake')):                # tests/fake/<topic>/*.h
         for f in fn:
             if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(inc, f))
-    for f in ('fire.c', 'launch.c'):
+    for f in ('fire.c', 'launch.c', 'heap.c'):
         units.append((os.path.join(PORT, 'host', f), 'port', False, []))
     ok = True; ofiles = []
     for fn, kind, signed, extra in units:
@@ -97,6 +98,14 @@ def build(h, t, prog):
         ok &= h.cc(fl, src, o, log)
     hbo = h.backend_objects(log); sh = h.dosshim(log)
     if not ok or sh is None or hbo is None: return None, notes + log
+    # lane 5.I: the heap of the DOS runs (tools/port/host/heap.c) for the game, the fakes and the library stand-ins;
+    # the host backend, the launcher and the C library's own blocks keep the host's allocator
+    shc = os.path.join(d, 'dosshim.o'); shutil.copy(sh, shc); sh = shc
+    ren = sum((['--redefine-sym', '%s=port_heap_%s' % (n, n)] for n in HEAP_CALLS), [])
+    for o, u in zip(ofiles + [sh], units + [(None, 'shim')]):
+        if u[1] in ('game', 'fake', 'shim'):
+            p = subprocess.run(['objcopy'] + ren + [o], capture_output=True, text=True)
+            if p.returncode: return None, notes + log + ['objcopy %s: %s' % (os.path.basename(o), p.stderr.strip()[:200])]
     # the data of the assembler objects that are not built and the state objects; then what the link still misses
     have = set()
     for o in ofiles + hbo + [sh]: have |= H.nm(o)[0]

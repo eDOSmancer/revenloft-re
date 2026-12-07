@@ -5,14 +5,13 @@
    Watcom start-up globals _argc / _argv as well); at the exit the block is written to LAUNCH.OUT and the exit code
    printed as "exit=XX" (hex) on the standard output, as the DOS launcher does.  Argument T: the BIOS tick is pinned
    (the VGA model's BIOS data area answers 0 for 40:6Ch; it always does - nothing advances it on the host).
-   The data segment is limited to the DOS runs' 32 MB (RLIMIT_DATA).
+   The C heap of the DOS runs is tools/port/host/heap.c (lane 5.I; before, the host's malloc under an RLIMIT_DATA of
+   32 MB).
    Test scaffolding: not a backend service (a modern backend has no launcher; app/ takes that role, docs/REFACTOR.md 7). */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/resource.h>
-#include <malloc.h>
 extern int port_game_main(int, char **);
 extern int _argc;
 extern char **_argv;
@@ -35,15 +34,6 @@ int main(int argc, char **argv)
     sprintf(arg, "%lu", (unsigned long)block);
     av[0] = "RELINK.EXE"; av[1] = arg; av[2] = 0;
     _argc = 2; _argv = av;
-    {   /* the machine's memory: the DOS runs have 32 MB (tools/dos.py memsize); the host process gets its data segment
-           (brk heap and mmap'd blocks) limited to as much, so that a heap filled until malloc fails (evict1's `res limit`)
-           ends as it does there instead of filling the address space */
-        struct rlimit rl; rl.rlim_cur = rl.rlim_max = 32UL << 20;
-        setrlimit(RLIMIT_DATA, &rl);
-        /* one heap, as the DOS C library's: no block of its own mapped for a large request, nothing given back to the
-           system on free - a block freed is there for the next request (evict1 frees its 300000 bytes for the game) */
-        mallopt(M_MMAP_MAX, 0); mallopt(M_TRIM_THRESHOLD, 0x7fffffff);
-    }
     on_exit(at_end, 0);
     exit(port_game_main(2, av));
 }

@@ -44,10 +44,6 @@ vgapx2   2  BUILD-FAIL DOS: the same
 # MEM
 svgame4  2  FAIL MEM: the case read.classes saves a container type without a slot list: save_fmt_write hands the null pointer to the
             file write (B1080, the game itself), the driver's fake copies 2 bytes from address 0 into the file it checks
-# HEAP
-evict1   2  DIFF HEAP: `res limit` fills the C heap until malloc fails and frees 300000 bytes for the game; with glibc's heap
-            (limited to the DOS runs' 32 MB, tools/port/host/launch.c) the game's pf_mem_alloc then fails through its eviction
-            stages (exit 0Ah, the memory error) where Watcom's heap gives the room
 # LAY
 # LAY: assembler fixtures that must lie directly behind an assembler object's data (the host build lays out the data of an
 # assembler object that is not built - its C references are - as a block of its own, outside the game objects' order)
