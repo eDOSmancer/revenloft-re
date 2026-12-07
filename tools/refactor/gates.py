@@ -83,7 +83,7 @@ GATES = [
     # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs
     # (lane 5.M: the direct backend is the default of SDL=1; these rows name the machine build)
     ('build SDL',       ['all', 'SDL=1', 'BACKEND=machine'],         False, r'^SDL program'),
-    ('layout-audit SDL', ['layout-audit', 'SDL=1'],                  False, r'^host layout'),   # lane 5.L: the same for the SDL program (both programs' data blocks)
+    ('layout-audit SDL', ['layout-audit', 'SDL=1', 'BACKEND=machine'], False, r'^host layout'),   # lane 5.L: the same for the SDL program (both programs' data blocks)
     ('sdl-test',        ['sdl-test', 'BACKEND=machine'],             False, r'^(?:unit|e2e|sdl tests):'),
     # phase 5 lane 5.G (docs/REFACTOR.md 6.6 "Status: 5.G"): the SDL program in real time (timer rate, keys, no
     # re-entry, the audio lock, shutdown by closing the window, 20 cycles of R.EXE's sequence without memory growth)
@@ -93,11 +93,15 @@ GATES = [
     # DOS / BIOS / DPMI / mouse driver / interrupt service); the same unit tests where they apply, the backend contract,
     # the 6 lock-step scenarios against the fake runs and the real-time tests
     ('build SDL direct', ['all', 'SDL=1', 'BACKEND=direct'],          False, r'^SDL program|^direct backend'),
+    # lane 5.P: the layout audit of the direct program (its own definitions in src/platform/native of what the DOS
+    # backend defined - the tick count, the mouse record - at the DOS map's places; negative self-check)
+    ('layout-audit SDL direct', ['layout-audit', 'SDL=1', 'BACKEND=direct'], False, r'^host layout|^native backend'),
     ('sdl-test direct', ['sdl-test', 'BACKEND=direct'],              False, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct',   ['sdl-test', 'T=--rt', 'BACKEND=direct'],    False, r'^(?:rt|sdl tests):'),
     # lane 5.M: the direct build with clang (build/sdl-direct-clang): its unit tests and contract compiled with clang, the
     # 6 lock-step scenarios against the (gcc) fake runs
     ('build SDL direct clang', ['all', 'SDL=1', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^SDL program|^direct backend'),
+    ('layout-audit SDL direct clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^host layout|^native backend'),   # lane 5.P
     ('sdl-test direct clang', ['sdl-test', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
@@ -293,7 +297,7 @@ def main():
             g = next(x for x in GATES if x[0] == 'layout-audit HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
-            for gname in ('build SDL', 'layout-audit SDL', 'sdl-test', 'build SDL direct', 'sdl-test direct'):   # lane 5.K: the direct backend too
+            for gname in ('build SDL', 'layout-audit SDL', 'sdl-test', 'build SDL direct', 'layout-audit SDL direct', 'sdl-test direct'):   # lane 5.K: the direct backend too
                 g = next(x for x in GATES if x[0] == gname)
                 unit = gname.startswith('sdl-test')
                 rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))

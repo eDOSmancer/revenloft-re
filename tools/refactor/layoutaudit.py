@@ -5,6 +5,7 @@ usage: tools/refactor/layoutaudit.py [--prog CODE1|CODE2] [--ref DIR] [--mod DIR
                                      [--list] [--boundaries] [--self-check] [--no-self-check] [--ow2]
        tools/refactor/layoutaudit.py --host EXE      (lane 5.J: the host program's data order, host_pairs)
        tools/refactor/layoutaudit.py --host-build [--cc=clang]   (lane 5.L: the two programs of `make HOST=1`)
+       tools/refactor/layoutaudit.py --host EXE --native   (lane 5.P: the direct SDL program, its backend's own data)
 
 Gates b / b4 compare every object by its name, and the filler rule (phase4-rules section 8) drops an object only when
 no relocation points INTO it.  Neither sees a read that reaches an object's neighbour through the object ahead of it:
@@ -488,7 +489,7 @@ def host_distances(prog, syms, blocks, shift=None):
     bad = ['%s %s -> %s: %+#x in the DOS map, %+#x here' % (prog, a, b, mp[b] - mp[a], at[b] - at[a]) for a, b in zip(order, order[1:]) if mp[b] - mp[a] != at[b] - at[a]]
     return max(len(order) - 1, 0), bad, '%s: %d of the map\'s %d data objects are one symbol of the program here' % (prog, len(at), len(mp))
 
-def host_pairs(exe, progs=('CODE1', 'CODE2')):
+def host_pairs(exe, progs=('CODE1', 'CODE2'), native=False):
     """--host EXE (lane 5.J; `make layout-audit SDL=1`, gate row `layout-audit SDL`): the host programs (the SDL program,
     gcc) lay the game's data out as the DOS build's map does (tools/port/hostprog.py data_layout: one section per object,
     alignment 1, a linker script in map order; since lane 5.L each object followed by the bytes the map has behind it).
@@ -539,9 +540,47 @@ def host_pairs(exe, progs=('CODE1', 'CODE2')):
             if db - da != hb - ha: ok = False; print('  HOST LAYOUT %s %s -> %s: %+#x in the DOS map, %+#x in %s' % (prog, w[0], w[1], db - da, hb - ha, exe))
         rec = [a for a, z in syms.get('g_mouse_driver', []) if lo <= a < hi]
         if len(rec) != 1: ok = False; print('  HOST LAYOUT %s g_mouse_driver: %d symbols, want one object' % (prog, len(rec)))
+        if native:                              # lane 5.P: the direct backend's own definitions
+            nok, nn = native_check(exe, prog, syms, blocks); ok = ok and nok; notes += nn
     for x in notes: print('  note: ' + x)
-    print('host layout (%s): %d objects at their DOS map distances, %d adjacent pairs, the mouse record one object per program: %s' % (os.path.relpath(exe, ROOT) if exe.startswith(ROOT) else os.path.basename(exe), nd, n, 'PASS' if ok else 'FAIL'))
+    print('host layout (%s): %d objects at their DOS map distances, %d adjacent pairs, the mouse record one object per program%s: %s' % (os.path.relpath(exe, ROOT) if exe.startswith(ROOT) else os.path.basename(exe), nd, n,
+          ', the direct backend\'s own objects checked' if native else '', 'PASS' if ok else 'FAIL'))
     return ok
+
+def native_objects(exe, prog, mp):
+    """lane 5.P: the data objects of the DOS map that the direct backend defines itself (src/platform/native/native.c,
+    compiled per program beside EXE: <dir of EXE>/<PROG>/native.o) - what the DOS backend's objects define there (the tick
+    count, the mouse driver record).  [] when the object is not there"""
+    import subprocess
+    o = os.path.join(os.path.dirname(exe), prog, 'native.o')
+    if not os.path.exists(o): return None
+    out = subprocess.run(['nm', o], capture_output=True, text=True).stdout
+    return sorted({w[2] for w in (l.split() for l in out.splitlines()) if len(w) == 3 and w[1] in 'dDbBrR' and w[2] in mp})
+
+def native_check(exe, prog, syms, blocks):
+    """lane 5.P (`make layout-audit SDL=1`, BACKEND=direct: gate rows `layout-audit SDL direct` / `... direct clang`): the
+    direct program defines in src/platform/native what the DOS backend defined (5.K / 5.M); each such object of the DOS map
+    must be one symbol of the program's data block, so that host_distances holds it at its map distance (an object
+    defined twice, or as statics, is not checked there and would not be found), and the mouse record must be among them
+    (the engine reads it through two addresses, short[3] / short[4]).  Negative self-check: each object moved 6 bytes
+    nearer must be a difference, and the mouse record left out of the symbols must fail the one-object test.
+    Returns (ok, notes)"""
+    mp = dos_map(prog); lo, hi = blocks.get(prog[-1], blocks.get('*', (0, 1 << 32)))
+    nat = native_objects(exe, prog, mp)
+    if nat is None: print('  NATIVE %s: no %s/native.o beside %s (not the direct build?)' % (prog, prog, exe)); return False, []
+    ok = True; notes = []
+    one = lambda s, n: len([a for a, z in s.get(n, []) if lo <= a < hi]) == 1
+    for n in nat:
+        if not one(syms, n): ok = False; print('  NATIVE %s %s: defined by the direct backend, not one symbol of the program\'s data' % (prog, n))
+    if 'g_mouse_driver' not in nat: ok = False; print('  NATIVE %s: the direct backend does not define the mouse record g_mouse_driver' % prog)
+    for n in nat:
+        k, bad, _ = host_distances(prog, syms, blocks, shift=(n, -6))
+        if not any(' -> %s:' % n in x for x in bad): ok = False; print('  NATIVE self-check %s: %s moved 6 bytes nearer is not found' % (prog, n))
+    s2 = {n: v for n, v in syms.items() if n != 'g_mouse_driver'}
+    if one(s2, 'g_mouse_driver'): ok = False; print('  NATIVE self-check %s: the mouse record left out is not found' % prog)
+    notes.append('native %s: %d objects of the direct backend (%s), each one symbol at its DOS map distance; self-check: each moved 6 bytes found, the record left out found'
+                 % (prog, len(nat), ' '.join(nat)))
+    return ok, notes
 
 def host_build_exes(argv):
     """--host-build [--cc=clang] (`make layout-audit HOST=1`, gate row `layout-audit HOST`): the two programs `make HOST=1`
@@ -559,7 +598,7 @@ def host_build_exes(argv):
 def main(argv):
     opts = {'--prog': None, '--ref': os.path.join(ROOT, 'build', 'ref', 'src', 'build'), '--mod': os.path.join(ROOT, 'build', 'modular'),
             '--reviewed': REVIEWED, '--near': '16', '--dossier': None}
-    if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1]) else 1
+    if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1], native='--native' in argv) else 1
     if '--host-build' in argv: return 0 if all([host_pairs(e, (p,)) for e, p in host_build_exes(argv)]) else 1
     if '--ow2' in argv: argv.remove('--ow2'); opts['--mod'] = os.path.join(ROOT, 'build', 'ow2'); opts['ow2'] = REVIEWED_OW2; argv.append('--no-self-check')
     flags = set()
