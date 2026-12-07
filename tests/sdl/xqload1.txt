@@ -1,0 +1,18 @@
+# lane 5.R, tools/port/sdltest.py e2e xqload1 (and the DOS integration run xqload): the next start of the program after
+# xqsave1 (its SAVE00, no CHARS): the title menu's "load game", "Load Game 1" (the shipped default save) to be in a
+# game, a click to the game, then the quick load (Shift+R: the work directory from SAVE00, the game quick-saved in the
+# other start) and a step forward.
+click 290 100
+click 290 100
+click 290 100
+click 290 100
+click 34 55
+click 200 160
+frames 3
+screen game1
+key 82 1
+frames 3
+screen qloaded
+click 305 158
+frames 12
+screen fwd1

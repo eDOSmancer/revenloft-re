@@ -1,0 +1,21 @@
+# lane 5.R, tools/port/sdltest.py e2e xqsave1 / xqload1 (and the DOS integration runs xqsave / xqload): quick save in
+# one start of the program, quick load in the next.  This part: CODE.2 with the CHARS of character creation; a step
+# forward, the quick save (S: SAVE00 from the work directory), a turn; the pointer at the top edge under column 260
+# (the game menu's QUIT), "Yes" ends the game (game_exit(-1)) - and the launcher.
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+screen start
+click 305 158
+frames 12
+screen fwd1
+key 83
+frames 3
+screen saved
+click 320 136
+frames 12
+screen left
+click 0 260
+screen quit
+click 210 180
