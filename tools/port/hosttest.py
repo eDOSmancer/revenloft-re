@@ -147,7 +147,7 @@ class Host:
         self.inc[prog] = d; return d
     def cflags(self, prog, game, signed=False):
         f = [self.m, '-std=gnu89', '-fpermissive', '-w', '-O1', '-g', '-fwrapv', '-fno-strict-aliasing', '-fno-common',
-             '-fno-delete-null-pointer-checks', '-fpack-struct=1', '-fsigned-char' if signed else '-funsigned-char',
+             '-fno-delete-null-pointer-checks', '-fno-builtin-malloc', '-fpack-struct=1', '-fsigned-char' if signed else '-funsigned-char',
              '-include', os.path.join(PORT, 'compat.h'), '-I', os.path.join(PORT, 'include'), '-I', self.headers(prog)]
         if not self.pie: f += ['-fno-pie']
         # the game's objects of a module in the order and at the distances the original compilers lay them out (a

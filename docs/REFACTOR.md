@@ -4140,8 +4140,17 @@ every gate here), `SINTAB` code blobs, the launcher contract, and everything the
   map's offsets are now section offsets); step1 - the save slot's stale LEV022.DAT, the FCB delete was a no-op; dlg2 -
   the text wrapper writing into a literal (B1081); svgame3 - handle numbers 4 for 5.  Test side: four drivers / fakes
   read address 0 or carried Watcom-only C (commit 6d059db1).
+- *After the merge of lanes 5.B / 5.D:* step1, time1, spbk1 (5.B: the tests no longer print implementation values)
+  and res1 pass natively; res1 also needed its fake's `struct fk_rec` to name all 16 bits of the bit-field word (gcc
+  packs `loaded` into the word's second byte when only 5 bits are named, Watcom puts it behind the word; the game's
+  struct res_entry names all 16) - tests/fake/script/prog_c2.c, evict_c2.c, the DOS output unchanged.  The host process
+  gets the DOS runs' 32 MB as its data limit and one brk heap (tools/port/host/launch.c), and the test side is compiled
+  with -fno-builtin-malloc (gcc folded evict_c2.c's `while (malloc(n) != 0)` into an endless loop); evict1 still differs
+  (HEAP: the game's allocation after `res limit` fails with glibc's heap).  strm is MEM now (a null set pointer of the
+  driver's allocator).  tests/host-skip.txt: 49 lines (DOS 23, MEM 5, HEAP 1, LAY 4, OPEN 16); make test HOST=1:
+  181 ok, 49 SKIP-HOST.
 - *Defects:* B1080 (a null slot list written to the save file from address 0), B1081 (the text wrapper writes into
-  string literals); 195 entries.  Not done here: the OPEN lines of tests/host-skip.txt (their cause), SDL3, the audio
+  string literals); 196 entries with 5.B's B1064.  Not done here: the OPEN lines of tests/host-skip.txt (their cause), SDL3, the audio
   replacement, 64-bit.
 **Status: 5.B (branch `refactor-5b` from 5.A; 2026-12-06): the Open Watcom 2 skips gone, the key chain tested end to end.**
 - *tests/ow2-skip.txt is empty* (the mechanism stays).  Each of the six runs printed a value the C implementation decides;

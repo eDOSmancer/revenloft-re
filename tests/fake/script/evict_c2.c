@@ -47,7 +47,9 @@ static void dump(void)
    res_load(idx, g), then a line per entry: type and CRC of the block it holds (its length: block_size below); an entry the game had not
    loaded itself is released again by its res_release (all of a group do not fit in memory).  Entries whose blocks hold
    pointers have CRCs that depend on the heap layout: valid while the code is byte-identical (phases 1 - 2). */
-struct fk_rec { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; unsigned char *data; };
+/* the 16 bits of the first word named as include/records.h struct res_entry has them: a bit-field unit gcc does not cut short
+   (lane 5.C: with only 5 bits named, gcc put `loaded` into the word's second byte, Watcom behind the word) */
+struct fk_rec { unsigned short type : 4, locked : 1, bits5 : 3, byte1 : 8; unsigned char loaded; unsigned short used; unsigned char *data; };
 struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
 extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
 /* The length of the block a type's loader made (lane 5.B: no longer read from the C library's heap header, whose

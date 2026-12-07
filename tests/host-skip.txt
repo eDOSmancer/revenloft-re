@@ -40,25 +40,19 @@ prn2     2  DIFF DOS: "the answer in the test emulator" of int 17h (DOSBox-X's p
 vgapx1   1  BUILD-FAIL DOS: the driver calls pf_video_pixel_address through machine code (pixcall) to see the registers it returns
 vgapx2   2  BUILD-FAIL DOS: the same
 # MEM
+strm     1  FAIL MEM: a case's allocation fails in the driver's bump allocator (pf_mem_alloc fake: 0 above 4000 bytes or a full
+            arena) and res_sprite_load writes the set header through that null pointer (address 0 under DOS/4GW)
+strm     2  FAIL MEM: the same (twin)
 snd      1  FAIL MEM: the load_song cases 3 .. 11 mark the timbres loaded with the bank pointer 0: snd_music_find_timbre scans the
             directory at address 0, and the cases' results are what that scan finds there (no match); a fault on the host
 snd      2  FAIL MEM: the same
 svgame4  2  FAIL MEM: the case read.classes saves a container type without a slot list: save_fmt_write hands the null pointer to the
             file write (B1080), the driver's fake copies 2 bytes from address 0 into the file it checks
 # HEAP
-res1     2  DIFF HEAP: the fake reads each resource block's length from the C library's heap header (tests/fake/script/prog_c2.c
-            block_size: the original library's header, -14 from the block); glibc's header is another (as tests/ow2-skip.txt)
-evict1   2  DIFF HEAP: the same heap header read (tests/fake/script/evict_c2.c block_size)
-# REG
-step1    2  gcc:DIFF REG: the script calls the void rest_party and logs its "return value", the eax the original code leaves (16389;
-            the host's code leaves 0) - tests/fake/script/script.c fk_command `call` (as tests/ow2-skip.txt)
-time1    2  DIFF REG: the same for two void calls of the script (0 and 49664 under the original compilers)
+evict1   2  DIFF HEAP: `res limit` fills the C heap until malloc fails and frees 300000 bytes for the game; with glibc's heap
+            (limited to the DOS runs' 32 MB, tools/port/host/launch.c) the game's pf_mem_alloc then fails through its eviction
+            stages (exit 0Ah, the memory error) where Watcom's heap gives the room
 # LAY
-strm     1  FAIL LAY: the driver prints the distance between two of its own static arrays (as tests/ow2-skip.txt); on the host the
-            case's pointer arithmetic over that distance faults (FUN_0001767c header->count read)
-strm     2  FAIL LAY: the same (twin)
-spbk1    2  DIFF LAY: the driver's text hook CRCs 8 bytes from each label pointer whatever the label's length: the bytes behind a
-            short string literal (as tests/ow2-skip.txt)
 # LAY: assembler fixtures that must lie directly behind an assembler object's data (the host build lays out the data of an
 # assembler object that is not built - its C references are - as a block of its own, outside the game objects' order)
 remap    1  DIFF LAY: tests/fix/mapend.asm behind the colour map of scale.asm (a1c7a0): "colour map found" 0, the map not found
