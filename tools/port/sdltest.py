@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The tests of the SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F"; `make sdl-test`).
 
-usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
+usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [--cc=gcc|clang] [--sanitize] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
        --backend=direct: lane 5.K, build/sdl-direct/ravenloft; the unit tests t_sdl.c on events.c and the contract run for both)
 
 unit  tests/sdl/t_sdl.c with the machine, the mappings, the AIL adapter on the audio engine and the host backend's VGA
@@ -29,8 +29,20 @@ OUT = os.path.join(ROOT, 'build', 'sdl', 'test')
 # lane 5.G: RAVENLOFT_EXE runs the tests on another build of the program (the sanitizer builds: sdlprog.py --sanitize)
 # lane 5.K: --backend=direct tests the direct backend's program (build/sdl-direct/ravenloft, make SDL=1 BACKEND=direct)
 DIRECT = '--backend=direct' in sys.argv[1:]
-EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', 'sdl-direct' if DIRECT else 'sdl', 'ravenloft'))
-if os.environ.get('RAVENLOFT_EXE') or DIRECT: OUT = os.path.join(os.path.dirname(EXE), 'test')
+# lane 5.M: --cc=clang tests the clang build (sdlprog.py --cc=clang: build/sdl[-direct]-clang) and compiles the unit tests and
+# the contract with clang; --sanitize tests the sanitizer build (sdlprog.py --sanitize: build/sdl-san[-direct][-clang]) and
+# compiles them with AddressSanitizer / UBSan (recoverable; the game's objects without global redzones, as sdlprog.py)
+CC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--cc=')), 'gcc')
+CXX = 'clang++' if CC == 'clang' else 'g++'
+SAN = '--sanitize' in sys.argv[1:]
+SANF = ['-fsanitize=address,undefined', '-fsanitize-recover=all', '-fno-omit-frame-pointer'] if SAN else []
+SANG = SANF + ((['-mllvm', '-asan-globals=0'] if CC == 'clang' else ['--param', 'asan-globals=0']) if SAN else [])
+if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=all is meant); no leak report at the exit
+    os.environ.setdefault('ASAN_OPTIONS', 'halt_on_error=0:detect_leaks=0')
+    os.environ.setdefault('UBSAN_OPTIONS', 'halt_on_error=0')
+BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-clang' if CC == 'clang' else '')
+EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', BUILD, 'ravenloft'))
+if os.environ.get('RAVENLOFT_EXE') or BUILD != 'sdl': OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
 
 def sh(cmd, **kw):
@@ -44,16 +56,16 @@ def unit(verbose):
              ['src/platform/audio/' + x for x in ('pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c')]:
         o = os.path.join(d, os.path.basename(f)[:-2] + '.o'); objs.append(o)
         w = ['-w'] if f.startswith('src/platform/host/') else ['-Wall', '-Wextra', '-Werror']
-        p = sh(['gcc', '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + w + inc + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
+        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
         if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     for f, std in (('src/platform/audio/pfa_opl.cpp', ['-I', P('src/platform/audio'), '-isystem', P('src/thirdparty/ymfm')]),
                    ('src/thirdparty/ymfm/ymfm_opl.cpp', []), ('src/thirdparty/ymfm/ymfm_adpcm.cpp', []), ('src/thirdparty/ymfm/ymfm_pcm.cpp', [])):
         o = os.path.join(d, os.path.basename(f)[:-4] + '.o'); objs.append(o)
         if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(P(f)):
-            p = sh(['g++', '-m32', '-std=c++14', '-O2', '-fno-pie', '-w'] + std + ['-c', P(f), '-o', o])
+            p = sh([CXX, '-m32', '-std=c++14', '-O2', '-fno-pie', '-w'] + std + ['-c', P(f), '-o', o])
             if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     exe = os.path.join(d, 't_sdl')
-    p = sh(['g++', '-m32', '-no-pie', '-o', exe] + objs + ['-lm', '-lpthread'])
+    p = sh([CXX, '-m32', '-no-pie', '-o', exe] + objs + SANF + ['-lm', '-lpthread'])
     if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     run = os.path.join(d, 'run'); os.makedirs(run, exist_ok=True)
     p = sh([exe], cwd=run, timeout=120)
@@ -78,7 +90,7 @@ def contract(verbose):
     of known words (t_contract.c contract_behind) lies directly behind the key code table in both builds, as the
     program's data lie behind it in the map - the presses 59h..80h are looked up there (B1064)"""
     import hosttest as H, names as N, testrun as T
-    h = H.Host(); log = []; ok_all = True
+    h = H.Host(cc=CC); log = []; ok_all = True
     d0 = os.path.join(OUT, 'contract'); os.makedirs(d0, exist_ok=True)
     sh_ = h.dosshim(log)
     for prog in ('CODE.1', 'CODE.2'):
@@ -90,17 +102,17 @@ def contract(verbose):
             for f in game + ['src/platform/host/mousecb.c']:
                 fn = os.path.join(d, 'g_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
                 o = fn[:-2] + '.o'; objs.append(o)
-                if not h.cc(h.cflags(prog, True) + ['-fdata-sections'], fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
+                if not h.cc(h.cflags(prog, True) + ['-fdata-sections'] + SANG, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
             tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT'] if variant == 'direct' else [])]
             if variant == 'direct': tests.append(('src/platform/native/native.c', ['-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter']))
             for f, extra in tests:
                 fn = os.path.join(d, 't_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(tr(f, open(P(f), encoding='latin-1').read()))
                 o = fn[:-2] + '.o'; objs.append(o)
-                if not h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'),
+                if not h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections'] + SANG + ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'),
                              '-I', h.headers(prog), '-I', P('src/platform/native')] + extra, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
             for f in (['src/platform/native/events.c'] if variant == 'direct' else ['src/platform/sdl/machine.c']) + ['src/platform/sdl/map.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c']:
                 o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
-                p = sh(['gcc', '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w', '-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
+                p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
                        sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-c', P(f), '-o', o])
                 if p.returncode: print('BUILD-FAIL contract %s: %s' % (f, p.stderr.strip()[-600:])); return False
             exe = os.path.join(d, 't_contract')
@@ -109,7 +121,7 @@ def contract(verbose):
             import hostprog as HP
             lay = HP.data_layout(prog, d, [o for o in objs if os.path.basename(o).startswith(('g_', 't_native'))])
             behind_table(prog, lay, objs)
-            p = sh(['gcc', '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition', '-Wl,-T,' + lay, '-lpthread'])
+            p = sh([CC, '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition', '-Wl,-T,' + lay] + SANF + ['-lpthread'])
             if p.returncode: print('BUILD-FAIL contract %s %s: %s' % (prog, variant, p.stderr.strip()[-800:])); return False
             run = os.path.join(d, 'run'); os.makedirs(run, exist_ok=True)
             env = dict(os.environ, PORT_DRIVE_C=run)
@@ -268,6 +280,7 @@ def scenario(name, steps, only, verbose, h, cfg):
     print('e2e %s: %s (%d script lines, %d exit codes, %d files, %d screens compared; the SDL program %.0f s)' % (
         name, 'PASS' if ok else 'FAIL', len(script), len(want_exit), len(want_files), len(want_screens), time.time() - t0))
     if not ok and p.stderr.strip(): print('  stderr: ' + p.stderr.strip()[-500:])
+    open(os.path.join(OUT, name, 'STDERR.TXT'), 'w').write(p.stderr)     # lane 5.M: the sanitizers' reports, whole
     return ok, want_files
 
 def e2e(verbose):

@@ -75,6 +75,12 @@ extern void pfsdl_ail_program_end(void) __attribute__((weak));
 
 struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
 
+/* the program's main is `void main(...)` as the original declares it, called as int main(int, char **) - the DOS C
+   start-up's exit takes main's return register (lane 5.M: clang's -fsanitize=function reports the call; the type the
+   game's source gives main is the original's, so the check is left out for this one call) */
+#if defined(__clang__)
+__attribute__((no_sanitize("function")))
+#endif
 int pfm_prog_run(int prog, struct pfm_prog *p, int argc, char **argv)
 {
     int r; size_t n = (size_t)(p->end - p->start);

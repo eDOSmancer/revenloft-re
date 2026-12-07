@@ -425,7 +425,10 @@ static void t_ail(void)
     memset(voc, 0, sizeof voc); memcpy(voc, "Creative Voice File\x1a", 20); voc[20] = 26; voc[22] = 0x0a; voc[23] = 1; voc[24] = 0x29; voc[25] = 0x11;
     voc[26] = 1; voc[27] = 102; voc[30] = 166; voc[31] = 0; memset(voc + 32, 0xc0, 100); voc[132] = 0;
     check(a != 0, "the engine"); if (!a) return;
-    checkl((long)pfsdl_iff_size(xmidi, 1000), (long)sizeof xmidi, "XMIDI extent from its IFF chunks");
+    /* the file inside a larger DOS block, zero behind it (lane 5.M: the block, not the file's array - the extent is read
+       up to the limit given; AddressSanitizer found the test reading behind its array) */
+    { static unsigned char block[1000]; memcpy(block, xmidi, sizeof xmidi);
+      checkl((long)pfsdl_iff_size(block, sizeof block), (long)sizeof xmidi, "XMIDI extent from its IFF chunks"); }
     pfsdl_ail_bind(a, &lock); pfsdl_ail_trace = trace;
     memset(cfg, 0, sizeof cfg); cfg[0x14] = 1;               /* a digital driver configured: it registers first */
     pfm_program_start(2); pfsdl_ail_program_start(cfg);

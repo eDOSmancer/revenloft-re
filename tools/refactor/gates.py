@@ -78,11 +78,12 @@ GATES = [
     ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: src/platform/audio, 4 native builds; game data when present
     # phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F"): the SDL3 program (both programs in one process on the modern
     # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs
-    ('build SDL',       ['all', 'SDL=1'],                            False, r'^SDL program'),
-    ('sdl-test',        ['sdl-test'],                                False, r'^(?:unit|e2e|sdl tests):'),
+    # (lane 5.M: the direct backend is the default of SDL=1; these rows name the machine build)
+    ('build SDL',       ['all', 'SDL=1', 'BACKEND=machine'],         False, r'^SDL program'),
+    ('sdl-test',        ['sdl-test', 'BACKEND=machine'],             False, r'^(?:unit|e2e|sdl tests):'),
     # phase 5 lane 5.G (docs/REFACTOR.md 6.6 "Status: 5.G"): the SDL program in real time (timer rate, keys, no
     # re-entry, the audio lock, shutdown by closing the window, 20 cycles of R.EXE's sequence without memory growth)
-    ('sdl-rt',          ['sdl-test', 'T=--rt'],                      False, r'^(?:rt|sdl tests):'),
+    ('sdl-rt',          ['sdl-test', 'T=--rt', 'BACKEND=machine'],   False, r'^(?:rt|sdl tests):'),
     # phase 5 lane 5.K (docs/REFACTOR.md 6.6 "Status: 5.K"): the same program on the direct backend (src/platform/native:
     # no DOS backend object but the mode-X primitives, no machine model; the build checks that no object references a
     # DOS / BIOS / DPMI / mouse driver / interrupt service); the same unit tests where they apply, the backend contract,
@@ -90,6 +91,10 @@ GATES = [
     ('build SDL direct', ['all', 'SDL=1', 'BACKEND=direct'],          False, r'^SDL program|^direct backend'),
     ('sdl-test direct', ['sdl-test', 'BACKEND=direct'],              False, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct',   ['sdl-test', 'T=--rt', 'BACKEND=direct'],    False, r'^(?:rt|sdl tests):'),
+    # lane 5.M: the direct build with clang (build/sdl-direct-clang): its unit tests and contract compiled with clang, the
+    # 6 lock-step scenarios against the (gcc) fake runs
+    ('build SDL direct clang', ['all', 'SDL=1', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^SDL program|^direct backend'),
+    ('sdl-test direct clang', ['sdl-test', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
@@ -117,8 +122,8 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct'): return '; '.join(l for l in lines if 'bytes' in l)
-    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct'): return '; '.join(lines[-1:])
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang'): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]

@@ -298,4 +298,5 @@ if __name__ == '__main__':
     if '--backend=direct' in a: NATIVE.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-direct')
     elif not all(x in ('--backend=machine',) or not x.startswith('--backend') for x in a): raise SystemExit('--backend=machine|direct')
     if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-clang' if cc == 'clang' else ''))
+    elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     sys.exit(build(cc, '-v' in a))
