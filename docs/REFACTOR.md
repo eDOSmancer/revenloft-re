@@ -4318,6 +4318,94 @@ gone from the integration scripts (step1 and nine more tests).
   heap of each program run is not freed.  (5) MT-32 / General MIDI configurations play their songs on FM
   (`--sound-cfg` only).  (6) clang (`--cc=clang`) not tried.  64-bit: not here (last, by decision).
 
+**Status: 5.G (branch `refactor-5g` from 5e29bad4; 2026-12-07): the SDL program beyond the start screen, in real time,
+without asynchronous signals, under clang and the sanitizers.**
+- *5.F's open point 1 (a step after the start screen differed): two causes, both fixed.*  (a) The lock-step harness
+  delivered a CODE.2 click over 8 int 33h status calls; the fake counts 8 calls of the program's pf_mouse_read_status
+  *and* of its key peeks (src/platform/fake/irq_c2.c key_peek polls the mouse: the loops that wait on the click ring and
+  the keyboard get clicks there), so the movement pad was held 7 main-loop iterations instead of the fake's 3 (3587 /
+  1539 reads of the clock: 2048 = 4 iterations of 512 reads).  Now the program's calls of pf_mouse_read_status go to the
+  glue (tools/port/sdlprog.py HOOKED, src/platform/sdl/glue.c) and a key peek counts as a poll (script.c PT_POLL /
+  PT_PEEK); traced call by call (the callers of every clock read, fake and SDL), the reads then agree.  (b) A phase-4
+  regression of the DOS backend: lane 4.A1 took the "unreferenced" filler g_mouse_unused / g_pad_00038a62 out of
+  src/platform/dos/mouse_data.c, but mouse_init_cursor / cursor_init read the status record as short[4] ([2] column,
+  [3] row): since then every modular build (DOS, OW2, host, SDL) started with the cursor's position read from the row
+  and from the object behind, until the first mouse event; the fake mouse has its own record, so no test saw it.  In
+  the SDL program the title's first click (before any motion) hovered "intro" and played the film (5.F's title1 passed
+  by that detour, after 52280 clock reads; the fake reaches the menu after 11).  The two words are back under their
+  phase-3 names (Watcom orders these objects by the names' hash chain; any other name lands elsewhere): the maps have
+  the original's offsets again (CODE.2 B0007b7a8 / aa / ac / ae, CODE.1 B00038a60 / 62 / 64 / 66); gate b / b4 PASS,
+  the 192 affected tests 236 ok.  Not an original defect: not registered.
+- *End-to-end coverage (make sdl-test, e2e 6 scenarios, ~3 min).*  Each new scenario runs R.EXE's sequence (title ->
+  character creation (chars1's input) -> the game) in one process and compares with the fake runs of the same input:
+  exit codes, CHARS, the shown page's four plane CRCs at every `screen`, and the files the last run names.
+  walk1: the movement pad - forward twice, turn left, turn right, strafe left / right, back (8 pages).  inv1: the
+  inventory (portrait), the character sheet, back, out by a right click (5 pages, three of them inside the inventory's
+  own loop).  save1: a step, quick save (S), a turn, quick load (Shift+R) (5 pages; SAVE00\SAVE.DAT and WORK\SAVE.DAT
+  byte for byte).  menu1: the game menu (pointer at the top edge), the mage's spell screen, the load screen, "Load
+  Game 1" (3 pages; exit code 01 in both: "Unable to open palette file" after loading the release's quick-start save -
+  seen under the fake and on SDL alike, not checked under DOS: open question).  The script learnt what these need:
+  `frameto` (the fake's `frames N`, as the absolute iteration count its log gives), shift keys with a key, `auto`
+  (the fake mouse's idle count: after 1000 idle polls the script's `screen` runs inside a loop of the game's own, as
+  the fake's commands do), one `program` line per run, `end`; the files of the last run (manifest `files=`).
+  Not compared, with the reason: the keypad (the fake keyboard has no held-key list and no movement intent: the real
+  handler gives Up the intent "kind 3" on the press, the main loop's switch "kind 0" while it is held - the fake
+  cannot model it; the DOS build under DOSBox-X with the real handler would be the reference, as keych does for the
+  key chain: not built here); the automap (its loop, automap_screen, polls neither the mouse nor the keys: clicks reach
+  it only through the driver's callback, which the fake fires only at polls - the fake run and the SDL run both wait for
+  ever; the menu's "automap" entry is therefore not in menu1); a fight (no monster near the start; combat1 calls the
+  game's functions directly, which a script of input cannot); LEV022.DAT of save1 (open: one byte, +0x12 of the level's
+  only monster, the type-9 walker of row 7: 16 on SDL, 15 under the fake; a per-frame trace of the record shows the
+  walker one step apart and its hit points one apart from the first main-loop iteration on; not found).
+- *Real time (make sdl-test T=--rt; gates row `sdl-rt`, ~4 min; tools/port/sdltest.py rt()).*  The real program
+  headless (dummy video and audio drivers - the dummy audio driver pulls samples in real time), measured by the machine
+  (machine.h struct pfm_stats, written at the end with RAVENLOFT_STATS; the inputs by RAVENLOFT_QUIT_AFTER /
+  _CLOSE_AGAIN / _TYPE*, sdl.c), in both delivery modes:  the intro with its music, 60 keys at 30 per second, the window
+  closed twice: timer 128 ticks posted in 7.00 s = 18.28 Hz counted from the tick at second 0 (18.2065 Hz; within
+  3 %), all dispatched; 124 key bytes posted (60 keys + Alt+Q), 124 dispatched, none dropped, latency max 91 us
+  (signal) / 248 us (sync); no handler re-entered (machine.c counts and reports a dispatch while one runs; t_sdl drives
+  a handler that sets IF and reaches service points with events pending); the audio thread waited for the lock at most
+  0-1 us, a game AIL call held it at most 1 us; exit 0.  CODE.1 alone closed twice: exit 0.  Shutdown during the intro,
+  in CODE.1 and (by the e2e runs' exits) in the game: clean.  20 cycles of R.EXE's sequence in one process (60 program
+  runs, RAVENLOFT_CYCLES with the e2e sdl1 script and a fresh launcher block per cycle): resident memory 11680 kB at run
+  10 and at run 60.  *The heap leak (5.F open point 4) is fixed*: the programs' malloc / free / realloc / calloc are
+  renamed to the run's own (src/platform/sdl/prog.c pfm_malloc: a list per run, freed at the run's end after the audio
+  engine let go of the run's sounds, pfsdl_ail_program_end); a run left 22 kB (CODE.1) and 30..686 kB (CODE.2) behind.
+- *Interrupts without asynchronous signals (5.F open point 2): implemented, the default.*  `--irq sync` (RAVENLOFT_IRQ;
+  machine.c pfm_set_delivery): an event the SDL thread posts is serviced on the game's thread at its next entry into the
+  machine while IF is set - an sti (also every flags restore), a read of the tick counter (the glue), int 33h, int386,
+  port I/O (the VGA model's hooks, the retrace poll), the glue's key, peek, poll and frame points; `--irq signal` keeps
+  5.F's POSIX signal.  The wait loops of the game (a static inventory of src/game, src/engine, src/app, src/core,
+  src/platform/dos: about 75 loops in both programs) all reach one of these on every pass: tick and deadline waits read
+  the counter (clock_wait_ticks, the intro cards, the title animation, the film player), every mouse wait polls int 33h
+  and calls sys_poll_quit (mouse_poll_buttons, cursor_poll_buttons, wait.c), every key wait reaches sys_poll_quit ->
+  input_drain -> pf_irq_restore (an sti: pf_key_wait's `while (!g_kbd_key) pf_host_poll()` through the host table, set
+  before the handlers are installed), the loops on the click ring or the screen state (automap_screen, inventory_loop,
+  ui_click_dispatch, ui_magnifier_run) only through sys_poll_quit's input_drain, the retrace wait by port 3DAh; the four
+  AIL waits of src/engine/audio/music.c (`while (ail_sequence_status(...) != 2)`, `while (ail_sequence_volume(...))`)
+  reach nothing on DOS (the driver's memory, changed by AIL's own timer interrupt) but on SDL each call is the adapter's,
+  which takes the audio lock with IF clear and restores the flags (an sti).  No game or engine source changed for it.
+  What sync cannot cover are long stretches of computation or library calls without an entry point (loading, the
+  film's decoding): the safety net (pfm_safety_net, from the SDL thread) sends the signal for an event 20 ms old on
+  POSIX.  Measured over the intro (sync): 0 to 98 net deliveries in three runs, timer latency max 0.3 to 90 ms (signal:
+  max 0.1 ms); RAVENLOFT_NET_TRACE=1 prints where the net found the game's thread (seen: inside a C library call).  On a
+  host without signals the net is absent and a tick can come up to the length of such a stretch late (it is counted,
+  not lost).  Both modes run in sdl-rt (the e2e's lock step uses neither: no signal, every read of the counter one tick); t_sdl checks each
+  entry point, the IF deferral, the net and the signal mode (16 checks).
+- *clang and the sanitizers.*  `make SDL=1 HOSTCC=clang` builds (sdlprog.py needed the host build's directory made
+  first) and passes the 6 e2e scenarios against the gcc fake runs.  `tools/port/sdlprog.py --sanitize` (build/sdl-san;
+  gcc -m32 with the 32-bit ASan / UBSan runtimes present here; recoverable; the game's objects without ASan's global
+  redzones, so that their data keeps the DOS map's layout the sources read across) passes e2e 6 of 6 and the rt checks
+  but the memory growth of the cycles (ASan's quarantine keeps freed blocks: 83 MB over 50 runs, expected); findings,
+  all in game code (no finding in the backend): B1100 (the scaled blit reads one byte behind the character cards'
+  sprites), B1101 (the cursor table's copy at the title menu starts behind a 5677-byte block), B134 again (registered);
+  UBSan none.  RAVENLOFT_EXE runs sdltest.py on such a build.  clang with the sanitizers not run (gcc's were).
+- *Defects:* B1100, B1101 registered (198 entries).  The phase-4 regression of the mouse status record fixed (above).
+- *Open.*  (1) save1's LEV022.DAT byte (above).  (2) menu1's "Unable to open palette file" after loading the quick-start
+  save: the same under the fake; not checked under DOS.  (3) The keypad, the automap and a fight are not compared (the
+  fake cannot drive them); a lock-step reference for them would be the DOS build under DOSBox-X with the real handlers
+  (the slow tests' way).  (4) A file a program leaves open stays open across runs.  (5) 5.F's (3), (5) unchanged.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

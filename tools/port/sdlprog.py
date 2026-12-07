@@ -172,6 +172,7 @@ def shared_objects(h, log, cc):
         o = os.path.join(d, f[:-4] + '.o')
         if not run([cxx, '-m32', '-std=c++14', '-O2', '-fno-pie', '-w', '-c', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm', f), '-o', o], log): return None
         out.append(o)
+    os.makedirs(h.root, exist_ok=True)          # lane 5.G: a compiler whose host build was never made (clang)
     sh = h.dosshim(log)
     return (out, sh) if sh else None
 
