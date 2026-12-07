@@ -153,6 +153,8 @@ c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
 c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
 c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
 c    pfhost   src/platform/common/pfhost.c                 -3s -ox -oe -ot -w0
+c    pfheap   src/platform/common/heap.c                   -3s -ox -oe -ot -w0
+c    pffileio src/platform/common/fileio.c                 -3s -ox -oe -ot -w0
 c    mousedrv src/platform/dos/mousedrv.c                  -3s -ox -oe -oa -ot -w0
 c    criterr  src/platform/dos/criterr.c                   -3s -ox -oe -oa -ot -w0
 c    vpage    src/platform/dos/vpage.c                     -3s -ox -oe -ot -w0

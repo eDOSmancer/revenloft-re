@@ -11,8 +11,8 @@ src/platform/dos/mem.c 9
 src/platform/dos/mem.c 10
 src/platform/dos/mem.c 11
 src/platform/dos/mem.c 12
-src/platform/dos/mem.c 13
+src/platform/common/heap.c 13
 src/platform/dos/mem.c 14
-src/platform/dos/mem.c 15
-src/platform/dos/mem.c 16
+src/platform/common/heap.c 15
+src/platform/common/heap.c 16
 src/platform/dos/mem_data.c 17

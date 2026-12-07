@@ -85,7 +85,7 @@ def contract(verbose):
         k = prog[-1]; tr = N.translator(T.PDIR[prog]); outs = {}
         for variant in ('machine', 'direct'):
             d = os.path.join(d0, '%s-%s' % (T.PDIR[prog], variant)); os.makedirs(d, exist_ok=True); objs = []
-            game = ['src/platform/common/pfhost.c', 'src/engine/input/hwevent.c'] + KEY_FILES
+            game = ['src/platform/common/pfhost.c', 'src/platform/common/heap.c', 'src/platform/common/fileio.c', 'src/engine/input/hwevent.c'] + KEY_FILES
             if variant == 'machine': game += ['src/platform/dos/' + f for f in CONTRACT_DOS[prog]]
             for f in game + ['src/platform/host/mousecb.c']:
                 fn = os.path.join(d, 'g_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))

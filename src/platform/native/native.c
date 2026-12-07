@@ -11,8 +11,9 @@
    Shared with the DOS backend: the host table pf_set_host_ops / pf_host_* (src/platform/common/pfhost.c); the key state
    machine - the readers pf_key_*, the key events pf_input_poll, the key state (src/engine/input/keyread.c, keyev.c,
    keystate_data.c; lane 5.M).  Written here again (each one a few lines of the DOS file's C, listed in the inventory
-   with the reason they are not shared yet): the mouse calls of mouse.c and mousedrv.c, the checked heap of mem.c, the
-   file wrappers of file.c, the services of services.c and printer.c.
+   with the reason they are not shared yet): the mouse calls of mouse.c and mousedrv.c, the searches, drives and
+   console of file.c, the services of services.c and printer.c.  Shared as well: the checked heap and the file handle
+   wrappers (src/platform/common/heap.c, fileio.c).
    PF_PROG (1 or 2): the program (sdlprog.py defines it); a name the program does not have stays unused there. */
 #include <stdio.h>
 #include <string.h>
@@ -122,43 +123,13 @@ void *pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
 }
 int pf_dosmem_free(int sel) { return pfn_block_free((unsigned)(sel & 0xffff)); }
 
-/* the checked heap: a 10-byte header with the magic word at +6; when malloc fails the reclaim hook of the resource
-   cache (g_mem_reclaim) frees step by step, stage 2 fails fatally */
-extern int (*g_mem_reclaim)(int);
-extern void pf_dos_print(char *);
-void pf_mem_fatal_error(void)
-{
-    pf_host_set_mode(0xff);
-    pf_dos_print("Terminal Error: Trouble in memory management.\n\r");
-    pf_mouse_reset();
-    pf_irq_uninstall();
-    pf_host_exit(10);
-}
-void *pf_mem_alloc(int size)
-{
-    char *block; unsigned char stage = 0;
-    do {
-        block = malloc(size + 10);
-        if (block == 0 && (g_mem_reclaim == 0 || g_mem_reclaim(stage) == 0)) {
-            if (stage == 2) pf_mem_fatal_error();
-            else stage++;
-        }
-    } while (block == 0);
-    *(int *)(block + 6) = 0x12345678;
-    return block + 10;
-}
-void pf_mem_free(void *block)
-{
-    char *header = (char *)block - 10;
-    if (header == 0) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; }
-    if (*(int *)(header + 6) == (int)0xabcdef98) { pf_host_fatal("Attempt to free dealloc ptr."); return; }
-    if (*(int *)(header + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; }
-    *(int *)(header + 6) = (int)0xabcdef98;
-    free(header);
-}
+/* the checked heap (pf_mem_alloc / pf_mem_free / pf_mem_fatal_error) is shared: src/platform/common/heap.c (lane 5.M),
+   over the C library's malloc / free (the SDL program: each run's own, src/platform/sdl/prog.c) */
 unsigned pf_mem_largest(void) { return 0x1000000u; }
 
 /* ------------------------------------------------------------------ files (file.c, services.c) */
+/* the handle wrappers (open / create / read / write / seek / seek_entry / close / delete / exists) are shared:
+   src/platform/common/fileio.c (lane 5.M), over the C library's names that the DOS-name layer serves here */
 /* the console: DOS function 09h prints up to a '$': a '$' inside the text becomes '*' (in the caller's string, for
    good), the end is '$' for the call and 0 again after it */
 void pf_dos_print(char *str)
@@ -169,27 +140,11 @@ void pf_dos_print(char *str)
     fwrite(str, 1, (size_t)(end - str), stdout);
     *end = 0;
 }
-int pf_file_exists(const char *path, unsigned short mode) { return access(path, mode) == 0; }
 static struct find_t find_record;                 /* the search record of pf_find_first / pf_find_next / pf_file_size */
 char *pf_find_first(const char *pattern, unsigned short attr) { if (_dos_findfirst(pattern, attr, &find_record)) return 0; return find_record.name; }
 char *pf_find_next(void) { if (_dos_findnext(&find_record)) return 0; return find_record.name; }
 unsigned char pf_find_attr(void) { return (unsigned char)find_record.attrib; }
 long pf_file_size(const char *path) { if (_dos_findfirst(path, 0, &find_record) == 0) return (long)find_record.size; return -1; }
-int pf_file_open_read(const char *name) { return open(name, O_RDONLY | O_BINARY); }
-int pf_file_open_rw(const char *name) { return open(name, O_RDWR | O_BINARY); }
-int pf_file_create(const char *name) { return creat(name, S_IRUSR | S_IWUSR); }
-void pf_file_close(int fd) { close(fd); }
-int pf_file_read(void *buf, unsigned count, int fd) { return read(fd, buf, count); }
-int pf_file_write(void *buf, unsigned count, int fd) { return write(fd, buf, count); }
-long pf_file_seek(long pos, int whence, int fd) { return lseek(fd, pos, whence); }
-void pf_file_seek_entry(int index, int fd)
-{
-    int offset = 0;
-    lseek(fd, index * 4 + 4, 0);
-    read(fd, &offset, 4);
-    lseek(fd, offset, 0);
-}
-void pf_file_delete(const char *path) { unlink(path); }
 int pf_dir_make(const char *path) { return mkdir(path); }
 int pf_drive_set(int drive) { unsigned n; _dos_setdrive((unsigned)drive, &n); return (int)n; }
 unsigned pf_drive_get(void) { unsigned d; _dos_getdrive(&d); return d; }

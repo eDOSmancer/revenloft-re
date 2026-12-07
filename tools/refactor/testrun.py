@@ -260,7 +260,8 @@ NEW_FILES = ('src/core/rng.c',)          # files made in phase 3 (no fragment ma
 # 7).  The file's original module still holds that code (the reference links the whole module for the old file), so a
 # test or a fake backend that names the old file links - or replaces - the moved file with it in the modular
 # configurations (link_objects); a tree without the moved file (tag phase3) has nothing to add
-MOVED_OUT = {'src/platform/dos/irq.c': ('src/engine/input/keyread.c',)}
+MOVED_OUT = {'src/platform/dos/irq.c': ('src/engine/input/keyread.c',), 'src/platform/dos/mem.c': ('src/platform/common/heap.c',),
+             'src/platform/dos/file.c': ('src/platform/common/fileio.c',)}
 
 def rng_objects(prog):
     """[(object, None)] of src/core/rng.c (step 3.4) in the modular link of prog"""

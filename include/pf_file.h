@@ -6,7 +6,14 @@
    functions made in phase 3.  Present wrappers: pf_file_open_read, pf_file_open_rw,
    pf_file_create, pf_file_read, pf_file_write, pf_file_seek, pf_file_seek_entry, pf_file_size, pf_file_close,
    pf_file_delete, pf_file_exists, pf_find_first / pf_find_next / pf_find_attr (one shared record), pf_dir_make,
-   pf_chdir, pf_cwd_save, pf_drive_get / pf_drive_set / pf_drive_count. */
+   pf_chdir, pf_cwd_save, pf_drive_get / pf_drive_set / pf_drive_count.
+   Lane 5.M: the handle wrappers are shared by the backends, src/platform/common/fileio.c (pf_file_open_read,
+   pf_file_open_rw, pf_file_create, pf_file_close, pf_file_read, pf_file_write, pf_file_seek, pf_file_seek_entry,
+   pf_file_delete, pf_file_exists).  The lower service they need from a backend: the C library's handle I/O of <io.h>
+   with DOS names and modes - open (O_RDONLY / O_RDWR with O_BINARY), creat, read, write, lseek, close, unlink, access
+   (Watcom's on DOS; on a host the DOS-name layer src/platform/host/dosfs.c, tools/port/compat.h).  The searches,
+   drives, directories and the console stay each backend's (src/platform/dos/file.c, services.c;
+   src/platform/native/native.c). */
 #ifndef PF_FILE_H
 #define PF_FILE_H
 
