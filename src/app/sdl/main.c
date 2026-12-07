@@ -40,6 +40,7 @@ extern unsigned char __pfprog1_data_start[], __pfprog1_data_end[], __pfprog2_dat
 extern int pfsdl_init(const char *title, int scale, int aspect, int fullscreen), pfsdl_audio_init(int opl2);
 extern void pfsdl_loop(void), pfsdl_game_done(void), pfsdl_quit(void), pfsdl_script_start(void), pfsdl_script_log(const char *);
 extern int pfsdl_script_load(const char *path);
+extern void pfsdl_script_new_run(void);
 extern void pfsdl_ail_program_start(const unsigned char *config);
 extern void pf_dosfs_mount(int drive, const char *dir);
 
@@ -73,7 +74,13 @@ static int run(int prog)
     snprintf(name, sizeof name, "code.%d", prog);
     av[0] = name; av[1] = arg; av[2] = 0;
     pfsdl_ail_program_start(block);
-    if (lockstep) { snprintf(line, sizeof line, "run CODE.%d", prog); pfsdl_script_log(line); }
+    if (lockstep) {
+        char bl[600]; int k, n = 0;
+        pfsdl_script_new_run();
+        for (k = 0; k < 256; k++) if (block[k]) n += snprintf(bl + n, sizeof bl - (size_t)n, "%s%02x:%x", n ? "," : "", k, block[k]);
+        snprintf(line, sizeof line, "run CODE.%d", prog); pfsdl_script_log(line);
+        if (n) { char l2[640]; snprintf(l2, sizeof l2, "block %s", bl); pfsdl_script_log(l2); }
+    }
     rc = pfm_prog_run(prog, &progs[prog], 2, av);
     if (lockstep) {                             /* the tests: the exit code, the files the fake runs report */
         FILE *f;
@@ -156,7 +163,7 @@ int main(int argc, char **argv)
     if (lockstep && !pfsdl_script_load(script)) { fprintf(stderr, "ravenloft: script %s\n", script); return 2; }
     if (!pfsdl_init("Ravenloft: Strahd's Possession", scale, aspect, fullscreen)) return 1;
     if (!nosound && !lockstep && !pfsdl_audio_init(opl2)) { /* without sound: the AIL calls answer as a silent driver */ }
-    if (lockstep) pfsdl_script_start();
+    if (lockstep) { pfsdl_script_start(); alarm(getenv("RAVENLOFT_LIMIT") ? (unsigned)atoi(getenv("RAVENLOFT_LIMIT")) : 240u); }   /* a test run that waits for ever ends */
     {   /* SIGUSR1 (the machine's interrupt) goes to the game's thread only */
         sigset_t s; sigemptyset(&s); sigaddset(&s, SIGUSR1); pthread_sigmask(SIG_BLOCK, &s, 0);
     }

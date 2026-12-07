@@ -9,9 +9,12 @@
 #include <SDL3/SDL.h>
 #include <pthread.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "pfa.h"
 
 extern void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock);
+extern void (*pfsdl_ail_trace)(const char *line);
+static void trace_err(const char *line) { fprintf(stderr, "ail: %s\n", line); }
 static struct pfa *engine;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static SDL_AudioStream *stream;
@@ -41,6 +44,7 @@ int pfsdl_audio_init(int opl2)
     stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed, 0);
     if (!stream) { fprintf(stderr, "no sound: %s\n", SDL_GetError()); pfa_destroy(engine); engine = 0; return 0; }
     pfsdl_ail_bind(engine, &lock);
+    if (getenv("RAVENLOFT_AIL_TRACE")) pfsdl_ail_trace = trace_err;   /* the game's AIL calls on stderr */
     SDL_ResumeAudioStreamDevice(stream);
     return 1;
 }

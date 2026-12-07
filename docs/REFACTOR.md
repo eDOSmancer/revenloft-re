@@ -4240,6 +4240,84 @@ gone from the integration scripts (step1 and nine more tests).
   GUSMID32, the Aria A32ARXM), the dual-OPL2 stereo of A32SP1FM / A32PASFM (played as OPL2 mono), TVFX timbres
   (none in the game).
 
+**Status: 5.F (branch `refactor-5f` from bcb828e5; 2026-12-07): the SDL3 backend, CODE.1 and CODE.2 as one program.**
+- *What.*  `make SDL=1` builds build/sdl/ravenloft, one native 32-bit program (gcc -m32, SDL 3.4 with its 32-bit
+  library) that plays the game from the user's game directory (`--game DIR --cd DIR`, or RAVENLOFT_GAME /
+  RAVENLOFT_CD; docs/RUNNING.md): window with integer scaling (square pixels, or `--aspect 4:3`), keyboard, mouse,
+  the timer, music (XMIDI on ymfm's OPL3, `--opl2`) and digital effects through the portable audio engine.  Nothing
+  of the game's sources changed; the DOS, OW2 and host configurations build and test as before.
+- *The shape: a machine below the DOS backend, not a second backend.*  The game keeps its DOS backend
+  (src/platform/dos: the interrupt handlers, the key readers, the int 33h calls, the C references of the VGA code) and
+  the host backend's models (src/platform/host: VGA, DOS files); src/platform/sdl/machine.c answers what that code
+  asks of the hardware, BIOS, DOS extender and mouse driver - a software interrupt flag (the `_disable` / `_enable` /
+  flag pragmas), the vector table of `_dos_setvect`, interrupts serviced on the game's thread whenever IF is set (real
+  time: a signal to the game's thread interrupts it wherever it is, as the hardware does; deferred to the next sti
+  while IF is clear), the PIT at the BIOS divisor 65536 (1193182 / 65536 = 18.2065 Hz: the rate the game's
+  pf_irq_timer_handler sees - the game installs its handler before AIL, and AIL's ISR hands the old INT 8 handler the
+  BIOS rate through its system timer slot, src/thirdparty/ail/ail.asm), ports 60h / 61h / 20h, the BIOS tick 40:6Ch,
+  the int 33h driver (functions 0, 3, 4, 7, 8, 0Bh, 0Ch; 53C1h answered "no SWIFT"), DPMI 0100h / 0101h / 0006h /
+  0300h with a real conventional-memory arena mapped at 10000h..9FFFFh (segment << 4 is the block's address, as under
+  DOS/4GW), the retrace bit at 70 Hz of wall time.  So keys reach kbd_on_key through the game's own IRQ 1 handler
+  (port 60h: scan code set 1 with E0 / E1 prefixes, make and break; SDL's key repeat as typematic repeat), the mouse
+  reaches mouse_on_event through the driver's callback (the game's callback stub: glue.c -> mousecb.c), the tick
+  reaches clock_on_tick through pf_irq_timer_handler.  The SDL front end (sdl.c, audio.c) runs on the main thread and
+  feeds the machine; the game runs on its own thread.  The mouse: the pointer's place in the picture is mapped onto
+  the range the program set (0..27Eh x 0..C7h at the start, x 0..18Fh for the 400-line cursor), its motion counted
+  as mickeys (8 / 8, 16 / 8).
+- *The merge.*  tools/port/sdlprog.py builds each program as the host integration runs do (IMPL=c objects, names
+  translated back, data in the DOS map's order, assembler data and state objects from the reference image), links
+  its objects into one relocatable object (ld -r; all data in one section .pfprogN between __pfprogN_data_start /
+  _end), renames in it main -> pfprogN_main, exit -> pfm_prog_exit, the AIL entries -> the adapter's, and makes every
+  other symbol local (objcopy -G); before that, the calls of pf_ticks, pf_input_poll, pf_key_pending / _peek / _wait,
+  pf_key_take_space outside the DOS backend go to the glue (src/platform/sdl/glue.c, compiled per program with its
+  names).  src/app/sdl/main.c is R.EXE's contract, read from the launcher of the release: a zero 256-byte block whose
+  address is the argument, WORK and AUTOMAPS made, CODE.2 first, its exit 10 runs CODE.1, whose 10 runs CODE.2 again,
+  CODE.2's 12 deletes CHARS and runs CODE.2, any other code ends (CHARS deleted).  A run (prog.c) restores the
+  program's data block as it was before its first run, resets the machine (vectors, mouse driver, DOS memory) and
+  traps exit (also inside a handler); a program's heap is not given back, a file it leaves open stays open.  The block
+  gets this program's sound configuration (FM music A32SP2FM / A32SBFM, digital A32SBDG, music kind 2, the "read"
+  flags) unless --sound-cfg.
+- *Interface extension: none in pf_*.h.*  The AIL calls stay the game's; ail.c defines them (pfsdl_ail_*, linked in
+  place of each program's AIL entries) one to one on pfa_*; register_driver: digital first when the block has a
+  digital driver, then music; XMIDI and VOC extents from the IFF chunks / the DOS block; every call under the audio
+  lock with IF clear; SDL's audio thread renders under the same lock.  What a pf_audio.h at the AIL level would need
+  (if the owner wants the game to call it instead of ail_*): startup / shutdown, register / release / describe /
+  detect / init driver, state table size, default timbre cache size, define timbre cache, register / release
+  sequence, timbre request / install, start / stop / resume sequence, sequence status / volume, set sequence volume /
+  tempo, format VOC, play VOC (register_sound_buffer), start / stop / status of digital playback, and CODE.2's driver
+  loader - 27 calls, each a thin wrapper of the AIL entry on DOS.
+- *Tool change.*  tools/fragments.py: a file whose first line is `/* @host */` belongs to neither DOS program (no
+  region, not a source of either build; selftest in `check`); names check skips it.  The audio engine moved from
+  host/platform/audio to src/platform/audio with that marker (make audio-test unchanged).
+  src/platform/host/vga.c: weak hooks pf_machine_in / _out / _bios_tick and pf_vga_scanout (start address, offset,
+  max scan line, line compare, DAC); dosfs.c: pf_dosfs_mount.  The host tests see no difference.
+- *Tests: `make sdl-test` (rows `build SDL`, `sdl-test` of `make gates`; gates-quick: build SDL and the unit tests).*
+  tests/sdl/t_sdl.c, 298 checks, no SDL library, every expected value by hand: the key table (every key the game
+  reads and its grey twin, E0 / E1 sequences, break = make | 80h for every key, no two keys alike), the mouse
+  mapping (every driver position of both ranges through the window and back for 7 window sizes), the PIT period,
+  the VGA picture with exact pixels (mode X, double scan, start address, split screen, DAC scaling, ARGB, the screen
+  CRCs), the machine (IF deferral, vectors, int 33h functions, DPMI 0300h / 0100h / 0101h / 0006h, program reset),
+  DOS names on a mounted drive, the adapter's call log on the engine (sequence to DONE, VOC to DONE).
+  End to end (with the game data; headless, SDL_VIDEODRIVER / SDL_AUDIODRIVER dummy, lock step: every read of the
+  tick counter one timer interrupt, as the fake's virtual clock; the input as SDL events at the service points;
+  the script made from the fake runs' FAKE.LOG with the virtual clock of every event, set at its delivery):
+  `chars` CODE.1 alone with chars1's input: exit 0a, CHARS 2336 bytes crc beb74de6 = the fake run = chars1's
+  expected file; `sdl1` the merged program through R.EXE's sequence: CODE.2 without CHARS (title menu, "create
+  characters", 0a), CODE.1 (chars1's input; CHARS as above, 0a), CODE.2 with that CHARS (start-up messages, the shown
+  page at the main loop: its four plane CRCs equal the fake's `screen`, exit 61 at the script's end); exit codes,
+  CHARS and the screen compared with the fake runs of the same script (made natively, tools/port/hostprog.py; each
+  with the launcher block the previous one left).  Audio: no request in these runs (no sound device, as in the
+  integration runs); a real-time run with the default configuration plays (RAVENLOFT_AIL_TRACE: drivers registered,
+  a sequence with its timbres started, effects started).
+- *Open.*  (1) After the start screen, a step forward differs from the fake: by the keypad the fake keyboard has no
+  held-key list and no move intent (pf_key_is_down answers 0; the real handler drives both); by the movement pad
+  (click 305 158) the fake reaches the click after 1539 reads of the clock, the SDL program after 3587, and the
+  page differs - cause not found; not compared (tests/sdl/game1.txt).  (2) Interrupt delivery uses POSIX signals
+  (Linux); another host needs its own way of interrupting the game's thread.  (3) The build needs the reference
+  image (`make reference`) for the assembler modules' data and the state objects, as the host build does.  (4) The
+  heap of each program run is not freed.  (5) MT-32 / General MIDI configurations play their songs on FM
+  (`--sound-cfg` only).  (6) clang (`--cc=clang`) not tried.  64-bit: not here (last, by decision).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

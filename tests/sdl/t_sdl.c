@@ -100,20 +100,26 @@ static void t_view(void)
     checkl(v.vw, 1280, "view 4:3 1920x1080: width"); checkl(v.vh, 960, "view 4:3 1920x1080: height"); checkl(v.vy, 60, "view 4:3 1920x1080: y");
     pfm_view_for_window(333, 211, 0, &v);         /* below one unit: fitted, 16:10 */
     checkl(v.vw, 333, "view 333x211: width"); checkl(v.vh, 208, "view 333x211: height");
-    /* every driver position through the window and back, for each window size */
+    /* every driver position of the game's two ranges (0..27Eh x 0..C7h at the start, x 0..18Fh with the 400-line cursor)
+       through the window and back, for each window size */
     for (k = 0; k < sizeof sizes / sizeof sizes[0]; k++) {
+        static const int ranges[2][4] = { { 0, 0x27e, 0, 0xc7 }, { 0, 0x27e, 0, 0x18f } }; int r, u, w;
         pfm_view_for_window(sizes[k][0], sizes[k][1], sizes[k][2], &v);
-        for (y = 0; y < 200; y++) for (x = 0; x < 640; x++) {
-            pfm_driver_to_window(&v, x, y, &wx, &wy); pfm_window_to_driver(&v, wx, wy, &dx, &dy);
+        for (r = 0; r < 2; r++) for (y = ranges[r][2]; y <= ranges[r][3]; y++) for (x = ranges[r][0]; x <= ranges[r][1]; x++) {
+            pfm_driver_to_window(&v, ranges[r], x, y, &wx, &wy); pfm_window_to_unit(&v, wx, wy, &u, &w);
+            dx = pfm_unit_to_range(u, ranges[r][0], ranges[r][1]); dy = pfm_unit_to_range(w, ranges[r][2], ranges[r][3]);
             if (dx != x || dy != y) bad++;
         }
     }
-    checkl(bad, 0, "mouse: every driver position -> window -> driver, 7 window sizes");
-    pfm_view_for_window(1280, 800, 0, &v);
-    pfm_window_to_driver(&v, 0, 0, &dx, &dy); checkl(dx, 0, "window 0,0: driver x"); checkl(dy, 0, "window 0,0: driver y");
-    pfm_window_to_driver(&v, 1279.9f, 799.9f, &dx, &dy); checkl(dx, 639, "window corner: driver x 639"); checkl(dy, 199, "window corner: driver y 199");
-    pfm_window_to_driver(&v, 641, 401, &dx, &dy); checkl(dx, 320, "window 641,401 (2 px per unit, 4 px per row): x 320"); checkl(dy, 100, "y 100");
-    pfm_window_to_driver(&v, -50, 900, &dx, &dy); checkl(dx, 0, "outside the picture: clamped x"); checkl(dy, 199, "clamped y");
+    checkl(bad, 0, "mouse: every driver position -> window -> driver, 2 ranges, 7 window sizes");
+    {   int u, w;
+        pfm_view_for_window(1280, 800, 0, &v);
+        pfm_window_to_unit(&v, 0, 0, &u, &w); checkl(u, 0, "window 0,0: u 0"); checkl(w, 0, "window 0,0: v 0");
+        pfm_window_to_unit(&v, 640, 400, &u, &w); checkl(u, 32768, "the picture's middle: u 8000h"); checkl(w, 32768, "v 8000h");
+        checkl(pfm_unit_to_range(32768, 0, 0x27e), 0x13f, "the middle of 0..27Eh: 13Fh (639 * 1/2)");
+        checkl(pfm_unit_to_range(32768, 0, 0x18f), 200, "the middle of 0..18Fh: 200");
+        pfm_window_to_unit(&v, 1279.99f, 799.99f, &u, &w); checkl(pfm_unit_to_range(u, 0, 0x27e), 0x27e, "the corner: x 27Eh"); checkl(pfm_unit_to_range(w, 0, 0xc7), 0xc7, "y C7h");
+        pfm_window_to_unit(&v, -50, 900, &u, &w); checkl(u, 0, "outside the picture: clamped u"); checkl(w, 65535, "clamped v"); }
 }
 
 /* ------------------------------------------------------------------ the VGA's picture */
@@ -213,14 +219,14 @@ static void t_machine(void)
     r.w.ax = 0x0c; r.w.cx = 0x1f; r.x.edx = (unsigned)(unsigned long)my_cb;    /* fn 0Ch: the event handler, all events */
     int386x(0x33, &r, &r, &sr);
     checkl((long)pfm_mouse_callback_mask(), 0x1f, "fn 0Ch: the event mask");
-    pfm_post_mouse(100, 50, 1, 4, -6); pfm_service();
+    pfm_post_mouse(100 * 65536 / 639 + 1, 50 * 65536 / 200 + 1, 1, 4, -6); pfm_service();   /* the place of 100, 50 in 0..27Eh x 0..C7h */
     checkl(cb_n, 1, "a move with a press: one callback"); checkl(cb_ax, 3, "callback AX: moved (1) + left pressed (2)");
     checkl(cb_bx, 1, "callback BX: left button"); checkl(cb_cx, 100, "callback CX: x"); checkl(cb_dx, 50, "callback DX: y");
     ms_status(st); checkl(st[0], 1, "fn 3: left held"); checkl(st[1], 100, "fn 3: x"); checkl(st[2], 50, "fn 3: y");
     checkl((long)motion_read(), (long)(4u << 16 | 0xfffau), "fn 0Bh: mickeys CX 4 (high word), DX -6 (low word)");
     checkl((long)motion_read(), 0, "fn 0Bh: counters cleared by the read");
-    pfm_post_mouse(700, 300, 0, 0, 0); pfm_service();
-    checkl(cb_ax, 1 | 4, "callback: moved, left released"); checkl(cb_cx, 0x27e, "x clamped to the range 0..27Eh"); checkl(cb_dx, 0xc7, "y clamped to 0..C7h");
+    pfm_post_mouse(65535, 65535, 0, 0, 0); pfm_service();
+    checkl(cb_ax, 1 | 4, "callback: moved, left released"); checkl(cb_cx, 0x27e, "the picture's corner: x 27Eh, the range's end"); checkl(cb_dx, 0xc7, "y C7h");
     ms_setpos(20, 30); ms_status(st); checkl(st[1], 60, "fn 4: x = column * 2"); checkl(st[2], 20, "fn 4: y = row");
     {   /* DPMI 0300h: int 33h through the real-mode register block (the SWIFT query 53C1h: no such driver) */
         struct { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; } __attribute__((packed)) rm;

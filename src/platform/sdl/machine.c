@@ -167,6 +167,7 @@ static struct {
     vecfn handler;
 } ms;
 int pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si;
+int (*pfm_cursor_at)(int x, int y);
 unsigned pfm_mouse_callback_mask(void) { return (unsigned)ms.mask; }
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static void ms_reset_state(void)
@@ -174,18 +175,20 @@ static void ms_reset_state(void)
     ms.minx = 0; ms.maxx = 639; ms.miny = 0; ms.maxy = 199;
     ms.x = 320; ms.y = 100; ms.mick_x = ms.mick_y = 0; ms.mask = 0; ms.handler = 0; ms.inited = 1;
 }
-static void ms_event(int x, int y, int buttons, int mx, int my)
+void pfm_mouse_range(int r[4]) { if (!ms.inited) ms_reset_state(); r[0] = ms.minx; r[1] = ms.maxx; r[2] = ms.miny; r[3] = ms.maxy; }
+static void ms_event(int u, int w, int buttons, int mx, int my)
 {
     int ev = 0, ox = ms.x, oy = ms.y, ob = ms.buttons;
     if (!ms.inited) ms_reset_state();
-    ms.x = clamp(x, ms.minx, ms.maxx); ms.y = clamp(y, ms.miny, ms.maxy);
+    ms.x = pfm_unit_to_range(u, ms.minx, ms.maxx); ms.y = pfm_unit_to_range(w, ms.miny, ms.maxy);
     ms.mick_x += mx; ms.mick_y += my;
-    if (ms.x != ox || ms.y != oy || mx || my) ev |= 1;
+    if (ms.x != ox || ms.y != oy || mx || my || (buttons & PFM_MOUSE_MOVED)) ev |= 1;
     if ((buttons & 1) && !(ob & 1)) ev |= 2;
     if (!(buttons & 1) && (ob & 1)) ev |= 4;
     if ((buttons & 2) && !(ob & 2)) ev |= 8;
     if (!(buttons & 2) && (ob & 2)) ev |= 16;
-    ms.buttons = buttons & 3;
+    buttons &= 3;
+    ms.buttons = buttons;
     if ((ev & ms.mask) && ms.handler) {
         pfm_cb_ax = ev & ms.mask; pfm_cb_bx = ms.buttons; pfm_cb_cx = ms.x; pfm_cb_dx = ms.y; pfm_cb_si = 0;
         ms.handler();
@@ -335,8 +338,11 @@ void pfm_program_start(int prog)
 /* ------------------------------------------------------------------ the glue's calls */
 static volatile int tick_set_req, tick_set_val;
 static unsigned spin;
+static unsigned long tick_reads;
+unsigned long pfm_tick_reads(void) { return tick_reads; }
 int pfm_tick_read(void)
 {
+    tick_reads++;
     if (mode == PFM_LOCKSTEP) {
         /* every read of the counter is one tick, as the fake backend's virtual clock (src/platform/fake/irq_c2.c): one
            timer interrupt before the read; a read inside a handler (the tick hook reads the clock) advances the count

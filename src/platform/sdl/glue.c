@@ -19,9 +19,16 @@ void pf_mouse_callback_stub(void)
     pf_mouse_callback_host(pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si);
 }
 
+/* the scripted tests (script.c): where the program's cursor is drawn - CODE.1's g_cursor_drawn_x / _y, as the fake
+   mouse of CODE.1 waits for it (src/platform/fake/mouse_c1.c); weak: CODE.2 has no such names (the query answers yes) */
+extern short g_cursor_drawn_x __attribute__((weak)), g_cursor_drawn_y __attribute__((weak));
+extern int (*pfm_cursor_at)(int x, int y);
+static int cursor_at(int x, int y) { return !&g_cursor_drawn_x || (g_cursor_drawn_x == x && g_cursor_drawn_y == y); }
+
 int pfsdl_ticks(void)
 {
     int set;
+    pfm_cursor_at = cursor_at;
     if (pfm_take_tick_set(&set)) pf_ticks_set(set);
     if (pfm_tick_read()) pf_ticks_set(pf_ticks() + 1);
     return pf_ticks();
@@ -40,7 +47,7 @@ int pfsdl_input_poll(struct pf_event *ev, int how)
     if (how == 1 && r) pfm_key_taken(*((int *)ev + 1));   /* PF_INPUT_WAIT: struct pf_event { type, code } */
     return r;
 }
-int pfsdl_key_pending(void) { pfm_key_point(); return pf_key_pending(); }
+int pfsdl_key_pending(void) { pfm_cursor_at = cursor_at; pfm_key_point(); return pf_key_pending(); }
 int pfsdl_key_peek(void) { pfm_key_point(); return pf_key_peek(); }
 int pfsdl_key_wait(void) { int c; pfm_key_point(); c = pf_key_wait(); pfm_key_taken(c); return c; }
 int pfsdl_key_take_space(void) { pfm_frame_point(); return pf_key_take_space(); }

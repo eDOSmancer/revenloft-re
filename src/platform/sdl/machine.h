@@ -38,9 +38,10 @@ void pfm_bind_game_thread(void);            /* on the game's thread, before a pr
 /* events into the machine (thread safe; from the SDL thread or the script) */
 void pfm_post_timer(void);                  /* one PIT tick (IRQ 0) */
 void pfm_post_key(unsigned char byte);      /* one byte of the keyboard (IRQ 1) */
-/* the mouse: its absolute position in the driver's 640 x 200 space (clamped to the ranges by the driver), the
-   buttons (bit 0 left, bit 1 right) and the movement in mickeys since the last event */
+/* the mouse: the pointer's place in the picture (u, v: 0..65535 of its width and height; the driver maps it onto the
+   range the program set), the buttons (bit 0 left, bit 1 right) and the movement in mickeys since the last event */
 void pfm_post_mouse(int x, int y, int buttons, int mickey_x, int mickey_y);
+#define PFM_MOUSE_MOVED 0x100               /* with the buttons: a motion of the mouse (a move event even in place) */
 void pfm_service(void);                     /* a service point on the game's thread */
 
 /* the program run (src/platform/sdl/prog.c, src/app/sdl/main.c) */
@@ -55,9 +56,11 @@ unsigned long pfm_dos_block_size(const void *p);   /* bytes from p to the end of
 
 /* the per-program glue (src/platform/sdl/glue.c, compiled into each program) */
 extern int pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si;   /* the registers of a mouse driver callback */
+extern int (*pfm_cursor_at)(int x, int y);  /* the running program's: is its cursor drawn at row x, column y (tests) */
 int  pfm_tick_read(void);                   /* every read of the tick counter (lock step: one timer interrupt; 1: a
                                                read inside a handler, which counts one tick without the hook) */
-void pfm_set_tick_request(int ticks);       /* the script: the next read sets the counter to ticks first */
+void pfm_set_tick_request(int ticks);
+unsigned long pfm_tick_reads(void);         /* the reads of the tick counter so far (the tests' log) */       /* the script: the next read sets the counter to ticks first */
 int  pfm_take_tick_set(int *ticks);         /* a tick count the script wants set (1: set it) */
 
 /* lock step (the scripted tests): src/platform/sdl/script.c */
@@ -68,11 +71,13 @@ extern void (*pfm_point_hook)(int kind);    /* called at each service point in l
    controller translates it) sends: make or break, with the E0 / E1 prefixes; returns the count (0: no PC key) */
 int pfm_scancode_bytes(int sdl_scancode, int down, unsigned char out[6]);
 
-/* the window <-> mouse driver mapping (video.c): the picture is drawn into the rectangle vx, vy, vw, vh of the window
-   (320 x 400 scan lines shown as vw x vh); the driver's space is 640 x 200 */
+/* the window <-> mouse driver mapping (map.c): the picture is drawn into the rectangle vx, vy, vw, vh of the window
+   (320 x 400 scan lines shown as vw x vh) */
 struct pfm_view { int vx, vy, vw, vh; };
-void pfm_window_to_driver(const struct pfm_view *v, float wx, float wy, int *dx, int *dy);
-void pfm_driver_to_window(const struct pfm_view *v, int dx, int dy, float *wx, float *wy);
+void pfm_window_to_unit(const struct pfm_view *v, float wx, float wy, int *u, int *w);
+int  pfm_unit_to_range(int u, int lo, int hi);
+void pfm_driver_to_window(const struct pfm_view *v, const int range[4], int x, int y, float *wx, float *wy);
+void pfm_mouse_range(int range[4]);         /* the driver's ranges: min x, max x, min y, max y */
 /* the view rectangle for a window of ww x wh: integer scale of 320 x 400 (aspect 0: 1:1 pixels, 320 x 400 -> x k,
    2k; aspect 1: 4:3, the 320 x 400 picture as 4:3 with integer factors where they fit) */
 void pfm_view_for_window(int ww, int wh, int aspect, struct pfm_view *v);

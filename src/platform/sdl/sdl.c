@@ -8,7 +8,8 @@
      --aspect 4:3 the 4:3 picture of the monitor); nearest-neighbour scaling, the rest of the window black;
    - keyboard: each key event as the bytes of scan code set 1 (map.c pfm_scancode_bytes, with E0 / E1 prefixes, make
      and break; SDL's key repeat as the keyboard's typematic repeat of the make code), each byte one IRQ 1;
-   - mouse: the pointer's position in the window as the driver's 640 x 200 position (map.c), its movement as mickeys
+   - mouse: the pointer's place in the picture as the driver's position in the range the program set (map.c), its
+     movement as mickeys
      (8 per 8 units horizontally, 16 per 8 vertically: the driver's default ratios), the left and right buttons; the
      system's pointer is hidden over the picture (the game draws its own);
    - time (real time only): one IRQ 0 every 65536 / 1193182 s, the BIOS rate the game's timer handler sees;
@@ -60,12 +61,15 @@ void pfsdl_view_cached(struct pfm_view *v) { *v = view; }        /* the game's t
 
 /* RAVENLOFT_SHOT=FILE.bmp [RAVENLOFT_SHOT_AT=seconds]: the picture as the VGA scans it out, once (a check without a
    window on the desktop) */
+static char shot_file[256]; static volatile int shot_req;
+void pfsdl_request_shot(const char *file) { snprintf(shot_file, sizeof shot_file, "%s", file); shot_req = 1; }
 static void shot(const unsigned *argb, int rows)
 {
     static int done; const char *f = getenv("RAVENLOFT_SHOT"), *at = getenv("RAVENLOFT_SHOT_AT");
     SDL_Surface *s;
-    if (done || !f || rows <= 0 || SDL_GetTicks() < (Uint64)(at ? atof(at) * 1000 : 0)) return;
-    done = 1;
+    if (shot_req && rows > 0) { shot_req = 0; f = shot_file; }
+    else if (done || !f || rows <= 0 || SDL_GetTicks() < (Uint64)(at ? atof(at) * 1000 : 0)) return;
+    else done = 1;
     if ((s = SDL_CreateSurfaceFrom(320, rows, SDL_PIXELFORMAT_ARGB8888, (void *)argb, 320 * 4)) != 0) { SDL_SaveBMP(s, f); SDL_DestroySurface(s); }
 }
 
@@ -92,13 +96,13 @@ static void key(int sc, int down)
     for (k = 0; k < n; k++) pfm_post_key(b[k]);
 }
 
-static void mouse_to_machine(float wx, float wy, float xrel, float yrel)
+static void mouse_to_machine(float wx, float wy, float xrel, float yrel, int moved)
 {
-    int dx, dy, mx, my;
-    pfm_window_to_driver(&view, wx, wy, &dx, &dy);
-    mick_fx += xrel * 640.0f / (float)view.vw; mick_fy += yrel * 200.0f / (float)view.vh * 2.0f;
+    int u, w, mx, my;
+    pfm_window_to_unit(&view, wx, wy, &u, &w);
+    mick_fx += xrel * 640.0f / (float)view.vw; mick_fy += yrel * 400.0f / (float)view.vh;   /* 8 / 8, 16 / 8 per unit of 640 x 200 */
     mx = (int)mick_fx; my = (int)mick_fy; mick_fx -= (float)mx; mick_fy -= (float)my;
-    pfm_post_mouse(dx, dy, buttons, mx, my);
+    pfm_post_mouse(u, w, buttons | (moved ? PFM_MOUSE_MOVED : 0), mx, my);
 }
 
 static void event(const SDL_Event *e)
@@ -111,13 +115,13 @@ static void event(const SDL_Event *e)
         break;
     case SDL_EVENT_KEY_DOWN: quit_requests = 0; key(e->key.scancode, 1); break;
     case SDL_EVENT_KEY_UP: key(e->key.scancode, 0); break;
-    case SDL_EVENT_MOUSE_MOTION: mouse_to_machine(e->motion.x, e->motion.y, e->motion.xrel, e->motion.yrel); break;
+    case SDL_EVENT_MOUSE_MOTION: mouse_to_machine(e->motion.x, e->motion.y, e->motion.xrel, e->motion.yrel, 1); break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP: {
         int bit = e->button.button == SDL_BUTTON_LEFT ? 1 : e->button.button == SDL_BUTTON_RIGHT ? 2 : 0;
         if (!bit) break;
         if (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN) buttons |= bit; else buttons &= ~bit;
-        mouse_to_machine(e->button.x, e->button.y, 0, 0);
+        mouse_to_machine(e->button.x, e->button.y, 0, 0, 0);
         break;
     }
     default:

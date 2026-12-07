@@ -88,18 +88,24 @@ void pfm_view_for_window(int ww, int wh, int aspect, struct pfm_view *v)
     v->vx = (ww - v->vw) / 2; v->vy = (wh - v->vh) / 2;
 }
 
-/* the mouse driver's 640 x 200 space over the picture: a driver unit is vw / 640 wide and vh / 200 high */
-void pfm_window_to_driver(const struct pfm_view *v, float wx, float wy, int *dx, int *dy)
+/* the mouse: the pointer's place in the picture as a fraction u, v of its width and height (16-bit fixed point,
+   0..65535), which the driver turns into a position inside the range the program set (int 33h functions 7 / 8: the
+   game sets 0..27Eh x 0..C7h at the start, 0..27Eh x 0..18Fh for its 400-line cursor) - the whole picture covers the
+   whole range, as the pointer on a DOS screen does; and back (the scripted tests): the window point at the middle of
+   a driver position's cell */
+void pfm_window_to_unit(const struct pfm_view *v, float wx, float wy, int *u, int *w)
 {
-    float fx = (wx - (float)v->vx) * 640.0f / (float)v->vw, fy = (wy - (float)v->vy) * 200.0f / (float)v->vh;
-    int x = fx < 0 ? -1 : (int)fx, y = fy < 0 ? -1 : (int)fy;
-    *dx = x < 0 ? 0 : x > 639 ? 639 : x;
-    *dy = y < 0 ? 0 : y > 199 ? 199 : y;
+    double fu = ((double)wx - v->vx) * 65536.0 / v->vw, fw = ((double)wy - v->vy) * 65536.0 / v->vh;
+    *u = fu < 0 ? 0 : fu > 65535 ? 65535 : (int)fu;
+    *w = fw < 0 ? 0 : fw > 65535 ? 65535 : (int)fw;
 }
-void pfm_driver_to_window(const struct pfm_view *v, int dx, int dy, float *wx, float *wy)
+int pfm_unit_to_range(int u, int lo, int hi) { return lo + (int)(((long long)u * (hi - lo + 1)) >> 16); }
+void pfm_driver_to_window(const struct pfm_view *v, const int range[4], int x, int y, float *wx, float *wy)
 {
-    *wx = (float)v->vx + ((float)dx + 0.5f) * (float)v->vw / 640.0f;
-    *wy = (float)v->vy + ((float)dy + 0.5f) * (float)v->vh / 200.0f;
+    int nx = range[1] - range[0] + 1, ny = range[3] - range[2] + 1;
+    long long u = ((long long)(x - range[0]) * 65536 + 32768) / nx, w = ((long long)(y - range[2]) * 65536 + 32768) / ny;
+    *wx = (float)(v->vx + ((double)u + 0.5) * v->vw / 65536.0);
+    *wy = (float)(v->vy + ((double)w + 0.5) * v->vh / 65536.0);
 }
 
 void pfm_frame_argb(const unsigned char *pix, int rows, const unsigned char *rgb, unsigned *out)

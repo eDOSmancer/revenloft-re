@@ -77,34 +77,47 @@ def fake_events(text):
         if m: ev.append(m.group(1)); continue
     return ev, code, screens, files
 
-def e2e(verbose):
-    import testrun as T, relink as R, hosttest as H, hostprog as HP
-    cfg = T.config()
-    if not cfg.get('GAMEDIR'): print('e2e: SKIP (no GAMEDIR)'); return True
-    exe = P('build/sdl/ravenloft')
-    if not os.path.exists(exe): print('e2e: FAIL (no build/sdl/ravenloft: make SDL=1)'); return False
-    h = H.Host(); ok = True
-    tests = {t.name: t for t in T.manifest()}
-    # the fake runs, natively (the host build of the integration runs, tools/port/hostprog.py)
-    ta = T.Test('sdl1a 2 program %s script=sdl/title1.txt block=%s freeze clear=CHARS report=DUMP.TXT data timeout=120' % (FAKES, BLOCK), 0)
-    tc = T.Test('sdl1c 2 program %s script=sdl/game1.txt block=%s freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS report=DUMP.TXT data timeout=120' % (FAKES, BLOCK), 0)
-    runs = [('CODE.2', ta), ('CODE.1', tests['chars1']), ('CODE.2', tc)]
-    script = ['# made by tools/port/sdltest.py from the fake runs sdl1a (tests/sdl/title1.txt), chars1, sdl1c (tests/sdl/game1.txt)']
+def block_opt(path):
+    """block= of the manifest's form from a launcher block file (the fake launcher's LAUNCH.OUT): its non-zero bytes"""
+    b = open(path, 'rb').read() if os.path.exists(path) else b''
+    return ','.join('%02x:%x' % (k, v) for k, v in enumerate(b) if v) or None
+
+def scenario(name, steps, only, verbose, h, cfg):
+    """steps: [(prog, script under tests/, manifest options)] run as fake runs one after the other (each with the
+    launcher block the previous one left, as R.EXE's one block; CHARS handed on), then the SDL program in lock step
+    with the script made from them; compared: exit codes, CHARS after CODE.1, the screens"""
+    import testrun as T, hostprog as HP
+    script = ['# made by tools/port/sdltest.py (%s) from the fake runs of %s' % (name, ', '.join(s for p, s, o in steps))]
     want_exit, want_screens, want_files = [], [], []
-    for prog, t in runs:
+    block, chars = (BLOCK if steps[0][0] == 'CODE.2' else None), None
+    for k, (prog, sc, opts) in enumerate(steps):
+        tname = '%s%s' % (name, chr(ord('a') + k))
+        line = '%s %s program %s script=%s%s%s%s report=DUMP.TXT data timeout=120 %s' % (
+            tname, prog[-1], FAKES.replace('prog_c2', 'prog_c%s' % prog[-1]), sc, ' block=%s' % block if block else '',
+            ' setup=%s>CHARS' % chars if chars else ' clear=CHARS', ' freeze' if prog == 'CODE.2' else '', opts)
+        t = T.Test(line, 0)
         out, notes = HP.run(t, prog, h)
-        if out is None: print('e2e: FAIL (fake run %s: %s)' % (t.name, '; '.join(notes[-3:]))); return False
+        if out is None: print('e2e %s: FAIL (fake run %s: %s)' % (name, tname, '; '.join(notes[-3:]))); return False
         ev, code, screens, files = fake_events(out)
-        if verbose: print('  fake %s %s: exit %s, %d events' % (t.name, prog, code, len(ev)))
+        # the events the fake had not finished when the program ended (a CODE.2 click is taken by the game while its
+        # button is held, before the fake logs it): the rest of the script's input, without a clock
+        sev = []
+        for l in open(P('tests', sc)):
+            w = l.split('#')[0].split()
+            if not w: continue
+            if w[0] in ('click', 'rclick', 'key', 'screen'): sev.append(' '.join(w))
+            elif w[0] == 'keys': sev += ['key %d' % ord(c) for c in w[1]]
+            elif w[0] == 'enter': sev.append('key 13')
+        ev += [x for x in sev[len(ev):] if x.split()[0] in ('click', 'rclick', 'key')]
+        if verbose: print('  fake %s %s: exit %s, %d events' % (tname, prog, code, len(ev)))
         script += ['program %s' % prog[-1]] + ev
-        want_exit.append('exit %s %s' % (prog, code)); want_screens += screens; want_files += [(prog, f) for f in files]
-    if tests['chars1']:
-        exp = T.expected_path(tests['chars1'], 'CODE.1')
-        if os.path.exists(exp):
-            g = [l for l in open(exp).read().splitlines() if l.startswith('file CHARS')]
-            if g and ('CODE.1', g[0]) not in want_files: print('  note: the fake chars1 run does not give its expected %s' % g[0])
-    d = os.path.join(OUT, 'e2e'); os.makedirs(d, exist_ok=True)
-    sp = os.path.join(d, 'sdl1.txt'); open(sp, 'w').write('\n'.join(script) + '\n')
+        want_exit.append('exit %s %s' % (prog, code)); want_screens += screens
+        want_files += ['file after %s: %s' % (prog, f) for f in files if f.startswith('file CHARS')] if prog == 'CODE.1' else []
+        rd = os.path.join(h.root, T.PDIR[prog], 'run', tname.upper())
+        block = block_opt(os.path.join(rd, 'LAUNCH.OUT'))
+        if prog == 'CODE.1': chars = os.path.relpath(os.path.join(rd, 'CHARS'), ROOT).replace(os.path.relpath(h.root, ROOT), 'build/test', 1)
+    d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
+    sp = os.path.join(d, 'script.txt'); open(sp, 'w').write('\n'.join(script) + '\n')
     run = os.path.join(d, 'run')
     if os.path.exists(run): shutil.rmtree(run)
     shutil.copytree(cfg['GAMEDIR'], run)
@@ -116,27 +129,55 @@ def e2e(verbose):
     if os.path.exists(p_):
         b = bytearray(open(p_, 'rb').read()); i = b.find(b':\\')
         if i > 0: b[i - 1] = ord('E'); open(p_, 'wb').write(b)
-    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
-    cmd = [exe, '--game', run, '--block', BLOCK, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else [])
+    first = steps[0]
+    cmd = [P('build/sdl/ravenloft'), '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
+          (['--block', BLOCK] if first[0] == 'CODE.2' else []) + (['--only', only[-1]] if only else [])
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT='280')
     t0 = time.time()
-    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=300)
-    except subprocess.TimeoutExpired: print('e2e: FAIL (the SDL program did not end in 300 s)'); return False
+    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=300, env=env)
+    except subprocess.TimeoutExpired: print('e2e %s: FAIL (the SDL program did not end in 300 s)' % name); return False
     log = open(os.path.join(run, 'SDL.LOG')).read().splitlines() if os.path.exists(os.path.join(run, 'SDL.LOG')) else []
     open(os.path.join(d, 'SDL.LOG'), 'w').write('\n'.join(log) + '\n')
     got_exit = [l for l in log if l.startswith('exit ')]
     got_screens = [l for l in log if ' shown page ' in l]
-    got_files = [l.split(': ', 1)[1] for l in log if l.startswith('file after ')]
+    got_files = [l for l in log if l.startswith('file after ')]
+    ok = True
     def cmp(what, a, b):
         good = a == b
-        print('e2e sdl1 %-14s %s%s' % (what, 'ok' if good else 'DIFF', '' if good else '\n    fake: %s\n    sdl:  %s' % (a, b)))
-        if verbose and good: print('    %s' % '; '.join(a))
+        print('e2e %s %-11s %s%s' % (name, what, 'ok  ' if good else 'DIFF', ('  ' + '; '.join(a)) if good and verbose else '' if good else '\n    fake: %s\n    sdl:  %s' % (a, b)))
         return good
     ok &= cmp('exit codes', want_exit, got_exit)
-    ok &= cmp('files', [f for p_, f in want_files], got_files)
+    ok &= cmp('CHARS', want_files, got_files)
     ok &= cmp('screens', want_screens, got_screens)
-    print('e2e: %s (sdl1: %d script lines, the SDL program %.0f s, exit %d)' % ('PASS' if ok else 'FAIL', len(script), time.time() - t0, p.returncode))
+    print('e2e %s: %s (%d script lines, %d exit codes, %d files, %d screens compared; the SDL program %.0f s)' % (
+        name, 'PASS' if ok else 'FAIL', len(script), len(want_exit), len(want_files), len(want_screens), time.time() - t0))
     if not ok and p.stderr.strip(): print('  stderr: ' + p.stderr.strip()[-500:])
-    return ok
+    return ok, want_files
+
+def e2e(verbose):
+    import testrun as T, hosttest as H
+    cfg = T.config()
+    if not cfg.get('GAMEDIR'): print('e2e: SKIP (no GAMEDIR)'); return True
+    if not os.path.exists(P('build/sdl/ravenloft')): print('e2e: FAIL (no build/sdl/ravenloft: make SDL=1)'); return False
+    h = H.Host(); res = []
+    # chars: CODE.1 alone with the input of the integration test chars1 (a zero block, as there): CHARS as the fake gives
+    # it and as chars1's expected file holds it
+    r = scenario('chars', [('CODE.1', 'integ/chars1.txt', 'files=CHARS')], 'CODE.1', verbose, h, cfg)
+    ok = r and r[0]
+    if r:
+        exp = T.expected_path(next(t for t in T.manifest() if t.name == 'chars1'), 'CODE.1')
+        g = [l for l in open(exp).read().splitlines() if l.startswith('file CHARS')] if os.path.exists(exp) else []
+        if g:
+            good = r[1] == ['file after CODE.1: ' + g[0]]
+            print('e2e chars golden      %s  (tests/expected-local/code1/chars1.txt: %s)' % ('ok  ' if good else 'DIFF', g[0]))
+            ok &= good
+    res.append(ok)
+    # sdl1: R.EXE's sequence in one process: CODE.2 without CHARS (the title menu, "create characters": exit 10),
+    # CODE.1 (chars1's input: CHARS, exit 10), CODE.2 with that CHARS (the start-up messages, two screens, a step)
+    r = scenario('sdl1', [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
+    res.append(bool(r and r[0]))
+    print('e2e: %s (%d of %d scenarios)' % ('PASS' if all(res) else 'FAIL', sum(res), len(res)))
+    return all(res)
 
 def main():
     a = sys.argv[1:]; verbose = '-v' in a

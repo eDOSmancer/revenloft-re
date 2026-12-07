@@ -16,13 +16,15 @@
    @T: the tick count set when the event is delivered as the fake delivered it (the next read of the counter gives
    T + 1, as the fake's next read does): the clock at every input is the fake's.  Delivery follows the fake drivers
    (src/platform/fake/mouse_c1.c, mouse_c2.c, irq_c1.c, irq_c2.c):
-     CODE.1 click   at the mouse status calls: the pointer moves to the position, 8 calls later the button goes down
-                    (that call sees it: @T), at the next call up;
+     CODE.1 click   at the mouse status calls: the pointer moves to the position (again at each call until the
+                    program's cursor is drawn there, glue.c), 8 calls later the button goes down (that call sees it:
+                    @T), at the next call up;
      CODE.2 click   button down at a status call, held for 7 more calls, up at the 8th (@T there);
      CODE.1 key     at a key poll (pf_input_poll, pf_key_pending, pf_key_peek, pf_key_wait: the program's calls are
                     renamed to the glue, glue.c): make code (@T); the next event waits until the program has taken the
                     key (a wait returned it); the break code goes just before the next event's input;
-     CODE.2 key     make at a key poll, break at the main loop's next iteration (pf_key_take_space, @T there).
+     CODE.2 key     make at the main loop's Space latch (pf_key_take_space: the end of an iteration) or a key poll,
+                    break at the next Space latch (@T there): down for one iteration, as the fake holds it.
    The log (SDL.LOG in the current directory): every event as delivered with the clock, the screen lines. */
 #include <SDL3/SDL.h>
 #include <stdio.h>
@@ -36,8 +38,9 @@ extern void pfsdl_view_cached(struct pfm_view *v);
 
 enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE };
 struct sev { int kind, a, b, t; char text[64]; };
-static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, last_x = 320, last_y = 100;
+static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
+static unsigned long kinds[16];            /* service points by kind since the last event (RAVENLOFT_POINTS=1) */
 enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12 };
 
 static void slog(const char *fmt, ...)
@@ -98,13 +101,13 @@ static void key_event(SDL_Event *e, int sc, int down)
 }
 static int mouse_events(SDL_Event *e, int row, int col, int button, int down, int move)
 {
-    struct pfm_view v; float x, y; int n = 0, dx = 2 * col, dy = row;
-    pfsdl_view_cached(&v);
-    pfm_driver_to_window(&v, dx, dy, &x, &y);
+    struct pfm_view v; float x, y; int n = 0, dx = 2 * col, dy = row, range[4];
+    pfsdl_view_cached(&v); pfm_mouse_range(range);
+    pfm_driver_to_window(&v, range, dx, dy, &x, &y);
     if (move) {
         memset(&e[n], 0, sizeof e[n]);
         e[n].type = SDL_EVENT_MOUSE_MOTION; e[n].motion.x = x; e[n].motion.y = y;
-        e[n].motion.xrel = (float)(dx - last_x) * (float)v.vw / 640.0f; e[n].motion.yrel = (float)(dy - last_y) * (float)v.vh / 200.0f;
+        e[n].motion.xrel = (float)(dx - last_x) * (float)v.vw / 640.0f; e[n].motion.yrel = (float)(dy - last_y) * (float)v.vh / 400.0f;
         n++; last_x = dx; last_y = dy;
     }
     if (button) {
@@ -115,20 +118,28 @@ static int mouse_events(SDL_Event *e, int row, int col, int button, int down, in
     }
     return n;
 }
+static int mouse_events(SDL_Event *e, int row, int col, int button, int down, int move);
+/* what the last event left pressed: its release goes ahead of the next input (a key's break code; a CODE.1 click's
+   button, which the fake reports for one status call only: it is also released at the next status call) */
 static int release_held(SDL_Event *e)
 {
-    if (held_key < 0) return 0;
-    key_event(e, held_key, 0); held_key = -1;
-    return 1;
+    int n = 0;
+    if (held_key >= 0) { key_event(e, held_key, 0); held_key = -1; n++; }
+    if (held_btn) { n += mouse_events(e + n, held_r, held_c, held_btn, 0, 0); held_btn = 0; }
+    return n;
 }
 static void done(const char *what, int clock_set)
 {
     struct sev *s = &ev[pos];
     if (clock_set && s->t >= 0) pfm_set_tick_request(s->t);
-    if (s->kind == S_KEY) slog("%d %s %d clock %d", pos, what, s->a, s->t);
-    else if (s->kind == S_CLICK || s->kind == S_RCLICK) slog("%d %s %d %d clock %d", pos, what, s->a, s->b, s->t);
+    if (s->kind == S_KEY) slog("%d %s %d clock %d (reads %lu)", pos, what, s->a, s->t, pfm_tick_reads());
+    else if (s->kind == S_CLICK || s->kind == S_RCLICK) slog("%d %s %d %d clock %d (reads %lu)", pos, what, s->a, s->b, s->t, pfm_tick_reads());
     else slog("%d %s", pos, what);
+    if (getenv("RAVENLOFT_POINTS")) { slog("   points since: tick %lu mouse %lu sti %lu key %lu frame %lu", kinds[PT_TICK], kinds[PT_MOUSE], kinds[PT_STI], kinds[PT_KEY], kinds[PT_FRAME]); memset(kinds, 0, sizeof kinds); }
     pos++; phase = 0; polls = 0;
+    if (getenv("RAVENLOFT_SHOT_EVENTS")) {      /* a picture after each event (debugging a script) */
+        char f[300]; extern void pfsdl_request_shot(const char *); snprintf(f, sizeof f, "%s/ev%03d.bmp", getenv("RAVENLOFT_SHOT_EVENTS"), pos - 1); pfsdl_request_shot(f);
+    }
 }
 
 extern void pfm_prog_exit(int code);
@@ -136,6 +147,8 @@ static void point(int kind)
 {
     SDL_Event e[8]; int n = 0, prog = pfm_program();
     struct sev *s;
+    kinds[kind & 15]++;
+    if (held_btn && kind == PT_MOUSE) { n = release_held(e); pfsdl_push_and_wait(e, n); n = 0; return; }
     if (pos >= nev && prog == 2 && kind == PT_FRAME && nev) {  /* as the fake keyboard (irq_c2.c): the end of the run */
         slog("script exhausted in the main loop"); pfm_prog_exit(0x61);
     }
@@ -163,13 +176,14 @@ static void point(int kind)
                     if (kind != PT_KEY) return;
                     n = release_held(e);
                     held_key = scancode_of(s->a); key_event(&e[n++], held_key, 1);
-                    pfsdl_push_and_wait(e, n); pfm_set_tick_request(s->t); phase = 1; return;
+                    pfsdl_push_and_wait(e, n); if (s->t >= 0) pfm_set_tick_request(s->t); phase = 1; return;
                 }
                 if (kind != PT_TAKEN) return;
                 done("key", 0); continue;
             }
-            if (phase == 0) {
-                if (kind != PT_KEY) return;
+            if (phase == 0) {               /* CODE.2: down for one main-loop iteration, from its start (the end of
+                                               the last one) or from the first key poll outside the main loop */
+                if (kind != PT_KEY && kind != PT_FRAME) return;
                 n = release_held(e);
                 held_key = scancode_of(s->a); key_event(&e[n++], held_key, 1);
                 pfsdl_push_and_wait(e, n); phase = 1; return;
@@ -180,14 +194,24 @@ static void point(int kind)
             int b = s->kind == S_CLICK ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
             if (kind != PT_MOUSE) return;
             if (prog == 1) {
-                if (phase == 0) { n = release_held(e); n += mouse_events(e + n, s->a, s->b, 0, 0, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 0; return; }
-                if (phase == 1) { if (++polls < 8) return; n = mouse_events(e, s->a, s->b, b, 1, 0); pfsdl_push_and_wait(e, n); phase = 2; pfm_set_tick_request(s->t); return; }
-                n = mouse_events(e, s->a, s->b, b, 0, 0); pfsdl_push_and_wait(e, n);
-                done(s->kind == S_CLICK ? "click" : "rclick", 0); return;
+                if (phase == 0) { n = release_held(e); n += mouse_events(e + n, s->a, s->b, 0, 0, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 1; return; }
+                if (phase == 1) {           /* the pointer moved again until the program's cursor is drawn there */
+                    int there = !pfm_cursor_at || pfm_cursor_at(s->a, s->b);
+                    if (!there) { n = mouse_events(e, s->a, s->b, 0, 0, 1); pfsdl_push_and_wait(e, n); }
+                    if (++polls < 9 || !there) { if (polls > 9) polls = 9; return; }   /* 8 calls with the position, the 9th sees the button */
+                    n = mouse_events(e, s->a, s->b, b, 1, 0); pfsdl_push_and_wait(e, n);
+                    held_btn = b; held_r = s->a; held_c = s->b;
+                    done(s->kind == S_CLICK ? "click" : "rclick", 1); return;
+                }
+                return;
             }
-            if (phase == 0) { n = release_held(e); n += mouse_events(e + n, s->a, s->b, b, 1, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 1; return; }
+            if (phase == 0) {
+                n = release_held(e); n += mouse_events(e + n, s->a, s->b, b, 1, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 1;
+                held_btn2 = b; held_r = s->a; held_c = s->b;   /* a program that ends while it is down: released at the next run */
+                return;
+            }
             if (++polls < 8) return;
-            n = mouse_events(e, s->a, s->b, b, 0, 0); pfsdl_push_and_wait(e, n);
+            n = mouse_events(e, s->a, s->b, b, 0, 0); pfsdl_push_and_wait(e, n); held_btn2 = 0;
             done(s->kind == S_CLICK ? "click" : "rclick", 1); return;
         }
         }
@@ -195,6 +219,18 @@ static void point(int kind)
     }
 }
 void pfsdl_script_start(void) { pfm_point_hook = point; }
+/* a program starts (src/app/sdl/main.c): what is left of the last run's part of the script is not delivered (the
+   fake run it was made from ended there too); the next `program` line is next */
+void pfsdl_script_new_run(void)
+{
+    SDL_Event e[4]; int n = release_held(e);
+    if (held_btn2) { n += mouse_events(e + n, held_r, held_c, held_btn2, 0, 0); held_btn2 = 0; }
+    if (n) pfsdl_push_and_wait(e, n);
+    last_x = 320; last_y = 100;                 /* the mouse driver's reset position (machine.c) */
+    if (pos == 0) return;
+    while (pos < nev && ev[pos].kind != S_PROGRAM) { slog("%d not delivered (the run ended)", pos); pos++; }
+    phase = 0; polls = 0;
+}
 
 /* the glue's key and frame points (glue.c) */
 void pfm_key_taken(int code) { (void)code; if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_TAKEN); }
