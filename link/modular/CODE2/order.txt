@@ -22,6 +22,9 @@ c    pfregs   src/platform/dos/regs_data.c                 -3s -ox -oe -oa -ot -
 c    d2af90   src/game/monster/monster_data.c              -3s -ox -oe -oa -ot -w0
 c    d2c0c0   src/app/code2/main_data.c                    -3s -ox -oe -oa -ot -w0
 c    d307e8   src/game/world/interact_data.c               -3s -ox -oe -oa -ot -w0
+c    ghead    src/game/ghead.c                             -3s -ox -oe -ot -w0
+c    viewst   src/engine/view/viewst.c                     -3s -ox -oe -ot -w0
+c    state2   src/game/state.c                             -3s -ox -oe -ot -w0
 c    wstate   src/game/world/wstate.c                      -3s -ox -oe -oa -ot -w0
 c    camera   src/engine/view/camera.c                     -3s -ox -oe -oa -ot -w0
 c    d307e8b  src/game/world/world_data.c                  -3s -ox -oe -oa -ot -w0
@@ -262,9 +265,6 @@ c    strike   src/game/spells/strike.c                     -3s -ox -oe -ot -w0
 c    kinds    src/game/monster/kinds.c                     -3s -ot -d2 -oe -s -w0
 c    wframe   src/game/world/frame.c                       -3s -ox -oe -oa -ot -w0
 c    newparty src/game/party/newparty.c                    -3s -ox -oe -oa -ot -w0
-c    ghead    src/game/ghead.c                             -3s -ox -oe -ot -w0
-c    viewst   src/engine/view/viewst.c                     -3s -ox -oe -ot -w0
-c    state2   src/game/state.c                             -3s -ox -oe -ot -w0
 c    gvars    src/game/gvars.c                             -3s -ox -oe -ot -w0
 c    levelenv src/game/level/levelenv.c                    -3s -ox -oe -ot -w0
 c    amtables src/game/ui/amtables.c                       -3s -ox -oe -ot -w0

@@ -207,4 +207,4 @@ mouse4    1,2   platform/dos/t_mouse4.c    link=src/platform/dos/mouse.c stubs
 herr      1,2   platform/dos/t_herr.c      link=src/engine/core/sys.c,pf_critical_error_handler stubs
 mstart1   1     engine/input/t_mstart.c   link=src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/platform/dos/mouse.c newlink=src/platform/dos/services.c stubs span=g_mouse_status_buttons:g_mouse_status_row
 mstart2   2     engine/input/t_mstart.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,src/platform/dos/mouse.c newlink=src/platform/dos/services.c,src/game/ui/pointer.c stubs span=g_mouse_status_buttons:g_mouse_status_row timeout=60
-oob2      2     game/combat/t_oob2.c     link=src/game/combat/combat.c stubs init=* span=g_str_dmg_adj:g_save_death_table_rest,g_level_map:g_party,g_msg_pending:g_pad_0005cf5e
+oob2      2     game/combat/t_oob2.c     link=src/game/combat/combat.c,src/game/ui/spellpanel.c stubs init=* span=g_str_dmg_adj:g_save_death_table_rest,g_level_map:g_party,g_msg_pending:g_hand_glyph_mask
