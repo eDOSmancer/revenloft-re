@@ -399,10 +399,10 @@ int main(void)
         for (i = 0; i < 700; i++) {
             int pcol, prow, ddx, ddy, rep;
             memset(&m, 0, sizeof m); pcol = cx[k == 6 ? 1 : t_rand_n(2) ? 0 : (int)(k & 1)]; prow = cy[pcol == 0x18];
-            party_at(pcol, prow, 0x100 * t_rand_n(4), 0x80 * t_rand_n(4));
+            { int fy = 0x80 * t_rand_n(4), fx = 0x100 * t_rand_n(4); party_at(pcol, prow, fx, fy); }   /* lane 5.E: arguments right to left, as the original compiler */
             ddx = dd[t_rand_n(14)]; ddy = dd[t_rand_n(14)]; if (typ[k] == 9 && t_rand_n(3) == 0) { ddx = 0; ddy = 0; }
             m.col = ((pcol - ddx) << 16) | (int)t_rand_n(0x10000); m.row = ((prow - ddy) << 16) | (int)t_rand_n(0x10000);
-            m.fl = flw[t_rand_n(8)] | (t_rand_n(5) ? 0 : 0x4000000); m.type = (unsigned short)typ[k]; m.cell = (unsigned short)t_rand_n(8);
+            { int r5 = t_rand_n(5); m.fl = flw[t_rand_n(8)] | (r5 ? 0 : 0x4000000); } m.type = (unsigned short)typ[k]; m.cell = (unsigned short)t_rand_n(8);
             m.bits = (unsigned short)(t_rand_n(8) << 3 | t_rand_n(3) << 14 | t_rand_n(8) << 6 | t_rand_n(2) | t_rand_n(4) << 1);
             m.s12 = (short)t_rand_n(30); n = (int)t_rand_n(2);
             rep = (int)t_rand_n(4); for (j = 0; j < 4; j++) { MEMBER_STATUS(j) = (unsigned short)(t_rand_n(5) ? 0 : 0x4000); MEMBER_EFFECTS(j) = (int)(rep == 1 && j == 0 ? 0x20 : rep == 2 ? 0x200 : 0); }
@@ -428,7 +428,7 @@ int main(void)
             memset(&m, 0, sizeof m); party_at(40, 30, 0x555, 0x666);
             m.col = ((40 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000); m.row = ((30 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000);
             m.fl = 0x4000000 | (t_rand_n(8) == 0 ? 0x2000000 : 0); m.type = (unsigned short)typ[k]; m.cell = (unsigned short)t_rand_n(8);
-            m.bits = (unsigned short)(t_rand_n(2) | t_rand_n(8) << 3 | t_rand_n(8) << 6 | t_rand_n(4) << 14);
+            { int b3 = t_rand_n(8), b0 = t_rand_n(2), b6 = t_rand_n(8), b14 = t_rand_n(4); m.bits = (unsigned short)(b0 | b3 << 3 | b6 << 6 | b14 << 14); }
             if (typ[k] == 0x51 && t_rand_n(2)) { m.bits = (unsigned short)((m.bits & ~0x1c0) | 3 << 6 | 1); m.bits = (unsigned short)((m.bits & 0x3fff) | 2 << 14); }
             can_n = 0; can_def = (int)t_rand_n(2); can_i = 0; lg[0] = 0; m2 = m;
             memset(types, 0, 0x45); types[0x19] = (char)(2 + t_rand_n(6));
@@ -452,9 +452,9 @@ int main(void)
             for (j = 0; j < 4; j++) { MEMBER_STATUS(j) = 0; MEMBER_EFFECTS(j) = (int)(rep == 1 ? 0x20 : 0); }
             m.col = ((40 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000); m.row = ((30 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000);
             if (typ[k & 3] == 9 && t_rand_n(2)) { m.col = (0x17 << 16) | 3; m.row = (7 << 16) | 4; }
-            m.fl = (t_rand_n(2) ? 0x10 : 0) | (t_rand_n(3) == 0 ? 0x10000000 : t_rand_n(3) == 0 ? 0x20000000 : 0) | (t_rand_n(5) == 0 ? 0x40000000 : 0);
+            { int f28 = t_rand_n(3) == 0 ? 0x10000000 : t_rand_n(3) == 0 ? 0x20000000 : 0, f4 = t_rand_n(2) ? 0x10 : 0; m.fl = f4 | f28 | (t_rand_n(5) == 0 ? 0x40000000 : 0); }
             m.type = (unsigned short)typ[k & 3]; m.cell = (unsigned short)t_rand_n(8);
-            m.bits = (unsigned short)(t_rand_n(2) | t_rand_n(4) << 1 | t_rand_n(8) << 3 | t_rand_n(8) << 6 | t_rand_n(3) << 14);
+            { int b1 = t_rand_n(4), b0 = t_rand_n(2), b3 = t_rand_n(8), b6 = t_rand_n(8); m.bits = (unsigned short)(b0 | b1 << 1 | b3 << 3 | b6 << 6 | t_rand_n(3) << 14); }
             if (t_rand_n(3) == 0) m.fl |= 0x800000; m.s12 = (short)t_rand_n(4);
             can_n = 0; for (j = 0; j < 4; j++) can_q[can_n++] = (int)t_rand_n(2); can_def = typ[k & 3] == 8 ? 1 : (int)t_rand_n(2); can_i = 0; lg[0] = 0; m2 = m; tick_ctr = 0;
             before = snap(ex, 4); mon_move(&m, types + m.type * 0x45, (char *)7); after = snap(ex, 4); if (before != after) bad++;
@@ -478,8 +478,9 @@ int main(void)
         for (i = 0; i < 8; i++) {
             struct MOB *q = &g_monsters[i]; memset(q, 0, sizeof *q);
             q->col = ((40 + i) << 16) | 0x100; q->row = (30 << 16) | 0x200; q->cell = (unsigned short)(i & 7); q->type = (unsigned short)(1 + i * 5);
-            q->fl = (t_rand_n(4) == 0 ? 0x2000000 : 0) | (t_rand_n(2) ? 0x70000000 & (0x10000000 << t_rand_n(3)) : t_rand_n(2) ? 0x4000000 : 0) | (t_rand_n(3) == 0 ? 8 : 0) | (t_rand_n(3) == 0 ? 0x80 : 0);
-            q->s10 = (short)(t_rand_n(3) == 0 ? 0 : t_rand_n(4)); q->bits = (unsigned short)(t_rand_n(4) << 1 | t_rand_n(8) << 3 | t_rand_n(8) << 6 | t_rand_n(3) << 14);
+            { int f1 = t_rand_n(2) ? 0x70000000 & (0x10000000 << t_rand_n(3)) : t_rand_n(2) ? 0x4000000 : 0, f0 = t_rand_n(4) == 0 ? 0x2000000 : 0, f3 = t_rand_n(3) == 0 ? 8 : 0;
+                q->fl = f0 | f1 | f3 | (t_rand_n(3) == 0 ? 0x80 : 0); }
+            q->s10 = (short)(t_rand_n(3) == 0 ? 0 : t_rand_n(4)); { int b1 = t_rand_n(4), b3 = t_rand_n(8), b6 = t_rand_n(8); q->bits = (unsigned short)(b1 << 1 | b3 << 3 | b6 << 6 | t_rand_n(3) << 14); }
             if (i == 7) q->type = 9;
         }
         for (i = 0; i < 9; i++) { struct MOB *q = &g_fixtures[i]; memset(q, 0, sizeof *q); q->type = (unsigned short)(i == 2 ? 0x54 : 5 + i); q->bits = (unsigned short)(t_rand_n(8) << 6); }

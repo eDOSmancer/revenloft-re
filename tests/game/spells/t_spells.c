@@ -90,7 +90,8 @@ static void randparty(unsigned seed)
         p->cls[0] = (signed char)((int)t_rand_n(7) - 1); p->cls[1] = (signed char)((int)t_rand_n(7) - 1); p->cls[2] = (signed char)((int)t_rand_n(7) - 1);
         for (j = 0; j < 12; j++) ((unsigned char *)p->ability)[1 + j] = (unsigned char)t_rand_n(20);      /* ability scores index the bonus tables: 0..19 */
         b = (unsigned char *)p->mage_spell;
-        for (j = 0; j < 160; j++) b[j] = (unsigned char)(t_rand_n(4) == 0 ? 0xff : (t_rand_n(3) ? (t_rand_n(4) | t_rand_n(4) << 4) : t_rand()));
+        for (j = 0; j < 160; j++) { int hi;   /* lane 5.E: the high nibble drawn first, as the original compiler does */
+            b[j] = (unsigned char)(t_rand_n(4) == 0 ? 0xff : t_rand_n(3) ? (hi = t_rand_n(4), t_rand_n(4) | hi << 4) : t_rand()); }
     }
 }
 

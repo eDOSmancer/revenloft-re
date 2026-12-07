@@ -25,7 +25,10 @@ struct trig_obj { unsigned char kind, bits, c2, p3, p4, p5, c6, c7; };   /* bits
 #define NPOOL 6
 struct trig_obj trig_pool[NPOOL]; static int pool_cell[NPOOL][2];
 unsigned char trig_flags[256]; static int npc_row;
-static unsigned char scripts[4 * 26];
+/* the four scripts, and two bytes behind the last one: the sound and music operations read their id as an int at op + 4 (B180),
+   the last operation of the last script two bytes past the script (lane 5.E: they were the driver's next statics, whose order
+   and contents are the compiler's) */
+static unsigned char scripts[4 * 26 + 2];
 
 /* ---- the rule-side log */
 char trig_log[1200]; static int ll;

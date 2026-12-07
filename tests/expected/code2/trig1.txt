@@ -1,4 +1,4 @@
-# trig1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 95cfa248920d
+# trig1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4f7f45b38f31
 trig.0 id=-1 state=8f7562a4 log:
 ui.trig.0 log:
 trig.1 id=2 state=dd5dddcf log: find(2,3) find(1,1) find(4,3) qx58 find(2,0)
@@ -80,5 +80,5 @@ ui.trig.38 log: missile(30,135,4,00028000,00018000) sfx(33892881,255,0,0)
 trig.39 id=3 state=d725168b log: find(4,4) qc0
 ui.trig.39 log:
 trig.crc=d86bb652 cases=3000
-ui.trig.crc=e18eeb32
+ui.trig.crc=c2990e2d
 PASSED

@@ -69,9 +69,12 @@ GATES = [
     # phase 5, gate e step 2 (docs/REFACTOR.md 5.10, 6.6 "Status: 5.C"): both programs built natively for the host with the
     # fake and host backends, and the suite (unit tests and integration runs) run natively against the same expected
     # files; tests/host-skip.txt lists, with its verdict, what cannot pass there (a listed test that passes fails); clang
-    # (make test HOST=1 HOSTCC=clang) builds and runs too, but its own differences are open: no row yet
+    # (make test HOST=1 HOSTCC=clang) has its rows since lane 5.E
     ('build HOST',      ['all', 'HOST=1'],                           False, r'^host program CODE\.\d'),
     ('test HOST',       ['test', 'HOST=1'],                          True,  r'^tests \('),
+    # lane 5.E (6.6 "Status: 5.E"): the same with clang -m32 (tests/host-skip.txt: its lines prefixed clang: hold for it only)
+    ('build HOST clang', ['all', 'HOST=1', 'HOSTCC=clang'],          False, r'^host program CODE\.\d'),
+    ('test HOST clang', ['test', 'HOST=1', 'HOSTCC=clang'],          True,  r'^tests \('),
     ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: src/platform/audio, 4 native builds; game data when present
     # phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F"): the SDL3 program (both programs in one process on the modern
     # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs
@@ -103,7 +106,7 @@ def run(name, margs, jobs, rx, extra=()):
     return rc, counts, dt, os.path.relpath(log, ROOT)
 
 def summarize(name, lines):
-    if name == 'build HOST': return '; '.join(' '.join(l.split()[2:5]) for l in lines)
+    if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
     if name == 'build SDL': return '; '.join(l for l in lines if 'bytes' in l)
     if name == 'sdl-test': return '; '.join(lines[-1:])
     if name.startswith('build'):

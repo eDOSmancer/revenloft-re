@@ -1,8 +1,8 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "8fbc7bfd39d16c3e68e1bf0687c549684d73612e",
  "config": "reference",
- "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
+ "files": "bd3ece85536e85a846070a6bb51c1ed77df13597",
  "function": "spell_apply_cure",
  "killed": 35,
  "object": "M186C4.OBJ",
@@ -185,6 +185,6 @@
   ]
  ],
  "test": "spl2",
- "time": 1796036586,
+ "time": 1796619423,
  "total": 35
 }

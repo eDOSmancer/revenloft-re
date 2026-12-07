@@ -429,7 +429,7 @@ int main(void)
                 static const int rel[3][4] = { { 0x39, 0x29, 0x2a, 0x3a }, { 0x37, 0x37, 0x10, 0x37 }, { 0x3b, 0x3c, 0x3b, 0x10 } };
                 int ne = 1 + (int)t_rand_n(4), aa = (int)t_rand_n(4), bb = (int)t_rand_n(4), cc = (int)t_rand_n(2);
                 reset(); g_level_header.n_monsters = (short)ne;
-                for (j = 0; j < ne; j++) { int cell = (int)t_rand_n(6); ent(j, t_rand_n(6) ? rel[f][t_rand_n(4)] : types[t_rand_n(10)], cell, (int)t_rand_n(8)); }
+                for (j = 0; j < ne; j++) { int cell = (int)t_rand_n(6), st = (int)t_rand_n(8), ty = t_rand_n(6) ? rel[f][t_rand_n(4)] : types[t_rand_n(10)]; ent(j, ty, cell, st); }   /* lane 5.E: the original compiler's order (arguments right to left) */
                 for (j = 0; j < 6; j++) g_level_map[j] = (unsigned short)(t_rand_n(5) ? 0x40 + t_rand_n(3) * 0x100 : t_rand_n(0x40));
                 { static const int on[3][5] = { { 0, 1, 2, 3, 3 }, { 0x43, 0x32, 0x33, 0x34, 0x34 }, { 0x35, 0x36, 0x36, 0x36, 0x36 } };
                   static const int off[3][2] = { { 0x2c, 0x2c }, { 0x27, 0x27 }, { 0x35, 0x36 } };

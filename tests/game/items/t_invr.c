@@ -137,7 +137,7 @@ int main(void)
         if (n % 5 == 0 && old != -1) items[old].cls = ITEM_CLASS_CONTAINER;
         if (n % 5 == 1 && held != -1) items[held].cls = ITEM_CLASS_CONTAINER;
         r = container_exchange_fits(t, ci, old, held); rep("fits", n, 40, r);
-        if (r) { container_slot_store(t, (int)t_rand_n(g_container_types[t].capacity), held, (int)t_rand_n(2)); rep("cstore", n, 10, 0); }
+        if (r) { int idf = (int)t_rand_n(2), sl = (int)t_rand_n(g_container_types[t].capacity); /* lane 5.E: drawn in the order the original compiler evaluates the arguments (right to left) */ container_slot_store(t, sl, held, idf); rep("cstore", n, 10, 0); }
     }
     /* container_put_slot: every kind, items of every class, the scroll case's refused items, full containers, item -1 */
     for (n = 0; n < 600; n++) {

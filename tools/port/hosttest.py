@@ -150,6 +150,9 @@ class Host:
              '-fno-delete-null-pointer-checks', '-fno-builtin-malloc', '-fpack-struct=1', '-fsigned-char' if signed else '-funsigned-char',
              '-include', os.path.join(PORT, 'compat.h'), '-I', os.path.join(PORT, 'include'), '-I', self.headers(prog)]
         if not self.pie: f += ['-fno-pie']
+        # lane 5.E: a test may define a function of a game object it links (its fake wins, the first definition in link
+        # order, as under WLINK): calls inside the object must go through the symbol - clang inlines at -O1 what gcc calls
+        if game and self.compiler == 'clang': f += ['-fno-inline']
         # the game's objects of a module in the order and at the distances the original compilers lay them out (a
         # module's data in definition order, zero-initialised ones not moved to .bss, no extra alignment of arrays):
         # the original's overruns of one object land on the next one as in the program (g_text_buf, B120 / B261 / B550)
@@ -182,7 +185,7 @@ class Host:
         if 'stubcrc' in t.opt:                       # the whole stub region's CRC (testrun.prepare, tests/tstub.c)
             open(os.path.join(d, 'TEST.c'), 'w').write('#define t_done t_done_stubcrc\n' + srcs[0])
             shutil.copy(os.path.join(T.TESTS, 'tstub.c'), os.path.join(d, 'tstub.c')); units.append(('tstub.c', False, False))
-        modobjs = []; asm = []
+        modobjs = []; asm = []; fixpub = set(); fixtxt = []   # fixpub: the names an assembler fixture declares public (any branch)
         seq = []                                     # the game objects and fixtures in link order (data layout)
         for item in t.link + t.newlink:
             base = os.path.splitext(os.path.basename(item))[0]
@@ -196,6 +199,8 @@ class Host:
                 try: gas = wasm2gas.convert(txt, ['TEST_CODE%s' % prog[-1], 'TEST_MODULAR'], base)
                 except ValueError as e: return None, ['asm fixture %s: %s (no host build)' % (item, e)]
                 open(os.path.join(d, 'fx_%s.s' % base), 'w').write(gas); seq.append(('fix', 'fx_%s' % base))
+                fixpub |= set(re.findall(r'^\s*public\s+(\w+)', txt, re.M | re.I))   # as testrun.prepare's asmpub (lane 5.E)
+                fixtxt.append(txt)
             else:
                 srcs.append(copy(item, 'tc_' + base + '.c')); units.append(('tc_' + base + '.c', False, False))
                 if item in t.link: ref_srcs.append(srcs[-1])
@@ -311,7 +316,7 @@ class Host:
                     dospub = set().union(*pubs.values()) if pubs else set()
                     rs = [n for n in dict.fromkeys(dos) if (n not in have and n not in dospub) or n in states]
                     rs = [x for n in rs for x in ([n] if n not in states else T.state_refs(prog, [os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ') for o, mm in modobjs], n))]
-                else: rs = T.ref_stubs(t, prog, self.cfg, libs, set(), ref_srcs)
+                else: rs = T.ref_stubs(t, prog, self.cfg, libs, fixpub, ref_srcs)
                 rs = sorted(rs, key=lambda n: mi.get(n, (2, 1 << 30, 0))[1]); late = []
                 for n in rs:                          # a stub of the reference that nothing defines here: a stub here as well
                     if n not in known and n not in lib:
@@ -319,7 +324,10 @@ class Host:
                         if s_ != 1: late.append((n, z_, T.image_bytes(prog, self.cfg, s_, o_, z_) if (n in init or '*' in init) and n in refmap else None))
                 data += late
                 add_fills()
-                segs = [(n, mi.get(n, (2, 0, 4))[2]) for n in rs if mi.get(n, (2, 0, 4))[0] != 1 and n not in lib]
+                # as testrun.prepare (lane 5.E): a stub of the reference that a fixture's `public a, b, c` line names after
+                # its first name was a duplicate there, its bytes in the stub region stay zero: the view reads zeros for it
+                testdef = {x.strip() for l in ''.join(fixtxt).splitlines() for x in (re.match(r'\s*public\s+(.*)', l, re.I).group(1).split(',') if re.match(r'\s*public\s+', l, re.I) else [])}
+                segs = [(None if n in testdef else n, mi.get(n, (2, 0, 4))[2]) for n in rs if mi.get(n, (2, 0, 4))[0] != 1 and n not in lib]
                 inspan = [(n, z) for n, z, b in data if n not in fill_at and n not in rs and n in mi and mi[n][0] != 1 and
                           any(lo_ <= mi[n][1] < hi_ for lo_, hi_ in T.span_ranges(t, prog))] if t.opt.get('span') not in (None, True) else []
                 if fill_at or inspan:                 # as testrun.prepare: the filler and this link's stubs of a span in address order
@@ -387,7 +395,8 @@ class Host:
             if k_ == 'fix': fixtures.append((os.path.join(d, x + '.o'), prev))
             elif os.path.exists(objo[x]): prev = objo[x]
         layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures)
-        lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh] + hbo + [
+        # lane 5.E: the program below 16 MB, as DOS/4GW loads it (text1: the high byte of a pointer is read as a glyph width)
+        lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie', '-Wl,-Ttext-segment=0x400000']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh] + hbo + [
               '-o', exe, '-lm', '-Wl,--allow-multiple-definition', '-Wl,-T,' + layout]
         p = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if p.returncode:

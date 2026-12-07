@@ -220,7 +220,15 @@ T_STATEDEF4 int g_spellpanel_member[2];
 unsigned char g_active_hand; int g_draw_page;
 static unsigned char open_tail[2]; static int member_tail[2];   /* the random values the fixture had behind the two panels (elements 2 and 3): nothing reads them, the state CRC keeps them */
 unsigned short g_view_draw_count[2];
+#ifdef __GNUC__
+/* lane 5.E: the host build (gcc / clang) - the two tables as one block, g_xp_table_head directly ahead of g_xp_table, as the
+   original compiler lays out the declaration below: the award loop reads row -1 of g_xp_table for an empty class slot (B1062),
+   i.e. g_xp_table_head[5]; gcc and clang order a file's objects as they like (gcc put the head behind the table) */
+__asm__(".pushsection .bss\n.balign 4\n.globl DAT_00057d9a\nDAT_00057d9a: .zero 240\n.globl DAT_00057d9c\nDAT_00057d9c: .zero 240\n.popsection");
+extern unsigned short g_xp_table_head[6][20], g_xp_table[6][20];
+#else
 unsigned short g_xp_table_head[6][20], g_xp_table[6][20];
+#endif
 
 /* ---- fakes: every one logs its arguments */
 static char flog[1600], ftmp[300];
@@ -464,7 +472,9 @@ int main(void)
             party_fixture(); memset(g_monsters, 0, sizeof g_monsters); def = mtypes + type * 0x45;
             g_party_facing = t_rand_n(3) ? 45 * (int)t_rand_n(8) : (int)t_rand_n(360);
             dm = t_rand_n(5) == 0 ? 0x16000 + (int)t_rand_n(0x4000) : (int)t_rand_n(0x15000) - 0x8000;
-            mk_mon(m, g_party_y - (t_rand_n(2) ? dm : (int)t_rand_n(0x8000)), g_party_x - (t_rand_n(8) ? (int)t_rand_n(0x8000) : dm), type, (int)t_rand_n(8), (int)t_rand_n(4), 20 + (int)t_rand_n(10), (int)t_rand_n(4), 0);
+            { int ai = (int)t_rand_n(4), hp = 20 + (int)t_rand_n(10), st = (int)t_rand_n(4), dir = (int)t_rand_n(8), col = g_party_x - (t_rand_n(8) ? (int)t_rand_n(0x8000) : dm), row = g_party_y - (t_rand_n(2) ? dm : (int)t_rand_n(0x8000));
+              /* lane 5.E: the original compiler's order (arguments right to left) */
+              mk_mon(m, row, col, type, dir, st, hp, ai, 0); }
             ex[0] = ex[1] = 0; (void)ex; (void)sp;
             { int dd; for (dd = 0x1e; dd < 0x24; dd++) def[dd] = (unsigned char)(1 + t_rand_n(8)); }
             *(int *)(def + 0x39) = (int)(t_rand_n(2) ? t_rand() & (1 | 0x20 | 0x1000000) : 0); *(int *)(def + 0x3a) = (int)(t_rand_n(3) ? (t_rand() & 0x3f) | (t_rand() & 0xf0000000) : 0);
@@ -498,7 +508,8 @@ int main(void)
             unsigned char *m = g_monsters + 2 * 0x16, *def; int type = TY[t_rand_n(11)], dmg = (int)t_rand_n(30), mode = (int)t_rand_n(2);
             memset(g_monsters, 0, sizeof g_monsters); def = mtypes + (t_rand_n(NT)) * 0x45;
             def[0x1c] = (unsigned char)t_rand_n(2); *(unsigned short *)(def + 0x23) = (unsigned short)t_rand_n(900); *(unsigned short *)(def + 0x41) = (unsigned short)t_rand_n(4);
-            mk_mon(m, 0x100, 0x200, type, (int)t_rand_n(8), (int)t_rand_n(4), t_rand_n(4) ? 1 + (int)t_rand_n(25) : 11 + (int)t_rand_n(5), (int)t_rand_n(4), (int)t_rand_n(4));
+            { int fl = (int)t_rand_n(4), ai = (int)t_rand_n(4), hp = t_rand_n(4) ? 1 + (int)t_rand_n(25) : 11 + (int)t_rand_n(5), st = (int)t_rand_n(4), dir = (int)t_rand_n(8); /* lane 5.E: the original compiler's order (arguments right to left) */
+              mk_mon(m, 0x100, 0x200, type, dir, st, hp, ai, fl); }
             { int q; for (q = 0; q < 3; q++) g_level_header.respawn_types[q] = (unsigned char)(t_rand_n(3) ? t_rand_n(0x60) : type); }
             if (t_rand_n(3) == 0) { memset(g_monsters, 0, 0x16); mk_mon(g_monsters, 0x100, 0x100, 0x18, 0, 0, 5, 0, 0); }
             if (t_rand_n(3) == 0) mk_mon(g_monsters + 5 * 0x16, 0x100, 0x100, 0x18, 0, 0, 5, 0, 0);
@@ -531,7 +542,8 @@ int main(void)
             int who, hand, tgt, q, wpn, rr; unsigned char *e;
             party_fixture(); memset(g_monsters, 0, sizeof g_monsters);
             for (i = 0; i < 4; i++) { memset(g_party[i].name, 0, sizeof g_party[i].name); memcpy(g_party[i].name, "Hero", 4); g_party[i].name[4] = (char)('A' + i); g_party[i].ability[0][1] = (unsigned char)(t_rand_n(3) ? 12 + t_rand_n(7) : 18); g_party[i].ability[6][1] = (unsigned char)(t_rand_n(2) ? 1 + t_rand_n(99) : 0x4b + t_rand_n(3) * 0x0f); }
-            for (q = 0; q < 6; q++) { int ty = t_rand_n(3) ? (int)t_rand_n(NT) : (t_rand_n(2) ? 0x17 : 0x1f); mk_mon(g_monsters + q * 0x16, g_party_y + (int)t_rand_n(0x20000) - 0x8000, g_party_x + (int)t_rand_n(0x20000) - 0x8000, ty, (int)t_rand_n(8), (int)t_rand_n(4), 1 + (int)t_rand_n(25), 0, 0); }
+            for (q = 0; q < 6; q++) { int ty = t_rand_n(3) ? (int)t_rand_n(NT) : (t_rand_n(2) ? 0x17 : 0x1f); { int hp = 1 + (int)t_rand_n(25), st = (int)t_rand_n(4), dir = (int)t_rand_n(8), col = g_party_x + (int)t_rand_n(0x20000) - 0x8000, row = g_party_y + (int)t_rand_n(0x20000) - 0x8000; /* lane 5.E: the original compiler's order (arguments right to left) */
+                mk_mon(g_monsters + q * 0x16, row, col, ty, dir, st, hp, 0, 0); } }
             g_level_header.n_monsters = 6; g_level_header.sky_set = (unsigned char)(t_rand_n(3) ? 0 : 0xff); g_party_facing = 45 * (int)t_rand_n(8);
             who = (int)t_rand_n(4); hand = (int)t_rand_n(2); wpn = WP[t_rand_n(13)]; if (t_rand_n(5) == 0) wpn = (int)t_rand_n(0x150);
             tgt = t_rand_n(2) ? -1 : (int)t_rand_n(6);
@@ -568,7 +580,8 @@ int main(void)
             if (n % 7 == 2) for (i = 0; i < 4; i++) g_party[i].status = (unsigned short)(t_rand_n(4) ? 0x4000 : 0);
             g_party_facing = 45 * (int)t_rand_n(8);
             dm = (int)t_rand_n(0x15000) - 0x8000;
-            mk_mon(m, g_party_y - dm, g_party_x - (int)t_rand_n(0x8000), type, (int)t_rand_n(8), (int)t_rand_n(2), 20 + (int)t_rand_n(10), (int)t_rand_n(4), 0);
+            { int ai = (int)t_rand_n(4), hp = 20 + (int)t_rand_n(10), st = (int)t_rand_n(2), dir = (int)t_rand_n(8), col = g_party_x - (int)t_rand_n(0x8000); /* lane 5.E: the original compiler's order (arguments right to left) */
+              mk_mon(m, g_party_y - dm, col, type, dir, st, hp, ai, 0); }
             { int dd; for (dd = 0x1e; dd < 0x24; dd++) def[dd] = (unsigned char)(1 + t_rand_n(8)); }
             *(int *)(def + 0x39) = 0; *(int *)(def + 0x3a) = 0; def[0x1d] = (unsigned char)t_rand_n(8);
             npc_ret = -1; npc_vlad = -1; ring_ret = 0; ac_ret = (int)t_rand_n(14) - 3; hostile_mask = (int)t_rand();
@@ -595,12 +608,13 @@ int main(void)
         for (n = 0; n < cases; n++) {
             unsigned char *m = g_monsters + 2 * 0x16, *def; int type = TY[t_rand_n(6)], q;
             memset(g_monsters, 0, sizeof g_monsters); def = mtypes + (t_rand_n(NT)) * 0x45;
-            mk_mon(m, 0x100, 0x200, type, (int)t_rand_n(8), (int)t_rand_n(4), type == 8 ? -(int)t_rand_n(3) : 1 + (int)t_rand_n(5), (int)t_rand_n(4), (int)t_rand_n(4));
+            { int fl = (int)t_rand_n(4), ai = (int)t_rand_n(4), hp = type == 8 ? -(int)t_rand_n(3) : 1 + (int)t_rand_n(5), st = (int)t_rand_n(4), dir = (int)t_rand_n(8); /* lane 5.E: the original compiler's order (arguments right to left) */
+              mk_mon(m, 0x100, 0x200, type, dir, st, hp, ai, fl); }
             for (q = 0; q < 3; q++) g_level_header.respawn_types[q] = (short)(q == 1 || t_rand_n(2) ? type : 0x5f);
             g_level_header.n_monsters = 6; g_level = (int)t_rand_n(40); quest_bits[1] = 1 << (0x3b & 31); hostile_mask = (int)t_rand(); g_world_active = 1;
             g_level_header.music = (unsigned char)t_rand_n(9); g_pending_story_event = 0; g_party_x = 0x18000; g_party_y = 0x18000;
             dice_script(6, 1, 6); srand(n); tick_(); snap();
-            combat_damage_monster(m, def, 2, 5 + (int)t_rand_n(10), (int)t_rand_n(2));
+            { int sp = (int)t_rand_n(2), dmg = 5 + (int)t_rand_n(10); combat_damage_monster(m, def, 2, dmg, sp); }   /* lane 5.E: arguments right to left, as the original compiler */
             nresp += !(m[11] & 2) && *(short *)(m + 18) > 0 && strstr(flog, "seed(") != 0; n8 += strstr(flog, "qs(51)") != 0;
             cc = t_crc(t_crc(t_crc_long(t_crc_long(cc, (long)t_crc(0, g_monsters, sizeof g_monsters)), g_pending_story_event), flog, strlen(flog)), g_party, sizeof g_party);
             if (n < 6) t_line("dmon2.s%d type=%x hp=%d rec=%08lx%s", n, type, *(short *)(m + 18), t_crc(0, m, 0x16), flog);

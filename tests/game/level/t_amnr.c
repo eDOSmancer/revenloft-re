@@ -58,7 +58,7 @@ int main(void)
     t_seed(1066);
     for (n = 0; n < 300; n++) {               /* start: chains short and long (up to the full buffer) */
         count = make_chain((int)t_rand_n(n < 150 ? 20 : 400), n % 3 ? 30 : 80);
-        note = automap_note_start((int)t_rand_n(800) - 100, (int)t_rand_n(600) - 100);
+        { int y = (int)t_rand_n(600) - 100, x = (int)t_rand_n(800) - 100; /* lane 5.E: drawn in the order the original compiler evaluates the arguments (right to left) */ note = automap_note_start(x, y); }
         rep("start", n, 30, note ? (long)((char *)note - g_automap_notes) : -1L);
         rep("room", n, 10, automap_notes_have_room());
         if (note) {

@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "a0fe8eb369ec7163b0c105deebecb774e5d69a06",
  "config": "reference",
- "files": "4272936ae62dfcc22e56b42fb5c17660aeda8054",
+ "files": "1b24cedc54ca6cdf927730d45e82071829fceb2c",
  "function": "automap_build_cells",
  "killed": 41,
+ "object": "M106C0.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -213,6 +215,6 @@
   ]
  ],
  "test": "amap1",
- "time": 1795221633,
+ "time": 1796613640,
  "total": 41
 }

@@ -286,9 +286,12 @@ int main(void)
     /* volume_scaled: driver type 3 scales by 90% (rounded) */
     { static const int vols[] = { 0, 1, 10, 55, 100, 127, -4 };
       for (i = 0; i < 7; i++) for (m = 2; m <= 4; m += 1) { reset(); mode(m); g_snd_music_volume = vols[i]; r = snd_music_volume_scaled(); t_line("volume_scaled vol=%d mode=%d -> %d cfg=%d", vols[i], m, r, g_snd_cfg == cfg); } }
-    /* load_song: ready, loaded, handle result, timbre requests */
-    for (i = 0; i < 12; i++) { char id[60];
+    /* load_song: ready, loaded, handle result, timbre requests; with the timbres loaded, a bank whose directory is empty (lane 5.E:
+       before, the bank pointer stayed 0 and snd_music_find_timbre scanned the directory at address 0 - what lay there under
+       DOS/4GW, the real-mode interrupt table) */
+    for (i = 0; i < 12; i++) { char id[60]; static signed char nodir[6] = { 0, -1 };
         reset(); g_snd_music_ready = i != 0; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[3] = pool[2]; g_snd_timbres_loaded = (unsigned char)(i >= 3); g_snd_song_loaded[3] = (unsigned char)(i == 1);
+        if (i >= 3) g_snd_timbre_bank = nodir;
         if (i >= 4) setsc(&s_timbre_req, 3, 0x0102, 0x0304, 0xffff, 0, 0, 0); if (i == 5) setsc(&s_timbre_req, 2, 0x0102, 0xffff, 0, 0, 0, 0);
         if (i == 2) { /* status unused: handle -1 impossible via the fake: set below */ }
         snd_music_load_song(3); sprintf(id, "load_song case %d", i); show(id); }

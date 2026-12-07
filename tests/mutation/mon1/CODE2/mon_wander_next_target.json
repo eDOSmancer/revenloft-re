@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "6d78dba4013c637f772915b639e36e9f84106f13",
  "config": "reference",
- "files": "f925d2fe25a5442a4192f6781f569956eadc0774",
+ "files": "6c2279fbaa8fe340c2a96f20730ecaf83e7d676d",
  "function": "mon_wander_next_target",
  "killed": 2,
+ "object": "M2AF90.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -18,6 +20,6 @@
   ]
  ],
  "test": "mon1",
- "time": 1795221306,
+ "time": 1796617038,
  "total": 2
 }

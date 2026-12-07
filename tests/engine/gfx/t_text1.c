@@ -55,7 +55,12 @@ static char lg[2000]; static unsigned ll; static int ln; static unsigned long lc
 static void put(const char *s) { unsigned l = (unsigned)strlen(s); lcrc = t_crc(lcrc, s, l + 1); ln++; if (ll + l + 2 < sizeof lg) { if (ll) lg[ll++] = ' '; memcpy(lg + ll, s, l + 1); ll += l; } }
 static void lreset(void) { ll = 0; lg[0] = 0; ln = 0; lcrc = 0; }
 static void lprint(const char *label) { char t[260]; strncpy(t, lg, 250); t[250] = 0; t_line("%s n=%d crc=%08lx | %s%s", label, ln, lcrc, t, ll > 250 ? " ..." : ""); }
-static unsigned char fontbuf[4 + 256]; static unsigned short fonthdr[4] = { 0x1111, 0x2222, 0x0c, 0x3333 };
+/* the font block, with 128 zero bytes in front of it: a character from 0x80 on is read as signed and indexes the width table
+   up to 128 bytes ahead of its start (B160) - lane 5.E: those bytes were the driver's statics in front of the block, in
+   the compiler's order (zero under the original compiler and gcc, not under clang) */
+static unsigned char fontmem[128 + 4 + 256];
+#define fontbuf (fontmem + 128)
+static unsigned short fonthdr[4] = { 0x1111, 0x2222, 0x0c, 0x3333 };
 static unsigned char pool[600]; static unsigned pooln;
 void *res_get(int a, int b) { char t[40]; sprintf(t, "res_get(%d,%d)", a, b); put(t); return fontbuf; }
 void gfx_draw_image(int c, int x, int y, int h) { char t[60]; sprintf(t, "image(%d,%d,%d,%s)", c, x, y, h ? "H" : "0"); put(t); }

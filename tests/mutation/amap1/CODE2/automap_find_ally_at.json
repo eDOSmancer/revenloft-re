@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "6fbc936344d70454e686acd40e4b4ba44519264a",
  "config": "reference",
- "files": "4272936ae62dfcc22e56b42fb5c17660aeda8054",
+ "files": "1b24cedc54ca6cdf927730d45e82071829fceb2c",
  "function": "automap_find_ally_at",
  "killed": 6,
+ "object": "M106C0.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -38,6 +40,6 @@
   ]
  ],
  "test": "amap1",
- "time": 1795221339,
+ "time": 1796613877,
  "total": 6
 }

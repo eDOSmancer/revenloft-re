@@ -337,7 +337,8 @@ int main(void)
             *(unsigned short *)(g_fixtures + k * 0x16 + 14) = (unsigned short)(t_rand_n(3) ? 0x9b : 0x9c);
             *(unsigned short *)(g_fixtures + k * 0x16 + 12) = (unsigned short)t_rand_n(32); g_fixtures[k * 0x16 + 3] = (unsigned char)(k + 1);
         }
-        for (k = 0; k < 32; k++) *(unsigned short *)((char *)g_level_map + k * 2) = (unsigned short)(t_rand_n(3) ? (t_rand() & 0xffff) | (t_rand_n(3) ? 0x40 : 0) : 0);
+        for (k = 0; k < 32; k++) { int seen;  /* lane 5.E: the seen bit drawn before the word, as the original compiler does */
+            *(unsigned short *)((char *)g_level_map + k * 2) = (unsigned short)(t_rand_n(3) ? (seen = t_rand_n(3) ? 0x40 : 0, (t_rand() & 0xffff) | seen) : 0); }
         for (k = 0; k < 6; k++) { *(int *)(g_monsters + k * 0x16 + 11) = (int)(t_rand() & 0xffffff); *(unsigned short *)(g_monsters + k * 0x16 + 14) = ids[(k + seed) % 5]; }
         pcrc = t_crc(0, g_party, sizeof g_party);
         flog[0] = 0; dcrc = t_crc(0, g_fixtures, 7 * 0x16); ecrc = t_crc(0, g_monsters, 6 * 0x16); mcrc = t_crc(0, g_level_map, 64);

@@ -1,8 +1,8 @@
 {
- "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "073250f0a27259ab32c125edca8bdc824e7b1585",
  "config": "modular",
- "files": "81edadd3a637d2a09613b73cb6df6affcc3d952c",
+ "files": "1b24cedc54ca6cdf927730d45e82071829fceb2c",
  "function": "automap_centre_on_party",
  "killed": 2,
  "object": "AUTOMAP.OBJ",
@@ -20,6 +20,6 @@
   ]
  ],
  "test": "amap1",
- "time": 1796108396,
+ "time": 1796613826,
  "total": 2
 }

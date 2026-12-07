@@ -1,8 +1,8 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "59b57f8a1ece80bb2913175486638a59d98d89e6",
  "config": "reference",
- "files": "beafa4d7a81951b2be3407e0c2fa3eecf6316d0d",
+ "files": "9a397ca44a254e1836b80f13fc5a4cbe3a89b091",
  "function": "move_cell_has_exit_gate",
  "killed": 4,
  "object": "M3C800.OBJ",
@@ -30,6 +30,6 @@
   ]
  ],
  "test": "view2",
- "time": 1795983743,
+ "time": 1796621558,
  "total": 4
 }

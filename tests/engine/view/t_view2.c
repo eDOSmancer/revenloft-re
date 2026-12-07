@@ -303,7 +303,8 @@ int main(void)
             int nm = (int)t_rand_n(8);
             t_seed(11000 + s);
             g_level_header.n_monsters = (short)nm;
-            for (i = 0; i < 8; i++) setmon(i, (int)(t_rand_n(18) << 16 | t_rand_n(0x10000)), (int)(t_rand_n(18) << 16 | t_rand_n(0x10000)), t_rand_n(4) == 0, mt[t_rand_n(8)], 0);
+            for (i = 0; i < 8; i++) { int ty = mt[t_rand_n(8)], dead = t_rand_n(4) == 0, c = (int)(t_rand_n(18) << 16 | t_rand_n(0x10000)), r = (int)(t_rand_n(18) << 16 | t_rand_n(0x10000));
+                /* lane 5.E: drawn in the order the original compiler evaluates the arguments (right to left) */ setmon(i, r, c, dead, ty, 0); }
             g_party_x = (int)(t_rand_n(18) << 16 | t_rand_n(0x10000)); g_party_y = (int)(t_rand_n(18) << 16 | t_rand_n(0x10000));
             ex[0].p = g_view_draw_count; ex[0].n = 0; before = snapq(ex, 0);
             r = mon_nearest_hostile_dist(); after = before ? snap(ex, 0) : 0; same(before, after, "nearest");
@@ -325,7 +326,7 @@ int main(void)
         for (s = 0; s < 120; s++) {
             int nm, skip, a, b;
             t_seed(13000 + s); nm = 1 + (int)t_rand_n(5); g_level_header.n_monsters = (short)nm;
-            for (i = 0; i < 8; i++) setmon(i, (int)(t_rand_n(30) << 16), (int)(t_rand_n(30) << 16), t_rand_n(5) == 0, mt[t_rand_n(6)], 0);
+            for (i = 0; i < 8; i++) { int ty = mt[t_rand_n(6)], dead = t_rand_n(5) == 0, c = (int)(t_rand_n(30) << 16), r = (int)(t_rand_n(30) << 16); /* lane 5.E: drawn in the order the original compiler evaluates the arguments (right to left) */ setmon(i, r, c, dead, ty, 0); }
             skip = (int)t_rand_n(nm + 1) - (s % 3 == 0 ? 0 : 1);
             ex[0].p = g_view_draw_count; ex[0].n = 0;
             for (a = 0; a < 30; a += 7) for (b = 0; b < 30; b += 5) {

@@ -823,8 +823,8 @@ int main(void)
     {
         static const int SP[] = { -1, 0x7b, 0x51, 0x6e, 0x78, 0x82, 0x71, 0x64, 0x68, 0x57, 0x7f, 0 }; int nalive = 0, nres = 0; cc = 0; reg0 = REG(); t_seed(26); world_fixture();
         for (n = 0; n < 2400; n++) {
-            int sp = SP[n % 12], m = (int)t_rand_n(4), c = (int)t_rand_n(4), ps;
-            party_fixture(); g_party[m].status = (unsigned short)(t_rand_n(2) ? 0x4000 | (t_rand_n(2) ? 0x40 : 0) : (unsigned)t_rand() & 0x3fff ? (unsigned)t_rand() & (t_rand_n(2) ? 0x1dc0 : 0x3fff) : 0);
+            int sp = SP[n % 12], m = (int)t_rand_n(4), c = (int)t_rand_n(4), ps; unsigned mask;
+            party_fixture(); g_party[m].status = (unsigned short)(t_rand_n(2) ? 0x4000 | (t_rand_n(2) ? 0x40 : 0) : (unsigned)t_rand() & 0x3fff ? (mask = t_rand_n(2) ? 0x1dc0 : 0x3fff, (unsigned)t_rand() & mask) : 0);   /* lane 5.E: the mask drawn first, as the original compiler does */
             if (t_rand_n(5) == 0) g_party[m].status |= 0x8000; if (t_rand_n(3) == 0) for (k = 0; k < 3; k++) g_party[m].level[k] = (short)t_rand_n(2);
             g_party[m].ability[1][0] = (unsigned char)t_rand_n(20); g_party[m].ability[1][1] = (unsigned char)t_rand_n(20); g_party[c].effects = (int)t_rand(); class_lvl = 1 + (int)t_rand_n(10); dice_script(4, 1, 20);
             ps = g_party[m].status; tick_(); sd0 = sdcrc(); r = spell_apply_cure(sp, m, c); if (sdcrc() != sd0) badat(__LINE__);

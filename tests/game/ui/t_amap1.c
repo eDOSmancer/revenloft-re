@@ -182,9 +182,10 @@ int main(void)
     for (seed = 0; seed < 4; seed++) {
         unsigned long cf = 0, cs = 0, cl = 0, cd = 0; int nf = seed * 7, ns = seed * 5, nl = seed * 6;
         t_seed(seed + 77); memset(g_fixtures, 0, sizeof g_fixtures); memset(saved_area, 0, sizeof saved_area); memset(g_floor_items, 0, sizeof g_floor_items);
-        for (i = 0; i < nf; i++) set_rec(FIX(i), (int)t_rand_n(4), (int)t_rand_n(4), t_rand_n(3) ? 0x54 : t_rand_n(0x60));
-        for (i = 0; i < ns; i++) set_rec(saved + i * 0x16, (int)t_rand_n(4), (int)t_rand_n(4), 0);
-        for (i = 0; i < nl; i++) set_rec(g_floor_items + i * 0x16, (int)t_rand_n(4), (int)t_rand_n(4), 0);
+        /* lane 5.E: the draws of each record in the order the original compiler evaluates the arguments (right to left) */
+        for (i = 0; i < nf; i++) { int ty = t_rand_n(3) ? 0x54 : t_rand_n(0x60), b = (int)t_rand_n(4), a = (int)t_rand_n(4); set_rec(FIX(i), a, b, ty); }
+        for (i = 0; i < ns; i++) { int b = (int)t_rand_n(4), a = (int)t_rand_n(4); set_rec(saved + i * 0x16, a, b, 0); }
+        for (i = 0; i < nl; i++) { int b = (int)t_rand_n(4), a = (int)t_rand_n(4); set_rec(g_floor_items + i * 0x16, a, b, 0); }
         g_level_header.n_fixtures = (short)nf; g_level_header.n_floor_items = (short)nl; g_automap_saved_fixtures = (char *)saved; g_automap_saved_fixture_count = (short)ns;
         for (c = 0; c < 2; c++) {
             g_automap_live = (unsigned char)c;

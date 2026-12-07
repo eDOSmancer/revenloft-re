@@ -1,8 +1,8 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "783c0c7b90ec45d3dc5cebe0e54753141776d5a6",
  "config": "reference",
- "files": "b2025b58db4dfbf4aa38b9112d3f2d7fdbf7ddc3",
+ "files": "dd365dcfbb57d19720b697576ce4d30e0543ae91",
  "function": "advance_max_hp",
  "killed": 7,
  "object": "M1C704.OBJ",
@@ -60,6 +60,6 @@
   ]
  ],
  "test": "comb",
- "time": 1796009956,
+ "time": 1796614897,
  "total": 10
 }

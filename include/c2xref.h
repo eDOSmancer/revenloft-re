@@ -32,7 +32,7 @@ extern void cine_unpack_rle_frame(int page);
 extern void view_draw_compass(void);
 extern unsigned char *g_cine_buf;
 extern int g_cine_pos;
-extern char g_text_buf[177];                       /* the type of c2eng.h */
+extern char g_text_buf[];                          /* the type of c2eng.h */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_party_facing, g_view_page_base, g_res_base_hud;   /* lane 4.A1d: g_party_facing is a member of g_vars in the product */
 #else

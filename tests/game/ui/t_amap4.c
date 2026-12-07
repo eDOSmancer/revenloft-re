@@ -219,7 +219,9 @@ FILE *pf_printer_stream(void) { return stdprn; }
 
 /* in-memory files */
 static unsigned char cap[6000]; static int caplen;                 /* what pf_file_write was given */
-static unsigned char fimg[400]; static int fpos; static char lastname[40]; static int missing[40];
+/* the work file's image: load.7 reads 0x7fe bytes of notes from offset 176 - lane 5.E: 2400 bytes (was 400: the read went on into
+   the driver's statics behind the image, whose order and contents are the compiler's) */
+static unsigned char fimg[2400]; static int fpos; static char lastname[40]; static int missing[40];
 static int h_alloc(int n, int b, int c, int d, int e, int f) { void *p = malloc((unsigned)n + 16); memset(p, 0, (unsigned)n + 16); return (int)p; }
 static int h_write(int buf, int n, int fd, int d, int e, int f) { if (caplen + n < (int)sizeof cap) { memcpy(cap + caplen, (void *)buf, (unsigned)n); caplen += n; } return n; }
 static int h_open(int name, int b, int c, int d, int e, int f)

@@ -4318,6 +4318,47 @@ gone from the integration scripts (step1 and nine more tests).
   heap of each program run is not freed.  (5) MT-32 / General MIDI configurations play their songs on FM
   (`--sound-cfg` only).  (6) clang (`--cc=clang`) not tried.  64-bit: not here (last, by decision).
 
+**Status: 5.E (branch `refactor-5e` from bcb828e5; 2026-12-07): the host skips explained, clang a configuration.**
+- *The shared cause: the order of evaluation in the drivers.*  The C language leaves the order of the operands of `|`, `*`,
+  `&`, ... and of a call's arguments open; the drivers drew their random inputs (t_rand, t_rand_n) inside such
+  expressions, and every compiler draws them in its own order.  The original compiler evaluates a call's arguments right
+  to left and of two operands the heavier one first (the operand with the call or the ?: on the right: `x | t_rand_n(3) <<
+  1` draws the shift first); gcc -m32 agrees on most arguments, not on many operands; clang evaluates left to right.  Each
+  such expression now draws into locals, one declaration after the other, in the original compiler's order - the DOS
+  output is unchanged (reference and modular runs of every changed driver) and the order no longer depends on the
+  compiler: res2 (both programs), comb, mon1, spells, items, spb1 / spb2 (spbcase.c), spl2, vdraw, and for clang amap1,
+  amnr, comb, comb2, crule1, invr, items2, mon1, pal2, strm, view2 (pal2 / strm / comb also read a variable that a call
+  among the arguments changes: the read is now before or after the call, as the original evaluates it).  Located with
+  a scratch tool comparing, per source line, the calls of OW2's wcc386 (the 10.0a order: the OW2 configuration passes
+  with the same drivers) and of gcc / clang.
+- *The other causes, by class.*  (a) the source: B1082 g_spell_slots declared with 2 elements and used with 8 (spells:
+  gcc bounded the clearing loop by the declaration), B1083 g_text_buf declared with 177 bytes and filled with 256 (gcc's
+  loop warnings; no test differed) - both declared without a size, the original compilers' objects unchanged (gate b PASS,
+  gate b4 0 different); B1084 the unassigned panel row of spell_play_fx (spl2: stays, UNINIT).  (b) the tests: rest1 -
+  the stack fill below rest_party (B035) was a static function gcc inlined into main (now `noinline` for gcc / clang);
+  comb2 - the driver's g_xp_table_head / g_xp_table (row -1 of B1062) laid out by gcc in the other order (one block in
+  GNU assembler for gcc / clang, the declaration as before for the original compiler); amap4 - the work file image of
+  400 bytes read 0x7fe bytes into the driver's statics (2400 bytes now); trig1 - the last script's operation read two
+  bytes behind the scripts (B180: two defined bytes now); text1 - the font block's bytes ahead of it read by characters
+  from 0x80 on (B160: 128 zero bytes in front now); strm - the frame buffer case let the set allocation fail first, and
+  res_sprite_load wrote the set header to address 0 (now the second allocation fails, the line is the same); snd - the
+  load_song cases left the timbre bank pointer 0 and the directory scan read address 0 (an empty directory now).  (c) the
+  host: the program is linked below 16 MB as DOS/4GW loads it (text1: the high byte of a pointer read as a width), the
+  unit tests take the publics of an assembler fixture as testrun.py does (spl2, spl3: the stub region), clang does not
+  inline the game's functions (a test's fake of a function of a linked object must be called: res2).
+- *Expected files* regenerated from the reference only where the driver's input changed, every changed line the value
+  the old read of foreign memory gave: amap4 (7 lines: the notes CRC after load.7), trig1 (ui.trig.crc), snd (both
+  programs, 9 lines each: bank=0 -> bank=1).  Mutation records of every changed driver run again (124 records, the same
+  counts).
+- *tests/host-skip.txt*: 49 lines before (DOS 23, MEM 5, HEAP 1, LAY 4, OPEN 16), 30 after (DOS 23, MEM 1: svgame4 B1080, HEAP 1: evict1, LAY 4, UNINIT 1: spl2 B1084) and one line for clang only (ac, OPEN); `make test HOST=1`: 200 ok, 30 SKIP-HOST; clang: 199 ok, 31 SKIP-HOST.
+- *clang*: `make all HOST=1 HOSTCC=clang` and `make test HOST=1 HOSTCC=clang` are gate rows (build HOST clang, test HOST
+  clang): of the 14 runs that differed under clang beyond the list, 13 now pass (the argument order above; res2 needed the game's
+  functions not inlined); ac is open (clang only: the carried weight of ac.4 differs, then a container type -27 is read).
+- *Defects:* B1082-B1084 registered (199 entries).
+- *Left:* the four LAY runs (an assembler object's whole data segment as one block with the fixture behind it was tried:
+  strips then faulted - not done), evict1 (HEAP: natively the run ends right after `res limit`, before its output line;
+  not examined further), svgame4 (B1080), spl2 (B1084), ac under clang.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
