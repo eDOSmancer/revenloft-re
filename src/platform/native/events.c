@@ -114,7 +114,15 @@ void pfm_release(unsigned s) { pfn_release((int)s); }
 static const struct pfn_handlers *handlers;
 static unsigned long day_ticks;             /* real time: ticks since midnight at the program's start, then counted */
 static int program;
-void pfn_attach(const struct pfn_handlers *h) { handlers = h; }
+static volatile int tick_set_req, tick_set_val;   /* the script's `@T` clock for the next read (pfm_set_tick_request) */
+/* lane 5.Q: lock step - the fake's virtual clock of CODE.2 is 1 once the program installs its timer handler
+   (src/platform/fake/irq_c2.c pf_irq_install), whatever was read before: the program's next read of the counter takes
+   the count 1 before its tick, as a script's `@T` (native.c pf_irq_install attaches the handlers) */
+void pfn_attach(const struct pfn_handlers *h)
+{
+    handlers = h;
+    if (h && mode == PFM_LOCKSTEP && program == 2) { tick_set_val = 1; tick_set_req = 1; }
+}
 unsigned long pfn_day_ticks(void) { return day_ticks; }
 unsigned long pfm_bios_ticks(void) { return day_ticks; }
 int pfm_program(void) { return program; }
@@ -218,6 +226,7 @@ void pfm_program_start(int prog)
     held = 0; in_handler = 0;
     __atomic_store_n(&qtail, __atomic_load_n(&qhead, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);   /* events of the last run dropped */
     for (k = 0; k < NBLK; k++) if (blk[k].p) { free(blk[k].p); blk[k].p = 0; }
+    tick_set_req = 0;                       /* lane 5.J (machine.c): the last run's clock request is not the new run's */
     program = prog;
     if (mode == PFM_REALTIME && !day_ticks) {
         time_t t = time(0); struct tm lt; localtime_r(&t, &lt);
@@ -226,7 +235,6 @@ void pfm_program_start(int prog)
 }
 
 /* ------------------------------------------------------------------ the tick counter's reads (the glue, glue.c) */
-static volatile int tick_set_req, tick_set_val;
 static unsigned spin;
 static unsigned long tick_reads;
 unsigned long pfm_tick_reads(void) { return tick_reads; }

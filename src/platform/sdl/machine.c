@@ -188,7 +188,15 @@ static unsigned long bios_tick;             /* 40:6Ch */
 static void bios_int8(void) { if (mode == PFM_REALTIME) bios_tick++; }   /* lock step: the tick the tests pin */
 static void iret_stub(void) { }
 void (*_dos_getvect(unsigned n))() { vecfn v = vec[n & 0xff]; return v ? v : (n & 0xff) == 8 ? bios_int8 : iret_stub; }
-void _dos_setvect(unsigned n, void (*h)()) { vec[n & 0xff] = (vecfn)h; }
+void pfm_set_tick_request(int ticks);
+void _dos_setvect(unsigned n, void (*h)())
+{
+    vec[n & 0xff] = (vecfn)h;
+    /* lane 5.Q: lock step - the fake's virtual clock of CODE.2 is 1 once the program installs its timer handler
+       (src/platform/fake/irq_c2.c pf_irq_install), whatever was read before: the program's next read of the counter
+       takes the count 1 before its tick, as a script's `@T` (the DOS backend's pf_irq_install sets vector 8) */
+    if ((n & 0xff) == 8 && mode == PFM_LOCKSTEP && program == 2 && h && (vecfn)h != bios_int8 && (vecfn)h != iret_stub) pfm_set_tick_request(1);
+}
 unsigned long pfm_bios_ticks(void) { return bios_tick; }
 unsigned long pf_machine_bios_tick(void) { return bios_tick; }
 int pfm_program(void) { return program; }
@@ -378,6 +386,7 @@ static void dispatch(const struct ev *e)
     }
 }
 
+static volatile int tick_set_req, tick_set_val;   /* the script's `@T` clock for the next read (pfm_set_tick_request) */
 void pfm_program_start(int prog)
 {
     memset(vec, 0, sizeof vec);
@@ -385,6 +394,9 @@ void pfm_program_start(int prog)
     vif = 1; in_isr = 0; want = 0; port60 = 0; port61 = 0;
     __atomic_store_n(&qtail, __atomic_load_n(&qhead, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);   /* events of the last run dropped */
     memset(sel_tab, 0, sizeof sel_tab);    /* DOS frees a program's memory at its exit */
+    tick_set_req = 0;                       /* lane 5.J: a clock the script set for the last run (its last event's @T, taken at
+                                               the program's next read of the counter) is not the new run's: the new run's
+                                               counter starts at its own (the fake runs start each program at clock 0) */
     program = prog;
     if (mode == PFM_REALTIME && !bios_tick) {
         time_t t = time(0); struct tm lt; localtime_r(&t, &lt);
@@ -393,7 +405,6 @@ void pfm_program_start(int prog)
 }
 
 /* ------------------------------------------------------------------ the glue's calls */
-static volatile int tick_set_req, tick_set_val;
 static unsigned spin;
 static unsigned long tick_reads;
 unsigned long pfm_tick_reads(void) { return tick_reads; }

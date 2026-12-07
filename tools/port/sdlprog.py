@@ -103,7 +103,7 @@ def vga_literals(text):
     t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.S)
     t = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', t)
     return VGA_LITERAL.findall(t)
-HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status']   # glue.c
+HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status', 'pf_mouse_reset']   # glue.c (lane 5.Q: pf_mouse_reset)
 
 # lane 5.G: --sanitize builds build/sdl-san/ravenloft with AddressSanitizer and UBSan (recoverable: every finding is
 # reported, the run goes on).  The game's objects without ASan's global redzones: their data stays laid out as the DOS

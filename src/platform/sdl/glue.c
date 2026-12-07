@@ -61,3 +61,19 @@ int pfsdl_key_take_space(void) { pfm_frame_point(); return pf_key_take_space(); 
 extern short *pf_mouse_read_status(void);
 extern void pfm_poll_point(void);
 short *pfsdl_mouse_read_status(void) { pfm_poll_point(); return pf_mouse_read_status(); }
+
+/* lane 5.Q: the program's mouse reset.  Lock step only: the fake mouse of CODE.2 re-seeds the random generator with 1 at
+   the run's first reset (src/platform/fake/mouse_c2.c pf_mouse_reset: the start-up seed came from the BIOS tick), so the
+   lock-step run does the same there - without it every roll after the start (the first level's monster's hit points,
+   its first moves: save1's WORK\LEV022.DAT) came from seed 0 instead of 1 (the glue's data is the program's, set back at
+   every run's start).  Real time: the reset only. */
+extern short *pf_mouse_reset(void);
+extern void rng_seed(unsigned);
+extern int pfm_mode(void), pfm_program(void);
+static int mouse_seeded;
+short *pfsdl_mouse_reset(void)
+{
+    short *r = pf_mouse_reset();
+    if (pfm_mode() == 1 /* PFM_LOCKSTEP */ && pfm_program() == 2 && !mouse_seeded) { mouse_seeded = 1; rng_seed(1); }
+    return r;
+}
