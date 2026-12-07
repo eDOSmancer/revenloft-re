@@ -4650,7 +4650,11 @@ the DOS map's distances; B1102 - B1104 restored, B1105 decoded; no OPEN line lef
   frame.  So any one-glyph difference in a text drawn before the first frame (or one resource drawn more) moves the
   clock by one; the fake run's side was not traced (the DOS fake has no caller of a read).  LEV022.DAT stays out of save1's
   compared files.
-- *Gates* at the last commit: see the lane report (make gates J=3).
+- *The host layout's tail (found by the final gates).*  With the original BSS order g_view_cast_cells (castcell.asm) is the
+  map's last data symbol; the host block of it took the map's size of a last symbol (4 bytes) and view_cast's bit marks
+  ran into glibc's stdout behind .gamedata (16 CODE.2 integration runs of `make test HOST=1` ended by signal 11 at exit).
+  data_layout now puts the rest of DGROUP (the stack segment included, zero) behind the last object, as under DOS (0c6d6f93).
+- *Gates* at 0c6d6f93: make gates J=3 PASS (every row; test-slow: irqhw CODE.1 flaky under load, 1 of 3).
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
