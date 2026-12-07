@@ -192,6 +192,11 @@ static void rep(const char *tag)
     if (fk_len < 600) t_line("%s calls=%d log:%s", tag, fk_calls, fk_lg);
     else t_line("%s calls=%d crc=%08lx head:%.240s", tag, fk_calls, fk_crc, fk_lg);
 }
+/* the stack below rest_party's frame filled (B035): a call of its own, below the caller's frame - lane 5.E: gcc inlines a static
+   function called once into the caller (-O1), which put the array into main's frame, above rest_party's */
+#ifdef __GNUC__
+__attribute__((noinline))
+#endif
 static void poison(int v) { volatile int a[600]; int i; for (i = 0; i < 600; i++) a[i] = v; }
 static void hps(char *s) { int k; s[0] = 0; for (k = 0; k < 4; k++) sprintf(s + strlen(s), " %d/%d", g_party[k].hp, g_party[k].hp_max); }
 static void healthy_party(void)

@@ -1,4 +1,4 @@
-# snd CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c7871cadb907
+# snd CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 8a04e2189aa7
 region m37d20.data                           1
 region m38210.data                           1
 region sizes fit the snapshot                1
@@ -653,31 +653,31 @@ load_song case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel
 load_song case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00010000
    cfg=0
    log calls=1: register_sequence(4,1,3,1,0)
-load_song case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00010000
+load_song case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00010000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,65535)
-load_song case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
-load_song case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+load_song case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
    cfg=0
    log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
 load_song with a real timbre table case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000

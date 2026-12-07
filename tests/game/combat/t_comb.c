@@ -533,7 +533,10 @@ int main(void)
             }
         }
         t_line("train.dbd4 crc=%08lx min=%d max=%d", cc, mn, mx);
-        for (c0 = 0; c0 < 6; c0++) { g_party[1].cls[0] = (signed char)c0; g_party[1].cls[1] = -1; g_party[1].cls[2] = -1; g_party[1].level[0] = 9; t_line("train.cls%d lvl9=%d lvl1=%d", c0, advance_thac0(1), (g_party[1].level[0] = 1, advance_thac0(1))); }
+        for (c0 = 0; c0 < 6; c0++) { g_party[1].cls[0] = (signed char)c0; g_party[1].cls[1] = -1; g_party[1].cls[2] = -1; g_party[1].level[0] = 9;
+            /* lane 5.E: in the order the original compiler evaluates the arguments (right to left): the level is set to 1 before
+               either call, so "lvl9" is the THAC0 at level 1 as well (what the expected file has) */
+            { int l1, l9; g_party[1].level[0] = 1; l1 = advance_thac0(1); l9 = advance_thac0(1); t_line("train.cls%d lvl9=%d lvl1=%d", c0, l9, l1); } }
     }
 
     /* ---- party_award_xp: share experience among the active members and apply level gains */
@@ -599,7 +602,12 @@ int main(void)
         for (n = 0; n < 300; n++) {
             int mi = t_rand_n(12), r, ne = 1 + t_rand_n(12); unsigned char *mr; unsigned long outside_before, outside_after; t_span sp[1];
             g_level_header.width = (short)(8 + t_rand_n(40)); g_level_header.height = (short)(8 + t_rand_n(40)); g_level_header.n_monsters = (short)ne;
-            for (k = 0; k < g_level_header.width * g_level_header.height + 2; k++) g_level_map[k] = (unsigned short)((t_rand_n(4) == 0 ? 0x40 : 0) | (t_rand_n(5) == 0 ? t_rand_n(7) : 0) | (t_rand() & 0xff00));
+            for (k = 0; k < g_level_header.width * g_level_header.height + 2; k++) {
+                /* lane 5.E: the draws one by one, in the order the original compiler makes them (the wall bits, the seen bit,
+                   the high byte): the same sequence under every compiler */
+                int wall = t_rand_n(5) == 0 ? t_rand_n(7) : 0, seen = t_rand_n(4) == 0 ? 0x40 : 0;
+                g_level_map[k] = (unsigned short)(seen | wall | (t_rand() & 0xff00));
+            }
             *(short *)((char *)&g_party_x + 2) = (short)(2 + t_rand_n(40)); *(short *)((char *)&g_party_y + 2) = (short)(2 + t_rand_n(40));
             memset(g_monsters, 0, 14 * 0x16);
             for (k = 0; k < 14; k++) { g_monsters[k * 0x16 + 11] = (unsigned char)(t_rand_n(2) << 1 ? 2 : 0); *(unsigned short *)(g_monsters + k * 0x16 + 12) = (unsigned short)t_rand_n(g_level_header.width * g_level_header.height);
@@ -634,7 +642,10 @@ int main(void)
             memset(g_level_map, 0, 2 * 66);
             *(short *)((char *)&g_party_x + 2) = 30; *(short *)((char *)&g_party_y + 2) = 30;
             memset(g_monsters, 0, 14 * 0x16);
-            for (k = 0; k < 14; k++) { g_monsters[k * 0x16 + 11] = (unsigned char)(t_rand_n(2) ? 2 : 0); *(unsigned short *)(g_monsters + k * 0x16 + 12) = (unsigned short)(1 + t_rand_n(6) + 8 * (1 + t_rand_n(6)));
+            for (k = 0; k < 14; k++) { int row;
+                g_monsters[k * 0x16 + 11] = (unsigned char)(t_rand_n(2) ? 2 : 0);
+                row = t_rand_n(6);                 /* lane 5.E: the row before the column, as the original compiler draws them */
+                *(unsigned short *)(g_monsters + k * 0x16 + 12) = (unsigned short)(1 + t_rand_n(6) + 8 * (1 + row));
                 *(unsigned short *)(g_monsters + k * 0x16 + 14) = (unsigned short)t_rand_n(8); *(short *)(g_monsters + k * 0x16 + 18) = (short)(100 + k); }
             tick = 300 + n; dval = 3 + t_rand_n(10); mr = g_monsters + mi * 0x16;
             tick_(); r = mon_respawn_random_cell(mi);

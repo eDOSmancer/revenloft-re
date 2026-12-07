@@ -112,7 +112,8 @@ int main(void)
             ty->unk_19 = (unsigned char)t_rand_n(4); ty->unk_1a = (unsigned char)t_rand_n(3); ty->unk_1c = (unsigned char)t_rand_n(3);
             ty->light = (unsigned char)(t_rand_n(4) ? 0 : 1 + t_rand_n(3)); ty->unk_27 = (unsigned short)(t_rand_n(3) ? t_rand_n(200) : 0xff00 + t_rand_n(0x100));
             for (k = 0; k < 0x1c; k++) ty->frame_table[k] = (unsigned char)t_rand_n(5);
-            ty->frame_table[8] = (unsigned char)(t_rand_n(2) | (t_rand_n(3) << 1));   /* +0x31: bit 0 no label */
+            k = (int)t_rand_n(3);                 /* lane 5.E: the high bits drawn first, as the original compiler does */
+            ty->frame_table[8] = (unsigned char)(t_rand_n(2) | (k << 1));   /* +0x31: bit 0 no label */
         }
         for (i = 0; i < 16; i++) { *(unsigned short *)(mtypes + i * OBJECT_TYPE_SIZE) = (unsigned short)t_rand_n(300); mtypes[i * OBJECT_TYPE_SIZE + 4] = 1; mtypes[i * OBJECT_TYPE_SIZE + 6] = 0; }
         for (i = 0; i < 0xa0; i++) { *(unsigned short *)(ftypes + i * OBJECT_TYPE_SIZE) = (unsigned short)t_rand_n(700); ftypes[i * OBJECT_TYPE_SIZE + 4] = (unsigned char)dirs[t_rand_n(5)]; ftypes[i * OBJECT_TYPE_SIZE + 6] = 0; }

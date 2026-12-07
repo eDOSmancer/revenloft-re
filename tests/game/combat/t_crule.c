@@ -149,7 +149,7 @@ int main(void)
         for (k = 0; k < 3; k++) g_level_header.respawn_types[k] = (unsigned char)(t_rand_n(3) ? t_rand_n(0x60) : type);
         g_level = t_rand_n(2) ? 0x19 : 3; quest_bits = (int)t_rand(); hostile = (int)t_rand(); company = (int)t_rand_n(2); respawn_ret = (int)t_rand_n(2);
         script();
-        r = combat_monster_take_damage(m, t, (int)t_rand_n(25), (int)t_rand_n(2));
+        { int b = (int)t_rand_n(2), d = (int)t_rand_n(25); /* lane 5.E: drawn in the order the original compiler evaluates the arguments (right to left) */ r = combat_monster_take_damage(m, t, d, b); }
         if (r == MDMG_DEAD || r == MDMG_TYPE8_DEAD) combat_monster_remove(m, 2);
         cc = t_crc(t_crc_long(t_crc_long(cc, r), state()), flog, strlen(flog));
         if (n < 10 || n % 47 == 0) t_line("mdmg.%d type=%x r=%d hp=%d state=%08lx%s", n, type, r, m->hp, state(), flog);

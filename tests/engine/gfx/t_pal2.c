@@ -68,8 +68,9 @@ int main(void)
     t_line("blackout shown=%d dis=%d en=%d crc=%08lx", nset, ndis, nen, nset ? setlog[0] : 0);
 
     nfatal = 0; fl = 0; flog[0] = 0; fatal_msg[0] = 0;
-    t_line("open COLORS -> %d fatal=%d", pal_open_file("COLORS"), nfatal);
-    t_line("open XYZ -> %d fatal=%d msg=%s", pal_open_file("XYZ"), nfatal, fatal_msg);
+    /* lane 5.E: the fatal count read before the call, as the original compiler evaluates the arguments (right to left) */
+    { int nf = nfatal, r = pal_open_file("COLORS"); t_line("open COLORS -> %d fatal=%d", r, nf); }
+    { int nf = nfatal, r = pal_open_file("XYZ"); t_line("open XYZ -> %d fatal=%d msg=%s", r, nf, fatal_msg); }
     t_line("open log %s", flog);
     /* pal_load: brightness level of the configuration block 0, 20, 63 applies to the whole buffer at its start */
     g_cfg = (char *)blk;

@@ -1,8 +1,8 @@
 {
- "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "1edb4b5e1cae3768c3d3a35cb57cd48131810b02",
  "config": "modular",
- "files": "cdd145de4b88e0ccfd45f86e67939078b4339cc1",
+ "files": "383a6285ff7f07bbdb2a49e5fb062d7063a66761",
  "function": "combat_monster_attack",
  "killed": 6,
  "object": "COMBAT.OBJ",
@@ -40,6 +40,6 @@
   ]
  ],
  "test": "comb2",
- "time": 1796109271,
+ "time": 1796615270,
  "total": 6
 }

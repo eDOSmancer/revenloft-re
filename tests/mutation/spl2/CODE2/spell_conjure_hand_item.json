@@ -1,8 +1,8 @@
 {
- "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "60db83ac965928764d7f46765bf569b8a4bdf099",
  "config": "modular",
- "files": "4617af25cb5c1839ee5520429c3126c9e691d6e0",
+ "files": "bd3ece85536e85a846070a6bb51c1ed77df13597",
  "function": "spell_conjure_hand_item",
  "killed": 35,
  "object": "CAST.OBJ",
@@ -185,6 +185,6 @@
   ]
  ],
  "test": "spl2",
- "time": 1796112375,
+ "time": 1796620115,
  "total": 35
 }

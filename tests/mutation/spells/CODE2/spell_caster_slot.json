@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "8b96d77f2e3e3762ea7411f91f79c2ce1bfdcc1e",
  "config": "reference",
- "files": "e288b629327f0a97420320191e705ffef6444f80",
+ "files": "7b384a68ed4b1f5b76355234fe284b5677108fa0",
  "function": "spell_caster_slot",
  "killed": 10,
+ "object": "M13A78.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -58,6 +60,6 @@
   ]
  ],
  "test": "spells",
- "time": 1795541844,
+ "time": 1796618073,
  "total": 10
 }

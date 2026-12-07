@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "1c530576ba05f14e9c7f83006699a229477e0819",
  "config": "reference",
- "files": "e288b629327f0a97420320191e705ffef6444f80",
+ "files": "7b384a68ed4b1f5b76355234fe284b5677108fa0",
  "function": "spellbook_fit_mage_slots",
  "killed": 7,
+ "object": "M13A78.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -43,6 +45,6 @@
   ]
  ],
  "test": "spells",
- "time": 1795541795,
+ "time": 1796618091,
  "total": 7
 }

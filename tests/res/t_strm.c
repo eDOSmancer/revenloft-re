@@ -101,7 +101,8 @@ void sys_poll_quit(void) { npoll++; }
 int sys_quit_enabled(void) { return quit_on; }
 void sys_quit_disable(void) { nquit += 1; }
 void sys_quit_enable(void) { nquit += 100; }
-void *pf_mem_alloc(int n) { unsigned char *p = arena + abump; if (n > 4000 || n < 0) return 0; abump += (unsigned)n + 3; if (abump > sizeof arena) return 0; memset(p, 0xcd, (unsigned)n); return p; }
+static int alloc_fail_at = -1, nalloc;      /* lane 5.E: the allocation number alloc_fail_at answers 0 (-1: none) */
+void *pf_mem_alloc(int n) { unsigned char *p = arena + abump; if (alloc_fail_at >= 0 && nalloc++ == alloc_fail_at) return 0; if (n > 4000 || n < 0) return 0; abump += (unsigned)n + 3; if (abump > sizeof arena) return 0; memset(p, 0xcd, (unsigned)n); return p; }
 static void *free_a, *free_b;
 void pf_mem_free(void *p) { free_b = free_a; free_a = p; nfree++; freed_off = p ? (unsigned)((unsigned char *)p - arena) : 9999; }
 int pf_video_sprite_data_size(int n, int w, int h, int e, int f) { return n * (w * h * e + (f != 0xff)); }
@@ -138,8 +139,11 @@ int main(void)
     for (i = 0; i < 8; i++) {
         newfile(i, 5000, poss[i]); HANDLE = 4; g_stream_left = -7; g_stream_ptr = 0;
         stream_begin();
+        /* lane 5.E: the byte taken first, then the stream's state printed - the order in which the original compiler evaluates
+           the arguments (right to left): left and ptr are those after stream_get_byte */
+        { int next = (unsigned)stream_get_byte() == g_stream_buf[0] ? 1 : 0;
         t_line("begin.%d pos=%ld left=%d ptr=%s first=%02x next=%02x read=%s fpos=%ld", i, poss[i], g_stream_left, g_stream_ptr == g_stream_buf ? "buf" : "other",
-               g_stream_buf[0], (unsigned)stream_get_byte() == g_stream_buf[0] ? 1 : 0, rlog, fpos);
+               g_stream_buf[0], next, rlog, fpos); }
     }
     newfile(50, 300, 100); stream_begin(); t_line("begin short file left=%d", g_stream_left);
     newfile(51, 0, 0); stream_begin(); t_line("begin empty file left=%d", g_stream_left);
@@ -231,9 +235,12 @@ int main(void)
         memset(res, 0, sizeof res); memcpy(res + 5, &shp, 4); memset(sh, 0, sizeof sh); *(short *)(sh + 2) = 3; sh[4] = 2; reset_arena(); nfatal = 0;
         if (setjmp(jb) == 0) res_sprite_load((char *)res, 1);
         t_line("sprload zero sprites fatal=%d msg=%s", nfatal, fatal_msg);
-        /* frame buffer too large for the allocator */
-        *(short *)(sh + 0) = 2; *(short *)(sh + 2) = 30; sh[4] = 30; sh[5] = 0xff; sh[6] = 0; reset_arena(); nfatal = 0;
+        /* the frame buffer refused by the allocator (lane 5.E: the second allocation fails, the set's is granted - before, a set of
+           30 x 240 pixels was refused first, and res_sprite_load wrote the set header through the null pointer, to linear address
+           0 under DOS/4GW, before the frame buffer was asked for; the game's pf_mem_alloc never returns 0, it ends the program) */
+        *(short *)(sh + 0) = 2; *(short *)(sh + 2) = 3; sh[4] = 2; sh[5] = 0xff; sh[6] = 0; reset_arena(); nfatal = 0; alloc_fail_at = 1; nalloc = 0;
         if (setjmp(jb) == 0) res_sprite_load((char *)res, 1);
+        alloc_fail_at = -1;
         t_line("sprload big frame fatal=%d msg=%s", nfatal, fatal_msg);
         nfree = 0; res_sprite_free(arena + 40); t_line("sprite free off=%u n=%d", freed_off, nfree);
     }

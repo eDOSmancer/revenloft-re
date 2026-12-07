@@ -1,8 +1,8 @@
 {
- "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "5c7150129d5cafacaaf8253308b526cb8acde507",
  "config": "modular",
- "files": "535e5701294ad2567597984332f2bf85a0419791",
+ "files": "e1ea23b3dc55eb92246a53aff2e7690d0b1b0e03",
  "function": "member_hand_can_attack",
  "killed": 7,
  "object": "USE.OBJ",
@@ -45,6 +45,6 @@
   ]
  ],
  "test": "items",
- "time": 1796110419,
+ "time": 1796616157,
  "total": 7
 }

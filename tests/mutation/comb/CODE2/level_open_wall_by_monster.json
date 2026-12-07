@@ -1,8 +1,8 @@
 {
- "base": "98d6b2687bf2015173b8af73369b925ac485bad1",
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "9be36f621a461666ad15162c573bd0c1f19f01da",
  "config": "reference",
- "files": "b2025b58db4dfbf4aa38b9112d3f2d7fdbf7ddc3",
+ "files": "dd365dcfbb57d19720b697576ce4d30e0543ae91",
  "function": "level_open_wall_by_monster",
  "killed": 1,
  "object": "M1C704.OBJ",
@@ -15,6 +15,6 @@
   ]
  ],
  "test": "comb",
- "time": 1796010124,
+ "time": 1796615058,
  "total": 1
 }

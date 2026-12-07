@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "79fd4fdf8bae7b5b632ef868fc0250e095234c0e",
  "config": "reference",
- "files": "4272936ae62dfcc22e56b42fb5c17660aeda8054",
+ "files": "1b24cedc54ca6cdf927730d45e82071829fceb2c",
  "function": "automap_find_fixture_at",
  "killed": 7,
+ "object": "M106C0.OBJ",
  "program": "CODE2",
  "sites": [
   [
@@ -43,6 +45,6 @@
   ]
  ],
  "test": "amap1",
- "time": 1795220394,
+ "time": 1796614034,
  "total": 7
 }

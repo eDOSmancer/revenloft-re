@@ -1,4 +1,4 @@
-# amap4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 85a73e1d9402
+# amap4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4d6eeeb8c015
 notelist.0 printer bytes=2 crc=14a285ac text:\r\n
   log: mem_alloc(79) mem_free(1) calls=2
 notelist.1 printer bytes=85 crc=a2cb32b1 text:A : hello                                                                      \r\n\r\n\r\n
@@ -54,7 +54,7 @@ load.5 level=5 ret=1 name=[WORK\LEV005.DAT] calls=17 log: res_string_get(1,626) 
 load.6 level=5 ret=1 name=[WORK\LEV005.DAT] calls=17 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) p
   size=4x2 cells crc=344c85f9 notes crc=f1e8ba9e fixtures=set/2 savednotes=set/15 title=[T626]
 load.7 level=5 ret=1 name=[WORK\LEV005.DAT] calls=18 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) p
-  size=4x2 cells crc=344c85f9 notes crc=ee71dbbf fixtures=set/2 savednotes=set/15 title=[T626]
+  size=4x2 cells crc=344c85f9 notes crc=27afdac4 fixtures=set/2 savednotes=set/15 title=[T626]
 buttons:
   0: 180,3 - 218,12
   1: 180,231 - 218,240
@@ -140,13 +140,13 @@ click.b5 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,36
   scroll=0 show_notes=1
 click.b5 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
-click.b6 left live=0 notes=0 calls=50 crc=ca709b0b head: mem_alloc(7) res_string_get(1,623) pf_file_open_read(1) res_string_get(1,624) pf_file_open_read(1) res_string_get(1,625) pf_file_open_read(1) pf_file_seek(13,0 | origin=-4,-4 page=1 live=0 level=4 notes crc=ee71dbbf used=10 exh=0
+click.b6 left live=0 notes=0 calls=50 crc=ca709b0b head: mem_alloc(7) res_string_get(1,623) pf_file_open_read(1) res_string_get(1,624) pf_file_open_read(1) res_string_get(1,625) pf_file_open_read(1) pf_file_seek(13,0 | origin=-4,-4 page=1 live=0 level=4 notes crc=27afdac4 used=10 exh=0
   scroll=0 show_notes=0
-click.b6 left live=1 notes=0 calls=48 crc=4fa7b824 head: res_string_get(1,652) pf_file_open_read(1) res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7 | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+click.b6 left live=1 notes=0 calls=48 crc=4fa7b824 head: res_string_get(1,652) pf_file_open_read(1) res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7 | origin=-4,-4 page=1 live=0 level=0 notes crc=27afdac4 used=10 exh=0
   scroll=0 show_notes=0
 click.b6 left live=0 notes=1 calls=26 crc=63fcd9da head: res_string_get(1,622) mem_free(1) gfx_set_draw_page(0) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip(0,200,0 | origin=6,-22 page=1 live=1 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
-click.b6 left live=1 notes=1 calls=55 crc=0127765a head: mem_alloc(7) res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_allo | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+click.b6 left live=1 notes=1 calls=55 crc=0127765a head: mem_alloc(7) res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_allo | origin=-4,-4 page=1 live=0 level=0 notes crc=27afdac4 used=10 exh=0
   scroll=0 show_notes=1
 click.b6 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=0
@@ -164,13 +164,13 @@ click.b6 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,36
   scroll=0 show_notes=1
 click.b6 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=31 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
-click.b7 left live=0 notes=0 calls=46 crc=a44b504d head: res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+click.b7 left live=0 notes=0 calls=46 crc=a44b504d head: res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file | origin=-4,-4 page=1 live=0 level=0 notes crc=27afdac4 used=10 exh=0
   scroll=0 show_notes=0
-click.b7 left live=1 notes=0 calls=46 crc=a44b504d head: res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+click.b7 left live=1 notes=0 calls=46 crc=a44b504d head: res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file | origin=-4,-4 page=1 live=0 level=0 notes crc=27afdac4 used=10 exh=0
   scroll=0 show_notes=0
 click.b7 left live=0 notes=1 calls=30 crc=b1c65ca1 head: res_string_get(1,624) pf_file_open_read(1) res_string_get(1,623) pf_file_open_read(1) res_string_get(1,622) mem_free(1) gfx_set_draw_page(0) gfx_set_clip(6,4,3 | origin=6,-22 page=1 live=1 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
-click.b7 left live=1 notes=1 calls=57 crc=40c62783 head: mem_alloc(7) res_string_get(1,652) pf_file_open_read(1) res_string_get(1,651) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file | origin=-4,-4 page=1 live=0 level=30 notes crc=ee71dbbf used=10 exh=0
+click.b7 left live=1 notes=1 calls=57 crc=40c62783 head: mem_alloc(7) res_string_get(1,652) pf_file_open_read(1) res_string_get(1,651) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file | origin=-4,-4 page=1 live=0 level=30 notes crc=27afdac4 used=10 exh=0
   scroll=0 show_notes=1
 click.b7 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=0

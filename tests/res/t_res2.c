@@ -231,7 +231,12 @@ int main(void)
             static const int csx[] = { 6, 5, 7 }; int ldx[3]; int key = 1 + (int)t_rand_n(2), kk;
             for (g = 0; g < 3; g++) ldx[g] = (int)t_rand_n(3) ? 1 + (int)t_rand_n(5) : 0;
             setup(3, csx, ldx);
-            for (g = 0; g < 3; g++) for (j = 0; j < csx[g]; j++) ent(g, j, 1 + (int)t_rand_n(7), t_rand_n(4) == 0, (int)t_rand_n(3), (int)t_rand_n(20) * (t_rand_n(5) != 0), 700 + g * 10 + j);
+            for (g = 0; g < 3; g++) for (j = 0; j < csx[g]; j++) {
+                /* lane 5.E: the draws one by one, in the order the original compiler makes them (arguments right to left, the
+                   product's right operand first): the same sequence under every compiler */
+                int nz = t_rand_n(5) != 0, age = (int)t_rand_n(20) * nz, st = (int)t_rand_n(3), lk = t_rand_n(4) == 0, cnt = 1 + (int)t_rand_n(7);
+                ent(g, j, cnt, lk, st, age, 700 + g * 10 + j);
+            }
             clear_logs(); kk = res_evict_lru(key); dump(3, csx, d);
             crc = t_crc(crc, d, (unsigned)strlen(d)); crc = t_crc(crc, lg, (unsigned)ln); crc = t_crc_long(crc, kk);
             if (k < 4) t_line("evict.%d key=%d -> %d log=%s%s", k, key, kk, lg, d);

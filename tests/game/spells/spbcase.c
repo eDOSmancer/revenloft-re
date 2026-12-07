@@ -22,7 +22,8 @@ void spb_case(void)
     int m;
     memset(g_party, 0, sizeof g_party);
     for (m = 0; m < 4; m++) {
-        g_party[m].effects = (int)(t_rand() & 0x3fff) & ~(t_rand_n(3) ? 0x3000 : 0);
+        int keep = t_rand_n(3) ? 0x3000 : 0;    /* lane 5.E: drawn before the word, as the original compiler does */
+        g_party[m].effects = (int)(t_rand() & 0x3fff) & ~keep;
         g_party[m].race = (unsigned char)t_rand_n(6);
         g_party[m].ability[0][0] = (unsigned char)(t_rand_n(2) ? 3 + t_rand_n(16) : 15 + t_rand_n(4));
         g_party[m].ability[1][1] = (unsigned char)(t_rand_n(2) ? 3 + t_rand_n(17) : 16 + t_rand_n(4));

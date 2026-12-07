@@ -1,9 +1,11 @@
 {
+ "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "b8503689bf95c4357c11a5d95b496a0fdf4f81b1",
  "config": "reference",
- "files": "c046536d86a170dad4e9b2de6a67768d197485ba",
+ "files": "1a5a7b0cda3e184a72e8acab436da57cb94c2e92",
  "function": "pal_fade_out",
  "killed": 2,
+ "object": "M1BE70.OBJ",
  "program": "CODE1",
  "sites": [
   [
@@ -18,6 +20,6 @@
   ]
  ],
  "test": "pal2",
- "time": 1795547280,
+ "time": 1796617305,
  "total": 2
 }
