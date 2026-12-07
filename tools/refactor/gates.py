@@ -73,6 +73,7 @@ GATES = [
     # files; tests/host-skip.txt lists, with its verdict, what cannot pass there (a listed test that passes fails); clang
     # (make test HOST=1 HOSTCC=clang) has its rows since lane 5.E
     ('build HOST',      ['all', 'HOST=1'],                           False, r'^host program CODE\.\d'),
+    ('layout-audit HOST', ['layout-audit', 'HOST=1'],                False, r'^host layout'),   # lane 5.L: every data object of both host programs at its DOS map distance (tools/port/hostprog.py data_layout)
     ('test HOST',       ['test', 'HOST=1'],                          True,  r'^tests \('),
     # lane 5.E (6.6 "Status: 5.E"): the same with clang -m32 (tests/host-skip.txt: its lines prefixed clang: hold for it only)
     ('build HOST clang', ['all', 'HOST=1', 'HOSTCC=clang'],          False, r'^host program CODE\.\d'),
@@ -81,6 +82,7 @@ GATES = [
     # phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F"): the SDL3 program (both programs in one process on the modern
     # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs
     ('build SDL',       ['all', 'SDL=1'],                            False, r'^SDL program'),
+    ('layout-audit SDL', ['layout-audit', 'SDL=1'],                  False, r'^host layout'),   # lane 5.L: the same for the SDL program (both programs' data blocks)
     ('sdl-test',        ['sdl-test'],                                False, r'^(?:unit|e2e|sdl tests):'),
     # phase 5 lane 5.G (docs/REFACTOR.md 6.6 "Status: 5.G"): the SDL program in real time (timer rate, keys, no
     # re-entry, the audio lock, shutdown by closing the window, 20 cycles of R.EXE's sequence without memory growth)
@@ -271,8 +273,11 @@ def main():
         if rc == 0:                                      # lane 5.C: the host build of both programs (gcc, seconds)
             g = next(x for x in GATES if x[0] == 'build HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 5.L: the host programs' data at the DOS map's distances (seconds)
+            g = next(x for x in GATES if x[0] == 'layout-audit HOST')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
-            for gname in ('build SDL', 'sdl-test'):
+            for gname in ('build SDL', 'layout-audit SDL', 'sdl-test'):
                 g = next(x for x in GATES if x[0] == gname)
                 rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if gname == 'sdl-test' else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if gname == 'sdl-test' else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
                 if rc: break

@@ -541,13 +541,15 @@ def mapinfo(prog, path=None):
     _cache['map', prog, path] = out
     return out
 
-def image_bytes(prog, cfg, seg, off, n):
-    """n bytes of LE object `seg` at offset `off` of the reference image (zero beyond the stored pages)"""
-    if ('img', prog) not in _cache:
-        img = open(reference.exe(prog), 'rb').read(); le = os.path.getsize(cfg['LOADER'])
-        if img[le:le + 2] != b'LE': raise SystemExit('%s: no LE header behind the loader' % reference.exe(prog))
-        _cache['img', prog] = (img, le)
-    img, le = _cache['img', prog]
+def image_bytes(prog, cfg, seg, off, n, exe=None):
+    """n bytes of LE object `seg` at offset `off` of the reference image (zero beyond the stored pages); exe: another
+    bound image of prog (lane 5.L: the modular build's, tools/port/hostprog.py data_layout)"""
+    exe = exe or reference.exe(prog)
+    if ('img', prog, exe) not in _cache:
+        img = open(exe, 'rb').read(); le = os.path.getsize(cfg['LOADER'])
+        if img[le:le + 2] != b'LE': raise SystemExit('%s: no LE header behind the loader' % exe)
+        _cache['img', prog, exe] = (img, le)
+    img, le = _cache['img', prog, exe]
     g = lambda o: struct.unpack_from('<I', img, le + o)[0]
     npages, pagesize, lastpage, objtab = g(0x14), g(0x28), g(0x2c), g(0x40)
     page0 = len(img) - ((npages - 1) * pagesize + lastpage)

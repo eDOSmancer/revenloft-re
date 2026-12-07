@@ -4,6 +4,7 @@
 usage: tools/refactor/layoutaudit.py [--prog CODE1|CODE2] [--ref DIR] [--mod DIR] [--reviewed FILE] [--near N]
                                      [--list] [--boundaries] [--self-check] [--no-self-check] [--ow2]
        tools/refactor/layoutaudit.py --host EXE      (lane 5.J: the host program's data order, host_pairs)
+       tools/refactor/layoutaudit.py --host-build [--cc=clang]   (lane 5.L: the two programs of `make HOST=1`)
 
 Gates b / b4 compare every object by its name, and the filler rule (phase4-rules section 8) drops an object only when
 no relocation points INTO it.  Neither sees a read that reaches an object's neighbour through the object ahead of it:
@@ -447,55 +448,119 @@ def run(prog, ref, mod, near, reviewed_path, list_all, show_bounds, selfcheck, d
         ok = ok and not errs
     return ok
 
-def host_pairs(exe):
-    """--host EXE (lane 5.J; `make layout-audit SDL=1`, gate row `layout-audit SDL`): the host programs (the SDL program,
-    gcc) lay the game's data out in the order of the DOS build's map (tools/port/hostprog.py data_layout: one section per
-    object, alignment 1, a linker script in map order).  Checked here for the reads across objects that the code relies on:
-    every pair of link/modular/adjacent.txt (A, then B behind it, read through A) has the same distance from A to B in the
-    executable as in the DOS build's map (build/modular-c, which the host link follows), and the mouse driver record
-    (struct mouse_record, read through two addresses) is one object of its size.  The symbols are the programs' original
-    names (both programs are linked into one executable; a name that both programs have is skipped with a note)"""
-    import csv, subprocess
+def host_symbols(exe):
+    """{name: [(address, size)]} of the data symbols of exe, and {'1' / '2': (start, end)} of the SDL program's data blocks
+    (__pfprog<k>_data_start / _end; none in a host relink, which is one program)"""
+    import subprocess
     out = subprocess.run(['nm', '-S', exe], capture_output=True, text=True).stdout
-    syms = {}
+    syms, marks = {}, {}
     for l in out.splitlines():
         w = l.split()
         if len(w) in (3, 4) and w[-2] in 'dDbBrR': syms.setdefault(w[-1], []).append((int(w[0], 16), int(w[1], 16) if len(w) == 4 else None))
-    ok = True; n = 0; notes = []
-    for prog in ('CODE1', 'CODE2'):
+        m = re.match(r'__pfprog(\d)_data_(start|end)$', w[-1]) if w else None
+        if m: marks.setdefault(m.group(1), {})[m.group(2)] = int(w[0], 16)
+    blocks = {k: (v['start'], v['end']) for k, v in marks.items() if len(v) == 2}
+    sec = re.search(r'\]\s+\.gamedata\s+\S+\s+([0-9a-f]+)\s+[0-9a-f]+\s+([0-9a-f]+)\s', subprocess.run(['readelf', '-S', '-W', exe], capture_output=True, text=True).stdout)
+    if sec: blocks['*'] = (int(sec.group(1), 16), int(sec.group(1), 16) + int(sec.group(2), 16))   # a host relink: its .gamedata
+    return syms, blocks
+
+def dos_map(prog):
+    mp = {}
+    for l in open(os.path.join(ROOT, 'build', 'modular-c', prog, 'link', 'CODE.MAP'), errors='replace'):
+        m = re.match(r'0002:([0-9a-f]{8})[+*]?\s+(\S+)\s*$', l)
+        if m: mp[m.group(2)] = int(m.group(1), 16)
+    return mp
+
+def host_distances(prog, syms, blocks, shift=None):
+    """lane 5.L: every data object of the DOS build's map (build/modular-c, which the host link follows) that is one symbol
+    of the program's data in the executable lies at its map distance from the next such object - all objects, not only
+    the pairs of adjacent.txt (tools/port/hostprog.py data_layout keeps the distances).  shift (the self-check): (name, k),
+    every object from name on moved by k bytes.  Returns (pairs checked, [differences], note)"""
+    mp = dos_map(prog)
+    lo, hi = blocks.get(prog[-1], blocks.get('*', (0, 1 << 32)))
+    at = {}
+    for n in mp:
+        v = [a for a, z in syms.get(n, []) if lo <= a < hi]
+        if len(v) == 1: at[n] = v[0]
+    if shift:
+        for n in [n for n in at if mp[n] >= mp[shift[0]]]: at[n] += shift[1]
+    order = sorted(at, key=lambda n: mp[n])
+    bad = ['%s %s -> %s: %+#x in the DOS map, %+#x here' % (prog, a, b, mp[b] - mp[a], at[b] - at[a]) for a, b in zip(order, order[1:]) if mp[b] - mp[a] != at[b] - at[a]]
+    return max(len(order) - 1, 0), bad, '%s: %d of the map\'s %d data objects are one symbol of the program here' % (prog, len(at), len(mp))
+
+def host_pairs(exe, progs=('CODE1', 'CODE2')):
+    """--host EXE (lane 5.J; `make layout-audit SDL=1`, gate row `layout-audit SDL`): the host programs (the SDL program,
+    gcc) lay the game's data out as the DOS build's map does (tools/port/hostprog.py data_layout: one section per object,
+    alignment 1, a linker script in map order; since lane 5.L each object followed by the bytes the map has behind it).
+    Checked here: (1, lane 5.L) every data object of the map that is one symbol of the program's data at its map distance
+    from the next one (host_distances), with a negative self-check - B162's pair re-created (the objects from
+    g_drop_member_prompt on moved 6 bytes nearer, as the link of lane 5.J had them) must be a difference; (2, lane 5.J)
+    every pair of link/modular/adjacent.txt (A, then B behind it, read through A) at its distance, state members
+    included; (3) the mouse driver record (struct mouse_record, read through two addresses) one object of its size.  The
+    symbols are the programs' original names; in the SDL program each program's own data block
+    (__pfprog<k>_data_start / _end) is searched, a host relink holds one program (`--host-build`: the two of `make
+    HOST=1`)"""
+    import csv
+    syms, blocks = host_symbols(exe)
+    ok = True; n = 0; notes = []; nd = 0
+    for prog in progs:
         n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
-        mp = {}
-        for l in open(os.path.join(ROOT, 'build', 'modular-c', prog, 'link', 'CODE.MAP'), errors='replace'):
-            m = re.match(r'0002:([0-9a-f]{8})[+*]?\s+(\S+)\s*$', l)
-            if m: mp[m.group(2)] = int(m.group(1), 16)
+        k, bad, note = host_distances(prog, syms, blocks)
+        nd += k; notes.append(note)
+        for x in bad: ok = False; print('  HOST LAYOUT ' + x)
+        if not k: ok = False; print('  HOST LAYOUT %s: no data object of the map found in %s' % (prog, exe))
+        # the self-check: B162's six bytes removed again (CODE2), or one byte in the middle of the data (CODE1)
+        mp = dos_map(prog)
+        target = n2o.get('g_drop_member_prompt') if prog == 'CODE2' else None
+        if not target or len(syms.get(target, [])) < 1:
+            cand = sorted((x for x in mp if len(syms.get(x, [])) == 1), key=lambda x: mp[x]); target = cand[len(cand) // 2] if cand else None
+        sk, sbad, _ = host_distances(prog, syms, blocks, shift=(target, -6)) if target else (0, [], '')
+        if not any(' -> %s:' % target in x for x in sbad):
+            ok = False; print('  HOST LAYOUT self-check %s: the objects from %s moved 6 bytes are not found' % (prog, target))
+        else: notes.append('self-check %s: %s moved 6 bytes nearer - found (%s)' % (prog, target, next(x for x in sbad if ' -> %s:' % target in x)))
         smap = lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), prog)
+        lo, hi = blocks.get(prog[-1], blocks.get('*', (0, 1 << 32)))
         def dos(x):
             if x in mp: return mp[x]
             if x in smap: o, off, z = smap[x]; return mp[o] + off if o in mp else None
         def host(x):
             if x in smap: o, off, z = smap[x]; x = o
             else: off = 0
-            v = syms.get(x, [])
-            return (v[0][0] + off) if len(v) == 1 else None
+            v = [a for a, z in syms.get(x, []) if lo <= a < hi]
+            return (v[0] + off) if len(v) == 1 else None
         for l in open(os.path.join(ROOT, 'link', 'modular', 'adjacent.txt')):
             w = l.split('#')[0].split()
             if len(w) < 2 or not w[0].startswith(prog + ':'): continue
             a, b = n2o.get(w[0].split(':', 1)[1], w[0].split(':', 1)[1]), n2o.get(w[1], w[1])
             da, db, ha, hb = dos(a), dos(b), host(a), host(b)
             if None in (da, db): notes.append('%s %s %s: not in the DOS map' % (prog, w[0], w[1])); continue
-            if None in (ha, hb): notes.append('%s %s %s: not one symbol of the executable (skipped)' % (prog, w[0], w[1])); continue
+            if None in (ha, hb): notes.append('%s %s %s: not one symbol of the program (skipped)' % (prog, w[0], w[1])); continue
             n += 1
             if db - da != hb - ha: ok = False; print('  HOST LAYOUT %s %s -> %s: %+#x in the DOS map, %+#x in %s' % (prog, w[0], w[1], db - da, hb - ha, exe))
-    rec = syms.get('g_mouse_driver', [])
-    if len(rec) != 2: ok = False; print('  HOST LAYOUT g_mouse_driver: %d symbols, want one object per program' % len(rec))
+        rec = [a for a, z in syms.get('g_mouse_driver', []) if lo <= a < hi]
+        if len(rec) != 1: ok = False; print('  HOST LAYOUT %s g_mouse_driver: %d symbols, want one object' % (prog, len(rec)))
     for x in notes: print('  note: ' + x)
-    print('host layout (%s): %d adjacent pairs at their DOS distances, the mouse record one object per program: %s' % (os.path.basename(exe), n, 'PASS' if ok else 'FAIL'))
+    print('host layout (%s): %d objects at their DOS map distances, %d adjacent pairs, the mouse record one object per program: %s' % (os.path.relpath(exe, ROOT) if exe.startswith(ROOT) else os.path.basename(exe), nd, n, 'PASS' if ok else 'FAIL'))
     return ok
+
+def host_build_exes(argv):
+    """--host-build [--cc=clang] (`make layout-audit HOST=1`, gate row `layout-audit HOST`): the two programs `make HOST=1`
+    builds (tools/port/hosttest.py build_programs: the first integration test of each program with the fake backend)"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'port'))
+    import testrun as T
+    cc = next((a.split('=', 1)[1] for a in argv if a.startswith('--cc=')), 'gcc')
+    root = os.path.join(ROOT, 'build', 'port', 'host', 'i386' + ('' if cc == 'gcc' else '-' + cc))
+    out = []
+    for prog in ('CODE.1', 'CODE.2'):
+        t = next(t for t in T.manifest() if t.program and prog in t.progs and t.opt.get('backend') == 'fake')
+        out.append((os.path.join(root, T.PDIR[prog], 'relink', t.name, 'relink'), T.PDIR[prog]))
+    return out
 
 def main(argv):
     opts = {'--prog': None, '--ref': os.path.join(ROOT, 'build', 'ref', 'src', 'build'), '--mod': os.path.join(ROOT, 'build', 'modular'),
             '--reviewed': REVIEWED, '--near': '16', '--dossier': None}
     if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1]) else 1
+    if '--host-build' in argv: return 0 if all([host_pairs(e, (p,)) for e, p in host_build_exes(argv)]) else 1
     if '--ow2' in argv: argv.remove('--ow2'); opts['--mod'] = os.path.join(ROOT, 'build', 'ow2'); opts['ow2'] = REVIEWED_OW2; argv.append('--no-self-check')
     flags = set()
     while argv:

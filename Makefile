@@ -108,7 +108,7 @@ fragments:
 #                      a phase 4 list, and a module that gate b4 (build/gates/b4.json, newer than its files) finds equivalent
 #                      may differ in tokens; #pragma pack and #include lines are not compared (docs/refactor/phase4-rules.md 8)
 layout-audit:
-	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl/ravenloft)
+	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl/ravenloft) $(if $(HOST),--host-build $(HOSTOPT))
 names-check:
 	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check

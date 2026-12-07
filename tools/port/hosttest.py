@@ -446,7 +446,7 @@ class Host:
             elif objs[x][0] == 'cref': continue
             elif x in asm: prev = ('section', os.path.join(d, 'STUBDATA.o'), '.data.%s' % blk[x]) if blk[x] else prev   # lane 5.I
             elif os.path.exists(objo[x]): prev = objo[x]
-        layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures)
+        layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures, distances=False)
         # lane 5.E: the program below 16 MB, as DOS/4GW loads it (text1: the high byte of a pointer is read as a glyph width)
         lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie', '-Wl,-Ttext-segment=0x400000']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh] + hbo + [
               '-o', exe, '-lm', '-Wl,--allow-multiple-definition', '-Wl,-T,' + layout]
