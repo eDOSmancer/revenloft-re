@@ -65,6 +65,7 @@ GATES = [
     # and expected files, the test programs built by it too; gates a / b / b4 compare with the original compilers' output
     # and do not apply to this configuration
     ('build OW2',       ['all', 'OW2=1'],                            False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('layout-audit OW2', ['layout-audit', 'OW2=1'],                  False, r'^CODE\d: |^layout audit \(OW2\): '),   # lane 5.J: the same window comparison on the OW2 build's layout (link/modular/layoutaudit-ow2.txt)
     ('test OW2',        ['test', 'OW2=1'],                           True,  r'^tests \('),
     ('test-slow OW2',   ['test-slow', 'OW2=1'],                      True,  r'^tests \('),
     # phase 5, gate e step 2 (docs/REFACTOR.md 5.10, 6.6 "Status: 5.C"): both programs built natively for the host with the
@@ -263,6 +264,9 @@ def main():
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # phase 5: the Open Watcom 2 build too (native tools, seconds)
             g = next(x for x in GATES if x[0] == 'build OW2')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 5.J: the layout audit of the OW2 build (seconds)
+            g = next(x for x in GATES if x[0] == 'layout-audit OW2')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.C: the host build of both programs (gcc, seconds)
             g = next(x for x in GATES if x[0] == 'build HOST')

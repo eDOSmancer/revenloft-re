@@ -2,7 +2,8 @@
 """Layout audit (lane 5.H): does any access of the original code reach bytes whose place the modular build changed?
 
 usage: tools/refactor/layoutaudit.py [--prog CODE1|CODE2] [--ref DIR] [--mod DIR] [--reviewed FILE] [--near N]
-                                     [--list] [--boundaries] [--self-check] [--no-self-check]
+                                     [--list] [--boundaries] [--self-check] [--no-self-check] [--ow2]
+       tools/refactor/layoutaudit.py --host EXE      (lane 5.J: the host program's data order, host_pairs)
 
 Gates b / b4 compare every object by its name, and the filler rule (phase4-rules section 8) drops an object only when
 no relocation points INTO it.  Neither sees a read that reaches an object's neighbour through the object ahead of it:
@@ -41,6 +42,16 @@ table - g_mouse_unused (CODE2) / g_pad_00038a62 (CODE1) removed and the objects 
 size - must give an unreviewed candidate for the relocation of g_mouse_status_buttons in pf_mouse_read_status
 (FUN_00043cd4 / its CODE.1 twin), and a fixed access re-created past a window must be a finding.
 
+--ow2 (lane 5.J; `make layout-audit OW2=1`, gate row `layout-audit OW2`): the same window comparison against the Open
+Watcom 2 build (build/ow2), which orders a module's objects by its own rules - the hazard of lane 5.J: seven mouse words
+read through two addresses lay in another order there.  The reviewed lines are those of link/modular/layoutaudit.txt
+plus link/modular/layoutaudit-ow2.txt (the candidates of the OW2 layout only).  A line of the first list that matches
+no candidate of the OW2 build is not stale here (its layout is the Watcom one), and its `*N` line covers a group only
+when N is the OW2 count too; the second list's lines are checked as the first list's are in the default run.  The
+accesses of the C library are left out on both ends (a relocation from or into a library object): the OW2 build links
+Open Watcom 2's own C library, whose objects are not the reference's.  No self-check in this mode (it re-creates a
+modular build's regression).
+
 Assumption of the N window: an index / pointer access that would run past an object X and through a whole object
 behind it before reaching a changed byte is a cross-object read of an unchanged pair (link/modular/adjacent.txt or a
 defect the suite shows); the candidate set covers the objects whose own end (or start) lies within N bytes of a
@@ -52,6 +63,7 @@ import lediff
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REVIEWED = os.path.join(ROOT, 'link', 'modular', 'layoutaudit.txt')
+REVIEWED_OW2 = os.path.join(ROOT, 'link', 'modular', 'layoutaudit-ow2.txt')   # lane 5.J: --ow2
 MAXLEN = 0x10000                     # the longest constant taken as a block length
 
 def cs():
@@ -304,6 +316,23 @@ def match_reviewed(cand, rev):
         elif r not in used: stale.append((r, 'no such candidate'))
     return sorted(unrev), sorted(stale)
 
+def match_two(cand, base, own):
+    """--ow2: (unreviewed, stale) with the lines of the default list (base) and of the OW2 list (own): a base line clears
+    its candidate, its `*N` line a group of exactly N; only own's lines can be stale"""
+    groups = {}
+    for key in cand: groups.setdefault((key[0], target_object(key[2])), []).append(key)
+    ok = {r for r in base if not r[1].startswith('*')} | {r for r in base if r[1].startswith('*') and len(groups.get((r[0], r[2]), [])) == int(r[1][1:])}
+    rest = [k for k in cand if k not in ok and not any(r[1].startswith('*') and r in ok and r[0] == k[0] and r[2] == target_object(k[2]) for r in ok)]
+    unrev, stale = match_reviewed({k: cand[k] for k in rest}, own)
+    return unrev, stale
+
+def game_symbol(prog):
+    """--ow2: is a reference symbol the game's (names/<PROG>.csv, its constants and assembler modules), not the C
+    library's"""
+    import csv
+    orig = {r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
+    return lambda x: x in orig or x.startswith('const_') or bool(re.match(r'@a[0-9a-f]{5}\.|(DAT|B000|PTR|FUN|LAB)_', x))
+
 def regress(L, A, B, name):
     """the B positions of L with the object `name` removed and the objects behind it in its part moved up by its size
     (the 4.A1 regression, re-created on the symbol table)"""
@@ -380,20 +409,26 @@ def dossier(prog, A, B, L, cand, rev, out):
                 f.write('  %-6s %-40s %s%s\n' % (key[0], nm(fs) + key[1][len(fs):], t, '   [reviewed]' if key in rev else ''))
     return len(groups)
 
-def run(prog, ref, mod, near, reviewed_path, list_all, show_bounds, selfcheck, dossier_dir=None):
+def run(prog, ref, mod, near, reviewed_path, list_all, show_bounds, selfcheck, dossier_dir=None, ow2=None):
     a = lediff.build_paths(ref, prog); b = lediff.build_paths(mod, prog)
     A = lediff.Build(*a)
     B = lediff.Build(*b, statemap=lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), prog))
     dec = decode(A)
     fnd, cand, L = audit(A, B, near, None, dec)
     rev = read_reviewed(reviewed_path, prog)
-    unrev, stale = match_reviewed(cand, rev)
+    if ow2:                                     # lane 5.J: the OW2 build - the game's accesses only, two lists
+        game = game_symbol(prog)
+        keep = lambda key: game(key[1].split('+')[0].split('-')[0]) and game(target_object(key[2]))
+        fnd = [(k, t) for k, t in fnd if keep(k)]; cand = {k: t for k, t in cand.items() if keep(k)}
+        own = read_reviewed(ow2, prog)
+        unrev, stale = match_two(cand, rev, own); rev = {**rev, **own}
+    else: unrev, stale = match_reviewed(cand, rev)
     bnd = L.boundaries()
     print('%s: %d data pieces, %d layout differences (window edges), %d relocations into data: %d findings, %d candidates (%d reviewed, %d unreviewed), %d stale reviewed lines'
           % (prog, len(L.P), len(bnd), sum(1 for t in A.rel.values() if t >= A.code_end), len(fnd), len(cand), len(cand) - len(unrev), len(unrev), len(stale)))
-    for key, t in fnd: print('  FINDING %s %s -> %s: %s' % ((prog,) + key + (t,)))
+    for key, t in fnd: print('  FINDING %s %s %s -> %s: %s' % ((prog,) + tuple(key) + (t,)))
     for key in unrev: print('  UNREVIEWED %s %s %s -> %s    # %s' % ((prog,) + key + (cand[key],)))
-    opn = sorted(k for k, (ln, why) in rev.items() if why.startswith('OPEN'))
+    opn = sorted(k for k, (ln, why) in rev.items() if why.startswith('OPEN') and (not ow2 or k in cand or k[1].startswith('*')))
     for key in opn: print('  open (accepted, reaches other bytes): %s %s %s -> %s  # %s' % ((prog,) + key + (rev[key][1][:160],)))
     for key, why in stale: print('  STALE reviewed line %d: %s %s %s -> %s (%s)' % ((rev[key][0], prog) + key + (why,)))
     if list_all:
@@ -412,9 +447,56 @@ def run(prog, ref, mod, near, reviewed_path, list_all, show_bounds, selfcheck, d
         ok = ok and not errs
     return ok
 
+def host_pairs(exe):
+    """--host EXE (lane 5.J; `make layout-audit SDL=1`, gate row `layout-audit SDL`): the host programs (the SDL program,
+    gcc) lay the game's data out in the order of the DOS build's map (tools/port/hostprog.py data_layout: one section per
+    object, alignment 1, a linker script in map order).  Checked here for the reads across objects that the code relies on:
+    every pair of link/modular/adjacent.txt (A, then B behind it, read through A) has the same distance from A to B in the
+    executable as in the DOS build's map (build/modular-c, which the host link follows), and the mouse driver record
+    (struct mouse_record, read through two addresses) is one object of its size.  The symbols are the programs' original
+    names (both programs are linked into one executable; a name that both programs have is skipped with a note)"""
+    import csv, subprocess
+    out = subprocess.run(['nm', '-S', exe], capture_output=True, text=True).stdout
+    syms = {}
+    for l in out.splitlines():
+        w = l.split()
+        if len(w) in (3, 4) and w[-2] in 'dDbBrR': syms.setdefault(w[-1], []).append((int(w[0], 16), int(w[1], 16) if len(w) == 4 else None))
+    ok = True; n = 0; notes = []
+    for prog in ('CODE1', 'CODE2'):
+        n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
+        mp = {}
+        for l in open(os.path.join(ROOT, 'build', 'modular-c', prog, 'link', 'CODE.MAP'), errors='replace'):
+            m = re.match(r'0002:([0-9a-f]{8})[+*]?\s+(\S+)\s*$', l)
+            if m: mp[m.group(2)] = int(m.group(1), 16)
+        smap = lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), prog)
+        def dos(x):
+            if x in mp: return mp[x]
+            if x in smap: o, off, z = smap[x]; return mp[o] + off if o in mp else None
+        def host(x):
+            if x in smap: o, off, z = smap[x]; x = o
+            else: off = 0
+            v = syms.get(x, [])
+            return (v[0][0] + off) if len(v) == 1 else None
+        for l in open(os.path.join(ROOT, 'link', 'modular', 'adjacent.txt')):
+            w = l.split('#')[0].split()
+            if len(w) < 2 or not w[0].startswith(prog + ':'): continue
+            a, b = n2o.get(w[0].split(':', 1)[1], w[0].split(':', 1)[1]), n2o.get(w[1], w[1])
+            da, db, ha, hb = dos(a), dos(b), host(a), host(b)
+            if None in (da, db): notes.append('%s %s %s: not in the DOS map' % (prog, w[0], w[1])); continue
+            if None in (ha, hb): notes.append('%s %s %s: not one symbol of the executable (skipped)' % (prog, w[0], w[1])); continue
+            n += 1
+            if db - da != hb - ha: ok = False; print('  HOST LAYOUT %s %s -> %s: %+#x in the DOS map, %+#x in %s' % (prog, w[0], w[1], db - da, hb - ha, exe))
+    rec = syms.get('g_mouse_driver', [])
+    if len(rec) != 2: ok = False; print('  HOST LAYOUT g_mouse_driver: %d symbols, want one object per program' % len(rec))
+    for x in notes: print('  note: ' + x)
+    print('host layout (%s): %d adjacent pairs at their DOS distances, the mouse record one object per program: %s' % (os.path.basename(exe), n, 'PASS' if ok else 'FAIL'))
+    return ok
+
 def main(argv):
     opts = {'--prog': None, '--ref': os.path.join(ROOT, 'build', 'ref', 'src', 'build'), '--mod': os.path.join(ROOT, 'build', 'modular'),
             '--reviewed': REVIEWED, '--near': '16', '--dossier': None}
+    if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1]) else 1
+    if '--ow2' in argv: argv.remove('--ow2'); opts['--mod'] = os.path.join(ROOT, 'build', 'ow2'); opts['ow2'] = REVIEWED_OW2; argv.append('--no-self-check')
     flags = set()
     while argv:
         x = argv.pop(0)
@@ -425,8 +507,8 @@ def main(argv):
     ok = True
     for p in progs:
         ok = run(p, opts['--ref'], opts['--mod'], int(opts['--near'], 0), opts['--reviewed'], '--list' in flags, '--boundaries' in flags,
-                 '--no-self-check' not in flags, opts['--dossier']) and ok
-    print('layout audit: %s' % ('PASS' if ok else 'FAIL'))
+                 '--no-self-check' not in flags, opts['--dossier'], opts.get('ow2')) and ok
+    print('layout audit%s: %s' % (' (OW2)' if opts.get('ow2') else '', 'PASS' if ok else 'FAIL'))
     return 0 if ok else 1
 
 if __name__ == '__main__':
