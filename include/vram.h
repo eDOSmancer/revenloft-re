@@ -20,7 +20,18 @@
                    backend's pf_boot_ticks, src/platform/dos/file.c; the model answers 0, the tick the integration
                    runs pin)
    p is a pointer (vbyte * or any pointer type of the same address) evaluated once by VRD8 / VWR* / VBLOCK, twice by
-   VSUB8.  The block forms are for the tests' drivers and fakes (they fill and read back pages). */
+   VSUB8.  The block forms are for the tests' drivers and fakes (they fill and read back pages).
+   Lane 5.O (docs/refactor/native-inventory.md section 9): the registers and the page address that the planar C
+   references above the platform (src/engine/gfx/misc.c, scaleblt.c, src/engine/view/raycast.c) used to program and
+   compute themselves are services of this interface:
+     VMAPMASK(m)   the planes written from now on: bit p of m enables plane p (the sequencer map mask, 3C4h index 2)
+     VREADMAP(p)   the plane a read returns (the graphics controller read map, 3CEh index 4)
+     VGCMODE(m)    the graphics controller mode (3CEh index 5: 40h write mode 0, 41h write mode 1 - the latch copy)
+     VPAGE(page)   the address of display page `page` in the window (0xA0000 + page * 0x8000)
+   Under the original compilers and Open Watcom 2 they are the outpw / expression text the files had (the objects stay
+   the same); on the host the first three are calls of the VGA model (src/platform/host/vga.c pf_vram_map_mask /
+   pf_vram_read_map / pf_vram_gc_mode, which write the register pair as the outpw does), VPAGE the same address, which
+   only the model interprets. */
 #ifndef VRAM_H
 #define VRAM_H
 
@@ -45,7 +56,14 @@ extern unsigned char pf_bios_data8(unsigned off);
 extern int pf_bios_data32(unsigned off);
 #define BIOS_INT(off)       pf_bios_data32(off)
 #define BIOS_VINT(off)      pf_bios_data32(off)
+extern void pf_vram_map_mask(unsigned m);
+extern void pf_vram_read_map(unsigned p);
+extern void pf_vram_gc_mode(unsigned m);
+#define VMAPMASK(m)         pf_vram_map_mask((unsigned)(m))
+#define VREADMAP(p)         pf_vram_read_map((unsigned)(p))
+#define VGCMODE(m)          pf_vram_gc_mode((unsigned)(m))
 #else
+#include <conio.h>
 #define VRD8(p)         (*(p))
 #define VWR8(p, v)      (*(p) = (v))
 #define VSUB8(p, v)     (*(p) -= (v))
@@ -57,6 +75,10 @@ extern int pf_bios_data32(unsigned off);
 #define BIOS8(off)          (*(volatile unsigned char *)(0x400 + (off)))
 #define BIOS_INT(off)       (*(int *)(0x400 + (off)))
 #define BIOS_VINT(off)      (*(volatile int *)(0x400 + (off)))
+#define VMAPMASK(m)         outpw(0x3c4, (unsigned short)((m) << 8 | 2))
+#define VREADMAP(p)         outpw(0x3ce, (unsigned short)((p) << 8 | 4))
+#define VGCMODE(m)          outpw(0x3ce, (unsigned short)((m) << 8 | 5))
 #endif
+#define VPAGE(page)         ((unsigned long)(page) << 15 | 0xa0000UL)
 
 #endif

@@ -33,7 +33,9 @@
 #                  integration runs link them (tools/port/hosttest.py --build, tools/port/hostprog.py);  make test HOST=1
 #                  [HOSTCC=clang]: every test of the manifest that is not slow (unit tests and integration runs) built and run
 #                  natively against the same expected files; a test listed in tests/host-skip.txt with its verdict is
-#                  SKIP-HOST, a listed test that passes fails (work directories build/port/host/)
+#                  SKIP-HOST, a listed test that passes fails (work directories build/port/host/);  VIDEO=linear (lane 5.O):
+#                  the video of the SDL direct build - the VGA model's linear storage, the game's objects with
+#                  PF_VIDEO_LINEAR (docs/refactor/native-inventory.md section 9; build/port/host/<arch>[-clang]-linear)
 #   make SDL=1     phase 5 lanes 5.F / 5.K / 5.M (docs/REFACTOR.md 6.6, docs/RUNNING.md): CODE.1 and CODE.2 as one native
 #                  32-bit program on the SDL3 backend (src/platform/sdl, src/app/sdl; tools/port/sdlprog.py), by default
 #                  (lane 5.M) on the direct backend (src/platform/native: the pf_ functions on SDL's events, no DOS backend, no
@@ -57,6 +59,8 @@ OW2 ?=
 HOST ?=
 HOSTCC ?=
 HOSTOPT = $(if $(HOSTCC),--cc=$(HOSTCC))
+VIDEO ?=
+VIDEOOPT = $(if $(filter linear,$(VIDEO)),--linear,$(if $(VIDEO),$(error VIDEO=linear or nothing)))
 BACKEND ?= direct
 BACKENDOPT = $(if $(BACKEND),--backend=$(BACKEND))
 SANOPT = $(if $(SAN),--sanitize)
@@ -69,7 +73,7 @@ all:
 	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT)
 else ifneq ($(HOST),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT)
 else ifneq ($(OW2),)
 all:
 	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 -j $(J)
@@ -160,7 +164,7 @@ T ?=
 #                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
 #                        modular-only test that can run there)
 test:
-	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite $(HOSTOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(T))
+	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite $(HOSTOPT) $(VIDEOOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(T))
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(T)
 goldens:
