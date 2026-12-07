@@ -192,6 +192,8 @@ void _dos_setvect(unsigned n, void (*h)()) { vec[n & 0xff] = (vecfn)h; }
 unsigned long pfm_bios_ticks(void) { return bios_tick; }
 unsigned long pf_machine_bios_tick(void) { return bios_tick; }
 int pfm_program(void) { return program; }
+static unsigned long starts;
+unsigned long pfm_program_starts(void) { return starts; }   /* lane 5.P */
 
 /* ------------------------------------------------------------------ the keyboard controller, the retrace */
 static unsigned char port60, port61;
@@ -378,6 +380,7 @@ static void dispatch(const struct ev *e)
     }
 }
 
+static volatile int tick_set_req, tick_set_val;   /* the script's `@T` clock for the next read (pfm_set_tick_request) */
 void pfm_program_start(int prog)
 {
     memset(vec, 0, sizeof vec);
@@ -385,7 +388,12 @@ void pfm_program_start(int prog)
     vif = 1; in_isr = 0; want = 0; port60 = 0; port61 = 0;
     __atomic_store_n(&qtail, __atomic_load_n(&qhead, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);   /* events of the last run dropped */
     memset(sel_tab, 0, sizeof sel_tab);    /* DOS frees a program's memory at its exit */
-    program = prog;
+    tick_set_req = 0;                       /* lane 5.J: a clock the script set for the last run (its last event's @T, taken at
+                                               the program's next read of the counter) is not the new run's: the new run's
+                                               counter starts at its own (the fake runs start each program at clock 0) */
+    if (mode == PFM_LOCKSTEP && prog == 2) { tick_set_val = 1; tick_set_req = 1; }   /* lane 5.P: CODE.2's fake (irq_c2.c
+                                               pf_irq_install) sets its clock to 1 before the first read: the same count */
+    program = prog; starts++;
     if (mode == PFM_REALTIME && !bios_tick) {
         time_t t = time(0); struct tm lt; localtime_r(&t, &lt);
         bios_tick = (unsigned long)((lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec) * 1193182ULL / 65536ULL);
@@ -393,7 +401,6 @@ void pfm_program_start(int prog)
 }
 
 /* ------------------------------------------------------------------ the glue's calls */
-static volatile int tick_set_req, tick_set_val;
 static unsigned spin;
 static unsigned long tick_reads;
 unsigned long pfm_tick_reads(void) { return tick_reads; }

@@ -180,6 +180,8 @@ int main(int argc, char **argv)
     k = pf_mouse_present() != 0; n = pf_mouse_button_count(); printf("mouse: present %d buttons %d", k, n);
     n = pf_mouse_is_swift(); printf(" swift %d\n", n);
     st = pf_mouse_read_status(); printf("status at reset: buttons %d col %d row %d\n", st[0], st[2], st[3]);
+    /* lane 5.P: one record (struct mouse_record g_mouse_driver): the status words lie 3 words behind the reset words */
+    printf("mouse record: status words %d bytes behind the reset words\n", (int)((char *)st - (char *)g_mouse_state));
     pf_mouse_set_range_y(0, 0xc7); pf_mouse_set_range_x(0, 0x27e); pf_mouse_set_pos(0xc8, 0xa0);
     st = pf_mouse_read_status(); printf("status after set pos 200, 160: buttons %d col %d row %d\n", st[0], st[2], st[3]);
     pf_mouse_set_range_x(0x27e, 0x10); pf_mouse_set_pos(5, 2);

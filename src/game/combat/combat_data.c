@@ -30,5 +30,3 @@ char *g_fmt_loses_level = "%s loses a level.";
 char *g_fmt_monster_misses = "%s swings and misses.";
 char *g_fmt_gains_level = "%s gains a level.";
 char *g_fmt_member_misses = "%s swings at %s and misses.";
-/* which party member (0 left front, 1 right front, 4..7: random choices, 5 = front pair) a monster attacks by relative direction */
-unsigned char g_monster_target_by_dir[10] = { 5, 0, 5, 0, 5, 1, 5, 1 };

@@ -35,7 +35,15 @@
 
 /* covers: mouse_wait_click_or_key */
 extern void mouse_wait_click_or_key(void);
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+/* lane 5.J: the seven words of the mouse driver record are one object, struct mouse_record g_mouse_driver
+   (include/c1state.h / c2state.h, defined in src/platform/dos/mouse_data.c, whose object this test links) */
+struct mouse_record { short present, button_count, swift, buttons, unused, col, row; };
+extern struct mouse_record g_mouse_driver;
+#define g_mouse_status_buttons g_mouse_driver.buttons
+#else
 extern short g_mouse_status_buttons;
+#endif
 static int present, idle, k_pend, k_get, k_clear, k_restore, kp_n, kp_v[8];
 int pf_mouse_present(void) { return present; }
 void sys_idle(void) { idle++; }

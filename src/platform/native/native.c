@@ -62,18 +62,27 @@ void pf_irq_enable(void) { pfn_release(0); }
 int pf_boot_ticks(void) { return (int)pfn_day_ticks(); }
 
 /* ------------------------------------------------------------------ the mouse (mouse.c, mousedrv.c, services.c) */
-/* the record pf_mouse_reset returns (the engine keeps its address in g_mouse_state): present (-1), buttons, the SWIFT
-   answer (0: no such device here); the record pf_mouse_read_status returns: buttons, a word no code writes, column, row */
+/* the mouse driver record (lane 5.P): the DOS backend's one object, struct mouse_record g_mouse_driver of
+   include/c1state.h / c2state.h (src/platform/dos/mouse_data.c, lane 5.J), defined here with the same type, so that
+   its members lie at the same offsets and at the DOS map's place (tools/port/hostprog.py data_layout): pf_mouse_reset
+   returns &present, which the engine keeps in g_mouse_state and reads as short[3] (present (-1), buttons, the SWIFT
+   answer: 0, no such device here); pf_mouse_read_status returns &buttons, read as short[4] (buttons, a word no code
+   writes, column, row: cursor_init / mouse_init_cursor take the start position from [2] / [3]) */
+#if PF_PROG == 1
+#include "c1state.h"
+#else
+#include "c2state.h"
+#endif
+struct mouse_record g_mouse_driver;
 extern short *g_mouse_state;
-static short mouse_record[3], status_record[4];
 short *pf_mouse_reset(void)
 {
     int buttons;
-    mouse_record[0] = (short)pfn_mouse_reset(&buttons);
-    mouse_record[1] = (short)buttons;
-    mouse_record[2] = 0;                             /* no real-mode buffer, no SWIFT query: there is no such driver */
+    g_mouse_driver.present = (short)pfn_mouse_reset(&buttons);
+    g_mouse_driver.button_count = (short)buttons;
+    g_mouse_driver.swift = 0;                        /* no real-mode buffer, no SWIFT query: there is no such driver */
     pfn_point();
-    return mouse_record;
+    return &g_mouse_driver.present;
 }
 int pf_mouse_present(void) { return *g_mouse_state; }
 int pf_mouse_is_swift(void) { return g_mouse_state[2] == 1; }
@@ -87,11 +96,11 @@ short *pf_mouse_read_status(void)
     int b, x, y;
     if (pf_mouse_present()) {
         pfn_mouse_status(&b, &x, &y);
-        status_record[0] = (short)b;
-        status_record[3] = (short)y;
-        status_record[2] = (short)((short)x >> 1);
+        g_mouse_driver.buttons = (short)b;
+        g_mouse_driver.row = (short)y;
+        g_mouse_driver.col = (short)((short)x >> 1);
     }
-    return status_record;
+    return &g_mouse_driver.buttons;
 }
 void pf_mouse_get_motion(int *drow, int *dcol)
 {

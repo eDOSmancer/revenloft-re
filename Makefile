@@ -119,6 +119,11 @@ fragments:
 #                      symbol of the allow-list (tools/names.py verify --allow); phase 4: nor the modules with a symbol of
 #                      a phase 4 list, and a module that gate b4 (build/gates/b4.json, newer than its files) finds equivalent
 #                      may differ in tokens; #pragma pack and #include lines are not compared (docs/refactor/phase4-rules.md 8)
+#   make layout-audit [OW2=1 | HOST=1 [HOSTCC=clang] | SDL=1 [BACKEND=machine|direct] [HOSTCC=clang]]   the data layout
+#                      audit (tools/refactor/layoutaudit.py); SDL=1 follows BACKEND= as `make SDL=1` (default direct: with
+#                      --native, the direct backend's own data objects too; lane 5.P)
+layout-audit:
+	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl$(if $(filter direct,$(BACKEND)),-direct)$(if $(filter clang,$(HOSTCC)),-clang)/ravenloft $(if $(filter direct,$(BACKEND)),--native)) $(if $(HOST),--host-build $(HOSTOPT))
 names-check:
 	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check
@@ -215,5 +220,5 @@ host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 
 warn: ; $(PYTHON) tools/refactor/warn.py -j $(J) $(if $(WRITE),--write)
 phase4-work: ; $(PYTHON) tools/refactor/phase4work.py write
 phase4-status: ; $(PYTHON) tools/refactor/phase4work.py status $(if $(filter 0,$(PROBE)),--no-probe,$(if $(PROBE),--probe))
-.PHONY: sdl-test test test-slow goldens coverage coverage-gate phase4-check coverage-run mutate mutate-branches cref gates gates-quick phase4-work phase4-status warn host-test
+.PHONY: layout-audit sdl-test test test-slow goldens coverage coverage-gate phase4-check coverage-run mutate mutate-branches cref gates gates-quick phase4-work phase4-status warn host-test
 # --- end of tests ---------------------------------------------------------------------------------------------

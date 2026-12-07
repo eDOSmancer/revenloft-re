@@ -1,105 +1,105 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
- "code": "89da9cbba205f65c23802bef561bb3a8a3a099a9",
- "config": "reference",
+ "base": "93b9c6d70ec084667f7873be2a815f11e9f66204",
+ "code": "d9dde1b024d20e9d001469b2c047f3c606c3e7a0",
+ "config": "modular",
  "files": "467e4f91c7a4860d4ce6aa937141b7f00a8a111e",
  "function": "party_poison_disease_tick",
  "killed": 18,
- "object": "M2C0C0.OBJ",
+ "object": "PARTY.OBJ",
  "program": "CODE2",
  "sites": [
   [
    "+0x37",
-   "jne 0x266b",
+   "jne 0x648",
    "killed"
   ],
   [
-   "+0x4e",
-   "je 0x25c6",
+   "+0x4b",
+   "je 0x5a8",
    "killed"
   ],
   [
-   "+0x5b",
-   "je 0x253c",
+   "+0x58",
+   "je 0x51c",
    "killed"
   ],
   [
-   "+0x62",
-   "jne 0x2682",
+   "+0x5e",
+   "jne 0x65d",
    "killed"
   ],
   [
-   "+0x82",
-   "je 0x2568",
+   "+0x80",
+   "je 0x54a",
    "killed"
   ],
   [
-   "+0x92",
-   "jne 0x2550",
+   "+0x90",
+   "jne 0x532",
    "killed"
   ],
   [
-   "+0xaa",
-   "je 0x2590",
+   "+0xa8",
+   "je 0x572",
    "killed"
   ],
   [
-   "+0xba",
-   "jne 0x2578",
+   "+0xb8",
+   "jne 0x55a",
    "killed"
   ],
   [
-   "+0xd8",
-   "je 0x25be",
+   "+0xd6",
+   "je 0x5a0",
    "killed"
   ],
   [
-   "+0xe8",
-   "jne 0x25a6",
+   "+0xe6",
+   "jne 0x588",
    "killed"
   ],
   [
-   "+0x103",
-   "je 0x266b",
+   "+0xfe",
+   "je 0x648",
    "killed"
   ],
   [
-   "+0x127",
-   "je 0x260d",
+   "+0x120",
+   "je 0x5ea",
    "killed"
   ],
   [
-   "+0x137",
-   "jne 0x25f5",
+   "+0x130",
+   "jne 0x5d2",
    "killed"
   ],
   [
-   "+0x14f",
-   "je 0x2635",
+   "+0x148",
+   "je 0x612",
    "killed"
   ],
   [
-   "+0x15f",
-   "jne 0x261d",
+   "+0x158",
+   "jne 0x5fa",
    "killed"
   ],
   [
-   "+0x17d",
-   "je 0x2663",
+   "+0x176",
+   "je 0x640",
    "killed"
   ],
   [
-   "+0x18d",
-   "jne 0x264b",
+   "+0x186",
+   "jne 0x628",
    "killed"
   ],
   [
-   "+0x1a8",
-   "jl 0x24fa",
+   "+0x19f",
+   "jl 0x4df",
    "killed"
   ]
  ],
  "test": "story1",
- "time": 1795982794,
+ "time": 1796649716,
  "total": 18
 }

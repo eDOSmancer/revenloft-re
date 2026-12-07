@@ -27,9 +27,9 @@
 #include "c2world.h"
 extern unsigned char g_opt_step_movement;
 #include <stdlib.h>
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
+extern int g_msg_expire_tick; 
 extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page;  
+extern int g_draw_page;  
  extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page; 
  extern void gfx_page_copy_region(int, int, int, int, int);
@@ -42,7 +42,7 @@ extern int g_draw_page, g_speech_voice; extern short g_move_panel_active, g_view
 #include "records.h"
 #include "chars.h"
 #include <string.h>
- extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick;
 #include "world.h"
 #include "world.h"
 #include "world.h"

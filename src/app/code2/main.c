@@ -187,7 +187,7 @@ void game_pause(void)
     s = g_msg_game_paused;
     g_msg_expire_tick = clock_ticks() + 0x5a;
     strcpy(gh->msg_text, s);
-    g_msg_pending = 1;
+    pnl->msg_pending = 1;
     hud_msg_draw();
     while (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x50) ;
     while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != 0x50) ;
@@ -270,7 +270,7 @@ void game_main_loop(void)
             sprintf(g_text_buf, g_fmt_time_of_day, gvr->time_of_day >> 16, ((gvr->time_of_day >> 16) + 1) % 24);
             g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(gh->msg_text, g_text_buf);
-            g_msg_pending = 1;
+            pnl->msg_pending = 1;
             hud_msg_draw();
             break;
         }

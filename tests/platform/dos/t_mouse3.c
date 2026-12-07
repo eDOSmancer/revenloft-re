@@ -43,6 +43,7 @@
  *           ahead of g_mouse_button_count (plain stores of two objects no handler reads - docs/refactor/isr_shared.csv has
  *           neither -, both after the driver call and before the test of the installed flag): not "the same order" as the
  *           device line above says of the stores, and not observable
+ *   5.J: today's code: mutate-branches: 7 of 7 killed (CONFIG=modular) - the mouse words are members of one object, g_mouse_driver: the same bytes, relocations to the members
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,7 +61,17 @@ extern struct RMI g_dpmi_rm_regs;
 extern unsigned g_mouse_rm_seg;
 extern unsigned char *g_mouse_rm_buf;
 extern unsigned short g_mouse_rm_sel;
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+/* lane 5.J: the seven words of the mouse driver record are one object, struct mouse_record g_mouse_driver
+   (include/c1state.h / c2state.h, defined in src/platform/dos/mouse_data.c, whose object this test links) */
+struct mouse_record { short present, button_count, swift, buttons, unused, col, row; };
+extern struct mouse_record g_mouse_driver;
+#define g_mouse_present g_mouse_driver.present
+#define g_mouse_button_count g_mouse_driver.button_count
+#define g_mouse_swift g_mouse_driver.swift
+#else
 extern short g_mouse_present, g_mouse_button_count, g_mouse_swift;
+#endif
 struct cfg_s { char unk_00[8]; short unk_08; char unk_0a[0xa]; short unk_14; };
 extern struct cfg_s *g_cfg;
 extern int g_snd_music_ready, g_snd_sfx_ready;

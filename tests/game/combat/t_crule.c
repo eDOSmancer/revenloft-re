@@ -23,7 +23,7 @@ extern unsigned char g_monsters[2200];
 extern struct monster_type *g_monster_types;
 extern int g_party_x, g_party_y, g_party_facing, g_level, g_pending_story_event;
 extern unsigned char g_item_charges[14];
-unsigned char g_monster_target_by_dir[10] = { 0, 1, 5, 1, 0, 1, 5, 0, 0, 0 };
+T_STATEDEF4 unsigned char g_monster_target_by_dir[10];   /* lane 5.L: inside g_combat_tables in the product (B1104); the fixture's values set in main */
 T_STATEDEF4 signed char g_str_dmg_adj[51];   /* lane 4.A1d: inside g_combat_tables in the product (the label one byte ahead of cmbt->str_dmg_adj) */
 /* the objects the rules index by member or panel are defined here with their full sizes (as data stubs each would be a
    single element followed by an unrelated stub) */
@@ -104,6 +104,7 @@ int main(void)
        content; a zero data stub in the reference's and the phase 3 build's run of this test - the same start here */
     { extern unsigned char g_item_charges[]; memset(g_item_charges, 0, 14); }
 #endif
+    { static const unsigned char by_dir[10] = { 0, 1, 5, 1, 0, 1, 5, 0, 0, 0 }; memcpy(g_monster_target_by_dir, by_dir, 10); }   /* lane 5.L: was the definition's initialiser */
     t_stub_counting = 1;
     t_seed(4002);
     for (k = 0; k < (int)sizeof mtypes; k++) mtypes[k] = (unsigned char)t_rand();

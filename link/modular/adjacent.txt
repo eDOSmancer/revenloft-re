@@ -35,3 +35,7 @@ CODE2:g_sintab_block_a_part g_sintab_tile_count B161   # (the same read, +0xd4: 
 CODE2:g_sintab_block_a_part g_sintab_table_400 B161   # (the same read, +0xd8: the run length has no bound - lane 4.X1; a run of n columns from plane p reads byte 0x44 + 8 p + n)
 CODE2:g_sintab_table_dl g_level_map B204   # spell_ray_fan reads (and may open) cells ahead of the map: struct game_state keeps tiles ahead of level_map (lane 4.G2)
 CODE2:g_view_columns g_floor_items B203   # view_draw_scaled_sprite reads columns 256..299 behind the 256 records: g_view lies directly ahead of g_game, whose first member is floor_items (lanes 4.G2, 4.A1c)
+CODE2:g_quest_flags g_ray_max_depth B1102   # thrown_item_step / member_give_item read and write party[7], 0xff8 bytes into the four records: through quest_flags into g_world (lane 5.L: state.c linked directly ahead of wstate.c, link/modular/CODE2/order.txt)
+CODE2:g_pad_0005cf5e g_hand_glyph_mask B1102   # (the same) portrait_dirty[7] is byte 1 of g_hand_glyph_mask[0] (lane 5.L: g_panels.hand_glyph_mask behind the spill bytes)
+CODE2:g_msg_pending g_portrait_dirty B1103   # party_break_invisibility(-1) sets portrait_dirty[-1] (lane 5.L: g_panels.msg_pending ahead of the flags)
+CODE2:g_str_dmg_adj g_save_death_table B1104   # party_attack reads str_dmg_adj[254] for a strength drained below 0 (lane 5.L: g_combat_tables.monster_target_by_dir between them again)

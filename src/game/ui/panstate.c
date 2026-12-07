@@ -3,4 +3,4 @@
    and nowhere else (a state object's definitions file holds nothing else: the tests replace it by a generated object). */
 #include "c2state.h"
 
-struct panel_state g_panels = { 0 };
+struct panel_state g_panels = { { 0, 0 }, { 0, 0 }, { 0, 0, 0, 0 }, { 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0 }, { 0x88000, 0x80100 } };
