@@ -1,0 +1,56 @@
+/* Original defects whose target is a neighbour in the program's data layout (lane 5.L; docs/refactor/original-bugs.md
+   B1102 - B1104, the OPEN lines of link/modular/layoutaudit.txt as lane 5.H found them), CODE.2.  Each case drives the
+   defect's own path and prints the neighbour it reaches, with the expected values from the reference: the modular
+   build must reach the same bytes (the layout restored in lane 5.L: include/c2state.h).  The objects the paths read
+   across lie as in the program: manifest span= lays the map range out in the stub region (the reference and the phase
+   3 build); in the working tree's build they are members of one state object.
+   B1104  a strength drained below 0 is 255 (an unsigned byte; strength_drain, member_add_strength(target, -1)): a hit
+          of party_attack with a weapon then adds str_dmg_adj[strength - 1] to the damage roll - the label one byte
+          ahead of the table + 255, a byte of the saving throw table against death (g_save_death_table_rest), 10
+          bytes behind g_monster_target_by_dir.  The bonus shows as dice_roll's fourth argument (further drains: 254, 253); strengths 1 and 25 for
+          comparison. */
+#include <stdio.h>
+#include <string.h>
+#include <stddef.h>
+#include "records.h"
+#include "world.h"
+#include "codes.h"
+#include "t.h"
+/* covers: party_attack */
+extern void party_break_invisibility(int member);
+extern int party_attack(int member, int hand, unsigned weapon, int target);
+extern unsigned char g_monsters[2200];
+extern char *g_monster_types;
+
+/* ---- fakes: the calls out of the module on the paths driven, logged */
+static char flog[400], ftmp[100];
+static void lg(void) { if (strlen(flog) + strlen(ftmp) < sizeof flog - 2) strcat(flog, ftmp); }
+int dice_roll(int n, int sides, int add, int bonus) { sprintf(ftmp, " d(%d,%d,%d,%d)", n, sides, add, bonus); lg(); return 3; }
+void snd_sfx_queue(int a, int b, int c, int d) { sprintf(ftmp, " sfxq(%d,%d,%d,%d)", a, b, c, d); lg(); }
+void hud_set_hand_cooldown(int m, int h, int a, int t) { sprintf(ftmp, " cool(%d,%d,%d,%d)", m, h, a, t); lg(); }
+int clock_game_ticks(void) { sprintf(ftmp, " clock"); lg(); return 5000; }
+void hud_msg_post(char *s) { sprintf(ftmp, " msg[%s]", s); lg(); }
+int mon_type_is_hostile(int t) { sprintf(ftmp, " hostile(%d)", t); lg(); return 0; }
+extern struct party_member g_party[4];
+
+int main(void)
+{
+    int k;
+    {   /* B1104 */
+        static struct monster_type mtypes[2]; static struct item_type items[0x60]; struct monster *mon = (struct monster *)g_monsters;
+        static const int strengths[5] = { 1, 25, 253, 254, 255 }; int i;
+        g_monster_types = (char *)mtypes; g_item_types = items;
+        memset(mtypes, 0, sizeof mtypes); memset(items, 0, sizeof items);
+        items[0x20].dmg_dice = 1; items[0x20].dmg_sides = 8; items[0x20].speed = 4;   /* a weapon: 1d8 */
+        mtypes[1].ac = 5;
+        for (i = 0; i < 5; i++) {
+            memset(g_party, 0, sizeof g_party); memset(g_monsters, 0, sizeof g_monsters);
+            g_party[0].ability[ABIL_STR][AB_CUR] = (unsigned char)strengths[i];
+            mon->type = 1; mon->hp = 100; MONSTER_FLAG_WORD(mon) = 8;   /* flag 8: every blow hits (no to-hit roll) */
+            flog[0] = 0;
+            k = party_attack(0, 0, 0x20, 0);
+            t_line("b1104.str%d hit=%d hp=%d log:%s", strengths[i], k, mon->hp, flog);
+        }
+    }
+    return t_done();
+}

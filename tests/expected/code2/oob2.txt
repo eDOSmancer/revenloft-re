@@ -1,0 +1,7 @@
+# oob2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4f9f702c5a69
+b1104.str1 hit=1 hp=97 log: d(1,8,0,-4) hostile(1) sfxq(0,255,0,1) clock cool(0,0,0,36)
+b1104.str25 hit=1 hp=97 log: d(1,8,0,14) hostile(1) sfxq(0,255,0,1) clock cool(0,0,0,36)
+b1104.str253 hit=1 hp=97 log: d(1,8,0,14) hostile(1) sfxq(0,255,0,1) clock cool(0,0,0,36)
+b1104.str254 hit=1 hp=97 log: d(1,8,0,0) hostile(1) sfxq(0,255,0,1) clock cool(0,0,0,36)
+b1104.str255 hit=1 hp=97 log: d(1,8,0,0) hostile(1) sfxq(0,255,0,1) clock cool(0,0,0,36)
+PASSED

@@ -241,6 +241,10 @@ struct combat_tables {
     signed char str_hit_adj[25];        /* +: the to-hit adjustment of a strength score 1 .. 25 (AD&D 2e table 1), [score - 1] */
     signed char str_dmg_adj[25];        /* +: the damage adjustment of a strength score 1 .. 25, [score - 1] */
     signed char con_hp_adj_25[25];      /* +: the hit point adjustment of a constitution score 1 .. 25 (warriors); no code refers to it */
+    /* B1104 (lane 5.L): a strength drained below 0 is 255, and party_attack reads str_dmg_adj[254] - 10 bytes behind
+     * this table, in save_death, as in the original: the table stays here, between the strength and the saving throw
+     * tables (test oob2) */
+    unsigned char monster_target_by_dir[10];    /* g_monster_target_by_dir: which member a monster attacks by its facing relative to the party's (0 left front, 1 right front, 4..7: random choices, 5 = front pair; combat_monster_strike) */
     int save_death[6][23];              /* g_save_death_table, g_save_death_table_rest: the saving throw against death, paralysis and poison by class code and level index (combat_saving_throw; the original names the first entry and the rest) */
     int save_spell[6][23];              /* g_save_spell_table, g_save_spell_table_rest: the saving throw against spells, the same layout (combat_saving_throw_spell) */
 };

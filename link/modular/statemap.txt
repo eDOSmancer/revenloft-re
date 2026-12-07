@@ -153,10 +153,11 @@ CODE2:g_thac0_table_div0           g_combat_tables 0x0003c  0x00001
 CODE2:g_thac0_table_rest           g_combat_tables 0x0003d  0x00009
 CODE2:g_str_hit_adj                g_combat_tables 0x00046  0x00019
 CODE2:g_str_dmg_adj                g_combat_tables 0x0005f  0x00033
-CODE2:g_save_death_table           g_combat_tables 0x00092  0x00004
-CODE2:g_save_death_table_rest      g_combat_tables 0x00096  0x00224
-CODE2:g_save_spell_table           g_combat_tables 0x002ba  0x00004
-CODE2:g_save_spell_table_rest      g_combat_tables 0x002be  0x00224
+CODE2:g_monster_target_by_dir      g_combat_tables 0x00092  0x0000a
+CODE2:g_save_death_table           g_combat_tables 0x0009c  0x00004
+CODE2:g_save_death_table_rest      g_combat_tables 0x000a0  0x00224
+CODE2:g_save_spell_table           g_combat_tables 0x002c4  0x00004
+CODE2:g_save_spell_table_rest      g_combat_tables 0x002c8  0x00224
 CODE2:g_switch_hit_table           g_switch_tables 0x00000  0x00002
 CODE2:g_switch_hit_u0              g_switch_tables 0x00002  0x00001
 CODE2:g_switch_hit_v0              g_switch_tables 0x00003  0x00001
