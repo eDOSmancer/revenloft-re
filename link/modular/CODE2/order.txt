@@ -45,6 +45,7 @@ c    d3c800   src/game/party/move_data.c                   -3s -ot -d2 -oe -s -w
 c    d3e340   src/engine/core/sys_data.c                   -3s -ox -oe -oa -ot -w0
 c    d3f960   src/engine/gfx/text_data.c                   -3s -ox -oe -oa -ot -w0
 c    d40700   src/platform/dos/irq_data.c                  -3s -ox -oe -ot -w0
+c    kbdstate src/engine/input/keystate_data.c             -3s -ox -oe -ot -w0
 c    rng      src/core/rng.c                               -3s -ox -oe -oa -ot -w0
 lib  memmove  CLIB3S.LIB
 lib  set386   CLIB3S.LIB
@@ -154,11 +155,12 @@ c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0
 c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
 c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
 c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
-c    pfhost   src/platform/dos/pfhost.c                    -3s -ox -oe -ot -w0
+c    pfhost   src/platform/common/pfhost.c                 -3s -ox -oe -ot -w0
+c    pfheap   src/platform/common/heap.c                   -3s -ox -oe -ot -w0
+c    pffileio src/platform/common/fileio.c                 -3s -ox -oe -ot -w0
 c    mousedrv src/platform/dos/mousedrv.c                  -3s -ox -oe -oa -ot -w0
 c    criterr  src/platform/dos/criterr.c                   -3s -ox -oe -oa -ot -w0
 c    vpage    src/platform/dos/vpage.c                     -3s -ox -oe -ot -w0
-c    keyev    src/platform/dos/keyev.c                     -3s -ox -oe -ot -w0
 c    intflag  src/platform/dos/intflag.c                   -3s -ox -oe -ot -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
 cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s
@@ -193,6 +195,7 @@ c    frame    src/engine/view/frame.c                      -3s -ox -oe -oa -ot -
 c    sky      src/engine/view/sky.c                        -3s -ot -d2 -oe -s -w0
 c    sprites  src/engine/view/sprites.c                    -3s -ot -d2 -oe -s -w0
 c    hwevent  src/engine/input/hwevent.c                   -3s -ox -oe -ot -w0
+c    keyread  src/engine/input/keyread.c                   -3s -ox -oe -ot -w0
 c    engclock src/engine/core/engclock.c                   -3s -ox -oe -ot -w0
 c    engtick  src/engine/core/engtick.c                    -3s -ox -oe -ot -w0
 c    inqueue  src/engine/input/queue.c                     -3s -ox -oe -ot -w0
@@ -203,6 +206,7 @@ c    scenehk  src/engine/view/scenehk.c                    -3s -ox -oe -ot -w0
 c    viewscn  src/engine/view/scene.c                      -3s -ox -oe -ot -w0
 c    hostreg  src/engine/core/hostreg.c                    -3s -ox -oe -ot -w0
 c    inevent  src/engine/input/events.c                    -3s -ox -s -w0
+c    keyev    src/engine/input/keyev.c                     -3s -ox -oe -ot -w0
 c    mousesvc src/engine/input/mousesvc.c                  -3s -ox -s -w0
 c    eprims   src/engine/gfx/prims.c                       -3s -ox -s -w0
 c    syssvc   src/engine/core/syssvc.c                     -3s -ox -s -w0

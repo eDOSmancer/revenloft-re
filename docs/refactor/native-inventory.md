@@ -1,0 +1,324 @@
+# The platform interface without DOS: inventory and plan of the direct backend (phase 5, lane 5.K)
+
+docs/REFACTOR.md 6.6 "Status: 5.K".  The SDL program of lanes 5.F / 5.G runs the DOS backend (src/platform/dos) on a
+model of the PC (src/platform/sdl/machine.c).  Lane 5.K adds a second, direct implementation of the platform interface
+(src/platform/native: native.c per program, events.c once), built by `make SDL=1 BACKEND=direct`
+(build/sdl-direct/ravenloft).  This file is its inventory: every symbol the engine, res and game layers of a program
+take from the DOS backend, and what the direct backend does for each.
+
+## 1. Numbers
+
+Counted from the objects of the SDL build (`nm`: every symbol defined by an object of src/platform/dos and referenced
+by an object of another directory; the calls the SDL build routes through the glue - pf_ticks, pf_input_poll,
+pf_key_pending, pf_key_take_space, pf_mouse_read_status - counted as the calls they are):
+
+| | CODE.1 | CODE.2 | both programs (distinct names) |
+|---|---|---|---|
+| symbols the other layers take from the platform (5.K: 73 / 88 / 91) | 63 | 75 | 78 |
+| of them functions declared in include/pf_*.h or c1pf.h / c2pf.h (5.K: 62 / 78 / 80) | 56 | 69 | 71 |
+| of them variables (the tick count the engine shares with the backend; 5.K: 5, the key state too) | 1 | 1 | 1 |
+| of them functions of the mode-X module declared elsewhere (c1gfx.h / c2gfx.h) | 6 | 5 | 6 |
+| video (vga_modex.c): kept on the VGA model, linked by both configurations | 25 | 25 | 26 |
+| shared, in src/platform/common (pfhost.c; lane 5.M: heap.c, fileio.c; 5.K: 3) | 13 | 14 | 14 |
+| defined by the direct backend (native.c; g_ticks included; 5.K: 45 / 60 / 62) | 25 | 36 | 38 |
+
+Lane 5.M moved the key state machine out of the platform into the engine's input layer (src/engine/input/keyread.c,
+keystate_data.c, keyev.c: CODE.1 10, CODE.2 13 symbols - the readers, the four key variables, pf_input_poll - that are
+no longer the platform's) and the checked heap and the file handle wrappers into src/platform/common (section 3).
+native.c: 295 lines (5.K) -> 184.
+
+Besides these, native.c defines what the shared files and the kept module call inside the backend: pf_key_peek and
+pf_key_wait (keyev.c's readers), the host table's callers (pf_host_* are pfhost.c's), pf_mouse_event_callback (the VGA
+guard host/mousecb.c calls it), pf_mouse_present / pf_mouse_button_count / pf_mouse_is_swift, pf_mem_fatal_error,
+pf_find_first / pf_find_next / pf_find_attr, pf_drive_get / pf_drive_set, and _disable / _enable for vga_modex.c's
+CRTC write (section 5).  Of the DOS backend's objects (CODE.1 15, CODE.2 17 C objects; mouse_cb.asm and vga_modex.asm
+are not built in the host configurations) the direct program links one: vga_modex.c.
+
+The build checks it (tools/port/sdlprog.py direct_check, the line `direct backend CODE.n:` of `make SDL=1
+BACKEND=direct`): no object of either program and no object of the shared layer references int386 / int386x / intdos /
+segread, _dos_getvect / _dos_setvect, _disable / _enable (but vga_modex.c, section 5), _harderr, _dos_allocmem /
+_dos_freemem, the interrupt-flag pragmas (flags_save_cli, flags_load, input_irq_off / _restore), the int 33h pragmas
+(ms_*, mouse_*, motion_read), sound / nosound / delay, the BIOS data area (pf_bios_data8 / 32), the mouse driver's
+callback stub or dos_print; port I/O (inp, outp, inpw, outpw) only in the VGA code (vga_modex.c, the VGA guard
+host/mousecb.c, and the engine files of section 5).  Result: CODE.1 64 objects, CODE.2 148 objects, shared layer 19
+objects: none.
+
+## 2. The symbols, one by one
+
+Programs: 1 = CODE.1, 2 = CODE.2.  Users: the directories under src/ whose objects reference the symbol.
+
+| symbol | DOS backend file | programs | users | direct backend |
+|---|---|---|---|---|
+| `pf_critical_error_install` | criterr.c | 1 2 | engine/core | native.c: nothing (no DOS critical errors) |
+| `pf_boot_ticks` | file.c | 1 2 | engine/core engine/gfx | native.c: the time of day in ticks (events.c; lock step 0) |
+| `pf_dir_make` | file.c | 2 | res | native.c: the DOS file's C again (file.c) |
+| `pf_dos_print` | file.c | 1 2 | app engine/core engine/ui | native.c: the same '$' handling, written to stdout |
+| `pf_file_close` | file.c -> common/fileio.c | 1 2 | engine/audio engine/cine engine/core engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_create` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_delete` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_exists` | file.c -> common/fileio.c | 2 | app | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_open_read` | file.c -> common/fileio.c | 1 2 | app engine/audio engine/cine engine/core engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_open_rw` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_read` | file.c -> common/fileio.c | 1 2 | engine/audio engine/cine engine/core engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_seek` | file.c -> common/fileio.c | 1 2 | engine/cine engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_seek_entry` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_size` | file.c | 1 2 | engine/audio res | native.c: the DOS file's C again (file.c) |
+| `pf_file_write` | file.c -> common/fileio.c | 1 2 | engine/core res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_irq_restore` | intflag.c | 1 2 | engine/input | native.c: releases it; an entry point |
+| `pf_irq_save` | intflag.c | 1 2 | engine/input | native.c: holds the delivery (events.c pfn_hold); same return values |
+| `pf_irq_install` | irq.c | 1 2 | engine/core | native.c: attaches the tick / key handlers to events.c |
+| `pf_irq_uninstall` | irq.c | 1 2 | engine/core | native.c: detaches them |
+| `pf_key_clear_held` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/core | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_held_add` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/input | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_held_remove` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/input | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_is_down` | irq.c -> src/engine/input/keyread.c | 2 | app | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_pending` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/core | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_restore_last` | irq.c -> src/engine/input/keyread.c | 1 2 | app engine/core | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_take_space` | irq.c -> src/engine/input/keyread.c | 2 | app | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_shift_state` | irq.c -> src/engine/input/keyread.c | 2 | app | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_ticks` | irq.c | 1 2 | engine/core engine/view res | native.c: the DOS file's C again (irq.c) |
+| `pf_ticks_set` | irq.c | 1 2 | engine/core | native.c: the DOS file's C again (irq.c) |
+| `g_kbd_key` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_kbd_last_move_key` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_kbd_shift` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_kbd_space_flag` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_ticks` | irq_data.c | 1 2 | engine/core | native.c defines it (the engine clock counts it) |
+| `pf_input_poll` | keyev.c | 1 2 | engine/input | engine (lane 5.M): src/engine/input/keyev.c (5.K: src/platform/common) |
+| `pf_dosmem_alloc` | mem.c | 1 2 | engine/audio | native.c: an ordinary zeroed block (events.c), the DPMI rounding kept |
+| `pf_dosmem_free` | mem.c | 1 2 | engine/audio | native.c: frees it |
+| `pf_mem_alloc` | mem.c -> common/heap.c | 1 2 | engine/audio engine/cine engine/core engine/gfx engine/ui res thirdparty | shared (lane 5.M): src/platform/common/heap.c |
+| `pf_mem_free` | mem.c -> common/heap.c | 1 2 | app engine/audio engine/cine engine/core engine/gfx engine/ui res | shared (lane 5.M): src/platform/common/heap.c |
+| `pf_mouse_read_status` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
+| `pf_mouse_reset` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
+| `pf_mouse_set_pos` | mouse.c | 1 2 | engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
+| `pf_mouse_set_range_x` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
+| `pf_mouse_set_range_y` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
+| `pf_mouse_is_swift` | mousedrv.c | 1 2 | engine/input | native.c: the DOS file's C again (mousedrv.c) |
+| `pf_mouse_present` | mousedrv.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mousedrv.c) |
+| `pf_host_fatal` | pfhost.c | 1 2 | res | shared: src/platform/common/pfhost.c (moved, objects unchanged) |
+| `pf_set_host_ops` | pfhost.c | 1 2 | engine/core | shared: src/platform/common/pfhost.c (moved, objects unchanged) |
+| `pf_printer_flush` | printer.c | 2 | engine/core | native.c: the DOS file's C again (printer.c) |
+| `pf_printer_put` | printer.c | 2 | engine/core | native.c: the DOS file's C again (printer.c) |
+| `pf_printer_ready` | printer.c | 2 | engine/core | native.c: 0 (no printer; the machine BIOS: busy) |
+| `pf_printer_stream` | printer.c | 2 | engine/core | native.c: the DOS file's C again (printer.c) |
+| `pf_dir_change` | services.c | 2 | res | native.c: the DOS file's C again (services.c) |
+| `pf_disk_free` | services.c | 2 | app | native.c: the DOS file's C again (services.c) |
+| `pf_file_delete_fcb` | services.c | 2 | res | native.c: the DOS file's C again (services.c) |
+| `pf_find_more` | services.c | 2 | res | native.c: the DOS file's C again (services.c) |
+| `pf_find_open` | services.c | 2 | res | native.c: the DOS file's C again (services.c) |
+| `pf_irq_disable` | services.c | 1 | engine/gfx | native.c: holds the delivery |
+| `pf_irq_enable` | services.c | 1 | engine/gfx | native.c: releases it; an entry point |
+| `pf_mixer_write` | services.c | 2 | engine/core | native.c: nothing (no sound card) |
+| `pf_mouse_get_motion` | services.c | 2 | engine/input | native.c: the motion counted by events.c |
+| `pf_mouse_install_callback` | services.c | 1 2 | engine/input | native.c: attaches the mouse entry to events.c (the VGA guard host/mousecb.c around it) |
+| `pf_speaker_off` | services.c | 1 2 | engine/core | native.c: nothing |
+| `pf_speaker_on` | services.c | 1 2 | engine/core | native.c: nothing (no PC speaker; the machine path: a counted no-op too) |
+| `pf_video_blit` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_blit_clip` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_blit_remap` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_blit_shaded` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_blit_shaded_clip` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_copy_page` | vga_modex.c | 1 2 | engine/cine engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_copy_rect` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_draw_line` | vga_modex.c | 1 2 | engine/gfx engine/ui | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_fill_rect` | vga_modex.c | 1 2 | engine/cine engine/gfx engine/view | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_pixel_address` | vga_modex.c | 1 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_put_pixel` | vga_modex.c | 2 | engine/cine | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_read_rect` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_scroll_cols` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_scroll_rows` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_set_draw_page` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_set_mode` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_set_palette` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_set_split_row` | vga_modex.c | 1 2 | engine/gfx engine/ui | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_set_text_mode` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_show_page` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_sprite_data_size` | vga_modex.c | 1 2 | engine/gfx res | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_sprite_flip` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_sprite_mirror` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_sprite_remap` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_sprite_store_chunky` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_write_rect` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
+| `pf_video_page_base` | vpage.c | 2 | engine/view | native.c: the same one-liner (VGA window) |
+
+## 3. Shared or written again, and the proof
+
+*Shared* (one source, linked by both backends; moved from src/platform/dos to src/platform/common, which is part of
+the platform layer and belongs to no backend):
+- `pfhost.c` - the host table (pf_set_host_ops, pf_host_*): the platform's upward half, no DOS in it.
+- `keyev.c` - pf_input_poll over the key readers (lane 5.M: moved on to src/engine/input with the readers).
+Both are `@modular` files without an original, so the move changes no object: gate b4 after the move CODE1 397 /
+CODE2 722 equivalent, 0 different (as before); the modular, IMPL=c, OW2 and host builds compile them from the new
+path (link/modular/CODE<n>/order.txt, tests/manifest.txt, the fake's `replaces` line, tools/refactor/isrshared.py).
+
+*Moved by lane 5.M* (fragments of the original modules, moved unchanged: the exact build's module texts are the same,
+two fragments of m17f50 / m40700 split, the numbers behind shifted; gate b4 CODE1 397 / CODE2 722 equivalent, 0
+different, no phase-4 list entry; tools/refactor/testrun.py MOVED_OUT: a test or the fake backend that names the DOS
+file links / takes out the moved code with it, as the reference's module object holds it):
+- into the engine's input layer, src/engine/input: `keyread.c` - the key readers (pf_key_held_add / _remove, is_down,
+  shift_state, take_space, pending, wait, clear_held, restore_last, peek; CODE.2's pf_key_empty_stub came with
+  pf_key_is_down, whose return instruction it shares, so the function's bytes stay); `keystate_data.c` - the held list
+  and its count, g_kbd_key, g_kbd_shift, g_kbd_last_move_key, g_kbd_space_flag, g_kbd_code_table; `keyev.c` -
+  pf_input_poll over the readers (from src/platform/common: the platform calling the engine otherwise).  The names stay
+  the interface's pf_key_* (a rename out of pf_ would touch the fake backend, the glue's hooks, the SDL script and every
+  test's covers: line for no change of code - kept, decided by lane 5.M).  The data: the module's extent stays 388
+  bytes at its place in the map, the DOS part first (src/platform/dos/irq_data.c: the vectors, port 61h's byte, the
+  installed flag, g_ticks - in an order that leaves no gap: WCC386 puts a far pointer at a multiple of 6), the key
+  state behind it: the code table at its address with the same objects behind it (B1064: d184d0 / d40d80), the held
+  list where it was in the BSS (B098, B163: link/modular/adjacent.txt KEPT).  The DOS backend keeps the interrupt
+  shells (port 60h / 61h, the end of interrupt, the vectors), pf_ticks / pf_ticks_set (cli / sti) and the divide
+  handler.
+- into src/platform/common: `heap.c` - the checked heap (pf_mem_alloc / pf_mem_free / pf_mem_fatal_error) over the C
+  library's malloc / free; `fileio.c` - the handle wrappers (pf_file_open_read / _open_rw / create / close / read /
+  write / seek / seek_entry / delete / exists) over the C library's handle I/O of <io.h> with DOS names, which the
+  host backend's DOS-name layer serves on the host (include/pf_mem.h, pf_file.h say what a backend has to provide).
+
+*Written again in native.c* - each a few lines of C that repeat the DOS file's C on the direct backend's state:
+- pf_ticks / pf_ticks_set and g_ticks (irq.c, irq_data.c: the tick count with its section);
+- the mouse calls of mouse.c / mousedrv.c / services.c on events.c's pointer (the coordinates of the interface: x
+  0..639, y the range the program sets - the units pf_mouse_set_range_x / _y and pf_mouse_set_pos take);
+- pf_mem_largest, pf_dosmem_alloc / _free;
+- the searches, drives and directories of file.c and services.c (pf_find_first / next / attr, pf_file_size,
+  pf_dir_make, pf_drive_get / set, pf_find_open / more, pf_dir_change, pf_disk_free) on the DOS-name layer, and the
+  console pf_dos_print;
+- services.c / printer.c / criterr.c / vpage.c: what has no device on the host answers as the machine's no-op does.
+Not shared yet: the searches and drives use the C library's DOS calls (_dos_findfirst, _dos_setdrive, struct find_t),
+which in src/platform/common would count as open DOS constructs (docs/refactor/phase4-rules.md section 8); their
+records are DOS data of the map (g_find_record, g_dos_find_buf: B163's neighbour).
+
+*Proof of equal behaviour*:
+- the backend contract, tests/sdl/t_contract.c (tools/port/sdltest.py contract, in `make sdl-test` and `make sdl-test
+  BACKEND=direct`): the same test code, per program, linked once with the DOS backend's files on the machine (irq.c,
+  irq_data.c, mouse.c, mouse_data.c, mousedrv.c, services.c, intflag.c, mem.c, file.c, the data files) and once with
+  native.c on events.c, both with src/platform/common, the engine's kbd_on_key and the program's data in the DOS map's
+  order: the tick and its sections (pf_irq_save / restore values, nested), the keyboard's bytes (make / break, shift,
+  Alt+Q, Space, keypad held lists and their release order, E0 grey keys, F9, P, Esc, Ctrl) and every reader's answer
+  after each, every scan code 01h..58h through pf_key_wait, the mouse (reset record, ranges, swapped range, position,
+  events with masks, events inside a section, motion), the heap header, the DOS memory block (zeroed, extent, double
+  free), pf_dos_print's '$', the file wrappers (create, write, size by a lower-case name, seek_entry, delete).
+  CODE.1 145 lines, CODE.2 147 lines: identical; 21 lines also checked against what the DOS source says.  Lane 5.M:
+  both builds link the shared files (the key state machine, heap.c, fileio.c), so those lines are equal by
+  construction and what the keyboard lines compare is the delivery of the bytes (the machine's IRQ 1 against
+  events.c); the presses 59h..80h are probed now (B1064: the readers look them up behind the code table; the test
+  puts a block of known words there in both builds, tools/port/sdltest.py behind_table): CODE.1 185, CODE.2 187 lines
+  identical, 23 hand checks;
+- the 6 lock-step scenarios against the fake runs (chars, sdl1, walk1, inv1, save1, menu1: exit codes, CHARS, the
+  save files, 23 shown pages) pass on the direct program as on the machine;
+- the real-time tests (timer rate, keys, no re-entry, the audio lock, shutdown, 20 cycles without memory growth).
+
+## 4. Event delivery: every wait loop reaches an entry point
+
+The direct backend delivers the timer, the keyboard's bytes and the mouse only when the program calls it (events.c):
+at every read of the tick counter (the glue's pfsdl_ticks -> pfm_tick_read), the key polls of the glue, every mouse
+call (pf_mouse_read_status, set_pos, set_range_x / _y, get_motion, install_callback, reset), the end of a held section
+(pf_irq_restore, pf_irq_enable, pf_ticks_set, vga_modex.c's _enable) and every AIL call (the adapter holds the
+delivery while it holds the audio lock: pfm_hold / pfm_release, the machine's flags_save_cli / flags_load).  No signal.
+
+The wait loops (a static reading of src/game, src/engine, src/app/code1 / code2, src/core, src/res, src/platform/dos,
+lane 5.K; 5.G counted about 75 by another grain): 142 loops whose end depends on an event - every one reaches an entry
+point on every pass, none does not.  By chain:
+- the tick: `clock_ticks` (engine/core/engclock.c) -> pf_ticks: clock_wait_ticks (both programs), the title animation
+  and intro cards (frontend.c 309, 362, 375, 389, 403), chargen_edit_name (blink), credits;
+- the quit poll: `sys_poll_quit` -> `input_drain` -> pf_irq_save / pf_irq_restore (queue.c), reached through
+  mouse_poll_buttons (CODE.2, 90 loops of the game's screens: save, load, dialogue, spell book, cast, automap, hud,
+  inventory, menus, combat's game over, magnifier, documents, pictures), cursor_poll_buttons / chargen_wait_choice
+  (CODE.1, 24 loops of character creation), ui_click_dispatch (automap_screen, inventory_loop);
+- the key readers: pf_key_wait's own `while (g_kbd_key == 0) pf_host_poll()` (irq.c; native.c the same) -> sys_poll_quit;
+  eng_next_event -> pf_input_poll (msgbox, game_pause, save_edit_slot_name, automap_edit_note, front_manual_word_check,
+  rest_party, inventory_loop); pf_key_pending (wait.c mouse_wait_click_or_key);
+- the mouse status: pf_mouse_read_status in wait.c (8 loops) and clock_wait_ticks' release waits;
+- the sound: the 4 AIL waits of src/engine/audio/music.c (CODE.1 670 / 773, CODE.2 687 / 791: `while
+  (ail_sequence_status(...) != 2)`, `while (ail_sequence_volume(...))`) and dialogue_say_line's voice waits
+  (snd_sfx_is_playing -> ail_digital_playback_status, behind mouse_poll_buttons): on DOS they read the driver's memory
+  that AIL's own timer interrupt changes; on both SDL backends each call is the adapter's, which advances nothing
+  itself but takes the audio lock that the audio thread renders under, and its release is an entry point - the loop
+  ends when the audio thread has played the sequence to its end / the fade to 0 (no audio device: the adapter answers
+  "done" at once).
+- not an event wait: the retrace polls of vga_modex.c (wait_retrace: `while (inp(0x3da) & 8)`, `while (!(inp(0x3da) &
+  8))`) read the VGA model's status register, whose timing is the display's (events.c pf_machine_in: 70 Hz of wall time
+  in real time, alternating in lock step) - they end without an event.
+What has no entry point is a stretch, not a loop: loading (file reads, decompression), the film's decoding, a long C
+library call.  Events posted meanwhile wait for the next entry point; measured over the intro (sdl-rt direct): timer
+latency mean 2.7 ms, max 127 ms, 2 of 127 ticks later than 50 ms (the machine's signal net delivered them inside such
+stretches); none is lost (the tick count is what the timer posted).  Notes of the reading: the magnifier loop
+(game/items/use.c 354) watches pnt->mouse.buttons, which only a pointer move updates through mouse_on_event - a click
+in place does not end it, on DOS as here (original behaviour); g_sys_idle_hook is never set (sys_idle does nothing).
+
+## 5. Video: what stays on the VGA model, and where the engine still touches the VGA
+
+The direct backend keeps the VGA model (src/platform/host/vga.c) and its scan-out (sdl.c): the engine draws Mode X
+planes.  Mode set, page flip (CRTC start address), split row, palette and the retrace wait are pf_video_* calls of
+vga_modex.c (pf_video_set_mode, pf_video_set_text_mode, pf_video_set_draw_page, pf_video_show_page,
+pf_video_set_split_row, pf_video_set_palette), which programs the model's registers.  vga_modex.c's set_start writes
+the two CRTC start bytes between _disable / _enable: native.c gives it a held section of the delivery (its end an entry
+point, as the sti is on DOS); the only use of those names in the direct program (direct_check allows exactly that).
+
+Places above the interface that touch VGA state other than through pf_ or include/vram.h (the C references of drawing
+assembler; the same in the machine configuration):
+- src/engine/gfx/misc.c (CODE.2): outpw to the sequencer map mask (3C4h index 2) 6 times and to the graphics
+  controller (3CEh: mode 5 = 40h, read map 4) 2 times; the page address computed as `page << 15 | 0xa0000` twice
+  instead of pf_video_page_base;
+- src/engine/gfx/scaleblt.c (CODE.1): outpw to the map mask 4 times (the scaled blits);
+- src/engine/view/raycast.c (CODE.2): outpw to the map mask 2 times;
+- src/engine/view/floor.c, include/colscale.h, src/engine/gfx/misc.c, scaleblt.c, raycast.c: the planes through
+  vram.h (allowed: the interface for planar code);
+- src/platform/host/mousecb.c (the VGA guard around a mouse event: the video module's 85 bytes g_vga_state and the
+  sequencer / graphics controller index, map mask, mode, read map saved and restored) - platform code, but it reads
+  g_vga_state, vga_modex's private state.
+The engine's view code writes through g_view_page_base = pf_video_page_base (lane 4.V3).
+
+## 6. DOS memory: where the game's real-mode buffers go
+
+On DOS the game takes conventional memory (DPMI 0100h, below 1 MB) for what real-mode code reads: the mouse driver's
+SWIFT query buffer (pf_mouse_reset: 40h bytes, g_mouse_rm_buf / _seg / _sel, freed again without a SWIFT device) and
+the AIL drivers' buffers - the sample buffer of the effects (sfx.c: 0x612b0 / 0x61e68 bytes), the music's song group
+(music.c: 0xc800), the sequence state tables and the timbre cache.  On the direct backend the SWIFT query is gone
+(pf_mouse_reset answers "no SWIFT" without a buffer: no DOS memory is taken for the mouse), and pf_dosmem_alloc keeps
+its signature for the sound engine but is an ordinary zeroed block (events.c pfn_block_alloc, the size rounded as
+DPMI rounds it, freed at the program's end); *seg / *sel are a handle.  The machine's arena at 10000h..9FFFFh (a fixed
+mapping) is not used.
+
+## 7. What is left of the separation
+
+Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); what is left:
+
+1. The key state machine: done - readers, key state and key events in src/engine/input, the DOS backend keeps the
+   shells and the tick count.  Left: the declarations of the key state are still in c1pf.h / c2pf.h (the platform
+   interface's headers; code-neutral to move), and the names stay pf_key_* (kept: section 3).
+2. The checked heap: done (src/platform/common/heap.c).  pf_mem_largest and the DOS-memory blocks stay per backend.
+3. The file wrappers: the handle wrappers are shared (src/platform/common/fileio.c); the searches (pf_find_first /
+   next / attr, pf_file_size, pf_find_open / more), the drives, the directories and pf_disk_free are the same text in
+   both backends but use the C library's DOS calls (_dos_findfirst, _dos_setdrive, struct find_t), open DOS constructs
+   in a shared file; their records are DOS data of the map (g_find_record; CODE.2's g_dos_find_buf, B163's
+   neighbour).  pf_dos_print and pf_boot_ticks are DOS (int 21h, the BIOS data area).
+4. Video: vga_modex.c (the mode-X primitives) lives in src/platform/dos but is VGA code both configurations link; a
+   move out of src/platform/dos turns its port accesses into open marks of the inventory (phase4work scope_of: `dos`
+   only in the DOS directory, `cref` only for the C references under src/engine; one of the rule's fixed cases names
+   the file) - a decision on the scope rule, not taken by lane 5.M.  misc.c's page address (`page << 15 | 0xa0000`
+   twice instead of pf_video_page_base) is a code change of an engine function under the phase-4 rules (tests that
+   log the call, review, mutation records, a list entry): not done.  misc.c, scaleblt.c and raycast.c program the
+   sequencer / graphics controller themselves (section 5; the linear-frame-buffer step).  mousecb.c reads vga_modex's
+   state block: since lane 5.M declared as the 85-byte block it is (no accessor: an added function would change the
+   C reference's object).
+5. The sound: the game calls ail_* (27 calls); a pf_audio.h at that level (5.F's list) is the owner's decision.
+6. The mouse coordinates of the interface are the DOS driver's (x 0..639, ranges in driver units, column = x / 2):
+   the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.
+7. pf_mouse_event_callback, pf_mouse_present & co. (mousedrv.c) are logic, but CODE.2's callback carries a register
+   pragma for the assembler stub (`modify exact [eax gs]`): written again in native.c, not moved.
+
+## 8. Not covered
+
+The direct backend has no signal: a stretch without an entry point delays events (section 4).  Only Linux was run
+(no POSIX-specific call is left in src/platform/native: pthread mutex, clock_gettime, nanosleep).
+Lane 5.M ran clang and the sanitizers on the direct build: `make SDL=1 HOSTCC=clang` (build/sdl-direct-clang; gate
+rows `build SDL direct clang`, `sdl-test direct clang`: unit 299 checks, contract, e2e 6 of 6; rt passes too);
+`make SDL=1 SAN=1 [HOSTCC=clang]` with `make sdl-test SAN=1 [T=--rt]`: unit, contract and e2e pass under both
+compilers' AddressSanitizer / UBSan (findings reported, the run goes on: ASAN_OPTIONS halt_on_error=0), rt passes but
+the cycles' memory check (ASan's quarantine keeps freed blocks, 80 MB over 50 runs, as lane 5.G saw).  Findings:
+backend - the VGA guard's read of the video state through a one-byte declaration (mousecb.c, fixed), the t_sdl test's
+XMIDI extent read behind its array (fixed), the program's `void main` called as int main (prog.c: the DOS start-up's
+exit with main's register, kept; clang's function check left out for that call); game code - B1120 (new), B1100,
+B1101, B800, B134 again; the views that read neighbours by layout (the 1-based con_hp_adjust row, floor / raycast
+references, g_move_limit) and the misaligned accesses of packed records (the DOS layout); the store hook's cast
+in src/engine/gfx/sprops.c (pf_video_sprite_store_chunky's unsigned parameters through an int-typed pointer: clang's
+function check, phase-4 cast class, open).

@@ -177,6 +177,8 @@ void input_irq_restore(unsigned flags) { set_if((flags >> 9) & 1); }
 unsigned flags_save_cli(void) { unsigned f = eflags(); set_if(0); return f; }
 void flags_load(unsigned flags) { set_if((flags >> 9) & 1); }
 unsigned t_flags(void) { return eflags(); }
+unsigned pfm_hold(void) { return flags_save_cli(); }        /* the AIL adapter's section (machine.h) */
+void pfm_release(unsigned state) { flags_load(state); }
 
 /* ------------------------------------------------------------------ vectors, the BIOS */
 typedef void (*vecfn)(void);

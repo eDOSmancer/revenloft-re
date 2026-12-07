@@ -34,9 +34,14 @@
 #                  [HOSTCC=clang]: every test of the manifest that is not slow (unit tests and integration runs) built and run
 #                  natively against the same expected files; a test listed in tests/host-skip.txt with its verdict is
 #                  SKIP-HOST, a listed test that passes fails (work directories build/port/host/)
-#   make SDL=1     phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md): CODE.1 and CODE.2 as one native
-#                  32-bit program on the SDL3 backend (src/platform/sdl, src/app/sdl; tools/port/sdlprog.py): build/sdl/ravenloft;
-#                  make sdl-test: its tests (tools/port/sdltest.py; T=--unit: the unit tests only; T=--rt: the real-time tests, lane 5.G)
+#   make SDL=1     phase 5 lanes 5.F / 5.K / 5.M (docs/REFACTOR.md 6.6, docs/RUNNING.md): CODE.1 and CODE.2 as one native
+#                  32-bit program on the SDL3 backend (src/platform/sdl, src/app/sdl; tools/port/sdlprog.py), by default
+#                  (lane 5.M) on the direct backend (src/platform/native: the pf_ functions on SDL's events, no DOS backend, no
+#                  machine model): build/sdl-direct/ravenloft;  BACKEND=machine: the DOS backend on the PC model
+#                  (src/platform/sdl/machine.c), build/sdl/ravenloft;  HOSTCC=clang: built with clang (build/sdl[-direct]-clang);
+#                  SAN=1: with AddressSanitizer / UBSan (build/sdl-san[-direct][-clang]).  make sdl-test [BACKEND=] [HOSTCC=] [SAN=1]:
+#                  the tests of that build (tools/port/sdltest.py; T=--unit: the unit tests and the backend contract only;
+#                  T=--rt: the real-time tests, lane 5.G)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
@@ -52,13 +57,16 @@ OW2 ?=
 HOST ?=
 HOSTCC ?=
 HOSTOPT = $(if $(HOSTCC),--cc=$(HOSTCC))
+BACKEND ?= direct
+BACKENDOPT = $(if $(BACKEND),--backend=$(BACKEND))
+SANOPT = $(if $(SAN),--sanitize)
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
 ifneq ($(SDL),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT)
 else ifneq ($(HOST),)
 all:
 	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT)
@@ -191,7 +199,7 @@ mutate-branches:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
-sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
+sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
 audio-test: ; $(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(UPDATE),UPDATE=1)   # phase 5 lane 5.D: the portable audio engine src/platform/audio, four native builds, its tests (tests/audio/audio.mk); UPDATE=1 rewrites their expected files
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)

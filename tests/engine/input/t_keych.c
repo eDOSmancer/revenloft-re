@@ -3,7 +3,7 @@
    keyboard controller's output buffer with command D2h (tests/hw.c): the controller raises IRQ1 and the handler runs as
    for a key typed on the machine - pf_irq_keyboard_handler reads port 60h, kbd_on_key (src/engine/input/hwevent.c)
    sets g_kbd_key, the held list, the last move key and the shift bits.  The driver then reads the keys as the game
-   does, through eng_next_event (src/engine/input/events.c) -> pf_input_poll (src/platform/dos/keyev.c) ->
+   does, through eng_next_event (src/engine/input/events.c) -> pf_input_poll (src/platform/common/keyev.c) ->
    pf_key_peek / pf_key_wait (src/platform/dos/irq.c) -> g_kbd_code_table, and logs what the event says for PEEK and
    WAIT: letters, digits, Backspace, Enter, a cursor key (keypad and the grey one with its E0 prefix), a shifted key, a
    key seen by repeated peeks while it is held (and its typematic repeat), keys released before they are taken (the

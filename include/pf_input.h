@@ -20,7 +20,7 @@ extern void pf_mouse_install_callback(int event_mask);     /* the driver calls t
    or the last one pressed and not yet taken.  PF_INPUT_PEEK runs the platform's poll hook once and reports the
    current key, which stays; PF_INPUT_WAIT runs the poll hook until there is a key and takes it.  The event's code is
    the key's code (keys.h: ASCII, or 0x100 + scan code); its type PF_EVENT_KEY when the code is not 0, else
-   PF_EVENT_NONE.  Returns the type.  Backends: src/platform/dos/keyev.c, src/platform/fake/irq_c1.c / irq_c2.c. */
+   PF_EVENT_NONE.  Returns the type.  Backends: src/engine/input/keyev.c (over the readers of src/engine/input/keyread.c), src/platform/fake/irq_c1.c / irq_c2.c. */
 struct pf_event {
     int type;
     int code;

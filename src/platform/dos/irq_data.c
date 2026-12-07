@@ -1,12 +1,8 @@
-/* @fragment CODE1:m17f50:1 */
-/* Uninitialised data of this module. */
-volatile unsigned char g_kbd_held_keys[24];
-/* @fragment CODE2:m40700:1 */
-/* Uninitialised data of this module. */
-unsigned char g_kbd_held_keys[12];
-/* @fragment CODE1:m17f50:2 CODE2:m40700:2 */
-/* BSS end */
 /* @modular CODE1 */
+/* The DOS backend's data of the keyboard and timer shells (src/platform/dos/irq.c): the acknowledge byte of port 61h,
+   the installed flag and the saved interrupt vectors, the tick count pf_ticks reads.  The key state the engine's
+   kbd_on_key writes and the readers read is src/engine/input/keystate_data.c (lane 5.M); in the program's map this
+   object lies directly ahead of it, the two together the extent of the original module's data. */
 #include "c1app.h"
 #include "c1eng.h"
 #include "c1gfx.h"
@@ -17,10 +13,6 @@ unsigned char g_kbd_held_keys[12];
 #include "keys.h"
 #include <conio.h>
 #include <dos.h>
-/* @fragment CODE1:m17f50:24 */
-
-/* Keyboard and timer state. */
-volatile unsigned char g_kbd_port61 = 0;
 /* @modular CODE2 */
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -33,47 +25,25 @@ volatile unsigned char g_kbd_port61 = 0;
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
-/* @fragment CODE2:m40700:24 */
-
-volatile unsigned char g_kbd_port61 = 0;
-/* @fragment CODE1:m17f50:25 */
-volatile unsigned char g_kbd_last_move_key = 0;
-/* @fragment CODE2:m40700:25 */
-unsigned char g_kbd_last_move_key = 0;
-/* @fragment CODE1:m17f50:26 CODE2:m40700:26 */
-volatile unsigned char g_kbd_key = 0;
-unsigned char g_kbd_shift = 0;
-/* @fragment CODE1:m17f50:27 */
-unsigned char g_kbd_space_flag = 0;
-/* @fragment CODE2:m40700:27 */
-volatile unsigned char g_kbd_space_flag = 0;
-/* @fragment CODE1:m17f50:28 CODE2:m40700:28 */
-unsigned char g_irq_installed = 0;
+/* @modular CODE1 CODE2 */
+/* (lane 5.M) The order fits the original extent of the module's data, 388 bytes, with the key state behind: WCC386 puts
+   each far pointer at a multiple of 6 from the start of the object and an int at a multiple of 4, so the three vectors
+   come first, the two bytes behind them and the count last - 24 bytes, no gap; the exact build keeps the original
+   order (the fragments' numbers). */
+/* @fragment CODE1:m17f50:29 CODE2:m40700:30 */
 void (__interrupt __far *g_irq_old_kbd)() = 0;
 void (__interrupt __far *g_irq_old_div)() = 0;
 void (__interrupt __far *g_irq_old_timer)() = 0;
-volatile unsigned char g_kbd_held_count = 0;
-/* @fragment CODE1:m17f50:29 */
-/* @fragment CODE2:m40700:29 */
-/* @fragment CODE1:m17f50:30 CODE2:m40700:30 */
-volatile int g_ticks = 0;
+/* @fragment CODE1:m17f50:24 */
+
+/* Keyboard and timer state. */
+volatile unsigned char g_kbd_port61 = 0;
+/* @fragment CODE2:m40700:25 */
+
+volatile unsigned char g_kbd_port61 = 0;
+/* @fragment CODE1:m17f50:28 CODE2:m40700:29 */
+unsigned char g_irq_installed = 0;
 /* @fragment CODE1:m17f50:31 */
-/* Key code per scan code: ASCII for letters (upper case), digits and punctuation, 0x100 + scan code for
-   function and cursor-pad keys, 0 for keys without a code. */
-int g_kbd_code_table[89] = {
-    0, 0x1b, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x30, 0x2d, 0x3d, 8, 9,
-    0x51, 0x57, 0x45, 0x52, 0x54, 0x59, 0x55, 0x49, 0x4f, 0x50, 0x5b, 0x5d, 0xd, 0x11d, 0x41, 0x53,
-    0x44, 0x46, 0x47, 0x48, 0x4a, 0x4b, 0x4c, 0x3b, 0x27, 0x60, 0x12a, 0x5c, 0x5a, 0x58, 0x43, 0x56,
-    0x42, 0x4e, 0x4d, 0x2c, 0x2e, 0x2f, 0x136, 0x2a, 0x138, 0x20, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e, 0x13f,
-    0x140, 0x141, 0x142, 0x143, 0x144, 0x145, 0x146, 0x147, 0x148, 0x149, 0x14a, 0x14b, 0x14c, 0x14d, 0x14e, 0x14f,
-    0x150, 0x151, 0x152, 0x153, 0, 0x154, 0, 0x157, 0x158
-};
-/* @fragment CODE2:m40700:31 */
-int g_kbd_code_table[89] = {
-    0, 0x1b, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x30, 0x2d, 0x3d, 8, 9,
-    0x51, 0x57, 0x45, 0x52, 0x54, 0x59, 0x55, 0x49, 0x4f, 0x50, 0x5b, 0x5d, 0xd, 0x11d, 0x41, 0x53,
-    0x44, 0x46, 0x47, 0x48, 0x4a, 0x4b, 0x4c, 0x3b, 0x27, 0x60, 0x12a, 0x5c, 0x5a, 0x58, 0x43, 0x56,
-    0x42, 0x4e, 0x4d, 0x2c, 0x2e, 0x2f, 0x136, 0x2a, 0x138, 0x20, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e, 0x13f,
-    0x140, 0x141, 0x142, 0x143, 0x144, 0x145, 0x146, 0x147, 0x148, 0x149, 0x14a, 0x14b, 0x14c, 0x14d, 0x14e, 0x14f,
-    0x150, 0x151, 0x152, 0x153, 0, 0x154, 0, 0x157, 0x158
-};
+/* @fragment CODE2:m40700:32 */
+/* @fragment CODE1:m17f50:32 CODE2:m40700:33 */
+volatile int g_ticks = 0;

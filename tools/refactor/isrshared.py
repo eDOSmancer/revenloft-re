@@ -79,7 +79,7 @@ def hosted(prog):
     the platform's host table (pfhost.c's pf_host_X forwards to host_table.member, hostreg.c sets pf.member =
     function) and REGISTERED (original names where the symbol database has one)"""
     disp = dict((m.group(2), m.group(1)) for m in re.finditer(r'\b(pf_host_\w+)\([^)]*\)\s*\{[^}]*\bhost_table\.(\w+)\(',
-                open(os.path.join(I.ROOT, 'src', 'platform', 'dos', 'pfhost.c')).read()))
+                open(os.path.join(I.ROOT, 'src', 'platform', 'common', 'pfhost.c')).read()))
     reg = dict(re.findall(r'\bpf\.(\w+)\s*=\s*(?:\((?:[^()]|\([^)]*\))*\)\s*)?(\w+)\s*;', open(os.path.join(I.ROOT, 'src', 'engine', 'core', 'hostreg.c')).read()))
     orig = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(I.ROOT, 'names', prog + '.csv'), newline=''))}
     out = [(disp[m], orig.get(f, f)) for m, f in reg.items() if m in disp]
@@ -99,7 +99,7 @@ for prog in I.PROGS:
         if r['module'].startswith('phase3:'): continue
         extra = p3names & set(re.findall(r'\b\w+\b', bodies.get((prog, n), ('c', ''))[1]))
         if extra: r['calls'] = sorted(set(r['calls']) | extra)
-    # step 3.13: the platform's shells reach the engine through the host table (src/platform/dos/pfhost.c): a call of a
+    # step 3.13: the platform's shells reach the engine through the host table (src/platform/common/pfhost.c): a call of a
     # dispatcher pf_host_X is a call of the function the engine registers for it (src/engine/core/hostreg.c); the same
     # for the engine's hooks that the application registers (REGISTERED)
     for disp, fn in hosted(prog):

@@ -1,5 +1,6 @@
 /* @host */
-/* glue.c - the machine's two hooks inside each program (lane 5.F).  tools/port/sdlprog.py compiles this file once per
+/* glue.c - the machine's two hooks inside each program (lane 5.F; the direct backend, lane 5.K, compiles it with
+   PF_NATIVE: the hooks of the tick counter, the key polls and the mouse polls without the mouse driver's callback).  tools/port/sdlprog.py compiles this file once per
    program with the program's own names (the names of the symbol database translated to the program's original ones,
    as every game file of the host build) and links it into that program's object set:
    - pf_mouse_callback_stub: the far callback the program hands the mouse driver (int 33h function 0Ch; the DOS
@@ -14,10 +15,12 @@ extern void pf_mouse_callback_host(int ax, int bx, int cx, int dx, int si);
 extern int pfm_tick_read(void), pfm_take_tick_set(int *ticks);
 extern int pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si;
 
+#ifndef PF_NATIVE                           /* lane 5.K: the direct backend has no mouse driver to call back */
 void pf_mouse_callback_stub(void)
 {
     pf_mouse_callback_host(pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si);
 }
+#endif
 
 /* the scripted tests (script.c): where the program's cursor is drawn - CODE.1's g_cursor_drawn_x / _y, as the fake
    mouse of CODE.1 waits for it (src/platform/fake/mouse_c1.c); weak: CODE.2 has no such names (the query answers yes) */
@@ -35,7 +38,8 @@ int pfsdl_ticks(void)
 }
 
 /* the key polls and the main loop's Space latch (lock step: where the script delivers keys, as the fake keyboard does;
-   every call of these in the program but the DOS backend's own is renamed to the pfsdl_ form) */
+   every call of these in the program but the backend's own and the key state machine's - src/engine/input/keyread.c,
+   keyev.c, lane 5.M - is renamed to the pfsdl_ form) */
 struct pf_event;
 extern int pf_input_poll(struct pf_event *ev, int how), pf_key_pending(void), pf_key_peek(void), pf_key_wait(void), pf_key_take_space(void);
 extern void pfm_key_point(void), pfm_key_taken(int code), pfm_frame_point(void), pfm_peek_point(void);

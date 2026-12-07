@@ -1,7 +1,7 @@
 /* @modular CODE1 CODE2 */
 /* The engine's input events for the game and the engine's own wait loops (include/engevent.h; docs/REFACTOR.md 4.4
    eng_next_event, 4.1 rule 2; phase 4, lane 4.V2).  The keys come from the platform's event source (pf_input_poll:
-   the DOS backend's key readers, src/platform/dos/keyev.c, or the fake backend's script); a peek leaves the current
+   the key readers of src/engine/input/keyread.c through src/engine/input/keyev.c, or the fake backend's script); a peek leaves the current
    key where it is, a wait takes it.  The pass-throughs eng_key_peek / eng_key_get (inputsvc.c) lost their last callers
    with lane 4.V4 and were deleted by lane 4.V5.  Made in phase 4: no original. */
 #include "pf_input.h"

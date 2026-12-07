@@ -1,6 +1,9 @@
 /* @host */
 /* machine.h - the machine below the DOS backend on a modern host (phase 5, lane 5.F; docs/REFACTOR.md 6.6 "Status:
-   5.F").  The game keeps its DOS backend (src/platform/dos: the interrupt handlers, the key readers, the int 33h mouse
+   5.F").  Lane 5.K: the front end's half of this header (the events posted, the time modes, the program runs, the
+   tick reads, the mouse range, the screen CRCs) is also answered by the direct backend, src/platform/native/events.c,
+   which the BACKEND=direct build links in place of machine.c; the machine's own half (IF, vectors, int 33h, DPMI,
+   ports) exists only here.  The game keeps its DOS backend (src/platform/dos: the interrupt handlers, the key readers, the int 33h mouse
    calls, the VGA code) and the host backend (src/platform/host: the VGA model, the DOS file services); what that code
    asks of the hardware and the BIOS / DOS / DPMI / mouse driver is answered here, and the SDL3 front end
    (src/platform/sdl/sdlmain.c, video.c, input.c, audio.c) feeds it with real time, keys, mouse and sound:
@@ -62,6 +65,11 @@ struct pfm_stats {
     unsigned long audio_callbacks;
 };
 extern struct pfm_stats pfm_stats;
+
+/* a section that no event may enter (the AIL adapter's calls, ail.c): the machine clears the interrupt flag and puts
+   the flags back (an sti delivers); the direct backend (lane 5.K) holds its delivery the same way */
+unsigned pfm_hold(void);
+void pfm_release(unsigned state);
 
 /* the program run (src/platform/sdl/prog.c, src/app/sdl/main.c) */
 void pfm_program_start(int prog);           /* 1 / 2: vectors, mouse driver and IF reset, as after a DOS exec */
