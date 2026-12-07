@@ -4495,6 +4495,53 @@ without asynchronous signals, under clang and the sanitizers.**
 - *tests/host-skip.txt*: 30 lines + 1 clang-only before (DOS 23, MEM 1, HEAP 1, LAY 4, UNINIT 1; OPEN 1 clang), 25 after
   (DOS 23, MEM 1, UNINIT 1).  No defect registered (201 entries): the causes were the test side and the host.
 
+**Status: 5.K (branch `refactor-5k` from 0afcbe0e; 2026-12-07): the platform interface written directly on the host,
+no DOS backend and no PC model in the SDL program.**
+- *What.*  `make SDL=1 BACKEND=direct` builds build/sdl-direct/ravenloft: the same one-process program as 5.F / 5.G, in
+  which no object of src/platform/dos is linked but the mode-X primitives (vga_modex.c, the C reference, on the VGA
+  model: decision 6 open) and src/platform/sdl/machine.c is not linked at all.  The direct backend src/platform/native:
+  native.c (compiled per program with its names, as the glue) defines every pf_ function and the five variables the
+  engine, res and game layers take from the DOS backend; events.c (once) queues what the SDL front end and the test
+  script post and delivers it on the program's thread at the backend's entry points (the tick reads, the key and
+  mouse calls, the end of a held section - pf_irq_restore, pf_irq_enable, pf_ticks_set -, the AIL adapter's calls), and
+  answers the front end's half of machine.h, so sdl.c, script.c, prog.c, map.c, audio.c, ail.c and main.c serve both
+  configurations.  No interrupt vector, port (but the VGA code's), int 33h, DPMI, real-mode memory or signal; the
+  build checks it per object (sdlprog.py direct_check: `direct backend CODE.n: ... no DOS / BIOS / DPMI / mouse driver /
+  interrupt service referenced`).  The machine build stays the default, unchanged.
+- *Inventory (docs/refactor/native-inventory.md):* 91 symbols the other layers take from the DOS backend (CODE.1 73,
+  CODE.2 88): 80 interface functions, 5 variables (g_kbd_key, g_kbd_shift, g_kbd_last_move_key, g_kbd_space_flag:
+  the key state the engine's kbd_on_key and input queue share with the readers; g_ticks), 6 mode-X functions declared
+  in the gfx headers; 26 of them video (kept), 3 shared, 62 defined by native.c.  The 142 wait loops whose end depends
+  on an event all reach an entry point on every pass (table by chain in section 4; the 4 AIL waits through the
+  adapter's lock and release); vga_modex.c's two retrace polls end by the VGA model's display timing.
+- *Shared vs written again.*  pfhost.c (the host table) and keyev.c (pf_input_poll) moved to src/platform/common and
+  are linked by both backends (objects unchanged: gate b4 397 / 722 equivalent, 0 different).  The key readers of
+  irq.c, the checked heap of mem.c, the file wrappers of file.c and the mouse calls are written again in native.c:
+  they are fragments of original modules mixed with DOS code, and their data lie in the DOS map (B1064 reads behind
+  the code table; CODE.2 pf_key_is_down shares its return with the stub behind it) - moving them is a phase-4-rules
+  step (inventory section 7).  Proof: tests/sdl/t_contract.c, the same calls against the DOS backend on the machine and
+  against the direct backend, per program, in the DOS map's data order (145 / 147 lines identical, 21 checked by
+  hand); the press of 59h..80h is not probed (B1064, layout-dependent).
+- *Tests (rows `build SDL direct`, `sdl-test direct`, `sdl-rt direct` of `make gates`; gates-quick: build SDL direct and
+  its unit tests).*  t_sdl.c on events.c (299 checks: the key table, the mouse mapping, the VGA scan-out, the DOS names,
+  the audio adapter as for the machine; the direct delivery - hold / release, a handler never entered twice, lock-step
+  ticks, the pointer, the blocks, program start, the signal refused - in place of the machine's IF, vectors, int 33h and
+  DPMI checks); the contract (both programs, also in `make sdl-test`); the 6 lock-step scenarios against the fake runs
+  pass unchanged (chars, sdl1, walk1, inv1, save1, menu1); the real-time tests in sync delivery (timer 18.29 Hz posted,
+  124 key bytes, no re-entry, the audio lock, exits, 20 cycles 0 kB growth).  Timer latency over the intro: mean 2.7 ms,
+  max 127 ms (2 of 127 ticks later than 50 ms: loading stretches without an entry point, where the machine's signal net
+  delivered; counted, not lost).
+- *Changes outside src/platform/native.*  ail.c takes the section through pfm_hold / pfm_release (machine.c:
+  flags_save_cli / flags_load as before); glue.c without the mouse driver's callback stub under PF_NATIVE; sdlprog.py
+  `--backend=direct`; sdltest.py `--backend=direct` and the contract; gates.py three rows; Makefile BACKEND=; paths of
+  the two moved files (order.txt, manifest, the fake's replaces line, isrshared.py, comments).  No game, engine or res
+  source changed but comments naming the moved files.
+- *Left* (inventory section 7): the key state machine split between the engine and the backend (move the readers and
+  the variables into src/engine/input under the rules), the checked heap and the file wrappers (shared file once cut
+  out of their modules), the VGA programming above the interface (misc.c, scaleblt.c, raycast.c outpw; vga_modex.c in
+  the DOS directory; mousecb.c reading vga_modex's state), the ail_* calls (a pf_audio.h is the owner's choice), the
+  interface's mouse units (the DOS driver's).  No defect registered.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

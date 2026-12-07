@@ -17,6 +17,8 @@ program on Linux, from your own copy of the game's files. Nothing of the game is
 
     make SDL=1            # build/sdl/ravenloft
     make sdl-test         # its tests (the end-to-end part needs GAMEDIR / GAMEISO as the other tests)
+    make SDL=1 BACKEND=direct        # build/sdl-direct/ravenloft: the same program on the direct backend
+    make sdl-test BACKEND=direct     # (src/platform/native: no DOS backend, no PC model; --irq sync only)
 
 ## Start
 
