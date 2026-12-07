@@ -1,18 +1,20 @@
-# lane 5.G, tools/port/sdltest.py e2e menu1: CODE.2 with the CHARS of character creation; the pointer at the top edge
-# opens the game menu, its entry under column 100 the mage's spell screen (memorize); a right click there leads to
-# the load screen (the shown pages compared inside both loops, `auto` as in inv1); "Load Game 1" (the quick start
-# party of the release's SAVE01) loads it - and the program ends with exit code 01 after "Unable to open palette
-# file" under the fake backend and on SDL alike (not run under DOS: docs/REFACTOR.md 6.6 "Status: 5.G").
+# lane 5.G / 5.R, tools/port/sdltest.py e2e menu1 (and the DOS integration run ldmenu): CODE.2 with the CHARS of character
+# creation; the pointer at the top edge opens the game menu, the click under column 180 its entry LOAD; on the load
+# screen "Load Game 1" (the quick start party of the release's SAVE01: the shipped default save) loads it.  The rest of
+# that click (a click is held for 8 polls, as the fake mouse holds it) is seen by the game menu again, under column 55:
+# PRAY, the priest spell screen of the loaded party's cleric - its page (`auto`: taken inside the screen's own loop)
+# shows the game loaded.  DONE (row 5, column 275) leaves it; the rest of that click hits QUIT, "Yes" ends the game
+# (game_exit(-1)).  Before lane 5.R this scenario never reached the load screen: its clicks opened the priest screen,
+# whose palette "COLORS." the DOS-name layer did not find (exit 01, "Unable to open palette file").
 click 200 160
 click 200 160
 frames 2
 auto 200 160 27
 screen start
-click 0 100
-screen book
-rclick 200 160
+click 0 180
 screen load
 click 34 55
-screen loading
-frames 3
-screen after
+screen loaded
+click 5 275
+screen quit
+click 210 180

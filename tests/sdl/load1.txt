@@ -1,0 +1,15 @@
+# lane 5.R, tools/port/sdltest.py e2e load1 (and the DOS integration run ldtitle): CODE.2 started without CHARS (the
+# launcher's first run, as title1): the title menu's "load game" (pointer row 290: <= 300), on the load screen "Load
+# Game 1" (the quick start party of the release's SAVE01: the shipped default save); the game is read, a click goes
+# to the game (the title menu's loop has ended: the main loop), the shown page at the main loop, then a step forward.
+click 290 100
+click 290 100
+click 290 100
+click 290 100
+click 34 55
+click 200 160
+frames 3
+screen loaded
+click 305 158
+frames 12
+screen fwd1

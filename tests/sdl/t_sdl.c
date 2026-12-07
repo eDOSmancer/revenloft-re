@@ -396,6 +396,50 @@ static void t_files(void)
     fd = port_open("G:\\RES9", O_RDONLY); check(fd < 0, "a drive not mounted");
 }
 
+/* lane 5.R: the cases of the DOS-name layer that broke loading a saved game (docs/REFACTOR.md 6.6 "Status: 5.R"): the CD
+   at the start directory's own letter D: (an installation whose INFO.DAT names D:\RLOFT), the save slots' directory
+   service (chdir into WORK, the FCB delete there, chdir ".."), a name with an empty extension ("COLORS."), and
+   searches that are not run to their end (pf_file_size reads one entry of each) */
+#pragma pack(push, 1)
+struct t_find { char reserved[21]; char attrib; unsigned short wr_time, wr_date; unsigned int size; char name[13]; };
+#pragma pack(pop)
+extern int port_chdir(const char *path);
+extern unsigned _dos_findfirst(const char *path, unsigned attr, struct t_find *f), _dos_findnext(struct t_find *f);
+extern void _dos_getdrive(unsigned *drive);
+extern void fcb_delete(const char *fcb);
+static void t_files_game(void)
+{
+    char cwd[1024], dir[1100], fcb[12]; int fd, k, n; FILE *f; unsigned drive = 0; struct stat st;
+    static struct t_find rec[100]; struct t_find one;
+    static const char *const files[] = { "COLORS", "WORK/SAVE.DAT", "WORK/LEV022.DAT", "SAVE01/SAVE.DAT", "SAVE01/LEV022.DAT", "cd2/RLOFT/RES9" };
+    if (!getcwd(cwd, sizeof cwd)) return;
+    mkdir("WORK", 0777); mkdir("SAVE01", 0777); mkdir("cd2", 0777); mkdir("cd2/RLOFT", 0777);
+    for (k = 0; k < 6; k++) if ((f = fopen(files[k], "w")) != 0) { fputs("x", f); fclose(f); }
+    snprintf(dir, sizeof dir, "%s/cd2", cwd);
+    pf_dosfs_mount(3, dir);                                  /* D: as the owner's INFO.DAT names it: the start directory's letter */
+    _dos_getdrive(&drive); check(drive == 3, "the CD at D:: the game directory is C: (the current drive), as installed on the PC");
+    fd = port_open("D:\\RLOFT\\RES9", O_RDONLY | 0x40000000); check(fd >= 0, "D:\\RLOFT\\RES9 is the CD's file"); if (fd >= 0) close(fd);
+    fd = port_open("COLORS", O_RDONLY | 0x40000000); check(fd >= 0, "COLORS (relative) is the game directory's"); if (fd >= 0) close(fd);
+    check(port_chdir("WORK") == 0, "chdir WORK on the game's drive (res_slot_clear) with the CD at D:");
+    fcb[0] = 0; memset(fcb + 1, '?', 11);
+    fcb_delete(fcb);
+    check(stat("SAVE.DAT", &st) != 0 && stat("LEV022.DAT", &st) != 0, "the FCB delete empties WORK (the current directory)");
+    check(port_chdir("..") == 0, "chdir .. back to the game directory");
+    check(getcwd(dir, sizeof dir) && !strcmp(dir, cwd), "the process is in the game directory again");
+    check(stat("COLORS", &st) == 0 && stat("SAVE01/SAVE.DAT", &st) == 0, "the FCB delete left the other directories alone");
+    fd = port_open("COLORS.", O_RDONLY | 0x40000000); check(fd >= 0, "COLORS. (an empty extension) names COLORS, as on DOS"); if (fd >= 0) close(fd);
+    fd = port_open("colors.", O_RDONLY | 0x40000000); check(fd >= 0, "colors. (lower case, empty extension)"); if (fd >= 0) close(fd);
+    fd = port_open("SAVE01.\\SAVE.DAT", O_RDONLY | 0x40000000); check(fd >= 0, "a directory with an empty extension"); if (fd >= 0) close(fd);
+    for (k = n = 0; k < 100; k++) n += _dos_findfirst("COLORS", 0, &rec[k]) == 0;   /* each search left after its first entry */
+    check(n == 100, "100 searches not run to their end each find their entry");
+    for (k = n = 0; k < 100; k++) n += _dos_findfirst("SAVE01\\SAVE.DAT", 0, &one) == 0;   /* pf_file_size: one record again and again */
+    check(n == 100, "the same record searched 100 times");
+    k = _dos_findfirst("SAVE01\\*.*", 0, &one);
+    check(k == 0 && !strcmp(one.name, "LEV022.DAT"), "after them a search of SAVE01 still finds its first file");
+    k = _dos_findnext(&one); check(k == 0 && !strcmp(one.name, "SAVE.DAT"), "and its second");
+    k = _dos_findnext(&one); check(k == 18, "and ends (18)");
+}
+
 /* ------------------------------------------------------------------ the sound interface (include/pf_audio.h) on the engine */
 /* lane 5.N: the calls go through the interface the game's music and sound-effect modules call (pfaudio.c, compiled here
    with the interface's names; in the program once per program with the program's names) */
@@ -508,9 +552,9 @@ static void t_ail(void)
 int main(void)
 {
 #ifndef PF_NATIVE
-    t_keys(); t_view(); t_vga(); t_machine(); t_delivery(); t_files(); t_ail();
+    t_keys(); t_view(); t_vga(); t_machine(); t_delivery(); t_files(); t_files_game(); t_ail();
 #else
-    t_keys(); t_view(); t_vga(); t_direct(); t_files(); t_ail();
+    t_keys(); t_view(); t_vga(); t_direct(); t_files(); t_files_game(); t_ail();
 #endif
     printf("t_sdl: %d checks, %d failed\n", checks, failed);
     return failed != 0;
