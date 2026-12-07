@@ -344,7 +344,7 @@ def check(progs, quiet=False):
         for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
             for x in fn:
                 f = rel(os.path.join(dp, x))
-                if f not in files and not x.endswith('.md'): warn.append('%s is not a fragment of any module and not a header' % f)
+                if f not in files and not x.endswith('.md') and not fragmod.is_host(f): warn.append('%s is not a fragment of any module and not a header' % f)
     for p in progs:
         for r in db[p]:
             if r['new'] not in used[p] and r['kind'] != 'entry': warn.append('%s: %s (%s) is not used in the sources' % (p, r['new'], r['original']))

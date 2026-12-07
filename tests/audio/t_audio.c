@@ -1,7 +1,7 @@
-/* t_audio.c - unit and integration tests of the portable audio engine host/platform/audio (lane 5.D; run by
+/* t_audio.c - unit and integration tests of the portable audio engine src/platform/audio (lane 5.D; run by
    `make audio-test`, tests/audio/audio.mk).  Every input is made here, byte by byte: XMIDI files, timbres, a timbre
    library, Creative Voice Files.  The expected values are written by hand and the comment next to each says how
-   it follows from the model (AIL 2's XMIDI.ASM / YAMAHA.INC / DMASOUND.ASM as described in host/platform/audio).
+   it follows from the model (AIL 2's XMIDI.ASM / YAMAHA.INC / DMASOUND.ASM as described in src/platform/audio).
    The program prints one line per check and the PCM hashes; tests/audio/run.py runs it from four builds (gcc and
    clang, 32 and 64 bit), requires the four outputs to be identical and equal to tests/audio/expected/t_audio.txt. */
 #include <stdio.h>

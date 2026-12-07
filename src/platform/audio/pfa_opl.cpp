@@ -1,3 +1,4 @@
+/* @host */
 // pfa_opl.cpp - thin C wrapper around the ymfm OPL2 / OPL3 cores (src/thirdparty/ymfm, BSD-3-Clause); the only C++
 // of the audio engine (lane 5.D).  No timers, no IRQs, no busy flag: the AIL driver model never reads the chip.
 #include "pfa_opl.h"

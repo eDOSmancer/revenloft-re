@@ -1,4 +1,4 @@
-# tests/audio/audio.mk - the tests of the portable audio engine host/platform/audio (phase 5, lane 5.D; docs/REFACTOR.md
+# tests/audio/audio.mk - the tests of the portable audio engine src/platform/audio (phase 5, lane 5.D; docs/REFACTOR.md
 # 6.6 "Status: 5.D").  `make audio-test` runs it from the top Makefile.
 #
 # Four native builds of the engine and its test programs, each with its own warnings as errors:
@@ -13,7 +13,7 @@
 #   make audio-test UPDATE=1   rewrites tests/audio/expected/*.txt and the local golden from this run (review the diff)
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
 OUT := $(ROOT)/build/audio
-SRC := $(ROOT)/host/platform/audio
+SRC := $(ROOT)/src/platform/audio
 YM := $(ROOT)/src/thirdparty/ymfm
 T := $(ROOT)/tests/audio
 PYTHON ?= python3

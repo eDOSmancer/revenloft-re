@@ -1,13 +1,13 @@
+/* @host */
 /* pfa.h - the portable audio engine (phase 5, lane 5.D; docs/REFACTOR.md 6.6 "Status: 5.D").
 
    What the AIL/32 drivers of the game do, without DOS: an XMIDI sequencer at the AIL time base (120 intervals per
    second), the Ad Lib-class FM driver model (Miles AIL "YAMAHA.INC": voice slots, voice stealing by priority, the
    timbre cache with LRU replacement, the register arithmetic) driving an emulated OPL2 or OPL3 (ymfm), and the
    digital driver's Creative Voice File player (block chain, repeat loops, silence, markers), mixed into signed
-   16-bit interleaved stereo PCM that the caller pulls.  A future modern backend (SDL3) puts this behind the
-   platform interface; nothing here knows about SDL, files, threads or time.  It lives in host/, not src/: every
-   C file under src/ is a fragment of one of the two DOS programs for the build tools (tools/fragments.py), and this
-   code belongs to neither of them (yet).
+   16-bit interleaved stereo PCM that the caller pulls.  The SDL3 backend (src/platform/sdl/ail.c, lane 5.F) puts it
+   behind the AIL calls of the game; nothing here knows about SDL, files, threads or time.  A host file (the @host marker
+   of tools/fragments.py on its first line): part of neither DOS program (moved from host/platform/audio by lane 5.F).
 
    Every piece of state lives in the context (struct pfa); there are no globals.  Data handed to pfa_seq_register
    and pfa_voc_load is referenced, not copied (as AIL does): it must stay valid while the sequence is registered /

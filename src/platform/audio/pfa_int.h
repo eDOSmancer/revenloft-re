@@ -1,3 +1,4 @@
+/* @host */
 /* pfa_int.h - the context of the audio engine and the calls between its parts (lane 5.D).
    Sources the models follow: the AIL 2.14 release of John Miles (public domain since 26 May 2000; the copy read
    was the mirror github.com/Tronix286/AIL2): XMIDI.ASM (the XMIDI driver shell: sequencer, controllers, ramps),

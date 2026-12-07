@@ -1,3 +1,4 @@
+/* @host */
 /* pfa.c - the audio engine's context and render loop (lane 5.D; the parts: pfa_seq.c the XMIDI driver shell,
    pfa_fm.c the FM synthesizer model, pfa_opl.cpp the ymfm chip, pfa_voc.c the digital channel, pfa_parse.c the
    formats).  Timing, all in integers and so the same on every compiler and word size:

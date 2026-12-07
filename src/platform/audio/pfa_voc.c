@@ -1,3 +1,4 @@
+/* @host */
 /* pfa_voc.c - the digital driver's Creative Voice File player (lane 5.D), from the behaviour of AIL 2's DMASOUND.ASM
    (VOC mode: play_VOC_file, start_d_pb, stop_d_pb, process_block, the end-of-block interrupt) as the game's
    A32SBDG / A32SBPDG / A32PASDG / A32ALGDG drivers dispatch the blocks (checked on their code: types 0..8, nothing

@@ -1,3 +1,4 @@
+/* @host */
 /* pfa_seq.c - the XMIDI driver shell (lane 5.D): what AIL 2's XMIDI.ASM does for every music driver.  Written from
    the behaviour of XMIDI.ASM (AIL 2.14, public domain since 2000; see pfa_int.h), procedure by procedure; the
    comments name the AIL procedure each part models.  Facts the model keeps, because the game's music depends on

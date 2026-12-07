@@ -1,3 +1,4 @@
+/* @host */
 /* pfa_fm.c - the Ad Lib-class synthesizer model of the AIL FM drivers (lane 5.D): YAMAHA.INC of AIL 2.14 (public
    domain since 2000) as the game's A32ADLIB / A32SBFM (YM3812) and A32SP2FM (YMF262) drivers use it, written from
    its behaviour (see pfa_int.h).  What it decides, and so what the game's music sounds like:

@@ -1,3 +1,4 @@
+/* @host */
 /* pfa_opl.h - the one C interface of the audio engine to an OPL chip emulator (lane 5.D, docs/REFACTOR.md 6.6).
    Implemented in pfa_opl.cpp on top of ymfm (src/thirdparty/ymfm, BSD-3-Clause): OPL2 = ymfm::ym3812 at the Ad Lib
    clock 3579545 Hz, OPL3 = ymfm::ymf262 at 14318181 Hz; both produce one sample per 72 (OPL3: 288) clocks, 49716 Hz.

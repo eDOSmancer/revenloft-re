@@ -1,3 +1,4 @@
+/* @host */
 /* pfa_parse.c - the file formats the audio engine reads (lane 5.D): XMIDI (IFF), the global timbre library, the
    Creative Voice File.  Pure functions over caller memory; every read is checked against the size given (AIL reads
    without bounds - where it would run off its data, these return "not found" / "malformed").

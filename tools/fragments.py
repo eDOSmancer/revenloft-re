@@ -16,6 +16,11 @@ Markers are whole lines (C: a comment, assembler: a ';' comment):
     /* @modular CODE2 */                           the following lines are compiled by the modular build of the
                                                    named program(s) only (declarations a file needs on its own)
     ; @fragment CODE2:a45680:1                     the same in an assembler file
+    /* @host */                                    (first line only, the file has no other marker) a file of the
+                                                   modern host backends (src/platform/sdl, src/platform/audio, the
+                                                   app entry src/app/sdl; phase 5 lane 5.F): part of neither DOS
+                                                   program - no region, not a source file of either build, never
+                                                   compiled by a DOS compiler
 
 Every line of a source file belongs to the region of the marker above it; the first line of a file is a marker. The
 exact build concatenates a module's fragments in the order of their numbers, without the marker lines: that is the
@@ -33,6 +38,7 @@ SRC = os.path.join(ROOT, 'src')
 TAG = r'(CODE[12]):([am][0-9a-f]{5}|xib):([1-9][0-9]*)'
 MARK_C = re.compile(r'/\* @(fragment|modular)((?: \S+)+) \*/\r?\n?$')
 MARK_A = re.compile(r'; @(fragment|modular)((?: \S+)+)\r?\n?$')
+MARK_HOST = re.compile(r'/\* @host \*/\r?\n?$')
 
 def rel(p): return os.path.relpath(p, ROOT)
 def read(path): return open(path, encoding='latin-1', newline='').read()
@@ -45,9 +51,23 @@ class Region:
     def text(self): return ''.join(self.lines)
     def progs(self): return {t[0] for t in self.tags} if self.kind == 'fragment' else set(self.tags)
 
+def host_text(text):
+    """True if the text is a host file's (its first line is the @host marker)"""
+    return MARK_HOST.match(text.split('\n', 1)[0] + '\n') is not None
+
+def is_host(path):
+    """True if the file (path relative to ROOT) is a host file: its first line is /* @host */"""
+    try:
+        with open(os.path.join(ROOT, path), encoding='latin-1', newline='') as f: return host_text(f.readline())
+    except OSError: return False
+
 def parse(path, text):
-    """[Region] of the text of a source file; SystemExit on a malformed or misplaced marker"""
+    """[Region] of the text of a source file ([] for a host file); SystemExit on a malformed or misplaced marker"""
     mark = MARK_A if lang(path) == 'asm' else MARK_C; out = []
+    if host_text(text):
+        for i, l in enumerate(text.splitlines(True)[1:], 2):
+            if '@fragment' in l or '@modular' in l or '@host' in l: raise SystemExit('%s:%d: a host file has no other marker' % (path, i))
+        return []
     for i, l in enumerate(text.splitlines(True), 1):
         m = mark.match(l)
         if m:
@@ -64,6 +84,7 @@ def parse(path, text):
                 tags = args
             out.append(Region(kind, tags, l, [], i)); continue
         if '@fragment' in l or '@modular' in l: raise SystemExit('%s:%d: marker not on a line of its own / malformed' % (path, i))
+        if '@host' in l: raise SystemExit('%s:%d: the @host marker is the first line of a host file' % (path, i))
         if not out: raise SystemExit('%s:1: the first line of a source file is a marker' % path)
         out[-1].lines.append(l)
     if not out: raise SystemExit('%s: no marker' % path)
@@ -79,12 +100,26 @@ def regions(path):
     return out
 
 def source_files():
+    """the C and assembler files of src/ that are sources of the DOS programs (host files left out)"""
     out = []
     for dp, dn, fn in os.walk(SRC):
         dn.sort()
         for f in sorted(fn):
-            if f.endswith(('.c', '.asm')): out.append(rel(os.path.join(dp, f)))
+            if f.endswith(('.c', '.asm')) and not is_host(rel(os.path.join(dp, f))): out.append(rel(os.path.join(dp, f)))
     return out
+
+def selftest():
+    """the host marker's rules on made-up texts (run by check): [error]"""
+    errs = []
+    def fails(text):
+        try: parse('selftest.c', text)
+        except SystemExit: return True
+        return False
+    if parse('selftest.c', '/* @host */\nint x;\n') != [] or not host_text('/* @host */\r\nint x;\n'): errs.append('a host file is not recognised')
+    if not fails('/* @modular CODE1 */\n/* @host */\n'): errs.append('a @host marker below the first line is accepted')
+    if not fails('/* @host */\n/* @modular CODE1 */\nint x;\n'): errs.append('a host file with a region marker is accepted')
+    if host_text('/* @modular CODE1 CODE2 */\n') or host_text('int x; /* @host */\n'): errs.append('a file that is no host file is taken for one')
+    return ['fragments selftest: ' + e for e in errs]
 
 def table():
     """{(prog, module): {n: (path, region)}} over all source files; SystemExit on a duplicate"""
@@ -113,7 +148,7 @@ def list_text(prog, module, frs):
             ''.join('%s %d\n' % (frs[n][0], n) for n in sorted(frs)))
 
 def check(write=False, quiet=False):
-    errs = []; t = table(); want = {}
+    errs = selftest(); t = table(); want = {}
     for prog in PROGS:
         for kind, name, arg in order(prog):
             if kind not in ('c', 'asm'): continue

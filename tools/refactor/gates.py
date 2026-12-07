@@ -72,7 +72,7 @@ GATES = [
     # (make test HOST=1 HOSTCC=clang) builds and runs too, but its own differences are open: no row yet
     ('build HOST',      ['all', 'HOST=1'],                           False, r'^host program CODE\.\d'),
     ('test HOST',       ['test', 'HOST=1'],                          True,  r'^tests \('),
-    ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: host/platform/audio, 4 native builds; game data when present
+    ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: src/platform/audio, 4 native builds; game data when present
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
