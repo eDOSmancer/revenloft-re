@@ -66,7 +66,7 @@ struct pfm_stats {
 };
 extern struct pfm_stats pfm_stats;
 
-/* a section that no event may enter (the AIL adapter's calls, ail.c): the machine clears the interrupt flag and puts
+/* a section that no event may enter (the sound interface's calls, pfaudio.c / pfaudio_core.c): the machine clears the interrupt flag and puts
    the flags back (an sti delivers); the direct backend (lane 5.K) holds its delivery the same way */
 unsigned pfm_hold(void);
 void pfm_release(unsigned state);

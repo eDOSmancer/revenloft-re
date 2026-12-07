@@ -41,7 +41,7 @@ extern int pfsdl_init(const char *title, int scale, int aspect, int fullscreen),
 extern void pfsdl_loop(void), pfsdl_game_done(void), pfsdl_quit(void), pfsdl_script_start(void), pfsdl_script_log(const char *);
 extern int pfsdl_script_load(const char *path);
 extern void pfsdl_script_new_run(void);
-extern void pfsdl_ail_program_start(const unsigned char *config);
+extern void pfsdl_audio_program_start(const unsigned char *config);
 extern void pf_dosfs_mount(int drive, const char *dir);
 
 static struct pfm_prog progs[3] = { { 0, 0, 0, 0 },
@@ -73,7 +73,7 @@ static int run(int prog)
     snprintf(arg, sizeof arg, "%lu", (unsigned long)block);
     snprintf(name, sizeof name, "code.%d", prog);
     av[0] = name; av[1] = arg; av[2] = 0;
-    pfsdl_ail_program_start(block);
+    pfsdl_audio_program_start(block);
     if (lockstep) {
         char bl[600]; int k, n = 0;
         pfsdl_script_new_run();

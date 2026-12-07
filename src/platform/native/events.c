@@ -106,7 +106,7 @@ void pfn_release(int s)
     if (mode == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PFM_POINT_STI);
     deliver();
 }
-/* the AIL adapter's section (src/platform/sdl/ail.c): delivery held while a sound call holds the audio lock */
+/* the sound interface's section (src/platform/sdl/pfaudio_core.c): delivery held while a sound call holds the audio lock */
 unsigned pfm_hold(void) { return (unsigned)pfn_hold(); }
 void pfm_release(unsigned s) { pfn_release((int)s); }
 

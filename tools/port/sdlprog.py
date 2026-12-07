@@ -8,9 +8,10 @@ Each program is built as tools/port/hostprog.py builds the host integration runs
 the C references in place of the assembler, the names of the symbol database translated back to the original ones,
 the data in the order of the DOS build's map, the assembler objects' data and the state objects from the reference
 image, a stub ending the run for a function nothing defines), with three differences: the DOS backend stays (no fake:
-its interrupt handlers, key readers and int 33h calls run on the machine of src/platform/sdl/machine.c), the AIL
-entry points are the adapter's (src/platform/sdl/ail.c: each program's original name of ail_X renamed to pfsdl_ail_X),
-and the machine's glue (src/platform/sdl/glue.c, the program's names) is linked in.
+its interrupt handlers, key readers and int 33h calls run on the machine of src/platform/sdl/machine.c), the sound
+interface include/pf_audio.h is src/platform/sdl/pfaudio.c on the audio engine (lane 5.N: compiled per program with the
+program's names, as the glue; nothing of src/thirdparty/ail is linked), and the machine's glue
+(src/platform/sdl/glue.c, the program's names) is linked in.
 
 The merge (one process, two programs whose globals have the same names):
   1. per program, every object compiled; the calls of pf_ticks, pf_input_poll, pf_key_pending, pf_key_peek, pf_key_wait,
@@ -19,8 +20,9 @@ The merge (one process, two programs whose globals have the same names):
   2. the program's objects linked into one relocatable object (ld -r) with a linker script that puts all their data -
      initialised, zero-initialised, the literals made writable - into one section .pfprogN in the order of the DOS
      build's map, between __pfprogN_data_start and __pfprogN_data_end;
-  3. in that object: main -> pfprogN_main, exit -> pfm_prog_exit (src/platform/sdl/prog.c), the AIL entries -> the
-     adapter's; then every defined symbol made local but pfprogN_main and the two bounds (objcopy -G);
+  3. in that object: main -> pfprogN_main, exit -> pfm_prog_exit (src/platform/sdl/prog.c) (lane 5.N: the AIL entries
+     are no longer renamed here - pfaudio.c defines them under the program's names); then every defined symbol made
+     local but pfprogN_main and the two bounds (objcopy -G);
   4. both objects linked with the shared layer: the machine and the SDL front end (src/platform/sdl), the audio engine
      (src/platform/audio, ymfm), the host backend's VGA and DOS file models (src/platform/host), the DOS run-time
      stand-ins (tools/port/host/dosshim.c; the machine's definitions of the same names come first) and the launcher
@@ -34,7 +36,10 @@ backend and without the machine.  Per program, no object of src/platform/dos is 
 the DOS backend, on src/platform/native/events.c (linked in place of machine.c: the events delivered at the backend's
 entry points, the front end's API of machine.h); the platform-independent files of src/platform/common are shared by
 both.  After the link of each program object a check: no object of the program references a DOS, BIOS, DPMI, mouse
-driver or interrupt service (FORBIDDEN), port I/O only by the VGA code (PORT_IO_FILES); the line `direct backend:` reports it."""
+driver or interrupt service (FORBIDDEN), port I/O only by the VGA code (PORT_IO_FILES), and (lane 5.N, the AIL rule)
+the sound only through include/pf_audio.h: no object of src/thirdparty/ail linked, no symbol named ail_* and no symbol of
+the AIL run-time (names database area lib:ail) referenced but the interface's pf_audio_* names, each of which the
+program's pfaudio.c defines; the line `direct backend:` reports it."""
 import os, re, sys, csv, shutil, subprocess, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,13 +50,16 @@ import names as N
 OUT = os.path.join(ROOT, 'build', 'sdl')
 SDLDIR = 'src/platform/sdl'
 SHARED_C = ['src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/prog.c', 'src/platform/sdl/sdl.c',
-            'src/platform/sdl/audio.c', 'src/platform/sdl/ail.c', 'src/platform/sdl/script.c', 'src/app/sdl/main.c',
+            'src/platform/sdl/audio.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/script.c', 'src/app/sdl/main.c',
             'src/platform/host/vga.c', 'src/platform/host/dosfs.c']
 AUDIO_C = ['pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c']
 YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
 # lane 5.K: the direct backend (--backend=direct)
 NATIVE = []
 NATIVE_C = 'src/platform/native/native.c'
+# lane 5.N: the sound interface on the audio engine, compiled per program with its names; the AIL run-time's directory
+AUDIO_IF_C = 'src/platform/sdl/pfaudio.c'
+AIL_DIR = 'src/thirdparty/ail/'
 NATIVE_KEEP = ('src/platform/dos/vga_modex.c',)          # the mode-X primitives on the VGA model (decision 6)
 BACKEND_DIRS = ('src/platform/dos/', 'src/platform/common/')   # the backend's objects: their own calls are not hooked
 # lane 5.M: the key state machine, moved from the DOS backend into the engine's input layer: it defines the hooked key
@@ -93,19 +101,9 @@ def names_of(prog):
     """{new name: original name} of the symbol database of the program (names/CODEn.csv)"""
     return {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', T.PDIR[prog] + '.csv'), newline='')) if r['new']}
 
-def ail_map(prog):
-    """{original name of an AIL entry: the adapter's function} (lane 5.N: the entries carry the pf_audio_ names of
-    link/modular/renames.txt step 5.N; the adapter keeps the AIL names)"""
-    back = {n: o for p, o, n, s in N.renames() if s == '5.N' and p in (None, prog.replace('.', ''))}
-    out = {}
-    for new, orig in names_of(prog).items():
-        if new not in back: continue
-        base = back[new]
-        base = base[:-5] if base.endswith('_decl') else base
-        base = {'ail_timbre_cache_size': 'ail_default_timbre_cache_size', 'lx_load': 'ail_lx_load'}.get(base, base)
-        if prog == 'CODE.1' and base == 'ail_lx_load': continue      # CODE.1's loader is C (lx.c), linked as before
-        out[orig] = 'pfsdl_' + base
-    return out
+def areas_of(prog):
+    """{original name: area} of the symbol database of the program"""
+    return {r['original']: r['area'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', T.PDIR[prog] + '.csv'), newline=''))}
 
 def sdl_cflags():
     p = subprocess.run(['pkg-config', '--cflags', 'sdl3'], capture_output=True, text=True)
@@ -123,6 +121,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         if o in HP.HOST_REPLACED: continue
         if pubs[o] & states: continue
         if NATIVE and src.startswith('src/platform/dos/') and src not in NATIVE_KEEP: continue
+        if src.startswith(AIL_DIR): continue                # lane 5.N: CODE.1's driver loader; pfaudio.c is the interface
         fn = os.path.join(d, 'g_%s.c' % o)
         open(fn, 'w', encoding='latin-1').write(H.game_text(prog, src))
         units.append((fn, 'game', ' -j' in ' ' + opt, ['-Dmain=port_game_main'] if src.startswith('src/app/') else []))
@@ -142,6 +141,13 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         ok &= h.cc(h.cflags(prog, True, signed) + extra + ['-fdata-sections'], fn, o, log)
     gobj = os.path.join(d, 'glue.o')
     ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections'] + (['-DPF_NATIVE'] if NATIVE else []), glue, gobj, log)
+    # lane 5.N: the sound interface (include/pf_audio.h) on the audio engine, with the program's names
+    aud = os.path.join(d, 'pfaudio.c')
+    open(aud, 'w', encoding='latin-1').write(tr(AUDIO_IF_C, open(os.path.join(ROOT, AUDIO_IF_C), encoding='latin-1').read()))
+    aobj = os.path.join(d, 'pfaudio.o'); ofiles.append(aobj); dosobj.add(aobj); srcof[aobj] = AUDIO_IF_C
+    ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
+                '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'), '-I', os.path.join(ROOT, 'tools', 'port', 'include'),
+                '-I', h.headers(prog), '-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio')], aud, aobj, log)
     if NATIVE:                                  # lane 5.K: the direct backend, with the program's names
         nat = os.path.join(d, 'native.c')
         open(nat, 'w', encoding='latin-1').write(tr(NATIVE_C, open(os.path.join(ROOT, NATIVE_C), encoding='latin-1').read()))
@@ -192,7 +198,6 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     # lane 5.G: the program's heap is its run's (src/platform/sdl/prog.c pfm_malloc: given back when the run ends, as DOS
     # gives a program's memory back at its exit)
     for a in ('malloc', 'free', 'realloc', 'calloc'): cmd += ['--redefine-sym', '%s=pfm_%s' % (a, a)]
-    for a, b in ail_map(prog).items(): cmd += ['--redefine-sym', '%s=%s' % (a, b)]
     if not run(cmd + [rel], log): return None
     if not run(['objcopy', '-G', 'pfprog%s_main' % k, '-G', '__pfprog%s_data_start' % k, '-G', '__pfprog%s_data_end' % k, rel], log): return None
     if NATIVE and not direct_check(prog, ofiles + [gobj], srcof, log): return None
@@ -210,13 +215,44 @@ def direct_check(prog, objs, srcof, log):
         if p: ports[src] = p
     for src in sorted(ports):
         if src not in PORT_IO_FILES: bad.append('%s does port I/O (%s) and is not VGA code' % (src, ' '.join(sorted(ports[src]))))
+    sound = ail_check(prog, objs, srcof, bad)
     if bad:
         log.append('direct backend %s: %s' % (prog, '; '.join(bad)))
         print('direct backend %s: FAIL %s' % (prog, '; '.join(bad)))
         return False
-    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s' %
-          (prog, len(objs), ', '.join(sorted(ports))))
+    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s; %s' %
+          (prog, len(objs), ', '.join(sorted(ports)), sound))
     return True
+
+def ail_rule(prog, objs, srcof, iface_defs):
+    """lane 5.N: [(object source, problem)] of the AIL rule for the program's objects: nothing of src/thirdparty/ail,
+    no symbol whose name starts with ail_, no symbol of the AIL run-time (names database area lib:ail) but the
+    interface's pf_audio_* names, and each pf_audio_* name referenced defined by the interface's object (iface_defs)"""
+    o2n = {v: k for k, v in names_of(prog).items()}; area = areas_of(prog); bad = []
+    for o in objs:
+        src = srcof.get(o, os.path.basename(o))
+        if src.startswith(AIL_DIR): bad.append((src, 'an object of the AIL run-time')); continue
+        if src == AUDIO_IF_C: continue
+        for n in sorted(H.nm(o)[1]):
+            base = n[1:] if n.startswith('_') and n[1:] in o2n else n
+            new = o2n.get(base, base)
+            if new.startswith('ail_'): bad.append((src, 'references %s (%s)' % (new, n)))
+            elif new.startswith('pf_audio_'):
+                if n not in iface_defs: bad.append((src, 'references %s (%s), which %s does not define' % (new, n, AUDIO_IF_C)))
+            elif area.get(base, '').startswith('lib:ail'): bad.append((src, 'references %s (%s) of the AIL run-time' % (new, n)))
+    return bad
+
+def ail_check(prog, objs, srcof, bad):
+    """the AIL rule (ail_rule) on the program, with its self-check: the same objects with an interface object that
+    defines nothing must be refused (every program calls the sound interface); returns the report's words"""
+    aobj = [o for o in objs if srcof.get(o) == AUDIO_IF_C]
+    if len(aobj) != 1: bad.append('%s: %d objects of %s' % (prog, len(aobj), AUDIO_IF_C)); return 'sound: FAIL'
+    defs = H.nm(aobj[0])[0]
+    found = ail_rule(prog, objs, srcof, defs)
+    for src, why in found: bad.append('%s %s' % (src, why))
+    used = {n for o in objs if o != aobj[0] for n in H.nm(o)[1] & defs}
+    if not ail_rule(prog, objs, srcof, set()): bad.append('%s: AIL RULE BROKEN (an interface object defining nothing passes)' % prog)
+    return 'sound only through pf_audio.h (%d of its names referenced, defined by %s; no AIL object, no ail_ symbol)' % (len(used), os.path.basename(AUDIO_IF_C))
 
 def shared_objects(h, log, cc):
     d = os.path.join(OUT, 'shared'); os.makedirs(d, exist_ok=True); out = []

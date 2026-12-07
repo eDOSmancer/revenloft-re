@@ -4,7 +4,7 @@
 usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [--cc=gcc|clang] [--sanitize] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
        --backend=direct: lane 5.K, build/sdl-direct/ravenloft; the unit tests t_sdl.c on events.c and the contract run for both)
 
-unit  tests/sdl/t_sdl.c with the machine, the mappings, the AIL adapter on the audio engine and the host backend's VGA
+unit  tests/sdl/t_sdl.c with the machine, the mappings, the sound interface (pf_audio.h, pfaudio.c) on the audio engine and the host backend's VGA
       and DOS file models (no SDL library): key table, mouse coordinates, timer rate, the VGA's picture with exact
       pixels, DOS names on a mounted drive, the adapter's call log.
 e2e   (needs the game data, GAMEDIR / GAMEISO, and build/sdl/ravenloft: make SDL=1) the merged program started headless
@@ -52,11 +52,14 @@ def unit(verbose):
     d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)
     inc = ['-I', P('src/platform/sdl'), '-I', P('src/platform/audio'), '-I', P('tools/port/include')] + sh(['pkg-config', '--cflags', 'sdl3']).stdout.split()
     objs = []
-    for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/ail.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
+    for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/pfaudio.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
              ['src/platform/audio/' + x for x in ('pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c')]:
         o = os.path.join(d, os.path.basename(f)[:-2] + '.o'); objs.append(o)
         w = ['-w'] if f.startswith('src/platform/host/') else ['-Wall', '-Wextra', '-Werror']
-        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
+        # lane 5.N: the sound interface with its own names (the program builds it per program with the program's): as
+        # CODE.1's, its declarations from include/ (c1ail.h -> pf_audio.h; __far is the DOS build's)
+        aud = ['-DPF_PROG=1', '-D__far=', '-iquote', P('include')] if f in ('src/platform/sdl/pfaudio.c', 'tests/sdl/t_sdl.c') else []
+        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + aud + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
         if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     for f, std in (('src/platform/audio/pfa_opl.cpp', ['-I', P('src/platform/audio'), '-isystem', P('src/thirdparty/ymfm')]),
                    ('src/thirdparty/ymfm/ymfm_opl.cpp', []), ('src/thirdparty/ymfm/ymfm_adpcm.cpp', []), ('src/thirdparty/ymfm/ymfm_pcm.cpp', [])):
