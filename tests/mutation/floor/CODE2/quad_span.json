@@ -1,8 +1,8 @@
 {
- "base": "151256aac0519625add547ce09fe34c1eb7842a9",
+ "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "3c3996b85e0717411238d625d52ca1fc9457fbb9",
  "config": "modular IMPL=c",
- "files": "0d71a5cdfdb1002aa3d678b35c68994d079e3893",
+ "files": "f5c134e8070961c25c76797d0fddf506b2f37ccf",
  "function": "quad_span",
  "killed": 6,
  "object": "FLOORC.OBJ",
@@ -16,7 +16,7 @@
   [
    "+0x32",
    "jle 0x11b",
-   "killed"
+   "killed (hang)"
   ],
   [
    "+0x3f",
@@ -40,6 +40,6 @@
   ]
  ],
  "test": "floor",
- "time": 1796109737,
+ "time": 1796601914,
  "total": 6
 }

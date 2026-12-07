@@ -1,7 +1,8 @@
 {
+ "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "bf8ca16a4032075449c11c039b0615eb9358f365",
  "config": "reference",
- "files": "4338027af031ca3f3da510598230f21219e4673e",
+ "files": "30e632b8d997140d51e7f288681c34a3858dee35",
  "function": "chargen_setup_screen",
  "killed": 10,
  "object": "M10010.OBJ",
@@ -59,6 +60,6 @@
   ]
  ],
  "test": "chgen4",
- "time": 1795584973,
+ "time": 1796601642,
  "total": 10
 }
