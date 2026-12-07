@@ -148,7 +148,7 @@ extern short g_cursor_shapes_enabled;
 struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };   /* a mouse zone of the movement panel / around the 3D view */
 extern struct click_zone g_move_panel_zones[7];
 extern struct click_zone g_view_click_zones[8];
-extern char g_text_buf[177];
+extern char g_text_buf[];     /* 177 bytes (inventory_data.c); written 256 bytes long (B261): declared without a size (B1083) */
 /* 4.T4: the click event ring at g_click_queue (122 bytes): ui_click_push queues (x, y, flags) of a click, ui_click_dispatch
    hands the queued events to the screen's handler */
 #define CLICK_RING_SIZE 20

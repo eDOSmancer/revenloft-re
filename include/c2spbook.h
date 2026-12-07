@@ -49,7 +49,8 @@ extern int g_mage_spells_per_level[8];
 extern unsigned char g_paladin_slots[160];
 extern unsigned char g_priest_bonus_by_wis[168];
 extern int g_priest_spells_per_level[8];  /* the spells of a priest level (g_mage_spells_per_level follows: read as one table [kind][level]) */
-extern unsigned char g_spell_slots[2];    /* with g_spell_slots_l3 and g_spell_slots_tail: the 8 slot counts of a member */
+extern unsigned char g_spell_slots[];     /* with g_spell_slots_l3 and g_spell_slots_tail: the 8 slot counts of a member; defined
+                                             with 2 elements (menu_data.c), used with 8: declared without a size (B1082) */
 extern struct LBOX g_spellbook_list_pos[6];
 extern struct LSP *g_spellbook_rows[6];
 /* 4.T3b: the state of the two spell panels (spellpanel_data.c; the right panel's: g_spellpanel_member_1 and
