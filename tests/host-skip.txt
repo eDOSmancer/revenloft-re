@@ -10,7 +10,9 @@
 #   HEAP the expected file holds the original C library's heap block headers
 #   REG  the expected file holds a register the original code left (a void function's "return value")
 #   LAY  the expected file holds a distance or the bytes between objects of the original link
-#   OPEN the cause is not found yet (lane 5.C); what differs is noted
+#   UNINIT the expected file holds what an unassigned local of the game read (a stack slot earlier frames wrote): a
+#        registered defect, not pinned
+#   OPEN the cause is not found yet; what differs is noted
 # DOS
 herr     1  BUILD-FAIL DOS: the driver raises int 24h by inline machine code (raise24) to reach the critical-error handler
 herr     2  BUILD-FAIL DOS: the same (twin)
@@ -40,14 +42,8 @@ prn2     2  DIFF DOS: "the answer in the test emulator" of int 17h (DOSBox-X's p
 vgapx1   1  BUILD-FAIL DOS: the driver calls pf_video_pixel_address through machine code (pixcall) to see the registers it returns
 vgapx2   2  BUILD-FAIL DOS: the same
 # MEM
-strm     1  FAIL MEM: a case's allocation fails in the driver's bump allocator (pf_mem_alloc fake: 0 above 4000 bytes or a full
-            arena) and res_sprite_load writes the set header through that null pointer (address 0 under DOS/4GW)
-strm     2  FAIL MEM: the same (twin)
-snd      1  FAIL MEM: the load_song cases 3 .. 11 mark the timbres loaded with the bank pointer 0: snd_music_find_timbre scans the
-            directory at address 0, and the cases' results are what that scan finds there (no match); a fault on the host
-snd      2  FAIL MEM: the same
 svgame4  2  FAIL MEM: the case read.classes saves a container type without a slot list: save_fmt_write hands the null pointer to the
-            file write (B1080), the driver's fake copies 2 bytes from address 0 into the file it checks
+            file write (B1080, the game itself), the driver's fake copies 2 bytes from address 0 into the file it checks
 # HEAP
 evict1   2  DIFF HEAP: `res limit` fills the C heap until malloc fails and frees 300000 bytes for the game; with glibc's heap
             (limited to the DOS runs' 32 MB, tools/port/host/launch.c) the game's pf_mem_alloc then fails through its eviction
@@ -61,20 +57,10 @@ strips   2  DIFF LAY: tests/fix/modend.asm behind lzss.asm's data (a476f0): the 
 strips1  1  DIFF LAY: the same (a1db80)
 item     2  DIFF LAY: tests/fix/zerotail.asm behind the module's data; the f274 / f290 set lines (the bytes behind the container
             table) differ from line 668 on
-# OPEN: not explained yet (lane 5.C); the first difference
-amap4    2  DIFF OPEN: the automap notes' CRC after the load case (notes crc=4ec0d206 for ee71dbbf) and the click cases' call logs
-comb     2  DIFF OPEN: the place cases put the party at (16,41) for (41,16) - x and y exchanged - and the next cases follow
-comb2    2  DIFF OPEN: pattack.e5f0's CRC only (B1061 / B1062 territory: the class -1 slot reads ahead of a table)
-items    2  DIFF OPEN: door.s1 finds 2 doors for 1, then door.s2 .. s20 differ (ndoor / nent)
-mon1     2  DIFF OPEN: from the think cases on, the monster flag word fl differs in its top nibble (10000010 for 20000010)
-res2     1  DIFF OPEN: the evict cases' third field (the entries' age stamps) differs: evict.0 .. evict.3, evict.random
-res2     2  DIFF OPEN: the same
-rest1    2  DIFF OPEN: rest.2 makes 2576 calls for 1972 (rest.12, rest.16, rest.20 differ as well)
-spb1     2  DIFF OPEN: from boost.0 on the state CRC differs (4ff0c8aa for 4fb712dd), boost.1 refuses where the original takes
-spb2     2  DIFF OPEN: the same cases (spbcase.c)
-spells   2  DIFF OPEN: slots.mode1.tbl0: the slot table gets 0x04 0x03 0x03 in bytes 5 .. 7 (0505050500040303 for 0505050500000000)
-spl2     2  DIFF OPEN: effexp / expfx / playfx CRCs and the cure cases' status word (1c91 for 1900)
-spl3     2  DIFF OPEN: strength.crc / dexterity.crc and the stub region's size (66491 for 66489 bytes)
-text1    1  DIFF OPEN: the width of the string with bytes 80h, C3h, FFh: 27 for 19 (text_width reads the width table with those bytes)
-trig1    2  DIFF OPEN: ui.trig.crc only (the call log of the trigger UI cases)
-vdraw    2  DIFF OPEN: draw.13 .. draw.97: one call more or fewer in the sprite pass's call log (calls=16 for 15)
+# UNINIT
+spl2     2  DIFF UNINIT: cast.crc only: spell_play_fx copies the panel strip at the unassigned row panel_y when no member is alive
+            (B1084: spell 0x1b, repetition 8 of the cast case; 392 under DOS/4GW, the leftover of other frames)
+# OPEN (clang only): the first difference
+ac       2  clang:FAIL OPEN: ac.4: party_encumbrance_level gives band 4 for 3 (the carried weight differs; the driver's inputs and
+            its order of draws are the original compiler's), later item_container_weight is called with the container type -27
+            and reads its slot list through 0xffffffff

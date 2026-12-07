@@ -122,7 +122,8 @@ def build(h, t, prog):
         if not ok: return None, notes + log
         if attempt == 0: layout = data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1] == 'game'] + [os.path.join(d, 'DATA.o')])
         else: data_layout(prog, d, [os.path.join(d, 'DATA.o')], script=False)
-        lk = ['gcc', h.m, '-no-pie'] + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'DATA.o')] + hbo + [sh, '-o', exe, '-lm',
+        # lane 5.E: the program below 16 MB, as DOS/4GW loads it (hosttest.py: the unit tests the same)
+        lk = ['gcc', h.m, '-no-pie', '-Wl,-Ttext-segment=0x400000'] + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'DATA.o')] + hbo + [sh, '-o', exe, '-lm',
               '-Wl,--allow-multiple-definition', '-Wl,-T,' + layout]
         p = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if not p.returncode: break
