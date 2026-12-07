@@ -9,6 +9,8 @@
      rclick R C @T      the same with the right button
      key K [S] @T       a key: K the code the game's key reader returns (ASCII, or 0x100 + scan code), S the shift
                         keys held with it (1 left, 2 right; the fake's pf_shift_state answer)
+     end                (lane 5.G) CODE.2 ends at its main loop's next iteration with exit code 61h, as when the
+                        script is exhausted there (the tests' cycles of R.EXE's sequence)
      auto               (lane 5.G) the fake's `auto` given: its idle count of the mouse polls runs (the script's
                         `screen` lines can then run inside a loop of the game's own after 1000 idle polls, as there)
      frameto F          (lane 5.G) no input before the run's main loop has made F iterations (F calls of the Space
@@ -44,11 +46,11 @@
 extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
 extern void pfsdl_view_cached(struct pfm_view *v);
 
-enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO };
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END };
 struct sev { int kind, a, b, t; char text[64]; };
 static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_shift, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
-static unsigned long frames, idle, idle_frame; static int auto_on, cmd_ok;               /* main-loop iterations of this run (the Space latch calls), as the fake's fk_frames */
+static unsigned long frames, idle, idle_frame, runs, program_taken = (unsigned long)-1; static int auto_on, cmd_ok;               /* main-loop iterations of this run (the Space latch calls), as the fake's fk_frames */
 static unsigned long kinds[16];            /* service points by kind since the last event (RAVENLOFT_POINTS=1) */
 enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12, PT_PEEK = 13, PT_POLL = 14 };
 
@@ -72,6 +74,7 @@ int pfsdl_script_load(const char *path)
         else if (!strcmp(w, "click") || !strcmp(w, "rclick")) { e.kind = w[0] == 'r' ? S_RCLICK : S_CLICK; sscanf(line, "%*s %d %d", &e.a, &e.b); }
         else if (!strcmp(w, "key")) { e.kind = S_KEY; sscanf(line, "%*s %i %i", &e.a, &e.b); }
         else if (!strcmp(w, "auto")) e.kind = S_AUTO;
+        else if (!strcmp(w, "end")) e.kind = S_END;
         else if (!strcmp(w, "frameto")) { e.kind = S_FRAMETO; sscanf(line, "%*s %d", &e.a); }
         else if (!strcmp(w, "quit")) e.kind = S_QUIT;
         else if (!strcmp(w, "screen")) { e.kind = S_SCREEN; sscanf(line, "%*s %63s", e.text); }
@@ -202,8 +205,13 @@ static void point(int kind)
     while (pos < nev) {
         s = &ev[pos];
         switch (s->kind) {
-        case S_PROGRAM: if (prog != s->a) return; slog("%d program %d", pos, s->a); pos++; continue;
+        case S_PROGRAM:                     /* one `program` line per run: the next is for the next run (lane 5.G) */
+            if (prog != s->a || program_taken == runs) return;
+            program_taken = runs; slog("%d program %d", pos, s->a); pos++; continue;
         case S_NOTE: slog("%d note %s", pos, s->text); pos++; continue;
+        case S_END:                         /* CODE.2 in its main loop: the run ends as at the script's end */
+            if (prog != 2 || kind != PT_FRAME) return;
+            slog("%d end in the main loop", pos); pos++; pfm_prog_exit(0x61); return;
         case S_AUTO: if (!cmd_ok) return; auto_on = 1; pos++; continue;   /* a command: at the quiet point */
         case S_FRAMETO:                     /* the fake's `frames N`: no input before this run's iteration a */
             if (frames < (unsigned long)s->a) return;
@@ -283,7 +291,7 @@ void pfsdl_script_new_run(void)
     if (held_btn2) { n += mouse_events(e + n, held_r, held_c, held_btn2, 0, 0); held_btn2 = 0; }
     if (n) pfsdl_push_and_wait(e, n);
     last_x = 320; last_y = 100;                 /* the mouse driver's reset position (machine.c) */
-    frames = 0; idle = 0; idle_frame = 0; auto_on = 0;
+    frames = 0; idle = 0; idle_frame = 0; auto_on = 0; runs++;
     if (pos == 0) return;
     while (pos < nev && ev[pos].kind != S_PROGRAM) { slog("%d not delivered (the run ended)", pos); pos++; }
     phase = 0; polls = 0;

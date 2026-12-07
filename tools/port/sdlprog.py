@@ -2,7 +2,7 @@
 """The SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md; `make SDL=1`): CODE.1 and CODE.2 in one
 native 32-bit executable on the modern backend, build/sdl/ravenloft.
 
-usage: tools/port/sdlprog.py [--cc=gcc|clang] [-v]
+usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [-v]
 
 Each program is built as tools/port/hostprog.py builds the host integration runs (the IMPL=c build's C objects with
 the C references in place of the assembler, the names of the symbol database translated back to the original ones,
@@ -42,7 +42,18 @@ AUDIO_C = ['pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c']
 YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
 HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status']   # glue.c
 
+# lane 5.G: --sanitize builds build/sdl-san/ravenloft with AddressSanitizer and UBSan (recoverable: every finding is
+# reported, the run goes on).  The game's objects without ASan's global redzones: their data stays laid out as the DOS
+# map has it (the sources read across objects there, the original's behaviour); heap, stack and UB checks stay on.
+SAN = []
+def san_flags(cc, game):
+    if not SAN: return []
+    f = ['-fsanitize=address,undefined', '-fsanitize-recover=all', '-fno-omit-frame-pointer']
+    if game: f += ['-mllvm', '-asan-globals=0'] if cc == 'clang' else ['--param', 'asan-globals=0']
+    return f
+
 def run(cmd, log, **kw):
+    if SAN and os.path.basename(cmd[0]) in ('gcc', 'g++', 'clang', 'clang++') and '-c' in cmd: cmd = cmd[:1] + san_flags('clang' if 'clang' in cmd[0] else 'gcc', False) + cmd[1:]
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
     if p.returncode: log.append('%s: %s' % (os.path.basename(cmd[0]), (p.stderr or p.stdout).strip()[-600:]))
     return not p.returncode
@@ -133,6 +144,9 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     rel = os.path.join(d, 'prog%s.o' % k)
     if not run(['ld', '-m', 'elf_i386', '-r', '--allow-multiple-definition', '-T', script, '-o', rel] + ofiles + [gobj, os.path.join(d, 'STUBS.o'), os.path.join(d, 'DATA.o')], log): return None
     cmd = ['objcopy', '--redefine-sym', 'port_game_main=pfprog%s_main' % k, '--redefine-sym', 'exit=pfm_prog_exit']
+    # lane 5.G: the program's heap is its run's (src/platform/sdl/prog.c pfm_malloc: given back when the run ends, as DOS
+    # gives a program's memory back at its exit)
+    for a in ('malloc', 'free', 'realloc', 'calloc'): cmd += ['--redefine-sym', '%s=pfm_%s' % (a, a)]
     for a, b in ail_map(prog).items(): cmd += ['--redefine-sym', '%s=%s' % (a, b)]
     if not run(cmd + [rel], log): return None
     if not run(['objcopy', '-G', 'pfprog%s_main' % k, '-G', '__pfprog%s_data_start' % k, '-G', '__pfprog%s_data_end' % k, rel], log): return None
@@ -164,6 +178,9 @@ def shared_objects(h, log, cc):
 def build(cc='gcc', verbose=False):
     t0 = time.time(); log = []
     h = H.Host(cc=cc)
+    if SAN:                                     # the game's objects and the glue: sanitizer flags without global redzones
+        cc0 = h.cc
+        h.cc = lambda flags, src, obj, log: cc0(flags + (san_flags(cc, True) if src.endswith('.c') else []), src, obj, log)
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
     T.reference.require()
@@ -188,7 +205,7 @@ def build(cc='gcc', verbose=False):
             rels[p] = r
         # the shared layer: the machine's definitions ahead of dosshim's (the first definition wins)
         lk = ['g++' if cc == 'gcc' else 'clang++', '-m32', '-no-pie', '-o', exe, rels['CODE.1'], rels['CODE.2']] + main_o + \
-             [o for o in shared if o not in main_o] + [dosshim, '-Wl,--allow-multiple-definition'] + ['-L' + x for x in lib32] + ['-lSDL3', '-lm', '-lpthread']
+             [o for o in shared if o not in main_o] + [dosshim, '-Wl,--allow-multiple-definition'] + (['-fsanitize=address,undefined'] if SAN else []) + ['-L' + x for x in lib32] + ['-lSDL3', '-lm', '-lpthread']
         p_ = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if not p_.returncode: break
         und = sorted(set(re.findall(r"undefined reference to `([^']+)'", p_.stderr)))
@@ -210,4 +227,5 @@ def build(cc='gcc', verbose=False):
 if __name__ == '__main__':
     a = sys.argv[1:]
     cc = next((x.split('=', 1)[1] for x in a if x.startswith('--cc=')), 'gcc')
+    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-clang' if cc == 'clang' else ''))
     sys.exit(build(cc, '-v' in a))

@@ -145,6 +145,34 @@ void pfsdl_push_and_wait(SDL_Event *ev, int n)
 }
 
 void pfsdl_game_done(void) { game_done = 1; }
+static Uint64 t_start;
+double pfsdl_wall_seconds(void) { return t_start ? (double)(SDL_GetTicksNS() - t_start) / 1e9 : 0.0; }
+
+/* the real-time tests (lane 5.G, tools/port/sdltest.py --rt): RAVENLOFT_QUIT_AFTER=S closes the window after S seconds
+   (as the user does: Alt+Q; a second close RAVENLOFT_CLOSE_AGAIN seconds later ends the program), RAVENLOFT_TYPE=N
+   types N keys (the letters A..Z in turn, each down then up) at RAVENLOFT_TYPE_RATE keys per second (default 30) from
+   RAVENLOFT_TYPE_AT seconds on */
+static void rt_inputs(Uint64 now)
+{
+    static int typed, closes; static double quit_at = -1, again = 1, type_at = 0, rate = 30; static int ntype = -1;
+    double t = (double)(now - t_start) / 1e9; SDL_Event e;
+    if (ntype < 0) {
+        ntype = getenv("RAVENLOFT_TYPE") ? atoi(getenv("RAVENLOFT_TYPE")) : 0;
+        if (getenv("RAVENLOFT_TYPE_RATE")) rate = atof(getenv("RAVENLOFT_TYPE_RATE"));
+        if (getenv("RAVENLOFT_TYPE_AT")) type_at = atof(getenv("RAVENLOFT_TYPE_AT"));
+        if (getenv("RAVENLOFT_QUIT_AFTER")) quit_at = atof(getenv("RAVENLOFT_QUIT_AFTER"));
+        if (getenv("RAVENLOFT_CLOSE_AGAIN")) again = atof(getenv("RAVENLOFT_CLOSE_AGAIN"));
+    }
+    while (typed < ntype && t >= type_at + typed / rate) {
+        int sc = SDL_SCANCODE_A + typed % 26;
+        memset(&e, 0, sizeof e); e.type = SDL_EVENT_KEY_DOWN; e.key.scancode = (SDL_Scancode)sc; e.key.down = 1; SDL_PushEvent(&e);
+        memset(&e, 0, sizeof e); e.type = SDL_EVENT_KEY_UP; e.key.scancode = (SDL_Scancode)sc; SDL_PushEvent(&e);
+        typed++;
+    }
+    if (quit_at >= 0 && closes < 2 && t >= quit_at + closes * again) {
+        memset(&e, 0, sizeof e); e.type = SDL_EVENT_QUIT; SDL_PushEvent(&e); closes++;
+    }
+}
 
 /* the loop: events, the timer (real time), the picture; until the game's thread says it is done */
 void pfsdl_loop(void)
@@ -152,10 +180,13 @@ void pfsdl_loop(void)
     Uint64 next_tick = SDL_GetTicksNS(), next_frame = next_tick, period = (Uint64)(1000000000.0 * PFM_PIT_DIVISOR / PFM_PIT_CLOCK);
     SDL_Event e;
     update_view();
+    t_start = next_tick;
     while (!game_done) {
         Uint64 now;
+        if (pfm_mode() == PFM_REALTIME) rt_inputs(SDL_GetTicksNS());
         while (SDL_PollEvent(&e)) event(&e);
         now = SDL_GetTicksNS();
+        pfm_safety_net(20000000ULL);        /* synchronous delivery: an event 20 ms old goes by the signal */
         if (pfm_mode() == PFM_REALTIME) while (now >= next_tick) { pfm_post_timer(); next_tick += period; }
         if (now >= next_frame) { present(); next_frame = now + 14268000; }
         SDL_DelayNS(500000);

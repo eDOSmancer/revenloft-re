@@ -44,6 +44,25 @@ void pfm_post_mouse(int x, int y, int buttons, int mickey_x, int mickey_y);
 #define PFM_MOUSE_MOVED 0x100               /* with the buttons: a motion of the mouse (a move event even in place) */
 void pfm_service(void);                     /* a service point on the game's thread */
 
+/* interrupt delivery in real time (lane 5.G; docs/REFACTOR.md 6.6 "Status: 5.G"): by a POSIX signal to the game's
+   thread (the hardware's asynchronous interrupt), or synchronously at the game's entry points into the machine (sti,
+   the tick counter, int 33h, int386, port I/O, the glue's key and frame points) with the signal only as a safety net
+   for an event that waited longer than a bound (pfm_safety_net, from the SDL thread) */
+enum { PFM_DELIVER_SIGNAL = 0, PFM_DELIVER_SYNC = 1 };
+#define PFM_DELIVER_DEFAULT PFM_DELIVER_SYNC     /* lane 5.G: every wait loop of the game reaches an entry point (docs/REFACTOR.md 6.6 "Status: 5.G") */
+void pfm_set_delivery(int d);
+int  pfm_delivery(void);
+void pfm_safety_net(unsigned long long after_ns);
+/* what the real-time tests measure: per event kind (0 timer, 1 key byte, 2 mouse) */
+struct pfm_stats {
+    unsigned long posted[3], dispatched[3], dropped[3], late[3];    /* late: waited more than 50 ms */
+    unsigned long long latency_max_ns[3], latency_sum_ns[3];        /* from the post to the handler's call */
+    unsigned long reentries, safety_net;                           /* a handler entered while one ran; net deliveries */
+    unsigned long long audio_wait_max_ns, audio_hold_max_ns;       /* the audio thread waiting for the lock; holding it */
+    unsigned long audio_callbacks;
+};
+extern struct pfm_stats pfm_stats;
+
 /* the program run (src/platform/sdl/prog.c, src/app/sdl/main.c) */
 void pfm_program_start(int prog);           /* 1 / 2: vectors, mouse driver and IF reset, as after a DOS exec */
 int  pfm_program(void);

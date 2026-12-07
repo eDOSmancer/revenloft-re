@@ -23,7 +23,7 @@
 #include "machine.h"
 
 /* ------------------------------------------------------------------ time mode, the game's thread */
-static int mode = PFM_REALTIME;
+static int mode = PFM_REALTIME, delivery = PFM_DELIVER_SIGNAL;
 static pthread_t game_thread; static int bound;
 static struct timespec t0;
 void (*pfm_point_hook)(int kind);
@@ -37,13 +37,15 @@ static unsigned long long now_ns(void)
 /* ------------------------------------------------------------------ the interrupt flag and the queue */
 static volatile sig_atomic_t vif = 1, in_isr, want;
 enum { EV_TIMER = 1, EV_KEY, EV_MOUSE };
-struct ev { int kind, a, b, c, d, e; };
+struct ev { int kind, a, b, c, d, e; unsigned long long t; };
 #define QN 4096
 static struct ev q[QN];
 static volatile unsigned qhead, qtail;      /* qhead: written by the producer, qtail by the consumer */
 static pthread_mutex_t qlock = PTHREAD_MUTEX_INITIALIZER;   /* producers only (the SDL thread and the script) */
 
 static void dispatch(const struct ev *e);
+struct pfm_stats pfm_stats;                 /* lane 5.G: what the real-time tests measure (machine.h) */
+static volatile int dispatching;            /* a handler runs: a second dispatch now would be a re-entry */
 static int pending(void) { return __atomic_load_n(&qhead, __ATOMIC_ACQUIRE) != qtail; }
 
 static void service_queue(void)
@@ -56,7 +58,18 @@ static void service_queue(void)
             e = q[qtail % QN];
             __atomic_store_n(&qtail, qtail + 1, __ATOMIC_RELEASE);
             vif = 0;                        /* the interrupt gate */
+            {   unsigned long long lat = now_ns() - e.t; int k = e.kind - 1;
+                if (k >= 0 && k < 3) {
+                    pfm_stats.dispatched[k]++;
+                    if (lat > pfm_stats.latency_max_ns[k]) pfm_stats.latency_max_ns[k] = lat;
+                    pfm_stats.latency_sum_ns[k] += lat;
+                    if (lat > 50000000ULL) pfm_stats.late[k]++;
+                }
+            }
+            if (dispatching) { pfm_stats.reentries++; fprintf(stderr, "machine: a handler re-entered (event %d)\n", e.kind); }
+            dispatching = 1;
             dispatch(&e);
+            dispatching = 0;
             vif = 1;                        /* iret */
         }
         in_isr = 0;
@@ -64,24 +77,62 @@ static void service_queue(void)
     }
 }
 
-static void on_signal(int sig) { (void)sig; service_queue(); }
-
-static void post(const struct ev *e)
+#include <ucontext.h>
+/* RAVENLOFT_NET_TRACE=1 (lane 5.G): where the safety net's signal found the game's thread (the stretches without an
+   entry point into the machine), on stderr */
+static int net_trace;
+static void on_signal(int sig, siginfo_t *si, void *uc)
 {
-    pthread_mutex_lock(&qlock);
-    if (qhead - __atomic_load_n(&qtail, __ATOMIC_ACQUIRE) < QN) {
-        q[qhead % QN] = *e;
-        __atomic_store_n(&qhead, qhead + 1, __ATOMIC_RELEASE);
+    (void)sig; (void)si;
+#if defined(__i386__) && defined(REG_EIP)
+    if (net_trace && delivery == PFM_DELIVER_SYNC) {   /* async-signal-safe: write(2) of a hand-made line */
+        char b[18] = "net eip 00000000\n"; unsigned long a = (unsigned long)((ucontext_t *)uc)->uc_mcontext.gregs[REG_EIP]; int k;
+        for (k = 15; k >= 8; k--, a >>= 4) b[k] = "0123456789abcdef"[a & 15];
+        if (write(2, b, 17) < 0) { }
     }
-    pthread_mutex_unlock(&qlock);
-    if (mode == PFM_REALTIME && bound) pthread_kill(game_thread, SIGUSR1);
+#else
+    (void)uc;
+#endif
+    service_queue();
 }
 
-void pfm_post_timer(void) { struct ev e = { EV_TIMER, 0, 0, 0, 0, 0 }; post(&e); }
-void pfm_post_key(unsigned char byte) { struct ev e = { EV_KEY, byte, 0, 0, 0, 0 }; post(&e); }
-void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = { EV_MOUSE, x, y, buttons, mx, my }; post(&e); }
+static void post(const struct ev *e0)
+{
+    struct ev e = *e0; int k = e.kind - 1;
+    e.t = now_ns();
+    pthread_mutex_lock(&qlock);
+    if (qhead - __atomic_load_n(&qtail, __ATOMIC_ACQUIRE) < QN) {
+        q[qhead % QN] = e;
+        __atomic_store_n(&qhead, qhead + 1, __ATOMIC_RELEASE);
+        if (k >= 0 && k < 3) pfm_stats.posted[k]++;
+    } else if (k >= 0 && k < 3) pfm_stats.dropped[k]++;
+    pthread_mutex_unlock(&qlock);
+    if (mode == PFM_REALTIME && bound && delivery == PFM_DELIVER_SIGNAL) pthread_kill(game_thread, SIGUSR1);
+}
 
-void pfm_service(void) { service_queue(); }
+/* synchronous delivery (lane 5.G): no signal; the game's thread services the queue at its entry points into the
+   machine (sti, a read of the tick counter, int 33h, int386, port I/O, the glue's key and frame points).  The safety
+   net, called by the SDL thread: an event that has waited longer than `after_ns` while the game had IF set means
+   the game runs a stretch without an entry point; on POSIX it is delivered by the signal then (counted). */
+void pfm_set_delivery(int d) { delivery = d; }
+int pfm_delivery(void) { return delivery; }
+void pfm_safety_net(unsigned long long after_ns)
+{
+    unsigned t;
+    if (mode != PFM_REALTIME || delivery != PFM_DELIVER_SYNC || !bound) return;
+    t = __atomic_load_n(&qtail, __ATOMIC_ACQUIRE);
+    if (t == __atomic_load_n(&qhead, __ATOMIC_ACQUIRE)) return;
+    if (now_ns() - q[t % QN].t < after_ns) return;
+    pfm_stats.safety_net++;
+    pthread_kill(game_thread, SIGUSR1);
+}
+static void sync_point(void) { if (delivery == PFM_DELIVER_SYNC && vif && pending()) service_queue(); }
+
+void pfm_post_timer(void) { struct ev e = { EV_TIMER, 0, 0, 0, 0, 0, 0 }; post(&e); }
+void pfm_post_key(unsigned char byte) { struct ev e = { EV_KEY, byte, 0, 0, 0, 0, 0 }; post(&e); }
+void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = { EV_MOUSE, x, y, buttons, mx, my, 0 }; post(&e); }
+
+void pfm_service(void) { if (vif) service_queue(); }
 
 static void point(int kind)
 {
@@ -93,9 +144,10 @@ void pfm_init(int m)
 {
     struct sigaction sa;
     mode = m;
+    net_trace = getenv("RAVENLOFT_NET_TRACE") != 0;
     clock_gettime(CLOCK_MONOTONIC, &t0);
     memset(&sa, 0, sizeof sa);
-    sa.sa_handler = on_signal; sa.sa_flags = SA_RESTART;
+    sa.sa_sigaction = on_signal; sa.sa_flags = SA_RESTART | SA_SIGINFO;
     sigemptyset(&sa.sa_mask);
     sigaction(SIGUSR1, &sa, 0);
 }
@@ -143,6 +195,7 @@ int pfm_program(void) { return program; }
 static unsigned char port60, port61;
 int pf_machine_in(unsigned port, unsigned *value)
 {
+    sync_point();
     if (port == 0x60) { *value = port60; return 1; }
     if (port == 0x61) { *value = port61; return 1; }
     if (port == 0x3da && mode == PFM_REALTIME) {
@@ -156,6 +209,7 @@ int pf_machine_in(unsigned port, unsigned *value)
 }
 int pf_machine_out(unsigned port, unsigned value)
 {
+    sync_point();
     if (port == 0x61) { port61 = (unsigned char)(value & 0x7f); return 1; }   /* the strobe bit reads back clear */
     if (port == 0x20 || port == 0x21 || port == 0x60 || port == 0x64) return 1;
     return 0;
@@ -278,6 +332,7 @@ struct dpmi_rm { int edi, esi, ebp, reserved, ebx, edx, ecx, eax; short flags, e
 int int386(int intno, const union REGS *in, union REGS *out)
 {
     union REGS r = *in;
+    sync_point();
     r.x.cflag = 0;
     if (intno == 0x10) r.x.eax = (unsigned)bios_video(in->x.eax);
     else if (intno == 0x33) {
@@ -356,7 +411,7 @@ int pfm_tick_read(void)
     /* real time: a loop that reads the counter again and again gives the CPU away now and then (the timer's signal
        ends the sleep) */
     if (++spin >= 2000) { struct timespec ts = { 0, 200000 }; spin = 0; nanosleep(&ts, 0); }
-    if (vif && want) service_queue();
+    if (vif && (want || (delivery == PFM_DELIVER_SYNC && pending()))) service_queue();
     return 0;
 }
 void pfm_set_tick_request(int ticks) { tick_set_val = ticks; tick_set_req = 1; }

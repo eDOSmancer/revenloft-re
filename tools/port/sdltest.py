@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The tests of the SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F"; `make sdl-test`).
 
-usage: tools/port/sdltest.py [--unit] [--e2e] [-v]      (default: both)
+usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [-v]      (default: unit and e2e; --rt: lane 5.G, rt() below)
 
 unit  tests/sdl/t_sdl.c with the machine, the mappings, the AIL adapter on the audio engine and the host backend's VGA
       and DOS file models (no SDL library): key table, mouse coordinates, timer rate, the VGA's picture with exact
@@ -25,6 +25,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('CONFIG', 'modular')
 OUT = os.path.join(ROOT, 'build', 'sdl', 'test')
+# lane 5.G: RAVENLOFT_EXE runs the tests on another build of the program (the sanitizer builds: sdlprog.py --sanitize)
+EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', 'sdl', 'ravenloft'))
+if os.environ.get('RAVENLOFT_EXE'): OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
 
 def sh(cmd, **kw):
@@ -148,7 +151,7 @@ def scenario(name, steps, only, verbose, h, cfg):
         b = bytearray(open(p_, 'rb').read()); i = b.find(b':\\')
         if i > 0: b[i - 1] = ord('E'); open(p_, 'wb').write(b)
     first = steps[0]
-    cmd = [P('build/sdl/ravenloft'), '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
+    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
           (['--block', BLOCK] if first[0] == 'CODE.2' else []) + (['--only', only[-1]] if only else [])
     env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT=os.environ.get('RAVENLOFT_LIMIT', '280'))
     t0 = time.time()
@@ -181,7 +184,7 @@ def e2e(verbose):
     import testrun as T, hosttest as H
     cfg = T.config()
     if not cfg.get('GAMEDIR'): print('e2e: SKIP (no GAMEDIR)'); return True
-    if not os.path.exists(P('build/sdl/ravenloft')): print('e2e: FAIL (no build/sdl/ravenloft: make SDL=1)'); return False
+    if not os.path.exists(EXE): print('e2e: FAIL (no build/sdl/ravenloft: make SDL=1)'); return False
     h = H.Host(); res = []
     # chars: CODE.1 alone with the input of the integration test chars1 (a zero block, as there): CHARS as the fake gives
     # it and as chars1's expected file holds it
@@ -208,12 +211,111 @@ def e2e(verbose):
     print('e2e: %s (%d of %d scenarios)' % ('PASS' if all(res) else 'FAIL', sum(res), len(res)))
     return all(res)
 
+# ------------------------------------------------------------------ real time (lane 5.G)
+PIT_HZ = 1193182 / 65536.0
+
+def game_copy(cfg, name):
+    """a fresh copy of the game directory under build/sdl/test/rt/ (INFO.DAT's CD drive as the tests mount it)"""
+    import hostprog as HP
+    run = os.path.join(OUT, 'rt', name)
+    if os.path.exists(run): shutil.rmtree(run)
+    shutil.copytree(cfg['GAMEDIR'], run)
+    for dp, dn, fn in os.walk(run):
+        for f in fn: os.chmod(os.path.join(dp, f), 0o644)
+    if os.path.exists(os.path.join(run, 'CHARS')): os.remove(os.path.join(run, 'CHARS'))
+    p_ = os.path.join(run, 'INFO.DAT')
+    if os.path.exists(p_):
+        b = bytearray(open(p_, 'rb').read()); i = b.find(b':\\')
+        if i > 0: b[i - 1] = ord('E'); open(p_, 'wb').write(b)
+    return run, HP.cd_root()
+
+def stats(path):
+    """RAVENLOFT_STATS's lines as {key: value or {field: value}}"""
+    out = {}
+    for l in open(path).read().splitlines() if os.path.exists(path) else []:
+        w = l.split()
+        if len(w) == 2: out[w[0]] = w[1]
+        else: out[w[0]] = {w[k]: w[k + 1] for k in range(1, len(w) - 1, 2)}
+    return out
+
+def rt_run(cfg, name, args, env_extra, timeout=60):
+    run, cd = game_copy(cfg, name)
+    sp = os.path.join(run, 'STATS.TXT')
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_STATS=sp, **env_extra)
+    cmd = [EXE, '--game', run, '--scale', '1'] + (['--cd', cd] if cd else []) + args
+    t0 = time.time()
+    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=timeout, env=env); rc = p.returncode; err = p.stderr
+    except subprocess.TimeoutExpired: rc, err = None, 'timeout'
+    return rc, stats(sp), err, time.time() - t0, run
+
+def rt(verbose):
+    """the real-time behaviour the lock-step runs cannot see, on the real program headless (dummy video and audio
+    drivers; the audio driver pulls samples in real time): per delivery mode (signal, sync)
+      intro    CODE.2 from the start (the intro film with its music and the default sound configuration), 60 keys typed
+               at 30 per second from second 1, the window closed after 6 s and again 1 s later (the second close ends
+               the program): exit 0; the timer's rate over wall time 18.2065 Hz within 3 %; every key byte posted
+               reached the keyboard handler (none dropped); no handler re-entered; the audio thread kept waiting for
+               the lock by the game's thread at most 20 ms; the longest wait of an interrupt for its handler (reported);
+      code1    CODE.1 alone (character creation), closed twice after 3 s: exit 0, no re-entry;
+      cycles   (lock step) 20 cycles of R.EXE's sequence in one process (e2e sdl1's script: the title's "create
+               characters", character creation, the game to its main loop; RAVENLOFT_CYCLES): 60 program runs, the
+               process's resident memory after run 10 and after run 60 differ by less than 4 MB (the runs' heaps are
+               given back, src/platform/sdl/prog.c)."""
+    import testrun as T
+    cfg = T.config()
+    if not cfg.get('GAMEDIR'): print('rt: SKIP (no GAMEDIR)'); return True
+    ok_all = True
+    def check(name, what, good, detail):
+        nonlocal ok_all
+        ok_all &= bool(good)
+        print('rt %-14s %-22s %s  %s' % (name, what, 'ok  ' if good else 'FAIL', detail))
+    for mode in ('signal', 'sync'):
+        nm = 'intro-' + mode
+        rc, st, err, dt, run = rt_run(cfg, nm, ['--irq', mode], {'RAVENLOFT_QUIT_AFTER': '6', 'RAVENLOFT_CLOSE_AGAIN': '1',
+                                                                   'RAVENLOFT_TYPE': '60', 'RAVENLOFT_TYPE_AT': '1'})
+        tm, ky = st.get('timer', {}), st.get('key', {})
+        wall = float(st.get('wall_s', '0') or 0)
+        rate = int(tm.get('posted', 0)) / wall if wall else 0
+        check(nm, 'exit', rc == 0, 'exit %s (%.1f s)%s' % (rc, dt, '' if rc == 0 else ': ' + err.strip()[-300:]))
+        check(nm, 'timer rate', abs(rate - PIT_HZ) / PIT_HZ < 0.03, '%.4f Hz posted over %.2f s, %s dispatched (want %.4f)' % (rate, wall, tm.get('dispatched'), PIT_HZ))
+        check(nm, 'keys', int(ky.get('posted', -1)) >= 120 and ky.get('dropped') == '0' and int(ky.get('dispatched', 0)) >= int(ky.get('posted', 0)) - 2,
+              'key bytes posted %s dispatched %s dropped %s; latency max %s us mean %s us' % (ky.get('posted'), ky.get('dispatched'), ky.get('dropped'), ky.get('latency_max_us'), ky.get('latency_mean_us')))
+        check(nm, 'no re-entry', st.get('reentries') == '0', 'reentries %s' % st.get('reentries'))
+        au = st.get('audio', {})
+        check(nm, 'audio lock', int(au.get('callbacks', 0)) > 0 and int(au.get('wait_max_us', 10**9)) <= 20000,
+              'audio callbacks %s, the audio thread waited at most %s us, a game call held the lock at most %s us' % (au.get('callbacks'), au.get('wait_max_us'), au.get('hold_max_us')))
+        print('rt %-14s %-22s info  timer latency max %s us mean %s us, late (> 50 ms) %s; safety net %s' % (
+            nm, 'interrupt latency', tm.get('latency_max_us'), tm.get('latency_mean_us'), tm.get('late'), st.get('safety_net')))
+        rc, st, err, dt, run = rt_run(cfg, 'code1-' + mode, ['--irq', mode, '--only', '1'], {'RAVENLOFT_QUIT_AFTER': '3', 'RAVENLOFT_CLOSE_AGAIN': '1'})
+        check('code1-' + mode, 'exit', rc == 0 and st.get('reentries') == '0', 'exit %s, reentries %s (%.1f s)%s' % (rc, st.get('reentries'), dt, '' if rc == 0 else ': ' + err.strip()[-300:]))
+    # cycles (lock step)
+    run, cd = game_copy(cfg, 'cycles')
+    sp = os.path.join(OUT, 'rt', 'cycles.txt')
+    one = os.path.join(OUT, 'sdl1', 'script.txt')     # the e2e scenario sdl1's script (title, character creation, game)
+    if not os.path.exists(one): print('rt cycles: FAIL (no %s: make sdl-test first)' % one); return False
+    body = [l for l in open(one).read().splitlines() if not l.startswith('#')]
+    open(sp, 'w').write('\n'.join((body + ['end']) * 20) + '\n')
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_HEAP_LOG='1', RAVENLOFT_LIMIT='200', RAVENLOFT_CYCLES='20')
+    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1', '--block', BLOCK] + (['--cd', cd] if cd else [])
+    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=240, env=env); err = p.stderr; rc = p.returncode
+    except subprocess.TimeoutExpired: err, rc = '', None
+    log = open(os.path.join(run, 'SDL.LOG')).read().splitlines() if os.path.exists(os.path.join(run, 'SDL.LOG')) else []
+    rss = [int(l.split()[-2]) for l in log if l.startswith('rss ')]
+    runs = len([l for l in log if l.startswith('run CODE.')])
+    grow = (rss[59] - rss[9]) if len(rss) >= 60 else None
+    check('cycles', 'runs', runs >= 60, '%d program runs (exit %s)' % (runs, rc))
+    check('cycles', 'memory', grow is not None and grow < 4096, 'resident memory at run 10 %s kB, at run 60 %s kB: %s kB more; heap left by the runs: %s' % (
+        rss[9] if len(rss) > 9 else '-', rss[59] if len(rss) > 59 else '-', grow, ', '.join(sorted(set(l.split(':')[1].strip() for l in err.splitlines() if l.startswith('heap: CODE.')))[:2])))
+    print('rt: %s' % ('PASS' if ok_all else 'FAIL'))
+    return ok_all
+
 def main():
     a = sys.argv[1:]; verbose = '-v' in a
-    want = [x for x in ('--unit', '--e2e') if x in a] or ['--unit', '--e2e']
+    want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ['--unit', '--e2e']
     t0 = time.time(); res = {}
     if '--unit' in want: res['unit'] = unit(verbose)
     if '--e2e' in want: res['e2e'] = e2e(verbose)
+    if '--rt' in want: res['rt'] = rt(verbose)
     ok = all(res.values())
     print('sdl tests: %s (%s) in %.0f s' % ('PASS' if ok else 'FAIL', ', '.join('%s %s' % (k, 'ok' if v else 'FAIL') for k, v in res.items()), time.time() - t0))
     return 0 if ok else 1

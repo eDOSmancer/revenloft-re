@@ -36,7 +36,7 @@
 #                  SKIP-HOST, a listed test that passes fails (work directories build/port/host/)
 #   make SDL=1     phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md): CODE.1 and CODE.2 as one native
 #                  32-bit program on the SDL3 backend (src/platform/sdl, src/app/sdl; tools/port/sdlprog.py): build/sdl/ravenloft;
-#                  make sdl-test: its tests (tools/port/sdltest.py; T=--unit: the unit tests only)
+#                  make sdl-test: its tests (tools/port/sdltest.py; T=--unit: the unit tests only; T=--rt: the real-time tests, lane 5.G)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).

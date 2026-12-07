@@ -264,6 +264,46 @@ static void t_machine(void)
     pfm_tick_read(); checkl(timer_calls, 6, "program start: the old timer handler is not called");
 }
 
+/* ------------------------------------------------------------------ interrupt delivery in real time (lane 5.G) */
+static int nested_calls;
+static void nesting_timer(void) { timer_calls++; _enable(); pfm_service(); pfm_tick_read(); }   /* a handler's sti and service points */
+extern int pf_machine_in(unsigned port, unsigned *value);
+static void t_delivery(void)
+{
+    unsigned v; union REGS r; long t0, k0; struct pfm_stats s0;
+    pfm_init(PFM_REALTIME); pfm_bind_game_thread(); pfm_program_start(2);
+    _dos_setvect(8, my_timer); _dos_setvect(9, my_kbd);
+    /* synchronous: an event waits for the game's next entry point into the machine */
+    pfm_set_delivery(PFM_DELIVER_SYNC); checkl(pfm_delivery(), PFM_DELIVER_SYNC, "delivery: sync");
+    s0 = pfm_stats; t0 = timer_calls; k0 = kbd_n;
+    pfm_post_timer();
+    checkl(timer_calls, t0, "sync: posted, not delivered without an entry point");
+    pf_machine_in(0x61, &v); checkl(timer_calls, t0 + 1, "sync: a port read delivers it");
+    pfm_post_key(0x1e); memset(&r, 0, sizeof r); r.x.eax = 0x0f00; int386(0x10, &r, &r);
+    checkl(kbd_n, k0 + 1, "sync: an int386 call delivers the key byte");
+    _disable(); pfm_post_timer(); pf_machine_in(0x61, &v); checkl(timer_calls, t0 + 1, "sync: IF clear, the port read does not deliver");
+    _enable(); checkl(timer_calls, t0 + 2, "sync: the sti delivers");
+    pfm_post_timer(); pfm_tick_read(); checkl(timer_calls, t0 + 3, "sync: a read of the tick counter delivers");
+    pfm_post_timer(); pfm_safety_net(0); checkl(timer_calls, t0 + 4, "sync: the safety net's signal delivers an old event");
+    checkl((long)(pfm_stats.safety_net - s0.safety_net), 1, "sync: the safety net counted");
+    pfm_safety_net(0); checkl((long)(pfm_stats.safety_net - s0.safety_net), 1, "safety net: nothing pending, no signal");
+    /* signal: the event interrupts the game's thread at once */
+    pfm_set_delivery(PFM_DELIVER_SIGNAL);
+    pfm_post_timer(); checkl(timer_calls, t0 + 5, "signal: delivered without an entry point");
+    /* no re-entry: a handler that sets IF and reaches service points while more events are pending */
+    _dos_setvect(8, nesting_timer);
+    pfm_set_delivery(PFM_DELIVER_SYNC);
+    pfm_post_timer(); pfm_post_timer(); pfm_post_timer(); pfm_service();
+    checkl(timer_calls, t0 + 8, "nesting handler: three ticks, one after the other");
+    checkl((long)(pfm_stats.reentries - s0.reentries), 0, "no handler re-entered");
+    checkl((long)(pfm_stats.posted[0] - s0.posted[0]), 8, "stats: 8 timer events posted");
+    checkl((long)(pfm_stats.dispatched[0] - s0.dispatched[0]), 8, "stats: 8 dispatched");
+    checkl((long)(pfm_stats.dispatched[1] - s0.dispatched[1]), 1, "stats: 1 key byte dispatched");
+    (void)nested_calls;
+    pfm_set_delivery(PFM_DELIVER_DEFAULT);
+    pfm_init(PFM_LOCKSTEP); pfm_program_start(2);
+}
+
 /* ------------------------------------------------------------------ the DOS file names */
 extern int port_open(const char *path, int flags, ...);
 extern void pf_dosfs_mount(int drive, const char *dir);
@@ -359,7 +399,7 @@ static void t_ail(void)
 
 int main(void)
 {
-    t_keys(); t_view(); t_vga(); t_machine(); t_files(); t_ail();
+    t_keys(); t_view(); t_vga(); t_machine(); t_delivery(); t_files(); t_ail();
     printf("t_sdl: %d checks, %d failed\n", checks, failed);
     return failed != 0;
 }
