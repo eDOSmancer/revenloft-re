@@ -4542,6 +4542,50 @@ no DOS backend and no PC model in the SDL program.**
   the DOS directory; mousecb.c reading vga_modex's state), the ail_* calls (a pf_audio.h is the owner's choice), the
   interface's mouse units (the DOS driver's).  No defect registered.
 
+**Status: 5.M (branch `refactor-5m` from 142ec7c2; 2026-12-07): the duplicates of the direct backend shared, the direct
+backend the default of `make SDL=1`, clang and the sanitizers on it.**
+- *The key state machine (docs/refactor/native-inventory.md section 7 item 1).*  The readers (pf_key_held_add /
+  _remove, is_down, shift_state, take_space, pending, wait, clear_held, restore_last, peek) moved from
+  src/platform/dos/irq.c into src/engine/input/keyread.c, the key state (held list and count, g_kbd_key, g_kbd_shift,
+  g_kbd_last_move_key, g_kbd_space_flag, g_kbd_code_table) from irq_data.c into src/engine/input/keystate_data.c, and
+  keyev.c (pf_input_poll over the readers) from src/platform/common into src/engine/input (an upward call from the
+  platform otherwise).  As fragments of m17f50 / m40700, unchanged: the exact build's module texts are identical (two
+  fragments split - CODE.2's pf_key_empty_stub went with pf_key_is_down, whose return it shares - and the numbers
+  behind shifted); gate b4 397 / 722 equivalent, 0 different, no phase-4 list entry, no mutation record of a changed
+  function.  The data keep the module's extent (388 bytes) at its place: the DOS part (vectors, port 61h's byte, the
+  installed flag, g_ticks; ordered so that WCC386's far-pointer placement leaves no gap) ahead of the key state, the
+  code table at its address with d184d0 / d40d80 behind it (B1064), the held list where it was (B098, B163:
+  adjacent.txt KEPT).  Names kept (pf_key_*: a rename would touch the fake backend, the glue's hooks and every
+  covers: line for no change of code).  The DOS backend keeps the shells, pf_ticks / pf_ticks_set and the vectors.
+- *The heap and the file wrappers (items 2, 3).*  pf_mem_alloc / pf_mem_free / pf_mem_fatal_error into
+  src/platform/common/heap.c (over malloc / free), the handle wrappers pf_file_open_read / _open_rw / create / close /
+  read / write / seek / seek_entry / delete / exists into src/platform/common/fileio.c (over the C library's handle I/O
+  of <io.h>, which the host's DOS-name layer serves); the lower services written down in pf_mem.h / pf_file.h.  The
+  searches, drives and directories stay per backend (the C library's DOS calls would be open DOS constructs in a
+  shared file).  b4 unchanged (397 / 722, 0 different); the <io.h> include counts as one open dos-construct per
+  program (OPEN 160 -> 162).
+- *Tools.*  tools/refactor/testrun.py MOVED_OUT: a test (or the fake backend's `replaces`) naming irq.c, mem.c or
+  file.c links (takes out) the moved file with it, as the reference's module object holds that code - no manifest
+  line changed but keych's path of keyev.c (its 6 mutation records and world1's, keyed by the fake backend's files,
+  run again: same jumps killed).  sdlprog.py: the key state machine's own calls are not hooked by the glue.
+- *native.c* 295 -> 184 lines; the inventory: CODE.1 25, CODE.2 36 symbols defined by the direct backend (5.K: 45 /
+  60), shared in src/platform/common 13 / 14 (5.K: 3).  The contract (tests/sdl/t_contract.c) links the shared files in
+  both builds and now presses 59h..80h (a block of known words behind the code table in both, sdltest.py
+  behind_table): CODE.1 185, CODE.2 187 lines identical, 23 hand checks.
+- *Default and compilers.*  `make SDL=1` builds the direct backend (build/sdl-direct/ravenloft); BACKEND=machine the
+  machine build, whose rows (build SDL, sdl-test, sdl-rt) now name it; HOSTCC=clang builds beside gcc's
+  (build/sdl-direct-clang), SAN=1 the sanitizer builds; docs/RUNNING.md.  New rows `build SDL direct clang`, `sdl-test
+  direct clang` (unit 299, contract, e2e 6 of 6; rt passes too).  ASan / UBSan with gcc and clang: unit, contract, e2e
+  pass, rt all but the cycles' memory (ASan's quarantine, as in 5.G).  Backend findings fixed: mousecb.c read the
+  video state block through a one-byte declaration, t_sdl.c read behind its XMIDI array; prog.c's call of the game's
+  `void main` as int main kept (the DOS start-up's exit with main's register; clang's function check left out there).
+  Game code: B1120 (new: the empty hand's -1 asked of the item table), B1100, B1101, B800, B134 again; the layout views
+  and the packed records' misaligned accesses are the DOS layout; the store hook's cast in sprops.c is open (cast class).
+- *Left* (inventory section 7): the searches / drives / directories (DOS calls), the key state's declarations in
+  c1pf.h / c2pf.h, vga_modex.c in src/platform/dos (a move turns its port accesses into open marks: the inventory's
+  scope rule names the file - a decision), misc.c's page address through pf_video_page_base (a phase-4-rules change of
+  an engine function: not done), the VGA programming above the interface, the ail_* calls, the mouse units.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

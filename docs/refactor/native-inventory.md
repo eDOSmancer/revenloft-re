@@ -14,13 +14,18 @@ pf_key_pending, pf_key_take_space, pf_mouse_read_status - counted as the calls t
 
 | | CODE.1 | CODE.2 | both programs (distinct names) |
 |---|---|---|---|
-| symbols the other layers take from the DOS backend | 73 | 88 | 91 |
-| of them functions declared in include/pf_*.h or c1pf.h / c2pf.h | 62 | 78 | 80 |
-| of them variables (the key state and the tick count the engine shares with the backend) | 5 | 5 | 5 |
+| symbols the other layers take from the platform (5.K: 73 / 88 / 91) | 63 | 75 | 78 |
+| of them functions declared in include/pf_*.h or c1pf.h / c2pf.h (5.K: 62 / 78 / 80) | 56 | 69 | 71 |
+| of them variables (the tick count the engine shares with the backend; 5.K: 5, the key state too) | 1 | 1 | 1 |
 | of them functions of the mode-X module declared elsewhere (c1gfx.h / c2gfx.h) | 6 | 5 | 6 |
 | video (vga_modex.c): kept on the VGA model, linked by both configurations | 25 | 25 | 26 |
-| shared, moved to src/platform/common (pfhost.c, keyev.c) | 3 | 3 | 3 |
-| defined by the direct backend (native.c; the 5 variables included) | 45 | 60 | 62 |
+| shared, in src/platform/common (pfhost.c; lane 5.M: heap.c, fileio.c; 5.K: 3) | 13 | 14 | 14 |
+| defined by the direct backend (native.c; g_ticks included; 5.K: 45 / 60 / 62) | 25 | 36 | 38 |
+
+Lane 5.M moved the key state machine out of the platform into the engine's input layer (src/engine/input/keyread.c,
+keystate_data.c, keyev.c: CODE.1 10, CODE.2 13 symbols - the readers, the four key variables, pf_input_poll - that are
+no longer the platform's) and the checked heap and the file handle wrappers into src/platform/common (section 3).
+native.c: 295 lines (5.K) -> 184.
 
 Besides these, native.c defines what the shared files and the kept module call inside the backend: pf_key_peek and
 pf_key_wait (keyev.c's readers), the host table's callers (pf_host_* are pfhost.c's), pf_mouse_event_callback (the VGA
@@ -48,41 +53,41 @@ Programs: 1 = CODE.1, 2 = CODE.2.  Users: the directories under src/ whose objec
 | `pf_boot_ticks` | file.c | 1 2 | engine/core engine/gfx | native.c: the time of day in ticks (events.c; lock step 0) |
 | `pf_dir_make` | file.c | 2 | res | native.c: the DOS file's C again (file.c) |
 | `pf_dos_print` | file.c | 1 2 | app engine/core engine/ui | native.c: the same '$' handling, written to stdout |
-| `pf_file_close` | file.c | 1 2 | engine/audio engine/cine engine/core engine/gfx res | native.c: the DOS file's C again (file.c) |
-| `pf_file_create` | file.c | 1 2 | res | native.c: the DOS file's C again (file.c) |
-| `pf_file_delete` | file.c | 1 2 | res | native.c: the DOS file's C again (file.c) |
-| `pf_file_exists` | file.c | 2 | app | native.c: the DOS file's C again (file.c) |
-| `pf_file_open_read` | file.c | 1 2 | app engine/audio engine/cine engine/core engine/gfx res | native.c: the DOS file's C again (file.c) |
-| `pf_file_open_rw` | file.c | 1 2 | res | native.c: the DOS file's C again (file.c) |
-| `pf_file_read` | file.c | 1 2 | engine/audio engine/cine engine/core engine/gfx res | native.c: the DOS file's C again (file.c) |
-| `pf_file_seek` | file.c | 1 2 | engine/cine engine/gfx res | native.c: the DOS file's C again (file.c) |
-| `pf_file_seek_entry` | file.c | 1 2 | res | native.c: the DOS file's C again (file.c) |
+| `pf_file_close` | file.c -> common/fileio.c | 1 2 | engine/audio engine/cine engine/core engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_create` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_delete` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_exists` | file.c -> common/fileio.c | 2 | app | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_open_read` | file.c -> common/fileio.c | 1 2 | app engine/audio engine/cine engine/core engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_open_rw` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_read` | file.c -> common/fileio.c | 1 2 | engine/audio engine/cine engine/core engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_seek` | file.c -> common/fileio.c | 1 2 | engine/cine engine/gfx res | shared (lane 5.M): src/platform/common/fileio.c |
+| `pf_file_seek_entry` | file.c -> common/fileio.c | 1 2 | res | shared (lane 5.M): src/platform/common/fileio.c |
 | `pf_file_size` | file.c | 1 2 | engine/audio res | native.c: the DOS file's C again (file.c) |
-| `pf_file_write` | file.c | 1 2 | engine/core res | native.c: the DOS file's C again (file.c) |
+| `pf_file_write` | file.c -> common/fileio.c | 1 2 | engine/core res | shared (lane 5.M): src/platform/common/fileio.c |
 | `pf_irq_restore` | intflag.c | 1 2 | engine/input | native.c: releases it; an entry point |
 | `pf_irq_save` | intflag.c | 1 2 | engine/input | native.c: holds the delivery (events.c pfn_hold); same return values |
 | `pf_irq_install` | irq.c | 1 2 | engine/core | native.c: attaches the tick / key handlers to events.c |
 | `pf_irq_uninstall` | irq.c | 1 2 | engine/core | native.c: detaches them |
-| `pf_key_clear_held` | irq.c | 1 2 | engine/core | native.c: the DOS file's C again (irq.c) |
-| `pf_key_held_add` | irq.c | 1 2 | engine/input | native.c: the DOS file's C again (irq.c) |
-| `pf_key_held_remove` | irq.c | 1 2 | engine/input | native.c: the DOS file's C again (irq.c) |
-| `pf_key_is_down` | irq.c | 2 | app | native.c: the DOS file's C again (irq.c) |
-| `pf_key_pending` | irq.c | 1 2 | engine/core | native.c: the DOS file's C again (irq.c) |
-| `pf_key_restore_last` | irq.c | 1 2 | app engine/core | native.c: the DOS file's C again (irq.c) |
-| `pf_key_take_space` | irq.c | 2 | app | native.c: the DOS file's C again (irq.c) |
-| `pf_shift_state` | irq.c | 2 | app | native.c: the DOS file's C again (irq.c) |
+| `pf_key_clear_held` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/core | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_held_add` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/input | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_held_remove` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/input | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_is_down` | irq.c -> src/engine/input/keyread.c | 2 | app | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_pending` | irq.c -> src/engine/input/keyread.c | 1 2 | engine/core | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_restore_last` | irq.c -> src/engine/input/keyread.c | 1 2 | app engine/core | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_key_take_space` | irq.c -> src/engine/input/keyread.c | 2 | app | engine (lane 5.M): keyread.c, linked by both backends |
+| `pf_shift_state` | irq.c -> src/engine/input/keyread.c | 2 | app | engine (lane 5.M): keyread.c, linked by both backends |
 | `pf_ticks` | irq.c | 1 2 | engine/core engine/view res | native.c: the DOS file's C again (irq.c) |
 | `pf_ticks_set` | irq.c | 1 2 | engine/core | native.c: the DOS file's C again (irq.c) |
-| `g_kbd_key` | irq_data.c | 1 2 | engine/input | native.c defines it (same name and type; the engine's kbd_on_key writes it) |
-| `g_kbd_last_move_key` | irq_data.c | 1 2 | engine/input | native.c defines it (as g_kbd_key) |
-| `g_kbd_shift` | irq_data.c | 1 2 | engine/input | native.c defines it (as g_kbd_key) |
-| `g_kbd_space_flag` | irq_data.c | 1 2 | engine/input | native.c defines it (the input queue takes it) |
+| `g_kbd_key` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_kbd_last_move_key` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_kbd_shift` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
+| `g_kbd_space_flag` | irq_data.c -> src/engine/input/keystate_data.c | 1 2 | engine/input | engine (lane 5.M): keystate_data.c, at the DOS map's place |
 | `g_ticks` | irq_data.c | 1 2 | engine/core | native.c defines it (the engine clock counts it) |
-| `pf_input_poll` | keyev.c | 1 2 | engine/input | shared: src/platform/common/keyev.c (moved, objects unchanged) |
+| `pf_input_poll` | keyev.c | 1 2 | engine/input | engine (lane 5.M): src/engine/input/keyev.c (5.K: src/platform/common) |
 | `pf_dosmem_alloc` | mem.c | 1 2 | engine/audio | native.c: an ordinary zeroed block (events.c), the DPMI rounding kept |
 | `pf_dosmem_free` | mem.c | 1 2 | engine/audio | native.c: frees it |
-| `pf_mem_alloc` | mem.c | 1 2 | engine/audio engine/cine engine/core engine/gfx engine/ui res thirdparty | native.c: the DOS file's C again (mem.c) |
-| `pf_mem_free` | mem.c | 1 2 | app engine/audio engine/cine engine/core engine/gfx engine/ui res | native.c: the DOS file's C again (mem.c) |
+| `pf_mem_alloc` | mem.c -> common/heap.c | 1 2 | engine/audio engine/cine engine/core engine/gfx engine/ui res thirdparty | shared (lane 5.M): src/platform/common/heap.c |
+| `pf_mem_free` | mem.c -> common/heap.c | 1 2 | app engine/audio engine/cine engine/core engine/gfx engine/ui res | shared (lane 5.M): src/platform/common/heap.c |
 | `pf_mouse_read_status` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
 | `pf_mouse_reset` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
 | `pf_mouse_set_pos` | mouse.c | 1 2 | engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
@@ -141,28 +146,45 @@ Programs: 1 = CODE.1, 2 = CODE.2.  Users: the directories under src/ whose objec
 *Shared* (one source, linked by both backends; moved from src/platform/dos to src/platform/common, which is part of
 the platform layer and belongs to no backend):
 - `pfhost.c` - the host table (pf_set_host_ops, pf_host_*): the platform's upward half, no DOS in it.
-- `keyev.c` - pf_input_poll over the key readers.
+- `keyev.c` - pf_input_poll over the key readers (lane 5.M: moved on to src/engine/input with the readers).
 Both are `@modular` files without an original, so the move changes no object: gate b4 after the move CODE1 397 /
 CODE2 722 equivalent, 0 different (as before); the modular, IMPL=c, OW2 and host builds compile them from the new
 path (link/modular/CODE<n>/order.txt, tests/manifest.txt, the fake's `replaces` line, tools/refactor/isrshared.py).
 
+*Moved by lane 5.M* (fragments of the original modules, moved unchanged: the exact build's module texts are the same,
+two fragments of m17f50 / m40700 split, the numbers behind shifted; gate b4 CODE1 397 / CODE2 722 equivalent, 0
+different, no phase-4 list entry; tools/refactor/testrun.py MOVED_OUT: a test or the fake backend that names the DOS
+file links / takes out the moved code with it, as the reference's module object holds it):
+- into the engine's input layer, src/engine/input: `keyread.c` - the key readers (pf_key_held_add / _remove, is_down,
+  shift_state, take_space, pending, wait, clear_held, restore_last, peek; CODE.2's pf_key_empty_stub came with
+  pf_key_is_down, whose return instruction it shares, so the function's bytes stay); `keystate_data.c` - the held list
+  and its count, g_kbd_key, g_kbd_shift, g_kbd_last_move_key, g_kbd_space_flag, g_kbd_code_table; `keyev.c` -
+  pf_input_poll over the readers (from src/platform/common: the platform calling the engine otherwise).  The names stay
+  the interface's pf_key_* (a rename out of pf_ would touch the fake backend, the glue's hooks, the SDL script and every
+  test's covers: line for no change of code - kept, decided by lane 5.M).  The data: the module's extent stays 388
+  bytes at its place in the map, the DOS part first (src/platform/dos/irq_data.c: the vectors, port 61h's byte, the
+  installed flag, g_ticks - in an order that leaves no gap: WCC386 puts a far pointer at a multiple of 6), the key
+  state behind it: the code table at its address with the same objects behind it (B1064: d184d0 / d40d80), the held
+  list where it was in the BSS (B098, B163: link/modular/adjacent.txt KEPT).  The DOS backend keeps the interrupt
+  shells (port 60h / 61h, the end of interrupt, the vectors), pf_ticks / pf_ticks_set (cli / sti) and the divide
+  handler.
+- into src/platform/common: `heap.c` - the checked heap (pf_mem_alloc / pf_mem_free / pf_mem_fatal_error) over the C
+  library's malloc / free; `fileio.c` - the handle wrappers (pf_file_open_read / _open_rw / create / close / read /
+  write / seek / seek_entry / delete / exists) over the C library's handle I/O of <io.h> with DOS names, which the
+  host backend's DOS-name layer serves on the host (include/pf_mem.h, pf_file.h say what a backend has to provide).
+
 *Written again in native.c* - each a few lines of C that repeat the DOS file's C on the direct backend's state:
-- the key readers of irq.c (pf_key_held_add / _remove / is_down / pending / peek / wait / take_space / clear_held /
-  restore_last, pf_shift_state, pf_ticks / pf_ticks_set) and the variables of irq_data.c the engine shares;
+- pf_ticks / pf_ticks_set and g_ticks (irq.c, irq_data.c: the tick count with its section);
 - the mouse calls of mouse.c / mousedrv.c / services.c on events.c's pointer (the coordinates of the interface: x
   0..639, y the range the program sets - the units pf_mouse_set_range_x / _y and pf_mouse_set_pos take);
-- the checked heap of mem.c (pf_mem_alloc / pf_mem_free / pf_mem_fatal_error) and pf_dosmem_alloc / _free;
-- the file wrappers of file.c and services.c on the DOS-name layer (src/platform/host/dosfs.c, through the same C
-  library names: tools/port/compat.h);
+- pf_mem_largest, pf_dosmem_alloc / _free;
+- the searches, drives and directories of file.c and services.c (pf_find_first / next / attr, pf_file_size,
+  pf_dir_make, pf_drive_get / set, pf_find_open / more, pf_dir_change, pf_disk_free) on the DOS-name layer, and the
+  console pf_dos_print;
 - services.c / printer.c / criterr.c / vpage.c: what has no device on the host answers as the machine's no-op does.
-
-Why not shared now: the key readers, the heap and the file wrappers are fragments of original modules (irq.c m17f50 /
-m40700, mem.c m16f10 / m40d80, file.c m161c0 / m411e0) interleaved with the DOS code, and their data are objects of
-the DOS map (irq_data.c's key state and code table, whose layout B1064 reads across).  Moving them into a shared file
-changes the modular objects: CODE.2's pf_key_is_down shares its return instruction with the pf_key_empty_stub that
-follows it in irq.c (exact build; b4 compares the function's bytes), pf_ticks_set's cli / sti bracket is DOS's, and
-moving irq_data.c's variables changes the data layout every host build reproduces.  That is a phase-4-rules step
-(tests first, a phase-4 list entry for pf_key_is_down, mutation records), not a re-wiring: section 7, item 1.
+Not shared yet: the searches and drives use the C library's DOS calls (_dos_findfirst, _dos_setdrive, struct find_t),
+which in src/platform/common would count as open DOS constructs (docs/refactor/phase4-rules.md section 8); their
+records are DOS data of the map (g_find_record, g_dos_find_buf: B163's neighbour).
 
 *Proof of equal behaviour*:
 - the backend contract, tests/sdl/t_contract.c (tools/port/sdltest.py contract, in `make sdl-test` and `make sdl-test
@@ -174,9 +196,12 @@ moving irq_data.c's variables changes the data layout every host build reproduce
   after each, every scan code 01h..58h through pf_key_wait, the mouse (reset record, ranges, swapped range, position,
   events with masks, events inside a section, motion), the heap header, the DOS memory block (zeroed, extent, double
   free), pf_dos_print's '$', the file wrappers (create, write, size by a lower-case name, seek_entry, delete).
-  CODE.1 145 lines, CODE.2 147 lines: identical; 21 lines also checked against what the DOS source says.  Not probed:
-  a press of 59h..80h (B1064: the readers index behind the code table; what lies there is the link's - the direct
-  backend defines the table under its DOS name so that the SDL program's layout puts it where the map has it);
+  CODE.1 145 lines, CODE.2 147 lines: identical; 21 lines also checked against what the DOS source says.  Lane 5.M:
+  both builds link the shared files (the key state machine, heap.c, fileio.c), so those lines are equal by
+  construction and what the keyboard lines compare is the delivery of the bytes (the machine's IRQ 1 against
+  events.c); the presses 59h..80h are probed now (B1064: the readers look them up behind the code table; the test
+  puts a block of known words there in both builds, tools/port/sdltest.py behind_table): CODE.1 185, CODE.2 187 lines
+  identical, 23 hand checks;
 - the 6 lock-step scenarios against the fake runs (chars, sdl1, walk1, inv1, save1, menu1: exit codes, CHARS, the
   save files, 23 shown pages) pass on the direct program as on the machine;
 - the real-time tests (timer rate, keys, no re-entry, the audio lock, shutdown, 20 cycles without memory growth).
@@ -255,18 +280,26 @@ mapping) is not used.
 
 ## 7. What is left of the separation
 
-1. The key state machine is split: the engine's kbd_on_key writes g_kbd_key / g_kbd_shift / g_kbd_last_move_key and
-   calls pf_key_held_add / _remove; the readers and the variables are the backend's (irq.c, irq_data.c, and again in
-   native.c).  Recommendation: move the readers, the held list, the code table and the five variables into the
-   engine's input layer (src/engine/input), leaving the backends the byte and the tick - a phase-4-rules step (B1064's
-   layout, CODE.2 pf_key_is_down's shared return, renames out of pf_).  Then native.c loses its copy.
-2. The checked heap (pf_mem_alloc / pf_mem_free) is platform-independent logic in mem.c; the same move into
-   src/platform/common (or the engine) under the rules; the DPMI wrappers stay DOS.
-3. The file wrappers of file.c are C library calls; the DOS ones and native.c's are the same text: a shared file once
-   the fragments can be cut out of m161c0 / m411e0 (exact build) - or accepted as two backends' thin wrappers.
-4. Video: vga_modex.c (the mode-X primitives) lives in src/platform/dos but is VGA code both configurations link;
-   misc.c, scaleblt.c and raycast.c program the sequencer / graphics controller themselves (section 5); mousecb.c
-   reads vga_modex's private state.  Decision 6 (a linear frame buffer) decides whether they become pf_video calls.
+Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); what is left:
+
+1. The key state machine: done - readers, key state and key events in src/engine/input, the DOS backend keeps the
+   shells and the tick count.  Left: the declarations of the key state are still in c1pf.h / c2pf.h (the platform
+   interface's headers; code-neutral to move), and the names stay pf_key_* (kept: section 3).
+2. The checked heap: done (src/platform/common/heap.c).  pf_mem_largest and the DOS-memory blocks stay per backend.
+3. The file wrappers: the handle wrappers are shared (src/platform/common/fileio.c); the searches (pf_find_first /
+   next / attr, pf_file_size, pf_find_open / more), the drives, the directories and pf_disk_free are the same text in
+   both backends but use the C library's DOS calls (_dos_findfirst, _dos_setdrive, struct find_t), open DOS constructs
+   in a shared file; their records are DOS data of the map (g_find_record; CODE.2's g_dos_find_buf, B163's
+   neighbour).  pf_dos_print and pf_boot_ticks are DOS (int 21h, the BIOS data area).
+4. Video: vga_modex.c (the mode-X primitives) lives in src/platform/dos but is VGA code both configurations link; a
+   move out of src/platform/dos turns its port accesses into open marks of the inventory (phase4work scope_of: `dos`
+   only in the DOS directory, `cref` only for the C references under src/engine; one of the rule's fixed cases names
+   the file) - a decision on the scope rule, not taken by lane 5.M.  misc.c's page address (`page << 15 | 0xa0000`
+   twice instead of pf_video_page_base) is a code change of an engine function under the phase-4 rules (tests that
+   log the call, review, mutation records, a list entry): not done.  misc.c, scaleblt.c and raycast.c program the
+   sequencer / graphics controller themselves (section 5; the linear-frame-buffer step).  mousecb.c reads vga_modex's
+   state block: since lane 5.M declared as the 85-byte block it is (no accessor: an added function would change the
+   C reference's object).
 5. The sound: the game calls ail_* (27 calls); a pf_audio.h at that level (5.F's list) is the owner's decision.
 6. The mouse coordinates of the interface are the DOS driver's (x 0..639, ranges in driver units, column = x / 2):
    the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.
@@ -276,5 +309,16 @@ mapping) is not used.
 ## 8. Not covered
 
 The direct backend has no signal: a stretch without an entry point delays events (section 4).  Only Linux was run
-(no POSIX-specific call is left in src/platform/native: pthread mutex, clock_gettime, nanosleep).  clang and the
-sanitizer build were not run on BACKEND=direct (sdlprog.py --sanitize --backend=direct builds build/sdl-san-direct).
+(no POSIX-specific call is left in src/platform/native: pthread mutex, clock_gettime, nanosleep).
+Lane 5.M ran clang and the sanitizers on the direct build: `make SDL=1 HOSTCC=clang` (build/sdl-direct-clang; gate
+rows `build SDL direct clang`, `sdl-test direct clang`: unit 299 checks, contract, e2e 6 of 6; rt passes too);
+`make SDL=1 SAN=1 [HOSTCC=clang]` with `make sdl-test SAN=1 [T=--rt]`: unit, contract and e2e pass under both
+compilers' AddressSanitizer / UBSan (findings reported, the run goes on: ASAN_OPTIONS halt_on_error=0), rt passes but
+the cycles' memory check (ASan's quarantine keeps freed blocks, 80 MB over 50 runs, as lane 5.G saw).  Findings:
+backend - the VGA guard's read of the video state through a one-byte declaration (mousecb.c, fixed), the t_sdl test's
+XMIDI extent read behind its array (fixed), the program's `void main` called as int main (prog.c: the DOS start-up's
+exit with main's register, kept; clang's function check left out for that call); game code - B1120 (new), B1100,
+B1101, B800, B134 again; the views that read neighbours by layout (the 1-based con_hp_adjust row, floor / raycast
+references, g_move_limit) and the misaligned accesses of packed records (the DOS layout); the store hook's cast
+in src/engine/gfx/sprops.c (pf_video_sprite_store_chunky's unsigned parameters through an int-typed pointer: clang's
+function check, phase-4 cast class, open).
