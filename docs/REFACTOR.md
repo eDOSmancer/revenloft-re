@@ -4652,6 +4652,55 @@ Mode X on DOS (owner's decision of 2026-12-07).**
   For the owner: moving vga_modex.c out of src/platform/dos would need a change of phase4-rules.md section 8's scope
   rule (not made).
 
+**Status: 5.Q (branch `refactor-5q` from 8bee12ed; 2026-12-07): the first level's missing monster (owner's play-test), save1's
+level file.**
+- *The owner's bug: reproducible, on every SDL build; the cause is the launcher, not a backend.*  The play copy's
+  WORK held WORK\LEV022.DAT (and LEV019 / LEV023, SAVE.DAT) from an earlier session in which the level's only monster,
+  the type-9 walker, had been killed (hit points 0, absent bit set).  A new game enters level 22 through level_open,
+  which reads the work file when there is one (LEVELS.DAT otherwise): the monster stays dead.  The release's launcher
+  R.EXE empties WORK (its function at 0x2558: chdir WORK, the FCB delete of drive 0 and "???????????", chdir ..;
+  "Cannot find WORK subdirectory" when it cannot enter) at its start, after every run of CODE.2 and at the end -
+  src/app/sdl/main.c, which takes R.EXE's place, made WORK but never emptied it.  Under DOSBox-X the owner starts the game
+  through R.EXE, so DOS showed the monster; the machine build "showed it" only because WORK was still empty then (the
+  files are dated after that session).  Headless, lock step, save1's input on a copy of the game directory with the
+  play copy's WORK\LEV022.DAT: the owner's direct and machine binaries and this branch's builds before the fix all keep
+  the monster dead (SAVE00\LEV022.DAT: flags 12000000, hp 0) and every shown page differs; with a clean WORK all four
+  have it.  The game's own code behaves so on DOS too (level_open reads WORK first): not a game defect.
+- *Fix (launcher only):* main.c work_clear, R.EXE's three calls, on the DOS-name layer (dosfs port_chdir / fcb_delete,
+  drive D:); in lock step the files are logged first (`file after CODE.2:`), as `file after CODE.1:` does for CHARS.  No
+  game, engine or backend change.  docs/RUNNING.md says it.
+- *Real time (the owner's way of playing), CODE.2 with chars1's CHARS, the start-up messages clicked away, the quick save
+  at 5.0 .. 8.2 s:* direct, clean WORK: monster present in 41 of 41 runs (hit points 15, at cell 227 or nearby); with
+  the stale WORK\LEV022.DAT: absent in every run of the builds before the fix (direct and machine), present in every run
+  after it (both backends; the sdl-rt checks below).  Neither the tick delivery (late ticks while loading), the heap,
+  the file wrappers nor the resource cache was involved: with a clean WORK the monster is never missing.
+- *save1's LEV022.DAT byte (5.G open point 1; 5.J / 5.L): two differences of the lock-step harness from the fake runs, both
+  fixed in the harness.*  A probe of every rng_seed / rng_next with its caller (temporary, not committed) showed the same
+  start-up seed 0 (BIOS tick) on both sides, then the fake's mouse reset re-seeding with 1
+  (src/platform/fake/mouse_c2.c pf_mouse_reset: "re-seeds the generator with a constant"), which the SDL run did not do:
+  every roll after it differed (hit points 16 / 15, its moves).  Now the glue hooks the program's pf_mouse_reset
+  (sdlprog.py HOOKED; glue.c pfsdl_mouse_reset) and, in lock step only, CODE.2's first reset re-seeds with 1.  The one
+  clock read (52 / 565 against 53 / 566 at the first sky reseeds): not a missing read - the fake's CODE.2 sets its virtual
+  clock to 1 when the program installs its timer handler (irq_c2.c pf_irq_install); the lock step now does the same
+  (machine.c _dos_setvect of vector 8, events.c pfn_attach: the next read takes the count 1 before its tick, as a
+  script's `@T`); both runs then reseed at 53 / 566 / 1889 ... .  5.J's drop of the last run's clock request at a program
+  start is in both backends (the same line as 5.J's in machine.c).  Real time is untouched by both.
+- *Gates (only additions).*  e2e save1 compares WORK\LEV022.DAT and SAVE00\LEV022.DAT besides the save files (the monster
+  table with the rest of the level, byte for byte with the fake); new scenario work1: save1's steps with a WORK\LEV022.DAT
+  planted whose monsters are dead (made at test time from the game directory's SAVE01\LEV022.DAT: hit points 0, absent
+  bit), compared with the fake runs (no such file): exits, CHARS, 5 pages, the 4 files, and WORK empty at the end (fails
+  before the fix: every page and the level differ); the WORK files of the last CODE.2 run are read from the program's
+  log (sdltest.py).  sdl-rt (both backends): newgame-0..4, real time with the same planted file, quick save at 5.0, 5.4,
+  5.8, 6.2, 6.6 s (RAVENLOFT_INPUT, sdl.c: mouse button and letter keys at given seconds): SAVE00\LEV022.DAT must hold
+  every monster present (fails before the fix).  t_contract (CODE.2): a directory emptied by the FCB delete between
+  chdir in and chdir .. , a file beside it kept - identical on both backends, 3 hand checks.  e2e 7 of 7 on both
+  backends.
+- *Reported to lane 5.R (not changed here):* menu1's "Unable to open palette file" is the name "COLORS." (src/game/ui/
+  frontend.c, src/game/spells/book.c) - DOS reads a trailing '.' as an empty extension, src/platform/host/dosfs.c looks
+  for a file named "COLORS." (seen with an LD_PRELOAD trace of the opens).  This lane's main.c change touches the file
+  lane 5.R names.
+- *Defects:* none registered (the causes were the launcher and the harness).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
