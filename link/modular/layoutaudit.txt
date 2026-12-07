@@ -242,3 +242,7 @@ CODE2 index FUN_0002c124+0x35 -> B00072200_ew+0x0  # OPEN B1105: quest_flag_set 
 CODE2 index FUN_0002c160+0x37 -> B00072200_ew+0x0  # OPEN B1105: as FUN_0002c124+0x35
 CODE2 index FUN_0002c1a0+0x35 -> B00072200_ew+0x0  # OPEN B1105: as FUN_0002c124+0x35
 CODE2 index FUN_0002c1dc+0x35 -> B00072200_ew+0x0  # OPEN B1105: as FUN_0002c124+0x35
+# --- lane 5.J (T3): rng.c's state at the place of the library's rand seed
+CODE2 index FUN_00040aec+0x21 -> DAT_0005f590+0x0  # B1064: pf_key_peek reads g_kbd_code_table[key] without a bound; index 89 (press code 0x59) is the dword behind the table: the C library's rand seed `next` in the reference, src/core/rng.c's rng_state in the modular build (CODE2 order.txt: rng.c's line at lib rand's place, behind irq_data.c) - the same generator (rng1 / rng2: one expected file), so the same value at every point; a static, so the window ends at the table here; index 90 on is g_dos_error_code, __iob as in the reference
+CODE2 index FUN_00040b40+0xf -> DAT_0005f590+0x0  # B1064: pf_key_wait, the same read as pf_key_peek (FUN_00040aec+0x21): index 89 is rng.c's state in the modular build, the library's seed in the reference
+CODE2 addr initrandnext+0x1 -> next+0x0  # the C library's own initialiser of the seed (reference only: the modular build links no lib rand); rng.c's rng_state at the same place starts at 1 as the library's seed does (initialised data, the image's dword)
