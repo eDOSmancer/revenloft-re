@@ -4612,6 +4612,46 @@ audit on the Open Watcom 2 build; rng.c at the library seed's place; the SDL har
 - *tests/host-skip.txt*: 30 lines + 1 clang-only before (DOS 23, MEM 1, HEAP 1, LAY 4, UNINIT 1; OPEN 1 clang), 25 after
   (DOS 23, MEM 1, UNINIT 1).  No defect registered (201 entries): the causes were the test side and the host.
 
+**Status: 5.L (branch `refactor-5h`, continued from 9e825f84 with refactor-int merged; 2026-12-07): the host data layout at
+the DOS map's distances; B1102 - B1104 restored, B1105 decoded; no OPEN line left in the layout audit.**
+- *T0: merge of refactor-int* (lane 5.I).  The Status paragraphs of 5.H / 5.J and 5.I kept; tests/host-skip.txt merged
+  without conflict (5.I's removals, mstart1 / mstart2 kept); no record stale.  make gates J=3: PASS (test reference DIFFed
+  once in cast under load, ok alone twice with CACHE=0; resumed from that gate).
+- *T1: the host / SDL layout.*  tools/port/hostprog.py data_layout (whole programs: hostprog.build, tools/port/sdlprog.py)
+  puts behind each placed object the bytes the modular DOS map has up to the next placed one (alignment gaps, statics,
+  objects the host does not place), as BYTE() lines with the modular image's values (testrun.image_bytes exe=), on the
+  object's own script line; layout.txt per program names an object larger than its map distance (none).
+  tools/refactor/layoutaudit.py --host / --host-build: every data object of the map that is one symbol of the program's
+  data block (SDL: __pfprog<k>_data_start/_end; a relink: .gamedata) at its distance from the next one, besides the
+  adjacent.txt pairs and the mouse record; negative self-check per program (B162's g_drop_member_prompt moved 6 bytes
+  nearer must be found).  Gate rows `layout-audit HOST`, `layout-audit SDL` (gates-quick too, with `build IMPL=c` ahead of
+  `build HOST`: the host builds follow its map).  Before: HOST CODE.2 73 differences, SDL B162's pair +0x122 for +0x128;
+  after: 152 + 559 (HOST, gcc and clang), 742 (SDL) objects at their distances.
+- *T2: the OPEN lines.*  B1104: g_monster_target_by_dir is g_combat_tables.monster_target_by_dir between con_hp_adj_25 and
+  save_death (crule1's fixture set in main).  B1103 / B1102's portrait byte: struct panel_state (packed) holds msg_pending
+  directly ahead of portrait_dirty and hand_glyph_mask behind the spill bytes, its last member (hud2's eight-int write from
+  the mask, which reached g_active_hand / g_view_spin / g_status_tint_0_2 in the original, writes those by name).  B1102's
+  party[7]: ghead, viewst, state2 linked directly ahead of wstate (link/modular/CODE2/order.txt) - g_pause_requested,
+  g_head, g_view, g_game, g_world in the original BSS order; 33 audit lines went stale (windows exact) and were removed.
+  link/modular/adjacent.txt: the four pairs (gate b failed on g_quest_flags -> g_ray_max_depth with the old order).  New
+  test oob2 (tests/game/combat/t_oob2.c): the three defect paths, expected values from the reference, DIFF on the modular
+  build before each change (B1104: 0 / 0 / 11 for 14 / 0 / 0; B1103: spellpanel_open[1] set), ok after it on reference,
+  phase 3, modular, PERTURB=1, IMPL=c (also PERTURB=1), OW2 and HOST; a unit test lays g_game and g_world one behind the
+  other in every configuration, so party[7]'s product order is certified by gate b's pair and the audit.  Records rerun:
+  crule1 (9), hud2 (5), main1, rest2, and the modular runs of story1 party_poison_disease_tick / hud2 game_pause (lines
+  `5.L: today's code` added).  Gate b4 unchanged (CODE2 722 equivalent).  B1105: tools/refactor/questflags.py decodes the
+  dialogue scripts at run time (INIT, RES9 from the CD image; nothing kept): 38 scripts, 51 flag numbers 4..87, no unknown
+  opcode - not reachable with the game's data (and since the party[7] change a flag >= 256 would reach the same bytes in
+  both builds).  original-bugs.md B1102 - B1105 updated; no entry added (205).
+- *T3 (bounded): save1's LEV022.DAT byte - not found.*  A temporary trace of every pf_ticks read in the SDL program (the
+  glue's pfsdl_ticks with a backtrace; reverted) shows the last CODE.2 run's reads before the first sky reseed: the
+  resource cache's LRU stamp of every res_get (res_load -> res_host_ticks: one read per glyph of drawn text, per picture),
+  ten clock_wait_ticks of story_party_remark, hud_msg_expire, clock_frame_mark, then 32 res_get stamps of the first
+  frame.  So any one-glyph difference in a text drawn before the first frame (or one resource drawn more) moves the
+  clock by one; the fake run's side was not traced (the DOS fake has no caller of a read).  LEV022.DAT stays out of save1's
+  compared files.
+- *Gates* at the last commit: see the lane report (make gates J=3).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
