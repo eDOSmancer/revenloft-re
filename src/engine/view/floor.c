@@ -16,11 +16,58 @@
 #include "c2xref.h"
 #include "c2res.h"
 #include "vram.h"
+#if defined(PF_VIDEO_LINEAR)
+/* lane 5.S (docs/refactor/native-inventory.md section 9, (b)): the linear implementations, built for the SDL direct
+   build and the linear host configuration only (the original compilers and the planar configurations compile the
+   planar text of each routine).  They draw into the page's pixels: g_view_page_base is the address the platform gave
+   for the draw page (pf_video_page_base), and pf_video_address_pixels turns it and a byte column offset from it into
+   the pixel that offset begins (4 * offset: a byte column is a group of four pixel columns, the unit of the game's
+   view tables); a byte write under a plane mask is a store into the pixel columns the mask names (column_put, as in
+   colscale.h).  No plane, port or window address; the plane-mask selections stay where the planar text makes them,
+   so the registers are left as it leaves them while planar routines remain beside these.  The graphics controller is
+   in its plain state (write mode 0, replace, all bits), as every caller leaves it.  Proof: the test floor (and decal,
+   vflr) and the integration runs on the linear host configuration (make test HOST=1 VIDEO=linear), against the
+   expected files the assembler gave. */
+#include "pf_video.h"
+/* the byte v to the pixel columns cols (bits 0 .. 3) of the group of four from p (as colscale.h's column_put) */
+static void column_put(unsigned char *p, unsigned cols, unsigned char v)
+{
+    if (cols & 1) p[0] = v;
+    if (cols & 2) p[1] = v;
+    if (cols & 4) p[2] = v;
+    if (cols & 8) p[3] = v;
+}
+#endif
 
 /* ------------------------------------------------------------------------------------------------------------ */
 /* flat fills: 128 rows of 64 bytes, all four planes; row k (k = 0 from the start row) is colour minus
    g_view_row_shade[0x80 - k] (the index runs 0x80..1: entry 0x80 is the byte behind the table) */
 
+#if defined(PF_VIDEO_LINEAR)
+void view_fill_floor(int colour)
+{
+    unsigned char *d, v; unsigned long i; int k;
+    pf_video_set_plane_mask(0x0f);
+    d = pf_video_address_pixels((unsigned long)g_view_page_base + 0x50f8UL);
+    for (i = 0x80; i != 0; i--) {
+        v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
+        for (k = 0; k < 0x100; k++) d[k] = v;
+        d -= 320;
+    }
+}
+
+void view_fill_ceiling(int colour)
+{
+    unsigned char *d, v; unsigned long i; int k;
+    pf_video_set_plane_mask(0x0f);
+    d = pf_video_address_pixels((unsigned long)g_view_page_base + 0x148UL);
+    for (i = 0x80; i != 0; i--) {
+        v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
+        for (k = 0; k < 0x100; k++) d[k] = v;
+        d += 320;
+    }
+}
+#else
 void view_fill_floor(int colour)
 {
     vbyte *d; unsigned long i; unsigned char v; int k;
@@ -44,6 +91,8 @@ void view_fill_ceiling(int colour)
         d += 0x10;
     }
 }
+
+#endif
 
 /* ------------------------------------------------------------------------------------------------------------ */
 /* decal quads.  s_quad_vertices: four (row, column) dwords; s_quad_corner_v / _u: the texture corner of vertex i at
@@ -112,12 +161,26 @@ static int quad_advance(void)
 }
 
 /* the span of column s_quad_col from the row of edge A to the row of edge B, clipped to the clip rows; the shade
-   of row r is the byte r of the memory from s_quad_span_dv on (s_quad_span_dv is shifted left by 6 first) */
+   of row r is the byte r of the memory from s_quad_span_dv on (s_quad_span_dv is shifted left by 6 first).
+   Lane 5.S: one text for both storages - planar, the byte column of the page and the plane of the column (map mask),
+   80 bytes a row; linear (PF_VIDEO_LINEAR), the pixel column s_quad_col of the page, 320 bytes a row (the planar
+   expansion of the macros is the text this function had) */
+#if defined(PF_VIDEO_LINEAR)
+#define QS_PTR          unsigned char *
+#define QS_START(a)     (pf_video_address_pixels(a) + (s_quad_col & 3))
+#define QS_PUT(d, v)    (*(d) = (v))
+#define QS_ROW          320
+#else
+#define QS_PTR          vbyte *
+#define QS_START(a)     ((vbyte *)(a))
+#define QS_PUT(d, v)    VWR8(d, v)
+#define QS_ROW          0x50
+#endif
 static void quad_span(void)
 {
     long *a = s_quad_edge_a, *b = s_quad_edge_b;
     long top, bot, n, u, v, k, idx;
-    unsigned long cnt; unsigned char *tex, *shade; vbyte *d;
+    unsigned long cnt; unsigned char *tex, *shade; QS_PTR d;
     top = (short)((unsigned long)a[7] >> 16);
     if (top >= g_quad_clip_row_max) return;
     bot = (short)((unsigned long)b[7] >> 16);
@@ -140,18 +203,18 @@ static void quad_span(void)
     s_quad_span_dv = (long)((unsigned long)s_quad_span_dv << 6);
     tex = (unsigned char *)g_quad_texture;
     idx = (long)(((unsigned long)v & 0xffc00000UL) + (unsigned long)u) >> 16;   /* sar */
-    d = (vbyte *)(((unsigned long)s_quad_col >> 2) + (unsigned long)(top * 0x50) + (unsigned long)g_view_page_base);
+    d = QS_START(((unsigned long)s_quad_col >> 2) + (unsigned long)(top * 0x50) + (unsigned long)g_view_page_base);
     pf_video_set_plane_mask(1 << (s_quad_col & 3));
     shade = (unsigned char *)&s_quad_span_dv;
     cnt = (unsigned long)(bot - top + 1);
     k = top;
     do {
-        VWR8(d, (unsigned char)(tex[idx] - shade[k]));
+        QS_PUT(d, (unsigned char)(tex[idx] - shade[k]));
         k++;
         ADD(u, s_quad_span_du);
         ADD(v, s_quad_span_dv);
         idx = (long)(((unsigned long)v & 0xffc00000UL) + (unsigned long)u) >> 16;
-        d += 0x50;
+        d += QS_ROW;
     } while (--cnt);
 }
 
@@ -239,6 +302,36 @@ void view_build_plane_table(void)
     }
 }
 
+#if defined(PF_VIDEO_LINEAR)
+/* 64 texels (see the planar text) into the pixel columns cols of the 64 groups of four from s_plane_dst's pixel */
+static void plane_run(unsigned cols, unsigned u, unsigned v, unsigned du, unsigned dv, unsigned char shade)
+{
+    unsigned char *d = pf_video_address_pixels((unsigned long)s_plane_dst), *t = (unsigned char *)s_plane_texture; int k;
+    for (k = 0; k < 0x40; k++) {
+        u = (u + du) & 0xffffU;
+        v = (v + dv) & 0xffffU;
+        column_put(d, cols, (unsigned char)(t[(u >> 10) << 6 | (v >> 10)] - shade));
+        d += 4;
+    }
+}
+
+/* one row (see the planar text): the plane mask of each run names its pixel columns */
+static void plane_row(unsigned char *e, unsigned char shade, unsigned char col, unsigned char row, int full)
+{
+    unsigned v = (unsigned)(unsigned char)(e[4] + col) << 8, u = (unsigned)(unsigned char)(e[5] + row) << 8;
+    unsigned dv = *(unsigned short *)e, du = *(unsigned short *)(e + 2);
+    if (full) {
+        pf_video_set_plane_mask(0x08); plane_run(0x08, u + 3 * du, v + 3 * dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x04); plane_run(0x04, u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x02); plane_run(0x02, u + du, v + dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x01); plane_run(0x01, u, v, 4 * du, 4 * dv, shade);
+    } else {
+        pf_video_set_plane_mask(0x0c); plane_run(0x0c, u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
+        pf_video_set_plane_mask(0x03); plane_run(0x03, u, v, 4 * du, 4 * dv, shade);
+    }
+}
+
+#else
 /* 64 texels of one plane from s_plane_dst: the coordinates (16-bit, 6.10) are stepped before each texel; texel =
    texture[(u >> 10) * 64 + (v >> 10)] - shade */
 static void plane_run(unsigned u, unsigned v, unsigned du, unsigned dv, unsigned char shade)
@@ -268,6 +361,8 @@ static void plane_row(unsigned char *e, unsigned char shade, unsigned char col, 
         pf_video_set_plane_mask(0x03); plane_run(u, v, 4 * du, 4 * dv, shade);
     }
 }
+
+#endif
 
 void view_draw_textured_plane(void)
 {

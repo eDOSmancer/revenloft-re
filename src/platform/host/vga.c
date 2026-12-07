@@ -74,6 +74,9 @@ const unsigned char *pf_vga_plane(int p)
 unsigned char *pf_vga_pixels(void) { return pixels; }
 /* the video interface's pixels of display page `page` of the 320 x 400 mode (include/pf_video.h, PF_VIDEO_LINEAR) */
 unsigned char *pf_video_page_pixels(int page) { return pixels + ((unsigned long)page << 17); }
+/* lane 5.S: the pixel at which display address addr (pf_video_page_base(page) + a byte column offset) begins:
+   4 * its offset in the 64 KB window, the address's low 16 bits (include/pf_video.h) */
+unsigned char *pf_video_address_pixels(unsigned long addr) { return pixels + ((addr & 0xffffUL) << 2); }
 #else
 const unsigned char *pf_vga_plane(int p) { return plane[p & 3]; }
 #endif

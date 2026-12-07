@@ -89,6 +89,49 @@ static void restore_skip(unsigned char *b, int n)
     for (k = n - 1; k >= 0; k--) *(unsigned short *)(b + LINE(b, k)) = s_scaler_saved_words[k];
 }
 
+#if defined(PF_VIDEO_LINEAR)
+/* lane 5.S (docs/refactor/native-inventory.md section 9, (b)): the sprite columns on linear pixels, built for the SDL
+   direct build and the linear host configuration only (the original compilers and the planar configurations compile
+   the planar text below).  The draw page's pixels come from the video interface (pf_video_page_pixels: rows of 320
+   bytes); the run's first byte column (row offset * 80 + g_sintab_param5 + run column / 4: groups of four pixel
+   columns, the unit of the game's view tables and of the SINTAB code) is pixel 4 * offset, each byte column drawn
+   into the pixel columns its mask names (column_put, colscale.h).  No plane, port or window address.  The plane-mask
+   selections (pf_video_set_plane_mask) stay where the planar text makes them - the test logs them, and the registers
+   are left as the planar routine leaves them while planar routines remain beside this one.
+   Proof: the test vsprite and the integration runs on the linear host configuration (make test HOST=1 VIDEO=linear),
+   against the expected files the assembler gave. */
+#include "pf_video.h"
+/* L_000469d8 (see the planar text) */
+static void draw_columns(unsigned char *pic, unsigned long shade)
+{
+    unsigned char *b = s_sprite_scaler_table, *rec = s_sprite_column_ptr, *dst, *end, *start, *src, keep; int k;
+    dst = pf_video_page_pixels(vid->draw_page)
+          + 4L * (long)(s_sprite_row_offset * 0x50 + g_sintab_param5 + (s_sprite_run_col >> 2));
+    k = (s_sprite_run_col & 3) * 8 + s_sprite_run_len;
+    s_run_mask_first = g_sintab_block_a_part.run_mask_first[k];
+    s_run_mask_mid = g_sintab_block_a_part.run_mask_mid[k];
+    s_run_mask_last = g_sintab_block_a_part.run_mask_last[k];
+    while (*(short *)rec != 0) {
+        end = b + *(unsigned short *)(b + *(short *)rec);
+        keep = *end;
+        *end = 0xc3;
+        start = b + *(unsigned short *)(b + ((short *)rec)[2]);
+        src = pic + ((short *)rec)[1];
+        rec += 6;
+        pf_video_set_plane_mask(s_run_mask_first);
+        column_scale(start, shade, src, dst, s_run_mask_first);
+        if (s_run_mask_mid != 0) {
+            pf_video_set_plane_mask(s_run_mask_mid);
+            column_scale(start, shade, src, dst + 4, s_run_mask_mid);
+        }
+        if (s_run_mask_last != 0) {
+            pf_video_set_plane_mask(s_run_mask_last);
+            column_scale(start, shade, src, dst + 8, s_run_mask_last);
+        }
+        *end = keep;
+    }
+}
+#else
 /* L_000469d8: draws the run (s_sprite_run_col, s_sprite_run_len) of the picture column at s_sprite_column_ptr:
    records (end line * 2, source offset from pic, start line * 2), ended by a 0 word.  For each record the end line
    gets a ret for the duration, and the scaler runs once per byte of the run (first, middle, last plane mask of
@@ -122,6 +165,8 @@ static void draw_columns(unsigned char *pic, unsigned long shade)
         *end = keep;
     }
 }
+
+#endif
 
 /* the two shade bytes exchanged (xchg al, ah) */
 #define SWAP_SHADE(w) (((w) & 0xffff0000UL) | ((w) & 0xffUL) << 8 | ((w) >> 8 & 0xffUL))

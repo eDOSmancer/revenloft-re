@@ -12,12 +12,34 @@
    xchg cl, ch).  Only the low word of eax and ecx is followed: no form stores or uses another byte; eax starts as the
    code address, as the call leaves it.  A form outside the list ends the call (the game's code has none; the
    assembler would execute whatever it is).  The changed ecx (xchg) is not given back: both assembler callers keep
-   ecx across the call. */
+   ecx across the call.
+   Lane 5.S (docs/refactor/native-inventory.md section 9, (b)): with PF_VIDEO_LINEAR (the SDL direct build and the
+   linear host configuration) the scaler stores into linear pixels instead of the planes: dst is the pixel of the
+   first column of a group of four (the planar byte column), cols says which of the four columns of the group get the
+   byte (bit c: column c - the planar routine's plane mask, which a byte write applies the same way), and a store at
+   d32 of the code (the game's code counts 80 byte columns of four pixels a row) is the pixel 4 * d32 from dst.  The
+   planar text (the original compilers, Open Watcom 2, the planar host) is unchanged after preprocessing. */
 #ifndef _COLSCALE_H
 #define _COLSCALE_H
 #include "vram.h"
 
-static void column_scale(unsigned char *code, unsigned long shade, unsigned char *src, volatile unsigned char *dst)
+#if defined(PF_VIDEO_LINEAR)
+/* the byte v to the columns cols (bits 0 .. 3) of the group of four pixels from p */
+static void column_put(unsigned char *p, unsigned cols, unsigned char v)
+{
+    if (cols & 1) p[0] = v;
+    if (cols & 2) p[1] = v;
+    if (cols & 4) p[2] = v;
+    if (cols & 8) p[3] = v;
+}
+#define CS_DST      unsigned char *dst, unsigned cols
+#define CS_PUT(o, v) column_put(dst + 4L * (long)(o), cols, (v))
+#else
+#define CS_DST      volatile unsigned char *dst
+#define CS_PUT(o, v) VWR8(dst + (o), (v))
+#endif
+
+static void column_scale(unsigned char *code, unsigned long shade, unsigned char *src, CS_DST)
 {
     unsigned char *pc = code, al = (unsigned char)(unsigned long)code, ah = (unsigned char)((unsigned long)code >> 8);
     unsigned char cl = (unsigned char)shade, ch = (unsigned char)(shade >> 8), t;
@@ -35,8 +57,8 @@ static void column_scale(unsigned char *code, unsigned long shade, unsigned char
             return;
         case 0x88:                                          /* mov ah, al / mov [edi + d32], al / ah */
             if (pc[1] == 0xc4) { ah = al; pc += 2; break; }
-            if (pc[1] == 0x87) { VWR8(dst + *(int *)(pc + 2), al); pc += 6; break; }
-            if (pc[1] == 0xa7) { VWR8(dst + *(int *)(pc + 2), ah); pc += 6; break; }
+            if (pc[1] == 0x87) { CS_PUT(*(int *)(pc + 2), al); pc += 6; break; }
+            if (pc[1] == 0xa7) { CS_PUT(*(int *)(pc + 2), ah); pc += 6; break; }
             return;
         case 0x29:                                          /* sub eax, ecx: the low word with the borrow into ah */
             if (pc[1] != 0xc8) return;

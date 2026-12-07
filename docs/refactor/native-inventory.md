@@ -345,7 +345,7 @@ The four AIL waits of music.c (`while (pf_audio_sequence_status(...) != 2)`, `wh
 both programs) and the voice waits: on DOS AIL's timer interrupt advances the driver; on both SDL backends each call is
 pfaudio.c's, which takes the engine's lock with the delivery held and releases it - an entry point on every pass.
 
-## 9. Video: a linear back buffer on SDL, Mode X on DOS (lane 5.O, design)
+## 9. Video: a linear back buffer on SDL, Mode X on DOS (lane 5.O, design; lane 5.S)
 
 Owner's decision of 2026-12-07: on the SDL direct build video is a linear (chunky) 8-bit back buffer per page; the DOS
 build stays planar (Mode X).  Goal: nothing above the platform layer of the direct build knows the VGA (no port I/O,
@@ -446,6 +446,46 @@ platform code: phase4-rules.md section 8, "The platform's VGA code").
   sprites' columns: plane masks, VPAGE), frame.c (g_view_page_base = pf_video_page_base); and outside the drawing
   routines the plane-major sprite format the pf_video_blit* calls take (a data format of the platform's).  The
   register writes at the end of lifted routines go when no planar routine is left beside them.
+
+**Result (lane 5.S).**
+- Lifted to the linear interface (same rule as (b): `#if defined(PF_VIDEO_LINEAR)` beside the planar text, which the
+  original compilers, Open Watcom 2 and the planar host compile unchanged - the IMPL=c objects MISCC, RAYCASTC, FLOORC,
+  SPRSCC are byte-identical apart from the dependency record, tools/refactor/objdiff.py; gate b4 untouched):
+  - CODE.2 misc.c compass_shade (view_draw_compass's edge shading): pixel column col of the ribbon, rows 320 apart;
+  - CODE.2 floor.c view_fill_floor, view_fill_ceiling, view_draw_decal_quad (quad_span: pixel column s_quad_col; one
+    text for both storages through four macros, so its cast of &s_quad_span_dv is not duplicated), view_draw_textured_plane
+    (plane_run / plane_row: each run into the pixel columns of its mask);
+  - CODE.2 raycast.c view_draw_walls (draw_run, scale_direct; the SINTAB column scaler of include/colscale.h stores
+    into linear pixels: a store at d32 of the game's code is the pixel 4 * d32, each byte column into the pixel
+    columns its mask names - column_put);
+  - CODE.2 sprscale.c view_draw_scaled_sprite (draw_columns, through the same scaler).
+  They take the draw page's pixels from pf_video_page_pixels (walls, sprites: vid->draw_page) or, for the code that is
+  handed the page as an address (g_view_page_base: floor, compass), from the new service pf_video_address_pixels
+  (include/pf_video.h, src/platform/host/vga.c: 4 times the address's low 16 bits; a planar name of sdlprog.py PLANAR).
+  sdlprog.py planar_check now also matches a planar name under its original name (the game's objects carry the names
+  database's originals: pf_video_set_plane_mask is FUN_0004395c there) - without it sprscale.c's calls of
+  pf_video_set_plane_mask went unseen and the check asked to take the file out of PLANAR_LEFT.  Every plane-mask / register
+  selection stays where the planar text makes it: the tests log pf_video_set_plane_mask (vsprite's `masks=`), and the
+  registers are left as before while planar code remains beside these routines.  The graphics controller is assumed in
+  its plain state (write mode 0, replace, all bits), as for 5.O's routines; the compass's latch loads are not
+  reproduced (their only user, vga_modex.c's write mode 1 copies, loads them itself first).
+- Proof: the tests misc, floor, cast, vsprite (and every other test, view1 among the integration runs) on the linear
+  host configuration (gate row `test HOST linear`) against the expected files the assembler gave, i.e. pixel for pixel
+  against the planar output; 17 mutants of the linear code, 16 killed by those tests.  The survivor moves the third
+  byte column of a sprite run (the run_mask_last path, dst + 8): no test reaches that path in either storage (the same
+  mutant of the planar text, dst + 2 -> dst + 1, survives the planar host too) - runs of vsprite and view1 are at most
+  4 pixel columns wide, and a third byte column needs 6 or more.  A test gap of the planar original, not widened here.
+- What still knows the VGA above the platform on the direct build (PLANAR_LEFT unchanged, each file still references a
+  planar name): the plane-mask / register selections kept for the planar routines beside them (pf_video_set_plane_mask
+  in raycast.c, floor.c, sprscale.c; VMAPMASK / VREADMAP / VGCMODE in misc.c and scaleblt.c), g_view_page_base and its
+  conversion (floor.c, misc.c; frame.c sets it from pf_video_page_base: the unit tests floor and misc hand the routines
+  the page only as that address), and the plane-major sprite format of the pf_video_blit* calls (a data format of the
+  platform's: the mode-X module and the resource loader's sprite store produce and read it; not a drawing routine of
+  the engine).  No engine drawing routine of the C references writes planes any more on the linear build; the
+  platform's own pf_video_* (vga_modex.c) still run Mode X on the linear storage.  Next: drop the register mirrors and
+  pf_video_set_plane_mask's linear callers once vga_modex.c's routines are shown not to depend on the map mask / read
+  map / mode left behind (each selects its own: to be proven per routine, with the cursor guard of mousecb.c), then
+  g_view_page_base as a page number.
 
 ## 10. Not covered
 

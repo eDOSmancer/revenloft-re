@@ -23,6 +23,12 @@ extern unsigned long pf_video_page_base(int page);   /* the linear address of di
                                   first (src/platform/host/vga.c)
      pf_video_draw_pixel(row, col)  the pixel (row, col) of the draw page (pf_video_set_draw_page), in the mode set
                                   (src/platform/video/vga_modex.c, host configurations)
+     pf_video_address_pixels(addr)  lane 5.S: the pixel at which the display address addr begins - addr is an address
+                                  pf_video_page_base(page) gave plus a byte column offset o of the 320 x 400 mode (80
+                                  byte columns of four pixels a row, the unit of the game's view tables): the pixel
+                                  pf_video_page_pixels(page) + 4 * o, the first of the four the byte column covers
+                                  (src/platform/host/vga.c).  For the view code that is handed a page as such an
+                                  address (g_view_page_base); a planar name (tools/port/sdlprog.py PLANAR)
    Mouse units (one place): the interface's mouse calls (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
    pf_mouse_read_status) speak the DOS driver's units - x 0..639 in the 320-pixel modes (two units a pixel), y in
    rows; the event the platform hands the engine (pf_mouse_event_callback -> pf_host_mouse) is in pixels: row = y,
@@ -31,6 +37,7 @@ extern unsigned long pf_video_page_base(int page);   /* the linear address of di
 #if defined(PF_VIDEO_LINEAR)
 extern unsigned char *pf_video_page_pixels(int page);
 extern unsigned char *pf_video_draw_pixel(int row, int col);
+extern unsigned char *pf_video_address_pixels(unsigned long addr);
 #endif
 
 #endif

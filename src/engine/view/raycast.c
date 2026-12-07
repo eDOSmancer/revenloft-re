@@ -332,6 +332,112 @@ static u32 class_rows(u32 a)
     return hi << 25 | lo >> 7;                      /* the dividend is non-negative (hi < 2^15) */
 }
 
+#if defined(PF_VIDEO_LINEAR)
+/* lane 5.S (docs/refactor/native-inventory.md section 9, (b)): the wall columns on linear pixels, built for the SDL
+   direct build and the linear host configuration only (the original compilers and the planar configurations compile
+   the planar text below).  The draw page's pixels come from the video interface (pf_video_page_pixels: rows of 320
+   bytes); a destination is a pixel offset in the page, and the run's byte columns (g_sintab_param5 and the column
+   index / 4: groups of four pixel columns, the unit of the game's view tables) are pixel 4 * offset, each drawn into
+   the pixel columns its mask names (column_put, colscale.h).  No plane, port or window address.  The plane-mask
+   selections (pf_video_set_plane_mask) stay where the planar text makes them, so the registers are left as it leaves
+   them while planar routines remain beside this one.  Proof: the
+   test cast and the integration runs on the linear host configuration (make test HOST=1 VIDEO=linear), against the
+   expected files the assembler gave. */
+#include "pf_video.h"
+#define PXO(o)  (px + 4L * (long)(int)(o))         /* the first pixel of the group of four at offset o of the page */
+
+/* L_000438c8 (see the planar text): the strip down the pixel columns cols of the group at d */
+static void scale_direct(u32 shade, long size, u32 src, unsigned char *d, unsigned cols, u32 *slot)
+{
+    long step, top, cnt = size; u32 pos; unsigned char n, lo, hi, x;
+    step = 0x800000L / size;
+    top = ((0x100L - size) >> 1) + (size >> 3);
+    if (top < 0) { *slot = (u32)step * (u32)(-top); top = 0; cnt = 0x100; }
+    d += 320L * top;
+    if (cnt + top > 0x100) cnt -= cnt + top - 0x100;
+    pos = *slot;
+    n = (unsigned char)cnt;                         /* a byte counter: 0 counts 256 */
+    lo = (unsigned char)shade; hi = (unsigned char)(shade >> 8);
+    do {
+        column_put(d, cols, (unsigned char)(*(unsigned char *)(src + (pos >> 16)) - lo));
+        d += 320; pos += (u32)step;
+        x = lo; lo = hi; hi = x;
+    } while (--n);
+}
+
+/* L_0004263c (see the planar text) */
+static void draw_run(u32 *slot)
+{
+    u32 dst, h, half, sh, tile, t1c, sel, l20, l24, l28, l2c, off, v; long r; unsigned char save, m, *px;
+    if (SCR(0xc) == 0x93) return;
+    px = pf_video_page_pixels(vid->draw_page);
+    h = *(u32 *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)SCR(4) * 0x1cUL);
+    half = (h & 0xfff8UL) >> 1;
+    sh = gd->shade_table[0];
+    if (SCR(0xc) < 0x242 || SCR(0xc) > 0x24d) {
+        sh = g_view_far_shade;
+        if (!((long)half > g_sintab_shade_max)) {
+            v = s_run_shade_val & 0xffUL;
+            sh = ((u32)gd->shade_table[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
+            if (sh & 0x8000UL) sh &= 0x00ffUL;      /* ah < 0: 0 */
+            if (sh & 0x0080UL) sh &= 0xff00UL;      /* al < 0: 0 */
+        }
+        if (SCR(4) & 1) sh = (sh & 0xffUL) << 8 | sh >> 8;
+    }
+    if (sh > 0x808UL) sh = 0x808UL;
+    tile = *(u32 *)((unsigned char *)(*(unsigned char *(*)[])&g->tiles.tile_data) + (half & 0xfffcUL));
+    t1c = tile;
+    dst = ((u32)SCR(4) >> 2) + (u32)g_sintab_param5;
+    sel = (((u32)SCR(4) & 3UL) << 3) + (u32)SCR(0);
+    if (s_wall_pass) {
+        l28 = (half >> 3) + 0x80UL;
+        if ((long)l28 - (long)(half >> 1) <= 0) return;
+        l2c = class_rows(half);
+        l24 = dst - l2c * 0x50UL;
+        r = (long)(l28 - (half >> 1) - l2c);
+        if (r < 0) l2c += (u32)r;
+        t1c -= 0x204UL;
+        off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
+        save = *(unsigned char *)(t1c + off);
+        *(unsigned char *)(t1c + off) = 0xc3;
+        *slot = t1c;                                /* the edi the lookup and the thunk push */
+        l20 = run_lookup(t1c, (long)l2c) + t1c;
+        m = g_sintab_block_a_part.run_mask_first[sel];
+        pf_video_set_plane_mask(m);
+        column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m);
+        l24++;
+        m = g_sintab_block_a_part.run_mask_mid[sel];
+        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m); }
+        l24++;
+        m = g_sintab_block_a_part.run_mask_last[sel];
+        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m); }
+        off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
+        *(unsigned char *)(t1c + off) = save;
+        return;
+    }
+    m = g_sintab_block_a_part.run_mask_first[sel];
+    pf_video_set_plane_mask(m);
+    if ((long)half > g_sintab_shade_max) {
+        scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot);
+        dst++;
+        m = g_sintab_block_a_part.run_mask_mid[sel];
+        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot); }
+        dst++;
+        m = g_sintab_block_a_part.run_mask_last[sel];
+        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot); }
+        return;
+    }
+    column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m);
+    dst++;
+    m = g_sintab_block_a_part.run_mask_mid[sel];
+    if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m); }
+    dst++;
+    m = g_sintab_block_a_part.run_mask_last[sel];
+    if (!m) return;
+    pf_video_set_plane_mask(m);
+    column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m);
+}
+#else
 /* L_000438c8: one strip of a tall column scaled down a plane column of the page: size rows from 128 texels (step
    0x800000 / size, 16.16), top row (0x100 - size) / 2 + size / 8, clipped to the 256 window rows, the shade bytes
    subtracted alternately.  *slot models the frame slot [ebp - 8] of the assembler, which is written only when the
@@ -427,6 +533,8 @@ static void draw_run(u32 *slot)
     pf_video_set_plane_mask(m);
     column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, (vbyte *)dst);
 }
+
+#endif
 
 /* two passes over the column records: pass 1 the see-through records (+0xc == 1) with their first texture (+4), pass
    2 every record with the second (+8); a run continues while height (+0) and texture column (+0x10) equal the

@@ -90,7 +90,7 @@ PORT_IO_FILES = ('src/platform/video/vga_modex.c', 'src/platform/host/mousecb.c'
 # object no longer references a planar name fails the check (take it out).
 PLANAR = {'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block', 'pf_vram_map_mask',
           'pf_vram_read_map', 'pf_vram_gc_mode', 'pf_video_page_base', 'pf_video_pixel_address', 'pf_video_set_plane_mask',
-          'g_view_page_base'}
+          'g_view_page_base', 'pf_video_address_pixels'}      # lane 5.S: a planar address turned into pixels
 PLANAR_LEFT = ('src/engine/gfx/misc.c', 'src/engine/gfx/scaleblt.c', 'src/engine/view/raycast.c', 'src/engine/view/floor.c',
                'src/engine/view/sprscale.c', 'src/engine/view/frame.c')
 # a VGA address or register port written in the source of the drawing code above the platform (the window, its pages,
@@ -241,7 +241,7 @@ def direct_check(prog, objs, srcof, log):
         if p: ports[src] = p
     for src in sorted(ports):
         if src not in PORT_IO_FILES: bad.append('%s does port I/O (%s) and is not VGA code' % (src, ' '.join(sorted(ports[src]))))
-    planar = planar_check(objs, srcof, bad)
+    planar = planar_check(objs, srcof, bad, prog)
     sound = ail_check(prog, objs, srcof, bad)
     if bad:
         log.append('direct backend %s: %s' % (prog, '; '.join(bad)))
@@ -254,18 +254,25 @@ def direct_check(prog, objs, srcof, log):
 def above_platform(src):
     return src.startswith('src/') and not src.startswith('src/platform/')
 
-def planar_check(objs, srcof, bad):
+def planar_check(objs, srcof, bad, prog=None):
     """lane 5.O: above the platform no VGA address or port in the source (vga_literals) and no planar name referenced
     (PLANAR) but by the files of PLANAR_LEFT, each of which must still need it; with the literal rule's self-check.
+    Lane 5.S: the game's objects carry the original names (names/CODEn.csv), so a planar name of the database
+    (pf_video_set_plane_mask = FUN_0004395c, g_view_page_base) is matched under its original name too.
     Returns the report's words"""
     for text, n in VGA_LITERAL_CASES:
         if len(vga_literals(text)) != n: bad.append('VGA LITERAL RULE BROKEN: %r gives %d, not %d' % (text, len(vga_literals(text)), n))
     left = {}
+    new_of = {}
+    if prog:
+        for new, orig in names_of(prog).items():
+            if new in PLANAR: new_of[orig] = new
     for o in objs:
         src = srcof.get(o, os.path.basename(o))
         if not above_platform(src): continue
         text = open(os.path.join(ROOT, src), encoding='latin-1').read()
         names = {n[1:] if n.startswith('_') else n for n in H.nm(o)[1] | H.nm(o)[0]}
+        names = {new_of.get(n, n) for n in names}
         u = names & PLANAR
         # the drawing code: a file that includes the video headers or names a video service (elsewhere such numbers are
         # the game's own: 0xa0000 is ten cells in 16.16 for the spells and monsters)

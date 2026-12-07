@@ -141,6 +141,39 @@ void cine_unpack_rle_frame(int page)
     } while (row != 0x190);
 }
 
+#if defined(PF_VIDEO_LINEAR)
+/* lane 5.S (docs/refactor/native-inventory.md section 9, (b)), linear (see gfx_put_linear_row): the edge shading of
+   the planar text below on the pixels - column col of the ribbon is the pixel column col from the first pixel of
+   g_view_page_base + 0x5663 (pf_video_address_pixels: the byte column's first pixel; the planar routine's rotating
+   map mask and read map select pixel col & 3 of byte column 0x5663 + col / 4), rows 320 bytes apart.  The register
+   selections (mode, map mask, read map) stay where the planar text makes them, so the registers are left as it leaves
+   them (40h, 88h, 3); the latches, which only its reads load, are not reproduced (their one user, the write mode 1
+   copies of src/platform/video/vga_modex.c, loads them by a read of its own source first). */
+static void compass_shade(void)
+{
+    unsigned char *p = pf_video_address_pixels((unsigned long)(g_view_page_base + 0x5663)), *q, v;
+    unsigned char mask = 0x11, plane = 0; int col, k;
+    VGCMODE(0x40);
+    for (col = 0; col < 40; col++) {
+        VMAPMASK(mask);
+        VREADMAP(plane);
+        v = s_compass_edge_shade[col]; q = p + col;
+        if (v == 8) {
+            *q = 0x0d; q += 320; *q = 0x50; q += 320;
+            for (k = 0; k < 10; k++) { *q = (unsigned char)(*q - v); q += 320; }
+            *q = 0x50; q += 320; *q = 0x0d;
+        } else if (v == 6) {
+            *q = 0x50; q += 320;
+            for (k = 0; k < 12; k++) { *q = (unsigned char)(*q - v); q += 320; }
+            *q = 0x50;
+        } else if (v != 0) {
+            for (k = 0; k < 14; k++) { *q = (unsigned char)(*q - v); q += 320; }
+        }
+        plane = (unsigned char)((plane + 1) & 3);
+        mask = (unsigned char)(mask << 1 | mask >> 7);
+    }
+}
+#else
 /* the edge shading of the compass ribbon: 40 columns of 14 rows from g_view_page_base + 0x5663, per column the
    value v of the edge table: 0 untouched; 8: 0x0d, 0x50, 10 rows minus 8, 0x50, 0x0d; 6: 0x50, 12 rows minus 6,
    0x50; else 14 rows minus v.  Map mask 0x11 and read map 0 rotated per column (left at 0x88 / 3). */
@@ -168,6 +201,8 @@ static void compass_shade(void)
         carry = (unsigned char)(mask >> 7); mask = (unsigned char)(mask << 1 | carry); p += carry;
     }
 }
+
+#endif
 
 /* the compass: offset = 0x8c - (facing * 192 + 180) / 360 (unsigned, 64-bit intermediate; 16 bits sign-extended),
    folded into 0x14 .. 0xd3; nothing when the offset is the one last drawn on this page; else the ribbon image twice

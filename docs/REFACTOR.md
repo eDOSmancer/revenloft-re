@@ -4946,6 +4946,34 @@ level file.**
   never ends, the name's keys are never given).
 - *Defects:* none in the game (the DOS build of the same code loads); none registered.
 
+**Status: 5.S (branch `refactor-5s` from refactor-int 8852ff04; 2026-12-07): the mode-X C code in src/platform/video;
+the planar renderers of the view on the linear interface.**
+- *T1: the move (owner's approval of 2026-12-07).*  src/platform/dos/vga_modex.c (the C twin of vga_modex.asm, linked by
+  the DOS build's IMPL=c configuration and by both SDL builds on the VGA model) is src/platform/video/vga_modex.c; the
+  assembler stays in src/platform/dos.  docs/refactor/phase4-rules.md section 8, "The platform's VGA code": the
+  directory counts as platform code (scope `dos` for the DOS construct classes, every other class open), and it may
+  hold only C code of the pf_video_* services on the VGA register interface - port I/O to the VGA, the video window,
+  BIOS int 10h, cli / sti around the CRTC writes; no interrupt handler, int386 / intdos / _dos_*, REGS, DOS headers of
+  the backend, DOS / DPMI / mouse interrupts (phase4work.py VIDEO_FORBIDDEN, checked by scope_check with self-check
+  texts; four new scope cases).  Updated: order.txt cref lines, sdlprog.py (NATIVE_KEEP, VGA_ALLOWED, PORT_IO_FILES;
+  BACKEND_DIRS gains the directory so the module's own calls stay unhooked), layers.py (draw files), probe.py (layer
+  platform/video), cref.csv, the path column of warn-baseline / phase4-work / port-probe (a path edit, no
+  regeneration), comments, native-inventory.md.  Gate b4 unchanged (CODE1 397 / CODE2 722 equivalent, 0 different);
+  scope OPEN 173 / dos 344 as before; cref 82 of 82; mutation records stale 0 of 403.
+- *T2: the view's planar renderers lifted (native-inventory.md section 9, "Result (lane 5.S)").*  compass_shade
+  (misc.c), view_fill_floor / view_fill_ceiling / view_draw_decal_quad / view_draw_textured_plane (floor.c),
+  view_draw_walls' column drawing (raycast.c draw_run, scale_direct; colscale.h's scaler stores into pixels),
+  view_draw_scaled_sprite's columns (sprscale.c draw_columns): linear text under PF_VIDEO_LINEAR beside the unchanged
+  planar text (IMPL=c objects identical apart from the dependency record; quad_span one text through macros).  New
+  linear service pf_video_address_pixels for the page handed over as g_view_page_base.  sdlprog.py planar_check matches
+  planar names under their original names too (it missed sprscale.c's pf_video_set_plane_mask = FUN_0004395c).  Exit
+  number unchanged (OPEN 173).  Proof: misc, floor, cast, vsprite and the
+  whole suite on `test HOST linear` (210 ok, 27 SKIP-HOST) against the assembler's expected files; 16 of 17 mutants
+  killed, the survivor
+  (a sprite run's third byte column) is a path no test reaches in either storage (the planar mutant survives too).
+  Left: the register mirrors, g_view_page_base, the plane-major sprite format of the platform (section 9).
+- *Defects:* none registered.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
