@@ -60,7 +60,3 @@ item     2  DIFF LAY: tests/fix/zerotail.asm behind the module's data; the f274 
 # UNINIT
 spl2     2  DIFF UNINIT: cast.crc only: spell_play_fx copies the panel strip at the unassigned row panel_y when no member is alive
             (B1084: spell 0x1b, repetition 8 of the cast case; 392 under DOS/4GW, the leftover of other frames)
-# OPEN (clang only): the first difference
-ac       2  clang:FAIL OPEN: ac.4: party_encumbrance_level gives band 4 for 3 (the carried weight differs; the driver's inputs and
-            its order of draws are the original compiler's), later item_container_weight is called with the container type -27
-            and reads its slot list through 0xffffffff
