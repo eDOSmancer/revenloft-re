@@ -4652,6 +4652,42 @@ Mode X on DOS (owner's decision of 2026-12-07).**
   For the owner: moving vga_modex.c out of src/platform/dos would need a change of phase4-rules.md section 8's scope
   rule (not made).
 
+**Status: 5.R (branch `refactor-5r` from 8bee12ed; 2026-12-07): loading a saved game on the SDL program.**
+- *The report.*  Play test of the SDL direct build: loading the release's quick-start save (SAVE01) from the title
+  menu went back to the title menu; the same save loads under DOS.  Reproduced headless on both SDL backends with a copy
+  of the owner's game directory; not with the tests' copies - they all rewrite INFO.DAT's CD letter to E:.
+- *Cause 1 (the report): the CD's letter is the game directory's.*  The owner's INFO.DAT names the CD `D:\RLOFT` (the
+  PC it was installed on had its CD at D:).  The host DOS-name layer (src/platform/host/dosfs.c: both SDL backends and
+  the fake runs) gives the start directory the letter D:; pf_dosfs_mount (lane 5.F) then put the CD's root at D: and
+  every change of directory failed its "below the drive's root" check: res_slot_clear's chdir "WORK" (src/res/slotdir.c)
+  returned RES_SLOT_MISSING, nothing was copied into WORK, save_screen_load returned 1 - the title menu again (in the
+  game: "restore failed").  The game never names its own drive (only the CD's, from INFO.DAT), so when the CD takes D:
+  the game directory now becomes C:, as on the PC it was installed on.  File trace (PORT_FILE_TRACE=FILE, new): before
+  `chdir WORK -> .../WORK = -1 (not below D: <cd>)`, after `chdir WORK = 0 (cwd C:\WORK)`, the FCB delete of WORK, the
+  copy of SAVE01's two files, `open WORK\SAVE.DAT`, `open work\lev022.dat`.
+- *Cause 2: "COLORS." (5.G's open question).*  DOS ends a name at trailing dots; the layer looked for a file named
+  "COLORS." - the priest's and the mage's spell screens (book.c) and the intro's cards after the films (frontend.c)
+  load their palette by that name: exit 01 "Unable to open palette file".  5.G's menu1 never reached the load screen:
+  its clicks opened the priest's spell screen (the game menu's entries are columns; "Load Game 1" at row 34 column 55
+  was PRAY there); fake and SDL failed alike, so the failure was pinned.
+- *Cause 3 (found on the way): searches not run to their end.*  pf_file_size reads one entry of a _dos_findfirst; the
+  layer kept each such search in its table until its last entry was taken, and after 63 of them every search failed
+  (no file size: the sound loads, the slot copy).  DOS keeps a search in its record: a new search with the same record
+  now ends the old one, a full table ends its oldest.
+- *The original (T2).*  The same scripts as DOS integration runs under DOSBox-X (real file system, the fake input):
+  manifest ldtitle (title load, a step), ldmenu (game-menu load), xqsave / xqload (quick save, a new start of the
+  program, quick load); their expected files from the reference build: the original loads in each, and its screens
+  and work files are the SDL program's and the fake runs', CRC for CRC (sdltest.py dos_golden).
+- *Gates (additions only).*  t_sdl t_files_game: 13 checks (CD at D:, chdir WORK / FCB delete / chdir .., "COLORS.",
+  "colors.", "SAVE01.\SAVE.DAT", 100 unfinished searches; 11 fail on the old layer).  e2e (both backends): menu1
+  corrected (the game menu's LOAD, "Load Game 1", the loaded party's priest screen, QUIT / Yes: exit ff; WORK's files);
+  load1 (title load, a step); load1d (the same with INFO.DAT's D:; on the old layer WORK stays empty and the run waits
+  until its limit); xqsave1 -> xqload1 (two starts of the program on one game directory: scenario(after=)); each
+  against the fake runs and the DOS run.  Not scripted: a save to a numbered slot - its click starts the name editor,
+  which reads only keys while the click is still held for the fake mouse's 8 polls (fake and SDL alike: the click
+  never ends, the name's keys are never given).
+- *Defects:* none in the game (the DOS build of the same code loads); none registered.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
