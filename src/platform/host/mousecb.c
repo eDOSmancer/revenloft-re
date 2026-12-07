@@ -9,7 +9,7 @@
    link/modular/<PROG>/order.txt); the host build links it in place of mouse_cb.c (tools/port/hostprog.py) and the host
    stand-in of the fake driver's far call (tools/port/host/fire.c) calls it. */
 #include <conio.h>
-/* the video module's state: the raster op byte g_vga_state and the 84 bytes behind it (src/platform/dos/vga_modex.c;
+/* the video module's state: the raster op byte g_vga_state and the 84 bytes behind it (src/platform/video/vga_modex.c;
    lane 5.M: declared as the 85-byte block the guard saves - read through the first byte's address, UBSan's object-size
    check found 84 bytes read behind a one-byte object) */
 extern unsigned char g_vga_state[0x55];

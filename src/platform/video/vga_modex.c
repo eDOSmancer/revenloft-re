@@ -5,7 +5,10 @@
    write, line, the sprite helpers, the six sprite blits, the sprite remap, and the pixel put (CODE.2) or the pixel
    address register call (CODE.1).  Compiled and linked only in the IMPL=c configuration (`cref` line of
    link/modular/<PROG>/order.txt; docs/refactor/phase3-rules.md, "C references of assembler routines"); the
-   assembler stays the DOS default.  This is the DOS backend's C twin, not a portable surface: like the assembler
+   assembler stays the DOS default.  The SDL machine and direct programs link it on the VGA model
+   (src/platform/host/vga.c); it lives in src/platform/video, VGA code that is platform code by design and not the DOS
+   backend's alone (lane 5.S; owner's approval of 2026-12-07; docs/refactor/phase4-rules.md section 8).  This is the
+   assembler's C twin, not a portable surface: like the assembler
    it programs the VGA through its ports (outp / outpw / inp, in the same order and with the same values: the index
    registers are left where the assembler leaves them) and writes the video memory at 0xA0000 directly, including
    the write mode 1 latch copies (a byte read of the source, a byte write of the destination).  BIOS int 10h and

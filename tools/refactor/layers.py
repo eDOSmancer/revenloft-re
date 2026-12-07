@@ -328,10 +328,11 @@ def game_platform_includes():
 NOT_DRAW = {'pf_video_sprite_data_size': 'the byte size of the pixel data of n sprites (vga_modex.asm): arithmetic, no video access'}
 
 def is_draw(f, n):
-    """a draw function: one of the drawing code (src/engine/gfx, the mode-X module src/platform/dos/vga_modex.*) or
+    """a draw function: one of the drawing code (src/engine/gfx, the mode-X module src/platform/dos/vga_modex.asm and its
+    C code src/platform/video/vga_modex.c) or
     named as one (gfx_*, pf_video_*, vga_*: the draw wrappers wherever their fragment lies), except NOT_DRAW"""
     if n in NOT_DRAW: return False
-    return f.startswith('src/engine/gfx/') or f.startswith('src/platform/dos/vga_modex') or re.match(r'(gfx|pf_video|vga)_', n) is not None
+    return f.startswith('src/engine/gfx/') or f.startswith(('src/platform/dos/vga_modex', 'src/platform/video/')) or re.match(r'(gfx|pf_video|vga)_', n) is not None
 
 def res_draw_calls(prog, build):
     edges, L, F, ren, recl = graph(prog, build)

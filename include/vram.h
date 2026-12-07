@@ -1,5 +1,5 @@
 /* vram.h - the accesses to the VGA's video memory window made by C code that draws into the display planes itself:
-   the DOS backend's C reference src/platform/dos/vga_modex.c and the C references of drawing assembler in the engine
+   the mode-X C code src/platform/video/vga_modex.c and the C references of drawing assembler in the engine
    (src/engine/gfx/misc.c, src/engine/gfx/scaleblt.c, src/engine/view/raycast.c, src/engine/view/floor.c, the column
    scaler of colscale.h).  Phase 5 lane 5.C (docs/REFACTOR.md 6.6, "Status: 5.C").
    Under the original compilers and Open Watcom 2 for DOS an access is the plain volatile access it always was: the

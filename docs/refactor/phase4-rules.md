@@ -449,6 +449,20 @@ a file outside the two backends is an error (so c1ail.h / c2ail.h, which engine,
 DOS headers: their `__far` prototypes count as open), and sixteen fixed cases of the rule (a mark above the
 interface is open whatever its class; a stand-in and an address cast are open inside the DOS backend too; a cref mark
 is never `dos`).
+**The platform's VGA code (lane 5.S; an extension of the scope rule above, approved by the owner on 2026-12-07).**
+src/platform/video/ counts as platform code like the DOS backend: a mark of the classes dos-construct, inline-pragma,
+absolute-address and ptr-int in a file of that directory has the scope `dos` (scope_of, PLATFORM_DIRS = DOS_DIRS +
+VIDEO_DIRS); every other class there is `open`, as in the DOS backend.  What may live there: C code that implements
+the pf_video_* services on the VGA register interface - port I/O to the VGA (sequencer, graphics controller, CRT
+controller, DAC, input status), reads and writes of the video window at 0xA0000, the BIOS video call int 10h, cli / sti
+around the CRTC writes - and that is linked by more than the DOS build (the DOS build's IMPL=c configuration and the
+SDL machine / direct builds on the VGA model of src/platform/host/vga.c).  Nothing else of DOS: no interrupt handler,
+no int386 / intdos / _dos_* call, no REGS / SREGS, no <dos.h> / <direct.h> / <io.h>, no DOS, DPMI or mouse interrupt
+in an inline pragma (phase4work VIDEO_FORBIDDEN; scope_check lists such a text as `SCOPE RULE BROKEN`, with
+self-check texts), and no DOS backend header (DOS_HEADERS) included.  Its first and only file: the mode-X C code
+vga_modex.c, moved there from src/platform/dos by lane 5.S (the assembler vga_modex.asm, DOS only, stays in
+src/platform/dos).  The rule's self-check cases name the new path.
+
 **The class `addr-cast` (lane 4.X5).**  The exit lane found casts of an object's address to another pointer type that
 no class counted (`(T *)&object`: a 16.16 position read by halves, the map's words as struct map_cell, a flag word
 laid over record fields, a table as bytes).  The inventory counts them now: one per cast in the code, any `T`

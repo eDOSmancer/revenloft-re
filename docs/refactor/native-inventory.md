@@ -32,7 +32,9 @@ pf_key_wait (keyev.c's readers), the host table's callers (pf_host_* are pfhost.
 guard host/mousecb.c calls it), pf_mouse_present / pf_mouse_button_count / pf_mouse_is_swift, pf_mem_fatal_error,
 pf_find_first / pf_find_next / pf_find_attr, pf_drive_get / pf_drive_set, and _disable / _enable for vga_modex.c's
 CRTC write (section 5).  Of the DOS backend's objects (CODE.1 15, CODE.2 17 C objects; mouse_cb.asm and vga_modex.asm
-are not built in the host configurations) the direct program links one: vga_modex.c.
+are not built in the host configurations) the direct program linked one: vga_modex.c - since lane 5.S in
+src/platform/video (the platform's VGA code, section 7 item 4), so the direct program links no object of
+src/platform/dos.
 
 The build checks it (tools/port/sdlprog.py direct_check, the line `direct backend CODE.n:` of `make SDL=1
 BACKEND=direct`): no object of either program and no object of the shared layer references int386 / int386x / intdos /
@@ -294,10 +296,10 @@ Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); w
    both backends but use the C library's DOS calls (_dos_findfirst, _dos_setdrive, struct find_t), open DOS constructs
    in a shared file; their records are DOS data of the map (g_find_record; CODE.2's g_dos_find_buf, B163's
    neighbour).  pf_dos_print and pf_boot_ticks are DOS (int 21h, the BIOS data area).
-4. Video: vga_modex.c (the mode-X primitives) lives in src/platform/dos but is VGA code both configurations link; a
-   move out of src/platform/dos turns its port accesses into open marks of the inventory (phase4work scope_of: `dos`
-   only in the DOS directory, `cref` only for the C references under src/engine; one of the rule's fixed cases names
-   the file) - a decision on the scope rule, not taken by lane 5.M.  misc.c's page address (`page << 15 | 0xa0000`
+4. Video: vga_modex.c (the mode-X primitives) lived in src/platform/dos but is VGA code both configurations link.
+   Lane 5.S moved it to src/platform/video, which the scope rule counts as platform code (owner's approval of
+   2026-12-07; phase4-rules.md section 8, "The platform's VGA code"): its port accesses stay `dos` marks, nothing else
+   of DOS may live there (checked).  misc.c's page address (`page << 15 | 0xa0000`
    twice instead of pf_video_page_base) is a code change of an engine function under the phase-4 rules (tests that
    log the call, review, mutation records, a list entry): not done.  misc.c, scaleblt.c and raycast.c program the
    sequencer / graphics controller themselves (section 5; the linear-frame-buffer step).  mousecb.c reads vga_modex's
@@ -405,13 +407,15 @@ is in one place per direction and documented in include/pf_video.h: the window t
 src/platform/sdl/map.c (pfm_window_to_unit / pfm_unit_to_range), driver units to the engine's pixels in the event
 entry (pf_mouse_event_callback: row = y, column = x >> 1; DOS: mousedrv.c, direct: native.c).
 
-**4. vga_modex.c.**  It stays in src/platform/dos: it is the DOS implementation's C twin (the cref of vga_modex.asm)
+**4. vga_modex.c.**  Lane 5.O kept it in src/platform/dos; lane 5.S moved it to src/platform/video (the owner's
+approval of 2026-12-07, below).  It is the DOS implementation's C twin (the cref of vga_modex.asm)
 and on the direct build runs on the chunky model as (a).  The SDL implementation proper is the linear one of (b) for
 the platform's own routines too (pf_video_* on the linear buffer), which is new code in src/platform/native, not a
 move.  A move of vga_modex.c out of src/platform/dos (it is linked by configurations that are not DOS) would turn its
 port accesses into `open` marks (phase4-rules.md section 8: `dos` only in the DOS directory, `cref` only under
 src/engine; one of the rule's fixed cases names the file): a change of which files count as dos / cref scope, which
-is the owner's - not made; the report lists it.
+is the owner's - not made by lane 5.O; approved on 2026-12-07 and made by lane 5.S (src/platform/video counts as
+platform code: phase4-rules.md section 8, "The platform's VGA code").
 
 **Result (lane 5.O).**
 - Step (a): src/platform/host/vga.c `PF_VGA_LINEAR`; the direct program (sdlprog.py), its unit tests and its contract

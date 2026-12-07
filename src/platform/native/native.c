@@ -184,7 +184,7 @@ int pf_printer_ready(void) { return 0; }     /* no printer (the machine's BIOS a
 FILE *pf_printer_stream(void) { return stdprn; }
 void pf_printer_put(int c) { fputc(c, pf_printer_stream()); }
 void pf_printer_flush(void) { fflush(pf_printer_stream()); }
-/* the mode-X module (src/platform/dos/vga_modex.c, kept on the VGA model) writes the CRTC start address with
+/* the mode-X module (src/platform/video/vga_modex.c, kept on the VGA model) writes the CRTC start address with
    interrupts off (_disable / _enable of the C library on DOS): here a held section of the delivery, whose end is an
    entry point as the sti is on DOS; no other object of the program calls them (tools/port/sdlprog.py direct_check) */
 void _disable(void) { pfn_hold(); }

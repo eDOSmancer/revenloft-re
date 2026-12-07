@@ -51,7 +51,7 @@ CODE1,src/platform/dos/mouse_cb.c,platform,cb_private_stack,inline-pragma,1,,,4.
 CODE1,src/platform/dos/mouse_data.c,platform,(file scope),dos-construct,1,,,4.D,dos
 CODE1,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,3,,,4.D,dos
 CODE1,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,2,,,4.D,dos
-CODE1,src/platform/dos/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D,dos
+CODE1,src/platform/video/vga_modex.c,platform,addr_out,inline-pragma,1,,,4.D,dos
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_keyboard_handler)",dos-construct,2,irq irqauto irqhw irqint kbdev keych,,4.D,open
 CODE1,src/platform/fake/irq_c1.c,platform,"(file scope, before pf_irq_timer_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
@@ -162,7 +162,7 @@ CODE2,src/platform/dos/services.c,platform,pf_disk_free,dos-construct,1,,,4.D,do
 CODE2,src/platform/dos/services.c,platform,pf_find_more,dos-construct,1,,,4.D,dos
 CODE2,src/platform/dos/services.c,platform,pf_find_open,dos-construct,1,,,4.D,dos
 CODE2,src/platform/dos/services.c,platform,pf_mixer_write,dos-construct,2,,,4.D,dos
-CODE2,src/platform/dos/vga_modex.c,platform,pf_video_put_pixel,dos-construct,4,vgapx2,,4.D,dos
+CODE2,src/platform/video/vga_modex.c,platform,pf_video_put_pixel,dos-construct,4,vgapx2,,4.D,dos
 CODE2,src/platform/dos/vpage.c,platform,pf_video_page_base,absolute-address,1,,,4.D,dos
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before fk_count)",dos-construct,8,,,4.D,open
 CODE2,src/platform/fake/irq_c2.c,platform,"(file scope, before pf_irq_divide_handler)",dos-construct,2,irq irqauto irqhw irqint,,4.D,open
@@ -194,26 +194,26 @@ both,src/platform/dos/regs_data.c,platform,(file scope),dos-construct,1,,,4.D,do
 both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_get_motion)",dos-construct,5,,,4.D,dos
 both,src/platform/dos/services.c,platform,"(file scope, before pf_mouse_install_callback)",dos-construct,1,,,4.D,dos
 both,src/platform/dos/services.c,platform,pf_mouse_install_callback,dos-construct,2,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,"(file scope, before wait_retrace)",dos-construct,2,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,bios_video,inline-pragma,1,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,blit,dos-construct,4,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,blit_clip,dos-construct,2,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,latch_on,dos-construct,2,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_copy_page,absolute-address,1,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_copy_page,dos-construct,1,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_copy_rect,dos-construct,1,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_draw_line,dos-construct,11,vga2,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_fill_rect,dos-construct,9,vga2,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_read_rect,dos-construct,1,vga2,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_scroll_cols,dos-construct,1,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_scroll_rows,dos-construct,1,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_set_mode,absolute-address,1,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_set_mode,dos-construct,19,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_set_palette,dos-construct,3,vga1,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,pf_video_write_rect,dos-construct,2,vga2,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,set_page,absolute-address,1,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,set_split,dos-construct,7,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,set_start,dos-construct,2,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,vram_clear,absolute-address,1,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,vram_clear,dos-construct,1,,,4.D,dos
-both,src/platform/dos/vga_modex.c,platform,wait_retrace,dos-construct,2,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,"(file scope, before wait_retrace)",dos-construct,2,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,bios_video,inline-pragma,1,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,blit,dos-construct,4,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,blit_clip,dos-construct,2,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,latch_on,dos-construct,2,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_copy_page,absolute-address,1,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_copy_page,dos-construct,1,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_copy_rect,dos-construct,1,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_draw_line,dos-construct,11,vga2,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_fill_rect,dos-construct,9,vga2,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_read_rect,dos-construct,1,vga2,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_scroll_cols,dos-construct,1,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_scroll_rows,dos-construct,1,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_set_mode,absolute-address,1,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_set_mode,dos-construct,19,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_set_palette,dos-construct,3,vga1,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,pf_video_write_rect,dos-construct,2,vga2,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,set_page,absolute-address,1,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,set_split,dos-construct,7,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,set_start,dos-construct,2,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,vram_clear,absolute-address,1,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,vram_clear,dos-construct,1,,,4.D,dos
+both,src/platform/video/vga_modex.c,platform,wait_retrace,dos-construct,2,,,4.D,dos

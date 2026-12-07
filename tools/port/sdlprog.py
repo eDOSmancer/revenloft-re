@@ -30,8 +30,8 @@ The merge (one process, two programs whose globals have the same names):
 Nothing of the game's sources changes; a program sees the other one's names nowhere.
 
 --backend=direct (lane 5.K, `make SDL=1 BACKEND=direct`: build/sdl-direct/ravenloft): the same program without the DOS
-backend and without the machine.  Per program, no object of src/platform/dos is linked but the mode-X primitives
-(vga_modex.c, the C reference; the VGA model stays, decision 6; lane 5.O: with its linear storage, PF_VGA_LINEAR - one
+backend and without the machine.  Per program, no object of src/platform/dos is linked; the mode-X primitives
+(src/platform/video/vga_modex.c, the C reference; lane 5.S moved it out of src/platform/dos; the VGA model stays, decision 6; lane 5.O: with its linear storage, PF_VGA_LINEAR - one
 byte per pixel, docs/refactor/native-inventory.md section 9): the direct backend src/platform/native/native.c
 (compiled per program with its names, as the glue) defines every pf_ function and variable the other layers take from
 the DOS backend, on src/platform/native/events.c (linked in place of machine.c: the events delivered at the backend's
@@ -61,8 +61,9 @@ NATIVE_C = 'src/platform/native/native.c'
 # lane 5.N: the sound interface on the audio engine, compiled per program with its names; the AIL run-time's directory
 AUDIO_IF_C = 'src/platform/sdl/pfaudio.c'
 AIL_DIR = 'src/thirdparty/ail/'
-NATIVE_KEEP = ('src/platform/dos/vga_modex.c',)          # the mode-X primitives on the VGA model (decision 6)
-BACKEND_DIRS = ('src/platform/dos/', 'src/platform/common/')   # the backend's objects: their own calls are not hooked
+NATIVE_KEEP = ('src/platform/video/vga_modex.c',)          # the mode-X primitives on the VGA model (decision 6)
+BACKEND_DIRS = ('src/platform/dos/', 'src/platform/common/', 'src/platform/video/')   # the backend's objects: their own calls are not hooked
+                                                                # (lane 5.S: the mode-X C code, formerly in src/platform/dos)
 # lane 5.M: the key state machine, moved from the DOS backend into the engine's input layer: it defines the hooked key
 # readers and its key events call them - the backend's inner calls before the move, not the program's polls (glue.c)
 KEY_FILES = ('src/engine/input/keyread.c', 'src/engine/input/keyev.c')
@@ -76,12 +77,12 @@ FORBIDDEN = {'int386', 'int386x', 'intdos', 'segread', '_dos_getvect', '_dos_set
 PORT_IO = {'inp', 'outp', 'inpw', 'outpw'}
 # the mode-X module's own cli / sti around the two CRTC start address writes (set_start): native.c defines them as a held
 # section of the delivery for that module (docs/refactor/native-inventory.md section 5)
-VGA_ALLOWED = {'src/platform/dos/vga_modex.c': {'_disable', '_enable'}}
+VGA_ALLOWED = {'src/platform/video/vga_modex.c': {'_disable', '_enable'}}
 # the VGA code: the mode-X primitives, the VGA guard around a mouse event, the engine's C references of drawing
 # assembler that program the sequencer / graphics controller (docs/refactor/native-inventory.md section 5)
 # (lane 5.O: the engine's C references program the registers through include/vram.h's services, VMAPMASK & co.: port
 # I/O is the platform's alone)
-PORT_IO_FILES = ('src/platform/dos/vga_modex.c', 'src/platform/host/mousecb.c')
+PORT_IO_FILES = ('src/platform/video/vga_modex.c', 'src/platform/host/mousecb.c')
 # lane 5.O, the linear target (docs/refactor/native-inventory.md section 9): what a planar object references - the VGA
 # model's accesses and register services of include/vram.h, the planar addresses the platform hands out, the engine's
 # own plane-mask routine (the cref of raycast.asm's) - and the objects above the platform still allowed to: the planar C

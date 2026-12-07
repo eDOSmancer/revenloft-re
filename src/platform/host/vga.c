@@ -1,6 +1,6 @@
 /* @modular CODE1 CODE2 */
-/* vga.c - the VGA of the host build (docs/REFACTOR.md 6.6, "Status: 5.C"): a model of the hardware that the DOS
-   backend's video code (the C reference src/platform/dos/vga_modex.c) and the engine's C references of drawing
+/* vga.c - the VGA of the host build (docs/REFACTOR.md 6.6, "Status: 5.C"): a model of the hardware that the
+   video code (the mode-X C code src/platform/video/vga_modex.c) and the engine's C references of drawing
    assembler program directly, so that the same C code draws the same planes on a host.  Not a module of the DOS
    programs (no line of link/modular/<PROG>/order.txt: neither build compiles it); the host build (tools/port/hosttest.py) links it.
    What is modelled:

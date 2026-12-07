@@ -103,6 +103,17 @@ RX = {
 DOS_CLASSES = ('dos-construct', 'inline-pragma', 'absolute-address', 'ptr-int')   # what a DOS backend consists of
 DOS_DIRS = ('src/platform/dos/', 'src/thirdparty/ail/')     # the DOS backend; the DOS sound library (transcribed AIL)
 DOS_HEADERS = ('include/pf_dos.h', 'include/c1pfdos.h', 'include/c2pfdos.h')
+# lane 5.S (owner's approval of 2026-12-07): the VGA code of the platform - the mode-X C code (pf_video_* on the VGA
+# register interface: port I/O to the VGA, the video window at 0xA0000, BIOS int 10h video calls, cli / sti around the
+# CRTC writes) that the DOS build and the SDL machine / direct builds (on the VGA model) both link.  Platform code by
+# design like the DOS backend (scope `dos`); it may hold nothing else of DOS (VIDEO_FORBIDDEN, checked by scope_check)
+VIDEO_DIRS = ('src/platform/video/',)
+VIDEO_FORBIDDEN_CASES = [('int386(0x21, &r, &r);', 1), ('_dos_setvect(8, h);', 1), ('union REGS r;', 1), ('#include <dos.h>', 1),
+                         ('void __interrupt h(void);', 1), ('"int 21h"', 1), ('"int 31h"', 1), ('"int 10h"', 0), ('outpw(0x3c4, m);', 0),
+                         ('#include <conio.h>', 0), ('_disable(); _enable();', 0), ('p = (char *)0xa0000;', 0)]
+PLATFORM_DIRS = DOS_DIRS + VIDEO_DIRS
+VIDEO_FORBIDDEN = re.compile(r'\b__interrupt\b|\bint386x?\s*\(|\bintdosx?\s*\(|\b_dos_\w+|\bunion\s+REGS\b|\bstruct\s+SREGS\b'
+                             r'|#[ \t]*include[ \t]*<(?:dos|direct|io)\.h>|\bint\s+2[0-9a-fA-F]h\b|\bint\s+3[13]h\b')
 #   a DOS header may be included by the DOS backend and by the fake backend (which defines the same symbols for the
 #   tests under DOS) only: scope_check lists every other includer as an error.  The AIL headers (c1ail.h, c2ail.h) are
 #   NOT among them: engine, res and core files include them, so their __far prototypes are open (pf_audio.h, phase 5)
@@ -120,7 +131,8 @@ def cref_files():
 def scope_of(f, cls, crefs):
     """'dos', 'cref' or 'open' for a mark of class cls in file f:
     1. dos   a class of DOS_CLASSES in a file of the DOS backend (src/platform/dos/), of the DOS sound library
-             (src/thirdparty/ail/) or in a header only the backends include (DOS_HEADERS; scope_check): the code that IS the
+             (src/thirdparty/ail/), of the platform's VGA code (src/platform/video/, lane 5.S) or in a header only the
+             backends include (DOS_HEADERS; scope_check): the code that IS the
              DOS platform - interrupt handlers, DPMI and BIOS calls, VGA registers, the driver callbacks, 32-bit
              pointer arithmetic on real-mode addresses.  It stays while DOS is a target and is never built elsewhere.
     2. cref  port access / video memory addresses (CREF_CLASSES) in the C reference of an assembler routine outside
@@ -130,8 +142,8 @@ def scope_of(f, cls, crefs):
     3. open  everything else - every stand-in, view and cast class anywhere, the own C library declarations and the
              incomplete arrays anywhere (they concern every compiler, Open Watcom 2 on DOS included), and every DOS
              construct above the platform interface (game, engine, res, app, core and the headers they include)"""
-    if cls in DOS_CLASSES and (f.startswith(DOS_DIRS) or f in DOS_HEADERS): return 'dos'
-    if cls in CREF_CLASSES and f in crefs and not f.startswith(DOS_DIRS): return 'cref'
+    if cls in DOS_CLASSES and (f.startswith(PLATFORM_DIRS) or f in DOS_HEADERS): return 'dos'
+    if cls in CREF_CLASSES and f in crefs and not f.startswith(PLATFORM_DIRS): return 'cref'
     return 'open'
 
 def scope_check():
@@ -147,15 +159,21 @@ def scope_check():
             h = 'include/' + m.group(1)
             if h not in DOS_HEADERS: continue
             if not f.startswith(DOS_DIRS + ('src/platform/fake/',)): errs.append('%s includes the DOS backend header %s: its marks are not "by design" while code above the platform interface sees them' % (f, h))
-    crefs = {'src/engine/gfx/misc.c', 'src/platform/dos/vga_modex.c'}
+        if f.startswith(VIDEO_DIRS):             # lane 5.S: the VGA code holds no other DOS service
+            for m in VIDEO_FORBIDDEN.finditer(blank(txt)): errs.append('%s: %s is no VGA code (src/platform/video holds the VGA register interface only)' % (f, m.group(0)))
+    crefs = {'src/engine/gfx/misc.c', 'src/platform/video/vga_modex.c'}
     cases = [(('src/platform/dos/irq.c', 'dos-construct'), 'dos'), (('src/platform/dos/mem.c', 'ptr-int'), 'dos'),
              (('src/platform/dos/file.c', 'libc-decl'), 'open'), (('src/platform/dos/mouse.c', 'standin-tie'), 'open'),
              (('src/engine/core/sys.c', 'dos-construct'), 'open'), (('src/game/ui/menu.c', 'inline-pragma'), 'open'),
              (('src/engine/gfx/misc.c', 'absolute-address'), 'cref'), (('src/engine/gfx/misc.c', 'ptr-int'), 'open'),
-             (('src/platform/dos/vga_modex.c', 'dos-construct'), 'dos'), (('include/c2pf.h', 'dos-construct'), 'open'),
+             (('src/platform/video/vga_modex.c', 'dos-construct'), 'dos'), (('include/c2pf.h', 'dos-construct'), 'open'),
+             (('src/platform/video/vga_modex.c', 'inline-pragma'), 'dos'), (('src/platform/video/vga_modex.c', 'standin-view'), 'open'),
+             (('src/platform/video/vga_modex.c', 'libc-decl'), 'open'), (('src/platform/video/x.c', 'absolute-address'), 'dos'),   # lane 5.S
              (('include/pf_dos.h', 'dos-construct'), 'dos'), (('include/c2ail.h', 'dos-construct'), 'open'), (('src/platform/fake/irq_c2.c', 'dos-construct'), 'open'),
              (('src/engine/view/raycast.c', 'dos-construct'), 'open'),        # not in this crefs set: open
              (('src/game/party/move.c', 'addr-cast'), 'open'), (('src/platform/dos/mem.c', 'addr-cast'), 'open')]   # lane 4.X5: a cast class is open everywhere
+    for t, want in VIDEO_FORBIDDEN_CASES:
+        if len(VIDEO_FORBIDDEN.findall(t)) != want: errs.append('scope rule self-check: VIDEO_FORBIDDEN finds %d in %r, expected %d' % (len(VIDEO_FORBIDDEN.findall(t)), t, want))
     for (f, c), want in cases:
         got = scope_of(f, c, crefs)
         if got != want: errs.append('scope rule self-check: %s %s is %s, expected %s' % (f, c, got, want))

@@ -62,7 +62,7 @@ CLASSES = [
 COUNTED_WARNINGS = ('ptr-int-size', 'ptr-int-conv', 'ptr-type', 'multi-type', 'implicit-decl', 'implicit-int',
                     'return-mismatch', 'int-size-long', 'array-bounds', 'packing', 'pragma-machine-code')
 COUNT_ALL = ('ow2-wx',)      # configurations whose warnings all count (not only the portability classes above)
-LAYERS = ('core', 'platform/dos', 'platform/fake', 'res', 'engine', 'game', 'app', 'thirdparty')
+LAYERS = ('core', 'platform/dos', 'platform/video', 'platform/fake', 'res', 'engine', 'game', 'app', 'thirdparty')
 
 def layer(path):
     p = path[len('src/'):]

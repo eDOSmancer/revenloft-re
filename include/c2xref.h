@@ -1,6 +1,6 @@
 /* c2xref.h: the assembler routines of CODE.2 that have a C reference implementation (docs/refactor/phase3-rules.md
    section 8; docs/refactor/cref.csv), with the calling convention of each, and what the C references use of the
-   assembler modules.  Included by the C reference files only (src/res/lzss.c, src/platform/dos/vga_modex.c,
+   assembler modules.  Included by the C reference files only (src/res/lzss.c, src/platform/video/vga_modex.c,
    src/engine/view/vmath.c, src/engine/gfx/misc.c, src/engine/view/raycast.c, src/engine/view/floor.c), which the build compiles only in the IMPL=c configuration; one header per program, as the
    names differ (a C file shared by both programs includes it from a region of its program).  Every routine here is a
    plain -3s stack call (arguments on the stack, the caller pops, the result in eax, every other register kept: the

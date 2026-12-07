@@ -162,7 +162,7 @@ c    mousedrv src/platform/dos/mousedrv.c                  -3s -ox -oe -oa -ot -
 c    criterr  src/platform/dos/criterr.c                   -3s -ox -oe -oa -ot -w0
 c    vpage    src/platform/dos/vpage.c                     -3s -ox -oe -ot -w0
 c    intflag  src/platform/dos/intflag.c                   -3s -ox -oe -ot -w0
-cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
+cref vgaxc    src/platform/video/vga_modex.c               -3s -ox -s
 cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0

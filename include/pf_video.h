@@ -22,7 +22,7 @@ extern unsigned long pf_video_page_base(int page);   /* the linear address of di
      pf_video_page_pixels(page)   the pixels of display page `page` of the 320 x 400 mode: rows of 320 bytes, top row
                                   first (src/platform/host/vga.c)
      pf_video_draw_pixel(row, col)  the pixel (row, col) of the draw page (pf_video_set_draw_page), in the mode set
-                                  (src/platform/dos/vga_modex.c, host configurations)
+                                  (src/platform/video/vga_modex.c, host configurations)
    Mouse units (one place): the interface's mouse calls (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
    pf_mouse_read_status) speak the DOS driver's units - x 0..639 in the 320-pixel modes (two units a pixel), y in
    rows; the event the platform hands the engine (pf_mouse_event_callback -> pf_host_mouse) is in pixels: row = y,

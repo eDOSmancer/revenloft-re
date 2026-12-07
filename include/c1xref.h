@@ -1,7 +1,7 @@
 /* c1xref.h: the assembler routines of CODE.1 that have a C reference implementation (docs/refactor/phase3-rules.md
    section 8; docs/refactor/cref.csv), with the calling convention of each, and what the C references use of the
    assembler modules.  Included by the C reference files only (src/res/lzss.c, src/engine/gfx/scaleblt.c,
-   src/platform/dos/vga_modex.c), which the build compiles only in the IMPL=c configuration; one header per program, as the names differ (a C file shared by
+   src/platform/video/vga_modex.c), which the build compiles only in the IMPL=c configuration; one header per program, as the names differ (a C file shared by
    both programs includes it from a region of its program).  Every routine here is a plain -3s stack call (arguments
    on the stack, the caller pops, the result in eax, every other register kept: the compiled C keeps at least what the
    assembler keeps).  The one register call is pf_video_pixel_address, below.  The data labels named s_* are local labels
@@ -28,7 +28,7 @@ extern unsigned char *pf_video_pixel_address(int row, int col);
 
 /* src/platform/dos/vga_modex.asm (CODE.1 a19ca0; the code bytes of CODE.2 a39922): every public routine (the
    register call pf_video_pixel_address above), and the state block behind g_vga_state (its CODE.1 labels; the names of
-   several do not say what they hold: see the V_* names of src/platform/dos/vga_modex.c) */
+   several do not say what they hold: see the V_* names of src/platform/video/vga_modex.c) */
 extern int pf_video_set_mode(int mode, unsigned char *info);
 extern void pf_video_fill_rect(int row, int col, int rows, int cols, int colour);
 extern void pf_video_set_palette(unsigned char *rgb, int first, int count);
