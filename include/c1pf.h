@@ -66,16 +66,10 @@ extern unsigned char g_irq_installed;
 extern volatile unsigned char g_kbd_port61;
 extern unsigned char g_kbd_shift;
 extern unsigned char g_kbd_space_flag;
-extern short g_mouse_button_count;
-extern short g_mouse_present;
 extern unsigned char*g_mouse_rm_buf;
 extern unsigned g_mouse_rm_seg;
 extern unsigned short g_mouse_rm_sel;
 extern short*g_mouse_state;
-extern short g_mouse_status_buttons;
-extern short g_mouse_status_col;
-extern short g_mouse_status_row;
-extern short g_mouse_swift;
 extern volatile int g_ticks;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern char g_cwd[89];

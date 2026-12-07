@@ -132,4 +132,12 @@ STATE_CHECK(panel_state, portrait_dirty, 0x12, 0x4);
 STATE_CHECK(panel_state, portrait_dirty_spill, 0x16, 0x2);
 STATE_CHECK(panel_state, member_sheet_mode, 0x18, 0x10);
 STATE_SIZE(panel_state, 0x28);
+STATE_CHECK(mouse_record, present, 0x0, 0x2);
+STATE_CHECK(mouse_record, button_count, 0x2, 0x2);
+STATE_CHECK(mouse_record, swift, 0x4, 0x2);
+STATE_CHECK(mouse_record, buttons, 0x6, 0x2);
+STATE_CHECK(mouse_record, unused, 0x8, 0x2);
+STATE_CHECK(mouse_record, col, 0xa, 0x2);
+STATE_CHECK(mouse_record, row, 0xc, 0x2);
+STATE_SIZE(mouse_record, 0xe);
 #endif

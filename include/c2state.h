@@ -330,4 +330,23 @@ struct panel_state {
 extern struct panel_state g_panels;
 #define pnl (&g_panels)
 
+/* the mouse driver record of the DOS backend (lane 5.J): what int 33h last answered, in two parts that the code reads
+   as arrays through one address each.  pf_mouse_reset (src/platform/dos/mouse.c) returns &present, which sys_init keeps
+   as g_mouse_state and src/platform/dos/mousedrv.c reads as short[3] ([0] present, [1] the button count, [2] the swift
+   byte); pf_mouse_read_status returns &buttons, which cursor_init / mouse_init_cursor read as short[4] ([2] the column,
+   [3] the row: the cursor's start position).  The original image has seven objects in this order; as seven, their
+   order was the compilers' name-hash order (lane 4.A1 dropped the second status word as a filler, and Open Watcom 2
+   orders them otherwise in CODE.1: column, the second word, row, buttons, swift, present, button count), so they are one
+   object here.  Defined in src/platform/dos/mouse_data.c; the fake backend has records of its own. */
+struct mouse_record {
+    short present;                      /* g_mouse_present: int 33h function 0's ax, nonzero when a driver is installed */
+    short button_count;                 /* g_mouse_button_count: function 0's bx, the number of buttons */
+    short swift;                        /* g_mouse_swift: the first byte of the SWIFT probe's answer, 0 without it */
+    short buttons;                      /* g_mouse_status_buttons: function 3's button bits (bit 0 left, bit 1 right) */
+    short unused;                       /* g_mouse_unused: a word nothing writes (the status record's second word) */
+    short col;                          /* g_mouse_status_col: the pointer column, the driver's x / 2 */
+    short row;                          /* g_mouse_status_row: the pointer row, the driver's y */
+};
+extern struct mouse_record g_mouse_driver;
+
 #endif

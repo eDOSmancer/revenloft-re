@@ -39,6 +39,13 @@ CODE1:g_age_dice_sides             g_chargen_rules 0x000f2  0x0000f
 CODE1:g_dex_ac_adjust              g_chargen_rules 0x00101  0x00014
 CODE1:g_rle_run                    g_rle        0x00000  0x00001
 CODE1:g_rle_run_tail               g_rle        0x00001  0x00083
+CODE1:g_mouse_present              g_mouse_driver 0x00000  0x00002
+CODE1:g_mouse_button_count         g_mouse_driver 0x00002  0x00002
+CODE1:g_mouse_swift                g_mouse_driver 0x00004  0x00002
+CODE1:g_mouse_status_buttons       g_mouse_driver 0x00006  0x00002
+CODE1:g_pad_00038a62               g_mouse_driver 0x00008  0x00002
+CODE1:g_mouse_status_col           g_mouse_driver 0x0000a  0x00002
+CODE1:g_mouse_status_row           g_mouse_driver 0x0000c  0x00002
 CODE2:g_msg_text                   g_head       0x00000  0x00800
 CODE2:g_monsters                   g_head       0x00800  0x00898
 CODE2:g_view_scale_table           g_view       0x00000  0x00400
@@ -199,3 +206,10 @@ CODE2:g_member_sheet_mode          g_panels     0x00018  0x00004
 CODE2:g_member_sheet_mode_1        g_panels     0x0001c  0x00004
 CODE2:g_member_sheet_mode_2        g_panels     0x00020  0x00004
 CODE2:g_member_sheet_mode_3        g_panels     0x00024  0x00004
+CODE2:g_mouse_present              g_mouse_driver 0x00000  0x00002
+CODE2:g_mouse_button_count         g_mouse_driver 0x00002  0x00002
+CODE2:g_mouse_swift                g_mouse_driver 0x00004  0x00002
+CODE2:g_mouse_status_buttons       g_mouse_driver 0x00006  0x00002
+CODE2:g_mouse_unused               g_mouse_driver 0x00008  0x00002
+CODE2:g_mouse_status_col           g_mouse_driver 0x0000a  0x00002
+CODE2:g_mouse_status_row           g_mouse_driver 0x0000c  0x00002

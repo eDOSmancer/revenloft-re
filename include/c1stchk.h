@@ -37,4 +37,12 @@ STATE_CHECKR(chargen_rules, age, dex_ac_adjust, 0xf0, 0x25);
 STATE_SIZE(chargen_rules, 0x115);
 STATE_CHECK(rle_buffer, run, 0x0, 0x84);
 STATE_SIZE(rle_buffer, 0x84);
+STATE_CHECK(mouse_record, present, 0x0, 0x2);
+STATE_CHECK(mouse_record, button_count, 0x2, 0x2);
+STATE_CHECK(mouse_record, swift, 0x4, 0x2);
+STATE_CHECK(mouse_record, buttons, 0x6, 0x2);
+STATE_CHECK(mouse_record, unused, 0x8, 0x2);
+STATE_CHECK(mouse_record, col, 0xa, 0x2);
+STATE_CHECK(mouse_record, row, 0xc, 0x2);
+STATE_SIZE(mouse_record, 0xe);
 #endif
