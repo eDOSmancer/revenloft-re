@@ -48,6 +48,7 @@ GATES = [
     ('build IMPL=c',    ['all', 'IMPL=c'],                           False, r'^gate b: '),
     ('build IMPL=c PERTURB=1', ['all', 'IMPL=c', 'PERTURB=1'],       False, r'^gate b: '),
     ('names-check',     ['names-check'],                             False, r'^(fragments check|names verify): '),
+    ('layout-audit',    ['layout-audit'],                            False, r'^CODE\d: |^layout audit: '),   # lane 5.H: no access of the reference reaches bytes the modular layout moved, unless reviewed
     ('layers',          ['layers'],                                  False, r'^layers: '),
     ('test',            ['test'],                                    True,  r'^tests \('),
     ('test reference',  ['test', 'CONFIG=reference'],                True,  r'^tests \('),
@@ -256,6 +257,9 @@ def main():
         rc, c, dt, log = run('build', ['all'], jobs, GATES[0][3]); rows.append(('build', 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # names-check too: in phase 4 it reads gate b4's fresh verdicts
             g = next(x for x in GATES if x[0] == 'names-check')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 5.H: the layout audit of the modular build (seconds)
+            g = next(x for x in GATES if x[0] == 'layout-audit')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # phase 5: the Open Watcom 2 build too (native tools, seconds)
             g = next(x for x in GATES if x[0] == 'build OW2')
