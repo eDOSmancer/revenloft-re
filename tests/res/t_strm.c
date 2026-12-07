@@ -249,9 +249,11 @@ int main(void)
                    gb_args[0], gb_args[1], gb_args[2], gb_args[3], gb_args[4], gb_calls);
         }
         for (i = 0; i < 3; i++) for (k = 0; k < 3; k++) {
+            /* block=(D,...): D = the destination gfx_get_block got, as its offset inside blk (lane 5.B: no longer blk's
+               distance from arena, which was the compilers' layout of this driver's statics) */
             static unsigned char blk[20]; unsigned char *q; memset(blk, 0xee, sizeof blk); gb_calls = 0; abump = 0;
             q = gfx_grab_sprite_into(blk, 5 + i, 2, 7, 30 + i, 16 + 8 * i, keys[k]);
-            t_line("grabinto.%d.%d same=%d hdr=%08lx %02x%02x block=(%d,%d,%d,%d,%d)", i, k, q == blk, t_crc(0, blk, 10), blk[10], blk[11], gb_args[0] - (int)(blk - arena) * 0, gb_args[1], gb_args[2], gb_args[3], gb_args[4]);
+            t_line("grabinto.%d.%d same=%d hdr=%08lx %02x%02x block=(%d,%d,%d,%d,%d)", i, k, q == blk, t_crc(0, blk, 10), blk[10], blk[11], gb_args[0] - (int)(blk - arena), gb_args[1], gb_args[2], gb_args[3], gb_args[4]);
         }
     }
 

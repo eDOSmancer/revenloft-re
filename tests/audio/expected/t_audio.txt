@@ -1,0 +1,90 @@
+ok   xmidi: XDIR + CAT with two sequences: count 2
+ok   xmidi: sequence 0: its TIMB and EVNT
+ok   xmidi: sequence 1: EVNT only
+ok   xmidi: no sequence 2, no -1
+ok   xmidi: a truncated file: the last sequence is not found
+ok   xmidi: a lone FORM XMID is sequence 0 only (find_seq)
+ok   xmidi: not IFF: -1
+ok   scan E1
+ok   scan E1: notes
+ok   scan E1: program changes
+ok   scan E1: controller 7
+ok   scan E1: delay bytes
+ok   scan E1: length in intervals
+ok   scan E1: longest note
+ok   scan E1: notes past the end
+ok   scan E1: ended, 2 timbres, nothing unsupported
+ok   scan E2: one unsupported controller, one note past the end
+ok   gtl: two entries
+ok   gtl: find both
+ok   gtl: absent (bank / patch not swapped)
+ok   gtl: entry 1
+ok   gtl: a bad offset: malformed
+ok   voc scan
+ok   voc scan: block counts
+ok   voc scan: PCM bytes (blocks 1, 2, 9)
+ok   voc scan: silence 2 + 1 samples
+ok   voc scan: one rate 10000 Hz, unpacked, terminated
+ok   voc scan: not a VOC file
+ok   mixer: loaded, STOPPED
+ok   mixer: started: PLAYING
+ok   mixer: 22 frames exact, left = right (mono DAC)
+ok   mixer: still PLAYING after the last sample's frames
+ok   mixer: then DONE
+ok   mixer: start ignored when DONE
+ok   mixer: stopped: STOPPED, silent
+ok   mixer: start after stop restarts the block
+ok   mixer: load from marker 1
+ok   mixer: marker 1: one sample
+ok   mixer: marker 7 absent: DONE
+ok   mixer: block 9 when configured
+ok   mixer: stereo, default pan 64: 2560 / 2560
+ok   mixer: pan 40: 1612 / 2560
+ok   mixer: pan 127: left only (AIL's direction)
+ok   mixer: volume 64: 1290
+ok   seq: the first handle is 0
+ok   seq: registered: STOPPED
+ok   seq: S1 message log
+ok   seq: S1 DONE after the end event
+ok   seq: tempo 50 %: first interval at service 10 + 2, the end at 10 + 16
+ok   seq: tempo reads 50
+ok   seq: released while playing: still PLAYING
+ok   seq: released at the end: handle 0 free (status STOPPED, volume -1), registered again
+ok   ramp: volume 50 -> 100 over 1 s
+ok   ramp: 53 % after 9 services
+ok   ramp: 100 % after 1 s more
+ok   stop / resume log
+ok   resumed: PLAYING
+ok   the end after resume: sustain off
+ok   DONE at service 17
+ok   branch to marker 7
+ok   lock: first channel 9
+ok   lock: then 8
+ok   lock / release log
+ok   timbres: first request bank 0 patch 5
+ok   timbres: then bank 127 patch 36
+ok   timbres: then none
+ok   timbres: cache offsets + 1: 1 and 15
+ok   timbres: 192 resident
+ok   timbres: LRU eviction, protection
+ok   timbres: (2, 1) moved down to offset 0 when (2, 0) left
+ok   opl2 init: 245 register writes
+ok   opl2 init: wave select on, timers masked, multiplier 1, silent, fast envelopes, AM / vibrato depth
+ok   opl2: note on, key 60, T1
+ok   opl2: note off
+ok   opl2: second note: voice 1, pitch wheel +6, velocity 64
+ok   opl2: volume 64 rescales the carrier
+ok   opl3 init: NEW on, 2-op mode, both arrays
+ok   opl3: pan 20: c0 = 0a | 30 & ef = 2a (right)
+ok   opl3: pan 110: c0 = 1a (left)
+ok   stealing: a note of an emptier channel takes voice 8
+ok   pcm: OPL2 44100 Hz twice: the same hash, not silent
+hash opl2 44100 8bcef36f33d19865
+ok   pcm: 1 s = 120 services at 44100, 22050, 48000 Hz
+ok   pcm: the same energy (+-25 %) at 22050 and 48000 Hz
+hash opl2 22050 169070096f055f5d
+hash opl2 48000 37e0bb86834722e1
+ok   pcm: OPL3 about as loud as OPL2 (factor 2 in energy)
+hash opl3 44100 34c90cabce762ac5
+ok   pcm: no music device: silence, the sequence still runs
+t_audio: 85 checks, 0 failed

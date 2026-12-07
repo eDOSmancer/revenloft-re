@@ -15,6 +15,7 @@ frames 1
 dump
 crc monsters g_monsters 352
 note round 0
+void hud_click_hand
 call hud_click_hand 0 0
 frames 30
 dump

@@ -183,6 +183,7 @@ mutate-branches:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
+audio-test: ; $(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(UPDATE),UPDATE=1)   # phase 5 lane 5.D: the portable audio engine host/platform/audio, four native builds, its tests (tests/audio/audio.mk); UPDATE=1 rewrites their expected files
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
 host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)

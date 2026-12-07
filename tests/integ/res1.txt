@@ -19,9 +19,11 @@ res 7
 res 8
 res 9
 res 10
+void res_load_monster_types
 call res_load_monster_types
 crc npcs.count g_monster_type_count 4
 crcp npcs g_monster_types g_monster_type_count/4*69
+void res_load_item_types
 call res_load_item_types
 crc objects.count g_item_type_count 4
 crcp objects g_item_types g_item_type_count/4*65

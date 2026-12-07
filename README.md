@@ -34,7 +34,8 @@ relocation (fixup) tables including the order of their records are WLINK's outpu
 ## Building
 
 You need Linux (or another system with the programs below), your own copies of the original Watcom tools, and a
-copy of the game for one 160 KB third-party loader. Nothing third-party is in this repository.
+copy of the game for one 160 KB third-party loader. Nothing third-party of the game or its toolchain is in this repository; the only vendored code is the ymfm
+OPL core (BSD-3-Clause, `src/thirdparty/ymfm`, with its licence), used by the portable audio engine.
 
 ### 1. Host programs
 

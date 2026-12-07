@@ -1,0 +1,240 @@
+case   0:  0 audio requests,  1 others; pcm cbf29ce484222325
+case   1:  0 audio requests,  3 others; pcm cbf29ce484222325
+case   2:  0 audio requests,  5 others; pcm cbf29ce484222325
+case   3:  0 audio requests, 10 others; pcm cbf29ce484222325
+case   4:  0 audio requests, 13 others; pcm cbf29ce484222325
+case   5:  0 audio requests, 14 others; pcm cbf29ce484222325
+case   6:  0 audio requests, 15 others; pcm cbf29ce484222325
+case   7:  0 audio requests, 14 others; pcm cbf29ce484222325
+case   8:  0 audio requests, 14 others; pcm cbf29ce484222325
+case   9:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  10:  4 audio requests,  2 others; dac=0 voc=1 pcm 3ef1118287008079
+case  11:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  12:  1 audio requests,  0 others; dac=0 pcm daaa74a434914ca5
+case  13:  1 audio requests,  0 others; dac=0 pcm daaa74a434914ca5
+case  14:  2 audio requests,  0 others; dac=0 pcm 2a39cfc039ddb625
+case  15:  1 audio requests,  0 others; dac=0 pcm daaa74a434914ca5
+case  16:  1 audio requests,  0 others; dac=0 pcm daaa74a434914ca5
+case  17:  1 audio requests,  0 others; dac=0 pcm daaa74a434914ca5
+case  18:  2 audio requests,  0 others; dac=0 pcm 2a39cfc039ddb625
+case  19:  1 audio requests,  2 others; dac=0 pcm daaa74a434914ca5
+case  20:  2 audio requests,  2 others; dac=0 pcm 2a39cfc039ddb625
+case  21:  0 audio requests,  3 others; pcm cbf29ce484222325
+case  22:  0 audio requests,  1 others; pcm cbf29ce484222325
+case  23:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  24:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  25:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  26:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  27:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  28:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  29:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  30:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  31:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  32:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  33:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  34:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  35:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  36:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  37:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  38:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  39:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  40:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  41:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  42:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  43:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  44:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  45:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  46:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  47:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  48:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  49:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  50:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  51:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  52:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  53:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  54:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  55:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  56:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  57:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  58:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  59:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  60:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  61:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  62:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  63:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  64:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  65:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  66:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  67:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  68:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  69:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  70:  3 audio requests,  2 others; dac=0 voc=1 pcm 1665be99f0f2c0f9
+case  71:  0 audio requests,  5 others; pcm cbf29ce484222325
+case  72:  0 audio requests,  4 others; pcm cbf29ce484222325
+case  73:  0 audio requests,  1 others; pcm cbf29ce484222325
+case  74:  0 audio requests,  3 others; pcm cbf29ce484222325
+case  75:  0 audio requests,  5 others; pcm cbf29ce484222325
+case  76:  0 audio requests, 10 others; pcm cbf29ce484222325
+case  77:  0 audio requests, 11 others; pcm cbf29ce484222325
+case  78:  0 audio requests, 13 others; pcm cbf29ce484222325
+case  79:  0 audio requests, 13 others; pcm cbf29ce484222325
+case  80:  0 audio requests, 14 others; pcm cbf29ce484222325
+case  81:  0 audio requests, 12 others; pcm cbf29ce484222325
+case  82:  0 audio requests, 15 others; pcm cbf29ce484222325
+case  83:  0 audio requests, 13 others; pcm cbf29ce484222325
+case  84:  0 audio requests, 16 others; pcm cbf29ce484222325
+case  85:  0 audio requests, 20 others; pcm cbf29ce484222325
+case  86:  0 audio requests, 24 others; pcm cbf29ce484222325
+case  87:  0 audio requests, 30 others; pcm cbf29ce484222325
+case  88:  0 audio requests, 24 others; pcm cbf29ce484222325
+case  89:  0 audio requests, 18 others; pcm cbf29ce484222325
+case  90:  0 audio requests, 31 others; pcm cbf29ce484222325
+case  91:  0 audio requests, 23 others; pcm cbf29ce484222325
+case  92:  0 audio requests, 26 others; pcm cbf29ce484222325
+case  93:  0 audio requests, 23 others; pcm cbf29ce484222325
+case  94:  0 audio requests, 26 others; pcm cbf29ce484222325
+case  95:  0 audio requests, 30 others; pcm cbf29ce484222325
+case  96:  0 audio requests, 14 others; pcm cbf29ce484222325
+case  97:  0 audio requests, 14 others; pcm cbf29ce484222325
+case  98:  0 audio requests, 14 others; pcm cbf29ce484222325
+case  99:  0 audio requests, 14 others; pcm cbf29ce484222325
+case 100:  0 audio requests, 14 others; pcm cbf29ce484222325
+case 101:  0 audio requests,  2 others; pcm cbf29ce484222325
+case 102:  0 audio requests,  3 others; pcm cbf29ce484222325
+case 103:  0 audio requests, 10 others; pcm cbf29ce484222325
+case 104:  0 audio requests, 11 others; pcm cbf29ce484222325
+case 105:  0 audio requests,  3 others; pcm cbf29ce484222325
+case 106:  0 audio requests,  4 others; pcm cbf29ce484222325
+case 107:  0 audio requests, 11 others; pcm cbf29ce484222325
+case 108:  0 audio requests, 12 others; pcm cbf29ce484222325
+case 109: 13 audio requests,  2 others; st=0 reg=1 st=2 st=2 st=0 st=0 pcm 204f326ed070bea5
+case 110:  0 audio requests,  3 others; pcm cbf29ce484222325
+case 111:  0 audio requests,  1 others; pcm cbf29ce484222325
+case 112:  1 audio requests,  0 others; reg=0 pcm daaa74a434914ca5
+case 113:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 114:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 115:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 116:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 117:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 118:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 119:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 120:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 121:  2 audio requests,  0 others; reg=0 req=5 pcm 2a39cfc039ddb625
+case 122:  2 audio requests,  0 others; reg=0 req=65535 pcm 2a39cfc039ddb625
+case 123:  2 audio requests,  0 others; reg=0 req=65535 pcm 2a39cfc039ddb625
+case 124:  2 audio requests,  0 others; reg=0 req=65535 pcm 2a39cfc039ddb625
+case 125:  1 audio requests,  0 others; reg=0 pcm daaa74a434914ca5
+case 126:  1 audio requests,  0 others; pcm daaa74a434914ca5
+case 127:  6 audio requests,  0 others; st=0 st=0 st=0 st=0 pcm 5947cf8a1733dc25
+case 128:  4 audio requests,  0 others; st=0 st=0 st=0 st=0 pcm 2894c564548e4925
+case 129:  8 audio requests,  0 others; st=0 st=0 st=0 st=0 pcm 41063bafc4ce6f25
+case 130:  4 audio requests,  0 others; st=0 st=0 st=0 st=0 pcm 2894c564548e4925
+case 131: 10 audio requests,  0 others; st=0 st=0 st=0 st=0 st=0 st=0 st=0 st=0 pcm 8b8c4618a05e0225
+case 132:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 133:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 134:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 135:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 136:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 137:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 138:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 139:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 140:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 141:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 142:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 143:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 144:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 145:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 146:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 147:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 148:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 149:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 150:  4 audio requests,  0 others; reg=0 pcm 2894c564548e4925
+case 151: 11 audio requests,  0 others; st=0 reg=1 st=2 reg=2 pcm 3ceaca522251aba5
+case 152: 11 audio requests,  0 others; st=0 reg=1 st=2 reg=2 pcm 3ceaca522251aba5
+case 153:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 154:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 155:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 156:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 157:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 158:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 159:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 160:  6 audio requests,  0 others; st=0 reg=1 st=2 pcm 5947cf8a1733dc25
+case 161:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 162:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 163:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 164:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 165:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 166:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 167:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 168:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 169:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 170:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 171:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 172:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 173:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 174: 10 audio requests,  0 others; st=0 reg=1 st=2 pcm 8b8c4618a05e0225
+case 175: 11 audio requests,  0 others; st=0 reg=1 st=2 pcm 3ceaca522251aba5
+case 176: 11 audio requests,  0 others; st=0 reg=1 st=2 pcm 3ceaca522251aba5
+case 177:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 178:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 179:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 180:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+case 181:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 182:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 183:  5 audio requests,  1 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 184:  5 audio requests,  1 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 185:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 186:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 187:  5 audio requests,  1 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 188:  5 audio requests,  1 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 189:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 190:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 191:  5 audio requests,  1 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 192:  5 audio requests,  1 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 193:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 194:  5 audio requests,  0 others; st=0 reg=1 pcm 4142e08ebab272a5
+case 195:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 196:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 197:  5 audio requests,  1 others; reg=0 pcm 4142e08ebab272a5
+case 198:  5 audio requests,  1 others; reg=0 pcm 4142e08ebab272a5
+case 199:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 200:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 201:  5 audio requests,  1 others; reg=0 pcm 4142e08ebab272a5
+case 202:  5 audio requests,  1 others; reg=0 pcm 4142e08ebab272a5
+case 203:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 204:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 205:  5 audio requests,  1 others; reg=0 pcm 4142e08ebab272a5
+case 206:  5 audio requests,  1 others; reg=0 pcm 4142e08ebab272a5
+case 207:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 208:  5 audio requests,  0 others; reg=0 pcm 4142e08ebab272a5
+case 209:  8 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 pcm 41063bafc4ce6f25
+case 210:  8 audio requests,  0 others; st=0 reg=1 st=2 st=2 pcm 41063bafc4ce6f25
+case 211:  8 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 pcm 41063bafc4ce6f25
+case 212:  2 audio requests,  0 others; st=0 pcm 2a39cfc039ddb625
+case 213:  7 audio requests,  0 others; st=0 st=2 st=2 st=2 pcm 0feb3dca5a7285a5
+case 214:  8 audio requests,  0 others; st=0 reg=1 st=2 st=2 pcm 41063bafc4ce6f25
+case 215:  9 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 st=2 pcm 72cf8c1ee6a798a5
+case 216:  9 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 st=2 pcm 72cf8c1ee6a798a5
+case 217:  9 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 st=2 pcm 72cf8c1ee6a798a5
+case 218:  9 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 st=2 pcm 72cf8c1ee6a798a5
+case 219:  9 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 st=2 pcm 72cf8c1ee6a798a5
+case 220:  9 audio requests,  0 others; st=0 reg=1 st=2 st=2 st=2 st=2 pcm 72cf8c1ee6a798a5
+case 221:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 222:  2 audio requests,  0 others; st=0 pcm 2a39cfc039ddb625
+case 223:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 224:  2 audio requests,  0 others; st=0 pcm 2a39cfc039ddb625
+case 225:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 226:  2 audio requests,  0 others; st=0 pcm 2a39cfc039ddb625
+case 227: 12 audio requests,  0 others; st=0 reg=1 st=2 reg=2 pcm f7ce0cccece29525
+case 228: 11 audio requests,  0 others; st=0 vol=100 vol=100 vol=100 st=0 reg=1 st=2 pcm 3ceaca522251aba5
+case 229:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 230:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 231:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 232:  1 audio requests,  0 others; vol=100 pcm daaa74a434914ca5
+case 233:  1 audio requests,  0 others; vol=100 pcm daaa74a434914ca5
+case 234:  2 audio requests,  0 others; vol=100 pcm 2a39cfc039ddb625
+case 235:  1 audio requests,  0 others; pcm daaa74a434914ca5
+case 236:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 237:  1 audio requests,  0 others; st=0 pcm daaa74a434914ca5
+case 238:  7 audio requests,  0 others; st=0 reg=1 st=2 pcm 0feb3dca5a7285a5
+t_audio_replay: 239 cases, 843 audio requests replayed, 753 other calls

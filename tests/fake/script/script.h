@@ -20,7 +20,10 @@
    a loop of the game polls the mouse 1000 times without an iteration; CODE.1: whenever the fakes poll); results go to
    DUMP.TXT.  SYM is any symbol of the relinked map (original or new name): tools/refactor/relink.py replaces it by
    @<LE object>:<offset> and puts an `anchor` line first, from which fk_addr() finds the run-time address.
-     call SYM [A..]  call a game function (up to 4 int arguments; values may be numbers or SYM/W[*K], see val)
+     call SYM [A..]  call a game function (up to 4 int arguments; values may be numbers or SYM/W[*K], see val);
+                     FAKE.LOG gets "returned V", its result - except for a function named by a line `void SYM`
+                     anywhere in the script (read with the script, not an event: a function without a result, whose
+                     eax is what its code happened to leave there; lane 5.B)
      set SYM W V     write V into W bytes at SYM        copy DST SRC N   copy N bytes
      val LABEL SYM W print the W-byte value             crc LABEL SYM N  CRC-32 of N bytes (N: number or SYM/W[*K]:
      crcp LABEL SYM N  the same through the pointer SYM     the W-byte value at SYM, times K)

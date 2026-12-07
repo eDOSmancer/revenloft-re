@@ -38,8 +38,7 @@ static void dump(void)
     screen(f); fclose(f);
 }
 /* resource group g (sys_init opens RES0..RES10 as groups 0..10): every entry made resident by the game's own
-   res_load(idx, g), then a line per entry: type and CRC of the block it holds (length from the C library's
-   heap header behind the allocator's 10-byte header, minus 16: no padding byte counted); an entry the game had not
+   res_load(idx, g), then a line per entry: type and CRC of the block it holds (its length: block_size below); an entry the game had not
    loaded itself is released again by its res_release (all of a group do not fit in memory).  The CRC does not depend on
    where the heap lies: a font block (type 2) starts with a pointer to its glyph sprite set, so its CRC is that of the
    block from byte 4 (the width table) continued over the sprite set it points to (the only block type that holds a
@@ -47,11 +46,41 @@ static void dump(void)
 struct fk_rec { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; unsigned char *data; };
 struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
 extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
-static unsigned long block_size(unsigned char *p)      /* the bytes of a pf_mem_alloc block (heap headers, see above) */
+/* The length of the block a type's loader made (lane 5.B: no longer read from the C library's heap header, whose
+   rounding is the library's), as the loader computes it from the resource: the entry in the file is magic, type, u16
+   length, then `length` bytes (read here; the file position is put back).  A sprite set (type 1) is the 8-byte header
+   and the pixel data of the sprite file header at the entry's start (res_sprite_load: count * width * height_div8 * 8,
+   + count with a key colour; the block's own header no longer says so after a strip merge); a font block (type 2) the
+   4-byte sprite set pointer and the width table (res_font_load: the first word of the entry's 8-byte trailer, + 4),
+   its glyph set (glyph_len) the sprite set of that trailer; the sound and music blocks (types 3, 4) and the packed
+   blocks (types 6, 7) are the length that follows the entry in the file (4, 2 bytes) and that length (+ 4, + 2; the
+   loaders store it in the block's first bytes), a sound bank entry (type 5) has its data size at +22 of the entry
+   (+ 0x1b). */
+static unsigned long glyph_len;             /* type 2: the length of the font's glyph sprite set */
+static unsigned long set_len(const unsigned char *h)    /* a sprite file header: count, width, height / 8, key colour */
 {
-    unsigned long z = p ? (*(unsigned long *)(p - 14) & ~1UL) : 0;
-    return z > 30 ? z - 30 : 0;
+    unsigned long n = (unsigned long)*(const unsigned short *)h;
+    return n * *(const unsigned short *)(h + 2) * h[4] * 8 + (h[5] != 0xff ? n : 0) + 8;
 }
+static unsigned long entry_size(int g, int k, int type)  /* what the type's loader allocates for entry k */
+{
+    unsigned char h[28]; int fh = g_res_groups[g].fh; long here = lseek(fh, 0, SEEK_CUR), off = 0; unsigned short len = 0;
+    unsigned long n = 0;
+    lseek(fh, k * 4L + 4, SEEK_SET); read(fh, &off, 4); lseek(fh, off + 3, SEEK_SET); read(fh, &len, 2);
+    if (type == 1 || type == 5) { lseek(fh, off + 5, SEEK_SET); read(fh, h, 28); }
+    else if (type == 2) { lseek(fh, off + 5 + len - 8, SEEK_SET); read(fh, h, 8); }
+    else { lseek(fh, off + 5 + len, SEEK_SET); read(fh, &n, type == 6 || type == 7 ? 2 : 4); }   /* the length behind the entry */
+    lseek(fh, here, SEEK_SET);
+    switch (type) {
+    case 1: return set_len(h);
+    case 2: glyph_len = set_len(h); return (unsigned long)*(unsigned short *)h + 4;
+    case 3: case 4: return n + 4;
+    case 5: return *(unsigned long *)(h + 22) + 0x1b;
+    case 6: case 7: return n + 2;
+    }
+    return 0;
+}
+static unsigned long block_size(struct fk_rec *r, int g, int k) { return r->data ? entry_size(g, k, r->type) : 0; }
 static void resources(int g)
 {
     int k, was_loaded; unsigned long all = 0, z, c; struct fk_rec *r; FILE *f;
@@ -63,9 +92,9 @@ static void resources(int g)
             if (magic != 0x4845) { fk_out("res %d.%d no resource (offset %lx)", g, k, off); continue; }
         }
         res_load(k, g); r = &g_res_groups[g].rec[k];
-        z = block_size(r->data);
+        z = block_size(r, g, k);
         if (!r->data) c = 0;
-        else if (r->type == 2 && z >= 4) { unsigned char *set = *(unsigned char **)r->data; c = crc(0, r->data + 4, z - 4); if (set) c = crc(c, set, block_size(set)); }
+        else if (r->type == 2 && z >= 4) { unsigned char *set = *(unsigned char **)r->data; c = crc(0, r->data + 4, z - 4); if (set) c = crc(c, set, glyph_len); }
         else c = crc(0, r->data, z);
         f = fopen("DUMP.TXT", "a");
         if (f) { fprintf(f, "res %d.%d type %d crc %08lx (%lu)\n", g, k, r->type, c, z); fclose(f); }

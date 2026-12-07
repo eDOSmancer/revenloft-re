@@ -1,4 +1,4 @@
-# strm CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b7c3a8e918a4
+# strm CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 644437421e8d
 begin.0 pos=0 left=1023 ptr=other first=dc next=01 read=R1024/1024; fpos=1024
 begin.1 pos=5 left=1018 ptr=other first=df next=01 read=R1019/1019; fpos=1024
 begin.2 pos=1023 left=0 ptr=other first=83 next=01 read=R1/1; fpos=1024
@@ -304,15 +304,15 @@ grab.4.3.2 fatal=1 msg=Invalid params passed into GrabSprite ret=-1 hdr=00000000
 grab.4.4.0 fatal=1 msg=Invalid params passed into GrabSprite ret=-1 hdr=000000000000000000 data0=00 block=(9,15,8,24,24) calls=0
 grab.4.4.1 fatal=1 msg=Invalid params passed into GrabSprite ret=-1 hdr=000000000000000000 data0=00 block=(9,15,8,24,24) calls=0
 grab.4.4.2 fatal=1 msg=Invalid params passed into GrabSprite ret=-1 hdr=000000000000000000 data0=00 block=(9,15,8,24,24) calls=0
-grabinto.0.0 same=1 hdr=913605f8 eeee block=(12621,2,7,30,16)
-grabinto.0.1 same=1 hdr=3057aba6 5aee block=(12622,2,7,30,16)
-grabinto.0.2 same=1 hdr=638e88b6 5aee block=(12622,2,7,30,16)
-grabinto.1.0 same=1 hdr=09e10a3b eeee block=(12621,2,7,31,24)
-grabinto.1.1 same=1 hdr=a880a465 5aee block=(12622,2,7,31,24)
-grabinto.1.2 same=1 hdr=fb598775 5aee block=(12622,2,7,31,24)
-grabinto.2.0 same=1 hdr=8ed8ecc4 eeee block=(12621,2,7,32,32)
-grabinto.2.1 same=1 hdr=2fb9429a 5aee block=(12622,2,7,32,32)
-grabinto.2.2 same=1 hdr=7c60618a 5aee block=(12622,2,7,32,32)
+grabinto.0.0 same=1 hdr=913605f8 eeee block=(8,2,7,30,16)
+grabinto.0.1 same=1 hdr=3057aba6 5aee block=(9,2,7,30,16)
+grabinto.0.2 same=1 hdr=638e88b6 5aee block=(9,2,7,30,16)
+grabinto.1.0 same=1 hdr=09e10a3b eeee block=(8,2,7,31,24)
+grabinto.1.1 same=1 hdr=a880a465 5aee block=(9,2,7,31,24)
+grabinto.1.2 same=1 hdr=fb598775 5aee block=(9,2,7,31,24)
+grabinto.2.0 same=1 hdr=8ed8ecc4 eeee block=(8,2,7,32,32)
+grabinto.2.1 same=1 hdr=2fb9429a 5aee block=(9,2,7,32,32)
+grabinto.2.2 same=1 hdr=7c60618a 5aee block=(9,2,7,32,32)
 fontload.0 fatal=0 ret=0 len=1 head=b07b2cfc quit=101 stores=S0,48,be70a5be,9,255;S1,48,de74e70d,9,255; freed=1
 fontload.1 fatal=0 ret=0 len=1 head=fe6b0a2a quit=101 stores=S0,48,be70a5be,10,255;S1,48,de74e70d,10,255;S2,48,00a0f10c,10,255; freed=1
 fontload.2 fatal=0 ret=0 len=1 head=e6925d7b quit=101 stores=S0,48,be70a5be,11,255;S1,48,de74e70d,11,255;S2,48,00a0f10c,11,255;S3,48,da90743f,11,255; freed=1

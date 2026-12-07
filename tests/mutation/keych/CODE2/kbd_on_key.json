@@ -1,0 +1,105 @@
+{
+ "base": "4df091ff4423514f5107c3fd427a0e9da37c64cc",
+ "code": "948d91bfef3ba7342e1f176ba80d8cf0251b94a0",
+ "config": "modular",
+ "files": "a719a4a3a6869260433115581aaa235703bfe5dc",
+ "function": "kbd_on_key",
+ "killed": 18,
+ "object": "HWEVENT.OBJ",
+ "program": "CODE2",
+ "sites": [
+  [
+   "+0xb",
+   "jle 0x87",
+   "killed (hang)"
+  ],
+  [
+   "+0x17",
+   "jne 0x31",
+   "killed"
+  ],
+  [
+   "+0x28",
+   "jne 0x42",
+   "killed"
+  ],
+  [
+   "+0x39",
+   "jne 0x53",
+   "killed"
+  ],
+  [
+   "+0x4a",
+   "jne 0x64",
+   "killed"
+  ],
+  [
+   "+0x5b",
+   "jl 0x7c",
+   "killed"
+  ],
+  [
+   "+0x60",
+   "jg 0x7c",
+   "killed"
+  ],
+  [
+   "+0x7e",
+   "jne 0x95",
+   "killed (hang)"
+  ],
+  [
+   "+0x8c",
+   "jne 0xa3",
+   "killed (hang)"
+  ],
+  [
+   "+0x9a",
+   "jne 0xb1",
+   "killed (hang)"
+  ],
+  [
+   "+0xa8",
+   "jne 0xbf",
+   "killed (hang)"
+  ],
+  [
+   "+0xb6",
+   "jl 0xe1",
+   "killed"
+  ],
+  [
+   "+0xbb",
+   "jg 0xe1",
+   "killed (hang)"
+  ],
+  [
+   "+0xe5",
+   "jne 0x111",
+   "killed"
+  ],
+  [
+   "+0xf5",
+   "je 0x111",
+   "killed"
+  ],
+  [
+   "+0x10f",
+   "jne 0x126",
+   "killed (hang)"
+  ],
+  [
+   "+0x124",
+   "jne 0x139",
+   "killed"
+  ],
+  [
+   "+0x137",
+   "jne 0x14a",
+   "killed"
+  ]
+ ],
+ "test": "keych",
+ "time": 1796593965,
+ "total": 18
+}

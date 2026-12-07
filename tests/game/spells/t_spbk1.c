@@ -117,10 +117,12 @@ static int h_remap(int a, int map, int sh, int d, int e, int f) { fk_L("[map crc
 static int h_ring(int k, int item, int c, int d, int e, int f) { return k == 1; }
 static int h_res(int a, int b, int c, int d, int e, int f) { return a * 16 + b; }
 
-/* the strings of text_draw_centred and the colour map at text_set_colour (cases drawlist.text.*) */
+/* the strings of text_draw_centred and the colour map at text_set_colour (cases drawlist.text.*); text-crc is the CRC
+   of each label's own characters (lane 5.B: it took 8 bytes whatever the length - behind a short label lay the
+   compilers' literal pool) */
 static unsigned long txcrc, mapcrc; static char txbuf[160];
 static int h_centred(int a, int b, int c, int str, int e, int f)
-{ if (strlen(txbuf) < 140) sprintf(txbuf + strlen(txbuf), "%.8s|", (char *)str); txcrc = t_crc(txcrc, (char *)str, 8); return 0; }
+{ if (strlen(txbuf) < 140) sprintf(txbuf + strlen(txbuf), "%.8s|", (char *)str); txcrc = t_crc(txcrc, (char *)str, strlen((char *)str)); return 0; }
 static int h_colour(int map, int b, int c, int d, int e, int f)
 { if ((unsigned char *)map == g_ui_colour_map) mapcrc = t_crc(mapcrc, g_ui_colour_map, 256); return 0; }
 
