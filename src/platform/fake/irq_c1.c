@@ -33,7 +33,7 @@ int pf_key_take_space(void) { int v = g_kbd_space_flag; g_kbd_space_flag = 0; re
 static int pending(void) { return fk_next() == FK_KEY; }
 int pf_key_pending(void) { sys_poll_quit(); if (!pending()) fk_stall(); return pending(); }
 /* The key events of the fake keyboard (include/pf_input.h, lane 4.V2): the platform's event source of the modular
-   game (src/engine/input/inputsvc.c eng_next_event; the DOS backend's src/platform/dos/keyev.c is taken out by
+   game (src/engine/input/inputsvc.c eng_next_event; the DOS backend's src/platform/common/keyev.c is taken out by
    src/platform/fake/keyev.c).  A peek runs the quit check and reports the script's key (it stays); a wait runs the
    quit check until the script's next event is a key and takes it, advancing the virtual clock while it waits. */
 int pf_input_poll(struct pf_event *ev, int how)

@@ -12,7 +12,9 @@
    before sys_init installs the interrupt handlers: every event and every call finds the engine's function, as the
    call by name did.  On the DOS backend pf_host_tick and pf_host_key run in interrupt context and pf_host_mouse on the
    mouse callback's private stack; the table is written only by pf_set_host_ops, before the handlers are installed.
-   Made in phase 3: no original. */
+   Made in phase 3: no original.
+   Lane 5.K: in src/platform/common, the platform layer's files that belong to no backend - linked by the DOS backend and
+   by the direct one (src/platform/native; docs/refactor/native-inventory.md). */
 #include <stdlib.h>
 #include "pf_host.h"
 

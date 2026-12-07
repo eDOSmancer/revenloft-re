@@ -3,7 +3,7 @@
    shells deliver the tick, the key byte and the mouse event to callbacks, its key readers run a poll and a sync hook,
    and its fatal paths (the divide-error handler, the allocator, the no-mouse exit of pf_mouse_reset) ask for the text
    mode, the exit, the fatal message, the warning and the sound shutdown through hooks.  The table is the platform's
-   (src/platform/dos/pfhost.c), initialised to defaults that need nothing above it: a tick is counted, a key or mouse
+   (src/platform/common/pfhost.c), initialised to defaults that need nothing above it: a tick is counted, a key or mouse
    event is ignored, the readers neither poll nor sync, no video mode is restored (the platform sets none itself), an
    exit or a fatal error ends the program with the C library's exit (code 1 for a fatal error), a warning is ignored,
    no sound is shut down.  The engine registers its functions (sys_register_hooks, src/engine/core/hostreg.c) as the

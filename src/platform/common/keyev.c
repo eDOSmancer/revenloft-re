@@ -8,7 +8,9 @@
    0x100 + scan code); the type is a key event when the code is not 0.
    An object of its own: the unit tests of the engine and game callers link it with their logged fakes of the two
    readers; the integration runs take it out (src/platform/fake/keyev.c: the fake backend's keyboard answers
-   pf_input_poll itself, src/platform/fake/irq_c1.c / irq_c2.c).  Made in phase 4: no original. */
+   pf_input_poll itself, src/platform/fake/irq_c1.c / irq_c2.c).  Made in phase 4: no original.
+   Lane 5.K: in src/platform/common, the platform layer's files that belong to no backend - linked by the DOS backend and
+   by the direct one (src/platform/native; docs/refactor/native-inventory.md). */
 #include "pf_input.h"
 extern int pf_key_peek(void), pf_key_wait(void);
 

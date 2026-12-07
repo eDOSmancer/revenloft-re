@@ -151,11 +151,11 @@ c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0
 c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
 c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
 c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
-c    pfhost   src/platform/dos/pfhost.c                    -3s -ox -oe -ot -w0
+c    pfhost   src/platform/common/pfhost.c                 -3s -ox -oe -ot -w0
 c    mousedrv src/platform/dos/mousedrv.c                  -3s -ox -oe -oa -ot -w0
 c    criterr  src/platform/dos/criterr.c                   -3s -ox -oe -oa -ot -w0
 c    vpage    src/platform/dos/vpage.c                     -3s -ox -oe -ot -w0
-c    keyev    src/platform/dos/keyev.c                     -3s -ox -oe -ot -w0
+c    keyev    src/platform/common/keyev.c                  -3s -ox -oe -ot -w0
 c    intflag  src/platform/dos/intflag.c                   -3s -ox -oe -ot -w0
 cref vgaxc    src/platform/dos/vga_modex.c                 -3s -ox -s
 cref mousecbc src/platform/dos/mouse_cb.c                  -3s -ox -s

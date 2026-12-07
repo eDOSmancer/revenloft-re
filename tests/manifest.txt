@@ -23,7 +23,7 @@ onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engin
 kbdev     1,2   engine/core/t_kbdev.c     link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/core/sys.c newlink=src/game/chargen/esc_hook.c,src/engine/input/hwevent.c,src/engine/input/queue.c stubs timeout=60
 kbdev2    2     game/ui/t_kbdev2.c        link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/engine/input/hwevent.c,src/engine/input/queue.c stubs timeout=60
 swift2    2     engine/input/t_swift2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,fix/adj_irq.asm,src/platform/dos/irq.c stubs
-keych     1,2   engine/input/t_keych.c    link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm newlink=src/engine/core/engtick.c,src/engine/input/hwevent.c,src/engine/input/queue.c,src/platform/dos/keyev.c,src/engine/input/events.c slow
+keych     1,2   engine/input/t_keych.c    link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm newlink=src/engine/core/engtick.c,src/engine/input/hwevent.c,src/engine/input/queue.c,src/platform/common/keyev.c,src/engine/input/events.c slow
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
 chars1    1     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c1.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
 chars2    1     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c1.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars2.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
@@ -180,9 +180,9 @@ decal     2     engine/view/t_decal.c  link=src/engine/view/decal.c newlink=src/
 fmw       2     game/ui/t_fmw.c        link=src/game/ui/frontend.c stubs
 hooks2    2     engine/core/t_hooks2.c   link=src/engine/cine/cinehook.c,src/engine/input/ptrhook.c,src/engine/view/scenehk.c modular-only
 hooks1    1     engine/core/t_hooks1.c   link=src/engine/core/sysesc.c stubs modular-only
-hooks3    1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c modular-only
-hooks3e   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=e modular-only
-hooks3f   1,2   platform/dos/t_hooks3.c  link=src/platform/dos/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=f modular-only
+hooks3    1,2   platform/dos/t_hooks3.c  link=src/platform/common/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c modular-only
+hooks3e   1,2   platform/dos/t_hooks3.c  link=src/platform/common/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=e modular-only
+hooks3f   1,2   platform/dos/t_hooks3.c  link=src/platform/common/pfhost.c,src/res/reshost.c,src/engine/core/hostreg.c args=f modular-only
 hooks4    2     engine/view/t_hooks4.c   link=src/engine/view/scenehk.c modular-only
 svc       1,2   engine/core/t_svc.c      link=engine/core/svcchk.c newlink=src/engine/input/mousesvc.c,src/engine/core/syssvc.c,src/engine/core/engclock.c modular-only
 cstory    2     game/story/t_cstory.c    link=src/game/story/cine_story.c stubs modular-only

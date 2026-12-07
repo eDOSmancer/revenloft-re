@@ -1,5 +1,5 @@
 /* Unit test, twin, modular-only (docs/REFACTOR.md 6.4 step 3.13): the host tables of the lower layers - the platform's
-   (src/platform/dos/pfhost.c, include/pf_host.h) and the resource layer's (src/res/reshost.c, include/res_host.h) -
+   (src/platform/common/pfhost.c, include/pf_host.h) and the resource layer's (src/res/reshost.c, include/res_host.h) -
    and the engine's registration (sys_register_hooks, src/engine/core/hostreg.c).  Unregistered, every pf_host_* /
    res_host_* call does the table's default: the tick is counted in g_ticks, key and mouse events, the readers' poll
    and sync, the mode, the warning and the sound shutdowns do nothing, the use stamps come from pf_ticks, no sound
