@@ -71,7 +71,7 @@ VGA_ALLOWED = {'src/platform/dos/vga_modex.c': {'_disable', '_enable'}}
 # the VGA code: the mode-X primitives, the VGA guard around a mouse event, the engine's C references of drawing
 # assembler that program the sequencer / graphics controller (docs/refactor/native-inventory.md section 5)
 PORT_IO_FILES = ('src/platform/dos/vga_modex.c', 'src/platform/host/mousecb.c', 'src/engine/gfx/misc.c', 'src/engine/gfx/scaleblt.c', 'src/engine/view/raycast.c')
-HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status']   # glue.c
+HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status', 'pf_mouse_reset']   # glue.c (pf_mouse_reset: lane 5.P)
 
 # lane 5.G: --sanitize builds build/sdl-san/ravenloft with AddressSanitizer and UBSan (recoverable: every finding is
 # reported, the run goes on).  The game's objects without ASan's global redzones: their data stays laid out as the DOS

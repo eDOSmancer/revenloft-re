@@ -1,9 +1,8 @@
 # lane 5.G, tools/port/sdltest.py e2e save1: CODE.2 with the CHARS of character creation; a step forward, the quick save
 # (S: SAVE00 from the work directory), a turn, the quick load (Shift+R: the work directory from SAVE00, the game read
-# back); the shown page after each, and the save files written (sdltest.py: SAVE00\SAVE.DAT, WORK\SAVE.DAT byte for
-# byte with the fake run's).  Open (docs/REFACTOR.md 6.6 "Status: 5.G"): LEV022.DAT differs from the fake's in one
-# byte (+0x12 of the level's only monster, the type-9 walker: 16 here, 15 under the fake) - a per-frame trace shows
-# that monster one step ahead and its hit points one higher from the first main-loop iteration on; not compared.
+# back); the shown page after each, and the save files written (sdltest.py: SAVE00\SAVE.DAT, WORK\SAVE.DAT and
+# WORK\LEV022.DAT byte for byte with the fake run's).  LEV022.DAT differed in the walker's hit points (5.G - 5.L) until
+# the SDL program re-seeded the generator at CODE.2's first mouse reset as the fake mouse does (lane 5.P, glue.c).
 click 200 160
 click 200 160
 frames 2

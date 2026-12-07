@@ -61,3 +61,17 @@ int pfsdl_key_take_space(void) { pfm_frame_point(); return pf_key_take_space(); 
 extern short *pf_mouse_read_status(void);
 extern void pfm_poll_point(void);
 short *pfsdl_mouse_read_status(void) { pfm_poll_point(); return pf_mouse_read_status(); }
+/* lane 5.P: the mouse reset of CODE.2 in lock step.  The fake mouse of CODE.2 (src/platform/fake/mouse_c2.c), whose
+   runs the lock-step tests compare with, re-seeds the generator with 1 at the first reset of a run (the start-up seed
+   before it, rng_seed_from_ticks, reads the BIOS tick); the program does the same here, or every roll after sys_init
+   differs (save1's LEV022.DAT: the walker's hit points).  Real time: the reset alone. */
+extern short *pf_mouse_reset(void);
+extern void rng_seed(unsigned seed);
+extern int pfm_mode(void), pfm_program(void);
+extern unsigned long pfm_program_starts(void);
+short *pfsdl_mouse_reset(void)
+{
+    static unsigned long seeded;                 /* the run (pfm_program_starts) of the last re-seed */
+    if (pfm_mode() == 1 && pfm_program() == 2 && seeded != pfm_program_starts()) { seeded = pfm_program_starts(); rng_seed(1); }   /* PFM_LOCKSTEP */
+    return pf_mouse_reset();
+}

@@ -309,7 +309,8 @@ def e2e(verbose):
     r = scenario('sdl1', [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
     res.append(bool(r and r[0]))
     # lane 5.G: beyond the start screen, each from R.EXE's sequence (title menu, character creation, the game)
-    save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT'
+    # lane 5.P: WORK\LEV022.DAT too (the level as saved: the monsters' rolls; glue.c pfsdl_mouse_reset)
+    save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT,WORK/LEV022.DAT'
     for nm, sc, opts in (('walk1', 'sdl/walk1.txt', ''), ('inv1', 'sdl/inv1.txt', ''), ('save1', 'sdl/save1.txt', save_files),
                          ('menu1', 'sdl/menu1.txt', '')):
         r = scenario(nm, [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', sc, opts)], None, verbose, h, cfg)
