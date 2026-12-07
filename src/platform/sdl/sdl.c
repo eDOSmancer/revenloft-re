@@ -169,6 +169,29 @@ static void rt_inputs(Uint64 now)
         memset(&e, 0, sizeof e); e.type = SDL_EVENT_KEY_UP; e.key.scancode = (SDL_Scancode)sc; SDL_PushEvent(&e);
         typed++;
     }
+    /* lane 5.Q: RAVENLOFT_INPUT="S down X Y; S up X Y; S kdown L; S kup L; ..." - at S seconds the left button down / up
+       at window pixel X, Y (the pointer moved there first), or the key of the letter L down / up (the real-time check that a new
+       game's first level has its monster: tools/port/sdltest.py rt) */
+    {
+        static const char *in; static int init;
+        if (!init) { init = 1; in = getenv("RAVENLOFT_INPUT"); }
+        while (in && *in) {
+            double at; char what[8]; float x = 0, y = 0; char letter = 0; int used = 0;
+            if (sscanf(in, " %lf %7s%n", &at, what, &used) != 2 || t < at) break;
+            in += used;
+            if ((!strcmp(what, "down") || !strcmp(what, "up")) && sscanf(in, " %f %f%n", &x, &y, &used) == 2) {
+                in += used;
+                memset(&e, 0, sizeof e); e.type = SDL_EVENT_MOUSE_MOTION; e.motion.x = x; e.motion.y = y; SDL_PushEvent(&e);
+                memset(&e, 0, sizeof e); e.type = what[0] == 'd' ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+                e.button.button = SDL_BUTTON_LEFT; e.button.down = what[0] == 'd'; e.button.x = x; e.button.y = y; SDL_PushEvent(&e);
+            } else if ((!strcmp(what, "kdown") || !strcmp(what, "kup")) && sscanf(in, " %c%n", &letter, &used) == 1 && letter >= 'a' && letter <= 'z') {
+                in += used;
+                memset(&e, 0, sizeof e); e.type = what[1] == 'd' ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+                e.key.scancode = (SDL_Scancode)(SDL_SCANCODE_A + (letter - 'a')); e.key.down = what[1] == 'd'; SDL_PushEvent(&e);
+            } else { fprintf(stderr, "RAVENLOFT_INPUT: cannot read '%s'\n", in); in = 0; break; }
+            while (*in == ';' || *in == ' ') in++;
+        }
+    }
     if (quit_at >= 0 && closes < 2 && t >= quit_at + closes * again) {
         memset(&e, 0, sizeof e); e.type = SDL_EVENT_QUIT; SDL_PushEvent(&e); closes++;
     }

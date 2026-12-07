@@ -168,7 +168,7 @@ def contract(verbose):
         a, b = outs['machine'].splitlines(), outs['direct'].splitlines()
         diff = [(i, x, y) for i, (x, y) in enumerate(zip(a, b)) if x != y] + ([(min(len(a), len(b)), 'lines %d' % len(a), 'lines %d' % len(b))] if len(a) != len(b) else [])
         exp = contract_expect(prog, a)
-        print('contract %s: %s (%d lines compared, %d differ; %d hand checks, %d failed)' % (prog, 'PASS' if not diff and not exp else 'FAIL', len(a), len(diff), len(CONTRACT_EXPECT), len(exp)))
+        print('contract %s: %s (%d lines compared, %d differ; %d hand checks, %d failed)' % (prog, 'PASS' if not diff and not exp else 'FAIL', len(a), len(diff), len(CONTRACT_EXPECT) + (len(CONTRACT_EXPECT2) if prog == 'CODE.2' else 0), len(exp)))
         for i, x, y in diff[:12]: print('  line %d: machine %r\n          direct  %r' % (i + 1, x, y))
         for e in exp: print('  expected: %s' % e)
         ok_all &= not diff and not exp
@@ -196,8 +196,11 @@ CONTRACT_EXPECT = ['ticks: seen 2 count 2', 'ticks set 100: 100', 'section: flag
                    'print: the string after: a*b', 'open missing: -1', 'size 28', 'entry 1: 4 bytes EFGH, at 24', 'deleted: size -1',
                    # lane 5.M: B1064 - the presses 59h and 80h read the first and the 40th word behind the code table
                    'scan 59: code 7059 after break: peek 0 000 shift 0', 'scan 80: code 7080 after break: peek 0 000 shift 0']
+# lane 5.Q (CODE.2, which has the directory calls): a directory emptied by the FCB delete, as R.EXE empties WORK
+# (src/app/sdl/main.c work_clear) and the save slots are emptied (src/res/slotdir.c)
+CONTRACT_EXPECT2 = ['dir files: 3 3 3', 'dir change in: 0, back: 0', 'dir emptied: -1 -1 -1, beside it: 2']
 def contract_expect(prog, lines):
-    return [e for e in CONTRACT_EXPECT if e not in lines]
+    return [e for e in CONTRACT_EXPECT + (CONTRACT_EXPECT2 if prog == 'CODE.2' else []) if e not in lines]
 
 # ------------------------------------------------------------------ end to end
 BLOCK = '64:1,08:71,72:1'           # the integration runs' configuration: SOUND.CFG read, no sound device, intro done
@@ -231,7 +234,7 @@ def block_opt(path):
     b = open(path, 'rb').read() if os.path.exists(path) else b''
     return ','.join('%02x:%x' % (k, v) for k, v in enumerate(b) if v) or None
 
-def scenario(name, steps, only, verbose, h, cfg):
+def scenario(name, steps, only, verbose, h, cfg, plant=None):
     """steps: [(prog, script under tests/, manifest options)] run as fake runs one after the other (each with the
     launcher block the previous one left, as R.EXE's one block; CHARS handed on), then the SDL program in lock step
     with the script made from them; compared: exit codes, CHARS after CODE.1, the screens"""
@@ -288,6 +291,7 @@ def scenario(name, steps, only, verbose, h, cfg):
     if os.path.exists(p_):
         b = bytearray(open(p_, 'rb').read()); i = b.find(b':\\')
         if i > 0: b[i - 1] = ord('E'); open(p_, 'wb').write(b)
+    if plant and not plant(run, cfg): print('e2e %s: FAIL (the planted files could not be made)' % name); return False
     first = steps[0]
     cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
           (['--block', BLOCK] if first[0] == 'CODE.2' else []) + (['--only', only[-1]] if only else [])
@@ -299,10 +303,17 @@ def scenario(name, steps, only, verbose, h, cfg):
     open(os.path.join(d, 'SDL.LOG'), 'w').write('\n'.join(log) + '\n')
     got_exit = [l for l in log if l.startswith('exit ')]
     got_screens = [l for l in log if ' shown page ' in l]
-    got_files = [l for l in log if l.startswith('file after ')]
+    got_files = [l for l in log if l.startswith('file after CODE.1: ')]
     # lane 5.G: the files the last run's manifest options name (files=), as the SDL program left them
+    # lane 5.Q: the launcher empties WORK after every run of CODE.2 (R.EXE's contract, src/app/sdl/main.c); its files are
+    # the ones the program logged just before (`file after CODE.2:`, the last run's), bytes and CRC as read here
+    last2 = max([i for i, l in enumerate(log) if l.startswith('exit CODE.2 ')] or [0])
+    work_logged = {l.split()[4]: l.split(': ', 1)[1] for l in log[last2:] if l.startswith('file after CODE.2: file WORK/')}
     for f in [x for x in want_files if x.startswith('file at the end: ')]:
         fn = f.split()[5]; pth = os.path.join(run, fn)
+        if fn.upper().startswith('WORK/'):
+            got_files.append('file at the end: ' + work_logged[fn] if fn in work_logged else 'file at the end: file %s missing' % fn)
+            continue
         b = open(pth, 'rb').read() if os.path.exists(pth) else None
         got_files.append('file at the end: file %s bytes=%d crc=%08x' % (fn, len(b), zlib.crc32(b)) if b is not None else 'file at the end: file %s missing' % fn)
     ok = True
@@ -313,11 +324,37 @@ def scenario(name, steps, only, verbose, h, cfg):
     ok &= cmp('exit codes', want_exit, got_exit)
     ok &= cmp('files', want_files, got_files)
     ok &= cmp('screens', want_screens, got_screens)
+    if plant:       # lane 5.Q: R.EXE's contract - WORK empty when the program has ended (the fake runs have no launcher)
+        w = os.path.join(run, 'WORK')
+        ok &= cmp('work dir', ['WORK at the end: empty'], ['WORK at the end: ' + (' '.join(sorted(os.listdir(w))) or 'empty') if os.path.isdir(w) else 'WORK at the end: missing'])
     print('e2e %s: %s (%d script lines, %d exit codes, %d files, %d screens compared; the SDL program %.0f s)' % (
         name, 'PASS' if ok else 'FAIL', len(script), len(want_exit), len(want_files), len(want_screens), time.time() - t0))
     if not ok and p.stderr.strip(): print('  stderr: ' + p.stderr.strip()[-500:])
     open(os.path.join(OUT, name, 'STDERR.TXT'), 'w').write(p.stderr)     # lane 5.M: the sanitizers' reports, whole
     return ok, want_files
+
+# ------------------------------------------------------------------ the first level's monsters (lane 5.Q)
+STALE_SRC = 'SAVE01/LEV022.DAT'      # the release's saved first level (a file of the game directory, read at test time)
+
+def level_monsters(b):
+    """the monster records of a level work file (docs/REFACTOR.md A.2: section offsets at 1, monsters from the third
+    to the fourth; 22-byte records: row, column, flags (absent bit 0x02000000), cell, type, timer, hit points, state)"""
+    import struct
+    off = struct.unpack_from('<7i', b, 1)
+    return [(off[2] + 22 * k,) + struct.unpack_from('<iiiHHhhH', b, off[2] + 22 * k) for k in range((off[3] - off[2]) // 22)]
+
+def plant_stale_level(run, cfg):
+    """WORK\\LEV022.DAT as an earlier session leaves it when the party killed the level's monsters: the release's saved
+    level with every monster's hit points 0 and its absent bit set (made from the game directory at test time)"""
+    src = os.path.join(cfg['GAMEDIR'], STALE_SRC)
+    if not os.path.exists(src): print('  no %s in the game directory' % STALE_SRC); return False
+    b = bytearray(open(src, 'rb').read()); mons = level_monsters(b)
+    if not mons: return False
+    for m in mons:
+        b[m[0] + 0xb] |= 0x02; b[m[0] + 0x12:m[0] + 0x14] = b'\0\0'
+    os.makedirs(os.path.join(run, 'WORK'), exist_ok=True)
+    open(os.path.join(run, 'WORK', 'LEV022.DAT'), 'wb').write(bytes(b))
+    return True
 
 def e2e(verbose):
     import testrun as T, hosttest as H
@@ -342,16 +379,24 @@ def e2e(verbose):
     r = scenario('sdl1', [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
     res.append(bool(r and r[0]))
     # lane 5.G: beyond the start screen, each from R.EXE's sequence (title menu, character creation, the game)
-    save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT'
-    for nm, sc, opts in (('walk1', 'sdl/walk1.txt', ''), ('inv1', 'sdl/inv1.txt', ''), ('save1', 'sdl/save1.txt', save_files),
-                         ('menu1', 'sdl/menu1.txt', '')):
-        r = scenario(nm, [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', sc, opts)], None, verbose, h, cfg)
+    # lane 5.Q: and the level files (the monster table with the rest of the level: WORK\LEV022.DAT as the quick save wrote
+    # it and its copy in SAVE00), since the lock step's clock starts as the fake's (src/platform/sdl/machine.c _dos_setvect,
+    # src/platform/native/events.c pfn_attach)
+    save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT,WORK/LEV022.DAT,SAVE00/LEV022.DAT'
+    for nm, sc, opts, plant in (('walk1', 'sdl/walk1.txt', '', None), ('inv1', 'sdl/inv1.txt', '', None), ('save1', 'sdl/save1.txt', save_files, None),
+                                ('menu1', 'sdl/menu1.txt', '', None),
+                                # lane 5.Q: save1 with WORK holding the first level as an earlier session left it (its
+                                # monsters killed): a new game must not find it (R.EXE empties WORK at its start and
+                                # after every CODE.2 run) - everything as the fake runs give it, which start without it
+                                ('work1', 'sdl/save1.txt', save_files, plant_stale_level)):
+        r = scenario(nm, [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', sc, opts)], None, verbose, h, cfg, plant)
         res.append(bool(r and r[0]))
     print('e2e: %s (%d of %d scenarios)' % ('PASS' if all(res) else 'FAIL', sum(res), len(res)))
     return all(res)
 
 # ------------------------------------------------------------------ real time (lane 5.G)
 PIT_HZ = 1193182 / 65536.0
+NEWGAME_DELAYS = (5.0, 5.4, 5.8, 6.2, 6.6)     # lane 5.Q: seconds after the start at which the quick save is taken
 
 def game_copy(cfg, name):
     """a fresh copy of the game directory under build/sdl/test/rt/ (INFO.DAT's CD drive as the tests mount it)"""
@@ -427,6 +472,26 @@ def rt(verbose):
             nm, 'interrupt latency', tm.get('latency_max_us'), tm.get('latency_mean_us'), tm.get('late'), st.get('safety_net')))
         rc, st, err, dt, run = rt_run(cfg, 'code1-' + mode, ['--irq', mode, '--only', '1'], {'RAVENLOFT_QUIT_AFTER': '3', 'RAVENLOFT_CLOSE_AGAIN': '1'})
         check('code1-' + mode, 'exit', rc == 0 and st.get('reentries') == '0', 'exit %s, reentries %s (%.1f s)%s' % (rc, st.get('reentries'), dt, '' if rc == 0 else ': ' + err.strip()[-300:]))
+    # lane 5.Q: a new game in real time has the first level's monster, whatever the clock and whatever an earlier session
+    # left in WORK: CODE.2 with chars1's CHARS (the e2e scenario chars) and a planted WORK\LEV022.DAT whose monsters are
+    # dead (plant_stale_level), the start-up messages clicked away, the quick save (S) after a delay of the sweep; the
+    # quick save's SAVE00\LEV022.DAT must hold the level's monsters present (absent bit clear, hit points > 0)
+    chars = os.path.join(OUT, 'chars', 'run', 'CHARS')
+    if not os.path.exists(chars): print('rt newgame: FAIL (no %s: make sdl-test first)' % chars); return False
+    for k, at in enumerate(NEWGAME_DELAYS):
+        nm = 'newgame-%d' % k
+        run, cd = game_copy(cfg, nm)
+        shutil.copy(chars, os.path.join(run, 'CHARS'))
+        if not plant_stale_level(run, cfg): check(nm, 'planted level', False, 'not made'); continue
+        inp = '2 down 400 320; 2.15 up 400 320; 3 down 400 320; 3.15 up 400 320; %.2f kdown s; %.2f kup s' % (at, at + 0.2)
+        env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_INPUT=inp, RAVENLOFT_QUIT_AFTER='%.2f' % (at + 1.5), RAVENLOFT_CLOSE_AGAIN='1')
+        cmd = [EXE, '--game', run, '--scale', '1', '--block', BLOCK] + (['--cd', cd] if cd else [])
+        try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=60, env=env); rc = p.returncode
+        except subprocess.TimeoutExpired: rc = None
+        sv = os.path.join(run, 'SAVE00', 'LEV022.DAT')
+        mons = level_monsters(open(sv, 'rb').read()) if os.path.exists(sv) else []
+        good = rc == 0 and mons and all(not (m[3] >> 24) & 0x02 and m[7] > 0 for m in mons)
+        check(nm, 'monster present', good, 'save at %.2f s, exit %s: %s' % (at, rc, '; '.join('type %d cell %d hp %d flags %08x' % (m[5], m[4], m[7], m[3] & 0xffffffff) for m in mons) or 'no quick save'))
     # cycles (lock step)
     run, cd = game_copy(cfg, 'cycles')
     sp = os.path.join(OUT, 'rt', 'cycles.txt')

@@ -44,6 +44,9 @@ extern int pf_boot_ticks(void);
 extern int pf_file_open_read(const char *), pf_file_create(const char *), pf_file_read(void *, unsigned, int);
 extern int pf_file_write(void *, unsigned, int); extern long pf_file_seek(long, int, int), pf_file_size(const char *);
 extern void pf_file_close(int), pf_file_delete(const char *), pf_file_seek_entry(int, int);
+#if PF_PROG == 2
+extern int pf_dir_make(const char *), pf_dir_change(const char *); extern void pf_file_delete_fcb(const char *);   /* lane 5.Q */
+#endif
 extern void kbd_on_key(int scan);                       /* src/engine/input/hwevent.c */
 extern volatile int g_ticks;
 extern volatile unsigned char g_kbd_key;
@@ -219,6 +222,20 @@ int main(int argc, char **argv)
     fd = pf_file_open_read("CONTRACT.TMP"); pf_file_seek_entry(1, fd); n = pf_file_read(buf, 4, fd); buf[4] = 0;
     printf("entry 1: %d bytes %s", n, buf); printf(", at %ld\n", pf_file_seek(0, 1, fd));
     pf_file_close(fd); pf_file_delete("CONTRACT.TMP"); printf("deleted: size %ld\n", pf_file_size("CONTRACT.TMP"));
+    /* lane 5.Q: a directory emptied as the launcher R.EXE empties WORK and the game's save slots empty theirs
+       (src/res/slotdir.c res_slot_clear: into the directory, the FCB delete of drive 0 and eleven '?', back by "..");
+       a file beside the directory stays (CODE.2: CODE.1 has no directory calls) */
+#if PF_PROG == 2
+    { static const char request[12] = { 0, '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?' }; int k;
+      static const char *const names[3] = { "CWORK\\LEV022.DAT", "CWORK\\SAVE.DAT", "CWORK\\X" };
+      pf_dir_make("CWORK");                       /* (made by an earlier run of the test: kept) */
+      for (k = 0; k < 3; k++) { fd = pf_file_create(names[k]); pf_file_write(text, 3, fd); pf_file_close(fd); }
+      fd = pf_file_create("CKEEP.DAT"); pf_file_write(text, 2, fd); pf_file_close(fd);
+      printf("dir files: %ld %ld %ld\n", pf_file_size(names[0]), pf_file_size(names[1]), pf_file_size(names[2]));
+      printf("dir change in: %d", pf_dir_change("CWORK")); pf_file_delete_fcb(request); printf(", back: %d\n", pf_dir_change(".."));
+      printf("dir emptied: %ld %ld %ld, beside it: %ld\n", pf_file_size(names[0]), pf_file_size(names[1]), pf_file_size(names[2]), pf_file_size("CKEEP.DAT"));
+      pf_file_delete("CKEEP.DAT"); }
+#endif
     pf_irq_uninstall();
     pfm_post_timer(); pfm_service(); printf("uninstalled: seen %d\n", ticks_seen);
     printf("contract done\n");
