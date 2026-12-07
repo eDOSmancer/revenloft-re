@@ -1,9 +1,9 @@
 # lane 5.F, tools/port/sdltest.py e2e sdl1 part 3: CODE.2 started with the CHARS of character creation: the two
 # start-up messages clicked away (as tests/integ/save1.txt), the shown page at the main loop; the script ends in the
 # main loop (the fake's exit code 61h).
-# Not compared (open, docs/REFACTOR.md 6.6 "Status: 5.F"): a step after it - by the keypad (the fake keyboard has no
-# held-key list and no move intent: irq_c2.c answers pf_key_is_down with 0) or by the movement pad (click 305 158:
-# the fake reaches the click after 1539 reads of the clock, the SDL program after 3587; the page differs).
+# Walking, turning and more after it: walk1, inv1, save1, menu1 (lane 5.G; the step 5.F could not compare had two
+# causes: the lock-step harness counted other mouse polls than the fake, and the DOS backend's mouse status record
+# had lost its second word in lane 4.A1 - docs/REFACTOR.md 6.6 "Status: 5.G").
 click 200 160
 click 200 160
 screen start

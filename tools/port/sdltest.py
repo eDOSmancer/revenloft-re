@@ -14,7 +14,11 @@ e2e   (needs the game data, GAMEDIR / GAMEISO, and build/sdl/ravenloft: make SDL
         sdl1: R.EXE's sequence in one process - CODE.2 (no CHARS: the title menu, its screen, "create characters",
         exit 10), CODE.1 (the input of the integration test chars1: two characters, CHARS, exit 10), CODE.2 again (its
         title screen, "quit", exit 0); compared: the exit codes, CHARS (bytes and CRC: chars1's expected file), the
-        shown page's CRCs at the title (the fake's `screen` lines of the same script).
+        shown page's CRCs at the title (the fake's `screen` lines of the same script);
+        (lane 5.G) walk1, inv1, save1, menu1: the same sequence, then in the game the movement pad (forward, turns,
+        strafes, back), the inventory and the character sheet, the quick save and quick load (the save files compared
+        byte for byte), the game menu's spell screen and load screen and a game loaded; the shown pages at each step,
+        also inside the game's own loops (`auto`: after 1000 idle polls, as the fake), the exit codes.
 Output: build/sdl/test/; a line per check, the summary line `sdl tests: ...`."""
 import os, re, sys, shutil, subprocess, zlib, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -73,6 +77,10 @@ def fake_events(text):
         if m: ev.append('%s %s %s @%s' % m.groups()); continue
         m = re.match(r'\d+ key (\d+) clock (\d+)$', l)
         if m: ev.append('key %s @%s' % m.groups()); continue
+        m = re.match(r'\d+ frames to (\d+) clock \d+$', l)
+        if m: ev.append('frameto %s' % m.group(1)); continue
+        if re.match(r'\d+ auto ', l): ev.append('auto'); continue
+        if re.match(r'auto (click|key) ', l): ev.append('note the fake gave an auto input here: not comparable'); continue
         m = re.match(r'\d+ (screen \S+)$', l)
         if m: ev.append(m.group(1)); continue
     return ev, code, screens, files
@@ -105,14 +113,24 @@ def scenario(name, steps, only, verbose, h, cfg):
         for l in open(P('tests', sc)):
             w = l.split('#')[0].split()
             if not w: continue
-            if w[0] in ('click', 'rclick', 'key', 'screen'): sev.append(' '.join(w))
+            if w[0] in ('click', 'rclick'): sev.append(' '.join(w[:3]))
+            elif w[0] == 'key': sev.append('key %d%s' % (ord(w[1][1]) if w[1].startswith("'") else int(w[1], 0), ' %s' % w[2] if len(w) > 2 else ''))
             elif w[0] == 'keys': sev += ['key %d' % ord(c) for c in w[1]]
             elif w[0] == 'enter': sev.append('key 13')
-        ev += [x for x in sev[len(ev):] if x.split()[0] in ('click', 'rclick', 'key')]
+        # the shift keys of the script's key lines go with the logged keys (the fake logs the code only)
+        j = 0
+        for i, x in enumerate(ev):
+            if x.split()[0] in ('click', 'rclick', 'key'):
+                if x.startswith('key ') and j < len(sev) and len(sev[j].split()) == 3: ev[i] = x.replace(' @', ' %s @' % sev[j].split()[2], 1)
+                j += 1
+        ev += sev[j:]
+        if any(x.startswith('note the fake gave an auto input') for x in ev):
+            print('e2e %s: FAIL (fake run %s: an auto input of the fake - the script does not give the input the game waits for)' % (name, tname)); return False
         if verbose: print('  fake %s %s: exit %s, %d events' % (tname, prog, code, len(ev)))
         script += ['program %s' % prog[-1]] + ev
         want_exit.append('exit %s %s' % (prog, code)); want_screens += screens
         want_files += ['file after %s: %s' % (prog, f) for f in files if f.startswith('file CHARS')] if prog == 'CODE.1' else []
+        if k == len(steps) - 1 and prog == 'CODE.2': want_files += ['file at the end: %s' % f for f in files]   # lane 5.G
         rd = os.path.join(h.root, T.PDIR[prog], 'run', tname.upper())
         block = block_opt(os.path.join(rd, 'LAUNCH.OUT'))
         if prog == 'CODE.1': chars = os.path.relpath(os.path.join(rd, 'CHARS'), ROOT).replace(os.path.relpath(h.root, ROOT), 'build/test', 1)
@@ -132,7 +150,7 @@ def scenario(name, steps, only, verbose, h, cfg):
     first = steps[0]
     cmd = [P('build/sdl/ravenloft'), '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
           (['--block', BLOCK] if first[0] == 'CODE.2' else []) + (['--only', only[-1]] if only else [])
-    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT='280')
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT=os.environ.get('RAVENLOFT_LIMIT', '280'))
     t0 = time.time()
     try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=300, env=env)
     except subprocess.TimeoutExpired: print('e2e %s: FAIL (the SDL program did not end in 300 s)' % name); return False
@@ -141,13 +159,18 @@ def scenario(name, steps, only, verbose, h, cfg):
     got_exit = [l for l in log if l.startswith('exit ')]
     got_screens = [l for l in log if ' shown page ' in l]
     got_files = [l for l in log if l.startswith('file after ')]
+    # lane 5.G: the files the last run's manifest options name (files=), as the SDL program left them
+    for f in [x for x in want_files if x.startswith('file at the end: ')]:
+        fn = f.split()[5]; pth = os.path.join(run, fn)
+        b = open(pth, 'rb').read() if os.path.exists(pth) else None
+        got_files.append('file at the end: file %s bytes=%d crc=%08x' % (fn, len(b), zlib.crc32(b)) if b is not None else 'file at the end: file %s missing' % fn)
     ok = True
     def cmp(what, a, b):
         good = a == b
         print('e2e %s %-11s %s%s' % (name, what, 'ok  ' if good else 'DIFF', ('  ' + '; '.join(a)) if good and verbose else '' if good else '\n    fake: %s\n    sdl:  %s' % (a, b)))
         return good
     ok &= cmp('exit codes', want_exit, got_exit)
-    ok &= cmp('CHARS', want_files, got_files)
+    ok &= cmp('files', want_files, got_files)
     ok &= cmp('screens', want_screens, got_screens)
     print('e2e %s: %s (%d script lines, %d exit codes, %d files, %d screens compared; the SDL program %.0f s)' % (
         name, 'PASS' if ok else 'FAIL', len(script), len(want_exit), len(want_files), len(want_screens), time.time() - t0))
@@ -176,6 +199,12 @@ def e2e(verbose):
     # CODE.1 (chars1's input: CHARS, exit 10), CODE.2 with that CHARS (the start-up messages, two screens, a step)
     r = scenario('sdl1', [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
     res.append(bool(r and r[0]))
+    # lane 5.G: beyond the start screen, each from R.EXE's sequence (title menu, character creation, the game)
+    save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT'
+    for nm, sc, opts in (('walk1', 'sdl/walk1.txt', ''), ('inv1', 'sdl/inv1.txt', ''), ('save1', 'sdl/save1.txt', save_files),
+                         ('menu1', 'sdl/menu1.txt', '')):
+        r = scenario(nm, [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', sc, opts)], None, verbose, h, cfg)
+        res.append(bool(r and r[0]))
     print('e2e: %s (%d of %d scenarios)' % ('PASS' if all(res) else 'FAIL', sum(res), len(res)))
     return all(res)
 

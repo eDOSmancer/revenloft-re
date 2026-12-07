@@ -14,7 +14,7 @@ and the machine's glue (src/platform/sdl/glue.c, the program's names) is linked 
 
 The merge (one process, two programs whose globals have the same names):
   1. per program, every object compiled; the calls of pf_ticks, pf_input_poll, pf_key_pending, pf_key_peek, pf_key_wait,
-     pf_key_take_space outside the DOS backend renamed to the glue's pfsdl_ forms (objcopy --redefine-sym on each
+     pf_key_take_space, pf_mouse_read_status outside the DOS backend renamed to the glue's pfsdl_ forms (objcopy --redefine-sym on each
      object: the machine sees each read of the clock and each key poll);
   2. the program's objects linked into one relocatable object (ld -r) with a linker script that puts all their data -
      initialised, zero-initialised, the literals made writable - into one section .pfprogN in the order of the DOS
@@ -40,7 +40,7 @@ SHARED_C = ['src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platfor
             'src/platform/host/vga.c', 'src/platform/host/dosfs.c']
 AUDIO_C = ['pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c']
 YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
-HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space']   # glue.c
+HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status']   # glue.c
 
 def run(cmd, log, **kw):
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
