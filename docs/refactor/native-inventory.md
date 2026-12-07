@@ -340,7 +340,75 @@ The four AIL waits of music.c (`while (pf_audio_sequence_status(...) != 2)`, `wh
 both programs) and the voice waits: on DOS AIL's timer interrupt advances the driver; on both SDL backends each call is
 pfaudio.c's, which takes the engine's lock with the delivery held and releases it - an entry point on every pass.
 
-## 9. Not covered
+## 9. Video: a linear back buffer on SDL, Mode X on DOS (lane 5.O, design)
+
+Owner's decision of 2026-12-07: on the SDL direct build video is a linear (chunky) 8-bit back buffer per page; the DOS
+build stays planar (Mode X).  Goal: nothing above the platform layer of the direct build knows the VGA (no port I/O,
+no plane masks, no 0xa0000, no latches); pictures identical (every expected file unchanged).
+
+**1. The interface level: (c) - a chunky expansion first (a), then routine by routine pixel-level (b).**
+- (a), the baseline.  The VGA model src/platform/host/vga.c gets a second storage, chosen at compile time
+  (`PF_VGA_LINEAR`): one byte per pixel, video memory offset o of plane p is pixel 4o + p - so a display row of 80
+  bytes at offset r is the 320 pixels r*4 .. r*4+319, a page (0x8000 bytes of the window) 320 x 409.6 rows of a linear
+  buffer.  Everything else of the model is the same code: the four write modes, function, bit mask, map mask and read
+  map act on the pixels 4o .. 4o+3; the latches are those four pixels; a write mode 1 copy is a copy of four pixels;
+  scan-out is a row copy from start address * 4.  Identical by construction (one text, only the index of the storage
+  differs) and shown: a differential test drives both storages with the same random sequences of register writes and
+  accesses and compares planes, latches and scan-out (tests/sdl/t_vgalin.c, in `make sdl-test`); the whole host suite
+  runs on the linear model (`make test HOST=1 VIDEO=linear`: every unit test and the 19 integration runs against their
+  unchanged expected files - plane dumps and screen CRCs); the six end-to-end scenarios of the direct program compare
+  the shown pages' plane CRCs with the fake runs (the linear buffer converted to planes for the comparison: pixel x of
+  a row lies in plane x & 3 at offset x >> 2, pf_vga_plane).  The direct program and the linear host configuration use
+  it; the machine build and the host build keep the planar storage (they model the PC).
+- (b), the separation.  An engine drawing routine whose C reference writes planes gets a linear implementation in the
+  same file under `#if defined(PF_VIDEO_LINEAR)` (defined for the game's objects of the direct build and of the linear
+  host configuration only: the original compilers, Open Watcom 2 and the planar host never see it, so the DOS objects
+  and the IMPL=c objects stay as they are).  It draws through the video interface's pixel services
+  (include/pf_video.h: the pixels of a page as 320-byte rows) and knows no plane, latch, port or window address.
+  Proof per routine: the routine's tests and the integration runs on the linear host configuration (the same expected
+  files the assembler gave: pixel for pixel against the planar path on every vector of the suite), the e2e screens,
+  and the routine leaves the model's registers as the planar one does while planar code is left beside it.
+- Why (c): (a) is one step for every routine at once and can be wrong only in the storage index, which the
+  differential test decides exhaustively enough; (b) needs a proof per routine, which the linear host configuration
+  gives with the existing tests.  (a) alone would leave the engine thinking in planes; (b) alone would change all
+  drawing at once without a baseline to compare a routine with.
+
+**2. The services.**  Already pf_video_* calls of the video module (vga_modex.c / .asm), each with its semantics:
+pf_video_set_mode (mode X 320 x 200 with every row scanned twice, or 320 x 400; pages cleared unless bit 7),
+pf_video_set_text_mode, pf_video_set_draw_page (the page the drawing calls write), pf_video_show_page (the visible page:
+the CRTC start address, then a wait for the next retrace), pf_video_set_split_row (line compare: below the row the
+display shows memory from address 0; a retrace wait first), pf_video_scroll_cols / pf_video_scroll_rows (inside the
+draw page), pf_video_copy_page / copy_rect, pf_video_set_palette (DAC: the first index, then three 6-bit components
+per entry; an entry changes when its third component is written, so a count that is not a multiple of 3 leaves the
+last entry pending; retrace waits between blocks of 0xc0 bytes - timing only, no visible state), pf_video_page_base
+(CODE.2, vpage.c / native.c: the address of a page for the planar view code).  Retrace waits are timing only: on the
+direct build the model's input status register (events.c pf_machine_in) ends them.  What the engine still did itself
+before this lane: the map mask, read map and graphics mode through outpw (misc.c 8, scaleblt.c 4, raycast.c 1 - the
+engine's own pf_video_set_plane_mask, the cref of raycast.asm's routine), the page address `page << 15 | 0xa0000`
+(misc.c 3, one as `(page << 11) + 0xa000 << 4`), and the planar addresses it gets from the platform
+(g_view_page_base = pf_video_page_base, pf_video_pixel_address).  Step 2 puts the first two behind include/vram.h's
+services (VMAPMASK, VREADMAP, VGCMODE, VPAGE: under the original compilers the same outpw / expression text, so the
+objects stay the same; on the host calls of the VGA model), the third goes with (b).  The cursor's save / restore
+around a mouse event: the guard src/platform/host/mousecb.c saves the video module's state block and the registers the
+cursor drawing changes; step 2 makes the state block's copy a service of the video module (pf_video_state_save /
+_restore in vga_modex.c, host only), so that no other file reads g_vga_state.
+
+**3. Mouse units.**  The interface keeps the DOS driver's units (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
+pf_mouse_read_status: x 0..639 in the 320-pixel modes, y in rows): pixel units at the interface would change the
+engine's calls (code of the DOS build: phase-4 procedure for every caller) for no change of behaviour.  The conversion
+is in one place per direction and documented in include/pf_video.h: the window to driver units in
+src/platform/sdl/map.c (pfm_window_to_unit / pfm_unit_to_range), driver units to the engine's pixels in the event
+entry (pf_mouse_event_callback: row = y, column = x >> 1; DOS: mousedrv.c, direct: native.c).
+
+**4. vga_modex.c.**  It stays in src/platform/dos: it is the DOS implementation's C twin (the cref of vga_modex.asm)
+and on the direct build runs on the chunky model as (a).  The SDL implementation proper is the linear one of (b) for
+the platform's own routines too (pf_video_* on the linear buffer), which is new code in src/platform/native, not a
+move.  A move of vga_modex.c out of src/platform/dos (it is linked by configurations that are not DOS) would turn its
+port accesses into `open` marks (phase4-rules.md section 8: `dos` only in the DOS directory, `cref` only under
+src/engine; one of the rule's fixed cases names the file): a change of which files count as dos / cref scope, which
+is the owner's - not made; the report lists it.
+
+## 10. Not covered
 
 The direct backend has no signal: a stretch without an entry point delays events (section 4).  Only Linux was run
 (no POSIX-specific call is left in src/platform/native: pthread mutex, clock_gettime, nanosleep).
