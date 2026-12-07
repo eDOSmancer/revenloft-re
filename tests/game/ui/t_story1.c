@@ -165,6 +165,7 @@
  *           the slow bit in the 72 cases (tick 0, 4, 8) poison (mutations +0x4e, +0x5b killed)
  *   if#4    diseased 0x400: taken poison (states=2 damage(0,3)); not taken poison (phase=0)
  *   mutate-branches: 18 of 18 killed (CONFIG=reference)
+ *   5.L: today's code (g_msg_pending a member of g_panels): mutate-branches: 18 of 18 killed (CONFIG=modular)
  */
 /* branch-review: clock_advance_time CODE2 (4.S11)
  *   source: src/game/clock/clock.c at phase3; case ids of tests/expected/code2/story1.txt (32 "clock gap=" cases: gaps 0 .. 0x1500

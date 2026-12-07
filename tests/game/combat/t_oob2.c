@@ -4,6 +4,9 @@
    build must reach the same bytes (the layout restored in lane 5.L: include/c2state.h).  The objects the paths read
    across lie as in the program: manifest span= lays the map range out in the stub region (the reference and the phase
    3 build); in the working tree's build they are members of one state object.
+   B1103  party_break_invisibility(-1) (a monster missile, the fiery oil: caster -1) tests party[-1].effects - the
+          last 0x248 bytes of the level map - and when bit 9 (Invisibility to Undead) is set clears party[-1]'s timer
+          9 and the bit, and sets portrait_dirty[-1]: g_msg_pending, the byte ahead of the four flags.
    B1104  a strength drained below 0 is 255 (an unsigned byte; strength_drain, member_add_strength(target, -1)): a hit
           of party_attack with a weapon then adds str_dmg_adj[strength - 1] to the damage roll - the label one byte
           ahead of the table + 255, a byte of the saving throw table against death (g_save_death_table_rest), 10
@@ -16,7 +19,7 @@
 #include "world.h"
 #include "codes.h"
 #include "t.h"
-/* covers: party_attack */
+/* covers: party_attack party_break_invisibility */
 extern void party_break_invisibility(int member);
 extern int party_attack(int member, int hand, unsigned weapon, int target);
 extern unsigned char g_monsters[2200];
@@ -32,10 +35,13 @@ int clock_game_ticks(void) { sprintf(ftmp, " clock"); lg(); return 5000; }
 void hud_msg_post(char *s) { sprintf(ftmp, " msg[%s]", s); lg(); }
 int mon_type_is_hostile(int t) { sprintf(ftmp, " hostile(%d)", t); lg(); return 0; }
 extern struct party_member g_party[4];
+extern unsigned short g_level_map[16384];
+extern unsigned char g_portrait_dirty[4], g_spellpanel_open[2];
+#define MSG_PENDING (g_portrait_dirty[-1])   /* g_msg_pending, read as the code reaches it (manifest span: the byte ahead of the flags) */
 
 int main(void)
 {
-    int k;
+    int k, bit9; struct party_member *below; unsigned long crc;
     {   /* B1104 */
         static struct monster_type mtypes[2]; static struct item_type items[0x60]; struct monster *mon = (struct monster *)g_monsters;
         static const int strengths[5] = { 1, 25, 253, 254, 255 }; int i;
@@ -51,6 +57,19 @@ int main(void)
             k = party_attack(0, 0, 0x20, 0);
             t_line("b1104.str%d hit=%d hp=%d log:%s", strengths[i], k, mon->hp, flog);
         }
+    }
+    /* B1103 */
+    below = (struct party_member *)((char *)g_level_map + sizeof g_level_map - sizeof(struct party_member));   /* party[-1] */
+    for (bit9 = 0; bit9 < 2; bit9++) {
+        memset(g_level_map, 0, sizeof g_level_map); memset(g_party, 0, sizeof g_party);
+        for (k = 0; k < 4; k++) g_party[k].effects = k == 2 ? 0x20 : 0x200;   /* member 2 invisible: its flag set too */
+        below->effects = 0x10000 | 0x20 | (bit9 ? 0x200 : 0); below->effect_timer[9] = 0x1234;
+        MSG_PENDING = 0; memset(g_portrait_dirty, 0, 4); g_spellpanel_open[0] = 0; g_spellpanel_open[1] = 0;
+        party_break_invisibility(-1);
+        crc = t_crc(t_crc(0, g_level_map, sizeof g_level_map), g_party, sizeof g_party);
+        t_line("b1103.bit9_%d msg_pending=%d dirty=%d%d%d%d open=%d,%d below.effects=%x below.timer9=%x state=%08lx", bit9, MSG_PENDING,
+               g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3], g_spellpanel_open[0], g_spellpanel_open[1],
+               (unsigned)below->effects, (unsigned)below->effect_timer[9], crc);
     }
     return t_done();
 }

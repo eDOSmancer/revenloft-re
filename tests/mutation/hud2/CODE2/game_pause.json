@@ -1,35 +1,45 @@
 {
- "base": "e05b76e62b4452f4fa55fb4e27b3d30bb092d704",
- "code": "9430963a41a659ae85558bdca7239789a3b1dfb9",
- "config": "reference",
- "files": "fc7e7df8512ee8e0885067fce96e6d9f94a51e63",
+ "base": "93b9c6d70ec084667f7873be2a815f11e9f66204",
+ "code": "0a6971fb73dbfe06441e59e7fb1ca23ad6010c5f",
+ "config": "modular",
+ "files": "af01d6db748910724ca62fe369623891e5b9e0d9",
  "function": "game_pause",
- "killed": 4,
- "object": "M2C0C0.OBJ",
+ "killed": 6,
+ "object": "MAIN.OBJ",
  "program": "CODE2",
  "sites": [
   [
-   "+0x32",
-   "je 0x3b04",
+   "+0x35",
+   "je 0x653",
    "killed"
   ],
   [
-   "+0x42",
-   "jne 0x3aec",
+   "+0x45",
+   "jne 0x63b",
    "killed"
   ],
   [
-   "+0x59",
-   "je 0x3b11",
+   "+0x65",
+   "je 0x67a",
    "killed"
   ],
   [
-   "+0x63",
-   "jne 0x3b1b",
+   "+0x6c",
+   "je 0x660",
+   "killed"
+  ],
+  [
+   "+0x7f",
+   "je 0x67a",
+   "killed (hang)"
+  ],
+  [
+   "+0x86",
+   "jne 0x67a",
    "killed (hang)"
   ]
  ],
  "test": "hud2",
- "time": 1795983098,
- "total": 4
+ "time": 1796649749,
+ "total": 6
 }

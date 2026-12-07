@@ -270,6 +270,9 @@ def main():
         if rc == 0:                                      # lane 5.J: the layout audit of the OW2 build (seconds)
             g = next(x for x in GATES if x[0] == 'layout-audit OW2')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 5.L: the host builds follow the IMPL=c build's map and objects
+            g = next(x for x in GATES if x[0] == 'build IMPL=c')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.C: the host build of both programs (gcc, seconds)
             g = next(x for x in GATES if x[0] == 'build HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
