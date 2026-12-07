@@ -4747,6 +4747,48 @@ backend the default of `make SDL=1`, clang and the sanitizers on it.**
   scope rule names the file - a decision), misc.c's page address through pf_video_page_base (a phase-4-rules change of
   an engine function: not done), the VGA programming above the interface, the ail_* calls, the mouse units.
 
+**Status: 5.P (branch `refactor-5h`, continued from 98ed8c6e with refactor-int (5.K, 5.M) merged; 2026-12-07): the
+integration of the layout lanes and the direct backend; the direct program in the layout audit; save1's LEV022.DAT.**
+- *T1: merge (4bd1d052).*  Conflicts: link/modular/CODE2/order.txt (irq_data.c, 5.M's keystate_data.c, then rng.c at
+  lib rand's place; ghead / viewst / state2 ahead of wstate kept) - checked in the map: the dword at g_kbd_code_table
+  + 0x164 (B1064's index 89) is rng.c's state, g_dos_error_code at + 0x168 and __iob at + 0x16c as in the reference;
+  CODE.1's index 89 is still g_mouse_state.  tools/refactor/gates.py (all rows of both; `layout-audit SDL` on the
+  machine build), docs/refactor/original-bugs.md (B1102 - B1105 and B1120; recounted from the table: 207 entries,
+  likely 108, certain 95, guess 4 - B1060 of lane 4.A1c had never been counted, so "205 + 1" is 207), this file (both
+  Status paragraphs).  Merged without conflict but not without a semantic one: (a) src/platform/native/native.c
+  defined the mouse records as two static arrays; it now defines the one object struct mouse_record g_mouse_driver
+  (5.J) at the DOS map's place, and tests/sdl/t_contract.c prints the distance of the status words from the reset
+  words (6 in both builds; -8 with 5.K's arrays: the contract fails, checked); (b) sdltest.py behind_table put the
+  contract's known block behind 5.L's map-distance padding instead of directly behind the key code table (presses
+  59h / 80h failed): now ahead of it; (c) the direct backend lacked 5.J's drop of the last run's clock request (T3).
+  The layout audit: candidates and reviewed lines unchanged (512 / 325, no stale line); 6 / 5 more window edges, all in
+  m17f50 / m40700's key state that 5.M split into irq_data.c and keystate_data.c, none reached by an access.  No
+  mutation record stale (`mutrec.py stale`: 0 of 403); world1 run on the reference again (its fake's files changed
+  with 5.M's move: phase4-check).  make gates J=3 on the merge: PASS, every row (test-slow: irqhw CODE.2 flaky under
+  load, 1 of 3); `make test-slow J=1` alone afterwards: irqauto CODE.2 lost 4 of 7 keys once (another lane's builds
+  ran), ok in the two runs after.
+- *T2: the direct program in the layout audit (d8fcf577).*  `make layout-audit SDL=1` follows BACKEND= / HOSTCC= as
+  `make SDL=1` (default direct).  layoutaudit.py --native: the objects of the DOS map that src/platform/native
+  defines itself (per program the tick count DAT_00032934 / DAT_0005f58c and g_mouse_driver) must each be one symbol
+  of the program's data block - so the distance check holds them at their map places - and the mouse record must be
+  among them; self-check per program: each moved 6 bytes nearer is found, the record left out is found.  Negative
+  check on a real build: 5.K's native.c built and audited - FAIL in both programs.  Rows `layout-audit SDL` (machine),
+  `layout-audit SDL direct` (also in gates-quick), `layout-audit SDL direct clang`: 742 / 713 / 713 objects at their
+  distances.
+- *T3: save1's LEV022.DAT (82c267ca) - found and fixed on the harness side.*  Temporary traces (not committed) of the
+  caller of every clock read in the fake run (the host build of the fake backend, as sdltest.py makes its fake runs)
+  and in the SDL program, then of every rng_seed / rng_next.  (1) The direct backend took CODE.1's last @T (10221) as
+  CODE.2's first clock (5.J's fix was on the machine only): events.c drops it.  (2) CODE.2's fake sets its clock to 1
+  at pf_irq_install, before any read; the SDL run started at 0 - this was the "one read fewer" (52 / 565 against
+  53 / 566): in lock step a CODE.2 run starts with the tick request 1; the 20335 clock reads of the last CODE.2 run then
+  have the same callers and values in both.  (3) The byte: src/platform/fake/mouse_c2.c re-seeds the generator with 1
+  at the first pf_mouse_reset of a run (after rng_seed_from_ticks's BIOS tick); the SDL program did not, so the level
+  loader's rolls started from state 0 (the walker's hit points 16 against 15).  glue.c pfsdl_mouse_reset does the same
+  for CODE.2 in lock step (pf_mouse_reset hooked; once per run, pfm_program_starts).  No drawing difference was
+  involved.  WORK\LEV022.DAT is one of save1's compared files; e2e 6 of 6 on the machine, direct and direct clang
+  builds; without (3) the file differs.
+- *Defects:* none registered (207).  *Gates* at the last commit: see the lane report (make gates J=3).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
