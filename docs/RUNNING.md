@@ -54,7 +54,8 @@ Options:
   game next calls into the platform (a tick read, a key or mouse poll, the end of a held section).
 - Closing the window asks the game to quit (Alt+Q); closing it a second time ends the program at once.
 - Music (XMIDI on an emulated OPL chip, ymfm) and the digital effects (VOC) are played by the program's own audio
-  engine in place of the AIL drivers.
+  engine in place of the AIL drivers (the game's sound interface include/pf_audio.h; `RAVENLOFT_AIL_TRACE=1` prints
+  each of its calls on stderr).
 
 ## Without a display
 

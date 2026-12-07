@@ -570,6 +570,8 @@ int   pf_music_status(int seq);  void pf_music_set_volume(int seq, int vol, int 
 int   pf_music_install_timbre(int bank, int patch, const void *data);
 int   pf_sample_play(const void *voc, long n);   void pf_sample_stop(void);   int pf_sample_status(void);
 void  pf_beep(int hz, int ticks);
+/* lane 5.N (owner's decision 2026-12-07): realised at the AIL call level - include/pf_audio.h, 27 calls one to one onto
+   the AIL entries and pfa_*; 6.6 "Status: 5.N" */
 
 /* pf_sys.h */
 void  pf_init(int argc, char **argv);   void pf_shutdown(void);   void pf_exit(int code);
@@ -4585,6 +4587,43 @@ backend the default of `make SDL=1`, clang and the sanitizers on it.**
   c1pf.h / c2pf.h, vga_modex.c in src/platform/dos (a move turns its port accesses into open marks: the inventory's
   scope rule names the file - a decision), misc.c's page address through pf_video_page_base (a phase-4-rules change of
   an engine function: not done), the VGA programming above the interface, the ail_* calls, the mouse units.
+
+**Status: 5.N (branch `refactor-5n` from 935445ce; 2026-12-07): the game's sound behind the platform interface
+(include/pf_audio.h at the AIL call level).**
+- *What.*  Owner's decision of 2026-12-07: pf_audio.h models the AIL/32 calls music.c / sfx.c make, one to one onto the
+  DOS AIL entries and onto pfa_*.  27 calls (5.F's list): pf_audio_startup / _shutdown, _load_driver, _register_driver /
+  _release_driver / _describe_driver / _detect_device / _init_driver, _state_table_size, _timbre_cache_size,
+  _define_timbre_cache, _register_sequence / _release_sequence, _timbre_request / _install_timbre, _start_sequence /
+  _stop_sequence / _resume_sequence, _sequence_status / _sequence_volume, _set_sequence_volume / _set_sequence_tempo,
+  _format_voc_file, _play_voc_file, _start_digital / _stop_digital / _digital_status.  The header holds the contract
+  (what each returns, handles and their lifetime, units, PF_AUDIO_SEQ_STOPPED / PLAYING / DONE, PF_AUDIO_DAC_*, driver
+  types, PF_AUDIO_TIMBRE_NONE, struct pf_audio_driver_info, the context: the program's thread only, the busy waits a
+  backend must let end); the calls are declared per program in c1ail.h / c2ail.h (which include it), as the video
+  primitives are in c1pf.h / c2pf.h: a header both programs include may only hold names with one original (names.py).
+  No object above the platform layer references an `ail_` symbol.
+- *DOS: the run-time's entries renamed, not wrapped.*  link/modular/renames.txt step 5.N (31 lines; tools/names.py
+  rename; CODE.1's C loader lx_load and CODE.2's ail_lx_load both pf_audio_load_driver, CODE.2's _decl rows the plain
+  names): no object changes - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different, before and after; no phase-4 list
+  entry, no review block.  Wrappers in src/platform/dos would have changed the relocation target of every caller (a new
+  name to gate b4): the 43 functions that call the run-time (CODE.1 21, CODE.2 22: music.c, sfx.c, sys.c's
+  sys_shutdown_devices, the DOS pf_mouse_reset) on the phase-4 lists with tests, reviews and mutation runs, and 27 jump-on functions in each DOS image.  Driver function 0x7b, misnamed
+  ail_register_sound_buffer, is pf_audio_play_voc_file (AIL's play_VOC_file; lane 5.D found it).  Mutation records
+  rekeyed (mutrec rekey); every record of a test whose files the rename touched run again with the same numbers.
+- *SDL (machine and direct).*  src/platform/sdl/ail.c became pfaudio.c (the interface on pfa_*, compiled once per
+  program with the program's names, as glue.c and native.c, and checked against c1ail.h / c2ail.h) and pfaudio_core.c
+  (the shared state: engine, lock, registered drivers, trace; once).  sdlprog.py's objcopy renaming of the AIL entries
+  is gone; src/thirdparty/ail is not linked any more (CODE.1's lx.c: its pf_audio_load_driver is pfaudio.c's stand-in,
+  as CODE.2's was - the image is only handed to register_driver, which ignores it).
+- *Checks.*  `make layers`: no reference from core / res / engine / game / app to an ail_ symbol or to a symbol of
+  src/thirdparty/ail but the pf_audio.h names (CODE.2's a45680 also holds engine code, allowed by its names-database
+  area), with a self-check (two used names taken out of the interface must be found).  The direct build's per-object
+  check (sdlprog.py direct_check): no object of src/thirdparty/ail, no ail_ symbol, no symbol of the run-time (area
+  lib:ail) but pf_audio_* names, each defined by the program's pfaudio.c - self-check: an interface object that
+  defines nothing must be refused.  The four AIL waits of music.c reach an entry point on every pass (pfaudio.c's
+  lock with the delivery held, released at the end of each call); sdl-rt passes.
+- *Tests.*  Unchanged expected files (the fakes keep their log text under the new names: snd.txt's request logs are
+  the same requests in the same order).  tests/sdl/t_sdl.c calls through the interface (all 27 calls; the call log by
+  hand).  make audio-test unchanged.
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 

@@ -1,4 +1,4 @@
-# The platform interface without DOS: inventory and plan of the direct backend (phase 5, lane 5.K)
+# The platform interface without DOS: inventory and plan of the direct backend (phase 5, lane 5.K; sound: lane 5.N)
 
 docs/REFACTOR.md 6.6 "Status: 5.K".  The SDL program of lanes 5.F / 5.G runs the DOS backend (src/platform/dos) on a
 model of the PC (src/platform/sdl/machine.c).  Lane 5.K adds a second, direct implementation of the platform interface
@@ -211,8 +211,8 @@ records are DOS data of the map (g_find_record, g_dos_find_buf: B163's neighbour
 The direct backend delivers the timer, the keyboard's bytes and the mouse only when the program calls it (events.c):
 at every read of the tick counter (the glue's pfsdl_ticks -> pfm_tick_read), the key polls of the glue, every mouse
 call (pf_mouse_read_status, set_pos, set_range_x / _y, get_motion, install_callback, reset), the end of a held section
-(pf_irq_restore, pf_irq_enable, pf_ticks_set, vga_modex.c's _enable) and every AIL call (the adapter holds the
-delivery while it holds the audio lock: pfm_hold / pfm_release, the machine's flags_save_cli / flags_load).  No signal.
+(pf_irq_restore, pf_irq_enable, pf_ticks_set, vga_modex.c's _enable) and every call of the sound interface that reads
+the engine (lane 5.N: pf_audio.h on src/platform/sdl/pfaudio.c, which holds the delivery while it holds the audio lock: pfm_hold / pfm_release, the machine's flags_save_cli / flags_load).  No signal.
 
 The wait loops (a static reading of src/game, src/engine, src/app/code1 / code2, src/core, src/res, src/platform/dos,
 lane 5.K; 5.G counted about 75 by another grain): 142 loops whose end depends on an event - every one reaches an entry
@@ -230,9 +230,9 @@ point on every pass, none does not.  By chain:
 - the sound: the 4 AIL waits of src/engine/audio/music.c (CODE.1 670 / 773, CODE.2 687 / 791: `while
   (pf_audio_sequence_status(...) != 2)`, `while (pf_audio_sequence_volume(...))`) and dialogue_say_line's voice waits
   (snd_sfx_is_playing -> pf_audio_digital_status, behind mouse_poll_buttons): on DOS they read the driver's memory
-  that AIL's own timer interrupt changes; on both SDL backends each call is the adapter's, which advances nothing
+  that AIL's own timer interrupt changes; on both SDL backends each call is pfaudio.c's (lane 5.N; 5.F-5.M: the AIL adapter ail.c), which advances nothing
   itself but takes the audio lock that the audio thread renders under, and its release is an entry point - the loop
-  ends when the audio thread has played the sequence to its end / the fade to 0 (no audio device: the adapter answers
+  ends when the audio thread has played the sequence to its end / the fade to 0 (no audio device: the interface answers
   "done" at once).
 - not an event wait: the retrace polls of vga_modex.c (wait_retrace: `while (inp(0x3da) & 8)`, `while (!(inp(0x3da) &
   8))`) read the VGA model's status register, whose timing is the display's (events.c pf_machine_in: 70 Hz of wall time
@@ -300,13 +300,47 @@ Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); w
    sequencer / graphics controller themselves (section 5; the linear-frame-buffer step).  mousecb.c reads vga_modex's
    state block: since lane 5.M declared as the 85-byte block it is (no accessor: an added function would change the
    C reference's object).
-5. The sound: the game calls ail_* (27 calls); a pf_audio.h at that level (5.F's list) is the owner's decision.
+5. The sound: done by lane 5.N - the game's 27 AIL calls are the interface include/pf_audio.h (section 8).
 6. The mouse coordinates of the interface are the DOS driver's (x 0..639, ranges in driver units, column = x / 2):
    the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.
 7. pf_mouse_event_callback, pf_mouse_present & co. (mousedrv.c) are logic, but CODE.2's callback carries a register
    pragma for the assembler stub (`modify exact [eax gs]`): written again in native.c, not moved.
 
-## 8. Not covered
+## 8. Sound: the AIL calls behind include/pf_audio.h (lane 5.N)
+
+Owner's decision of 2026-12-07: the game's sound calls go through the platform interface, at the level of the AIL/32
+calls music.c / sfx.c make.  include/pf_audio.h declares 27 calls (one per AIL call the game makes, CODE.2's driver
+loader and CODE.1's C loader counted as one, pf_audio_load_driver) with their contract: handles, units, status values
+(PF_AUDIO_SEQ_STOPPED / PLAYING / DONE, PF_AUDIO_DAC_STOPPED / PAUSED / PLAYING / DONE), driver types, the timbre
+request's end value, the context (the program's thread only; the game makes no sound call from the tick or the mouse
+event) and the busy waits a backend has to let end.
+
+| backend | implementation of pf_audio_* |
+|---|---|
+| DOS (original compilers, OW2) | the AIL/32 run-time itself: src/thirdparty/ail/ail.asm's entry points and CODE.1's loader lx.c, renamed through link/modular/renames.txt (step 5.N, 31 lines): no object changes (gate b4 CODE1 397 / CODE2 722 equivalent before and after, 0 different, no phase-4 list entry) |
+| SDL, machine and direct | src/platform/sdl/pfaudio.c on the audio engine (pfa_*), compiled once per program with the program's names (as glue.c / native.c); its shared state in pfaudio_core.c; no symbol renamed after the compile (sdlprog.py's objcopy map of the AIL entries is gone); src/thirdparty/ail is not linked |
+| fake (unit tests) | the tests' logged fakes under the new names, log text unchanged (tests/expected/*/snd.txt unchanged) |
+| host | the fake (the host programs configure no sound device; their AIL symbols stay the stubs that end a run) |
+
+Why a rename and not wrappers in src/platform/dos: a wrapper changes no caller's code but its relocation target, a
+new name gate b4 compares by name - every function of music.c / sfx.c / sys.c / msgbox.c that calls the run-time
+would become a phase-4 list entry (tests, reviews, mutation runs) and the DOS images would grow by 27 functions that
+only jump on.  The run-time's entries are pure pass-throughs at this level (each puts the driver function number in
+eax and jumps to the dispatcher), so the entry *is* the DOS implementation.
+
+Checks: `make layers` (layers.py --exit-checks, ail_refs): no function or object of core, res, engine, game or app
+references a symbol whose name starts with ail_, or a symbol of src/thirdparty/ail that is not a name of
+include/pf_audio.h (CODE.2's a45680 also holds engine code - fixed-point helpers, the scaled sprite drawer - whose
+names-database area is engine:*: allowed); a self-check takes one used name out of the interface and must find the
+references.  The direct build (sdlprog.py direct_check): no object of src/thirdparty/ail linked, no object of a program
+references a symbol of the names database's area lib:ail but pf_audio_* names, every pf_audio_* name a game object
+references is defined by the program's pfaudio.c, and no name starting with ail_ is referenced.
+
+The four AIL waits of music.c (`while (pf_audio_sequence_status(...) != 2)`, `while (pf_audio_sequence_volume(...))`,
+both programs) and the voice waits: on DOS AIL's timer interrupt advances the driver; on both SDL backends each call is
+pfaudio.c's, which takes the engine's lock with the delivery held and releases it - an entry point on every pass.
+
+## 9. Not covered
 
 The direct backend has no signal: a stretch without an entry point delays events (section 4).  Only Linux was run
 (no POSIX-specific call is left in src/platform/native: pthread mutex, clock_gettime, nanosleep).
