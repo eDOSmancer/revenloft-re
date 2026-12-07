@@ -11,12 +11,18 @@
      same file to every caller (the test harness opens its files by relative names);
    - names: '\' separates, a drive letter selects the drive, case does not matter (each component is looked up case
      insensitively); a component that is created (a file, a directory) gets its name in upper case, as DOS stores it;
+     trailing dots end a component as DOS ends it ("COLORS." is COLORS: the spell screens and the intro's cards load
+     their palette by that name; lane 5.R);
+   - the SDL3 program mounts the CD at INFO.DAT's letter (pf_dosfs_mount); when that is D:, the start directory
+     becomes C: (lane 5.R);
    - drives C: (PORT_DRIVE_C: the DOS runs have the compiler's directory there) exists too;
    - open() takes the host's flag values plus O_BINARY / O_TEXT as tools/port/compat.h defines them; a handle opened
      without O_BINARY is a text handle, as every handle of creat() (Watcom's default mode, below);
    - _dos_findfirst / _dos_findnext: the directory's entries sorted by name (DOSBox-X lists a host directory sorted),
      matched by DOS wildcards (* and ? per 8.3 part), "." and ".." for a subdirectory when directories are asked for;
-     the search state lives in the record's reserved bytes (an index into a table here);
+     the search state lives in the record's reserved bytes (an index into a table here); a new search with the same
+     record, or a full table, ends an unfinished search (lane 5.R);
+   - PORT_FILE_TRACE=FILE (lane 5.R): every call of this layer with its DOS name, the host path and the result;
    - handles: 3 and 4 are taken at the start, as DOS's stdaux / stdprn take them (the first file opened gets 5);
    - _dos_getdiskfree: DOSBox's defaults for a mounted directory (512 bytes per sector, 32 sectors per cluster, 32765
      clusters, 16000 free). */
@@ -58,6 +64,15 @@ __attribute__((constructor)) static void dos_handles(void)
     for (k = 3; k <= 4; k++) if (fcntl(k, F_GETFD) < 0 && (fd = open("/dev/null", O_RDWR)) >= 0 && fd != k) { dup2(fd, k); close(fd); }
 }
 
+/* PORT_FILE_TRACE=FILE: every call of this layer with its DOS name, the host path and the result (lane 5.R) */
+static FILE *trace_f; static int trace_done;
+static void ftrace(const char *fmt, ...)
+{
+    va_list a;
+    if (!trace_done) { trace_done = 1; if (getenv("PORT_FILE_TRACE")) trace_f = fopen(getenv("PORT_FILE_TRACE"), "w"); }
+    if (!trace_f) return;
+    va_start(a, fmt); vfprintf(trace_f, fmt, a); va_end(a); fputc('\n', trace_f); fflush(trace_f);
+}
 static void init(void)
 {
     static int done; char buf[4096];
@@ -73,11 +88,24 @@ static void init(void)
     if (getenv("PORT_DRIVE_E")) root[4] = strdup(getenv("PORT_DRIVE_E"));
 }
 
-/* lane 5.F: the SDL3 program mounts the CD's directory at the drive letter the game's INFO.DAT names (drive 0 = A:) */
+/* lane 5.F: the SDL3 program mounts the CD's directory at the drive letter the game's INFO.DAT names (drive 0 = A:).
+   lane 5.R: when that letter is the game directory's own (an installation whose CD was D:, the letter this model gives
+   the start directory), the game directory moves to C: (or the next free letter), as on the PC it was installed on:
+   the game never names its own drive (only the CD's, from INFO.DAT), but a change of directory checks that the
+   directory lies below its drive's root - with the CD's root at the current drive every chdir ("WORK" of the save
+   slots' service, src/res/slotdir.c) failed and no saved game could be loaded. */
 void pf_dosfs_mount(int drive, const char *dir)
 {
     init();
-    if (drive >= 0 && drive < NDRIVES && dir) root[drive] = strdup(dir);
+    if (drive < 0 || drive >= NDRIVES || !dir) return;
+    if (drive == cur && root[cur]) {
+        int k;
+        for (k = 2; k < NDRIVES && (k == drive || root[k]); k++) ;
+        if (k < NDRIVES) { root[k] = root[cur]; strcpy(cwd[k], cwd[cur]); cur = k; }
+    }
+    root[drive] = strdup(dir);
+    strcpy(cwd[drive], "\\");
+    ftrace("mount %c: %s (current drive %c: %s)", 'A' + drive, dir, 'A' + cur, root[cur]);
 }
 
 /* the host name of an existing entry of directory dir matching name case-insensitively, or 0 */
@@ -132,6 +160,7 @@ static char *host_path(const char *dos, char *out, size_t n, int create)
     for (char *t = strtok_r(p, "/", &save); t; t = strtok_r(0, "/", &save)) {
         if (!strcmp(t, ".")) continue;
         if (!strcmp(t, "..")) { char *s = strrchr(out, '/'); if (s && s != out && strlen(out) > strlen(root[drive])) *s = 0; continue; }
+        { size_t tl = strlen(t); while (tl > 1 && t[tl - 1] == '.') t[--tl] = 0; }   /* DOS: "COLORS." names COLORS (empty extension) */
         if (!match_entry(out, t, comp, sizeof comp)) {
             snprintf(comp, sizeof comp, "%s", t);
             if (create) for (char *c = comp; *c; c++) *c = (char)toupper((unsigned char)*c);
@@ -169,7 +198,7 @@ int port_read(int fd, void *buf, unsigned n)
     }
     return (int)got;
 }
-int port_close(int fd) { set_text(fd, 0); return close(fd); }
+int port_close(int fd) { set_text(fd, 0); ftrace("close %d", fd); return close(fd); }
 
 /* open() with the host's flag values and the two of DOS that the host build defines (tools/port/compat.h): O_BINARY,
    O_TEXT; neither: text, Watcom's default mode */
@@ -179,16 +208,17 @@ int port_open(const char *path, int flags, ...)
 {
     char h[1024]; int fd, mode = 0666; va_list a;
     if (flags & O_CREAT) { va_start(a, flags); mode = va_arg(a, int); va_end(a); (void)mode; }
-    if (!host_path(path, h, sizeof h, (flags & O_CREAT) != 0)) { errno = ENOENT; return -1; }
+    if (!host_path(path, h, sizeof h, (flags & O_CREAT) != 0)) { ftrace("open %s (no drive) = -1", path); errno = ENOENT; return -1; }
     fd = open(h, flags & ~(PORT_O_BINARY | PORT_O_TEXT), 0666);
     set_text(fd, !(flags & PORT_O_BINARY));
+    ftrace("open %s flags %x -> %s = %d", path, flags, h, fd);
     return fd;
 }
 int port_creat(const char *path, int mode)                 /* DOS 3Ch: a read / write handle */
 {
     char h[1024]; (void)mode;
-    if (!host_path(path, h, sizeof h, 1)) { errno = ENOENT; return -1; }
-    { int fd = open(h, O_CREAT | O_TRUNC | O_RDWR, 0666); set_text(fd, 1); return fd; }
+    if (!host_path(path, h, sizeof h, 1)) { ftrace("creat %s (no drive) = -1", path); errno = ENOENT; return -1; }
+    { int fd = open(h, O_CREAT | O_TRUNC | O_RDWR, 0666); set_text(fd, 1); ftrace("creat %s -> %s = %d", path, h, fd); return fd; }
 }
 FILE *port_fopen(const char *path, const char *mode)
 {
@@ -197,7 +227,7 @@ FILE *port_fopen(const char *path, const char *mode)
     return fopen(h, mode);
 }
 int port_access(const char *path, int mode) { char h[1024]; return host_path(path, h, sizeof h, 0) ? access(h, mode) : -1; }
-int port_unlink(const char *path) { char h[1024]; return host_path(path, h, sizeof h, 0) ? unlink(h) : -1; }
+int port_unlink(const char *path) { char h[1024]; int r = host_path(path, h, sizeof h, 0) ? unlink(h) : -1; ftrace("unlink %s = %d", path, r); return r; }
 int port_remove(const char *path) { char h[1024]; return host_path(path, h, sizeof h, 0) ? remove(h) : -1; }
 int port_rename(const char *a, const char *b)
 {
@@ -205,7 +235,7 @@ int port_rename(const char *a, const char *b)
     if (!host_path(a, ha, sizeof ha, 0) || !host_path(b, hb, sizeof hb, 1)) return -1;
     return rename(ha, hb);
 }
-int port_mkdir(const char *path) { char h[1024]; return host_path(path, h, sizeof h, 1) ? mkdir(h, 0777) : -1; }
+int port_mkdir(const char *path) { char h[1024]; int r = host_path(path, h, sizeof h, 1) ? mkdir(h, 0777) : -1; ftrace("mkdir %s = %d", path, r); return r; }
 int port_rmdir(const char *path) { char h[1024]; return host_path(path, h, sizeof h, 0) ? rmdir(h) : -1; }
 
 /* the DOS form of a host directory below the root of drive k (upper case, as DOS names it) */
@@ -213,11 +243,12 @@ static void dos_dir(int k, const char *host, char *out, size_t n) { dos_dir_of(r
 int port_chdir(const char *path)
 {
     char h[1024]; struct stat st; int drive = cur;
-    if (!host_path(path, h, sizeof h, 0) || stat(h, &st) || !S_ISDIR(st.st_mode)) { errno = ENOENT; return -1; }
+    if (!host_path(path, h, sizeof h, 0) || stat(h, &st) || !S_ISDIR(st.st_mode)) { ftrace("chdir %s = -1", path); errno = ENOENT; return -1; }
     if (isalpha((unsigned char)path[0]) && path[1] == ':') drive = toupper((unsigned char)path[0]) - 'A';
-    if (strncmp(h, root[drive], strlen(root[drive]))) return -1;
+    if (strncmp(h, root[drive], strlen(root[drive]))) { ftrace("chdir %s -> %s = -1 (not below %c: %s)", path, h, 'A' + drive, root[drive]); return -1; }
     dos_dir(drive, h, cwd[drive], sizeof cwd[drive]);
     if (drive == cur && chdir(h)) return -1;
+    ftrace("chdir %s -> %s = 0 (cwd %c:%s)", path, h, 'A' + drive, cwd[drive]);
     return 0;
 }
 char *port_getcwd(char *buf, int n)
@@ -240,6 +271,7 @@ void _dos_setdrive(unsigned drive, unsigned *total)
         { char hp[1024]; if (host_path(h, hp, sizeof hp, 0)) { if (chdir(hp)) { /* stays */ } } }
     }
     if (total) *total = NDRIVES;
+    ftrace("setdrive %u (cur %c:)", drive, 'A' + cur);
 }
 unsigned _dos_getdiskfree(unsigned drive, struct diskfree_t *df)
 {
@@ -263,8 +295,20 @@ unsigned _dos_setfileattr(const char *path, unsigned attr)    /* read-only (bit 
 }
 
 /* ---- directory searches */
-struct search { int used, n, k; char (*names)[13]; unsigned char *attr; unsigned *size; unsigned short *tm, *dt; };
+/* a search's entries live here until the last one is taken; DOS keeps a search in its record (the DTA) and holds no
+   state of its own, so a search that is not run to its end costs DOS nothing (pf_file_size reads one entry of each;
+   the game's sound loads call it for every file).  Lane 5.R: a new search with the same record ends the record's
+   earlier one (DOS overwrites the record), and when the table is full the oldest search is ended - before, each such
+   unfinished search held its slot, and after 63 of them every _dos_findfirst failed (no file size, no save copied). */
+struct search { int used, n, k; char (*names)[13]; unsigned char *attr; unsigned *size; unsigned short *tm, *dt; const void *owner; unsigned long seq; };
 static struct search srch[64];
+static unsigned long srch_seq;
+static void search_end(struct search *s)
+{
+    if (!s->used) return;
+    free(s->names); free(s->attr); free(s->size); free(s->tm); free(s->dt);
+    s->used = 0;
+}
 
 static int wild(const char *p, const char *s)          /* DOS wildcard match of one 8.3 part, case-insensitive */
 {
@@ -294,7 +338,7 @@ static void dos_time(time_t t, unsigned short *tm, unsigned short *dt)
 static unsigned fill(struct find_t *f)
 {
     int id = (unsigned char)f->reserved[0]; struct search *s = &srch[id];
-    if (!s->used || s->k >= s->n) { if (s->used) { free(s->names); free(s->attr); free(s->size); free(s->tm); free(s->dt); s->used = 0; } return 18; }
+    if (!s->used || s->k >= s->n) { search_end(s); return 18; }
     f->attrib = (char)s->attr[s->k]; f->size = s->size[s->k]; f->wr_time = s->tm[s->k]; f->wr_date = s->dt[s->k];
     memcpy(f->name, s->names[s->k], 13);
     s->k++;
@@ -307,10 +351,16 @@ unsigned _dos_findfirst(const char *path, unsigned attr, struct find_t *f)
     snprintf(pat, sizeof pat, "%s", base ? base + 1 : path);
     if (base) { snprintf(dir, sizeof dir, "%.*s", (int)(base - path + 1), path); if (!host_path(dir, h, sizeof h, 0)) return 3; }
     else if (!host_path(".", h, sizeof h, 0)) return 3;
+    for (id = 1; id < 64; id++) if (srch[id].used && srch[id].owner == f) search_end(&srch[id]);
     for (id = 1; id < 64 && srch[id].used; id++) ;
-    if (id == 64) return 18;
+    if (id == 64) {
+        int k;
+        for (id = 1, k = 2; k < 64; k++) if (srch[k].seq < srch[id].seq) id = k;
+        ftrace("findfirst %s: the oldest search #%d ended", path, id);
+        search_end(&srch[id]);
+    }
     if (!(d = opendir(h))) return 3;
-    s = &srch[id]; memset(s, 0, sizeof *s); s->used = 1;
+    s = &srch[id]; memset(s, 0, sizeof *s); s->used = 1; s->owner = f; s->seq = ++srch_seq;
     s->names = malloc(cap * 13); s->attr = malloc(cap); s->size = malloc(cap * sizeof *s->size); s->tm = malloc(cap * 2); s->dt = malloc(cap * 2);
     sub = strlen(h) > strlen(root[cur]) || (base && strncmp(h, root[cur], strlen(h)));
     while ((e = readdir(d)) != 0) {
@@ -343,10 +393,10 @@ unsigned _dos_findfirst(const char *path, unsigned attr, struct find_t *f)
         s->names = nm; s->attr = at; s->size = sz; s->tm = tm; s->dt = dt;
     }
     memset(f->reserved, 0, sizeof f->reserved); f->reserved[0] = (char)id;
-    if (s->n == 0) { fill(f); return 18; }
-    return fill(f);
+    if (s->n == 0) { fill(f); ftrace("findfirst %s attr %x -> %s #%d = 18", path, attr, h, id); return 18; }
+    { unsigned r = fill(f); ftrace("findfirst %s attr %x -> %s #%d (%d entries) = %u %.13s", path, attr, h, id, s->n, r, f->name); return r; }
 }
-unsigned _dos_findnext(struct find_t *f) { return fill(f); }
+unsigned _dos_findnext(struct find_t *f) { unsigned r = fill(f); ftrace("findnext #%d = %u %.13s", (unsigned char)f->reserved[0], r, r ? "" : f->name); return r; }
 unsigned _dos_findclose(struct find_t *f)
 {
     int id = (unsigned char)f->reserved[0];
@@ -374,7 +424,7 @@ void fcb_delete(const char *fcb)
         for (k = 0; k < n; k++) pad[k] = (char)toupper((unsigned char)e->d_name[k]);
         if (dot) for (k = 0; k < 3 && dot[1 + k]; k++) pad[8 + k] = (char)toupper((unsigned char)dot[1 + k]);
         for (k = 0; k < 11; k++) if (fcb[1 + k] != '?' && toupper((unsigned char)fcb[1 + k]) != pad[k]) { ok = 0; break; }
-        if (ok) { snprintf(name, sizeof name, "%s", e->d_name); unlink(full); }
+        if (ok) { snprintf(name, sizeof name, "%s", e->d_name); unlink(full); ftrace("fcb delete %s", full); }
     }
     closedir(d);
 }
