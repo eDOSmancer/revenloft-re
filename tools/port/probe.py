@@ -76,11 +76,16 @@ def classify(msg, line):
         if re.search(rx, t): return c
     return 'other'
 
+HOST_ONLY = 'src/platform/host/'     # lane 5.C: the host backend, compiled by the host build alone (gcc / clang -std=gnu99,
+                                     # without the prefix header: tools/port/hosttest.py, `build HOST`), never by a DOS one
+
 def files():
-    """[(repository-relative C file, program)] of every C file of src/ and the programs it is compiled for"""
+    """[(repository-relative C file, program)] of every C file of src/ and the programs it is compiled for (not the host
+    backend: HOST_ONLY)"""
     out = []
     for dp, dn, fn in os.walk(os.path.join(ROOT, 'src')):
         dn.sort()
+        if os.path.relpath(dp, ROOT).replace(os.sep, '/') + '/' == HOST_ONLY: continue
         for f in sorted(fn):
             if not f.endswith('.c'): continue
             rel = os.path.relpath(os.path.join(dp, f), ROOT)
