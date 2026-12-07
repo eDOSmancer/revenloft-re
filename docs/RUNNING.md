@@ -1,0 +1,53 @@
+# Running the game on a modern system (SDL3)
+
+The SDL3 program runs the game - the title and character creation (CODE.1) and the game (CODE.2) - as one native
+program on Linux, from your own copy of the game's files. Nothing of the game is in this repository.
+
+## What you need
+
+- the installed game directory of the DOS release (the files `RES0` .. `RES8`, `LEVELS.DAT`, `INFO.DAT`, `SAMPLE.AD`,
+  `A32*.DLL`, `SAVE00` ...), writable: the game writes its saves, `WORK` and `AUTOMAPS` there, as under DOS;
+- the CD's files (a mounted CD or ISO image, or a copy of its files): the speech and the CD check read them;
+- to build: gcc and g++ with 32-bit support (`gcc -m32`), SDL 3 with its 32-bit library (`pkg-config sdl3`; on
+  Arch-based systems the 64-bit package plus `lib32-sdl3`), python3, and the repository's DOS build set up as
+  README.md describes (`make reference`, `make IMPL=c`): the program is built from the same objects as the host build
+  and takes the assembler modules' data from the reference image.
+
+## Build
+
+    make SDL=1            # build/sdl/ravenloft
+    make sdl-test         # its tests (the end-to-end part needs GAMEDIR / GAMEISO as the other tests)
+
+## Start
+
+    build/sdl/ravenloft --game /path/to/game --cd /path/to/cd
+
+or with `RAVENLOFT_GAME` and `RAVENLOFT_CD` in the environment. The CD's directory is mounted at the drive letter that
+the game's `INFO.DAT` names (the installer wrote it there).
+
+Options:
+
+| option | |
+|---|---|
+| `--scale N` | window size N x 640 x 400 (default 2); the window can be resized, the picture keeps integer steps |
+| `--aspect 4:3` | the picture as a VGA monitor showed it (4:3) instead of square pixels |
+| `--fullscreen` | full screen |
+| `--opl2` | music on an OPL2 (Ad Lib / Sound Blaster) instead of the OPL3 of the Sound Blaster Pro 2 |
+| `--no-sound` | no sound device (as "none" in the DOS set-up) |
+| `--sound-cfg` | the sound configuration of the game's own `SOUND.CFG` instead of this program's (FM music, Sound Blaster digital effects); music devices other than FM play as FM |
+
+## What it does
+
+- The launcher `R.EXE` is built in: the game starts with CODE.2 (the title menu); "create characters" runs character
+  creation, which returns to the game; quitting deletes `CHARS` as `R.EXE` does.
+- Keyboard and mouse reach the game as the PC's keyboard controller and mouse driver delivered them (scan codes, the
+  mouse driver's events and counters); the timer runs at the PC's 18.2 Hz.
+- Closing the window asks the game to quit (Alt+Q); closing it a second time ends the program at once.
+- Music (XMIDI on an emulated OPL chip, ymfm) and the digital effects (VOC) are played by the program's own audio
+  engine in place of the AIL drivers.
+
+## Without a display
+
+    SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy build/sdl/ravenloft --game DIR --cd DIR
+
+runs without a window (the tests do this). `RAVENLOFT_SHOT=FILE.bmp RAVENLOFT_SHOT_AT=SECONDS` saves the picture once.

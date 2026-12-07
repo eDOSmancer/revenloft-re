@@ -73,6 +73,13 @@ static void init(void)
     if (getenv("PORT_DRIVE_E")) root[4] = strdup(getenv("PORT_DRIVE_E"));
 }
 
+/* lane 5.F: the SDL3 program mounts the CD's directory at the drive letter the game's INFO.DAT names (drive 0 = A:) */
+void pf_dosfs_mount(int drive, const char *dir)
+{
+    init();
+    if (drive >= 0 && drive < NDRIVES && dir) root[drive] = strdup(dir);
+}
+
 /* the host name of an existing entry of directory dir matching name case-insensitively, or 0 */
 static int match_entry(const char *dir, const char *name, char *out, size_t n)
 {

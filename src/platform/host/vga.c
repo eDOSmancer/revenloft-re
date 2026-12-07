@@ -17,7 +17,12 @@
      start of a retrace ends); every other port reads 0 and ignores writes (counted);
    - BIOS int 10h (bios_video, the inline call of vga_modex.c): AH = 0 sets a mode (13h: the registers as the BIOS
      leaves them, memory cleared unless bit 7 of AL; 3: text, nothing else), AH = 0Fh returns the mode.
-   pf_vga_plane() gives the test harness a plane's bytes (page CRCs). */
+   pf_vga_plane() gives the test harness a plane's bytes (page CRCs).
+   Lane 5.F: a machine model above the VGA (the SDL3 backend, src/platform/sdl/machine.c) may answer the ports the VGA
+   does not decode (keyboard controller, interrupt controller, the input status register's timing) and the BIOS tick
+   through the weak hooks pf_machine_in / pf_machine_out / pf_machine_bios_tick; a program without them (the host
+   tests) behaves as described above.  pf_vga_scanout() is what the CRT controller shows: the display as the monitor
+   gets it, for a window. */
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,8 +99,16 @@ void pf_vram_write(unsigned long addr, unsigned long value, int width)
     for (k = 0; k < width; k++) wr(addr + k, (unsigned char)(value >> (8 * k)));
 }
 
+/* lane 5.F: the machine model's hooks (weak: absent in the host tests).  pf_machine_in returns 1 and *value if it
+   answers the port (before the VGA decodes it), pf_machine_out 1 if it takes the write. */
+extern int pf_machine_in(unsigned port, unsigned *value) __attribute__((weak));
+extern int pf_machine_out(unsigned port, unsigned value) __attribute__((weak));
+extern unsigned long pf_machine_bios_tick(void) __attribute__((weak));
+
 unsigned inp(unsigned port)
 {
+    unsigned mv;
+    if (pf_machine_in && pf_machine_in(port & 0xffff, &mv)) return mv & 0xff;
     switch (port & 0xffff) {
     case 0x3c4: return sc_idx;
     case 0x3c5: return sc[sc_idx & 7];
@@ -116,6 +129,7 @@ unsigned inp(unsigned port)
 unsigned outp(unsigned port, unsigned value)
 {
     unsigned char v = (unsigned char)value;
+    if (pf_machine_out && pf_machine_out(port & 0xffff, value & 0xff)) return value;
     switch (port & 0xffff) {
     case 0x3c4: sc_idx = v; break;
     case 0x3c5: sc[sc_idx & 7] = (sc_idx & 7) == 2 ? (unsigned char)(v & 0x0f) : v; break;      /* map mask: 4 bits */
@@ -156,10 +170,18 @@ unsigned long bios_video(unsigned long ax)
     return ax;
 }
 
-/* the BIOS data area as far as the host keeps it: 49h the current mode */
-unsigned char pf_bios_data8(unsigned off) { return off == 0x49 ? (unsigned char)bios_mode : 0; }
-/* the timer tick at 6Ch: 0, as the integration runs pin it (nothing on the host advances it) */
-int pf_bios_data32(unsigned off) { return off == 0x49 ? (int)bios_mode : 0; }
+/* the BIOS data area as far as the host keeps it: 49h the current mode; the timer tick at 6Ch: 0, as the integration
+   runs pin it (nothing on the host advances it) unless a machine model counts it (pf_machine_bios_tick) */
+unsigned char pf_bios_data8(unsigned off)
+{
+    if (off >= 0x6c && off < 0x70 && pf_machine_bios_tick) return (unsigned char)(pf_machine_bios_tick() >> (8 * (off - 0x6c)));
+    return off == 0x49 ? (unsigned char)bios_mode : 0;
+}
+int pf_bios_data32(unsigned off)
+{
+    if (off == 0x6c && pf_machine_bios_tick) return (int)pf_machine_bios_tick();
+    return off == 0x49 ? (int)bios_mode : 0;
+}
 
 __attribute__((constructor)) static void vga_init(void) { mode13_regs(); }
 
@@ -177,3 +199,38 @@ unsigned char *pf_vram_block(unsigned long addr, unsigned long n)
     for (k = 0; k < n; k++) buf[k] = rd(addr + k);
     return buf;
 }
+
+/* lane 5.F: the picture the CRT controller scans out of the planes, as 8-bit colour indices, a row of 320 pixels per
+   scan line (the 640-dot / 25 MHz timing of modes 13h and X: the horizontal display end of 80 character clocks of
+   four pixels in 256-colour mode, each byte address showing planes 0..3 in turn), and the DAC's 256 colours as 8-bit
+   RGB (a 6-bit value v scaled to v << 2 | v >> 4).  Rows: the vertical display end + 1 scan lines (400 in both modes);
+   a memory row is shown max scan line + 1 times (mode 13h: twice, the game's 320 x 400 mode X: once) and, with the
+   CRTC's double scan bit 7 of register 9, twice that.  Addresses: from the start address (registers 0Ch / 0Dh), one
+   memory row the offset register (13h) times 2 bytes on (byte mode as the game leaves it; word mode / doubleword
+   mode change it: 2 bytes per offset unit in byte mode - mode control register 17h bit 6, the game's mode X -, 4 in
+   word mode, 8 in doubleword mode - underline register 14h bit 6), wrapping at 64 KB; at the line compare scan line (18h, bit 4 of 07h, bit 6 of 09h) the address
+   restarts at 0 (the split screen).  Not modelled: pixel panning, the attribute controller's palette (identity in
+   256-colour mode), chain 4 (the game unchains), text modes (BIOS mode 3: no rows).  pix must hold 320 * maxrows bytes,
+   rgb 768 (or 0); returns the rows written. */
+int pf_vga_scanout(unsigned char *pix, int maxrows, unsigned char *rgb)
+{
+    unsigned start, offset, addr, row_addr, line_cmp, vde; int rows, rep, k, sl, x, p;
+    if (rgb) for (k = 0; k < 256; k++) for (p = 0; p < 3; p++) rgb[3 * k + p] = (unsigned char)(dac[k][p] << 2 | dac[k][p] >> 4);
+    if (bios_mode != 0x13) return 0;
+    start = (unsigned)crtc[0x0c] << 8 | crtc[0x0d];
+    offset = crtc[0x14] & 0x40 ? crtc[0x13] * 8u : crtc[0x17] & 0x40 ? crtc[0x13] * 2u : crtc[0x13] * 4u;
+    line_cmp = crtc[0x18] | (crtc[7] & 0x10) << 4 | (crtc[9] & 0x40) << 3;
+    vde = (crtc[0x12] | (crtc[7] & 0x02) << 7 | (crtc[7] & 0x40) << 3) + 1;
+    rep = ((crtc[9] & 0x1f) + 1) * (crtc[9] & 0x80 ? 2 : 1);
+    rows = (int)vde < maxrows ? (int)vde : maxrows;
+    row_addr = start;
+    for (sl = 0, k = 0; sl < rows; sl++) {
+        if ((unsigned)sl == line_cmp) { row_addr = 0; k = 0; }
+        addr = row_addr;
+        for (x = 0; x < 320; x++) pix[sl * 320 + x] = plane[x & 3][(addr + (unsigned)(x >> 2)) & 0xffff];
+        if (++k == rep) { k = 0; row_addr = (row_addr + offset) & 0xffff; }
+    }
+    return rows;
+}
+/* lane 5.F: the CRT controller's start address (the page shown) */
+unsigned pf_vga_start_address(void) { return (unsigned)crtc[0x0c] << 8 | crtc[0x0d]; }

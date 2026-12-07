@@ -1,0 +1,8 @@
+# lane 5.F, tools/port/sdltest.py e2e sdl1 part 3: CODE.2 started with the CHARS of character creation: the two
+# start-up messages clicked away (as tests/integ/save1.txt), the shown page at the main loop, one step forward
+# (keypad 8: key code 148h), the page again; the script ends in the main loop (the fake's exit code 61h).
+click 200 160
+click 200 160
+screen start
+key 328
+screen step

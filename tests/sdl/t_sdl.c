@@ -1,0 +1,359 @@
+/* t_sdl.c - unit tests of the SDL3 backend's machine and mappings (phase 5, lane 5.F; tools/port/sdltest.py, `make
+   sdl-test`).  No SDL library: the machine (src/platform/sdl/machine.c), the pure mappings (map.c), the AIL adapter
+   (ail.c) on the audio engine, the VGA and DOS file models of the host backend (src/platform/host).  Every expected
+   value is written by hand with its source in the comment: scan code set 1 as the PC keyboard / 8042 send it, the int 33h
+   and DPMI functions as documented, the VGA's CRT controller registers. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <pthread.h>
+#include <sys/stat.h>
+#include <SDL3/SDL_scancode.h>
+#include <i86.h>
+#include "machine.h"
+#include "pfa.h"
+
+static int checks, failed;
+static void check(int ok, const char *what) { checks++; if (!ok) { failed++; printf("FAIL %s\n", what); } }
+static void checkl(long got, long want, const char *what)
+{
+    checks++;
+    if (got != want) { failed++; printf("FAIL %s: got %ld (0x%lx), expected %ld (0x%lx)\n", what, got, got, want, want); }
+}
+
+/* ------------------------------------------------------------------ keys */
+static void key(int sc, int down, const char *want, const char *name)
+{
+    unsigned char b[6]; char got[32] = ""; int n = pfm_scancode_bytes(sc, down, b), k;
+    for (k = 0; k < n; k++) sprintf(got + strlen(got), "%s%02x", k ? " " : "", b[k]);
+    checks++;
+    if (strcmp(got, want)) { failed++; printf("FAIL key %s %s: got \"%s\", expected \"%s\"\n", name, down ? "down" : "up", got, want); }
+}
+static void t_keys(void)
+{
+    int sc, sc2, n; unsigned char a[6], b[6];
+    /* the keys the game reads (include/keys.h, the key code table g_kbd_code_table: letters, digits, Enter, Backspace,
+       Esc, Space, the shift keys, F1..F10, the cursor pad 47h..51h) and their grey twins */
+    key(SDL_SCANCODE_A, 1, "1e", "A"); key(SDL_SCANCODE_A, 0, "9e", "A");
+    key(SDL_SCANCODE_Q, 1, "10", "Q (Alt+Q quits)"); key(SDL_SCANCODE_P, 1, "19", "P (pause)");
+    key(SDL_SCANCODE_Z, 1, "2c", "Z"); key(SDL_SCANCODE_M, 1, "32", "M");
+    key(SDL_SCANCODE_1, 1, "02", "1"); key(SDL_SCANCODE_9, 1, "0a", "9"); key(SDL_SCANCODE_0, 1, "0b", "0");
+    key(SDL_SCANCODE_RETURN, 1, "1c", "Enter"); key(SDL_SCANCODE_ESCAPE, 1, "01", "Esc");
+    key(SDL_SCANCODE_BACKSPACE, 1, "0e", "Backspace"); key(SDL_SCANCODE_SPACE, 1, "39", "Space"); key(SDL_SCANCODE_SPACE, 0, "b9", "Space");
+    key(SDL_SCANCODE_TAB, 1, "0f", "Tab"); key(SDL_SCANCODE_MINUS, 1, "0c", "-"); key(SDL_SCANCODE_EQUALS, 1, "0d", "=");
+    key(SDL_SCANCODE_LSHIFT, 1, "2a", "left Shift"); key(SDL_SCANCODE_LSHIFT, 0, "aa", "left Shift");
+    key(SDL_SCANCODE_RSHIFT, 1, "36", "right Shift"); key(SDL_SCANCODE_LCTRL, 1, "1d", "left Ctrl");
+    key(SDL_SCANCODE_LALT, 1, "38", "left Alt"); key(SDL_SCANCODE_LALT, 0, "b8", "left Alt");
+    key(SDL_SCANCODE_RCTRL, 1, "e0 1d", "right Ctrl"); key(SDL_SCANCODE_RALT, 1, "e0 38", "right Alt (AltGr)");
+    key(SDL_SCANCODE_RALT, 0, "e0 b8", "right Alt");
+    key(SDL_SCANCODE_F1, 1, "3b", "F1"); key(SDL_SCANCODE_F9, 1, "43", "F9"); key(SDL_SCANCODE_F10, 1, "44", "F10");
+    key(SDL_SCANCODE_F11, 1, "57", "F11"); key(SDL_SCANCODE_F12, 1, "58", "F12");
+    key(SDL_SCANCODE_KP_7, 1, "47", "keypad 7 (Home)"); key(SDL_SCANCODE_KP_8, 1, "48", "keypad 8 (Up)");
+    key(SDL_SCANCODE_KP_9, 1, "49", "keypad 9"); key(SDL_SCANCODE_KP_4, 1, "4b", "keypad 4"); key(SDL_SCANCODE_KP_5, 1, "4c", "keypad 5");
+    key(SDL_SCANCODE_KP_6, 1, "4d", "keypad 6"); key(SDL_SCANCODE_KP_1, 1, "4f", "keypad 1"); key(SDL_SCANCODE_KP_2, 1, "50", "keypad 2");
+    key(SDL_SCANCODE_KP_3, 1, "51", "keypad 3"); key(SDL_SCANCODE_KP_3, 0, "d1", "keypad 3");
+    key(SDL_SCANCODE_KP_0, 1, "52", "keypad 0"); key(SDL_SCANCODE_KP_PERIOD, 1, "53", "keypad .");
+    key(SDL_SCANCODE_KP_MINUS, 1, "4a", "keypad -"); key(SDL_SCANCODE_KP_PLUS, 1, "4e", "keypad +"); key(SDL_SCANCODE_KP_MULTIPLY, 1, "37", "keypad *");
+    key(SDL_SCANCODE_KP_ENTER, 1, "e0 1c", "keypad Enter"); key(SDL_SCANCODE_KP_DIVIDE, 1, "e0 35", "keypad /");
+    key(SDL_SCANCODE_UP, 1, "e0 48", "grey Up"); key(SDL_SCANCODE_UP, 0, "e0 c8", "grey Up");
+    key(SDL_SCANCODE_DOWN, 1, "e0 50", "grey Down"); key(SDL_SCANCODE_LEFT, 1, "e0 4b", "grey Left"); key(SDL_SCANCODE_RIGHT, 1, "e0 4d", "grey Right");
+    key(SDL_SCANCODE_HOME, 1, "e0 47", "grey Home"); key(SDL_SCANCODE_END, 1, "e0 4f", "grey End");
+    key(SDL_SCANCODE_PAGEUP, 1, "e0 49", "grey PgUp"); key(SDL_SCANCODE_PAGEDOWN, 1, "e0 51", "grey PgDn"); key(SDL_SCANCODE_PAGEDOWN, 0, "e0 d1", "grey PgDn");
+    key(SDL_SCANCODE_INSERT, 1, "e0 52", "Insert"); key(SDL_SCANCODE_DELETE, 1, "e0 53", "Delete");
+    key(SDL_SCANCODE_LGUI, 1, "e0 5b", "left Windows key (B1064)"); key(SDL_SCANCODE_APPLICATION, 1, "e0 5d", "menu key");
+    key(SDL_SCANCODE_PAUSE, 1, "e1 1d 45 e1 9d c5", "Pause"); key(SDL_SCANCODE_PAUSE, 0, "", "Pause");
+    key(SDL_SCANCODE_PRINTSCREEN, 1, "e0 2a e0 37", "PrintScreen"); key(SDL_SCANCODE_PRINTSCREEN, 0, "e0 b7 e0 aa", "PrintScreen");
+    key(SDL_SCANCODE_F13, 1, "", "F13 (no PC key)"); key(SDL_SCANCODE_UNKNOWN, 1, "", "unknown");
+    key(SDL_SCANCODE_GRAVE, 1, "29", "`"); key(SDL_SCANCODE_SEMICOLON, 1, "27", ";"); key(SDL_SCANCODE_APOSTROPHE, 1, "28", "'");
+    key(SDL_SCANCODE_COMMA, 1, "33", ","); key(SDL_SCANCODE_PERIOD, 1, "34", "."); key(SDL_SCANCODE_SLASH, 1, "35", "/");
+    key(SDL_SCANCODE_LEFTBRACKET, 1, "1a", "["); key(SDL_SCANCODE_RIGHTBRACKET, 1, "1b", "]"); key(SDL_SCANCODE_BACKSLASH, 1, "2b", "\\");
+    key(SDL_SCANCODE_NONUSBACKSLASH, 1, "56", "102nd key"); key(SDL_SCANCODE_CAPSLOCK, 1, "3a", "Caps Lock");
+    key(SDL_SCANCODE_NUMLOCKCLEAR, 1, "45", "Num Lock"); key(SDL_SCANCODE_SCROLLLOCK, 1, "46", "Scroll Lock");
+    /* every key: the break is the make with bit 7 set behind the same prefix; no two keys send the same make (but the
+       ISO '#' key, which is the US backslash's position) */
+    for (sc = 0; sc < SDL_SCANCODE_COUNT; sc++) {
+        int m = pfm_scancode_bytes(sc, 1, a), k;
+        if (m == 0 || sc == SDL_SCANCODE_PAUSE || sc == SDL_SCANCODE_PRINTSCREEN) continue;
+        n = pfm_scancode_bytes(sc, 0, b);
+        for (k = 0; k < m - 1; k++) if (a[k] != b[k]) break;
+        check(n == m && k == m - 1 && b[m - 1] == (a[m - 1] | 0x80) && !(a[m - 1] & 0x80), "every key: break = make | 80h");
+        for (sc2 = sc + 1; sc2 < SDL_SCANCODE_COUNT; sc2++) {
+            unsigned char c[6]; int m2 = pfm_scancode_bytes(sc2, 1, c);
+            if (m2 == m && !memcmp(a, c, (size_t)m) && !(sc == SDL_SCANCODE_BACKSLASH && sc2 == SDL_SCANCODE_NONUSHASH)) { checks++; failed++; printf("FAIL keys %d and %d send the same make\n", sc, sc2); }
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ mouse coordinates, the view */
+static void t_view(void)
+{
+    struct pfm_view v; int dx, dy, x, y, bad = 0; float wx, wy;
+    static const int sizes[][3] = { { 1280, 800, 0 }, { 1920, 1080, 0 }, { 1920, 1080, 1 }, { 640, 400, 0 }, { 800, 600, 1 }, { 333, 211, 0 }, { 2560, 1440, 1 } };
+    unsigned k;
+    pfm_view_for_window(1280, 800, 0, &v);
+    checkl(v.vx, 0, "view 1280x800: x"); checkl(v.vw, 1280, "view 1280x800: width (2 x 640)"); checkl(v.vh, 800, "view 1280x800: height (2 x 400)");
+    pfm_view_for_window(1920, 1080, 0, &v);       /* b = min(3, 2) = 2: 1280 x 800 centred */
+    checkl(v.vw, 1280, "view 1920x1080: width"); checkl(v.vh, 800, "view 1920x1080: height"); checkl(v.vx, 320, "view 1920x1080: x"); checkl(v.vy, 140, "view 1920x1080: y");
+    pfm_view_for_window(1920, 1080, 1, &v);       /* 4:3: b = min(3, 2) = 2: 1280 x 960 */
+    checkl(v.vw, 1280, "view 4:3 1920x1080: width"); checkl(v.vh, 960, "view 4:3 1920x1080: height"); checkl(v.vy, 60, "view 4:3 1920x1080: y");
+    pfm_view_for_window(333, 211, 0, &v);         /* below one unit: fitted, 16:10 */
+    checkl(v.vw, 333, "view 333x211: width"); checkl(v.vh, 208, "view 333x211: height");
+    /* every driver position through the window and back, for each window size */
+    for (k = 0; k < sizeof sizes / sizeof sizes[0]; k++) {
+        pfm_view_for_window(sizes[k][0], sizes[k][1], sizes[k][2], &v);
+        for (y = 0; y < 200; y++) for (x = 0; x < 640; x++) {
+            pfm_driver_to_window(&v, x, y, &wx, &wy); pfm_window_to_driver(&v, wx, wy, &dx, &dy);
+            if (dx != x || dy != y) bad++;
+        }
+    }
+    checkl(bad, 0, "mouse: every driver position -> window -> driver, 7 window sizes");
+    pfm_view_for_window(1280, 800, 0, &v);
+    pfm_window_to_driver(&v, 0, 0, &dx, &dy); checkl(dx, 0, "window 0,0: driver x"); checkl(dy, 0, "window 0,0: driver y");
+    pfm_window_to_driver(&v, 1279.9f, 799.9f, &dx, &dy); checkl(dx, 639, "window corner: driver x 639"); checkl(dy, 199, "window corner: driver y 199");
+    pfm_window_to_driver(&v, 641, 401, &dx, &dy); checkl(dx, 320, "window 641,401 (2 px per unit, 4 px per row): x 320"); checkl(dy, 100, "y 100");
+    pfm_window_to_driver(&v, -50, 900, &dx, &dy); checkl(dx, 0, "outside the picture: clamped x"); checkl(dy, 199, "clamped y");
+}
+
+/* ------------------------------------------------------------------ the VGA's picture */
+extern unsigned inp(unsigned port);
+extern unsigned outp(unsigned port, unsigned value);
+extern unsigned long bios_video(unsigned long ax);
+extern void pf_vram_write(unsigned long addr, unsigned long value, int width);
+static void crtc(int r, int v) { outp(0x3d4, (unsigned)r); outp(0x3d5, (unsigned)v); }
+static void put(int plane, unsigned long off, int v) { outp(0x3c4, 2); outp(0x3c5, 1u << plane); pf_vram_write(0xa0000UL + off, (unsigned long)v, 1); }
+static void t_vga(void)
+{
+    static unsigned char pix[320 * 400], rgb[768]; static unsigned argb[320 * 400]; int rows;
+    bios_video(0x13);
+    /* mode X 320 x 400, as the game's mode set: chain 4 off; CRTC underline 0, mode control E3h (byte mode); max scan 40h */
+    outp(0x3c4, 4); outp(0x3c5, 0x06);
+    crtc(0x11, 0x0e); crtc(0x14, 0); crtc(0x17, 0xe3); crtc(9, 0x40);
+    put(1, 1, 7);                       /* pixel 5 of row 0: plane 1 (5 & 3), offset 1 (5 >> 2) */
+    put(2, 399 * 80 + 79, 9);           /* pixel 318 of row 399: plane 2, offset 399 * 80 + 79 */
+    put(0, 0x8000, 3);                  /* page 1 (8000h), pixel 0 */
+    put(3, 80 + 2, 11);                 /* row 1, pixel 11: plane 3, offset 80 + 2 */
+    outp(0x3c8, 7); outp(0x3c9, 63); outp(0x3c9, 0); outp(0x3c9, 32);   /* DAC 7 = 63, 0, 32 */
+    rows = pf_vga_scanout(pix, 400, rgb);
+    checkl(rows, 400, "scanout: 400 scan lines (vertical display end 18Fh + 1)");
+    checkl(pix[5], 7, "scanout: row 0 pixel 5"); checkl(pix[4], 0, "scanout: row 0 pixel 4");
+    checkl(pix[320 + 11], 11, "scanout: row 1 pixel 11");
+    checkl(pix[399 * 320 + 318], 9, "scanout: row 399 pixel 318");
+    checkl(rgb[21], 255, "DAC 7 red: 63 -> 255"); checkl(rgb[22], 0, "DAC 7 green"); checkl(rgb[23], 130, "DAC 7 blue: 32 -> 128 | 2");
+    pfm_frame_argb(pix, rows, rgb, argb);
+    checkl((long)argb[5], (long)0xffff0082UL, "ARGB of pixel 5"); checkl((long)argb[0], (long)0xff000000UL, "ARGB of pixel 0 (DAC 0 black)");
+    crtc(9, 0x41);                      /* each memory row twice (mode 13h's max scan line 1): 200 rows */
+    pf_vga_scanout(pix, 400, rgb);
+    checkl(pix[320 + 5], 7, "double scan: row 1 repeats row 0"); checkl(pix[2 * 320 + 11], 11, "double scan: row 2 shows memory row 1");
+    crtc(9, 0x40); crtc(0x0c, 0x80); crtc(0x0d, 0x00);   /* start address 8000h: page 1 */
+    crtc(0x18, 200); crtc(7, 0x1f & ~0x10);               /* line compare 200 (bit 8 in 07h bit 4 clear, bit 9 in 09h bit 6 clear) */
+    crtc(9, 0x00);
+    pf_vga_scanout(pix, 400, rgb);
+    checkl(pix[0], 3, "start address 8000h: row 0 is page 1's");
+    checkl(pix[5], 0, "page 1: pixel 5 empty");
+    checkl(pix[200 * 320 + 5], 7, "split screen: at line compare 200 the address restarts at 0 (page 0's row 0)");
+    checkl(pix[201 * 320 + 11], 11, "split screen: row 201 is page 0's row 1");
+    checkl(pf_vga_start_address(), 0x8000, "start address read back");
+    {   unsigned long c[4]; static unsigned char z[32000]; unsigned long zc = pfm_crc32(0, z, 32000);
+        pfm_screen_crcs(c);
+        check(c[1] == zc && c[2] == zc && c[3] == zc && c[0] != zc, "screen CRCs: the shown page's planes (only plane 0 has a byte)");
+        checkl((long)pfm_crc32(0, (const unsigned char *)"123456789", 9), (long)0xcbf43926UL, "CRC-32 check value"); }
+    crtc(0x0c, 0); crtc(0x18, 0xff); crtc(7, 0x1f); crtc(9, 0x40);
+}
+
+/* ------------------------------------------------------------------ the machine */
+static int timer_calls, kbd_n, cb_n, cb_ax, cb_bx, cb_cx, cb_dx; static unsigned char kbd_bytes[16];
+static void my_timer(void) { timer_calls++; }
+static void my_kbd(void)               /* as pf_irq_keyboard_handler: port 60h, the 61h strobe, cli / sti, EOI */
+{
+    unsigned p61;
+    kbd_bytes[kbd_n++] = (unsigned char)inp(0x60);
+    p61 = inp(0x61); outp(0x61, p61 | 0x80); outp(0x61, p61);
+    _disable(); _enable(); outp(0x20, 0x20);
+}
+static void my_cb(void) { cb_n++; cb_ax = pfm_cb_ax; cb_bx = pfm_cb_bx; cb_cx = pfm_cb_cx; cb_dx = pfm_cb_dx; }
+extern unsigned flags_save_cli(void);
+extern void flags_load(unsigned);
+extern int ms_reset(int *buttons);
+extern void ms_status(short *st), ms_xrange(int, int), ms_yrange(int, int), ms_setpos(int row, int col);
+extern unsigned motion_read(void);
+extern void (*_dos_getvect(unsigned n))();
+extern void _dos_setvect(unsigned n, void (*h)());
+static void t_machine(void)
+{
+    int k, buttons; short st[3]; unsigned f; union REGS r; struct SREGS sr; void *p;
+    pfm_init(PFM_LOCKSTEP); pfm_bind_game_thread(); pfm_program_start(2);
+    /* PIT: channel 0 at the BIOS divisor: 65536 / 1193182 Hz = 54925401 ns (18.2065 Hz) */
+    checkl((long)(1000000000.0 * PFM_PIT_DIVISOR / PFM_PIT_CLOCK), 54925401L, "PIT period in ns (sdl.c's tick)");
+    check(_dos_getvect(8) != 0 && _dos_getvect(9) != 0, "vectors 8 / 9 at the start: the BIOS's");
+    _dos_setvect(8, my_timer); _dos_setvect(9, my_kbd);
+    check(_dos_getvect(8) == (void (*)())my_timer, "_dos_getvect returns what _dos_setvect put");
+    /* lock step: every read of the counter delivers one timer interrupt first */
+    for (k = 0; k < 5; k++) pfm_tick_read();
+    checkl(timer_calls, 5, "lock step: 5 reads, 5 timer interrupts");
+    checkl((long)pfm_bios_ticks(), 0, "lock step: the BIOS tick stays pinned");
+    /* the interrupt flag: an event while IF is clear waits for the sti */
+    _disable();
+    pfm_post_key(0x1e); pfm_post_key(0x9e); pfm_service();
+    checkl(kbd_n, 0, "IF clear: the keyboard interrupt waits");
+    _enable();
+    checkl(kbd_n, 2, "sti: both bytes delivered");
+    checkl(kbd_bytes[0], 0x1e, "port 60h: the make code"); checkl(kbd_bytes[1], 0x9e, "port 60h: the break code");
+    f = flags_save_cli(); checkl((long)(f & 0x200), 0x200, "flags_save_cli: IF was set");
+    pfm_post_key(0xe0); pfm_service(); checkl(kbd_n, 2, "flags saved and cleared: waits");
+    flags_load(f); checkl(kbd_n, 3, "flags restored with IF: delivered");
+    pfm_tick_read();                    /* a handler's own _enable does not deliver inside the handler */
+    checkl(timer_calls, 6, "one more tick");
+    /* the mouse driver */
+    checkl(ms_reset(&buttons), 0xffff, "int 33h fn 0: installed (AX FFFFh)"); checkl(buttons, 2, "fn 0: two buttons");
+    ms_status(st); checkl(st[0], 0, "fn 3 after the reset: no button"); checkl(st[1], 320, "fn 3: x at the centre"); checkl(st[2], 100, "fn 3: y at the centre");
+    ms_xrange(0, 0x27e); ms_yrange(0, 0xc7);
+    memset(&r, 0, sizeof r); memset(&sr, 0, sizeof sr);
+    r.w.ax = 0x0c; r.w.cx = 0x1f; r.x.edx = (unsigned)(unsigned long)my_cb;    /* fn 0Ch: the event handler, all events */
+    int386x(0x33, &r, &r, &sr);
+    checkl((long)pfm_mouse_callback_mask(), 0x1f, "fn 0Ch: the event mask");
+    pfm_post_mouse(100, 50, 1, 4, -6); pfm_service();
+    checkl(cb_n, 1, "a move with a press: one callback"); checkl(cb_ax, 3, "callback AX: moved (1) + left pressed (2)");
+    checkl(cb_bx, 1, "callback BX: left button"); checkl(cb_cx, 100, "callback CX: x"); checkl(cb_dx, 50, "callback DX: y");
+    ms_status(st); checkl(st[0], 1, "fn 3: left held"); checkl(st[1], 100, "fn 3: x"); checkl(st[2], 50, "fn 3: y");
+    checkl((long)motion_read(), (long)(4u << 16 | 0xfffau), "fn 0Bh: mickeys CX 4 (high word), DX -6 (low word)");
+    checkl((long)motion_read(), 0, "fn 0Bh: counters cleared by the read");
+    pfm_post_mouse(700, 300, 0, 0, 0); pfm_service();
+    checkl(cb_ax, 1 | 4, "callback: moved, left released"); checkl(cb_cx, 0x27e, "x clamped to the range 0..27Eh"); checkl(cb_dx, 0xc7, "y clamped to 0..C7h");
+    ms_setpos(20, 30); ms_status(st); checkl(st[1], 60, "fn 4: x = column * 2"); checkl(st[2], 20, "fn 4: y = row");
+    {   /* DPMI 0300h: int 33h through the real-mode register block (the SWIFT query 53C1h: no such driver) */
+        struct { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; } __attribute__((packed)) rm;
+        memset(&rm, 0, sizeof rm); rm.eax = 0x53c1;
+        memset(&r, 0, sizeof r); r.x.eax = 0x300; r.x.ebx = 0x33; r.x.edi = (unsigned)(unsigned long)&rm;
+        int386x(0x31, &r, &r, &sr);
+        checkl(r.x.cflag, 0, "DPMI 0300h: done"); checkl(rm.eax, 0, "int 33h 53C1h: AX 0 (no SWIFT device)");
+        memset(&rm, 0, sizeof rm); rm.eax = 3; int386x(0x31, &r, &r, &sr);
+        checkl(rm.ecx, 60, "DPMI 0300h int 33h fn 3: CX"); }
+    /* DPMI 0100h / 0006h / 0101h: DOS memory at its real address */
+    memset(&r, 0, sizeof r); r.x.eax = 0x100; r.x.ebx = 0x20;     /* 512 bytes */
+    int386(0x31, &r, &r);
+    if (r.x.cflag) printf("note: no conventional memory arena (mmap at 10000h refused); DPMI checks skipped\n");
+    else {
+        unsigned seg = r.x.eax, sel = r.x.edx;
+        p = (void *)((unsigned long)seg << 4);
+        check(seg >= 0x1000 && seg < 0xa000, "DPMI 0100h: a segment below A000h");
+        memset(p, 0x5a, 512); check(((unsigned char *)p)[511] == 0x5a, "DPMI 0100h: segment << 4 is the block");
+        checkl((long)pfm_dos_block_size((char *)p + 12), 500, "the block's extent from an address inside it");
+        memset(&r, 0, sizeof r); r.x.eax = 6; r.x.ebx = sel; int386(0x31, &r, &r);
+        checkl((long)((unsigned long)r.w.cx << 16 | r.w.dx), (long)((unsigned long)seg << 4), "DPMI 0006h: the selector's base");
+        memset(&r, 0, sizeof r); r.x.eax = 0x100; r.x.ebx = 0x10; int386(0x31, &r, &r);
+        checkl((long)r.x.eax, (long)(seg + 0x20), "a second block right behind the first");
+        memset(&r, 0, sizeof r); r.x.eax = 0x101; r.x.edx = sel; int386(0x31, &r, &r); checkl(r.x.cflag, 0, "DPMI 0101h: freed");
+        memset(&r, 0, sizeof r); r.x.eax = 0x101; r.x.edx = sel; int386(0x31, &r, &r); checkl(r.x.cflag, 1, "DPMI 0101h twice: error");
+        memset(&r, 0, sizeof r); r.x.eax = 0x100; r.x.ebx = 0x8; int386(0x31, &r, &r);
+        checkl((long)r.x.eax, (long)seg, "first fit: the freed gap is used again");
+    }
+    memset(&r, 0, sizeof r); r.x.eax = 0x501; int386(0x31, &r, &r); checkl(r.x.cflag, 1, "DPMI 0501h: not offered");
+    memset(&r, 0, sizeof r); r.x.eax = 0x0f00; int386(0x10, &r, &r); checkl(r.h.al, 0x13, "int 10h fn 0Fh: the VGA model's mode");
+    /* a new program: no vector, no handler of the last one */
+    pfm_program_start(1);
+    check(_dos_getvect(8) != (void (*)())my_timer, "program start: the vectors are the BIOS's again");
+    checkl((long)pfm_mouse_callback_mask(), 0, "program start: no mouse handler");
+    pfm_tick_read(); checkl(timer_calls, 6, "program start: the old timer handler is not called");
+}
+
+/* ------------------------------------------------------------------ the DOS file names */
+extern int port_open(const char *path, int flags, ...);
+extern void pf_dosfs_mount(int drive, const char *dir);
+static void t_files(void)
+{
+    char cwd[1024], dir[1100]; int fd; FILE *f;
+    if (!getcwd(cwd, sizeof cwd)) return;
+    snprintf(dir, sizeof dir, "%s/cd", cwd); mkdir(dir, 0777);
+    snprintf(dir, sizeof dir, "%s/cd/Rloft", cwd); mkdir(dir, 0777);
+    snprintf(dir, sizeof dir, "%s/cd/Rloft/Res9", cwd);
+    if ((f = fopen(dir, "w")) != 0) { fputs("x", f); fclose(f); }
+    snprintf(dir, sizeof dir, "%s/cd", cwd);
+    pf_dosfs_mount(5, dir);                                  /* F: as INFO.DAT names it */
+    fd = port_open("F:\\RLOFT\\RES9", O_RDONLY | 0x40000000); check(fd >= 0, "F:\\RLOFT\\RES9 finds cd/Rloft/Res9 (any case)"); if (fd >= 0) close(fd);
+    fd = port_open("f:\\rloft\\res9", O_RDONLY); check(fd >= 0, "lower-case DOS name"); if (fd >= 0) close(fd);
+    fd = port_open("G:\\RES9", O_RDONLY); check(fd < 0, "a drive not mounted");
+}
+
+/* ------------------------------------------------------------------ the AIL adapter */
+extern void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock);
+extern void pfsdl_ail_program_start(const unsigned char *config);
+extern void (*pfsdl_ail_trace)(const char *line);
+extern int pfsdl_ail_register_driver(void *), pfsdl_ail_register_sequence(int, void *, int, void *, int), pfsdl_ail_timbre_request(int, int);
+extern int pfsdl_ail_sequence_status(int, int), pfsdl_ail_digital_playback_status(int), pfsdl_ail_sequence_volume(int, int);
+extern int pfsdl_ail_detect_device(int, int, int, int, int), pfsdl_ail_state_table_size(int), pfsdl_ail_default_timbre_cache_size(int);
+extern void pfsdl_ail_start_sequence(int, int), pfsdl_ail_stop_sequence(int, int), pfsdl_ail_set_sequence_volume(int, int, int, int);
+extern void pfsdl_ail_register_sound_buffer(int, void *, int, int), pfsdl_ail_start_digital_playback(int), pfsdl_ail_release_sequence_handle(int, int);
+extern struct { int min_api_version, type; } *pfsdl_ail_describe_driver(int);
+extern unsigned long pfsdl_iff_size(const void *data, unsigned long limit);
+static char tlog[4096];
+static void trace(const char *l) { strcat(tlog, l); strcat(tlog, "\n"); }
+static void t_ail(void)
+{
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    struct pfa_config c = { 22050, PFA_MUSIC_OPL2, 0, 0, 0 };
+    struct pfa *a = pfa_create(&c); unsigned char cfg[256]; static int16_t pcm[2 * 22050]; unsigned seg, sel;
+    /* XMIDI with one sequence: a note of 2 intervals, the end (FORM XDIR + CAT XMID, as the game's song groups) */
+    static const unsigned char xmidi[] = {
+        'F','O','R','M', 0,0,0,14, 'X','D','I','R', 'I','N','F','O', 0,0,0,2, 1,0,
+        'C','A','T',' ', 0,0,0,32, 'X','M','I','D',
+        'F','O','R','M', 0,0,0,20, 'X','M','I','D', 'E','V','N','T', 0,0,0,8, 0x92,0x3c,0x64,0x02, 0x03, 0xff,0x2f,0x00 };
+    /* VOC 1.10: one 8-bit block of 100 samples at 11111 Hz (time constant 256 - 1000000 / 11111 = 166), the end */
+    unsigned char voc[26 + 4 + 2 + 100 + 1]; unsigned char *dosx, *dosv;
+    memset(voc, 0, sizeof voc); memcpy(voc, "Creative Voice File\x1a", 20); voc[20] = 26; voc[22] = 0x0a; voc[23] = 1; voc[24] = 0x29; voc[25] = 0x11;
+    voc[26] = 1; voc[27] = 102; voc[30] = 166; voc[31] = 0; memset(voc + 32, 0xc0, 100); voc[132] = 0;
+    check(a != 0, "the engine"); if (!a) return;
+    checkl((long)pfsdl_iff_size(xmidi, 1000), (long)sizeof xmidi, "XMIDI extent from its IFF chunks");
+    pfsdl_ail_bind(a, &lock); pfsdl_ail_trace = trace;
+    memset(cfg, 0, sizeof cfg); cfg[0x14] = 1;               /* a digital driver configured: it registers first */
+    pfm_program_start(2); pfsdl_ail_program_start(cfg);
+    dosx = pfm_dos_alloc(sizeof xmidi, &seg, &sel); dosv = pfm_dos_alloc(sizeof voc, &seg, &sel);
+    if (!dosx || !dosv) { static unsigned char hx[sizeof xmidi], hv[sizeof voc]; dosx = hx; dosv = hv; }
+    memcpy(dosx, xmidi, sizeof xmidi); memcpy(dosv, voc, sizeof voc);
+    checkl(pfsdl_ail_register_driver(0), 0, "first driver: handle 0"); checkl(pfsdl_ail_register_driver(0), 1, "second: handle 1");
+    checkl(pfsdl_ail_describe_driver(0)->type, 2, "handle 0: digital (type 2)"); checkl(pfsdl_ail_describe_driver(1)->type, 3, "handle 1: XMIDI (type 3)");
+    checkl(pfsdl_ail_detect_device(1, 0x388, -1, -1, -1), 1, "detect: found");
+    checkl(pfsdl_ail_state_table_size(1), 0x100, "state table size"); checkl(pfsdl_ail_default_timbre_cache_size(1), 3584, "timbre cache: DEF_TC_SIZE");
+    checkl(pfsdl_ail_register_sequence(1, dosx, 0, 0, 0), 0, "register sequence 0: handle 0");
+    checkl(pfsdl_ail_timbre_request(1, 0), 0xffff, "no TIMB chunk: no timbre wanted");
+    pfsdl_ail_set_sequence_volume(1, 0, 90, 0);
+    checkl(pfsdl_ail_sequence_volume(1, 0), 90, "volume set: 90");
+    pfsdl_ail_start_sequence(1, 0);
+    checkl(pfsdl_ail_sequence_status(1, 0), 1, "started: playing (1)");
+    pthread_mutex_lock(&lock); pfa_render(a, pcm, 22050); pthread_mutex_unlock(&lock);   /* one second: 120 services */
+    checkl(pfsdl_ail_sequence_status(1, 0), 2, "after its end: done (2)");
+    pfsdl_ail_release_sequence_handle(1, 0);
+    pfsdl_ail_register_sound_buffer(0, dosv, 0, -1);
+    checkl(pfsdl_ail_digital_playback_status(0), 0, "VOC loaded: stopped (0)");
+    pfsdl_ail_start_digital_playback(0);
+    checkl(pfsdl_ail_digital_playback_status(0), 2, "VOC started: playing (2)");
+    pthread_mutex_lock(&lock); pfa_render(a, pcm, 2205); pthread_mutex_unlock(&lock);  /* 0.1 s: the 100 samples are past */
+    checkl(pfsdl_ail_digital_playback_status(0), 3, "VOC after its samples: done (3)");
+    {   const char *want =
+            "ail_register_driver -> 0 (digital)\n"
+            "ail_register_driver -> 1 (music)\n"
+            "ail_register_sequence 1 0 -> pfa_seq_register = 0\n"
+            "ail_timbre_request 1 0 -> pfa_timbre_request = ffff\n"
+            "ail_set_sequence_volume 1 0 90 0 -> pfa_seq_set_volume\n"
+            "ail_sequence_volume 1 0 -> pfa_seq_volume = 90\n"
+            "ail_start_sequence 1 0 -> pfa_seq_start\n"
+            "ail_sequence_status 1 0 -> pfa_seq_status = 1\n"
+            "ail_sequence_status 1 0 -> pfa_seq_status = 2\n"
+            "ail_release_sequence_handle 1 0 -> pfa_seq_release\n"
+            "ail_register_sound_buffer 0 -1 -> pfa_voc_load = 1\n"
+            "ail_digital_playback_status 0 -> pfa_voc_status = 0\n"
+            "ail_start_digital_playback 0 -> pfa_voc_start\n"
+            "ail_digital_playback_status 0 -> pfa_voc_status = 2\n"
+            "ail_digital_playback_status 0 -> pfa_voc_status = 3\n";
+        checks++;
+        if (strcmp(tlog, want)) { failed++; printf("FAIL the adapter's call log\n---- expected\n%s---- got\n%s----\n", want, tlog); } }
+    pfsdl_ail_trace = 0;
+}
+
+int main(void)
+{
+    t_keys(); t_view(); t_vga(); t_machine(); t_files(); t_ail();
+    printf("t_sdl: %d checks, %d failed\n", checks, failed);
+    return failed != 0;
+}

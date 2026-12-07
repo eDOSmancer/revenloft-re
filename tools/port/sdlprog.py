@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""The SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md; `make SDL=1`): CODE.1 and CODE.2 in one
+native 32-bit executable on the modern backend, build/sdl/ravenloft.
+
+usage: tools/port/sdlprog.py [--cc=gcc|clang] [-v]
+
+Each program is built as tools/port/hostprog.py builds the host integration runs (the IMPL=c build's C objects with
+the C references in place of the assembler, the names of the symbol database translated back to the original ones,
+the data in the order of the DOS build's map, the assembler objects' data and the state objects from the reference
+image, a stub ending the run for a function nothing defines), with three differences: the DOS backend stays (no fake:
+its interrupt handlers, key readers and int 33h calls run on the machine of src/platform/sdl/machine.c), the AIL
+entry points are the adapter's (src/platform/sdl/ail.c: each program's original name of ail_X renamed to pfsdl_ail_X),
+and the machine's glue (src/platform/sdl/glue.c, the program's names) is linked in.
+
+The merge (one process, two programs whose globals have the same names):
+  1. per program, every object compiled; the calls of pf_ticks, pf_input_poll, pf_key_pending, pf_key_peek, pf_key_wait,
+     pf_key_take_space outside the DOS backend renamed to the glue's pfsdl_ forms (objcopy --redefine-sym on each
+     object: the machine sees each read of the clock and each key poll);
+  2. the program's objects linked into one relocatable object (ld -r) with a linker script that puts all their data -
+     initialised, zero-initialised, the literals made writable - into one section .pfprogN in the order of the DOS
+     build's map, between __pfprogN_data_start and __pfprogN_data_end;
+  3. in that object: main -> pfprogN_main, exit -> pfm_prog_exit (src/platform/sdl/prog.c), the AIL entries -> the
+     adapter's; then every defined symbol made local but pfprogN_main and the two bounds (objcopy -G);
+  4. both objects linked with the shared layer: the machine and the SDL front end (src/platform/sdl), the audio engine
+     (src/platform/audio, ymfm), the host backend's VGA and DOS file models (src/platform/host), the DOS run-time
+     stand-ins (tools/port/host/dosshim.c; the machine's definitions of the same names come first) and the launcher
+     src/app/sdl/main.c; -lSDL3.
+Nothing of the game's sources changes; a program sees the other one's names nowhere."""
+import os, re, sys, csv, shutil, subprocess, time
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault('CONFIG', 'modular')
+import hosttest as H, hostprog as HP
+T = H.T
+import names as N
+OUT = os.path.join(ROOT, 'build', 'sdl')
+SDLDIR = 'src/platform/sdl'
+SHARED_C = ['src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/prog.c', 'src/platform/sdl/sdl.c',
+            'src/platform/sdl/audio.c', 'src/platform/sdl/ail.c', 'src/platform/sdl/script.c', 'src/app/sdl/main.c',
+            'src/platform/host/vga.c', 'src/platform/host/dosfs.c']
+AUDIO_C = ['pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c']
+YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
+HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space']   # glue.c
+
+def run(cmd, log, **kw):
+    p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
+    if p.returncode: log.append('%s: %s' % (os.path.basename(cmd[0]), (p.stderr or p.stdout).strip()[-600:]))
+    return not p.returncode
+
+def names_of(prog):
+    """{new name: original name} of the symbol database of the program (names/CODEn.csv)"""
+    return {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', T.PDIR[prog] + '.csv'), newline='')) if r['new']}
+
+def ail_map(prog):
+    """{original name of an AIL entry: the adapter's function}"""
+    out = {}
+    for new, orig in names_of(prog).items():
+        if not new.startswith('ail_'): continue
+        base = new[:-5] if new.endswith('_decl') else new
+        base = {'ail_timbre_cache_size': 'ail_default_timbre_cache_size'}.get(base, base)
+        out[orig] = 'pfsdl_' + base
+    return out
+
+def sdl_cflags():
+    p = subprocess.run(['pkg-config', '--cflags', 'sdl3'], capture_output=True, text=True)
+    return p.stdout.split()
+
+def build_program(h, prog, d, log, extra_code=(), extra_data=()):
+    """compile prog's objects, the glue, the stubs; link them into d/progN.o (relocatable, symbols local); returns the
+    path or None"""
+    k = prog[-1]
+    objs = H.objects(prog); states = set(T.state_objects(prog))
+    units, asm, pubs, dosobj = [], [], {}, set()
+    for o, (kind, src, opt) in objs.items():
+        pubs[o] = T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]
+        if kind == 'asm': asm.append(o); continue
+        if o in HP.HOST_REPLACED: continue
+        if pubs[o] & states: continue
+        fn = os.path.join(d, 'g_%s.c' % o)
+        open(fn, 'w', encoding='latin-1').write(H.game_text(prog, src))
+        units.append((fn, 'game', ' -j' in ' ' + opt, ['-Dmain=port_game_main'] if src.startswith('src/app/') else []))
+        if src.startswith('src/platform/dos/'): dosobj.add(os.path.join(d, 'g_%s.o' % o))
+    for f in HP.HOST_EXTRA:
+        fn = os.path.join(d, 'h_%s' % os.path.basename(f))
+        open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
+        units.append((fn, 'game', False, []))
+    tr = N.translator(T.PDIR[prog])
+    glue = os.path.join(d, 'glue.c')
+    open(glue, 'w', encoding='latin-1').write(tr(SDLDIR + '/glue.c', open(os.path.join(ROOT, SDLDIR, 'glue.c'), encoding='latin-1').read()))
+    ok = True; ofiles = []
+    for fn, kind, signed, extra in units:
+        o = os.path.splitext(fn)[0] + '.o'; ofiles.append(o)
+        ok &= h.cc(h.cflags(prog, True, signed) + extra + ['-fdata-sections'], fn, o, log)
+    gobj = os.path.join(d, 'glue.o')
+    ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections'], glue, gobj, log)
+    if not ok: return None
+    # the calls of the hooked functions outside the DOS backend go to the glue
+    orig = names_of(prog); hooks = [(orig.get(n, n), 'pfsdl_' + n[3:]) for n in HOOKED]
+    for o in ofiles:
+        if o in dosobj: continue
+        cmd = ['objcopy']
+        for a, b in hooks: cmd += ['--redefine-sym', '%s=%s' % (a, b)]
+        ok &= run(cmd + [o], log)
+    # the data of the assembler objects, the state objects, stubs (what is still missing after the last attempt)
+    have = set()
+    for o in ofiles + [gobj]: have |= H.nm(o)[0]
+    ablocks, asmlabels = h.asm_blocks(prog, asm, pubs, have)
+    st = [o for o in T.state_objects(prog) if o not in have]
+    with open(os.path.join(d, 'STUBS.c'), 'w') as f:
+        f.write('/* generated by tools/port/sdlprog.py: what the program does not define (a call ends the run) */\nextern void port_unexpected(const char *name);\n')
+        for n in extra_code: f.write('void %s(void) { port_unexpected("%s"); }\n' % (n, n))
+    with open(os.path.join(d, 'DATA.s'), 'w') as f:
+        f.write('# generated by tools/port/sdlprog.py\n.data\n')
+        for n, z, b in extra_data:
+            b = b if b is not None else bytes(z)
+            f.write('.section .data.%s,"aw"\n.globl %s\n%s:\n' % (n, n, n) + ''.join('    .byte %s\n' % ','.join(str(x) for x in b[j:j + 16]) for j in range(0, len(b), 16)))
+        h.write_states(f, prog, st, set(), sections=True)
+        h.write_asm_blocks(f, ablocks, sections=True)
+        f.write('.section .note.GNU-stack,"",@progbits\n')
+    ok &= h.cc([h.m, '-w', '-O1', '-fno-pie'], os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
+    ok &= h.cc([h.m], os.path.join(d, 'DATA.s'), os.path.join(d, 'DATA.o'), log)
+    if not ok: return None
+    game = ofiles + [os.path.join(d, 'DATA.o')]
+    layout = HP.data_layout(prog, d, game)
+    inner = [l for l in open(layout).read().splitlines() if l.strip().startswith('*(')]
+    HP.writable_rodata([gobj, os.path.join(d, 'STUBS.o')])
+    script = os.path.join(d, 'prog.ld')
+    with open(script, 'w') as f:
+        f.write('/* generated by tools/port/sdlprog.py: the program\'s data in one block, in the order of the DOS build\'s map */\n'
+                'SECTIONS\n{\n  .pfprog%s : ALIGN(16)\n  {\n    __pfprog%s_data_start = .;\n' % (k, k))
+        f.write('\n'.join(inner) + '\n')
+        f.write('    *(.data .data.* .rodata .rodata.* .bss .bss.*)\n    __pfprog%s_data_end = .;\n  }\n}\n' % k)
+    rel = os.path.join(d, 'prog%s.o' % k)
+    if not run(['ld', '-m', 'elf_i386', '-r', '--allow-multiple-definition', '-T', script, '-o', rel] + ofiles + [gobj, os.path.join(d, 'STUBS.o'), os.path.join(d, 'DATA.o')], log): return None
+    cmd = ['objcopy', '--redefine-sym', 'port_game_main=pfprog%s_main' % k, '--redefine-sym', 'exit=pfm_prog_exit']
+    for a, b in ail_map(prog).items(): cmd += ['--redefine-sym', '%s=%s' % (a, b)]
+    if not run(cmd + [rel], log): return None
+    if not run(['objcopy', '-G', 'pfprog%s_main' % k, '-G', '__pfprog%s_data_start' % k, '-G', '__pfprog%s_data_end' % k, rel], log): return None
+    return rel
+
+def shared_objects(h, log, cc):
+    d = os.path.join(OUT, 'shared'); os.makedirs(d, exist_ok=True); out = []
+    inc = ['-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-I', os.path.join(ROOT, 'tools', 'port', 'include')] + sdl_cflags()
+    for f in SHARED_C:
+        o = os.path.join(d, os.path.basename(os.path.dirname(f)) + '_' + os.path.basename(f)[:-2] + '.o')
+        warn = ['-Wall', '-Wextra', '-Werror'] if f.startswith((SDLDIR, 'src/app/')) else ['-w']
+        if not run([cc, '-m32', '-std=gnu99', '-O2', '-g', '-fno-pie', '-fno-strict-aliasing'] + warn + inc + ['-c', os.path.join(ROOT, f), '-o', o], log): return None
+        out.append(o)
+    for f in AUDIO_C:
+        o = os.path.join(d, f[:-2] + '.o')
+        if not run([cc, '-m32', '-std=c99', '-O2', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-c', os.path.join(ROOT, 'src', 'platform', 'audio', f), '-o', o], log): return None
+        out.append(o)
+    cxx = 'clang++' if cc == 'clang' else 'g++'
+    o = os.path.join(d, 'pfa_opl.o')
+    if not run([cxx, '-m32', '-std=c++14', '-O2', '-fno-pie', '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-isystem', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm'), '-c', os.path.join(ROOT, 'src', 'platform', 'audio', 'pfa_opl.cpp'), '-o', o], log): return None
+    out.append(o)
+    for f in YMFM:
+        o = os.path.join(d, f[:-4] + '.o')
+        if not run([cxx, '-m32', '-std=c++14', '-O2', '-fno-pie', '-w', '-c', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm', f), '-o', o], log): return None
+        out.append(o)
+    sh = h.dosshim(log)
+    return (out, sh) if sh else None
+
+def build(cc='gcc', verbose=False):
+    t0 = time.time(); log = []
+    h = H.Host(cc=cc)
+    for p in ('CODE.1', 'CODE.2'):
+        if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
+    T.reference.require()
+    if not subprocess.run(['pkg-config', '--exists', 'sdl3']).returncode == 0: raise SystemExit('SDL3 not found (pkg-config sdl3)')
+    os.makedirs(OUT, exist_ok=True)
+    sh = shared_objects(h, log, cc)
+    if not sh: print('\n'.join(log)); return 1
+    shared, dosshim = sh
+    libdir = subprocess.run(['pkg-config', '--variable=libdir', 'sdl3'], capture_output=True, text=True).stdout.strip()
+    lib32 = [x for x in ('/usr/lib32', libdir) if os.path.exists(os.path.join(x, 'libSDL3.so'))]
+    extra = {p: ([], []) for p in ('CODE.1', 'CODE.2')}
+    exe = os.path.join(OUT, 'ravenloft')
+    main_o = [o for o in shared if o.endswith('sdl_main.o')]
+    for attempt in range(3):
+        rels = {}
+        for p in ('CODE.1', 'CODE.2'):
+            d = os.path.join(OUT, T.PDIR[p])
+            if os.path.isdir(d): shutil.rmtree(d)
+            os.makedirs(d)
+            r = build_program(h, p, d, log, *extra[p])
+            if not r: print('SDL program %s: BUILD-FAIL  %s' % (p, '; '.join(log[-3:]))); return 1
+            rels[p] = r
+        # the shared layer: the machine's definitions ahead of dosshim's (the first definition wins)
+        lk = ['g++' if cc == 'gcc' else 'clang++', '-m32', '-no-pie', '-o', exe, rels['CODE.1'], rels['CODE.2']] + main_o + \
+             [o for o in shared if o not in main_o] + [dosshim, '-Wl,--allow-multiple-definition'] + ['-L' + x for x in lib32] + ['-lSDL3', '-lm', '-lpthread']
+        p_ = subprocess.run(lk, capture_output=True, text=True, errors='replace')
+        if not p_.returncode: break
+        und = sorted(set(re.findall(r"undefined reference to `([^']+)'", p_.stderr)))
+        if not und or attempt == 2:
+            print('SDL program: LINK-FAIL  %s' % ('undefined: ' + ' '.join(und[:20]) if und else p_.stderr.strip()[-800:])); return 1
+        for p in ('CODE.1', 'CODE.2'):
+            u = H.nm(rels[p])[1] & set(und)
+            mi = T.mapinfo(p); refmap = T.mapinfo(p, T.reference.map_path(p))
+            for n in sorted(u):
+                s_, off, z = mi.get(n, (1, 0, 4))
+                if s_ == 2: extra[p][1].append((n, z, T.image_bytes(p, h.cfg, s_, off, z) if n in refmap else None))
+                else: extra[p][0].append(n)
+    for p in ('CODE.1', 'CODE.2'):
+        print('SDL program %s: %d code stubs (%s), %d data stubs' % (p, len(extra[p][0]), ' '.join(extra[p][0][:10]), len(extra[p][1])))
+    print('SDL program: %s %d bytes (%s -m32, SDL3 %s, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc,
+          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), time.time() - t0))
+    return 0
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    cc = next((x.split('=', 1)[1] for x in a if x.startswith('--cc=')), 'gcc')
+    sys.exit(build(cc, '-v' in a))

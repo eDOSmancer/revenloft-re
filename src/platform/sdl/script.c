@@ -1,0 +1,202 @@
+/* @host */
+/* script.c - scripted input for the SDL3 program's tests (lane 5.F): lock step (machine.c PFM_LOCKSTEP), the input of a
+   script injected as SDL events at the service points, so that a run on the real DOS backend + the machine + SDL is
+   comparable with what the fake backend gives for the same input (tools/port/sdltest.py makes the script from a fake
+   run's FAKE.LOG: the events in the order the fake delivered them, each with the virtual clock at its delivery).
+   Lines:
+     program N          the events below are for a run of CODE.N (held until it runs)
+     click R C @T       a left click at the game's position row R, column C (the driver's position C * 2, R)
+     rclick R C @T      the same with the right button
+     key K @T           a key: K the code the game's key reader returns (ASCII, or 0x100 + scan code)
+     quit               Alt+Q, as the keyboard sends it
+     screen LABEL       (CODE.2) the CRCs of the shown page, as the fake's `screen`, at the main loop's next iteration
+     note TEXT          a line to the log
+   As the fake keyboard of CODE.2 does, a run of CODE.2 that reaches the main loop with the script exhausted ends with
+   exit code 61h.
+   @T: the tick count set when the event is delivered as the fake delivered it (the next read of the counter gives
+   T + 1, as the fake's next read does): the clock at every input is the fake's.  Delivery follows the fake drivers
+   (src/platform/fake/mouse_c1.c, mouse_c2.c, irq_c1.c, irq_c2.c):
+     CODE.1 click   at the mouse status calls: the pointer moves to the position, 8 calls later the button goes down
+                    (that call sees it: @T), at the next call up;
+     CODE.2 click   button down at a status call, held for 7 more calls, up at the 8th (@T there);
+     CODE.1 key     at a key poll (pf_input_poll, pf_key_pending, pf_key_peek, pf_key_wait: the program's calls are
+                    renamed to the glue, glue.c): make code (@T); the next event waits until the program has taken the
+                    key (a wait returned it); the break code goes just before the next event's input;
+     CODE.2 key     make at a key poll, break at the main loop's next iteration (pf_key_take_space, @T there).
+   The log (SDL.LOG in the current directory): every event as delivered with the clock, the screen lines. */
+#include <SDL3/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include "machine.h"
+
+extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
+extern void pfsdl_view_cached(struct pfm_view *v);
+
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE };
+struct sev { int kind, a, b, t; char text[64]; };
+static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, last_x = 320, last_y = 100;
+static FILE *logf;
+enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12 };
+
+static void slog(const char *fmt, ...)
+{
+    va_list a;
+    if (!logf) return;
+    va_start(a, fmt); vfprintf(logf, fmt, a); va_end(a);
+    fputc('\n', logf); fflush(logf);
+}
+
+int pfsdl_script_load(const char *path)
+{
+    FILE *f = fopen(path, "r"); char line[256];
+    if (!f) return 0;
+    while (fgets(line, sizeof line, f)) {
+        struct sev e; char w[32], *at; memset(&e, 0, sizeof e); e.t = -1;
+        if (sscanf(line, "%31s", w) != 1 || w[0] == '#') continue;
+        if ((at = strchr(line, '@')) != 0) e.t = atoi(at + 1);
+        if (!strcmp(w, "program")) { e.kind = S_PROGRAM; sscanf(line, "%*s %d", &e.a); }
+        else if (!strcmp(w, "click") || !strcmp(w, "rclick")) { e.kind = w[0] == 'r' ? S_RCLICK : S_CLICK; sscanf(line, "%*s %d %d", &e.a, &e.b); }
+        else if (!strcmp(w, "key")) { e.kind = S_KEY; sscanf(line, "%*s %i", &e.a); }
+        else if (!strcmp(w, "quit")) e.kind = S_QUIT;
+        else if (!strcmp(w, "screen")) { e.kind = S_SCREEN; sscanf(line, "%*s %63s", e.text); }
+        else if (!strcmp(w, "note")) { e.kind = S_NOTE; line[strcspn(line, "\r\n")] = 0; snprintf(e.text, sizeof e.text, "%.63s", line + 5); }
+        else { fprintf(stderr, "script: unknown line %s", line); fclose(f); return 0; }
+        ev = realloc(ev, sizeof *ev * (size_t)(nev + 1)); ev[nev++] = e;
+    }
+    fclose(f);
+    logf = fopen("SDL.LOG", "a");
+    slog("script: %d events", nev);
+    return 1;
+}
+void pfsdl_script_log(const char *line) { slog("%s", line); }
+
+/* the SDL scancode of a key code of the game's reader (keys.h: ASCII, or 0x100 + scan code) */
+static int scancode_of(int code)
+{
+    int sc; unsigned char b[6];
+    if (code >= 'a' && code <= 'z') code -= 32;
+    if (code >= 'A' && code <= 'Z') return SDL_SCANCODE_A + code - 'A';
+    if (code >= '1' && code <= '9') return SDL_SCANCODE_1 + code - '1';
+    switch (code) {
+    case '0': return SDL_SCANCODE_0;     case 13: return SDL_SCANCODE_RETURN; case 8: return SDL_SCANCODE_BACKSPACE;
+    case 27: return SDL_SCANCODE_ESCAPE; case ' ': return SDL_SCANCODE_SPACE; case 9: return SDL_SCANCODE_TAB;
+    case '-': return SDL_SCANCODE_MINUS; case '.': return SDL_SCANCODE_PERIOD; case ',': return SDL_SCANCODE_COMMA;
+    }
+    if (code > 0x100)                       /* 0x100 + scan code: the key whose set-1 make code it is, without E0 */
+        for (sc = 0; sc < SDL_SCANCODE_COUNT; sc++)
+            if (pfm_scancode_bytes(sc, 1, b) == 1 && b[0] == (code & 0xff)) return sc;
+    return SDL_SCANCODE_UNKNOWN;
+}
+
+static void key_event(SDL_Event *e, int sc, int down)
+{
+    memset(e, 0, sizeof *e);
+    e->type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    e->key.scancode = (SDL_Scancode)sc; e->key.down = down;
+}
+static int mouse_events(SDL_Event *e, int row, int col, int button, int down, int move)
+{
+    struct pfm_view v; float x, y; int n = 0, dx = 2 * col, dy = row;
+    pfsdl_view_cached(&v);
+    pfm_driver_to_window(&v, dx, dy, &x, &y);
+    if (move) {
+        memset(&e[n], 0, sizeof e[n]);
+        e[n].type = SDL_EVENT_MOUSE_MOTION; e[n].motion.x = x; e[n].motion.y = y;
+        e[n].motion.xrel = (float)(dx - last_x) * (float)v.vw / 640.0f; e[n].motion.yrel = (float)(dy - last_y) * (float)v.vh / 200.0f;
+        n++; last_x = dx; last_y = dy;
+    }
+    if (button) {
+        memset(&e[n], 0, sizeof e[n]);
+        e[n].type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+        e[n].button.button = (Uint8)button; e[n].button.down = down; e[n].button.x = x; e[n].button.y = y;
+        n++;
+    }
+    return n;
+}
+static int release_held(SDL_Event *e)
+{
+    if (held_key < 0) return 0;
+    key_event(e, held_key, 0); held_key = -1;
+    return 1;
+}
+static void done(const char *what, int clock_set)
+{
+    struct sev *s = &ev[pos];
+    if (clock_set && s->t >= 0) pfm_set_tick_request(s->t);
+    if (s->kind == S_KEY) slog("%d %s %d clock %d", pos, what, s->a, s->t);
+    else if (s->kind == S_CLICK || s->kind == S_RCLICK) slog("%d %s %d %d clock %d", pos, what, s->a, s->b, s->t);
+    else slog("%d %s", pos, what);
+    pos++; phase = 0; polls = 0;
+}
+
+extern void pfm_prog_exit(int code);
+static void point(int kind)
+{
+    SDL_Event e[8]; int n = 0, prog = pfm_program();
+    struct sev *s;
+    if (pos >= nev && prog == 2 && kind == PT_FRAME && nev) {  /* as the fake keyboard (irq_c2.c): the end of the run */
+        slog("script exhausted in the main loop"); pfm_prog_exit(0x61);
+    }
+    while (pos < nev) {
+        s = &ev[pos];
+        switch (s->kind) {
+        case S_PROGRAM: if (prog != s->a) return; slog("%d program %d", pos, s->a); pos++; continue;
+        case S_NOTE: slog("%d note %s", pos, s->text); pos++; continue;
+        case S_SCREEN: {
+            unsigned long c[4];
+            if (kind != PT_FRAME) return;
+            pfm_screen_crcs(c);
+            slog("%s shown page %d planes %08lx %08lx %08lx %08lx", s->text, pf_vga_start_address() / 0x8000, c[0], c[1], c[2], c[3]);
+            pos++; continue;
+        }
+        case S_QUIT:
+            if (kind != PT_KEY && kind != PT_FRAME) return;
+            n = release_held(e);
+            key_event(&e[n++], SDL_SCANCODE_LALT, 1); key_event(&e[n++], SDL_SCANCODE_Q, 1);
+            key_event(&e[n++], SDL_SCANCODE_Q, 0); key_event(&e[n++], SDL_SCANCODE_LALT, 0);
+            pfsdl_push_and_wait(e, n); done("quit", 0); return;
+        case S_KEY:
+            if (prog == 1) {                /* make at a key poll; the event ends when the program takes the key */
+                if (phase == 0) {
+                    if (kind != PT_KEY) return;
+                    n = release_held(e);
+                    held_key = scancode_of(s->a); key_event(&e[n++], held_key, 1);
+                    pfsdl_push_and_wait(e, n); pfm_set_tick_request(s->t); phase = 1; return;
+                }
+                if (kind != PT_TAKEN) return;
+                done("key", 0); continue;
+            }
+            if (phase == 0) {
+                if (kind != PT_KEY) return;
+                n = release_held(e);
+                held_key = scancode_of(s->a); key_event(&e[n++], held_key, 1);
+                pfsdl_push_and_wait(e, n); phase = 1; return;
+            }
+            if (kind != PT_FRAME) return;
+            n = release_held(e); pfsdl_push_and_wait(e, n); done("key", 1); return;
+        case S_CLICK: case S_RCLICK: {
+            int b = s->kind == S_CLICK ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
+            if (kind != PT_MOUSE) return;
+            if (prog == 1) {
+                if (phase == 0) { n = release_held(e); n += mouse_events(e + n, s->a, s->b, 0, 0, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 0; return; }
+                if (phase == 1) { if (++polls < 8) return; n = mouse_events(e, s->a, s->b, b, 1, 0); pfsdl_push_and_wait(e, n); phase = 2; pfm_set_tick_request(s->t); return; }
+                n = mouse_events(e, s->a, s->b, b, 0, 0); pfsdl_push_and_wait(e, n);
+                done(s->kind == S_CLICK ? "click" : "rclick", 0); return;
+            }
+            if (phase == 0) { n = release_held(e); n += mouse_events(e + n, s->a, s->b, b, 1, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 1; return; }
+            if (++polls < 8) return;
+            n = mouse_events(e, s->a, s->b, b, 0, 0); pfsdl_push_and_wait(e, n);
+            done(s->kind == S_CLICK ? "click" : "rclick", 1); return;
+        }
+        }
+        return;
+    }
+}
+void pfsdl_script_start(void) { pfm_point_hook = point; }
+
+/* the glue's key and frame points (glue.c) */
+void pfm_key_taken(int code) { (void)code; if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_TAKEN); }
+void pfm_key_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_KEY); pfm_service(); }
+void pfm_frame_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_FRAME); pfm_service(); }

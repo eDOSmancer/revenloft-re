@@ -1,0 +1,162 @@
+/* @host */
+/* sdl.c - the SDL3 front end of the machine (lane 5.F): the window that shows what the VGA scans out, the keyboard
+   and the mouse as the PC's, the PIT's timer in real time; the sound is audio.c's.  Everything SDL of the program is
+   in this directory.  Runs on the process's main thread (SDL's event and video thread); the game runs on its own thread
+   (src/app/sdl/main.c) and gets interrupts from here (machine.c).
+   - video: about 70 times a second the VGA model's picture (pf_vga_scanout: the CRTC's start address, line compare,
+     the planes, the DAC) as an ARGB texture, drawn into the view rectangle (map.c pfm_view_for_window: integer scaling;
+     --aspect 4:3 the 4:3 picture of the monitor); nearest-neighbour scaling, the rest of the window black;
+   - keyboard: each key event as the bytes of scan code set 1 (map.c pfm_scancode_bytes, with E0 / E1 prefixes, make
+     and break; SDL's key repeat as the keyboard's typematic repeat of the make code), each byte one IRQ 1;
+   - mouse: the pointer's position in the window as the driver's 640 x 200 position (map.c), its movement as mickeys
+     (8 per 8 units horizontally, 16 per 8 vertically: the driver's default ratios), the left and right buttons; the
+     system's pointer is hidden over the picture (the game draws its own);
+   - time (real time only): one IRQ 0 every 65536 / 1193182 s, the BIOS rate the game's timer handler sees;
+   - closing the window: Alt+Q as the keyboard sends it (the game asks "Quit (Y/N)?"); closing again ends the process.
+   Lock step (the tests): no timer here; the script (script.c) pushes its input as SDL events and waits until this
+   loop has handed them to the machine (a user event closes each batch). */
+#include <SDL3/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "machine.h"
+
+static SDL_Window *win;
+static SDL_Renderer *ren;
+static SDL_Texture *tex;
+static int aspect43, quit_requests, buttons;
+static float mick_fx, mick_fy;
+static struct pfm_view view;
+static volatile int game_done;
+static SDL_Mutex *sync_lock; static SDL_Condition *sync_cond; static Uint32 sync_event; static volatile int synced;
+
+int pfsdl_init(const char *title, int scale, int aspect, int fullscreen)
+{
+    int w, h;
+    SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");     /* SIGINT / SIGTERM end the process as for any program */
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) { fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return 0; }
+    aspect43 = aspect;
+    if (scale < 1) scale = 2;                    /* the window: scale times the view's unit (640 x 400, 4:3: 640 x 480) */
+    w = 640 * scale; h = (aspect ? 480 : 400) * scale;
+    if (!SDL_CreateWindowAndRenderer(title, w, h, SDL_WINDOW_RESIZABLE | (fullscreen ? SDL_WINDOW_FULLSCREEN : 0), &win, &ren)) {
+        fprintf(stderr, "SDL_CreateWindowAndRenderer: %s\n", SDL_GetError()); return 0;
+    }
+    tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 320, 400);
+    if (!tex) { fprintf(stderr, "SDL_CreateTexture: %s\n", SDL_GetError()); return 0; }
+    SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
+    SDL_HideCursor();
+    sync_lock = SDL_CreateMutex(); sync_cond = SDL_CreateCondition();
+    sync_event = SDL_RegisterEvents(1);
+    return 1;
+}
+
+static void update_view(void)
+{
+    int ww = 0, wh = 0;
+    SDL_GetRenderOutputSize(ren, &ww, &wh);
+    pfm_view_for_window(ww, wh, aspect43, &view);
+}
+void pfsdl_view_cached(struct pfm_view *v) { *v = view; }        /* the game's thread: as the loop last saw it */
+
+/* RAVENLOFT_SHOT=FILE.bmp [RAVENLOFT_SHOT_AT=seconds]: the picture as the VGA scans it out, once (a check without a
+   window on the desktop) */
+static void shot(const unsigned *argb, int rows)
+{
+    static int done; const char *f = getenv("RAVENLOFT_SHOT"), *at = getenv("RAVENLOFT_SHOT_AT");
+    SDL_Surface *s;
+    if (done || !f || rows <= 0 || SDL_GetTicks() < (Uint64)(at ? atof(at) * 1000 : 0)) return;
+    done = 1;
+    if ((s = SDL_CreateSurfaceFrom(320, rows, SDL_PIXELFORMAT_ARGB8888, (void *)argb, 320 * 4)) != 0) { SDL_SaveBMP(s, f); SDL_DestroySurface(s); }
+}
+
+static void present(void)
+{
+    static unsigned char pix[320 * 400], rgb[768]; static unsigned argb[320 * 400];
+    int rows = pf_vga_scanout(pix, 400, rgb); SDL_FRect dst;
+    update_view();
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+    SDL_RenderClear(ren);
+    if (rows > 0) {
+        pfm_frame_argb(pix, rows, rgb, argb);
+        SDL_UpdateTexture(tex, 0, argb, 320 * 4);
+        shot(argb, rows);
+        dst.x = (float)view.vx; dst.y = (float)view.vy; dst.w = (float)view.vw; dst.h = (float)view.vh * (float)rows / 400.0f;
+        { SDL_FRect src = { 0, 0, 320, (float)rows }; SDL_RenderTexture(ren, tex, &src, &dst); }
+    }
+    SDL_RenderPresent(ren);
+}
+
+static void key(int sc, int down)
+{
+    unsigned char b[6]; int n = pfm_scancode_bytes(sc, down, b), k;
+    for (k = 0; k < n; k++) pfm_post_key(b[k]);
+}
+
+static void mouse_to_machine(float wx, float wy, float xrel, float yrel)
+{
+    int dx, dy, mx, my;
+    pfm_window_to_driver(&view, wx, wy, &dx, &dy);
+    mick_fx += xrel * 640.0f / (float)view.vw; mick_fy += yrel * 200.0f / (float)view.vh * 2.0f;
+    mx = (int)mick_fx; my = (int)mick_fy; mick_fx -= (float)mx; mick_fy -= (float)my;
+    pfm_post_mouse(dx, dy, buttons, mx, my);
+}
+
+static void event(const SDL_Event *e)
+{
+    switch (e->type) {
+    case SDL_EVENT_QUIT:
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        if (++quit_requests > 1) { fprintf(stderr, "closed\n"); exit(0); }
+        key(SDL_SCANCODE_LALT, 1); key(SDL_SCANCODE_Q, 1); key(SDL_SCANCODE_Q, 0); key(SDL_SCANCODE_LALT, 0);
+        break;
+    case SDL_EVENT_KEY_DOWN: quit_requests = 0; key(e->key.scancode, 1); break;
+    case SDL_EVENT_KEY_UP: key(e->key.scancode, 0); break;
+    case SDL_EVENT_MOUSE_MOTION: mouse_to_machine(e->motion.x, e->motion.y, e->motion.xrel, e->motion.yrel); break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP: {
+        int bit = e->button.button == SDL_BUTTON_LEFT ? 1 : e->button.button == SDL_BUTTON_RIGHT ? 2 : 0;
+        if (!bit) break;
+        if (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN) buttons |= bit; else buttons &= ~bit;
+        mouse_to_machine(e->button.x, e->button.y, 0, 0);
+        break;
+    }
+    default:
+        if (e->type == sync_event) {        /* the script's batch is with the machine */
+            SDL_LockMutex(sync_lock); synced = (int)e->user.code; SDL_SignalCondition(sync_cond); SDL_UnlockMutex(sync_lock);
+        }
+        break;
+    }
+}
+
+/* the script (lock step, the game's thread): push a batch of events and wait until the loop has taken them */
+void pfsdl_push_and_wait(SDL_Event *ev, int n)
+{
+    static int seq; SDL_Event s; int k;
+    for (k = 0; k < n; k++) SDL_PushEvent(&ev[k]);
+    memset(&s, 0, sizeof s); s.type = sync_event; s.user.code = ++seq;
+    SDL_LockMutex(sync_lock);
+    SDL_PushEvent(&s);
+    while (synced != seq) SDL_WaitCondition(sync_cond, sync_lock);
+    SDL_UnlockMutex(sync_lock);
+}
+
+void pfsdl_game_done(void) { game_done = 1; }
+
+/* the loop: events, the timer (real time), the picture; until the game's thread says it is done */
+void pfsdl_loop(void)
+{
+    Uint64 next_tick = SDL_GetTicksNS(), next_frame = next_tick, period = (Uint64)(1000000000.0 * PFM_PIT_DIVISOR / PFM_PIT_CLOCK);
+    SDL_Event e;
+    update_view();
+    while (!game_done) {
+        Uint64 now;
+        while (SDL_PollEvent(&e)) event(&e);
+        now = SDL_GetTicksNS();
+        if (pfm_mode() == PFM_REALTIME) while (now >= next_tick) { pfm_post_timer(); next_tick += period; }
+        if (now >= next_frame) { present(); next_frame = now + 14268000; }
+        SDL_DelayNS(500000);
+    }
+    present();
+}
+
+void pfsdl_quit(void) { SDL_Quit(); }

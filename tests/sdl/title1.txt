@@ -1,0 +1,8 @@
+# lane 5.F, tools/port/sdltest.py e2e sdl1 part 1: CODE.2 started without CHARS (the launcher's first run): the title
+# menu; a click on "create characters" (the menu entries are hit by the pointer's row: <= 285 intro, <= 300 load,
+# <= 317 create, else quit; front_title_menu) leaves with exit code 10.  The first click may end the title animation,
+# the next ones move the pointer onto the entry (the highlight follows the pointer) and run it.
+click 310 100
+click 310 100
+click 310 100
+click 310 100

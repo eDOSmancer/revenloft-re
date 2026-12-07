@@ -73,6 +73,10 @@ GATES = [
     ('build HOST',      ['all', 'HOST=1'],                           False, r'^host program CODE\.\d'),
     ('test HOST',       ['test', 'HOST=1'],                          True,  r'^tests \('),
     ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: src/platform/audio, 4 native builds; game data when present
+    # phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F"): the SDL3 program (both programs in one process on the modern
+    # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs
+    ('build SDL',       ['all', 'SDL=1'],                            False, r'^SDL program'),
+    ('sdl-test',        ['sdl-test'],                                False, r'^(?:unit|e2e|sdl tests):'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
@@ -100,6 +104,8 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name == 'build HOST': return '; '.join(' '.join(l.split()[2:5]) for l in lines)
+    if name == 'build SDL': return '; '.join(l for l in lines if 'bytes' in l)
+    if name == 'sdl-test': return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
         if not g and not g4: return '; '.join(' '.join(l.split()[1:4]) for l in lines if re.match(r'[0-9a-f]{40} ', l))   # OW2: no gate b
@@ -251,6 +257,11 @@ def main():
         if rc == 0:                                      # lane 5.C: the host build of both programs (gcc, seconds)
             g = next(x for x in GATES if x[0] == 'build HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
+            for gname in ('build SDL', 'sdl-test'):
+                g = next(x for x in GATES if x[0] == gname)
+                rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if gname == 'sdl-test' else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if gname == 'sdl-test' else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
+                if rc: break
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)
             print('changed since %s: %d files; tests affected: %d%s' % (srange, len(ch), len(ts), (' (%s)' % note) if note else ''))

@@ -1,0 +1,169 @@
+/* @host */
+/* main.c - the SDL3 program: CODE.1 and CODE.2 in one process on the modern backend (phase 5, lane 5.F; docs/RUNNING.md,
+   docs/REFACTOR.md 6.6 "Status: 5.F").  It takes the place of the DOS launcher R.EXE and keeps its contract (read from
+   the launcher of the game's release):
+     a 256-byte configuration block, zero, whose address the programs get as their one argument in decimal;
+     the directories WORK and AUTOMAPS made in the game directory;
+     CODE.2 first; its exit code 10 runs CODE.1 (character creation), whose exit code 10 runs CODE.2 again; CODE.2's
+     exit code 12 (the party's death, the end of the story) deletes CHARS and runs CODE.2 again; any other exit code
+     ends the loop, CHARS is deleted and the program ends with that code.
+   The two programs are linked side by side (tools/port/sdlprog.py: each one's objects in one relocatable object with
+   only its entry and data bounds global) and run one after the other on the game's thread (src/platform/sdl/prog.c);
+   the process's main thread is SDL's (src/platform/sdl/sdl.c).  What R.EXE leaves to SOUND.CFG this program puts into
+   the block itself unless --sound-cfg: the game's FM music and digital effects (the configuration's "read" flag set, so
+   the programs do not read SOUND.CFG), played by the portable audio engine.  The game's files are those of the game
+   directory (drive D:, the current directory, as under DOS), the CD's at the drive letter its INFO.DAT names.
+   Options (also RAVENLOFT_GAME / RAVENLOFT_CD in the environment):
+     --game DIR      the game directory (the installed files: RES*, LEVELS.DAT, INFO.DAT, SAMPLE.AD, the A32*.DLL ...;
+                     the game writes its saves, WORK and AUTOMAPS there)
+     --cd DIR        the CD's files (the speech; the disk check)
+     --scale N       window size: N times 640 x 400 (or 640 x 480 with --aspect 4:3); default 2
+     --aspect 4:3    show the 4:3 picture of a VGA monitor (default: square pixels, integer scaling)
+     --fullscreen    --opl2 (Ad Lib / Sound Blaster FM instead of OPL3)   --no-sound   --sound-cfg (the game's SOUND.CFG)
+   For the tests (tools/port/sdltest.py): --lockstep SCRIPT (src/platform/sdl/script.c), --block OFF:VAL,...
+   (configuration bytes, hex), --only N (one run of CODE.N). */
+#define _GNU_SOURCE
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <ctype.h>
+#include <pthread.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include "machine.h"
+
+struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
+extern int pfm_prog_run(int prog, struct pfm_prog *p, int argc, char **argv);
+extern int pfprog1_main(int, char **), pfprog2_main(int, char **);
+extern unsigned char __pfprog1_data_start[], __pfprog1_data_end[], __pfprog2_data_start[], __pfprog2_data_end[];
+extern int pfsdl_init(const char *title, int scale, int aspect, int fullscreen), pfsdl_audio_init(int opl2);
+extern void pfsdl_loop(void), pfsdl_game_done(void), pfsdl_quit(void), pfsdl_script_start(void), pfsdl_script_log(const char *);
+extern int pfsdl_script_load(const char *path);
+extern void pfsdl_ail_program_start(const unsigned char *config);
+extern void pf_dosfs_mount(int drive, const char *dir);
+
+static struct pfm_prog progs[3] = { { 0, 0, 0, 0 },
+    { pfprog1_main, __pfprog1_data_start, __pfprog1_data_end, 0 }, { pfprog2_main, __pfprog2_data_start, __pfprog2_data_end, 0 } };
+static unsigned char block[256];
+static int only, exit_code, lockstep;
+
+/* the sound part of the block, as the game's set-up program writes SOUND.CFG (include/records.h struct game_config):
+   a device (word +8, not 0x71 "none"), a digital driver (+0x14, its file +0x24: the Sound Blaster's), the FM music
+   driver (+0x16: Sound Blaster Pro 2 FM, OPL3; or the Sound Blaster's, OPL2) and the music kind +0x32 = 2 (FM: the
+   standard songs and the timbres of SAMPLE.AD; 3 / 4 are MT-32 / General MIDI), then the "read" flags +0x64 / +0x66 */
+static void sound_block(int opl2)
+{
+    static const short ports[4] = { 0x220, 7, 1, 0 };
+    int k;
+    for (k = 0; k < 4; k++) { block[2 * k] = (unsigned char)ports[k]; block[2 * k + 1] = (unsigned char)(ports[k] >> 8); }
+    block[8] = 0x70;
+    for (k = 0; k < 4; k++) { block[0x0a + 2 * k] = (unsigned char)ports[k]; block[0x0b + 2 * k] = (unsigned char)(ports[k] >> 8); }
+    block[0x14] = 1;
+    strcpy((char *)block + 0x16, opl2 ? "A32SBFM.DLL" : "A32SP2FM.DLL");
+    strcpy((char *)block + 0x24, "A32SBDG.DLL");
+    block[0x32] = 2;
+    block[0x64] = 1; block[0x66] = 1;
+}
+
+static int run(int prog)
+{
+    char arg[16], name[8], line[64]; char *av[3]; int rc;
+    snprintf(arg, sizeof arg, "%lu", (unsigned long)block);
+    snprintf(name, sizeof name, "code.%d", prog);
+    av[0] = name; av[1] = arg; av[2] = 0;
+    pfsdl_ail_program_start(block);
+    if (lockstep) { snprintf(line, sizeof line, "run CODE.%d", prog); pfsdl_script_log(line); }
+    rc = pfm_prog_run(prog, &progs[prog], 2, av);
+    if (lockstep) {                             /* the tests: the exit code, the files the fake runs report */
+        FILE *f;
+        snprintf(line, sizeof line, "exit CODE.%d %02x", prog, rc); pfsdl_script_log(line);
+        if (prog == 1 && (f = fopen("CHARS", "rb")) != 0) {
+            static unsigned char buf[65536]; size_t n = fread(buf, 1, sizeof buf, f); char l2[96];
+            fclose(f);
+            snprintf(l2, sizeof l2, "file after CODE.1: file CHARS bytes=%lu crc=%08lx", (unsigned long)n, pfm_crc32(0, buf, n));
+            pfsdl_script_log(l2);
+        }
+    }
+    return rc;
+}
+
+static void *game(void *arg)
+{
+    int rc = 10;
+    (void)arg;
+    pfm_bind_game_thread();
+    if (only) rc = run(only);
+    else {
+        while (rc == 10) {                              /* R.EXE */
+            rc = run(2);
+            if (rc == 10) rc = run(1);
+            else if (rc == 12) { unlink("CHARS"); rc = 10; }
+        }
+        unlink("CHARS");
+    }
+    exit_code = rc;
+    pfsdl_game_done();
+    return 0;
+}
+
+static void usage(void)
+{
+    fprintf(stderr, "usage: ravenloft [--game DIR] [--cd DIR] [--scale N] [--aspect 4:3] [--fullscreen] [--opl2] [--no-sound] [--sound-cfg]\n"
+                    "  (or RAVENLOFT_GAME / RAVENLOFT_CD in the environment; docs/RUNNING.md)\n");
+    exit(2);
+}
+
+int main(int argc, char **argv)
+{
+    const char *gamedir = getenv("RAVENLOFT_GAME"), *cd = getenv("RAVENLOFT_CD"), *script = 0, *blk = 0;
+    int k, scale = 2, aspect = 0, fullscreen = 0, opl2 = 0, nosound = 0, soundcfg = 0; pthread_t t; pthread_attr_t at;
+    for (k = 1; k < argc; k++) {
+        const char *a = argv[k], *v = k + 1 < argc ? argv[k + 1] : 0;
+        if (!strcmp(a, "--game") && v) gamedir = argv[++k];
+        else if (!strcmp(a, "--cd") && v) cd = argv[++k];
+        else if (!strcmp(a, "--scale") && v) scale = atoi(argv[++k]);
+        else if (!strcmp(a, "--aspect") && v) aspect = !strcmp(argv[++k], "4:3");
+        else if (!strcmp(a, "--fullscreen")) fullscreen = 1;
+        else if (!strcmp(a, "--opl2")) opl2 = 1;
+        else if (!strcmp(a, "--no-sound")) nosound = 1;
+        else if (!strcmp(a, "--sound-cfg")) soundcfg = 1;
+        else if (!strcmp(a, "--lockstep") && v) script = argv[++k];
+        else if (!strcmp(a, "--block") && v) blk = argv[++k];
+        else if (!strcmp(a, "--only") && v) only = atoi(argv[++k]);
+        else usage();
+    }
+    if (!gamedir) { fprintf(stderr, "ravenloft: no game directory (--game DIR or RAVENLOFT_GAME)\n"); usage(); }
+    if (cd && !(cd = realpath(cd, 0))) { perror("--cd"); return 2; }       /* before the change of directory */
+    if (script && !(script = realpath(script, 0))) { perror("--lockstep"); return 2; }
+    if (chdir(gamedir)) { perror(gamedir); return 2; }
+    if (access("RES0", R_OK) && access("res0", R_OK)) fprintf(stderr, "ravenloft: %s does not look like the game's directory (no RES0)\n", gamedir);
+    if (cd) {                                   /* the CD at the drive letter of INFO.DAT's path ("E:\RLOFT") */
+        FILE *f = fopen("INFO.DAT", "rb"); unsigned char b[64]; size_t n = f ? fread(b, 1, sizeof b, f) : 0; int drive = 4;
+        if (f) fclose(f);
+        for (size_t j = 1; j + 1 < n; j++) if (b[j] == ':' && b[j + 1] == '\\' && isalpha(b[j - 1])) { drive = toupper(b[j - 1]) - 'A'; break; }
+        pf_dosfs_mount(drive, cd);
+    }
+    mkdir("WORK", 0777); mkdir("AUTOMAPS", 0777);
+    lockstep = script != 0;
+    if (nosound && !lockstep) { block[8] = 0x71; block[0x64] = block[0x66] = 1; }   /* device "none", SOUND.CFG not read */
+    else if (!soundcfg && !lockstep) sound_block(opl2);
+    if (blk) {
+        const char *p = blk;
+        while (*p) { unsigned o, v; int used; if (sscanf(p, "%x:%x%n", &o, &v, &used) != 2) break; if (o < sizeof block) block[o] = (unsigned char)v; p += used; if (*p == ',') p++; }
+    }
+    pfm_init(lockstep ? PFM_LOCKSTEP : PFM_REALTIME);
+    if (lockstep && !pfsdl_script_load(script)) { fprintf(stderr, "ravenloft: script %s\n", script); return 2; }
+    if (!pfsdl_init("Ravenloft: Strahd's Possession", scale, aspect, fullscreen)) return 1;
+    if (!nosound && !lockstep && !pfsdl_audio_init(opl2)) { /* without sound: the AIL calls answer as a silent driver */ }
+    if (lockstep) pfsdl_script_start();
+    {   /* SIGUSR1 (the machine's interrupt) goes to the game's thread only */
+        sigset_t s; sigemptyset(&s); sigaddset(&s, SIGUSR1); pthread_sigmask(SIG_BLOCK, &s, 0);
+    }
+    pthread_attr_init(&at); pthread_attr_setstacksize(&at, 16u << 20);
+    if (pthread_create(&t, &at, game, 0)) { perror("pthread_create"); return 1; }
+    pfsdl_loop();
+    pthread_join(t, 0);
+    pfsdl_quit();
+    return exit_code;
+}

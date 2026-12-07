@@ -1,0 +1,46 @@
+/* @host */
+/* glue.c - the machine's two hooks inside each program (lane 5.F).  tools/port/sdlprog.py compiles this file once per
+   program with the program's own names (the names of the symbol database translated to the program's original ones,
+   as every game file of the host build) and links it into that program's object set:
+   - pf_mouse_callback_stub: the far callback the program hands the mouse driver (int 33h function 0Ch; the DOS
+     backend's machine-code stub, src/platform/dos/mouse_cb.c): the driver's registers (machine.c) given to the host
+     build's form of that stub, pf_mouse_callback_host (src/platform/host/mousecb.c: re-entry guard, VGA state saved);
+   - pfsdl_ticks: every call of the tick counter pf_ticks in the program (but the DOS backend's own, irq.c) is renamed
+     to it at link time, so that the machine sees each read (machine.c pfm_tick_read: lock step delivers one timer
+     interrupt per read, real time lets a waiting loop give the CPU away) and the script can set the count (`tick N`). */
+extern int pf_ticks(void);
+extern void pf_ticks_set(int ticks);
+extern void pf_mouse_callback_host(int ax, int bx, int cx, int dx, int si);
+extern int pfm_tick_read(void), pfm_take_tick_set(int *ticks);
+extern int pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si;
+
+void pf_mouse_callback_stub(void)
+{
+    pf_mouse_callback_host(pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si);
+}
+
+int pfsdl_ticks(void)
+{
+    int set;
+    if (pfm_take_tick_set(&set)) pf_ticks_set(set);
+    if (pfm_tick_read()) pf_ticks_set(pf_ticks() + 1);
+    return pf_ticks();
+}
+
+/* the key polls and the main loop's Space latch (lock step: where the script delivers keys, as the fake keyboard does;
+   every call of these in the program but the DOS backend's own is renamed to the pfsdl_ form) */
+struct pf_event;
+extern int pf_input_poll(struct pf_event *ev, int how), pf_key_pending(void), pf_key_peek(void), pf_key_wait(void), pf_key_take_space(void);
+extern void pfm_key_point(void), pfm_key_taken(int code), pfm_frame_point(void);
+int pfsdl_input_poll(struct pf_event *ev, int how)
+{
+    int r;
+    pfm_key_point();
+    r = pf_input_poll(ev, how);
+    if (how == 1 && r) pfm_key_taken(*((int *)ev + 1));   /* PF_INPUT_WAIT: struct pf_event { type, code } */
+    return r;
+}
+int pfsdl_key_pending(void) { pfm_key_point(); return pf_key_pending(); }
+int pfsdl_key_peek(void) { pfm_key_point(); return pf_key_peek(); }
+int pfsdl_key_wait(void) { int c; pfm_key_point(); c = pf_key_wait(); pfm_key_taken(c); return c; }
+int pfsdl_key_take_space(void) { pfm_frame_point(); return pf_key_take_space(); }
