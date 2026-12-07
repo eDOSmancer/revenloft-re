@@ -266,6 +266,9 @@ assembler; the same in the machine configuration):
   sequencer / graphics controller index, map mask, mode, read map saved and restored) - platform code, but it reads
   g_vga_state, vga_modex's private state.
 The engine's view code writes through g_view_page_base = pf_video_page_base (lane 4.V3).
+Lane 5.O: the outpw and page addresses above are include/vram.h's services now (VMAPMASK, VREADMAP, VGCMODE, VPAGE;
+two more page addresses found, raycast.c draw_run and sprscale.c draw_columns), the direct build's model stores pixels
+linearly, and what is left is section 9's list.
 
 ## 6. DOS memory: where the game's real-mode buffers go
 
@@ -390,8 +393,10 @@ engine's own pf_video_set_plane_mask, the cref of raycast.asm's routine), the pa
 services (VMAPMASK, VREADMAP, VGCMODE, VPAGE: under the original compilers the same outpw / expression text, so the
 objects stay the same; on the host calls of the VGA model), the third goes with (b).  The cursor's save / restore
 around a mouse event: the guard src/platform/host/mousecb.c saves the video module's state block and the registers the
-cursor drawing changes; step 2 makes the state block's copy a service of the video module (pf_video_state_save /
-_restore in vga_modex.c, host only), so that no other file reads g_vga_state.
+cursor drawing changes (platform code: the model's registers are what the planar code leaves).  Tried in step 2 and
+taken back: the block's copy as a service of the video module (pf_video_state_save / _restore in vga_modex.c) - the
+host unit tests that link the guard without the video module (misc: the guard replaces misc.asm's stub, the VGA
+routines stay assembler data) no longer link; the guard keeps reading g_vga_state as the 85-byte block (lane 5.M).
 
 **3. Mouse units.**  The interface keeps the DOS driver's units (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
 pf_mouse_read_status: x 0..639 in the 320-pixel modes, y in rows): pixel units at the interface would change the
@@ -407,6 +412,36 @@ move.  A move of vga_modex.c out of src/platform/dos (it is linked by configurat
 port accesses into `open` marks (phase4-rules.md section 8: `dos` only in the DOS directory, `cref` only under
 src/engine; one of the rule's fixed cases names the file): a change of which files count as dos / cref scope, which
 is the owner's - not made; the report lists it.
+
+**Result (lane 5.O).**
+- Step (a): src/platform/host/vga.c `PF_VGA_LINEAR`; the direct program (sdlprog.py), its unit tests and its contract
+  use it.  tests/sdl/t_vgalin.c (in `make sdl-test` of both backends): 1000000 random operations, 370173 comparisons,
+  0 differences; three mutants (the storage index, the row copy, the plane gather) each found.  `make test HOST=1
+  VIDEO=linear` (gate row `test HOST linear`): 205 ok, 25 SKIP-HOST (tests/host-skip.txt as for the planar host), the
+  same expected files.  The six e2e scenarios of the direct program: 22 shown pages, plane CRCs equal to the fake runs.
+- Step 2: VMAPMASK / VREADMAP / VGCMODE / VPAGE (include/vram.h).  The IMPL=c objects (the only build that compiles
+  these C references) are the same but MISCC gfx_put_linear_row, RAYCASTC draw_run and SPRSCC draw_columns, whose page
+  address was written `(page * 0x800 + 0xa000) << 4` (equal for the pages 0 .. 3); their cref tests (misc, cast,
+  vsprite) pass in IMPL=c, `make cref` 82 of 82.  The DOS default build compiles none of these files: gate b4 untouched.
+- Step 3: the direct build's check (sdlprog.py direct_check / planar_check, the line `direct backend CODE.n:`): port I/O
+  only in vga_modex.c and the guard mousecb.c (platform); no VGA address or port written in the source of the drawing
+  code above the platform (a file that includes vram.h / colscale.h / pf_video.h or names a video service; the rule's
+  eight self-check texts); planar names (PLANAR: the model's accesses and register services, pf_video_page_base,
+  pf_video_pixel_address, pf_video_set_plane_mask, g_view_page_base) only in the files of PLANAR_LEFT, each of which
+  must still need them (the set only shrinks).
+- Step (b), lifted to the linear interface (pf_video_page_pixels, pf_video_draw_pixel; include/pf_video.h): CODE.2
+  gfx_put_linear_row, cine_copy_planar_picture, cine_apply_column_delta (misc.c; cine_unpack_rle_frame draws through
+  gfx_put_linear_row), CODE.1 gfx_blit_scaled_x_mapped_keyed, gfx_blit_scaled_x_keyed, gfx_blit_scaled_xy_keyed,
+  gfx_blit_scaled_xy_mapped (scaleblt.c: one algorithm text, the destination's macros per target; the planar IMPL=c
+  object unchanged).  Proof: misc and scale on the linear host configuration (the expected files the assembler gave)
+  and the whole linear suite; five mutants of the linear code each found by misc / scale.
+- What above the platform still knows the VGA on the direct build (PLANAR_LEFT): misc.c (the compass shading: read
+  map, write mode, latch reads; VMAPMASK at the end of the lifted routines), scaleblt.c (VMAPMASK(0xff) at the end),
+  raycast.c (the wall columns through the plane mask and g_view_page_base; pf_video_set_plane_mask itself), floor.c
+  (floor / ceiling spans and quads: plane masks, g_view_page_base), sprscale.c and include/colscale.h (the scaled
+  sprites' columns: plane masks, VPAGE), frame.c (g_view_page_base = pf_video_page_base); and outside the drawing
+  routines the plane-major sprite format the pf_video_blit* calls take (a data format of the platform's).  The
+  register writes at the end of lifted routines go when no planar routine is left beside them.
 
 ## 10. Not covered
 

@@ -4624,6 +4624,33 @@ backend the default of `make SDL=1`, clang and the sanitizers on it.**
 - *Tests.*  Unchanged expected files (the fakes keep their log text under the new names: snd.txt's request logs are
   the same requests in the same order).  tests/sdl/t_sdl.c calls through the interface (all 27 calls; the call log by
   hand).  make audio-test unchanged.
+**Status: 5.O (branch `refactor-5o` from ad8f90c0; 2026-12-07): video a linear back buffer on the SDL direct build,
+Mode X on DOS (owner's decision of 2026-12-07).**
+- *Design* (docs/refactor/native-inventory.md section 9): (c) - a chunky expansion of the VGA model as the correctness
+  baseline, then drawing routines lifted one by one to a pixel-level interface, each proven against the baseline over
+  the existing tests.  The machine and host builds keep the planar model (they model the PC).
+- *(a)*  src/platform/host/vga.c `PF_VGA_LINEAR`: one byte per pixel (offset o of plane p is pixel 4o + p, a display
+  row 320 consecutive pixels), the latches the four pixels of an offset, scan-out a row copy, the planes gathered for
+  the harness (`screen` CRCs).  Used by the direct program, its unit tests and contract, and a new configuration
+  `make test HOST=1 VIDEO=linear` (hosttest.py --linear; gate row `test HOST linear`): 205 ok, 25 SKIP-HOST, the same
+  expected files.  tests/sdl/t_vgalin.c: both storages against each other, 1000000 random operations, 0 differences
+  (three mutants found).  e2e on the direct program: 6 of 6, 22 shown pages equal.
+- *Step 2*  include/vram.h VMAPMASK / VREADMAP / VGCMODE / VPAGE: the engine's 13 outpw and 5 page addresses (two not
+  in the 5.K inventory: raycast.c draw_run, sprscale.c draw_columns) go through them; same outpw text under the original
+  compilers.  These files are C references (IMPL=c only): objects the same but three page computations (equal on the
+  pages used), cref tests ok, `make cref` 82 of 82; gate b4 untouched (CODE1 397 / CODE2 722 equivalent, 0 different),
+  no phase-4 list entry.  The guard's copy of g_vga_state as a video-module service was tried and taken back (host
+  unit tests link the guard without the module).
+- *Step 3*  sdlprog.py direct_check: port I/O only in vga_modex.c and mousecb.c; no VGA address / port in the source
+  of the drawing code above the platform (self-checked); planar names only in PLANAR_LEFT (shrinks only).
+- *Step (b)*  include/pf_video.h pf_video_page_pixels / pf_video_draw_pixel; linear: misc.c gfx_put_linear_row,
+  cine_copy_planar_picture, cine_apply_column_delta (CODE.2), scaleblt.c the four scaled blits (CODE.1); proven on the
+  linear host configuration (misc, scale, the whole suite; five mutants found).
+- *Left* (native-inventory.md section 9 "Result"): above the platform the direct build still has planar code in
+  misc.c (compass shading), raycast.c, floor.c, sprscale.c / colscale.h, frame.c (g_view_page_base), and the register
+  writes at the end of the lifted routines; the platform's own pf_video_* still run Mode X on the linear storage.
+  For the owner: moving vga_modex.c out of src/platform/dos would need a change of phase4-rules.md section 8's scope
+  rule (not made).
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
