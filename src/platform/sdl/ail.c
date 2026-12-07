@@ -4,30 +4,30 @@
    program links these functions in their place (tools/port/sdlprog.py renames each program's AIL entry - its original
    name - to pfsdl_<new name>; no game source changes), each mapping one to one onto an engine call:
 
-     ail_startup / ail_shutdown              -                       (the engine runs from the program's start)
-     ail_register_driver                     -                       a handle: the program's first registration is
+     pf_audio_startup / pf_audio_shutdown              -                       (the engine runs from the program's start)
+     pf_audio_register_driver                     -                       a handle: the program's first registration is
                                                                      the digital driver when the configuration has
                                                                      one (sys_init initialises sound effects first),
                                                                      the next the music driver
-     ail_describe_driver                     -                       type 2 (digital) / 3 (XMIDI)
-     ail_detect_device / ail_init_driver     -                       found / nothing to do
-     ail_release_driver_handle               pfa_seq_stop / pfa_voc_stop of what plays on it
-     ail_state_table_size                    -                       0x100 (the game allocates it, the engine keeps
+     pf_audio_describe_driver                     -                       type 2 (digital) / 3 (XMIDI)
+     pf_audio_detect_device / pf_audio_init_driver     -                       found / nothing to do
+     pf_audio_release_driver               pfa_seq_stop / pfa_voc_stop of what plays on it
+     pf_audio_state_table_size                    -                       0x100 (the game allocates it, the engine keeps
                                                                      its own state)
-     ail_default_timbre_cache_size           -                       3584 (AIL's DEF_TC_SIZE: the engine's cache)
-     ail_define_timbre_cache                 -
-     ail_register_sequence                   pfa_seq_register        the XMIDI file's size from its IFF chunks
-     ail_release_sequence_handle             pfa_seq_release
-     ail_timbre_request / ail_install_timbre pfa_timbre_request / pfa_timbre_install
+     pf_audio_timbre_cache_size           -                       3584 (AIL's DEF_TC_SIZE: the engine's cache)
+     pf_audio_define_timbre_cache                 -
+     pf_audio_register_sequence                   pfa_seq_register        the XMIDI file's size from its IFF chunks
+     pf_audio_release_sequence             pfa_seq_release
+     pf_audio_timbre_request / pf_audio_install_timbre pfa_timbre_request / pfa_timbre_install
      ail_start / stop / resume_sequence      pfa_seq_start / pfa_seq_stop / pfa_seq_resume
-     ail_sequence_status / ail_sequence_volume  pfa_seq_status / pfa_seq_volume
-     ail_set_sequence_volume / _tempo        pfa_seq_set_volume / pfa_seq_set_tempo
-     ail_format_voc_file                     -                       (the engine reads the file as it is)
-     ail_register_sound_buffer               pfa_voc_load            AIL's play_VOC_file (driver function 7Bh); the
+     pf_audio_sequence_status / pf_audio_sequence_volume  pfa_seq_status / pfa_seq_volume
+     pf_audio_set_sequence_volume / _tempo        pfa_seq_set_volume / pfa_seq_set_tempo
+     pf_audio_format_voc_file                     -                       (the engine reads the file as it is)
+     pf_audio_play_voc_file               pfa_voc_load            AIL's play_VOC_file (driver function 7Bh); the
                                                                      file's extent: its DOS memory block
      ail_start / stop_digital_playback       pfa_voc_start / pfa_voc_stop
-     ail_digital_playback_status             pfa_voc_status
-     ail_lx_load (CODE.2's driver loader)    -                       a stand-in image (nothing of the driver runs)
+     pf_audio_digital_status             pfa_voc_status
+     pf_audio_load_driver (CODE.2's driver loader)    -                       a stand-in image (nothing of the driver runs)
 
    The engine is pulled by the audio thread (audio.c: pfa_render under the lock); every call here takes the same lock,
    with the delivery of events held (pfm_hold: the interrupt flag cleared on the machine; lane 5.K) (an interrupt handler of the game that calls a sound function while the game's

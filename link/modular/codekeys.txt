@@ -16,7 +16,7 @@ CODE1 FUN_00019874   78cef3ad308243a245323d5323c43a2fbae59ae9  # ui_msgbox, sys2
 CODE1 FUN_0001b5e4   1c63ca901171724df6cff483c2d1bdc3feb80f0a  # snd_music_load_song, snd (4.S16)
 CODE1 FUN_0001d17c   c980aab4c1c18632bc36553c49da7b67ae9b3846  # mouse_wait_click_or_key, mwait (4.V4)
 CODE1 FUN_0001f7b8   e3059421e64790f77ccff9797750d10590b9add8  # lx_image_size, lx1 (4.S18)
-CODE1 FUN_0001f8c4   03416ccf5a705517b028c9f6ffcb6496b8c9f88b  # lx_load, lx1 (4.S18)
+CODE1 FUN_0001f8c4   03416ccf5a705517b028c9f6ffcb6496b8c9f88b  # pf_audio_load_driver, lx1 (4.S18)
 CODE2 FUN_00010010   a834b70847f021ab3980518d0868480c241162ee  # script_open_door_fixture, script (4.S6)
 CODE2 FUN_00010700   65fe037c3b3c520e2186b625092647941b9aab6c  # automap_find_fixture_at, amap1 (4.S8)
 CODE2 FUN_00010794   a9b20d321f22dbf8fd068fa9f4b9f66d2295e340  # automap_find_floor_item_at, amap1 (4.S8)

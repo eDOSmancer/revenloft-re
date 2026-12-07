@@ -61,7 +61,7 @@ void input_post_move(int key) { posted_move = key; }
    guard's copy of the video state) */
 void *g_cfg; int g_snd_music_ready, g_snd_sfx_ready; int (*g_mem_reclaim)(int); short *g_mouse_state;
 unsigned char g_vga_state[0x55];
-void ail_shutdown(int x) { (void)x; }
+void pf_audio_shutdown(int x) { (void)x; }
 #ifndef CONTRACT_DIRECT
 /* the mouse driver's far callback (the machine calls it with the driver's registers; glue.c in the SDL program) */
 void pf_mouse_callback_stub(void) { pf_mouse_callback_host(pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si); }

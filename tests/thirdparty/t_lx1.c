@@ -1,19 +1,19 @@
-/* Class 3/4 unit test, CODE.1: the LX loader of the sound library, module m1f750 (lx_read, lx_image_size, lx_load), from the unmodified
+/* Class 3/4 unit test, CODE.1: the LX loader of the sound library, module m1f750 (lx_read, lx_image_size, pf_audio_load_driver), from the unmodified
    object of the exact build.  The inputs are synthetic LX images built by the driver (header, object table, page table, fixup tables, data
    pages; two objects, three pages), read either from memory (flags bit 0) or from a file the driver writes (LXTEST.BIN, removed at the end)
-   through the C library's open / lseek / read / tell.  pf_mem_alloc, the only game function lx_load calls, is a fake (the destination block).
+   through the C library's open / lseek / read / tell.  pf_mem_alloc, the only game function pf_audio_load_driver calls, is a fake (the destination block).
    The loaded block is observed as bytes; the words the fixups write are absolute addresses, which the driver rewrites to f0000000 + the
    offset in the block before printing.
-   covers: lx_read lx_image_size lx_load
+   covers: lx_read lx_image_size pf_audio_load_driver
    Arms:
      lx_read       flags bit 0: memcpy from (fd + off), returns off + n; else lseek / read / tell on the descriptor (flags 0 and 4 both take the file path)
      lx_image_size memory image / file (open fails -> 0); signature not "LX" -> 0 (file closed); object table summed + 0xf (also with 0 objects)
-     lx_load       open fails -> 0; LX_ALLOC_DEST: pf_mem_alloc fails -> 0 (the file is closed), succeeds -> block of image_size bytes; not LX -> 0;
+     pf_audio_load_driver       open fails -> 0; LX_ALLOC_DEST: pf_mem_alloc fails -> 0 (the file is closed), succeeds -> block of image_size bytes; not LX -> 0;
                    the objects: a writable+readable object (flags & 3 == 3) starts on a 16-byte boundary (dst aligned or not), a read-only one does not;
                    the last page of an object is cut to the object's virtual size; the fixups: the three refusals (type & 7 == 0; flags & 4 without
                    & 0x20; type & 0x20) and the accepted flags 4 | 0x20, a source offset beyond the page size is skipped
-   Found (original behaviour): lx_load reads the page table from its first entry for EVERY object (the object's page_index is ignored): object 2
-   gets the data of page 1.  Not reached: more than 10 objects or 100 pages (stack arrays of lx_load, no bounds check). */
+   Found (original behaviour): pf_audio_load_driver reads the page table from its first entry for EVERY object (the object's page_index is ignored): object 2
+   gets the data of page 1.  Not reached: more than 10 objects or 100 pages (stack arrays of pf_audio_load_driver, no bounds check). */
 /* branch-review: lx_image_size CODE1 (4.S18)
  *   source: src/thirdparty/ail/lx.c at phase3; case ids of tests/expected/code1/lx1.txt (image_size memory / file mode=N, image_size missing file)
  *   if#1    flags & LX_IMAGE_IN_MEMORY: taken image_size (memory mode=0 .. 7); not taken image_size (file mode=0 .. 7, missing file)
@@ -23,7 +23,7 @@
  *   if#4    !(flags & LX_IMAGE_IN_MEMORY) (close): taken image_size (file mode=0); not taken image_size (memory mode=0)
  *   mutate-branches: 5 of 5 killed (CONFIG=reference)
  */
-/* branch-review: lx_load CODE1 (4.S18)
+/* branch-review: pf_audio_load_driver CODE1 (4.S18)
  *   source: src/thirdparty/ail/lx.c at phase3; case ids of tests/expected/code1/lx1.txt (load memory / file mode=N ..., load missing file: block bytes, result, pf_mem_alloc log)
  *   if#1    flags & LX_IMAGE_IN_MEMORY: taken load (memory mode=0 dst aligned flags 1); not taken load (file mode=0 flags 0, missing file)
  *   if#2    fd == -1: taken load (missing file -> null, no allocation); not taken load (file mode=0 flags 0 -> dst)
@@ -31,7 +31,7 @@
  *   if#4    !dst: taken load (memory alloc fails -> null; file mode=0 flags 4, alloc fails -> null); not taken load (alloc (+1) flags 5 -> dst)
  *   if#5    !(flags & LX_IMAGE_IN_MEMORY) after the failed allocation: taken close.file (alloc fails: next fd=first+0, the file was closed); not taken load (memory alloc fails)
  *   if#6    strcmp(signature, "LX"): taken load (memory / file mode=5 -> null); not taken load (mode=0 -> dst)
- *   if#7    !(flags & LX_IMAGE_IN_MEMORY) on a bad signature: taken close.file (mode=5: next fd=first+0); not taken close.memory (mode=5: close-error=1 comes from lx_image_size's own close, B650; lx_load adds none)
+ *   if#7    !(flags & LX_IMAGE_IN_MEMORY) on a bad signature: taken close.file (mode=5: next fd=first+0); not taken close.memory (mode=5: close-error=1 comes from lx_image_size's own close, B650; pf_audio_load_driver adds none)
  *   loop#1  for (i < header.object_count): exit at the bound load (mode=0: two objects); no early exit
  *   loop#2  for (j < object_entry.page_count): exit at the bound load (object 1: two pages, object 2: one page); no early exit
  *   if#8    j == 0: taken load (the first page of each object sets its base); not taken load (the second page of object 1)
@@ -60,10 +60,10 @@
 /* the module's entry points do not preserve ebx (the sound library's calling convention, see the pragma in lx.c) */
 #pragma aux lx_read modify [eax ebx ecx edx];
 #pragma aux lx_image_size modify [eax ebx ecx edx];
-#pragma aux lx_load modify [eax ebx ecx edx];
+#pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
 extern int lx_read(int fd, int off, int flags, void *dst, int n);
 extern int lx_image_size(char *name, int flags);
-extern void *lx_load(char *name, int flags, char *dst);
+extern void *pf_audio_load_driver(char *name, int flags, char *dst);
 extern int open(const char *, int, ...); extern int close(int);
 
 static unsigned char pool[512 + 16], img[0x400];
@@ -132,34 +132,34 @@ int main(void)
     for (mode = 0; mode < 8; mode++) { build(mode); t_line("image_size memory mode=%d -> %x", mode, lx_image_size((char *)img, 1)); }
     for (mode = 0; mode < 8; mode++) { build(mode); write_file(); t_line("image_size file mode=%d -> %x", mode, lx_image_size("LXTEST.BIN", 0)); }
     t_line("image_size missing file -> %x", lx_image_size("NOFILE.BIN", 0));
-    /* lx_load.  Mode 6 (no objects, three pages in the header) is not loaded: page_addr[] would be uninitialised stack when the fixups run. */
+    /* pf_audio_load_driver.  Mode 6 (no objects, three pages in the header) is not loaded: page_addr[] would be uninitialised stack when the fixups run. */
     for (mode = 0; mode < 8; mode++) for (k = 0; k < 3; k++) {
         char id[60]; void *p; unsigned char *want; if (mode == 6) continue;
         build(mode); memset(pool, 0x99, sizeof pool); lg_reset(); alloc_fail = 0; alloc_off = 1; want = k == 0 ? aligned : aligned + 1;
-        p = lx_load((char *)img, k == 2 ? 5 : 1, (char *)want);
+        p = pf_audio_load_driver((char *)img, k == 2 ? 5 : 1, (char *)want);
         sprintf(id, "load memory mode=%d %s", mode, k == 0 ? "dst aligned flags 1" : k == 1 ? "dst +1 flags 1" : "alloc (+1) flags 5");
         shown(id, p, want, 0x58);
     }
-    build(0); memset(pool, 0x99, sizeof pool); lg_reset(); alloc_fail = 1; { void *p = lx_load((char *)img, 5, dummy); shown("load memory alloc fails", p, aligned, 8); }
+    build(0); memset(pool, 0x99, sizeof pool); lg_reset(); alloc_fail = 1; { void *p = pf_audio_load_driver((char *)img, 5, dummy); shown("load memory alloc fails", p, aligned, 8); }
     for (mode = 0; mode < 8; mode++) for (k = 0; k < 3; k++) {
         char id[60]; void *p; if (mode == 6) continue; build(mode); write_file(); memset(pool, 0x99, sizeof pool); lg_reset(); alloc_fail = 0; alloc_off = 0;
         alloc_fail = k == 2;
-        p = lx_load("LXTEST.BIN", k == 0 ? 0 : 4, k == 0 ? (char *)aligned : dummy);
+        p = pf_audio_load_driver("LXTEST.BIN", k == 0 ? 0 : 4, k == 0 ? (char *)aligned : dummy);
         sprintf(id, "load file mode=%d %s", mode, k == 0 ? "flags 0" : k == 1 ? "flags 4" : "flags 4, alloc fails");
         shown(id, p, aligned, 0x58);
     }
-    lg_reset(); alloc_fail = 0; { void *p = lx_load("NOFILE.BIN", 0, (char *)aligned); shown("load missing file", p, aligned, 4); p = lx_load("NOFILE.BIN", 4, dummy); shown("load missing file with alloc", p, aligned, 4); }
+    lg_reset(); alloc_fail = 0; { void *p = pf_audio_load_driver("NOFILE.BIN", 0, (char *)aligned); shown("load missing file", p, aligned, 4); p = pf_audio_load_driver("NOFILE.BIN", 4, dummy); shown("load missing file with alloc", p, aligned, 4); }
     /* lane 4.S18: the closes after a refusal made visible (errno after the memory loads: no descriptor closed - the "descriptor"
        is the image address; the next descriptor after the file loads: the file was closed), and mode 8 (no alignment gap) */
     { static const int cm[5] = { 0, 1, 2, 3, 5 }; int fd, fd0; void *p;
       build(0); write_file(); fd0 = open("LXTEST.BIN", 0x8000); close(fd0);   /* the first free descriptor (host neutral: printed relative to it) */
-      for (k = 0; k < 5; k++) { build(cm[k]); alloc_fail = 0; alloc_off = 0; lg_reset(); errno = 0; p = lx_load((char *)img, 1, (char *)aligned);
+      for (k = 0; k < 5; k++) { build(cm[k]); alloc_fail = 0; alloc_off = 0; lg_reset(); errno = 0; p = pf_audio_load_driver((char *)img, 1, (char *)aligned);
           t_line("close.memory mode=%d -> %s close-error=%d", cm[k], p ? "dst" : "null", errno != 0); }
-      for (k = 0; k < 5; k++) { build(cm[k]); write_file(); lg_reset(); p = lx_load("LXTEST.BIN", 0, (char *)aligned); fd = open("LXTEST.BIN", 0x8000);
+      for (k = 0; k < 5; k++) { build(cm[k]); write_file(); lg_reset(); p = pf_audio_load_driver("LXTEST.BIN", 0, (char *)aligned); fd = open("LXTEST.BIN", 0x8000);
           t_line("close.file mode=%d -> %s next fd=first+%d", cm[k], p ? "dst" : "null", fd - fd0); close(fd); }
-      build(0); write_file(); lg_reset(); alloc_fail = 1; p = lx_load("LXTEST.BIN", 4, dummy); alloc_fail = 0; fd = open("LXTEST.BIN", 0x8000);
+      build(0); write_file(); lg_reset(); alloc_fail = 1; p = pf_audio_load_driver("LXTEST.BIN", 4, dummy); alloc_fail = 0; fd = open("LXTEST.BIN", 0x8000);
       t_line("close.file alloc fails -> %s next fd=first+%d", p ? "dst" : "null", fd - fd0); close(fd);
-      build(8); memset(pool, 0x99, sizeof pool); lg_reset(); p = lx_load((char *)img, 1, (char *)aligned); shown("load memory mode=8 dst aligned flags 1", p, aligned, 0x58); }
+      build(8); memset(pool, 0x99, sizeof pool); lg_reset(); p = pf_audio_load_driver((char *)img, 1, (char *)aligned); shown("load memory mode=8 dst aligned flags 1", p, aligned, 0x58); }
     remove("LXTEST.BIN");
     return t_done();
 }

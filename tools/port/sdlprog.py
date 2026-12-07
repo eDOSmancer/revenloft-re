@@ -94,12 +94,16 @@ def names_of(prog):
     return {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', T.PDIR[prog] + '.csv'), newline='')) if r['new']}
 
 def ail_map(prog):
-    """{original name of an AIL entry: the adapter's function}"""
+    """{original name of an AIL entry: the adapter's function} (lane 5.N: the entries carry the pf_audio_ names of
+    link/modular/renames.txt step 5.N; the adapter keeps the AIL names)"""
+    back = {n: o for p, o, n, s in N.renames() if s == '5.N' and p in (None, prog.replace('.', ''))}
     out = {}
     for new, orig in names_of(prog).items():
-        if not new.startswith('ail_'): continue
-        base = new[:-5] if new.endswith('_decl') else new
-        base = {'ail_timbre_cache_size': 'ail_default_timbre_cache_size'}.get(base, base)
+        if new not in back: continue
+        base = back[new]
+        base = base[:-5] if base.endswith('_decl') else base
+        base = {'ail_timbre_cache_size': 'ail_default_timbre_cache_size', 'lx_load': 'ail_lx_load'}.get(base, base)
+        if prog == 'CODE.1' and base == 'ail_lx_load': continue      # CODE.1's loader is C (lx.c), linked as before
         out[orig] = 'pfsdl_' + base
     return out
 

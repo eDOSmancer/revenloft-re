@@ -1,11 +1,11 @@
 /* @fragment CODE1:m1f750:1 */
 #include "c1ail.h"
 /* Loader for the sound library (AIL drivers), which are LX executables (the DOS/4G format): lx_read reads
-   from a file or a memory image, lx_image_size computes the memory an image needs and lx_load loads it
+   from a file or a memory image, lx_image_size computes the memory an image needs and pf_audio_load_driver loads it
    into memory and applies its internal fixups.
-   Main entry points: lx_load, lx_image_size.
+   Main entry points: pf_audio_load_driver, lx_image_size.
    Common parameters: `flags` bit 0 (LX_IMAGE_IN_MEMORY) says that the "file" is an image already in memory
-   (the `fd` / `name` argument is then its address); bit 2 (LX_ALLOC_DEST) makes lx_load allocate the
+   (the `fd` / `name` argument is then its address); bit 2 (LX_ALLOC_DEST) makes pf_audio_load_driver allocate the
    destination block. */
 #define LX_IMAGE_IN_MEMORY 1
 #define LX_ALLOC_DEST 4
@@ -54,7 +54,7 @@ int lx_image_size(char *name, int flags)
    object + target offset). Returns the destination, or 0 on failure (cannot open, allocation failed, not an
    LX file, or a fixup record of an unsupported kind). One read cursor (`pos`) serves the object and page
    tables and the fixup records, `fixup_page_pos` the fixup page table. */
-void *lx_load(char *name, int flags, char *dst)
+void *pf_audio_load_driver(char *name, int flags, char *dst)
 {
     unsigned next_page_entry; struct lx_header header; unsigned char fixup_object; unsigned char fixup_type; unsigned short fixup_target_offset; char *cur; unsigned char fixup_flags; unsigned page; unsigned j; unsigned len; int page_total; char signature[4] = "  "; unsigned fixup_start; unsigned fixup_end; unsigned short fixup_source; int header_offset; struct lx_page page_entry; struct lx_object object_entry; char *object_base[10]; unsigned next_object_entry; char *page_addr[100]; int fd; unsigned i; int size; unsigned pos; unsigned next_pos; unsigned fixup_page_pos;
     page_total = 0;

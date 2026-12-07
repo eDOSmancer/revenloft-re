@@ -110,7 +110,7 @@ void ui_set_msgbox_style(char *title, int font_index, char colour)
     g_msgbox_colour = colour;
 }
 /* @modular CODE1 */
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), pf_audio_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE1:m184d0:76 */
 

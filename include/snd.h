@@ -2,30 +2,30 @@
    callers therefore save EBX around them). */
 #ifndef _SND_H
 #define _SND_H
-extern int  ail_digital_playback_status(int);          /* status of a playing sample/sequence */
-extern void ail_stop_digital_playback(int);
-extern void ail_start_sequence(int, int);
-extern void ail_stop_sequence(int, int);
-extern int  ail_sequence_status(int, int);
-extern void ail_set_sequence_volume(int, int, int, int);
-extern int ail_sequence_volume(int, int);
-#pragma aux ail_sequence_volume modify [eax ebx ecx edx];
+extern int  pf_audio_digital_status(int);          /* status of a playing sample/sequence */
+extern void pf_audio_stop_digital(int);
+extern void pf_audio_start_sequence(int, int);
+extern void pf_audio_stop_sequence(int, int);
+extern int  pf_audio_sequence_status(int, int);
+extern void pf_audio_set_sequence_volume(int, int, int, int);
+extern int pf_audio_sequence_volume(int, int);
+#pragma aux pf_audio_sequence_volume modify [eax ebx ecx edx];
 extern void snd_music_stop(void);
-extern void ail_set_sequence_tempo(int, int, int, int);
+extern void pf_audio_set_sequence_tempo(int, int, int, int);
 extern void FUN_000463dd(int);
 extern void FUN_00045fb4(int);
-extern void ail_release_driver_handle(int);
-#pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
+extern void pf_audio_release_driver(int);
+#pragma aux pf_audio_release_driver modify [eax ebx ecx edx];
 extern int pf_dosmem_free(int);
-#pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
-#pragma aux ail_stop_digital_playback modify [eax ebx ecx edx];
-#pragma aux ail_start_sequence modify [eax ebx ecx edx];
-#pragma aux ail_stop_sequence modify [eax ebx ecx edx];
-#pragma aux ail_sequence_status modify [eax ebx ecx edx];
-extern void ail_release_sequence_handle(int, int);
-#pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
-#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
-#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
+#pragma aux pf_audio_digital_status modify [eax ebx ecx edx];
+#pragma aux pf_audio_stop_digital modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_sequence modify [eax ebx ecx edx];
+#pragma aux pf_audio_stop_sequence modify [eax ebx ecx edx];
+#pragma aux pf_audio_sequence_status modify [eax ebx ecx edx];
+extern void pf_audio_release_sequence(int, int);
+#pragma aux pf_audio_release_sequence modify [eax ebx ecx edx];
+#pragma aux pf_audio_set_sequence_volume modify [eax ebx ecx edx];
+#pragma aux pf_audio_set_sequence_tempo modify [eax ebx ecx edx];
 #pragma aux FUN_000463dd modify [eax ebx ecx edx];
 #pragma aux FUN_00045fb4 modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_driver, g_snd_music_ready, g_snd_music_driver, g_snd_cur_handle, g_snd_cur_song, g_snd_music_tempo;
@@ -35,10 +35,10 @@ extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern void *g_s
 extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern struct game_config *g_cfg;
 extern void snd_sfx_play(int), snd_music_start(int), snd_music_start_fade_in(int, int), pf_mem_free(void *);
 #include <string.h>   /* memmove */
-extern int ail_register_sequence(int, void *, int, void *, int), ail_timbre_request(int, int);
-extern void ail_install_timbre(int, int, int, void *);
-#pragma aux ail_register_sequence modify [eax ebx ecx edx];
-#pragma aux ail_timbre_request modify [eax ebx ecx edx];
-#pragma aux ail_install_timbre modify [eax ebx ecx edx];
+extern int pf_audio_register_sequence(int, void *, int, void *, int), pf_audio_timbre_request(int, int);
+extern void pf_audio_install_timbre(int, int, int, void *);
+#pragma aux pf_audio_register_sequence modify [eax ebx ecx edx];
+#pragma aux pf_audio_timbre_request modify [eax ebx ecx edx];
+#pragma aux pf_audio_install_timbre modify [eax ebx ecx edx];
 extern char *snd_music_find_timbre(unsigned short, unsigned short);
 #endif

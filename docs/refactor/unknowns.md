@@ -53,7 +53,7 @@ place of the names themselves.
 - `g_cfg` has two incompatible declarations (`unsigned char *`, `struct SNDCFG *`) in CODE.1; the 0x100-byte configuration block layout is in s7 / s6 (sound ports, device codes, +0x32 music device, +0x64 / +0x66 flags, +0x6c brightness, +0x72 manual check done).
 - `g_level_env_table` / `_light` / `_param3` (CODE.2): three views of one 3-byte-per-level table (palette set, ambient shade, shade boost) (s4).
 - `g_switch_hit_u0/u1/v0/v1` (CODE.2): v bound the texture row and u the column by use; the names may be swapped (s5).
-- `ail_state_table_size_decl`, `ail_timbre_cache_size_decl`, `ail_define_timbre_cache_decl` (CODE.2 `decl` rows): entry stubs of the AIL run-time (functions 0x96, 0x99, 0x9a), named in CODE.1 without `_decl` (s8).
+- `pf_audio_state_table_size`, `pf_audio_timbre_cache_size`, `pf_audio_define_timbre_cache` (CODE.2 `decl` rows): entry stubs of the AIL run-time (functions 0x96, 0x99, 0x9a), named in CODE.1 without `_decl` (s8).
 - `g_lzss_sprite_mode` is also the byte before `g_kbd_held_keys` (CODE.1 m17f50 / CODE.2 m40700 read the last held key through it) (s7).
 - `struct mouse_state` members `x` / `y` are the row (0..399) and the column (0..319); not renamed while the test drivers use `.x` / `.y` (the compat block cannot map such short names).
 - `g_member0_runtime` (+0x10b): the start of the run-time part of the member record; m33df0 reads the same area as hand cooldowns (s4).
@@ -96,10 +96,10 @@ place of the names themselves.
 | 1 | `snd_sfx_queue_pan_stub` | func | m1c2d0 | Empty stub taking (a, b, volume): a positional sound call whose body was removed. |
 | 1 | `res_load_sound_block` | func | m1e0d0 | Resource loader of type 5: copies the 0x1c-byte header the resource points to into a new block of 0x1b + size bytes and reads the data after it from the file. |
 | 1 | `res_free_sound_block` | func | m1e0d0 | Frees a type 5 resource block. |
-| 1 | `ail_register_sound_buffer` | asm | a1e3b4 | Driver function 0x7b: register a sound buffer (pointer, length, flag). |
-| 1 | `ail_format_voc_file` | asm | a1e3b4 | Driver function 0x85: prepare a VOC file image for playback. |
-| 1 | `ail_sequence_volume` | asm | a1e3b4 | Driver function 0xaf: current volume of a sequence (used to wait for a fade to reach 0). |
-| 1 | `ail_set_sequence_tempo` | asm | a1e3b4 | Driver function 0xb2: set the sequence tempo (DAT_00032c40) over a number of milliseconds. |
+| 1 | `pf_audio_play_voc_file` | asm | a1e3b4 | Driver function 0x7b: AIL's play_VOC_file (load a VOC image for playback; lanes 5.D, 5.N). |
+| 1 | `pf_audio_format_voc_file` | asm | a1e3b4 | Driver function 0x85: prepare a VOC file image for playback. |
+| 1 | `pf_audio_sequence_volume` | asm | a1e3b4 | Driver function 0xaf: current volume of a sequence (used to wait for a fade to reach 0). |
+| 1 | `pf_audio_set_sequence_tempo` | asm | a1e3b4 | Driver function 0xb2: set the sequence tempo (DAT_00032c40) over a number of milliseconds. |
 | 1 | `g_pad_000304c6` | data | m10010 | Two filler bytes between objects (alignment). |
 | 1 | `g_flyer_frames` | data | m10010 | Sprite ids of the 12-step flying animation used while dealing the cards (0x15, 0x27, 0x28, 0x29, 0x28, 0x27 twice). |
 | 1 | `g_flyer_flip` | data | m10010 | Per-step flag: flip the frame horizontally before drawing (frames 4,5 and 10,11). |
@@ -221,8 +221,8 @@ place of the names themselves.
 | 2 | `str_shift_chars` | func | m3f960 | Adds k to every character of a string in place (string obfuscation) and returns it. |
 | 2 | `text_font_height` | func | m3f960 | Height of the font's glyph sprites (the sprite set's w member). |
 | 2 | `pf_key_restore_last` | func | m40700 | Makes the last held cursor key the current key again and clears the Space flag. |
-| 2 | `ail_register_sound_buffer` | asm | a45680 | Digital-sound driver function 0x7b with (driver, buffer, size, -1): hands the prepared sample buffer to the driver before playback is started. |
-| 2 | `ail_format_voc_file` | asm | a45680 | Digital-sound driver function 0x85 with (driver, voc data, -1): prepares a VOC sound (block -1 = from the first block) for playback. |
+| 2 | `pf_audio_play_voc_file` | asm | a45680 | Digital-sound driver function 0x7b with (driver, buffer, size, -1): hands the prepared sample buffer to the driver before playback is started. |
+| 2 | `pf_audio_format_voc_file` | asm | a45680 | Digital-sound driver function 0x85 with (driver, voc data, -1): prepares a VOC sound (block -1 = from the first block) for playback. |
 | 2 | `res_load_sound_block` | func | m474e0 | Resource loader of type 5: copies the 0x1c-byte header the resource points to into a new block of 0x1b + size bytes and reads the data after it from the file. |
 | 2 | `res_free_sound_block` | func | m474e0 | Frees a type 5 resource block. |
 | 2 | `g_automap_pad_0d` | data | m106c0 | One byte (0x0d) between the tile table and the print table; no code names it. |
@@ -374,9 +374,9 @@ place of the names themselves.
 | 2 | `g_snd_sfx_buf_size_decl` | decl | m37d20 | Stray declaration: the number 0x61e68 (about 401000) is the size requested for the sample DOS buffer in snd_sfx_init; the symbol carries no data. |
 | 2 | `g_party0_state_hi` | decl | m1c704 | Byte view of the high half of member 0 flag word (+0x11) as a bit-field struct ST. |
 | 2 | `g_member0_timer_1ee` | decl | m186c4 | Declaration of member 0 field +0x1ee: a timer checked in expire_timed_effects (re-armed with a random 2d4 x 10 hours). |
-| 2 | `ail_state_table_size_decl` | decl | m38210 | Declaration only (AIL call returning the size of one sequence state table); defined in the AIL assembler. |
-| 2 | `ail_timbre_cache_size_decl` | decl | m38210 | Declaration only (AIL call returning the timbre cache size). |
-| 2 | `ail_define_timbre_cache_decl` | decl | m38210 | Declaration only (AIL call giving the driver its timbre cache buffer). |
+| 2 | `pf_audio_state_table_size` | decl | m38210 | Declaration only (AIL call returning the size of one sequence state table); defined in the AIL assembler. |
+| 2 | `pf_audio_timbre_cache_size` | decl | m38210 | Declaration only (AIL call returning the timbre cache size). |
+| 2 | `pf_audio_define_timbre_cache` | decl | m38210 | Declaration only (AIL call giving the driver its timbre cache buffer). |
 
 Counts: section 1 35 notes; section 4 306 guess rows (CODE.1 78, CODE.2 228).
 
@@ -401,6 +401,6 @@ Missing pairs (listed as unpaired):
 | `pal_load` / `pal_load_colours` | see above (listed unpaired) | `engine/gfx/t_pal2.c` |
 | the five effect data objects above, the clip record stack `DAT_0003240c` | listed without a pair | `engine/audio/t_snd.c`, `engine/gfx/t_gfx.c` |
 
-Older drivers (not changed in this round) already record related gaps and are consistent with the above: `engine/gfx/t_mdraw.c` (CODE.1 `pf_video_sprite_remap` FUN_0001ae0c has no pair for CODE.2 FUN_0003aa9c), `engine/core/t_mres.c` / `engine/core/t_sys2.c` (DOS error word `DAT_000323d0`, `sys_request_quit` FUN_00019bc4, `app_exit_hook` FUN_0001ede0, `ail_shutdown` FUN_0001e6ea have no pair), `engine/audio/t_mlib1.c` (handle and colour of the text state paired wrongly; the find record has no pair), `res/t_res2.c` (the type 7 blob copies are `only1`).
+Older drivers (not changed in this round) already record related gaps and are consistent with the above: `engine/gfx/t_mdraw.c` (CODE.1 `pf_video_sprite_remap` FUN_0001ae0c has no pair for CODE.2 FUN_0003aa9c), `engine/core/t_mres.c` / `engine/core/t_sys2.c` (DOS error word `DAT_000323d0`, `sys_request_quit` FUN_00019bc4, `app_exit_hook` FUN_0001ede0, `pf_audio_shutdown` FUN_0001e6ea have no pair), `engine/audio/t_mlib1.c` (handle and colour of the text state paired wrongly; the find record has no pair), `res/t_res2.c` (the type 7 blob copies are `only1`).
 
 Verified as correct by the tests: the 29 pairs of m164b0 / m390d0 functions (`t_gfx.c`), the 22 pairs of m161c0 / m411e0 (`t_pfile.c`), and the code of a19ca0 / a39922 other than the one above (`t_vga1.c` .. `t_vga5.c`).

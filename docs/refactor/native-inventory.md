@@ -228,8 +228,8 @@ point on every pass, none does not.  By chain:
   rest_party, inventory_loop); pf_key_pending (wait.c mouse_wait_click_or_key);
 - the mouse status: pf_mouse_read_status in wait.c (8 loops) and clock_wait_ticks' release waits;
 - the sound: the 4 AIL waits of src/engine/audio/music.c (CODE.1 670 / 773, CODE.2 687 / 791: `while
-  (ail_sequence_status(...) != 2)`, `while (ail_sequence_volume(...))`) and dialogue_say_line's voice waits
-  (snd_sfx_is_playing -> ail_digital_playback_status, behind mouse_poll_buttons): on DOS they read the driver's memory
+  (pf_audio_sequence_status(...) != 2)`, `while (pf_audio_sequence_volume(...))`) and dialogue_say_line's voice waits
+  (snd_sfx_is_playing -> pf_audio_digital_status, behind mouse_poll_buttons): on DOS they read the driver's memory
   that AIL's own timer interrupt changes; on both SDL backends each call is the adapter's, which advances nothing
   itself but takes the audio lock that the audio thread renders under, and its release is an entry point - the loop
   ends when the audio thread has played the sequence to its end / the fade to 0 (no audio device: the adapter answers

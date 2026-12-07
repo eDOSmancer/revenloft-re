@@ -1,7 +1,7 @@
 /* Twin test (round 3): the same driver runs on CODE.1's pair m1c2d0 (effects) / m1b060 (music) - every one of the 41 functions behaves
    as in CODE.2, the whole output equals CODE.2's except the size of the sample buffer (the first dosmem_alloc of the effects
    init: 398000 bytes in CODE.1, 401000 in CODE.2).  Differences handled in the driver: CODE.1's sound library is another
-   module with other symbols (macros below), its LX loader is FUN_0001f8c4 (lx_load), the effect queue is one array
+   module with other symbols (macros below), its LX loader is FUN_0001f8c4 (pf_audio_load_driver), the effect queue is one array
    (DAT_00032f50) instead of six objects, and twins.csv does not pair five of the effect data objects (named by address).
    Original description:
    Class 3 unit test, CODE.2: the sound front ends, digital effects m37d20 and music m38210, from the unmodified objects
@@ -19,7 +19,7 @@
  *   source: src/engine/audio/music.c at phase3 (the CODE.1 one-liner); case ids of tests/expected/code1/snd.txt
  *   if#1    g_snd_music_ready && !g_snd_song_loaded[k]: taken load_song (case 2 .. 11, with a real timbre table) load_song_refused:;
  *           not taken load_song (case 0: not ready; case 1: slot 3 already loaded)
- *   if#2    handle = ail_register_sequence(...) != -1: taken load_song (case 2 ..); not taken load_song_refused: (handle -1)
+ *   if#2    handle = pf_audio_register_sequence(...) != -1: taken load_song (case 2 ..); not taken load_song_refused: (handle -1)
  *   if#3    g_snd_timbres_loaded: taken load_song (case 3 ..); not taken load_song (case 2)
  *   loop#1  while timbre request != 0xffff: exit at the end marker load_song (case 3: first request 0xffff; with a real
  *           timbre table case 0 / 1: both timbres installed); early exit (return) see if#4
@@ -103,33 +103,33 @@ static int idx_pool(const void *p) { int k; for (k = 0; k < 16; k++) if (p == po
 /* The sound library of CODE.1 is a different assembler module (a1e3b4) than CODE.2's (a45680), with other symbols and no underscore
    aliases (CODE.1 calls it with the stack convention and a register-clobber pragma); the fakes below are written with CODE.2's names
    and renamed here (the database names translate to CODE.2's originals first). */
-#define ail_lx_load FUN_0001f8c4
-#define ail_startup FUN_0001e680
-#define ail_shutdown FUN_0001e6ea
-#define ail_register_driver FUN_0001ea0b
-#define ail_describe_driver FUN_0001eac8
-#define ail_detect_device FUN_0001eae7
-#define ail_init_driver FUN_0001eaf1
-#define ail_state_table_size_decl FUN_0001ec89
-#define ail_timbre_cache_size_decl FUN_0001eca7
-#define ail_define_timbre_cache_decl FUN_0001ecb1
-#define ail_release_driver_handle FUN_0001ea9a
-#define ail_format_voc_file FUN_0001ec25
-#define ail_register_sound_buffer FUN_0001ec1b
-#define ail_start_digital_playback FUN_0001ec39
-#define ail_digital_playback_status FUN_0001ec2f
-#define ail_stop_digital_playback FUN_0001ec43
-#define ail_register_sequence FUN_0001ec93
-#define ail_timbre_request FUN_0001ecbb
-#define ail_install_timbre FUN_0001ecc5
-#define ail_release_sequence_handle FUN_0001ec9d
-#define ail_sequence_status FUN_0001ed0b
-#define ail_stop_sequence FUN_0001ecf7
-#define ail_start_sequence FUN_0001eced
-#define ail_resume_sequence FUN_0001ed01
-#define ail_set_sequence_volume FUN_0001ed29
-#define ail_set_sequence_tempo FUN_0001ed33
-#define ail_sequence_volume FUN_0001ed15
+#define pf_audio_load_driver FUN_0001f8c4
+#define pf_audio_startup FUN_0001e680
+#define pf_audio_shutdown FUN_0001e6ea
+#define pf_audio_register_driver FUN_0001ea0b
+#define pf_audio_describe_driver FUN_0001eac8
+#define pf_audio_detect_device FUN_0001eae7
+#define pf_audio_init_driver FUN_0001eaf1
+#define pf_audio_state_table_size FUN_0001ec89
+#define pf_audio_timbre_cache_size FUN_0001eca7
+#define pf_audio_define_timbre_cache FUN_0001ecb1
+#define pf_audio_release_driver FUN_0001ea9a
+#define pf_audio_format_voc_file FUN_0001ec25
+#define pf_audio_play_voc_file FUN_0001ec1b
+#define pf_audio_start_digital FUN_0001ec39
+#define pf_audio_digital_status FUN_0001ec2f
+#define pf_audio_stop_digital FUN_0001ec43
+#define pf_audio_register_sequence FUN_0001ec93
+#define pf_audio_timbre_request FUN_0001ecbb
+#define pf_audio_install_timbre FUN_0001ecc5
+#define pf_audio_release_sequence FUN_0001ec9d
+#define pf_audio_sequence_status FUN_0001ed0b
+#define pf_audio_stop_sequence FUN_0001ecf7
+#define pf_audio_start_sequence FUN_0001eced
+#define pf_audio_resume_sequence FUN_0001ed01
+#define pf_audio_set_sequence_volume FUN_0001ed29
+#define pf_audio_set_sequence_tempo FUN_0001ed33
+#define pf_audio_sequence_volume FUN_0001ed15
 #endif
 /* ---- fakes: platform, heap, resources */
 int pf_dosmem_alloc(int size, int *seg, unsigned short *sel) { int k = n_alloc++; lg("dosmem_alloc", 2, size, k); if (k == f_alloc_fail_at) return 0; *seg = 0x100 + k; *sel = (unsigned short)(0x200 + k); return (int)pool[k & 15]; }
@@ -143,33 +143,33 @@ void pf_mem_free(void *p) { lg("mem_free", 1, idx_pool(p)); }
 void sys_fatal(char *msg) { lg_s("fatal", msg); }
 int *res_get(int a, int b) { lg("res_get", 2, a, b); return res_none ? 0 : &resbuf[a & 3].len; }
 /* ---- fakes: the sound library (the underscore aliases of ten of them are in tests/fix/snd_alias.asm) */
-int ail_lx_load(void *buf, int a, int b) { lg("lx_load", 3, idx_pool(buf), a, b); return f_lx; }
-void ail_startup(void) { lg("startup", 0); }
-void ail_shutdown(int a) { lg("shutdown", 1, a); }
-int ail_register_driver(int h) { lg("register_driver", 1, h); return f_reg; }
-int *ail_describe_driver(int d) { lg("describe_driver", 1, d); dinfo[0] = 0; dinfo[1] = f_type; return dinfo; }
-int ail_detect_device(int d, int a, int b, int c, int e) { lg("detect_device", 5, d, a, b, c, e); return f_detect; }
-void ail_init_driver(int d, int a, int b, int c, int e) { lg("init_driver", 5, d, a, b, c, e); }
-int ail_state_table_size_decl(int d) { lg("state_table_size", 1, d); return f_state_size; }
-int ail_timbre_cache_size_decl(int d) { lg("cache_size", 1, d); return f_cache_size; }
-void ail_define_timbre_cache_decl(int d, void *p, int n) { lg("define_cache", 3, d, p != 0, n); }
-void ail_release_driver_handle(int d) { lg("release_driver", 1, d); }
-void ail_format_voc_file(int d, void __far *p, int x) { lg("format_voc", 3, d, p != 0, x); }
-void ail_register_sound_buffer(int d, void __far *p, int seg, int x) { lg("register_buffer", 4, d, p != 0, seg, x); }
-void ail_start_digital_playback(int d) { lg("start_digital", 1, d); }
-int ail_digital_playback_status(int d) { int v = nxt(&s_dig_status); lg("digital_status", 2, d, v); return v; }
-void ail_stop_digital_playback(int d) { lg("stop_digital", 1, d); }
-int ail_register_sequence(int d, int seq, int k, int st, int z) { lg("register_sequence", 5, d, seq != 0, k, st != 0, z); return f_seq_fail ? -1 : 40 + k; }
-int ail_timbre_request(int d, int h) { int v = nxt(&s_timbre_req); lg("timbre_request", 3, d, h, v); return v; }
-void ail_install_timbre(int d, int hi, int lo, int p) { lg("install_timbre", 4, d, hi, lo, p != 0); }
-void ail_release_sequence_handle(int d, int h) { lg("release_sequence", 2, d, h); }
-int ail_sequence_status(int d, int h) { int v = nxt(&s_seq_status); lg("seq_status", 3, d, h, v); return v; }
-void ail_stop_sequence(int d, int h) { lg("stop_sequence", 2, d, h); }
-void ail_start_sequence(int d, int h) { lg("start_sequence", 2, d, h); }
-void ail_resume_sequence(int d, int h) { lg("resume_sequence", 2, d, h); }
-void ail_set_sequence_volume(int d, int h, int v, int t) { lg("set_volume", 4, d, h, v, t); }
-void ail_set_sequence_tempo(int d, int h, int v, int t) { lg("set_tempo", 4, d, h, v, t); }
-int ail_sequence_volume(int d, int h) { int v = nxt(&s_seq_volume); lg("seq_volume", 3, d, h, v); return v; }
+int pf_audio_load_driver(void *buf, int a, int b) { lg("lx_load", 3, idx_pool(buf), a, b); return f_lx; }
+void pf_audio_startup(void) { lg("startup", 0); }
+void pf_audio_shutdown(int a) { lg("shutdown", 1, a); }
+int pf_audio_register_driver(int h) { lg("register_driver", 1, h); return f_reg; }
+int *pf_audio_describe_driver(int d) { lg("describe_driver", 1, d); dinfo[0] = 0; dinfo[1] = f_type; return dinfo; }
+int pf_audio_detect_device(int d, int a, int b, int c, int e) { lg("detect_device", 5, d, a, b, c, e); return f_detect; }
+void pf_audio_init_driver(int d, int a, int b, int c, int e) { lg("init_driver", 5, d, a, b, c, e); }
+int pf_audio_state_table_size(int d) { lg("state_table_size", 1, d); return f_state_size; }
+int pf_audio_timbre_cache_size(int d) { lg("cache_size", 1, d); return f_cache_size; }
+void pf_audio_define_timbre_cache(int d, void *p, int n) { lg("define_cache", 3, d, p != 0, n); }
+void pf_audio_release_driver(int d) { lg("release_driver", 1, d); }
+void pf_audio_format_voc_file(int d, void __far *p, int x) { lg("format_voc", 3, d, p != 0, x); }
+void pf_audio_play_voc_file(int d, void __far *p, int seg, int x) { lg("register_buffer", 4, d, p != 0, seg, x); }
+void pf_audio_start_digital(int d) { lg("start_digital", 1, d); }
+int pf_audio_digital_status(int d) { int v = nxt(&s_dig_status); lg("digital_status", 2, d, v); return v; }
+void pf_audio_stop_digital(int d) { lg("stop_digital", 1, d); }
+int pf_audio_register_sequence(int d, int seq, int k, int st, int z) { lg("register_sequence", 5, d, seq != 0, k, st != 0, z); return f_seq_fail ? -1 : 40 + k; }
+int pf_audio_timbre_request(int d, int h) { int v = nxt(&s_timbre_req); lg("timbre_request", 3, d, h, v); return v; }
+void pf_audio_install_timbre(int d, int hi, int lo, int p) { lg("install_timbre", 4, d, hi, lo, p != 0); }
+void pf_audio_release_sequence(int d, int h) { lg("release_sequence", 2, d, h); }
+int pf_audio_sequence_status(int d, int h) { int v = nxt(&s_seq_status); lg("seq_status", 3, d, h, v); return v; }
+void pf_audio_stop_sequence(int d, int h) { lg("stop_sequence", 2, d, h); }
+void pf_audio_start_sequence(int d, int h) { lg("start_sequence", 2, d, h); }
+void pf_audio_resume_sequence(int d, int h) { lg("resume_sequence", 2, d, h); }
+void pf_audio_set_sequence_volume(int d, int h, int v, int t) { lg("set_volume", 4, d, h, v, t); }
+void pf_audio_set_sequence_tempo(int d, int h, int v, int t) { lg("set_tempo", 4, d, h, v, t); }
+int pf_audio_sequence_volume(int d, int h) { int v = nxt(&s_seq_volume); lg("seq_volume", 3, d, h, v); return v; }
 
 /* ---- snapshot, reset, state */
 static unsigned char *r1lo, *r1hi, *r2lo, *r2hi, *r3lo, *r3hi, snap1[512], snap2[512], snap3[16]; static unsigned n1, n2, n3;
