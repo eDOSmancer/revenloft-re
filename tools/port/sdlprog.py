@@ -2,7 +2,7 @@
 """The SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md; `make SDL=1`): CODE.1 and CODE.2 in one
 native 32-bit executable on the modern backend, build/sdl/ravenloft.
 
-usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [-v]
+usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [--backend=machine|direct] [-v]
 
 Each program is built as tools/port/hostprog.py builds the host integration runs (the IMPL=c build's C objects with
 the C references in place of the assembler, the names of the symbol database translated back to the original ones,
@@ -25,7 +25,16 @@ The merge (one process, two programs whose globals have the same names):
      (src/platform/audio, ymfm), the host backend's VGA and DOS file models (src/platform/host), the DOS run-time
      stand-ins (tools/port/host/dosshim.c; the machine's definitions of the same names come first) and the launcher
      src/app/sdl/main.c; -lSDL3.
-Nothing of the game's sources changes; a program sees the other one's names nowhere."""
+Nothing of the game's sources changes; a program sees the other one's names nowhere.
+
+--backend=direct (lane 5.K, `make SDL=1 BACKEND=direct`: build/sdl-direct/ravenloft): the same program without the DOS
+backend and without the machine.  Per program, no object of src/platform/dos is linked but the mode-X primitives
+(vga_modex.c, the C reference; the VGA model stays, decision 6): the direct backend src/platform/native/native.c
+(compiled per program with its names, as the glue) defines every pf_ function and variable the other layers take from
+the DOS backend, on src/platform/native/events.c (linked in place of machine.c: the events delivered at the backend's
+entry points, the front end's API of machine.h); the platform-independent files of src/platform/common are shared by
+both.  After the link of each program object a check: no object of the program references a DOS, BIOS, DPMI, mouse
+driver or interrupt service (FORBIDDEN), port I/O only by the VGA code (PORT_IO_FILES); the line `direct backend:` reports it."""
 import os, re, sys, csv, shutil, subprocess, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +49,25 @@ SHARED_C = ['src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platfor
             'src/platform/host/vga.c', 'src/platform/host/dosfs.c']
 AUDIO_C = ['pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c']
 YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
+# lane 5.K: the direct backend (--backend=direct)
+NATIVE = []
+NATIVE_C = 'src/platform/native/native.c'
+NATIVE_KEEP = ('src/platform/dos/vga_modex.c',)          # the mode-X primitives on the VGA model (decision 6)
+BACKEND_DIRS = ('src/platform/dos/', 'src/platform/common/')   # the backend's objects: their own calls are not hooked
+# what no object of the direct program may reference: the services of DOS, the BIOS, DPMI, the mouse driver, the
+# interrupt vectors and flag, real-mode memory (the DOS run-time stand-ins tools/port/host/dosshim.c and the machine define
+# them; the direct program must not need them)
+FORBIDDEN = {'int386', 'int386x', 'intdos', 'segread', '_dos_getvect', '_dos_setvect', '_disable', '_enable', '_harderr',
+             '_dos_allocmem', '_dos_freemem', 'flags_save_cli', 'flags_load', 'input_irq_off', 'input_irq_restore',
+             'ms_reset', 'ms_setpos', 'ms_status', 'ms_xrange', 'ms_yrange', 'mouse_setpos', 'mouse_xrange', 'mouse_yrange',
+             'motion_read', 'sound', 'nosound', 'delay', 'pf_bios_data32', 'pf_bios_data8', 'pf_mouse_callback_stub', 'dos_print'}
+PORT_IO = {'inp', 'outp', 'inpw', 'outpw'}
+# the mode-X module's own cli / sti around the two CRTC start address writes (set_start): native.c defines them as a held
+# section of the delivery for that module (docs/refactor/native-inventory.md section 5)
+VGA_ALLOWED = {'src/platform/dos/vga_modex.c': {'_disable', '_enable'}}
+# the VGA code: the mode-X primitives, the VGA guard around a mouse event, the engine's C references of drawing
+# assembler that program the sequencer / graphics controller (docs/refactor/native-inventory.md section 5)
+PORT_IO_FILES = ('src/platform/dos/vga_modex.c', 'src/platform/host/mousecb.c', 'src/engine/gfx/misc.c', 'src/engine/gfx/scaleblt.c', 'src/engine/view/raycast.c')
 HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status']   # glue.c
 
 # lane 5.G: --sanitize builds build/sdl-san/ravenloft with AddressSanitizer and UBSan (recoverable: every finding is
@@ -81,20 +109,23 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     path or None"""
     k = prog[-1]
     objs = H.objects(prog); states = set(T.state_objects(prog))
-    units, asm, pubs, dosobj = [], [], {}, set()
+    units, asm, pubs, dosobj, srcof = [], [], {}, set(), {}
     for o, (kind, src, opt) in objs.items():
         pubs[o] = T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]
         if kind == 'asm': asm.append(o); continue
         if o in HP.HOST_REPLACED: continue
         if pubs[o] & states: continue
+        if NATIVE and src.startswith('src/platform/dos/') and src not in NATIVE_KEEP: continue
         fn = os.path.join(d, 'g_%s.c' % o)
         open(fn, 'w', encoding='latin-1').write(H.game_text(prog, src))
         units.append((fn, 'game', ' -j' in ' ' + opt, ['-Dmain=port_game_main'] if src.startswith('src/app/') else []))
-        if src.startswith('src/platform/dos/'): dosobj.add(os.path.join(d, 'g_%s.o' % o))
+        srcof[os.path.join(d, 'g_%s.o' % o)] = src
+        if src.startswith(BACKEND_DIRS): dosobj.add(os.path.join(d, 'g_%s.o' % o))
     for f in HP.HOST_EXTRA:
         fn = os.path.join(d, 'h_%s' % os.path.basename(f))
         open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
         units.append((fn, 'game', False, []))
+        srcof[os.path.join(d, 'h_%s.o' % os.path.basename(f)[:-2])] = f
     tr = N.translator(T.PDIR[prog])
     glue = os.path.join(d, 'glue.c')
     open(glue, 'w', encoding='latin-1').write(tr(SDLDIR + '/glue.c', open(os.path.join(ROOT, SDLDIR, 'glue.c'), encoding='latin-1').read()))
@@ -103,7 +134,14 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         o = os.path.splitext(fn)[0] + '.o'; ofiles.append(o)
         ok &= h.cc(h.cflags(prog, True, signed) + extra + ['-fdata-sections'], fn, o, log)
     gobj = os.path.join(d, 'glue.o')
-    ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections'], glue, gobj, log)
+    ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections'] + (['-DPF_NATIVE'] if NATIVE else []), glue, gobj, log)
+    if NATIVE:                                  # lane 5.K: the direct backend, with the program's names
+        nat = os.path.join(d, 'native.c')
+        open(nat, 'w', encoding='latin-1').write(tr(NATIVE_C, open(os.path.join(ROOT, NATIVE_C), encoding='latin-1').read()))
+        nobj = os.path.join(d, 'native.o'); ofiles.append(nobj); dosobj.add(nobj); srcof[nobj] = NATIVE_C
+        ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
+                    '-Wno-unused-parameter', '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'),
+                    '-I', os.path.join(ROOT, 'tools', 'port', 'include'), '-I', os.path.join(ROOT, 'src', 'platform', 'native')], nat, nobj, log)
     if not ok: return None
     # the calls of the hooked functions outside the DOS backend go to the glue
     orig = names_of(prog); hooks = [(orig.get(n, n), 'pfsdl_' + n[3:]) for n in HOOKED]
@@ -150,14 +188,36 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     for a, b in ail_map(prog).items(): cmd += ['--redefine-sym', '%s=%s' % (a, b)]
     if not run(cmd + [rel], log): return None
     if not run(['objcopy', '-G', 'pfprog%s_main' % k, '-G', '__pfprog%s_data_start' % k, '-G', '__pfprog%s_data_end' % k, rel], log): return None
+    if NATIVE and not direct_check(prog, ofiles + [gobj], srcof, log): return None
     return rel
+
+def direct_check(prog, objs, srcof, log):
+    """lane 5.K: no object of the direct program references a DOS / BIOS / DPMI / mouse driver / interrupt service; port I/O
+    only by the VGA code; no object of src/platform/dos but NATIVE_KEEP.  Prints the line `direct backend: ...`"""
+    bad, ports = [], {}
+    for o in objs:
+        u = H.nm(o)[1]; src = srcof.get(o, os.path.basename(o))
+        if src.startswith('src/platform/dos/') and src not in NATIVE_KEEP: bad.append('%s: a DOS backend object' % src)
+        for n in sorted(u & FORBIDDEN - VGA_ALLOWED.get(src, set())): bad.append('%s references %s' % (src, n))
+        p = u & PORT_IO
+        if p: ports[src] = p
+    for src in sorted(ports):
+        if src not in PORT_IO_FILES: bad.append('%s does port I/O (%s) and is not VGA code' % (src, ' '.join(sorted(ports[src]))))
+    if bad:
+        log.append('direct backend %s: %s' % (prog, '; '.join(bad)))
+        print('direct backend %s: FAIL %s' % (prog, '; '.join(bad)))
+        return False
+    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s' %
+          (prog, len(objs), ', '.join(sorted(ports))))
+    return True
 
 def shared_objects(h, log, cc):
     d = os.path.join(OUT, 'shared'); os.makedirs(d, exist_ok=True); out = []
-    inc = ['-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-I', os.path.join(ROOT, 'tools', 'port', 'include')] + sdl_cflags()
+    inc = ['-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'native'), '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-I', os.path.join(ROOT, 'tools', 'port', 'include')] + sdl_cflags()
     for f in SHARED_C:
+        if NATIVE and f == 'src/platform/sdl/machine.c': f = 'src/platform/native/events.c'
         o = os.path.join(d, os.path.basename(os.path.dirname(f)) + '_' + os.path.basename(f)[:-2] + '.o')
-        warn = ['-Wall', '-Wextra', '-Werror'] if f.startswith((SDLDIR, 'src/app/')) else ['-w']
+        warn = ['-Wall', '-Wextra', '-Werror'] if f.startswith((SDLDIR, 'src/app/', 'src/platform/native/')) else ['-w']
         if not run([cc, '-m32', '-std=gnu99', '-O2', '-g', '-fno-pie', '-fno-strict-aliasing'] + warn + inc + ['-c', os.path.join(ROOT, f), '-o', o], log): return None
         out.append(o)
     for f in AUDIO_C:
@@ -172,6 +232,10 @@ def shared_objects(h, log, cc):
         o = os.path.join(d, f[:-4] + '.o')
         if not run([cxx, '-m32', '-std=c++14', '-O2', '-fno-pie', '-w', '-c', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm', f), '-o', o], log): return None
         out.append(o)
+    if NATIVE:                                  # lane 5.K: the shared layer needs no DOS service either
+        bad = ['%s references %s' % (os.path.basename(o), n) for o in out for n in sorted(H.nm(o)[1] & (FORBIDDEN | PORT_IO))]
+        if bad: print('direct backend shared layer: FAIL %s' % '; '.join(bad)); return None
+        print('direct backend shared layer: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service or port I/O referenced' % len(out))
     os.makedirs(h.root, exist_ok=True)          # lane 5.G: a compiler whose host build was never made (clang)
     sh = h.dosshim(log)
     return (out, sh) if sh else None
@@ -221,12 +285,14 @@ def build(cc='gcc', verbose=False):
                 else: extra[p][0].append(n)
     for p in ('CODE.1', 'CODE.2'):
         print('SDL program %s: %d code stubs (%s), %d data stubs' % (p, len(extra[p][0]), ' '.join(extra[p][0][:10]), len(extra[p][1])))
-    print('SDL program: %s %d bytes (%s -m32, SDL3 %s, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc,
-          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), time.time() - t0))
+    print('SDL program: %s %d bytes (%s -m32, SDL3 %s, %s backend, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc,
+          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), 'direct' if NATIVE else 'machine', time.time() - t0))
     return 0
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     cc = next((x.split('=', 1)[1] for x in a if x.startswith('--cc=')), 'gcc')
-    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-clang' if cc == 'clang' else ''))
+    if '--backend=direct' in a: NATIVE.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-direct')
+    elif not all(x in ('--backend=machine',) or not x.startswith('--backend') for x in a): raise SystemExit('--backend=machine|direct')
+    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-clang' if cc == 'clang' else ''))
     sys.exit(build(cc, '-v' in a))

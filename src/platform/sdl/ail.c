@@ -30,7 +30,7 @@
      ail_lx_load (CODE.2's driver loader)    -                       a stand-in image (nothing of the driver runs)
 
    The engine is pulled by the audio thread (audio.c: pfa_render under the lock); every call here takes the same lock,
-   with the interrupt flag cleared (an interrupt handler of the game that calls a sound function while the game's
+   with the delivery of events held (pfm_hold: the interrupt flag cleared on the machine; lane 5.K) (an interrupt handler of the game that calls a sound function while the game's
    thread holds the lock would wait for itself).  Without an engine (no audio device) the calls answer as with a
    driver that plays nothing and ends at once.  A trace (pfsdl_ail_trace) gets one line per call. */
 #include <stdio.h>
@@ -40,8 +40,6 @@
 #include "pfa.h"
 #include "machine.h"
 
-extern unsigned flags_save_cli(void);
-extern void flags_load(unsigned flags);
 
 struct ail_driver_info { int min_api_version, type; };
 static struct pfa *A;
@@ -55,11 +53,11 @@ void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock) { A = engine; L =
 
 static unsigned long long held_at;           /* lane 5.G: how long a call of the game holds the lock */
 static unsigned long long mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec; }
-static unsigned enter(void) { unsigned f = flags_save_cli(); if (L) { pthread_mutex_lock(L); held_at = mono_ns(); } return f; }
+static unsigned enter(void) { unsigned f = pfm_hold(); if (L) { pthread_mutex_lock(L); held_at = mono_ns(); } return f; }
 static void leave(unsigned f)
 {
     if (L) { unsigned long long h = mono_ns() - held_at; if (h > pfm_stats.audio_hold_max_ns) pfm_stats.audio_hold_max_ns = h; pthread_mutex_unlock(L); }
-    flags_load(f);
+    pfm_release(f);
 }
 static void tr(const char *fmt, long a, long b, long c, long d, long r)
 {
