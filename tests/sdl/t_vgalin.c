@@ -27,6 +27,8 @@ extern int pl_pf_vga_scanout(unsigned char *pix, int maxrows, unsigned char *rgb
 extern unsigned pl_pf_vga_start_address(void), ln_pf_vga_start_address(void);
 extern unsigned long pl_pf_vga_outside_accesses(void), ln_pf_vga_outside_accesses(void);
 extern unsigned char *ln_pf_vga_pixels(void);
+extern void pl_pf_vram_map_mask(unsigned m), ln_pf_vram_map_mask(unsigned m), pl_pf_vram_read_map(unsigned p), ln_pf_vram_read_map(unsigned p);
+extern void pl_pf_vram_gc_mode(unsigned m), ln_pf_vram_gc_mode(unsigned m);
 
 static unsigned long seed, ops, cmps, diffs;
 static unsigned rnd(unsigned n) { seed = seed * 1103515245UL + 12345UL; return (unsigned)((seed >> 8) & 0xffffff) % n; }
@@ -74,7 +76,14 @@ static void one_op(void)
         v = rnd(9); pl_outp(0x3ce, v); ln_outp(0x3ce, v);
         v = v == 5 ? 0x40 | rnd(4) | (rnd(4) ? 0 : 8) : v == 8 ? (rnd(2) ? 0xff : rnd(256)) : rnd(256);
         pl_outp(0x3cf, v); ln_outp(0x3cf, v); break;
-    case 4:                                                      /* a word write: index and value */
+    case 4:                                                      /* a word write: index and value; or a register service */
+        if (rnd(2)) {                                            /* of include/vram.h (VMAPMASK, VREADMAP, VGCMODE) */
+            k = rnd(3); v = k == 2 ? 0x40 | rnd(2) : rnd(256);
+            if (k == 0) { pl_pf_vram_map_mask(v); ln_pf_vram_map_mask(v); }
+            else if (k == 1) { pl_pf_vram_read_map(v & 3); ln_pf_vram_read_map(v & 3); }
+            else { pl_pf_vram_gc_mode(v); ln_pf_vram_gc_mode(v); }
+            break;
+        }
         port = rnd(3) ? 0x3c4 : rnd(2) ? 0x3ce : 0x3d4; v = rnd(0x10000);
         pl_outpw(port, v); ln_outpw(port, v); break;
     case 5:                                                      /* CRT controller: start, offset, line compare, ... */

@@ -83,7 +83,8 @@ def unit(verbose):
 # lane 5.O: the VGA model's two storages (docs/refactor/native-inventory.md section 9, step (a))
 VGA_NAMES = ['inp', 'outp', 'inpw', 'outpw', 'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block',
              'bios_video', 'pf_bios_data8', 'pf_bios_data32', 'pf_vga_plane', 'pf_vga_scanout', 'pf_vga_start_address',
-             'pf_vga_outside_accesses', 'pf_vga_pixels', 'pf_machine_in', 'pf_machine_out', 'pf_machine_bios_tick']
+             'pf_vga_outside_accesses', 'pf_vga_pixels', 'pf_machine_in', 'pf_machine_out', 'pf_machine_bios_tick',
+             'pf_vram_map_mask', 'pf_vram_read_map', 'pf_vram_gc_mode', 'pf_video_page_pixels']
 
 def vgalin(d, verbose):
     """tests/sdl/t_vgalin.c: src/platform/host/vga.c compiled planar (names pl_*) and linear (PF_VGA_LINEAR, names ln_*),
