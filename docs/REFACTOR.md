@@ -4447,6 +4447,74 @@ without asynchronous signals, under clang and the sanitizers.**
   fake cannot drive them); a lock-step reference for them would be the DOS build under DOSBox-X with the real handlers
   (the slow tests' way).  (4) A file a program leaves open stays open across runs.  (5) 5.F's (3), (5) unchanged.
 
+**Status: 5.H (branch `refactor-5h` from 1a15bacf; 2026-12-07): the layout audit - every place the modular data layout
+differs from the original image, checked against the original code; a unit test of the cursor's start position on the
+real mouse status record.**
+- *The tool (T1).*  tools/refactor/layoutaudit.py, `make layout-audit`, a gate row (`layout-audit`, also in gates-quick).
+  From the REFERENCE image (not the sources' types): the window of every data object (CONST / CONST2 constants matched
+  by content) - the bytes around it that the modular build has at the same distance (state members by their original
+  names, as gates b / b4 map them; a removed filler or gap counts as the same only with the same bytes) - and every
+  relocation into data classified by its instruction (capstone): `fixed` (no register: a FINDING when it leaves the
+  window - none), `index`, `addr` (the address taken: lea, mov / push imm32, a pointer in data), `block` (an addr whose
+  call pushes a constant, or a `mov ecx, imm; rep`, that reaches past the window).  index / addr are candidates when the
+  window's edge lies within 16 bytes of the object's end, or the address lies ahead of the window (`tbl[k - 1]`); a string
+  constant is read to its zero (no index / addr candidate; block still).  Candidates are cleared by
+  link/modular/layoutaudit.txt (`PROG KIND SRC -> TARGET  # reason`, or `*N -> OBJECT` for all N sites of a kind; a change
+  of N or a candidate that disappeared fails the line); a reason starting OPEN is a divergence accepted and printed with
+  every run.  Self-check with every run: the 4.A1 regression re-created on the modular build's symbol table (the status
+  record's second word removed, the objects behind it moved up) must give an unreviewed candidate at
+  g_mouse_status_buttons (pf_mouse_read_status's `mov eax, offset`), and B330's three bytes removed must make the door
+  count's dword test a FINDING.  Negative check on a real build: the two words removed from mouse_data.c and the modular
+  build linked - the gate fails with exactly that candidate in both programs (CODE.1 FUN_0001d0b4+0x4b, CODE.2
+  FUN_00043cb0+0x5e), mstart1 / mstart2 DIFF; reverted.
+- *Numbers.*  Layout differences (window edges): CODE.1 123 (60 constants and alignment bytes - the literals of a module
+  are in another order, the gaps hold zeros, not WCC386's buffer contents -, 29 removed fillers, 27 state-object members,
+  7 objects moved), CODE.2 347 (230, 57, 32, 28).  Relocations into data 2492 / 9013, fixed findings 0; candidates (N = 16)
+  CODE.1 512, CODE.2 361 on 111 objects (N = 0: 519 / 347 before the review's fixes; N = 64: 640 / 1676), all reviewed:
+  per object from the code by four reviewer passes (source and reference disassembly), the lane checking the findings and
+  the left-overs.  The edges each fall in one class: no access reaches them (no candidate), or the candidates' lines.
+- *Findings.*  (1) **Regression, fixed: lib rand.**  Lane 4.A1 removed the "dead" lib rand object from the modular links;
+  in CODE.2 its seed `next` is the dword behind g_kbd_code_table that pf_key_peek / pf_key_wait read for the press code
+  0x59 (B1064's index 89), and without it g_dos_error_code and __iob moved up 4 bytes.  The line is back in both programs
+  at its phase-3 place (gate b, b4 PASS).  Not an original defect.  (2) **The mouse status record** (5.G's fix) is
+  confirmed by the self-check; no other filler is read across.  (3) **Original defects whose target the layout changed,
+  registered and not restored** (OPEN lines): B1102 (a returning dagger / axe thrown from the cursor has owner 7:
+  portrait_dirty[7], party[7], member_give_item(.., 7) - +7 is g_hand_glyph_mask's byte in the original, g_panels'
+  member_sheet_mode[0] here), B1103 (party_break_invisibility(-1) of a monster missile writes portrait_dirty[-1]:
+  g_msg_pending there, spellpanel_open[1] here, when a map word has bit 9), B1104 (strength drained below 0 wraps to 255:
+  str_dmg_adj[255] reads the saving throw tables 10 bytes further on, g_monster_target_by_dir no longer lies between),
+  B1105 (quest flags from dialogue scripts are not bounded by code; not decoded).  Restoring them needs members in
+  g_panels / g_combat_tables at the original places and the fixtures of crule1 / comb2 / the panel tests redone
+  (T_STATEDEF4, their mutation records): left.
+- *The fake's own copies* (the backend objects a test of the fake cannot see): src/platform/fake/mouse_c1.c, mouse_c2.c
+  define g_mouse_status_buttons / _col / _row (the record, as short[4]), g_mouse_swift, g_mouse_button_count,
+  g_mouse_present, g_mouse_rm_buf / _seg / _sel, g_dpmi_rm_regs; irq_c1.c, irq_c2.c define g_ticks, g_irq_installed,
+  g_kbd_key, g_kbd_shift, g_kbd_held_keys, g_kbd_held_count, g_kbd_last_move_key, g_kbd_space_flag, g_kbd_port61.  Real
+  object covered by: the status record and its layout - mstart1 / mstart2 (new), mouse4 (the words the wrapper writes),
+  mouse3 / mlib2 (driver calls); the key state and held keys - keych, irqauto, irqhw (slow, hardware-fired), kbd2, swift2;
+  g_ticks - irqhw / irqauto; the DPMI / real-mode buffer objects - mouse3; g_mouse_present / button count -
+  mlib2.  Not covered on the real backend end to end: the movement intent from held keys, the automap loop (5.G's open
+  point 3).
+- *T2: the real-backend lock-step reference - not built; delivered: the unit-level test.*  mstart1 / mstart2
+  (tests/engine/input/t_mstart.c): cursor_init / mouse_init_cursor with the real pf_mouse_read_status and the record's map
+  range laid out as in the program, int 33h answered by the test's real-mode handler; goldens from the reference; ok on
+  the reference, the phase 3 build and modular; DIFF with the regression re-created.  Why not the whole game: (a) input -
+  the game installs its own int 9 / int 33h callback; scripted input needs a resident real-mode driver (int 33h answers by
+  call count, key bytes injected through the controller's D2h from it) loaded before the program, a launcher the suite
+  does not have; (b) time - the real backend's clock is the PIT under DOSBox-X: the reference and the modular build run
+  different instruction counts per frame, so ticks fall at other points and every tick-seeded step (the sky reseeds the
+  generator from pf_ticks() each frame, sky.c) differs between the two builds - a lock step against the reference needs
+  the timer virtualised (IRQ0 masked, ticks delivered by the driver per poll), and the game's tick waits then deadlock
+  unless the driver also ticks on reads it cannot see (memory reads of g_ticks); (c) the 9.5 extender ends CODE.1 at a
+  software `int 8` (section 9).  Estimate: a lane of its own.
+- *T3 (save1's LEV022.DAT byte), bounded, not run.*  The byte is the monster's hit points; the walker is one step apart
+  from the first main-loop iteration.  Both come from the generator: the level loader rolls hit points while expanding
+  the records, and the view reseeds the generator from the tick counter on every sky draw (src/engine/view/sky.c:41,
+  :260 `rng_seed(pf_ticks())`), so one clock read more or less before the first frame on SDL than under the fake changes
+  every later draw.  Candidate check (not made): log pf_ticks() at those two calls in both runs.
+- *Defects:* B1102-B1105 registered (205 entries).  Regressions (not registered): lib rand (fixed here), the mouse status
+  record (5.G).  *Gates* at the last commit: see the lane report (make gates J=3).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
