@@ -688,13 +688,14 @@ void pf_video_sprite_remap(int n, unsigned char *table, unsigned char *pic)
         do { *p = table[*p]; p++; } while (--cnt);
     }
 }
-#if defined(PF_VRAM_MODEL)
-/* lane 5.O (host configurations only: the original compilers and Open Watcom 2 never compile it, the object stays the
-   same): the module's state block - the raster op byte g_vga_state and the 84 bytes behind it - saved and restored for
-   the guard around a mouse event (src/platform/host/mousecb.c), so that no other file reads it */
-#include <string.h>
-void pf_video_state_save(unsigned char *buf) { memcpy(buf, (const void *)&g_vga_state, 0x55); }
-void pf_video_state_restore(const unsigned char *buf) { memcpy((void *)&g_vga_state, buf, 0x55); }
+#if defined(PF_VIDEO_LINEAR)
+/* lane 5.O, the linear target (the VGA model's linear storage, src/platform/host/vga.c PF_VGA_LINEAR): the pixel
+   (row, col) of the draw page - the byte pxaddr gives, in the storage where offset o of plane p is pixel 4o + p */
+extern unsigned char *pf_vga_pixels(void);
+unsigned char *pf_video_draw_pixel(int row, int col)
+{
+    return pf_vga_pixels() + ((pxaddr((u32)row, (u32)col) - 0xa0000UL) << 2) + ((u32)col & 3);
+}
 #endif
 /* @modular CODE1 */
 

@@ -16,4 +16,21 @@
 /* lane 4.V3 (src/platform/dos/vpage.c) */
 extern unsigned long pf_video_page_base(int page);   /* the linear address of display page `page` (mode X: 0xa0000 + page * 0x8000) */
 
+/* lane 5.O (docs/refactor/native-inventory.md section 9): the linear target (PF_VIDEO_LINEAR: the SDL direct build and
+   `make test HOST=1 VIDEO=linear`), whose video memory is one byte per pixel.  The drawing routines lifted to it draw
+   through these; nothing here exists on DOS (Mode X).
+     pf_video_page_pixels(page)   the pixels of display page `page` of the 320 x 400 mode: rows of 320 bytes, top row
+                                  first (src/platform/host/vga.c)
+     pf_video_draw_pixel(row, col)  the pixel (row, col) of the draw page (pf_video_set_draw_page), in the mode set
+                                  (src/platform/dos/vga_modex.c, host configurations)
+   Mouse units (one place): the interface's mouse calls (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
+   pf_mouse_read_status) speak the DOS driver's units - x 0..639 in the 320-pixel modes (two units a pixel), y in
+   rows; the event the platform hands the engine (pf_mouse_event_callback -> pf_host_mouse) is in pixels: row = y,
+   column = x >> 1 (DOS mousedrv.c, direct native.c); the SDL window to driver units: src/platform/sdl/map.c
+   (pfm_window_to_unit, pfm_unit_to_range). */
+#if defined(PF_VIDEO_LINEAR)
+extern unsigned char *pf_video_page_pixels(int page);
+extern unsigned char *pf_video_draw_pixel(int row, int col);
+#endif
+
 #endif

@@ -61,8 +61,6 @@ void input_post_move(int key) { posted_move = key; }
    guard's copy of the video state) */
 void *g_cfg; int g_snd_music_ready, g_snd_sfx_ready; int (*g_mem_reclaim)(int); short *g_mouse_state;
 unsigned char g_vga_state[0x55];
-void pf_video_state_save(unsigned char *buf) { memcpy(buf, g_vga_state, sizeof g_vga_state); }        /* lane 5.O: the video */
-void pf_video_state_restore(const unsigned char *buf) { memcpy(g_vga_state, buf, sizeof g_vga_state); } /* module's, as it does */
 void pf_audio_shutdown(int x) { (void)x; }
 #ifndef CONTRACT_DIRECT
 /* the mouse driver's far callback (the machine calls it with the driver's registers; glue.c in the SDL program) */

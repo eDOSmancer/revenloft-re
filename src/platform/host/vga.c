@@ -72,6 +72,8 @@ const unsigned char *pf_vga_plane(int p)
     return buf[p];
 }
 unsigned char *pf_vga_pixels(void) { return pixels; }
+/* the video interface's pixels of display page `page` of the 320 x 400 mode (include/pf_video.h, PF_VIDEO_LINEAR) */
+unsigned char *pf_video_page_pixels(int page) { return pixels + ((unsigned long)page << 17); }
 #else
 const unsigned char *pf_vga_plane(int p) { return plane[p & 3]; }
 #endif

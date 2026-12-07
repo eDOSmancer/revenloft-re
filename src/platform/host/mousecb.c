@@ -9,22 +9,22 @@
    link/modular/<PROG>/order.txt); the host build links it in place of mouse_cb.c (tools/port/hostprog.py) and the host
    stand-in of the fake driver's far call (tools/port/host/fire.c) calls it. */
 #include <conio.h>
-/* the video module's state: the raster op byte and the 84 bytes behind it, saved and restored by the module itself
-   (src/platform/dos/vga_modex.c pf_video_state_save / _restore, lane 5.O; lane 5.M read it here as an 85-byte block) */
-extern void pf_video_state_save(unsigned char *buf);
-extern void pf_video_state_restore(const unsigned char *buf);
+/* the video module's state: the raster op byte g_vga_state and the 84 bytes behind it (src/platform/dos/vga_modex.c;
+   lane 5.M: declared as the 85-byte block the guard saves - read through the first byte's address, UBSan's object-size
+   check found 84 bytes read behind a one-byte object) */
+extern unsigned char g_vga_state[0x55];
 extern void pf_mouse_event_callback(int event, int buttons, int cx, int dx, short *extra);
 void pf_mouse_callback_host(int ax, int bx, int cx, int dx, int si)
 {
-    static int busy; unsigned char state[0x55], seq_index, map_mask, gc_index, gc_mode, read_map;
+    static int busy; unsigned char state[0x55], seq_index, map_mask, gc_index, gc_mode, read_map; int k;
     if (busy) return;
     busy = 1;
-    pf_video_state_save(state);
+    for (k = 0x54; k >= 0; k--) state[k] = g_vga_state[k];
     seq_index = (unsigned char)inp(0x3c4); outp(0x3c4, 2); map_mask = (unsigned char)inp(0x3c5);
     gc_index = (unsigned char)inp(0x3ce); outp(0x3ce, 5); gc_mode = (unsigned char)inp(0x3cf);
     outp(0x3ce, 4); read_map = (unsigned char)inp(0x3cf);
     pf_mouse_event_callback(ax, bx, cx, dx, (short *)(((unsigned long)si & 0xffffUL) << 4));
-    pf_video_state_restore(state);
+    for (k = 0x54; k >= 0; k--) g_vga_state[k] = state[k];
     outpw(0x3c4, (unsigned)map_mask << 8 | 2); outp(0x3c4, seq_index);
     outpw(0x3ce, (unsigned)gc_mode << 8 | 5); outpw(0x3ce, (unsigned)read_map << 8 | 4); outp(0x3ce, gc_index);
     busy = 0;
