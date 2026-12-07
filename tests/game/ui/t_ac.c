@@ -50,7 +50,10 @@ extern struct container_type g_container_types[];
 
 static const unsigned char lvl[10] = { 0, 1, 0x32, 0x33, 0x4b, 0x4c, 0x5a, 0x5b, 0x63, 0x64 };
 #define NITEMS 340
-static unsigned char itemtab[NITEMS * 0x41];
+/* lane 5.I: the ring slots are masked to 0x1ff, so the function reads item rows up to 511; rows NITEMS..511 are never
+   written and stay zero (the old table of NITEMS rows let them read the driver's statics behind it, which a host
+   compiler lays out otherwise: clang put the snapshot buffers there - ac.4 then weighed item 511 as 228) */
+static unsigned char itemtab[512 * 0x41];
 
 /* snapshot of everything the function could touch: the party records, the level header, both modules' data */
 static unsigned char snapbuf[0x6000 + 0x6000], snapbuf2[0x6000 + 0x6000]; static unsigned snaplen;
@@ -60,7 +63,7 @@ static void take(unsigned char *dst)
     unsigned n = 0;
     memcpy(dst + n, g_party, sizeof g_party); n += sizeof g_party;
     memcpy(dst + n, g_level_header, sizeof g_level_header); n += sizeof g_level_header;
-    memcpy(dst + n, itemtab, sizeof itemtab); n += sizeof itemtab;
+    memcpy(dst + n, itemtab, NITEMS * 0x41); n += NITEMS * 0x41;
     memcpy(dst + n, regs[0], (unsigned)(regs[1] - regs[0])); n += (unsigned)(regs[1] - regs[0]);
     memcpy(dst + n, regs[2], (unsigned)(regs[3] - regs[2])); n += (unsigned)(regs[3] - regs[2]);
     snaplen = n;

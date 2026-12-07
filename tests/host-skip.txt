@@ -46,23 +46,6 @@ vgapx2   2  BUILD-FAIL DOS: the same
 # MEM
 svgame4  2  FAIL MEM: the case read.classes saves a container type without a slot list: save_fmt_write hands the null pointer to the
             file write (B1080, the game itself), the driver's fake copies 2 bytes from address 0 into the file it checks
-# HEAP
-evict1   2  DIFF HEAP: `res limit` fills the C heap until malloc fails and frees 300000 bytes for the game; with glibc's heap
-            (limited to the DOS runs' 32 MB, tools/port/host/launch.c) the game's pf_mem_alloc then fails through its eviction
-            stages (exit 0Ah, the memory error) where Watcom's heap gives the room
-# LAY
-# LAY: assembler fixtures that must lie directly behind an assembler object's data (the host build lays out the data of an
-# assembler object that is not built - its C references are - as a block of its own, outside the game objects' order)
-remap    1  DIFF LAY: tests/fix/mapend.asm behind the colour map of scale.asm (a1c7a0): "colour map found" 0, the map not found
-            where the case looks for it
-strips   2  DIFF LAY: tests/fix/modend.asm behind lzss.asm's data (a476f0): the ring buffer's CRC (ring= / ringchanged=) differs
-strips1  1  DIFF LAY: the same (a1db80)
-item     2  DIFF LAY: tests/fix/zerotail.asm behind the module's data; the f274 / f290 set lines (the bytes behind the container
-            table) differ from line 668 on
 # UNINIT
 spl2     2  DIFF UNINIT: cast.crc only: spell_play_fx copies the panel strip at the unassigned row panel_y when no member is alive
             (B1084: spell 0x1b, repetition 8 of the cast case; 392 under DOS/4GW, the leftover of other frames)
-# OPEN (clang only): the first difference
-ac       2  clang:FAIL OPEN: ac.4: party_encumbrance_level gives band 4 for 3 (the carried weight differs; the driver's inputs and
-            its order of draws are the original compiler's), later item_container_weight is called with the container type -27
-            and reads its slot list through 0xffffffff

@@ -4564,6 +4564,54 @@ audit on the Open Watcom 2 build; rng.c at the library seed's place; the SDL har
   modular build: restoring it means the m2c0c0 objects behind g_quest_flags in the reference order behind g_game.
 - *Defects:* none registered (205).  *Gates:* see the lane report.
 
+**Status: 5.I (branch `refactor-5i` from 1a15bacf; 2026-12-07): the host skips of class OPEN, HEAP and LAY gone.**
+- *ac under clang (OPEN, clang only): the driver read behind its own item table.*  Traced call by call (gcc and clang
+  builds of the test, the inputs dumped before the call: identical, the container slot lists included): the first
+  value that differs is party_carried_weight's item 511 in slot 12 - the driver masks the ring slots to 0x1ff, the
+  function reads item rows up to 511, the driver's table had 340 rows.  Rows behind it were the driver's statics: zero
+  under gcc and in the original link, the snapshot buffers under clang (weight 228, band 4 for 3; the container type
+  -27 later came from the same foreign row).  Test side: the table has 512 rows, 340..511 never written; the output is
+  unchanged on reference, modular, phase3, OW2 (mutation record run again: 14 of 18, as before).
+- *evict1 (HEAP): glibc's heap, not the program.*  Natively the run ended with exit 0Ah in `res keep 0` (the earlier note
+  "before `res limit`'s line" was read from a stale run directory: the first of the two runs is removed when it
+  fails).  Two causes: (a) blocks freed into glibc's per-thread cache and fast bins are not merged with their
+  neighbours, so after the eviction stages had released every unlocked resource the 64008-byte sprite sets of group 0
+  found no room (with the cache and fast bins off - GLIBC_TUNABLES - the run ends with 4d); (b) glibc's fopen takes its
+  FILE from the same full heap, so the harness lost result lines whenever no 472 bytes were left - Watcom's fopen takes
+  a slot of the static __iob table or a closed stream's node again and runs unbuffered when the buffer's malloc fails
+  (clib3s allocfp / ioalloc, disassembled).  Fix: tools/port/host/heap.c, Watcom 10.0a's near-heap policy as clib3s
+  __MemAllocator / __MemFree do it (4-byte header with the in-use bit, (n + 7) & ~3 with minimum 12, address-ordered
+  first fit - the rover gives the same block -, the low part taken, the rest free from 12 bytes, merge on free,
+  _nexpand in realloc) in one 32 MB block; tools/port/hostprog.py renames malloc / free / calloc / realloc / strdup in
+  the game's objects, the fakes and the library stand-ins to it (objcopy), the host backend, the launcher and the C
+  library keep the host's allocator; the launcher's RLIMIT_DATA / mallopt went (the block is the limit).  Not modelled:
+  the miniheap chain and its growth (one block), _heapmin; no test reads a block header (5.B).  The SDL program keeps
+  its per-run allocator (5.G; a list over the host's malloc, which needs no limit).  All 19 integration runs pass.
+- *The four LAY runs: the fixture behind an assembler object's data.*  The unit-test layout put a tests/fix fixture
+  behind the C object ahead of it in the link line; for lzss.asm / scale.asm that is the C reference (IMPL=c) that
+  follows the assembler object, which has no data, so the fixture went to the front of the data and the drivers'
+  `&fix_after_mod - 8212` / `&fix_after_map - 256` pointed elsewhere (5.E's crash of strips: a memset of 8212 bytes there).
+  tools/port/hosttest.py now skips a C reference when it looks for the fixture's predecessor; an assembler object
+  followed by a fixture gets its data block in a section of its own that the layout puts directly ahead of the
+  fixture, cut to the object's _DATA segment as its OMF records give it (the label's offset and the segment's length:
+  CODE.1's block had run on to the next public symbol, 8708 bytes for 8212 of ring), its bytes from the reference image
+  or, for a label the reference's map does not name (scale.asm's colour map), from the object's LEDATA (the identity
+  map).  remap, strips, strips1 pass.  item: the region CRCs cleared every aligned dword between 0x10000 and the
+  region's own address as a "pointer"; that also cleared pairs of item numbers in the slot arrays and tables
+  (0x000a005d, 0x001a003c under DOS/4GW, where the region lies at 0x1afbbc; natively, linked at 0x400000, pairs up to
+  0x0042xxxx), and the byte behind g_desc_msg_active is Watcom's alignment byte (0x2c in the image, a zero filler
+  natively).  The driver now clears the module's pointers by name (the four string pointers, g_desc_bar_save, the 62
+  slot pointers as before) and the alignment byte; expected file regenerated from the reference: 554 lines, every one
+  only the region CRC (f274/f290 set1 / set0: 154, f40c before: 400); reference, modular, phase3, OW2, IMPL=c,
+  PERTURB=1 and host gcc / clang agree; its 13 mutation records run again (the same counts).
+- *Left (T4: pins not possible).*  svgame4 (MEM, B1080): the two bytes written are what lies at linear address 0 under
+  DOS/4GW - the real-mode interrupt table, DOS's memory, not the program's.  spl2 (UNINIT, B1084): the row is what
+  earlier frames left in the stack slot; the program determines it only through the original compiler's frame layout
+  of every earlier callee, and it changes with the caller - a constant would not be the original's behaviour; pinning
+  it would mean changing spell_play_fx's code for a value no code of it computes.  Both stay listed.
+- *tests/host-skip.txt*: 30 lines + 1 clang-only before (DOS 23, MEM 1, HEAP 1, LAY 4, UNINIT 1; OPEN 1 clang), 25 after
+  (DOS 23, MEM 1, UNINIT 1).  No defect registered (201 entries): the causes were the test side and the host.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
