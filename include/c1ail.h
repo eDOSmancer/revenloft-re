@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1AIL_H
 #define _C1AIL_H
+#include "pf_audio.h"   /* lane 5.N: the sound interface's contract, values and record; its calls are declared here */
 extern int pf_audio_timbre_cache_size(int);
 extern void pf_audio_define_timbre_cache(int,void*,int);
 extern int pf_audio_detect_device(int,int,int,int,int);
@@ -32,6 +33,4 @@ extern int lx_image_size(char*,int);
 extern int lx_read(int,int,int,void*,int);
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern void *pf_audio_load_driver(char *, int, char *);
-/* 4.T4: the driver information record pf_audio_describe_driver returns (AIL/32; the music and sound drivers check type) */
-struct ail_driver_info { int min_api_version, type; };
 #endif

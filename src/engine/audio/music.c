@@ -15,8 +15,6 @@
 #include "codes.h"
 #define SND_SEQ_BUF_SIZE 0xc800     /* size of the DOS-memory buffer that holds the current group */
 #define TIMBRE_ENTRY_SIZE 6         /* timbre bank directory entry: patch, bank, 32-bit offset */
-#define AIL_SEQ_FREE 0              /* AIL sequence status: slot free */
-#define AIL_SEQ_DONE 2              /* AIL sequence status: finished playing */
 
 /* Load the timbre bank file SAMPLE.AD (FM instrument patches) into memory (g_snd_timbre_bank) and mark it loaded.
    Terminates the program through sys_fatal when the file is missing. */
@@ -72,7 +70,7 @@ void snd_music_load_timbres(void)
 #include "records.h"
 extern int pf_audio_state_table_size(int), pf_audio_timbre_cache_size(int);
 /* @fragment CODE1:m1b060:8 CODE2:m38210:8 */
-extern struct ail_driver_info *pf_audio_describe_driver(int);   /* struct ail_driver_info: c1ail.h / c2ail.h */
+extern struct pf_audio_driver_info *pf_audio_describe_driver(int);   /* struct pf_audio_driver_info: pf_audio.h */
 /* @fragment CODE1:m1b060:9 */
 #pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
 #pragma aux pf_audio_startup modify [eax ebx ecx edx];
@@ -432,7 +430,7 @@ extern int pf_audio_sequence_status(int, int); extern void pf_audio_release_sequ
 #pragma aux pf_audio_sequence_status modify [eax ebx ecx edx];
 #pragma aux pf_audio_release_sequence modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver;
-void snd_music_release_all(void) { int k, status; if (g_snd_music_ready) { for (k = 0; k < SND_SONG_SLOTS; k++) if (g_snd_song_loaded[k]) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_song_handle[k]); if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) pf_audio_release_sequence(g_snd_music_driver, g_snd_song_handle[k]); g_snd_song_loaded[k] = 0; } } }
+void snd_music_release_all(void) { int k, status; if (g_snd_music_ready) { for (k = 0; k < SND_SONG_SLOTS; k++) if (g_snd_song_loaded[k]) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_song_handle[k]); if (status == PF_AUDIO_SEQ_STOPPED || status == PF_AUDIO_SEQ_DONE) pf_audio_release_sequence(g_snd_music_driver, g_snd_song_handle[k]); g_snd_song_loaded[k] = 0; } } }
 /* @fragment CODE2:m38210:19 */
 
 #include "snd.h"
@@ -667,7 +665,7 @@ extern int pf_audio_sequence_status(int, int); extern void pf_audio_stop_sequenc
 /* @fragment CODE1:m1b060:27 CODE2:m38210:27 */
 #pragma aux pf_audio_set_sequence_tempo modify [eax ebx ecx edx];
 /* @fragment CODE1:m1b060:28 */
-void snd_music_stop(void) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status != AIL_SEQ_FREE && status != AIL_SEQ_DONE) pf_audio_stop_sequence(g_snd_music_driver, g_snd_cur_handle); snd_music_load_song(0); g_snd_cur_handle = g_snd_song_handle[0]; g_snd_cur_song = 0; if (g_snd_cur_handle != -1) { pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); pf_audio_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); pf_audio_start_sequence(g_snd_music_driver, g_snd_cur_handle); while (pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle) != AIL_SEQ_DONE); } g_snd_cur_song = -1; g_snd_cur_handle = -1; } }
+void snd_music_stop(void) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status != PF_AUDIO_SEQ_STOPPED && status != PF_AUDIO_SEQ_DONE) pf_audio_stop_sequence(g_snd_music_driver, g_snd_cur_handle); snd_music_load_song(0); g_snd_cur_handle = g_snd_song_handle[0]; g_snd_cur_song = 0; if (g_snd_cur_handle != -1) { pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); pf_audio_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); pf_audio_start_sequence(g_snd_music_driver, g_snd_cur_handle); while (pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle) != PF_AUDIO_SEQ_DONE); } g_snd_cur_song = -1; g_snd_cur_handle = -1; } }
 /* @fragment CODE2:m38210:28 */
 /* Stop the current song: halt it if it still plays, then run the silent song 0 and wait until it has started (so
    the driver is quiet), and forget the current song. */
@@ -697,7 +695,7 @@ extern int pf_audio_sequence_status(int, int), pf_audio_sequence_volume(int, int
 #pragma aux pf_audio_sequence_volume modify [eax ebx ecx edx];
 #pragma aux pf_audio_set_sequence_volume modify [eax ebx ecx edx];
 
-void snd_music_fade_out(int fade_time) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) { g_snd_cur_handle = -1; g_snd_cur_song = -1; } else pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, fade_time); } }
+void snd_music_fade_out(int fade_time) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status == PF_AUDIO_SEQ_STOPPED || status == PF_AUDIO_SEQ_DONE) { g_snd_cur_handle = -1; g_snd_cur_song = -1; } else pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, fade_time); } }
 /* @fragment CODE2:m38210:29 */
 
 #include "snd.h"
@@ -770,7 +768,7 @@ extern int pf_audio_sequence_status(int, int), pf_audio_sequence_volume(int, int
 #pragma aux pf_audio_sequence_volume modify [eax ebx ecx edx];
 #pragma aux pf_audio_set_sequence_volume modify [eax ebx ecx edx];
 
-void snd_music_wait_fade(void) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) { g_snd_cur_song = -1; g_snd_cur_handle = -1; } else { while (pf_audio_sequence_volume(g_snd_music_driver, g_snd_cur_handle)); snd_music_stop(); } } }
+void snd_music_wait_fade(void) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status == PF_AUDIO_SEQ_STOPPED || status == PF_AUDIO_SEQ_DONE) { g_snd_cur_song = -1; g_snd_cur_handle = -1; } else { while (pf_audio_sequence_volume(g_snd_music_driver, g_snd_cur_handle)); snd_music_stop(); } } }
 /* @fragment CODE2:m38210:32 */
 
 #include "snd.h"
@@ -866,7 +864,7 @@ int snd_music_is_active(void)
     result = 0;
     if (g_snd_music_ready && g_snd_cur_song != -1) {
         status = result = pf_audio_sequence_status(g_snd_music_driver, g_snd_cur_handle);
-        if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) result = 1;
+        if (status == PF_AUDIO_SEQ_STOPPED || status == PF_AUDIO_SEQ_DONE) result = 1;
     }
     return result;
 }
