@@ -63,6 +63,29 @@ def game_text(prog, path):
     tr = names.translator(T.PDIR[prog])
     return tr(path, fragments.modular_text(T.PDIR[prog], path))
 
+def omf_data_extent(path, label):
+    """(offset of the public label in its segment, that segment's length) in an OMF object, or None (lane 5.I: the end of
+    an assembler object's data, its private bytes behind the last public label included)"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools')); import alignpin, struct
+    b = open(path, 'rb').read(); ln = ['']; segs = [None]; easy = False
+    for t, d in alignpin.records(b):
+        if t == 0x88 and len(d) >= 2 and d[1] == 0xAA: easy = True
+        if t == 0x96:
+            p = 0
+            while p < len(d): ln.append(d[p + 1:p + 1 + d[p]].decode('latin1')); p += 1 + d[p]
+        elif t in (0x98, 0x99):
+            big = t == 0x99 or easy; a = d[0] >> 5; p = 1 + (3 if a == 0 else 0)
+            segs.append(struct.unpack_from('<I' if big else '<H', d, p)[0])
+        elif t in (0x90, 0x91, 0xb6, 0xb7):
+            big = t in (0x91, 0xb7) or easy; gi, p = alignpin.idx(d, 0); si, p = alignpin.idx(d, p)
+            if si == 0: p += 2
+            while p < len(d):
+                n = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]
+                off = struct.unpack_from('<I' if big else '<H', d, p)[0]; p += 4 if big else 2
+                _, p = alignpin.idx(d, p)
+                if n == label and si < len(segs): return off, segs[si]
+    return None
+
 def nm(path):
     """(defined, undefined) global symbols of an object (nm -P)"""
     out = subprocess.run(['nm', '-P', '-g', path], capture_output=True, text=True).stdout
@@ -381,7 +404,33 @@ class Host:
             # whose original object has a non-zero content in the image (lane 4.A1c: the tables that are state objects)
             # in the order of the state map, each directly behind the one ahead of it (g_view ahead of g_game, B203)
             self.write_states(f, prog, states, init)
-            self.write_asm_blocks(f, ablocks)          # the assembler objects' data blocks (above)
+            # lane 5.I: an assembler object that a fixture follows in the link line (tests/fix: a label behind the module's
+            # data) has its block in a section of its own, which the layout puts directly ahead of the fixture's data
+            # (a C reference, IMPL=c, follows its assembler object in the link line and has no data of its own: skipped)
+            fixasm, last = set(), None
+            for k_, x in seq:
+                if k_ == 'fix' and last in asm: fixasm.add(last)
+                if k_ == 'fix' or objs[x][0] != 'cref': last = x
+            for o in fixasm:                           # the block ends where the object's data ends (its private bytes too)
+                for k_, (labs, b_) in enumerate(ablocks):
+                    if not any(n in pubs[o] for n, _ in labs): continue
+                    obj = os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'); ext = omf_data_extent(obj, labs[0][0])
+                    if not ext: continue
+                    z = ext[1] - ext[0]; rm = T.mapinfo(prog, T.reference.map_path(prog))
+                    if labs[0][0] in rm: b_ = T.image_bytes(prog, self.cfg, 2, rm[labs[0][0]][1], z)
+                    else:                              # a label the reference's map does not name: the object's own bytes
+                        import alignpin
+                        img = bytearray(ext[1])
+                        for sg in alignpin.segments(obj):
+                            if sg[1] == ext[1] and sg[0].upper() == '_DATA':
+                                for off_, by, n_ in sg[3]:
+                                    if by: img[off_:off_ + len(by)] = by
+                        b_ = bytes(img[ext[0]:])
+                    ablocks[k_] = ([(n, off) for n, off in labs if off < z], b_)
+            self.write_asm_blocks(f, [b for b in ablocks if not any(n in pubs[o] for o in fixasm for n, _ in b[0])])
+            for o in fixasm:
+                for b in ablocks:
+                    if any(n in pubs[o] for n, _ in b[0]): self.write_asm_blocks(f, [b], sections=True)
             f.write('.section .note.GNU-stack,"",@progbits\n')
         open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
         ok &= self.cc([self.m, '-w', '-O1'] + ([] if self.pie else ['-fno-pie']), os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
@@ -391,8 +440,11 @@ class Host:
         import hostprog                                # the game objects' data in the order of the DOS build's map
         objo = {o: os.path.join(d, 'g_%s.o' % o) for o, m in modobjs}
         fixtures, prev = [], None
+        blk = {o: next((b[0][0][0] for b in ablocks if any(n in pubs[o] for n, _ in b[0])), None) for o in asm}
         for k_, x in seq:
             if k_ == 'fix': fixtures.append((os.path.join(d, x + '.o'), prev))
+            elif objs[x][0] == 'cref': continue
+            elif x in asm: prev = ('section', os.path.join(d, 'STUBDATA.o'), '.data.%s' % blk[x]) if blk[x] else prev   # lane 5.I
             elif os.path.exists(objo[x]): prev = objo[x]
         layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures)
         # lane 5.E: the program below 16 MB, as DOS/4GW loads it (text1: the high byte of a pointer is read as a glyph width)

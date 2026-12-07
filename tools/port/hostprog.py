@@ -175,6 +175,10 @@ def data_layout(prog, d, objs, script=True, fixtures=()):
     # line, its initialised data behind that object's last initialised symbol, its uninitialised behind the last BSS one
     behind = {}
     for f, prev in fixtures:
+        if isinstance(prev, tuple):         # lane 5.I: behind an assembler object's data block (a section of STUBDATA.o)
+            behind.setdefault(None, []).append('*%s(%s)' % (os.path.basename(prev[1]), prev[2]))
+            behind[None] += ['*%s(%s)' % (os.path.basename(f), x) for x in bysecs.get(f, [])]
+            continue
         for x in bysecs.get(f, []):
             kind = x.split('.')[1]; cand = [y.split('.', 2)[2] for y in bysecs.get(prev, []) if y.split('.')[1] == kind or (kind == 'data' and y.startswith('.rodata'))]
             last = max(cand, key=lambda n: mp[n][1]) if cand else None

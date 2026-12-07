@@ -200,6 +200,8 @@ extern unsigned t_region_get(const unsigned char *lo, const unsigned char *hi, u
 extern void t_region_put(unsigned char *lo, unsigned char *hi, const unsigned char *buf);
 extern long t_region_offset(const unsigned char *lo, const unsigned char *hi, const void *p);
 extern const unsigned char *t_region_base(const unsigned char *lo, const unsigned char *hi);
+extern char *g_charges_label, *g_scribe_not_understood, *g_spell_scribed, *g_spell_already_known; extern void *g_desc_bar_save;
+extern unsigned char g_desc_msg_active; extern short g_detect_magic_count;
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static unsigned char dsave[0x1300], dorig[0x1300], dmask[0x1300], dnow[0x1300], pcsave[sizeof g_party];
 
@@ -213,12 +215,21 @@ static unsigned long region_crc(void)
         o = t_region_offset(dlo, dhi, &g_container_types[j].slots);
         if (o >= 0 && o + 4 <= (long)n) memset(dmask + o, 0, 4);
     }
-    /* and every other address of code or constants the region holds (string and function pointers): they depend on the
-       link layout (the exact and the modular configuration place code and constants differently) */
-    for (j = (int)((4 - ((unsigned long)base & 3)) & 3); j + 4 <= (int)n; j += 4) {
-        unsigned long v; memcpy(&v, dmask + j, 4);
-        if (v >= 0x10000UL && v < (unsigned long)base) memset(dmask + j, 0, 4);
-    }
+    /* and the module's other pointers (four string pointers, the saved description bar): they depend on the link layout
+       (the exact and the modular configuration place code and constants differently).  Lane 5.I: by name; before, every
+       aligned dword between 0x10000 and the region's own address was cleared, which also cleared pairs of item numbers
+       in the slot arrays and the tables whose value happened to lie below that address (0x000a005d, 0x001a003c under
+       DOS/4GW at 0x1afbbc; on the host, linked at 0x400000, pairs up to 0x0042xxxx as well) */
+    { static void *const ptrs[] = { &g_charges_label, &g_scribe_not_understood, &g_spell_scribed, &g_spell_already_known, &g_desc_bar_save };
+      for (j = 0; j < 5; j++) {
+          o = t_region_offset(dlo, dhi, ptrs[j]);
+          if (o >= 0 && o + 4 <= (long)n) memset(dmask + o, 0, 4);
+      }
+      /* the alignment byte between g_desc_msg_active and g_detect_magic_count: no object's, the compiler's (0x2c in
+         the original's image, a zero filler on the host) */
+      o = t_region_offset(dlo, dhi, &g_desc_msg_active) + 1;
+      if (o > 0 && o < t_region_offset(dlo, dhi, &g_detect_magic_count) && o < (long)n) dmask[o] = 0; }
+    (void)base;
     return t_crc(0, dmask, n);
 }
 
