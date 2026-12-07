@@ -688,6 +688,15 @@ void pf_video_sprite_remap(int n, unsigned char *table, unsigned char *pic)
         do { *p = table[*p]; p++; } while (--cnt);
     }
 }
+#if defined(PF_VIDEO_LINEAR)
+/* lane 5.O, the linear target (the VGA model's linear storage, src/platform/host/vga.c PF_VGA_LINEAR): the pixel
+   (row, col) of the draw page - the byte pxaddr gives, in the storage where offset o of plane p is pixel 4o + p */
+extern unsigned char *pf_vga_pixels(void);
+unsigned char *pf_video_draw_pixel(int row, int col)
+{
+    return pf_vga_pixels() + ((pxaddr((u32)row, (u32)col) - 0xa0000UL) << 2) + ((u32)col & 3);
+}
+#endif
 /* @modular CODE1 */
 
 void pf_video_set_text_mode(void)

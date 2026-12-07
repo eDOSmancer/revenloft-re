@@ -3,35 +3,34 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1AIL_H
 #define _C1AIL_H
-extern int ail_default_timbre_cache_size(int);
-extern void ail_define_timbre_cache(int,void*,int);
-extern int ail_detect_device(int,int,int,int,int);
-extern int ail_digital_playback_status(int);
-extern void ail_format_voc_file(int,void __far*,int);
-extern void ail_init_driver(int,int,int,int,int);
-extern void ail_install_timbre(int,int,int,void*);
-extern int ail_register_driver(void*);
-extern int ail_register_sequence(int,void*,int,void*,int);
-extern void ail_register_sound_buffer(int,void __far*,int,int);
-extern void ail_release_driver_handle(int);
-extern void ail_release_sequence_handle(int,int);
-extern void ail_resume_sequence(int,int);
-extern int ail_sequence_status(int,int);
-extern int ail_sequence_volume(int,int);
-extern void ail_set_sequence_tempo(int,int,int,int);
-extern void ail_set_sequence_volume(int,int,int,int);
-extern void ail_shutdown(int);
-extern void ail_start_digital_playback(int);
-extern void ail_start_sequence(int,int);
-extern void ail_startup(void);
-extern int ail_state_table_size(int);
-extern void ail_stop_digital_playback(int);
-extern void ail_stop_sequence(int,int);
-extern unsigned short ail_timbre_request(int,int);
+#include "pf_audio.h"   /* lane 5.N: the sound interface's contract, values and record; its calls are declared here */
+extern int pf_audio_timbre_cache_size(int);
+extern void pf_audio_define_timbre_cache(int,void*,int);
+extern int pf_audio_detect_device(int,int,int,int,int);
+extern int pf_audio_digital_status(int);
+extern void pf_audio_format_voc_file(int,void __far*,int);
+extern void pf_audio_init_driver(int,int,int,int,int);
+extern void pf_audio_install_timbre(int,int,int,void*);
+extern int pf_audio_register_driver(void*);
+extern int pf_audio_register_sequence(int,void*,int,void*,int);
+extern void pf_audio_play_voc_file(int,void __far*,int,int);
+extern void pf_audio_release_driver(int);
+extern void pf_audio_release_sequence(int,int);
+extern void pf_audio_resume_sequence(int,int);
+extern int pf_audio_sequence_status(int,int);
+extern int pf_audio_sequence_volume(int,int);
+extern void pf_audio_set_sequence_tempo(int,int,int,int);
+extern void pf_audio_set_sequence_volume(int,int,int,int);
+extern void pf_audio_shutdown(int);
+extern void pf_audio_start_digital(int);
+extern void pf_audio_start_sequence(int,int);
+extern void pf_audio_startup(void);
+extern int pf_audio_state_table_size(int);
+extern void pf_audio_stop_digital(int);
+extern void pf_audio_stop_sequence(int,int);
+extern unsigned short pf_audio_timbre_request(int,int);
 extern int lx_image_size(char*,int);
 extern int lx_read(int,int,int,void*,int);
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
-extern void *lx_load(char *, int, char *);
-/* 4.T4: the driver information record ail_describe_driver returns (AIL/32; the music and sound drivers check type) */
-struct ail_driver_info { int min_api_version, type; };
+extern void *pf_audio_load_driver(char *, int, char *);
 #endif

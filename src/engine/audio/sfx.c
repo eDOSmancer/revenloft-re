@@ -11,13 +11,11 @@
    buffer: linear address, real-mode address, selector), g_snd_sfx_driver (AIL driver handle), g_snd_sfx_enabled. */
 #define SFX_BUFFER_SIZE 0x612b0 /* bytes of the DOS memory buffer the sample is played from */
 #define SFX_NONE (-1) /* empty queue slot (no sound) */
-#define AIL_TYPE_DIGITAL 2 /* ail_describe_driver()->type of a digital sound driver */
-#define AIL_DIGITAL_PLAYING 2 /* ail_digital_playback_status() while a sample plays */
-extern struct ail_driver_info *ail_describe_driver(int);
+extern struct pf_audio_driver_info *pf_audio_describe_driver(int);
 
 
 
-#pragma aux lx_load modify [eax ebx ecx edx];
+#pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
 /* @fragment CODE2:m37d20:1 */
 #include "c2ail.h"
 #include "c2pf.h"
@@ -26,27 +24,27 @@ extern struct ail_driver_info *ail_describe_driver(int);
 /* Digital sound effects (Miles AIL/32 digital driver): driver loading, playing one VOC sample at a time from a
    resource, and a two-slot request queue that keeps the sample with the better (lower) priority.
    Entry points: snd_sfx_init, snd_sfx_shutdown, snd_sfx_play, snd_sfx_stop, snd_sfx_queue, snd_sfx_flush_queue. */
-/* The sound library entry points and ail_lx_load are cdecl (ebx not preserved); that decides the register layout. */
+/* The sound library entry points and pf_audio_load_driver are cdecl (ebx not preserved); that decides the register layout. */
 
 /* Load the digital sound driver file `name` and initialise the sound card (io_addr, irq, dma, drq as detected by the
    setup program). Allocates the 0x61e68-byte DOS-memory sample buffer. On success sets g_snd_sfx_ready; on any
    failure everything is released again and the effects stay disabled. */
 #include "snd.h"
-extern int ail_detect_device(int, int, int, int, int);
-extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern struct ail_driver_info *ail_describe_driver(int);
-#pragma aux ail_lx_load modify [eax ebx ecx edx];
+extern int pf_audio_detect_device(int, int, int, int, int);
+extern void pf_file_close(int), pf_audio_startup(void), pf_audio_shutdown(int), pf_audio_init_driver(int, int, int, int, int); extern struct pf_audio_driver_info *pf_audio_describe_driver(int);
+#pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:2 CODE2:m37d20:2 */
-#pragma aux ail_startup modify [eax ebx ecx edx];
-#pragma aux ail_register_driver modify [eax ebx ecx edx];
+#pragma aux pf_audio_startup modify [eax ebx ecx edx];
+#pragma aux pf_audio_register_driver modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:3 */
-#pragma aux ail_shutdown modify [eax ebx ecx edx];
+#pragma aux pf_audio_shutdown modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:4 CODE2:m37d20:3 */
-#pragma aux ail_describe_driver modify [eax ebx ecx edx];
-#pragma aux ail_detect_device modify [eax ebx ecx edx];
-#pragma aux ail_init_driver modify [eax ebx ecx edx];
+#pragma aux pf_audio_describe_driver modify [eax ebx ecx edx];
+#pragma aux pf_audio_detect_device modify [eax ebx ecx edx];
+#pragma aux pf_audio_init_driver modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:5 */
 /* Starts the digital sound driver: allocates the DOS sample buffer, reads the driver file `name`
-   (an LX executable) into memory, loads it (lx_load with flags 5: image in memory, allocate), starts the
+   (an LX executable) into memory, loads it (pf_audio_load_driver with flags 5: image in memory, allocate), starts the
    AIL library, registers the driver, checks that it is a digital driver, detects the device with the
    hardware parameters (io_addr, irq, dma, drq) and initialises it; g_snd_sfx_ready is set on success.
    Every failure frees what was allocated so far and leaves the effects disabled. Does nothing if the
@@ -66,37 +64,37 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
             }
             pf_file_read(file_image, pf_file_size(name), fd);
             pf_file_close(fd);
-            driver_image = lx_load(file_image, 5, 0);
+            driver_image = pf_audio_load_driver(file_image, 5, 0);
             if (!driver_image) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 pf_mem_free(file_image);
                 return;
             }
             pf_mem_free(file_image);
-            ail_startup();
-            g_snd_sfx_driver = ail_register_driver(driver_image);
+            pf_audio_startup();
+            g_snd_sfx_driver = pf_audio_register_driver(driver_image);
             if (g_snd_sfx_driver == -1) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
-                ail_shutdown(0);
+                pf_audio_shutdown(0);
                 return;
             }
-            if (ail_describe_driver(g_snd_sfx_driver)->type != AIL_TYPE_DIGITAL) {
-                ail_shutdown(0);
+            if (pf_audio_describe_driver(g_snd_sfx_driver)->type != PF_AUDIO_DRIVER_DIGITAL) {
+                pf_audio_shutdown(0);
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            if (!ail_detect_device(g_snd_sfx_driver, io_addr, irq, dma, drq)) {
-                ail_shutdown(0);
+            if (!pf_audio_detect_device(g_snd_sfx_driver, io_addr, irq, dma, drq)) {
+                pf_audio_shutdown(0);
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            ail_init_driver(g_snd_sfx_driver, io_addr, irq, dma, drq);
+            pf_audio_init_driver(g_snd_sfx_driver, io_addr, irq, dma, drq);
             g_snd_sfx_ready = 1;
         }
     }
 }
 /* @fragment CODE2:m37d20:4 */
-#pragma aux ail_shutdown modify [eax ebx ecx edx];
+#pragma aux pf_audio_shutdown modify [eax ebx ecx edx];
 extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
 void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 {
@@ -116,31 +114,31 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
             }
             pf_file_read(file_image, pf_file_size(name), fd);
             pf_file_close(fd);
-            driver_code = ail_lx_load(file_image, 5, 0);
+            driver_code = pf_audio_load_driver(file_image, 5, 0);
             if (driver_code == 0) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 pf_mem_free(file_image);
                 return;
             }
             pf_mem_free(file_image);
-            ail_startup();
-            g_snd_sfx_driver = ail_register_driver(driver_code);
+            pf_audio_startup();
+            g_snd_sfx_driver = pf_audio_register_driver(driver_code);
             if (g_snd_sfx_driver == -1) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
-                ail_shutdown(0);
+                pf_audio_shutdown(0);
                 return;
             }
-            if (ail_describe_driver(g_snd_sfx_driver)->type != 2) {
-                ail_shutdown(0);
+            if (pf_audio_describe_driver(g_snd_sfx_driver)->type != 2) {
+                pf_audio_shutdown(0);
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            if (ail_detect_device(g_snd_sfx_driver, io_addr, irq, dma, drq) == 0) {
-                ail_shutdown(0);
+            if (pf_audio_detect_device(g_snd_sfx_driver, io_addr, irq, dma, drq) == 0) {
+                pf_audio_shutdown(0);
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            ail_init_driver(g_snd_sfx_driver, io_addr, irq, dma, drq);
+            pf_audio_init_driver(g_snd_sfx_driver, io_addr, irq, dma, drq);
             g_snd_sfx_ready = 1;
         }
     }
@@ -149,17 +147,17 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 
 /* Shuts the sound effects down if they are running: stops the sample, releases the driver handle,
    frees the DOS sample buffer and clears g_snd_sfx_ready. */
-#pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
+#pragma aux pf_audio_release_driver modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned short g_snd_sfx_buf_sel;
-void snd_sfx_shutdown(void) { if (g_snd_sfx_ready) { snd_sfx_stop(); ail_release_driver_handle(g_snd_sfx_driver); pf_dosmem_free(g_snd_sfx_buf_sel); g_snd_sfx_ready = 0; } }
+void snd_sfx_shutdown(void) { if (g_snd_sfx_ready) { snd_sfx_stop(); pf_audio_release_driver(g_snd_sfx_driver); pf_dosmem_free(g_snd_sfx_buf_sel); g_snd_sfx_ready = 0; } }
 /* @fragment CODE2:m37d20:5 */
 
 #include "snd.h"
 #include <string.h>
 
-#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
-#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
-#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+#pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
 
 void snd_sfx_play(int);
 /* Stop any sample, give the driver handle back and free the DOS-memory buffer (no-op when sound is not ready). */
@@ -167,7 +165,7 @@ void snd_sfx_shutdown(void)
 {
     if (g_snd_sfx_ready) {
         snd_sfx_stop();
-        ail_release_driver_handle(g_snd_sfx_driver);
+        pf_audio_release_driver(g_snd_sfx_driver);
         pf_dosmem_free(g_snd_sfx_buf_sel);
         g_snd_sfx_ready = 0;
     }
@@ -180,9 +178,9 @@ void snd_sfx_shutdown(void)
 #include <string.h>
 extern void snd_sfx_stop(void);
 
-#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
-#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
-#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+#pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern void *g_snd_sfx_buf;
 void snd_sfx_play(int sound)
 {
@@ -192,9 +190,9 @@ void snd_sfx_play(int sound)
         size = *block; data = block + 1;
         snd_sfx_stop();
         memcpy(g_snd_sfx_buf, data, size);
-        ail_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
-        ail_register_sound_buffer(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
-        ail_start_digital_playback(g_snd_sfx_driver);
+        pf_audio_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
+        pf_audio_play_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
+        pf_audio_start_digital(g_snd_sfx_driver);
     }
 }
 /* @fragment CODE2:m37d20:6 */
@@ -214,35 +212,35 @@ void snd_sfx_play(int sfx_id)
         length = *res_data; voc_data = res_data + 1;
         snd_sfx_stop();
         memcpy(g_snd_sfx_buf, voc_data, length);
-        ail_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
-        ail_register_sound_buffer(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
-        ail_start_digital_playback(g_snd_sfx_driver);
+        pf_audio_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
+        pf_audio_play_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
+        pf_audio_start_digital(g_snd_sfx_driver);
     }
 }
 /* @fragment CODE1:m1c2d0:8 */
 
 /* Stops the sample that is playing, if any (effects running and the driver reports status 2). */
-extern int ail_digital_playback_status(int); extern void ail_stop_digital_playback(int);
-#pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
-#pragma aux ail_stop_digital_playback modify [eax ebx ecx edx];
+extern int pf_audio_digital_status(int); extern void pf_audio_stop_digital(int);
+#pragma aux pf_audio_digital_status modify [eax ebx ecx edx];
+#pragma aux pf_audio_stop_digital modify [eax ebx ecx edx];
 
-void snd_sfx_stop(void) { if (g_snd_sfx_ready && ail_digital_playback_status(g_snd_sfx_driver) == AIL_DIGITAL_PLAYING) ail_stop_digital_playback(g_snd_sfx_driver); }
+void snd_sfx_stop(void) { if (g_snd_sfx_ready && pf_audio_digital_status(g_snd_sfx_driver) == PF_AUDIO_DAC_PLAYING) pf_audio_stop_digital(g_snd_sfx_driver); }
 /* @fragment CODE2:m37d20:7 */
 
 
 #include "snd.h"
 #include <string.h>
 
-#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
-#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
-#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+#pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
 
 void snd_sfx_play(int);
 /* Stop the sample that is playing, if any (status 2 = playing). */
 void snd_sfx_stop(void)
 {
     if (g_snd_sfx_ready) {
-        if (ail_digital_playback_status(g_snd_sfx_driver) == 2) ail_stop_digital_playback(g_snd_sfx_driver);
+        if (pf_audio_digital_status(g_snd_sfx_driver) == 2) pf_audio_stop_digital(g_snd_sfx_driver);
     }
 }
 /* @fragment CODE1:m1c2d0:9 */
@@ -281,7 +279,7 @@ void snd_sfx_free_block(void *block) { if (g_snd_sfx_ready && block) pf_mem_free
 void snd_sfx_free_block(void *p) { if (g_snd_sfx_ready && p) pf_mem_free(p); }
 /* @fragment CODE1:m1c2d0:11 */
 
-#pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
+#pragma aux pf_audio_digital_status modify [eax ebx ecx edx];
 
 extern int g_snd_sfx_ready, g_snd_sfx_driver;
 
@@ -296,9 +294,9 @@ void snd_sfx_set_enabled(unsigned char on)
 #include "snd.h"
 #include <string.h>
 
-#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
-#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
-#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+#pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
 
 
 
@@ -308,7 +306,7 @@ void snd_sfx_set_enabled(unsigned char on)
     g_snd_sfx_enabled = on;
     if (g_snd_sfx_ready && on == 0) {
         if (g_snd_sfx_ready) {
-            if (ail_digital_playback_status(g_snd_sfx_driver) == 2) ail_stop_digital_playback(g_snd_sfx_driver);
+            if (pf_audio_digital_status(g_snd_sfx_driver) == 2) pf_audio_stop_digital(g_snd_sfx_driver);
         }
     }
 }
@@ -325,7 +323,7 @@ void snd_sfx_set_res_type(int res_type) { g_snd_sfx_res_type = res_type; }
 /* Returns non-zero while a sample is playing (0 when the effects are not running). */
 int snd_sfx_is_playing(void)
 {
-    if (g_snd_sfx_ready) return ail_digital_playback_status(g_snd_sfx_driver) == AIL_DIGITAL_PLAYING;
+    if (g_snd_sfx_ready) return pf_audio_digital_status(g_snd_sfx_driver) == PF_AUDIO_DAC_PLAYING;
     return 0;
 }
 /* @fragment CODE2:m37d20:12 */
@@ -333,16 +331,16 @@ int snd_sfx_is_playing(void)
 #include "snd.h"
 #include <string.h>
 
-#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
-#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
-#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+#pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
 
 
 
 /* Nonzero while a sample is playing. */
 int snd_sfx_is_playing(void)
 {
-    if (g_snd_sfx_ready) return ail_digital_playback_status(g_snd_sfx_driver) == 2;
+    if (g_snd_sfx_ready) return pf_audio_digital_status(g_snd_sfx_driver) == 2;
     return 0;
 }
 /* @fragment CODE1:m1c2d0:14 */
@@ -421,9 +419,9 @@ void snd_sfx_flush_queue(void)
 #include "snd.h"
 #include <string.h>
 
-#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
-#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
-#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+#pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
+#pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
 
 
 

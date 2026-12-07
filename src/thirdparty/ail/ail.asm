@@ -1,9 +1,9 @@
 ; @fragment CODE1:a1e3b4:1
 ; a1e3b4.asm - CODE.1 assembler module: the Miles AIL sound library run-time (2591 bytes of code); twin of the AIL
-; part of CODE.2 a45680.asm (CODE.1 loads the LX driver images with the C function lx_load).
+; part of CODE.2 a45680.asm (CODE.1 loads the LX driver images with the C function pf_audio_load_driver).
 ; Entry points: ail_* (driver registration and calls, see below).
 ; The AIL (Audio Interface Library, Miles Design, version 2.x) run-time that the game links for its sound drivers: a
-; driver is a 32-bit image (A32*.DLL style, loaded by ail_lx_load in CODE.2) with a table of numbered functions; the
+; driver is a 32-bit image (A32*.DLL style, loaded by pf_audio_load_driver in CODE.2) with a table of numbered functions; the
 ; ail_* entry points below are stubs that put the function number in eax and jump to the dispatcher. The timer
 ; services (16 user timers plus a system slot driven by one PIT channel 0 interrupt on INT 8) serve the drivers'
 ; callbacks. Entries without a name belong to AIL calls the game never makes.
@@ -63,32 +63,32 @@ assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 ifdef OW2_WASM
 assume cs:FLAT, ds:FLAT, ss:FLAT, es:FLAT   ; Open Watcom 2 (tools/ow2.py): code labels through DS without a CS: prefix, as WASM 10.0a assembles them under -mf
 endif
-public ail_startup
-public ail_shutdown
-public ail_register_driver
-public ail_release_driver_handle
-public ail_describe_driver
-public ail_detect_device
-public ail_init_driver
-public ail_register_sound_buffer
-public ail_format_voc_file
-public ail_digital_playback_status
-public ail_start_digital_playback
-public ail_stop_digital_playback
-public ail_state_table_size
-public ail_register_sequence
-public ail_release_sequence_handle
-public ail_default_timbre_cache_size
-public ail_define_timbre_cache
-public ail_timbre_request
-public ail_install_timbre
-public ail_start_sequence
-public ail_stop_sequence
-public ail_resume_sequence
-public ail_sequence_status
-public ail_sequence_volume
-public ail_set_sequence_volume
-public ail_set_sequence_tempo
+public pf_audio_startup
+public pf_audio_shutdown
+public pf_audio_register_driver
+public pf_audio_release_driver
+public pf_audio_describe_driver
+public pf_audio_detect_device
+public pf_audio_init_driver
+public pf_audio_play_voc_file
+public pf_audio_format_voc_file
+public pf_audio_digital_status
+public pf_audio_start_digital
+public pf_audio_stop_digital
+public pf_audio_state_table_size
+public pf_audio_register_sequence
+public pf_audio_release_sequence
+public pf_audio_timbre_cache_size
+public pf_audio_define_timbre_cache
+public pf_audio_timbre_request
+public pf_audio_install_timbre
+public pf_audio_start_sequence
+public pf_audio_stop_sequence
+public pf_audio_resume_sequence
+public pf_audio_sequence_status
+public pf_audio_sequence_volume
+public pf_audio_set_sequence_volume
+public pf_audio_set_sequence_tempo
 ; AIL helper (register call): finds the entry address of a driver function. In: ebx = driver handle (0..15), eax =
 ; function number. Walks the function table of the driver image (8-byte entries: function number, address; ended by
 ; -1) and returns the address in eax, or 0 when the handle is invalid or the function does not exist.
@@ -413,10 +413,10 @@ L_0001e67a:
     pop edi
     pop esi
     ret
-; ail_startup - initialises the AIL run-time. Saves DS (the timer ISR needs it), clears the timer count, the driver
+; pf_audio_startup - initialises the AIL run-time. Saves DS (the timer ISR needs it), clears the timer count, the driver
 ; table and the per-driver tables (timer handles set to -1, init flags cleared). Callers: snd_music_init,
 ; snd_sfx_init.
-ail_startup:
+pf_audio_startup:
     push esi
     push edi
     push es
@@ -452,10 +452,10 @@ L_0001e6e4:
     pop edi
     pop esi
     ret
-; ail_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
+; pf_audio_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
 ; shutdown function (0x68), then releases all timers (restores INT 8 and the PIT). Callers: snd_music_init /
 ; snd_sfx_init (error paths), sys_shutdown_devices, pf_mouse_reset.
-ail_shutdown:
+pf_audio_shutdown:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -838,10 +838,10 @@ L_0001ea06:
     pop edi
     pop esi
     ret
-; ail_register_driver - registers a loaded driver image in the first free of 16 slots. The image must carry the
+; pf_audio_register_driver - registers a loaded driver image in the first free of 16 slots. The image must carry the
 ; "Copy" signature at +4 and a version not above s_ail_driver_limit; its function table is queried. Stack arg:
 ; driver image. Result: handle 0..15, or -1. Callers: snd_music_init, snd_sfx_init.
-ail_register_driver:
+pf_audio_register_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -893,9 +893,9 @@ L_0001ea94:
     pop esi
     leave
     ret
-; ail_release_driver_handle - frees a driver slot (handle < 16) by clearing its table entry. Callers:
+; pf_audio_release_driver - frees a driver slot (handle < 16) by clearing its table entry. Callers:
 ; snd_music_shutdown, snd_sfx_shutdown.
-ail_release_driver_handle:
+pf_audio_release_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -922,11 +922,11 @@ L_0001eac2:
     pop esi
     leave
     ret
-; ail_describe_driver - returns a pointer to the driver information record (driver function 0x64, with a callback
+; pf_audio_describe_driver - returns a pointer to the driver information record (driver function 0x64, with a callback
 ; that returns the PIT reload value); word 1 of the record is the driver type, 2 = digital sound. Stack arg: handle.
 ; Callers: snd_music_init, snd_sfx_init.
 L_0001eac8:
-ail_describe_driver:
+pf_audio_describe_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -941,16 +941,16 @@ ail_describe_driver:
     pop esi
     leave
     ret
-; ail_detect_device - driver function 0x65: asks the driver to detect the sound hardware at the given I/O port, IRQ
+; pf_audio_detect_device - driver function 0x65: asks the driver to detect the sound hardware at the given I/O port, IRQ
 ; and DMA values. Stack args: handle and four hardware values (I/O port, IRQ, DMA and one more). Result: non-zero
 ; when found.
-ail_detect_device:
+pf_audio_detect_device:
     mov eax, 0x65
     jmp near ptr L_0001e3e0
-; ail_init_driver - initialises the driver (function 0x66) with I/O address, IRQ, DMA values. When the driver asks
+; pf_audio_init_driver - initialises the driver (function 0x66) with I/O address, IRQ, DMA values. When the driver asks
 ; for a service timer (info record +0x20 = rate, and function 0x67 present) a timer is registered, set to that rate
-; and started after the init call. Stack args: handle and the same four hardware values as ail_detect_device.
-ail_init_driver:
+; and started after the init call. Stack args: handle and the same four hardware values as pf_audio_detect_device.
+pf_audio_init_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1050,29 +1050,29 @@ L_0001ebf2:
     jmp near ptr L_0001e3e0
     mov eax, 0x7a
     jmp near ptr L_0001e3e0
-; ail_register_sound_buffer - digital driver function 0x7b: hands the prepared sample buffer to the driver (driver,
+; pf_audio_play_voc_file - digital driver function 0x7b: hands the prepared sample buffer to the driver (driver,
 ; buffer, size, -1) before playback starts. Caller: snd_sfx_play.
-ail_register_sound_buffer:
+pf_audio_play_voc_file:
     mov eax, 0x7b
     jmp near ptr L_0001e3e0
-; ail_format_voc_file - digital driver function 0x85: prepares a VOC sound (driver, VOC data, block -1 = from the
+; pf_audio_format_voc_file - digital driver function 0x85: prepares a VOC sound (driver, VOC data, block -1 = from the
 ; first block) for playback. Caller: snd_sfx_play.
-ail_format_voc_file:
+pf_audio_format_voc_file:
     mov eax, 0x85
     jmp near ptr L_0001e3e0
-; ail_digital_playback_status - digital driver function 0x7c: playback status; the game treats 2 as "playing".
+; pf_audio_digital_status - digital driver function 0x7c: playback status; the game treats 2 as "playing".
 ; Callers: snd_sfx_is_playing, snd_sfx_stop, snd_sfx_set_enabled.
-ail_digital_playback_status:
+pf_audio_digital_status:
     mov eax, 0x7c
     jmp near ptr L_0001e3e0
-; ail_start_digital_playback - digital driver function 0x7d: starts playback of the prepared sample. Caller:
+; pf_audio_start_digital - digital driver function 0x7d: starts playback of the prepared sample. Caller:
 ; snd_sfx_play.
-ail_start_digital_playback:
+pf_audio_start_digital:
     mov eax, 0x7d
     jmp near ptr L_0001e3e0
-; ail_stop_digital_playback - digital driver function 0x7e: stops the sample that is playing. Callers: snd_sfx_stop,
+; pf_audio_stop_digital - digital driver function 0x7e: stops the sample that is playing. Callers: snd_sfx_stop,
 ; snd_sfx_set_enabled.
-ail_stop_digital_playback:
+pf_audio_stop_digital:
     mov eax, 0x7e
     jmp near ptr L_0001e3e0
     mov eax, 0x7f
@@ -1087,39 +1087,39 @@ ail_stop_digital_playback:
     jmp near ptr L_0001e3e0
     mov eax, 0x84
     jmp near ptr L_0001e3e0
-; ail_state_table_size - music driver function 0x96: size in bytes of the state table of one sequence. Caller:
+; pf_audio_state_table_size - music driver function 0x96: size in bytes of the state table of one sequence. Caller:
 ; snd_music_init.
-ail_state_table_size:
+pf_audio_state_table_size:
     mov eax, 0x96
     jmp near ptr L_0001e3e0
-; ail_register_sequence - music driver function 0x97: creates a sequence from XMIDI data. Stack args: driver, state
+; pf_audio_register_sequence - music driver function 0x97: creates a sequence from XMIDI data. Stack args: driver, state
 ; area, sequence number, XMIDI data, 0. Result: sequence handle or -1. Caller: snd_music_load_song.
-ail_register_sequence:
+pf_audio_register_sequence:
     mov eax, 0x97
     jmp near ptr L_0001e3e0
-; ail_release_sequence_handle - music driver function 0x98: frees a sequence handle. Callers:
+; pf_audio_release_sequence - music driver function 0x98: frees a sequence handle. Callers:
 ; snd_music_release_song, snd_music_release_all.
-ail_release_sequence_handle:
+pf_audio_release_sequence:
     mov eax, 0x98
     jmp near ptr L_0001e3e0
-; ail_default_timbre_cache_size - music driver function 0x99: size of the timbre (instrument) cache the driver
+; pf_audio_timbre_cache_size - music driver function 0x99: size of the timbre (instrument) cache the driver
 ; wants. Caller: snd_music_init.
-ail_default_timbre_cache_size:
+pf_audio_timbre_cache_size:
     mov eax, 0x99
     jmp near ptr L_0001e3e0
-; ail_define_timbre_cache - music driver function 0x9a: gives the driver its timbre cache buffer. Caller:
+; pf_audio_define_timbre_cache - music driver function 0x9a: gives the driver its timbre cache buffer. Caller:
 ; snd_music_init.
-ail_define_timbre_cache:
+pf_audio_define_timbre_cache:
     mov eax, 0x9a
     jmp near ptr L_0001e3e0
-; ail_timbre_request - music driver function 0x9b: returns the next instrument (bank << 8 | patch) that the sequence
+; pf_audio_timbre_request - music driver function 0x9b: returns the next instrument (bank << 8 | patch) that the sequence
 ; still needs, or 0xFFFF when none. Caller: snd_music_load_song.
-ail_timbre_request:
+pf_audio_timbre_request:
     mov eax, 0x9b
     jmp near ptr L_0001e3e0
-; ail_install_timbre - music driver function 0x9c: installs an instrument. Stack args: driver, bank, patch, data
+; pf_audio_install_timbre - music driver function 0x9c: installs an instrument. Stack args: driver, bank, patch, data
 ; pointer (found in the SAMPLE.AD directory). Caller: snd_music_load_song.
-ail_install_timbre:
+pf_audio_install_timbre:
     mov eax, 0x9c
     jmp near ptr L_0001e3e0
     mov eax, 0x9d
@@ -1128,40 +1128,40 @@ ail_install_timbre:
     jmp near ptr L_0001e3e0
     mov eax, 0x9f
     jmp near ptr L_0001e3e0
-; ail_start_sequence - music driver function 0xaa: starts a sequence (driver, handle). Callers: snd_music_start,
+; pf_audio_start_sequence - music driver function 0xaa: starts a sequence (driver, handle). Callers: snd_music_start,
 ; snd_music_start_fade_in, snd_music_stop.
-ail_start_sequence:
+pf_audio_start_sequence:
     mov eax, 0xaa
     jmp near ptr L_0001e3e0
-; ail_stop_sequence - music driver function 0xab: stops a sequence (driver, handle). Caller: snd_music_stop.
-ail_stop_sequence:
+; pf_audio_stop_sequence - music driver function 0xab: stops a sequence (driver, handle). Caller: snd_music_stop.
+pf_audio_stop_sequence:
     mov eax, 0xab
     jmp near ptr L_0001e3e0
-; ail_resume_sequence - music driver function 0xad: resumes a stopped sequence that is already loaded (driver,
+; pf_audio_resume_sequence - music driver function 0xad: resumes a stopped sequence that is already loaded (driver,
 ; handle). Caller: snd_music_switch.
-ail_resume_sequence:
+pf_audio_resume_sequence:
     mov eax, 0xad
     jmp near ptr L_0001e3e0
-; ail_sequence_status - music driver function 0xae: status of a sequence (driver, handle); 0 or 2 mean not playing
+; pf_audio_sequence_status - music driver function 0xae: status of a sequence (driver, handle); 0 or 2 mean not playing
 ; (free / done).
-ail_sequence_status:
+pf_audio_sequence_status:
     mov eax, 0xae
     jmp near ptr L_0001e3e0
-; ail_sequence_volume - music driver function 0xaf: current volume of the sequence (driver, handle); 0 when a fade-
+; pf_audio_sequence_volume - music driver function 0xaf: current volume of the sequence (driver, handle); 0 when a fade-
 ; out has finished.
-ail_sequence_volume:
+pf_audio_sequence_volume:
     mov eax, 0xaf
     jmp near ptr L_0001e3e0
     mov eax, 0xb0
     jmp near ptr L_0001e3e0
-; ail_set_sequence_volume - music driver function 0xb1: sets the sequence volume. Stack args: driver, handle,
+; pf_audio_set_sequence_volume - music driver function 0xb1: sets the sequence volume. Stack args: driver, handle,
 ; volume, fade time in ms.
-ail_set_sequence_volume:
+pf_audio_set_sequence_volume:
     mov eax, 0xb1
     jmp near ptr L_0001e3e0
-; ail_set_sequence_tempo - music driver function 0xb2: sets the playback tempo in percent. Stack args: driver,
+; pf_audio_set_sequence_tempo - music driver function 0xb2: sets the playback tempo in percent. Stack args: driver,
 ; handle, tempo, time in ms.
-ail_set_sequence_tempo:
+pf_audio_set_sequence_tempo:
     mov eax, 0xb2
     jmp near ptr L_0001e3e0
     mov eax, 0xb3
@@ -1204,7 +1204,7 @@ end
 ; view_draw_sprites). CODE.1 twin of the AIL part: a1e3b4.asm. The _ail_* labels are the same entry points under the
 ; C name (leading underscore).
 ; The AIL (Audio Interface Library, Miles Design, version 2.x) run-time that the game links for its sound drivers: a
-; driver is a 32-bit image (A32*.DLL style, loaded by ail_lx_load in CODE.2) with a table of numbered functions; the
+; driver is a 32-bit image (A32*.DLL style, loaded by pf_audio_load_driver in CODE.2) with a table of numbered functions; the
 ; ail_* entry points below are stubs that put the function number in eax and jump to the dispatcher. The timer
 ; services (16 user timers plus a system slot driven by one PIT channel 0 interrupt on INT 8) serve the drivers'
 ; callbacks. Entries without a name belong to AIL calls the game never makes.
@@ -1328,42 +1328,42 @@ public fixed_mul_trig
 public fixed_mul_frac
 public view_hit_column_height
 public view_project_point
-public ail_lx_load
-public ail_startup
-public ail_shutdown
-public ail_register_driver
-public ail_release_driver_handle
-public ail_describe_driver
-public ail_detect_device
-public ail_init_driver
-public ail_register_sound_buffer
-public ail_format_voc_file
-public ail_digital_playback_status
-public ail_start_digital_playback
-public ail_stop_digital_playback
-public ail_register_sequence
-public ail_release_sequence_handle
-public ail_timbre_request
-public ail_install_timbre
-public ail_start_sequence
-public ail_stop_sequence
-public ail_resume_sequence
-public ail_sequence_status
-public ail_sequence_volume
-public ail_set_sequence_volume
-public ail_set_sequence_tempo
+public pf_audio_load_driver
+public pf_audio_startup
+public pf_audio_shutdown
+public pf_audio_register_driver
+public pf_audio_release_driver
+public pf_audio_describe_driver
+public pf_audio_detect_device
+public pf_audio_init_driver
+public pf_audio_play_voc_file
+public pf_audio_format_voc_file
+public pf_audio_digital_status
+public pf_audio_start_digital
+public pf_audio_stop_digital
+public pf_audio_register_sequence
+public pf_audio_release_sequence
+public pf_audio_timbre_request
+public pf_audio_install_timbre
+public pf_audio_start_sequence
+public pf_audio_stop_sequence
+public pf_audio_resume_sequence
+public pf_audio_sequence_status
+public pf_audio_sequence_volume
+public pf_audio_set_sequence_volume
+public pf_audio_set_sequence_tempo
 public math_abs
 public view_draw_scaled_sprite
-public _ail_lx_load
-public _ail_startup
-public _ail_shutdown
-public _ail_register_driver
-public _ail_describe_driver
-public _ail_detect_device
-public _ail_init_driver
-public _ail_state_table_size_decl
-public _ail_timbre_cache_size_decl
-public _ail_define_timbre_cache_decl
+public _pf_audio_load_driver
+public _pf_audio_startup
+public _pf_audio_shutdown
+public _pf_audio_register_driver
+public _pf_audio_describe_driver
+public _pf_audio_detect_device
+public _pf_audio_init_driver
+public _pf_audio_state_table_size
+public _pf_audio_timbre_cache_size
+public _pf_audio_define_timbre_cache
 ; fixed_mul_trig - multiplies a 16.16 value by a sine / cosine table entry. Stack args: a (16.16, signed), b (table
 ; entry: sign in bit 31, magnitude in the low 16 bits). Result: |a| * (b & 0xFFFF) >> 16 with the sign of a xor the
 ; sign of b. Callers: view_cast, move_step_vector.
@@ -1563,7 +1563,7 @@ L_00045874:
     db 020h
     and byte ptr [eax], al
     db 000h
-; Page copy helper of ail_lx_load: copies one object page from the image (memcpy when the source is memory,
+; Page copy helper of pf_audio_load_driver: copies one object page from the image (memcpy when the source is memory,
 ; otherwise lseek + read).
 L_00045878:
     db 056h, 057h
@@ -1605,7 +1605,7 @@ L_000458ab:
     pop esi
     ret
     db 08dh, 040h, 000h    ; lea eax, [eax] (WASM encodes it differently)
-; ail_lx_load helper: reads the header of the LX image (from the open file or from memory, flag 1 = memory) and
+; pf_audio_load_driver helper: reads the header of the LX image (from the open file or from memory, flag 1 = memory) and
 ; returns the number of bytes of memory the loaded image needs.
 L_000458d4:
     push esi
@@ -1704,14 +1704,14 @@ L_000459ff:
     pop esi
     ret
     db 08dh, 040h, 000h    ; lea eax, [eax] (WASM encodes it differently)
-; ail_lx_load - loads and relocates an LX (OS/2 32-bit executable) image such as the A32*.DLL sound drivers.
+; pf_audio_load_driver - loads and relocates an LX (OS/2 32-bit executable) image such as the A32*.DLL sound drivers.
 ; Stack args: name (file name, or the memory image when flag 1 is set), flags (1 = source is memory, 4 = allocate
 ; the result block), dst (result block when not allocated). Checks the "LX" signature, reads the 0xAC-byte LX header
 ; and the 0x18-byte object table entries, copies the object pages (read / lseek or memcpy depending on flag 1) and
 ; applies the internal fixups. Result: base address of the loaded image, or 0. Callers: snd_music_init,
 ; snd_sfx_init.
-ail_lx_load:
-_ail_lx_load:
+pf_audio_load_driver:
+_pf_audio_load_driver:
     push esi
     push edi
     push ebp
@@ -2399,11 +2399,11 @@ L_0004624e:
     pop edi
     pop esi
     ret
-; ail_startup - initialises the AIL run-time. Saves DS (the timer ISR needs it), clears the timer count, the driver
+; pf_audio_startup - initialises the AIL run-time. Saves DS (the timer ISR needs it), clears the timer count, the driver
 ; table and the per-driver tables (timer handles set to -1, init flags cleared). Callers: snd_music_init,
 ; snd_sfx_init.
-ail_startup:
-_ail_startup:
+pf_audio_startup:
+_pf_audio_startup:
     push esi
     push edi
     push es
@@ -2439,11 +2439,11 @@ L_000462b8:
     pop edi
     pop esi
     ret
-; ail_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
+; pf_audio_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
 ; shutdown function (0x68), then releases all timers (restores INT 8 and the PIT). Callers: snd_music_init /
 ; snd_sfx_init (error paths), sys_shutdown_devices, pf_mouse_reset.
-ail_shutdown:
-_ail_shutdown:
+pf_audio_shutdown:
+_pf_audio_shutdown:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -2826,11 +2826,11 @@ L_000465da:
     pop edi
     pop esi
     ret
-; ail_register_driver - registers a loaded driver image in the first free of 16 slots. The image must carry the
+; pf_audio_register_driver - registers a loaded driver image in the first free of 16 slots. The image must carry the
 ; "Copy" signature at +4 and a version not above s_ail_driver_limit; its function table is queried. Stack arg:
 ; driver image. Result: handle 0..15, or -1. Callers: snd_music_init, snd_sfx_init.
-ail_register_driver:
-_ail_register_driver:
+pf_audio_register_driver:
+_pf_audio_register_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -2882,9 +2882,9 @@ L_00046668:
     pop esi
     leave
     ret
-; ail_release_driver_handle - frees a driver slot (handle < 16) by clearing its table entry. Callers:
+; pf_audio_release_driver - frees a driver slot (handle < 16) by clearing its table entry. Callers:
 ; snd_music_shutdown, snd_sfx_shutdown.
-ail_release_driver_handle:
+pf_audio_release_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -2911,12 +2911,12 @@ L_00046696:
     pop esi
     leave
     ret
-; ail_describe_driver - returns a pointer to the driver information record (driver function 0x64, with a callback
+; pf_audio_describe_driver - returns a pointer to the driver information record (driver function 0x64, with a callback
 ; that returns the PIT reload value); word 1 of the record is the driver type, 2 = digital sound. Stack arg: handle.
 ; Callers: snd_music_init, snd_sfx_init.
 L_0004669c:
-ail_describe_driver:
-_ail_describe_driver:
+pf_audio_describe_driver:
+_pf_audio_describe_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -2931,18 +2931,18 @@ _ail_describe_driver:
     pop esi
     leave
     ret
-; ail_detect_device - driver function 0x65: asks the driver to detect the sound hardware at the given I/O port, IRQ
+; pf_audio_detect_device - driver function 0x65: asks the driver to detect the sound hardware at the given I/O port, IRQ
 ; and DMA values. Stack args: handle and four hardware values (I/O port, IRQ, DMA and one more). Result: non-zero
 ; when found.
-ail_detect_device:
-_ail_detect_device:
+pf_audio_detect_device:
+_pf_audio_detect_device:
     mov eax, 0x65
     jmp near ptr L_00045fb4
-; ail_init_driver - initialises the driver (function 0x66) with I/O address, IRQ, DMA values. When the driver asks
+; pf_audio_init_driver - initialises the driver (function 0x66) with I/O address, IRQ, DMA values. When the driver asks
 ; for a service timer (info record +0x20 = rate, and function 0x67 present) a timer is registered, set to that rate
-; and started after the init call. Stack args: handle and the same four hardware values as ail_detect_device.
-ail_init_driver:
-_ail_init_driver:
+; and started after the init call. Stack args: handle and the same four hardware values as pf_audio_detect_device.
+pf_audio_init_driver:
+_pf_audio_init_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -3042,29 +3042,29 @@ L_000467c6:
     jmp near ptr L_00045fb4
     mov eax, 0x7a
     jmp near ptr L_00045fb4
-; ail_register_sound_buffer - digital driver function 0x7b: hands the prepared sample buffer to the driver (driver,
+; pf_audio_play_voc_file - digital driver function 0x7b: hands the prepared sample buffer to the driver (driver,
 ; buffer, size, -1) before playback starts. Caller: snd_sfx_play.
-ail_register_sound_buffer:
+pf_audio_play_voc_file:
     mov eax, 0x7b
     jmp near ptr L_00045fb4
-; ail_format_voc_file - digital driver function 0x85: prepares a VOC sound (driver, VOC data, block -1 = from the
+; pf_audio_format_voc_file - digital driver function 0x85: prepares a VOC sound (driver, VOC data, block -1 = from the
 ; first block) for playback. Caller: snd_sfx_play.
-ail_format_voc_file:
+pf_audio_format_voc_file:
     mov eax, 0x85
     jmp near ptr L_00045fb4
-; ail_digital_playback_status - digital driver function 0x7c: playback status; the game treats 2 as "playing".
+; pf_audio_digital_status - digital driver function 0x7c: playback status; the game treats 2 as "playing".
 ; Callers: snd_sfx_is_playing, snd_sfx_stop, snd_sfx_set_enabled.
-ail_digital_playback_status:
+pf_audio_digital_status:
     mov eax, 0x7c
     jmp near ptr L_00045fb4
-; ail_start_digital_playback - digital driver function 0x7d: starts playback of the prepared sample. Caller:
+; pf_audio_start_digital - digital driver function 0x7d: starts playback of the prepared sample. Caller:
 ; snd_sfx_play.
-ail_start_digital_playback:
+pf_audio_start_digital:
     mov eax, 0x7d
     jmp near ptr L_00045fb4
-; ail_stop_digital_playback - digital driver function 0x7e: stops the sample that is playing. Callers: snd_sfx_stop,
+; pf_audio_stop_digital - digital driver function 0x7e: stops the sample that is playing. Callers: snd_sfx_stop,
 ; snd_sfx_set_enabled.
-ail_stop_digital_playback:
+pf_audio_stop_digital:
     mov eax, 0x7e
     jmp near ptr L_00045fb4
     mov eax, 0x7f
@@ -3079,39 +3079,39 @@ ail_stop_digital_playback:
     jmp near ptr L_00045fb4
     mov eax, 0x84
     jmp near ptr L_00045fb4
-; ail_state_table_size - music driver function 0x96: size in bytes of the state table of one sequence. Caller:
+; pf_audio_state_table_size - music driver function 0x96: size in bytes of the state table of one sequence. Caller:
 ; snd_music_init.
-_ail_state_table_size_decl:
+_pf_audio_state_table_size:
     mov eax, 0x96
     jmp near ptr L_00045fb4
-; ail_register_sequence - music driver function 0x97: creates a sequence from XMIDI data. Stack args: driver, state
+; pf_audio_register_sequence - music driver function 0x97: creates a sequence from XMIDI data. Stack args: driver, state
 ; area, sequence number, XMIDI data, 0. Result: sequence handle or -1. Caller: snd_music_load_song.
-ail_register_sequence:
+pf_audio_register_sequence:
     mov eax, 0x97
     jmp near ptr L_00045fb4
-; ail_release_sequence_handle - music driver function 0x98: frees a sequence handle. Callers:
+; pf_audio_release_sequence - music driver function 0x98: frees a sequence handle. Callers:
 ; snd_music_release_song, snd_music_release_all.
-ail_release_sequence_handle:
+pf_audio_release_sequence:
     mov eax, 0x98
     jmp near ptr L_00045fb4
-; ail_default_timbre_cache_size - music driver function 0x99: size of the timbre (instrument) cache the driver
+; pf_audio_timbre_cache_size - music driver function 0x99: size of the timbre (instrument) cache the driver
 ; wants. Caller: snd_music_init.
-_ail_timbre_cache_size_decl:
+_pf_audio_timbre_cache_size:
     mov eax, 0x99
     jmp near ptr L_00045fb4
-; ail_define_timbre_cache - music driver function 0x9a: gives the driver its timbre cache buffer. Caller:
+; pf_audio_define_timbre_cache - music driver function 0x9a: gives the driver its timbre cache buffer. Caller:
 ; snd_music_init.
-_ail_define_timbre_cache_decl:
+_pf_audio_define_timbre_cache:
     mov eax, 0x9a
     jmp near ptr L_00045fb4
-; ail_timbre_request - music driver function 0x9b: returns the next instrument (bank << 8 | patch) that the sequence
+; pf_audio_timbre_request - music driver function 0x9b: returns the next instrument (bank << 8 | patch) that the sequence
 ; still needs, or 0xFFFF when none. Caller: snd_music_load_song.
-ail_timbre_request:
+pf_audio_timbre_request:
     mov eax, 0x9b
     jmp near ptr L_00045fb4
-; ail_install_timbre - music driver function 0x9c: installs an instrument. Stack args: driver, bank, patch, data
+; pf_audio_install_timbre - music driver function 0x9c: installs an instrument. Stack args: driver, bank, patch, data
 ; pointer (found in the SAMPLE.AD directory). Caller: snd_music_load_song.
-ail_install_timbre:
+pf_audio_install_timbre:
     mov eax, 0x9c
     jmp near ptr L_00045fb4
     mov eax, 0x9d
@@ -3120,40 +3120,40 @@ ail_install_timbre:
     jmp near ptr L_00045fb4
     mov eax, 0x9f
     jmp near ptr L_00045fb4
-; ail_start_sequence - music driver function 0xaa: starts a sequence (driver, handle). Callers: snd_music_start,
+; pf_audio_start_sequence - music driver function 0xaa: starts a sequence (driver, handle). Callers: snd_music_start,
 ; snd_music_start_fade_in, snd_music_stop.
-ail_start_sequence:
+pf_audio_start_sequence:
     mov eax, 0xaa
     jmp near ptr L_00045fb4
-; ail_stop_sequence - music driver function 0xab: stops a sequence (driver, handle). Caller: snd_music_stop.
-ail_stop_sequence:
+; pf_audio_stop_sequence - music driver function 0xab: stops a sequence (driver, handle). Caller: snd_music_stop.
+pf_audio_stop_sequence:
     mov eax, 0xab
     jmp near ptr L_00045fb4
-; ail_resume_sequence - music driver function 0xad: resumes a stopped sequence that is already loaded (driver,
+; pf_audio_resume_sequence - music driver function 0xad: resumes a stopped sequence that is already loaded (driver,
 ; handle). Caller: snd_music_switch.
-ail_resume_sequence:
+pf_audio_resume_sequence:
     mov eax, 0xad
     jmp near ptr L_00045fb4
-; ail_sequence_status - music driver function 0xae: status of a sequence (driver, handle); 0 or 2 mean not playing
+; pf_audio_sequence_status - music driver function 0xae: status of a sequence (driver, handle); 0 or 2 mean not playing
 ; (free / done).
-ail_sequence_status:
+pf_audio_sequence_status:
     mov eax, 0xae
     jmp near ptr L_00045fb4
-; ail_sequence_volume - music driver function 0xaf: current volume of the sequence (driver, handle); 0 when a fade-
+; pf_audio_sequence_volume - music driver function 0xaf: current volume of the sequence (driver, handle); 0 when a fade-
 ; out has finished.
-ail_sequence_volume:
+pf_audio_sequence_volume:
     mov eax, 0xaf
     jmp near ptr L_00045fb4
     mov eax, 0xb0
     jmp near ptr L_00045fb4
-; ail_set_sequence_volume - music driver function 0xb1: sets the sequence volume. Stack args: driver, handle,
+; pf_audio_set_sequence_volume - music driver function 0xb1: sets the sequence volume. Stack args: driver, handle,
 ; volume, fade time in ms.
-ail_set_sequence_volume:
+pf_audio_set_sequence_volume:
     mov eax, 0xb1
     jmp near ptr L_00045fb4
-; ail_set_sequence_tempo - music driver function 0xb2: sets the playback tempo in percent. Stack args: driver,
+; pf_audio_set_sequence_tempo - music driver function 0xb2: sets the playback tempo in percent. Stack args: driver,
 ; handle, tempo, time in ms.
-ail_set_sequence_tempo:
+pf_audio_set_sequence_tempo:
     mov eax, 0xb2
     jmp near ptr L_00045fb4
     mov eax, 0xb3

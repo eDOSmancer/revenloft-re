@@ -28,7 +28,7 @@
  *   if#5    device word != 0x71: taken no mouse, case 2 and 3 (music_shutdown); not taken no mouse, case 1 (calls=2: dos_print,
  *           irq_restore)
  *   if#6    sfx_present: taken no mouse, case 2 (sfx_shutdown); not taken no mouse, case 3
- *   if#7    the two ready flags: taken no mouse, case 2 (ail_shutdown(0)); not taken no mouse, case 3
+ *   if#7    the two ready flags: taken no mouse, case 2 (pf_audio_shutdown(0)); not taken no mouse, case 3
  *   unreached: the return after exit(1) - exit does not return (`mouse_reset returned` would show it)
  *   mutate-branches: 7 of 7 killed (CONFIG=reference)
  *   device: one driver call, int 33h function 0 (inline `int 33h`), first in the function; its results are the installed flag
@@ -88,9 +88,9 @@ void snd_music_shutdown(void) { lg("music_shutdown", 0); }
 #include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
 #endif
 #ifdef TEST_CODE1
-void FUN_0001e6ea(int a) { lg("ail_shutdown", 1, a); }               /* CODE.1: ail_shutdown (twins.csv has no pair for it) */
+void FUN_0001e6ea(int a) { lg("ail_shutdown", 1, a); }               /* CODE.1: pf_audio_shutdown (twins.csv has no pair for it) */
 #else
-void ail_shutdown(int a) { lg("ail_shutdown", 1, a); }
+void pf_audio_shutdown(int a) { lg("ail_shutdown", 1, a); }
 #endif
 void pf_irq_uninstall(void) { lg("irq_restore", 0); }
 int pf_mouse_present(void) { return 1; }

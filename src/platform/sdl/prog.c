@@ -71,7 +71,7 @@ void *pfm_realloc(void *p, size_t n)
 static void heap_release(void) { while (heap.next != &heap) pfm_free(heap.next + 1); }
 unsigned long pfm_heap_blocks(void) { return heap_blocks; }
 
-extern void pfsdl_ail_program_end(void) __attribute__((weak));
+extern void pfsdl_audio_program_end(void) __attribute__((weak));
 
 struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
 
@@ -96,7 +96,7 @@ int pfm_prog_run(int prog, struct pfm_prog *p, int argc, char **argv)
     running = 0;
     fflush(0);
     if (getenv("RAVENLOFT_HEAP_LOG")) fprintf(stderr, "heap: CODE.%d left %lu blocks, %lu bytes (freed now)\n", prog, heap_blocks, heap_bytes);
-    if (pfsdl_ail_program_end) pfsdl_ail_program_end();    /* the audio engine lets go of the program's sounds first */
+    if (pfsdl_audio_program_end) pfsdl_audio_program_end();    /* the audio engine lets go of the program's sounds first */
     heap_release();
     return r & 0xff;
 }

@@ -328,8 +328,8 @@ extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern
 
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
    0x71), closes the resource files and restores the interrupts. */
-extern void snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
-void sys_shutdown_devices(void) { char *config; int sound_active; pf_mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) ail_shutdown(0); } if (g_res_groups) res_close_files(); pf_irq_uninstall(); }
+extern void snd_music_shutdown(void), snd_sfx_shutdown(void), pf_audio_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
+void sys_shutdown_devices(void) { char *config; int sound_active; pf_mouse_reset(); config = (char *)g_cfg; sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) pf_audio_shutdown(0); } if (g_res_groups) res_close_files(); pf_irq_uninstall(); }
 /* @modular CODE2 */
 #undef SW
 extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
@@ -349,7 +349,7 @@ void sys_shutdown_devices(void)
     if (*(short *)(config + 8) != 0x71) {
         snd_music_shutdown();
         if (*(short *)(config + 0x14)) snd_sfx_shutdown();
-        if (sound_active) ail_shutdown(0);
+        if (sound_active) pf_audio_shutdown(0);
     }
     if (g_res_groups) res_close_files();
     pf_irq_uninstall();

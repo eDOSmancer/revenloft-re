@@ -18,6 +18,13 @@
    - BIOS int 10h (bios_video, the inline call of vga_modex.c): AH = 0 sets a mode (13h: the registers as the BIOS
      leaves them, memory cleared unless bit 7 of AL; 3: text, nothing else), AH = 0Fh returns the mode.
    pf_vga_plane() gives the test harness a plane's bytes (page CRCs).
+   Lane 5.O: compiled with PF_VGA_LINEAR (the SDL direct build, the linear host configuration `make test HOST=1
+   VIDEO=linear`) the video memory is a linear (chunky) buffer, one byte per pixel: offset o of plane p is pixel
+   4o + p, so that the 80 bytes of a display row at offset r are the 320 pixels 4r .. 4r + 319 in order; the latches
+   are the four pixels 4o .. 4o + 3.  Only the storage index differs (PIX below): every register, write mode and
+   latch rule is the same text.  pf_vga_plane() then gathers the plane from the pixels (pixel x of a row lies in
+   plane x & 3 at offset x >> 2), pf_vga_scanout() copies rows, pf_vga_pixels() gives the buffer
+   (docs/refactor/native-inventory.md section 9).
    Lane 5.F: a machine model above the VGA (the SDL3 backend, src/platform/sdl/machine.c) may answer the ports the VGA
    does not decode (keyboard controller, interrupt controller, the input status register's timing) and the BIOS tick
    through the weak hooks pf_machine_in / pf_machine_out / pf_machine_bios_tick; a program without them (the host
@@ -27,7 +34,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#if defined(PF_VGA_LINEAR)
+static unsigned char pixels[4 * 0x10000];           /* lane 5.O: offset o of plane p at pixel 4o + p */
+#define PIX(p, o) pixels[(unsigned)(o) << 2 | (unsigned)(p)]
+#define VMEM      pixels
+#else
 static unsigned char plane[4][0x10000];
+#define PIX(p, o) plane[p][o]
+#define VMEM      plane
+#endif
 static unsigned char latch[4];
 static unsigned char sc[8], gc[16], crtc[0x20], sc_idx, gc_idx, crtc_idx, misc_out = 0x63;
 static unsigned char dac[256][3], dac_t[3]; static int dac_w, dac_r, dac_wc, dac_rc;
@@ -49,14 +64,26 @@ static void mode13_regs(void)
 }
 
 unsigned long pf_vga_outside_accesses(void) { return outside; }
+#if defined(PF_VGA_LINEAR)
+const unsigned char *pf_vga_plane(int p)
+{
+    static unsigned char buf[4][0x10000]; unsigned o; p &= 3;
+    for (o = 0; o < 0x10000; o++) buf[p][o] = PIX(p, o);
+    return buf[p];
+}
+unsigned char *pf_vga_pixels(void) { return pixels; }
+/* the video interface's pixels of display page `page` of the 320 x 400 mode (include/pf_video.h, PF_VIDEO_LINEAR) */
+unsigned char *pf_video_page_pixels(int page) { return pixels + ((unsigned long)page << 17); }
+#else
 const unsigned char *pf_vga_plane(int p) { return plane[p & 3]; }
+#endif
 
 static unsigned char rd(unsigned long a)
 {
     unsigned o; int p; unsigned char r = 0;
     if (a < 0xa0000UL || a > 0xaffffUL) { outside++; return 0; }
     o = (unsigned)(a - 0xa0000UL);
-    for (p = 0; p < 4; p++) latch[p] = plane[p][o];
+    for (p = 0; p < 4; p++) latch[p] = PIX(p, o);
     if (!(gc[5] & 8)) return latch[gc[4] & 3];
     for (p = 0; p < 4; p++) {                       /* read mode 1: colour compare over the planes not "don't care" */
         unsigned char m = 0xff;
@@ -71,7 +98,7 @@ static void wr(unsigned long a, unsigned char v)
     unsigned o; int p, rot = gc[3] & 7, fn = (gc[3] >> 3) & 3, wm = gc[5] & 3; unsigned char x, bm = gc[8];
     if (a < 0xa0000UL || a > 0xaffffUL) { outside++; return; }
     o = (unsigned)(a - 0xa0000UL);
-    if (wm == 1) { for (p = 0; p < 4; p++) if (sc[2] & (1 << p)) plane[p][o] = latch[p]; return; }
+    if (wm == 1) { for (p = 0; p < 4; p++) if (sc[2] & (1 << p)) PIX(p, o) = latch[p]; return; }
     if (wm == 0 || wm == 3) v = (unsigned char)(v >> rot | v << ((8 - rot) & 7));
     if (wm == 3) { bm = (unsigned char)(bm & v); }
     for (p = 0; p < 4; p++) {
@@ -82,7 +109,7 @@ static void wr(unsigned long a, unsigned char v)
         if (wm != 3) {
             if (fn == 1) x &= latch[p]; else if (fn == 2) x |= latch[p]; else if (fn == 3) x ^= latch[p];
         }
-        plane[p][o] = (unsigned char)((x & bm) | (latch[p] & ~bm));
+        PIX(p, o) = (unsigned char)((x & bm) | (latch[p] & ~bm));
     }
 }
 
@@ -151,6 +178,12 @@ unsigned outp(unsigned port, unsigned value)
     return value;
 }
 
+/* lane 5.O: the register services of include/vram.h (VMAPMASK, VREADMAP, VGCMODE): the index and the value, as the
+   outpw they stand for writes them (the index register is left at the index) */
+void pf_vram_map_mask(unsigned m) { outp(0x3c4, 2); outp(0x3c5, m & 0xff); }
+void pf_vram_read_map(unsigned p) { outp(0x3ce, 4); outp(0x3cf, p & 0xff); }
+void pf_vram_gc_mode(unsigned m) { outp(0x3ce, 5); outp(0x3cf, m & 0xff); }
+
 unsigned inpw(unsigned port) { return inp(port) | inp(port + 1) << 8; }
 unsigned outpw(unsigned port, unsigned value) { outp(port, value & 0xff); outp(port + 1, (value >> 8) & 0xff); return value; }
 
@@ -162,7 +195,7 @@ unsigned long bios_video(unsigned long ax)
         bios_mode = al & 0x7f;
         if (bios_mode == 0x13) {
             mode13_regs();
-            if (!(al & 0x80)) memset(plane, 0, sizeof plane);
+            if (!(al & 0x80)) memset(VMEM, 0, sizeof VMEM);
         }
         return ax;
     }
@@ -227,7 +260,11 @@ int pf_vga_scanout(unsigned char *pix, int maxrows, unsigned char *rgb)
     for (sl = 0, k = 0; sl < rows; sl++) {
         if ((unsigned)sl == line_cmp) { row_addr = 0; k = 0; }
         addr = row_addr;
-        for (x = 0; x < 320; x++) pix[sl * 320 + x] = plane[x & 3][(addr + (unsigned)(x >> 2)) & 0xffff];
+#if defined(PF_VGA_LINEAR)
+        if (addr + 80 <= 0x10000) memcpy(pix + sl * 320, pixels + (addr << 2), 320);    /* a row copy */
+        else
+#endif
+        for (x = 0; x < 320; x++) pix[sl * 320 + x] = PIX(x & 3, (addr + (unsigned)(x >> 2)) & 0xffff);
         if (++k == rep) { k = 0; row_addr = (row_addr + offset) & 0xffff; }
     }
     return rows;

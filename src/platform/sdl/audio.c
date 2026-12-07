@@ -2,7 +2,7 @@
 /* audio.c - the sound of the SDL3 program (lane 5.F): the portable audio engine (src/platform/audio, pfa_*; the
    owner's choice: an own XMIDI sequencer and VOC mixer with the ymfm OPL core in place of AIL) pulled by SDL's audio
    thread.  SDL calls back for more samples; the callback renders them with pfa_render under the lock the game's AIL
-   calls take as well (ail.c: the game waits on a sequence's status in a busy loop, so the engine must advance while
+   calls take as well (pfaudio.c, the sound interface include/pf_audio.h: the game waits on a sequence's status in a busy loop, so the engine must advance while
    the game runs).  Music is FM only on this backend: OPL3 (the Sound Blaster Pro 2 driver's model) unless --opl2; the
    digital driver is the mono DAC of the Sound Blaster (A32SBDG); the VOC block type 9 of effect 64 stays silent, as
    every digital driver of the game skips it. */
@@ -15,9 +15,8 @@
 #include <time.h>
 static unsigned long long mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec; }
 
-extern void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock);
-extern void (*pfsdl_ail_trace)(const char *line);
-static void trace_err(const char *line) { fprintf(stderr, "ail: %s\n", line); }
+#include "pfaudio.h"
+static void trace_err(const char *line) { fprintf(stderr, "audio: %s\n", line); }
 static struct pfa *engine;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static SDL_AudioStream *stream;
@@ -50,8 +49,8 @@ int pfsdl_audio_init(int opl2)
     if (!(engine = pfa_create(&cfg))) { fprintf(stderr, "no sound: the audio engine\n"); return 0; }
     stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed, 0);
     if (!stream) { fprintf(stderr, "no sound: %s\n", SDL_GetError()); pfa_destroy(engine); engine = 0; return 0; }
-    pfsdl_ail_bind(engine, &lock);
-    if (getenv("RAVENLOFT_AIL_TRACE")) pfsdl_ail_trace = trace_err;   /* the game's AIL calls on stderr */
+    pfsdl_audio_bind(engine, &lock);
+    if (getenv("RAVENLOFT_AIL_TRACE")) pfsdl_audio_trace = trace_err;   /* the game's sound calls on stderr */
     SDL_ResumeAudioStreamDevice(stream);
     return 1;
 }

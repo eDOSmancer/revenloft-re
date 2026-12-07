@@ -3,22 +3,21 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2AIL_H
 #define _C2AIL_H
-extern int ail_detect_device(int,int,int,int,int);
-extern void ail_format_voc_file(int,void __far*,int);
-extern void ail_init_driver(int,int,int,int,int);
-extern void ail_register_sound_buffer(int,void __far*,int,int);
-extern void ail_resume_sequence(int,int);
-extern int ail_sequence_status(int,int);
-extern void ail_set_sequence_tempo(int,int,int,int);
-extern void ail_set_sequence_volume(int,int,int,int);
-extern void ail_shutdown(int);
-extern void ail_start_digital_playback(int);
-extern void ail_start_sequence(int,int);
-extern void ail_startup(void);
-extern void ail_stop_sequence(int,int);
+#include "pf_audio.h"   /* lane 5.N: the sound interface's contract, values and record; its calls are declared here */
+extern int pf_audio_detect_device(int,int,int,int,int);
+extern void pf_audio_format_voc_file(int,void __far*,int);
+extern void pf_audio_init_driver(int,int,int,int,int);
+extern void pf_audio_play_voc_file(int,void __far*,int,int);
+extern void pf_audio_resume_sequence(int,int);
+extern int pf_audio_sequence_status(int,int);
+extern void pf_audio_set_sequence_tempo(int,int,int,int);
+extern void pf_audio_set_sequence_volume(int,int,int,int);
+extern void pf_audio_shutdown(int);
+extern void pf_audio_start_digital(int);
+extern void pf_audio_start_sequence(int,int);
+extern void pf_audio_startup(void);
+extern void pf_audio_stop_sequence(int,int);
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
-extern void *ail_lx_load(void *, int, int);
-extern int ail_register_driver(void *);
-/* 4.T4: the driver information record ail_describe_driver returns (AIL/32; the music and sound drivers check type) */
-struct ail_driver_info { int min_api_version, type; };
+extern void *pf_audio_load_driver(void *, int, int);
+extern int pf_audio_register_driver(void *);
 #endif

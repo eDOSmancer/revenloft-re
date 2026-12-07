@@ -1,6 +1,6 @@
 /* t_sdl.c - unit tests of the SDL3 backend's machine and mappings (phase 5, lane 5.F; tools/port/sdltest.py, `make
    sdl-test`).  No SDL library: the machine (src/platform/sdl/machine.c), the pure mappings (map.c), the AIL adapter
-   (ail.c) on the audio engine, the VGA and DOS file models of the host backend (src/platform/host).  Every expected
+   (pf_audio.h: pfaudio.c) on the audio engine, the VGA and DOS file models of the host backend (src/platform/host).  Every expected
    value is written by hand with its source in the comment: scan code set 1 as the PC keyboard / 8042 send it, the int 33h
    and DPMI functions as documented, the VGA's CRT controller registers. */
 #include <stdio.h>
@@ -396,17 +396,13 @@ static void t_files(void)
     fd = port_open("G:\\RES9", O_RDONLY); check(fd < 0, "a drive not mounted");
 }
 
-/* ------------------------------------------------------------------ the AIL adapter */
-extern void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock);
-extern void pfsdl_ail_program_start(const unsigned char *config);
-extern void (*pfsdl_ail_trace)(const char *line);
-extern int pfsdl_ail_register_driver(void *), pfsdl_ail_register_sequence(int, void *, int, void *, int), pfsdl_ail_timbre_request(int, int);
-extern int pfsdl_ail_sequence_status(int, int), pfsdl_ail_digital_playback_status(int), pfsdl_ail_sequence_volume(int, int);
-extern int pfsdl_ail_detect_device(int, int, int, int, int), pfsdl_ail_state_table_size(int), pfsdl_ail_default_timbre_cache_size(int);
-extern void pfsdl_ail_start_sequence(int, int), pfsdl_ail_stop_sequence(int, int), pfsdl_ail_set_sequence_volume(int, int, int, int);
-extern void pfsdl_ail_register_sound_buffer(int, void *, int, int), pfsdl_ail_start_digital_playback(int), pfsdl_ail_release_sequence_handle(int, int);
-extern struct { int min_api_version, type; } *pfsdl_ail_describe_driver(int);
-extern unsigned long pfsdl_iff_size(const void *data, unsigned long limit);
+/* ------------------------------------------------------------------ the sound interface (include/pf_audio.h) on the engine */
+/* lane 5.N: the calls go through the interface the game's music and sound-effect modules call (pfaudio.c, compiled here
+   with the interface's names; in the program once per program with the program's names) */
+#include "c1ail.h"                         /* CODE.1's declarations, all calls but describe_driver (they include pf_audio.h);
+                                              pfaudio.c is built here as CODE.1's */
+#include "pfaudio.h"
+extern struct pf_audio_driver_info *pf_audio_describe_driver(int drv);  /* declared by its callers (music.c, sfx.c) */
 
 static char tlog[4096];
 static void trace(const char *l) { strcat(tlog, l); strcat(tlog, "\n"); }
@@ -421,7 +417,7 @@ static void t_ail(void)
         'C','A','T',' ', 0,0,0,32, 'X','M','I','D',
         'F','O','R','M', 0,0,0,20, 'X','M','I','D', 'E','V','N','T', 0,0,0,8, 0x92,0x3c,0x64,0x02, 0x03, 0xff,0x2f,0x00 };
     /* VOC 1.10: one 8-bit block of 100 samples at 11111 Hz (time constant 256 - 1000000 / 11111 = 166), the end */
-    unsigned char voc[26 + 4 + 2 + 100 + 1]; unsigned char *dosx, *dosv;
+    unsigned char voc[26 + 4 + 2 + 100 + 1]; unsigned char *dosx, *dosv; static char cache[3584]; static int image[4];
     memset(voc, 0, sizeof voc); memcpy(voc, "Creative Voice File\x1a", 20); voc[20] = 26; voc[22] = 0x0a; voc[23] = 1; voc[24] = 0x29; voc[25] = 0x11;
     voc[26] = 1; voc[27] = 102; voc[30] = 166; voc[31] = 0; memset(voc + 32, 0xc0, 100); voc[132] = 0;
     check(a != 0, "the engine"); if (!a) return;
@@ -429,50 +425,84 @@ static void t_ail(void)
        up to the limit given; AddressSanitizer found the test reading behind its array) */
     { static unsigned char block[1000]; memcpy(block, xmidi, sizeof xmidi);
       checkl((long)pfsdl_iff_size(block, sizeof block), (long)sizeof xmidi, "XMIDI extent from its IFF chunks"); }
-    pfsdl_ail_bind(a, &lock); pfsdl_ail_trace = trace;
+    pfsdl_audio_bind(a, &lock); pfsdl_audio_trace = trace;
     memset(cfg, 0, sizeof cfg); cfg[0x14] = 1;               /* a digital driver configured: it registers first */
-    pfm_program_start(2); pfsdl_ail_program_start(cfg);
+    pfm_program_start(2); pfsdl_audio_program_start(cfg);
     dosx = pfm_dos_alloc(sizeof xmidi, &seg, &sel); dosv = pfm_dos_alloc(sizeof voc, &seg, &sel);
     if (!dosx || !dosv) { static unsigned char hx[sizeof xmidi], hv[sizeof voc]; dosx = hx; dosv = hv; }
     memcpy(dosx, xmidi, sizeof xmidi); memcpy(dosv, voc, sizeof voc);
-    checkl(pfsdl_ail_register_driver(0), 0, "first driver: handle 0"); checkl(pfsdl_ail_register_driver(0), 1, "second: handle 1");
-    checkl(pfsdl_ail_describe_driver(0)->type, 2, "handle 0: digital (type 2)"); checkl(pfsdl_ail_describe_driver(1)->type, 3, "handle 1: XMIDI (type 3)");
-    checkl(pfsdl_ail_detect_device(1, 0x388, -1, -1, -1), 1, "detect: found");
-    checkl(pfsdl_ail_state_table_size(1), 0x100, "state table size"); checkl(pfsdl_ail_default_timbre_cache_size(1), 3584, "timbre cache: DEF_TC_SIZE");
-    checkl(pfsdl_ail_register_sequence(1, dosx, 0, 0, 0), 0, "register sequence 0: handle 0");
-    checkl(pfsdl_ail_timbre_request(1, 0), 0xffff, "no TIMB chunk: no timbre wanted");
-    pfsdl_ail_set_sequence_volume(1, 0, 90, 0);
-    checkl(pfsdl_ail_sequence_volume(1, 0), 90, "volume set: 90");
-    pfsdl_ail_start_sequence(1, 0);
-    checkl(pfsdl_ail_sequence_status(1, 0), 1, "started: playing (1)");
+    /* the start of sfx_init / snd_music_init: load, start up, register, describe, detect, init */
+    check(pf_audio_load_driver((char *)image, 5, 0) != 0, "load_driver: a stand-in image, not 0 (0 is the loader's failure)");
+    pf_audio_startup();
+    checkl(pf_audio_register_driver(image), 0, "first driver: handle 0"); checkl(pf_audio_register_driver(image), 1, "second: handle 1");
+    checkl(pf_audio_describe_driver(0)->type, PF_AUDIO_DRIVER_DIGITAL, "handle 0: digital (type 2)");
+    checkl(pf_audio_describe_driver(1)->type, PF_AUDIO_DRIVER_XMIDI, "handle 1: XMIDI (type 3)");
+    checkl(pf_audio_detect_device(1, 0x388, -1, -1, -1), 1, "detect: found");
+    pf_audio_init_driver(1, 0x388, -1, -1, -1);
+    checkl(pf_audio_state_table_size(1), 0x100, "state table size"); checkl(pf_audio_timbre_cache_size(1), 3584, "timbre cache: DEF_TC_SIZE");
+    pf_audio_define_timbre_cache(1, cache, (int)sizeof cache);
+    /* a song: register, the timbre loop's end, volume / tempo, start, play to the end */
+    checkl(pf_audio_register_sequence(1, dosx, 0, 0, 0), 0, "register sequence 0: handle 0");
+    checkl(pf_audio_timbre_request(1, 0), PF_AUDIO_TIMBRE_NONE, "no TIMB chunk: no timbre wanted");
+    pf_audio_set_sequence_volume(1, 0, 90, 0);
+    checkl(pf_audio_sequence_volume(1, 0), 90, "volume set: 90");
+    pf_audio_set_sequence_tempo(1, 0, 100, 0);
+    checkl(pf_audio_sequence_status(1, 0), PF_AUDIO_SEQ_STOPPED, "registered, not started: stopped (0)");
+    pf_audio_start_sequence(1, 0);
+    checkl(pf_audio_sequence_status(1, 0), PF_AUDIO_SEQ_PLAYING, "started: playing (1)");
+    pf_audio_stop_sequence(1, 0);
+    checkl(pf_audio_sequence_status(1, 0), PF_AUDIO_SEQ_STOPPED, "stopped: stopped (0)");
+    pf_audio_resume_sequence(1, 0);
+    checkl(pf_audio_sequence_status(1, 0), PF_AUDIO_SEQ_PLAYING, "resumed: playing (1)");
     pthread_mutex_lock(&lock); pfa_render(a, pcm, 22050); pthread_mutex_unlock(&lock);   /* one second: 120 services */
-    checkl(pfsdl_ail_sequence_status(1, 0), 2, "after its end: done (2)");
-    pfsdl_ail_release_sequence_handle(1, 0);
-    pfsdl_ail_register_sound_buffer(0, dosv, 0, -1);
-    checkl(pfsdl_ail_digital_playback_status(0), 0, "VOC loaded: stopped (0)");
-    pfsdl_ail_start_digital_playback(0);
-    checkl(pfsdl_ail_digital_playback_status(0), 2, "VOC started: playing (2)");
+    checkl(pf_audio_sequence_status(1, 0), PF_AUDIO_SEQ_DONE, "after its end: done (2)");
+    pf_audio_release_sequence(1, 0);
+    /* an effect: format, play_VOC_file (loads, does not start), start, its end; a second start and a stop */
+    pf_audio_format_voc_file(0, dosv, -1);
+    pf_audio_play_voc_file(0, dosv, 0, -1);
+    checkl(pf_audio_digital_status(0), PF_AUDIO_DAC_STOPPED, "VOC loaded: stopped (0)");
+    pf_audio_start_digital(0);
+    checkl(pf_audio_digital_status(0), PF_AUDIO_DAC_PLAYING, "VOC started: playing (2)");
     pthread_mutex_lock(&lock); pfa_render(a, pcm, 2205); pthread_mutex_unlock(&lock);  /* 0.1 s: the 100 samples are past */
-    checkl(pfsdl_ail_digital_playback_status(0), 3, "VOC after its samples: done (3)");
+    checkl(pf_audio_digital_status(0), PF_AUDIO_DAC_DONE, "VOC after its samples: done (3)");
+    pf_audio_play_voc_file(0, dosv, 0, -1); pf_audio_start_digital(0); pf_audio_stop_digital(0);
+    checkl(pf_audio_digital_status(0), PF_AUDIO_DAC_STOPPED, "VOC stopped: stopped (0)");
+    pf_audio_release_driver(0); pf_audio_release_driver(1); pf_audio_shutdown(0);
     {   const char *want =
-            "ail_register_driver -> 0 (digital)\n"
-            "ail_register_driver -> 1 (music)\n"
-            "ail_register_sequence 1 0 -> pfa_seq_register = 0\n"
-            "ail_timbre_request 1 0 -> pfa_timbre_request = ffff\n"
-            "ail_set_sequence_volume 1 0 90 0 -> pfa_seq_set_volume\n"
-            "ail_sequence_volume 1 0 -> pfa_seq_volume = 90\n"
-            "ail_start_sequence 1 0 -> pfa_seq_start\n"
-            "ail_sequence_status 1 0 -> pfa_seq_status = 1\n"
-            "ail_sequence_status 1 0 -> pfa_seq_status = 2\n"
-            "ail_release_sequence_handle 1 0 -> pfa_seq_release\n"
-            "ail_register_sound_buffer 0 -1 -> pfa_voc_load = 1\n"
-            "ail_digital_playback_status 0 -> pfa_voc_status = 0\n"
-            "ail_start_digital_playback 0 -> pfa_voc_start\n"
-            "ail_digital_playback_status 0 -> pfa_voc_status = 2\n"
-            "ail_digital_playback_status 0 -> pfa_voc_status = 3\n";
+            "pf_audio_startup\n"
+            "pf_audio_register_driver -> 0 (digital)\n"
+            "pf_audio_register_driver -> 1 (music)\n"
+            "pf_audio_init_driver 1\n"
+            "pf_audio_register_sequence 1 0 -> pfa_seq_register = 0\n"
+            "pf_audio_timbre_request 1 0 -> pfa_timbre_request = ffff\n"
+            "pf_audio_set_sequence_volume 1 0 90 0 -> pfa_seq_set_volume\n"
+            "pf_audio_sequence_volume 1 0 -> pfa_seq_volume = 90\n"
+            "pf_audio_set_sequence_tempo 1 0 100 0 -> pfa_seq_set_tempo\n"
+            "pf_audio_sequence_status 1 0 -> pfa_seq_status = 0\n"
+            "pf_audio_start_sequence 1 0 -> pfa_seq_start\n"
+            "pf_audio_sequence_status 1 0 -> pfa_seq_status = 1\n"
+            "pf_audio_stop_sequence 1 0 -> pfa_seq_stop\n"
+            "pf_audio_sequence_status 1 0 -> pfa_seq_status = 0\n"
+            "pf_audio_resume_sequence 1 0 -> pfa_seq_resume\n"
+            "pf_audio_sequence_status 1 0 -> pfa_seq_status = 1\n"
+            "pf_audio_sequence_status 1 0 -> pfa_seq_status = 2\n"
+            "pf_audio_release_sequence 1 0 -> pfa_seq_release\n"
+            "pf_audio_format_voc_file 0 -1\n"
+            "pf_audio_play_voc_file 0 -1 -> pfa_voc_load = 1\n"
+            "pf_audio_digital_status 0 -> pfa_voc_status = 0\n"
+            "pf_audio_start_digital 0 -> pfa_voc_start\n"
+            "pf_audio_digital_status 0 -> pfa_voc_status = 2\n"
+            "pf_audio_digital_status 0 -> pfa_voc_status = 3\n"
+            "pf_audio_play_voc_file 0 -1 -> pfa_voc_load = 1\n"
+            "pf_audio_start_digital 0 -> pfa_voc_start\n"
+            "pf_audio_stop_digital 0 -> pfa_voc_stop\n"
+            "pf_audio_digital_status 0 -> pfa_voc_status = 0\n"
+            "pf_audio_release_driver 0\n"
+            "pf_audio_release_driver 1\n"
+            "pf_audio_shutdown 0\n";
         checks++;
-        if (strcmp(tlog, want)) { failed++; printf("FAIL the adapter's call log\n---- expected\n%s---- got\n%s----\n", want, tlog); } }
-    pfsdl_ail_trace = 0;
+        if (strcmp(tlog, want)) { failed++; printf("FAIL the interface's call log\n---- expected\n%s---- got\n%s----\n", want, tlog); } }
+    pfsdl_audio_trace = 0;
 }
 
 int main(void)

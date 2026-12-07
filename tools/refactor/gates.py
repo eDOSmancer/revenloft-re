@@ -78,6 +78,9 @@ GATES = [
     # lane 5.E (6.6 "Status: 5.E"): the same with clang -m32 (tests/host-skip.txt: its lines prefixed clang: hold for it only)
     ('build HOST clang', ['all', 'HOST=1', 'HOSTCC=clang'],          False, r'^host program CODE\.\d'),
     ('test HOST clang', ['test', 'HOST=1', 'HOSTCC=clang'],          True,  r'^tests \('),
+    # lane 5.O (docs/refactor/native-inventory.md section 9): the same suite on the video of the SDL direct build - the
+    # VGA model's linear storage (one byte per pixel) and the game's linear drawing routines (PF_VIDEO_LINEAR)
+    ('test HOST linear', ['test', 'HOST=1', 'VIDEO=linear'],         True,  r'^tests \('),
     ('audio-test',      ['audio-test'],                              False, r'^audio tests '),  # phase 5 lane 5.D: src/platform/audio, 4 native builds; game data when present
     # phase 5 lane 5.F (docs/REFACTOR.md 6.6 "Status: 5.F"): the SDL3 program (both programs in one process on the modern
     # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs

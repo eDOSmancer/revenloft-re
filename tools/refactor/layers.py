@@ -24,7 +24,8 @@ Prints per program the call matrix (distinct caller -> callee pairs between sour
 --exit-checks: the other exit checks of phase 3 (docs/REFACTOR.md 6.4) - every #include of a platform header
 under src/game (game_platform_includes), every call by a game-layer function of a platform-layer function
 (game_platform_calls, step 3.14) and every call of a draw function by a function of the resource layer
-(res_draw_calls, on the graph above); exit 1 if any is left, unless --report (print only).
+(res_draw_calls, on the graph above), and (lane 5.N) every reference of a layer above the platform to the AIL/32
+run-time other than through include/pf_audio.h (ail_refs); exit 1 if any is left, unless --report (print only).
 """
 import csv, os, re, sys, struct, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -368,6 +369,31 @@ def engine_platform_report(prog, build):
     new = sorted({(show(s, ren), show(d, ren)) for k, s, d in edges if k == 'call' and L[s] == 'engine' and L[d] == 'platform' and show(d, ren).startswith('pf_')})
     return inc, lib, old, new
 
+AIL_DIR = 'src/thirdparty/ail/'
+ABOVE = ('core', 'resource', 'engine', 'game', 'app')
+
+def audio_interface():
+    """the names of the sound interface (include/pf_audio.h: its declarations and the two it lists with their contract)"""
+    return set(re.findall(r'\bpf_audio_\w+', open(os.path.join(ROOT, 'include', 'pf_audio.h'), encoding='latin1').read()))
+
+def ail_refs(prog, build, iface=None):
+    """lane 5.N, the AIL rule: (referrer, symbol) for every reference (call, address, data) from a function or object of
+    a layer above the platform (core, res, engine, game, app; by file or reclass.csv) to the AIL/32 run-time other than
+    through the sound interface: a symbol whose name starts with ail_ (or its cdecl label _ail_), or a symbol of
+    src/thirdparty/ail that is neither a name of include/pf_audio.h (on DOS the run-time's entry points carry the
+    interface's names) nor code the names database gives to another area (the engine's fixed-point and scaled-sprite
+    code that lives in CODE.2's module a45680: engine:core / engine:view)"""
+    edges, L, F, ren, recl = graph(prog, build)
+    area = {r['original']: r['area'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
+    iface = audio_interface() if iface is None else iface; out = set()
+    for k, s, d in edges:
+        if L[s] not in ABOVE or F[s].startswith(AIL_DIR) or F[s].startswith('src/platform/'): continue
+        n = d.rpartition(':')[2]; base = n[1:] if n.startswith('_') and n[1:] in ren else n
+        new = ren.get(base, base)
+        if new.startswith('ail_'): out.add((show(s, ren), new)); continue
+        if F[d].startswith(AIL_DIR) and new not in iface and area.get(base, 'lib').startswith('lib'): out.add((show(s, ren), new))
+    return sorted(out)
+
 def exit_checks(build, progs, strict):
     inc = game_platform_includes(); n = len(inc)
     print('game includes no platform header: %d includes in %d files%s' % (n, len({f for f, k, h in inc}), '' if n else ' - OK'))
@@ -388,6 +414,16 @@ def exit_checks(build, progs, strict):
                   % (p, len(new), len(lib), len({s for s, d in lib}), len(old), len({d for s, d in old}), len({s for s, d in old})))
             for s, d in lib: print('    library: %s -> %s' % (s, d))
             for s, d in old: print('    old name: %s -> %s' % (s, d))
+    for p in progs:
+        ar = ail_refs(p, build); n += len(ar)
+        print('%s: no layer above the platform reaches the AIL run-time but through pf_audio.h: %d references%s' % (p, len(ar), '' if ar else ' - OK'))
+        for s, d in ar: print('    %s -> %s' % (s, d))
+        # self-check: with a name the game calls taken out of the interface (and the same entry given its AIL name),
+        # the rule must find its callers
+        iface = audio_interface()
+        for drop in ('pf_audio_sequence_status', 'pf_audio_load_driver'):
+            if not ail_refs(p, build, iface - {drop}):
+                n += 1; print('%s: AIL RULE BROKEN: %s taken out of the interface, and no reference found' % (p, drop))
     for p in progs:
         rd = res_draw_calls(p, build); n += len(rd)
         print('%s: res calls no draw function: %d calls%s' % (p, len(rd), '' if rd else ' - OK'))

@@ -136,7 +136,7 @@ short *pf_mouse_reset(void)
         if (cfg->device != 0x71) {
             if (cfg->sfx_present) pf_host_sfx_shutdown();
             pf_host_music_shutdown();
-            if (sound_ready) ail_shutdown(0);
+            if (sound_ready) pf_audio_shutdown(0);
         }
         pf_irq_uninstall();
         exit(1);
@@ -183,7 +183,7 @@ short *pf_mouse_reset(void)
         if (config->device != 0x71) {
             if (config->sfx_present) pf_host_sfx_shutdown();
             pf_host_music_shutdown();
-            if (sound_ready) ail_shutdown(0);
+            if (sound_ready) pf_audio_shutdown(0);
         }
         pf_irq_uninstall();
         exit(1);

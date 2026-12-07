@@ -17,7 +17,6 @@
    The planes are selected through pf_video_set_plane_mask (the one port write of this file: outpw(0x3C4, mask << 8 |
    2), the assembler's out) in the order of the assembler's out instructions.
    Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
-#include <conio.h>
 #include "c2xref.h"
 #include "c2res.h"
 #include "world.h"
@@ -363,7 +362,7 @@ static void draw_run(u32 *slot)
 {
     u32 dst, h, half, sh, tile, t1c, sel, l20, l24, l28, l2c, off, v; long r; unsigned char save, m;
     if (SCR(0xc) == 0x93) return;
-    dst = ((u32)vid->draw_page * 0x800UL + 0xa000UL) << 4;
+    dst = VPAGE(vid->draw_page);
     h = *(u32 *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)SCR(4) * 0x1cUL);
     half = (h & 0xfff8UL) >> 1;
     sh = gd->shade_table[0];
@@ -532,5 +531,5 @@ void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *v
 /* the sequencer map mask (3C4h index 2) = the low byte of mask */
 void pf_video_set_plane_mask(int mask)
 {
-    outpw(0x3c4, (unsigned short)(((unsigned)mask & 0xffU) << 8 | 2));
+    VMAPMASK((unsigned)mask & 0xffU);
 }

@@ -2,7 +2,7 @@
 #include "c1ail.h"
 #include "c1pf.h"
 #include "c1snd.h"
-#pragma aux lx_load modify [eax ebx ecx edx];
+#pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned short g_snd_sfx_buf_sel;
 extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern void *g_snd_sfx_buf;
 extern int g_snd_sfx_ready;

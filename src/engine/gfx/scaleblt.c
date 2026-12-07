@@ -10,18 +10,40 @@
    rotated per output column through the sequencer map mask (3C4h index 2, left at 0xff), nothing clipped.  The colour
    map stays in the assembler object (s_blit_colour_map).  Certified by the test scale with the expected file
    captured from the assembler, gfx_set_colour_map by the test remap (docs/refactor/cref.csv). */
-#include <conio.h>
 #include "c1xref.h"
 #include "vram.h"
 
 static unsigned char rol8(unsigned char v, int *carry) { *carry = v >> 7; return (unsigned char)(v << 1 | v >> 7); }
+
+/* where a blit writes: planar - the byte of the draw page from pf_video_pixel_address, the plane of each output column
+   through the map mask (rotated, the byte one on when it wraps), rows 80 bytes apart; lane 5.O, linear (built for the
+   SDL direct build and the linear host configuration only, docs/refactor/native-inventory.md section 9, (b)) - the
+   draw page's pixel from the video interface (pf_video_draw_pixel), one pixel on per output column, rows 320 pixels
+   apart, no plane, port or window address; the plane selection is left at 0xff at the end as the planar code leaves
+   it while planar routines remain beside these.  The same algorithm text for both: only these macros differ. */
+#if defined(PF_VIDEO_LINEAR)
+#include "pf_video.h"
+typedef unsigned char dpix;
+#define DST0(row, col)          pf_video_draw_pixel(row, col)
+#define PUT(d, v)               (*(d) = (v))
+#define ROWSTEP                 320
+#define COLUMN(mask)            ((void)0)
+#define NEXT_COLUMN(mask, dst, carry)   ((dst)++)
+#else
+typedef vbyte dpix;
+#define DST0(row, col)          pf_video_pixel_address(row, col)
+#define PUT(d, v)               VWR8(d, v)
+#define ROWSTEP                 80
+#define COLUMN(mask)            VMAPMASK(mask)
+#define NEXT_COLUMN(mask, dst, carry)   (mask = rol8(mask, &carry), dst += carry)
+#endif
 
 /* the two x blitters: one accumulator step num_add (columns and rows), column step colstep; source pixel
    (c, r) = spr + 9 + r * (8w + 1) + column offset; rows = word +2; map: the colour map or none; the key byte +8 is
    never written */
 static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long den, unsigned char *spr, int row, int col, const unsigned char *map)
 {
-    vbyte *dst = pf_video_pixel_address(row, col), *d;
+    dpix *dst = DST0(row, col), *d;
     unsigned short w2 = (unsigned short)(spr[6] << 1), cols = (unsigned short)(w2 << 2);
     unsigned long rowstep = (unsigned short)(cols + 1), back = (unsigned short)(cols - 1), rows = *(unsigned short *)(spr + 2);
     unsigned char key = spr[8], mask, smask = 0x11, px, *s = spr + 9, *s0, *sp;
@@ -33,22 +55,22 @@ static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long d
         while (acc >= den) {
             acc -= den;
             acc2 = den >> 1;
-            outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+            COLUMN(mask);
             sp = s; d = dst; r = rows;
             do {
                 acc2 += num_add;
                 if (acc2 >= den) {
                     px = map ? map[*sp] : *sp;
-                    do { if (px != key) VWR8(d, px); d += 80; acc2 -= den; } while (acc2 >= den);
+                    do { if (px != key) PUT(d, px); d += ROWSTEP; acc2 -= den; } while (acc2 >= den);
                 }
                 sp += rowstep;
             } while (--r);
-            mask = rol8(mask, &carry); dst += carry;
+            NEXT_COLUMN(mask, dst, carry);
         }
         s = s0 + colstep;
         smask = rol8(smask, &carry); if (carry) s -= back;
     } while (--n);
-    outpw(0x3c4, 0xff02);
+    VMAPMASK(0xff);
 }
 
 /* the two xy blitters: columns num_x / den_x, rows num_y / den_y; source pixel (c, r) = spr + 9 + r * 2w + column
@@ -56,7 +78,7 @@ static void blit_x(unsigned long num_add, unsigned long colstep, unsigned long d
    test, or the key test and no map */
 static void blit_xy(unsigned long nx, unsigned long dx, unsigned long ny, unsigned long dy, unsigned char *spr, int row, int col, const unsigned char *map)
 {
-    vbyte *dst = pf_video_pixel_address(row, col), *d;
+    dpix *dst = DST0(row, col), *d;
     unsigned short w2 = (unsigned short)(spr[6] << 1), S = *(unsigned short *)spr;
     unsigned long n = (unsigned short)(w2 << 2), back = (unsigned short)(S - 1), colstep = (unsigned short)(S >> 2), rows = *(unsigned short *)(spr + 4);
     unsigned char key = spr[8], mask, smask = 0x11, px, *s = spr + 9, *s0, *sp;
@@ -68,22 +90,22 @@ static void blit_xy(unsigned long nx, unsigned long dx, unsigned long ny, unsign
         while (acc >= dx) {
             acc -= dx;
             acc2 = dy >> 1;
-            outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+            COLUMN(mask);
             sp = s; d = dst; r = rows;
             do {
                 acc2 += ny;
                 if (acc2 >= dy) {
-                    if (map) { px = map[*sp]; do { VWR8(d, px); d += 80; acc2 -= dy; } while (acc2 >= dy); }
-                    else { px = *sp; do { if (px != key) VWR8(d, px); d += 80; acc2 -= dy; } while (acc2 >= dy); }
+                    if (map) { px = map[*sp]; do { PUT(d, px); d += ROWSTEP; acc2 -= dy; } while (acc2 >= dy); }
+                    else { px = *sp; do { if (px != key) PUT(d, px); d += ROWSTEP; acc2 -= dy; } while (acc2 >= dy); }
                 }
                 sp += w2;
             } while (--r);
-            mask = rol8(mask, &carry); dst += carry;
+            NEXT_COLUMN(mask, dst, carry);
         }
         s = s0 + colstep;
         smask = rol8(smask, &carry); if (carry) s -= back;
     } while (--n);
-    outpw(0x3c4, 0xff02);
+    VMAPMASK(0xff);
 }
 
 void gfx_blit_scaled_x_mapped_keyed(int num, int den, unsigned char *spr, int row, int col)

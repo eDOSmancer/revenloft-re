@@ -570,6 +570,8 @@ int   pf_music_status(int seq);  void pf_music_set_volume(int seq, int vol, int 
 int   pf_music_install_timbre(int bank, int patch, const void *data);
 int   pf_sample_play(const void *voc, long n);   void pf_sample_stop(void);   int pf_sample_status(void);
 void  pf_beep(int hz, int ticks);
+/* lane 5.N (owner's decision 2026-12-07): realised at the AIL call level - include/pf_audio.h, 27 calls one to one onto
+   the AIL entries and pfa_*; 6.6 "Status: 5.N" */
 
 /* pf_sys.h */
 void  pf_init(int argc, char **argv);   void pf_shutdown(void);   void pf_exit(int code);
@@ -4747,6 +4749,70 @@ backend the default of `make SDL=1`, clang and the sanitizers on it.**
   scope rule names the file - a decision), misc.c's page address through pf_video_page_base (a phase-4-rules change of
   an engine function: not done), the VGA programming above the interface, the ail_* calls, the mouse units.
 
+**Status: 5.N (branch `refactor-5n` from 935445ce; 2026-12-07): the game's sound behind the platform interface
+(include/pf_audio.h at the AIL call level).**
+- *What.*  Owner's decision of 2026-12-07: pf_audio.h models the AIL/32 calls music.c / sfx.c make, one to one onto the
+  DOS AIL entries and onto pfa_*.  27 calls (5.F's list): pf_audio_startup / _shutdown, _load_driver, _register_driver /
+  _release_driver / _describe_driver / _detect_device / _init_driver, _state_table_size, _timbre_cache_size,
+  _define_timbre_cache, _register_sequence / _release_sequence, _timbre_request / _install_timbre, _start_sequence /
+  _stop_sequence / _resume_sequence, _sequence_status / _sequence_volume, _set_sequence_volume / _set_sequence_tempo,
+  _format_voc_file, _play_voc_file, _start_digital / _stop_digital / _digital_status.  The header holds the contract
+  (what each returns, handles and their lifetime, units, PF_AUDIO_SEQ_STOPPED / PLAYING / DONE, PF_AUDIO_DAC_*, driver
+  types, PF_AUDIO_TIMBRE_NONE, struct pf_audio_driver_info, the context: the program's thread only, the busy waits a
+  backend must let end); the calls are declared per program in c1ail.h / c2ail.h (which include it), as the video
+  primitives are in c1pf.h / c2pf.h: a header both programs include may only hold names with one original (names.py).
+  No object above the platform layer references an `ail_` symbol.
+- *DOS: the run-time's entries renamed, not wrapped.*  link/modular/renames.txt step 5.N (31 lines; tools/names.py
+  rename; CODE.1's C loader lx_load and CODE.2's ail_lx_load both pf_audio_load_driver, CODE.2's _decl rows the plain
+  names): no object changes - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different, before and after; no phase-4 list
+  entry, no review block.  Wrappers in src/platform/dos would have changed the relocation target of every caller (a new
+  name to gate b4): the 43 functions that call the run-time (CODE.1 21, CODE.2 22: music.c, sfx.c, sys.c's
+  sys_shutdown_devices, the DOS pf_mouse_reset) on the phase-4 lists with tests, reviews and mutation runs, and 27 jump-on functions in each DOS image.  Driver function 0x7b, misnamed
+  ail_register_sound_buffer, is pf_audio_play_voc_file (AIL's play_VOC_file; lane 5.D found it).  Mutation records
+  rekeyed (mutrec rekey); every record of a test whose files the rename touched run again with the same numbers.
+- *SDL (machine and direct).*  src/platform/sdl/ail.c became pfaudio.c (the interface on pfa_*, compiled once per
+  program with the program's names, as glue.c and native.c, and checked against c1ail.h / c2ail.h) and pfaudio_core.c
+  (the shared state: engine, lock, registered drivers, trace; once).  sdlprog.py's objcopy renaming of the AIL entries
+  is gone; src/thirdparty/ail is not linked any more (CODE.1's lx.c: its pf_audio_load_driver is pfaudio.c's stand-in,
+  as CODE.2's was - the image is only handed to register_driver, which ignores it).
+- *Checks.*  `make layers`: no reference from core / res / engine / game / app to an ail_ symbol or to a symbol of
+  src/thirdparty/ail but the pf_audio.h names (CODE.2's a45680 also holds engine code, allowed by its names-database
+  area), with a self-check (two used names taken out of the interface must be found).  The direct build's per-object
+  check (sdlprog.py direct_check): no object of src/thirdparty/ail, no ail_ symbol, no symbol of the run-time (area
+  lib:ail) but pf_audio_* names, each defined by the program's pfaudio.c - self-check: an interface object that
+  defines nothing must be refused.  The four AIL waits of music.c reach an entry point on every pass (pfaudio.c's
+  lock with the delivery held, released at the end of each call); sdl-rt passes.
+- *Tests.*  Unchanged expected files (the fakes keep their log text under the new names: snd.txt's request logs are
+  the same requests in the same order).  tests/sdl/t_sdl.c calls through the interface (all 27 calls; the call log by
+  hand).  make audio-test unchanged.
+**Status: 5.O (branch `refactor-5o` from ad8f90c0; 2026-12-07): video a linear back buffer on the SDL direct build,
+Mode X on DOS (owner's decision of 2026-12-07).**
+- *Design* (docs/refactor/native-inventory.md section 9): (c) - a chunky expansion of the VGA model as the correctness
+  baseline, then drawing routines lifted one by one to a pixel-level interface, each proven against the baseline over
+  the existing tests.  The machine and host builds keep the planar model (they model the PC).
+- *(a)*  src/platform/host/vga.c `PF_VGA_LINEAR`: one byte per pixel (offset o of plane p is pixel 4o + p, a display
+  row 320 consecutive pixels), the latches the four pixels of an offset, scan-out a row copy, the planes gathered for
+  the harness (`screen` CRCs).  Used by the direct program, its unit tests and contract, and a new configuration
+  `make test HOST=1 VIDEO=linear` (hosttest.py --linear; gate row `test HOST linear`): 205 ok, 25 SKIP-HOST, the same
+  expected files.  tests/sdl/t_vgalin.c: both storages against each other, 1000000 random operations, 0 differences
+  (three mutants found).  e2e on the direct program: 6 of 6, 22 shown pages equal.
+- *Step 2*  include/vram.h VMAPMASK / VREADMAP / VGCMODE / VPAGE: the engine's 13 outpw and 5 page addresses (two not
+  in the 5.K inventory: raycast.c draw_run, sprscale.c draw_columns) go through them; same outpw text under the original
+  compilers.  These files are C references (IMPL=c only): objects the same but three page computations (equal on the
+  pages used), cref tests ok, `make cref` 82 of 82; gate b4 untouched (CODE1 397 / CODE2 722 equivalent, 0 different),
+  no phase-4 list entry.  The guard's copy of g_vga_state as a video-module service was tried and taken back (host
+  unit tests link the guard without the module).
+- *Step 3*  sdlprog.py direct_check: port I/O only in vga_modex.c and mousecb.c; no VGA address / port in the source
+  of the drawing code above the platform (self-checked); planar names only in PLANAR_LEFT (shrinks only).
+- *Step (b)*  include/pf_video.h pf_video_page_pixels / pf_video_draw_pixel; linear: misc.c gfx_put_linear_row,
+  cine_copy_planar_picture, cine_apply_column_delta (CODE.2), scaleblt.c the four scaled blits (CODE.1); proven on the
+  linear host configuration (misc, scale, the whole suite; five mutants found).
+- *Left* (native-inventory.md section 9 "Result"): above the platform the direct build still has planar code in
+  misc.c (compass shading), raycast.c, floor.c, sprscale.c / colscale.h, frame.c (g_view_page_base), and the register
+  writes at the end of the lifted routines; the platform's own pf_video_* still run Mode X on the linear storage.
+  For the owner: moving vga_modex.c out of src/platform/dos would need a change of phase4-rules.md section 8's scope
+  rule (not made).
+
 **Status: 5.P (branch `refactor-5h`, continued from 98ed8c6e with refactor-int (5.K, 5.M) merged; 2026-12-07): the
 integration of the layout lanes and the direct backend; the direct program in the layout audit; save1's LEV022.DAT.**
 - *T1: merge (4bd1d052).*  Conflicts: link/modular/CODE2/order.txt (irq_data.c, 5.M's keystate_data.c, then rng.c at
@@ -4787,7 +4853,19 @@ integration of the layout lanes and the direct backend; the direct program in th
   for CODE.2 in lock step (pf_mouse_reset hooked; once per run, pfm_program_starts).  No drawing difference was
   involved.  WORK\LEV022.DAT is one of save1's compared files; e2e 6 of 6 on the machine, direct and direct clang
   builds; without (3) the file differs.
-- *Defects:* none registered (207).  *Gates* at the last commit: see the lane report (make gates J=3).
+- *T1b: refactor-int merged again (8bee12ed: lanes 5.N, the sound behind pf_audio.h, and 5.O, the linear VGA storage of
+  the direct build).*  Conflicts: tools/port/sdlprog.py (5.O's PORT_IO_FILES / PLANAR / VGA_LITERAL kept, HOOKED with this
+  lane's pf_mouse_reset), docs/REFACTOR.md (5.N / 5.O ahead of this paragraph), the two mutation records mouse3
+  pf_mouse_reset (both sides had run them: taken from refactor-int, then stale by code - the mouse record of 5.J against
+  5.N's renamed tree - and run again: 7 of 7 killed in both programs, as before).  No other record stale; snd, lx1, sys2,
+  mouse3 run on the reference again (their files changed with 5.N's renames: phase4-check).  Layout audit unchanged
+  (129 / 352 edges, 512 / 325 candidates reviewed; direct: 713 objects, the native objects checked).
+- *Scope (coordinator, 2026-12-07):* the missing first monster of the owner's direct build and any further LEV022 / clock
+  work are lane 5.Q's; T3 above was done and gated before that change.
+- *Gates.*  After the first merge and T2 / T3 (d50ac219): make gates J=3 PASS, every row.  After the second merge: a first
+  run failed once in `test` (cast CODE.2, one line; ok twice alone with CACHE=0 - the same flake under load as in 5.L);
+  the full run after it PASS, every row (`test HOST linear` and the three `layout-audit SDL` rows included).
+- *Defects:* none registered (207).
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 

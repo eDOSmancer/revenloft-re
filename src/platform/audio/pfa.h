@@ -5,7 +5,7 @@
    second), the Ad Lib-class FM driver model (Miles AIL "YAMAHA.INC": voice slots, voice stealing by priority, the
    timbre cache with LRU replacement, the register arithmetic) driving an emulated OPL2 or OPL3 (ymfm), and the
    digital driver's Creative Voice File player (block chain, repeat loops, silence, markers), mixed into signed
-   16-bit interleaved stereo PCM that the caller pulls.  The SDL3 backend (src/platform/sdl/ail.c, lane 5.F) puts it
+   16-bit interleaved stereo PCM that the caller pulls.  The SDL3 backend (src/platform/sdl/pfaudio.c, lanes 5.F, 5.N) puts it
    behind the AIL calls of the game; nothing here knows about SDL, files, threads or time.  A host file (the @host marker
    of tools/fragments.py on its first line): part of neither DOS program (moved from host/platform/audio by lane 5.F).
 

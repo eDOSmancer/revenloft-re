@@ -4,7 +4,7 @@
 usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [--cc=gcc|clang] [--sanitize] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
        --backend=direct: lane 5.K, build/sdl-direct/ravenloft; the unit tests t_sdl.c on events.c and the contract run for both)
 
-unit  tests/sdl/t_sdl.c with the machine, the mappings, the AIL adapter on the audio engine and the host backend's VGA
+unit  tests/sdl/t_sdl.c with the machine, the mappings, the sound interface (pf_audio.h, pfaudio.c) on the audio engine and the host backend's VGA
       and DOS file models (no SDL library): key table, mouse coordinates, timer rate, the VGA's picture with exact
       pixels, DOS names on a mounted drive, the adapter's call log.
 e2e   (needs the game data, GAMEDIR / GAMEISO, and build/sdl/ravenloft: make SDL=1) the merged program started headless
@@ -52,11 +52,15 @@ def unit(verbose):
     d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)
     inc = ['-I', P('src/platform/sdl'), '-I', P('src/platform/audio'), '-I', P('tools/port/include')] + sh(['pkg-config', '--cflags', 'sdl3']).stdout.split()
     objs = []
-    for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/ail.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
+    for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/pfaudio.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
              ['src/platform/audio/' + x for x in ('pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c')]:
         o = os.path.join(d, os.path.basename(f)[:-2] + '.o'); objs.append(o)
         w = ['-w'] if f.startswith('src/platform/host/') else ['-Wall', '-Wextra', '-Werror']
-        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
+        if DIRECT and f == 'src/platform/host/vga.c': w = w + ['-DPF_VGA_LINEAR']      # lane 5.O: as the direct program
+        # lane 5.N: the sound interface with its own names (the program builds it per program with the program's): as
+        # CODE.1's, its declarations from include/ (c1ail.h -> pf_audio.h; __far is the DOS build's)
+        aud = ['-DPF_PROG=1', '-D__far=', '-iquote', P('include')] if f in ('src/platform/sdl/pfaudio.c', 'tests/sdl/t_sdl.c') else []
+        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + aud + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
         if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     for f, std in (('src/platform/audio/pfa_opl.cpp', ['-I', P('src/platform/audio'), '-isystem', P('src/thirdparty/ymfm')]),
                    ('src/thirdparty/ymfm/ymfm_opl.cpp', []), ('src/thirdparty/ymfm/ymfm_adpcm.cpp', []), ('src/thirdparty/ymfm/ymfm_pcm.cpp', [])):
@@ -74,7 +78,38 @@ def unit(verbose):
         if verbose or not l.startswith('t_sdl:'): print('  ' + l)
     last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
     print('unit: %s' % last)
-    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last
+    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose)
+
+# lane 5.O: the VGA model's two storages (docs/refactor/native-inventory.md section 9, step (a))
+VGA_NAMES = ['inp', 'outp', 'inpw', 'outpw', 'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block',
+             'bios_video', 'pf_bios_data8', 'pf_bios_data32', 'pf_vga_plane', 'pf_vga_scanout', 'pf_vga_start_address',
+             'pf_vga_outside_accesses', 'pf_vga_pixels', 'pf_machine_in', 'pf_machine_out', 'pf_machine_bios_tick',
+             'pf_vram_map_mask', 'pf_vram_read_map', 'pf_vram_gc_mode', 'pf_video_page_pixels']
+
+def vgalin(d, verbose):
+    """tests/sdl/t_vgalin.c: src/platform/host/vga.c compiled planar (names pl_*) and linear (PF_VGA_LINEAR, names ln_*),
+    driven with the same random sequences; every value, plane, scan-out and the DAC compared"""
+    objs = []
+    for tag, extra in (('pl', []), ('ln', ['-DPF_VGA_LINEAR'])):
+        o = os.path.join(d, 'vga_%s.o' % tag); objs.append(o)
+        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + extra + ['-c', P('src/platform/host/vga.c'), '-o', o])
+        if p.returncode: print('BUILD-FAIL t_vgalin: %s' % p.stderr.strip()[-800:]); return False
+        cmd = ['objcopy']
+        for n in VGA_NAMES: cmd += ['--redefine-sym', '%s=%s_%s' % (n, tag, n)]
+        if sh(cmd + [o]).returncode: print('BUILD-FAIL t_vgalin: objcopy'); return False
+    o = os.path.join(d, 't_vgalin.o'); objs.append(o)
+    p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror'] + SANF + ['-c', P('tests/sdl/t_vgalin.c'), '-o', o])
+    if p.returncode: print('BUILD-FAIL t_vgalin: %s' % p.stderr.strip()[-800:]); return False
+    exe = os.path.join(d, 't_vgalin')
+    p = sh([CC, '-m32', '-no-pie', '-o', exe] + objs + SANF)
+    if p.returncode: print('BUILD-FAIL t_vgalin: %s' % p.stderr.strip()[-800:]); return False
+    p = sh([exe], timeout=300)
+    out = p.stdout.strip().splitlines()
+    for l in out:
+        if verbose or not l.startswith(('t_vgalin:', 'sequence ')): print('  ' + l)
+    last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
+    print('unit: %s' % last)
+    return p.returncode == 0 and last.startswith('t_vgalin:') and last.endswith(' 0 differences')
 
 # ------------------------------------------------------------------ the backend contract (lane 5.K)
 KEY_FILES = ['src/engine/input/keyread.c', 'src/engine/input/keystate_data.c', 'src/engine/input/keyev.c']   # lane 5.M
@@ -112,7 +147,8 @@ def contract(verbose):
                              '-I', h.headers(prog), '-I', P('src/platform/native')] + extra, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
             for f in (['src/platform/native/events.c'] if variant == 'direct' else ['src/platform/sdl/machine.c']) + ['src/platform/sdl/map.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c']:
                 o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
-                p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
+                lin = ['-DPF_VGA_LINEAR'] if variant == 'direct' and f == 'src/platform/host/vga.c' else []     # lane 5.O
+                p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + lin + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
                        sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-c', P(f), '-o', o])
                 if p.returncode: print('BUILD-FAIL contract %s: %s' % (f, p.stderr.strip()[-600:])); return False
             exe = os.path.join(d, 't_contract')

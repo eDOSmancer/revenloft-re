@@ -170,12 +170,12 @@ static unsigned tickv;
 static short mrec[3], mst;
 void exit(int c) { nexit++; exit_code = c; ln += sprintf(lg + ln, "X%d;", c); if (exit_armed) { exit_armed = 0; longjmp(jb, 2); } _exit(c); }
 #ifdef TEST_CODE1
-/* twins.csv has no pair for these two: CODE.1 FUN_0001ede0 = app_exit_hook, FUN_0001e6ea = ail_shutdown */
+/* twins.csv has no pair for these two: CODE.1 FUN_0001ede0 = app_exit_hook, FUN_0001e6ea = pf_audio_shutdown */
 void FUN_0001ede0(void) { ln += sprintf(lg + ln, "Z;"); }
 void FUN_0001e6ea(int a) { ln += sprintf(lg + ln, "AIL%d;", a); }
 #else
 void app_exit_hook(void) { ln += sprintf(lg + ln, "Z;"); }
-void ail_shutdown(int a) { ln += sprintf(lg + ln, "AIL%d;", a); }
+void pf_audio_shutdown(int a) { ln += sprintf(lg + ln, "AIL%d;", a); }
 #endif
 void gfx_set_mode(int m) { ln += sprintf(lg + ln, "SM%d;", m); }
 void pf_dos_print(char *s) { ln += sprintf(lg + ln, "P(%.30s);", s ? s : "<null>"); }

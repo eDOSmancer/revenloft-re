@@ -1,4 +1,4 @@
-# The platform interface without DOS: inventory and plan of the direct backend (phase 5, lane 5.K)
+# The platform interface without DOS: inventory and plan of the direct backend (phase 5, lane 5.K; sound: lane 5.N)
 
 docs/REFACTOR.md 6.6 "Status: 5.K".  The SDL program of lanes 5.F / 5.G runs the DOS backend (src/platform/dos) on a
 model of the PC (src/platform/sdl/machine.c).  Lane 5.K adds a second, direct implementation of the platform interface
@@ -211,8 +211,8 @@ records are DOS data of the map (g_find_record, g_dos_find_buf: B163's neighbour
 The direct backend delivers the timer, the keyboard's bytes and the mouse only when the program calls it (events.c):
 at every read of the tick counter (the glue's pfsdl_ticks -> pfm_tick_read), the key polls of the glue, every mouse
 call (pf_mouse_read_status, set_pos, set_range_x / _y, get_motion, install_callback, reset), the end of a held section
-(pf_irq_restore, pf_irq_enable, pf_ticks_set, vga_modex.c's _enable) and every AIL call (the adapter holds the
-delivery while it holds the audio lock: pfm_hold / pfm_release, the machine's flags_save_cli / flags_load).  No signal.
+(pf_irq_restore, pf_irq_enable, pf_ticks_set, vga_modex.c's _enable) and every call of the sound interface that reads
+the engine (lane 5.N: pf_audio.h on src/platform/sdl/pfaudio.c, which holds the delivery while it holds the audio lock: pfm_hold / pfm_release, the machine's flags_save_cli / flags_load).  No signal.
 
 The wait loops (a static reading of src/game, src/engine, src/app/code1 / code2, src/core, src/res, src/platform/dos,
 lane 5.K; 5.G counted about 75 by another grain): 142 loops whose end depends on an event - every one reaches an entry
@@ -228,11 +228,11 @@ point on every pass, none does not.  By chain:
   rest_party, inventory_loop); pf_key_pending (wait.c mouse_wait_click_or_key);
 - the mouse status: pf_mouse_read_status in wait.c (8 loops) and clock_wait_ticks' release waits;
 - the sound: the 4 AIL waits of src/engine/audio/music.c (CODE.1 670 / 773, CODE.2 687 / 791: `while
-  (ail_sequence_status(...) != 2)`, `while (ail_sequence_volume(...))`) and dialogue_say_line's voice waits
-  (snd_sfx_is_playing -> ail_digital_playback_status, behind mouse_poll_buttons): on DOS they read the driver's memory
-  that AIL's own timer interrupt changes; on both SDL backends each call is the adapter's, which advances nothing
+  (pf_audio_sequence_status(...) != 2)`, `while (pf_audio_sequence_volume(...))`) and dialogue_say_line's voice waits
+  (snd_sfx_is_playing -> pf_audio_digital_status, behind mouse_poll_buttons): on DOS they read the driver's memory
+  that AIL's own timer interrupt changes; on both SDL backends each call is pfaudio.c's (lane 5.N; 5.F-5.M: the AIL adapter ail.c), which advances nothing
   itself but takes the audio lock that the audio thread renders under, and its release is an entry point - the loop
-  ends when the audio thread has played the sequence to its end / the fade to 0 (no audio device: the adapter answers
+  ends when the audio thread has played the sequence to its end / the fade to 0 (no audio device: the interface answers
   "done" at once).
 - not an event wait: the retrace polls of vga_modex.c (wait_retrace: `while (inp(0x3da) & 8)`, `while (!(inp(0x3da) &
   8))`) read the VGA model's status register, whose timing is the display's (events.c pf_machine_in: 70 Hz of wall time
@@ -266,6 +266,9 @@ assembler; the same in the machine configuration):
   sequencer / graphics controller index, map mask, mode, read map saved and restored) - platform code, but it reads
   g_vga_state, vga_modex's private state.
 The engine's view code writes through g_view_page_base = pf_video_page_base (lane 4.V3).
+Lane 5.O: the outpw and page addresses above are include/vram.h's services now (VMAPMASK, VREADMAP, VGCMODE, VPAGE;
+two more page addresses found, raycast.c draw_run and sprscale.c draw_columns), the direct build's model stores pixels
+linearly, and what is left is section 9's list.
 
 ## 6. DOS memory: where the game's real-mode buffers go
 
@@ -300,13 +303,147 @@ Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); w
    sequencer / graphics controller themselves (section 5; the linear-frame-buffer step).  mousecb.c reads vga_modex's
    state block: since lane 5.M declared as the 85-byte block it is (no accessor: an added function would change the
    C reference's object).
-5. The sound: the game calls ail_* (27 calls); a pf_audio.h at that level (5.F's list) is the owner's decision.
+5. The sound: done by lane 5.N - the game's 27 AIL calls are the interface include/pf_audio.h (section 8).
 6. The mouse coordinates of the interface are the DOS driver's (x 0..639, ranges in driver units, column = x / 2):
    the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.
 7. pf_mouse_event_callback, pf_mouse_present & co. (mousedrv.c) are logic, but CODE.2's callback carries a register
    pragma for the assembler stub (`modify exact [eax gs]`): written again in native.c, not moved.
 
-## 8. Not covered
+## 8. Sound: the AIL calls behind include/pf_audio.h (lane 5.N)
+
+Owner's decision of 2026-12-07: the game's sound calls go through the platform interface, at the level of the AIL/32
+calls music.c / sfx.c make.  include/pf_audio.h declares 27 calls (one per AIL call the game makes, CODE.2's driver
+loader and CODE.1's C loader counted as one, pf_audio_load_driver) with their contract: handles, units, status values
+(PF_AUDIO_SEQ_STOPPED / PLAYING / DONE, PF_AUDIO_DAC_STOPPED / PAUSED / PLAYING / DONE), driver types, the timbre
+request's end value, the context (the program's thread only; the game makes no sound call from the tick or the mouse
+event) and the busy waits a backend has to let end.
+
+| backend | implementation of pf_audio_* |
+|---|---|
+| DOS (original compilers, OW2) | the AIL/32 run-time itself: src/thirdparty/ail/ail.asm's entry points and CODE.1's loader lx.c, renamed through link/modular/renames.txt (step 5.N, 31 lines): no object changes (gate b4 CODE1 397 / CODE2 722 equivalent before and after, 0 different, no phase-4 list entry) |
+| SDL, machine and direct | src/platform/sdl/pfaudio.c on the audio engine (pfa_*), compiled once per program with the program's names (as glue.c / native.c); its shared state in pfaudio_core.c; no symbol renamed after the compile (sdlprog.py's objcopy map of the AIL entries is gone); src/thirdparty/ail is not linked |
+| fake (unit tests) | the tests' logged fakes under the new names, log text unchanged (tests/expected/*/snd.txt unchanged) |
+| host | the fake (the host programs configure no sound device; their AIL symbols stay the stubs that end a run) |
+
+Why a rename and not wrappers in src/platform/dos: a wrapper changes no caller's code but its relocation target, a
+new name gate b4 compares by name - every function of music.c / sfx.c / sys.c / msgbox.c that calls the run-time
+would become a phase-4 list entry (tests, reviews, mutation runs) and the DOS images would grow by 27 functions that
+only jump on.  The run-time's entries are pure pass-throughs at this level (each puts the driver function number in
+eax and jumps to the dispatcher), so the entry *is* the DOS implementation.
+
+Checks: `make layers` (layers.py --exit-checks, ail_refs): no function or object of core, res, engine, game or app
+references a symbol whose name starts with ail_, or a symbol of src/thirdparty/ail that is not a name of
+include/pf_audio.h (CODE.2's a45680 also holds engine code - fixed-point helpers, the scaled sprite drawer - whose
+names-database area is engine:*: allowed); a self-check takes one used name out of the interface and must find the
+references.  The direct build (sdlprog.py direct_check): no object of src/thirdparty/ail linked, no object of a program
+references a symbol of the names database's area lib:ail but pf_audio_* names, every pf_audio_* name a game object
+references is defined by the program's pfaudio.c, and no name starting with ail_ is referenced.
+
+The four AIL waits of music.c (`while (pf_audio_sequence_status(...) != 2)`, `while (pf_audio_sequence_volume(...))`,
+both programs) and the voice waits: on DOS AIL's timer interrupt advances the driver; on both SDL backends each call is
+pfaudio.c's, which takes the engine's lock with the delivery held and releases it - an entry point on every pass.
+
+## 9. Video: a linear back buffer on SDL, Mode X on DOS (lane 5.O, design)
+
+Owner's decision of 2026-12-07: on the SDL direct build video is a linear (chunky) 8-bit back buffer per page; the DOS
+build stays planar (Mode X).  Goal: nothing above the platform layer of the direct build knows the VGA (no port I/O,
+no plane masks, no 0xa0000, no latches); pictures identical (every expected file unchanged).
+
+**1. The interface level: (c) - a chunky expansion first (a), then routine by routine pixel-level (b).**
+- (a), the baseline.  The VGA model src/platform/host/vga.c gets a second storage, chosen at compile time
+  (`PF_VGA_LINEAR`): one byte per pixel, video memory offset o of plane p is pixel 4o + p - so a display row of 80
+  bytes at offset r is the 320 pixels r*4 .. r*4+319, a page (0x8000 bytes of the window) 320 x 409.6 rows of a linear
+  buffer.  Everything else of the model is the same code: the four write modes, function, bit mask, map mask and read
+  map act on the pixels 4o .. 4o+3; the latches are those four pixels; a write mode 1 copy is a copy of four pixels;
+  scan-out is a row copy from start address * 4.  Identical by construction (one text, only the index of the storage
+  differs) and shown: a differential test drives both storages with the same random sequences of register writes and
+  accesses and compares planes, latches and scan-out (tests/sdl/t_vgalin.c, in `make sdl-test`); the whole host suite
+  runs on the linear model (`make test HOST=1 VIDEO=linear`: every unit test and the 19 integration runs against their
+  unchanged expected files - plane dumps and screen CRCs); the six end-to-end scenarios of the direct program compare
+  the shown pages' plane CRCs with the fake runs (the linear buffer converted to planes for the comparison: pixel x of
+  a row lies in plane x & 3 at offset x >> 2, pf_vga_plane).  The direct program and the linear host configuration use
+  it; the machine build and the host build keep the planar storage (they model the PC).
+- (b), the separation.  An engine drawing routine whose C reference writes planes gets a linear implementation in the
+  same file under `#if defined(PF_VIDEO_LINEAR)` (defined for the game's objects of the direct build and of the linear
+  host configuration only: the original compilers, Open Watcom 2 and the planar host never see it, so the DOS objects
+  and the IMPL=c objects stay as they are).  It draws through the video interface's pixel services
+  (include/pf_video.h: the pixels of a page as 320-byte rows) and knows no plane, latch, port or window address.
+  Proof per routine: the routine's tests and the integration runs on the linear host configuration (the same expected
+  files the assembler gave: pixel for pixel against the planar path on every vector of the suite), the e2e screens,
+  and the routine leaves the model's registers as the planar one does while planar code is left beside it.
+- Why (c): (a) is one step for every routine at once and can be wrong only in the storage index, which the
+  differential test decides exhaustively enough; (b) needs a proof per routine, which the linear host configuration
+  gives with the existing tests.  (a) alone would leave the engine thinking in planes; (b) alone would change all
+  drawing at once without a baseline to compare a routine with.
+
+**2. The services.**  Already pf_video_* calls of the video module (vga_modex.c / .asm), each with its semantics:
+pf_video_set_mode (mode X 320 x 200 with every row scanned twice, or 320 x 400; pages cleared unless bit 7),
+pf_video_set_text_mode, pf_video_set_draw_page (the page the drawing calls write), pf_video_show_page (the visible page:
+the CRTC start address, then a wait for the next retrace), pf_video_set_split_row (line compare: below the row the
+display shows memory from address 0; a retrace wait first), pf_video_scroll_cols / pf_video_scroll_rows (inside the
+draw page), pf_video_copy_page / copy_rect, pf_video_set_palette (DAC: the first index, then three 6-bit components
+per entry; an entry changes when its third component is written, so a count that is not a multiple of 3 leaves the
+last entry pending; retrace waits between blocks of 0xc0 bytes - timing only, no visible state), pf_video_page_base
+(CODE.2, vpage.c / native.c: the address of a page for the planar view code).  Retrace waits are timing only: on the
+direct build the model's input status register (events.c pf_machine_in) ends them.  What the engine still did itself
+before this lane: the map mask, read map and graphics mode through outpw (misc.c 8, scaleblt.c 4, raycast.c 1 - the
+engine's own pf_video_set_plane_mask, the cref of raycast.asm's routine), the page address `page << 15 | 0xa0000`
+(misc.c 3, one as `(page << 11) + 0xa000 << 4`), and the planar addresses it gets from the platform
+(g_view_page_base = pf_video_page_base, pf_video_pixel_address).  Step 2 puts the first two behind include/vram.h's
+services (VMAPMASK, VREADMAP, VGCMODE, VPAGE: under the original compilers the same outpw / expression text, so the
+objects stay the same; on the host calls of the VGA model), the third goes with (b).  The cursor's save / restore
+around a mouse event: the guard src/platform/host/mousecb.c saves the video module's state block and the registers the
+cursor drawing changes (platform code: the model's registers are what the planar code leaves).  Tried in step 2 and
+taken back: the block's copy as a service of the video module (pf_video_state_save / _restore in vga_modex.c) - the
+host unit tests that link the guard without the video module (misc: the guard replaces misc.asm's stub, the VGA
+routines stay assembler data) no longer link; the guard keeps reading g_vga_state as the 85-byte block (lane 5.M).
+
+**3. Mouse units.**  The interface keeps the DOS driver's units (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
+pf_mouse_read_status: x 0..639 in the 320-pixel modes, y in rows): pixel units at the interface would change the
+engine's calls (code of the DOS build: phase-4 procedure for every caller) for no change of behaviour.  The conversion
+is in one place per direction and documented in include/pf_video.h: the window to driver units in
+src/platform/sdl/map.c (pfm_window_to_unit / pfm_unit_to_range), driver units to the engine's pixels in the event
+entry (pf_mouse_event_callback: row = y, column = x >> 1; DOS: mousedrv.c, direct: native.c).
+
+**4. vga_modex.c.**  It stays in src/platform/dos: it is the DOS implementation's C twin (the cref of vga_modex.asm)
+and on the direct build runs on the chunky model as (a).  The SDL implementation proper is the linear one of (b) for
+the platform's own routines too (pf_video_* on the linear buffer), which is new code in src/platform/native, not a
+move.  A move of vga_modex.c out of src/platform/dos (it is linked by configurations that are not DOS) would turn its
+port accesses into `open` marks (phase4-rules.md section 8: `dos` only in the DOS directory, `cref` only under
+src/engine; one of the rule's fixed cases names the file): a change of which files count as dos / cref scope, which
+is the owner's - not made; the report lists it.
+
+**Result (lane 5.O).**
+- Step (a): src/platform/host/vga.c `PF_VGA_LINEAR`; the direct program (sdlprog.py), its unit tests and its contract
+  use it.  tests/sdl/t_vgalin.c (in `make sdl-test` of both backends): 1000000 random operations, 370173 comparisons,
+  0 differences; three mutants (the storage index, the row copy, the plane gather) each found.  `make test HOST=1
+  VIDEO=linear` (gate row `test HOST linear`): 205 ok, 25 SKIP-HOST (tests/host-skip.txt as for the planar host), the
+  same expected files.  The six e2e scenarios of the direct program: 22 shown pages, plane CRCs equal to the fake runs.
+- Step 2: VMAPMASK / VREADMAP / VGCMODE / VPAGE (include/vram.h).  The IMPL=c objects (the only build that compiles
+  these C references) are the same but MISCC gfx_put_linear_row, RAYCASTC draw_run and SPRSCC draw_columns, whose page
+  address was written `(page * 0x800 + 0xa000) << 4` (equal for the pages 0 .. 3); their cref tests (misc, cast,
+  vsprite) pass in IMPL=c, `make cref` 82 of 82.  The DOS default build compiles none of these files: gate b4 untouched.
+- Step 3: the direct build's check (sdlprog.py direct_check / planar_check, the line `direct backend CODE.n:`): port I/O
+  only in vga_modex.c and the guard mousecb.c (platform); no VGA address or port written in the source of the drawing
+  code above the platform (a file that includes vram.h / colscale.h / pf_video.h or names a video service; the rule's
+  eight self-check texts); planar names (PLANAR: the model's accesses and register services, pf_video_page_base,
+  pf_video_pixel_address, pf_video_set_plane_mask, g_view_page_base) only in the files of PLANAR_LEFT, each of which
+  must still need them (the set only shrinks).
+- Step (b), lifted to the linear interface (pf_video_page_pixels, pf_video_draw_pixel; include/pf_video.h): CODE.2
+  gfx_put_linear_row, cine_copy_planar_picture, cine_apply_column_delta (misc.c; cine_unpack_rle_frame draws through
+  gfx_put_linear_row), CODE.1 gfx_blit_scaled_x_mapped_keyed, gfx_blit_scaled_x_keyed, gfx_blit_scaled_xy_keyed,
+  gfx_blit_scaled_xy_mapped (scaleblt.c: one algorithm text, the destination's macros per target; the planar IMPL=c
+  object unchanged).  Proof: misc and scale on the linear host configuration (the expected files the assembler gave)
+  and the whole linear suite; five mutants of the linear code each found by misc / scale.
+- What above the platform still knows the VGA on the direct build (PLANAR_LEFT): misc.c (the compass shading: read
+  map, write mode, latch reads; VMAPMASK at the end of the lifted routines), scaleblt.c (VMAPMASK(0xff) at the end),
+  raycast.c (the wall columns through the plane mask and g_view_page_base; pf_video_set_plane_mask itself), floor.c
+  (floor / ceiling spans and quads: plane masks, g_view_page_base), sprscale.c and include/colscale.h (the scaled
+  sprites' columns: plane masks, VPAGE), frame.c (g_view_page_base = pf_video_page_base); and outside the drawing
+  routines the plane-major sprite format the pf_video_blit* calls take (a data format of the platform's).  The
+  register writes at the end of lifted routines go when no planar routine is left beside them.
+
+## 10. Not covered
 
 The direct backend has no signal: a stretch without an entry point delays events (section 4).  Only Linux was run
 (no POSIX-specific call is left in src/platform/native: pthread mutex, clock_gettime, nanosleep).

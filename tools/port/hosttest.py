@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Host build of the unit tests (docs/REFACTOR.md 6.6, phase 5, first rung; report docs/refactor/port-probe.md).
 
-usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--all | --suite | --build] [--cc=gcc|clang] [-v] [TEST ...]
+usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--linear] [--all | --suite | --build] [--cc=gcc|clang] [-v] [TEST ...]
   (default)  every test of tests/host.txt: NAME PROGS per line (PROGS 1, 2 or 1,2; a subset of the manifest's)
              (`make host-test`)
   TEST ...   only these (names of tests/manifest.txt; all their programs; an integration run - SOURCE `program` - is
@@ -12,6 +12,10 @@ usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--all | --suite | --buil
              verdict is SKIP-HOST, with another verdict or passing a failure; summary line `tests (modular HOST ...)`
   --build    (`make HOST=1`) both whole programs with the fake backend (build_programs)
   --cc=clang the host compiler (default gcc; work directories build/port/host/<arch>-clang)
+  --linear   (lane 5.O, `make test HOST=1 VIDEO=linear`) the video of the SDL direct build: the VGA model with its
+             linear storage (src/platform/host/vga.c PF_VGA_LINEAR, one byte per pixel) and the game's objects compiled
+             with PF_VIDEO_LINEAR (the linear implementations of drawing routines, docs/refactor/native-inventory.md
+             section 9); the same expected files, the same tests/host-skip.txt (work directories <arch>[-clang]-linear)
   --m64      x86-64 instead of i386 (gcc -m64);  --pie  position-independent executables (default: -no-pie)
   --long32   (with --m64) the test-side files (driver, its C files, t.c) with `long` as int (compat.h PORT_LONG32):
              the framework's CRCs and the drivers' generators assume a 32-bit long; the game's code keeps the host's
@@ -97,10 +101,10 @@ def nm(path):
     return d, u
 
 class Host:
-    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False, cc='gcc'):
-        self.long32 = long32; self.gaps = gaps; self.compiler = cc
+    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False, cc='gcc', linear=False):
+        self.long32 = long32; self.gaps = gaps; self.compiler = cc; self.linear = linear
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
-        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc)); self.cfg = T.config(); self.inc = {}
+        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '')); self.cfg = T.config(); self.inc = {}
     def cdrive(self):
         """an empty directory: drive C: of the DOS file model (src/platform/host/dosfs.c), as the DOS runs have one"""
         d = os.path.join(self.root, 'drive-c'); os.makedirs(d, exist_ok=True); return d
@@ -117,7 +121,8 @@ class Host:
         for hb in HOST_BACKEND:
             ho = os.path.join(self.root, 'hb_%s%s.o' % (os.path.splitext(os.path.basename(hb))[0], '-pie' if self.pie else ''))
             if not os.path.exists(ho) or os.path.getmtime(ho) < os.path.getmtime(os.path.join(ROOT, hb)):
-                if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-strict-aliasing'] + ([] if self.pie else ['-fno-pie']), os.path.join(ROOT, hb), ho, log): return None
+                lin = ['-DPF_VGA_LINEAR'] if self.linear and hb == 'src/platform/host/vga.c' else []     # lane 5.O
+                if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-strict-aliasing'] + lin + ([] if self.pie else ['-fno-pie']), os.path.join(ROOT, hb), ho, log): return None
             out.append(ho)
         return out
     def asm_blocks(self, prog, asm, pubs, have):
@@ -181,6 +186,7 @@ class Host:
         # the original's overruns of one object land on the next one as in the program (g_text_buf, B120 / B261 / B550)
         if game: f += ['-include', 'records.h', '-fno-toplevel-reorder', '-fno-zero-initialized-in-bss', '-malign-data=abi', '-fdata-sections']
         else: f += (['-DPORT_LONG32'] if self.long32 else []) + ['-DTEST_CODE%s' % prog[-1], '-DTEST_MODULAR', '-DTEST_IMPL_C', '-Drand=rng_next', '-Dsrand=rng_seed']
+        if game and self.linear: f += ['-DPF_VIDEO_LINEAR']      # lane 5.O: the linear implementations of drawing routines
         return f
     def cc(self, flags, src, obj, log):
         if self.compiler == 'clang':                  # what clang does not take: -fpermissive (C), gcc's data alignment option
@@ -511,7 +517,7 @@ def load_list():
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     cc = next((f.split('=', 1)[1] for f in flags if f.startswith('--cc=')), 'gcc')
-    h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags, cc)
+    h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags, cc, '--linear' in flags)
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
     T.reference.require()
@@ -559,7 +565,7 @@ def main():
             if st not in ('ok', 'SKIP-HOST'): bad += 1
             line = '%-10s %-8s %s%s' % (st, name, prog, ('  ' + '; '.join(notes if h.verbose or st != 'ok' else [])) if notes and (h.verbose or st != 'ok') else '')
             print(line); lines.append(line); sys.stdout.flush()
-    summ = '%s (%s%s, %s %s%s%s%s) in %.0f s: %s' % ('tests' if suite else 'host tests', 'modular HOST ' if suite else '', h.arch, h.compiler, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
+    summ = '%s (%s%s, %s %s%s%s%s%s) in %.0f s: %s' % ('tests' if suite else 'host tests', 'modular HOST ' if suite else '', h.arch, h.compiler, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', ' linear video' if h.linear else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
     print('\n' + summ)
     os.makedirs(h.root, exist_ok=True); open(os.path.join(h.root, 'summary.txt'), 'w').write('\n'.join(lines + ['', summ]) + '\n')
     return 1 if bad else 0
