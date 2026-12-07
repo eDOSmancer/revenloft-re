@@ -38,7 +38,8 @@ int pfsdl_ticks(void)
 }
 
 /* the key polls and the main loop's Space latch (lock step: where the script delivers keys, as the fake keyboard does;
-   every call of these in the program but the DOS backend's own is renamed to the pfsdl_ form) */
+   every call of these in the program but the backend's own and the key state machine's - src/engine/input/keyread.c,
+   keyev.c, lane 5.M - is renamed to the pfsdl_ form) */
 struct pf_event;
 extern int pf_input_poll(struct pf_event *ev, int how), pf_key_pending(void), pf_key_peek(void), pf_key_wait(void), pf_key_take_space(void);
 extern void pfm_key_point(void), pfm_key_taken(int code), pfm_frame_point(void), pfm_peek_point(void);

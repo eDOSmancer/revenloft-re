@@ -65,15 +65,18 @@ def unit(verbose):
     return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last
 
 # ------------------------------------------------------------------ the backend contract (lane 5.K)
+KEY_FILES = ['src/engine/input/keyread.c', 'src/engine/input/keystate_data.c', 'src/engine/input/keyev.c']   # lane 5.M
 CONTRACT_DOS = {'CODE.1': ['irq.c', 'irq_data.c', 'mouse.c', 'mouse_data.c', 'mousedrv.c', 'services.c', 'intflag.c', 'mem.c', 'file.c', 'file_data.c', 'regs_data.c'],
                 'CODE.2': ['irq.c', 'irq_data.c', 'mouse.c', 'mouse_data.c', 'mousedrv.c', 'services.c', 'intflag.c', 'mem.c', 'mem_data.c', 'file.c', 'regs_data.c', 'printer.c']}
 
 def contract(verbose):
     """tests/sdl/t_contract.c, per program, built twice - on the DOS backend over the machine (src/platform/dos's files of
     CONTRACT_DOS, src/platform/sdl/machine.c) and on the direct backend (src/platform/native/native.c, events.c) - with the
-    shared src/platform/common, the engine's kbd_on_key, the host backend's VGA / DOS file models and mouse guard; run in
-    a directory of their own (drive C:); the two outputs must be identical, and some lines are checked against the DOS
-    backend's source by hand (contract_expect)"""
+    shared src/platform/common, the engine's kbd_on_key and (lane 5.M) its key state machine (KEY_FILES), the host
+    backend's VGA / DOS file models and mouse guard; run in a directory of their own (drive C:); the two outputs must be
+    identical, and some lines are checked against the DOS backend's source by hand (contract_expect).  Lane 5.M: a block
+    of known words (t_contract.c contract_behind) lies directly behind the key code table in both builds, as the
+    program's data lie behind it in the map - the presses 59h..80h are looked up there (B1064)"""
     import hosttest as H, names as N, testrun as T
     h = H.Host(); log = []; ok_all = True
     d0 = os.path.join(OUT, 'contract'); os.makedirs(d0, exist_ok=True)
@@ -82,7 +85,7 @@ def contract(verbose):
         k = prog[-1]; tr = N.translator(T.PDIR[prog]); outs = {}
         for variant in ('machine', 'direct'):
             d = os.path.join(d0, '%s-%s' % (T.PDIR[prog], variant)); os.makedirs(d, exist_ok=True); objs = []
-            game = ['src/platform/common/pfhost.c', 'src/platform/common/keyev.c', 'src/engine/input/hwevent.c']
+            game = ['src/platform/common/pfhost.c', 'src/engine/input/hwevent.c'] + KEY_FILES
             if variant == 'machine': game += ['src/platform/dos/' + f for f in CONTRACT_DOS[prog]]
             for f in game + ['src/platform/host/mousecb.c']:
                 fn = os.path.join(d, 'g_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
@@ -105,6 +108,7 @@ def contract(verbose):
             # backends' records are read across objects: the mouse record's words, g_mouse_state[1] / [2])
             import hostprog as HP
             lay = HP.data_layout(prog, d, [o for o in objs if os.path.basename(o).startswith(('g_', 't_native'))])
+            behind_table(prog, lay, objs)
             p = sh(['gcc', '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition', '-Wl,-T,' + lay, '-lpthread'])
             if p.returncode: print('BUILD-FAIL contract %s %s: %s' % (prog, variant, p.stderr.strip()[-800:])); return False
             run = os.path.join(d, 'run'); os.makedirs(run, exist_ok=True)
@@ -122,6 +126,17 @@ def contract(verbose):
         ok_all &= not diff and not exp
     return ok_all
 
+def behind_table(prog, lay, objs):
+    """lane 5.M: t_contract.c's block contract_behind directly behind the key code table in the layout script lay (the
+    readers index the table without a bound: B1064), with alignment 1 as the game's data (hostprog.data_layout)"""
+    import names as N
+    for o in objs:
+        if os.path.basename(o) == 't_t_contract.o': sh(['objcopy', '--set-section-alignment', '.data.contract_behind=1', o])
+    tab = {r['new']: r['original'] for r in N.load(prog.replace('.', ''))}['g_kbd_code_table']
+    L = open(lay).read().splitlines(); k = next(i for i, l in enumerate(L) if '.data.%s ' % tab in l)
+    L.insert(k + 1, '    *(.data.contract_behind)')
+    open(lay, 'w').write('\n'.join(L) + '\n')
+
 # lines the DOS backend's source decides (irq.c / irq_data.c, hwevent.c kbd_on_key, mem.c, mouse.c, file.c): both
 # outputs must also contain these
 CONTRACT_EXPECT = ['ticks: seen 2 count 2', 'ticks set 100: 100', 'section: flags 202, a tick posted inside: seen 2',
@@ -130,7 +145,9 @@ CONTRACT_EXPECT = ['ticks: seen 2 count 2', 'ticks set 100: 100', 'section: flag
                    'scan 48: code 148 after break: peek 0 000 shift 0', 'scan 43: none after break: peek 0 000 shift 0',
                    'mouse: present 1 buttons 2 swift 0', 'status after set pos 200, 160: buttons 0 col 160 row 199',
                    'mem alloc: magic 12345678', 'dos memory: block, zero 1, extent 1008', 'dos memory free: 0, again -1',
-                   'print: the string after: a*b', 'open missing: -1', 'size 28', 'entry 1: 4 bytes EFGH, at 24', 'deleted: size -1']
+                   'print: the string after: a*b', 'open missing: -1', 'size 28', 'entry 1: 4 bytes EFGH, at 24', 'deleted: size -1',
+                   # lane 5.M: B1064 - the presses 59h and 80h read the first and the 40th word behind the code table
+                   'scan 59: code 7059 after break: peek 0 000 shift 0', 'scan 80: code 7080 after break: peek 0 000 shift 0']
 def contract_expect(prog, lines):
     return [e for e in CONTRACT_EXPECT if e not in lines]
 

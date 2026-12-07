@@ -3,9 +3,11 @@
    mouse.c, mouse_data.c, mousedrv.c, services.c, intflag.c, mem.c, file.c on src/platform/sdl/machine.c) and against the
    direct backend (src/platform/native/native.c on events.c), per program; the test prints every result and sdltest.py
    requires the two outputs to be identical line for line (and a few lines to be what the DOS backend's source says).
-   Both builds share src/platform/common (the host table, the key events) and the engine's kbd_on_key
-   (src/engine/input/hwevent.c, the logic half of the keyboard handler), so the keyboard's bytes are judged by what the
-   engine makes of them.  The file is compiled with the program's names (tools/port/sdltest.py translates it). */
+   Both builds share src/platform/common (the host table) and the engine's kbd_on_key (src/engine/input/hwevent.c, the
+   logic half of the keyboard handler), so the keyboard's bytes are judged by what the engine makes of them; since lane
+   5.M also the key state machine (src/engine/input/keyread.c, keyev.c, keystate_data.c), so that the key lines are the
+   same by construction and what is compared there is the delivery of the bytes (the machine's IRQ 1 against events.c).
+   The file is compiled with the program's names (tools/port/sdltest.py translates it). */
 #include <stdio.h>
 #include <string.h>
 #include "pf_host.h"
@@ -64,6 +66,13 @@ void ail_shutdown(int x) { (void)x; }
 /* the mouse driver's far callback (the machine calls it with the driver's registers; glue.c in the SDL program) */
 void pf_mouse_callback_stub(void) { pf_mouse_callback_host(pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si); }
 #endif
+
+/* lane 5.M: what lies behind the key code table (tools/port/sdltest.py puts this block there in both builds, as the
+   program's data lie behind it in the DOS map): the presses 59h..80h are looked up in it (B1064) */
+int contract_behind[40] __attribute__((section(".data.contract_behind"))) = {
+    0x7059, 0x705a, 0x705b, 0x705c, 0x705d, 0x705e, 0x705f, 0x7060, 0x7061, 0x7062, 0x7063, 0x7064, 0x7065, 0x7066,
+    0x7067, 0x7068, 0x7069, 0x706a, 0x706b, 0x706c, 0x706d, 0x706e, 0x706f, 0x7070, 0x7071, 0x7072, 0x7073, 0x7074,
+    0x7075, 0x7076, 0x7077, 0x7078, 0x7079, 0x707a, 0x707b, 0x707c, 0x707d, 0x707e, 0x707f, 0x7080 };
 
 static int ticks_seen, polls, syncs, mouse_n;
 static void on_tick(void) { ticks_seen++; g_ticks++; }
@@ -138,8 +147,6 @@ int main(int argc, char **argv)
     keys("F9", f9, 2);
     keys("P", p_key, 2);
     keys("Esc", esc, 2);
-    /* not here: the press 80h (and 59h..7Fh) - the readers look it up behind the 89-entry code table (B1064, pinned:
-       what lies there is the link's, a layout neither build of this test reproduces) */
     keys("Ctrl, right Shift", ctrl, 2);
     keys("Ctrl, right Shift released", ctrl_rel, 2);
     n = pf_input_poll(&ev, PF_INPUT_PEEK); printf("  input poll peek %d code %03x\n", n, ev.code);
@@ -151,6 +158,17 @@ int main(int argc, char **argv)
         if (pf_key_pending()) { n = pf_key_wait(); printf("scan %02x: code %03x", k, n); }
         else printf("scan %02x: none", k);
         pfm_post_key(br); pfm_service(); n = pf_input_poll(&ev, PF_INPUT_PEEK);
+        printf(" after break: peek %d %03x shift %x\n", n, ev.code, pf_shift_state(0xf));
+    }
+    /* lane 5.M: the presses 59h..80h - the readers look the key up behind the 89-entry code table (B1064, pinned: what
+       lies there is the link's; here contract_behind in both builds); 80h has no break (its break is 80h, a press) */
+    for (k = 0x59; k <= 0x80; k++) {
+        pf_key_clear_held();
+        pfm_post_key((unsigned char)k);
+        if (pf_key_pending()) { n = pf_key_wait(); printf("scan %02x: code %03x", k, n); }
+        else printf("scan %02x: none", k);
+        if (k < 0x80) { pfm_post_key((unsigned char)(k | 0x80)); pfm_service(); }
+        n = pf_input_poll(&ev, PF_INPUT_PEEK);
         printf(" after break: peek %d %03x shift %x\n", n, ev.code, pf_shift_state(0xf));
     }
     pfm_post_key(0x38); pfm_post_key(0xb8); pfm_post_key(0x2a); pfm_post_key(0xaa); pfm_post_key(0x36); pfm_post_key(0xb6);

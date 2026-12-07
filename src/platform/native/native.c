@@ -1,17 +1,18 @@
 /* @host */
 /* native.c - the platform interface written directly on the host (lane 5.K; native.h, docs/refactor/native-inventory.md):
-   every pf_ function that the engine, res and game layers of a program call, and the five variables of the keyboard and
-   the clock they share with the backend.  tools/port/sdlprog.py (BACKEND=direct) compiles this file once per program
+   every pf_ function that the engine, res and game layers of a program call, and the tick count they share with the
+   backend.  tools/port/sdlprog.py (BACKEND=direct) compiles this file once per program
    with that program's names (the names of the symbol database translated to its original ones, as glue.c) and links it
    in place of the DOS backend's objects (src/platform/dos: none of them is linked but the mode-X primitives
    vga_modex.c on the VGA model, decision 6).  Events come from events.c at the entry points; files go through the
    DOS-name layer (src/platform/host/dosfs.c: the game's names with drive letters, '\' and any case); memory is the C
    library's.  The behaviour is the DOS backend's on the machine of src/platform/sdl/machine.c, function by function -
    tests/sdl/t_contract.c runs the same calls against both.
-   Shared with the DOS backend (src/platform/common): the host table pf_set_host_ops / pf_host_* (pfhost.c) and the
-   key events pf_input_poll (keyev.c).  Written here again (each one a few lines of the DOS file's C, listed in the
-   inventory with the reason they are not shared yet): the key readers of irq.c, the mouse calls of mouse.c and
-   mousedrv.c, the checked heap of mem.c, the file wrappers of file.c, the services of services.c and printer.c.
+   Shared with the DOS backend: the host table pf_set_host_ops / pf_host_* (src/platform/common/pfhost.c); the key state
+   machine - the readers pf_key_*, the key events pf_input_poll, the key state (src/engine/input/keyread.c, keyev.c,
+   keystate_data.c; lane 5.M).  Written here again (each one a few lines of the DOS file's C, listed in the inventory
+   with the reason they are not shared yet): the mouse calls of mouse.c and mousedrv.c, the checked heap of mem.c, the
+   file wrappers of file.c, the services of services.c and printer.c.
    PF_PROG (1 or 2): the program (sdlprog.py defines it); a name the program does not have stays unused there. */
 #include <stdio.h>
 #include <string.h>
@@ -30,82 +31,15 @@ extern void pf_host_exit(int), pf_host_fatal(char *), pf_host_warn(char *, int);
 extern void pf_mouse_callback_host(int ax, int bx, int cx, int dx, int si);   /* src/platform/host/mousecb.c */
 
 /* ------------------------------------------------------------------ the keyboard and the clock (irq.c, irq_data.c) */
-/* The variables the engine shares with the backend, under their names (the engine's kbd_on_key writes the current key,
-   the shift bits and the last move key; its clock_on_tick counts g_ticks; its input queue takes the Space flag): the
-   types of the DOS backend's definitions (irq_data.c).  The held-key list is the backend's own. */
-#if PF_PROG == 1
-volatile unsigned char g_kbd_key = 0, g_kbd_last_move_key = 0;
-unsigned char g_kbd_shift = 0, g_kbd_space_flag = 0;
-static volatile unsigned char held_keys[24], held_count;
-#else
-volatile unsigned char g_kbd_key = 0, g_kbd_space_flag = 0;
-unsigned char g_kbd_last_move_key = 0, g_kbd_shift = 0;
-static unsigned char held_keys[12]; static volatile unsigned char held_count;
-#endif
+/* The key state and its readers are the engine's (src/engine/input/keyread.c, keystate_data.c: lane 5.M), linked by
+   both backends; here what the DOS backend's interrupt shells do.  The tick count the engine's clock_on_tick counts: the
+   type of the DOS backend's definition (irq_data.c). */
 volatile int g_ticks = 0;
 static unsigned char installed;
-/* the key code of each scan code (ASCII, 0x100 + scan code, 0 none): the DOS backend's table under its name, so that
-   the program's data puts it where the DOS build's map has it - the readers index it without a bound and a press of
-   59h..80h reads behind it what the link put there (B1064, pinned: docs/refactor/original-bugs.md) */
-int g_kbd_code_table[89] = {
-    0, 0x1b, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x30, 0x2d, 0x3d, 8, 9,
-    0x51, 0x57, 0x45, 0x52, 0x54, 0x59, 0x55, 0x49, 0x4f, 0x50, 0x5b, 0x5d, 0xd, 0x11d, 0x41, 0x53,
-    0x44, 0x46, 0x47, 0x48, 0x4a, 0x4b, 0x4c, 0x3b, 0x27, 0x60, 0x12a, 0x5c, 0x5a, 0x58, 0x43, 0x56,
-    0x42, 0x4e, 0x4d, 0x2c, 0x2e, 0x2f, 0x136, 0x2a, 0x138, 0x20, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e, 0x13f,
-    0x140, 0x141, 0x142, 0x143, 0x144, 0x145, 0x146, 0x147, 0x148, 0x149, 0x14a, 0x14b, 0x14c, 0x14d, 0x14e, 0x14f,
-    0x150, 0x151, 0x152, 0x153, 0, 0x154, 0, 0x157, 0x158
-};
 
 unsigned pf_ticks(void) { return (unsigned)g_ticks; }
 /* the DOS backend sets the count with interrupts off and enables them after (an entry point): the same here */
 void pf_ticks_set(int ticks) { pfn_hold(); g_ticks = ticks; pfn_release(0); }
-
-void pf_key_held_remove(int key)
-{
-    int k;
-    for (k = 0; k < held_count; k++) {
-        if (held_keys[k] == key) {
-            memmove((void *)&held_keys[k], (void *)&held_keys[k + 1], held_count - k - 1);
-            held_count--;
-            break;
-        }
-    }
-    if (held_count == 0) g_kbd_key = 0;
-    else g_kbd_key = held_keys[held_count - 1];
-    g_kbd_last_move_key = g_kbd_key;
-}
-void pf_key_held_add(int key)
-{
-    int k;
-    for (k = 0; k < held_count; k++) if (held_keys[k] == key) { pf_key_held_remove(key); break; }
-    held_keys[held_count] = (unsigned char)key;
-    held_count++;
-    g_kbd_key = (unsigned char)key;
-    g_kbd_last_move_key = g_kbd_key;
-}
-int pf_key_is_down(int key)
-{
-    int k, down = 0;
-    for (k = 0; k < held_count; k++) if (held_keys[k] == key) { down = 1; break; }
-    pf_host_sync();
-    return down;
-}
-void pf_key_empty_stub(void) { }
-int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; pf_host_sync(); return bits; }
-int pf_key_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
-int pf_key_pending(void) { int pending; pf_host_poll(); pending = g_kbd_key != 0; pf_host_sync(); return pending; }
-int pf_key_wait(void)
-{
-    int code;
-    while (g_kbd_key == 0) pf_host_poll();
-    code = g_kbd_code_table[g_kbd_key];
-    g_kbd_key = 0;
-    pf_host_sync();
-    return code;
-}
-void pf_key_clear_held(void) { held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
-void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
-int pf_key_peek(void) { int code; pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; pf_host_sync(); return code; }
 
 /* the handlers: what the DOS shells hand the engine (the timer: the tick, then the BIOS's own count - events.c; the
    keyboard: the byte as port 60h gave it, every byte, prefixes included) */

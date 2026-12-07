@@ -256,6 +256,11 @@ def cref_files(prog):
     return {l.split()[2] for l in open(f) if l.split('#')[0].split()[:1] == ['cref'] and len(l.split()) >= 3}
 
 NEW_FILES = ('src/core/rng.c',)          # files made in phase 3 (no fragment markers): the modular configuration's own object
+# lane 5.M: code moved out of a DOS backend file into the layer it belongs to (docs/refactor/native-inventory.md section
+# 7).  The file's original module still holds that code (the reference links the whole module for the old file), so a
+# test or a fake backend that names the old file links - or replaces - the moved file with it in the modular
+# configurations (link_objects); a tree without the moved file (tag phase3) has nothing to add
+MOVED_OUT = {'src/platform/dos/irq.c': ('src/engine/input/keyread.c',)}
 
 def rng_objects(prog):
     """[(object, None)] of src/core/rng.c (step 3.4) in the modular link of prog"""
@@ -284,10 +289,12 @@ def link_objects(item, prog, replacing=False):
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
     out += [(c, None) for c in impl_crefs(prog).get(out[0][0], [])]          # IMPL=c: the C references of its routines
     if not mods: return out                                  # a file made in phase 3 (only @modular regions): its own object
+    moved = [g for g in MOVED_OUT.get(f, ()) if os.path.exists(os.path.join(tree_root(), g)) and P in fragments.file_progs(g)]
+    out += [(o, None) for g in moved for o, k, src in objs if src == [g]]   # lane 5.M: the code moved out of it goes with it
     for m in mods:
         if out[0][1] == m: continue
         frs = {g for n, (g, r) in fragments.table().get((P, m), {}).items()}
-        if replacing and {g for g in frs if not g.endswith('_data.c')} - {f}: continue   # code of the module elsewhere: keep its data
+        if replacing and {g for g in frs if not g.endswith('_data.c')} - {f} - set(moved): continue   # code of the module elsewhere: keep its data
         # (replacing a file that holds all the module's code drops its definitions object as well, as the exact
         # configuration drops the whole module: otherwise the fakes' own definitions of the module's data would be
         # ignored by WLINK as redefinitions - warning 1027 - and the game would use the original data objects)

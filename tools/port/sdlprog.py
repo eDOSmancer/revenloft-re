@@ -54,6 +54,9 @@ NATIVE = []
 NATIVE_C = 'src/platform/native/native.c'
 NATIVE_KEEP = ('src/platform/dos/vga_modex.c',)          # the mode-X primitives on the VGA model (decision 6)
 BACKEND_DIRS = ('src/platform/dos/', 'src/platform/common/')   # the backend's objects: their own calls are not hooked
+# lane 5.M: the key state machine, moved from the DOS backend into the engine's input layer: it defines the hooked key
+# readers and its key events call them - the backend's inner calls before the move, not the program's polls (glue.c)
+KEY_FILES = ('src/engine/input/keyread.c', 'src/engine/input/keyev.c')
 # what no object of the direct program may reference: the services of DOS, the BIOS, DPMI, the mouse driver, the
 # interrupt vectors and flag, real-mode memory (the DOS run-time stand-ins tools/port/host/dosshim.c and the machine define
 # them; the direct program must not need them)
@@ -120,7 +123,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         open(fn, 'w', encoding='latin-1').write(H.game_text(prog, src))
         units.append((fn, 'game', ' -j' in ' ' + opt, ['-Dmain=port_game_main'] if src.startswith('src/app/') else []))
         srcof[os.path.join(d, 'g_%s.o' % o)] = src
-        if src.startswith(BACKEND_DIRS): dosobj.add(os.path.join(d, 'g_%s.o' % o))
+        if src.startswith(BACKEND_DIRS) or src in KEY_FILES: dosobj.add(os.path.join(d, 'g_%s.o' % o))
     for f in HP.HOST_EXTRA:
         fn = os.path.join(d, 'h_%s' % os.path.basename(f))
         open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))

@@ -158,7 +158,7 @@ def backend(t, prog):
             import reference; tree = reference.SRC
         else: tree = testrun.tree_root()
         if not os.path.exists(os.path.join(tree, m.group(1))): continue   # lane 4.V2: the DOS file is younger than the
-        # configuration's tag (src/platform/common/keyev.c, phase 4): nothing to replace there, its fake is not linked
+        # configuration's tag (keyev.c, phase 4): nothing to replace there, its fake is not linked
         out.append((rel, m.group(1)))
     return out
 
