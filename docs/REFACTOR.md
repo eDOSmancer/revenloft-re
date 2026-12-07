@@ -4515,6 +4515,55 @@ real mouse status record.**
 - *Defects:* B1102-B1105 registered (205 entries).  Regressions (not registered): lib rand (fixed here), the mouse status
   record (5.G).  *Gates* at the last commit: see the lane report (make gates J=3).
 
+**Status: 5.J (branch `refactor-5h`, continued from f01a44ff; 2026-12-07): the mouse driver record one object; the layout
+audit on the Open Watcom 2 build; rng.c at the library seed's place; the SDL harness's clock across runs.**
+- *T1: the mouse record.*  Seven words of the DOS backend's mouse module are read through two addresses: pf_mouse_reset
+  returns &present (kept as g_mouse_state, read as short[3] by src/platform/dos/mousedrv.c: present, button count, swift),
+  pf_mouse_read_status returns &buttons (short[4]: cursor_init / mouse_init_cursor take the start position from [2] / [3]).
+  As seven globals their order was the compilers' name-hash order; Open Watcom 2 orders them otherwise in CODE.1 (column,
+  second word, row, buttons, swift, present, count): mstart1 DIFFed there, and pf_mouse_is_swift read [2] behind the button
+  count.  Now struct mouse_record g_mouse_driver (include/c1state.h / c2state.h; members by the original names in
+  link/modular/statemap.txt; docs/refactor/globals.csv got the rows of the two second words, CODE.1's row sized 2), defined
+  in src/platform/dos/mouse_data.c, where the compiler puts it directly behind g_dpmi_rm_regs as in the original (a
+  definitions file of its own was tried: the linker's segment alignment leaves two bytes and moves all data behind).
+  No function differs (gate b4: relocations to members); the drivers of mouse3 / mouse4 / mlib2 / mwait name the members in
+  the working tree's configuration; records rerun with unchanged counts.  mstart1 / mstart2 ok on reference, phase 3,
+  modular, PERTURB=1, IMPL=c (also PERTURB=1) and OW2.
+- *The same hazard elsewhere: `make layout-audit OW2=1`, gate row `layout-audit OW2`.*  tools/refactor/layoutaudit.py
+  --ow2 runs the window comparison against build/ow2 (C library accesses left out: OW2 links its own library); its own
+  reviewed list link/modular/layoutaudit-ow2.txt (37 lines, 195 candidates read from the reference code by a reviewer
+  pass, checked) besides the default list.  Result: no access reaches other bytes in the OW2 layout beyond the OPEN lines
+  of the default list (B1102-B1105, whose OW2 targets were not traced).  Groups read across separately defined objects
+  and their state: the mouse record (one object now: all builds); g_lzss_sprite_mode ahead of g_kbd_held_keys (B098) -
+  kept by OW2; g_cursor_drawn_x / _y / _buttons - OW2 orders them otherwise, harmless (one word stored through each
+  pointer, never read as a block); the remaining adjacent.txt pairs (CODE.2's state objects and the B161 / B162 / B200 /
+  B210 / B260 / B330 pairs) - no OW2 candidate.  Host / SDL: `layoutaudit.py --host build/sdl/ravenloft` (`make
+  layout-audit SDL=1`, not a gate row) checks that every adjacent.txt pair has its DOS map distance in the executable:
+  25 pairs checked, 7 not single symbols there (state members; skipped), and ONE FINDING - CODE.2 g_encumbrance_limits ->
+  g_drop_member_prompt (B162) is 0x128 in the DOS map but 0x122 in the SDL program: the host link forces the map's order
+  with alignment 1, so the alignment gaps the DOS compiler leaves behind 1-byte objects (DAT_00057f80, _f88, _f8c of
+  m231dc) are gone and B162's rows past the table read other bytes.  The fix belongs to tools/port/hostprog.py data_layout
+  (keep each object's map distance, not only its order) - outside this lane's files (lane 5.I's area): open.
+- *T3: CODE.2 links src/core/rng.c at lib rand's place* (order.txt; lib rand out of the CODE.2 link).  rng.c is the
+  library's generator (rng1 on the reference library and rng2 on rng.c share one expected file), its one data dword the
+  state, so B1064's index 89 behind g_kbd_code_table is the generator's state with the reference seed's value at every
+  point; g_dos_error_code and __iob behind it at their reference distances.  Three reviewed audit lines (the static has
+  no symbol).  CODE.1 keeps lib rand (its index 89 is g_mouse_state).
+- *T4 (bounded): save1's LEV022.DAT byte.*  Traced (a temporary trace of pf_ticks() at sky.c's two rng_seed calls, both
+  runs): the hypothesis holds in part - the first two sky draws of the game run reseed from different clocks, later ones
+  agree.  Cause 1, fixed: the SDL run's clock at those draws was 10273 / 10786 against the fake's 53 / 566 - a tick request
+  of the script (CODE.1's last event, @10221) that CODE.1 never took was taken by CODE.2's first read; pfm_program_start
+  now drops it (src/platform/sdl/machine.c).  Cause 2, open: then 52 / 565 against 53 / 566 - one read fewer before the
+  first frame in the SDL run (a read before the timer is hooked advancing the count was tried: no change; reverted).
+  LEV022.DAT still differs in the byte (monster hit points 16 / 15); not added to save1's files (tools/port/sdltest.py is
+  outside this lane's files anyway).
+- *T2: not done* (B1102 - B1105 layout restoration, their tests, B1105's decoding): left; the analysis for B1102 / B1103:
+  g_panels needs g_msg_pending ahead of portrait_dirty and g_hand_glyph_mask (initialised {0x88000, 0x80100}) behind the
+  spill bytes (members of struct panel_state; users src/app/code2/main_data.c, frame.c, hud.c, party.c; tests hud2,
+  kbdev2, story1, misc2c, main1 name them); B1102's party[7] lies 0xff8 into a 4-member array, behind g_game in the
+  modular build: restoring it means the m2c0c0 objects behind g_quest_flags in the reference order behind g_game.
+- *Defects:* none registered (205).  *Gates:* see the lane report.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
