@@ -234,13 +234,14 @@ def block_opt(path):
     b = open(path, 'rb').read() if os.path.exists(path) else b''
     return ','.join('%02x:%x' % (k, v) for k, v in enumerate(b) if v) or None
 
-def scenario(name, steps, only, verbose, h, cfg, after=None):
+def scenario(name, steps, only, verbose, h, cfg, after=None, cd='E'):
     """steps: [(prog, script under tests/, manifest options)] run as fake runs one after the other (each with the
     launcher block the previous one left, as R.EXE's one block; CHARS handed on), then the SDL program in lock step
     with the script made from them; compared: exit codes, CHARS after CODE.1, the screens.
     after (lane 5.R): the result of an earlier scenario whose program run ended - this one is the next start of the
     program on the same game directory (its saves, WORK, AUTOMAPS, GAME.OPT as the earlier run left them; no CHARS, a
-    fresh launcher block): the SDL program runs again in that directory, the first fake run gets those files"""
+    fresh launcher block): the SDL program runs again in that directory, the first fake run gets those files.
+    cd (lane 5.R): the CD's drive letter INFO.DAT names in the SDL program's game directory (the fake runs: E:)"""
     import testrun as T, hostprog as HP
     script = ['# made by tools/port/sdltest.py (%s) from the fake runs of %s' % (name, ', '.join(s for p, s, o in steps))]
     want_exit, want_screens, want_files = [], [], []
@@ -304,7 +305,7 @@ def scenario(name, steps, only, verbose, h, cfg, after=None):
     p_ = os.path.join(run, 'INFO.DAT')
     if os.path.exists(p_):
         b = bytearray(open(p_, 'rb').read()); i = b.find(b':\\')
-        if i > 0: b[i - 1] = ord('E'); open(p_, 'wb').write(b)
+        if i > 0: b[i - 1] = ord(cd); open(p_, 'wb').write(b)
     first = steps[0]
     cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
           (['--block', BLOCK] if first[0] == 'CODE.2' else []) + (['--only', only[-1]] if only else [])
@@ -381,6 +382,10 @@ def e2e(verbose):
         res.append(bool(r and r[0]) and (nm != 'menu1' or dos_golden(r, 'ldmenu')))
     # lane 5.R: the shipped default save (SAVE01) loaded from the title menu, then a step (the launcher's first run)
     r = scenario('load1', [('CODE.2', 'sdl/load1.txt', load_files)], None, verbose, h, cfg)
+    res.append(bool(r and r[0]) and dos_golden(r, 'ldtitle'))
+    # the same with the CD at D: in INFO.DAT, as an installation from a PC whose CD drive was D: (the owner's): the letter
+    # this layer gives the game directory (src/platform/host/dosfs.c pf_dosfs_mount)
+    r = scenario('load1d', [('CODE.2', 'sdl/load1.txt', load_files)], None, verbose, h, cfg, cd='D')
     res.append(bool(r and r[0]) and dos_golden(r, 'ldtitle'))
     # lane 5.R: saving in one start of the program and loading in the next (the same game directory, a new process):
     # the quick save, then the quick load.  (A save to a numbered slot cannot be scripted: the click on the slot starts
