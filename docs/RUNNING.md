@@ -35,6 +35,7 @@ Options:
 | `--opl2` | music on an OPL2 (Ad Lib / Sound Blaster) instead of the OPL3 of the Sound Blaster Pro 2 |
 | `--no-sound` | no sound device (as "none" in the DOS set-up) |
 | `--sound-cfg` | the sound configuration of the game's own `SOUND.CFG` instead of this program's (FM music, Sound Blaster digital effects); music devices other than FM play as FM |
+| `--irq sync` / `--irq signal` | how the timer, keyboard and mouse interrupts reach the game: at the game's next call into the machine (`sync`, the default; a signal only as a safety net for an interrupt that waited 20 ms) or by a POSIX signal that interrupts it wherever it is (`signal`, Linux); also `RAVENLOFT_IRQ` |
 
 ## What it does
 

@@ -36,6 +36,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <pthread.h>
+#include <time.h>
 #include "pfa.h"
 #include "machine.h"
 
@@ -52,8 +53,14 @@ void (*pfsdl_ail_trace)(const char *line);
 
 void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock) { A = engine; L = lock; }
 
-static unsigned enter(void) { unsigned f = flags_save_cli(); if (L) pthread_mutex_lock(L); return f; }
-static void leave(unsigned f) { if (L) pthread_mutex_unlock(L); flags_load(f); }
+static unsigned long long held_at;           /* lane 5.G: how long a call of the game holds the lock */
+static unsigned long long mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec; }
+static unsigned enter(void) { unsigned f = flags_save_cli(); if (L) { pthread_mutex_lock(L); held_at = mono_ns(); } return f; }
+static void leave(unsigned f)
+{
+    if (L) { unsigned long long h = mono_ns() - held_at; if (h > pfm_stats.audio_hold_max_ns) pfm_stats.audio_hold_max_ns = h; pthread_mutex_unlock(L); }
+    flags_load(f);
+}
 static void tr(const char *fmt, long a, long b, long c, long d, long r)
 {
     char buf[160];
@@ -70,6 +77,8 @@ void pfsdl_ail_program_start(const unsigned char *cfg)
     nreg = 0; config = cfg; music_handle = sfx_handle = -1;
     leave(f);
 }
+/* a program ended (src/platform/sdl/prog.c, lane 5.G): nothing plays from its memory, which is freed next */
+void pfsdl_ail_program_end(void) { pfsdl_ail_program_start(config); }
 
 void pfsdl_ail_startup(void) { tr("ail_startup", 0, 0, 0, 0, 0); }
 void pfsdl_ail_shutdown(int msg) { tr("ail_shutdown %ld", msg, 0, 0, 0, 0); }

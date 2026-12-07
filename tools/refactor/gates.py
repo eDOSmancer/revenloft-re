@@ -80,6 +80,9 @@ GATES = [
     # backend) and its tests: the backend's unit tests, the merged program headless in lock step against the fake runs
     ('build SDL',       ['all', 'SDL=1'],                            False, r'^SDL program'),
     ('sdl-test',        ['sdl-test'],                                False, r'^(?:unit|e2e|sdl tests):'),
+    # phase 5 lane 5.G (docs/REFACTOR.md 6.6 "Status: 5.G"): the SDL program in real time (timer rate, keys, no
+    # re-entry, the audio lock, shutdown by closing the window, 20 cycles of R.EXE's sequence without memory growth)
+    ('sdl-rt',          ['sdl-test', 'T=--rt'],                      False, r'^(?:rt|sdl tests):'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
@@ -108,7 +111,7 @@ def run(name, margs, jobs, rx, extra=()):
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
     if name == 'build SDL': return '; '.join(l for l in lines if 'bytes' in l)
-    if name == 'sdl-test': return '; '.join(lines[-1:])
+    if name in ('sdl-test', 'sdl-rt'): return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
         if not g and not g4: return '; '.join(' '.join(l.split()[1:4]) for l in lines if re.match(r'[0-9a-f]{40} ', l))   # OW2: no gate b

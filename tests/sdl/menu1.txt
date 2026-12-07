@@ -1,0 +1,18 @@
+# lane 5.G, tools/port/sdltest.py e2e menu1: CODE.2 with the CHARS of character creation; the pointer at the top edge
+# opens the game menu, its entry under column 100 the mage's spell screen (memorize); a right click there leads to
+# the load screen (the shown pages compared inside both loops, `auto` as in inv1); "Load Game 1" (the quick start
+# party of the release's SAVE01) loads it - and the program ends with exit code 01 after "Unable to open palette
+# file" under the fake backend and on SDL alike (not run under DOS: docs/REFACTOR.md 6.6 "Status: 5.G").
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+screen start
+click 0 100
+screen book
+rclick 200 160
+screen load
+click 34 55
+screen loading
+frames 3
+screen after

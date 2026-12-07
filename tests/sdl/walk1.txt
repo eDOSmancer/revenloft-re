@@ -1,0 +1,28 @@
+# lane 5.G, tools/port/sdltest.py e2e walk1: CODE.2 with the CHARS of character creation, the start-up messages
+# clicked away (as game1), then the movement pad (the mouse: the fake keyboard has no held-key list, so the keypad is
+# not compared - docs/REFACTOR.md 6.6 "Status: 5.G"): forward twice, turn left, turn right, strafe left and right,
+# back; the shown page after each, once the walk has come to rest (frames).
+click 200 160
+click 200 160
+screen start
+click 305 158
+frames 12
+screen fwd1
+click 305 158
+frames 12
+screen fwd2
+click 320 136
+frames 12
+screen left
+click 320 183
+frames 12
+screen right
+click 356 136
+frames 12
+screen strafel
+click 356 183
+frames 12
+screen strafer
+click 380 160
+frames 12
+screen back

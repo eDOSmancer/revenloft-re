@@ -11,6 +11,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "pfa.h"
+#include "machine.h"
+#include <time.h>
+static unsigned long long mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec; }
 
 extern void pfsdl_ail_bind(struct pfa *engine, pthread_mutex_t *lock);
 extern void (*pfsdl_ail_trace)(const char *line);
@@ -25,9 +28,13 @@ static void SDLCALL feed(void *user, SDL_AudioStream *s, int additional, int tot
     (void)user; (void)total;
     while (additional > 0) {
         int frames = additional / 4; if (frames > 1024) frames = 1024; if (frames < 1) frames = 1;
+        unsigned long long t0 = mono_ns(), t1;
         pthread_mutex_lock(&lock);
+        t1 = mono_ns();                     /* lane 5.G: how long the game's thread kept the audio thread waiting */
+        if (t1 - t0 > pfm_stats.audio_wait_max_ns) pfm_stats.audio_wait_max_ns = t1 - t0;
         pfa_render(engine, buf, (size_t)frames);
         pthread_mutex_unlock(&lock);
+        pfm_stats.audio_callbacks++;
         SDL_PutAudioStreamData(s, buf, frames * 4);
         additional -= frames * 4;
     }

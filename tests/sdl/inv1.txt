@@ -1,0 +1,19 @@
+# lane 5.G, tools/port/sdltest.py e2e inv1: CODE.2 with the CHARS of character creation, the start-up messages clicked
+# away; `auto` lets the script's screen lines run inside the game's own loops (after 1000 idle mouse polls, as the
+# fake mouse does: src/platform/fake/mouse_c2.c; script.c models the same count): the first portrait opens the
+# inventory, a click on its portrait the character sheet, the sheet's corner icon back to the inventory, a right
+# click leaves it; the shown page at each step.
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+screen start
+click 350 25
+screen inv
+click 50 25
+screen sheet
+click 77 67
+screen inv3
+rclick 300 80
+frames 3
+screen after

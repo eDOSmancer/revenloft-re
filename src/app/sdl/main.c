@@ -85,6 +85,12 @@ static int run(int prog)
     if (lockstep) {                             /* the tests: the exit code, the files the fake runs report */
         FILE *f;
         snprintf(line, sizeof line, "exit CODE.%d %02x", prog, rc); pfsdl_script_log(line);
+        if (getenv("RAVENLOFT_HEAP_LOG") && (f = fopen("/proc/self/status", "r")) != 0) {   /* the tests' leak check (Linux) */
+            char l2[128]; long kb = -1;
+            while (fgets(l2, sizeof l2, f)) if (!strncmp(l2, "VmRSS:", 6)) kb = atol(l2 + 6);
+            fclose(f);
+            snprintf(line, sizeof line, "rss %ld kB", kb); pfsdl_script_log(line);
+        }
         if (prog == 1 && (f = fopen("CHARS", "rb")) != 0) {
             static unsigned char buf[65536]; size_t n = fread(buf, 1, sizeof buf, f); char l2[96];
             fclose(f);
@@ -100,23 +106,49 @@ static void *game(void *arg)
     int rc = 10;
     (void)arg;
     pfm_bind_game_thread();
-    if (only) rc = run(only);
-    else {
-        while (rc == 10) {                              /* R.EXE */
-            rc = run(2);
-            if (rc == 10) rc = run(1);
-            else if (rc == 12) { unlink("CHARS"); rc = 10; }
+    {
+    int cycle, cycles = lockstep && getenv("RAVENLOFT_CYCLES") ? atoi(getenv("RAVENLOFT_CYCLES")) : 1;   /* the tests' leak check */
+    static unsigned char block0[256];
+    memcpy(block0, block, sizeof block);
+    for (cycle = 0; cycle < cycles; cycle++) {
+        memcpy(block, block0, sizeof block);    /* a new start of the game: R.EXE's block as at its start */
+        rc = 10;
+        if (only) rc = run(only);
+        else {
+            while (rc == 10) {                          /* R.EXE */
+                rc = run(2);
+                if (rc == 10) rc = run(1);
+                else if (rc == 12) { unlink("CHARS"); rc = 10; }
+            }
+            unlink("CHARS");
         }
-        unlink("CHARS");
+    }
     }
     exit_code = rc;
     pfsdl_game_done();
     return 0;
 }
 
+/* RAVENLOFT_STATS=FILE (lane 5.G, the real-time tests: tools/port/sdltest.py --rt): what the machine measured, at the
+   process's end */
+static void write_stats(void)
+{
+    FILE *f = fopen(getenv("RAVENLOFT_STATS"), "w"); int k; static const char *const kind[3] = { "timer", "key", "mouse" };
+    extern double pfsdl_wall_seconds(void);
+    if (!f) return;
+    fprintf(f, "delivery %s\nwall_s %.3f\n", pfm_delivery() == PFM_DELIVER_SYNC ? "sync" : "signal", pfsdl_wall_seconds());
+    for (k = 0; k < 3; k++)
+        fprintf(f, "%s posted %lu dispatched %lu dropped %lu late %lu latency_max_us %llu latency_mean_us %llu\n", kind[k],
+                pfm_stats.posted[k], pfm_stats.dispatched[k], pfm_stats.dropped[k], pfm_stats.late[k], pfm_stats.latency_max_ns[k] / 1000,
+                pfm_stats.dispatched[k] ? pfm_stats.latency_sum_ns[k] / pfm_stats.dispatched[k] / 1000 : 0ULL);
+    fprintf(f, "reentries %lu\nsafety_net %lu\naudio callbacks %lu wait_max_us %llu hold_max_us %llu\nexit %d\n", pfm_stats.reentries,
+            pfm_stats.safety_net, pfm_stats.audio_callbacks, pfm_stats.audio_wait_max_ns / 1000, pfm_stats.audio_hold_max_ns / 1000, exit_code);
+    fclose(f);
+}
+
 static void usage(void)
 {
-    fprintf(stderr, "usage: ravenloft [--game DIR] [--cd DIR] [--scale N] [--aspect 4:3] [--fullscreen] [--opl2] [--no-sound] [--sound-cfg]\n"
+    fprintf(stderr, "usage: ravenloft [--game DIR] [--cd DIR] [--scale N] [--aspect 4:3] [--fullscreen] [--opl2] [--no-sound] [--sound-cfg] [--irq sync|signal]\n"
                     "  (or RAVENLOFT_GAME / RAVENLOFT_CD in the environment; docs/RUNNING.md)\n");
     exit(2);
 }
@@ -124,6 +156,7 @@ static void usage(void)
 int main(int argc, char **argv)
 {
     const char *gamedir = getenv("RAVENLOFT_GAME"), *cd = getenv("RAVENLOFT_CD"), *script = 0, *blk = 0;
+    const char *irq = getenv("RAVENLOFT_IRQ");
     int k, scale = 2, aspect = 0, fullscreen = 0, opl2 = 0, nosound = 0, soundcfg = 0; pthread_t t; pthread_attr_t at;
     for (k = 1; k < argc; k++) {
         const char *a = argv[k], *v = k + 1 < argc ? argv[k + 1] : 0;
@@ -138,6 +171,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--lockstep") && v) script = argv[++k];
         else if (!strcmp(a, "--block") && v) blk = argv[++k];
         else if (!strcmp(a, "--only") && v) only = atoi(argv[++k]);
+        else if (!strcmp(a, "--irq") && v) irq = argv[++k];
         else usage();
     }
     if (!gamedir) { fprintf(stderr, "ravenloft: no game directory (--game DIR or RAVENLOFT_GAME)\n"); usage(); }
@@ -160,6 +194,9 @@ int main(int argc, char **argv)
         while (*p) { unsigned o, v; int used; if (sscanf(p, "%x:%x%n", &o, &v, &used) != 2) break; if (o < sizeof block) block[o] = (unsigned char)v; p += used; if (*p == ',') p++; }
     }
     pfm_init(lockstep ? PFM_LOCKSTEP : PFM_REALTIME);
+    if (irq && strcmp(irq, "sync") && strcmp(irq, "signal")) usage();
+    pfm_set_delivery(irq && !strcmp(irq, "signal") ? PFM_DELIVER_SIGNAL : irq ? PFM_DELIVER_SYNC : PFM_DELIVER_DEFAULT);
+    if (getenv("RAVENLOFT_STATS")) atexit(write_stats);
     if (lockstep && !pfsdl_script_load(script)) { fprintf(stderr, "ravenloft: script %s\n", script); return 2; }
     if (!pfsdl_init("Ravenloft: Strahd's Possession", scale, aspect, fullscreen)) return 1;
     if (!nosound && !lockstep && !pfsdl_audio_init(opl2)) { /* without sound: the AIL calls answer as a silent driver */ }
