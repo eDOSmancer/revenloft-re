@@ -106,6 +106,7 @@
  *   loop#2  while (pf_key_peek() != 0x50) (wait for P again): exit at once pause (k=0: peek=50 after the release; k=2: peek=50); body pause (k=1: peek=0, exit at peek=50)
  *   none:   no if / case / ?: - the rest is straight-line code
  *   mutate-branches: 4 of 4 killed (CONFIG=reference)
+ *   5.L: today's code (g_msg_pending a member of g_panels): mutate-branches: 6 of 6 killed (CONFIG=modular)
  */
 /* branch-review: sys_check_disk_space CODE2 (4.V2)
  *   source: src/app/code2/main.c at phase3; case ids of tests/expected/code2/hud2.txt (disk (<tag>) = the line "disk <tag> exit=..")
@@ -132,7 +133,7 @@ extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_vi
 extern int g_draw_page, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_res_base_hud, g_level;
 extern short g_detect_magic_count; extern unsigned char g_active_hand, g_portrait_dirty[4], g_spellpanel_open, g_spellpanel_open_1, g_frame_recapture, g_ui_screen, g_world_active, g_msg_pending, g_opt_floors, g_opt_ceiling, g_opt_sky;
 extern unsigned char g_party[4 * 0x248], g_status_tint_0_2[768], g_sky_fill_by_light[12];
-extern int g_hand_glyph_mask[8], g_spellpanel_member[2], g_res_base_portraits, g_game_clock_dummy, g_view_overlay_mode, g_res_base_view_pics, g_msgline_saved_rect, g_compass_last_angle, g_compass_last_angle_page1,
+extern int g_hand_glyph_mask[2], g_spellpanel_member[2], g_res_base_portraits, g_game_clock_dummy, g_view_overlay_mode, g_res_base_view_pics, g_msgline_saved_rect, g_compass_last_angle, g_compass_last_angle_page1,
            g_ray_max_depth, g_plane_row_count, g_plane_direction, g_plane_row_step, g_plane_start_offset, g_ambient_level, g_res_base_textures, g_sky_last_facing, g_party_facing, g_view_scale_table[256], g_view_page_base,
            g_view_subcell_row, g_view_subcell_col, g_msg_expire_tick;
 extern short g_held_item, g_gfx_rows, g_pause_requested; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048], *g_msg_game_paused;
@@ -262,7 +263,14 @@ int main(void)
             party_reset(); usable = cs == 10 ? 0 : 0xff; g_detect_magic_count = (short)(cs == 11 ? 1 : 0); PW(1, 0x10) = (unsigned short)status; PS(1, 0x5c + k * 2) = (short)items[it]; PS(1, 0x5c + (k ^ 1) * 2) = -1;
             if (cs == 11 && items[it] != -1) { itab[items[it] * 0x41 + 0x37] = (unsigned char)(it & 1 ? 1 : 0); *(short *)(itab + items[it] * 0x41 + 0x32) = (short)(it & 1 ? 0 : 7); } else if (items[it] != -1) { itab[items[it] * 0x41 + 0x37] = 0; *(short *)(itab + items[it] * 0x41 + 0x32) = 0; }
             PI(1, 0x10b + k * 4) = cs == 4 ? 9 : 0; PI(1, 0x19e + k * 4) = cs == 8 ? 500 : cs == 3 ? 100 : 0; PI(1, 0x1aa + k * 4) = 42; PS(1, 0x12) = 2; PS(1, 0x13) = 1; g_active_hand = (unsigned char)(cs == 9 ? 2 + k : 7); clk = 300;
-            { int gm; for (gm = 0; gm < 8; gm++) g_hand_glyph_mask[gm] = gm * 3 + 1; }
+            {   /* lane 5.L: the eight ints this line wrote from g_hand_glyph_mask on reached the original's neighbours - g_active_hand
+                   (the low byte of [2]: 7; the three filler bytes behind it stay 0), g_view_spin ([3]) and the first 16 bytes of
+                   g_status_tint_0_2 ([4..7]); hand_glyph_mask is the last member of g_panels in the working tree's build (B1102), so
+                   the same values are written by name */
+                int gm; extern int g_view_spin;
+                for (gm = 0; gm < 2; gm++) g_hand_glyph_mask[gm] = gm * 3 + 1;
+                g_active_hand = 7; g_view_spin = 10; for (gm = 4; gm < 8; gm++) ((int *)g_status_tint_0_2)[gm - 4] = gm * 3 + 1;
+            }
             L[0] = 0; ln = 0; lcrc = 0; hud_draw_hand_button(1, k, st);
             { char t[200]; sprintf(t, "hand cs=%d h=%d item=%x st=%d cool=%d", cs, k, items[it] & 0xffff, st, PI(1, 0x19e + k * 4)); if (it == 0 || it == 2 || cs == 4) emit(t, 330); else { t_line("%s calls=%d crc=%08lx", t, ln, lcrc); L[0] = 0; ln = 0; lcrc = 0; } }
         }

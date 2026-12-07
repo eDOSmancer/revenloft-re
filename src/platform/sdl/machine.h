@@ -74,6 +74,7 @@ void pfm_release(unsigned state);
 /* the program run (src/platform/sdl/prog.c, src/app/sdl/main.c) */
 void pfm_program_start(int prog);           /* 1 / 2: vectors, mouse driver and IF reset, as after a DOS exec */
 int  pfm_program(void);
+unsigned long pfm_program_starts(void);   /* lane 5.P: the number of program starts so far (a run's identity) */
 unsigned long pfm_bios_ticks(void);
 unsigned pfm_mouse_callback_mask(void);
 /* the conventional memory arena (DPMI 0100h) */

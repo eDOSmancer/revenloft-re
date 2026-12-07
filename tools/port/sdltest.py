@@ -182,7 +182,10 @@ def behind_table(prog, lay, objs):
         if os.path.basename(o) == 't_t_contract.o': sh(['objcopy', '--set-section-alignment', '.data.contract_behind=1', o])
     tab = {r['new']: r['original'] for r in N.load(prog.replace('.', ''))}['g_kbd_code_table']
     L = open(lay).read().splitlines(); k = next(i for i, l in enumerate(L) if '.data.%s ' % tab in l)
-    L.insert(k + 1, '    *(.data.contract_behind)')
+    # lane 5.P: the table's line carries the bytes the DOS map has behind it (hostprog.data_layout's distances, lane 5.L:
+    # BYTE() lines up to the next placed object); the block goes directly behind the table, ahead of them
+    sec, sep, pad = L[k].partition(') ')
+    L[k:k + 1] = [sec + ')', '    *(.data.contract_behind)'] + (['    ' + pad] if pad.strip() else [])
     open(lay, 'w').write('\n'.join(L) + '\n')
 
 # lines the DOS backend's source decides (irq.c / irq_data.c, hwevent.c kbd_on_key, mem.c, mouse.c, file.c): both
@@ -379,9 +382,8 @@ def e2e(verbose):
     r = scenario('sdl1', [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
     res.append(bool(r and r[0]))
     # lane 5.G: beyond the start screen, each from R.EXE's sequence (title menu, character creation, the game)
-    # lane 5.Q: and the level files (the monster table with the rest of the level: WORK\LEV022.DAT as the quick save wrote
-    # it and its copy in SAVE00), since the lock step's clock starts as the fake's (src/platform/sdl/machine.c _dos_setvect,
-    # src/platform/native/events.c pfn_attach)
+    # lane 5.P: WORK\LEV022.DAT too (the level as saved: the monsters' rolls; glue.c pfsdl_mouse_reset); lane 5.Q: and its
+    # copy in SAVE00 (the quick save's)
     save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT,WORK/LEV022.DAT,SAVE00/LEV022.DAT'
     for nm, sc, opts, plant in (('walk1', 'sdl/walk1.txt', '', None), ('inv1', 'sdl/inv1.txt', '', None), ('save1', 'sdl/save1.txt', save_files, None),
                                 ('menu1', 'sdl/menu1.txt', '', None),

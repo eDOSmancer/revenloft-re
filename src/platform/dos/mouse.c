@@ -4,6 +4,7 @@
 #include "c1eng.h"
 #include "c1pf.h"
 #include "c1pfdos.h"
+#include "c1state.h"    /* struct mouse_record g_mouse_driver (lane 5.J) */
 #include "pf_dos.h"
 #include "c1snd.h"
 /* Mouse driver interface (INT 33h) of the title / character creation program: reset and detection
@@ -19,6 +20,7 @@
 #include "c2eng.h"
 #include "c2pf.h"
 #include "c2pfdos.h"
+#include "c2state.h"    /* struct mouse_record g_mouse_driver (lane 5.J) */
 #include "pf_dos.h"
 #include "c2snd.h"
 /* Mouse driver interface (int 33h, through DPMI real-mode calls and inline assembler): reset and detection, cursor
@@ -110,22 +112,22 @@ void ms_xrange(int lo, int hi);
 void ms_yrange(int lo, int hi);
 #pragma aux ms_yrange = "mov eax, 8" "int 33h" parm [ecx] [edx] modify [eax ecx edx];
 
-/* Resets the mouse driver (INT 33h fn 0) and records presence (g_mouse_present) and button count. With a
-   mouse, allocates a 0x40-byte DOS buffer and tests for the SWIFT extension (g_mouse_swift = first byte
+/* Resets the mouse driver (INT 33h fn 0) and records presence (g_mouse_driver.present) and button count. With a
+   mouse, allocates a 0x40-byte DOS buffer and tests for the SWIFT extension (g_mouse_driver.swift = first byte
    of the answer; the buffer is freed again when there is none). Without a mouse: prints "No Mouse
    Installed.  Ravenloft requires a mouse to run.", shuts down sound and the interrupt handlers (unless
    the device word at config +8 is 0x71, apparently "no sound device") and exits with code 1.
-   Returns the address of the mouse record (g_mouse_present). */
+   Returns the address of the mouse record (g_mouse_driver.present). */
 short *pf_mouse_reset(void)
 {
     int buttons, sound_ready; struct game_config *cfg;
-    g_mouse_present = ms_reset(&buttons);
-    g_mouse_button_count = buttons;
-    g_mouse_swift = 0;
-    if (g_mouse_present) {
+    g_mouse_driver.present = ms_reset(&buttons);
+    g_mouse_driver.button_count = buttons;
+    g_mouse_driver.swift = 0;
+    if (g_mouse_driver.present) {
         if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (pf_mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
-            if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
+            if (pf_mouse_query_swift()) g_mouse_driver.swift = *g_mouse_rm_buf;
+            if (!g_mouse_driver.swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
@@ -139,7 +141,7 @@ short *pf_mouse_reset(void)
         pf_irq_uninstall();
         exit(1);
     }
-    return &g_mouse_present;
+    return &g_mouse_driver.present;
 }
 /* @fragment CODE2:m43aa0:11 */
 
@@ -157,21 +159,21 @@ int ms_reset(int *button_count);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x1e parm [esi] value [eax] modify [ebx];
 
 /* Resets the mouse driver (int 33h function 0: ax = installed flag, bx = number of buttons) and records both in
-   g_mouse_present / g_mouse_button_count.  With a mouse, allocates a 0x40-byte DOS buffer and probes the "swift"
-   extension with it (g_mouse_swift = first byte of the buffer when the probe succeeds; the buffer is freed again
+   g_mouse_driver.present / g_mouse_driver.button_count.  With a mouse, allocates a 0x40-byte DOS buffer and probes the "swift"
+   extension with it (g_mouse_driver.swift = first byte of the buffer when the probe succeeds; the buffer is freed again
    otherwise).  Without a mouse prints "No Mouse Installed" and quits the program: sound and music are shut down
    (unless the configuration word at +8 is 0x71), the interrupt handlers restored, exit code 1.
-   Returns the address of g_mouse_present. */
+   Returns the address of g_mouse_driver.present. */
 short *pf_mouse_reset(void)
 {
     int button_count;
-    g_mouse_present = ms_reset(&button_count);
-    g_mouse_button_count = button_count;
-    g_mouse_swift = 0;
-    if (g_mouse_present) {
+    g_mouse_driver.present = ms_reset(&button_count);
+    g_mouse_driver.button_count = button_count;
+    g_mouse_driver.swift = 0;
+    if (g_mouse_driver.present) {
         if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (pf_mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
-            if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
+            if (pf_mouse_query_swift()) g_mouse_driver.swift = *g_mouse_rm_buf;
+            if (!g_mouse_driver.swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
         struct game_config *config; int sound_ready;
@@ -186,7 +188,7 @@ short *pf_mouse_reset(void)
         pf_irq_uninstall();
         exit(1);
     }
-    return &g_mouse_present;
+    return &g_mouse_driver.present;
 }
 /* @fragment CODE1:m1cef0:12 */
 
@@ -214,11 +216,11 @@ short *pf_mouse_read_status(void)
     struct ms_status_words status;
     if (pf_mouse_present()) {
         ms_status(&status);
-        g_mouse_status_buttons = status.buttons;
-        g_mouse_status_row = status.y;
-        g_mouse_status_col = status.x >> 1;
+        g_mouse_driver.buttons = status.buttons;
+        g_mouse_driver.row = status.y;
+        g_mouse_driver.col = status.x >> 1;
     }
-    return &g_mouse_status_buttons;
+    return &g_mouse_driver.buttons;
 }
 /* @fragment CODE2:m43aa0:13 */
 
@@ -235,11 +237,11 @@ short *pf_mouse_read_status(void)
     struct ms_status_words status;
     if (pf_mouse_present()) {
         ms_status(&status);
-        g_mouse_status_buttons = status.buttons;
-        g_mouse_status_row = status.y;
-        g_mouse_status_col = status.x >> 1;
+        g_mouse_driver.buttons = status.buttons;
+        g_mouse_driver.row = status.y;
+        g_mouse_driver.col = status.x >> 1;
     }
-    return &g_mouse_status_buttons;
+    return &g_mouse_driver.buttons;
 }
 /* @fragment CODE1:m1cef0:14 */
 

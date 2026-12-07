@@ -31,6 +31,8 @@ mouse3   1  DIFF DOS: the driver's real-mode int 33h handler (8086 code in a DOS
 mouse3   2  DIFF DOS: the same
 mouse4   1  DIFF DOS: the same real-mode handler (function 3 / 4 / 7 / 8 calls)
 mouse4   2  DIFF DOS: the same
+mstart1  1  DIFF DOS: the real-mode int 33h handler of mouse4 (lane 5.H), answering the real pf_mouse_read_status
+mstart2  2  DIFF DOS: the same
 mwait    1  BUILD-FAIL DOS: an int 33h handler of the driver installed by _dos_setvect (union INTPACK, __interrupt)
 mwait    2  BUILD-FAIL DOS: the same
 mem1     1  FAIL DOS: the DPMI services of mem.c: pf_dosmem_alloc hands back the linear address of a DOS memory block (segment << 4,

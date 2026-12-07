@@ -33,8 +33,8 @@ extern unsigned char g_save_spell_table_rest[548];
 struct missile_dice { unsigned char count, sides, add, mult; };
 extern struct missile_dice g_missile_dice[MISSILE_TYPES];
 /* 4.T3c: the combat tables and the party attack (combat_data.c, combat.c) */
-extern unsigned char g_monster_target_by_dir[10];
 #ifdef TEST_CODE2   /* lane 4.A1d: the original names of the pieces for the test drivers (members of g_combat_tables in the product: include/c2state.h) */
+extern unsigned char g_monster_target_by_dir[10];   /* lane 5.L */
 extern signed char g_str_dmg_adj[51];
 extern signed char g_str_hit_adj[25];
 #endif

@@ -20,6 +20,7 @@
  *           the registers instead (as CODE.2's pragma does already): the same call, the same values in ax, cx, dx (the lines'
  *           ax= cx= dx=).  bx is not loaded by the original CODE.1 call and not looked at by function 4
  *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - CODE.1 only: ms_setpos(row, col) with parm [edx] [ecx]
+ *   5.J: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - the mouse words are members of one object, g_mouse_driver: the same bytes, relocations to the members
  */
 /* branch-review: pf_mouse_read_status (4.X5)
  *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2); case ids of tests/expected/code1/mouse4.txt and code2/mouse4.txt
@@ -34,6 +35,7 @@
  *           16-bit x: st.neg, st.odd)
  *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - ms_status(&status): the three words stored through
  *           esi into a struct of three shorts; the stores to the status objects in the order buttons, row, column as before
+ *   5.J: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - the mouse words are members of one object, g_mouse_driver: the same bytes, relocations to the members
  */
 /* branch-review: pf_mouse_set_range_x (4.X5)
  *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2); case ids of tests/expected/code1/mouse4.txt and code2/mouse4.txt
@@ -42,6 +44,7 @@
  *   device: one driver call, int 33h function 7 with cx = lo, dx = hi (cx= dx=); CODE.1 reads them from the frame inside the
  *           pragma, the change may pass them in the registers (CODE.2's form): the same call with the same values
  *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - CODE.1 only: ms_xrange(lo, hi) with parm [ecx] [edx]
+ *   5.J: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - the mouse words are members of one object, g_mouse_driver: the same bytes, relocations to the members
  */
 /* branch-review: pf_mouse_set_range_y (4.X5)
  *   source: src/platform/dos/mouse.c at phase3 (CODE.1 and CODE.2); case ids of tests/expected/code1/mouse4.txt and code2/mouse4.txt
@@ -49,6 +52,7 @@
  *   mutate-branches: 1 of 1 killed (CONFIG=reference)
  *   device: one driver call, int 33h function 8 with cx = lo, dx = hi (cx= dx=); as pf_mouse_set_range_x
  *   4.X5: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - CODE.1 only: ms_yrange(lo, hi) with parm [ecx] [edx]
+ *   5.J: today's code: mutate-branches: 1 of 1 killed (CONFIG=modular) - the mouse words are members of one object, g_mouse_driver: the same bytes, relocations to the members
  */
 #include <stdio.h>
 #include <string.h>
@@ -57,7 +61,17 @@
 
 extern void pf_mouse_set_pos(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 extern short *pf_mouse_read_status(void);
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+/* lane 5.J: the seven words of the mouse driver record are one object, struct mouse_record g_mouse_driver
+   (include/c1state.h / c2state.h, defined in src/platform/dos/mouse_data.c, whose object this test links) */
+struct mouse_record { short present, button_count, swift, buttons, unused, col, row; };
+extern struct mouse_record g_mouse_driver;
+#define g_mouse_status_buttons g_mouse_driver.buttons
+#define g_mouse_status_col g_mouse_driver.col
+#define g_mouse_status_row g_mouse_driver.row
+#else
 extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
+#endif
 static int present;
 int pf_mouse_present(void) { return present; }
 

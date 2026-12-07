@@ -103,7 +103,7 @@ def vga_literals(text):
     t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.S)
     t = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', t)
     return VGA_LITERAL.findall(t)
-HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status', 'pf_mouse_reset']   # glue.c (lane 5.Q: pf_mouse_reset)
+HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_wait', 'pf_key_take_space', 'pf_mouse_read_status', 'pf_mouse_reset']   # glue.c (pf_mouse_reset: lane 5.P)
 
 # lane 5.G: --sanitize builds build/sdl-san/ravenloft with AddressSanitizer and UBSan (recoverable: every finding is
 # reported, the run goes on).  The game's objects without ASan's global redzones: their data stays laid out as the DOS
@@ -178,7 +178,8 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         nobj = os.path.join(d, 'native.o'); ofiles.append(nobj); dosobj.add(nobj); srcof[nobj] = NATIVE_C
         ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
                     '-Wno-unused-parameter', '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'),
-                    '-I', os.path.join(ROOT, 'tools', 'port', 'include'), '-I', os.path.join(ROOT, 'src', 'platform', 'native')], nat, nobj, log)
+                    '-I', os.path.join(ROOT, 'tools', 'port', 'include'), '-I', os.path.join(ROOT, 'src', 'platform', 'native'),
+                    '-I', os.path.join(ROOT, 'include')], nat, nobj, log)   # lane 5.P: include/ for struct mouse_record (c1state.h / c2state.h)
     if not ok: return None
     # the calls of the hooked functions outside the DOS backend go to the glue
     orig = names_of(prog); hooks = [(orig.get(n, n), 'pfsdl_' + n[3:]) for n in HOOKED]

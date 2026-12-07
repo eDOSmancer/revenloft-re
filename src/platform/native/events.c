@@ -114,18 +114,12 @@ void pfm_release(unsigned s) { pfn_release((int)s); }
 static const struct pfn_handlers *handlers;
 static unsigned long day_ticks;             /* real time: ticks since midnight at the program's start, then counted */
 static int program;
-static volatile int tick_set_req, tick_set_val;   /* the script's `@T` clock for the next read (pfm_set_tick_request) */
-/* lane 5.Q: lock step - the fake's virtual clock of CODE.2 is 1 once the program installs its timer handler
-   (src/platform/fake/irq_c2.c pf_irq_install), whatever was read before: the program's next read of the counter takes
-   the count 1 before its tick, as a script's `@T` (native.c pf_irq_install attaches the handlers) */
-void pfn_attach(const struct pfn_handlers *h)
-{
-    handlers = h;
-    if (h && mode == PFM_LOCKSTEP && program == 2) { tick_set_val = 1; tick_set_req = 1; }
-}
+void pfn_attach(const struct pfn_handlers *h) { handlers = h; }
 unsigned long pfn_day_ticks(void) { return day_ticks; }
 unsigned long pfm_bios_ticks(void) { return day_ticks; }
 int pfm_program(void) { return program; }
+static unsigned long starts;
+unsigned long pfm_program_starts(void) { return starts; }   /* lane 5.P */
 
 /* ------------------------------------------------------------------ the pointer */
 static struct {
@@ -219,6 +213,7 @@ unsigned long pfm_dos_block_size(const void *p)
 }
 
 /* ------------------------------------------------------------------ a program's start (src/platform/sdl/prog.c) */
+static volatile int tick_set_req, tick_set_val;   /* the script's `@T` clock for the next read (pfm_set_tick_request) */
 void pfm_program_start(int prog)
 {
     int k;
@@ -226,8 +221,11 @@ void pfm_program_start(int prog)
     held = 0; in_handler = 0;
     __atomic_store_n(&qtail, __atomic_load_n(&qhead, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);   /* events of the last run dropped */
     for (k = 0; k < NBLK; k++) if (blk[k].p) { free(blk[k].p); blk[k].p = 0; }
-    tick_set_req = 0;                       /* lane 5.J (machine.c): the last run's clock request is not the new run's */
-    program = prog;
+    tick_set_req = 0;                       /* lane 5.J (machine.c; lane 5.P here): a clock the script set for the last run
+                                               (its last event's @T, taken at the program's next read) is not the new run's */
+    if (mode == PFM_LOCKSTEP && prog == 2) { tick_set_val = 1; tick_set_req = 1; }   /* lane 5.P: CODE.2's fake (irq_c2.c
+                                               pf_irq_install) sets its clock to 1 before the first read: the same count */
+    program = prog; starts++;
     if (mode == PFM_REALTIME && !day_ticks) {
         time_t t = time(0); struct tm lt; localtime_r(&t, &lt);
         day_ticks = (unsigned long)((lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec) * 1193182ULL / 65536ULL);

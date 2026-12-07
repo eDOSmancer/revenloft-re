@@ -4449,6 +4449,123 @@ without asynchronous signals, under clang and the sanitizers.**
   fake cannot drive them); a lock-step reference for them would be the DOS build under DOSBox-X with the real handlers
   (the slow tests' way).  (4) A file a program leaves open stays open across runs.  (5) 5.F's (3), (5) unchanged.
 
+**Status: 5.H (branch `refactor-5h` from 1a15bacf; 2026-12-07): the layout audit - every place the modular data layout
+differs from the original image, checked against the original code; a unit test of the cursor's start position on the
+real mouse status record.**
+- *The tool (T1).*  tools/refactor/layoutaudit.py, `make layout-audit`, a gate row (`layout-audit`, also in gates-quick).
+  From the REFERENCE image (not the sources' types): the window of every data object (CONST / CONST2 constants matched
+  by content) - the bytes around it that the modular build has at the same distance (state members by their original
+  names, as gates b / b4 map them; a removed filler or gap counts as the same only with the same bytes) - and every
+  relocation into data classified by its instruction (capstone): `fixed` (no register: a FINDING when it leaves the
+  window - none), `index`, `addr` (the address taken: lea, mov / push imm32, a pointer in data), `block` (an addr whose
+  call pushes a constant, or a `mov ecx, imm; rep`, that reaches past the window).  index / addr are candidates when the
+  window's edge lies within 16 bytes of the object's end, or the address lies ahead of the window (`tbl[k - 1]`); a string
+  constant is read to its zero (no index / addr candidate; block still).  Candidates are cleared by
+  link/modular/layoutaudit.txt (`PROG KIND SRC -> TARGET  # reason`, or `*N -> OBJECT` for all N sites of a kind; a change
+  of N or a candidate that disappeared fails the line); a reason starting OPEN is a divergence accepted and printed with
+  every run.  Self-check with every run: the 4.A1 regression re-created on the modular build's symbol table (the status
+  record's second word removed, the objects behind it moved up) must give an unreviewed candidate at
+  g_mouse_status_buttons (pf_mouse_read_status's `mov eax, offset`), and B330's three bytes removed must make the door
+  count's dword test a FINDING.  Negative check on a real build: the two words removed from mouse_data.c and the modular
+  build linked - the gate fails with exactly that candidate in both programs (CODE.1 FUN_0001d0b4+0x4b, CODE.2
+  FUN_00043cb0+0x5e), mstart1 / mstart2 DIFF; reverted.
+- *Numbers.*  Layout differences (window edges): CODE.1 123 (60 constants and alignment bytes - the literals of a module
+  are in another order, the gaps hold zeros, not WCC386's buffer contents -, 29 removed fillers, 27 state-object members,
+  7 objects moved), CODE.2 347 (230, 57, 32, 28).  Relocations into data 2492 / 9013, fixed findings 0; candidates (N = 16)
+  CODE.1 512, CODE.2 361 on 111 objects (N = 0: 519 / 347 before the review's fixes; N = 64: 640 / 1676), all reviewed:
+  per object from the code by four reviewer passes (source and reference disassembly), the lane checking the findings and
+  the left-overs.  The edges each fall in one class: no access reaches them (no candidate), or the candidates' lines.
+- *Findings.*  (1) **Regression, fixed: lib rand.**  Lane 4.A1 removed the "dead" lib rand object from the modular links;
+  in CODE.2 its seed `next` is the dword behind g_kbd_code_table that pf_key_peek / pf_key_wait read for the press code
+  0x59 (B1064's index 89), and without it g_dos_error_code and __iob moved up 4 bytes.  The line is back in both programs
+  at its phase-3 place (gate b, b4 PASS).  Not an original defect.  (2) **The mouse status record** (5.G's fix) is
+  confirmed by the self-check; no other filler is read across.  (3) **Original defects whose target the layout changed,
+  registered and not restored** (OPEN lines): B1102 (a returning dagger / axe thrown from the cursor has owner 7:
+  portrait_dirty[7], party[7], member_give_item(.., 7) - +7 is g_hand_glyph_mask's byte in the original, g_panels'
+  member_sheet_mode[0] here), B1103 (party_break_invisibility(-1) of a monster missile writes portrait_dirty[-1]:
+  g_msg_pending there, spellpanel_open[1] here, when a map word has bit 9), B1104 (strength drained below 0 wraps to 255:
+  str_dmg_adj[255] reads the saving throw tables 10 bytes further on, g_monster_target_by_dir no longer lies between),
+  B1105 (quest flags from dialogue scripts are not bounded by code; not decoded).  Restoring them needs members in
+  g_panels / g_combat_tables at the original places and the fixtures of crule1 / comb2 / the panel tests redone
+  (T_STATEDEF4, their mutation records): left.
+- *The fake's own copies* (the backend objects a test of the fake cannot see): src/platform/fake/mouse_c1.c, mouse_c2.c
+  define g_mouse_status_buttons / _col / _row (the record, as short[4]), g_mouse_swift, g_mouse_button_count,
+  g_mouse_present, g_mouse_rm_buf / _seg / _sel, g_dpmi_rm_regs; irq_c1.c, irq_c2.c define g_ticks, g_irq_installed,
+  g_kbd_key, g_kbd_shift, g_kbd_held_keys, g_kbd_held_count, g_kbd_last_move_key, g_kbd_space_flag, g_kbd_port61.  Real
+  object covered by: the status record and its layout - mstart1 / mstart2 (new), mouse4 (the words the wrapper writes),
+  mouse3 / mlib2 (driver calls); the key state and held keys - keych, irqauto, irqhw (slow, hardware-fired), kbd2, swift2;
+  g_ticks - irqhw / irqauto; the DPMI / real-mode buffer objects - mouse3; g_mouse_present / button count -
+  mlib2.  Not covered on the real backend end to end: the movement intent from held keys, the automap loop (5.G's open
+  point 3).
+- *T2: the real-backend lock-step reference - not built; delivered: the unit-level test.*  mstart1 / mstart2
+  (tests/engine/input/t_mstart.c): cursor_init / mouse_init_cursor with the real pf_mouse_read_status and the record's map
+  range laid out as in the program, int 33h answered by the test's real-mode handler; goldens from the reference; ok on
+  the reference, the phase 3 build and modular; DIFF with the regression re-created.  Why not the whole game: (a) input -
+  the game installs its own int 9 / int 33h callback; scripted input needs a resident real-mode driver (int 33h answers by
+  call count, key bytes injected through the controller's D2h from it) loaded before the program, a launcher the suite
+  does not have; (b) time - the real backend's clock is the PIT under DOSBox-X: the reference and the modular build run
+  different instruction counts per frame, so ticks fall at other points and every tick-seeded step (the sky reseeds the
+  generator from pf_ticks() each frame, sky.c) differs between the two builds - a lock step against the reference needs
+  the timer virtualised (IRQ0 masked, ticks delivered by the driver per poll), and the game's tick waits then deadlock
+  unless the driver also ticks on reads it cannot see (memory reads of g_ticks); (c) the 9.5 extender ends CODE.1 at a
+  software `int 8` (section 9).  Estimate: a lane of its own.
+- *T3 (save1's LEV022.DAT byte), bounded, not run.*  The byte is the monster's hit points; the walker is one step apart
+  from the first main-loop iteration.  Both come from the generator: the level loader rolls hit points while expanding
+  the records, and the view reseeds the generator from the tick counter on every sky draw (src/engine/view/sky.c:41,
+  :260 `rng_seed(pf_ticks())`), so one clock read more or less before the first frame on SDL than under the fake changes
+  every later draw.  Candidate check (not made): log pf_ticks() at those two calls in both runs.
+- *Defects:* B1102-B1105 registered (205 entries).  Regressions (not registered): lib rand (fixed here), the mouse status
+  record (5.G).  *Gates* at the last commit: see the lane report (make gates J=3).
+
+**Status: 5.J (branch `refactor-5h`, continued from f01a44ff; 2026-12-07): the mouse driver record one object; the layout
+audit on the Open Watcom 2 build; rng.c at the library seed's place; the SDL harness's clock across runs.**
+- *T1: the mouse record.*  Seven words of the DOS backend's mouse module are read through two addresses: pf_mouse_reset
+  returns &present (kept as g_mouse_state, read as short[3] by src/platform/dos/mousedrv.c: present, button count, swift),
+  pf_mouse_read_status returns &buttons (short[4]: cursor_init / mouse_init_cursor take the start position from [2] / [3]).
+  As seven globals their order was the compilers' name-hash order; Open Watcom 2 orders them otherwise in CODE.1 (column,
+  second word, row, buttons, swift, present, count): mstart1 DIFFed there, and pf_mouse_is_swift read [2] behind the button
+  count.  Now struct mouse_record g_mouse_driver (include/c1state.h / c2state.h; members by the original names in
+  link/modular/statemap.txt; docs/refactor/globals.csv got the rows of the two second words, CODE.1's row sized 2), defined
+  in src/platform/dos/mouse_data.c, where the compiler puts it directly behind g_dpmi_rm_regs as in the original (a
+  definitions file of its own was tried: the linker's segment alignment leaves two bytes and moves all data behind).
+  No function differs (gate b4: relocations to members); the drivers of mouse3 / mouse4 / mlib2 / mwait name the members in
+  the working tree's configuration; records rerun with unchanged counts.  mstart1 / mstart2 ok on reference, phase 3,
+  modular, PERTURB=1, IMPL=c (also PERTURB=1) and OW2.
+- *The same hazard elsewhere: `make layout-audit OW2=1`, gate row `layout-audit OW2`.*  tools/refactor/layoutaudit.py
+  --ow2 runs the window comparison against build/ow2 (C library accesses left out: OW2 links its own library); its own
+  reviewed list link/modular/layoutaudit-ow2.txt (37 lines, 195 candidates read from the reference code by a reviewer
+  pass, checked) besides the default list.  Result: no access reaches other bytes in the OW2 layout beyond the OPEN lines
+  of the default list (B1102-B1105, whose OW2 targets were not traced).  Groups read across separately defined objects
+  and their state: the mouse record (one object now: all builds); g_lzss_sprite_mode ahead of g_kbd_held_keys (B098) -
+  kept by OW2; g_cursor_drawn_x / _y / _buttons - OW2 orders them otherwise, harmless (one word stored through each
+  pointer, never read as a block); the remaining adjacent.txt pairs (CODE.2's state objects and the B161 / B162 / B200 /
+  B210 / B260 / B330 pairs) - no OW2 candidate.  Host / SDL: `layoutaudit.py --host build/sdl/ravenloft` (`make
+  layout-audit SDL=1`, not a gate row) checks that every adjacent.txt pair has its DOS map distance in the executable:
+  25 pairs checked, 7 not single symbols there (state members; skipped), and ONE FINDING - CODE.2 g_encumbrance_limits ->
+  g_drop_member_prompt (B162) is 0x128 in the DOS map but 0x122 in the SDL program: the host link forces the map's order
+  with alignment 1, so the alignment gaps the DOS compiler leaves behind 1-byte objects (DAT_00057f80, _f88, _f8c of
+  m231dc) are gone and B162's rows past the table read other bytes.  The fix belongs to tools/port/hostprog.py data_layout
+  (keep each object's map distance, not only its order) - outside this lane's files (lane 5.I's area): open.
+- *T3: CODE.2 links src/core/rng.c at lib rand's place* (order.txt; lib rand out of the CODE.2 link).  rng.c is the
+  library's generator (rng1 on the reference library and rng2 on rng.c share one expected file), its one data dword the
+  state, so B1064's index 89 behind g_kbd_code_table is the generator's state with the reference seed's value at every
+  point; g_dos_error_code and __iob behind it at their reference distances.  Three reviewed audit lines (the static has
+  no symbol).  CODE.1 keeps lib rand (its index 89 is g_mouse_state).
+- *T4 (bounded): save1's LEV022.DAT byte.*  Traced (a temporary trace of pf_ticks() at sky.c's two rng_seed calls, both
+  runs): the hypothesis holds in part - the first two sky draws of the game run reseed from different clocks, later ones
+  agree.  Cause 1, fixed: the SDL run's clock at those draws was 10273 / 10786 against the fake's 53 / 566 - a tick request
+  of the script (CODE.1's last event, @10221) that CODE.1 never took was taken by CODE.2's first read; pfm_program_start
+  now drops it (src/platform/sdl/machine.c).  Cause 2, open: then 52 / 565 against 53 / 566 - one read fewer before the
+  first frame in the SDL run (a read before the timer is hooked advancing the count was tried: no change; reverted).
+  LEV022.DAT still differs in the byte (monster hit points 16 / 15); not added to save1's files (tools/port/sdltest.py is
+  outside this lane's files anyway).
+- *T2: not done* (B1102 - B1105 layout restoration, their tests, B1105's decoding): left; the analysis for B1102 / B1103:
+  g_panels needs g_msg_pending ahead of portrait_dirty and g_hand_glyph_mask (initialised {0x88000, 0x80100}) behind the
+  spill bytes (members of struct panel_state; users src/app/code2/main_data.c, frame.c, hud.c, party.c; tests hud2,
+  kbdev2, story1, misc2c, main1 name them); B1102's party[7] lies 0xff8 into a 4-member array, behind g_game in the
+  modular build: restoring it means the m2c0c0 objects behind g_quest_flags in the reference order behind g_game.
+- *Defects:* none registered (205).  *Gates:* see the lane report.
+
 **Status: 5.I (branch `refactor-5i` from 1a15bacf; 2026-12-07): the host skips of class OPEN, HEAP and LAY gone.**
 - *ac under clang (OPEN, clang only): the driver read behind its own item table.*  Traced call by call (gcc and clang
   builds of the test, the inputs dumped before the call: identical, the container slot lists included): the first
@@ -4496,6 +4613,50 @@ without asynchronous signals, under clang and the sanitizers.**
   it would mean changing spell_play_fx's code for a value no code of it computes.  Both stay listed.
 - *tests/host-skip.txt*: 30 lines + 1 clang-only before (DOS 23, MEM 1, HEAP 1, LAY 4, UNINIT 1; OPEN 1 clang), 25 after
   (DOS 23, MEM 1, UNINIT 1).  No defect registered (201 entries): the causes were the test side and the host.
+
+**Status: 5.L (branch `refactor-5h`, continued from 9e825f84 with refactor-int merged; 2026-12-07): the host data layout at
+the DOS map's distances; B1102 - B1104 restored, B1105 decoded; no OPEN line left in the layout audit.**
+- *T0: merge of refactor-int* (lane 5.I).  The Status paragraphs of 5.H / 5.J and 5.I kept; tests/host-skip.txt merged
+  without conflict (5.I's removals, mstart1 / mstart2 kept); no record stale.  make gates J=3: PASS (test reference DIFFed
+  once in cast under load, ok alone twice with CACHE=0; resumed from that gate).
+- *T1: the host / SDL layout.*  tools/port/hostprog.py data_layout (whole programs: hostprog.build, tools/port/sdlprog.py)
+  puts behind each placed object the bytes the modular DOS map has up to the next placed one (alignment gaps, statics,
+  objects the host does not place), as BYTE() lines with the modular image's values (testrun.image_bytes exe=), on the
+  object's own script line; layout.txt per program names an object larger than its map distance (none).
+  tools/refactor/layoutaudit.py --host / --host-build: every data object of the map that is one symbol of the program's
+  data block (SDL: __pfprog<k>_data_start/_end; a relink: .gamedata) at its distance from the next one, besides the
+  adjacent.txt pairs and the mouse record; negative self-check per program (B162's g_drop_member_prompt moved 6 bytes
+  nearer must be found).  Gate rows `layout-audit HOST`, `layout-audit SDL` (gates-quick too, with `build IMPL=c` ahead of
+  `build HOST`: the host builds follow its map).  Before: HOST CODE.2 73 differences, SDL B162's pair +0x122 for +0x128;
+  after: 152 + 559 (HOST, gcc and clang), 742 (SDL) objects at their distances.
+- *T2: the OPEN lines.*  B1104: g_monster_target_by_dir is g_combat_tables.monster_target_by_dir between con_hp_adj_25 and
+  save_death (crule1's fixture set in main).  B1103 / B1102's portrait byte: struct panel_state (packed) holds msg_pending
+  directly ahead of portrait_dirty and hand_glyph_mask behind the spill bytes, its last member (hud2's eight-int write from
+  the mask, which reached g_active_hand / g_view_spin / g_status_tint_0_2 in the original, writes those by name).  B1102's
+  party[7]: ghead, viewst, state2 linked directly ahead of wstate (link/modular/CODE2/order.txt) - g_pause_requested,
+  g_head, g_view, g_game, g_world in the original BSS order; 33 audit lines went stale (windows exact) and were removed.
+  link/modular/adjacent.txt: the four pairs (gate b failed on g_quest_flags -> g_ray_max_depth with the old order).  New
+  test oob2 (tests/game/combat/t_oob2.c): the three defect paths, expected values from the reference, DIFF on the modular
+  build before each change (B1104: 0 / 0 / 11 for 14 / 0 / 0; B1103: spellpanel_open[1] set), ok after it on reference,
+  phase 3, modular, PERTURB=1, IMPL=c (also PERTURB=1), OW2 and HOST; a unit test lays g_game and g_world one behind the
+  other in every configuration, so party[7]'s product order is certified by gate b's pair and the audit.  Records rerun:
+  crule1 (9), hud2 (5), main1, rest2, and the modular runs of story1 party_poison_disease_tick / hud2 game_pause (lines
+  `5.L: today's code` added).  Gate b4 unchanged (CODE2 722 equivalent).  B1105: tools/refactor/questflags.py decodes the
+  dialogue scripts at run time (INIT, RES9 from the CD image; nothing kept): 38 scripts, 51 flag numbers 4..87, no unknown
+  opcode - not reachable with the game's data (and since the party[7] change a flag >= 256 would reach the same bytes in
+  both builds).  original-bugs.md B1102 - B1105 updated; no entry added (205).
+- *T3 (bounded): save1's LEV022.DAT byte - not found.*  A temporary trace of every pf_ticks read in the SDL program (the
+  glue's pfsdl_ticks with a backtrace; reverted) shows the last CODE.2 run's reads before the first sky reseed: the
+  resource cache's LRU stamp of every res_get (res_load -> res_host_ticks: one read per glyph of drawn text, per picture),
+  ten clock_wait_ticks of story_party_remark, hud_msg_expire, clock_frame_mark, then 32 res_get stamps of the first
+  frame.  So any one-glyph difference in a text drawn before the first frame (or one resource drawn more) moves the
+  clock by one; the fake run's side was not traced (the DOS fake has no caller of a read).  LEV022.DAT stays out of save1's
+  compared files.
+- *The host layout's tail (found by the final gates).*  With the original BSS order g_view_cast_cells (castcell.asm) is the
+  map's last data symbol; the host block of it took the map's size of a last symbol (4 bytes) and view_cast's bit marks
+  ran into glibc's stdout behind .gamedata (16 CODE.2 integration runs of `make test HOST=1` ended by signal 11 at exit).
+  data_layout now puts the rest of DGROUP (the stack segment included, zero) behind the last object, as under DOS (0c6d6f93).
+- *Gates* at 0c6d6f93: make gates J=3 PASS (every row; test-slow: irqhw CODE.1 flaky under load, 1 of 3).
 
 **Status: 5.K (branch `refactor-5k` from 0afcbe0e; 2026-12-07): the platform interface written directly on the host,
 no DOS backend and no PC model in the SDL program.**
@@ -4652,7 +4813,61 @@ Mode X on DOS (owner's decision of 2026-12-07).**
   For the owner: moving vga_modex.c out of src/platform/dos would need a change of phase4-rules.md section 8's scope
   rule (not made).
 
-**Status: 5.Q (branch `refactor-5q` from 8bee12ed; 2026-12-07): the first level's missing monster (owner's play-test), save1's
+**Status: 5.P (branch `refactor-5h`, continued from 98ed8c6e with refactor-int (5.K, 5.M) merged; 2026-12-07): the
+integration of the layout lanes and the direct backend; the direct program in the layout audit; save1's LEV022.DAT.**
+- *T1: merge (4bd1d052).*  Conflicts: link/modular/CODE2/order.txt (irq_data.c, 5.M's keystate_data.c, then rng.c at
+  lib rand's place; ghead / viewst / state2 ahead of wstate kept) - checked in the map: the dword at g_kbd_code_table
+  + 0x164 (B1064's index 89) is rng.c's state, g_dos_error_code at + 0x168 and __iob at + 0x16c as in the reference;
+  CODE.1's index 89 is still g_mouse_state.  tools/refactor/gates.py (all rows of both; `layout-audit SDL` on the
+  machine build), docs/refactor/original-bugs.md (B1102 - B1105 and B1120; recounted from the table: 207 entries,
+  likely 108, certain 95, guess 4 - B1060 of lane 4.A1c had never been counted, so "205 + 1" is 207), this file (both
+  Status paragraphs).  Merged without conflict but not without a semantic one: (a) src/platform/native/native.c
+  defined the mouse records as two static arrays; it now defines the one object struct mouse_record g_mouse_driver
+  (5.J) at the DOS map's place, and tests/sdl/t_contract.c prints the distance of the status words from the reset
+  words (6 in both builds; -8 with 5.K's arrays: the contract fails, checked); (b) sdltest.py behind_table put the
+  contract's known block behind 5.L's map-distance padding instead of directly behind the key code table (presses
+  59h / 80h failed): now ahead of it; (c) the direct backend lacked 5.J's drop of the last run's clock request (T3).
+  The layout audit: candidates and reviewed lines unchanged (512 / 325, no stale line); 6 / 5 more window edges, all in
+  m17f50 / m40700's key state that 5.M split into irq_data.c and keystate_data.c, none reached by an access.  No
+  mutation record stale (`mutrec.py stale`: 0 of 403); world1 run on the reference again (its fake's files changed
+  with 5.M's move: phase4-check).  make gates J=3 on the merge: PASS, every row (test-slow: irqhw CODE.2 flaky under
+  load, 1 of 3); `make test-slow J=1` alone afterwards: irqauto CODE.2 lost 4 of 7 keys once (another lane's builds
+  ran), ok in the two runs after.
+- *T2: the direct program in the layout audit (d8fcf577).*  `make layout-audit SDL=1` follows BACKEND= / HOSTCC= as
+  `make SDL=1` (default direct).  layoutaudit.py --native: the objects of the DOS map that src/platform/native
+  defines itself (per program the tick count DAT_00032934 / DAT_0005f58c and g_mouse_driver) must each be one symbol
+  of the program's data block - so the distance check holds them at their map places - and the mouse record must be
+  among them; self-check per program: each moved 6 bytes nearer is found, the record left out is found.  Negative
+  check on a real build: 5.K's native.c built and audited - FAIL in both programs.  Rows `layout-audit SDL` (machine),
+  `layout-audit SDL direct` (also in gates-quick), `layout-audit SDL direct clang`: 742 / 713 / 713 objects at their
+  distances.
+- *T3: save1's LEV022.DAT (82c267ca) - found and fixed on the harness side.*  Temporary traces (not committed) of the
+  caller of every clock read in the fake run (the host build of the fake backend, as sdltest.py makes its fake runs)
+  and in the SDL program, then of every rng_seed / rng_next.  (1) The direct backend took CODE.1's last @T (10221) as
+  CODE.2's first clock (5.J's fix was on the machine only): events.c drops it.  (2) CODE.2's fake sets its clock to 1
+  at pf_irq_install, before any read; the SDL run started at 0 - this was the "one read fewer" (52 / 565 against
+  53 / 566): in lock step a CODE.2 run starts with the tick request 1; the 20335 clock reads of the last CODE.2 run then
+  have the same callers and values in both.  (3) The byte: src/platform/fake/mouse_c2.c re-seeds the generator with 1
+  at the first pf_mouse_reset of a run (after rng_seed_from_ticks's BIOS tick); the SDL program did not, so the level
+  loader's rolls started from state 0 (the walker's hit points 16 against 15).  glue.c pfsdl_mouse_reset does the same
+  for CODE.2 in lock step (pf_mouse_reset hooked; once per run, pfm_program_starts).  No drawing difference was
+  involved.  WORK\LEV022.DAT is one of save1's compared files; e2e 6 of 6 on the machine, direct and direct clang
+  builds; without (3) the file differs.
+- *T1b: refactor-int merged again (8bee12ed: lanes 5.N, the sound behind pf_audio.h, and 5.O, the linear VGA storage of
+  the direct build).*  Conflicts: tools/port/sdlprog.py (5.O's PORT_IO_FILES / PLANAR / VGA_LITERAL kept, HOOKED with this
+  lane's pf_mouse_reset), docs/REFACTOR.md (5.N / 5.O ahead of this paragraph), the two mutation records mouse3
+  pf_mouse_reset (both sides had run them: taken from refactor-int, then stale by code - the mouse record of 5.J against
+  5.N's renamed tree - and run again: 7 of 7 killed in both programs, as before).  No other record stale; snd, lx1, sys2,
+  mouse3 run on the reference again (their files changed with 5.N's renames: phase4-check).  Layout audit unchanged
+  (129 / 352 edges, 512 / 325 candidates reviewed; direct: 713 objects, the native objects checked).
+- *Scope (coordinator, 2026-12-07):* the missing first monster of the owner's direct build and any further LEV022 / clock
+  work are lane 5.Q's; T3 above was done and gated before that change.
+- *Gates.*  After the first merge and T2 / T3 (d50ac219): make gates J=3 PASS, every row.  After the second merge: a first
+  run failed once in `test` (cast CODE.2, one line; ok twice alone with CACHE=0 - the same flake under load as in 5.L);
+  the full run after it PASS, every row (`test HOST linear` and the three `layout-audit SDL` rows included).
+- *Defects:* none registered (207).
+
+**Status: 5.Q (branch `refactor-5q` from 8bee12ed, refactor-int 2297ce3c (5.P) merged; 2026-12-07): the first level's missing monster (owner's play-test), save1's
 level file.**
 - *The owner's bug: reproducible, on every SDL build; the cause is the launcher, not a backend.*  The play copy's
   WORK held WORK\LEV022.DAT (and LEV019 / LEV023, SAVE.DAT) from an earlier session in which the level's only monster,
@@ -4674,22 +4889,16 @@ level file.**
   the stale WORK\LEV022.DAT: absent in every run of the builds before the fix (direct and machine), present in every run
   after it (both backends; the sdl-rt checks below).  Neither the tick delivery (late ticks while loading), the heap,
   the file wrappers nor the resource cache was involved: with a clean WORK the monster is never missing.
-- *save1's LEV022.DAT byte (5.G open point 1; 5.J / 5.L): two differences of the lock-step harness from the fake runs, both
-  fixed in the harness.*  A probe of every rng_seed / rng_next with its caller (temporary, not committed) showed the same
-  start-up seed 0 (BIOS tick) on both sides, then the fake's mouse reset re-seeding with 1
-  (src/platform/fake/mouse_c2.c pf_mouse_reset: "re-seeds the generator with a constant"), which the SDL run did not do:
-  every roll after it differed (hit points 16 / 15, its moves).  Now the glue hooks the program's pf_mouse_reset
-  (sdlprog.py HOOKED; glue.c pfsdl_mouse_reset) and, in lock step only, CODE.2's first reset re-seeds with 1.  The one
-  clock read (52 / 565 against 53 / 566 at the first sky reseeds): not a missing read - the fake's CODE.2 sets its virtual
-  clock to 1 when the program installs its timer handler (irq_c2.c pf_irq_install); the lock step now does the same
-  (machine.c _dos_setvect of vector 8, events.c pfn_attach: the next read takes the count 1 before its tick, as a
-  script's `@T`); both runs then reseed at 53 / 566 / 1889 ... .  5.J's drop of the last run's clock request at a program
-  start is in both backends (the same line as 5.J's in machine.c).  Real time is untouched by both.
-- *Gates (only additions).*  e2e save1 compares WORK\LEV022.DAT and SAVE00\LEV022.DAT besides the save files (the monster
-  table with the rest of the level, byte for byte with the fake); new scenario work1: save1's steps with a WORK\LEV022.DAT
+- *save1's LEV022.DAT byte (5.G open point 1; 5.J / 5.L): found here independently of lane 5.P and merged with 5.P's
+  version (above), which is the one kept.*  A probe of every rng_seed / rng_next with its caller (temporary, not
+  committed) showed the same start-up seed 0 on both sides, then the fake mouse's re-seed with 1 at CODE.2's first reset,
+  which the SDL lock step lacked (hit points 16 / 15); and the "one clock read fewer" is the fake's virtual clock set to
+  1 at pf_irq_install.  5.P's glue.c pfsdl_mouse_reset and its CODE.2 start clock (machine.c / events.c) do both; this
+  lane's equivalent changes (the clock taken at the install of the timer handler) were dropped in the merge.
+- *Gates (only additions).*  New scenario work1: save1's steps with a WORK\LEV022.DAT
   planted whose monsters are dead (made at test time from the game directory's SAVE01\LEV022.DAT: hit points 0, absent
   bit), compared with the fake runs (no such file): exits, CHARS, 5 pages, the 4 files, and WORK empty at the end (fails
-  before the fix: every page and the level differ); the WORK files of the last CODE.2 run are read from the program's
+  before the fix: every page and the level differ); save1 also compares SAVE00\LEV022.DAT; the WORK files of the last CODE.2 run are read from the program's
   log (sdltest.py).  sdl-rt (both backends): newgame-0..4, real time with the same planted file, quick save at 5.0, 5.4,
   5.8, 6.2, 6.6 s (RAVENLOFT_INPUT, sdl.c: mouse button and letter keys at given seconds): SAVE00\LEV022.DAT must hold
   every monster present (fails before the fix).  t_contract (CODE.2): a directory emptied by the FCB delete between

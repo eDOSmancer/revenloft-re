@@ -241,6 +241,10 @@ struct combat_tables {
     signed char str_hit_adj[25];        /* +: the to-hit adjustment of a strength score 1 .. 25 (AD&D 2e table 1), [score - 1] */
     signed char str_dmg_adj[25];        /* +: the damage adjustment of a strength score 1 .. 25, [score - 1] */
     signed char con_hp_adj_25[25];      /* +: the hit point adjustment of a constitution score 1 .. 25 (warriors); no code refers to it */
+    /* B1104 (lane 5.L): a strength drained below 0 is 255, and party_attack reads str_dmg_adj[254] - 10 bytes behind
+     * this table, in save_death, as in the original: the table stays here, between the strength and the saving throw
+     * tables (test oob2) */
+    unsigned char monster_target_by_dir[10];    /* g_monster_target_by_dir: which member a monster attacks by its facing relative to the party's (0 left front, 1 right front, 4..7: random choices, 5 = front pair; combat_monster_strike) */
     int save_death[6][23];              /* g_save_death_table, g_save_death_table_rest: the saving throw against death, paralysis and poison by class code and level index (combat_saving_throw; the original names the first entry and the rest) */
     int save_spell[6][23];              /* g_save_spell_table, g_save_spell_table_rest: the saving throw against spells, the same layout (combat_saving_throw_spell) */
 };
@@ -315,19 +319,49 @@ extern struct pointer_state g_pointer;
 /* the panels of the game screen (game UI; lane 4.A1): the redraw flags of the four portraits and the two spell panels
    (the left one for members 0 and 1, the right one for members 2 and 3).  The original image has one object per
    element (g_portrait_dirty, _1, _2, _3; g_spellpanel_member, _1 ...), in three modules; the code indexes them as
-   arrays, which they are here.  Defined in src/game/ui/panstate.c. */
+   arrays, which they are here.  Defined in src/game/ui/panstate.c.
+   Lane 5.L: the portrait flags are indexed outside 0..3 (B1102, B1103): the bytes ahead of and behind them are the
+   original's - msg_pending directly ahead, the two spill bytes and hand_glyph_mask directly behind (packed: the mask
+   lies at an odd offset, as the original's flags did not). */
+#pragma pack(1)
 struct panel_state {
     int spellpanel_member[2];           /* g_spellpanel_member, g_spellpanel_member_1: the member whose spells the panel lists (saved) */
     unsigned spellpanel_busy_until[2];  /* g_spellpanel_busy_until, g_spellpanel_busy_until_1: the game clock tick until which the panel is busy after a cast, 0: not busy */
+    int member_sheet_mode[4];           /* g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3: member k's panel shows the character sheet (1) or the pack grid (0) */
     unsigned char spellpanel_open[2];   /* g_spellpanel_open, g_spellpanel_open_1: 0 closed, 1 open and drawn, 2 open and to be redrawn */
+    /* B1103 (lane 5.L): party_break_invisibility(-1) of a monster missile sets portrait_dirty[-1] - this byte, directly
+     * ahead of the flags as in the original */
+    unsigned char msg_pending;          /* g_msg_pending: a message is waiting to be drawn on the message line (hud_msg_post, hud_msg_draw) */
     unsigned char portrait_dirty[4];    /* g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3: portrait k has to be redrawn (hud_draw_party_panels) */
     /* B202 (docs/refactor/original-bugs.md): story_possess_member sets flag 4 when no member qualifies - the first of
      * these two bytes, which lay behind the four flags in the original and which nothing reads; they stay directly
      * behind portrait_dirty (link/modular/adjacent.txt) */
     unsigned char portrait_dirty_spill[2];  /* g_pad_0005cf5e: the bytes behind the four flags (B202) */
-    int member_sheet_mode[4];           /* g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3: member k's panel shows the character sheet (1) or the pack grid (0) */
+    /* B1102 (lane 5.L): a returning weapon thrown from the cursor (owner 7) sets portrait_dirty[7] - byte 1 of
+     * hand_glyph_mask[0], directly behind the spill bytes as in the original */
+    int hand_glyph_mask[2];             /* g_hand_glyph_mask: per sex, the portrait faces (bit per face) drawn with the other hand glyph (hud_draw_party_panels) */
 };
+#pragma pack()
 extern struct panel_state g_panels;
 #define pnl (&g_panels)
+
+/* the mouse driver record of the DOS backend (lane 5.J): what int 33h last answered, in two parts that the code reads
+   as arrays through one address each.  pf_mouse_reset (src/platform/dos/mouse.c) returns &present, which sys_init keeps
+   as g_mouse_state and src/platform/dos/mousedrv.c reads as short[3] ([0] present, [1] the button count, [2] the swift
+   byte); pf_mouse_read_status returns &buttons, which cursor_init / mouse_init_cursor read as short[4] ([2] the column,
+   [3] the row: the cursor's start position).  The original image has seven objects in this order; as seven, their
+   order was the compilers' name-hash order (lane 4.A1 dropped the second status word as a filler, and Open Watcom 2
+   orders them otherwise in CODE.1: column, the second word, row, buttons, swift, present, button count), so they are one
+   object here.  Defined in src/platform/dos/mouse_data.c; the fake backend has records of its own. */
+struct mouse_record {
+    short present;                      /* g_mouse_present: int 33h function 0's ax, nonzero when a driver is installed */
+    short button_count;                 /* g_mouse_button_count: function 0's bx, the number of buttons */
+    short swift;                        /* g_mouse_swift: the first byte of the SWIFT probe's answer, 0 without it */
+    short buttons;                      /* g_mouse_status_buttons: function 3's button bits (bit 0 left, bit 1 right) */
+    short unused;                       /* g_mouse_unused: a word nothing writes (the status record's second word) */
+    short col;                          /* g_mouse_status_col: the pointer column, the driver's x / 2 */
+    short row;                          /* g_mouse_status_row: the pointer row, the driver's y */
+};
+extern struct mouse_record g_mouse_driver;
 
 #endif

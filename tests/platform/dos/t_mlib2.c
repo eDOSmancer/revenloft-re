@@ -80,7 +80,17 @@ static void part_spr(void)
 /* covers: pf_mouse_set_pos pf_mouse_read_status pf_mouse_set_range_x pf_mouse_set_range_y mouse_wait_release mouse_wait_click_or_key */
 extern void pf_mouse_set_pos(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int), mouse_wait_release(void), mouse_wait_click_or_key(void);
 extern short *pf_mouse_read_status(void);
+#if defined(TEST_MODULAR) && !defined(TEST_PHASE3)
+/* lane 5.J: the seven words of the mouse driver record are one object, struct mouse_record g_mouse_driver
+   (include/c1state.h / c2state.h, defined in src/platform/dos/mouse_data.c, whose object this test links) */
+struct mouse_record { short present, button_count, swift, buttons, unused, col, row; };
+extern struct mouse_record g_mouse_driver;
+#define g_mouse_status_buttons g_mouse_driver.buttons
+#define g_mouse_status_col g_mouse_driver.col
+#define g_mouse_status_row g_mouse_driver.row
+#else
 extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
+#endif
 static int present, idle, k_ad8, k_aec, k_b1c, k_b2c, ad8_ret;
 int pf_mouse_present(void) { return present; }
 void sys_idle(void) { idle++; }

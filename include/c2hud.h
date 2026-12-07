@@ -15,8 +15,8 @@ extern unsigned char g_frame_recapture;
 extern void *g_frame_strip_left;
 extern void *g_frame_strip_right;
 extern int g_msg_expire_tick;
-extern unsigned char g_msg_pending;
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
+extern unsigned char g_msg_pending;   /* lane 5.L */
 extern unsigned char g_portrait_dirty_2;
 extern unsigned char g_portrait_dirty_3;
 #endif
@@ -24,8 +24,8 @@ extern int g_speech_voice;
 extern int g_view_frame_piece_col[12];
 extern int g_view_frame_piece_row[12];
 /* 4.T3b: the hand glyphs, the portrait-redraw flags and the message line (main_data.c, hud.c) */
-extern int g_hand_glyph_mask[2];
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
+extern int g_hand_glyph_mask[2];   /* lane 5.L */
 extern unsigned char g_portrait_dirty;    /* redraw portrait 0 (g_portrait_dirty_1.._3 follow: the four flags) */
 extern unsigned char g_portrait_dirty_1;
 #endif

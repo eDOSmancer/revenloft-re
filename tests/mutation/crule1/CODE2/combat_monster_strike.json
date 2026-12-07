@@ -1,8 +1,8 @@
 {
- "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
- "code": "da9ec8cc300787e6ccbaa9a10df53918e3ca0092",
+ "base": "902dec26f210c43b2c936320e69d12a1b4669fc9",
+ "code": "fa03216b22bf4a3f24e6e7a198acef8926e2d29f",
  "config": "modular",
- "files": "c94dbc538d2e3298763318a29af06593044dd0ae",
+ "files": "f489e9eae0e47179816b669364c460aad998b737",
  "function": "combat_monster_strike",
  "killed": 23,
  "object": "COMBRULE.OBJ",
@@ -125,6 +125,6 @@
   ]
  ],
  "test": "crule1",
- "time": 1796615726,
+ "time": 1796648061,
  "total": 23
 }

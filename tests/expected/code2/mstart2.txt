@@ -1,0 +1,8 @@
+# mstart2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver f7ecbb14ef79
+read.centre: p[0]=0 p[2]=160 p[3]=100
+init.centre: start 100 160
+read.corner: p[0]=1 p[2]=301 p[3]=187
+init.corner: start 187 301
+read.origin: p[0]=2 p[2]=0 p[3]=0
+init.origin: start 0 0
+PASSED

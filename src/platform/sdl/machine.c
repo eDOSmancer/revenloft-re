@@ -188,18 +188,12 @@ static unsigned long bios_tick;             /* 40:6Ch */
 static void bios_int8(void) { if (mode == PFM_REALTIME) bios_tick++; }   /* lock step: the tick the tests pin */
 static void iret_stub(void) { }
 void (*_dos_getvect(unsigned n))() { vecfn v = vec[n & 0xff]; return v ? v : (n & 0xff) == 8 ? bios_int8 : iret_stub; }
-void pfm_set_tick_request(int ticks);
-void _dos_setvect(unsigned n, void (*h)())
-{
-    vec[n & 0xff] = (vecfn)h;
-    /* lane 5.Q: lock step - the fake's virtual clock of CODE.2 is 1 once the program installs its timer handler
-       (src/platform/fake/irq_c2.c pf_irq_install), whatever was read before: the program's next read of the counter
-       takes the count 1 before its tick, as a script's `@T` (the DOS backend's pf_irq_install sets vector 8) */
-    if ((n & 0xff) == 8 && mode == PFM_LOCKSTEP && program == 2 && h && (vecfn)h != bios_int8 && (vecfn)h != iret_stub) pfm_set_tick_request(1);
-}
+void _dos_setvect(unsigned n, void (*h)()) { vec[n & 0xff] = (vecfn)h; }
 unsigned long pfm_bios_ticks(void) { return bios_tick; }
 unsigned long pf_machine_bios_tick(void) { return bios_tick; }
 int pfm_program(void) { return program; }
+static unsigned long starts;
+unsigned long pfm_program_starts(void) { return starts; }   /* lane 5.P */
 
 /* ------------------------------------------------------------------ the keyboard controller, the retrace */
 static unsigned char port60, port61;
@@ -397,7 +391,9 @@ void pfm_program_start(int prog)
     tick_set_req = 0;                       /* lane 5.J: a clock the script set for the last run (its last event's @T, taken at
                                                the program's next read of the counter) is not the new run's: the new run's
                                                counter starts at its own (the fake runs start each program at clock 0) */
-    program = prog;
+    if (mode == PFM_LOCKSTEP && prog == 2) { tick_set_val = 1; tick_set_req = 1; }   /* lane 5.P: CODE.2's fake (irq_c2.c
+                                               pf_irq_install) sets its clock to 1 before the first read: the same count */
+    program = prog; starts++;
     if (mode == PFM_REALTIME && !bios_tick) {
         time_t t = time(0); struct tm lt; localtime_r(&t, &lt);
         bios_tick = (unsigned long)((lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec) * 1193182ULL / 65536ULL);
