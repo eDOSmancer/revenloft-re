@@ -48,7 +48,10 @@ Options:
 ## What it does
 
 - The launcher `R.EXE` is built in: the game starts with CODE.2 (the title menu); "create characters" runs character
-  creation, which returns to the game; quitting deletes `CHARS` as `R.EXE` does.
+  creation, which returns to the game; quitting deletes `CHARS` as `R.EXE` does.  As `R.EXE`, it empties the game
+  directory's `WORK` at the start, after every run of the game program and at the end: the game keeps the levels the
+  party has visited there, and a new game would otherwise start in the levels a former session left (a killed monster
+  stays dead).
 - Keyboard and mouse reach the game as the PC's keyboard controller and mouse driver delivered them (scan codes, the
   mouse driver's events and counters); the timer runs at the PC's 18.2 Hz.  The direct backend delivers them when the
   game next calls into the platform (a tick read, a key or mouse poll, the end of a held section).

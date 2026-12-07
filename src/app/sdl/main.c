@@ -4,6 +4,10 @@
    the launcher of the game's release):
      a 256-byte configuration block, zero, whose address the programs get as their one argument in decimal;
      the directories WORK and AUTOMAPS made in the game directory;
+     the work directory emptied (lane 5.Q: R.EXE goes into WORK, deletes every file by the FCB request "???????????"
+     and goes back; "Cannot find WORK subdirectory" when it cannot enter it) at the start, after every run of CODE.2
+     and at the end - the game keeps the levels the party has seen there (WORK\LEVnnn.DAT, read in place of
+     LEVELS.DAT's level), so a new game must not find the last session's;
      CODE.2 first; its exit code 10 runs CODE.1 (character creation), whose exit code 10 runs CODE.2 again; CODE.2's
      exit code 12 (the party's death, the end of the story) deletes CHARS and runs CODE.2 again; any other exit code
      ends the loop, CHARS is deleted and the program ends with that code.
@@ -31,6 +35,7 @@
 #include <pthread.h>
 #include <signal.h>
 #include <sys/stat.h>
+#include <dirent.h>
 #include "machine.h"
 
 struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
@@ -66,6 +71,38 @@ static void sound_block(int opl2)
     block[0x32] = 2;
     block[0x64] = 1; block[0x66] = 1;
 }
+
+/* lane 5.Q: R.EXE's clean-up of the work directory (its function at 0x2558 of the release's launcher): chdir WORK, the
+   FCB delete (int 21h 13h) with drive 0 and eleven '?', chdir ".." - here on the DOS-name layer the game's own calls use
+   (src/platform/host/dosfs.c, drive D: the game directory).  In lock step the files are logged first (the tests compare
+   what CODE.2 left there, as `file after CODE.1` does for CHARS, which the launcher deletes too). */
+extern int port_chdir(const char *path);
+extern void fcb_delete(const char *fcb);
+static void work_log(void)
+{
+    DIR *d = opendir("WORK"); struct dirent *e; char names[64][16]; int n = 0, k, j;
+    if (!d) return;
+    while ((e = readdir(d)) != 0 && n < 64) if (e->d_name[0] != '.' && strlen(e->d_name) < 16) strcpy(names[n++], e->d_name);
+    closedir(d);
+    for (k = 1; k < n; k++) for (j = k; j > 0 && strcmp(names[j - 1], names[j]) > 0; j--) { char t[16]; strcpy(t, names[j]); strcpy(names[j], names[j - 1]); strcpy(names[j - 1], t); }
+    for (k = 0; k < n; k++) {
+        char path[32], line[128]; FILE *f; static unsigned char buf[1 << 20]; size_t m;
+        snprintf(path, sizeof path, "WORK/%.15s", names[k]);
+        if (!(f = fopen(path, "rb"))) continue;
+        m = fread(buf, 1, sizeof buf, f); fclose(f);
+        snprintf(line, sizeof line, "file after CODE.2: file %.31s bytes=%lu crc=%08lx", path, (unsigned long)m, pfm_crc32(0, buf, m));
+        pfsdl_script_log(line);
+    }
+}
+static void work_clear(void)
+{
+    static const char request[12] = { 0, '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?' };
+    if (port_chdir("WORK")) { printf("Cannot find WORK subdirectory\n"); return; }
+    fcb_delete(request);
+    port_chdir("..");
+}
+
+static void work_done(void) { if (lockstep) work_log(); work_clear(); }
 
 static int run(int prog)
 {
@@ -113,15 +150,18 @@ static void *game(void *arg)
     for (cycle = 0; cycle < cycles; cycle++) {
         memcpy(block, block0, sizeof block);    /* a new start of the game: R.EXE's block as at its start */
         rc = 10;
-        if (only) rc = run(only);
+        work_clear();                               /* R.EXE: WORK emptied before the first run */
+        if (only) { rc = run(only); if (only == 2) work_done(); }
         else {
             while (rc == 10) {                          /* R.EXE */
                 rc = run(2);
+                work_done();                            /* R.EXE: after every run of CODE.2 */
                 if (rc == 10) rc = run(1);
                 else if (rc == 12) { unlink("CHARS"); rc = 10; }
             }
-            unlink("CHARS");
         }
+        work_clear();                               /* R.EXE: and at the end, before CHARS goes */
+        if (!only) unlink("CHARS");
     }
     }
     exit_code = rc;
