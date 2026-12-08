@@ -226,7 +226,7 @@ def contract(verbose):
                 o = fn[:-2] + '.o'; objs.append(o)
                 if not h.cc(h.cflags(prog, True) + ['-fdata-sections'] + SANG + G64, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
                 if b64 and not SP.bits64_twin(h, prog, fn, o, False, [], log): print('BUILD-FAIL contract %s (64-bit): %s' % (f, log[-1:])); return False
-            tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT'] if variant == 'direct' else [])]
+            tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT', '-DPF_MOUSE_PIXELS'] if variant == 'direct' else [])]   # 5.X: the direct backend's pixel column range
             if variant == 'direct': tests += [(f, ['-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter']) for f in ('src/platform/native/native.c', 'src/platform/native/video.c')]   # lane 5.T: its video
             for f, extra in tests:
                 fn = os.path.join(d, 't_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(tr(f, open(P(f), encoding='latin-1').read()))

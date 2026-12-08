@@ -88,7 +88,10 @@ int pf_mouse_is_swift(void) { return P32_GET(g_mouse_state)[2] == 1; }
 int pf_mouse_button_count(void) { if (*P32_GET(g_mouse_state)) return P32_GET(g_mouse_state)[1]; return 0; }
 int pf_mouse_query_swift(void) { return 0; }
 void pf_mouse_set_pos(int row, int col) { if (pf_mouse_present()) { pfn_point(); pfn_mouse_set(col * 2, row); } }
-void pf_mouse_set_range_x(int lo, int hi) { if (pf_mouse_present()) { pfn_point(); pfn_mouse_range_x(lo, hi); } }
+/* lane 5.X: the column range in pixels (include/pf_input.h pf_mouse_set_cols; the game's objects of this build call it in
+   place of the driver-unit pf_mouse_set_range_x, which this backend does not have); events.c keeps the driver's half-pixel
+   resolution, as set_pos, read_status and the event entry convert it */
+void pf_mouse_set_cols(int lo, int hi) { if (pf_mouse_present()) { pfn_point(); pfn_mouse_range_x(lo * 2, hi * 2); } }
 void pf_mouse_set_range_y(int lo, int hi) { if (pf_mouse_present()) { pfn_point(); pfn_mouse_range_y(lo, hi); } }
 short *pf_mouse_read_status(void)
 {

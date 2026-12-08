@@ -12,11 +12,13 @@
    include/pf_input.h).  CODE.2's pf_key_is_down shares its return instruction with pf_key_empty_stub behind it (the
    compiler drops the jump to an identical return that follows): the stub came along. */
 #include "c1pf.h"
+#include "c1eng.h"                     /* the key state (lane 5.X: declared with the engine) */
 #include "keys.h"
 #include <string.h>
 extern void pf_host_poll(void), pf_host_sync(void);
 /* @modular CODE2 */
 #include "c2pf.h"
+#include "c2eng.h"                     /* the key state (lane 5.X: declared with the engine) */
 #include "keys.h"
 #include <string.h>
 extern void pf_host_poll(void), pf_host_sync(void);

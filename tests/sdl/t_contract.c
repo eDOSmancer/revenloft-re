@@ -12,6 +12,9 @@
 #include <string.h>
 #include "pf_host.h"
 #include "pf_input.h"
+#if !defined(PF_MOUSE_PIXELS)     /* lane 5.X: the DOS backend's form of the column range, as c1pf.h / c2pf.h define it */
+#define pf_mouse_set_cols(lo, hi) pf_mouse_set_range_x((lo) * 2, (hi) * 2)
+#endif
 
 #ifdef CONTRACT_DIRECT
 #define BACKEND "direct"
@@ -185,11 +188,13 @@ int main(int argc, char **argv)
     st = pf_mouse_read_status(); printf("status at reset: buttons %d col %d row %d\n", st[0], st[2], st[3]);
     /* lane 5.P: one record (struct mouse_record g_mouse_driver): the status words lie 3 words behind the reset words */
     printf("mouse record: status words %d bytes behind the reset words\n", (int)((char *)st - (char *)g_mouse_state));
-    pf_mouse_set_range_y(0, 0xc7); pf_mouse_set_range_x(0, 0x27e); pf_mouse_set_pos(0xc8, 0xa0);
+    /* lane 5.X: the column range in pixels (include/pf_input.h: the DOS backend's pf_mouse_set_range_x with both ends
+       doubled, the direct backend's own pf_mouse_set_cols) */
+    pf_mouse_set_range_y(0, 0xc7); pf_mouse_set_cols(0, 0x13f); pf_mouse_set_pos(0xc8, 0xa0);
     st = pf_mouse_read_status(); printf("status after set pos 200, 160: buttons %d col %d row %d\n", st[0], st[2], st[3]);
-    pf_mouse_set_range_x(0x27e, 0x10); pf_mouse_set_pos(5, 2);
+    pf_mouse_set_cols(0x13f, 8); pf_mouse_set_pos(5, 2);
     st = pf_mouse_read_status(); printf("range swapped, pos 5, 2: col %d row %d\n", st[2], st[3]);
-    pf_mouse_set_range_x(0, 0x27e);
+    pf_mouse_set_cols(0, 0x13f);
     pf_mouse_install_callback(0x1f);
     pfm_post_mouse(100 * 65536 / 639 + 1, 50 * 65536 / 200 + 1, 1, 4, -6); pfm_service();
     st = pf_mouse_read_status(); printf("after a left press: buttons %d col %d row %d events %d\n", st[0], st[2], st[3], mouse_n);
