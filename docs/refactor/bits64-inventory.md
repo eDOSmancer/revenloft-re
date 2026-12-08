@@ -95,3 +95,62 @@ and g_sintab_pool (sintab.c, zero).  References by name in src/ and include/: ab
 | view_scene | 68 -> 136 | 17 (the scene's tables) | g_view_scene, view_scene (new) |
 | pf_host_ops, res_host_ops | 44 -> 88 | 11 function pointers each | host_table (new) |
 | view_scene_ops (two), cine_story_ops, pointer_game_ops, res_sprite_ops | 8 / 16 -> 16 / 32 | function pointers | ops tables (new) |
+
+## 4. Design
+
+**Decision: the game keeps its 32-bit data model; its code is LP64.**  What the game stores - its data objects, the
+members of its records and state objects, its heap records - keeps the sizes and the places it has in the 32-bit
+builds, which are the DOS build's: a pointer stored there is a 4-byte slot holding an address below 2 GB.  A pointer in
+a local variable, a parameter or a return value is a native 64-bit pointer.  The lossless argument of the 32-bit
+builds then holds unchanged for the 64-bit one: the same layout at the same distances (the layout audit's host check
+applies as it is), the same bytes in the slots the out-of-bounds defects read (B162 reads a string pointer's four
+bytes in both), and saved files that cannot change (serialised field by field since step 3.5; no pointer of classes 4 /
+5 is written).  The 32-bit builds do not change: every construct below is the original text under the original
+compilers and Open Watcom 2 and the plain type in the 32-bit host / SDL builds (gate b4 equivalent, layout audits and
+tests unchanged).
+
+1. *`long` is 32 bits in the game* (class 1).  The game's objects and the per-program platform objects (native.c,
+   pfaudio.c, glue.c) are compiled with compat.h's `long` as `int` (`PORT_LONG32`, the 64-bit probe's switch), and so
+   is the VGA model (vga.c), whose functions the game calls with `unsigned long` arguments (class 14): both sides of
+   each prototype have the same widths.  The sources keep `long`: under Watcom it is the 32-bit type they mean.  Not
+   chosen: a typedef in 290 lines (no object would change, but every later line of C would have to remember it).
+2. *Low memory* (classes 2, 13).  The 64-bit program is linked without PIE (code, data and literals below 4 GB, the
+   small code model); the game's heap (pfm_malloc, and the DOS blocks of the direct backend) is an arena mapped below
+   2 GB (MAP_32BIT); the game thread's stack is mapped there too; `_argv` and getenv's result are copies there.  Every
+   pointer the game turns into an `int` or keeps in a slot then survives the round trip (the 248 casts of class 2 need
+   no change), and an address that does not fit is stopped where it is stored (P32_SET checks it).
+3. *Pointer storage as 4-byte slots* (classes 4, 5, 7): include/p32.h.  `P32(T)` declares a stored pointer to T:
+   `T *` for the original compilers, Open Watcom 2 and the 32-bit host builds; in the 64-bit build (PF_P32_SLOTS) a
+   packed 4-byte union that carries T.  `P32_GET(x)` reads it as a `T *`, `P32_SET(x, v)` stores (its value is the
+   pointer, as an assignment's), `P32_INIT(v)` is an initialiser; in 32 bits each is the plain expression, so the text
+   the Watcom compilers see differs from today's by parentheses only.  The union cannot be used as a pointer: the 64-bit
+   build finds every access not converted.  The record and state checks (include/sizes.h, c1stchk.h, c2stchk.h) hold
+   unchanged in 64 bits - no `-m64` variant of any size; RES_ENTRY_SIZE stays 9.  Function pointers through a function
+   type (`P32(hook_fn)`).
+4. *Initial values* (gcc and clang cannot initialise a 4-byte object with an address): in the 64-bit build a data-only
+   source file (no function: every original pointer object but two lives in one, section 2) is compiled `-m32 -S` and
+   its assembly assembled as an x86-64 object - the 32-bit build's bytes and sizes, each address a 32-bit absolute
+   relocation (R_X86_64_32: the linker refuses one that does not fit).  A code file with an initialised slot
+   (dialogue.c: g_drop_member_prompt, g_named_npc_table) gets those objects' sections, with the literals they name, the
+   same way.  A check compares every data object of the 64-bit compile with its 32-bit twin: equal sizes, but for the
+   refactor's own native objects (item 5).
+5. *The refactor's own pointer objects* (the 20 new ones of section 2: ops tables of function pointers, hooks, host
+   tables, the scene record): not original data, absent from the reference image, so no access of the original code
+   reaches them.  In the 64-bit build they stay native and lie behind the program's ordered objects (inside its data
+   block, restored per run as the rest); their place in the map's order keeps the 32-bit image's bytes.  The layout
+   check skips an object out of its place only when the reference image does not have it (a rule, checked per object,
+   not a list).
+6. *Records only in locals or the heap* (rest_cure, rest_cure_req, level_writer, res_group): native; a slot only where
+   the record's size is used as a number (res_entry) or the record lies in the data (the rest).
+
+**Why not widen.**  The alternative - native 8-byte pointers everywhere, records and state objects at their 64-bit
+layout, the save formats serialised field by field (they already are) - writes less: no access changes.  But each of
+the 168 objects and 25 types moves the bytes behind it, so the DOS layout the defect register depends on (class 12) is
+gone in the 64-bit build: the layout audit would need a 64-bit notion of "the same place", every defect that reaches
+pointer storage (B162) or crosses a state object holding pointers (B1102, the world_state pairs) would read other
+bytes than in the 32-bit builds, and the lossless argument would rest on the tests alone.  Run on that layout (the
+pointer objects out of their places), the audit gives CODE.1 2 and CODE.2 155 new candidates on 12 objects
+(g_container_types 67, the slot store behind it 62, g_save_dir_template 10, ...), each to be reviewed from the original
+code, and B162 / B1102 would have to be re-registered as differing.  The slots cost about 1300 access lines
+(`P32_GET` / `P32_SET`), mechanical, each found by the compiler in the 64-bit build and proven by gate b4 in the DOS
+build; the widening cost is the reviews and a weaker argument, for ever.
