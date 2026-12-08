@@ -64,6 +64,15 @@ def records(b):
 
 def idx(d, o): return (((d[o] & 0x7f) << 8) | d[o + 1], o + 2) if d[o] & 0x80 else (d[o], o + 1)
 
+_SPLIT = None
+def split_objects():
+    """the objects of the module splits of link/modular/splits.txt, both programs (lane 5.W)"""
+    global _SPLIT
+    if _SPLIT is None:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import lediff
+        _SPLIT = {x for old, news in lediff.read_splits(os.path.join(ROOT, 'link', 'modular', 'splits.txt')) for x in news}
+    return _SPLIT
+
 class Obj:
     """one object file: segments (name, class), public / local symbols, external names, references"""
     def __init__(self, path):
@@ -156,6 +165,11 @@ class Obj:
         labels = set(re.findall(r'^(L_[0-9a-f]{8}):', source, re.M))
         try: base = int(self.name[1:], 16) if re.match(r'^a[0-9a-f]{5}$', self.name) else None
         except ValueError: base = None
+        # lane 5.W: an object of a split module (link/modular/splits.txt: vmath, a45680, sprscale) does not start at the
+        # address its name says, or has no such name: its original address is that of its first public routine
+        # FUN_<address> less the routine's offset (for a whole module the same as the name's)
+        fun = sorted((off, n) for si, off, n, pub in self.syms if pub and self.is_code(si) and re.fullmatch(r'FUN_000[0-9a-f]{5}', n))
+        if fun and self.name in split_objects(): base = int(fun[0][1][4:], 16) - fun[0][0]
         if base is None: return
         for si, buf in self.data.items():
             if not self.is_code(si): continue
@@ -381,9 +395,10 @@ def ail_refs(prog, build, iface=None):
     """lane 5.N, the AIL rule: (referrer, symbol) for every reference (call, address, data) from a function or object of
     a layer above the platform (core, res, engine, game, app; by file or reclass.csv) to the AIL/32 run-time other than
     through the sound interface: a symbol whose name starts with ail_ (or its cdecl label _ail_), or a symbol of
-    src/thirdparty/ail that is neither a name of include/pf_audio.h (on DOS the run-time's entry points carry the
-    interface's names) nor code the names database gives to another area (the engine's fixed-point and scaled-sprite
-    code that lives in CODE.2's module a45680: engine:core / engine:view)"""
+    src/thirdparty/ail that is not a name of include/pf_audio.h (on DOS the run-time's entry points carry the
+    interface's names).  (Until lane 5.W a symbol the names database gives to another area was let through: the
+    engine's fixed-point and scaled-sprite code of CODE.2's module a45680, now in src/engine/view/x86/vmath.asm and
+    sprscale.asm - ail_contents checks that none is left in the run-time's files)"""
     edges, L, F, ren, recl = graph(prog, build)
     area = {r['original']: r['area'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
     iface = audio_interface() if iface is None else iface; out = set()
@@ -392,7 +407,28 @@ def ail_refs(prog, build, iface=None):
         n = d.rpartition(':')[2]; base = n[1:] if n.startswith('_') and n[1:] in ren else n
         new = ren.get(base, base)
         if new.startswith('ail_'): out.add((show(s, ren), new)); continue
-        if F[d].startswith(AIL_DIR) and new not in iface and area.get(base, 'lib').startswith('lib'): out.add((show(s, ren), new))
+        if F[d].startswith(AIL_DIR) and new not in iface: out.add((show(s, ren), new))
+    return sorted(out)
+
+def ail_contents(prog, build, area_of=None):
+    """lane 5.W, the AIL rule's other half: (file, symbol, area) for every public symbol an object of src/thirdparty/ail
+    defines that the names database does not give to the AIL run-time (area lib:*) - no engine or game code in the
+    audio module.  A public symbol the names database does not know counts as well; local routine labels (L_<address>,
+    LAB_<address>) are the run-time's own.  area_of: {original name: area} in place of the database (self-check)"""
+    lk = os.path.join(build, prog, 'link'); files = {}
+    for l in open(os.path.join(lk, 'OBJECTS.TXT')):
+        w = l.split()
+        if w and not l.startswith('#') and len(w) > 2: files[w[0].lower()] = w[2]
+    area = {r['original']: r['area'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
+    area.update(area_of or {}); out = set()
+    for l in open(os.path.join(lk, 'LINK.LNK')):
+        if not l.lower().startswith('file '): continue
+        f = l.split(None, 1)[1].strip(); m = os.path.splitext(f)[0].lower()
+        if not files.get(m, '').startswith(AIL_DIR): continue
+        for si, off, n, pub in Obj(os.path.join(lk, f)).syms:
+            if not pub: continue
+            base = n[1:] if n.startswith('_') and n[1:] in area else n
+            if not area.get(base, '?').startswith('lib'): out.add((files[m], base, area.get(base, 'not in the names database')))
     return sorted(out)
 
 def exit_checks(build, progs, strict):
@@ -425,6 +461,12 @@ def exit_checks(build, progs, strict):
         for drop in ('pf_audio_sequence_status', 'pf_audio_load_driver'):
             if not ail_refs(p, build, iface - {drop}):
                 n += 1; print('%s: AIL RULE BROKEN: %s taken out of the interface, and no reference found' % (p, drop))
+        ac = ail_contents(p, build); n += len(ac)
+        print("%s: the AIL run-time's files define no code or data of another layer: %d symbols%s" % (p, len(ac), '' if ac else ' - OK'))
+        for f, s_, a_ in ac: print('    %s: %s (%s)' % (f, s_, a_))
+        if p == 'CODE2':                             # self-check: an AIL entry given to the engine must be found
+            if not ail_contents(p, build, {'FUN_00046254': 'engine:view'}):
+                n += 1; print('%s: AIL CONTENTS RULE BROKEN: FUN_00046254 given to engine:view, and not found' % p)
     for p in progs:
         rd = res_draw_calls(p, build); n += len(rd)
         print('%s: res calls no draw function: %d calls%s' % (p, len(rd), '' if rd else ' - OK'))

@@ -72,7 +72,9 @@ lib  exit     CLIB3S.LIB
 lib  getenv   CLIB3S.LIB
 lib  atoi     CLIB3S.LIB
 lib  cstrt386 CLIB3S.LIB
+asm  vmath    src/engine/view/x86/vmath.asm                -3p -mf -c
 asm  a45680   src/thirdparty/ail/ail.asm                   -3p -mf -c
+asm  sprscale src/engine/view/x86/sprscale.asm             -3p -mf -c
 lib  sound    CLIB3S.LIB
 lib  itoa     CLIB3S.LIB
 lib  ltoa     CLIB3S.LIB

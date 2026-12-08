@@ -5042,6 +5042,41 @@ reference of every SDL lock-step scenario; a save to a numbered slot; the engine
   change of lediff's rule (owner) - not done; details in docs/refactor/native-inventory.md section 9 item 5.
 - *Defects:* none registered.
 
+**Status: 5.W (branch `refactor-5w` from refactor-int 18b08cb8; 2026-12-08): the engine code out of ail.asm, under the
+owner's module-split rule.**
+- *The rule (approved by the owner on 2026-12-08; docs/refactor/phase4-rules.md section 8, "The module-split rule").*  A
+  module split is accepted when every loaded page byte and every symbol address is identical and the fixup records are
+  the same set - nothing weaker.  Implemented as a list, link/modular/splits.txt (`[CODE1:|CODE2:]OLD STEP NEW1 NEW2
+  ...`), read by gates b and b4 (lediff.py `--splits`, phase3ref.py b4), the coverage gate and the layout audit.  For a
+  listed split the build links, lediff.verify_split checks over the old module's range, every segment: the new parts
+  follow one another and lie where the unsplit module would (its alignment, its length), every symbol of the module at
+  the same offset and no other, the fixup records the same set (inside targets by offset, outside ones by symbol +
+  offset), every loaded byte the same but those fields and the rel32 of a call out of the range to the same symbol + offset;
+  any difference fails the gate (`splits: BROKEN`).  Then the objects are attributed as the old module.  Unlisted modules
+  are compared as before.  Self-check: tools/refactor/splitrule.py, 22 cases run by every gate b / b4 that reads the list
+  (a byte changed in code, unnamed bytes or data, a symbol moved / missing / added, a fixup retargeted inside or outside,
+  missing or of another type, a call out of or inside the module changed, a wrong placement, another object between, one
+  byte longer, an incomplete split: each reported; the split as linked and the module moved as a whole: verified).
+- *The split.*  5.V's three files, unchanged: src/engine/view/x86/vmath.asm, src/thirdparty/ail/ail.asm,
+  src/engine/view/x86/sprscale.asm, linked in that order where a45680 was (link/modular/CODE2/order.txt; the exact text of
+  the module, link/exact/CODE2/a45680.lst, the same).  CODE.2 with and without it: same objects, page bytes and fixup
+  set, same map but the module names.  Gate b CODE1 288 / CODE2 500, gate b4 CODE1 397 / CODE2 722 equivalent, 0 different,
+  `splits: VERIFIED`; IMPL=c and PERTURB=1 gate b pass too.  The layout audit is unchanged (CODE2: 352 window edges,
+  325 candidates, all reviewed).
+- *The layer rule, literal.*  layers.py: the AIL rule's area exception is gone (any symbol of src/thirdparty/ail other
+  than the pf_audio.h names counts), and ail_contents: every public symbol of the AIL objects must be the run-time's
+  (names database area lib:*), with a self-check (an AIL entry given to the engine must be found).  `make layers`: 0
+  upward calls, 0 references, 0 foreign symbols in both programs.  The local routines of a split object are named from
+  its first public routine's address (name_local_routines; the object names vmath / sprscale carry none).
+- *Tests.*  vmath, vsprite, cast, move2, view and view2 linked ail.asm for engine code; they link the routines by name
+  now (fixed_mul_trig / math_abs / view_draw_scaled_sprite: the modular build takes vmath.asm / sprscale.asm, the
+  reference the module), no symbol of the module or of the AIL stubbed, expected files unchanged, green in the modular,
+  reference, phase3, IMPL=c and PERTURB=1 configurations.  `mutrec.py stale` named the 9 records keyed by those manifest
+  lines (move2 party_motion_update; view rest_area_enclosed, rest_blocked, save_update_fixture_flag; view2
+  move_cell_has_exit_gate, move_hits_monster, move_point_in_hostile, move_step_vector, view_pick_sprite_frame): all run
+  again, each with the counts it had (11/14, 5/5, 16/16, 4/23, 4/4, 7/7, 8/8, 8/8, 24/24); 0 stale after.
+- *Defects:* none registered.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

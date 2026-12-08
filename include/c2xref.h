@@ -16,7 +16,7 @@ extern void lzss_put_byte(int value);
 extern unsigned char g_lzss_done;
 extern unsigned char s_lzss_ring[];                /* 8212 bytes: the ring (4096) and the strip merge's table */
 
-/* the fixed-point and projection helpers of src/thirdparty/ail/ail.asm (CODE.2 a45680) */
+/* the fixed-point and projection helpers of src/engine/view/x86/vmath.asm (CODE.2 a45680, lane 5.W) */
 extern int fixed_mul_trig(int a, int b);
 extern int fixed_mul_frac(int a, int b);
 extern int math_abs(int v);
@@ -103,7 +103,7 @@ extern unsigned long s_plane_dst, s_plane_texture;
 extern unsigned char s_plane_row_table[];          /* 128 x 6 bytes */
 
 /* the ray caster and wall drawer (raycast.asm, C reference src/engine/view/raycast.c: also view_cast, view_draw_walls)
-   and the scaled sprite drawer of ail.asm (a45680, C reference src/engine/view/sprscale.c), step 3.9z after 3.9c: the
+   and the scaled sprite drawer of sprscale.asm (a45680, C reference src/engine/view/sprscale.c), step 3.9z after 3.9c: the
    globals they read and write and the local labels of the assembler modules (exported in IMPL=c) */
 extern void view_cast(void);
 extern void view_draw_walls(void);

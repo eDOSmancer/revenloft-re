@@ -4,3 +4,4 @@
 # data), every loaded byte is the same, every symbol of the old module lies at the same address (and no other), and
 # the fixup records are the same set - then they compare the range as the old module; any difference fails the gate.
 # One per line, `[CODE1:|CODE2:]OLD STEP NEW1 NEW2 ...  # note`, object names as in link/modular/<PROG>/order.txt.
+CODE2:a45680  5.W  vmath a45680 sprscale  # engine | AIL run-time | engine (docs/refactor/native-inventory.md section 9 item 5)

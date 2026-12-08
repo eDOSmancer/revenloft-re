@@ -447,7 +447,9 @@ data (lediff.verify_split):
 Gate b's side A (the reference, tag phase2) and b4's (tag phase3) have the module elsewhere than build/modular, as every
 module may lie elsewhere under these gates; the offsets in the range, and the out-of-range references by symbol, are
 how "identical" reads there: the conditions above hold exactly when the range is, byte for byte and fixup for fixup,
-what the unsplit module gives at B's place.  Any difference fails the gate (`splits: BROKEN`), as
+what the unsplit module gives at B's place.  (Lane 5.W also compared the two builds of the same tree directly: CODE.2
+with and without the split have the same objects, the same page bytes, the same fixup set - the records of three code
+pages in another order - and the same map but the module names.)  Any difference fails the gate (`splits: BROKEN`), as
 does a split linked incompletely.  Then the new objects are attributed as the old module (one module, one part per
 segment, one code object), so that every extent and every reference reads as unsplit and the per-symbol comparison is
 the usual one.  A module that is not listed is compared exactly as before.  The rule's own cases
@@ -456,6 +458,8 @@ function, in unnamed bytes or in the data, a symbol moved, missing or added, a f
 range, missing or of another type, a call out of the module to another symbol, a call inside it changed, a placement
 the unsplit module would not have, another object between the new ones, a range one byte longer, and a split linked
 incompletely are each reported) run in every gate b / b4 that reads the list; a failing case fails the gate.
+Listed: CODE2 a45680 = src/engine/view/x86/vmath.asm + src/thirdparty/ail/ail.asm + src/engine/view/x86/sprscale.asm
+(lane 5.W; docs/refactor/native-inventory.md section 9 item 5).
 
 **Platform code by design (lane 4.X1; an inventory rule, not a gate; approved by the owner on 2026-12-01).**  The inventory
 (`make phase4-status`, docs/refactor/phase4-work.csv column `scope`; tools/refactor/phase4work.py scope_of) gives every

@@ -295,7 +295,8 @@ Lane 5.T (section 9, "Result (lane 5.T)"): item 4 is done for the direct build -
 is left after it: item 1's declarations (c1pf.h / c2pf.h), item 3 (searches, drives, directories per backend over the C
 library's DOS calls), item 6 (mouse units: kept by decision), item 7, the plane-major sprite / rectangle data (a format
 of the resources that the direct video reads as such - not a VGA dependency), the unit tests misc / floor setting the
-Mode X page address themselves (section 9 item 2), and the engine code inside CODE.2's ail.asm (section 9 item 5).
+Mode X page address themselves (section 9 item 2).  (The engine code inside CODE.2's ail.asm, section 9 item 5: moved
+out by lane 5.W.)
 
 1. The key state machine: done - readers, key state and key events in src/engine/input, the DOS backend keeps the
    shells and the tick count.  Left: the declarations of the key state are still in c1pf.h / c2pf.h (the platform
@@ -605,6 +606,26 @@ register, writes a plane or knows the window.
   compare such extents by address across object boundaries (a change of the gate's rule: the owner's decision), or
   phase-4 list entries for six objects whose code did not change (not what the lists are for) - neither done.  The
   split files are kept out of the tree; the procedure is the one above with three files instead of two.
+  *Done by lane 5.W (the owner's rule of 2026-12-08).*  The owner approved the split under one condition: every loaded
+  page byte and every symbol address identical, the fixup records the same set.  Gates b and b4 now read a list of
+  approved splits, link/modular/splits.txt (`CODE2:a45680 5.W vmath a45680 sprscale`), verify each listed split over the
+  old module's range (placement, symbols, fixup set, bytes; tools/refactor/lediff.py verify_split, its 22 self-check cases
+  in tools/refactor/splitrule.py) and then attribute the three objects as a45680 - phase4-rules.md section 8, "The
+  module-split rule".  5.V's three files landed unchanged (the exact text of a45680, `tools/fragments.py text`, is the same
+  before and after; link/exact/CODE2/a45680.lst lists the 11 fragments); link/modular/CODE2/order.txt links vmath,
+  a45680, sprscale where a45680 was.  CODE.2 with and without the split: same objects, page bytes and fixup set (pages 7 -
+  9 order their records otherwise), same map but the module names.  Gate b CODE2 500 equivalent, gate b4 CODE1 397 /
+  CODE2 722 equivalent, 0 different, `splits: VERIFIED` in both; gate b the same in IMPL=c and PERTURB=1.  The layer rule
+  is literal again: layers.py ail_refs counts every symbol of src/thirdparty/ail other than the pf_audio.h names (the area
+  exception is gone), and ail_contents (new, with a self-check) requires every public symbol the AIL objects define to be
+  the run-time's (names database area lib:*) - 0 found in both programs.  The tests that linked ail.asm for engine code
+  link the routines by name now (vmath: fixed_mul_trig, math_abs; vsprite: view_draw_scaled_sprite; cast:
+  fixed_mul_trig; move2, view, view2: fixed_mul_trig, math_abs - the modular build links vmath.asm / sprscale.asm, the
+  reference the module a45680), with no stub of the module's or the AIL's symbols; their expected files are unchanged.
+  The mutation records keyed by these manifest lines (`mutrec.py stale`: move2 1, view 3, view2 5) were run again: see
+  docs/REFACTOR.md 6.6 "Status: 5.W".  The layout audit attributes the split as gate b does (and verifies it); the OW2 build assembles the three
+  objects as it assembled the one; the host and SDL programs build these routines from their C references
+  (src/engine/view/vmath.c, sprscale.c) and link nothing of src/thirdparty/ail, as before.
 
 ## 10. Not covered
 
