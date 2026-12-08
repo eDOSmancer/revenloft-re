@@ -5129,6 +5129,79 @@ reseeding of `rand` in render code (section 3.5), the 15-byte write (section 3.6
 `NPCS.DAT` / `OBJECTS.DAT` handles left open when the count is zero, the early prototypes that contradict
 definitions (experiment 9).
 
+**Status: 6.B (branch `refactor-6b` from refactor-int 10017b3a; 2026-12-08): the drop-in program and GitHub CI (owner's
+instruction of 2026-12-08: "make the non-DOS build a drop-in replacement for the exe in the game folder, and GitHub CI
+to build on tag").**  Not a fix of the game: no `FIX_` switch, the game's sources unchanged.
+- *Drop-in.*  The program copied into the installed game's folder and started with no arguments plays (docs/RUNNING.md
+  "Drop-in").  The game directory (src/app/sdl/locate.c): `--game`, else the program's own directory (SDL_GetBasePath),
+  else the current directory, else RAVENLOFT_GAME - the first that holds INFO.DAT, LEVELS.DAT, RES0 and every RESn
+  INFO.DAT keeps there (names in any case); none: exit 2 with the files and the places looked at.  The explicit
+  `--game` comes first (the owner's order with the command line on top).  The CD: `--cd` / RAVENLOFT_CD as given; a
+  sub-directory of the game directory holding INFO.DAT's directory and the RES files it puts on the CD; a CD image in
+  the game directory (.iso, a cue sheet .cue / GOG's .ins with its .bin / .gog, a raw image without one); the drive
+  INFO.DAT names and the CD-ROM drives (Windows), the mount points /media /run/media /mnt /cdrom /Volumes two levels
+  deep (elsewhere); none: stderr names the places and the game runs as the DOS program with an empty drive (its own
+  "Unable to open resource file").  `--no-cd`, RAVENLOFT.INI (the options without dashes, one per line, behind the
+  command line's), Alt+Enter (window / full screen; the Enter does not reach the game - the DOS program had no use for
+  it; F11 / F12 are game keys, map.c).  The launcher's WORK / AUTOMAPS / CHARS calls go through the DOS names
+  (port_mkdir / port_unlink: a copied folder's `automaps` is AUTOMAPS, no second directory).
+- *CD images* (src/platform/host/isofs.c, ~300 lines, no library): ISO 9660 level 1/2 (no Joliet / Rock Ridge), plain
+  2048-byte or raw 2352-byte sectors (MODE1, MODE2 form 1), cue sheets.  Mounted on the DOS file model as a drive of
+  another kind (dosfs.c pf_dosfs_mount_ops, additive: host_path resolves the drive's names through the image, read-only;
+  _dos_findfirst lists its directories from the image; the readdir loop's entry step a function of its own, unchanged in
+  effect): a file the game opens is copied out of the image once into a private mirror directory (TMPDIR), removed at
+  exit; a search or size query copies nothing.
+- *Build without the DOS toolchain* (tools/port/sdlfacts.py, link/sdl/CODE1.json, CODE2.json): what sdlprog.py takes from
+  the DOS build - the IMPL=c object list, the OMF publics it uses, the two maps' data order / offsets / sizes and code
+  names, the STACK segment, the image bytes (assembler objects' data, state initialisers from the reference image; the
+  gap bytes between placed objects from the IMPL=c image) - recorded by every normal build (build/<b>/facts), merged from
+  the gcc 32 / 64 direct builds and committed (`make sdl-facts`); `make SDL=1 BITS=64 STANDALONE=1` replays them
+  (testrun's _objects_txt / names / mapinfo / image_bytes / config, hostprog.map_stack - a function of its own now) and
+  builds build/sdl-direct-64-standalone/ravenloft from the repository alone.  The Watcom C library's bytes (not in the
+  repository) are masked: CODE1 16 ranges, 105 non-zero bytes; CODE2 18 ranges, 112 (_iob, _fmode, __atexit,
+  __nheapblk, __init_mode, _start_TI ...).  Compiles take -ffile-prefix-map (no checkout path in the program) and the link
+  -rpath $ORIGIN (a libSDL3.so.0 beside the program first).
+- *Equivalence.*  `make sdl-compare`: a clean clone's standalone build (no build/, environment without GAMEDIR / GAMEISO
+  and the Watcom paths) against this tree's normal 64-bit build: every loaded section identical (.text, .rodata, .data,
+  .eh_frame ...) but .pfprog1 105 / .pfprog2 112 bytes - exactly the masked ones.  The standalone program passes the
+  64-bit row's tests: `make sdl-test BACKEND=direct BITS=64 STANDALONE=1 T='--unit --e2e'` 12 of 12 e2e scenarios with
+  every DOS-run comparison of 5.V, t_vidnat, t_locate.
+- *Tests.*  tests/sdl/t_locate.c (60 checks, no game data: discovery order and messages, INFO.DAT's flags, images plain /
+  cue+raw / raw MODE2 made by the test, reads across sector bounds, the image drive on dosfs - reads, seeks, read-only,
+  searches, chdir - and mixed-case names on a directory drive), 32 and 64 bits in `sdl-test` unit rows; e2e `dropin`
+  (every e2e row): a copy of the game folder with lower-case names, the CD image linked in, the program copied in and
+  started with no arguments (RES9, RES10 and the intro film CINE00.ANM opened from the image on E:, 8 s of real time,
+  exit 0, one WORK / AUTOMAPS, no mirror left), the
+  build's program started inside the folder, --no-cd; `smoke`: no game found (exit 2, the message).  Saves: the e2e
+  scenarios of 5.V compare the SDL program's SAVE00 / SAVE02 / WORK files byte for byte with the DOS runs (save1,
+  xqsave, slsave): the folder stays the DOS game's.  New gate rows `sdl-facts` (also gates-quick), `build SDL
+  standalone 64`, `sdl-compare standalone 64`, `ci-test`.
+- *GitHub* (.github/workflows): ci.yml on every push / pull request, release.yml on tags `v*` and by hand: Ubuntu 24.04,
+  SDL 3 (3.4.18) built from its release tag and cached (tools/ci/sdl3.sh, the video / audio development packages first:
+  tools/ci/packages.sh), `make SDL=1 BITS=64 STANDALONE=1`, `make ci-test BITS=64 STANDALONE=1` (t_sdl, t_vgalin,
+  t_vidnat 32 / 64, t_locate 32 / 64, smoke, the audio tests); release.yml packages (tools/ci/package.sh: the program
+  without debug information, libSDL3.so.0, README.txt from this file's "Drop-in", LICENSE, LICENSE-ymfm, LICENSE-SDL3)
+  and attaches the archive to the tag's release (gh, the default token, contents: write only in that job).  Verified here:
+  the workflows' shell steps in a clean clone with GAMEDIR / GAMEISO unset and the Watcom paths pointing nowhere (but
+  the package installation and SDL's build: the system's SDL 3.4.18 in their place): build, ci-test (unit, smoke,
+  audio: PASS), package; the archive's program in a game-folder copy took the bundled libSDL3.so.0 ($ORIGIN) and ran;
+  the YAML parsed (no actionlint here).  Not run on GitHub: the action versions, the SDL tag release-3.4.18, the
+  packages' names on Ubuntu 24.04, the cache, `gh release`.
+- *Windows: not built (no MinGW on this machine, no toolchain downloaded); what a port needs, measured in the tree.*
+  The C of the platform is mostly portable (pthreads exist in MinGW-w64's winpthreads; locate.c and isofs.c have their
+  `_WIN32` branches: drive letters, GetDriveType, _fullpath, _mkdir - uncompiled).  Linux-specific: prog.c's low arena
+  (mmap MAP_32BIT -> VirtualAlloc with address hints below 2 GB), main.c's SIGUSR1 mask and alarm() (lock step only) and
+  the `__LP64__` tests of compat.h / prog.c / events.c / main.c (Win64 is LLP64: `|| defined(_WIN64)`), dosfs.c's
+  /dev/null handles 3 / 4, two-argument mkdir, strtok_r; dosshim.c's sys/wait.h.  The large part is the build:
+  sdlprog.py's merge is ELF - `ld -r` with a SECTIONS script, readelf's `.data.NAME` sections (MinGW's -fdata-sections
+  names them `.data$NAME` / `.rdata$NAME`), `.note.GNU-stack`, `-no-pie`, elf_x86_64, objcopy -G - and bits64_twin's
+  32-bit twin compile (gcc -m32 -S; a MinGW x86-64 gcc has no -m32, i686-w64-mingw32's assembly has `_` names and COFF
+  directives); the image must load below 2 GB (`--image-base`, no dynamic base / high-entropy VA: the slots' R_X86_64_32
+  initialisers).  A port is a lane of its own with MinGW-w64 at hand (CI: Ubuntu's gcc-mingw-w64 or MSYS2), each step
+  checked against the Linux program's data blocks as sdl-compare does.  *macOS:* no MAP_32BIT and, on 64-bit macOS,
+  __PAGEZERO covers the low 4 GB - the 64-bit design (4-byte slots below 2 GB, 5.U) cannot run there; it would need the
+  widened layout 5.U measured and did not choose.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
