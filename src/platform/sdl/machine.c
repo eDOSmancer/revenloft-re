@@ -434,6 +434,8 @@ unsigned long pfm_crc32(unsigned long c, const unsigned char *p, unsigned long n
     while (n--) { c ^= *p++; for (k = 0; k < 8; k++) c = (c & 1) ? (c >> 1) ^ 0xedb88320UL : c >> 1; }
     return ~c & 0xffffffffUL;
 }
+int pfm_scanout(unsigned char *pix, int maxrows, unsigned char *rgb) { return pf_vga_scanout(pix, maxrows, rgb); }   /* lane 5.T */
+unsigned pfm_shown_address(void) { return pf_vga_start_address(); }
 void pfm_screen_crcs(unsigned long crc[4])
 {
     unsigned start = pf_vga_start_address(); int p;

@@ -263,22 +263,33 @@ int pfm_tick_read(void)
 void pfm_set_tick_request(int ticks) { tick_set_val = ticks; tick_set_req = 1; }
 int pfm_take_tick_set(int *ticks) { if (!tick_set_req) return 0; tick_set_req = 0; *ticks = tick_set_val; return 1; }
 
-/* ------------------------------------------------------------------ the VGA model's display timing */
-/* the input status register (3DAh) of the VGA model (src/platform/host/vga.c asks through this weak hook): in real time
-   the vertical retrace at 70 Hz of wall time, as the machine's (70.086 Hz frames of 449 lines; retrace 2 lines,
-   blanking the 49 lines outside the 400 shown and every other read inside them); lock step: the model's own
-   alternation.  The VGA model stays in this configuration (decision 6 of docs/REFACTOR.md 7 is open). */
+/* ------------------------------------------------------------------ the display's timing */
+/* the vertical retrace in real time at 70 Hz of wall time, as the machine's (70.086 Hz frames of 449 lines; retrace 2
+   lines, blanking the 49 lines outside the 400 shown and every other read inside them): bit 3 retrace, bit 0 blanking */
+static unsigned retrace_status(void)
+{
+    static unsigned reads; unsigned long long ns = now_ns() % 14268000ULL; unsigned line = (unsigned)(ns / 31777ULL);
+    return (line >= 412 && line < 414 ? 8u : 0u) | (line >= 400 || (++reads & 1) ? 1u : 0u);
+}
+/* lane 5.T: the wait of the direct backend's video (video.c: the shown page, the split row, the palette's blocks) for
+   the start of the next retrace - timing only, not an entry point; lock step: none (the VGA model's alternating status
+   ends the same wait at once there, with nothing to see) */
+void pfn_wait_retrace(void)
+{
+    if (mode != PFM_REALTIME) return;
+    while (retrace_status() & 8) ;
+    while (!(retrace_status() & 8)) ;
+}
+/* the input status register (3DAh) of the VGA model (src/platform/host/vga.c asks through this weak hook): the timing
+   above in real time; lock step: the model's own alternation.  The direct program links no VGA model (lane 5.T); the
+   unit and contract tests that link it beside this file get the same timing. */
 int pf_machine_in(unsigned port, unsigned *value)
 {
-    if (port == 0x3da && mode == PFM_REALTIME) {
-        static unsigned reads; unsigned long long ns = now_ns() % 14268000ULL; unsigned line = (unsigned)(ns / 31777ULL);
-        *value = (line >= 412 && line < 414 ? 8u : 0u) | (line >= 400 || (++reads & 1) ? 1u : 0u);
-        return 1;
-    }
+    if (port == 0x3da && mode == PFM_REALTIME) { *value = retrace_status(); return 1; }
     return 0;
 }
 
-/* ------------------------------------------------------------------ CRC, screen (the tests) */
+/* ------------------------------------------------------------------ CRC (the tests) */
 unsigned long pfm_crc32(unsigned long c, const unsigned char *p, unsigned long n)
 {
     int k;
@@ -286,13 +297,4 @@ unsigned long pfm_crc32(unsigned long c, const unsigned char *p, unsigned long n
     while (n--) { c ^= *p++; for (k = 0; k < 8; k++) c = (c & 1) ? (c >> 1) ^ 0xedb88320UL : c >> 1; }
     return ~c & 0xffffffffUL;
 }
-void pfm_screen_crcs(unsigned long crc[4])
-{
-    unsigned start = pf_vga_start_address(); int p;
-    static unsigned char buf[32000];
-    for (p = 0; p < 4; p++) {
-        const unsigned char *pl = pf_vga_plane(p); unsigned k;
-        for (k = 0; k < 32000; k++) buf[k] = pl[(start + k) & 0xffff];
-        crc[p] = pfm_crc32(0, buf, 32000);
-    }
-}
+/* pfm_screen_crcs, pfm_scanout, pfm_shown_address: the display's (display.c, lane 5.T) */

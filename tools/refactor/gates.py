@@ -108,15 +108,15 @@ GATES = [
     ('sdl-test direct clang', ['sdl-test', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
     # lane 5.U: the 64-bit build of the direct program (build/sdl-direct-64[-clang]; docs/refactor/bits64-inventory.md):
     # every stored pointer a 4-byte slot (the build fails on one not converted), the layout at the DOS map's distances,
-    # the lock-step scenarios against the fake runs and the real-time tests (the unit tests and the contract are the 32-bit
-    # rows': the shared layer's C is the same)
+    # t_vidnat at 64 bits (the direct video against the mode-X model), the lock-step scenarios against the fake runs and the
+    # real-time tests (t_sdl and the contract are the 32-bit rows': the shared layer's C is the same)
     ('build SDL direct 64', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64'], False, r'^SDL program|^direct backend|^64-bit CODE'),
     ('layout-audit SDL direct 64', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64'], False, r'^host layout|^native backend'),
-    ('sdl-test direct 64', ['sdl-test', 'T=--e2e', 'BACKEND=direct', 'BITS=64'], False, r'^(?:e2e|sdl tests):?'),
+    ('sdl-test direct 64', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64'], False, r'^(?:unit|e2e|sdl tests):?'),
     ('sdl-rt direct 64', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64'], False, r'^(?:rt|sdl tests):'),
     ('build SDL direct 64 clang', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^SDL program|^direct backend|^64-bit CODE'),
     ('layout-audit SDL direct 64 clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^host layout|^native backend'),
-    ('sdl-test direct 64 clang', ['sdl-test', 'T=--e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:e2e|sdl tests):?'),
+    ('sdl-test direct 64 clang', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:unit|e2e|sdl tests):?'),
     ('sdl-rt direct 64 clang', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:rt|sdl tests):'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}

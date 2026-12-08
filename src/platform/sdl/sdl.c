@@ -3,8 +3,9 @@
    and the mouse as the PC's, the PIT's timer in real time; the sound is audio.c's.  Everything SDL of the program is
    in this directory.  Runs on the process's main thread (SDL's event and video thread); the game runs on its own thread
    (src/app/sdl/main.c) and gets interrupts from here (machine.c).
-   - video: about 70 times a second the VGA model's picture (pf_vga_scanout: the CRTC's start address, line compare,
-     the planes, the DAC) as an ARGB texture, drawn into the view rectangle (map.c pfm_view_for_window: integer scaling;
+   - video: about 70 times a second the picture (machine.h pfm_scanout - the machine build: the VGA model's scan-out,
+     its CRTC start address, line compare, planes and DAC; the direct build: its display, src/platform/native/display.c,
+     lane 5.T) as an ARGB texture, drawn into the view rectangle (map.c pfm_view_for_window: integer scaling;
      --aspect 4:3 the 4:3 picture of the monitor); nearest-neighbour scaling, the rest of the window black;
    - keyboard: each key event as the bytes of scan code set 1 (map.c pfm_scancode_bytes, with E0 / E1 prefixes, make
      and break; SDL's key repeat as the keyboard's typematic repeat of the make code), each byte one IRQ 1;
@@ -76,7 +77,7 @@ static void shot(const unsigned *argb, int rows)
 static void present(void)
 {
     static unsigned char pix[320 * 400], rgb[768]; static unsigned argb[320 * 400];
-    int rows = pf_vga_scanout(pix, 400, rgb); SDL_FRect dst;
+    int rows = pfm_scanout(pix, 400, rgb); SDL_FRect dst;
     update_view();
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);

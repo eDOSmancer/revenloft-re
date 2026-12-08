@@ -339,7 +339,7 @@ static u32 class_rows(u32 a)
    bytes); a destination is a pixel offset in the page, and the run's byte columns (g_sintab_param5 and the column
    index / 4: groups of four pixel columns, the unit of the game's view tables) are pixel 4 * offset, each drawn into
    the pixel columns its mask names (column_put, colscale.h).  No plane, port or window address.  The plane-mask
-   selections (pf_video_set_plane_mask) stay where the planar text makes them, so the registers are left as it leaves
+   selections (VPLANES, lane 5.T: pf_video_set_plane_mask on the linear host configuration, none on the direct build) stay where the planar text makes them, so the registers are left as it leaves
    them while planar routines remain beside this one.  Proof: the
    test cast and the integration runs on the linear host configuration (make test HOST=1 VIDEO=linear), against the
    expected files the assembler gave. */
@@ -403,38 +403,38 @@ static void draw_run(u32 *slot)
         *slot = t1c;                                /* the edi the lookup and the thunk push */
         l20 = run_lookup(t1c, (long)l2c) + t1c;
         m = g_sintab_block_a_part.run_mask_first[sel];
-        pf_video_set_plane_mask(m);
+        VPLANES(m);
         column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m);
         l24++;
         m = g_sintab_block_a_part.run_mask_mid[sel];
-        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m); }
+        if (m) { VPLANES(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m); }
         l24++;
         m = g_sintab_block_a_part.run_mask_last[sel];
-        if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m); }
+        if (m) { VPLANES(m); column_scale((unsigned char *)l20, sh, (unsigned char *)cam->ray_column_base, PXO(l24), m); }
         off = *(unsigned short *)(t1c + (u32)((WALL_CLASS + 1) * 2));
         *(unsigned char *)(t1c + off) = save;
         return;
     }
     m = g_sintab_block_a_part.run_mask_first[sel];
-    pf_video_set_plane_mask(m);
+    VPLANES(m);
     if ((long)half > g_sintab_shade_max) {
         scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot);
         dst++;
         m = g_sintab_block_a_part.run_mask_mid[sel];
-        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot); }
+        if (m) { VPLANES(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot); }
         dst++;
         m = g_sintab_block_a_part.run_mask_last[sel];
-        if (m) { pf_video_set_plane_mask(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot); }
+        if (m) { VPLANES(m); scale_direct(sh, (long)half, (u32)cam->ray_column_base, PXO(dst), m, slot); }
         return;
     }
     column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m);
     dst++;
     m = g_sintab_block_a_part.run_mask_mid[sel];
-    if (m) { pf_video_set_plane_mask(m); column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m); }
+    if (m) { VPLANES(m); column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m); }
     dst++;
     m = g_sintab_block_a_part.run_mask_last[sel];
     if (!m) return;
-    pf_video_set_plane_mask(m);
+    VPLANES(m);
     column_scale((unsigned char *)tile, sh, (unsigned char *)cam->ray_column_base, PXO(dst), m);
 }
 #else
@@ -636,8 +636,11 @@ void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *v
     if (k != 0x80) *vrow = (int)k;
 }
 
-/* the sequencer map mask (3C4h index 2) = the low byte of mask */
+#if !defined(PF_VIDEO_NATIVE)
+/* the sequencer map mask (3C4h index 2) = the low byte of mask (lane 5.T: not on the direct build, which has no
+   planes: its linear routines select none, VPLANES of include/vram.h) */
 void pf_video_set_plane_mask(int mask)
 {
     VMAPMASK((unsigned)mask & 0xffU);
 }
+#endif

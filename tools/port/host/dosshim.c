@@ -76,10 +76,12 @@ void *ecx_zero(void *p) { return p; }
 unsigned _memmax(void) { return 0x1000000u; }
 unsigned _memavl(void) { return 0x1000000u; }
 
-extern unsigned long bios_video(unsigned long ax);         /* the BIOS video service of the VGA model (vga.c) */
+/* the BIOS video service of the VGA model (vga.c); weak (lane 5.T): the SDL direct program links no VGA model and calls
+   no int386 (tools/port/sdlprog.py direct_check) */
+extern unsigned long bios_video(unsigned long ax) __attribute__((weak));
 int int386(int intno, const union REGS *in, union REGS *out)
 {
-    if (intno == 0x10) {                                    /* int 10h: the VGA model's BIOS */
+    if (intno == 0x10 && bios_video) {                      /* int 10h: the VGA model's BIOS */
         unsigned long ax = in->x.eax;
         if (out != in) *out = *in;
         out->x.eax = (unsigned)bios_video(ax); out->x.cflag = 0;

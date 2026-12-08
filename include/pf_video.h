@@ -14,7 +14,8 @@
 #define PF_VIDEO_H
 
 /* lane 4.V3 (src/platform/dos/vpage.c) */
-extern unsigned long pf_video_page_base(int page);   /* the linear address of display page `page` (mode X: 0xa0000 + page * 0x8000) */
+extern unsigned long pf_video_page_base(int page);   /* the handle of display page `page` (mode X: its address 0xa0000 + page * 0x8000;
+                                                        the direct build: page << 16) */
 
 /* lane 5.O (docs/refactor/native-inventory.md section 9): the linear target (PF_VIDEO_LINEAR: the SDL direct build and
    `make test HOST=1 VIDEO=linear`), whose video memory is one byte per pixel.  The drawing routines lifted to it draw
@@ -29,6 +30,12 @@ extern unsigned long pf_video_page_base(int page);   /* the linear address of di
                                   pf_video_page_pixels(page) + 4 * o, the first of the four the byte column covers
                                   (src/platform/host/vga.c).  For the view code that is handed a page as such an
                                   address (g_view_page_base); a planar name (tools/port/sdlprog.py PLANAR)
+   Lane 5.T: the services assume nothing of the VGA's registers - on Mode X (vga_modex.asm / .c) each selects the
+   planes and read map it uses itself, and the graphics controller is in its plain state between calls (write mode 0,
+   raster op 0, all bits), as each service leaves it; the direct build's implementation (src/platform/native/video.c
+   on display.c) has no registers at all.  pf_video_page_base(page) is a handle of the page for the view code, which
+   adds byte column offsets (groups of four pixels, 80 a row) to it and hands the sum to pf_video_address_pixels:
+   Mode X's window address (vpage.c), the direct build's page << 16 (video.c).
    Mouse units (one place): the interface's mouse calls (pf_mouse_set_range_x / _y, pf_mouse_set_pos,
    pf_mouse_read_status) speak the DOS driver's units - x 0..639 in the 320-pixel modes (two units a pixel), y in
    rows; the event the platform hands the engine (pf_mouse_event_callback -> pf_host_mouse) is in pixels: row = y,

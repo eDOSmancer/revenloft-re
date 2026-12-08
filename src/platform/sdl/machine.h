@@ -114,6 +114,11 @@ void pfm_view_for_window(int ww, int wh, int aspect, struct pfm_view *v);
 int pf_vga_scanout(unsigned char *pix, int maxrows, unsigned char *rgb);
 unsigned pf_vga_start_address(void);
 const unsigned char *pf_vga_plane(int p);
+/* lane 5.T: the display as the front end and the test script see it - the machine: the VGA model's scan-out and CRTC
+   start address (machine.c, through the three above); the direct backend: its own display
+   (src/platform/native/display.c), no VGA */
+int pfm_scanout(unsigned char *pix, int maxrows, unsigned char *rgb);   /* as pf_vga_scanout */
+unsigned pfm_shown_address(void);           /* the start of the shown page in byte columns (page * 0x8000) */
 /* frame -> 32-bit pixels (ARGB8888), 320 x rows */
 void pfm_frame_argb(const unsigned char *pix, int rows, const unsigned char *rgb, unsigned *out);
 /* the CRC-32 of the four planes of the shown page (32000 bytes each), as the fake backend's `screen` prints it */

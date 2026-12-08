@@ -3,8 +3,8 @@
    every pf_ function that the engine, res and game layers of a program call, and the tick count they share with the
    backend.  tools/port/sdlprog.py (BACKEND=direct) compiles this file once per program
    with that program's names (the names of the symbol database translated to its original ones, as glue.c) and links it
-   in place of the DOS backend's objects (src/platform/dos: none of them is linked but the mode-X primitives
-   vga_modex.c on the VGA model, decision 6).  Events come from events.c at the entry points; files go through the
+   in place of the DOS backend's objects (src/platform/dos: none of them is linked; lane 5.T: nor the mode-X code
+   src/platform/video/vga_modex.c and the VGA model - the video services are video.c's).  Events come from events.c at the entry points; files go through the
    DOS-name layer (src/platform/host/dosfs.c: the game's names with drive letters, '\' and any case); memory is the C
    library's.  The behaviour is the DOS backend's on the machine of src/platform/sdl/machine.c, function by function -
    tests/sdl/t_contract.c runs the same calls against both.
@@ -29,7 +29,6 @@
 extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sync(void), pf_host_set_mode(int);
 extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);
 extern void pf_host_exit(int), pf_host_fatal(char *), pf_host_warn(char *, int);
-extern void pf_mouse_callback_host(int ax, int bx, int cx, int dx, int si);   /* src/platform/host/mousecb.c */
 
 /* ------------------------------------------------------------------ the keyboard and the clock (irq.c, irq_data.c) */
 /* The key state and its readers are the engine's (src/engine/input/keyread.c, keystate_data.c: lane 5.M), linked by
@@ -111,13 +110,23 @@ void pf_mouse_get_motion(int *drow, int *dcol)
     *dcol = (short)mx;
 }
 /* the mouse entry: the event in screen coordinates (row = y, column = x / 2) to the engine (pf_host_mouse), around it
-   what the DOS callback stub does: the video module's state and the VGA registers the cursor drawing changes saved and
-   restored (src/platform/host/mousecb.c, the VGA model's guard), which calls pf_mouse_event_callback */
+   what the DOS callback stub does: no second entry while one runs, the video module's state saved and restored (lane
+   5.T: the direct backend's own video, video.c - there are no VGA registers to keep; the machine build keeps the VGA
+   model's guard src/platform/host/mousecb.c) */
 void pf_mouse_event_callback(int events, int buttons, int x, int y, short *extra)
 {
     pf_host_mouse(events, buttons, y, x >> 1, extra);
 }
-static void on_mouse(int events, int buttons, int x, int y) { pf_mouse_callback_host(events, buttons, x, y, 0); }
+static void on_mouse(int events, int buttons, int x, int y)
+{
+    static int busy; unsigned char state[PFN_VIDEO_STATE];
+    if (busy) return;
+    busy = 1;
+    pfn_video_state(state, 1);
+    pf_mouse_event_callback(events, buttons, x, y, 0);
+    pfn_video_state(state, 0);
+    busy = 0;
+}
 void pf_mouse_install_callback(int event_mask) { pfn_point(); pfn_mouse_attach(event_mask, on_mouse); }
 
 /* ------------------------------------------------------------------ memory (mem.c) */
@@ -184,10 +193,4 @@ int pf_printer_ready(void) { return 0; }     /* no printer (the machine's BIOS a
 FILE *pf_printer_stream(void) { return stdprn; }
 void pf_printer_put(int c) { fputc(c, pf_printer_stream()); }
 void pf_printer_flush(void) { fflush(pf_printer_stream()); }
-/* the mode-X module (src/platform/video/vga_modex.c, kept on the VGA model) writes the CRTC start address with
-   interrupts off (_disable / _enable of the C library on DOS): here a held section of the delivery, whose end is an
-   entry point as the sti is on DOS; no other object of the program calls them (tools/port/sdlprog.py direct_check) */
-void _disable(void) { pfn_hold(); }
-void _enable(void) { pfn_release(0); }
-/* the video page's address in the VGA model's window (mode X: 0xa0000 + page * 0x8000) */
-unsigned long pf_video_page_base(int page) { return 0xa0000UL + ((unsigned long)page << 15); }
+/* the video services (pf_video_*, include/pf_video.h and vpage.c's pf_video_page_base): video.c (lane 5.T) */

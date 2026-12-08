@@ -188,7 +188,7 @@ static void point(int kind)
                 cmd_ok = 1;
                 while (pos < nev && (ev[pos].kind == S_SCREEN || ev[pos].kind == S_NOTE || ev[pos].kind == S_AUTO)) {
                     struct sev *c = &ev[pos];
-                    if (c->kind == S_SCREEN) { unsigned long k4[4]; pfm_screen_crcs(k4); slog("%s shown page %d planes %08lx %08lx %08lx %08lx", c->text, pf_vga_start_address() / 0x8000, k4[0], k4[1], k4[2], k4[3]); }
+                    if (c->kind == S_SCREEN) { unsigned long k4[4]; pfm_screen_crcs(k4); slog("%s shown page %d planes %08lx %08lx %08lx %08lx", c->text, pfm_shown_address() / 0x8000, k4[0], k4[1], k4[2], k4[3]); }
                     else if (c->kind == S_NOTE) slog("%d note %s", pos, c->text);
                     pos++;
                 }
@@ -220,7 +220,7 @@ static void point(int kind)
             unsigned long c[4];
             if (!cmd_ok) return;
             pfm_screen_crcs(c);
-            slog("%s shown page %d planes %08lx %08lx %08lx %08lx", s->text, pf_vga_start_address() / 0x8000, c[0], c[1], c[2], c[3]);
+            slog("%s shown page %d planes %08lx %08lx %08lx %08lx", s->text, pfm_shown_address() / 0x8000, c[0], c[1], c[2], c[3]);
             pos++; continue;
         }
         case S_QUIT:

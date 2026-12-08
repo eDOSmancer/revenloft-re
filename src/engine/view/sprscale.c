@@ -96,7 +96,7 @@ static void restore_skip(unsigned char *b, int n)
    bytes); the run's first byte column (row offset * 80 + g_sintab_param5 + run column / 4: groups of four pixel
    columns, the unit of the game's view tables and of the SINTAB code) is pixel 4 * offset, each byte column drawn
    into the pixel columns its mask names (column_put, colscale.h).  No plane, port or window address.  The plane-mask
-   selections (pf_video_set_plane_mask) stay where the planar text makes them - the test logs them, and the registers
+   selections (VPLANES, lane 5.T: pf_video_set_plane_mask on the linear host configuration, none on the direct build) stay where the planar text makes them - the test logs them, and the registers
    are left as the planar routine leaves them while planar routines remain beside this one.
    Proof: the test vsprite and the integration runs on the linear host configuration (make test HOST=1 VIDEO=linear),
    against the expected files the assembler gave. */
@@ -118,14 +118,14 @@ static void draw_columns(unsigned char *pic, unsigned long shade)
         start = b + *(unsigned short *)(b + ((short *)rec)[2]);
         src = pic + ((short *)rec)[1];
         rec += 6;
-        pf_video_set_plane_mask(s_run_mask_first);
+        VPLANES(s_run_mask_first);
         column_scale(start, shade, src, dst, s_run_mask_first);
         if (s_run_mask_mid != 0) {
-            pf_video_set_plane_mask(s_run_mask_mid);
+            VPLANES(s_run_mask_mid);
             column_scale(start, shade, src, dst + 4, s_run_mask_mid);
         }
         if (s_run_mask_last != 0) {
-            pf_video_set_plane_mask(s_run_mask_last);
+            VPLANES(s_run_mask_last);
             column_scale(start, shade, src, dst + 8, s_run_mask_last);
         }
         *end = keep;

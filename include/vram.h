@@ -56,12 +56,21 @@ extern unsigned char pf_bios_data8(unsigned off);
 extern int pf_bios_data32(unsigned off);
 #define BIOS_INT(off)       pf_bios_data32(off)
 #define BIOS_VINT(off)      pf_bios_data32(off)
+#if defined(PF_VIDEO_NATIVE)
+/* lane 5.T: the direct build has no VGA (its video is src/platform/native/video.c, linear pixels): the register
+   selections the linear routines keep for the planar code beside them select nothing there (no service of the
+   video interface depends on them: docs/refactor/native-inventory.md section 9, "Result (lane 5.T)") */
+#define VMAPMASK(m)         ((void)0)
+#define VREADMAP(p)         ((void)0)
+#define VGCMODE(m)          ((void)0)
+#else
 extern void pf_vram_map_mask(unsigned m);
 extern void pf_vram_read_map(unsigned p);
 extern void pf_vram_gc_mode(unsigned m);
 #define VMAPMASK(m)         pf_vram_map_mask((unsigned)(m))
 #define VREADMAP(p)         pf_vram_read_map((unsigned)(p))
 #define VGCMODE(m)          pf_vram_gc_mode((unsigned)(m))
+#endif
 #else
 #include <conio.h>
 #define VRD8(p)         (*(p))
@@ -80,5 +89,14 @@ extern void pf_vram_gc_mode(unsigned m);
 #define VGCMODE(m)          outpw(0x3ce, (unsigned short)((m) << 8 | 5))
 #endif
 #define VPAGE(page)         ((unsigned long)(page) << 15 | 0xa0000UL)
+/* lane 5.T: VPLANES(m), the plane selection a linear routine (PF_VIDEO_LINEAR) keeps where the planar text beside it
+   makes one: the engine's pf_video_set_plane_mask (src/engine/view/raycast.c) on the linear host configuration - the
+   VGA model, whose tests log the selections and read the registers back -, nothing on the direct build
+   (PF_VIDEO_NATIVE), which has no planes */
+#if defined(PF_VIDEO_NATIVE)
+#define VPLANES(m)          ((void)0)
+#else
+#define VPLANES(m)          pf_video_set_plane_mask(m)
+#endif
 
 #endif

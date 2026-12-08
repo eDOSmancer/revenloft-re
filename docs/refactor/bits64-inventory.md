@@ -160,8 +160,8 @@ build; the widening cost is the reviews and a weaker argument, for ever.
 `make SDL=1 BITS=64 [HOSTCC=clang]` builds build/sdl-direct-64[-clang]/ravenloft (tools/port/sdlprog.py --bits=64; the
 direct backend only).  What the build does, in the order of section 4:
 
-- `long`: the game's objects with `-DPORT_LONG32` (compat.h); the VGA model (vga.c) force-includes tools/port/long32.h,
-  so that pf_vram_* and bios_video take the game's widths.  native.c and pfaudio.c (per program) keep the host's
+- `long`: the game's objects with `-DPORT_LONG32` (compat.h), and (after lane 5.T) the direct video video.c, whose
+  services the game calls with its `long`.  native.c and pfaudio.c (per program) keep the host's
   `long` (their game-facing functions return or take no `long` the game stores) and see the slot types
   (`-DPF_P32_SLOTS`, the mouse record of c1state.h / c2state.h).
 - Low memory (src/platform/sdl/prog.c, src/app/sdl/main.c, src/platform/native/events.c, all under `__LP64__`): one arena
@@ -204,6 +204,12 @@ the save slots, WORK's level files and SAVE.DAT byte for byte); `T=--rt`: the re
 re-entry, audio lock, the first monster in five new games, 60 program runs without growth).  The DOS build and the
 32-bit host / SDL builds: gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; the 32-bit rows unchanged.
 
-Not done: the unit tests (t_sdl.c) and the backend contract (t_contract.c) are built 32-bit only (the 64-bit rows run
-the e2e and rt tests); a sanitizer build in 64 bits (SAN=1 BITS=64); the classes 15 / 16 are found by running, so a
+After the merge of lane 5.T (the direct build's own video, src/platform/native/video.c per program, display.c per
+process): video.c is compiled with the game's widths (PORT_LONG32, the slot types; compat.h now pre-includes
+<stdint.h>), the VGA model is no longer linked (tools/port/long32.h withdrawn), and `make sdl-test BITS=64 T=--unit`
+runs t_vidnat at 64 bits - which found struct pfn_display's `unsigned long start` read at two widths by video.c and
+display.c (now `unsigned`: the same type in the 32-bit builds).
+
+Not done: t_sdl.c and the backend contract (t_contract.c) are built 32-bit only (the 64-bit rows run t_vidnat, the
+e2e and the rt tests); a sanitizer build in 64 bits (SAN=1 BITS=64); the classes 15 / 16 are found by running, so a
 wrap or an assembler-defined pointer that no test reaches would show only as a fault (p32_fault, or a crash).
