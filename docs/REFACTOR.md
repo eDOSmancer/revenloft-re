@@ -5129,6 +5129,133 @@ reseeding of `rand` in render code (section 3.5), the 15-byte write (section 3.6
 `NPCS.DAT` / `OBJECTS.DAT` handles left open when the count is zero, the early prototypes that contradict
 definitions (experiment 9).
 
+#### Status: 6.A (fix switches, the shortlist, the first batch)
+
+The owner has not decided yet which defects get fixes, nor frame-rate decoupling or save compatibility: every default
+build stays what phase 5 left (gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; every existing test unchanged).
+Fixes exist only behind switches that are off by default.
+
+The mechanism (tools/fixes.py, `make fix-check`; docs/fixes.md describes each switch):
+- `include/fixes.h`: one macro per register entry, `FIX_<id>` (`FIX_B144`), `#define`d 0.  A fixed source file includes
+  it and keeps the original text in the `#else` branch of `#if FIX_<id>`, so the default build's preprocessed text is
+  the original's (gate b4 and the object comparison show it: the default objects do not change).
+- `make FIX=B144,B200` or `FIX=all`: the named switches turned on in the copy of include/fixes.h the build gives its
+  compiler (no command-line define: the DOS command line has 127 characters) - for the DOS build (`make FIX=...`:
+  build/modular-fix, no gate b / b4; `OW2=1`: build/ow2-fix), the host build (`HOST=1`: build/port/host/<arch>-fix)
+  and the SDL program (`SDL=1`: build/sdl-direct-fix); every C file of the game and of the tests sees the same set.
+  `make test FIX=...` (DOSBox-X), `make test HOST=1 FIX=...`, `make sdl-test FIX=...` test those builds; a build
+  records its set (FIX.TXT) and a test run on it refuses another one.
+- Tests: tests/fixes.txt (the manifest's format plus `fix=ID`) holds the tests of the fixed behaviour, run when the set
+  holds their switches, with expected files written by hand in tests/expected-fix/; tests/fix-expect.txt lists the
+  tests of the manifest that pin an original behaviour a switch changes - with the switch on they must DIFF (verdict
+  FIX-DIFF), a pass fails.  The register docs/refactor/original-bugs.md has the column `fix`.
+- `make fix-check` (a gate, also in gates-quick): the header's switches, the register's column, the FIX_ names in
+  src/, include/ and tests/ (each a switch, each file that tests one includes the header, no dead switch), a test and a
+  docs/fixes.md section per switch, no FIX_ define in the build's inputs, FIX empty by default.  Gate rows `build FIX`,
+  `test FIX`, `build OW2 FIX`, `build HOST FIX`, `test HOST FIX`, `build SDL direct FIX`, `sdl-test direct FIX` build and
+  test FIX=all.
+
+The shortlist for the owner: every entry of the register (207; B149 withdrawn) in one group.
+
+(a) memory safety, crash or undefined behaviour a player or a modern platform can hit - 52:
+
+| id | what the player sees | sure | fix |
+|---|---|---|---|
+| B015 | CODE.1 twin of B099: pf_mem_free(0) faults instead of warning | guess | local; in FIX_B099 |
+| B016 | CODE.1 twin of B099 (the same null test) | likely | local; in FIX_B099 |
+| B017 | CODE.1 font load: an uninitialised flag may re-enable the quit key while it is off | certain | switch `FIX_B017`, off |
+| B022 | CODE.1 music start-up out of DOS memory: one selector freed eight times, seven leaked | certain | local (next batch: its test needs the AIL fakes of t_snd) |
+| B028 | floor shading reads one entry behind a 128-entry table (a wrong shade at one distance) | likely | asm + C reference, local |
+| B034 | every options screen leaks one saved screen strip (heap use grows over a long session) | likely | local |
+| B035 | resting with nobody to heal reads an uninitialised "heal" answer (the healing-cell tests of the same entry are rules, (e)) | certain | switch `FIX_B035`, off |
+| B040 | leaving the load screen with the right button leaks ten screen strips | likely | local |
+| B041 | the same for the save screen | likely | local |
+| B043 | a missile spell of a caster without a mage class slot multiplies by an uninitialised value | certain | local, but the value is an owner decision (balance) |
+| B050 | the "pick a monster" prompt appears with no monster visible (the scan reads one entry past the list) | certain | switch `FIX_B050`, off |
+| B051 | damage spell fan: see B200 / B201 / B204; an early return leaves effect records and skips the redraw | certain | FIX for B200/B201/B204; the early return is local |
+| B058 | experience awarded while no member can act divides by zero (a divide fault) | certain | switch `FIX_B058`, off |
+| B061 | inventory: clicking the off-hand slot with an empty hand reads item record -1 | likely | local |
+| B068 | the dissolving fixture of the story leaves a garbage fixture in the level (two records read past the list) | certain | switch `FIX_B068`, off |
+| B080 | a random able member is searched for ever when nobody can act (hang) | certain | moderate (callers must take "nobody") |
+| B088 | CODE.2 twin of B022 | certain | local (next batch, as B022) |
+| B097 | CODE.2 twin of B017 | certain | switch `FIX_B097`, off |
+| B099 | pf_mem_free(0) faults instead of warning | certain | switch `FIX_B099`, off |
+| B100 | a sound effect whose resource is missing dereferences null | likely | local |
+| B106 | the first step after entering a level reads / writes the map at a negative index | likely | local |
+| B120 | a cinematic run past 320 pixels writes past g_text_buf | certain | asm + C reference; layout |
+| B134 | the sprite remap reads one byte behind the block (AddressSanitizer) | certain | asm + C reference, local |
+| B139 | clicking a switch wall whose texture is no switch scans past the switch table (B900: through memory) | certain | switch `FIX_B139`, off |
+| B140 | a hand click with flags 8 and nothing held reads item record -1 | likely | local |
+| B143 | a far wall click that finds no texture row uses an uninitialised row | likely | local |
+| B144 | with 300 floor items the next drop writes past the floor item table | certain | switch `FIX_B144`, off |
+| B151 | a damaged save or level file with large counts overruns the tables | certain | moderate (several counts) |
+| B160 | characters 0x80..0xff advance the text cursor by a heap byte | likely | local (text.c, both programs) |
+| B161 | a run of more than eight equal wall columns reads past the plane mask table | likely | asm + C reference |
+| B162 | a strength above 23 reads past the encumbrance table | likely | local |
+| B163 | a 13th held key is written behind the held-key list (CODE.2: into g_dos_find_buf) | likely | local |
+| B200 | a large damage spell fan writes effect records over the party position | certain | switch `FIX_B200`, off |
+| B201 | the fan's monster loop reads (and may damage) the record behind the last monster | certain | switch `FIX_B201`, off |
+| B202 | Strahd's possession with no member to possess writes a fifth party record | certain | switch `FIX_B202`, off |
+| B203 | sprites in view columns 256..299 read wall heights behind the 256-entry column table | certain | layout (the table and its writer) |
+| B204 | a fan ray leaving the map to the top or left reads (and may open) map words ahead of the map | certain | switch `FIX_B204`, off |
+| B221 | pin of B043 | certain | with B043 |
+| B261 | the automap fills 256 bytes into the 177-byte g_text_buf (no visible effect) | certain | layout (the object's size) |
+| B500 | a spell panel click above the first line casts through the entry before the list | certain | switch `FIX_B500`, off |
+| B550 | the title cursor remap fills 256 bytes into g_text_buf (as B261) | certain | layout |
+| B740 | a truncated work file seeks to an uninitialised offset | certain | local |
+| B900 | B139 run through the address space | certain | in FIX_B139 |
+| B1064 | Windows / menu keys, F13+, 0x80: the key code is read behind the 89-entry table | certain | switch `FIX_B1064`, off |
+| B1081 | the dialogue writes into string literals (faults where literals are read-only) | certain | moderate (a copy of the text) |
+| B1084 | an all-members effect with no living member copies the panel at an uninitialised row | certain | switch `FIX_B1084`, off |
+| B1100 | the scaled card blits read one byte behind the sprite (AddressSanitizer) | likely | asm + C reference, local |
+| B1101 | the cursor shape table is copied from behind its block (AddressSanitizer; cause not read) | guess | unknown until read |
+| B1102 | a returning dagger / axe dropped into the view comes back to member 7 (writes behind the party) | certain | local (owner of a dropped item) |
+| B1103 | a monster missile tests and may write the panels of member -1 | likely | local |
+| B1104 | strength drained below 0 wraps to 255 and reads the saving throw tables as damage bonus | likely | local, but the floor is a rule (e) |
+| B1120 | an empty hand asks the item table about item -1 (heap bookkeeping bytes) | likely | local |
+
+(b) wrong game rules or behaviour visible to the player - 22:
+
+| id | what the player sees | sure | fix |
+|---|---|---|---|
+| B012 | CODE.1: a drive letter counted from 0 where DOS counts from 1 (start from another drive) | likely | local; DOS only |
+| B013 | the same in pf_dos_print's drive check | likely | local; DOS only |
+| B031 | the automap shows fixture icons of the live level for a saved one and floor items at monster positions | likely | local |
+| B036 | a wandering monster during rest is placed by the party's row instead of its column | likely | local |
+| B038 | after a failed quick load the save path stays cut (SAVE00) | likely | local |
+| B039 | after a failed quick save the save path stays cut: later saves go to the wrong path | certain | local |
+| B048 | Knock opens the wrong cell (row computed as pos % height) | likely | local |
+| B049 | Lock Door locks the wrong cell (the same) | likely | local |
+| B060 | a container's weight check subtracts the weight of another item | likely | local |
+| B064 | the character sheet's "Max:" ignores strength spells and items | likely | local |
+| B065 | a click beside the dialogue answers still picks an answer (column test never true) | certain | local |
+| B101 | targeting at the cursor skips only near hostile monsters (one-sided window) | likely | local |
+| B104 | monsters "cannot see" a party with no living member; hit dice compared unsigned | likely | local |
+| B105 | secret doors are spotted for the cell the party left, not the one it enters | likely | local |
+| B107 | strafing overwrites the forward speed and walks at +-90 degrees the other way | likely | local |
+| B108 | a turn of more than 360 degrees in one frame leaves the facing outside 0..359 | likely | local |
+| B109 | a mirror wall touched with the quest flag clear moves the party to stale coordinates | likely | local |
+| B110 | door cells without a marker never block | likely | local |
+| B141 | sprites starting left of column 0 cannot be clicked; a click without the main button falls through | likely | local |
+| B142 | a bystander type outside the greeting switch makes the party walk instead | likely | local |
+| B210 | a game-menu request made during the magnifier is lost | certain | local |
+| B520 | clicking a hand that is cooling down stops the game clock one more level each time | likely | local |
+
+(c) cosmetic (picture, sound, text) - 19: B030, B037, B046, B082, B085, B087, B094, B112, B119, B124, B133, B145, B154, B156, B157, B180, B450, B630, B761.
+
+(d) harmless or unreachable (dead code, inputs the callers or the game's data never give, values nobody reads, layout pins, only a damaged file) - 90: B001, B002, B003, B004, B005, B006, B009, B010, B011, B014, B018, B019, B020, B021, B023, B024, B025, B026, B027, B029, B053, B059, B062, B063, B067, B069, B070, B071, B072, B073, B074, B075, B076, B084, B089, B090, B091, B092, B093, B095, B096, B098, B102, B103, B111, B113, B114, B115, B116, B117, B118, B121, B122, B123, B125, B126, B127, B128, B129, B130, B131, B132, B135, B136, B137, B138, B146, B147, B148, B153, B155, B158, B159, B220, B330, B400, B631, B650, B700, B741, B760, B800, B1060, B1061, B1062, B1063, B1080, B1082, B1083, B1105.
+
+(e) the fix would change save files or game balance - owner decision - 24: B007, B008, B032, B033, B042, B044, B045, B047, B052, B054, B055, B056, B057, B066, B077, B078, B079, B081, B083, B086, B150, B152, B260, B510.  Among them the rules the original plainly gets wrong (B054 every class levels as a fighter, B055 enchanted-weapon immunities, B057 the item 0x4a specials, B042 priest slots by the mage table, B044 Cure Serious / resurrection, B045 Armour, B052 Turn Undead, B083 the ointment, B086 the tome of evil, B510 the monsters of type 0x2a never revived) and the save file bytes (B032, B033, B150, B152, B260).
+
+The first batch (switches, all off by default; group (a), `certain`, a local fix, no save format change): 16 switches - `FIX_B017`, `FIX_B035`, `FIX_B050`, `FIX_B058`, `FIX_B068`, `FIX_B097`, `FIX_B099`, `FIX_B139`, `FIX_B144`, `FIX_B200`, `FIX_B201`, `FIX_B202`, `FIX_B204`, `FIX_B500`, `FIX_B1064`, `FIX_B1084` (B099 also covers its CODE.1 twins B015 / B016, B139 covers B900, B200 / B201 / B204 are the parts of B051); each with its test in tests/fixes.txt (fx_<id>) and a section in docs/fixes.md.
+With every switch on (FIX=all) exactly the functions with a switch differ from the default build (lediff of
+build/modular and build/modular-fix: CODE.1 4, CODE.2 14 functions, the twins counted in both), and the tests that pin
+an original behaviour a switch changes are, as tests/fix-expect.txt lists them: mem1 (B099), script (B202), tgt1 and
+spl2 (B050, B200, B204, B1084), inter2 (B139, B144), dlg1 and dlg2 (B068), rest1 (B035).  Note on B035: in rest1's
+cases the uninitialised answer is non-zero (DOS and native alike), so the original's effective behaviour is that the
+healers heal without being asked; FIX_B035 makes it "no", the alternative (ask) is the owner's choice.
+Left for later batches: the other (a) entries - local fixes first: B022 / B088 (the test needs the AIL fakes of t_snd), B034, B040, B041, B061, B100, B106, B140, B143, B160, B162, B163, B740, B1102, B1103, B1120; then those that need more than a local change: B080 (the callers must take "nobody"), B151 (several counts), B1081 (a copy of the text), the assembler ones with their C references (B028, B134, B161, B1100), the layout ones (B120, B203, B261, B550: an object's size), B043 / B1104 (the value or floor is a rule), B1101 (cause not read).  Group (b) is local throughout and waits for the owner's word, as do (c) and (e)..
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
