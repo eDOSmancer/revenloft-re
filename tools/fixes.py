@@ -29,7 +29,7 @@ Tests of the FIX configurations (tools/refactor/testrun.py, tools/port/hosttest.
                        hand under tests/expected-fix/<prog>/ (they cannot come from the reference, which has the defect)
   tests/fix-expect.txt the tests of the manifest that pin the original behaviour of a switched defect:
                        NAME PROGS VERDICT IDS REASON - in a FIX configuration whose set holds one of IDS the test must
-                       give VERDICT (DIFF: its expected file holds the original behaviour); a pass there fails (the line
+                       give VERDICT (DIFF or FAIL; dos:DIFF,host:FAIL when the DOS and the native runs differ) (DIFF: its expected file holds the original behaviour); a pass there fails (the line
                        is stale).  Without such a switch the line has no effect.
 
 The check (`make fix-check`, a gate of make gates and gates-quick):
@@ -114,8 +114,10 @@ def selected(line, ids):
     """a line of tests/fixes.txt runs in the FIX configuration ids when ids holds every switch it names"""
     need = test_ids(line); return bool(need) and set(need) <= set(ids)
 
-def expectations(ids):
-    """{(name, prog): (verdict, reason)} of tests/fix-expect.txt for the set ids (the lines naming a switch of ids)"""
+def expectations(ids, where='dos'):
+    """{(name, prog): (verdict, reason)} of tests/fix-expect.txt for the set ids (the lines naming a switch of ids); the
+    VERDICT field is DIFF or FAIL, or a comma list naming the configuration (dos:DIFF,host:FAIL - where: dos for the
+    DOSBox-X runs, host for the native ones; a plain verdict holds for both)"""
     out = {}
     if not os.path.exists(EXPECT): return out
     last = None
@@ -125,9 +127,12 @@ def expectations(ids):
             if last: out[last] = (out[last][0], out[last][1] + ' ' + l.strip())
             continue
         w = l.split(None, 4); last = None
-        if len(w) < 5 or w[2] not in ('DIFF', 'FAIL'): raise SystemExit('tests/fix-expect.txt: NAME PROGS DIFF|FAIL IDS REASON expected: %s' % l.strip())
-        if set(canon(x) for x in w[3].split(',')) & set(ids):
-            for p in w[1].split(','): out[w[0], 'CODE.' + p] = (w[2], w[4].strip()); last = (w[0], 'CODE.' + p)
+        vs = dict((v.split(':')[0], v.split(':')[1]) if ':' in v else ('', v) for v in w[2].split(',')) if len(w) > 2 else {}
+        if len(w) < 5 or not vs or any(k not in ('', 'dos', 'host') or v not in ('DIFF', 'FAIL') for k, v in vs.items()):
+            raise SystemExit('tests/fix-expect.txt: NAME PROGS [dos:|host:]DIFF|FAIL[,...] IDS REASON expected: %s' % l.strip())
+        v = vs.get(where, vs.get(''))
+        if v and set(canon(x) for x in w[3].split(',')) & set(ids):
+            for p in w[1].split(','): out[w[0], 'CODE.' + p] = (v, w[4].strip()); last = (w[0], 'CODE.' + p)
     return out
 
 def judge(status, key, exp):

@@ -1,5 +1,5 @@
 # The tests of tests/manifest.txt that pin the original behaviour of a switched defect (phase 6, tools/fixes.py):
-#   NAME PROGS VERDICT IDS REASON
+#   NAME PROGS VERDICT IDS REASON      (VERDICT: DIFF or FAIL, or dos:V,host:V when the DOS and the native runs differ)
 # In a FIX configuration whose set holds one of IDS (comma-separated register ids) the test must give VERDICT (DIFF:
 # its expected file holds the original behaviour the switch changes); a pass there fails (the line is stale).
 # Indented lines continue the reason.
@@ -13,8 +13,9 @@ dlg1     2  DIFF  B068  dissolve.1: the original keeps the count and a copy of t
 dlg2     2  DIFF  B068  the dialogue that dissolves the fixture: fixtures=3 in the original, 2 with FIX_B068
 rest1    2  DIFF  B035  rest.3 .. rest.23: the original reads heal_wanted uninitialised - in these runs (DOS and native
          alike) a non-zero value, so it looks for healing casts every step; with FIX_B035 it does not
-mem1     1,2  DIFF  B099  mem_free(10): the original's null test on ptr - 10 catches the pointer 10 (the warning); with
-         FIX_B099 the pointer itself is tested and 10 goes on to the magic word check ("unalloc")
+mem1     1,2  dos:DIFF,host:FAIL  B099  mem_free(10): the original's null test on ptr - 10 catches the pointer 10 (the
+         warning); with FIX_B099 the pointer itself is tested and 10 goes on to the magic word check - at address 0: DOS
+         reads it ("unalloc"), natively it is a segmentation fault
 spl2     2  DIFF  B050,B200,B201,B204,B1084  pickmon / monat (B050: the prompt with no monster in the list), rayfan
          (B200 / B204: the records past the table and left of the map), cast.crc (B1084: the panel row of an all-members
          effect with nobody alive) and the stub region CRC

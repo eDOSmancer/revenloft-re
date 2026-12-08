@@ -19,7 +19,8 @@ itself; which of them a release turns on is the owner's decision.
   `certain`); t_mem1 notes it.
 - Fix: the null test is made on the pointer.  Nothing else changes.
 - Tests: fx_b099 (both programs: the warning, no fatal error, a normal block freed without a warning).  mem1 pins the
-  original (its null case calls pf_mem_free(10), which the original's test on ptr - 10 catches): FIX-DIFF.
+  original (its null case calls pf_mem_free(10), which the original's test on ptr - 10 catches): FIX-DIFF under DOS,
+  FIX-FAIL natively (the fixed function reads the magic word at address 0).
 
 ## B017 / B097 res_font_load's quit flag - FIX_B017 (CODE.1), FIX_B097 (CODE.2)
 

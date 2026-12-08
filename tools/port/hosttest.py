@@ -533,7 +533,7 @@ def main():
     if '--build' in flags:
         fixes.stamp(h.root, h.fix); return 1 if build_programs(h) else 0
     tests = {t.name: t for t in T.manifest() + (T.fix_manifest(h.fix) if h.fix else [])}; suite = '--suite' in flags; skips = host_skips(h.compiler) if suite else {}
-    fexp = fixes.expectations(h.fix) if suite else {}
+    fexp = fixes.expectations(h.fix, 'host') if suite else {}
     for n, p in fexp:
         if n not in tests: raise SystemExit('tests/fix-expect.txt: no test %s in the manifest' % n)
     for n, p in skips:
