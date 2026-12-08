@@ -58,6 +58,13 @@ YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
 # lane 5.K: the direct backend (--backend=direct)
 NATIVE = []
 NATIVE_C = 'src/platform/native/native.c'
+# lane 5.U: --bits=64, the 64-bit build of the direct program (docs/refactor/bits64-inventory.md section 4): the code LP64,
+# the game's data model 32-bit - `long` 32 bits in the game's and the per-program objects (compat.h PORT_LONG32), stored
+# pointers 4-byte slots (include/p32.h, PF_P32_SLOTS), data-only files and initialised slots from the 32-bit compile
+# (bits64_twin), the program's memory below 2 GB (src/platform/sdl/prog.c, src/app/sdl/main.c, src/platform/native/events.c)
+BITS64 = []
+B64_GAME = ['-DPORT_LONG32', '-DPF_P32_SLOTS']
+def M(): return '-m64' if BITS64 else '-m32'
 # lane 5.N: the sound interface on the audio engine, compiled per program with its names; the AIL run-time's directory
 AUDIO_IF_C = 'src/platform/sdl/pfaudio.c'
 AIL_DIR = 'src/thirdparty/ail/'
@@ -163,7 +170,8 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     ok = True; ofiles = []
     for fn, kind, signed, extra in units:
         o = os.path.splitext(fn)[0] + '.o'; ofiles.append(o)
-        ok &= h.cc(h.cflags(prog, True, signed) + extra + ['-fdata-sections'], fn, o, log)
+        ok &= h.cc(h.cflags(prog, True, signed) + extra + ['-fdata-sections'] + (B64_GAME if BITS64 else []), fn, o, log)
+        if BITS64 and ok: ok &= bits64_twin(h, prog, fn, o, signed, extra, log)
     gobj = os.path.join(d, 'glue.o')
     ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections'] + (['-DPF_NATIVE'] if NATIVE else []), glue, gobj, log)
     # lane 5.N: the sound interface (include/pf_audio.h) on the audio engine, with the program's names
@@ -172,7 +180,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     aobj = os.path.join(d, 'pfaudio.o'); ofiles.append(aobj); dosobj.add(aobj); srcof[aobj] = AUDIO_IF_C
     ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
                 '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'), '-I', os.path.join(ROOT, 'tools', 'port', 'include'),
-                '-I', h.headers(prog), '-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio')], aud, aobj, log)
+                '-I', h.headers(prog), '-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio')] + (B64_GAME if BITS64 else []), aud, aobj, log)
     if NATIVE:                                  # lane 5.K: the direct backend, with the program's names
         nat = os.path.join(d, 'native.c')
         open(nat, 'w', encoding='latin-1').write(tr(NATIVE_C, open(os.path.join(ROOT, NATIVE_C), encoding='latin-1').read()))
@@ -180,7 +188,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
                     '-Wno-unused-parameter', '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'),
                     '-I', os.path.join(ROOT, 'tools', 'port', 'include'), '-I', os.path.join(ROOT, 'src', 'platform', 'native'),
-                    '-I', os.path.join(ROOT, 'include')], nat, nobj, log)   # lane 5.P: include/ for struct mouse_record (c1state.h / c2state.h)
+                    '-I', os.path.join(ROOT, 'include')] + (B64_GAME if BITS64 else []), nat, nobj, log)   # lane 5.P: include/ for struct mouse_record (c1state.h / c2state.h)
     if not ok: return None
     # the calls of the hooked functions outside the DOS backend go to the glue
     orig = names_of(prog); hooks = [(orig.get(n, n), 'pfsdl_' + n[3:]) for n in HOOKED]
@@ -209,7 +217,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     ok &= h.cc([h.m], os.path.join(d, 'DATA.s'), os.path.join(d, 'DATA.o'), log)
     if not ok: return None
     game = ofiles + [os.path.join(d, 'DATA.o')]
-    layout = HP.data_layout(prog, d, game)
+    layout = HP.data_layout(prog, d, game, native=bits64_native(prog, d) if BITS64 else ())
     inner = [l for l in open(layout).read().splitlines() if l.strip().startswith('*(')]
     HP.writable_rodata([gobj, os.path.join(d, 'STUBS.o')])
     script = os.path.join(d, 'prog.ld')
@@ -219,7 +227,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         f.write('\n'.join(inner) + '\n')
         f.write('    *(.data .data.* .rodata .rodata.* .bss .bss.*)\n    __pfprog%s_data_end = .;\n  }\n}\n' % k)
     rel = os.path.join(d, 'prog%s.o' % k)
-    if not run(['ld', '-m', 'elf_i386', '-r', '--allow-multiple-definition', '-T', script, '-o', rel] + ofiles + [gobj, os.path.join(d, 'STUBS.o'), os.path.join(d, 'DATA.o')], log): return None
+    if not run(['ld', '-m', 'elf_x86_64' if BITS64 else 'elf_i386', '-r', '--allow-multiple-definition', '-T', script, '-o', rel] + ofiles + [gobj, os.path.join(d, 'STUBS.o'), os.path.join(d, 'DATA.o')], log): return None
     cmd = ['objcopy', '--redefine-sym', 'port_game_main=pfprog%s_main' % k, '--redefine-sym', 'exit=pfm_prog_exit']
     # lane 5.G: the program's heap is its run's (src/platform/sdl/prog.c pfm_malloc: given back when the run ends, as DOS
     # gives a program's memory back at its exit)
@@ -228,6 +236,99 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     if not run(['objcopy', '-G', 'pfprog%s_main' % k, '-G', '__pfprog%s_data_start' % k, '-G', '__pfprog%s_data_end' % k, rel], log): return None
     if NATIVE and not direct_check(prog, ofiles + [gobj], srcof, log): return None
     return rel
+
+# ------------------------------------------------------------------ lane 5.U: the 64-bit build's data from the 32-bit compile
+NATIVE64 = {}                                   # {prog: {object}}: the refactor's own objects that hold native pointers
+STORAGE64 = {}                                  # {prog: [problem]}: pointer storage not converted (bits64_twin)
+_H32 = {}
+def _sections_s(text):
+    """{section name: [lines]} of a gcc -S output, and the order of the sections; `.globl X` lines go with X's section"""
+    secs, order, cur, glob = {}, [], '.text', {}
+    for l in text.splitlines():
+        s = l.strip()
+        m = re.match(r'\.section\s+([^\s,]+)', s)
+        if m or s in ('.text', '.data', '.bss'):
+            cur = m.group(1) if m else s
+            if cur not in secs: secs[cur] = []; order.append(cur)
+            continue
+        m = re.match(r'\.globl\s+(\S+)$', s)
+        if m: glob[m.group(1)] = l; continue
+        secs.setdefault(cur, []).append(l)
+        if cur not in order: order.append(cur)
+    return secs, order, glob
+
+def _secsizes(o):
+    out = subprocess.run(['readelf', '-S', '-W', o], capture_output=True, text=True).stdout
+    return {x: int(z, 16) for x, z in re.findall(r'\]\s+\.(?:data|bss|rodata)\.([A-Za-z_]\w*)\s+\S+\s+[0-9a-f]+\s+[0-9a-f]+\s+([0-9a-f]+)\s', out)}
+
+def bits64_twin(h, prog, fn, o, signed, extra, log):
+    """the unit fn (compiled 64-bit into o) compiled -m32 -S as well (its 32-bit twin, the 32-bit build's flags).  Every
+    data object of the two must have the same size (a pointer the game stores is a 4-byte slot, include/p32.h), but the
+    refactor's own objects that are not in the reference image (NATIVE64: native, placed behind the ordered objects);
+    a stored pointer not converted is a problem (STORAGE64).  A data-only unit (no function) becomes its 32-bit twin
+    assembled as an x86-64 object (the initial bytes of its slots: R_X86_64_32 relocations); a code unit with an
+    initialised slot is assembled from its 64-bit assembly with those objects' sections and the literals they name
+    taken from the twin"""
+    k = (h.compiler, h.linear)
+    if k not in _H32: _H32[k] = H.Host(cc=h.compiler, linear=h.linear)
+    h32 = _H32[k]
+    s32 = os.path.splitext(o)[0] + '.32.s'
+    fl = h32.cflags(prog, True, signed) + extra + ['-fdata-sections', '-g0', '-fno-asynchronous-unwind-tables']
+    if h.compiler == 'clang': fl = [f for f in fl if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin']
+    p = subprocess.run([h.compiler] + fl + ['-S', fn, '-o', s32], capture_output=True, text=True, errors='replace')
+    if p.returncode: log.append('%s (32-bit twin): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
+    t32 = open(s32, encoding='latin-1').read()
+    o32 = os.path.splitext(o)[0] + '.32.o'
+    if not run(['as', '--32', s32, '-o', o32], log): return False
+    z64, z32 = _secsizes(o), _secsizes(o32)
+    refmap = T.mapinfo(prog, T.reference.map_path(prog))
+    for x in sorted(z32):
+        if x in z64 and z64[x] != z32[x]:
+            if x in refmap: STORAGE64.setdefault(prog, []).append('%s: %s %d bytes in 64 bits, %d in 32' % (os.path.relpath(fn, ROOT), x, z64[x], z32[x]))
+            else: NATIVE64.setdefault(prog, set()).add(x)
+    funcs = [w for w in (l.split() for l in subprocess.run(['nm', o], capture_output=True, text=True).stdout.splitlines()) if len(w) == 3 and w[1] in 'Tt']
+    if not funcs:                              # a data-only unit: the 32-bit build's data, as an x86-64 object
+        return run(['as', '--64', s32, '-o', o], log)
+    secs, order, glob = _sections_s(t32)
+    slots = [x for x in order if re.match(r'\.(data|rodata)\.[A-Za-z_]\w*$', x) and x.split('.', 2)[2] in z64
+             and z64[x.split('.', 2)[2]] == z32.get(x.split('.', 2)[2]) and any(re.match(r'\s*\.long\s+[A-Za-z_.]', l) for l in secs[x])]
+    if not slots: return True
+    # the 64-bit assembly with those sections from the twin (its local labels renamed, the literal sections they name added)
+    s64 = os.path.splitext(o)[0] + '.64.s'
+    fl64 = h.cflags(prog, True, signed) + extra + ['-fdata-sections'] + B64_GAME
+    if h.compiler == 'clang': fl64 = [f for f in fl64 if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin']
+    p = subprocess.run([h.compiler] + fl64 + ['-S', fn, '-o', s64], capture_output=True, text=True, errors='replace')
+    if p.returncode: log.append('%s (64-bit assembly): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
+    secs64, order64, glob64 = _sections_s(open(s64, encoding='latin-1').read())
+    ren = lambda l: re.sub(r'\.LC(\d+)', r'.LC32_\1', l)
+    out = []
+    for x in order64:
+        if x in slots: continue
+        out.append('\t.section\t%s' % x if x not in ('.text', '.data', '.bss') else '\t' + x)
+        for l in secs64[x]:
+            out.append(l)
+    slotnames = {x.split('.', 2)[2] for x in slots}
+    for g, l in glob64.items():
+        if g not in slotnames: out.append(l)
+    named = set()
+    for x in slots:
+        nm = x.split('.', 2)[2]
+        out.append('\t.globl\t%s' % nm if nm in glob else '')
+        out.append('\t.section\t%s,"aw"' % x)
+        for l in secs[x]:
+            out.append(ren(l)); named |= set(re.findall(r'\.LC\d+', l))
+    for x in order:                             # the literals the slots name
+        if x.startswith('.rodata') and x not in slots and any(re.match(r'\.LC(\d+):', l.strip()) and l.strip()[:-1] in named for l in secs[x]):
+            out.append('\t.section\t%s' % x)
+            out += [ren(l) for l in secs[x]]
+    sm = os.path.splitext(o)[0] + '.merged.s'
+    open(sm, 'w', encoding='latin-1').write('\n'.join(out) + '\n')
+    print('  64-bit: %s: %s from the 32-bit compile' % (os.path.relpath(fn, ROOT) if fn.startswith(ROOT) else os.path.basename(fn), ' '.join(x.split('.', 2)[2] for x in slots)))
+    return run(['as', '--64', sm, '-o', o], log)
+
+def bits64_native(prog, d):
+    """the refactor's own objects holding native pointers in the 64-bit build (bits64_twin): not placed in the map's order"""
+    return set(NATIVE64.get(prog, ()))
 
 def direct_check(prog, objs, srcof, log):
     """lane 5.K: no object of the direct program references a DOS / BIOS / DPMI / mouse driver / interrupt service; port I/O
@@ -325,19 +426,20 @@ def shared_objects(h, log, cc):
         o = os.path.join(d, os.path.basename(os.path.dirname(f)) + '_' + os.path.basename(f)[:-2] + '.o')
         warn = ['-Wall', '-Wextra', '-Werror'] if f.startswith((SDLDIR, 'src/app/', 'src/platform/native/')) else ['-w']
         if NATIVE and f == 'src/platform/host/vga.c': warn += ['-DPF_VGA_LINEAR']   # lane 5.O: the linear back buffer (native-inventory.md section 9)
-        if not run([cc, '-m32', '-std=gnu99', '-O2', '-g', '-fno-pie', '-fno-strict-aliasing'] + warn + inc + ['-c', os.path.join(ROOT, f), '-o', o], log): return None
+        if BITS64 and f == 'src/platform/host/vga.c': warn += ['-include', os.path.join(ROOT, 'tools', 'port', 'long32.h')]   # lane 5.U: the game calls it with 32-bit longs
+        if not run([cc, M(), '-std=gnu99', '-O2', '-g', '-fno-pie', '-fno-strict-aliasing'] + warn + inc + ['-c', os.path.join(ROOT, f), '-o', o], log): return None
         out.append(o)
     for f in AUDIO_C:
         o = os.path.join(d, f[:-2] + '.o')
-        if not run([cc, '-m32', '-std=c99', '-O2', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-c', os.path.join(ROOT, 'src', 'platform', 'audio', f), '-o', o], log): return None
+        if not run([cc, M(), '-std=c99', '-O2', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-c', os.path.join(ROOT, 'src', 'platform', 'audio', f), '-o', o], log): return None
         out.append(o)
     cxx = 'clang++' if cc == 'clang' else 'g++'
     o = os.path.join(d, 'pfa_opl.o')
-    if not run([cxx, '-m32', '-std=c++14', '-O2', '-fno-pie', '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-isystem', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm'), '-c', os.path.join(ROOT, 'src', 'platform', 'audio', 'pfa_opl.cpp'), '-o', o], log): return None
+    if not run([cxx, M(), '-std=c++14', '-O2', '-fno-pie', '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-isystem', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm'), '-c', os.path.join(ROOT, 'src', 'platform', 'audio', 'pfa_opl.cpp'), '-o', o], log): return None
     out.append(o)
     for f in YMFM:
         o = os.path.join(d, f[:-4] + '.o')
-        if not run([cxx, '-m32', '-std=c++14', '-O2', '-fno-pie', '-w', '-c', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm', f), '-o', o], log): return None
+        if not run([cxx, M(), '-std=c++14', '-O2', '-fno-pie', '-w', '-c', os.path.join(ROOT, 'src', 'thirdparty', 'ymfm', f), '-o', o], log): return None
         out.append(o)
     if NATIVE:                                  # lane 5.K: the shared layer needs no DOS service either
         bad = ['%s references %s' % (os.path.basename(o), n) for o in out for n in sorted(H.nm(o)[1] & (FORBIDDEN | PORT_IO))]
@@ -349,7 +451,7 @@ def shared_objects(h, log, cc):
 
 def build(cc='gcc', verbose=False):
     t0 = time.time(); log = []
-    h = H.Host(cc=cc, linear=bool(NATIVE))         # lane 5.O: the direct build's game objects with PF_VIDEO_LINEAR
+    h = H.Host(cc=cc, linear=bool(NATIVE), m64=bool(BITS64))   # lane 5.O: the direct build's game objects with PF_VIDEO_LINEAR
     if SAN:                                     # the game's objects and the glue: sanitizer flags without global redzones
         cc0 = h.cc
         h.cc = lambda flags, src, obj, log: cc0(flags + (san_flags(cc, True) if src.endswith('.c') else []), src, obj, log)
@@ -362,12 +464,12 @@ def build(cc='gcc', verbose=False):
     if not sh: print('\n'.join(log)); return 1
     shared, dosshim = sh
     libdir = subprocess.run(['pkg-config', '--variable=libdir', 'sdl3'], capture_output=True, text=True).stdout.strip()
-    lib32 = [x for x in ('/usr/lib32', libdir) if os.path.exists(os.path.join(x, 'libSDL3.so'))]
+    lib32 = [x for x in (() if BITS64 else ('/usr/lib32',)) + (libdir,) if os.path.exists(os.path.join(x, 'libSDL3.so'))]
     extra = {p: ([], []) for p in ('CODE.1', 'CODE.2')}
     exe = os.path.join(OUT, 'ravenloft')
     main_o = [o for o in shared if o.endswith('sdl_main.o')]
     for attempt in range(3):
-        rels = {}
+        rels = {}; STORAGE64.clear(); NATIVE64.clear()
         for p in ('CODE.1', 'CODE.2'):
             d = os.path.join(OUT, T.PDIR[p])
             if os.path.isdir(d): shutil.rmtree(d)
@@ -375,8 +477,13 @@ def build(cc='gcc', verbose=False):
             r = build_program(h, p, d, log, *extra[p])
             if not r: print('SDL program %s: BUILD-FAIL  %s' % (p, '; '.join(log[-3:]))); return 1
             rels[p] = r
+        if BITS64:                              # lane 5.U: every stored pointer a slot (bits64_twin)
+            for p in ('CODE.1', 'CODE.2'):
+                for x in STORAGE64.get(p, []): print('64-bit storage %s: %s' % (p, x))
+                print('64-bit %s: %d data objects not converted, %d native objects of the refactor (%s)' % (p, len(STORAGE64.get(p, [])), len(NATIVE64.get(p, ())), ' '.join(sorted(NATIVE64.get(p, ())))))
+            if any(STORAGE64.values()): print('SDL program: BUILD-FAIL  pointer storage not converted (include/p32.h)'); return 1
         # the shared layer: the machine's definitions ahead of dosshim's (the first definition wins)
-        lk = ['g++' if cc == 'gcc' else 'clang++', '-m32', '-no-pie', '-o', exe, rels['CODE.1'], rels['CODE.2']] + main_o + \
+        lk = ['g++' if cc == 'gcc' else 'clang++', M(), '-no-pie', '-o', exe, rels['CODE.1'], rels['CODE.2']] + main_o + \
              [o for o in shared if o not in main_o] + [dosshim, '-Wl,--allow-multiple-definition'] + (['-fsanitize=address,undefined'] if SAN else []) + ['-L' + x for x in lib32] + ['-lSDL3', '-lm', '-lpthread']
         p_ = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if not p_.returncode: break
@@ -392,7 +499,7 @@ def build(cc='gcc', verbose=False):
                 else: extra[p][0].append(n)
     for p in ('CODE.1', 'CODE.2'):
         print('SDL program %s: %d code stubs (%s), %d data stubs' % (p, len(extra[p][0]), ' '.join(extra[p][0][:10]), len(extra[p][1])))
-    print('SDL program: %s %d bytes (%s -m32, SDL3 %s, %s backend, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc,
+    print('SDL program: %s %d bytes (%s %s, SDL3 %s, %s backend, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc, M(),
           subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), 'direct' if NATIVE else 'machine', time.time() - t0))
     return 0
 
@@ -401,6 +508,9 @@ if __name__ == '__main__':
     cc = next((x.split('=', 1)[1] for x in a if x.startswith('--cc=')), 'gcc')
     if '--backend=direct' in a: NATIVE.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-direct')
     elif not all(x in ('--backend=machine',) or not x.startswith('--backend') for x in a): raise SystemExit('--backend=machine|direct')
+    if '--bits=64' in a:                         # lane 5.U: build/sdl-direct-64[-clang]
+        if not NATIVE: raise SystemExit('--bits=64: the direct backend only')
+        BITS64.append(1); OUT += '-64'
     if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-clang' if cc == 'clang' else ''))
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     sys.exit(build(cc, '-v' in a))

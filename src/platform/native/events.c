@@ -189,6 +189,13 @@ static void dispatch(const struct ev *e)
 /* ------------------------------------------------------------------ memory blocks (pf_dosmem_alloc) */
 #define NBLK 64
 static struct { unsigned char *p; unsigned long n; } blk[NBLK];
+#if defined(__LP64__)                       /* lane 5.U: the game's memory below 2 GB (src/platform/sdl/prog.c) */
+extern void *pfm_low_malloc(size_t n);
+extern void pfm_low_free(void *p);
+static void *blk_calloc(size_t n) { void *p = pfm_low_malloc(n); if (p) memset(p, 0, n); return p; }
+#define calloc(k, n) blk_calloc((k) * (n))
+#define free(p) pfm_low_free(p)
+#endif
 void *pfn_block_alloc(unsigned bytes, unsigned *handle)
 {
     unsigned k; unsigned long n = ((unsigned long)bytes + 15) / 16 * 16;
