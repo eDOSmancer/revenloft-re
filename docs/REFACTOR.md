@@ -5030,7 +5030,17 @@ reference of every SDL lock-step scenario; a save to a numbered slot; the engine
   sequence, a step, the game menu's SAVE, the second slot, the name SLOTB typed and Enter (SAVE02 written), QUIT /
   Yes; the next start of the program on the same directory loads slot 2 from the title menu and steps: on all backends
   and against the DOS runs slsave / slload.  The fake backend's files are part of every integration test's key:
-  world1's mutation record was run again.
+  world1's mutation record was run again (1 of 1 killed).
+- *Results.*  Every comparison equal on both SDL backends (machine and direct): 13 scenarios (xqsave1 / xqload1 and
+  slsave1 / slload1 counted as one result each: 11), 29 program runs compared with DOS runs - no difference between the
+  original, the fake runs and the SDL program.
+- *The engine code out of ail.asm: tried, reverted.*  The module's code is engine - AIL - engine, so it takes three
+  objects, not two; with three (sprscale.asm's code segment byte-aligned) WLINK reproduces every address and every
+  loaded byte, but gates b / b4 report 5 functions and 1 data object of CODE.2 different, all of them the comparator's
+  attribution of unnamed bytes to the public symbol in front of them inside one object (view_project_point's extent
+  over the AIL's unnamed helpers, the AIL's constant named through it, the drawer's data segment).  Passing would need a
+  change of lediff's rule (owner) - not done; details in docs/refactor/native-inventory.md section 9 item 5.
+- *Defects:* none registered.
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
