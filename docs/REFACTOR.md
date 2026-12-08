@@ -5033,11 +5033,54 @@ the last step of 5.10 (owner's decision of 2026-11-29).**
   expected files (CHARS, the save slots, WORK, SAVE.DAT byte for byte), the real-time tests, the layout audit (703
   objects at their DOS map distances, 35 adjacent pairs).  New gate rows `build SDL direct 64`, `layout-audit SDL direct
   64`, `sdl-test direct 64`, `sdl-rt direct 64` and the clang four; gates-quick builds and audits the gcc one.
+- *Merge of 5.V:* the 64-bit rows pass its 11 scenarios (every program run compared with the DOS runs of the
+  original, slsave1 / slload1 included), gcc and clang.
 - *Merge of 5.T:* video.c per program with the game's widths; t_vidnat runs at 64 bits too (`sdl-test direct 64` =
   unit + e2e) and found struct pfn_display's `start` read as 4 bytes by video.c and 8 by display.c (now `unsigned`).
 - *Left:* t_sdl.c and the backend contract (t_contract.c) run 32-bit only; no 64-bit sanitizer build;
   wraps and assembler-defined pointers no test reaches would show only at run time (p32_fault or a crash).  No defect
   registered (B1120 found again).
+
+**Status: 5.V (branch `refactor-5v` from refactor-int e0b9fd6f; 2026-12-08): the original under DOSBox-X as the
+reference of every SDL lock-step scenario; a save to a numbered slot; the engine code out of ail.asm.**
+- *Every program run of every scenario against the DOS run (tools/port/sdltest.py dos_steps).*  5.R compared the screens
+  and files of the last run of four scenarios with DOS integration runs.  Now each program run of each e2e scenario has
+  a DOS integration run of the same script with the same launcher block under DOSBox-X, its expected file made by
+  `make goldens` from the reference build (tests/expected-local, game-derived: not committed), and is compared on the
+  exit code, the shown pages and the files of the SDL program's run, and on the fake run's event log (FAKE.LOG: every
+  event with the virtual clock of its delivery - the SDL script is made from it, so the DOS run's clocks are the
+  script's).  New manifest rows: sdtitle (title1: the title menu's "create characters", exit 0a), sdchars (chars1's
+  input with the block CODE.2 leaves, 64:1,08:71,72:1 - chars1 itself has the zero block of the scenario chars),
+  sdgame, sdwalk, sdinv, sdsave (game1, walk1, inv1, save1 with chars1's CHARS), slsave / slload (below).  Steps:
+  chars [chars1]; sdl1 [sdtitle, sdchars, sdgame]; walk1, inv1, save1, menu1 [sdtitle, sdchars, sdwalk / sdinv /
+  sdsave / ldmenu]; work1 [sdtitle, sdchars, sdsave]; load1, load1d [ldtitle]; xqsave1 [sdtitle, sdchars, xqsave],
+  xqload1 [xqload]; slsave1 [sdtitle, sdchars, slsave], slload1 [slload].  work1 is compared with save1's DOS run: its
+  planted WORK\LEV022.DAT is what an earlier session leaves, and the integration runs, like the original launcher
+  (which empties WORK), start without it - the same outcome is what the scenario requires.  load1d (INFO.DAT's CD at
+  D:) against ldtitle (E:): the letter is the host layer's concern, the original's behaviour is the same.  No scenario
+  was left out: none of them depends on real time (the real-time checks are sdl-rt's, not scenarios).
+- *A save to a numbered slot (5.R's open point).*  The click on a slot of the save screen starts the name editor while
+  the button is still down; the editor reads keys only, so the fake mouse (which ends a click at its 8th status poll)
+  never let it go and the name's keys behind it were never given.  The real driver reports the release by its
+  interrupt whenever the button comes up, whatever the program does: now the fake mouse of CODE.2 lets a held click go
+  when the program waits for a key (src/platform/fake/mouse_c2.c fk_mouse_release_held, called by irq_c2.c key_wait),
+  through the game's callback as at the 8th poll; the SDL script does the same at the glue's new wait point
+  (glue.c pfm_wait_point before a key wait; script.c), and a CODE.2 key taken by a wait ends there with its break, as
+  the fake's key wait consumes it.  No existing expected file changed.  New scenario slsave1 -> slload1: R.EXE's
+  sequence, a step, the game menu's SAVE, the second slot, the name SLOTB typed and Enter (SAVE02 written), QUIT /
+  Yes; the next start of the program on the same directory loads slot 2 from the title menu and steps: on all backends
+  and against the DOS runs slsave / slload.  The fake backend's files are part of every integration test's key:
+  world1's mutation record was run again (1 of 1 killed).
+- *Results.*  Every comparison equal on both SDL backends (machine and direct): 13 scenarios (xqsave1 / xqload1 and
+  slsave1 / slload1 counted as one result each: 11), 29 program runs compared with DOS runs - no difference between the
+  original, the fake runs and the SDL program.
+- *The engine code out of ail.asm: tried, reverted.*  The module's code is engine - AIL - engine, so it takes three
+  objects, not two; with three (sprscale.asm's code segment byte-aligned) WLINK reproduces every address and every
+  loaded byte, but gates b / b4 report 5 functions and 1 data object of CODE.2 different, all of them the comparator's
+  attribution of unnamed bytes to the public symbol in front of them inside one object (view_project_point's extent
+  over the AIL's unnamed helpers, the AIL's constant named through it, the drawer's data segment).  Passing would need a
+  change of lediff's rule (owner) - not done; details in docs/refactor/native-inventory.md section 9 item 5.
+- *Defects:* none registered.
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 

@@ -210,6 +210,9 @@ process): video.c is compiled with the game's widths (PORT_LONG32, the slot type
 runs t_vidnat at 64 bits - which found struct pfn_display's `unsigned long start` read at two widths by video.c and
 display.c (now `unsigned`: the same type in the 32-bit builds).
 
+After the merge of lane 5.V: `make sdl-test BITS=64` passes its 11 scenarios (each program run also against the DOS
+integration runs of the original; slsave1 / slload1), gcc and clang.
+
 Not done: t_sdl.c and the backend contract (t_contract.c) are built 32-bit only (the 64-bit rows run t_vidnat, the
 e2e and the rt tests); a sanitizer build in 64 bits (SAN=1 BITS=64); the classes 15 / 16 are found by running, so a
 wrap or an assembler-defined pointer that no test reaches would show only as a fault (p32_fault, or a crash).

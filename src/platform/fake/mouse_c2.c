@@ -53,6 +53,19 @@ short *pf_mouse_read_status(void)
     if (++phase >= 8) { fk_fire(right ? 16 : 4, 0, 2 * col, row); g_mouse_status_buttons[0] = 0; phase = 0; fk_pop(); }
     return g_mouse_status_buttons;
 }
+/* lane 5.V: the button let go while the program waits for a key (irq_c2.c key_wait).  A click whose press the game has
+   taken is otherwise ended only by the status polls; a loop that reads keys only (the save screen's name editor, entered
+   with the slot's click still down) never polls, and the script's keys behind the click were never reached.  The real
+   driver reports the release by its interrupt whenever the button comes up: here it comes up when the program waits
+   for a key, through the game's callback as at the 8th poll.  Returns 1 when a held click was ended. */
+int fk_mouse_release_held(void)
+{
+    int row, col, right;
+    if (phase == 0 || fk_next() != FK_CLICK) return 0;
+    row = fk_arg(0); col = fk_arg(1); right = (row & FK_RIGHT) != 0; row &= ~FK_RIGHT;
+    fk_fire(right ? 16 : 4, 0, 2 * col, row); g_mouse_status_buttons[0] = 0; phase = 0; fk_pop();
+    return 1;
+}
 void pf_mouse_set_range_x(int lo, int hi) { lo = lo; hi = hi; }
 void pf_mouse_set_range_y(int lo, int hi) { lo = lo; hi = hi; }
 void mouse_wait_release(void) { }

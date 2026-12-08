@@ -42,10 +42,11 @@ int pfsdl_ticks(void)
    keyev.c, lane 5.M - is renamed to the pfsdl_ form) */
 struct pf_event;
 extern int pf_input_poll(struct pf_event *ev, int how), pf_key_pending(void), pf_key_peek(void), pf_key_wait(void), pf_key_take_space(void);
-extern void pfm_key_point(void), pfm_key_taken(int code), pfm_frame_point(void), pfm_peek_point(void);
+extern void pfm_key_point(void), pfm_key_taken(int code), pfm_frame_point(void), pfm_peek_point(void), pfm_wait_point(void);
 int pfsdl_input_poll(struct pf_event *ev, int how)
 {
     int r;
+    if (how == 1) pfm_wait_point();                     /* lane 5.V: PF_INPUT_WAIT (script.c: a click still down is let go) */
     pfm_key_point();
     if (how == 0) pfm_peek_point();                     /* PF_INPUT_PEEK */
     r = pf_input_poll(ev, how);
@@ -54,7 +55,7 @@ int pfsdl_input_poll(struct pf_event *ev, int how)
 }
 int pfsdl_key_pending(void) { pfm_cursor_at = cursor_at; pfm_key_point(); return pf_key_pending(); }
 int pfsdl_key_peek(void) { pfm_key_point(); pfm_peek_point(); return pf_key_peek(); }
-int pfsdl_key_wait(void) { int c; pfm_key_point(); c = pf_key_wait(); pfm_key_taken(c); return c; }
+int pfsdl_key_wait(void) { int c; pfm_wait_point(); pfm_key_point(); c = pf_key_wait(); pfm_key_taken(c); return c; }
 int pfsdl_key_take_space(void) { pfm_frame_point(); return pf_key_take_space(); }
 /* the program's mouse status polls (lane 5.G): where the script delivers clicks, as the fake mouse does (it counts the
    program's calls of pf_mouse_read_status; the int 33h calls inside the DOS backend are not polls of the program) */

@@ -1,0 +1,14 @@
+# lane 5.V, tools/port/sdltest.py e2e slload1 (and the DOS integration run slload): the next start of the program after
+# slsave1 (its SAVE02, no CHARS): the title menu's "load game", on the load screen the second slot (row 70, column 55:
+# the game slsave1 saved there under the name SLOTB), a click to the game, the shown page, a step forward.
+click 290 100
+click 290 100
+click 290 100
+click 290 100
+click 70 55
+click 200 160
+frames 3
+screen loaded
+click 305 158
+frames 12
+screen fwd1

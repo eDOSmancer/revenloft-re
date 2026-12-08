@@ -20,6 +20,7 @@
 #include "pf_input.h"
 #include "script.h"
 extern void sys_poll_quit(void), clock_tick_hook(void);
+extern int fk_mouse_release_held(void);
 
 unsigned char g_kbd_held_keys[12];
 volatile unsigned char g_kbd_port61, g_kbd_key, g_kbd_space_flag, g_kbd_held_count;
@@ -69,6 +70,7 @@ static int key_wait(void)                      /* wait for a key */
     int c;
     for (;;) {
         fk_count(3); sys_poll_quit();
+        fk_mouse_release_held();            /* lane 5.V: a click still down is let go (mouse_c2.c) */
         if ((c = key_now()) != 0) { fk_pop(); return c; }
         if (fk_in_cmd && fk_auto_row >= 0) {
             if (++fk_auto_keys > 200) fk_fail(5, "200 auto keys in one command: the game asks again and again");

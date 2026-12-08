@@ -583,6 +583,28 @@ register, writes a plane or knows the window.
   as the original's bytes), the names database's object column and the layers.py exception updated, the tests that
   link ail.asm for the drawer (vsprite, cast) linking the new file (their cref / coverage / mutation records re-keyed:
   mutrec.py rekey), gate b4 equivalent before and after.  No code changes; the risk is the image's layout.
+  *Tried by lane 5.V, reverted (gate b4 not equivalent).*  (1) Two objects cannot hold it: the module's code is engine -
+  AIL - engine (fixed_mul_trig .. view_project_point at 45680h up to 45870h, the AIL run-time from 45870h, math_abs at
+  469a7h and the drawer's helpers and view_draw_scaled_sprite up to 472f6h; data: the AIL's 60270h .. 6044fh, the
+  drawer's 60450h .. 605ebh), and one object's code is contiguous: three objects are needed.  (2) Three objects work for
+  the layout: src/engine/view/x86/vmath.asm (45680h; the split at 45870h is a paragraph, the original's six zero bytes
+  in front of it stay in this file), ail.asm (paragraph-aligned at 45870h), src/engine/view/x86/sprscale.asm (its _TEXT
+  byte-aligned so that it starts at 469a7h, directly behind the AIL code; its _DATA dword-aligned at 60450h), listed in
+  that order in place of a45680; the module's text kept as fragments 1 .. 11 of the three files (exactly the old text);
+  no cross references between the parts but through the extrn lists.  WLINK put every symbol at its old address (the
+  maps differ in the module names only) and every loaded page byte is the same; the fixup records of code pages 7, 8
+  and 9 come in another order (the same records: WLINK orders a page's records by target, and the one object's AIL and
+  drawer code referred to one _DATA segment, now two).  (3) Gates b and b4 then report CODE2 5 functions and 1 data
+  object different (717 equivalent instead of 722): view_project_point size 628 -> 216 (in the one object its extent ran
+  over the zero bytes and the AIL's unnamed helpers up to the next public, pf_audio_load_driver; now it ends with its
+  object), pf_audio_load_driver / _pf_audio_load_driver a relocation to the AIL's unnamed constant L_00045874 named
+  FUN_00045798+dc on the reference side, LAB_00045680+4 on the split side, math_abs / view_draw_scaled_sprite a
+  relocation to the drawer's data, @a45680._DATA+1e0 against @sprscale._DATA+0, and @a45680._DATA size 892 -> 480.
+  None of them is a byte of code or data that changed: each is the comparator (tools/refactor/lediff.py) attributing
+  unnamed bytes and data to the public symbol in front of them inside one object.  Making b4 pass would need lediff to
+  compare such extents by address across object boundaries (a change of the gate's rule: the owner's decision), or
+  phase-4 list entries for six objects whose code did not change (not what the lists are for) - neither done.  The
+  split files are kept out of the tree; the procedure is the one above with three files instead of two.
 
 ## 10. Not covered
 
