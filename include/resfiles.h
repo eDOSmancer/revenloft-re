@@ -6,6 +6,7 @@
    files themselves.  Made in phase 4: no original, no row in the symbol database. */
 #ifndef RESFILES_H
 #define RESFILES_H
+#include "p32.h"
 struct party_member;
 
 /* ---- both programs: the file CHARS (src/res/record_fmt.c, beside its codec): CODE.1 replaces and writes it, CODE.2
@@ -48,6 +49,6 @@ extern void res_init_close(int fd);
 extern int res_text_open(const char *name);           /* the text file T: the handle, or -1 */
 extern void res_text_close(int fd);
 extern void res_text_load(int fd, int index, char *buf);                /* text `index` as a NUL terminated string */
-extern void res_item_types_load(const char *name, int *count, unsigned char **types);   /* count, then the records */
+extern void res_item_types_load(const char *name, int *count, P32(uchar) *types);   /* count, then the records */
 
 #endif

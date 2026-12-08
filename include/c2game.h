@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2GAME_H
 #define _C2GAME_H
+#include "p32.h"
 extern int dice_roll(int,int,int,int);
 extern void game_exit(int);
 extern void game_init(int);
@@ -14,8 +15,8 @@ extern void hud_set_hand_cooldown(int,int,int,int);
 extern void ui_magnifier_run(void);
 extern void *ui_magnifier_save_rect(int,int,int*,int*,int*,int*);
 extern void ui_show_picture(int);
-extern char*g_fmt_time_of_day;
-extern char*g_msg_game_paused;
+extern P32(char) g_fmt_time_of_day;
+extern P32(char) g_msg_game_paused;
 extern unsigned char g_pad_0005bf34[4];
 extern unsigned char g_pad_0005cf51[3];
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */

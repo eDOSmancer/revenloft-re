@@ -46,7 +46,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
     for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (i == skip) continue;
         if (gh->monsters[i].absent) continue;
-        reach = gw->monster_types[gh->monsters[i].type].radius + 1000;
+        reach = P32_GET(gw->monster_types)[gh->monsters[i].type].radius + 1000;
         col_lo = gh->monsters[i].col - reach;
         col_hi = gh->monsters[i].col + reach;
         row_lo = gh->monsters[i].row - reach;
@@ -65,7 +65,7 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
         if (i == skip) continue;
         if (!mon_type_is_hostile(gh->monsters[i].type)) continue;
         if (gh->monsters[i].absent) continue;
-        radius = gw->monster_types[gh->monsters[i].type].radius;
+        radius = P32_GET(gw->monster_types)[gh->monsters[i].type].radius;
         col_lo = gh->monsters[i].col - radius;
         col_hi = gh->monsters[i].col + radius;
         row_lo = gh->monsters[i].row - radius;
@@ -169,8 +169,8 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
         col_lo = col_hi;
         row_hi = gw->fixtures[i].row;
         row_lo = row_hi;
-        if (*(unsigned short *)(gw->fixture_types + gw->fixtures[i].type * 7 + 2) <= 1) continue;
-        ftype = gw->fixture_types + gw->fixtures[i].type * 7;
+        if (*(unsigned short *)(P32_GET(gw->fixture_types) + gw->fixtures[i].type * 7 + 2) <= 1) continue;
+        ftype = P32_GET(gw->fixture_types) + gw->fixtures[i].type * 7;
         col_lo -= *(unsigned short *)(ftype + 2);
         col_hi += *(unsigned short *)(ftype + 2);
         row_lo -= *(unsigned short *)(ftype + 2);
@@ -203,7 +203,7 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
                 } else return 1;
             } else {
                 if (who >= 0 && who < 400) {
-                    if (gw->monster_types[gh->monsters[who].type].ghost) return 0;
+                    if (P32_GET(gw->monster_types)[gh->monsters[who].type].ghost) return 0;
                 }
                 return 1;
             }
@@ -366,7 +366,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     level_enter(new_level);
     for (i = 0; i < gd->level_header.n_monsters; i++) {
         if (gh->monsters[i].absent) continue;
-        radius = gw->monster_types[gh->monsters[i].type].radius;
+        radius = P32_GET(gw->monster_types)[gh->monsters[i].type].radius;
         col_lo = gh->monsters[i].col - radius * 2;
         col_hi = gh->monsters[i].col + radius * 2;
         row_lo = gh->monsters[i].row - radius * 2;
@@ -417,7 +417,7 @@ short move_can_stand_at(int row, int col, int who)
                 if (door) {
                     if (marker && marker->kind != 8) {
                         if (door == 0x8000) {
-                            if (marker->enabled && !marker->bit6 && (who >= 0 && who < MOVER_MISSILE) && gw->monster_types[gh->monsters[who].type].opens_doors) {
+                            if (marker->enabled && !marker->bit6 && (who >= 0 && who < MOVER_MISSILE) && P32_GET(gw->monster_types)[gh->monsters[who].type].opens_doors) {
                                 if (!marker->unk_7[0]) {
                                     saved_on = marker->enabled;
                                     marker->enabled = 1;
@@ -429,7 +429,7 @@ short move_can_stand_at(int row, int col, int who)
                             }
                         } else {
                             if (who >= 0 && who < MOVER_MISSILE) {
-                                if (!gw->monster_types[gh->monsters[who].type].ghost) blocked = 1;
+                                if (!P32_GET(gw->monster_types)[gh->monsters[who].type].ghost) blocked = 1;
                             } else blocked = 1;
                         }
                     }
@@ -626,9 +626,9 @@ void move_step_vector(int *col_step, int *row_step, int dist, int ang)
     if (ang < 0) ang += DEG_360;
     if (!g_opt_step_movement) {
         if (dist >= 0xb000 && dist <= 0xffff) dist = 0xafff;
-        trig = g_sintab_block_a_part.cos_table[ang];
+        trig = P32_GET(g_sintab_block_a_part.cos_table)[ang];
         *row_step = fixed_mul_trig(dist, trig);
-        trig = ((int *)g_sintab_block_a)[ang];
+        trig = ((int *)P32_GET(g_sintab_block_a))[ang];
         *col_step = -fixed_mul_trig(dist, trig);
     } else {
         switch (ang / 45) {

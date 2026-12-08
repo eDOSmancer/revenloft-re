@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2SPBOOK_H
 #define _C2SPBOOK_H
+#include "p32.h"
 extern int spell_caster_slot(int,int);
 extern void spellbook_adjust_count(int,int,int,int,struct spell_cell*,unsigned char*,int);
 extern void spellbook_draw_list(int,int,int,int,struct spell_cell*,unsigned char*,int);
@@ -21,16 +22,16 @@ extern void spellpanel_build_list(int,int);
 extern void spellpanel_click(int,int,int);
 extern void spellpanel_draw(int,int);
 extern void spellpanel_toggle(int);
-extern char*g_done;
-extern char*g_spell_level_fmt;
+extern P32(char) g_done;
+extern P32(char) g_spell_level_fmt;
 #ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern char g_spell_list[33];
 extern unsigned char g_spell_list_tail[6095];
 #endif
-extern char*g_spell_max_fmt;
-extern char*g_spell_msg_aborted;
-extern char*g_spell_msg_casts;
-extern char*g_spell_msg_fails;
+extern P32(char) g_spell_max_fmt;
+extern P32(char) g_spell_msg_aborted;
+extern P32(char) g_spell_msg_casts;
+extern P32(char) g_spell_msg_fails;
 extern unsigned char g_spell_slots_l3;
 extern unsigned char g_spell_slots_tail[5];
 extern unsigned char g_spellbook_palette_bright;
@@ -52,7 +53,7 @@ extern int g_priest_spells_per_level[8];  /* the spells of a priest level (g_mag
 extern unsigned char g_spell_slots[];     /* with g_spell_slots_l3 and g_spell_slots_tail: the 8 slot counts of a member; defined
                                              with 2 elements (menu_data.c), used with 8: declared without a size (B1082) */
 extern struct LBOX g_spellbook_list_pos[6];
-extern struct LSP *g_spellbook_rows[6];
+extern P32S(LSP) g_spellbook_rows[6];
 /* 4.T3b: the state of the two spell panels (spellpanel_data.c; the right panel's: g_spellpanel_member_1 and
    g_spellpanel_busy_until_1, which follow) */
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */

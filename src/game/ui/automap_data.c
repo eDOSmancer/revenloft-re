@@ -38,7 +38,7 @@ char g_automap_file_name[22] = {
     0x41, 0x55, 0x54, 0x4f, 0x4d, 0x41, 0x50, 0x53, 0x5c, 0x41, 0x55, 0x54, 0x4f, 0x3f, 0x3f, 0x3f,
     0x2e, 0x4d, 0x41, 0x50, 0, 0x6f
 };
-struct placed_object *g_automap_saved_fixtures = 0;
+P32S(placed_object) g_automap_saved_fixtures = P32_INIT(0);
 short g_automap_saved_fixture_count = 0;
 struct automap_notes g_automap_saved_notes = { 0 };
 unsigned char g_automap_title[52] = { 0 };

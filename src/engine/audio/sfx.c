@@ -53,7 +53,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd;
     void *file_image, *driver_image;
-    if (!g_snd_sfx_ready && (g_snd_sfx_buf = pf_dosmem_alloc(SFX_BUFFER_SIZE, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel)) != 0) {
+    if (!g_snd_sfx_ready && (P32_SET(g_snd_sfx_buf, pf_dosmem_alloc(SFX_BUFFER_SIZE, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel))) != 0) {
         fd = pf_file_open_read(name);
         if (fd == -1) pf_dosmem_free(g_snd_sfx_buf_sel);
         else {
@@ -95,13 +95,13 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 }
 /* @fragment CODE2:m37d20:4 */
 #pragma aux pf_audio_shutdown modify [eax ebx ecx edx];
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
+extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
 void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd; void *driver_code; void *file_image;
     if (g_snd_sfx_ready == 0) {
-        g_snd_sfx_buf = pf_dosmem_alloc(0x61e68, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel);
-        if (g_snd_sfx_buf != 0) {
+        P32_SET(g_snd_sfx_buf, pf_dosmem_alloc(0x61e68, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel));
+        if (P32_GET(g_snd_sfx_buf) != 0) {
             fd = pf_file_open_read(name);
             if (fd == -1) {
                 pf_dosmem_free(g_snd_sfx_buf_sel);
@@ -181,7 +181,7 @@ extern void snd_sfx_stop(void);
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern void *g_snd_sfx_buf;
+extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern P32(void) g_snd_sfx_buf;
 void snd_sfx_play(int sound)
 {
     int *data; int *block; int size;
@@ -189,9 +189,9 @@ void snd_sfx_play(int sound)
         block = res_get(sound, g_snd_sfx_res_type);
         size = *block; data = block + 1;
         snd_sfx_stop();
-        memcpy(g_snd_sfx_buf, data, size);
-        pf_audio_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
-        pf_audio_play_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
+        memcpy(P32_GET(g_snd_sfx_buf), data, size);
+        pf_audio_format_voc_file(g_snd_sfx_driver, P32_GET(g_snd_sfx_buf), -1);
+        pf_audio_play_voc_file(g_snd_sfx_driver, P32_GET(g_snd_sfx_buf), g_snd_sfx_buf_seg, -1);
         pf_audio_start_digital(g_snd_sfx_driver);
     }
 }
@@ -211,9 +211,9 @@ void snd_sfx_play(int sfx_id)
         res_data = res_get(sfx_id, g_snd_sfx_res_type);
         length = *res_data; voc_data = res_data + 1;
         snd_sfx_stop();
-        memcpy(g_snd_sfx_buf, voc_data, length);
-        pf_audio_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
-        pf_audio_play_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
+        memcpy(P32_GET(g_snd_sfx_buf), voc_data, length);
+        pf_audio_format_voc_file(g_snd_sfx_driver, P32_GET(g_snd_sfx_buf), -1);
+        pf_audio_play_voc_file(g_snd_sfx_driver, P32_GET(g_snd_sfx_buf), g_snd_sfx_buf_seg, -1);
         pf_audio_start_digital(g_snd_sfx_driver);
     }
 }

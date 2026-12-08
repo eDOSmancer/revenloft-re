@@ -24,11 +24,11 @@ int g_cine_timed_delay;
 /* @fragment CODE2:m231dc:4 */
 
 /* Initialised data of the module. */
-char *g_cannot_find = "...Cannot Find";
+P32(char) g_cannot_find = P32_INIT("...Cannot Find");
 int g_cine_scene = 0;
 int g_cine_handle = 0;
 unsigned char g_cine_timed = 0;
-unsigned char *g_cine_buf = 0;
+P32(uchar) g_cine_buf = P32_INIT(0);
 int g_cine_pos = CINE_BUF_SIZE;
 unsigned char g_cine_palette_dirty = 0;
 int g_cine_frame_delay = 0;

@@ -209,7 +209,7 @@ static void ex_draw(void) { nex = 0; EX(g_text_buf, 256); EX(&g_desc_msg_active,
 
 #define P8(m, o, v) (*(unsigned char *)((unsigned char *)&g_party[m] + (o)) = (unsigned char)(v))
 #define P16(m, o, v) (*(short *)((unsigned char *)&g_party[m] + (o)) = (short)(v))
-#define P32(m, o, v) (*(int *)((unsigned char *)&g_party[m] + (o)) = (int)(v))
+#define PUT32(m, o, v) (*(int *)((unsigned char *)&g_party[m] + (o)) = (int)(v))
 
 static void make_items(void)
 {
@@ -245,8 +245,8 @@ static void make_party(unsigned seed)
         P16(m, 0x20, 1 + t_rand() % 18); P16(m, 0x22, (m + seed) % 2 ? 0 : 1 + t_rand() % 18); P16(m, 0x24, (m + seed) % 3 ? 0 : 1 + t_rand() % 18);
         for (k = 0; k < 6; k++) { P8(m, 0x32 + 2 * k, 3 + t_rand() % 16); P8(m, 0x33 + 2 * k, 3 + t_rand() % 16); }
         P8(m, 0x3e, (m + seed) % 2 ? 0 : t_rand() % 101); P8(m, 0x3f, (m + seed) % 3 ? 0 : t_rand() % 101);
-        P32(m, 0x26, t_rand() % 100000); P32(m, 0x2a, t_rand() % 100000); P32(m, 0x2e, t_rand() % 100000);
-        P32(m, 0x1ea, (m + seed) % 3 ? 0 : t_rand() % 10); P32(m, 0x113, (m + seed) % 4 ? 0 : t_rand() % 10); P32(m, 0x132, t_rand() % 256);
+        PUT32(m, 0x26, t_rand() % 100000); PUT32(m, 0x2a, t_rand() % 100000); PUT32(m, 0x2e, t_rand() % 100000);
+        PUT32(m, 0x1ea, (m + seed) % 3 ? 0 : t_rand() % 10); PUT32(m, 0x113, (m + seed) % 4 ? 0 : t_rand() % 10); PUT32(m, 0x132, t_rand() % 256);
         for (k = 0; k < 21; k++) P16(m, 0x40 + 2 * k, t_rand() % 3 == 0 ? -1 : (int)(t_rand() % NITEMS));
         if (seed % 3 == 1) { P16(m, 0x66, -1); P16(m, 0x5c, 6); P16(m, 0x5e, 6); }
         if (seed % 3 == 2) { P16(m, 0x5e, 0xa6); P16(m, 0x40, 0xa6); P16(m, 0x42, 0xa6); }

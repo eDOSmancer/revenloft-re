@@ -2,7 +2,7 @@
 #include "c2state.h"
 #include "c2lib.h"
 extern char g_fcb_wildcard[48];
-extern void *g_ui_saved_strips[10];
+extern P32(void) g_ui_saved_strips[10];
 extern char g_save_path[160];
 extern char g_copy_dir_mask[160];
 extern char g_copy_src_path[160];
@@ -45,7 +45,7 @@ extern char g_save_name_edit[80];
 #include "resfiles.h"
 extern short g_detect_undead_count, g_detect_enemies_count;
 extern unsigned char g_level_save_inhibit;
-extern char *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern P32(char) g_quick_restore_failed; extern P32(char) g_dos_dir_error; extern P32(char) g_restore_no_space;
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
 /* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is
@@ -68,10 +68,10 @@ static void save_image_collect(struct save_image *img)
     img->game_clock = g_game_clock;
     for (t = n = 0; t < SAVE_CONTAINER_TYPES; t++) {
         img->container_capacity[t] = g_container_types[t].capacity;
-        for (i = 0; i < g_container_types[t].capacity; i++) img->container_slots[n + i] = g_container_types[t].slots ? g_container_types[t].slots[i] : 0;
+        for (i = 0; i < g_container_types[t].capacity; i++) img->container_slots[n + i] = P32_GET(g_container_types[t].slots) ? P32_GET(g_container_types[t].slots)[i] : 0;
         n += g_container_types[t].capacity;
         img->container_mask[t] = g_container_types[t].id_mask;
-        img->container_listed[t] = g_container_types[t].slots != 0;
+        img->container_listed[t] = P32_GET(g_container_types[t].slots) != 0;
     }
     img->ambient_level = g_ambient_level; img->light_boost = g_light_boost;
     memcpy(img->item_charges, cmbt->item_charges, SAVE_CHARGES_BYTES);
@@ -181,7 +181,7 @@ int save_read(void)
     img->charges_buffer = (unsigned char *)g_save_path;
     save_fmt_read(file, img, SAVE_CONTAINERS, SAVE_TEMPLATES);
     for (t = n = 0; t < CONTAINER_TYPE_COUNT; t++) {
-        if (img->container_listed[t]) for (i = 0; i < g_container_types[t].capacity; i++) g_container_types[t].slots[i] = img->container_slots[n + i];
+        if (img->container_listed[t]) for (i = 0; i < g_container_types[t].capacity; i++) P32_GET(g_container_types[t].slots)[i] = img->container_slots[n + i];
         n += g_container_types[t].capacity;
         g_container_types[t].id_mask = img->container_mask[t];
     }
@@ -225,8 +225,8 @@ void save_list_slots(int button_res)
         g_save_dir_template[4] = save_number / 10 + '0';
         g_save_dir_template[5] = save_number % 10 + '0';
         if (save_fmt_read_name(g_save_dir_template, (unsigned char *)g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE) == -1)
-            strcpy(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, g_save_slot_empty);
-        g_ui_saved_strips[slot] = gfx_grab_sprite(slot * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
+            strcpy(g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, P32_GET(g_save_slot_empty));
+        P32_SET(g_ui_saved_strips[slot], gfx_grab_sprite(slot * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff));
         gfx_draw_res(slot * 2, slot * 0x25 + 0x15, 0x14, button_res, 0);
         text_draw_at(slot * 0x25 + 0x1d, 0x64, g_save_slot_names + (slot + 1) * SAVE_NAME_SIZE, 1);
         slot++;
@@ -234,7 +234,7 @@ void save_list_slots(int button_res)
 }
 
 /* Frees the ten saved screen strips of the slot list. */
-void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]); }
+void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(P32_GET(g_ui_saved_strips[k])); }
 
 /* Redraws the background of the save / load screens: a field of random stone tiles with a random stone border and
    corner pieces (the same look as the options screen), the ten slot buttons with their names (save_list_slots with
@@ -296,7 +296,7 @@ int save_edit_slot_name(char *text, int slot)
     key = 0;
     while (key != KEY_ENTER) {
         if (redraw) {
-            gfx_image_blit(0, strip_x, 0x64, g_ui_saved_strips[slot]);
+            gfx_image_blit(0, strip_x, 0x64, P32_GET(g_ui_saved_strips[slot]));
             text_draw_at(strip_x, 0x64, g_save_name_edit, 1);
             text_draw_char(0x7c, 1);
             gfx_page_copy_region(g_draw_page, strip_x, 0x64, 0xa, 0xd8);
@@ -341,11 +341,11 @@ void save_quick_save(void)
         g_save_dir_template[5] = '0';
         g_save_dir_template[6] = 0;
         result = res_slot_prepare(g_save_dir_template, g_fcb_wildcard);
-        if (result == RES_SLOT_MISSING) { hud_msg_post(g_quick_save_failed); return; }
-        if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
-        if (save_copy_dir(g_dir_work, g_save_dir_template) == 1) { hud_msg_post(g_quick_save_failed); return; }
+        if (result == RES_SLOT_MISSING) { hud_msg_post(P32_GET(g_quick_save_failed)); return; }
+        if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(P32_GET(g_dos_dir_error));
+        if (save_copy_dir(g_dir_work, g_save_dir_template) == 1) { hud_msg_post(P32_GET(g_quick_save_failed)); return; }
         g_save_dir_template[6] = '\\';
-    } else ui_msg_panel(g_quick_save_no_space);
+    } else ui_msg_panel(P32_GET(g_quick_save_no_space));
 }
 
 /* Quick load: replaces the contents of the work directory by a copy of SAVE00 (reporting a failure message when
@@ -360,17 +360,17 @@ void save_quick_load(void)
     g_save_dir_template[6] = 0;
     result = res_slot_check(g_save_dir_template);
     if (result == RES_SLOT_MISSING) {
-        hud_msg_post(g_quick_restore_failed);
+        hud_msg_post(P32_GET(g_quick_restore_failed));
         return;
     }
-    if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
+    if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(P32_GET(g_dos_dir_error));
     result = res_slot_clear(g_dir_work, g_fcb_wildcard);
     if (result == RES_SLOT_MISSING) {
-        hud_msg_post(g_quick_restore_failed);
+        hud_msg_post(P32_GET(g_quick_restore_failed));
         return;
     }
-    if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
-    if (save_copy_dir(g_save_dir_template, g_dir_work) == 1) sys_fatal(g_restore_no_space);
+    if (result == RES_SLOT_NO_WAY_BACK) sys_fatal(P32_GET(g_dos_dir_error));
+    if (save_copy_dir(g_save_dir_template, g_dir_work) == 1) sys_fatal(P32_GET(g_restore_no_space));
     g_save_dir_template[6] = '\\';
     save_read();
 }
@@ -410,7 +410,7 @@ int save_screen_save(void)
                 g_save_dir_template[6] = 0;
                 slot_dir = res_slot_prepare(g_save_dir_template, g_fcb_wildcard);
                 if (slot_dir != RES_SLOT_MISSING) {
-                    if (slot_dir == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
+                    if (slot_dir == RES_SLOT_NO_WAY_BACK) sys_fatal(P32_GET(g_dos_dir_error));
                     result = save_copy_dir(g_dir_work, g_save_dir_template);
                     g_save_dir_template[6] = '\\';
                 } else {
@@ -422,7 +422,7 @@ int save_screen_save(void)
         }
         break;
     }
-    for (strip = 0; strip < 10; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+    for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
     return result;
 }
 
@@ -456,17 +456,17 @@ int save_screen_load(void)
         g_save_dir_template[6] = 0;
         slot_dir = res_slot_clear(g_dir_work, g_fcb_wildcard);
         if (slot_dir == RES_SLOT_MISSING) break;
-        if (slot_dir == RES_SLOT_NO_WAY_BACK) sys_fatal(g_dos_dir_error);
+        if (slot_dir == RES_SLOT_NO_WAY_BACK) sys_fatal(P32_GET(g_dos_dir_error));
         result = save_copy_dir(g_save_dir_template, g_dir_work);
         g_save_dir_template[6] = '\\';
         if (result != 1) {
             result = save_read();
-            for (strip = 0; strip < 10; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+            for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
             return result;
         }
-        sys_fatal(g_restore_no_space);
+        sys_fatal(P32_GET(g_restore_no_space));
     }
     result = 1;
-    for (strip = 0; strip < 10; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+    for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
     return result;
 }

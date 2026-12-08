@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1CHGEN_H
 #define _C1CHGEN_H
+#include "p32.h"
 #include "records.h"     /* struct party_member */
 extern void chargen_allowed_alignments(int*);
 extern int chargen_allowed_classes(int*,int);
@@ -57,9 +58,9 @@ struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS];
 extern struct start_equipment g_start_equipment[15][6];
 extern int g_cursor_res_base;
 extern int g_draw_page;
-extern char*g_err_open_init;
-extern char*g_err_open_text;
-extern char*g_msg_click_accept;
+extern P32(char) g_err_open_init;
+extern P32(char) g_err_open_text;
+extern P32(char) g_msg_click_accept;
 /* 4.T3b: the tables and buffers of the character generator (defined in main_data.c; g_chargen_msg in cursor_data.c) */
 struct card_pos_entry { int x, y; };                /* screen position of a card (g_card_pos) */
 struct card_slot { int old_sprite, next_sprite; };  /* the sprite a card shows and the one it is to show next */
@@ -85,7 +86,7 @@ extern unsigned char g_race_ability_min_max[1];
 #endif
 extern signed char g_race_class2_allowed[216];
 extern signed char g_race_class_allowed[36];
-extern void (*g_step_table[8])(void);
+extern P32_FN(g_step_table[8], void, (void), void);
 /* 4.H: the registration of the Esc hook of character creation (esc_hook.c); the state of character creation is
    include/c1state.h (lane 4.G1) */
 extern void chargen_register_esc(void);

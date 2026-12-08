@@ -147,7 +147,7 @@ void mon_think_type15_static(struct monster *monster)
         return;
     }
     monster->state = 0;
-    monster->frame = (monster->frame + 1) % gw->monster_types[monster->type].frames;
+    monster->frame = (monster->frame + 1) % P32_GET(gw->monster_types)[monster->type].frames;
 }
 
 /* Compute the position one step (STEP_LENGTH on the longer axis, the other scaled) from the monster towards the
@@ -240,7 +240,7 @@ int mon_cannot_see_party(int type_id)
             living++;
             if (g->party[i].effects & EFFECT_INVISIBLE) invisible = 1;
             if (g->party[i].effects & EFFECT_INVIS_UNDEAD) {
-                if ((gw->monster_types[type_id].flags & MTYPE_UNDEAD) && gw->monster_types[type_id].hit_dice <= 4) undead_blind++;
+                if ((P32_GET(gw->monster_types)[type_id].flags & MTYPE_UNDEAD) && P32_GET(gw->monster_types)[type_id].hit_dice <= 4) undead_blind++;
             }
         }
     }
@@ -297,7 +297,7 @@ void mon_think(struct monster *monster, int monster_index, int choice)
         if (!(monster->flags & MONSTER_FLEES)) {
             monster->top = 0;
             if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(MTYPE_GROWL(&gw->monster_types[monster->type]) + gd->snd_base_monster, 0xff, 0, 1);
+                snd_sfx_queue(MTYPE_GROWL(&P32_GET(gw->monster_types)[monster->type]) + gd->snd_base_monster, 0xff, 0, 1);
             if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->face == want) {
                 monster->state = 1;
                 monster->ai = 1;
@@ -410,7 +410,7 @@ void world_step(void)
     if (g_world_active) {
         for (i = 0; i < gd->level_header.n_monsters; i++) {
             monster = &gh->monsters[i];
-            type = &gw->monster_types[monster->type];
+            type = &P32_GET(gw->monster_types)[monster->type];
             if (monster->absent) continue;
             if (monster->timer == 0) {
                 if (monster->flags & 8) monster->flags &= ~8;
@@ -442,7 +442,7 @@ void world_step(void)
     for (i = 0; i < gd->level_header.n_fixtures; i++) {
         obj = &gw->fixtures[i];
         if (obj->type != 0x54) {
-            object_type = gw->fixture_types + obj->type * OBJECT_TYPE_SIZE;
+            object_type = P32_GET(gw->fixture_types) + obj->type * OBJECT_TYPE_SIZE;
             obj->frame = (obj->frame + 1) % object_type[5];
         }
     }
@@ -456,7 +456,7 @@ void world_step(void)
     }
     for (i = 0; i < gvr->missile_count; i++) {
         obj = &gw->missiles[i];
-        object_type = gw->missile_types + obj->type * OBJECT_TYPE_SIZE;
+        object_type = P32_GET(gw->missile_types) + obj->type * OBJECT_TYPE_SIZE;
         if (obj->type < 8) {
             if (g_world_active) {
                 missile_step(obj, 1);

@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2SND_H
 #define _C2SND_H
+#include "p32.h"
 extern void snd_music_fade_out(int);
 extern void snd_music_fade_to_song(int,int);
 extern char*snd_music_find_timbre(unsigned short,unsigned short);
@@ -39,7 +40,7 @@ extern void snd_sfx_set_enabled(unsigned char);
 extern void snd_sfx_set_res_type(int);
 extern void snd_sfx_shutdown(void);
 extern void snd_sfx_stop(void);
-extern struct game_config *g_snd_cfg;   /* 4.T4: the configuration block (records.h) */
+extern P32S(game_config) g_snd_cfg;   /* 4.T4: the configuration block (records.h) */
 extern int g_snd_cur_group;
 extern int g_snd_cur_handle;
 extern int g_snd_cur_song;
@@ -50,10 +51,10 @@ extern int g_snd_music_ready;
 extern int g_snd_music_res_type;
 extern int g_snd_music_tempo;
 extern int g_snd_music_volume;
-extern void*g_snd_seq_buf;
+extern P32(void) g_snd_seq_buf;
 extern int g_snd_seq_buf_seg;
 extern unsigned short g_snd_seq_buf_sel;
-extern void*g_snd_sfx_buf;
+extern P32(void) g_snd_sfx_buf;
 extern int g_snd_sfx_buf_seg;
 extern unsigned short g_snd_sfx_buf_sel;
 extern int g_snd_sfx_driver;
@@ -68,15 +69,15 @@ extern int g_snd_sfx_ready;
 extern int g_snd_sfx_res_type;
 extern unsigned char g_snd_song_loaded[8];
 extern int g_snd_state_size;
-extern void*g_snd_timbre_bank;
-extern void*g_snd_timbre_cache;
+extern P32(void) g_snd_timbre_bank;
+extern P32(void) g_snd_timbre_cache;
 extern int g_snd_timbre_cache_seg;
 extern unsigned short g_snd_timbre_cache_sel;
 extern int g_snd_timbre_cache_size;
 extern unsigned char g_snd_timbres_loaded;
 /* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
 extern int g_snd_song_handle[8];
-extern void*g_snd_state_buf[8];
+extern P32(void) g_snd_state_buf[8];
 extern int g_snd_state_buf_seg[8];
 extern unsigned short g_snd_state_buf_sel[8];
 extern void*snd_music_read_block(void*,int);

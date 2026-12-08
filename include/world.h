@@ -4,6 +4,7 @@
 #ifndef _WORLD_H
 #define _WORLD_H
 
+#include "p32.h"
 /* the level header: one record of 0x2a4 bytes at g_level_header (g_level_header until the test drivers are translated),
    written to and read from the level files as a block (level_save_work: write(g_level_header, 0x2a4)); map size, the
    scenery and the four wall texture tables, the list counts (monsters, floor items, fixtures), the sky set, ceiling and
@@ -69,8 +70,8 @@ extern struct level_header g_level_header;
    so they read the table through a cast to their own view. */
 struct IT;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern struct item_type *g_item_types;   /* 4.T3a: one declaration (struct item_type: records.h) */
-extern unsigned char *g_fixture_types;
+extern P32S(item_type) g_item_types;   /* 4.T3a: one declaration (struct item_type: records.h) */
+extern P32(uchar) g_fixture_types;
 #endif
 
 /* automap size (rows, columns), copied from the map size: plain scalars (automap_build_cells and automap_print match only so) */
@@ -83,7 +84,7 @@ extern int g_automap_origin_row, g_automap_origin_col;
 /* saved live automap 0x56050 (block) / 0x56054 (its size): one record (round 27). fit: automap_load_level under the module's -oa
    matches only with two zero-savings global nodes fewer (the W*H product register tie, tiemodel: 4 memory nodes give W's
    register, 2 give H's); automap_screen unchanged. Only these two functions use them. */
-struct automap_notes { void *data; int size; };
+struct automap_notes { P32(void) data; int size; };
 extern struct automap_notes g_automap_saved_notes;
 
 #endif

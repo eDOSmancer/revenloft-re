@@ -164,7 +164,7 @@ int view_collect_monsters(int count)
         if (((struct OC *)g_view_scene.monsters)[i].absent) continue;
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         monster = (struct OC *)g_view_scene.monsters + i;
-        mtype = *g_view_scene.monster_types + monster->type;
+        mtype = P32_GET(*g_view_scene.monster_types) + monster->type;
         if (((struct map_cell *)g_view_scene.map)[monster->cell].in_view) {
             if (monster->absent) continue;
             entry->image = mtype->image_base;
@@ -240,8 +240,8 @@ int view_collect_fixtures(int count)
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         fixture = g_view_scene.fixtures + i;
         if (((struct map_cell *)g_view_scene.map)[fixture->cell].in_view) {
-            entry->image = (*g_view_scene.fixture_types)[fixture->type * OBJECT_TYPE_SIZE + 4] * fixture->frame;
-            entry->image += *(unsigned short *)(*g_view_scene.fixture_types + fixture->type * OBJECT_TYPE_SIZE);
+            entry->image = (P32_GET(*g_view_scene.fixture_types))[fixture->type * OBJECT_TYPE_SIZE + 4] * fixture->frame;
+            entry->image += *(unsigned short *)(P32_GET(*g_view_scene.fixture_types) + fixture->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
             view_project_point(fixture->row, fixture->col, &entry->column, &entry->dist);
             entry->box_x0 = 0;
@@ -257,8 +257,8 @@ int view_collect_fixtures(int count)
                     entry->dist -= DIST_DRAWN;
                 }
                 if (count != DRAW_LIST_MAX) count++;
-                view_pick_sprite_frame(fixture, entry, 1, fixture->type, (*g_view_scene.fixture_types)[fixture->type * OBJECT_TYPE_SIZE + 4]);
-                if ((*g_view_scene.fixture_types)[fixture->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source((*g_view_scene.fixture_types)[fixture->type * OBJECT_TYPE_SIZE + 6], fixture->cell);
+                view_pick_sprite_frame(fixture, entry, 1, fixture->type, (P32_GET(*g_view_scene.fixture_types))[fixture->type * OBJECT_TYPE_SIZE + 4]);
+                if ((P32_GET(*g_view_scene.fixture_types))[fixture->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source((P32_GET(*g_view_scene.fixture_types))[fixture->type * OBJECT_TYPE_SIZE + 6], fixture->cell);
                 entry->kind = 1;
                 entry->idx = i;
             }
@@ -281,8 +281,8 @@ int view_collect_floor_items(int count)
         entry = (struct DEI *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         floor_item = (struct MOI *)g_view_scene.floor_items + i;
         if (((struct map_cell *)g_view_scene.map)[floor_item->cell].in_view) {
-            entry->image = ((unsigned char *)*g_view_scene.item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2a] * floor_item->frame;
-            entry->image += *(short *)(((unsigned char *)*g_view_scene.item_types) + floor_item->item * ITEM_TYPE_SIZE + 0x28);
+            entry->image = ((unsigned char *)P32_GET(*g_view_scene.item_types))[floor_item->item * ITEM_TYPE_SIZE + 0x2a] * floor_item->frame;
+            entry->image += *(short *)(((unsigned char *)P32_GET(*g_view_scene.item_types)) + floor_item->item * ITEM_TYPE_SIZE + 0x28);
             entry->unk_0c = 0;
             view_project_point(floor_item->row, floor_item->col, &entry->column, &entry->dist);
             entry->box_x0 = 0;
@@ -291,8 +291,8 @@ int view_collect_floor_items(int count)
             entry->box_y1 = 0;
             if (entry->dist != 0 && entry->dist > g_view_fog_limit) {
                 if (count != DRAW_LIST_MAX) count++;
-                view_pick_sprite_frame(floor_item, entry, 2, floor_item->item, ((unsigned char *)*g_view_scene.item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2a]);
-                if (((unsigned char *)*g_view_scene.item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2b]) view_add_light_source(((unsigned char *)*g_view_scene.item_types)[floor_item->item * ITEM_TYPE_SIZE + 0x2b], floor_item->cell);
+                view_pick_sprite_frame(floor_item, entry, 2, floor_item->item, ((unsigned char *)P32_GET(*g_view_scene.item_types))[floor_item->item * ITEM_TYPE_SIZE + 0x2a]);
+                if (((unsigned char *)P32_GET(*g_view_scene.item_types))[floor_item->item * ITEM_TYPE_SIZE + 0x2b]) view_add_light_source(((unsigned char *)P32_GET(*g_view_scene.item_types))[floor_item->item * ITEM_TYPE_SIZE + 0x2b], floor_item->cell);
                 entry->kind = 2;
                 entry->idx = i;
                 entry->dist += DIST_DRAWN;
@@ -316,19 +316,19 @@ int view_collect_missiles(int count)
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         missile = g_view_scene.missiles + i;
         if (((struct map_cell *)g_view_scene.map)[missile->cell].in_view) {
-            entry->image = (*g_view_scene.missile_types)[missile->type * OBJECT_TYPE_SIZE + 4] * missile->frame;
-            entry->image += *(unsigned short *)(*g_view_scene.missile_types + missile->type * OBJECT_TYPE_SIZE);
+            entry->image = (P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 4] * missile->frame;
+            entry->image += *(unsigned short *)(P32_GET(*g_view_scene.missile_types) + missile->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
             view_project_point(missile->row, missile->col, &entry->column, &entry->dist);
             if (entry->dist != 0 && entry->dist > g_view_fog_limit) {
                 if (count != DRAW_LIST_MAX) count++;
-                view_pick_sprite_frame(missile, entry, 3, missile->type, (*g_view_scene.missile_types)[missile->type * OBJECT_TYPE_SIZE + 4]);
+                view_pick_sprite_frame(missile, entry, 3, missile->type, (P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 4]);
                 if (missile->type == 0 || missile->type == 3 || missile->type == 4 || missile->type == 7) {
-                    if (entry->image == *(unsigned short *)(*g_view_scene.missile_types + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_sprite_base[SPRITE_KIND_MISSILE]) {
-                        if ((int)((unsigned)rng_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(*g_view_scene.missile_types + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_sprite_base[SPRITE_KIND_MISSILE] + ((unsigned)rng_next() * 2 >> 15);
+                    if (entry->image == *(unsigned short *)(P32_GET(*g_view_scene.missile_types) + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_sprite_base[SPRITE_KIND_MISSILE]) {
+                        if ((int)((unsigned)rng_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(P32_GET(*g_view_scene.missile_types) + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_sprite_base[SPRITE_KIND_MISSILE] + ((unsigned)rng_next() * 2 >> 15);
                     }
                 }
-                if ((*g_view_scene.missile_types)[missile->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source((*g_view_scene.missile_types)[missile->type * OBJECT_TYPE_SIZE + 6], missile->cell);
+                if ((P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source((P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 6], missile->cell);
                 entry->kind = 3;
                 entry->idx = i;
             }
@@ -404,7 +404,7 @@ void view_draw_sprites(void)
         if (entry->kind == SPRITE_KIND_MONSTER && (monster->flags & MONSTER_GLOW))
             view_draw_scaled_sprite(entry->col, g_view_sprite_base[SPRITE_KIND_MISSILE] + 0x41, entry->distance, entry->lift, 0, entry->distance);
         if (detect && entry->kind == SPRITE_KIND_MONSTER && monster->type < MON_TYPE_HOSTILE_BELOW
-            && (g_detect_enemies_count || !((*g_view_scene.monster_types)[monster->type].flags_31 & MTYPE_NO_LABEL)))
+            && (g_detect_enemies_count || !((P32_GET(*g_view_scene.monster_types))[monster->type].flags_31 & MTYPE_NO_LABEL)))
             gfx_draw_res_clip(0, view_label_row(entry->distance), entry->col + 0x18, *g_view_scene.res_base_hud + 0x48, 0);
         entry->order = rank;
         entry->distance += DIST_DRAWN;

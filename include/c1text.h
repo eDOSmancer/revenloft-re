@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1TEXT_H
 #define _C1TEXT_H
+#include "p32.h"
 extern void text_draw_centred(int,int,int,char*,int);
 extern void text_draw_char(int,int);
 extern void text_draw_clipped(int,int,unsigned char*,int,int);
@@ -14,7 +15,7 @@ extern void text_set_pos(int,int);
 extern int text_width_n(char*,int,int);
 extern int g_text_col;
 extern int g_stream_fd;
-extern unsigned char *g_text_colour;
+extern P32(uchar) g_text_colour;
 extern int g_text_row;
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern int text_width(char*,int);
@@ -23,5 +24,5 @@ extern void text_draw_string(char*,int);
 extern void text_draw_at(int,int,char*,int);
 extern void text_draw_right(int,int,char*,int);
 extern void text_set_colour(unsigned char*);
-extern unsigned char*g_text_font;
+extern P32(uchar) g_text_font;
 #endif

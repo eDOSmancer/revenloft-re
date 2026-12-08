@@ -308,7 +308,7 @@ void party_attack_resolve(int member, unsigned weapon, int target, struct member
     blow->sfx = -1;
     if (target == -1) return;
     mon = &gh->monsters[target];
-    mon_type = &gw->monster_types[mon->type];
+    mon_type = &P32_GET(gw->monster_types)[mon->type];
     blow->hit = combat_member_attack_roll(member, mon, mon_type, weapon, 1);
     if (!blow->hit) return;
     strength = pm->ability[ABIL_STR][1];

@@ -86,11 +86,11 @@ void missile_launch(int type, int dir, int caster, int row, int col)
     }
 }
 
-extern char *g_missile_unload_error;
+extern P32(char) g_missile_unload_error;
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */
 void missile_remove(int index)
 {
-    if (index >= gvr->missile_count) sys_fatal(g_missile_unload_error);
+    if (index >= gvr->missile_count) sys_fatal(P32_GET(g_missile_unload_error));
     memmove(&gw->missiles[index], &gw->missiles[index + 1], (gvr->missile_count - 1 - index) * OBJECT_RECORD_SIZE);
     gvr->missile_count--;
 }
@@ -131,7 +131,7 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
         col_lo = col_hi;
         row_lo = row_hi;
         mon_type_id = gh->monsters[i].type;
-        mon_type = &gw->monster_types[mon_type_id];
+        mon_type = &P32_GET(gw->monster_types)[mon_type_id];
         if (mon_type_id >= 0x22 && 0x50 != mon_type_id) continue;
         amount = mon_type->radius;
         col_lo -= amount; col_hi = col_hi + amount; row_lo -= amount; row_hi = row_hi + amount;
@@ -139,12 +139,12 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
         if (is_spell) {
             affected = 1;
             switch (missile->type) {
-            case 0: if (gw->monster_types[gh->monsters[i].type].immunity & 0x21) affected = 0; break;
-            case 1: if (gw->monster_types[gh->monsters[i].type].immunity & 3) affected = 0; break;
-            case 2: if (gw->monster_types[gh->monsters[i].type].immunity & 9) affected = 0; break;
-            case 3: if (gw->monster_types[gh->monsters[i].type].immunity & 9) affected = 0; break;
-            case 4: if (gw->monster_types[gh->monsters[i].type].immunity & 0x21) affected = 0; break;
-            case 5: case 6: if (gw->monster_types[gh->monsters[i].type].immunity & 1) affected = 0; break;
+            case 0: if (P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 0x21) affected = 0; break;
+            case 1: if (P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 3) affected = 0; break;
+            case 2: if (P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 9) affected = 0; break;
+            case 3: if (P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 9) affected = 0; break;
+            case 4: if (P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 0x21) affected = 0; break;
+            case 5: case 6: if (P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 1) affected = 0; break;
             }
             if (affected) {
                 amount = dice_roll(dice->count, dice->sides, dice->add, 0);
@@ -158,11 +158,11 @@ int missile_hit_monsters(struct placed_object *missile, int is_spell)
             if (missile->type == 0x5a) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, 0);
                 combat_damage_monster(&gh->monsters[i], mon_type, i, amount, 1);
-                if (!(gw->monster_types[gh->monsters[i].type].immunity & 3)) combat_damage_monster(&gh->monsters[i], mon_type, i, 0x14, 0);
+                if (!(P32_GET(gw->monster_types)[gh->monsters[i].type].immunity & 3)) combat_damage_monster(&gh->monsters[i], mon_type, i, 0x14, 0);
                 missile->top = 1;
             } else if (item_is_throwable(missile->type) && item->dmg_dice) {
                 amount = dice_roll(item->dmg_dice, item->dmg_sides, item->dmg_add, item->enchantment);
-                if (missile->type == 0x58 && (gw->monster_types[gh->monsters[i].type].flags & 0x20)) {
+                if (missile->type == 0x58 && (P32_GET(gw->monster_types)[gh->monsters[i].type].flags & 0x20)) {
                     missile->top = 1;
                     amount = gh->monsters[i].hp;
                 }

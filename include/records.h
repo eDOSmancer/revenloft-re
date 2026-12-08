@@ -7,6 +7,7 @@
    that two PARTS define differently but cannot do that for a header's. */
 #ifndef _RECORDS_H
 #define _RECORDS_H
+#include "p32.h"
 /* byte packing (lane 4.T0): the layout the original compilers give by default (-zp1), explicit for every compiler;
    the #pragma pack(1) / pack() form, which Watcom 9.5b and 10.0a accept (not push / pop), and no #include inside */
 #pragma pack(1)
@@ -81,9 +82,9 @@ struct item_type {
                                            roll and shown when identified), damage dmg_dice d dmg_sides + dmg_add */
 };
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-#define ITEMS ((struct item_type *)g_item_types)    /* world.h leaves struct IT incomplete: unconverted files define their own */
+#define ITEMS ((struct item_type *)P32_GET(g_item_types))    /* world.h leaves struct IT incomplete: unconverted files define their own */
 #else
-#define ITEMS (gw->item_types)    /* world.h leaves struct IT incomplete: unconverted files define their own */
+#define ITEMS (P32_GET(gw->item_types))    /* world.h leaves struct IT incomplete: unconverted files define their own */
 #endif
 
 /* monster type: 0x45 bytes each in the block g_monster_types points to (NPCS.DAT; the pointer is a scalar; files declare
@@ -128,7 +129,7 @@ struct monster_type {
 /* container type: 10 bytes each at g_container_types */
 struct container_type {
     unsigned char capacity, slots_per_col, max_weight, slot_y0, kind;   /* slots, slots per column (columns 0x22 apart), weight limit, y of the first slot in the panel, kind (CONTAINER_KIND_*) */
-    short *slots;                       /* +5 the slot list */
+    P32(short) slots;                   /* +5 the slot list */
     unsigned char id_mask;              /* +9 */
 };
 
@@ -244,7 +245,7 @@ struct decal_corner { short y; unsigned short d; };
    sintab_load sets (a quarter turn into the SINTAB sine table g_sintab_block_a) and the VGA plane masks of a wall /
    sprite run by its first column & 3 and length (first, middle, last byte of the run; view_draw_walls, the scaler) */
 struct sintab_masks {
-    int *cos_table;                     /* +0x00 g_sintab_block_a + 0x168 (move_step_vector) */
+    P32(int) cos_table;                 /* +0x00 g_sintab_block_a + 0x168 (move_step_vector) */
     unsigned char run_mask_first[0x20]; /* +0x04 */
     unsigned char run_mask_mid[0x20];   /* +0x24 */
     unsigned char run_mask_last[0x20];  /* +0x44 */
@@ -253,12 +254,12 @@ struct sintab_masks {
 /* 4.T4: resource files.  A resource of a RESn file starts with 5 bytes - magic RES_MAGIC, type RES_TYPE_* (rescodes.h)
    and the data length; res_read_entry reads them into a struct res_header and the data into a new buffer (data, 0 when
    empty), and res_load hands the header to the loader of the type (res_sprite_load, res_font_load, ...) */
-struct res_header { unsigned short magic; unsigned char type; short len; char *data; };
+struct res_header { unsigned short magic; unsigned char type; short len; P32(char) data; };
 /* the table entry of one resource of a group (RES_ENTRY_SIZE bytes): type (4 bits, 15 = not read yet), locked bit,
    state (0 not loaded, 1 loaded), use stamp (ticks / 32) and the object the type's loader made */
-struct res_entry { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; void *data; };
+struct res_entry { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; P32(void) data; };
 /* one resource group, the file RESn (RES_GROUP_SIZE bytes; g_res_group_count of them at g_res_groups) */
-struct res_group { int fh, loaded_count, count; struct res_entry *entries; };
+struct res_group { int fh, loaded_count, count; P32S(res_entry) entries; };
 /* the header of a sprite set in memory (res_sprite_load, SPRITE_SET_HEADER_SIZE bytes): sprite size, count, width,
    height / 8, flags (bit 7: a key colour byte precedes each sprite's pixels); count sprites of size bytes follow */
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };

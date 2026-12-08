@@ -72,9 +72,9 @@ unsigned char g_palette[768];
 
 /* the first three messages are the first CONST bytes of this module (the compiler writes the literals of a data
    initialiser where it is defined); the rest of the module's data is at the end of the file */
-char *g_msg_click_accept = "\"CLICK ON ATTRIBUTE CARD TO ACCEPT\"";
-char *g_err_open_init = "Error opening INIT";
-char *g_err_open_text = "Error opening T";
+P32(char) g_msg_click_accept = P32_INIT("\"CLICK ON ATTRIBUTE CARD TO ACCEPT\"");
+P32(char) g_err_open_init = P32_INIT("Error opening INIT");
+P32(char) g_err_open_text = P32_INIT("Error opening T");
 /* @fragment CODE1:m10010:5 */
 
 /* ---- initialised data of the module ---- */
@@ -130,7 +130,7 @@ unsigned char g_class_ability_min[90] = {
 /* hit die of each class (fighter, paladin, ranger, cleric, mage, thief) */
 signed char g_class_hit_die[9] = { 10, 10, 10, 8, 4, 6 };
 /* the creation screens in the order of g_chargen_step */
-void (*g_step_table[8])(void) = { chargen_step_select_member, chargen_step_sex, chargen_step_race, chargen_step_class, chargen_step_alignment, chargen_step_portrait, chargen_step_review };
+P32_FN(g_step_table[8], void, (void), void) = { P32_INIT(chargen_step_select_member), P32_INIT(chargen_step_sex), P32_INIT(chargen_step_race), P32_INIT(chargen_step_class), P32_INIT(chargen_step_alignment), P32_INIT(chargen_step_portrait), P32_INIT(chargen_step_review) };
 /* screen position of each card: the nine cards of a screen, then the six panels of the character sheet column (SHEET_X) */
 struct card_pos_entry g_card_pos[15] = {
     0xd, 3,

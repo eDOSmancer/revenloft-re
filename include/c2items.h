@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2ITEMS_H
 #define _C2ITEMS_H
+#include "p32.h"
 #include "records.h"     /* struct container_type, struct open_container */
 extern int container_accepts_kind(unsigned,int);
 extern int container_put_item(int,int,int,int);
@@ -36,22 +37,22 @@ extern void party_remove_item(int);
 extern void party_set_slot_identified(int,int,int);
 extern unsigned char party_slot_identified(int,int);
 extern int party_wears_ring(int,int);
-extern char*g_charges_label;
-extern char*g_fmt_feels_better;
-extern char*g_fmt_no_healing_needed;
-extern char*g_fmt_no_ointment_needed;
+extern P32(char) g_charges_label;
+extern P32(char) g_fmt_feels_better;
+extern P32(char) g_fmt_no_healing_needed;
+extern P32(char) g_fmt_no_ointment_needed;
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_pointer in the product: include/c2state.h) */
 extern short g_held_item;
 extern unsigned char g_held_item_flag;
 #endif
-extern char*g_msg_need_sling_stone;
-extern char*g_msg_no_arrows;
-extern char*g_msg_no_quiver;
-extern char*g_msg_no_stones;
+extern P32(char) g_msg_need_sling_stone;
+extern P32(char) g_msg_no_arrows;
+extern P32(char) g_msg_no_quiver;
+extern P32(char) g_msg_no_stones;
 extern int g_piece_count;
-extern char*g_scribe_not_understood;
-extern char*g_spell_already_known;
-extern char*g_spell_scribed;
+extern P32(char) g_scribe_not_understood;
+extern P32(char) g_spell_already_known;
+extern P32(char) g_spell_scribed;
 /* 4.T3b: the container and charge tables, the item tables of the inventory rules (inventory_data.c; g_item_charges:
    combat_data.c) */
 extern struct container_type g_container_types[62];

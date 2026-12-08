@@ -47,7 +47,7 @@ void hud_msg_draw(void)
 {
     if (pnl->msg_pending) {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x106, 0x20, gw->msgline_saved_rect);
+        gfx_draw_image(0, 0x106, 0x20, P32_GET(gw->msgline_saved_rect));
         text_draw_at(0x107, 0x22, gh->msg_text, 1);
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
         pnl->msg_pending = 0;
@@ -63,7 +63,7 @@ void hud_msg_expire(void)
 {
     if (clock_ticks() > g_msg_expire_tick) {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x106, 0x20, gw->msgline_saved_rect);
+        gfx_draw_image(0, 0x106, 0x20, P32_GET(gw->msgline_saved_rect));
         g_msg_expire_tick = -1;
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
     }
@@ -164,14 +164,14 @@ void hud_expire_spell_panels(void)
 /* @fragment CODE2:m2c0c0:15 */
 
 
-extern void *g_frame_strip_left, *g_frame_strip_right; extern int g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
+extern P32(void) g_frame_strip_left; extern P32(void) g_frame_strip_right; extern int g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
 void hud_draw_view_frame(void)
 {
     int k;
-    gfx_draw_image(0, 0, 0x20, g_frame_strip_left);
-    gfx_draw_image(0, 0x104, 0x20, g_frame_strip_right);
+    gfx_draw_image(0, 0, 0x20, P32_GET(g_frame_strip_left));
+    gfx_draw_image(0, 0x104, 0x20, P32_GET(g_frame_strip_right));
     for (k = 0; k < 12; k++)
         gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(gd->res_base_hud + 3 + g_palette_set * 3, 0));
 }
@@ -194,15 +194,15 @@ void hud_draw_hand_button(int i, int h, int st)
         else if (g->party[i].status & 0x2000) st = 1;
     }
     if (g_detect_magic_count && g->party[i].inv[SLOT_HAND0 + h] != -1) {
-        if (gw->item_types[g->party[i].inv[SLOT_HAND0 + h]].enchantment) st = 5;
-        if (gw->item_types[g->party[i].inv[SLOT_HAND0 + h]].magic) st = 5;
+        if (P32_GET(gw->item_types)[g->party[i].inv[SLOT_HAND0 + h]].enchantment) st = 5;
+        if (P32_GET(gw->item_types)[g->party[i].inv[SLOT_HAND0 + h]].magic) st = 5;
     }
     if (!member_hand_usable(i, h)) st = 0;
     it = g->party[i].inv[SLOT_HAND0 + h];
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(gw->item_types[it].icon, 1));
-        gfx_draw_res_remap(0, 0x114, y, gw->item_types[it].icon, 1, g_status_tint_0_2 + st * 0x100);
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(gw->item_types[it].icon, 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(P32_GET(gw->item_types)[it].icon, 1));
+        gfx_draw_res_remap(0, 0x114, y, P32_GET(gw->item_types)[it].icon, 1, g_status_tint_0_2 + st * 0x100);
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_image_mirror(h, res_get(P32_GET(gw->item_types)[it].icon, 1));
     } else {
         glyph = (pnl->hand_glyph_mask[g->party[i].sex] & 1 << g->party[i].face) != 0;
         if (h == 1) gfx_image_mirror(glyph, res_get(gd->res_base_hud + 0x2d, 0));

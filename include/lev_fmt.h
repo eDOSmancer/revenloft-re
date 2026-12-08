@@ -10,6 +10,7 @@
    at the end.  Made in phase 3: no original, no row in the symbol database. */
 #ifndef LEV_FMT_H
 #define LEV_FMT_H
+#include "p32.h"
 #include "res_fmt.h"
 #include "world.h"
 
@@ -73,7 +74,7 @@ extern void level_fmt_close(int fd);
 extern int level_fmt_write(void *data, int length, int fd);
 /* the automap of a work file (automap_load_level): the fixture table (its count; the records into a block allocated
    for them when the count is not 0) and the automap section (width, height, cells, notes) */
-extern void level_fmt_get_work_fixtures(int fd, short *count, struct placed_object **fixtures);
+extern void level_fmt_get_work_fixtures(int fd, short *count, P32S(placed_object) *fixtures);
 extern void level_fmt_get_work_automap(int fd, short *width, short *height, unsigned char *cells, unsigned char *notes);
 
 #endif

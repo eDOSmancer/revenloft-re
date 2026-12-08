@@ -265,7 +265,7 @@ static void ex_all(void)
 
 #define P8(m, o, v) (*(unsigned char *)((unsigned char *)&g_party[m] + (o)) = (unsigned char)(v))
 #define P16(m, o, v) (*(short *)((unsigned char *)&g_party[m] + (o)) = (short)(v))
-#define P32(m, o, v) (*(int *)((unsigned char *)&g_party[m] + (o)) = (int)(v))
+#define PUT32(m, o, v) (*(int *)((unsigned char *)&g_party[m] + (o)) = (int)(v))
 static void make_items(void)
 {
     int i, k; t_seed(77);
@@ -302,7 +302,7 @@ static void make_party(unsigned seed)
         P16(m, 0x20, 1 + t_rand() % 18); P16(m, 0x22, 0); P16(m, 0x24, 0);
         for (k = 0; k < 6; k++) { P8(m, 0x32 + 2 * k, 3 + t_rand() % 16); P8(m, 0x33 + 2 * k, 3 + t_rand() % 16); }
         P8(m, 0x3e, 0); P8(m, 0x3f, 0);
-        P32(m, 0x26, t_rand() % 100000); P32(m, 0x1ea, 0); P32(m, 0x113, 0); P32(m, 0x132, t_rand() % 256);
+        PUT32(m, 0x26, t_rand() % 100000); PUT32(m, 0x1ea, 0); PUT32(m, 0x113, 0); PUT32(m, 0x132, t_rand() % 256);
         for (k = 0; k < 21; k++) P16(m, 0x40 + 2 * k, t_rand() % 3 == 0 ? -1 : (int)(t_rand() % NITEMS));
     }
 }
@@ -470,7 +470,7 @@ int main(void)
     /* ================= inventory_show_effects / show_load / show_ailments ================= */
     for (i = 0; i < 12; i++) {
         make_party(100 + i % 3); reset(); m = i % 4; g_panel_y = m * 80; g_member_sheet_mode[m] = (i / 4) & 1; hold(i == 5 ? 20 : -1, 0);
-        P32(m, 0x132, i % 3 == 0 ? 0 : i % 3 == 1 ? 0x1010 : 0x3ffffff); P16(m, 0x10, (i % 3 == 0 ? 0x0100 : i % 3 == 1 ? 0 : 0x1f00) | (g_party[m].status & 0xe0ff & 0x7fff));
+        PUT32(m, 0x132, i % 3 == 0 ? 0 : i % 3 == 1 ? 0x1010 : 0x3ffffff); P16(m, 0x10, (i % 3 == 0 ? 0x0100 : i % 3 == 1 ? 0 : 0x1f00) | (g_party[m].status & 0xe0ff & 0x7fff));
         script(0, 1, 0); ex_all(); logreset(); fk_maxlines = i < 3 ? 70 : 0;
         t_line("show_effects.%d member %d effects %08x", i, m, g_party[m].effects); RUN("inventory_show_effects", inventory_show_effects(m)); t_line("  polls=%d msg=%d", fk_ibtn, g_desc_msg_active); calls();
         script(0, 1, 0); ex_all(); logreset(); fk_maxlines = i < 2 ? 70 : 0;
@@ -482,7 +482,7 @@ int main(void)
        item 0xa7 .. 0xc9 asks for story event 0x3a; the items next to the two bounds do not */
     for (i = 0; i < 4; i++) {
         static const int held[4] = { 0xa6, 0xa7, 0xc9, 0xca };
-        make_party(100); reset(); m = 1; g_panel_y = 80; hold(held[i], 0); P32(m, 0x132, 0x1010); P16(m, 0x10, 0x0100 | (g_party[m].status & 0xe0ff & 0x7fff));
+        make_party(100); reset(); m = 1; g_panel_y = 80; hold(held[i], 0); PUT32(m, 0x132, 0x1010); P16(m, 0x10, 0x0100 | (g_party[m].status & 0xe0ff & 0x7fff));
         script(0, 1, 0); ex_all(); logreset(); fk_maxlines = 0;
         t_line("show_effects.held%02x", held[i]); RUN("inventory_show_effects", inventory_show_effects(m)); t_line("  polls=%d event=%d", fk_ibtn, g_pending_story_event); calls();
         g_pending_story_event = 0; script(0, 1, 0); ex_all(); logreset(); fk_maxlines = 0;
@@ -497,7 +497,7 @@ int main(void)
             int x = XY[i % 14][0], y = XY[i % 14][1], mode = i / 14 == 0 ? 1 : i / 14 == 1 ? 3 : 2, mem = (i % 4) % 3 + 0;
             make_party(120 + i % 4); reset(); if (i % 9 == 8) g_party[mem].status = 0x8000;
             g_open_container[mem * 4] = (signed char)(i % 5 == 0 ? 1 : -1); g_open_container[mem * 4 + 1] = (signed char)firstkind(2); g_open_container[mem * 4 + 3] = 20;
-            P32(mem, 0x132, 0x10 + i); P16(mem, 0x10, g_party[mem].status | (i % 2 ? 0x0100 : 0)); hold(i % 3 == 0 ? 3 : -1, 0);
+            PUT32(mem, 0x132, 0x10 + i); P16(mem, 0x10, g_party[mem].status | (i % 2 ? 0x0100 : 0)); hold(i % 3 == 0 ? 3 : -1, 0);
             script(0, 1, 0); g_mouse_col = (short)(mem * 0x50 + 5);
             ex_all(); logreset(); fk_maxlines = i < 3 ? 30 : 0;
             t_line("panel_click.%d member %d at %d,%d mode %d status %04x", i, mem, x, mem * 0x50 + y, mode, g_party[mem].status);

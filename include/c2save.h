@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2SAVE_H
 #define _C2SAVE_H
+#include "p32.h"
 extern int save_copy_dir(char*,char*);
 extern void save_delete_dir_files(void);
 extern void save_draw_slot_screen(int);
@@ -19,17 +20,17 @@ extern int save_write(int);
 extern char g_copy_dir_mask[160];
 extern char g_copy_dst_path[160];
 extern char g_copy_src_path[160];
-extern char*g_dos_dir_error;
+extern P32(char) g_dos_dir_error;
 extern char g_fcb_wildcard[48];
-extern char*g_quick_restore_failed;
-extern char*g_quick_save_failed;
-extern char*g_quick_save_no_space;
-extern char*g_restore_failed;
-extern char*g_restore_no_space;
+extern P32(char) g_quick_restore_failed;
+extern P32(char) g_quick_save_failed;
+extern P32(char) g_quick_save_no_space;
+extern P32(char) g_restore_failed;
+extern P32(char) g_restore_no_space;
 extern char g_save_name_edit[80];
-extern char*g_save_no_space;
+extern P32(char) g_save_no_space;
 extern char g_save_path[160];
-extern char*g_save_slot_empty;
+extern P32(char) g_save_slot_empty;
 /* 4.T3b: the save slot names and the paths of the saved games (menu_data.c; g_dir_work: main_data.c) */
 extern char g_dir_work[5];
 extern char g_save_dir_template[16];

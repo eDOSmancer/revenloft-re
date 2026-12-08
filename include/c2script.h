@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2SCRIPT_H
 #define _C2SCRIPT_H
+#include "p32.h"
 extern void dialogue_add_answer(int);
 extern void dialogue_answer_menu(void);
 extern void dialogue_call_script(int);
@@ -45,7 +46,7 @@ extern unsigned char g_dialogue_text_remap_hi;
 extern unsigned char g_dialogue_text_remap_tail[228];
 #endif
 extern int g_dialogue_voice_base;
-extern char*g_drop_member_prompt;
+extern P32(char) g_drop_member_prompt;
 extern int g_timed_script_mark;
 extern int g_timed_script_phase;
 /* 4.T3a: multi-type symbols of the dialogue scripts, one declaration each (docs/refactor/phase4-lanes.md) */
@@ -56,11 +57,11 @@ extern char g_dialogue_text_remap[27];
 /* 4.T3a: multi-type symbols of the dialogue scripts (2), one declaration each (docs/refactor/phase4-lanes.md) */
 /* one answer slot: string id of the answer text (ANSWER_EMPTY: unused) and the script position that runs when it is chosen */
 struct dialogue_answer { unsigned short text_id, script_pc; };
-struct named_npc { char *name; int say_string, voice; };
+struct named_npc { P32(char) name; int say_string, voice; };
 extern struct dialogue_answer g_dialogue_answers[4];
 extern struct dialogue_timer g_dialogue_timers[5];
 extern struct named_npc g_named_npc_table[10];
-extern unsigned char *g_level_trigger_scripts;   /* the trigger scripts of the level (TRIGGER_SCRIPTS_SIZE bytes, from the level file) */
+extern P32(uchar) g_level_trigger_scripts;   /* the trigger scripts of the level (TRIGGER_SCRIPTS_SIZE bytes, from the level file) */
 extern void dialogue_expand_alternatives(unsigned char*,unsigned char*,int);
 /* 4.H: the first resource number of the dialogue scripts (res_load_game_data; defined in dialogue.c) */
 extern int g_dialogue_script_base;

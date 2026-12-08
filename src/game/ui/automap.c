@@ -81,7 +81,7 @@ void automap_centre_on_party(void)
    being viewed. */
 int automap_find_fixture_at(int col, int row, int start)
 {
-    const struct placed_object *saved = g_automap_saved_fixtures;
+    const struct placed_object *saved = P32_GET(g_automap_saved_fixtures);
     int k;
     if (g_automap_live) {
         for (k = start; k < gd->level_header.n_fixtures; k++)
@@ -128,7 +128,7 @@ int automap_find_monster_at(int col, int row, int index)
         if (!mon_type_is_hostile(m->type) || POS_CELL(m->col) != col || POS_CELL(m->row) != row) continue;
         if (g_detect_enemies_count) return index;
         if (g_detect_undead_count) {
-            if (gw->monster_types[m->type].flags & MONSTER_TYPE_UNDEAD) return index;
+            if (P32_GET(gw->monster_types)[m->type].flags & MONSTER_TYPE_UNDEAD) return index;
         } else if ((g->level_map[m->cell] & CELL_IN_VIEW) && abs(POS_CELL(m->col) - POS_CELL(gw->party_x)) <= AUTOMAP_VISIBLE_RADIUS
                    && abs(POS_CELL(m->row) - POS_CELL(gw->party_y)) <= AUTOMAP_VISIBLE_RADIUS)
             return index;
@@ -263,7 +263,7 @@ void automap_draw_facing_marker(int x, int y)
    index automap_find_floor_item_at returns. */
 void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
 {
-    const struct placed_object *saved = g_automap_saved_fixtures;
+    const struct placed_object *saved = P32_GET(g_automap_saved_fixtures);
     const struct placed_object *f;
     const struct monster *m;
     int k, icon;
@@ -987,9 +987,9 @@ int automap_load_level(int level)
         g_level_work_path[9] = (level - hundreds * 100) / 10 + '0';
         file = level_fmt_open(g_level_work_path);
         if (file == -1) return 0;
-        if (g_automap_saved_fixtures) {
-            eng_mem_free(g_automap_saved_fixtures);
-            g_automap_saved_fixtures = 0;
+        if (P32_GET(g_automap_saved_fixtures)) {
+            eng_mem_free(P32_GET(g_automap_saved_fixtures));
+            P32_SET(g_automap_saved_fixtures, 0);
         }
         level_fmt_get_work_fixtures(file, &g_automap_saved_fixture_count, &g_automap_saved_fixtures);
         level_fmt_get_work_automap(file, &g_automap_width, &g_automap_height, g_automap_cells, (unsigned char *)g_automap_notes);
@@ -1197,10 +1197,10 @@ void automap_screen(int unused)
         if (pnt->mouse.buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
-    if (g_automap_saved_notes.data) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */
-    if (g_automap_saved_fixtures) {
-        eng_mem_free(g_automap_saved_fixtures);
-        g_automap_saved_fixtures = 0;
+    if (P32_GET(g_automap_saved_notes.data)) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */
+    if (P32_GET(g_automap_saved_fixtures)) {
+        eng_mem_free(P32_GET(g_automap_saved_fixtures));
+        P32_SET(g_automap_saved_fixtures, 0);
         g_automap_saved_fixture_count = 0;
     }
     clock_state_pop();

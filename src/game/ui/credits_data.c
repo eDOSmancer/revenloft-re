@@ -1,6 +1,8 @@
+/* @modular CODE2 */
+#include "p32.h"   /* lane 5.U: the slot declarations below (P32) */
 /* @fragment CODE2:m1ea90:1 */
 /* Uninitialised data of this module. */
-char *g_credits_lines[17];
+P32(char) g_credits_lines[17];
 /* BSS end */
 /* @modular CODE2 */
 #include "c2eng.h"

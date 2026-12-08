@@ -1,12 +1,14 @@
+/* @modular CODE1 CODE2 */
+#include "p32.h"   /* lane 5.U: the slot declarations below (P32) */
 /* @modular CODE1 */
 extern unsigned char g_lzss_done;
-extern char *g_lzss_row_buf;
-extern char *g_lzss_dst;
+extern P32(char) g_lzss_row_buf;
+extern P32(char) g_lzss_dst;
 extern int g_lzss_row_fill;
 extern int g_lzss_sprite_index;
 extern int g_lzss_row_len;
 extern int g_lzss_sprite_set;
-extern unsigned char *g_lzss_sprite_hdr;
+extern P32(uchar) g_lzss_sprite_hdr;
 /* The program's side of the sprite-set loader (defined by the engine, src/engine/gfx/sprops.c): progress() at each
    point where the loader used to poll the quit key, store() for each unpacked sprite (the planar conversion). */
 struct res_sprite_ops { void (*progress)(void); void (*store)(int index, int bytes, unsigned char *chunky, void *set, int key); };
@@ -46,9 +48,9 @@ void stream_set_file(int fd) { g_stream_fd = fd; }
 extern unsigned char g_lzss_done;
 extern int g_lzss_sprite_set;
 extern int g_lzss_row_len;
-extern unsigned char *g_lzss_sprite_hdr;
-extern unsigned char *g_lzss_dst;
-extern unsigned char *g_lzss_row_buf;
+extern P32(uchar) g_lzss_sprite_hdr;
+extern P32(uchar) g_lzss_dst;
+extern P32(uchar) g_lzss_row_buf;
 extern int g_lzss_row_fill;
 extern int g_lzss_sprite_index;
 /* The program's side of the sprite-set loader (defined by the engine, src/engine/gfx/sprops.c): progress() at each
@@ -75,49 +77,49 @@ void stream_set_file(int fd) { g_stream_fd = fd; }
 
 /* Starts reading the selected file at its current position: fills the 1 KB buffer so that later reads end on
    1 KB file-block boundaries (the first read is shortened to the next boundary). */
-extern int g_stream_fd, g_stream_left; extern unsigned char *g_stream_ptr;
-void stream_begin(void) { int to_boundary = STREAM_BUFFER_SIZE - (pf_file_seek(0, 1, g_stream_fd) & (STREAM_BUFFER_SIZE - 1)); g_stream_left = pf_file_read(g_stream_buf, to_boundary, g_stream_fd); g_stream_ptr = g_stream_buf; }
+extern int g_stream_fd, g_stream_left; extern P32(uchar) g_stream_ptr;
+void stream_begin(void) { int to_boundary = STREAM_BUFFER_SIZE - (pf_file_seek(0, 1, g_stream_fd) & (STREAM_BUFFER_SIZE - 1)); g_stream_left = pf_file_read(g_stream_buf, to_boundary, g_stream_fd); P32_SET(g_stream_ptr, g_stream_buf); }
 /* @fragment CODE2:m3f960:9 */
 
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern P32(uchar) g_stream_ptr;
 /* Starts reading the selected file at its current position: fills the 1 KB buffer so that later reads end on
    1 KB file-block boundaries (the first read is shortened to the next boundary). */
 void stream_begin(void)
 {
     long file_pos = pf_file_seek(0, 1, g_stream_fd);
     g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE - (file_pos & (STREAM_BUFFER_SIZE - 1)), g_stream_fd);
-    g_stream_ptr = g_stream_buf;
+    P32_SET(g_stream_ptr, g_stream_buf);
 }
 /* @fragment CODE1:m172d0:11 */
 
 /* Refills the stream buffer with the next 1 KB when it is empty. */
-void stream_refill(void) { if (!g_stream_left) { g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd); g_stream_ptr = g_stream_buf; } }
+void stream_refill(void) { if (!g_stream_left) { g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd); P32_SET(g_stream_ptr, g_stream_buf); } }
 /* @fragment CODE2:m3f960:10 */
 
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern P32(uchar) g_stream_ptr;
 
 /* Refills the stream buffer with the next 1 KB when it is empty (the caller's inline test is the same). */
 void stream_refill(void)
 {
     if (g_stream_left == 0) {
         g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd);
-        g_stream_ptr = g_stream_buf;
+        P32_SET(g_stream_ptr, g_stream_buf);
     }
 }
 /* @fragment CODE1:m172d0:12 */
 
 /* Returns the next byte of the stream (refilling the buffer when empty). */
-unsigned short stream_get_byte(void) { unsigned char *ptr; unsigned short byte; if (!g_stream_left) stream_refill(); ptr = g_stream_ptr; g_stream_left--; byte = *ptr; g_stream_ptr = ptr + 1; return byte; }
+unsigned short stream_get_byte(void) { unsigned char *ptr; unsigned short byte; if (!g_stream_left) stream_refill(); ptr = P32_GET(g_stream_ptr); g_stream_left--; byte = *ptr; P32_SET(g_stream_ptr, ptr + 1); return byte; }
 /* @fragment CODE2:m3f960:11 */
 
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern P32(uchar) g_stream_ptr;
 
 /* Returns the next byte of the stream (refilling the buffer when empty). */
 unsigned short stream_get_byte(void)
 {
     if (g_stream_left == 0) stream_refill();
     g_stream_left--;
-    return *g_stream_ptr++;
+    return *P32_POSTINC(g_stream_ptr);
 }
 /* @fragment CODE1:m172d0:13 */
 
@@ -126,11 +128,11 @@ unsigned short stream_get_byte(void)
    unpacking is done when all sprites of the header's count are stored; in plain mode the unpacking is done when
    one row length of bytes has been written to the destination. Calls the program's progress hook once per completed
    row; the sprite store is the program's store hook (g_res_sprite_ops). */
-extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
-void lzss_put_byte(char value) { if (g_lzss_sprite_mode) { if (!g_lzss_done) { g_lzss_row_buf[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { g_res_sprite_ops.progress(); g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, (unsigned char *)g_lzss_row_buf, (void *)g_lzss_sprite_set, g_lzss_sprite_hdr[5]); g_lzss_row_fill = 0; g_lzss_sprite_index++; } if (*(short *)g_lzss_sprite_hdr <= g_lzss_sprite_index) g_lzss_done = 1; } } else if (!g_lzss_done) { g_lzss_dst[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { g_res_sprite_ops.progress(); g_lzss_row_fill = 0; g_lzss_done = 1; } } }
+extern unsigned char g_lzss_done; extern P32(char) g_lzss_row_buf; extern P32(char) g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern P32(uchar) g_lzss_sprite_hdr;
+void lzss_put_byte(char value) { if (g_lzss_sprite_mode) { if (!g_lzss_done) { P32_GET(g_lzss_row_buf)[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { g_res_sprite_ops.progress(); g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, (unsigned char *)P32_GET(g_lzss_row_buf), (void *)g_lzss_sprite_set, P32_GET(g_lzss_sprite_hdr)[5]); g_lzss_row_fill = 0; g_lzss_sprite_index++; } if (*(short *)P32_GET(g_lzss_sprite_hdr) <= g_lzss_sprite_index) g_lzss_done = 1; } } else if (!g_lzss_done) { P32_GET(g_lzss_dst)[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { g_res_sprite_ops.progress(); g_lzss_row_fill = 0; g_lzss_done = 1; } } }
 /* @fragment CODE2:m3f960:12 */
 
-extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
+extern unsigned char g_lzss_done; extern P32(uchar) g_lzss_row_buf; extern P32(uchar) g_lzss_dst; extern P32(uchar) g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 /* Output callback of the LZSS unpacker: appends byte value to the current row buffer.  In sprite mode a full row (g_lzss_row_len
    bytes) is handed to the store hook as the next sprite of the set and the unpacking is
    done when all sprites of the header's count are stored; in plain mode the unpacking is done when g_lzss_row_len
@@ -140,17 +142,17 @@ void lzss_put_byte(int value)
 {
     if (g_lzss_sprite_mode) {
         if (g_lzss_done) return;
-        g_lzss_row_buf[g_lzss_row_fill++] = value;
+        P32_GET(g_lzss_row_buf)[g_lzss_row_fill++] = value;
         if (g_lzss_row_fill >= g_lzss_row_len) {
             g_res_sprite_ops.progress();
-            g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, g_lzss_row_buf, (void *)g_lzss_sprite_set, g_lzss_sprite_hdr[5]);
+            g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, P32_GET(g_lzss_row_buf), (void *)g_lzss_sprite_set, P32_GET(g_lzss_sprite_hdr)[5]);
             g_lzss_row_fill = 0;
             g_lzss_sprite_index++;
         }
-        if (g_lzss_sprite_index < *(short *)g_lzss_sprite_hdr) return;
+        if (g_lzss_sprite_index < *(short *)P32_GET(g_lzss_sprite_hdr)) return;
     } else {
         if (g_lzss_done) return;
-        g_lzss_dst[g_lzss_row_fill++] = value;
+        P32_GET(g_lzss_dst)[g_lzss_row_fill++] = value;
         if (g_lzss_row_fill < g_lzss_row_len) return;
         g_res_sprite_ops.progress();
         g_lzss_row_fill = 0;
@@ -163,10 +165,10 @@ void lzss_put_byte(int value)
    sprites, header is the sprite file header (its count and key colour decide where it ends), buffer is the row
    buffer and row_len the bytes per sprite; plain mode: buffer is the destination and row_len the number of bytes
    to unpack. Runs the unpacker (lzss_unpack) to completion. */
-void lzss_unpack_start(int sprite_set, void *header, void *buffer, int row_len, unsigned char sprite_mode) { g_lzss_sprite_mode = sprite_mode; g_lzss_done = 0; g_lzss_sprite_hdr = header; g_lzss_row_fill = 0; g_lzss_sprite_index = 0; g_lzss_row_len = row_len; g_lzss_sprite_set = sprite_set; if (g_lzss_sprite_mode) g_lzss_row_buf = buffer; else g_lzss_dst = buffer; lzss_unpack(); }
+void lzss_unpack_start(int sprite_set, void *header, void *buffer, int row_len, unsigned char sprite_mode) { g_lzss_sprite_mode = sprite_mode; g_lzss_done = 0; P32_SET(g_lzss_sprite_hdr, header); g_lzss_row_fill = 0; g_lzss_sprite_index = 0; g_lzss_row_len = row_len; g_lzss_sprite_set = sprite_set; if (g_lzss_sprite_mode) P32_SET(g_lzss_row_buf, buffer); else P32_SET(g_lzss_dst, buffer); lzss_unpack(); }
 /* @fragment CODE2:m3f960:13 */
 
-extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
+extern unsigned char g_lzss_done; extern P32(uchar) g_lzss_row_buf; extern P32(uchar) g_lzss_dst; extern P32(uchar) g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 /* Starts unpacking an LZSS stream from the byte stream.  Sprite mode (sprite_mode != 0): sprite_set receives the rows,
    header is the sprite file header (its count and key colour decide where it ends) and buffer is the row buffer, row_len the
    bytes per sprite; plain mode: buffer is the destination and row_len the number of bytes to unpack.  Runs the
@@ -174,21 +176,21 @@ extern unsigned char g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_h
 void lzss_unpack_start(int sprite_set, void *header, void *buffer, int row_len, unsigned char sprite_mode)
 {
     g_lzss_sprite_mode = sprite_mode; g_lzss_done = 0;
-    g_lzss_sprite_hdr = header; g_lzss_row_fill = 0;
+    P32_SET(g_lzss_sprite_hdr, header); g_lzss_row_fill = 0;
     g_lzss_sprite_index = 0; g_lzss_row_len = row_len;
     g_lzss_sprite_set = sprite_set;
-    if (sprite_mode) g_lzss_row_buf = buffer; else g_lzss_dst = buffer;
+    if (sprite_mode) P32_SET(g_lzss_row_buf, buffer); else P32_SET(g_lzss_dst, buffer);
     lzss_unpack();
 }
 /* @fragment CODE1:m172d0:15 */
 
 /* Reads `count` bytes from the stream into dst, using the 1 KB buffer (refilled when empty, and once more when the
    request spans the end of the buffer). */
-void stream_read(int count, unsigned char *dst) { int first_part; stream_refill(); if (g_stream_left >= count) { memcpy(dst, g_stream_ptr, count); g_stream_ptr += count; } else { first_part = g_stream_left; memcpy(dst, g_stream_ptr, first_part); count -= first_part; g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd); memcpy(first_part + dst, g_stream_buf, count); g_stream_ptr = g_stream_buf + count; } g_stream_left -= count; }
+void stream_read(int count, unsigned char *dst) { int first_part; stream_refill(); if (g_stream_left >= count) { memcpy(dst, P32_GET(g_stream_ptr), count); P32_ADD(g_stream_ptr, count); } else { first_part = g_stream_left; memcpy(dst, P32_GET(g_stream_ptr), first_part); count -= first_part; g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd); memcpy(first_part + dst, g_stream_buf, count); P32_SET(g_stream_ptr, g_stream_buf + count); } g_stream_left -= count; }
 /* @fragment CODE2:m3f960:14 */
 
 #include <string.h>
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern P32(uchar) g_stream_ptr;
 /* Reads n bytes from the stream into dst, using the 1 KB buffer (refilled when empty, and once more when the
    request spans the end of the buffer). */
 void stream_read(int count, char *dst)
@@ -196,20 +198,20 @@ void stream_read(int count, char *dst)
     int first_part;
     if (!g_stream_left) {
         g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd);
-        g_stream_ptr = g_stream_buf;
+        P32_SET(g_stream_ptr, g_stream_buf);
     }
     if (count <= g_stream_left) {
-        memcpy(dst, g_stream_ptr, count);
-        g_stream_ptr += count;
+        memcpy(dst, P32_GET(g_stream_ptr), count);
+        P32_ADD(g_stream_ptr, count);
         g_stream_left -= count;
         return;
     }
     first_part = g_stream_left;
-    memcpy(dst, g_stream_ptr, first_part);
+    memcpy(dst, P32_GET(g_stream_ptr), first_part);
     count -= first_part;
     g_stream_left = pf_file_read(g_stream_buf, STREAM_BUFFER_SIZE, g_stream_fd);
     memcpy(dst + first_part, g_stream_buf, count);
-    g_stream_ptr = g_stream_buf + count;
+    P32_SET(g_stream_ptr, g_stream_buf + count);
     g_stream_left -= count;
 }
 /* @fragment CODE1:m172d0:16 */
@@ -217,8 +219,8 @@ void stream_read(int count, char *dst)
 /* Returns the next byte of a run-length encoded stream (the packing used by sprite compression type 1). A control
    byte below 0x80 is followed by control + 1 literal bytes; a control byte of 0x80 or more repeats the single byte
    that follows (257 - control) times. The current run is kept in rlb->run (include/c1state.h). */
-extern unsigned char g_rle_left, *g_rle_ptr;
-unsigned char stream_get_rle_byte(void) { signed char control; unsigned char value, *ptr; if (!g_rle_left) { g_rle_ptr = rlb->run; control = stream_get_byte(); if (control >= 0) { g_rle_left = control + 1; stream_read(g_rle_left, rlb->run); } else { g_rle_left = -control + 1; value = stream_get_byte(); rlb->run[0] = value; memset(rlb->run + 1, value, g_rle_left - 1); } } ptr = g_rle_ptr; g_rle_left--; value = *ptr; g_rle_ptr = ptr + 1; return value; }
+extern unsigned char g_rle_left; extern P32(uchar) g_rle_ptr;
+unsigned char stream_get_rle_byte(void) { signed char control; unsigned char value, *ptr; if (!g_rle_left) { P32_SET(g_rle_ptr, rlb->run); control = stream_get_byte(); if (control >= 0) { g_rle_left = control + 1; stream_read(g_rle_left, rlb->run); } else { g_rle_left = -control + 1; value = stream_get_byte(); rlb->run[0] = value; memset(rlb->run + 1, value, g_rle_left - 1); } } ptr = P32_GET(g_rle_ptr); g_rle_left--; value = *ptr; P32_SET(g_rle_ptr, ptr + 1); return value; }
 /* @fragment CODE2:m3f960:15 */
 
 /* Returns the next byte of a run-length encoded stream (the packing used by sprite compression type 1).  A control
@@ -228,7 +230,7 @@ unsigned char stream_get_rle_byte(void)
 {
     signed char control; unsigned char value;
     if (!g_rle_left) {
-        g_rle_ptr = g_rle_run;
+        P32_SET(g_rle_ptr, g_rle_run);
         control = stream_get_byte();
         if (control >= 0) {
             g_rle_left = control + 1;
@@ -241,7 +243,7 @@ unsigned char stream_get_rle_byte(void)
         }
     }
     g_rle_left--;
-    return *g_rle_ptr++;
+    return *P32_POSTINC(g_rle_ptr);
 }
 /* @fragment CODE1:m172d0:17 */
 
@@ -261,7 +263,7 @@ void stream_read_rle(unsigned char *dst, int w, int h)
 void stream_read_raw(unsigned char *dst, int w, int h) { int k, byte_count = w * h * 8; for (k = 0; k < byte_count; k++, dst++) *dst = stream_get_byte(); }
 /* @fragment CODE2:m3f960:17 */
 
-extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
+extern int g_stream_left, g_stream_fd; extern P32(uchar) g_stream_ptr;
 
 /* Copies w * h * 8 raw bytes from the byte stream into dst (one sprite of w x 8h pixels). */
 void stream_read_raw(unsigned char *dst, int w, int h)
@@ -295,7 +297,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 {
     int data_size; unsigned char *sprite_buf; struct sprite_file_header *header; struct sprite_set *set; int i; int k; int sprite_bytes;
     g_stream_fd = fd;
-    header = (struct sprite_file_header *)res->data;
+    header = (struct sprite_file_header *)P32_GET(res->data);
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = pf_video_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);
     set = pf_mem_alloc(data_size + SPRITE_SET_HEADER_SIZE);
@@ -348,7 +350,7 @@ struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 struct sprite_set *res_sprite_load(struct res_header *res, int fd)
 {
     struct sprite_file_header *header; struct sprite_set *set; unsigned char *sprite_buf; int data_size, sprite_bytes, i;
-    header = (struct sprite_file_header *)res->data;
+    header = (struct sprite_file_header *)P32_GET(res->data);
     g_stream_fd = fd;
     if (header->count == 0) pf_host_fatal("Sprite file has no sprites in it");
     data_size = pf_video_sprite_data_size(header->count, header->width, header->height_div8, 8, header->key_colour);

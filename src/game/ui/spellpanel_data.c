@@ -22,7 +22,7 @@
 /* @fragment CODE2:m32e40:3 */
 
 /* Module data (spell panel state and messages). */
-char *g_spell_msg_casts = "%s CASTS ";
-char *g_spell_msg_fails = "THE INCANTATION FAILS";
-char *g_spell_msg_aborted = "THE SPELL IS ABORTED";
+P32(char) g_spell_msg_casts = P32_INIT("%s CASTS ");
+P32(char) g_spell_msg_fails = P32_INIT("THE INCANTATION FAILS");
+P32(char) g_spell_msg_aborted = P32_INIT("THE SPELL IS ABORTED");
 int g_spellpanel_count[2] = { 0 };

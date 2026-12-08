@@ -243,17 +243,17 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
     for (k = 0; k < 5; k++) {
         if (k == 4 || spell_caster_slot(kind, k) >= 0) {
             gfx_draw_res(k == selected, 0, k * 0x42 + 5, gd->res_base_hud + 0x4a + kind, 0);
-            if (k == 4) text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, g_done, 1);
+            if (k == 4) text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, P32_GET(g_done), 1);
             else text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, g->party[k].name, 1);
         }
     }
     for (level = 0; level < 6; level++) {
-        memset(g_spellbook_rows[level], -1, SPELLS_PER_LEVEL * sizeof(struct LSP));
+        memset(P32_GET(g_spellbook_rows[level]), -1, SPELLS_PER_LEVEL * sizeof(struct LSP));
         list_x = g_spellbook_list_pos[level].x;
         list_y = g_spellbook_list_pos[level].y;
-        sprintf(g_text_buf, g_spell_level_fmt, level + 1);
+        sprintf(g_text_buf, P32_GET(g_spell_level_fmt), level + 1);
         text_draw_centred(list_x + 2, list_y, 0x64, g_text_buf, 1);
-        sprintf(g_text_buf, g_spell_max_fmt, level_points[level]);
+        sprintf(g_text_buf, P32_GET(g_spell_max_fmt), level_points[level]);
         text_draw_centred(list_x + 0xe, list_y, 0x64, g_text_buf, 1);
         list_x += 0x2d;
         column = 0;
@@ -263,8 +263,8 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
             text_draw_at(list_x + column * 0xc, list_y + 0x19, str_int_to_dec(cells[level * SPELLS_PER_LEVEL + spell].memorised), 1);
             res_string_get(g_text_buf, name_base + level * SPELLS_PER_LEVEL + spell);
             text_draw_clipped(list_x + column * 0xc, list_y + 0x20, g_text_buf, 1, 0x44);
-            g_spellbook_rows[level][column].id = spell;
-            g_spellbook_rows[level][column].cnt = cells[level * SPELLS_PER_LEVEL + spell].memorised;
+            P32_GET(g_spellbook_rows[level])[column].id = spell;
+            P32_GET(g_spellbook_rows[level])[column].cnt = cells[level * SPELLS_PER_LEVEL + spell].memorised;
             column++;
         }
     }
@@ -347,11 +347,11 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
         if (click_y >= g_spellbook_list_pos[level].y + 0xd && click_y <= g_spellbook_list_pos[level].y + 0x15) delta = 1;
         if (delta == 0) continue;
         visible_column = (click_x - (g_spellbook_list_pos[level].x + 0x2d)) / 12;
-        row = &g_spellbook_rows[level][visible_column];
+        row = &P32_GET(g_spellbook_rows[level])[visible_column];
         if (row->id == -1) continue;
         used_points = 0;
         for (column = 0; column < SPELLS_OF_KIND(kind, level); column++)
-            if (g_spellbook_rows[level][column].id != -1) used_points += g_spellbook_rows[level][column].cnt;
+            if (P32_GET(g_spellbook_rows[level])[column].id != -1) used_points += P32_GET(g_spellbook_rows[level])[column].cnt;
         if (used_points + delta > level_points[level]) continue;
         if (delta == -1 && row->cnt == 0) return;
         row->cnt += delta;
@@ -383,7 +383,7 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
 int spellbook_menu(int kind, int selected, int picture_res, int palette_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     int k, clicked, button_y, button_row;
-    for (k = 0; k < 6; k++) g_spellbook_rows[k] = eng_mem_alloc(SPELLS_PER_LEVEL * sizeof(struct LSP));
+    for (k = 0; k < 6; k++) P32_SET(g_spellbook_rows[k], eng_mem_alloc(SPELLS_PER_LEVEL * sizeof(struct LSP)));
     spellbook_draw_list(kind, selected, picture_res, palette_res, cells, level_points, name_base);
     for (;;) {
         if (!mouse_poll_buttons()) {
@@ -405,7 +405,7 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
         while (mouse_poll_buttons()) ;
     }
     spellbook_leave_palette();
-    for (k = 0; k < 6; k++) eng_mem_free(g_spellbook_rows[k]);
+    for (k = 0; k < 6; k++) eng_mem_free(P32_GET(g_spellbook_rows[k]));
     return clicked;
 }
 

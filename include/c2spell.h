@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2SPELL_H
 #define _C2SPELL_H
+#include "p32.h"
 extern void party_expire_effects(void);
 extern int party_give_item_or_drop(int,int,int,int,int,int);
 extern void spell_cast_from_scroll(int,int,int);   /* 4.H: the scroll's spell number */
@@ -27,18 +28,18 @@ extern void spell_ray_fan(int,int,int,int,int,int,int,int,int,int);
 extern int spell_dexterity_boost(int);
 extern void spell_turn_undead(int,int);
 extern void spell_wizard_eye(void);
-extern char*g_cast_no_monsters;
-extern char*g_cast_pick_member;
-extern char*g_cast_pick_monster;
-extern char*g_cast_where_prompt;
+extern P32(char) g_cast_no_monsters;
+extern P32(char) g_cast_pick_member;
+extern P32(char) g_cast_pick_monster;
+extern P32(char) g_cast_where_prompt;
 extern short g_detect_enemies_count;
 extern short g_detect_undead_count;
-extern char*g_effect_possessive_fmt;
-extern char*g_effect_wears_off;
-extern char*g_member_not_resurrectable;
-extern char*g_member_resurrected;
-extern char*g_member_still_alive;
-extern char*g_no_resurrect_elf;
+extern P32(char) g_effect_possessive_fmt;
+extern P32(char) g_effect_wears_off;
+extern P32(char) g_member_not_resurrectable;
+extern P32(char) g_member_resurrected;
+extern P32(char) g_member_still_alive;
+extern P32(char) g_no_resurrect_elf;
 /* 4.T3b: the spell tables and the entry points of casting (cast.c, cast_data.c) */
 #pragma pack(1)
 struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };   /* a spell effect animation */

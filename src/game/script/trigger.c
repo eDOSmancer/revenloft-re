@@ -136,7 +136,7 @@ void script_run_trigger(int script_id)
 {
     unsigned char *script, *op; int op_index;
     if (script_id == -1) return;
-    script = g_level_trigger_scripts + script_id * TRIGGER_SCRIPT_SIZE;
+    script = P32_GET(g_level_trigger_scripts) + script_id * TRIGGER_SCRIPT_SIZE;
     for (op_index = 0, op = script; op_index < script[0]; op += TRIGGER_OP_SIZE, op_index++) {
         switch (script_trigger_op(op, (struct OBJ *)level_find_cell_object(op[3], op[2]))) {
         case TRIG_LAUNCH_MISSILE:

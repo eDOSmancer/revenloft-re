@@ -105,7 +105,7 @@ void mon_snap_to_grid(void)
 #define POS_CELL(pos) ((pos) >> 16)                            /* the cell of a 16.16 position */
 #define POS_CENTRED(pos) (((pos) & ~0xffff) | CELL_CENTRE)      /* the same cell, at its centre */
 #define POS_CELL_STEP 0x10000                                   /* one cell */
-extern unsigned char g_opt_step_movement;   extern char *g_msg_stepping_on, *g_msg_stepping_off;
+extern unsigned char g_opt_step_movement;   extern P32(char) g_msg_stepping_on; extern P32(char) g_msg_stepping_off;
 /* Toggles stepping mode (cell-by-cell movement, option g_opt_step_movement) and posts the "Stepping Mode On/Off"
    message. Switching it on rounds the party facing to one of the four directions, centres the party on its cell
    and snaps the monsters to the grid (mon_snap_to_grid). */
@@ -118,8 +118,8 @@ void interact_toggle_step_mode(void)
         gw->party_y = POS_CENTRED(gw->party_y);
         mon_snap_to_grid();
     }
-    if (g_opt_step_movement) hud_msg_post(g_msg_stepping_on);
-    else hud_msg_post(g_msg_stepping_off);
+    if (g_opt_step_movement) hud_msg_post(P32_GET(g_msg_stepping_on));
+    else hud_msg_post(P32_GET(g_msg_stepping_off));
 }
 
 #include <stdlib.h>
@@ -161,9 +161,9 @@ void door_anim_step(void)
     unsigned char *door;
     if (!g_doors_moving) return;
     for (col = 0; col < gd->level_header.width; col++) {
-        if (!g_level_col_doors[col]) continue;
-        for (off = 0; g_level_col_doors[col][off] != 0; off += 10) {
-            door = g_level_col_doors[col] + off;
+        if (!P32_GET(g_level_col_doors[col])) continue;
+        for (off = 0; P32_GET(g_level_col_doors[col])[off] != 0; off += 10) {
+            door = P32_GET(g_level_col_doors[col]) + off;
             if (door[7]) {
                 door[6] += door[7];
                 if (door[6] == DOOR_PHASE_CLOSED || door[6] == DOOR_PHASE_OPEN) { g_doors_moving--; door[7] = 0; }
@@ -172,9 +172,9 @@ void door_anim_step(void)
     }
     if (g_doors_moving == 0) {
         for (col = 0; col < gd->level_header.width; col++) {
-            if (!g_level_col_doors[col]) continue;
-            for (off = 0; g_level_col_doors[col][off] != 0; off += 10) {
-                door = g_level_col_doors[col] + off;
+            if (!P32_GET(g_level_col_doors[col])) continue;
+            for (off = 0; P32_GET(g_level_col_doors[col])[off] != 0; off += 10) {
+                door = P32_GET(g_level_col_doors[col]) + off;
                 if (door[6] != DOOR_PHASE_OPEN) door[6] = DOOR_PHASE_CLOSED;
             }
         }
@@ -365,7 +365,7 @@ fail:
 
 #include "world.h"
 #include "records.h"
-#define ITEM_TYPE(item) (&gw->item_types[item])
+#define ITEM_TYPE(item) (&P32_GET(gw->item_types)[item])
 /* Click on the panel of party member `member` at (click_x, click_y); flags bit 3 = the click carries the held item,
    bit 0 = plain click. With a spell panel open over this member the click goes to the panel. Holding an item and
    clicking: an arrow is put into the container in the member's quiver slot, a bullet into a kind-3 container (sling
@@ -391,9 +391,9 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
             if (hand_item != -1) {
                 bag = &g_container_types[ITEM_TYPE(hand_item)->sub];
                 for (k = 0; k < bag->capacity; k++) {
-                    slot_item = bag->slots[k];
+                    slot_item = P32_GET(bag->slots)[k];
                     if (slot_item == -1) {
-                        bag->slots[k] = pnt->cursor.held_item;
+                        P32_GET(bag->slots)[k] = pnt->cursor.held_item;
                         container_set_slot_identified(ITEM_TYPE(who->inv[SLOT_KEY])->sub, k, pnt->cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
@@ -418,9 +418,9 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
             if (hand_item != -1) {
                 bag = &g_container_types[ITEM_TYPE(who->inv[SLOT_HAND0 + hand_slot])->sub];
                 for (k = 0; k < bag->capacity; k++) {
-                    slot_item = bag->slots[k];
+                    slot_item = P32_GET(bag->slots)[k];
                     if (slot_item == -1) {
-                        bag->slots[k] = pnt->cursor.held_item;
+                        P32_GET(bag->slots)[k] = pnt->cursor.held_item;
                         container_set_slot_identified(ITEM_TYPE(who->inv[SLOT_HAND0 + hand_slot])->sub, k, pnt->cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
@@ -436,7 +436,7 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
                     cursor_set_held_item(-1, 0);
                     break;
                 }
-            if (k == PACK_SLOTS) hud_msg_post(g_msg_inventory_full.inventory_full);
+            if (k == PACK_SLOTS) hud_msg_post(P32_GET(g_msg_inventory_full.inventory_full));
         }
     } else if (flags & 1) {
         if (!(who->status & MEMBER_GONE)) inventory_loop();
@@ -882,11 +882,11 @@ int interact_click_sprites(int x, int y, int fl)
         if (kind == SPRITE_KIND_FLOOR_ITEM && (fl & 1)) {
             item = g->floor_items[index].type;
             floor_item_take(index);
-            strcpy(g_text_buf, g_msg_inventory_full.you_pick_up);
-            strcat(g_text_buf, gw->item_types[item].name);
-            if (pnt->cursor.held_identified && gw->item_types[item].enchantment) {
+            strcpy(g_text_buf, P32_GET(g_msg_inventory_full.you_pick_up));
+            strcat(g_text_buf, P32_GET(gw->item_types)[item].name);
+            if (pnt->cursor.held_identified && P32_GET(gw->item_types)[item].enchantment) {
                 strcat(g_text_buf, " +");
-                strcat(g_text_buf, str_int_to_dec(gw->item_types[item].enchantment));
+                strcat(g_text_buf, str_int_to_dec(P32_GET(gw->item_types)[item].enchantment));
             }
             hud_msg_post(g_text_buf);
             if ((item == 0x87 && party_has_item(0x88) && party_has_item(0x74) && party_has_item(0xe9))

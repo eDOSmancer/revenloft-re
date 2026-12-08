@@ -51,7 +51,7 @@ void spell_item_expire(int member, int effect)
 
 #include <string.h>
 #include <stdio.h>
-extern char *g_effect_possessive_fmt, *g_effect_wears_off;
+extern P32(char) g_effect_possessive_fmt; extern P32(char) g_effect_wears_off;
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count;
 /* Timed effect bit `effect` (EFFECT_* bit number) of party member `member` ends: toggles the bit off, posts "<name>'s <effect>
    wears off.", clears its timer and undoes what it did: Light effects (1, 10) restore the lighting boost; 6 lowers the counter at
@@ -61,9 +61,9 @@ extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_co
 void spell_effect_expire(int member, unsigned effect)
 {
     g->party[member].effects ^= 1 << effect;
-    sprintf(g_text_buf, g_effect_possessive_fmt, g->party[member].name);
+    sprintf(g_text_buf, P32_GET(g_effect_possessive_fmt), g->party[member].name);
     res_string_get(g_text_buf + strlen(g_text_buf), effect + 0x24c);
-    strcat(g_text_buf, g_effect_wears_off);
+    strcat(g_text_buf, P32_GET(g_effect_wears_off));
     hud_msg_post(g_text_buf);
     pnl->portrait_dirty[member] = 1;
     g->party[member].effect_timer[effect] = 0;
@@ -167,7 +167,7 @@ extern int dice_roll(int, int, int, int);
 /* @fragment CODE2:m186c4:4 */
 
 extern void hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
-extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt;
+extern unsigned char g_opt_step_movement; extern P32(char) g_cast_where_prompt;
 #include "c2rules.h"
 /* Asks the player for a direction (the UI half of the direction picker; what a click means is the rule
    spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the
@@ -177,7 +177,7 @@ int spell_pick_direction(int mode)
 {
     int bearing;
     if (g_opt_step_movement == 0) {
-        hud_msg_post(g_cast_where_prompt);
+        hud_msg_post(P32_GET(g_cast_where_prompt));
         hud_msg_draw();
         gfx_page_show_back();
         do {
@@ -218,11 +218,11 @@ int spell_pick_monster(void)
 {
     int picked, cancelled; struct eng_event ev;
     if (!spell_view_has_monster()) {
-        hud_msg_post(g_cast_no_monsters);
+        hud_msg_post(P32_GET(g_cast_no_monsters));
         hud_msg_draw();
         return -1;
     }
-    hud_msg_post(g_cast_pick_monster);
+    hud_msg_post(P32_GET(g_cast_pick_monster));
     picked = -1;
     cancelled = 0;
     hud_msg_draw();
@@ -412,7 +412,7 @@ int spell_apply_cure(int spell, int target, int caster)
         break;
     case SPELL_RAISE_DEAD:
         if (!(pm->status & MEMBER_DEAD)) {
-            sprintf(g_text_buf, g_member_still_alive, pm->name);
+            sprintf(g_text_buf, P32_GET(g_member_still_alive), pm->name);
             result = 0;
             hud_msg_post(g_text_buf);
             break;
@@ -420,7 +420,7 @@ int spell_apply_cure(int spell, int target, int caster)
         if (pm->status & MEMBER_GONE) break;
         if (pm->race != RACE_ELF) {
             if (pm->level[0] == 0 || pm->level[1] == 0 || pm->level[2] == 0) {
-                sprintf(g_text_buf, g_member_not_resurrectable, pm->name);
+                sprintf(g_text_buf, P32_GET(g_member_not_resurrectable), pm->name);
                 hud_msg_post(g_text_buf);
                 result = 0;
             } else if (pm->ability[ABIL_CON][1] && pm->ability[ABIL_CON][1] - pm->ability[ABIL_CON][0] < 5) {
@@ -428,16 +428,16 @@ int spell_apply_cure(int spell, int target, int caster)
                 pm->status &= ~MEMBER_DEAD;
                 pnl->portrait_dirty[target] = 1;
                 pm->ability[ABIL_CON][1]--;
-                sprintf(g_text_buf, g_member_resurrected, pm->name);
+                sprintf(g_text_buf, P32_GET(g_member_resurrected), pm->name);
                 result = 1;
                 hud_msg_post(g_text_buf);
             } else {
-                sprintf(g_text_buf, g_member_not_resurrectable, pm->name);
+                sprintf(g_text_buf, P32_GET(g_member_not_resurrectable), pm->name);
                 result = 0;
                 hud_msg_post(g_text_buf);
             }
         } else {
-            hud_msg_post(g_no_resurrect_elf);
+            hud_msg_post(P32_GET(g_no_resurrect_elf));
             result = 0;
         }
         break;
@@ -516,7 +516,7 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
     saved_panel1 = pnl->spellpanel_open[1];
     pnl->spellpanel_open[1] = 0;
     hud_draw_party_panels(1);
-    hud_msg_post(g_cast_pick_member);
+    hud_msg_post(P32_GET(g_cast_pick_member));
     hud_msg_draw();
     done = 0;
     result = 1;
@@ -823,7 +823,7 @@ void spell_death_spell(int who)
     spell_death_spell_begin(&ds, kills_left);
     while (spell_death_spell_next(&ds, &hit)) {
         m = &gh->monsters[hit.monster];
-        combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
+        combat_damage_monster(m, &P32_GET(gw->monster_types)[m->type], hit.monster, hit.damage, 0);
     }
 }
 
@@ -845,7 +845,7 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
     spell_ray_fan_begin(&rf, angle_first, angle_last, range, damage, immunity_mask, mark_cells, kind, origin_x, origin_y);
     while ((fired = spell_ray_fan_next(&rf, &hit)) == RAYS_HIT) {
         m = &gh->monsters[hit.monster];
-        combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
+        combat_damage_monster(m, &P32_GET(gw->monster_types)[m->type], hit.monster, hit.damage, 0);
     }
     if (fired == RAYS_DONE) {
         if (kind == 8 || kind == 0) snd_sfx_queue(gd->snd_base_world + 0x19, 0xff, 0, 1);
@@ -875,7 +875,7 @@ void spell_flame_strike(int monster)
     struct spell_hit hit; struct monster *m;
     if (spell_flame_strike_hit(monster, &hit)) {
         m = &gh->monsters[hit.monster];
-        combat_damage_monster(m, &gw->monster_types[m->type], hit.monster, hit.damage, 0);
+        combat_damage_monster(m, &P32_GET(gw->monster_types)[m->type], hit.monster, hit.damage, 0);
     }
     snd_sfx_queue(gd->snd_base_combat + 0x20, 0xff, 0, 1);
     world_step_and_render();
@@ -916,7 +916,7 @@ void spell_turn_undead(int caster, int is_paladin)
     turn_budget = dice_roll(2, 6, 0, 0);
     for (mon = 0; mon < gd->level_header.n_monsters; mon++) {
         m = &gh->monsters[mon];
-        type = &gw->monster_types[m->type];
+        type = &P32_GET(gw->monster_types)[m->type];
         if (!MAP_CELLS[m->cell].in_view) continue;
         if (!(type->flags & MTYPE_UNDEAD)) continue;
         dx = gw->party_x - m->col;
@@ -945,7 +945,7 @@ void spell_mark_undead(void)
 {
     int mon;
     for (mon = 0; mon < gd->level_header.n_monsters; mon++)
-        if (!(MONSTER_FLAG_WORD(&gh->monsters[mon]) & MONSTER_ABSENT) && (gw->monster_types[gh->monsters[mon].type].flags & MTYPE_UNDEAD))
+        if (!(MONSTER_FLAG_WORD(&gh->monsters[mon]) & MONSTER_ABSENT) && (P32_GET(gw->monster_types)[gh->monsters[mon].type].flags & MTYPE_UNDEAD))
             MONSTER_FLAG_WORD(&gh->monsters[mon]) |= 0x200;
 }
 
@@ -1119,7 +1119,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x43, 0xff, 0, 1);
-            if (!(gw->monster_types[gh->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&gh->monsters[temp]) |= MONSTER_SLOW;
+            if (!(P32_GET(gw->monster_types)[gh->monsters[temp].type].immunity & 1)) MONSTER_FLAG_WORD(&gh->monsters[temp]) |= MONSTER_SLOW;
         } else {
             result = -1;
         }
@@ -1128,7 +1128,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x2a, 0xff, 0, 1);
-            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x102)) {
+            if (!(MTYPE_WORD_31(&P32_GET(gw->monster_types)[gh->monsters[temp].type]) & 0x102)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = (party_class_level(CLASS_MAGE, caster) + dice_roll(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
             }
@@ -1140,7 +1140,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x27, 0xff, 0, 1);
-            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
+            if (!(MTYPE_WORD_31(&P32_GET(gw->monster_types)[gh->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
@@ -1152,7 +1152,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x28, 0xff, 0, 1);
-            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x108)) {
+            if (!(MTYPE_WORD_31(&P32_GET(gw->monster_types)[gh->monsters[temp].type]) & 0x108)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
@@ -1164,7 +1164,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(gd->snd_base_combat + 0x29, 0xff, 0, 1);
-            if (!(MTYPE_WORD_31(&gw->monster_types[gh->monsters[temp].type]) & 0x110)) {
+            if (!(MTYPE_WORD_31(&P32_GET(gw->monster_types)[gh->monsters[temp].type]) & 0x110)) {
                 MONSTER_FLAG_WORD(&gh->monsters[temp]) |= 8;
                 gh->monsters[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
             }

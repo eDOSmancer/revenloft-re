@@ -201,7 +201,7 @@ static void quad_span(void)
     }
     v = (long)((unsigned long)v << 6);
     s_quad_span_dv = (long)((unsigned long)s_quad_span_dv << 6);
-    tex = (unsigned char *)g_quad_texture;
+    tex = (unsigned char *)P32_GET(g_quad_texture);
     idx = (long)(((unsigned long)v & 0xffc00000UL) + (unsigned long)u) >> 16;   /* sar */
     d = QS_START(((unsigned long)s_quad_col >> 2) + (unsigned long)(top * 0x50) + (unsigned long)g_view_page_base);
     pf_video_set_plane_mask(1 << (s_quad_col & 3));
@@ -281,7 +281,7 @@ static unsigned short plane_mul13(long c, short t)
 
 void view_build_plane_table(void)
 {
-    unsigned char *tab = (unsigned char *)g_sintab_block_a, *e;
+    unsigned char *tab = (unsigned char *)P32_GET(g_sintab_block_a), *e;
     long a, b, c1, c2, c3, c4; int i;
     a = 0x168 - gvr->party_facing;
     b = a - 0x20;
@@ -369,7 +369,7 @@ void view_draw_textured_plane(void)
     unsigned char row = (unsigned char)g_view_subcell_row, col = (unsigned char)g_view_subcell_col, *e, *sp;
     unsigned long n; long m;
     s_plane_dst = (unsigned long)g_plane_start_offset + (unsigned long)g_view_page_base;
-    s_plane_texture = (unsigned long)g_view_side_image + 2UL;
+    s_plane_texture = (unsigned long)P32_GET(g_view_side_image) + 2UL;
     e = s_plane_row_table;
     m = g_plane_row_count;
     if (m >= 0x50) m = 0x50;

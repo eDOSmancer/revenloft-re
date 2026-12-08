@@ -4,7 +4,7 @@
 #include "c1snd.h"
 #pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_driver; extern unsigned short g_snd_sfx_buf_sel;
-extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern void *g_snd_sfx_buf;
+extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern P32(void) g_snd_sfx_buf;
 extern int g_snd_sfx_ready;
 extern int g_snd_sfx_ready, g_snd_sfx_driver;
 /* @fragment CODE1:m1c2d0:17 */
@@ -15,7 +15,7 @@ int g_snd_sfx_ready = 0;
 #include "c2pf.h"
 #include "c2snd.h"
 #include "snd.h"
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
+extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
 #include "snd.h"
 #include <string.h>
 #include "snd.h"
@@ -42,7 +42,7 @@ int g_snd_sfx_q1_id = -1;
 unsigned char g_snd_sfx_q1_vol[4] = { 0xff, 0xff, 0xff, 0xff };   /* volume bytes of the queue slot, set via snd_sfx_queue */
 int g_snd_sfx_q1_prio = -1;
 /* @fragment CODE1:m1c2d0:20 CODE2:m37d20:19 */
-void *g_snd_sfx_buf = 0;
+P32(void) g_snd_sfx_buf = P32_INIT(0);
 int g_snd_sfx_buf_seg = 0;
 unsigned short g_snd_sfx_buf_sel = 0;
 /* @fragment CODE1:m1c2d0:21 */

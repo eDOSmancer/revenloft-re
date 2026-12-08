@@ -7,15 +7,15 @@
    Entry points: sintab_load (once at start-up), sintab_free (release of the pool). */
 
 /* Releases the pool block that holds the tile data loaded from SINTAB. */
-void sintab_free(void) { pf_mem_free(g_sintab_pool); }
+void sintab_free(void) { pf_mem_free(P32_GET(g_sintab_pool)); }
 
 /* Pool block and its size (size is read from the SINTAB file). */
-void *g_sintab_pool = 0;
+P32(void) g_sintab_pool = P32_INIT(0);
 int g_sintab_pool_size = 0;
 
 /* Bump allocator inside the SINTAB pool: returns the address pool + used_bytes and advances the
    running total by size bytes.  Nothing is ever freed individually.  (The address is returned as an int: c2res.h.) */
-char *sintab_pool_alloc(int size) { static int used = 0; char *addr = (char *)g_sintab_pool + used; used += size; return addr; }
+char *sintab_pool_alloc(int size) { static int used = 0; char *addr = (char *)P32_GET(g_sintab_pool) + used; used += size; return addr; }
 
 /* Note: sintab_pool_alloc is called, not expanded inline, because its counter is a block-scope static
    (the compiler does not inline functions that declare a static variable).
@@ -29,11 +29,11 @@ void sintab_load(void)
 {
     int file, tile, size;
     file = pf_file_open_read("SINTAB");
-    g_sintab_block_a = pf_mem_alloc(0x708);
-    pf_file_read(g_sintab_block_a, 0x708, file);
-    g_sintab_block_a_part.cos_table = (int *)((char *)g_sintab_block_a + 0x168);
-    g_sintab_block_b = pf_mem_alloc(0xe10);
-    pf_file_read(g_sintab_block_b, 0xe10, file);
+    P32_SET(g_sintab_block_a, pf_mem_alloc(0x708));
+    pf_file_read(P32_GET(g_sintab_block_a), 0x708, file);
+    P32_SET(g_sintab_block_a_part.cos_table, (int *)((char *)P32_GET(g_sintab_block_a) + 0x168));
+    P32_SET(g_sintab_block_b, pf_mem_alloc(0xe10));
+    pf_file_read(P32_GET(g_sintab_block_b), 0xe10, file);
     pf_file_read(g->tiles.floor_dl, 0x100, file);
     pf_file_read(g->tiles.floor_hm, 0x100, file);
     pf_file_read(&g_sintab_param1, 4, file);
@@ -48,19 +48,19 @@ void sintab_load(void)
     pf_file_read(&g_sintab_tile_count, 4, file);
     pf_file_read(&g_sintab_shade_max, 4, file);
     pf_file_read(&g_sintab_param12, 4, file);
-    gd->shade_table = pf_mem_alloc((g_sintab_shade_max + 1) * 2);
-    pf_file_read(gd->shade_table, (g_sintab_shade_max + 1) * 2, file);
+    P32_SET(gd->shade_table, pf_mem_alloc((g_sintab_shade_max + 1) * 2));
+    pf_file_read(P32_GET(gd->shade_table), (g_sintab_shade_max + 1) * 2, file);
     pf_file_read(&g_sintab_pool_size, 4, file);
-    g_sintab_pool = pf_mem_alloc(g_sintab_pool_size);
+    P32_SET(g_sintab_pool, pf_mem_alloc(g_sintab_pool_size));
     gv->scale_table[0] = 0;
     for (tile = 1; tile <= g_sintab_tile_count; tile++) {
         size = 0;
         pf_file_read(&size, 2, file);
-        g->tiles.tile_data[tile] = sintab_pool_alloc(size);
+        P32_SET(g->tiles.tile_data[tile], sintab_pool_alloc(size));
         gv->scale_table[tile] = tile * 4;
-        pf_file_read(g->tiles.tile_data[tile], size, file);
-        g->tiles.tile_data[tile] += 0x204;
+        pf_file_read(P32_GET(g->tiles.tile_data[tile]), size, file);
+        P32_ADD(g->tiles.tile_data[tile], 0x204);
     }
-    g->tiles.tile_data[0] = g->tiles.tile_data[1];
+    P32_SET(g->tiles.tile_data[0], P32_GET(g->tiles.tile_data[1]));
     pf_file_close(file);
 }

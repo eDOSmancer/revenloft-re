@@ -35,8 +35,8 @@ char *str_long_to_dec(int value);
 
 /* Installs the hook that res_load calls with (index, group) before it loads a resource that is not resident.
    (The hook objects hold function addresses as ints.) */
-extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
-void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
+extern unsigned char g_sys_flags; extern P32_FN(g_res_load_hook, void, (int, int), void_int_int); extern P32_FN(g_sys_idle_hook, void, (void), void);
+void res_set_load_hook(void (*hook)(int, int)) { P32_SET(g_res_load_hook, hook); }
 /* @modular CODE2 */
 extern struct res_header g_res_header;
 extern unsigned g_frame_mark_tick;
@@ -61,7 +61,7 @@ char *str_long_to_dec(int value);
 /* @fragment CODE2:m3e340:30 */
 
 /* Installs the hook that res_load calls with (index, group) before it loads a resource that is not resident. */
-void res_set_load_hook(void (*hook)(int, int)) { g_res_load_hook = hook; }
+void res_set_load_hook(void (*hook)(int, int)) { P32_SET(g_res_load_hook, hook); }
 /* @fragment CODE1:m184d0:29 */
 
 /* Reads INFO.DAT (written by the installer): 13 flag characters ('0' / '1': whether resource file n is on the
@@ -104,7 +104,7 @@ void res_open_files(char *base, int group_count)
     char path[RES_INSTALL_PATH_SIZE];
     int k, j;
     res_read_info();
-    g_res_groups = pf_mem_alloc(group_count * sizeof(struct res_group));
+    P32_SET(g_res_groups, pf_mem_alloc(group_count * sizeof(struct res_group)));
     g_res_group_count = group_count;
     for (k = 0; k < group_count; k++) {
         if (g_res_path_flags[k]) {
@@ -113,16 +113,16 @@ void res_open_files(char *base, int group_count)
             strcat(path, base);
         } else strcpy(path, base);
         strcat(path, str_int_to_dec(k));
-        if ((g_res_groups[k].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
-        pf_file_read(&g_res_groups[k].count, 4, g_res_groups[k].fh);
-        g_res_groups[k].loaded_count = 0;
-        g_res_groups[k].entries = pf_mem_alloc(g_res_groups[k].count * RES_ENTRY_SIZE);
-        for (j = 0; j < g_res_groups[k].count; j++) {
-            g_res_groups[k].entries[j].type = -1;
-            g_res_groups[k].entries[j].locked = 0;
-            g_res_groups[k].entries[j].state = 0;
-            g_res_groups[k].entries[j].last_used = 0;
-            g_res_groups[k].entries[j].data = 0;
+        if ((P32_GET(g_res_groups)[k].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
+        pf_file_read(&P32_GET(g_res_groups)[k].count, 4, P32_GET(g_res_groups)[k].fh);
+        P32_GET(g_res_groups)[k].loaded_count = 0;
+        P32_SET(P32_GET(g_res_groups)[k].entries, pf_mem_alloc(P32_GET(g_res_groups)[k].count * RES_ENTRY_SIZE));
+        for (j = 0; j < P32_GET(g_res_groups)[k].count; j++) {
+            P32_GET(P32_GET(g_res_groups)[k].entries)[j].type = -1;
+            P32_GET(P32_GET(g_res_groups)[k].entries)[j].locked = 0;
+            P32_GET(P32_GET(g_res_groups)[k].entries)[j].state = 0;
+            P32_GET(P32_GET(g_res_groups)[k].entries)[j].last_used = 0;
+            P32_SET(P32_GET(P32_GET(g_res_groups)[k].entries)[j].data, 0);
         }
     }
 }
@@ -136,7 +136,7 @@ void res_open_files(char *name, int group_count)
 {
     char path[80]; int i, k;
     res_read_info();
-    g_res_groups = pf_mem_alloc(group_count * sizeof(struct res_group));
+    P32_SET(g_res_groups, pf_mem_alloc(group_count * sizeof(struct res_group)));
     g_res_group_count = group_count;
     for (i = 0; i < group_count; i++) {
         if (g_res_path_flags[i]) {
@@ -145,16 +145,16 @@ void res_open_files(char *name, int group_count)
             strcat(path, name);
         } else strcpy(path, name);
         strcat(path, str_int_to_dec(i));
-        if ((g_res_groups[i].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
-        pf_file_read(&g_res_groups[i].count, 4, g_res_groups[i].fh);
-        g_res_groups[i].loaded_count = 0;
-        g_res_groups[i].entries = pf_mem_alloc(g_res_groups[i].count * RES_ENTRY_SIZE);
-        for (k = 0; k < g_res_groups[i].count; k++) {
-            g_res_groups[i].entries[k].type = -1;
-            g_res_groups[i].entries[k].locked = 0;
-            g_res_groups[i].entries[k].state = 0;
-            g_res_groups[i].entries[k].last_used = 0;
-            g_res_groups[i].entries[k].data = 0;
+        if ((P32_GET(g_res_groups)[i].fh = pf_file_open_read(path)) == -1) pf_host_fatal("Unable to open resource file");
+        pf_file_read(&P32_GET(g_res_groups)[i].count, 4, P32_GET(g_res_groups)[i].fh);
+        P32_GET(g_res_groups)[i].loaded_count = 0;
+        P32_SET(P32_GET(g_res_groups)[i].entries, pf_mem_alloc(P32_GET(g_res_groups)[i].count * RES_ENTRY_SIZE));
+        for (k = 0; k < P32_GET(g_res_groups)[i].count; k++) {
+            P32_GET(P32_GET(g_res_groups)[i].entries)[k].type = -1;
+            P32_GET(P32_GET(g_res_groups)[i].entries)[k].locked = 0;
+            P32_GET(P32_GET(g_res_groups)[i].entries)[k].state = 0;
+            P32_GET(P32_GET(g_res_groups)[i].entries)[k].last_used = 0;
+            P32_SET(P32_GET(P32_GET(g_res_groups)[i].entries)[k].data, 0);
         }
     }
 }
@@ -163,7 +163,7 @@ void res_open_files(char *name, int group_count)
 #pragma pack()
 /* Unlocks and releases every resource of every group (res_unlock, res_release). */
 extern void res_unlock(int, int), res_release(int, int);
-void res_release_all(void) { int index, group; for (group = 0; group < g_res_group_count; group++) for (index = 0; index < g_res_groups[group].count; index++) { res_unlock(index, group); res_release(index, group); } }
+void res_release_all(void) { int index, group; for (group = 0; group < g_res_group_count; group++) for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) { res_unlock(index, group); res_release(index, group); } }
 /* @fragment CODE2:m3e340:39 */
 
 #pragma pack()
@@ -173,8 +173,8 @@ void res_release_all(void)
 {
     int group, index;
     for (group = 0; group < g_res_group_count; group++) {
-        for (index = 0; index < g_res_groups[group].count; index++) {
-            if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].locked = 0;
+        for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) {
+            if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 0;
             res_release(index, group);
         }
     }
@@ -182,7 +182,7 @@ void res_release_all(void)
 /* @fragment CODE1:m184d0:36 */
 
 /* Sets the last-use stamp of every loaded resource to stamp / 32 (so that the aging of the cache restarts). */
-void res_stamp_loaded(unsigned stamp) { int group, index; stamp >>= RES_STAMP_SHIFT; for (group = 0; group < g_res_group_count; group++) for (index = 0; index < g_res_groups[group].count; index++) if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].last_used = stamp; }
+void res_stamp_loaded(unsigned stamp) { int group, index; stamp >>= RES_STAMP_SHIFT; for (group = 0; group < g_res_group_count; group++) for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used = stamp; }
 /* @fragment CODE2:m3e340:40 */
 
 /* Sets the last-use stamp of every loaded resource to stamp / 32 (so that the aging of the cache restarts). */
@@ -191,8 +191,8 @@ void res_stamp_loaded(unsigned stamp)
     int index, group;
     stamp >>= 5;
     for (group = 0; group < g_res_group_count; group++) {
-        for (index = 0; index < g_res_groups[group].count; index++) {
-            if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].last_used = stamp;
+        for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) {
+            if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used = stamp;
         }
     }
 }
@@ -201,7 +201,7 @@ void res_stamp_loaded(unsigned stamp)
 #pragma pack()
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
 extern void res_release_all(void);
-void res_close_files(void) { int group; res_release_all(); for (group = 0; group < g_res_group_count; group++) { if (g_res_groups[group].fh) { pf_file_close(g_res_groups[group].fh); g_res_groups[group].fh = 0; g_res_groups[group].count = 0; } if (g_res_groups[group].entries) { pf_mem_free(g_res_groups[group].entries); g_res_groups[group].entries = 0; } } pf_mem_free(g_res_groups); g_res_groups = 0; }
+void res_close_files(void) { int group; res_release_all(); for (group = 0; group < g_res_group_count; group++) { if (P32_GET(g_res_groups)[group].fh) { pf_file_close(P32_GET(g_res_groups)[group].fh); P32_GET(g_res_groups)[group].fh = 0; P32_GET(g_res_groups)[group].count = 0; } if (P32_GET(P32_GET(g_res_groups)[group].entries)) { pf_mem_free(P32_GET(P32_GET(g_res_groups)[group].entries)); P32_SET(P32_GET(g_res_groups)[group].entries, 0); } } pf_mem_free(P32_GET(g_res_groups)); P32_SET(g_res_groups, 0); }
 /* @fragment CODE2:m3e340:41 */
 
 /* Releases all resources, closes the resource files and frees the group and entry tables. */
@@ -210,23 +210,23 @@ void res_close_files(void)
     int group;
     res_release_all();
     for (group = 0; group < g_res_group_count; group++) {
-        if (g_res_groups[group].fh) {
-            pf_file_close(g_res_groups[group].fh);
-            g_res_groups[group].fh = 0;
-            g_res_groups[group].count = 0;
+        if (P32_GET(g_res_groups)[group].fh) {
+            pf_file_close(P32_GET(g_res_groups)[group].fh);
+            P32_GET(g_res_groups)[group].fh = 0;
+            P32_GET(g_res_groups)[group].count = 0;
         }
-        if (g_res_groups[group].entries) {
-            pf_mem_free(g_res_groups[group].entries);
-            g_res_groups[group].entries = 0;
+        if (P32_GET(P32_GET(g_res_groups)[group].entries)) {
+            pf_mem_free(P32_GET(P32_GET(g_res_groups)[group].entries));
+            P32_SET(P32_GET(g_res_groups)[group].entries, 0);
         }
     }
-    pf_mem_free(g_res_groups);
-    g_res_groups = 0;
+    pf_mem_free(P32_GET(g_res_groups));
+    P32_SET(g_res_groups, 0);
 }
 /* @fragment CODE1:m184d0:38 */
 
 /* Returns the total number of resident resources over all groups. */
-int res_loaded_count(void) { int group, total; for (group = 0, total = 0; group < g_res_group_count; group++) total += g_res_groups[group].loaded_count; return total; }
+int res_loaded_count(void) { int group, total; for (group = 0, total = 0; group < g_res_group_count; group++) total += P32_GET(g_res_groups)[group].loaded_count; return total; }
 /* @fragment CODE2:m3e340:42 */
 
 #pragma pack()
@@ -235,7 +235,7 @@ int res_loaded_count(void) { int group, total; for (group = 0, total = 0; group 
 int res_loaded_count(void)
 {
     int group, total = 0;
-    for (group = 0; group < g_res_group_count; group++) total += g_res_groups[group].loaded_count;
+    for (group = 0; group < g_res_group_count; group++) total += P32_GET(g_res_groups)[group].loaded_count;
     return total;
 }
 /* @fragment CODE1:m184d0:39 */
@@ -263,9 +263,9 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
     pf_file_seek_entry(index, fd);
     pf_file_read(res, 5, fd);
     if (res->len) {
-        res->data = pf_mem_alloc(res->len);
-        pf_file_read(res->data, res->len, fd);
-    } else res->data = 0;
+        P32_SET(res->data, pf_mem_alloc(res->len));
+        pf_file_read(P32_GET(res->data), res->len, fd);
+    } else P32_SET(res->data, 0);
     if (res->magic != RES_MAGIC) {
         strcpy(buf, "Attempt to load non-resource file: ");
         strcat(buf, str_int_to_dec(index));
@@ -284,9 +284,9 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
     pf_file_seek_entry(index, fd);
     pf_file_read(res, 5, fd);
     if (res->len) {
-        res->data = pf_mem_alloc(res->len);
-        pf_file_read(res->data, res->len, fd);
-    } else res->data = 0;
+        P32_SET(res->data, pf_mem_alloc(res->len));
+        pf_file_read(P32_GET(res->data), res->len, fd);
+    } else P32_SET(res->data, 0);
     if (res->magic != RES_MAGIC) {
         strcpy(buf, "Attempt to load non-resource file: ");
         strcat(buf, str_int_to_dec(index));
@@ -300,19 +300,19 @@ void res_read_entry(struct res_header *res, int index, int fd, int group)
 #pragma pack()
 /* @fragment CODE1:m184d0:47 */
 /* Returns the file handle of resource group `group`. */
-int res_group_file(int group) { return g_res_groups[group].fh; }
+int res_group_file(int group) { return P32_GET(g_res_groups)[group].fh; }
 /* @fragment CODE2:m3e340:51 */
 
 /* Returns the file handle of resource group group. */
-int res_group_file(int group) { return g_res_groups[group].fh; }
+int res_group_file(int group) { return P32_GET(g_res_groups)[group].fh; }
 /* @fragment CODE1:m184d0:48 */
 
 /* Returns the number of resources in group `group`. */
-int res_group_count(int group) { return g_res_groups[group].count; }
+int res_group_count(int group) { return P32_GET(g_res_groups)[group].count; }
 /* @fragment CODE2:m3e340:52 */
 
 /* Returns the number of resources in group group. */
-int res_group_count(int group) { return g_res_groups[group].count; }
+int res_group_count(int group) { return P32_GET(g_res_groups)[group].count; }
 /* @fragment CODE1:m184d0:49 */
 
 /* Makes resource `index` of group `group` resident (no-op when it is): calls the load hook, reads the entry, builds
@@ -334,36 +334,36 @@ extern void res_read_entry(struct res_header *, int, int, int);
 void res_load(int index, int group)
 {
     char buf[80]; struct res_header header;
-    if (index < 0 || index >= g_res_groups[group].count) {
+    if (index < 0 || index >= P32_GET(g_res_groups)[group].count) {
         strcpy(buf, "Attempt to load out-of-range: ");
         strcat(buf, str_int_to_dec(index));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(group));
         pf_host_fatal(buf);
     }
-    if (!g_res_groups[group].entries[index].state) {
-        if (g_res_load_hook) g_res_load_hook(index, group);
-        res_read_entry(&header, index, g_res_groups[group].fh, group);
+    if (!P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) {
+        if (P32_GET(g_res_load_hook)) P32_GET(g_res_load_hook)(index, group);
+        res_read_entry(&header, index, P32_GET(g_res_groups)[group].fh, group);
         switch (header.type) {
-        case RES_TYPE_SPRITE_SET: g_res_groups[group].entries[index].data = res_sprite_load(&header, g_res_groups[group].fh); break;
-        case RES_TYPE_FONT: g_res_groups[group].entries[index].data = res_font_load(&header, g_res_groups[group].fh); break;
-        case RES_TYPE_MUSIC: g_res_groups[group].entries[index].data = res_host_music_load(&header, g_res_groups[group].fh); break;
-        case RES_TYPE_SFX: g_res_groups[group].entries[index].data = res_host_sfx_load(&header, g_res_groups[group].fh); break;
-        case RES_TYPE_SOUND: g_res_groups[group].entries[index].data = res_load_sound_block(&header, g_res_groups[group].fh); break;
-        case RES_TYPE_BLOB6: g_res_groups[group].entries[index].data = res_load_packed_blob(&header, g_res_groups[group].fh); break;
-        case RES_TYPE_BLOB7: g_res_groups[group].entries[index].data = res_load_packed_blob_t7(&header, g_res_groups[group].fh); break;
+        case RES_TYPE_SPRITE_SET: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_sprite_load(&header, P32_GET(g_res_groups)[group].fh)); break;
+        case RES_TYPE_FONT: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_font_load(&header, P32_GET(g_res_groups)[group].fh)); break;
+        case RES_TYPE_MUSIC: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_host_music_load(&header, P32_GET(g_res_groups)[group].fh)); break;
+        case RES_TYPE_SFX: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_host_sfx_load(&header, P32_GET(g_res_groups)[group].fh)); break;
+        case RES_TYPE_SOUND: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_load_sound_block(&header, P32_GET(g_res_groups)[group].fh)); break;
+        case RES_TYPE_BLOB6: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_load_packed_blob(&header, P32_GET(g_res_groups)[group].fh)); break;
+        case RES_TYPE_BLOB7: P32_SET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data, res_load_packed_blob_t7(&header, P32_GET(g_res_groups)[group].fh)); break;
         default: pf_host_fatal("Unknown resource type");
         }
-        g_res_groups[group].entries[index].state = 1;
-        g_res_groups[group].entries[index].type = header.type;
-        g_res_groups[group].entries[index].locked = 0;
-        if (header.data) pf_mem_free(header.data);
-        g_res_groups[group].loaded_count++;
+        P32_GET(P32_GET(g_res_groups)[group].entries)[index].state = 1;
+        P32_GET(P32_GET(g_res_groups)[group].entries)[index].type = header.type;
+        P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 0;
+        if (P32_GET(header.data)) pf_mem_free(P32_GET(header.data));
+        P32_GET(g_res_groups)[group].loaded_count++;
     }
-    g_res_groups[group].entries[index].last_used = res_host_ticks() >> RES_STAMP_SHIFT;
+    P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used = res_host_ticks() >> RES_STAMP_SHIFT;
 }
 /* @fragment CODE2:m3e340:57 */
-extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
+extern P32_FN(g_res_load_hook, void, (int, int), void_int_int); extern struct res_header g_res_header;
 
 /* Makes resource idx of group grp resident (no-op when it is): calls the load hook, reads the entry, builds the object
    by type (1 sprite set, 2 font, 3 music block, 4 sound-effect block, 5 sound block, 6 / 7 packed blob), records
@@ -372,33 +372,33 @@ extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
 void res_load(int idx, int grp)
 {
     char buf[80];
-    if (idx < 0 || idx >= g_res_groups[grp].count) {
+    if (idx < 0 || idx >= P32_GET(g_res_groups)[grp].count) {
         strcpy(buf, "Attempt to load out-of-range: ");
         strcat(buf, str_int_to_dec(idx));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(grp));
         pf_host_fatal(buf);
     }
-    if (!g_res_groups[grp].entries[idx].state) {
-        if (g_res_load_hook) g_res_load_hook(idx, grp);
-        res_read_entry(&g_res_header, idx, g_res_groups[grp].fh, grp);
+    if (!P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].state) {
+        if (P32_GET(g_res_load_hook)) P32_GET(g_res_load_hook)(idx, grp);
+        res_read_entry(&g_res_header, idx, P32_GET(g_res_groups)[grp].fh, grp);
         switch (g_res_header.type) {
-        case 1: g_res_groups[grp].entries[idx].data = res_sprite_load(&g_res_header, g_res_groups[grp].fh); break;
-        case 2: g_res_groups[grp].entries[idx].data = res_font_load(&g_res_header, g_res_groups[grp].fh); break;
-        case 3: g_res_groups[grp].entries[idx].data = res_host_music_load(&g_res_header, g_res_groups[grp].fh); break;
-        case 4: g_res_groups[grp].entries[idx].data = res_host_sfx_load(&g_res_header, g_res_groups[grp].fh); break;
-        case 5: g_res_groups[grp].entries[idx].data = res_load_sound_block(&g_res_header, g_res_groups[grp].fh); break;
-        case 6: g_res_groups[grp].entries[idx].data = res_load_packed_blob(&g_res_header, g_res_groups[grp].fh); break;
-        case 7: g_res_groups[grp].entries[idx].data = res_load_packed_blob(&g_res_header, g_res_groups[grp].fh); break;
+        case 1: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_sprite_load(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
+        case 2: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_font_load(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
+        case 3: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_host_music_load(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
+        case 4: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_host_sfx_load(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
+        case 5: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_load_sound_block(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
+        case 6: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_load_packed_blob(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
+        case 7: P32_SET(P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].data, res_load_packed_blob(&g_res_header, P32_GET(g_res_groups)[grp].fh)); break;
         default: pf_host_fatal("Unknown resource type");
         }
-        g_res_groups[grp].entries[idx].state = 1;
-        g_res_groups[grp].entries[idx].type = g_res_header.type;
-        g_res_groups[grp].entries[idx].locked = 0;
-        if (g_res_header.data) pf_mem_free(g_res_header.data);
-        g_res_groups[grp].loaded_count++;
+        P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].state = 1;
+        P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].type = g_res_header.type;
+        P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].locked = 0;
+        if (P32_GET(g_res_header.data)) pf_mem_free(P32_GET(g_res_header.data));
+        P32_GET(g_res_groups)[grp].loaded_count++;
     }
-    g_res_groups[grp].entries[idx].last_used = res_host_ticks() >> 5;
+    P32_GET(P32_GET(g_res_groups)[grp].entries)[idx].last_used = res_host_ticks() >> 5;
 }
 /* @fragment CODE1:m184d0:54 */
 
@@ -416,10 +416,10 @@ void res_load(int idx, int grp)
 /* @fragment CODE1:m184d0:58 */
 void res_release(int index, int group)
 {
-    struct res_entry *entry = &g_res_groups[group].entries[index];
+    struct res_entry *entry = &P32_GET(P32_GET(g_res_groups)[group].entries)[index];
     void *data;
     if (entry->locked || !entry->state) return;
-    data = entry->data;
+    data = P32_GET(entry->data);
     switch (entry->type) {
     case RES_TYPE_SPRITE_SET: if (entry->state == 1) res_sprite_free(data); break;
     case RES_TYPE_FONT: res_font_free(data); break;
@@ -431,18 +431,18 @@ void res_release(int index, int group)
     }
     entry->state = 0;
     entry->last_used = 0;
-    entry->data = 0;
-    g_res_groups[group].loaded_count--;
+    P32_SET(entry->data, 0);
+    P32_GET(g_res_groups)[group].loaded_count--;
 }
 /* @fragment CODE2:m3e340:62 */
 /* Releases resource a of group b: unless it is locked or not resident, frees what it holds according to its type
    (types 1, 6 and 7 only when the state is 1), clears the entry and counts it out of the group. */
 void res_release(int index, int group)
 {
-    struct res_entry *entry = &g_res_groups[group].entries[index];
+    struct res_entry *entry = &P32_GET(P32_GET(g_res_groups)[group].entries)[index];
     void *data;
     if (entry->locked || !entry->state) return;
-    data = entry->data;
+    data = P32_GET(entry->data);
     switch (entry->type) {
     case 1: if (entry->state == 1) res_sprite_free(data); break;
     case 2: res_font_free(data); break;
@@ -454,8 +454,8 @@ void res_release(int index, int group)
     }
     entry->state = 0;
     entry->last_used = 0;
-    entry->data = 0;
-    g_res_groups[group].loaded_count--;
+    P32_SET(entry->data, 0);
+    P32_GET(g_res_groups)[group].loaded_count--;
 }
 /* @fragment CODE1:m184d0:59 */
 
@@ -476,10 +476,10 @@ int res_evict_lru(int state)
 {
     unsigned oldest = 0; int best_group, best_index = -1, index, group;
     for (group = 0; group < g_res_group_count; group++) {
-        if (g_res_groups[group].loaded_count) {
-            for (index = 0; index < g_res_groups[group].count; index++) {
-                if (g_res_groups[group].entries[index].state == state && !g_res_groups[group].entries[index].locked && (best_index == -1 || g_res_groups[group].entries[index].last_used < oldest)) {
-                    oldest = g_res_groups[group].entries[index].last_used;
+        if (P32_GET(g_res_groups)[group].loaded_count) {
+            for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) {
+                if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state == state && !P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked && (best_index == -1 || P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used < oldest)) {
+                    oldest = P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used;
                     best_index = index;
                     best_group = group;
                 }
@@ -498,10 +498,10 @@ int res_evict_lru(int state)
 {
     unsigned oldest = 0; int group, index, victim = -1, victim_group;
     for (group = 0; group < g_res_group_count; group++) {
-        if (g_res_groups[group].loaded_count) {
-            for (index = 0; index < g_res_groups[group].count; index++) {
-                if (g_res_groups[group].entries[index].state == state && !g_res_groups[group].entries[index].locked && (victim == -1 || g_res_groups[group].entries[index].last_used < oldest)) {
-                    oldest = g_res_groups[group].entries[index].last_used;
+        if (P32_GET(g_res_groups)[group].loaded_count) {
+            for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) {
+                if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state == state && !P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked && (victim == -1 || P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used < oldest)) {
+                    oldest = P32_GET(P32_GET(g_res_groups)[group].entries)[index].last_used;
                     victim = index;
                     victim_group = group;
                 }
@@ -516,7 +516,7 @@ int res_evict_lru(int state)
 
 #pragma pack()
 /* Locks resource `index` of group `group` (it is not released by res_unlock_all_but_font) if it is resident. */
-void res_lock(int index, int group) { if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].locked = 1; }
+void res_lock(int index, int group) { if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 1; }
 /* @fragment CODE2:m3e340:68 */
 
 #pragma pack()
@@ -525,24 +525,24 @@ void res_lock(int index, int group) { if (g_res_groups[group].entries[index].sta
 /* Locks resource index of group group (it is not released by res_unlock_all_but_font / res_evict_lru) if it is resident. */
 void res_lock(int index, int group)
 {
-    if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].locked = 1;
+    if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 1;
 }
 /* @fragment CODE1:m184d0:65 */
 
 /* Unlocks resource `index` of group `group` if it is resident. */
-void res_unlock(int index, int group) { if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].locked = 0; }
+void res_unlock(int index, int group) { if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 0; }
 /* @fragment CODE2:m3e340:69 */
 
 /* Unlocks resource index of group group if it is resident. */
 void res_unlock(int index, int group)
 {
-    if (g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].locked = 0;
+    if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 0;
 }
 /* @fragment CODE1:m184d0:66 */
 
 /* Unlocks every resident resource of every group except the UI font (resource g_ui_font_index in each group). */
 extern void res_unlock(int, int); extern int g_ui_font_index;
-void res_unlock_all_but_font(void) { int group, index; for (group = 0; group < g_res_group_count; group++) for (index = 0; index < g_res_groups[group].count; index++) if (index != g_ui_font_index) res_unlock(index, group); }
+void res_unlock_all_but_font(void) { int group, index; for (group = 0; group < g_res_group_count; group++) for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) if (index != g_ui_font_index) res_unlock(index, group); }
 /* @fragment CODE2:m3e340:70 */
 
 /* Unlocks every resident resource of every group except the UI font (resource g_ui_font_index in each group). */
@@ -550,8 +550,8 @@ void res_unlock_all_but_font(void)
 {
     int index, group;
     for (group = 0; group < g_res_group_count; group++) {
-        for (index = 0; index < g_res_groups[group].count; index++) {
-            if (index != g_ui_font_index && g_res_groups[group].entries[index].state) g_res_groups[group].entries[index].locked = 0;
+        for (index = 0; index < P32_GET(g_res_groups)[group].count; index++) {
+            if (index != g_ui_font_index && P32_GET(P32_GET(g_res_groups)[group].entries)[index].state) P32_GET(P32_GET(g_res_groups)[group].entries)[index].locked = 0;
         }
     }
 }
@@ -572,13 +572,13 @@ void res_reload_ui_font(void)
 /* @fragment CODE1:m184d0:68 */
 
 /* Returns the data of resource `index` of group `group`, loading it first if needed; 0 if its state is not 1. */
-void *res_get(int index, int group) { res_load(index, group); if (g_res_groups[group].entries[index].state == 1) return g_res_groups[group].entries[index].data; return 0; }
+void *res_get(int index, int group) { res_load(index, group); if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state == 1) return P32_GET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data); return 0; }
 /* @fragment CODE2:m3e340:72 */
 
 /* Returns the data of resource index of group group, loading it first if needed; 0 if its state is not 1. */
 void *res_get(int index, int group)
 {
     res_load(index, group);
-    if (g_res_groups[group].entries[index].state == 1) return g_res_groups[group].entries[index].data;
+    if (P32_GET(P32_GET(g_res_groups)[group].entries)[index].state == 1) return P32_GET(P32_GET(P32_GET(g_res_groups)[group].entries)[index].data);
     return 0;
 }

@@ -1,9 +1,11 @@
+/* @modular CODE1 CODE2 */
+#include "p32.h"   /* lane 5.U: the slot declarations below (P32) */
 /* @fragment CODE1:m1b060:1 */
 /* Uninitialised data of this module. */
-struct game_config *g_snd_cfg;
+P32S(game_config) g_snd_cfg;
 /* @fragment CODE2:m38210:1 */
 /* Uninitialised data of this module. */
-struct game_config *g_snd_cfg;
+P32S(game_config) g_snd_cfg;
 /* @fragment CODE1:m1b060:2 CODE2:m38210:2 */
 /* BSS end */
 /* @modular CODE1 */
@@ -15,14 +17,14 @@ struct game_config *g_snd_cfg;
 #include <string.h>
 #include <stdio.h>
 extern int pf_file_open_read(const char *);
-extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
+extern P32(void) g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 #pragma aux pf_audio_load_driver modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern P32(void) g_snd_timbre_bank;
 extern int g_snd_music_ready;
 extern int pf_audio_register_sequence(int, void *, int, void *, int); extern unsigned short pf_audio_timbre_request(int, int); extern void pf_audio_install_timbre(int, int, int, void *); extern int g_snd_music_ready, g_snd_music_driver; extern unsigned char g_snd_timbres_loaded;
 extern int g_snd_music_ready, g_snd_music_driver;
 extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
-extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern P32(void) g_snd_seq_buf;
 /* @modular CODE2 */
 #include "c2ail.h"
 #include "c2pf.h"
@@ -30,7 +32,7 @@ extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_mus
 #include "codes.h"
 #include <string.h>
 #include <stdio.h>
-extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
+extern P32(void) g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 #include "snd.h"
 #include <string.h>
 #include "snd.h"
@@ -61,17 +63,17 @@ unsigned char g_snd_timbres_loaded = 0;
 /* @fragment CODE1:m1b060:40 */
 /* @fragment CODE2:m38210:40 */
 /* @fragment CODE1:m1b060:41 CODE2:m38210:41 */
-void *g_snd_timbre_bank = 0;
-void *g_snd_seq_buf = 0;
+P32(void) g_snd_timbre_bank = P32_INIT(0);
+P32(void) g_snd_seq_buf = P32_INIT(0);
 int g_snd_seq_buf_seg = 0;
 unsigned short g_snd_seq_buf_sel = 0;
 /* @fragment CODE1:m1b060:42 */
 /* @fragment CODE2:m38210:42 */
 /* @fragment CODE1:m1b060:43 CODE2:m38210:43 */
-void *g_snd_state_buf[8] = { 0 };
+P32(void) g_snd_state_buf[8] = { P32_INIT(0) };
 int g_snd_state_buf_seg[8] = { 0 };
 unsigned short g_snd_state_buf_sel[8] = { 0 };
-void *g_snd_timbre_cache = 0;
+P32(void) g_snd_timbre_cache = P32_INIT(0);
 int g_snd_timbre_cache_seg = 0;
 unsigned short g_snd_timbre_cache_sel = 0;
 /* @fragment CODE1:m1b060:44 */

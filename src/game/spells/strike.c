@@ -129,7 +129,7 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
                             hit->damage = 0;
                             return RAYS_HIT;
                         }
-                    } else if (!(MTYPE_WORD_31(&gw->monster_types[m->type]) & rf->immunity_mask)) {
+                    } else if (!(MTYPE_WORD_31(&P32_GET(gw->monster_types)[m->type]) & rf->immunity_mask)) {
                         hit->monster = rf->monster++;
                         hit->damage = rf->damage;
                         return RAYS_HIT;
@@ -173,7 +173,7 @@ int spell_flame_strike_hit(int monster, struct spell_hit *hit)
     blast->cell = m->cell;
     gvr->missile_count++;
     damage = dice_roll(6, 8, 0, 0);
-    if (gw->monster_types[m->type].immunity & 0x21) return 0;
+    if (P32_GET(gw->monster_types)[m->type].immunity & 0x21) return 0;
     hit->monster = monster;
     hit->damage = damage;
     return 1;
@@ -213,7 +213,7 @@ int spell_death_spell_next(struct death_spell *ds, struct spell_hit *hit)
                         ds->row_off = 2;                /* the kills are used up: nothing more */
                         return 0;
                     }
-                    if (!(gw->monster_types[m->type].flags_31 & 0x80)) {      /* not proof against Death Spell */
+                    if (!(P32_GET(gw->monster_types)[m->type].flags_31 & 0x80)) {      /* not proof against Death Spell */
                         ds->kills_left--;
                         hit->monster = ds->monster++;
                         hit->damage = m->hp + 1;

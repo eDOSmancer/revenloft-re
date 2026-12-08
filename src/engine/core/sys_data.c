@@ -33,7 +33,7 @@ unsigned g_frame_mark_tick;
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
 extern int g_res_group_count;
-extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
+extern unsigned char g_sys_flags; extern P32_FN(g_res_load_hook, void, (int, int), void_int_int); extern P32_FN(g_sys_idle_hook, void, (void), void);
 void sys_idle(void);
 extern int pf_file_open_read(const char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
@@ -69,7 +69,7 @@ void res_lock(int index, int group);
 void res_unlock(int index, int group);
 extern void res_unlock(int, int); extern int g_res_group_count, g_ui_font_index;
 extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int g_ui_font_index;
-extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern P32(char) g_game_title; extern unsigned char g_msgbox_colour;
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), pf_audio_shutdown(int), res_close_files(void), pf_irq_uninstall(void); extern int g_snd_music_ready, g_snd_sfx_ready;
 void sys_shutdown(int quit);
  extern void pf_dos_print(char *); extern int g_ui_font_index; extern unsigned char g_sys_flags;
@@ -82,7 +82,7 @@ extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int);
    setup, see sys_init); g_res_path_flags / g_res_install_path: contents of INFO.DAT; g_sys_flags: quit request bits;
    g_game_title: char * of the title shown in the quit prompt; g_msgbox_colour: base colour of the message box
    gradient; the two hook objects hold function addresses. */
-short *g_mouse_state = 0;
+P32(short) g_mouse_state = P32_INIT(0);
 /* @fragment CODE2:m3e340:5 */
 /* BSS end */
 /* @modular CODE2 */
@@ -100,28 +100,28 @@ short *g_mouse_state = 0;
 extern unsigned g_frame_mark_tick;
 #include <string.h>
 #include "records.h"
-extern struct res_group *g_res_groups; extern int g_res_group_count; 
- extern void (*g_res_load_hook)(int, int); extern struct res_header g_res_header;
+extern P32S(res_group) g_res_groups; extern int g_res_group_count; 
+ extern P32_FN(g_res_load_hook, void, (int, int), void_int_int); extern struct res_header g_res_header;
 #include <stdlib.h>
-extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
-extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32(short) g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32(short) g_mouse_state; extern int _argc; extern char **_argv;
+extern int g_ui_font_index; extern P32(char) g_game_title; extern P32S(res_group) g_res_groups; extern unsigned char g_msgbox_colour;
 #include "snd.h"
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern P32S(res_group) g_res_groups;
 #include <string.h>
-extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
-extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 extern unsigned char g_msgbox_colour; extern int g_ui_font_index;
-extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
-extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
 /* @fragment CODE2:m3e340:86 */
 
-short *g_mouse_state = 0;
+P32(short) g_mouse_state = P32_INIT(0);
 /* @fragment CODE1:m184d0:82 */
-struct game_config *g_cfg = 0;
+P32S(game_config) g_cfg = P32_INIT(0);
 /* @fragment CODE2:m3e340:87 */
-struct game_config *g_cfg = 0;
+P32S(game_config) g_cfg = P32_INIT(0);
 /* @fragment CODE1:m184d0:83 CODE2:m3e340:88 */
 unsigned char g_res_path_flags[13] = { 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1 };
 unsigned char g_res_install_path[80] = { 0 };
@@ -132,26 +132,26 @@ unsigned char g_sys_quit_prompt_busy = 0;
 /* @fragment CODE1:m184d0:85 CODE2:m3e340:90 */
 int g_res_group_count = 0;
 /* @fragment CODE1:m184d0:86 */
-struct res_group *g_res_groups = 0;
+P32S(res_group) g_res_groups = P32_INIT(0);
 /* @fragment CODE2:m3e340:91 */
-struct res_group *g_res_groups = 0;
+P32S(res_group) g_res_groups = P32_INIT(0);
 /* @fragment CODE1:m184d0:87 */
-char *g_game_title = 0;
+P32(char) g_game_title = P32_INIT(0);
 /* @fragment CODE2:m3e340:92 */
-char *g_game_title = 0;
+P32(char) g_game_title = P32_INIT(0);
 /* @fragment CODE1:m184d0:88 CODE2:m3e340:93 */
 int g_ui_font_index = -1;
 unsigned char g_msgbox_colour = 0;
 /* @fragment CODE1:m184d0:89 */
 /* @fragment CODE2:m3e340:94 */
 /* @fragment CODE1:m184d0:90 */
-void (*g_sys_idle_hook)(void) = 0;
+P32_FN(g_sys_idle_hook, void, (void), void) = P32_INIT(0);
 /* @fragment CODE2:m3e340:95 */
-void (*g_sys_idle_hook)(void) = 0;
+P32_FN(g_sys_idle_hook, void, (void), void) = P32_INIT(0);
 /* @fragment CODE1:m184d0:91 */
-void (*g_res_load_hook)(int, int) = 0;
+P32_FN(g_res_load_hook, void, (int, int), void_int_int) = P32_INIT(0);
 /* @fragment CODE2:m3e340:96 */
-void (*g_res_load_hook)(int, int) = 0;
+P32_FN(g_res_load_hook, void, (int, int), void_int_int) = P32_INIT(0);
 /* @fragment CODE1:m184d0:92 CODE2:m3e340:97 */
 unsigned char g_pagestack_depth = 0;
 /* @fragment CODE1:m184d0:93 */

@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2PF_H
 #define _C2PF_H
+#include "p32.h"
 extern void pf_irq_install(void);
 extern int pf_irq_installed(void);
 extern void pf_irq_uninstall(void);
@@ -76,24 +77,24 @@ extern short g_mouse_cb_row;
 extern unsigned char*g_mouse_rm_buf;
 extern unsigned g_mouse_rm_seg;
 extern unsigned short g_mouse_rm_sel;
-extern short*g_mouse_state;
-extern char*g_msg_disk_low_1;
-extern char*g_msg_disk_low_2;
-extern char*g_msg_disk_low_3;
-extern char*g_msg_disk_unknown_1;
-extern char*g_msg_disk_unknown_2;
-extern char*g_msg_disk_unknown_3;
-extern char*g_msg_disk_unknown_4;
-extern char*g_msg_disk_unknown_5;
-extern char*g_msg_disk_unknown_6;
-extern char*g_msg_disk_unknown_7;
-extern char*g_msg_disk_warn_1;
-extern char*g_msg_disk_warn_2;
-extern char*g_msg_disk_warn_3;
-extern char*g_msg_disk_warn_4;
-extern char*g_msg_disk_warn_5;
-extern char*g_msg_disk_warn_6;
-extern char*g_msg_press_any_key;
+extern P32(short) g_mouse_state;
+extern P32(char) g_msg_disk_low_1;
+extern P32(char) g_msg_disk_low_2;
+extern P32(char) g_msg_disk_low_3;
+extern P32(char) g_msg_disk_unknown_1;
+extern P32(char) g_msg_disk_unknown_2;
+extern P32(char) g_msg_disk_unknown_3;
+extern P32(char) g_msg_disk_unknown_4;
+extern P32(char) g_msg_disk_unknown_5;
+extern P32(char) g_msg_disk_unknown_6;
+extern P32(char) g_msg_disk_unknown_7;
+extern P32(char) g_msg_disk_warn_1;
+extern P32(char) g_msg_disk_warn_2;
+extern P32(char) g_msg_disk_warn_3;
+extern P32(char) g_msg_disk_warn_4;
+extern P32(char) g_msg_disk_warn_5;
+extern P32(char) g_msg_disk_warn_6;
+extern P32(char) g_msg_press_any_key;
 extern volatile int g_ticks;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern char g_cwd_saved[81];

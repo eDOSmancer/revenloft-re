@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2RES_H
 #define _C2RES_H
+#include "p32.h"
 extern void lzss_put_byte(int);
 extern void lzss_unpack(void);
 extern void lzss_unpack_start(int,void*,void*,int,unsigned char);
@@ -42,11 +43,11 @@ extern void stream_read_rle(unsigned char*,int,int);
 extern void stream_refill(void);
 extern void stream_set_file(int);
 extern unsigned char g_lzss_done;
-extern unsigned char*g_lzss_dst;
-extern unsigned char*g_lzss_row_buf;
+extern P32(uchar) g_lzss_dst;
+extern P32(uchar) g_lzss_row_buf;
 extern int g_lzss_row_fill;
 extern int g_lzss_row_len;
-extern unsigned char*g_lzss_sprite_hdr;
+extern P32(uchar) g_lzss_sprite_hdr;
 extern int g_lzss_sprite_index;
 extern int g_lzss_sprite_set;
 extern int g_res_group_count;
@@ -57,11 +58,11 @@ extern struct sprite_set *res_sprite_load(struct res_header *, int);
 extern void *res_font_load(struct res_header *, int);
 extern void *res_load_sound_block(struct res_header *, int);
 extern unsigned short *res_load_packed_blob(struct res_header *, int);
-extern struct res_group *g_res_groups;
+extern P32S(res_group) g_res_groups;
 extern struct res_header g_res_header;
-extern void(*g_res_load_hook)(int,int);
+extern P32_FN(g_res_load_hook, void, (int,int), void_int_int);
 extern unsigned char g_rle_left;
-extern unsigned char*g_rle_ptr;
+extern P32(uchar) g_rle_ptr;
 extern int g_sintab_param1;
 extern int g_sintab_param12;
 extern int g_sintab_param2;
@@ -69,13 +70,13 @@ extern int g_sintab_param3;
 extern int g_sintab_param4;
 extern int g_sintab_param5;
 extern int g_sintab_param7;
-extern void*g_sintab_pool;
+extern P32(void) g_sintab_pool;
 extern int g_sintab_pool_size;
 extern int g_sintab_shade_max;
 extern int g_sintab_tile_count;
 extern int g_stream_fd;
 extern int g_stream_left;
-extern unsigned char*g_stream_ptr;
+extern P32(uchar) g_stream_ptr;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern unsigned char g_lzss_sprite_mode;
 extern unsigned char g_res_install_path[80];
@@ -89,8 +90,8 @@ extern void res_free_sound_block(void *);
 extern void res_lock(int, int);
 extern void res_string_get(unsigned char *, int);
 extern void *res_get(int, int);
-extern void *g_sintab_block_a;
-extern void *g_sintab_block_b;
+extern P32(void) g_sintab_block_a;
+extern P32(void) g_sintab_block_b;
 extern unsigned char g_sintab_table_400[1024];
 /* 4.H: the first resource number of the HUD sprites (res_load_game_data; defined in interact_data.c) */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */

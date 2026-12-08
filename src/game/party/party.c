@@ -131,7 +131,7 @@ void party_poison_disease_tick(int tick)
             if ((p->effects & EFFECT_SLOW_POISON) && tick % 4) return;
             combat_damage_member(i, 1);
             strcpy(g_text_buf, p->name);
-            strcat(g_text_buf, g_msg_poison);
+            strcat(g_text_buf, P32_GET(g_msg_poison));
             g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(gh->msg_text, g_text_buf);
             pnl->msg_pending = 1;
@@ -139,7 +139,7 @@ void party_poison_disease_tick(int tick)
         if (p->status & MEMBER_DISEASED) {
             combat_damage_member(i, 3);
             strcpy(g_text_buf, p->name);
-            strcat(g_text_buf, g_msg_disease);
+            strcat(g_text_buf, P32_GET(g_msg_disease));
             g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(gh->msg_text, g_text_buf);
             pnl->msg_pending = 1;

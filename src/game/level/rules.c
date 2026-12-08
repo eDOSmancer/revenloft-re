@@ -33,7 +33,7 @@ unsigned char *level_find_cell_object(int col, int row)
 {
     unsigned char *entry, *door_list;
     if (col >= gd->level_header.width || row >= gd->level_header.height) return 0;
-    entry = g_level_col_wall_objects[col];
+    entry = P32_GET(g_level_col_wall_objects[col]);
     if (entry) {
         while (1) {
             if (*entry == 0 && !(*(int *)(entry + 1) & 0x10)) break;
@@ -41,7 +41,7 @@ unsigned char *level_find_cell_object(int col, int row)
             entry += 10;
         }
     }
-    door_list = g_level_col_doors[col];
+    door_list = P32_GET(g_level_col_doors[col]);
     if (door_list) {
         for (entry = door_list; *entry; entry += 10) if (entry[4] == row) return entry;
     }
@@ -58,7 +58,7 @@ unsigned short level_door_open_state(int pos)
     unsigned char *p, *q;
     if (x >= w) return 0;
     if (y >= gd->level_header.height) return 0;
-    q = g_level_col_doors[x];
+    q = P32_GET(g_level_col_doors[x]);
     if (q) {
         p = q;
         if (*q) do {
@@ -76,7 +76,7 @@ unsigned short level_cell_object_facing(int pos)
     int w = gd->level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p;
-    if (x < w && y < gd->level_header.height && (p = g_level_col_wall_objects[x]) != 0) {
+    if (x < w && y < gd->level_header.height && (p = P32_GET(g_level_col_wall_objects[x])) != 0) {
         while (1) {
             if (!(p[0] || (*(int *)(p + 1) & 0x10))) break;
             if (p[4] == y) return p[1] & 3;

@@ -1,6 +1,8 @@
+/* @modular CODE2 */
+#include "p32.h"   /* lane 5.U: the slot declarations below (P32) */
 /* @fragment CODE2:m1eee0:1 */
 /* Uninitialised data of this module. */
-struct doll_hotspot *g_doll_hotspots;
+P32S(doll_hotspot) g_doll_hotspots;
 /* BSS end */
 /* @modular CODE2 */
 #include "codes.h"
@@ -38,7 +40,7 @@ extern void gfx_draw_res(int, int, int, int, int);
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-  extern char *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern P32(char) g_charges_label; extern unsigned char g_desc_msg_active; extern P32(void) g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
 #pragma pack()
 #include "world.h"
@@ -62,7 +64,7 @@ extern int g_draw_page;
 #include "world.h"
 #include "chars.h"
  extern int g_draw_page;
-extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save;
+extern int g_draw_page, g_panel_y; extern P32(void) g_desc_bar_save;
 #include "world.h"
 #include "records.h"
 #include <stdio.h>
@@ -96,7 +98,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern int g_panel_y; 
-extern void *g_desc_bar_save;
+extern P32(void) g_desc_bar_save;
 extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
  extern int g_draw_page;
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
@@ -104,10 +106,10 @@ extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
 
 /* Initialised data of the module. */
 /* Text pieces of the item description and the scribe messages. */
-char *g_charges_label = "; CHARGES: ";
-char *g_scribe_not_understood = "you do not understand this spell to scribe it.";
-char *g_spell_scribed = " SPELL SCRIBED.";
-char *g_spell_already_known = "that spell is already in your spell book.";
+P32(char) g_charges_label = P32_INIT("; CHARGES: ");
+P32(char) g_scribe_not_understood = P32_INIT("you do not understand this spell to scribe it.");
+P32(char) g_spell_scribed = P32_INIT(" SPELL SCRIBED.");
+P32(char) g_spell_already_known = P32_INIT("that spell is already in your spell book.");
 unsigned g_desc_msg_until = 0;
 unsigned char g_desc_msg_active = 0;
 short g_detect_magic_count = 0;
@@ -187,68 +189,68 @@ struct dex_adj_and_slots g_dex_adj_and_slot_store = {
 #define SLOT_LIST(n) (&g_dex_adj_and_slot_store.slots[n])
 /* Container types: capacity, slots per column, weight limit (half pounds, 0x7f none), first y, kind, slot list, identified mask. */
 struct container_type g_container_types[62] = {
-    4, 2, 8, 0xe, 0, SLOT_LIST(0), 0,
-    8, 4, 0x1e, 5, 1, SLOT_LIST(36), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(84), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(188), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(252), 0,
-    6, 3, 0x7f, 0xe, 5, SLOT_LIST(300), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(318), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(258), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(326), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(92), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(4), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(334), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(100), 0,
-    6, 3, 0x7f, 0xe, 5, SLOT_LIST(306), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(108), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(8), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(116), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(12), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(124), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(196), 0,
-    8, 4, 0xff, 5, 1, SLOT_LIST(430), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(132), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(140), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(148), 0,
-    6, 3, 0x7f, 0xe, 5, SLOT_LIST(312), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(342), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(156), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(16), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(264), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(350), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(164), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(172), 0,
-    8, 4, 0x1e, 5, 1, SLOT_LIST(44), 0,
-    8, 4, 0x64, 5, 2, SLOT_LIST(180), 0,
-    8, 4, 0x1e, 5, 1, SLOT_LIST(52), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(204), 0,
-    8, 4, 0x1e, 5, 1, SLOT_LIST(60), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(358), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(20), 0,
-    8, 4, 0x1e, 5, 1, SLOT_LIST(68), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(366), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(374), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(24), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(212), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(220), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(270), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(276), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(382), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(228), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(390), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(28), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(236), 0,
-    8, 4, 0x1e, 5, 1, SLOT_LIST(76), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(398), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(282), 0,
-    8, 4, 0x7f, 5, 3, SLOT_LIST(244), 0,
-    4, 2, 8, 0xe, 0, SLOT_LIST(32), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(288), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(406), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(414), 0,
-    6, 3, 0x7f, 0xe, 4, SLOT_LIST(294), 0,
-    8, 4, 0x7f, 5, 6, SLOT_LIST(422)
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(0)), 0,
+    8, 4, 0x1e, 5, 1, P32_INIT(SLOT_LIST(36)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(84)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(188)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(252)), 0,
+    6, 3, 0x7f, 0xe, 5, P32_INIT(SLOT_LIST(300)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(318)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(258)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(326)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(92)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(4)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(334)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(100)), 0,
+    6, 3, 0x7f, 0xe, 5, P32_INIT(SLOT_LIST(306)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(108)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(8)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(116)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(12)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(124)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(196)), 0,
+    8, 4, 0xff, 5, 1, P32_INIT(SLOT_LIST(430)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(132)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(140)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(148)), 0,
+    6, 3, 0x7f, 0xe, 5, P32_INIT(SLOT_LIST(312)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(342)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(156)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(16)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(264)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(350)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(164)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(172)), 0,
+    8, 4, 0x1e, 5, 1, P32_INIT(SLOT_LIST(44)), 0,
+    8, 4, 0x64, 5, 2, P32_INIT(SLOT_LIST(180)), 0,
+    8, 4, 0x1e, 5, 1, P32_INIT(SLOT_LIST(52)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(204)), 0,
+    8, 4, 0x1e, 5, 1, P32_INIT(SLOT_LIST(60)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(358)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(20)), 0,
+    8, 4, 0x1e, 5, 1, P32_INIT(SLOT_LIST(68)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(366)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(374)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(24)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(212)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(220)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(270)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(276)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(382)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(228)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(390)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(28)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(236)), 0,
+    8, 4, 0x1e, 5, 1, P32_INIT(SLOT_LIST(76)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(398)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(282)), 0,
+    8, 4, 0x7f, 5, 3, P32_INIT(SLOT_LIST(244)), 0,
+    4, 2, 8, 0xe, 0, P32_INIT(SLOT_LIST(32)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(288)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(406)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(414)), 0,
+    6, 3, 0x7f, 0xe, 4, P32_INIT(SLOT_LIST(294)), 0,
+    8, 4, 0x7f, 5, 6, P32_INIT(SLOT_LIST(422))
 };
 char g_text_buf[177] = { 0 };
 unsigned char g_sprite_colour_a = 0;   /* type from another module's declaration */
@@ -278,6 +280,6 @@ unsigned short g_encumbrance_limits[22][5] = {
     0x6e, 0x95, 0xbc, 0xe3, 0xff, 0x87, 0xae, 0xd5, 0xfc, 0x118, 0xa0, 0xc7, 0xee, 0x115, 0x131, 0xb9,
     0xe0, 0x107, 0x12e, 0x14a, 0xeb, 0x112, 0x139, 0x160, 0x17c, 0x14f, 0x176, 0x19d, 0x1c4, 0x1e0
 };
-void *g_desc_bar_save = 0;
+P32(void) g_desc_bar_save = P32_INIT(0);
 int g_panel_y = 0;
 int g_panel_selected = -1;
