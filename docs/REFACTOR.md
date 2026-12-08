@@ -5001,6 +5001,37 @@ the planar renderers of the view on the linear interface.**
   with the image kept byte-identical (native-inventory.md section 9, "Result (lane 5.T)").
 - Gate b4 unchanged (the DOS build compiles none of the changed engine texts differently); *Defects:* none registered.
 
+**Status: 5.V (branch `refactor-5v` from refactor-int e0b9fd6f; 2026-12-08): the original under DOSBox-X as the
+reference of every SDL lock-step scenario; a save to a numbered slot; the engine code out of ail.asm.**
+- *Every program run of every scenario against the DOS run (tools/port/sdltest.py dos_steps).*  5.R compared the screens
+  and files of the last run of four scenarios with DOS integration runs.  Now each program run of each e2e scenario has
+  a DOS integration run of the same script with the same launcher block under DOSBox-X, its expected file made by
+  `make goldens` from the reference build (tests/expected-local, game-derived: not committed), and is compared on the
+  exit code, the shown pages and the files of the SDL program's run, and on the fake run's event log (FAKE.LOG: every
+  event with the virtual clock of its delivery - the SDL script is made from it, so the DOS run's clocks are the
+  script's).  New manifest rows: sdtitle (title1: the title menu's "create characters", exit 0a), sdchars (chars1's
+  input with the block CODE.2 leaves, 64:1,08:71,72:1 - chars1 itself has the zero block of the scenario chars),
+  sdgame, sdwalk, sdinv, sdsave (game1, walk1, inv1, save1 with chars1's CHARS), slsave / slload (below).  Steps:
+  chars [chars1]; sdl1 [sdtitle, sdchars, sdgame]; walk1, inv1, save1, menu1 [sdtitle, sdchars, sdwalk / sdinv /
+  sdsave / ldmenu]; work1 [sdtitle, sdchars, sdsave]; load1, load1d [ldtitle]; xqsave1 [sdtitle, sdchars, xqsave],
+  xqload1 [xqload]; slsave1 [sdtitle, sdchars, slsave], slload1 [slload].  work1 is compared with save1's DOS run: its
+  planted WORK\LEV022.DAT is what an earlier session leaves, and the integration runs, like the original launcher
+  (which empties WORK), start without it - the same outcome is what the scenario requires.  load1d (INFO.DAT's CD at
+  D:) against ldtitle (E:): the letter is the host layer's concern, the original's behaviour is the same.  No scenario
+  was left out: none of them depends on real time (the real-time checks are sdl-rt's, not scenarios).
+- *A save to a numbered slot (5.R's open point).*  The click on a slot of the save screen starts the name editor while
+  the button is still down; the editor reads keys only, so the fake mouse (which ends a click at its 8th status poll)
+  never let it go and the name's keys behind it were never given.  The real driver reports the release by its
+  interrupt whenever the button comes up, whatever the program does: now the fake mouse of CODE.2 lets a held click go
+  when the program waits for a key (src/platform/fake/mouse_c2.c fk_mouse_release_held, called by irq_c2.c key_wait),
+  through the game's callback as at the 8th poll; the SDL script does the same at the glue's new wait point
+  (glue.c pfm_wait_point before a key wait; script.c), and a CODE.2 key taken by a wait ends there with its break, as
+  the fake's key wait consumes it.  No existing expected file changed.  New scenario slsave1 -> slload1: R.EXE's
+  sequence, a step, the game menu's SAVE, the second slot, the name SLOTB typed and Enter (SAVE02 written), QUIT /
+  Yes; the next start of the program on the same directory loads slot 2 from the title menu and steps: on all backends
+  and against the DOS runs slsave / slload.  The fake backend's files are part of every integration test's key:
+  world1's mutation record was run again.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

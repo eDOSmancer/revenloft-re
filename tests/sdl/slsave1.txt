@@ -1,0 +1,26 @@
+# lane 5.V, tools/port/sdltest.py e2e slsave1 / slload1 (and the DOS integration runs slsave / slload): a save to a
+# numbered slot in one start of the program, its load in the next.  This part: CODE.2 with the CHARS of character
+# creation; a step forward; the pointer at the top edge under column 220 opens the game menu's SAVE; on the save screen
+# the second slot's button (row 70: the slots are 37 pixels apart from row 21, column 55) starts the name editor, which
+# reads keys only while the click is still down - the fake mouse lets it go when the program waits for a key, as the
+# real driver reports the release whenever the button comes up (src/platform/fake/mouse_c2.c fk_mouse_release_held;
+# src/platform/sdl/script.c the same at the glue's wait point); the name typed, Enter: SAVE.DAT written, the work
+# directory copied into SAVE02; the game menu is left (the pointer is beyond its strip); QUIT, "Yes" ends the game.
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+screen start
+click 305 158
+frames 12
+screen fwd1
+click 0 220
+screen slots
+click 70 55
+keys SLOTB
+enter
+frames 2
+screen saved
+click 0 260
+screen quit
+click 210 180

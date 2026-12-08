@@ -32,7 +32,11 @@
                     renamed to the glue, glue.c): make code (@T); the next event waits until the program has taken the
                     key (a wait returned it); the break code goes just before the next event's input;
      CODE.2 key     make at the main loop's Space latch (pf_key_take_space: the end of an iteration) or a key poll,
-                    break at the next Space latch (@T there): down for one iteration, as the fake holds it.
+                    break at the next Space latch (@T there): down for one iteration, as the fake holds it; (lane 5.V)
+                    a key wait that takes it ends it there (@T) with its break, as the fake's key wait consumes the
+                    key;
+     CODE.2 click   (lane 5.V) its button still down when the program waits for a key (the glue's wait point, before
+                    the wait's key poll): up there (@T), as the fake mouse lets it go.
    The log (SDL.LOG in the current directory): every event as delivered with the clock, the screen lines.
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
@@ -52,7 +56,7 @@ static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_sh
 static FILE *logf;
 static unsigned long frames, idle, idle_frame, runs, program_taken = (unsigned long)-1; static int auto_on, cmd_ok;               /* main-loop iterations of this run (the Space latch calls), as the fake's fk_frames */
 static unsigned long kinds[16];            /* service points by kind since the last event (RAVENLOFT_POINTS=1) */
-enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12, PT_PEEK = 13, PT_POLL = 14 };
+enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12, PT_PEEK = 13, PT_POLL = 14, PT_WAIT = 15 };
 
 static void slog(const char *fmt, ...)
 {
@@ -230,6 +234,7 @@ static void point(int kind)
             key_event(&e[n++], SDL_SCANCODE_Q, 0); key_event(&e[n++], SDL_SCANCODE_LALT, 0);
             pfsdl_push_and_wait(e, n); done("quit", 0); return;
         case S_KEY:
+            if (prog == 2 && kind == PT_WAIT) return;   /* lane 5.V: the press comes at the wait's key poll (PT_KEY) */
             if (prog == 1) {                /* make at a key poll; the event ends when the program takes the key */
                 if (phase == 0) {
                     if (kind != PT_KEY) return;
@@ -249,12 +254,22 @@ static void point(int kind)
                 held_key = scancode_of(s->a); key_event(&e[n++], held_key, 1);
                 pfsdl_push_and_wait(e, n); phase = 1; return;
             }
+            /* lane 5.V: a wait that took the key ends it, as the fake's key wait consumes its key (irq_c2.c key_wait):
+               typed, the key comes up at once */
+            if (kind == PT_TAKEN) { n = release_held(e); pfsdl_push_and_wait(e, n); done("key", 1); continue; }
             if (kind != PT_FRAME) return;
             n = release_held(e); pfsdl_push_and_wait(e, n); done("key", 1); return;
         case S_CLICK: case S_RCLICK: {
             int b = s->kind == S_CLICK ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
             /* CODE.2: the fake's key peek polls its mouse as well (src/platform/fake/irq_c2.c key_peek: loops waiting
                on the click ring and the keyboard get clicks there), so each peek is one of the 8 polls of a click */
+            /* lane 5.V: a CODE.2 click whose button is down is let go when the program waits for a key (the glue's wait
+               point), as the fake mouse lets it go (src/platform/fake/mouse_c2.c fk_mouse_release_held): the loops that
+               read keys only - the save screen's name editor, entered with the slot's click down - never poll it */
+            if (prog == 2 && kind == PT_WAIT && phase) {
+                n = mouse_events(e, s->a, s->b, b, 0, 0); pfsdl_push_and_wait(e, n); held_btn2 = 0;
+                done(s->kind == S_CLICK ? "click" : "rclick", 1); continue;
+            }
             if (kind != PT_POLL && !(prog == 2 && kind == PT_PEEK)) return;
             if (prog == 1) {
                 if (phase == 0) { n = release_held(e); n += mouse_events(e + n, s->a, s->b, 0, 0, 1); pfsdl_push_and_wait(e, n); phase = 1; polls = 1; return; }
@@ -301,5 +316,6 @@ void pfsdl_script_new_run(void)
 void pfm_key_taken(int code) { (void)code; if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_TAKEN); }
 void pfm_key_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_KEY); pfm_service(); }
 void pfm_poll_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_POLL); pfm_service(); }
+void pfm_wait_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_WAIT); pfm_service(); }   /* lane 5.V */
 void pfm_peek_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_PEEK); pfm_service(); }
 void pfm_frame_point(void) { if (pfm_mode() == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PT_FRAME); pfm_service(); }

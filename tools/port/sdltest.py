@@ -23,6 +23,10 @@ e2e   (needs the game data, GAMEDIR / GAMEISO, and build/sdl/ravenloft: make SDL
         (lane 5.R) load1: the title menu's "load game" with the shipped default save (SAVE01), the game, a step; menu1
         loads the same save from the game menu; both also against the DOS integration runs of the same scripts under
         DOSBox-X (ldtitle, ldmenu: the reference build's expected files - the original's screens and work files).
+        (lane 5.V) every program run of every scenario against its DOS integration run (dos_steps: exit code, shown
+        pages, files of the SDL program; the fake run's event log with its clocks): sdtitle, sdchars (chars1 for the
+        scenario chars), sdgame, sdwalk, sdinv, sdsave (save1 and work1), ldmenu, ldtitle, xqsave / xqload, slsave /
+        slload (slsave1 -> slload1: a save to slot 2, its load in the next start).
 Output: build/sdl/test/; a line per check, the summary line `sdl tests: ...`."""
 import os, re, sys, shutil, subprocess, zlib, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -313,6 +317,7 @@ def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E')
     script = ['# made by tools/port/sdltest.py (%s) from the fake runs of %s' % (name, ', '.join(s for p, s, o in steps))]
     want_exit, want_screens, want_files = [], [], []
     block, chars = (BLOCK if steps[0][0] == 'CODE.2' else None), None
+    fake_outs = []                              # lane 5.V: each step's fake run (its FAKE.LOG lines), for dos_steps
     for k, (prog, sc, opts) in enumerate(steps):
         tname = '%s%s' % (name, chr(ord('a') + k))
         if k == 0 and after:                    # the files the earlier start of the program left in the game directory
@@ -331,6 +336,7 @@ def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E')
         out, notes = HP.run(t, prog, h)
         if out is None: print('e2e %s: FAIL (fake run %s: %s)' % (name, tname, '; '.join(notes[-3:]))); return False
         ev, code, screens, files = fake_events(out)
+        fake_outs.append(out)
         # the events the fake had not finished when the program ended (a CODE.2 click is taken by the game while its
         # button is held, before the fake logs it): the rest of the script's input, without a clock
         sev = []
@@ -413,21 +419,48 @@ def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E')
         name, 'PASS' if ok else 'FAIL', len(script), len(want_exit), len(want_files), len(want_screens), time.time() - t0))
     if not ok and p.stderr.strip(): print('  stderr: ' + p.stderr.strip()[-500:])
     open(os.path.join(OUT, name, 'STDERR.TXT'), 'w').write(p.stderr)     # lane 5.M: the sanitizers' reports, whole
-    return ok, want_files, [l for l in got_screens + got_files if not l.startswith('file after ')], {'run': run, 'fake': fake_dir}
+    # lane 5.V: the SDL program's log per program run (dos_steps): its exit code, its screens, its files (CODE.1's
+    # `file after CODE.1`, the last run's `file at the end`)
+    sdl_steps = []
+    for l in log:
+        if l.startswith('run CODE.'): sdl_steps.append({'exit': [], 'screens': [], 'files': []})
+        elif sdl_steps and l.startswith('exit CODE.'): sdl_steps[-1]['exit'].append(l)
+        elif sdl_steps and ' shown page ' in l: sdl_steps[-1]['screens'].append(l)
+        elif sdl_steps and l.startswith('file after CODE.1: '): sdl_steps[-1]['files'].append(l.split(': ', 1)[1])
+    if sdl_steps: sdl_steps[-1]['files'] += [l.split(': ', 1)[1] for l in got_files if l.startswith('file at the end: ')]
+    return ok, want_files, [l for l in got_screens + got_files if not l.startswith('file after ')], {'run': run, 'fake': fake_dir,
+            'progs': [s_[0] for s_ in steps], 'fake_outs': fake_outs, 'sdl_steps': sdl_steps}
 
-def dos_golden(r, test):
-    """lane 5.R: the screens and files of a scenario's last run against the DOS integration run of the same script under
-    DOSBox-X (tests/manifest.txt `test`; its expected file is the reference build's, the original's behaviour)"""
+def dos_steps(r, name, tests):
+    """lane 5.R / 5.V: every program run of a scenario against the DOS integration run of the same script and launcher
+    block under DOSBox-X (tests/manifest.txt `tests[k]` for step k; its expected file is the reference build's, the
+    original's behaviour): the SDL program's exit code, shown pages and files of that run, and the fake run's event log
+    (FAKE.LOG, the events with the virtual clock at each delivery: the SDL script is made from it) - all equal to the
+    DOS run's.  (5.R compared the screens and files of the last run only.)"""
     import testrun as T
-    exp = T.expected_path(next(t for t in T.manifest() if t.name == test), 'CODE.2')
-    if not os.path.exists(exp): print('e2e %s golden: FAIL (no %s: make goldens T=%s)' % (test, os.path.relpath(exp, ROOT), test)); return False
-    lines = open(exp).read().splitlines()
-    want = [l[len('dump.txt: '):] for l in lines if l.startswith('dump.txt: ') and ' shown page ' in l] + [l for l in lines if l.startswith('file ')]
-    got = [l.split(': ', 1)[1] if ': ' in l and ' shown page ' not in l else l for l in r[2]] if len(r) > 2 else []
-    good = want == got
-    print('e2e %-14s %s  (the DOS run %s: %d screens and files)%s' % (test + ' golden', 'ok  ' if good else 'DIFF', test, len(want),
-          '' if good else '\n    dos: %s\n    sdl: %s' % (want, got)))
-    return good
+    if not r or len(r) < 4: print('e2e %s dos: FAIL (the scenario did not run)' % name); return False
+    st, ok = r[3], True
+    if len(st['sdl_steps']) != len(tests):
+        print('e2e %s dos: FAIL (%d program runs in the SDL log, %d steps)' % (name, len(st['sdl_steps']), len(tests))); return False
+    for k, test in enumerate(tests):
+        prog = st['progs'][k]
+        exp = T.expected_path(next(t for t in T.manifest() if t.name == test), prog)
+        if not os.path.exists(exp): print('e2e %s dos %s: FAIL (no %s: make goldens T=%s)' % (name, test, os.path.relpath(exp, ROOT), test)); ok = False; continue
+        lines = open(exp).read().splitlines()
+        code = next((l[5:] for l in lines if l.startswith('exit=')), '?')
+        want = ['exit %s %s' % (prog, code)] + [l[len('dump.txt: '):] for l in lines if l.startswith('dump.txt: ') and ' shown page ' in l] + \
+               [l for l in lines if l.startswith('file ')]
+        s = st['sdl_steps'][k]
+        got = s['exit'] + s['screens'] + s['files']
+        wev = [l for l in lines if l.startswith('fake.log: ')]
+        gev = [l for l in st['fake_outs'][k].splitlines() if l.startswith('fake.log: ')]
+        good, gooe = want == got, wev == gev
+        print('e2e %-14s %s  (the DOS run %s, %s: exit code, %d screens and files of the SDL program; %d events of the fake run)%s%s' % (
+              name + ' dos', 'ok  ' if good and gooe else 'DIFF', test, prog, len(want) - 1, len(wev),
+              '' if good else '\n    dos: %s\n    sdl: %s' % (want, got),
+              '' if gooe else '\n    dos events:  %s\n    fake events: %s' % ([x for x in wev if x not in gev][:4], [x for x in gev if x not in wev][:4])))
+        ok &= good and gooe
+    return ok
 
 # ------------------------------------------------------------------ the first level's monsters (lane 5.Q)
 STALE_SRC = 'SAVE01/LEV022.DAT'      # the release's saved first level (a file of the game directory, read at test time)
@@ -458,52 +491,53 @@ def e2e(verbose):
     if not cfg.get('GAMEDIR'): print('e2e: SKIP (no GAMEDIR)'); return True
     if not os.path.exists(EXE): print('e2e: FAIL (no build/sdl/ravenloft: make SDL=1)'); return False
     h = H.Host(); res = []
+    # lane 5.V: every scenario's program runs also against the DOS integration runs of the same scripts (dos_steps): the
+    # title menu's "create characters" (sdtitle), character creation with the launcher block CODE.2 leaves (sdchars;
+    # chars1 with the zero block), the game parts (sdgame, sdwalk, sdinv, sdsave, ldmenu, ldtitle, xqsave / xqload,
+    # slsave / slload)
+    title = [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS')]
     # chars: CODE.1 alone with the input of the integration test chars1 (a zero block, as there): CHARS as the fake gives
     # it and as chars1's expected file holds it
     r = scenario('chars', [('CODE.1', 'integ/chars1.txt', 'files=CHARS')], 'CODE.1', verbose, h, cfg)
-    ok = r and r[0]
-    if r:
-        exp = T.expected_path(next(t for t in T.manifest() if t.name == 'chars1'), 'CODE.1')
-        g = [l for l in open(exp).read().splitlines() if l.startswith('file CHARS')] if os.path.exists(exp) else []
-        if g:
-            good = r[1] == ['file after CODE.1: ' + g[0]]
-            print('e2e chars golden      %s  (tests/expected-local/code1/chars1.txt: %s)' % ('ok  ' if good else 'DIFF', g[0]))
-            ok &= good
-    res.append(ok)
+    res.append(bool(r and r[0]) & dos_steps(r, 'chars', ['chars1']))
     # sdl1: R.EXE's sequence in one process: CODE.2 without CHARS (the title menu, "create characters": exit 10),
     # CODE.1 (chars1's input: CHARS, exit 10), CODE.2 with that CHARS (the start-up messages, two screens, a step)
-    r = scenario('sdl1', [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
-    res.append(bool(r and r[0]))
+    r = scenario('sdl1', title + [('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
+    res.append(bool(r and r[0]) & dos_steps(r, 'sdl1', ['sdtitle', 'sdchars', 'sdgame']))
     # lane 5.G: beyond the start screen, each from R.EXE's sequence (title menu, character creation, the game)
     # lane 5.P: WORK\LEV022.DAT too (the level as saved: the monsters' rolls; glue.c pfsdl_mouse_reset); lane 5.Q: and its
     # copy in SAVE00 (the quick save's)
     save_files = 'files=SAVE00/SAVE.DAT,WORK/SAVE.DAT,WORK/LEV022.DAT,SAVE00/LEV022.DAT'
     load_files = 'files=WORK/SAVE.DAT,WORK/LEV022.DAT'
-    for nm, sc, opts, plant in (('walk1', 'sdl/walk1.txt', '', None), ('inv1', 'sdl/inv1.txt', '', None), ('save1', 'sdl/save1.txt', save_files, None),
-                                ('menu1', 'sdl/menu1.txt', load_files, None),
-                                # lane 5.Q: save1 with WORK holding the first level as an earlier session left it (its
-                                # monsters killed): a new game must not find it (R.EXE empties WORK at its start and
-                                # after every CODE.2 run) - everything as the fake runs give it, which start without it
-                                ('work1', 'sdl/save1.txt', save_files, plant_stale_level)):
-        r = scenario(nm, [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', sc, opts)], None, verbose, h, cfg, plant)
-        res.append(bool(r and r[0]) and (nm != 'menu1' or dos_golden(r, 'ldmenu')))
+    for nm, sc, opts, plant, dos in (('walk1', 'sdl/walk1.txt', '', None, 'sdwalk'), ('inv1', 'sdl/inv1.txt', '', None, 'sdinv'),
+                                     ('save1', 'sdl/save1.txt', save_files, None, 'sdsave'), ('menu1', 'sdl/menu1.txt', load_files, None, 'ldmenu'),
+                                     # lane 5.Q: save1 with WORK holding the first level as an earlier session left it (its
+                                     # monsters killed): a new game must not find it (R.EXE empties WORK at its start and
+                                     # after every CODE.2 run) - everything as the fake runs give it, which start without it;
+                                     # lane 5.V: so the DOS run is save1's (sdsave: a run directory without the planted file,
+                                     # as the original launcher leaves WORK - the integration runs have no launcher)
+                                     ('work1', 'sdl/save1.txt', save_files, plant_stale_level, 'sdsave')):
+        r = scenario(nm, title + [('CODE.2', sc, opts)], None, verbose, h, cfg, plant)
+        res.append(bool(r and r[0]) & dos_steps(r, nm, ['sdtitle', 'sdchars', dos]))
     # lane 5.R: the shipped default save (SAVE01) loaded from the title menu, then a step (the launcher's first run)
     r = scenario('load1', [('CODE.2', 'sdl/load1.txt', load_files)], None, verbose, h, cfg)
-    res.append(bool(r and r[0]) and dos_golden(r, 'ldtitle'))
+    res.append(bool(r and r[0]) & dos_steps(r, 'load1', ['ldtitle']))
     # the same with the CD at D: in INFO.DAT, as an installation from a PC whose CD drive was D: (the owner's): the letter
     # this layer gives the game directory (src/platform/host/dosfs.c pf_dosfs_mount)
     r = scenario('load1d', [('CODE.2', 'sdl/load1.txt', load_files)], None, verbose, h, cfg, cd='D')
-    res.append(bool(r and r[0]) and dos_golden(r, 'ldtitle'))
+    res.append(bool(r and r[0]) & dos_steps(r, 'load1d', ['ldtitle']))
     # lane 5.R: saving in one start of the program and loading in the next (the same game directory, a new process):
-    # the quick save, then the quick load.  (A save to a numbered slot cannot be scripted: the click on the slot starts
-    # the name editor, which reads only keys, while the click is held for its 8 polls - under the fake as here - so the
-    # click never ends and the name's keys are never given.)
-    for a, b, fa in (('xqsave1', 'xqload1', 'files=SAVE00/SAVE.DAT'),):
-        r = scenario(a, [('CODE.2', 'sdl/title1.txt', ''), ('CODE.1', 'integ/chars1.txt', 'files=CHARS'), ('CODE.2', 'sdl/%s.txt' % a, fa)], None, verbose, h, cfg)
-        ok = bool(r and r[0]) and dos_golden(r, a[:-1])
+    # the quick save, then the quick load.  Lane 5.V: the same with a numbered slot - the game menu's SAVE, the second
+    # slot, a name typed (the click on the slot starts the name editor while the button is still down: the fake mouse and
+    # the script let it go when the program waits for a key, src/platform/fake/mouse_c2.c fk_mouse_release_held), and
+    # in the next start the title menu's load of that slot.
+    for a, b, fa, fb in (('xqsave1', 'xqload1', 'files=SAVE00/SAVE.DAT', 'files=WORK/SAVE.DAT'),
+                         ('slsave1', 'slload1', 'files=SAVE02/SAVE.DAT,SAVE02/LEV022.DAT', load_files)):
+        r = scenario(a, title + [('CODE.2', 'sdl/%s.txt' % a, fa)], None, verbose, h, cfg)
+        ok = bool(r and r[0]) & dos_steps(r, a, ['sdtitle', 'sdchars', a[:-1]])
         if r:
-            r2 = scenario(b, [('CODE.2', 'sdl/%s.txt' % b, 'files=WORK/SAVE.DAT')], None, verbose, h, cfg, after=r[3])
-            ok = ok and bool(r2 and r2[0]) and dos_golden(r2, b[:-1])
+            r2 = scenario(b, [('CODE.2', 'sdl/%s.txt' % b, fb)], None, verbose, h, cfg, after=r[3])
+            ok = ok & bool(r2 and r2[0]) & dos_steps(r2, b, [b[:-1]])
         res.append(ok)
     print('e2e: %s (%d of %d scenarios)' % ('PASS' if all(res) else 'FAIL', sum(res), len(res)))
     return all(res)
