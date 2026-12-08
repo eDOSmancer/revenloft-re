@@ -5,7 +5,7 @@
    macro is the plain C it stands for (no object changes); in the 64-bit build (tools/port/sdlprog.py --bits=64 defines
    PF_P32_SLOTS) a slot is four bytes holding an address below 2 GB, so that the data keep the sizes and places of the
    DOS layout.
-     P32(T)          a stored T *, T one of the names of the list below (char, uchar = unsigned char, short, ushort,
+     P32T(T)          a stored T *, T one of the names of the list below (char, uchar = unsigned char, short, ushort,
                      int, void)
      P32S(tag)       a stored struct tag *;  P32SP(tag): a stored struct tag **
      P32_FN(name, ret, params, sig)  the declarator of a stored function pointer `ret (*name) params`; sig names the
@@ -28,7 +28,7 @@ P32_UNION(p32_s_monster_type, struct monster_type); P32_UNION(p32_s_item_type, s
 P32_UNION(p32_sp_SKY, struct SKY *);
 union __attribute__((packed)) p32_f_void { unsigned int p32_v; void (*p32_t[0])(void); };
 union __attribute__((packed)) p32_f_void_int_int { unsigned int p32_v; void (*p32_t[0])(int, int); };
-#define P32(T)              union p32_##T
+#define P32T(T)              union p32_##T
 #define P32S(tag)           union p32_s_##tag
 #define P32SP(tag)          union p32_sp_##tag
 #define P32_FN(name, ret, params, sig) union p32_f_##sig name
@@ -51,7 +51,7 @@ static __inline__ unsigned int p32_narrow(const void *p)
     return (unsigned int)a;
 }
 #else
-#define P32(T)              P32_T_##T *
+#define P32T(T)              P32_T_##T *
 #define P32_T_char          char
 #define P32_T_uchar         unsigned char
 #define P32_T_short         short

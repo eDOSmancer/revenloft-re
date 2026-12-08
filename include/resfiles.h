@@ -49,6 +49,6 @@ extern void res_init_close(int fd);
 extern int res_text_open(const char *name);           /* the text file T: the handle, or -1 */
 extern void res_text_close(int fd);
 extern void res_text_load(int fd, int index, char *buf);                /* text `index` as a NUL terminated string */
-extern void res_item_types_load(const char *name, int *count, P32(uchar) *types);   /* count, then the records */
+extern void res_item_types_load(const char *name, int *count, P32T(uchar) *types);   /* count, then the records */
 
 #endif

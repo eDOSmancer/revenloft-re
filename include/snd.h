@@ -32,7 +32,7 @@ extern void pf_audio_release_sequence(int, int);
 extern int g_snd_sfx_ready, g_snd_sfx_driver, g_snd_music_ready, g_snd_music_driver, g_snd_cur_handle, g_snd_cur_song, g_snd_music_tempo;
 extern unsigned short g_snd_sfx_buf_sel;
 extern int g_snd_sfx_q0_id, g_snd_sfx_q1_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_prio, g_snd_timbre_cache_size, g_snd_state_size, g_snd_cur_group, g_snd_music_res_type, g_snd_music_alt_offset;
-extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern P32(void) g_snd_timbre_bank; extern P32(void) g_snd_seq_buf;
+extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern P32T(void) g_snd_timbre_bank; extern P32T(void) g_snd_seq_buf;
 extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern P32S(game_config) g_cfg;
 extern void snd_sfx_play(int), snd_music_start(int), snd_music_start_fade_in(int, int), pf_mem_free(void *);
 #include <string.h>   /* memmove */

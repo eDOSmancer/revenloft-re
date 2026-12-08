@@ -354,7 +354,7 @@ void inventory_draw_title_bar(char *text)
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-  extern P32(char) g_charges_label; extern unsigned char g_desc_msg_active; extern P32(void) g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern P32T(char) g_charges_label; extern unsigned char g_desc_msg_active; extern P32T(void) g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
 void inventory_describe_item(int item, int identified)
 {
@@ -835,7 +835,7 @@ void inventory_redraw_member(int member)
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern int g_draw_page, g_panel_y; extern P32(void) g_desc_bar_save;
+extern int g_draw_page, g_panel_y; extern P32T(void) g_desc_bar_save;
 void inventory_enter(void)
 {
     int member;
@@ -1356,7 +1356,7 @@ void inventory_show_ailments(int member)
 
 
 extern int g_panel_y; 
-extern P32(void) g_desc_bar_save;
+extern P32T(void) g_desc_bar_save;
 /* mode_has_no_right_button: local helper of inventory_panel_click: true when the right button is not part of the click mode. */
 static int mode_has_no_right_button(int mode)
 {

@@ -257,7 +257,7 @@ void level_set_monster_presence(void)
 #pragma pack(1)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
 #pragma pack()
-extern int g_sky_last_hour, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern P32(char) g_msg_no_levels_dat;
+extern int g_sky_last_hour, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern P32T(char) g_msg_no_levels_dat;
 
 
 extern int snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void);

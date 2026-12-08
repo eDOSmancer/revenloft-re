@@ -13,8 +13,8 @@ extern void hud_msg_expire(void);
 extern void hud_msg_update(void);
 extern void hud_party_say(int,int);
 extern unsigned char g_frame_recapture;
-extern P32(void) g_frame_strip_left;
-extern P32(void) g_frame_strip_right;
+extern P32T(void) g_frame_strip_left;
+extern P32T(void) g_frame_strip_right;
 extern int g_msg_expire_tick;
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned char g_msg_pending;   /* lane 5.L */

@@ -367,12 +367,22 @@ def split_top(s, sep):
         else: cur += ch
     return out + [cur]
 
+P32_BASIC = {'char': 'char', 'uchar': 'unsigned char', 'short': 'short', 'ushort': 'unsigned short', 'int': 'int', 'void': 'void'}
+def p32_plain(d):
+    """lane 5.U: a declaration with include/p32.h's slot macros as the plain C they are for the original compilers"""
+    d = re.sub(r'\bP32T\(\s*(\w+)\s*\)', lambda m: P32_BASIC.get(m.group(1), m.group(1)) + ' *', d)
+    d = re.sub(r'\bP32S\(\s*(\w+)\s*\)', r'struct \1 *', d)
+    d = re.sub(r'\bP32SP\(\s*(\w+)\s*\)', r'struct \1 **', d)
+    d = re.sub(r'\bP32_FN\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*(\([^)]*\))\s*,\s*\w+\s*\)', r'\2 (*\1) \3', d)
+    return re.sub(r'\*\s+(?=\*)', '*', d)
+
 def layout_of(body, types, tags, macros):
     """('changes' | 'same', (size, alignment)) for a struct body, byte packing against natural alignment; 'unknown'"""
     off = 0; amax = 1; bad = False; unit = None                        # unit: the open bit-field unit (size, bits used)
     if '{' in body: return 'unknown'
     for d in split_top(body, ';'):
         if not d.strip(): continue
+        d = p32_plain(d)
         m = TYPE.match(d)
         if not m: return 'unknown'
         size = base_size(m.group(1), types, tags)

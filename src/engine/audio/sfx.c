@@ -95,7 +95,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 }
 /* @fragment CODE2:m37d20:4 */
 #pragma aux pf_audio_shutdown modify [eax ebx ecx edx];
-extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
 void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd; void *driver_code; void *file_image;
@@ -181,7 +181,7 @@ extern void snd_sfx_stop(void);
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern P32(void) g_snd_sfx_buf;
+extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_driver, g_snd_sfx_buf_seg; extern P32T(void) g_snd_sfx_buf;
 void snd_sfx_play(int sound)
 {
     int *data; int *block; int size;

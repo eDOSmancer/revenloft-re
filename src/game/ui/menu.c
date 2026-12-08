@@ -1,7 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
-extern P32(void) g_ui_saved_strips[10];
+extern P32T(void) g_ui_saved_strips[10];
 extern char g_save_path[160];
 extern char g_save_name_edit[80];
 #include "codes.h"
@@ -113,7 +113,7 @@ void spellbook_palette_dim(int palette_res)
 
 /* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file (res_options_write);
    shows an error message box (g_options_save_failed) when the file cannot be reopened for writing. */
-extern P32(char) g_game_opt_name; extern P32(char) g_options_save_failed; extern unsigned char g_opt_double_click_speed;
+extern P32T(char) g_game_opt_name; extern P32T(char) g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
     if (res_options_write(P32_GET(g_game_opt_name), &g_opt_double_click_speed) == -1) ui_msgbox(P32_GET(g_options_save_failed), 0x36);
@@ -169,7 +169,7 @@ void options_draw(void)
    shows the page.  NOTE: the tile drawing calls take (x, y) but the first loop variable named y runs over the
    400 pixel width and x over the 320 pixel height. */
 #include "world.h"
-extern P32(char) g_min; extern P32(char) g_max;
+extern P32T(char) g_min; extern P32T(char) g_max;
 void options_draw_background(void)
 {
     int x, y, row;
@@ -393,7 +393,7 @@ void ui_msg_panel(char *text)
 
 
 extern short g_menu_request; extern unsigned char g_level_save_inhibit, g_frame_recapture;
-extern P32(char) g_restore_failed; extern P32(char) g_save_no_space; extern P32(char) g_quit_prompt;
+extern P32T(char) g_restore_failed; extern P32T(char) g_save_no_space; extern P32T(char) g_quit_prompt;
 void game_menu(void)
 {
     int entry, hover_entry, highlighted, previous_entry, redraw, saved_screen, held_item_saved, held_flag_saved;

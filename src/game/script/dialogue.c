@@ -952,7 +952,7 @@ void dialogue_start_encounter(int encounter)
 #undef POS_CENTRE_OF
 
 /* Initialised data of the module. */
-P32(char) g_drop_member_prompt = P32_INIT("You need to drop one of your party members.  Who will it be?");
+P32T(char) g_drop_member_prompt = P32_INIT("You need to drop one of your party members.  Who will it be?");
 unsigned char g_dialogue_in_call = 0;
 int g_dialogue_member_greyed[4] = { 0 };
 int g_dialogue_script_base = 0;

@@ -105,7 +105,7 @@ void mon_snap_to_grid(void)
 #define POS_CELL(pos) ((pos) >> 16)                            /* the cell of a 16.16 position */
 #define POS_CENTRED(pos) (((pos) & ~0xffff) | CELL_CENTRE)      /* the same cell, at its centre */
 #define POS_CELL_STEP 0x10000                                   /* one cell */
-extern unsigned char g_opt_step_movement;   extern P32(char) g_msg_stepping_on; extern P32(char) g_msg_stepping_off;
+extern unsigned char g_opt_step_movement;   extern P32T(char) g_msg_stepping_on; extern P32T(char) g_msg_stepping_off;
 /* Toggles stepping mode (cell-by-cell movement, option g_opt_step_movement) and posts the "Stepping Mode On/Off"
    message. Switching it on rounds the party facing to one of the four directions, centres the party on its cell
    and snaps the monsters to the grid (mon_snap_to_grid). */

@@ -20,7 +20,7 @@
 /* @fragment CODE2:m270ac:2 */
 
 /* Module data: messages, the work file name (the per-level environment: g_level_env, levelenv.c) */
-P32(char) g_msg_no_work_space = P32_INIT("No Space Available For Temporary Work Area");
-P32(char) g_msg_work_open_error = P32_INIT("Error trying to open level temp file.");
-P32(char) g_msg_no_levels_dat = P32_INIT("Cannot find file levels.dat");
+P32T(char) g_msg_no_work_space = P32_INIT("No Space Available For Temporary Work Area");
+P32T(char) g_msg_work_open_error = P32_INIT("Error trying to open level temp file.");
+P32T(char) g_msg_no_levels_dat = P32_INIT("Cannot find file levels.dat");
 char g_level_work_path[16] = "work\\lev???.dat";   /* the level number is written into the ??? */

@@ -22,16 +22,16 @@ extern void spellpanel_build_list(int,int);
 extern void spellpanel_click(int,int,int);
 extern void spellpanel_draw(int,int);
 extern void spellpanel_toggle(int);
-extern P32(char) g_done;
-extern P32(char) g_spell_level_fmt;
+extern P32T(char) g_done;
+extern P32T(char) g_spell_level_fmt;
 #ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern char g_spell_list[33];
 extern unsigned char g_spell_list_tail[6095];
 #endif
-extern P32(char) g_spell_max_fmt;
-extern P32(char) g_spell_msg_aborted;
-extern P32(char) g_spell_msg_casts;
-extern P32(char) g_spell_msg_fails;
+extern P32T(char) g_spell_max_fmt;
+extern P32T(char) g_spell_msg_aborted;
+extern P32T(char) g_spell_msg_casts;
+extern P32T(char) g_spell_msg_fails;
 extern unsigned char g_spell_slots_l3;
 extern unsigned char g_spell_slots_tail[5];
 extern unsigned char g_spellbook_palette_bright;

@@ -15,7 +15,7 @@ extern void text_set_pos(int,int);
 extern int text_width_n(char*,int,int);
 extern int g_text_col;
 extern int g_stream_fd;
-extern P32(uchar) g_text_colour;
+extern P32T(uchar) g_text_colour;
 extern int g_text_row;
 /* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern int text_width(char*,int);
@@ -24,5 +24,5 @@ extern void text_draw_string(char*,int);
 extern void text_draw_at(int,int,char*,int);
 extern void text_draw_right(int,int,char*,int);
 extern void text_set_colour(unsigned char*);
-extern P32(uchar) g_text_font;
+extern P32T(uchar) g_text_font;
 #endif

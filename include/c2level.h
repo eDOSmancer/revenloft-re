@@ -13,12 +13,12 @@ extern void level_set_monster_presence(void);
 extern void level_write_checked(void*,int,int);
 extern unsigned char g_doors_moving;
 extern unsigned char g_level_save_inhibit;
-extern P32(char) g_msg_no_levels_dat;
-extern P32(char) g_msg_no_work_space;
-extern P32(char) g_msg_work_open_error;
+extern P32T(char) g_msg_no_levels_dat;
+extern P32T(char) g_msg_no_work_space;
+extern P32T(char) g_msg_work_open_error;
 /* 4.T3a: multi-type symbols of the level, one declaration each (docs/refactor/phase4-lanes.md) */
-extern P32(uchar) g_level_col_doors[130];
-extern P32(uchar) g_level_col_wall_objects[128];
+extern P32T(uchar) g_level_col_doors[130];
+extern P32T(uchar) g_level_col_wall_objects[128];
 #ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern unsigned char g_level_env_light[1];
 extern unsigned char g_level_env_param3[98];

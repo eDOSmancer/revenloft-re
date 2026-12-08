@@ -26,7 +26,7 @@
 /* @fragment CODE2:m1c704:6 */
 
 /* Data of these modules: the message formats (the charge counts and the rule tables are g_combat_tables: cmbtable.c). */
-P32(char) g_fmt_loses_level = P32_INIT("%s loses a level.");
-P32(char) g_fmt_monster_misses = P32_INIT("%s swings and misses.");
-P32(char) g_fmt_gains_level = P32_INIT("%s gains a level.");
-P32(char) g_fmt_member_misses = P32_INIT("%s swings at %s and misses.");
+P32T(char) g_fmt_loses_level = P32_INIT("%s loses a level.");
+P32T(char) g_fmt_monster_misses = P32_INIT("%s swings and misses.");
+P32T(char) g_fmt_gains_level = P32_INIT("%s gains a level.");
+P32T(char) g_fmt_member_misses = P32_INIT("%s swings at %s and misses.");

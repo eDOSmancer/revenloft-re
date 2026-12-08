@@ -86,7 +86,7 @@ void missile_launch(int type, int dir, int caster, int row, int col)
     }
 }
 
-extern P32(char) g_missile_unload_error;
+extern P32T(char) g_missile_unload_error;
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */
 void missile_remove(int index)
 {

@@ -230,7 +230,7 @@ extern void pf_file_seek_entry(int, int);
 
 #include <string.h>
 #include <stdlib.h>
-extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32(short) g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32T(short) g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
 #define SW(o) (*(short *)(config + (o)))
@@ -281,7 +281,7 @@ void sys_init(char *res_name, int res_count)
 }
 /* @fragment CODE2:m3e340:74 */
 
-extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32(short) g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32T(short) g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
@@ -323,7 +323,7 @@ void sys_init(char *res_name, int res_count)
     if (res_name) res_open_files(res_name, res_count);
 }
 /* @modular CODE1 */
-extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern P32(char) g_game_title; extern unsigned char g_msgbox_colour;
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern P32T(char) g_game_title; extern unsigned char g_msgbox_colour;
 /* @fragment CODE1:m184d0:72 */
 
 /* Shuts the devices down: mouse driver reset, music, sound effects and the AIL system (unless the sound device code is
@@ -332,7 +332,7 @@ extern void snd_music_shutdown(void), snd_sfx_shutdown(void), pf_audio_shutdown(
 void sys_shutdown_devices(void) { char *config; int sound_active; pf_mouse_reset(); config = (char *)P32_GET(g_cfg); sound_active = g_snd_music_ready | g_snd_sfx_ready; if (*(short *)(config + 8) != CONFIG_NO_DEVICE) { snd_music_shutdown(); if (*(short *)(config + 0x14)) snd_sfx_shutdown(); if (sound_active) pf_audio_shutdown(0); } if (P32_GET(g_res_groups)) res_close_files(); pf_irq_uninstall(); }
 /* @modular CODE2 */
 #undef SW
-extern int g_ui_font_index; extern P32(char) g_game_title; extern P32S(res_group) g_res_groups; extern unsigned char g_msgbox_colour;
+extern int g_ui_font_index; extern P32T(char) g_game_title; extern P32S(res_group) g_res_groups; extern unsigned char g_msgbox_colour;
 /* @fragment CODE2:m3e340:76 */
 
 
@@ -367,7 +367,7 @@ void sys_exit(int code)
 #include <string.h>
 extern void app_exit_hook(void);
 
-extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
 
 /* Calls the application exit hook and exits with code. */
 void sys_exit(int code) { app_exit_hook(); exit(code); }
@@ -379,7 +379,7 @@ void sys_shutdown(int quit) { gfx_set_mode(VMODE_TEXT); sys_shutdown_devices(); 
 
 extern void app_exit_hook(void);
 
-extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
 
 /* Switches the display back to text mode and shuts the devices down; with quit set also exits with code 1.
    (sys_poll_quit calls this with quit = 1; the compiler expands sys_exit inside it.) */
@@ -494,7 +494,7 @@ void sys_request_quit(void) { g_sys_flags |= SYS_FLAG_QUIT; sys_poll_quit(); }
 
 extern void app_exit_hook(void);
 
-extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
 
 void sys_poll_quit(void);
 /* Requests quitting (as the Alt+Q hot key does) and polls at once. */
@@ -502,7 +502,7 @@ void sys_request_quit(void) { g_sys_flags |= SYS_FLAG_QUIT; sys_poll_quit(); }
 
 extern void app_exit_hook(void);
 
-extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32(char) g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
 
 /* Polls the system: runs the idle hook and, when a quit request is pending, not disabled and no prompt is open, asks
    "Quit <game title> (Y/N) ?" in a message box; on Y shuts down and exits.  Called from every wait loop.  The quit

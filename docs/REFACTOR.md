@@ -4989,7 +4989,7 @@ the last step of 5.10 (owner's decision of 2026-11-29).**
   block, machine code as data, assembler: 0 in the direct program; adjacent.txt pairs that read pointer storage (B162,
   the world_state pairs, B1102 through the state objects); addresses above 4 GB the game would see (heap, stack, argv).
 - *Design* (section 4): the game keeps its 32-bit data model, its code is LP64.  Stored pointers are 4-byte slots
-  holding an address below 2 GB (include/p32.h: P32(T) / P32S / P32SP / P32_FN declare, P32_GET / P32_SET / P32_ADD /
+  holding an address below 2 GB (include/p32.h: P32T(T) / P32S / P32SP / P32_FN declare, P32_GET / P32_SET / P32_ADD /
   P32_POSTINC / P32_INIT / P32_IDX access - the plain C for the original compilers, Open Watcom 2 and the 32-bit host
   builds); `long` is 32 bits in the game's objects; the program's memory (heap arena, the game thread's stack, the
   direct backend's DOS blocks) lies below 2 GB (MAP_32BIT); initialised slots come from the 32-bit compile of the same

@@ -72,9 +72,9 @@ unsigned char g_palette[768];
 
 /* the first three messages are the first CONST bytes of this module (the compiler writes the literals of a data
    initialiser where it is defined); the rest of the module's data is at the end of the file */
-P32(char) g_msg_click_accept = P32_INIT("\"CLICK ON ATTRIBUTE CARD TO ACCEPT\"");
-P32(char) g_err_open_init = P32_INIT("Error opening INIT");
-P32(char) g_err_open_text = P32_INIT("Error opening T");
+P32T(char) g_msg_click_accept = P32_INIT("\"CLICK ON ATTRIBUTE CARD TO ACCEPT\"");
+P32T(char) g_err_open_init = P32_INIT("Error opening INIT");
+P32T(char) g_err_open_text = P32_INIT("Error opening T");
 /* @fragment CODE1:m10010:5 */
 
 /* ---- initialised data of the module ---- */

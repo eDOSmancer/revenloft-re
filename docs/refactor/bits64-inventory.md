@@ -119,14 +119,14 @@ tests unchanged).
    2 GB (MAP_32BIT); the game thread's stack is mapped there too; `_argv` and getenv's result are copies there.  Every
    pointer the game turns into an `int` or keeps in a slot then survives the round trip (the 248 casts of class 2 need
    no change), and an address that does not fit is stopped where it is stored (P32_SET checks it).
-3. *Pointer storage as 4-byte slots* (classes 4, 5, 7): include/p32.h.  `P32(T)` declares a stored pointer to T:
+3. *Pointer storage as 4-byte slots* (classes 4, 5, 7): include/p32.h.  `P32T(T)` declares a stored pointer to T:
    `T *` for the original compilers, Open Watcom 2 and the 32-bit host builds; in the 64-bit build (PF_P32_SLOTS) a
    packed 4-byte union that carries T.  `P32_GET(x)` reads it as a `T *`, `P32_SET(x, v)` stores (its value is the
    pointer, as an assignment's), `P32_INIT(v)` is an initialiser; in 32 bits each is the plain expression, so the text
    the Watcom compilers see differs from today's by parentheses only.  The union cannot be used as a pointer: the 64-bit
    build finds every access not converted.  The record and state checks (include/sizes.h, c1stchk.h, c2stchk.h) hold
    unchanged in 64 bits - no `-m64` variant of any size; RES_ENTRY_SIZE stays 9.  Function pointers through a function
-   type (`P32(hook_fn)`).
+   type (`P32T(hook_fn)`).
 4. *Initial values* (gcc and clang cannot initialise a 4-byte object with an address): in the 64-bit build a data-only
    source file (no function: every original pointer object but two lives in one, section 2) is compiled `-m32 -S` and
    its assembly assembled as an x86-64 object - the 32-bit build's bytes and sizes, each address a 32-bit absolute
@@ -176,9 +176,10 @@ direct backend only).  What the build does, in the order of section 4:
   world_state, world_data, chargen_state, manual_question, inventory_messages, named_npc; the pointers to slots in
   struct view_scene and the two loaders that store through one (res_item_types_load, level_fmt_get_work_fixtures).
   About 1300 lines in 117 files, by a converter run in build/ (not kept): every access is P32_GET / P32_SET / P32_ADD /
-  P32_POSTINC, every declaration P32 / P32S / P32SP / P32_FN, every initialiser P32_INIT.  Seven data files include
+  P32_POSTINC, every declaration P32T / P32S / P32SP / P32_FN, every initialiser P32_INIT.  Seven data files include
   p32.h in a region of their own ahead of their fragments (the original modules define their data before any
-  include).  Two test drivers (t_inv1.c, t_inv2.c) named a macro P32 of their own: renamed PUT32.
+  include).  The type macro is P32T, not P32: two test drivers (t_inv1.c, t_inv2.c) define a macro P32 of their own,
+  and their mutation records are keyed by their text.
 - Initial values: every data-only unit is its `-m32 -S` assembly assembled for x86-64 (by the compiler's own
   assembler: clang writes directives gas does not know); dialogue.c's two initialised slot objects are spliced from it
   into the 64-bit assembly (`64-bit: ... from the 32-bit compile` in the build's output).  The storage check (the

@@ -2,7 +2,7 @@
 #include "c2state.h"
 #include "c2lib.h"
 extern char g_fcb_wildcard[48];
-extern P32(void) g_ui_saved_strips[10];
+extern P32T(void) g_ui_saved_strips[10];
 extern char g_save_path[160];
 extern char g_copy_dir_mask[160];
 extern char g_copy_src_path[160];
@@ -45,7 +45,7 @@ extern char g_save_name_edit[80];
 #include "resfiles.h"
 extern short g_detect_undead_count, g_detect_enemies_count;
 extern unsigned char g_level_save_inhibit;
-extern P32(char) g_quick_restore_failed; extern P32(char) g_dos_dir_error; extern P32(char) g_restore_no_space;
+extern P32T(char) g_quick_restore_failed; extern P32T(char) g_dos_dir_error; extern P32T(char) g_restore_no_space;
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
 /* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is

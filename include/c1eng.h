@@ -19,7 +19,7 @@ extern void sys_set_idle_hook(void (*)(void));
 extern void sys_shutdown(int);
 extern void sys_shutdown_devices(void);
 extern int g_frame_mark_tick;
-extern P32(char) g_game_title;
+extern P32T(char) g_game_title;
 extern unsigned char g_msgbox_colour;
 extern unsigned char g_pagestack_depth;
 extern unsigned char g_sys_flags;

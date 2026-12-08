@@ -43,7 +43,7 @@ struct view_state {                     /* the ray caster's output and the proje
 extern struct view_state g_view;
 #define gv (&g_view)
 struct view_tiles {                     /* the view's tables of the SINTAB file (res/sintab.c fills them) */
-    P32(char) tile_data[256];           /* g_tile_data_ptr: the wall tiles (the column scaler code of each), 0 repeats 1 */
+    P32T(char) tile_data[256];           /* g_tile_data_ptr: the wall tiles (the column scaler code of each), 0 repeats 1 */
     short floor_hm[320];                /* g_sintab_table_hm: floor / ceiling plane factors, 128 read from SINTAB */
     short floor_dl[320];                /* g_sintab_table_dl: floor / ceiling plane factors, 128 read from SINTAB */
 };
@@ -80,9 +80,9 @@ struct world_state {
     int ray_max_depth;                  /* g_ray_max_depth: the largest wall depth the ray caster found in the last frame (view; see below) */
     int text_fd;                        /* g_text_fd: handle of the string file "t" of the message texts */
     int unused_72228;                   /* g_unused_72228: no code names it (the original's bytes between the two) */
-    P32(void) msgline_saved_rect;       /* g_msgline_saved_rect: the screen block under the message line (HUD) */
+    P32T(void) msgline_saved_rect;       /* g_msgline_saved_rect: the screen block under the message line (HUD) */
     P32S(monster_type) monster_types;   /* g_monster_types: the monster type records of NPCS.DAT */
-    P32(uchar) missile_types;           /* g_missile_types: the 7-byte missile type records of INIT */
+    P32T(uchar) missile_types;           /* g_missile_types: the 7-byte missile type records of INIT */
     /* fixtures[-1] (automap_draw_cell_objects called with start index -1, outside the callers' domain; test amap1,
      * manifest span=) is the 22 bytes from text_fd on: ray_max_depth .. missile_types stay directly ahead of fixtures,
      * in this order - also why the view's ray_max_depth is a member here and not of struct view_camera */
@@ -96,7 +96,7 @@ struct world_state {
     int party_x;                        /* g_party_x: the party position, x (16.16; the high word is the map column), saved */
     int party_y;                        /* g_party_y: the party position, y (16.16; the high word is the map row), saved */
     P32S(item_type) item_types;         /* g_item_types: the item type records of OBJECTS.DAT */
-    P32(uchar) fixture_types;           /* g_fixture_types: the 7-byte fixture / door type records of INIT */
+    P32T(uchar) fixture_types;           /* g_fixture_types: the 7-byte fixture / door type records of INIT */
 };
 extern struct world_state g_world;
 #define gw (&g_world)
@@ -140,7 +140,7 @@ struct world_data {
     struct level_header level_header;   /* g_level_header: the level header (level file, 0x2a4 bytes) */
     int snd_base_world;                 /* g_snd_base_world: INIT 11, the first sound of the world effects */
     int snd_base_monster;               /* g_snd_base_monster: INIT 10, the first monster sound */
-    P32(ushort) shade_table;            /* g_shade_table: the shade table of SINTAB (view; kept at its original place) */
+    P32T(ushort) shade_table;            /* g_shade_table: the shade table of SINTAB (view; kept at its original place) */
     int snd_base_script;                /* g_snd_base_script: INIT 13, the first sound of the dialogue script */
     int res_base_dialogue;              /* g_res_base_dialogue: INIT 15, the first dialogue picture */
     int snd_base_ui;                    /* g_snd_base_ui: INIT 9, the first interface sound */

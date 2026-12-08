@@ -378,7 +378,7 @@ int combat_pick_target(unsigned member)
 /* @fragment CODE2:m1c704:5 */
 
 extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-extern P32(char) g_fmt_gains_level; 
+extern P32T(char) g_fmt_gains_level; 
 
 /* Awards `xp` experience points to the party: the amount is divided among the members who can act (rounded), and each member's
    share among its classes (rounded, at least 1 per class). The class level is the first row of g_xp_table whose threshold (in

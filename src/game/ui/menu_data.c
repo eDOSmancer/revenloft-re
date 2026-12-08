@@ -4,7 +4,7 @@
 /* Uninitialised data of this module. */
 char g_fcb_wildcard[48];
 P32S(LSP) g_spellbook_rows[6];
-P32(void) g_ui_saved_strips[10];
+P32T(void) g_ui_saved_strips[10];
 unsigned char g_ui_colour_map[256];
 char g_save_path[160];
 char g_copy_dir_mask[160];
@@ -44,31 +44,31 @@ char g_save_name_edit[80];
    tables and the buffers used by the spell screens.  The slot tables (g_mage_slots, g_cleric_slots,
    g_paladin_slots) have 20 rows (class level 1..20) of 8 bytes (spells per spell level 1..8); g_priest_bonus_by_wis
    has one row of 8 per wisdom score. */
-P32(char) g_rest_learned_fmt = P32_INIT("%s LEARNED ");
-P32(char) g_rest_hours_fmt = P32_INIT("RESTED %d HOURS %d MINUTES");
-P32(char) g_rest_minutes_fmt = P32_INIT("RESTED %d MINUTES");
-P32(char) g_spell_level_fmt = P32_INIT("LEVEL %d");
-P32(char) g_spell_max_fmt = P32_INIT("(%d MAX)");
-P32(char) g_rest_too_many_monsters = P32_INIT("You cannot rest here...too many monsters about");
-P32(char) g_dos_dir_error = P32_INIT("Problem with dos directory functions.");
-P32(char) g_quick_save_failed = P32_INIT("Could not quick save");
-P32(char) g_quick_save_no_space = P32_INIT("Game not quick saved ... check to make sure you have enough disk space.");
-P32(char) g_quick_restore_failed = P32_INIT("Could not quick restore");
-P32(char) g_restore_no_space = P32_INIT("Could not restore...not enough disk space.");
-P32(char) g_restore_failed = P32_INIT("Could not restore game.");
-P32(char) g_save_no_space = P32_INIT("Game not saved ... check to make sure you have enough disk space.");
-P32(char) g_quit_prompt = P32_INIT("do you wish to quit?");
-P32(char) g_rest_heal_prompt = P32_INIT("Do you want spell casters to heal the party?");
-P32(char) g_rest_poisoned_prompt = P32_INIT("party members are poisoned...continue resting?");
-P32(char) g_rest_diseased_prompt = P32_INIT("party members are diseased...continue resting?");
-P32(char) g_options_save_failed = P32_INIT("cannot save game options");
-P32(char) g_done = P32_INIT("done");
-P32(char) g_min = P32_INIT("MIN");
-P32(char) g_max = P32_INIT("MAX");
-P32(char) g_save_slot_empty = P32_INIT("EMPTY");
-P32(char) g_menu_entries[8] = { P32_INIT("rest"), P32_INIT("pray"), P32_INIT("memorize"), P32_INIT("automap"), P32_INIT("load"), P32_INIT("save"), P32_INIT("quit"), P32_INIT("options") };
-P32(char) g_option_labels[10] = { P32_INIT("Double Click Speed"), P32_INIT("Floors"), P32_INIT("Ceiling"), P32_INIT("Sky"), P32_INIT("Sprite Dithering"), P32_INIT("Distancing"), P32_INIT("Sound"), P32_INIT("Music"), P32_INIT("Palette Intensity"), P32_INIT("Step Movement") };
-P32(char) g_game_opt_name = P32_INIT("GAME.OPT");
+P32T(char) g_rest_learned_fmt = P32_INIT("%s LEARNED ");
+P32T(char) g_rest_hours_fmt = P32_INIT("RESTED %d HOURS %d MINUTES");
+P32T(char) g_rest_minutes_fmt = P32_INIT("RESTED %d MINUTES");
+P32T(char) g_spell_level_fmt = P32_INIT("LEVEL %d");
+P32T(char) g_spell_max_fmt = P32_INIT("(%d MAX)");
+P32T(char) g_rest_too_many_monsters = P32_INIT("You cannot rest here...too many monsters about");
+P32T(char) g_dos_dir_error = P32_INIT("Problem with dos directory functions.");
+P32T(char) g_quick_save_failed = P32_INIT("Could not quick save");
+P32T(char) g_quick_save_no_space = P32_INIT("Game not quick saved ... check to make sure you have enough disk space.");
+P32T(char) g_quick_restore_failed = P32_INIT("Could not quick restore");
+P32T(char) g_restore_no_space = P32_INIT("Could not restore...not enough disk space.");
+P32T(char) g_restore_failed = P32_INIT("Could not restore game.");
+P32T(char) g_save_no_space = P32_INIT("Game not saved ... check to make sure you have enough disk space.");
+P32T(char) g_quit_prompt = P32_INIT("do you wish to quit?");
+P32T(char) g_rest_heal_prompt = P32_INIT("Do you want spell casters to heal the party?");
+P32T(char) g_rest_poisoned_prompt = P32_INIT("party members are poisoned...continue resting?");
+P32T(char) g_rest_diseased_prompt = P32_INIT("party members are diseased...continue resting?");
+P32T(char) g_options_save_failed = P32_INIT("cannot save game options");
+P32T(char) g_done = P32_INIT("done");
+P32T(char) g_min = P32_INIT("MIN");
+P32T(char) g_max = P32_INIT("MAX");
+P32T(char) g_save_slot_empty = P32_INIT("EMPTY");
+P32T(char) g_menu_entries[8] = { P32_INIT("rest"), P32_INIT("pray"), P32_INIT("memorize"), P32_INIT("automap"), P32_INIT("load"), P32_INIT("save"), P32_INIT("quit"), P32_INIT("options") };
+P32T(char) g_option_labels[10] = { P32_INIT("Double Click Speed"), P32_INIT("Floors"), P32_INIT("Ceiling"), P32_INIT("Sky"), P32_INIT("Sprite Dithering"), P32_INIT("Distancing"), P32_INIT("Sound"), P32_INIT("Music"), P32_INIT("Palette Intensity"), P32_INIT("Step Movement") };
+P32T(char) g_game_opt_name = P32_INIT("GAME.OPT");
 unsigned char g_mage_max_level_by_int[20] = { 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9 };
 unsigned char g_mage_max_spells_by_int[13] = { 9, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7 };   /* only other modules name it: bytes */
 unsigned char g_priest_bonus_by_wis[168] = {

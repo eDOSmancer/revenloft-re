@@ -69,13 +69,13 @@ extern int g_cine_handle, g_cine_pos;
    to be installed after the frame (g_cine_palette_dirty).
    The compiler expands cine_read_bytes into cine_read_palette, and cine_read_palette into cine_run_command (case 0),
    but only one level deep: the nested call stays a call. */
-extern P32(uchar) g_cine_buf; extern unsigned char g_cine_palette_dirty; extern int g_cine_pos;
+extern P32T(uchar) g_cine_buf; extern unsigned char g_cine_palette_dirty; extern int g_cine_pos;
 void cine_read_bytes(void *dst, int count) { memmove(dst, P32_GET(g_cine_buf) + g_cine_pos, count); g_cine_pos += count; }
 
 extern int g_cine_handle, g_cine_pos;
 
 
-extern P32(uchar) g_cine_buf; extern unsigned char g_cine_palette_dirty; extern int g_cine_pos;
+extern P32T(uchar) g_cine_buf; extern unsigned char g_cine_palette_dirty; extern int g_cine_pos;
 
 void cine_read_palette(void)
 {
@@ -90,7 +90,7 @@ extern int g_cine_handle, g_cine_pos;
    chunk buffer and put each row to the current draw page.  A control byte below 0x80 is followed by that many plus one
    literal bytes, a byte above 0x80 by one byte repeated 0x101 minus the control byte times; 0x80 itself is skipped. */
 extern void gfx_put_linear_row(unsigned char *, int, int, int, int);
-extern P32(uchar) g_cine_buf; extern int g_cine_pos, g_draw_page;
+extern P32T(uchar) g_cine_buf; extern int g_cine_pos, g_draw_page;
 void cine_decode_rle_frame(void)
 {
     int row, filled, count; unsigned char ctrl, *dst, value;
@@ -296,7 +296,7 @@ int cine_play_frames(void)
 
 /* cine_open_file: open scene file n (install path\CINEnn.ANM) and return the handle, rewound to the start.  If the
    file is missing: reload the standard palette and abort the program with "<path>...Cannot Find". */
-extern P32(char) g_cannot_find;
+extern P32T(char) g_cannot_find;
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;

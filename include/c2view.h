@@ -43,7 +43,7 @@ extern int g_plane_row_step;
 extern int g_plane_start_offset;
 extern int g_quad_clip_row_max;
 extern int g_quad_clip_row_min;
-extern P32(char) g_quad_texture;
+extern P32T(char) g_quad_texture;
 extern int g_see_illusions_count;
 extern unsigned char g_shade_level;
 extern int g_sky_last_hour;

@@ -58,9 +58,9 @@ struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS];
 extern struct start_equipment g_start_equipment[15][6];
 extern int g_cursor_res_base;
 extern int g_draw_page;
-extern P32(char) g_err_open_init;
-extern P32(char) g_err_open_text;
-extern P32(char) g_msg_click_accept;
+extern P32T(char) g_err_open_init;
+extern P32T(char) g_err_open_text;
+extern P32T(char) g_msg_click_accept;
 /* 4.T3b: the tables and buffers of the character generator (defined in main_data.c; g_chargen_msg in cursor_data.c) */
 struct card_pos_entry { int x, y; };                /* screen position of a card (g_card_pos) */
 struct card_slot { int old_sprite, next_sprite; };  /* the sprite a card shows and the one it is to show next */

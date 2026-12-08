@@ -20,8 +20,8 @@ extern int party_strength_hit_bonus(int);
 extern void thrown_item_launch(int,int,int,int,int,int);
 extern void thrown_item_throw(int,int,int,int);
 extern unsigned char g_active_hand;
-extern P32(char) g_fmt_member_misses;
-extern P32(char) g_fmt_monster_misses;
+extern P32T(char) g_fmt_member_misses;
+extern P32T(char) g_fmt_monster_misses;
 #ifdef TEST_CODE2   /* lane 4.A1c: the original names of the pieces for the test drivers (one member of a state object in the product: include/c2state.h, c1state.h) */
 extern int g_save_death_table;
 extern unsigned char g_save_death_table_rest[548];

@@ -70,7 +70,7 @@ extern unsigned char g_kbd_space_flag;
 extern unsigned char*g_mouse_rm_buf;
 extern unsigned g_mouse_rm_seg;
 extern unsigned short g_mouse_rm_sel;
-extern P32(short) g_mouse_state;
+extern P32T(short) g_mouse_state;
 extern volatile int g_ticks;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern char g_cwd[89];

@@ -40,7 +40,7 @@ extern void gfx_draw_res(int, int, int, int, int);
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-  extern P32(char) g_charges_label; extern unsigned char g_desc_msg_active; extern P32(void) g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern P32T(char) g_charges_label; extern unsigned char g_desc_msg_active; extern P32T(void) g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
 #pragma pack()
 #include "world.h"
@@ -64,7 +64,7 @@ extern int g_draw_page;
 #include "world.h"
 #include "chars.h"
  extern int g_draw_page;
-extern int g_draw_page, g_panel_y; extern P32(void) g_desc_bar_save;
+extern int g_draw_page, g_panel_y; extern P32T(void) g_desc_bar_save;
 #include "world.h"
 #include "records.h"
 #include <stdio.h>
@@ -98,7 +98,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 extern int g_panel_y; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern int g_panel_y; 
-extern P32(void) g_desc_bar_save;
+extern P32T(void) g_desc_bar_save;
 extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
  extern int g_draw_page;
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
@@ -106,10 +106,10 @@ extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
 
 /* Initialised data of the module. */
 /* Text pieces of the item description and the scribe messages. */
-P32(char) g_charges_label = P32_INIT("; CHARGES: ");
-P32(char) g_scribe_not_understood = P32_INIT("you do not understand this spell to scribe it.");
-P32(char) g_spell_scribed = P32_INIT(" SPELL SCRIBED.");
-P32(char) g_spell_already_known = P32_INIT("that spell is already in your spell book.");
+P32T(char) g_charges_label = P32_INIT("; CHARGES: ");
+P32T(char) g_scribe_not_understood = P32_INIT("you do not understand this spell to scribe it.");
+P32T(char) g_spell_scribed = P32_INIT(" SPELL SCRIBED.");
+P32T(char) g_spell_already_known = P32_INIT("that spell is already in your spell book.");
 unsigned g_desc_msg_until = 0;
 unsigned char g_desc_msg_active = 0;
 short g_detect_magic_count = 0;
@@ -280,6 +280,6 @@ unsigned short g_encumbrance_limits[22][5] = {
     0x6e, 0x95, 0xbc, 0xe3, 0xff, 0x87, 0xae, 0xd5, 0xfc, 0x118, 0xa0, 0xc7, 0xee, 0x115, 0x131, 0xb9,
     0xe0, 0x107, 0x12e, 0x14a, 0xeb, 0x112, 0x139, 0x160, 0x17c, 0x14f, 0x176, 0x19d, 0x1c4, 0x1e0
 };
-P32(void) g_desc_bar_save = P32_INIT(0);
+P32T(void) g_desc_bar_save = P32_INIT(0);
 int g_panel_y = 0;
 int g_panel_selected = -1;

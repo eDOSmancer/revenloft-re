@@ -51,7 +51,7 @@ void spell_item_expire(int member, int effect)
 
 #include <string.h>
 #include <stdio.h>
-extern P32(char) g_effect_possessive_fmt; extern P32(char) g_effect_wears_off;
+extern P32T(char) g_effect_possessive_fmt; extern P32T(char) g_effect_wears_off;
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count;
 /* Timed effect bit `effect` (EFFECT_* bit number) of party member `member` ends: toggles the bit off, posts "<name>'s <effect>
    wears off.", clears its timer and undoes what it did: Light effects (1, 10) restore the lighting boost; 6 lowers the counter at
@@ -167,7 +167,7 @@ extern int dice_roll(int, int, int, int);
 /* @fragment CODE2:m186c4:4 */
 
 extern void hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
-extern unsigned char g_opt_step_movement; extern P32(char) g_cast_where_prompt;
+extern unsigned char g_opt_step_movement; extern P32T(char) g_cast_where_prompt;
 #include "c2rules.h"
 /* Asks the player for a direction (the UI half of the direction picker; what a click means is the rule
    spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the

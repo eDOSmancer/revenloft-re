@@ -31,7 +31,7 @@ extern void inventory_show_item_cursor_rect(unsigned,unsigned,int,int,int,int);
 extern void inventory_show_load(int);
 extern void inventory_swap_hand_slot(int,int,int);
 extern void inventory_toggle_sheet(int,int);
-extern P32(void) g_desc_bar_save;
+extern P32T(void) g_desc_bar_save;
 extern unsigned char g_desc_msg_active;
 extern unsigned g_desc_msg_until;
 #ifdef TEST_CODE2   /* lane 4.A1d: the original names for the test drivers (a member of g_panels in the product: include/c2state.h) */

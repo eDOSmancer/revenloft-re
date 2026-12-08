@@ -44,7 +44,7 @@
 /* @fragment CODE2:m38210:5 */
 extern void pf_file_close(int);
 /* @fragment CODE1:m1b060:6 CODE2:m38210:6 */
-extern P32(void) g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
+extern P32T(void) g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_timbres(void)
 {
     char msg[256]; char name[32]; int size; int fh;
@@ -245,7 +245,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
 #pragma aux pf_audio_release_driver modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern P32(void) g_snd_timbre_bank;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern P32T(void) g_snd_timbre_bank;
 void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); pf_audio_release_driver(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { pf_mem_free(P32_GET(g_snd_timbre_bank)); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
 /* @fragment CODE2:m38210:12 */
 
@@ -255,7 +255,7 @@ void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop()
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
@@ -439,7 +439,7 @@ void snd_music_release_all(void) { int k, status; if (g_snd_music_ready) { for (
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Release every loaded song slot whose sequence is not currently playing (status 0 = free, 2 = done) and mark all
@@ -704,7 +704,7 @@ void snd_music_fade_out(int fade_time) { int status; if (g_snd_music_ready && g_
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Fade the current song out over `fade_time` (driver ticks); a song that is not playing is just forgotten. */
@@ -740,7 +740,7 @@ void snd_music_fade_to_song(int k, int fade_time)
 /* @fragment CODE1:m1b060:31 */
 
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
-extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern P32(void) g_snd_seq_buf;
+extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern P32T(void) g_snd_seq_buf;
 void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (P32_GET(g_cfg)->mode == 3 || P32_GET(g_cfg)->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(P32_GET(g_snd_seq_buf), res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 /* @fragment CODE2:m38210:31 */
 
@@ -777,7 +777,7 @@ void snd_music_wait_fade(void) { int status; if (g_snd_music_ready && g_snd_cur_
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Wait until the fade-out of the current song has finished (volume 0), then stop it. */
@@ -837,7 +837,7 @@ void snd_music_set_tempo(int tempo)
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern P32(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Set the music tempo (percent, 100 = as composed); applied to the current song at once. */

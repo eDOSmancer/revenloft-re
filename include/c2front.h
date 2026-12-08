@@ -19,7 +19,7 @@ extern void front_title_menu(void);
 extern int g_saved_opt_music;
 extern int g_saved_opt_sound;
 /* 4.T3b: the data of the title screen and the manual check (frontend_data.c) */
-struct manual_question { int page; P32(char) heading; P32(char) ordinal; P32(char) answer; };   /* the manual page, heading and word asked */
+struct manual_question { int page; P32T(char) heading; P32T(char) ordinal; P32T(char) answer; };   /* the manual page, heading and word asked */
 struct title_point { int x, y; };                    /* a corner of the title logo */
 struct title_menu_item { int x, y, right_edge; };    /* a title menu entry and the right edge of its hit box */
 extern char g_game_version_text[12];
@@ -30,6 +30,6 @@ extern struct title_point g_title_logo_end[4];
 extern struct title_point g_title_logo_start[4];
 extern struct title_menu_item g_title_menu_items[4];
 /* 4.T3b: the credits (credits_data.c) */
-extern P32(char) g_credits_lines[17];              /* the visible text lines, CREDITS_LINE_SIZE bytes each */
+extern P32T(char) g_credits_lines[17];              /* the visible text lines, CREDITS_LINE_SIZE bytes each */
 extern unsigned char g_credits_underline[192]; /* per credits line: 1 = underlined (a heading) */
 #endif

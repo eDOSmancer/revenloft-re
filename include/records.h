@@ -129,7 +129,7 @@ struct monster_type {
 /* container type: 10 bytes each at g_container_types */
 struct container_type {
     unsigned char capacity, slots_per_col, max_weight, slot_y0, kind;   /* slots, slots per column (columns 0x22 apart), weight limit, y of the first slot in the panel, kind (CONTAINER_KIND_*) */
-    P32(short) slots;                   /* +5 the slot list */
+    P32T(short) slots;                   /* +5 the slot list */
     unsigned char id_mask;              /* +9 */
 };
 
@@ -245,7 +245,7 @@ struct decal_corner { short y; unsigned short d; };
    sintab_load sets (a quarter turn into the SINTAB sine table g_sintab_block_a) and the VGA plane masks of a wall /
    sprite run by its first column & 3 and length (first, middle, last byte of the run; view_draw_walls, the scaler) */
 struct sintab_masks {
-    P32(int) cos_table;                 /* +0x00 g_sintab_block_a + 0x168 (move_step_vector) */
+    P32T(int) cos_table;                 /* +0x00 g_sintab_block_a + 0x168 (move_step_vector) */
     unsigned char run_mask_first[0x20]; /* +0x04 */
     unsigned char run_mask_mid[0x20];   /* +0x24 */
     unsigned char run_mask_last[0x20];  /* +0x44 */
@@ -254,10 +254,10 @@ struct sintab_masks {
 /* 4.T4: resource files.  A resource of a RESn file starts with 5 bytes - magic RES_MAGIC, type RES_TYPE_* (rescodes.h)
    and the data length; res_read_entry reads them into a struct res_header and the data into a new buffer (data, 0 when
    empty), and res_load hands the header to the loader of the type (res_sprite_load, res_font_load, ...) */
-struct res_header { unsigned short magic; unsigned char type; short len; P32(char) data; };
+struct res_header { unsigned short magic; unsigned char type; short len; P32T(char) data; };
 /* the table entry of one resource of a group (RES_ENTRY_SIZE bytes): type (4 bits, 15 = not read yet), locked bit,
    state (0 not loaded, 1 loaded), use stamp (ticks / 32) and the object the type's loader made */
-struct res_entry { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; P32(void) data; };
+struct res_entry { unsigned short type : 4, locked : 1, unk_bits5 : 3, unk_byte1 : 8; unsigned char state; unsigned short last_used; P32T(void) data; };
 /* one resource group, the file RESn (RES_GROUP_SIZE bytes; g_res_group_count of them at g_res_groups) */
 struct res_group { int fh, loaded_count, count; P32S(res_entry) entries; };
 /* the header of a sprite set in memory (res_sprite_load, SPRITE_SET_HEADER_SIZE bytes): sprite size, count, width,

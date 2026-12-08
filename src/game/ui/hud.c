@@ -164,7 +164,7 @@ void hud_expire_spell_panels(void)
 /* @fragment CODE2:m2c0c0:15 */
 
 
-extern P32(void) g_frame_strip_left; extern P32(void) g_frame_strip_right; extern int g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
+extern P32T(void) g_frame_strip_left; extern P32T(void) g_frame_strip_right; extern int g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
 void hud_draw_view_frame(void)

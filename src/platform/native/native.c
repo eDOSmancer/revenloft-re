@@ -74,7 +74,7 @@ int pf_boot_ticks(void) { return (int)pfn_day_ticks(); }
 #include "c2state.h"
 #endif
 struct mouse_record g_mouse_driver;
-extern P32(short) g_mouse_state;
+extern P32T(short) g_mouse_state;
 short *pf_mouse_reset(void)
 {
     int buttons;

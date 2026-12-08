@@ -30,11 +30,11 @@ struct chargen_state {
     int hp_max;                         /* g_hp_max: the most hit points of the member (chargen_apply_limits) */
     int text_fd;                        /* g_chargen_text_fd: handle of the text file T, or -1 */
     char text_buf[1024];                /* g_chargen_text_buf: a text of T, or a line of the stat panel */
-    P32(uchar) item_types;              /* g_chargen_item_types: the item type records of OBJECTS.DAT (ITEM_TYPE_SIZE bytes each) */
+    P32T(uchar) item_types;              /* g_chargen_item_types: the item type records of OBJECTS.DAT (ITEM_TYPE_SIZE bytes each) */
     int item_type_count;                /* g_item_type_count: their number */
     int face_res_base;                  /* g_face_res_base: resource id of the first portrait (INIT entry 2) */
     int sfx_base;                       /* g_sfx_base: resource id of the first sound effect (INIT entry 0xb) */
-    P32(void) title_sprite;             /* g_title_sprite: the title picture grabbed by the title animation */
+    P32T(void) title_sprite;             /* g_title_sprite: the title picture grabbed by the title animation */
     /* B800: chargen_build_fade_tables writes five 256-byte tables into g_fade_tables, which has four, and
      * chargen_pick_card_anim reads the five so: the fifth is g_card_edge_colour, the object behind g_fade_tables in the
      * original.  Keep the two members adjacent, in this order (c1stchk.h checks the offsets). */
@@ -44,7 +44,7 @@ struct chargen_state {
     /* B1060: the card drawing indexes card_sprites by the card's number when a card shows sprite 1 on the selection
      * screen - cards 2 and 3 in the game; for another card (chgen4's seeded card states) it reads behind the table:
      * cards 4 .. 8 the flyer tables as pointers.  flyer_frames and flyer_flip stay directly behind card_sprites. */
-    P32(void) card_sprites[4];          /* g_card_sprites, g_card_sprite_name, g_member_card_0, g_member_card_1: the sprites grabbed for the cards, CARD_SPRITE_* (lane 4.A1c: one table, the original names each pointer) */
+    P32T(void) card_sprites[4];          /* g_card_sprites, g_card_sprite_name, g_member_card_0, g_member_card_1: the sprites grabbed for the cards, CARD_SPRITE_* (lane 4.A1c: one table, the original names each pointer) */
     unsigned char flyer_frames[12];     /* g_flyer_frames: the sprite of each frame of the flyer that deals the cards (a table, kept here for B1060) */
     unsigned char flyer_flip[12];       /* g_flyer_flip: whether the frame is drawn mirrored (the same) */
     unsigned char text_colour_map[256]; /* g_text_colour_map, g_text_colour_map_hi: the text colour map of the stat panel, the identity but for entry TEXT_MAP_HIGHLIGHT (lane 4.A1c: the original names the first 8 bytes and the rest) */

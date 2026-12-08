@@ -10,7 +10,7 @@
 void sintab_free(void) { pf_mem_free(P32_GET(g_sintab_pool)); }
 
 /* Pool block and its size (size is read from the SINTAB file). */
-P32(void) g_sintab_pool = P32_INIT(0);
+P32T(void) g_sintab_pool = P32_INIT(0);
 int g_sintab_pool_size = 0;
 
 /* Bump allocator inside the SINTAB pool: returns the address pool + used_bytes and advances the
