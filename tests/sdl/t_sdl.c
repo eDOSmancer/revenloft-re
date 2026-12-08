@@ -161,12 +161,58 @@ static void t_vga(void)
     checkl(pix[200 * 320 + 5], 7, "split screen: at line compare 200 the address restarts at 0 (page 0's row 0)");
     checkl(pix[201 * 320 + 11], 11, "split screen: row 201 is page 0's row 1");
     checkl(pf_vga_start_address(), 0x8000, "start address read back");
+#ifndef PF_NATIVE
+    checkl(pfm_shown_address(), 0x8000, "shown address (lane 5.T: the front end's, machine.c)");
     {   unsigned long c[4]; static unsigned char z[32000]; unsigned long zc = pfm_crc32(0, z, 32000);
         pfm_screen_crcs(c);
         check(c[1] == zc && c[2] == zc && c[3] == zc && c[0] != zc, "screen CRCs: the shown page's planes (only plane 0 has a byte)");
         checkl((long)pfm_crc32(0, (const unsigned char *)"123456789", 9), (long)0xcbf43926UL, "CRC-32 check value"); }
+#endif
     crtc(0x0c, 0); crtc(0x18, 0xff); crtc(7, 0x1f); crtc(9, 0x40);
 }
+
+#ifdef PF_NATIVE
+/* ------------------------------------------------------------------ the direct backend's display (lane 5.T) */
+/* the same picture as t_vga on src/platform/native/display.c, which the direct program shows instead of the VGA model:
+   the pixels row-major (pixel x of row r of page p at p * 0x20000 + r * 320 + x), rows once or twice, the shown page,
+   the split row, the palette, text mode */
+#include "native.h"
+static void t_display(void)
+{
+    static unsigned char pix[320 * 400], rgb[768]; static unsigned argb[320 * 400]; int rows;
+    pfn_disp.graphics = 1; pfn_disp.rep = 1; pfn_disp.line_cmp = 0x3ff; pfn_disp.start = 0;
+    pfn_disp.px[5] = 7;                               /* row 0 pixel 5 */
+    pfn_disp.px[399 * 320 + 318] = 9;                 /* row 399 pixel 318 */
+    pfn_disp.px[0x20000] = 3;                         /* page 1, pixel 0 */
+    pfn_disp.px[320 + 11] = 11;                       /* row 1 pixel 11 */
+    pfn_disp.dac[7][0] = 63; pfn_disp.dac[7][1] = 0; pfn_disp.dac[7][2] = 32;
+    rows = pfm_scanout(pix, 400, rgb);
+    checkl(rows, 400, "display: 400 scan lines");
+    checkl(pix[5], 7, "display: row 0 pixel 5"); checkl(pix[4], 0, "display: row 0 pixel 4");
+    checkl(pix[320 + 11], 11, "display: row 1 pixel 11");
+    checkl(pix[399 * 320 + 318], 9, "display: row 399 pixel 318");
+    checkl(rgb[21], 255, "display: palette 7 red: 63 -> 255"); checkl(rgb[22], 0, "display: green"); checkl(rgb[23], 130, "display: blue: 32 -> 128 | 2");
+    pfm_frame_argb(pix, rows, rgb, argb);
+    checkl((long)argb[5], (long)0xffff0082UL, "display: ARGB of pixel 5");
+    pfn_disp.rep = 2;                                 /* each row twice: 200 rows */
+    pfm_scanout(pix, 400, rgb);
+    checkl(pix[320 + 5], 7, "display: rows twice - row 1 repeats row 0"); checkl(pix[2 * 320 + 11], 11, "display: row 2 shows pixel row 1");
+    pfn_disp.rep = 1; pfn_disp.start = 0x20000; pfn_disp.line_cmp = 200;   /* page 1 shown, split at line 200 */
+    pfm_scanout(pix, 400, rgb);
+    checkl(pix[0], 3, "display: page 1 shown: row 0 is page 1's");
+    checkl(pix[5], 0, "display: page 1: pixel 5 empty");
+    checkl(pix[200 * 320 + 5], 7, "display: split: at line 200 pixel 0 on (page 0's row 0)");
+    checkl(pix[201 * 320 + 11], 11, "display: split: row 201 is page 0's row 1");
+    checkl(pfm_shown_address(), 0x8000, "display: shown address (byte columns: page 1 = 8000h)");
+    {   unsigned long c[4]; static unsigned char z[32000]; unsigned long zc = pfm_crc32(0, z, 32000);
+        pfm_screen_crcs(c);
+        check(c[1] == zc && c[2] == zc && c[3] == zc && c[0] != zc, "display: screen CRCs: the shown page's planes (only pixel 0, plane 0, has a byte)");
+        checkl((long)pfm_crc32(0, (const unsigned char *)"123456789", 9), (long)0xcbf43926UL, "CRC-32 check value"); }
+    pfn_disp.graphics = 0;
+    checkl(pfm_scanout(pix, 400, rgb), 0, "display: text mode: no rows");
+    memset(&pfn_disp, 0, sizeof pfn_disp); pfn_disp.line_cmp = 0x3ff; pfn_disp.rep = 2;
+}
+#endif
 
 #ifndef PF_NATIVE
 /* ------------------------------------------------------------------ the machine */
@@ -554,7 +600,7 @@ int main(void)
 #ifndef PF_NATIVE
     t_keys(); t_view(); t_vga(); t_machine(); t_delivery(); t_files(); t_files_game(); t_ail();
 #else
-    t_keys(); t_view(); t_vga(); t_direct(); t_files(); t_files_game(); t_ail();
+    t_keys(); t_view(); t_vga(); t_display(); t_direct(); t_files(); t_files_game(); t_ail();
 #endif
     printf("t_sdl: %d checks, %d failed\n", checks, failed);
     return failed != 0;

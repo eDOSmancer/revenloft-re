@@ -56,6 +56,7 @@ def unit(verbose):
     inc = ['-I', P('src/platform/sdl'), '-I', P('src/platform/audio'), '-I', P('tools/port/include')] + sh(['pkg-config', '--cflags', 'sdl3']).stdout.split()
     objs = []
     for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/pfaudio.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
+             (['src/platform/native/display.c'] if DIRECT else []) + \
              ['src/platform/audio/' + x for x in ('pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c')]:
         o = os.path.join(d, os.path.basename(f)[:-2] + '.o'); objs.append(o)
         w = ['-w'] if f.startswith('src/platform/host/') else ['-Wall', '-Wextra', '-Werror']
@@ -81,7 +82,7 @@ def unit(verbose):
         if verbose or not l.startswith('t_sdl:'): print('  ' + l)
     last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
     print('unit: %s' % last)
-    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose)
+    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose) and vidnat(d, verbose)
 
 # lane 5.O: the VGA model's two storages (docs/refactor/native-inventory.md section 9, step (a))
 VGA_NAMES = ['inp', 'outp', 'inpw', 'outpw', 'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block',
@@ -114,6 +115,66 @@ def vgalin(d, verbose):
     print('unit: %s' % last)
     return p.returncode == 0 and last.startswith('t_vgalin:') and last.endswith(' 0 differences')
 
+# lane 5.T: the direct backend's video against the mode-X code (docs/refactor/native-inventory.md section 9)
+MX_NAMES = ['pf_video_set_mode', 'pf_video_set_text_mode', 'pf_video_fill_rect', 'pf_video_set_palette', 'pf_video_draw_line',
+            'pf_video_scroll_cols', 'pf_video_scroll_rows', 'pf_video_set_draw_page', 'pf_video_show_page', 'pf_video_copy_page',
+            'pf_video_copy_rect', 'pf_video_set_split_row', 'pf_video_read_rect', 'pf_video_write_rect', 'pf_video_sprite_data_size',
+            'pf_video_sprite_store_chunky', 'pf_video_sprite_mirror', 'pf_video_sprite_flip', 'pf_video_blit', 'pf_video_blit_shaded',
+            'pf_video_blit_remap', 'pf_video_blit_clip', 'pf_video_blit_shaded_clip', 'pf_video_sprite_remap', 'pf_video_draw_pixel',
+            'pf_video_put_pixel', 'pf_video_pixel_address', 'pf_video_page_pixels', 'pf_video_address_pixels']
+
+def vidnat(d, verbose):
+    """tests/sdl/t_vidnat.c, per program: src/platform/video/vga_modex.c (the game's flags, PF_VIDEO_LINEAR; public names
+    renamed mx_*) on the VGA model with its linear storage (src/platform/host/vga.c PF_VGA_LINEAR; its linear services
+    renamed mx_* too) against src/platform/native/video.c on display.c, driven with the same random calls; every pixel,
+    the picture, the palette, the shown page, the held sections compared after each call, and the map mask / read map
+    scrambled before each mode-X call (lane 5.T)"""
+    import hosttest as H, testrun as T
+    h = H.Host(cc=CC); log = []; ok = True
+    sh_ = h.dosshim(log)
+    if not sh_: print('BUILD-FAIL t_vidnat: dosshim %s' % log[-1:]); return False
+    for prog in ('CODE.1', 'CODE.2'):
+        k = prog[-1]; dd = os.path.join(d, 'vidnat%s' % k); os.makedirs(dd, exist_ok=True); objs = []
+        o = os.path.join(dd, 't_vidnat.o')
+        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-misleading-indentation'] + SANF +
+               ['-DPROG=%s' % k, '-I', P('src/platform/native'), '-I', P('src/platform/sdl'), '-c', P('tests/sdl/t_vidnat.c'), '-o', o])
+        if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
+        objs.append(o)
+        fn = os.path.join(dd, 'vga_modex.c'); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, 'src/platform/video/vga_modex.c'))
+        o = os.path.join(dd, 'vga_modex.o')
+        if not h.cc(h.cflags(prog, True) + SANG + ['-DPF_VIDEO_LINEAR'], fn, o, log): print('BUILD-FAIL t_vidnat: %s' % log[-1:]); return False
+        objs.append(o)
+        o = os.path.join(dd, 'vga.o')
+        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w', '-DPF_VGA_LINEAR'] + SANF + ['-c', P('src/platform/host/vga.c'), '-o', o])
+        if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
+        objs.append(o)
+        import csv
+        o2n = {r['original']: r['new'] for r in csv.DictReader(open(P('names', T.PDIR[prog] + '.csv'), newline='')) if r['new']}
+        for o in objs[1:]:                      # the game's object carries the original names: back to the new ones
+            cmd = ['objcopy']
+            for n in sorted(H.nm(o)[0] | H.nm(o)[1]):
+                new = o2n.get(n, n)
+                if new in MX_NAMES: cmd += ['--redefine-sym', '%s=mx_%s' % (n, new)]
+                elif new != n: cmd += ['--redefine-sym', '%s=%s' % (n, new)]
+            if sh(cmd + [o]).returncode: print('BUILD-FAIL t_vidnat: objcopy'); return False
+        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include')]),
+                         ('src/platform/native/display.c', ['-I', P('src/platform/sdl')])):
+            o = os.path.join(dd, os.path.basename(f)[:-2] + '.o'); objs.append(o)
+            p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter'] + SANF + extra +
+                   ['-I', P('src/platform/native'), '-c', P(f), '-o', o])
+            if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
+        exe = os.path.join(dd, 't_vidnat')
+        p = sh([CC, '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition'] + SANF)
+        if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
+        p = sh([exe], timeout=600)
+        out = p.stdout.strip().splitlines()
+        for l in out:
+            if verbose or not l.startswith('t_vidnat'): print('  ' + l)
+        last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
+        print('unit: %s' % last)
+        ok &= p.returncode == 0 and last.startswith('t_vidnat') and ' 0 differences' in last
+    return ok
+
 # ------------------------------------------------------------------ the backend contract (lane 5.K)
 KEY_FILES = ['src/engine/input/keyread.c', 'src/engine/input/keystate_data.c', 'src/engine/input/keyev.c']   # lane 5.M
 CONTRACT_DOS = {'CODE.1': ['irq.c', 'irq_data.c', 'mouse.c', 'mouse_data.c', 'mousedrv.c', 'services.c', 'intflag.c', 'mem.c', 'file.c', 'file_data.c', 'regs_data.c'],
@@ -137,18 +198,18 @@ def contract(verbose):
             d = os.path.join(d0, '%s-%s' % (T.PDIR[prog], variant)); os.makedirs(d, exist_ok=True); objs = []
             game = ['src/platform/common/pfhost.c', 'src/platform/common/heap.c', 'src/platform/common/fileio.c', 'src/engine/input/hwevent.c'] + KEY_FILES
             if variant == 'machine': game += ['src/platform/dos/' + f for f in CONTRACT_DOS[prog]]
-            for f in game + ['src/platform/host/mousecb.c']:
+            for f in game + (['src/platform/host/mousecb.c'] if variant == 'machine' else []):   # lane 5.T: the direct backend guards the mouse event itself
                 fn = os.path.join(d, 'g_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
                 o = fn[:-2] + '.o'; objs.append(o)
                 if not h.cc(h.cflags(prog, True) + ['-fdata-sections'] + SANG, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
             tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT'] if variant == 'direct' else [])]
-            if variant == 'direct': tests.append(('src/platform/native/native.c', ['-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter']))
+            if variant == 'direct': tests += [(f, ['-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter']) for f in ('src/platform/native/native.c', 'src/platform/native/video.c')]   # lane 5.T: its video
             for f, extra in tests:
                 fn = os.path.join(d, 't_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(tr(f, open(P(f), encoding='latin-1').read()))
                 o = fn[:-2] + '.o'; objs.append(o)
                 if not h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections'] + SANG + ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'),
                              '-I', h.headers(prog), '-I', P('src/platform/native')] + extra, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
-            for f in (['src/platform/native/events.c'] if variant == 'direct' else ['src/platform/sdl/machine.c']) + ['src/platform/sdl/map.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c']:
+            for f in (['src/platform/native/events.c', 'src/platform/native/display.c'] if variant == 'direct' else ['src/platform/sdl/machine.c', 'src/platform/host/vga.c']) + ['src/platform/sdl/map.c', 'src/platform/host/dosfs.c']:   # lane 5.T: no VGA model on the direct backend
                 o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
                 lin = ['-DPF_VGA_LINEAR'] if variant == 'direct' and f == 'src/platform/host/vga.c' else []     # lane 5.O
                 p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + lin + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +

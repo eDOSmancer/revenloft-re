@@ -50,4 +50,32 @@ int  pfn_block_free(unsigned handle);
    step: 0, as the tests pin it) */
 unsigned long pfn_day_ticks(void);
 
+/* lane 5.T: the display (display.c, one per process) that the video services of include/pf_video.h (video.c, per
+   program) draw into and the front end shows (machine.h pfm_scanout).  The memory is 256 KB of pixels, one byte each:
+   four display pages of 320 x 400 (0x20000 pixels each; eight of 320 x 200).  The game's view code counts in groups
+   of four pixels (80 a row: the byte column of its tables); group o is the pixels 4o .. 4o + 3. */
+#define PFN_PIXELS  0x40000UL
+#define PFN_ROWS    400                 /* scan lines of the picture */
+struct pfn_display {
+    unsigned char px[PFN_PIXELS];       /* the pixels */
+    unsigned char latch[4];             /* the four pixels of the group the last read loaded: what a group copy
+                                           writes when its source lies outside the memory (pf_video_scroll_cols) */
+    unsigned char dac[256][3];          /* the palette: 6-bit red, green, blue */
+    unsigned char dac_part[3];          /* an entry's components written so far (it changes with its third) */
+    int dac_index, dac_count;           /* the entry the next component goes to, the components it has */
+    unsigned long start;                /* the first pixel shown (the shown page * its size) */
+    unsigned line_cmp;                  /* the scan line from which pixel 0 on is shown (the split row * 2) */
+    int rep;                            /* scan lines a row of pixels is shown: 1 (400 rows) or 2 (200 rows) */
+    int graphics;                       /* 0: text mode (nothing of the pixels shown) */
+};
+extern struct pfn_display pfn_disp;
+/* the wait for the start of the next vertical retrace (timing only: real time, 70 Hz of wall time, as the machine's
+   display; lock step: none); not an entry point (events.c) */
+void pfn_wait_retrace(void);
+/* the running program's video state (video.c): saved / restored around a mouse event, as the DOS callback stub saves
+   the mode-X module's state block (native.c on_mouse) */
+#define PFN_VIDEO_STATE 64
+void pfn_video_state(void *buf, int save);  /* buf: PFN_VIDEO_STATE bytes; save 1, restore 0 */
+void pfn_video_set_rop(unsigned rop);       /* the raster operation byte (tests: no code of the game sets it) */
+
 #endif

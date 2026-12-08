@@ -47,7 +47,7 @@ static void column_put(unsigned char *p, unsigned cols, unsigned char v)
 void view_fill_floor(int colour)
 {
     unsigned char *d, v; unsigned long i; int k;
-    pf_video_set_plane_mask(0x0f);
+    VPLANES(0x0f);
     d = pf_video_address_pixels((unsigned long)g_view_page_base + 0x50f8UL);
     for (i = 0x80; i != 0; i--) {
         v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
@@ -59,7 +59,7 @@ void view_fill_floor(int colour)
 void view_fill_ceiling(int colour)
 {
     unsigned char *d, v; unsigned long i; int k;
-    pf_video_set_plane_mask(0x0f);
+    VPLANES(0x0f);
     d = pf_video_address_pixels((unsigned long)g_view_page_base + 0x148UL);
     for (i = 0x80; i != 0; i--) {
         v = (unsigned char)((unsigned char)colour - g_view_row_shade[i]);
@@ -170,11 +170,13 @@ static int quad_advance(void)
 #define QS_START(a)     (pf_video_address_pixels(a) + (s_quad_col & 3))
 #define QS_PUT(d, v)    (*(d) = (v))
 #define QS_ROW          320
+#define QS_PLANES(m)    VPLANES(m)
 #else
 #define QS_PTR          vbyte *
 #define QS_START(a)     ((vbyte *)(a))
 #define QS_PUT(d, v)    VWR8(d, v)
 #define QS_ROW          0x50
+#define QS_PLANES(m)    pf_video_set_plane_mask(m)
 #endif
 static void quad_span(void)
 {
@@ -204,7 +206,7 @@ static void quad_span(void)
     tex = (unsigned char *)g_quad_texture;
     idx = (long)(((unsigned long)v & 0xffc00000UL) + (unsigned long)u) >> 16;   /* sar */
     d = QS_START(((unsigned long)s_quad_col >> 2) + (unsigned long)(top * 0x50) + (unsigned long)g_view_page_base);
-    pf_video_set_plane_mask(1 << (s_quad_col & 3));
+    QS_PLANES(1 << (s_quad_col & 3));
     shade = (unsigned char *)&s_quad_span_dv;
     cnt = (unsigned long)(bot - top + 1);
     k = top;
@@ -321,13 +323,13 @@ static void plane_row(unsigned char *e, unsigned char shade, unsigned char col, 
     unsigned v = (unsigned)(unsigned char)(e[4] + col) << 8, u = (unsigned)(unsigned char)(e[5] + row) << 8;
     unsigned dv = *(unsigned short *)e, du = *(unsigned short *)(e + 2);
     if (full) {
-        pf_video_set_plane_mask(0x08); plane_run(0x08, u + 3 * du, v + 3 * dv, 4 * du, 4 * dv, shade);
-        pf_video_set_plane_mask(0x04); plane_run(0x04, u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
-        pf_video_set_plane_mask(0x02); plane_run(0x02, u + du, v + dv, 4 * du, 4 * dv, shade);
-        pf_video_set_plane_mask(0x01); plane_run(0x01, u, v, 4 * du, 4 * dv, shade);
+        VPLANES(0x08); plane_run(0x08, u + 3 * du, v + 3 * dv, 4 * du, 4 * dv, shade);
+        VPLANES(0x04); plane_run(0x04, u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
+        VPLANES(0x02); plane_run(0x02, u + du, v + dv, 4 * du, 4 * dv, shade);
+        VPLANES(0x01); plane_run(0x01, u, v, 4 * du, 4 * dv, shade);
     } else {
-        pf_video_set_plane_mask(0x0c); plane_run(0x0c, u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
-        pf_video_set_plane_mask(0x03); plane_run(0x03, u, v, 4 * du, 4 * dv, shade);
+        VPLANES(0x0c); plane_run(0x0c, u + 2 * du, v + 2 * dv, 4 * du, 4 * dv, shade);
+        VPLANES(0x03); plane_run(0x03, u, v, 4 * du, 4 * dv, shade);
     }
 }
 
