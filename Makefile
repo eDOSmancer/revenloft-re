@@ -66,7 +66,7 @@ BACKENDOPT = $(if $(BACKEND),--backend=$(BACKEND))
 SANOPT = $(if $(SAN),--sanitize)
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
-GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --prog
+GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --splits link/modular/splits.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
 ifneq ($(SDL),)
 all:

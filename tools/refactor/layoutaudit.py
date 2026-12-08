@@ -414,7 +414,13 @@ def dossier(prog, A, B, L, cand, rev, out):
 def run(prog, ref, mod, near, reviewed_path, list_all, show_bounds, selfcheck, dossier_dir=None, ow2=None):
     a = lediff.build_paths(ref, prog); b = lediff.build_paths(mod, prog)
     A = lediff.Build(*a)
-    B = lediff.Build(*b, statemap=lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), prog))
+    # lane 5.W: the module splits of link/modular/splits.txt (the owner's rule of 2026-12-08) in the Watcom build, as gate
+    # b attributes them - verified here as well (lediff.verify_split), a broken split fails the audit; the OW2 build
+    # orders the objects by its own rules and is audited as it is linked
+    splits = [] if ow2 else lediff.read_splits(os.path.join(ROOT, 'link', 'modular', 'splits.txt'), prog)
+    B = lediff.Build(*b, statemap=lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), prog), splits=splits)
+    split_errs = B.split_errors + ['%s: %s' % (old, e) for old, news in B.splits for e in lediff.verify_split(A, B, old, news)]
+    for e in split_errs: print('  SPLIT %s %s' % (prog, e))
     dec = decode(A)
     fnd, cand, L = audit(A, B, near, None, dec)
     rev = read_reviewed(reviewed_path, prog)
@@ -440,7 +446,7 @@ def run(prog, ref, mod, near, reviewed_path, list_all, show_bounds, selfcheck, d
         for addr, n1, n2, i in bnd:
             print('  edge %08x  %s | %s   B: %s %s' % (addr, n1 or '(gap)', n2 or '(gap)',
                   '%08x' % L.pb[i] if L.pb[i] is not None else '-', '%08x' % L.pb[i + 1] if L.pb[i + 1] is not None else '-'))
-    ok = not fnd and not unrev and not stale
+    ok = not fnd and not unrev and not stale and not split_errs
     if dossier_dir: print('  dossiers: %d objects in %s' % (dossier(prog, A, B, L, cand, rev, dossier_dir), dossier_dir))
     if selfcheck:
         errs, notes = self_check(A, B, prog, near, dec, L)

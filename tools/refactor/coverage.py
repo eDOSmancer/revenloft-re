@@ -78,7 +78,8 @@ def gate(since, verbose=False):
         with contextlib.redirect_stdout(out):
             r = lediff.main(reference.exe(prog), reference.map_path(prog), b_exe, b_map, allow=allow, require_layout=True,
                             statemap=lediff.read_statemap(os.path.join(ROOT, 'link', 'modular', 'statemap.txt'), P),
-                            callmap=lediff.read_callmap(os.path.join(ROOT, 'link', 'modular', 'callmap.txt'), P))
+                            callmap=lediff.read_callmap(os.path.join(ROOT, 'link', 'modular', 'callmap.txt'), P),
+                            splits=lediff.read_splits(os.path.join(ROOT, 'link', 'modular', 'splits.txt'), P))   # lane 5.W
         det = r[3]; fn = det['functions']; dt = det['data objects']
         changed = {}                                     # original name -> why it is listed
         for n, why in fn['different'] + fn['allowed_different']: changed[n] = why

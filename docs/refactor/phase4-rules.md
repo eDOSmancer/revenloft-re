@@ -426,6 +426,37 @@ object that is the *end* of such a region stays defined (CODE.1 g_snd_sfx_unused
 relinked games of the integration tests get a generated object that declares XIB, XI, XIE in that order ahead of the
 fakes (relink.py), which xib.asm did as a side effect.
 
+**The module-split rule of gates b and b4 (lane 5.W; a gate change - approved by the owner on 2026-12-08).**
+The owner's condition, word for word: *a module split is accepted when every loaded page byte and every symbol address
+is identical (and the fixup records are the same set). Nothing weaker.*  An original module may be linked as several
+objects - one module's code holding the code of two layers, as CODE.2's a45680 holds the engine's fixed-point helpers,
+the AIL run-time and the scaled sprite drawer - only when it is listed in link/modular/splits.txt (`[CODE1:|CODE2:]OLD
+STEP NEW1 NEW2 ...  # note`: the new objects in link order, one behind the other where the module was).  Gates b and b4
+(lediff.py `--splits`; also the coverage gate and the layout audit, which attribute through the same tool) first verify
+each listed split that the build links, over the old module's address range - every segment it has a part of, code and
+data (lediff.verify_split):
+- placement: the new objects' parts of a segment follow one another (no other object's part between them), the first
+  lies where the old module's part would lie (its alignment applied to what ends ahead of it) and the last ends where
+  the old one ends (the same length) - so no byte or symbol outside the range moves because of the split;
+- symbols: every symbol of the old module (map and local symbols) at the same offset in the range, i.e. at the address
+  it has in the unsplit link, and no other symbol in the range;
+- fixups: the records whose field lies in the range are the same set on both sides - same offset, type and flags, a
+  target in the range at the same offset of the same segment, a target outside it the same symbol + offset;
+- bytes: every loaded byte the same, except inside such a fixup's field and the rel32 displacement of a call / jmp /
+  jcc out of the range to the same symbol + offset (no call map).
+Gate b's side A (the reference, tag phase2) and b4's (tag phase3) have the module elsewhere than build/modular, as every
+module may lie elsewhere under these gates; the offsets in the range, and the out-of-range references by symbol, are
+how "identical" reads there: the conditions above hold exactly when the range is, byte for byte and fixup for fixup,
+what the unsplit module gives at B's place.  Any difference fails the gate (`splits: BROKEN`), as
+does a split linked incompletely.  Then the new objects are attributed as the old module (one module, one part per
+segment, one code object), so that every extent and every reference reads as unsplit and the per-symbol comparison is
+the usual one.  A module that is not listed is compared exactly as before.  The rule's own cases
+(tools/refactor/splitrule.py: 22 - the split as linked and the module moved as a whole pass; a byte changed in a
+function, in unnamed bytes or in the data, a symbol moved, missing or added, a fixup retargeted inside or outside the
+range, missing or of another type, a call out of the module to another symbol, a call inside it changed, a placement
+the unsplit module would not have, another object between the new ones, a range one byte longer, and a split linked
+incompletely are each reported) run in every gate b / b4 that reads the list; a failing case fails the gate.
+
 **Platform code by design (lane 4.X1; an inventory rule, not a gate; approved by the owner on 2026-12-01).**  The inventory
 (`make phase4-status`, docs/refactor/phase4-work.csv column `scope`; tools/refactor/phase4work.py scope_of) gives every
 remaining mark one of three scopes, and the exit number of phase 4 is the count of the first:

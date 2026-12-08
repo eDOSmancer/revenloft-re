@@ -1,0 +1,6 @@
+# Approved module splits (the owner's rule of 2026-12-08, docs/refactor/phase4-rules.md section 8): the module OLD of
+# the original is linked as the objects NEW1 NEW2 ... one behind the other, in this order, where it was.  Gates b and b4
+# (tools/refactor/lediff.py --splits) accept a listed split only when, over the old module's address range (code and
+# data), every loaded byte is the same, every symbol of the old module lies at the same address (and no other), and
+# the fixup records are the same set - then they compare the range as the old module; any difference fails the gate.
+# One per line, `[CODE1:|CODE2:]OLD STEP NEW1 NEW2 ...  # note`, object names as in link/modular/<PROG>/order.txt.

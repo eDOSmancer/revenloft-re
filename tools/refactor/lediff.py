@@ -67,6 +67,18 @@ options:
                        whose only change is that a call's target moved from P to its pass-through E is equivalent (no
                        allow-list line).  Only direct calls and jumps are mapped: an address of E taken as data is
                        still compared as E
+  --splits FILE        approved module splits (link/modular/splits.txt: `[CODE1:|CODE2:]OLD STEP NEW1 NEW2 ...`; the owner's
+                       rule of 2026-12-08, docs/refactor/phase4-rules.md section 8): B links the objects NEW1 NEW2 ... (in this
+                       order, one behind the other) where A has the module OLD.  The split is first verified over the old
+                       module's address range, code and data (verify_split): the new parts lie where the unsplit module
+                       would lie and end where it would end, every symbol of the old module at the same offset in the range
+                       and no other, the fixup records the same set (a target inside the range at the same offset, one
+                       outside the same symbol + offset), every loaded byte the same but the fields of those fixups and the
+                       rel32 displacement of a call / jmp / jcc out of the range to the same symbol + offset.  Any difference
+                       fails the gate (`splits: BROKEN`), and so does a failing case of the rule's self-test
+                       (tools/refactor/splitrule.py).  Then the new objects are attributed as OLD (one module, one part per
+                       segment, one code object), so that every symbol's extent and every reference read as unsplit.  A
+                       module that is not listed is compared as before
   --list               list every difference, not only the first ones
 
 Verdicts:
@@ -225,6 +237,141 @@ def object_bases(lk, start):
             out.append((base, os.path.splitext(f)[0].lower()))
     return out
 
+def placement(lk, start):
+    """[(base, end, module, segment, alignment, cur, segment start)] of every object's part of every segment the map
+    names (code too, empty parts too), placed as WLINK places them (LINK.LNK order, each part at its SEGDEF alignment
+    from cur, the end of whatever lies ahead of it in that segment); [] if the objects are missing (--splits)"""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import alignpin
+    lnk = os.path.join(lk, 'LINK.LNK')
+    if not os.path.exists(lnk): return []
+    files = [l.split(None, 1)[1].strip() for l in open(lnk) if l.lower().startswith('file ')]
+    if not all(os.path.exists(os.path.join(lk, f)) for f in files): return []
+    cur = dict(start); out = []
+    for f in files:
+        for name, length, align, recs, refs, fixed in alignpin.segments(os.path.join(lk, f)):
+            if name not in cur: continue
+            base = start[name] + (cur[name] - start[name] + align - 1) // align * align
+            out.append((base, base + length, os.path.splitext(f)[0].lower(), name, align, cur[name], start[name])); cur[name] = base + length
+    return out
+
+SPLIT_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_]\w*)\s+([45]\.[A-Z][0-9]*[a-z]?)\s+((?:[A-Za-z_]\w*\s+)+[A-Za-z_]\w*)\s*$')
+
+def read_splits(path, prog=None):
+    """[(old module, [new objects in link order])] of a split list (link/modular/splits.txt, `[CODE1:|CODE2:]OLD STEP
+    NEW1 NEW2 ...`: the owner's rule of 2026-12-08, docs/refactor/phase4-rules.md section 8) for prog; object names in
+    lower case as the map gives them"""
+    out = []
+    if not path or not os.path.exists(path): return out
+    for k, l in enumerate(open(path), 1):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        m = SPLIT_LINE.match(l)
+        if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]OLD STEP NEW1 NEW2 ...`: %r' % (path, k, l))
+        news = [x.lower() for x in m.group(4).split()]
+        if len(set(news)) != len(news): raise SystemExit('%s:%d: an object named twice' % (path, k))
+        if m.group(1) and prog and m.group(1) != prog: continue
+        out.append((m.group(2).lower(), news))
+    return out
+
+def applied_splits(linked, splits):
+    """([(old, news)] of the listed splits whose new objects a build links, [errors]): a split counts when one of its
+    new objects other than the old module's own name is linked, and then all of them must be"""
+    out = []; errs = []
+    for old, news in splits or ():
+        if not any(x in linked for x in news if x != old): continue          # not split in this build
+        miss = [x for x in news if x not in linked]
+        if miss: errs.append('%s: the split is incomplete, %s not linked' % (old, ' '.join(miss))); continue
+        out.append((old, news))
+    return out, errs
+
+FIELD = {0: 1, 2: 2, 3: 4, 5: 2, 6: 6, 7: 4, 8: 4}                # LE fixup source type -> bytes of the field it writes
+
+def split_ranges(side, objs):
+    """({segment: (start, end, alignment of the first part, cur ahead of it, segment start)}, [errors]) of the parts of
+    the objects objs in side.rawparts: in each segment they must follow one another (no other object's non-empty part
+    between them); empty parts are left out"""
+    out = {}; errs = []
+    for sg in sorted({p[3] for p in side.rawparts if p[2] in objs and p[1] > p[0]}):
+        ps = sorted(p for p in side.rawparts if p[3] == sg and p[1] > p[0])
+        ks = [k for k, p in enumerate(ps) if p[2] in objs]
+        if ks != list(range(ks[0], ks[-1] + 1)):
+            errs.append('%s: another object lies between its parts (%s)' % (sg, ' '.join(ps[k][2] for k in range(ks[0], ks[-1] + 1) if ps[k][2] not in objs)))
+        f = ps[ks[0]]; out[sg] = (f[0], ps[ks[-1]][1], f[4], f[5], f[6])
+    return out, errs
+
+def asm_name(S, n): return n[:-4] if n.endswith('_asm') and n[:-4] in S.replaced else n
+
+def verify_split(A, B, old, news):
+    """[] if B's objects news (a listed split, --splits) are the module old of A as WLINK would have linked it at their
+    place, else the differences.  Over the old module's address range, per segment (code and data):
+      - placement: the new objects' parts follow one another, the first lies where the old module's part would lie (its
+        alignment applied to what ends ahead of it) and the last ends where the old one would end (the same length):
+        nothing outside the range moves, whether the module is split or not;
+      - symbols: every symbol of the map and every local symbol of the old module at the same offset in the range (so
+        at the address it has unsplit), and no other symbol in the range;
+      - fixups: the records whose field lies in the range, the same set on both sides - same offset, type and flags,
+        and a target in the range at the same offset of the same segment, one outside it the same symbol + offset
+        (gate b's rule for references out of a module that moved);
+      - bytes: every loaded byte the same, except inside a fixup's field (compared as above) and the rel32 field of a
+        call / jmp / jcc (e8, e9, 0f 8x, the opcode the same on both sides) whose targets both lie outside the range and
+        are the same symbol + offset (no call map): the displacement WLINK writes for the unsplit module at B's place.
+    The module as a whole may lie elsewhere in B than in A, as any module may under gate b."""
+    objs_a = set(news) | {old}; ra, ea = split_ranges(A, objs_a); rb, eb = split_ranges(B, set(news))
+    errs = ['A: ' + e for e in ea] + ['B: ' + e for e in eb]
+    if sorted(ra) != sorted(rb): return errs + ['segments %s in A, %s in B' % (' '.join(sorted(ra)), ' '.join(sorted(rb)))]
+    def where(rr, t):
+        for sg, (s0, s1) in ((sg, r[:2]) for sg, r in rr.items()):
+            if s0 <= t < s1: return (sg, t - s0)
+    for sg in sorted(ra):
+        a0, a1, al_a, cur_a, st_a = ra[sg]; b0, b1, al_b, cur_b, st_b = rb[sg]
+        want = st_b + (cur_b - st_b + al_a - 1) // al_a * al_a
+        if b0 != want: errs.append('%s: starts at %08x, the old module would start at %08x' % (sg, b0, want))
+        if b1 - b0 != a1 - a0: errs.append('%s: %d bytes, the old module %d' % (sg, b1 - b0, a1 - a0))
+        n = min(a1 - a0, b1 - b0)
+        # (IMPL=c: an assembler routine a C reference replaces is NAME_asm in the range - the name lediff gives it there)
+        sa = {(a - a0, asm_name(A, nm)) for a, nm, m in A.mapsyms if a0 <= a < a1}; sb = {(a - b0, asm_name(B, nm)) for a, nm, m in B.mapsyms if b0 <= a < b1}
+        for k, nm in sorted(sa - sb): errs.append('%s: symbol %s at +0x%x in A, %s in B' % (sg, nm, k, ', '.join('+0x%x' % j for j, x in sb if x == nm) or 'not in the range'))
+        for k, nm in sorted(sb - sa):
+            if not any(x == nm for j, x in sa): errs.append('%s: symbol %s at +0x%x only in B' % (sg, nm, k))
+        def recs(S, rr, s0, s1):
+            out = set()
+            for src, (st, fl, t) in S.fixrecs.items():
+                if not s0 <= src < s1: continue
+                w = where(rr, t); out.add((src - s0, st, fl, ('in',) + w if w else ('out', S.target(t))))
+            return out
+        fa = recs(A, ra, a0, a1); fb = recs(B, rb, b0, b1)
+        for x in sorted(fa - fb, key=repr)[:8]: errs.append('%s: fixup at +0x%x (type %02x, %s) only in A' % (sg, x[0], x[1], x[3]))
+        for x in sorted(fb - fa, key=repr)[:8]: errs.append('%s: fixup at +0x%x (type %02x, %s) only in B' % (sg, x[0], x[1], x[3]))
+        mask = set()
+        for x in fa | fb: mask.update(range(x[0], x[0] + FIELD.get(x[1] & 0xf, 4)))
+        xa = A.bytes(a0, n); xb = B.bytes(b0, n); i = 0; bad = 0
+        while i < n:
+            if i in mask or xa[i] == xb[i]: i += 1; continue
+            ok = False
+            for j in range(max(1, i - 3), i + 1):                # a rel32 field holding byte i, out of the range on both sides
+                if j + 4 > n or xa[j - 1] != xb[j - 1] or not (xa[j - 1] in (0xe8, 0xe9) or (j >= 2 and xa[j - 2] == 0x0f == xb[j - 2] and 0x80 <= xa[j - 1] <= 0x8f)): continue
+                ta = a0 + j + 4 + struct.unpack_from('<i', xa, j)[0]; tb = b0 + j + 4 + struct.unpack_from('<i', xb, j)[0]
+                if where(ra, ta) is None and where(rb, tb) is None and A.sym(ta) == B.sym(tb): ok = True; i = j + 4; break
+            if not ok:
+                bad += 1
+                if bad <= 8: errs.append('%s: byte at +0x%x (%02x -> %02x)' % (sg, i, xa[i], xb[i]))
+                i += 1
+        if bad > 8: errs.append('%s: ... %d bytes differ' % (sg, bad))
+    return errs
+
+def merge_parts(parts, group):
+    """contributions() with the parts of a listed split's objects (group: object -> old module) that follow one another
+    in a segment as one part of the old module (--splits; parts that do not follow one another stay apart and
+    verify_split reports them)"""
+    if not group: return parts
+    out = []
+    for b0, b1, m, sg in parts:
+        if m in group and out and out[-1][3] == sg and out[-1][2] == group[m] and out[-1][4] and out[-1][1] <= b0:
+            out[-1] = (out[-1][0], b1, group[m], sg, True); continue
+        out.append((b0, b1, group.get(m, m), sg, m in group))
+    return [p[:4] for p in out]
+
 def load_names(path):
     """{name in the map: original name} from a names/<PROG>.csv-style table"""
     if not path: return {}
@@ -305,7 +452,7 @@ def read_statemap(path, prog=None, names_csv=None):
     return out
 
 class Build:
-    def __init__(self, exe, mp, names=None, statemap=None):
+    def __init__(self, exe, mp, names=None, statemap=None, splits=None):
         self.le = LE(exe); self.mem, self.rel = self.le.memory(); objs = self.le.objs; ren = names or {}
         self.replaced, hide = impl_file(mp)
         self.syms = [(objs[s - 1][1] + o, ren.get(n, n), m) for s, o, n, m in readmap(mp) if n not in hide]
@@ -313,10 +460,22 @@ class Build:
         self.segs = mapsegments(mp); start = {n: objs[o - 1][1] + off for n, (o, off, size) in self.segs.items()}
         have = {a for a, _, _ in self.syms}
         self.syms += [(a, ren.get(n, n), m) for a, n, m in local_symbols(os.path.dirname(mp), objs, start) if a not in have]
+        # --splits (lane 5.W, the owner's rule of 2026-12-08): the objects of a listed split that this build links are
+        # attributed as the old module - their symbols are its symbols, their parts of a segment one part, their code
+        # one object - so that every extent reads as in the unsplit module; main() verifies the split first
+        # (verify_split: placement, symbols, fixups and bytes over the module's range)
+        self.rawparts = placement(os.path.dirname(mp), start); self.mapsyms = sorted(self.syms)
+        self.fixrecs = {}
+        for i, L in enumerate(self.le.fix):
+            pa = self.le.addr_of_page(i)
+            for so, st, fl, to, off in L: self.fixrecs[pa + so] = (st, fl, objs[to - 1][1] + off)
+        self.splits, self.split_errors = applied_splits({p[2] for p in self.rawparts}, splits)
+        group = {x: old for old, news in self.splits for x in news}
+        if group: self.syms = [(a, n, group.get(m, m)) for a, n, m in self.syms]
         # data parts of an object that begin ahead of its first symbol (the local data of an assembler file, the statics of
         # a C file): a symbol `@object.SEGMENT` at the part's start, so that the bytes are compared and a reference into
         # them is resolved within its own object, not as an offset from the last symbol of whatever lies ahead of it
-        self.parts = contributions(os.path.dirname(mp), start); have = {a for a, _, _ in self.syms}
+        self.parts = merge_parts(contributions(os.path.dirname(mp), start), group); have = {a for a, _, _ in self.syms}
         self.syms.sort(); addrs = [a for a, _, _ in self.syms]
         for b0, b1, m, sg in self.parts:
             if sg in ('CONST', 'CONST2') or b0 in have: continue
@@ -332,6 +491,8 @@ class Build:
         # data at the start of an object's code (initialisers of local arrays: WCC386 puts them ahead of the first
         # function): no symbol's extent runs into the next object, and a reference into that data is compared by content
         bases = object_bases(os.path.dirname(mp), start)
+        if group:                                         # --splits: one object, starting where the first new one starts
+            bases = [(a, group.get(m, m)) for k, (a, m) in enumerate(bases) if not (m in group and k and group.get(bases[k - 1][1]) == group[m])]
         # code of a game assembler object ahead of its first symbol (local routines: a42620): a symbol of its own,
         # LAB_<the object's original address> (the object's name, the same in every configuration), so that it is
         # compared as code; an allow-list line and a test's covers: line can name it
@@ -605,10 +766,15 @@ def read_allow(path, prog=None):
         elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
     return out
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None, statemap_a=None, fillers=()):
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=(), statemap=None, callmap=None, statemap_a=None, fillers=(), splits=()):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
-    A = Build(a_exe, a_map, names_a, statemap_a); B = Build(b_exe, b_map, names_b, statemap); la, lb = A.le, B.le
+    A = Build(a_exe, a_map, names_a, statemap_a, splits); B = Build(b_exe, b_map, names_b, statemap, splits); la, lb = A.le, B.le
+    split_errors = ['A: ' + e for e in A.split_errors] + B.split_errors; nrule = 0
+    if splits:                                                   # --splits: the rule's own cases first (splitrule.py)
+        import splitrule
+        bad, nrule = splitrule.run(); split_errors += ['self-test: ' + l for l in bad]
+    for old, news in B.splits: split_errors += ['%s -> %s: %s' % (old, ' + '.join(news), e) for e in verify_split(A, B, old, news)]
     callmap_errors = []
     for e, p in sorted((callmap or {}).items()):                 # step 3.14: verify the pass-throughs first
         r = passthrough(B, e, p)
@@ -697,6 +863,11 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
         print('    state objects:  %s  (%s)' % ('MAPPED' if not B.state_errors else 'BROKEN', '; '.join('%s: %d members, %d bytes' % (o, len(mem), sum(z for _, _, z in mem)) for o, (a, m, mem) in sorted(B.states.items())) or 'none in B'))
         for e in B.state_errors: print('      ' + e)
     res['callmap'] = not callmap_errors
+    res['splits'] = not split_errors
+    if splits:
+        print('    splits:         %s  (%d listed, %d verified in B: %s; rule self-test %d cases%s)' % ('VERIFIED' if not split_errors else 'BROKEN', len(splits), len(B.splits),
+              ', '.join('%s = %s' % (old, ' + '.join(news)) for old, news in B.splits) or 'none', nrule, '' if not split_errors else '; %d differences' % len(split_errors)))
+        for e in split_errors[:max(cut, 40)]: print('      ' + e)
     if fillers: print('    fillers:        %s  (%d objects of A that were alignment filler or unreferenced are gone in B%s)' % (
         'DROPPED' if not fill_bad else 'BROKEN', len(fill_gone), '' if not fill_bad else ': ' + '; '.join(fill_bad[:cut])))
     if callmap:
@@ -704,7 +875,7 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
         for e in callmap_errors: print('      ' + e)
     newdata = [n for n in extra if B.byname[n] >= B.code_end]
     if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
-    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and res['callmap'] and res['fillers'] and (res['layout'] or not require_layout)
+    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and res['statemap'] and res['callmap'] and res['splits'] and res['fillers'] and (res['layout'] or not require_layout)
     notneeded = [n for k in detail.values() if isinstance(k, dict) for n in k.get('allowed_equivalent', ())]
     print('    allow-list:     %s' % ('every entry of this program differs' if not notneeded else
           'NOT NEEDED (equivalent, remove the line unless its step still changes it): ' + ' '.join(label(n) for n in notneeded)))
@@ -735,7 +906,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]; opts = {}; args = []
     while argv:
         x = argv.pop(0)
-        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--statemap-a', '--names-csv-a', '--callmap', '--fillers'):
+        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent', '--statemap', '--statemap-a', '--names-csv-a', '--callmap', '--fillers', '--splits'):
             if not argv: print(__doc__); sys.exit(2)
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
@@ -753,5 +924,5 @@ if __name__ == '__main__':
              adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')), statemap=read_statemap(opts.get('--statemap'), opts.get('--prog')),
              callmap=read_callmap(opts.get('--callmap'), opts.get('--prog')),
              statemap_a=read_statemap(opts.get('--statemap-a'), opts.get('--prog'), opts.get('--names-csv-a')),
-             fillers=read_fillers(opts.get('--fillers'), opts.get('--prog')))
+             fillers=read_fillers(opts.get('--fillers'), opts.get('--prog')), splits=read_splits(opts.get('--splits'), opts.get('--prog')))
     sys.exit(0 if r[2] else 1)
