@@ -180,7 +180,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     aobj = os.path.join(d, 'pfaudio.o'); ofiles.append(aobj); dosobj.add(aobj); srcof[aobj] = AUDIO_IF_C
     ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
                 '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'), '-I', os.path.join(ROOT, 'tools', 'port', 'include'),
-                '-I', h.headers(prog), '-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio')] + (B64_GAME if BITS64 else []), aud, aobj, log)
+                '-I', h.headers(prog), '-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'audio')] + (['-DPF_P32_SLOTS'] if BITS64 else []), aud, aobj, log)
     if NATIVE:                                  # lane 5.K: the direct backend, with the program's names
         nat = os.path.join(d, 'native.c')
         open(nat, 'w', encoding='latin-1').write(tr(NATIVE_C, open(os.path.join(ROOT, NATIVE_C), encoding='latin-1').read()))
@@ -188,7 +188,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
                     '-Wno-unused-parameter', '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'),
                     '-I', os.path.join(ROOT, 'tools', 'port', 'include'), '-I', os.path.join(ROOT, 'src', 'platform', 'native'),
-                    '-I', os.path.join(ROOT, 'include')] + (B64_GAME if BITS64 else []), nat, nobj, log)   # lane 5.P: include/ for struct mouse_record (c1state.h / c2state.h)
+                    '-I', os.path.join(ROOT, 'include')] + (['-DPF_P32_SLOTS'] if BITS64 else []), nat, nobj, log)   # lane 5.P: include/ for struct mouse_record (c1state.h / c2state.h)
     if not ok: return None
     # the calls of the hooked functions outside the DOS backend go to the glue
     orig = names_of(prog); hooks = [(orig.get(n, n), 'pfsdl_' + n[3:]) for n in HOOKED]
@@ -218,6 +218,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
     if not ok: return None
     game = ofiles + [os.path.join(d, 'DATA.o')]
     layout = HP.data_layout(prog, d, game, native=bits64_native(prog, d) if BITS64 else ())
+    if BITS64: open(os.path.join(d, 'native64.txt'), 'w').write(''.join(n + '\n' for n in sorted(bits64_native(prog, d))))
     inner = [l for l in open(layout).read().splitlines() if l.strip().startswith('*(')]
     HP.writable_rodata([gobj, os.path.join(d, 'STUBS.o')])
     script = os.path.join(d, 'prog.ld')
@@ -266,29 +267,29 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
     data object of the two must have the same size (a pointer the game stores is a 4-byte slot, include/p32.h), but the
     refactor's own objects that are not in the reference image (NATIVE64: native, placed behind the ordered objects);
     a stored pointer not converted is a problem (STORAGE64).  A data-only unit (no function) becomes its 32-bit twin
-    assembled as an x86-64 object (the initial bytes of its slots: R_X86_64_32 relocations); a code unit with an
-    initialised slot is assembled from its 64-bit assembly with those objects' sections and the literals they name
-    taken from the twin"""
+    assembled as an x86-64 object (the initial bytes of its slots: R_X86_64_32 relocations); a code unit, or a data-only
+    unit holding a native object, with an initialised slot is assembled from its 64-bit assembly with those objects' sections and the literals they name
+    taken from the twin (each assembled by the compiler's own assembler: clang writes directives gas does not know)"""
     k = (h.compiler, h.linear)
     if k not in _H32: _H32[k] = H.Host(cc=h.compiler, linear=h.linear)
     h32 = _H32[k]
     s32 = os.path.splitext(o)[0] + '.32.s'
     fl = h32.cflags(prog, True, signed) + extra + ['-fdata-sections', '-g0', '-fno-asynchronous-unwind-tables']
-    if h.compiler == 'clang': fl = [f for f in fl if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin']
+    if h.compiler == 'clang': fl = [f for f in fl if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin'] + ['-fno-addrsig']
     p = subprocess.run([h.compiler] + fl + ['-S', fn, '-o', s32], capture_output=True, text=True, errors='replace')
     if p.returncode: log.append('%s (32-bit twin): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
     t32 = open(s32, encoding='latin-1').read()
     o32 = os.path.splitext(o)[0] + '.32.o'
-    if not run(['as', '--32', s32, '-o', o32], log): return False
+    if not run([h.compiler, '-m32', '-c', s32, '-o', o32], log): return False
     z64, z32 = _secsizes(o), _secsizes(o32)
-    refmap = T.mapinfo(prog, T.reference.map_path(prog))
+    refmap = T.mapinfo(prog, T.reference.map_path(prog)); native = False
     for x in sorted(z32):
         if x in z64 and z64[x] != z32[x]:
             if x in refmap: STORAGE64.setdefault(prog, []).append('%s: %s %d bytes in 64 bits, %d in 32' % (os.path.relpath(fn, ROOT), x, z64[x], z32[x]))
-            else: NATIVE64.setdefault(prog, set()).add(x)
+            else: NATIVE64.setdefault(prog, set()).add(x); native = True
     funcs = [w for w in (l.split() for l in subprocess.run(['nm', o], capture_output=True, text=True).stdout.splitlines()) if len(w) == 3 and w[1] in 'Tt']
-    if not funcs:                              # a data-only unit: the 32-bit build's data, as an x86-64 object
-        return run(['as', '--64', s32, '-o', o], log)
+    if not funcs and not native:               # a data-only unit: the 32-bit build's data, as an x86-64 object
+        return run([h.compiler, '-m64', '-c', s32, '-o', o], log)
     secs, order, glob = _sections_s(t32)
     slots = [x for x in order if re.match(r'\.(data|rodata)\.[A-Za-z_]\w*$', x) and x.split('.', 2)[2] in z64
              and z64[x.split('.', 2)[2]] == z32.get(x.split('.', 2)[2]) and any(re.match(r'\s*\.long\s+[A-Za-z_.]', l) for l in secs[x])]
@@ -296,11 +297,11 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
     # the 64-bit assembly with those sections from the twin (its local labels renamed, the literal sections they name added)
     s64 = os.path.splitext(o)[0] + '.64.s'
     fl64 = h.cflags(prog, True, signed) + extra + ['-fdata-sections'] + B64_GAME
-    if h.compiler == 'clang': fl64 = [f for f in fl64 if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin']
+    if h.compiler == 'clang': fl64 = [f for f in fl64 if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin'] + ['-fno-addrsig']
     p = subprocess.run([h.compiler] + fl64 + ['-S', fn, '-o', s64], capture_output=True, text=True, errors='replace')
     if p.returncode: log.append('%s (64-bit assembly): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
     secs64, order64, glob64 = _sections_s(open(s64, encoding='latin-1').read())
-    ren = lambda l: re.sub(r'\.LC(\d+)', r'.LC32_\1', l)
+    ren = lambda l: re.sub(r'\.L([A-Za-z_.0-9]+)', r'.L32_\1', l)     # local labels (gcc .LCn, clang .L.str.n)
     out = []
     for x in order64:
         if x in slots: continue
@@ -316,15 +317,15 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
         out.append('\t.globl\t%s' % nm if nm in glob else '')
         out.append('\t.section\t%s,"aw"' % x)
         for l in secs[x]:
-            out.append(ren(l)); named |= set(re.findall(r'\.LC\d+', l))
+            out.append(ren(l)); named |= set(re.findall(r'\.L[A-Za-z_.0-9]+', l))
     for x in order:                             # the literals the slots name
-        if x.startswith('.rodata') and x not in slots and any(re.match(r'\.LC(\d+):', l.strip()) and l.strip()[:-1] in named for l in secs[x]):
+        if x.startswith('.rodata') and x not in slots and any(re.match(r'\.L[A-Za-z_.0-9]+:', l.strip()) and l.strip()[:-1] in named for l in secs[x]):
             out.append('\t.section\t%s' % x)
             out += [ren(l) for l in secs[x]]
     sm = os.path.splitext(o)[0] + '.merged.s'
     open(sm, 'w', encoding='latin-1').write('\n'.join(out) + '\n')
     print('  64-bit: %s: %s from the 32-bit compile' % (os.path.relpath(fn, ROOT) if fn.startswith(ROOT) else os.path.basename(fn), ' '.join(x.split('.', 2)[2] for x in slots)))
-    return run(['as', '--64', sm, '-o', o], log)
+    return run([h.compiler, '-m64', '-c', sm, '-o', o], log)
 
 def bits64_native(prog, d):
     """the refactor's own objects holding native pointers in the 64-bit build (bits64_twin): not placed in the map's order"""

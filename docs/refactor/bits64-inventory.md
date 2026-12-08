@@ -154,3 +154,55 @@ pointer objects out of their places), the audit gives CODE.1 2 and CODE.2 155 ne
 code, and B162 / B1102 would have to be re-registered as differing.  The slots cost about 1300 access lines
 (`P32_GET` / `P32_SET`), mechanical, each found by the compiler in the 64-bit build and proven by gate b4 in the DOS
 build; the widening cost is the reviews and a weaker argument, for ever.
+
+## 5. Implementation (lane 5.U)
+
+`make SDL=1 BITS=64 [HOSTCC=clang]` builds build/sdl-direct-64[-clang]/ravenloft (tools/port/sdlprog.py --bits=64; the
+direct backend only).  What the build does, in the order of section 4:
+
+- `long`: the game's objects with `-DPORT_LONG32` (compat.h); the VGA model (vga.c) force-includes tools/port/long32.h,
+  so that pf_vram_* and bios_video take the game's widths.  native.c and pfaudio.c (per program) keep the host's
+  `long` (their game-facing functions return or take no `long` the game stores) and see the slot types
+  (`-DPF_P32_SLOTS`, the mouse record of c1state.h / c2state.h).
+- Low memory (src/platform/sdl/prog.c, src/app/sdl/main.c, src/platform/native/events.c, all under `__LP64__`): one arena
+  of 768 MB reserved with MAP_32BIT, committed on use; pfm_malloc's blocks (power-of-two classes, a free list each),
+  the game thread's 16 MB stack, the direct backend's DOS blocks.  p32_fault (prog.c) stops the program on an address
+  above 2 GB stored in a slot; none happens in the tests.
+- Slots: include/p32.h.  Converted: 131 pointer objects of the original (the 122 names of section 2 that are scalars or
+  arrays of pointers - the other 7 are records holding slots -, the six state-member labels g_item_types, g_monster_types, g_fixture_types, g_missile_types,
+  g_shade_table, g_msgline_saved_rect, and three pointer objects defined by assembler objects - g_quad_texture,
+  s_sprite_scaler_table, s_sprite_column_ptr, whose C declarations read 8 bytes from a 4-byte label: class 15 below);
+  the pointer members of container_type, res_header, res_entry, res_group, sintab_masks, automap_notes, view_tiles,
+  world_state, world_data, chargen_state, manual_question, inventory_messages, named_npc; the pointers to slots in
+  struct view_scene and the two loaders that store through one (res_item_types_load, level_fmt_get_work_fixtures).
+  About 1300 lines in 117 files, by a converter run in build/ (not kept): every access is P32_GET / P32_SET / P32_ADD /
+  P32_POSTINC, every declaration P32 / P32S / P32SP / P32_FN, every initialiser P32_INIT.  Seven data files include
+  p32.h in a region of their own ahead of their fragments (the original modules define their data before any
+  include).  Two test drivers (t_inv1.c, t_inv2.c) named a macro P32 of their own: renamed PUT32.
+- Initial values: every data-only unit is its `-m32 -S` assembly assembled for x86-64 (by the compiler's own
+  assembler: clang writes directives gas does not know); dialogue.c's two initialised slot objects are spliced from it
+  into the 64-bit assembly (`64-bit: ... from the 32-bit compile` in the build's output).  The storage check (the
+  build's lines `64-bit CODE.n: 0 data objects not converted`) compares every data object of both compiles.
+- The refactor's own objects with native pointers (CODE.1 4 or 5, CODE.2 12 or 13 - gcc keeps the two static host
+  tables as data, clang folds them): behind the ordered objects (hostprog.data_layout native=, the list in
+  <build>/<PROG>/native64.txt); `make layout-audit SDL=1 BITS=64` (layoutaudit.py --bits64) skips exactly these and
+  fails if one of them is an object of the reference image.
+
+Found by running (not visible to the compile-time finders):
+
+| # | class | count | handled |
+|---|---|---|---|
+| 15 | pointer objects defined by an assembler object's data (DATA.s, 4 bytes) and declared in C as pointers | 3 (g_quad_texture, s_sprite_scaler_table, s_sprite_column_ptr) | slots |
+| 16 | an address plus an unsigned 32-bit offset that the original lets wrap (an index of -1 in an unsigned: B1120's item_is_weapon(-1)) | 1 | `P32_IDX` (a signed offset in the 64-bit build, the expression itself in 32 bits) |
+| 17 | a data-only unit holding a native object of the refactor (sprops.c g_res_sprite_ops) | 1 | the 64-bit object, slots spliced |
+
+Results (gcc and clang): the storage check 0 / 0, `make layout-audit SDL=1 BITS=64`: 703 objects at their DOS map
+distances, 35 adjacent pairs, PASS; `make sdl-test BITS=64 T=--e2e`: the lock-step scenarios against the same fake
+runs and expected files ("10 of 10" and chars: sdl1, walk1, inv1, save1, menu1, work1, load1, load1d, xqsave1, xqload1 - CHARS,
+the save slots, WORK's level files and SAVE.DAT byte for byte); `T=--rt`: the real-time tests (timer rate, keys, no
+re-entry, audio lock, the first monster in five new games, 60 program runs without growth).  The DOS build and the
+32-bit host / SDL builds: gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; the 32-bit rows unchanged.
+
+Not done: the unit tests (t_sdl.c) and the backend contract (t_contract.c) are built 32-bit only (the 64-bit rows run
+the e2e and rt tests); a sanitizer build in 64 bits (SAN=1 BITS=64); the classes 15 / 16 are found by running, so a
+wrap or an assembler-defined pointer that no test reaches would show only as a fault (p32_fault, or a crash).

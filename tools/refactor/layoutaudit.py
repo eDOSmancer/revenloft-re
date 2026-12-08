@@ -472,7 +472,7 @@ def dos_map(prog):
         if m: mp[m.group(2)] = int(m.group(1), 16)
     return mp
 
-def host_distances(prog, syms, blocks, shift=None):
+def host_distances(prog, syms, blocks, shift=None, skip=()):
     """lane 5.L: every data object of the DOS build's map (build/modular-c, which the host link follows) that is one symbol
     of the program's data in the executable lies at its map distance from the next such object - all objects, not only
     the pairs of adjacent.txt (tools/port/hostprog.py data_layout keeps the distances).  shift (the self-check): (name, k),
@@ -482,14 +482,25 @@ def host_distances(prog, syms, blocks, shift=None):
     at = {}
     for n in mp:
         v = [a for a, z in syms.get(n, []) if lo <= a < hi]
-        if len(v) == 1: at[n] = v[0]
+        if len(v) == 1 and n not in skip: at[n] = v[0]
     if shift:
         for n in [n for n in at if mp[n] >= mp[shift[0]]]: at[n] += shift[1]
     order = sorted(at, key=lambda n: mp[n])
     bad = ['%s %s -> %s: %+#x in the DOS map, %+#x here' % (prog, a, b, mp[b] - mp[a], at[b] - at[a]) for a, b in zip(order, order[1:]) if mp[b] - mp[a] != at[b] - at[a]]
     return max(len(order) - 1, 0), bad, '%s: %d of the map\'s %d data objects are one symbol of the program here' % (prog, len(at), len(mp))
 
-def host_pairs(exe, progs=('CODE1', 'CODE2'), native=False):
+def native64_objects(exe, prog):
+    """lane 5.U (--bits64): the objects the 64-bit build places out of the map's order (tools/port/sdlprog.py bits64_twin
+    writes them to <dir of EXE>/<PROG>/native64.txt: the objects whose 64-bit size is not their 32-bit one); the rule of
+    docs/refactor/bits64-inventory.md section 4 item 5 - each must be an object of the refactor, absent from the
+    reference image.  Returns (names, [rule broken])"""
+    p = os.path.join(os.path.dirname(exe), prog, 'native64.txt')
+    names = open(p).read().split() if os.path.exists(p) else []
+    a = lediff.build_paths(os.path.join(ROOT, 'build', 'ref', 'src', 'build'), prog)
+    ref = {n for x, n, m in lediff.Build(*a).syms}
+    return names, ['%s %s: out of the map\'s order in the 64-bit build but an object of the reference image' % (prog, n) for n in names if n in ref]
+
+def host_pairs(exe, progs=('CODE1', 'CODE2'), native=False, bits64=False):
     """--host EXE (lane 5.J; `make layout-audit SDL=1`, gate row `layout-audit SDL`): the host programs (the SDL program,
     gcc) lay the game's data out as the DOS build's map does (tools/port/hostprog.py data_layout: one section per object,
     alignment 1, a linker script in map order; since lane 5.L each object followed by the bytes the map has behind it).
@@ -506,7 +517,10 @@ def host_pairs(exe, progs=('CODE1', 'CODE2'), native=False):
     ok = True; n = 0; notes = []; nd = 0
     for prog in progs:
         n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
-        k, bad, note = host_distances(prog, syms, blocks)
+        n64, broken = native64_objects(exe, prog) if bits64 else ([], [])
+        for x in broken: ok = False; print('  HOST LAYOUT ' + x)
+        if bits64: notes.append('%s 64-bit: %d objects of the refactor hold native pointers, out of the map\'s order (none of the reference image): %s' % (prog, len(n64), ' '.join(n64)))
+        k, bad, note = host_distances(prog, syms, blocks, skip=set(n64))
         nd += k; notes.append(note)
         for x in bad: ok = False; print('  HOST LAYOUT ' + x)
         if not k: ok = False; print('  HOST LAYOUT %s: no data object of the map found in %s' % (prog, exe))
@@ -598,7 +612,7 @@ def host_build_exes(argv):
 def main(argv):
     opts = {'--prog': None, '--ref': os.path.join(ROOT, 'build', 'ref', 'src', 'build'), '--mod': os.path.join(ROOT, 'build', 'modular'),
             '--reviewed': REVIEWED, '--near': '16', '--dossier': None}
-    if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1], native='--native' in argv) else 1
+    if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1], native='--native' in argv, bits64='--bits64' in argv) else 1
     if '--host-build' in argv: return 0 if all([host_pairs(e, (p,)) for e, p in host_build_exes(argv)]) else 1
     if '--ow2' in argv: argv.remove('--ow2'); opts['--mod'] = os.path.join(ROOT, 'build', 'ow2'); opts['ow2'] = REVIEWED_OW2; argv.append('--no-self-check')
     flags = set()

@@ -106,6 +106,18 @@ GATES = [
     ('build SDL direct clang', ['all', 'SDL=1', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^SDL program|^direct backend'),
     ('layout-audit SDL direct clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^host layout|^native backend'),   # lane 5.P
     ('sdl-test direct clang', ['sdl-test', 'BACKEND=direct', 'HOSTCC=clang'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
+    # lane 5.U: the 64-bit build of the direct program (build/sdl-direct-64[-clang]; docs/refactor/bits64-inventory.md):
+    # every stored pointer a 4-byte slot (the build fails on one not converted), the layout at the DOS map's distances,
+    # the lock-step scenarios against the fake runs and the real-time tests (the unit tests and the contract are the 32-bit
+    # rows': the shared layer's C is the same)
+    ('build SDL direct 64', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64'], False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('layout-audit SDL direct 64', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64'], False, r'^host layout|^native backend'),
+    ('sdl-test direct 64', ['sdl-test', 'T=--e2e', 'BACKEND=direct', 'BITS=64'], False, r'^(?:e2e|sdl tests):?'),
+    ('sdl-rt direct 64', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64'], False, r'^(?:rt|sdl tests):'),
+    ('build SDL direct 64 clang', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('layout-audit SDL direct 64 clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^host layout|^native backend'),
+    ('sdl-test direct 64 clang', ['sdl-test', 'T=--e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:e2e|sdl tests):?'),
+    ('sdl-rt direct 64 clang', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:rt|sdl tests):'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
@@ -133,8 +145,8 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang'): return '; '.join(l for l in lines if 'bytes' in l)
-    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang'): return '; '.join(lines[-1:])
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
@@ -300,7 +312,8 @@ def main():
             g = next(x for x in GATES if x[0] == 'layout-audit HOST')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
-            for gname in ('build SDL', 'layout-audit SDL', 'sdl-test', 'build SDL direct', 'layout-audit SDL direct', 'sdl-test direct'):   # lane 5.K: the direct backend too
+            for gname in ('build SDL', 'layout-audit SDL', 'sdl-test', 'build SDL direct', 'layout-audit SDL direct', 'sdl-test direct',   # lane 5.K: the direct backend too
+                          'build SDL direct 64', 'layout-audit SDL direct 64'):    # lane 5.U: the 64-bit build (every stored pointer converted)
                 g = next(x for x in GATES if x[0] == gname)
                 unit = gname.startswith('sdl-test')
                 rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))

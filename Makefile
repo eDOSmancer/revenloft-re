@@ -41,7 +41,9 @@
 #                  (lane 5.M) on the direct backend (src/platform/native: the pf_ functions on SDL's events, no DOS backend, no
 #                  machine model): build/sdl-direct/ravenloft;  BACKEND=machine: the DOS backend on the PC model
 #                  (src/platform/sdl/machine.c), build/sdl/ravenloft;  HOSTCC=clang: built with clang (build/sdl[-direct]-clang);
-#                  SAN=1: with AddressSanitizer / UBSan (build/sdl-san[-direct][-clang]).  make sdl-test [BACKEND=] [HOSTCC=] [SAN=1]:
+#                  SAN=1: with AddressSanitizer / UBSan (build/sdl-san[-direct][-clang]);  BITS=64 (lane 5.U, direct backend
+#                  only): the 64-bit build, the game's 32-bit data model kept (docs/refactor/bits64-inventory.md section 4),
+#                  build/sdl-direct-64[-clang].  make sdl-test [BACKEND=] [HOSTCC=] [SAN=1]:
 #                  the tests of that build (tools/port/sdltest.py; T=--unit: the unit tests and the backend contract only;
 #                  T=--rt: the real-time tests, lane 5.G)
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
@@ -64,13 +66,15 @@ VIDEOOPT = $(if $(filter linear,$(VIDEO)),--linear,$(if $(VIDEO),$(error VIDEO=l
 BACKEND ?= direct
 BACKENDOPT = $(if $(BACKEND),--backend=$(BACKEND))
 SANOPT = $(if $(SAN),--sanitize)
+BITS ?=
+BITSOPT = $(if $(filter 64,$(BITS)),--bits=64,$(if $(BITS),$(error BITS=64 or nothing)))
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
 ifneq ($(SDL),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT)
 else ifneq ($(HOST),)
 all:
 	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT)
@@ -123,7 +127,7 @@ fragments:
 #                      audit (tools/refactor/layoutaudit.py); SDL=1 follows BACKEND= as `make SDL=1` (default direct: with
 #                      --native, the direct backend's own data objects too; lane 5.P)
 layout-audit:
-	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl$(if $(filter direct,$(BACKEND)),-direct)$(if $(filter clang,$(HOSTCC)),-clang)/ravenloft $(if $(filter direct,$(BACKEND)),--native)) $(if $(HOST),--host-build $(HOSTOPT))
+	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl$(if $(filter direct,$(BACKEND)),-direct)$(if $(BITS),-64)$(if $(filter clang,$(HOSTCC)),-clang)/ravenloft $(if $(filter direct,$(BACKEND)),--native) $(if $(BITS),--bits64)) $(if $(HOST),--host-build $(HOSTOPT))
 names-check:
 	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check
@@ -206,7 +210,7 @@ mutate-branches:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
-sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
+sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT) $(BITSOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
 audio-test: ; $(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(UPDATE),UPDATE=1)   # phase 5 lane 5.D: the portable audio engine src/platform/audio, four native builds, its tests (tests/audio/audio.mk); UPDATE=1 rewrites their expected files
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)

@@ -38,12 +38,15 @@ DIRECT = '--backend=direct' in sys.argv[1:]
 CC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--cc=')), 'gcc')
 CXX = 'clang++' if CC == 'clang' else 'g++'
 SAN = '--sanitize' in sys.argv[1:]
+# lane 5.U: --bits=64 tests the 64-bit build (sdlprog.py --bits=64: build/sdl-direct-64[-clang]); its unit tests are the
+# 32-bit ones (the shared layer's code is the same C)
+B64 = '--bits=64' in sys.argv[1:]
 SANF = ['-fsanitize=address,undefined', '-fsanitize-recover=all', '-fno-omit-frame-pointer'] if SAN else []
 SANG = SANF + ((['-mllvm', '-asan-globals=0'] if CC == 'clang' else ['--param', 'asan-globals=0']) if SAN else [])
 if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=all is meant); no leak report at the exit
     os.environ.setdefault('ASAN_OPTIONS', 'halt_on_error=0:detect_leaks=0')
     os.environ.setdefault('UBSAN_OPTIONS', 'halt_on_error=0')
-BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-clang' if CC == 'clang' else '')
+BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-clang' if CC == 'clang' else '')
 EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', BUILD, 'ravenloft'))
 if os.environ.get('RAVENLOFT_EXE') or BUILD != 'sdl': OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
