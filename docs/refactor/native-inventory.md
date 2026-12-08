@@ -18,7 +18,7 @@ pf_key_pending, pf_key_take_space, pf_mouse_read_status - counted as the calls t
 | of them functions declared in include/pf_*.h or c1pf.h / c2pf.h (5.K: 62 / 78 / 80) | 56 | 69 | 71 |
 | of them variables (the tick count the engine shares with the backend; 5.K: 5, the key state too) | 1 | 1 | 1 |
 | of them functions of the mode-X module declared elsewhere (c1gfx.h / c2gfx.h) | 6 | 5 | 6 |
-| video (vga_modex.c): kept on the VGA model, linked by both configurations | 25 | 25 | 26 |
+| video: vga_modex.c on the machine build; lane 5.T: src/platform/native/video.c on the direct build | 25 | 25 | 26 |
 | shared, in src/platform/common (pfhost.c; lane 5.M: heap.c, fileio.c; 5.K: 3) | 13 | 14 | 14 |
 | defined by the direct backend (native.c; g_ticks included; 5.K: 45 / 60 / 62) | 25 | 36 | 38 |
 
@@ -27,23 +27,25 @@ keystate_data.c, keyev.c: CODE.1 10, CODE.2 13 symbols - the readers, the four k
 no longer the platform's) and the checked heap and the file handle wrappers into src/platform/common (section 3).
 native.c: 295 lines (5.K) -> 184.
 
-Besides these, native.c defines what the shared files and the kept module call inside the backend: pf_key_peek and
-pf_key_wait (keyev.c's readers), the host table's callers (pf_host_* are pfhost.c's), pf_mouse_event_callback (the VGA
-guard host/mousecb.c calls it), pf_mouse_present / pf_mouse_button_count / pf_mouse_is_swift, pf_mem_fatal_error,
-pf_find_first / pf_find_next / pf_find_attr, pf_drive_get / pf_drive_set, and _disable / _enable for vga_modex.c's
-CRTC write (section 5).  Of the DOS backend's objects (CODE.1 15, CODE.2 17 C objects; mouse_cb.asm and vga_modex.asm
+Besides these, native.c defines what the shared files call inside the backend: pf_key_peek and pf_key_wait (keyev.c's
+readers), the host table's callers (pf_host_* are pfhost.c's), pf_mouse_event_callback (lane 5.T: native.c's own guard
+around the mouse event calls it; before, the VGA guard host/mousecb.c), pf_mouse_present / pf_mouse_button_count /
+pf_mouse_is_swift, pf_mem_fatal_error, pf_find_first / pf_find_next / pf_find_attr, pf_drive_get / pf_drive_set (lane
+5.T: no longer _disable / _enable - the mode-X code that called them is not linked).  Of the DOS backend's objects (CODE.1 15, CODE.2 17 C objects; mouse_cb.asm and vga_modex.asm
 are not built in the host configurations) the direct program linked one: vga_modex.c - since lane 5.S in
 src/platform/video (the platform's VGA code, section 7 item 4), so the direct program links no object of
-src/platform/dos.
+src/platform/dos; lane 5.T: nor vga_modex.c, the VGA model src/platform/host/vga.c or its mouse guard mousecb.c - the
+direct program has no VGA (section 9, "Result (lane 5.T)").
 
 The build checks it (tools/port/sdlprog.py direct_check, the line `direct backend CODE.n:` of `make SDL=1
 BACKEND=direct`): no object of either program and no object of the shared layer references int386 / int386x / intdos /
-segread, _dos_getvect / _dos_setvect, _disable / _enable (but vga_modex.c, section 5), _harderr, _dos_allocmem /
+segread, _dos_getvect / _dos_setvect, _disable / _enable (lane 5.T: no exception left), _harderr, _dos_allocmem /
 _dos_freemem, the interrupt-flag pragmas (flags_save_cli, flags_load, input_irq_off / _restore), the int 33h pragmas
 (ms_*, mouse_*, motion_read), sound / nosound / delay, the BIOS data area (pf_bios_data8 / 32), the mouse driver's
-callback stub or dos_print; port I/O (inp, outp, inpw, outpw) only in the VGA code (vga_modex.c, the VGA guard
-host/mousecb.c, and the engine files of section 5).  Result: CODE.1 64 objects, CODE.2 148 objects, shared layer 19
-objects: none.
+callback stub or dos_print; port I/O (inp, outp, inpw, outpw) (lane 5.T: none; before only in the VGA code), no service
+of the VGA model (lane 5.T, VGA_MODEL: its memory accesses and register services, bios_video, pf_vga_*, the VGA guard,
+g_vga_state), no planar name above the platform (PLANAR, section 9), and (lane 5.T) no code stub: every function the
+program calls is defined.  Result (lane 5.T): CODE.1 67 objects, CODE.2 152 objects, shared layer 19 objects: none.
 
 ## 2. The symbols, one by one
 
@@ -115,33 +117,33 @@ Programs: 1 = CODE.1, 2 = CODE.2.  Users: the directories under src/ whose objec
 | `pf_mouse_install_callback` | services.c | 1 2 | engine/input | native.c: attaches the mouse entry to events.c (the VGA guard host/mousecb.c around it) |
 | `pf_speaker_off` | services.c | 1 2 | engine/core | native.c: nothing |
 | `pf_speaker_on` | services.c | 1 2 | engine/core | native.c: nothing (no PC speaker; the machine path: a counted no-op too) |
-| `pf_video_blit` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_blit_clip` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_blit_remap` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_blit_shaded` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_blit_shaded_clip` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_copy_page` | vga_modex.c | 1 2 | engine/cine engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_copy_rect` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_draw_line` | vga_modex.c | 1 2 | engine/gfx engine/ui | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_fill_rect` | vga_modex.c | 1 2 | engine/cine engine/gfx engine/view | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_pixel_address` | vga_modex.c | 1 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_put_pixel` | vga_modex.c | 2 | engine/cine | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_read_rect` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_scroll_cols` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_scroll_rows` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_set_draw_page` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_set_mode` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_set_palette` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_set_split_row` | vga_modex.c | 1 2 | engine/gfx engine/ui | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_set_text_mode` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_show_page` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_sprite_data_size` | vga_modex.c | 1 2 | engine/gfx res | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_sprite_flip` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_sprite_mirror` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_sprite_remap` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_sprite_store_chunky` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_write_rect` | vga_modex.c | 1 2 | engine/gfx | kept: the mode-X C reference on the VGA model, linked by both (decision 6) |
-| `pf_video_page_base` | vpage.c | 2 | engine/view | native.c: the same one-liner (VGA window) |
+| `pf_video_blit` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_blit_clip` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_blit_remap` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_blit_shaded` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_blit_shaded_clip` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_copy_page` | vga_modex.c | 1 2 | engine/cine engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_copy_rect` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_draw_line` | vga_modex.c | 1 2 | engine/gfx engine/ui | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_fill_rect` | vga_modex.c | 1 2 | engine/cine engine/gfx engine/view | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_pixel_address` | vga_modex.c | 1 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_put_pixel` | vga_modex.c | 2 | engine/cine | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_read_rect` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_scroll_cols` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_scroll_rows` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_set_draw_page` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_set_mode` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_set_palette` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_set_split_row` | vga_modex.c | 1 2 | engine/gfx engine/ui | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_set_text_mode` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_show_page` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_sprite_data_size` | vga_modex.c | 1 2 | engine/gfx res | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_sprite_flip` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_sprite_mirror` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_sprite_remap` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_sprite_store_chunky` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_write_rect` | vga_modex.c | 1 2 | engine/gfx | video.c (lane 5.T; before: the mode-X C reference on the VGA model) |
+| `pf_video_page_base` | vpage.c | 2 | engine/view | video.c (lane 5.T): the view's page handle, page << 16 (before: native.c, the VGA window's address) |
 
 ## 3. Shared or written again, and the proof
 
@@ -248,6 +250,8 @@ in place does not end it, on DOS as here (original behaviour); g_sys_idle_hook i
 
 ## 5. Video: what stays on the VGA model, and where the engine still touches the VGA
 
+Lane 5.T: no longer - the direct backend has its own video (src/platform/native/video.c on display.c, section 9,
+"Result (lane 5.T)") and links no VGA; what follows is the state before, which the machine build keeps.
 The direct backend keeps the VGA model (src/platform/host/vga.c) and its scan-out (sdl.c): the engine draws Mode X
 planes.  Mode set, page flip (CRTC start address), split row, palette and the retrace wait are pf_video_* calls of
 vga_modex.c (pf_video_set_mode, pf_video_set_text_mode, pf_video_set_draw_page, pf_video_show_page,
@@ -287,6 +291,12 @@ mapping) is not used.
 
 Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); what is left:
 
+Lane 5.T (section 9, "Result (lane 5.T)"): item 4 is done for the direct build - it has its own video and no VGA; what
+is left after it: item 1's declarations (c1pf.h / c2pf.h), item 3 (searches, drives, directories per backend over the C
+library's DOS calls), item 6 (mouse units: kept by decision), item 7, the plane-major sprite / rectangle data (a format
+of the resources that the direct video reads as such - not a VGA dependency), the unit tests misc / floor setting the
+Mode X page address themselves (section 9 item 2), and the engine code inside CODE.2's ail.asm (section 9 item 5).
+
 1. The key state machine: done - readers, key state and key events in src/engine/input, the DOS backend keeps the
    shells and the tick count.  Left: the declarations of the key state are still in c1pf.h / c2pf.h (the platform
    interface's headers; code-neutral to move), and the names stay pf_key_* (kept: section 3).
@@ -305,9 +315,17 @@ Lane 5.M did items 1 to 3 of lane 5.K's list (section 3, "Moved by lane 5.M"); w
    sequencer / graphics controller themselves (section 5; the linear-frame-buffer step).  mousecb.c reads vga_modex's
    state block: since lane 5.M declared as the 85-byte block it is (no accessor: an added function would change the
    C reference's object).
+   Lane 5.T: on the direct build all of this is gone - its video services are src/platform/native/video.c on linear
+   pixels (display.c), the register selections of misc.c / scaleblt.c / raycast.c / floor.c / sprscale.c are no-ops
+   there (PF_VIDEO_NATIVE), the page the view code gets is a handle of the interface, and native.c guards the mouse
+   event itself (section 9, "Result (lane 5.T)").  misc.c's planar page address stays in the planar text, which the
+   direct build does not compile.
 5. The sound: done by lane 5.N - the game's 27 AIL calls are the interface include/pf_audio.h (section 8).
 6. The mouse coordinates of the interface are the DOS driver's (x 0..639, ranges in driver units, column = x / 2):
-   the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.
+   the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.  Lane 5.T: kept, for the
+   reason of section 9 item 3 - the units are converted in one place per direction (map.c, the event entry), and
+   pixel units at the interface would change the callers' code in the DOS build (engine code under the phase-4
+   procedure) with no change of behaviour.
 7. pf_mouse_event_callback, pf_mouse_present & co. (mousedrv.c) are logic, but CODE.2's callback carries a register
    pragma for the assembler stub (`modify exact [eax gs]`): written again in native.c, not moved.
 
@@ -486,6 +504,85 @@ platform code: phase4-rules.md section 8, "The platform's VGA code").
   pf_video_set_plane_mask's linear callers once vga_modex.c's routines are shown not to depend on the map mask / read
   map / mode left behind (each selects its own: to be proven per routine, with the cursor guard of mousecb.c), then
   g_view_page_base as a page number.
+
+**Result (lane 5.T).**  The direct build has no VGA: nothing of it - game, engine, resources, platform - programs a
+register, writes a plane or knows the window.
+- *Item 1, the register selections left by 5.S.*  Every service of vga_modex.c selects what it uses before it uses it:
+  the map mask before the first store of each (fill, line, rectangle write, the six blits, pixel put, the memory
+  clear; the latch copies of page copy, rectangle copy and the scrolls set mask 0Fh with write mode 1 themselves), the
+  read map before the reads whose value it uses (rectangle read, pixel put); a latch load reads all four planes whatever
+  the read map.  The mode / raster-op registers: each service that changes them puts them back (write mode 1 -> 40h,
+  raster op -> 0), and no code of the linear build writes another mode than 40h (misc.c's VGCMODE(0x40) only), so the
+  graphics controller is in its plain state between calls.  Shown by tests/sdl/t_vidnat.c: before every mode-X call the
+  map mask and read map are set to random values, after it mode 40h, raster op 0, bit mask FFh and set / reset 0 are
+  required, and the pixels must equal those of the direct backend's own video, which has no such registers (a mode-X
+  mutant without the first map mask of the unclipped blit: 66130 / 66452 differences).  The cursor guard
+  (src/platform/host/mousecb.c) only saves and restores these registers around the mouse event, for planar code it might
+  interrupt; it depends on nothing left behind.  So on the direct build the selections are dropped: include/vram.h
+  makes VMAPMASK / VREADMAP / VGCMODE no-ops under PF_VIDEO_NATIVE (defined for the direct build's game objects only,
+  tools/port/hosttest.py / sdlprog.py), the linear texts of raycast.c / floor.c / sprscale.c select planes through
+  VPLANES (pf_video_set_plane_mask on the linear host configuration, whose tests vsprite / cast log and read the
+  selections back, so `test HOST linear` keeps its expected files; nothing on the direct build), and raycast.c's
+  pf_video_set_plane_mask is not compiled there.  The planar texts (DOS, Open Watcom 2, the planar host, IMPL=c) are
+  unchanged after preprocessing (quad_span's plane selection goes through the macro QS_PLANES, whose planar expansion is
+  the old call).  The dependency that stays is the Mode X backend's own (the graphics controller in its plain state
+  between its calls), recorded in include/pf_video.h.
+- *Item 2, g_view_page_base.*  On the direct build pf_video_page_base(page) is video.c's: a handle, the page in the high
+  half (page << 16), to which the view code adds its byte column offsets (groups of four pixels, 80 a row: its tables'
+  unit) and which pf_video_address_pixels turns into the first pixel of the group (pf_video_page_pixels(page) + 4 *
+  offset).  No VGA address on the direct build; the three names left sdlprog.py's PLANAR.  The Mode X backends (DOS,
+  the host configurations on the VGA model) keep vpage.c: there the handle is the window address and the model's
+  pf_video_address_pixels interprets it.  Tested: t_vidnat compares handle + offset (pages 0, 1; offsets 0 .. 7FFFh)
+  with the mode-X address + offset on the model, and that the handle has no offset of its own.  Not done: the unit tests
+  misc and floor still set g_view_page_base to 0xa0000 + page * 0x8000 themselves - they run only on Mode X backends
+  (DOS, the planar / linear host on the VGA model), where that is the interface's value; calling vpage.c instead needs
+  it linked (newlink=), which tag phase3 and the reference do not have: floor (the test of quad_span, a phase-4 entry
+  with a mutation record) would become unlinkable against the phase 3 build that phase4-check runs, and the test files'
+  change would stale the cref / coverage / mutation records of both tests for no change of what they test.
+- *Item 3, the platform's drawing.*  src/platform/native/video.c (per program, the program's names, as native.c) is
+  every pf_video_* service on linear pixels; src/platform/native/display.c (once per process: what a program leaves on
+  the screen stays for the next) holds the pixels (256 KB: four 320 x 400 pages), the palette, the shown page, the
+  split row, rows shown once / twice, text mode, the front end's scan-out (machine.h pfm_scanout / pfm_shown_address,
+  which sdl.c and script.c use now; machine.c implements them on the VGA model) and the e2e screen CRCs (the expected
+  files' plane form computed from the pixels).  The retrace waits are events.c's pfn_wait_retrace (real time: the same
+  70 Hz as the model; lock step: none; not an entry point); the shown page's write is a held section whose end is an
+  entry point, as the mode-X code's cli / sti were (_disable / _enable in native.c are gone).  The mouse event's guard
+  is native.c's own (no second entry, video.c's state saved and restored as the stub saves the state block).  What the
+  game sees of Mode X stays: whole groups of four pixels in rectangle copies and scrolls, the plane-major sprite and
+  rectangle data (the resources' format), the raster-op byte, the counters' widths, the split row's bit 8 that the
+  write-protected CRTC register 7 keeps set (a split row below 128 shows no split, on the PC and the model alike), the
+  original defect of the forward column scroll (the latch of the last read written: display.c keeps those four
+  pixels).  The direct program links neither vga_modex.c nor vga.c nor mousecb.c; sdlprog.py direct_check now requires
+  no port I/O, no _disable / _enable, no service of the VGA model (VGA_MODEL) and no code stub; dosshim's int 10h hook
+  of the model is weak.  The machine build keeps both.
+  Proof: tests/sdl/t_vidnat.c (in the unit tests of `make sdl-test`, both backends): per program 60000 random calls of
+  every service (mode sets in both modes and with the keep bit, text mode, draw / shown page, split row, palette with
+  odd counts and several blocks, fill with every raster operation and widths past 1024, lines of every kind with raster
+  operations, page / rectangle copies, both scrolls in both directions, rectangle read / write, pixel put, the six blits
+  of keyed / unkeyed sprites with the engine's own clip computation, the sprite helpers, draw pixel, page pixels, the
+  page handle) and after each the 256 KB of pixels, the picture the front end gets (shown page, split, rows, text mode),
+  the palette, the shown address, read buffers, sprite buffers and the number of held sections compared: CODE.1 691728,
+  CODE.2 693231 comparisons, 0 differences.  Mutants of video.c: 10 tried, 8 killed (the clipped shaded blit's single
+  skip, the raster op's rotation, the Bresenham byte step, the split's bit 8, the latch of a read, the latch of a copy,
+  the per-group latch of a raster-op fill, the middle byte count of a raster-op fill - in CODE.1's run); the survivors
+  are the 16-bit row count of the shaded clipped blit (rows past 0xffff: no sprite has them) and a rewriting that is
+  equivalent (a bounds test the callee makes again).  t_sdl's new display part checks display.c's picture as t_vga checks the model's.  The
+  six lock-step e2e scenarios of the direct program against the same expected files (shown pages' CRCs, save files) and
+  the real-time rows.
+- *Item 4.*  Mouse units: kept (section 7 item 6, section 9 item 3).  The searches, drives and directories: still the
+  same text in file.c / services.c and native.c over the C library's DOS calls (_dos_findfirst, _dos_setdrive, struct
+  find_t), served on the host by the DOS-name layer src/platform/host/dosfs.c (section 7 item 3): moving them to
+  src/platform/common would put open DOS constructs in a shared file, and writing them on the host's own directory
+  calls would duplicate dosfs.c's name rules (drive letters, case, 8.3) - not done in this lane.
+- *Item 5, engine code in CODE.2's ail.asm (a45680; note only).*  The AIL module object holds engine code as well (the
+  fixed-point helpers and the scaled sprite drawer view_draw_scaled_sprite, whose C reference is sprscale.c; layers.py
+  allows it by the names database's area engine:*).  To honour the layer rule literally: split ail.asm at the boundary
+  into two assembler files (the engine part under src/engine/view/x86 or gfx/x86), with link/modular/CODE2/order.txt
+  listing both where the one module was so that the image stays byte-identical (WASM's segment alignment between the
+  two objects must add no padding: the split point must be at an alignment the assembler keeps, or the padding written
+  as the original's bytes), the names database's object column and the layers.py exception updated, the tests that
+  link ail.asm for the drawer (vsprite, cast) linking the new file (their cref / coverage / mutation records re-keyed:
+  mutrec.py rekey), gate b4 equivalent before and after.  No code changes; the risk is the image's layout.
 
 ## 10. Not covered
 

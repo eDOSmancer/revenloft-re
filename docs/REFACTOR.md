@@ -4974,6 +4974,33 @@ the planar renderers of the view on the linear interface.**
   Left: the register mirrors, g_view_page_base, the plane-major sprite format of the platform (section 9).
 - *Defects:* none registered.
 
+**Status: 5.T (branch `refactor-5t` from refactor-int 413fc473; 2026-12-08): the direct build without the VGA.**
+- *Item 1, the register selections.*  No service of the mode-X code depends on the map mask, read map or graphics mode
+  left behind (each selects its own; the mode is 40h between calls), shown by tests/sdl/t_vidnat.c, which scrambles
+  map mask and read map before every mode-X call and requires the plain graphics controller after it.  The direct
+  build's game objects get PF_VIDEO_NATIVE (tools/port/hosttest.py, sdlprog.py): include/vram.h's VMAPMASK / VREADMAP /
+  VGCMODE are no-ops there, the linear texts of raycast.c / floor.c / sprscale.c select planes through VPLANES
+  (pf_video_set_plane_mask on the linear host configuration, whose tests log the selections: same expected files), and
+  pf_video_set_plane_mask is not compiled.  Planar texts unchanged after preprocessing.
+- *Item 2, g_view_page_base.*  On the direct build a handle of the video interface (pf_video_page_base: page << 16;
+  pf_video_address_pixels turns handle + byte column offset into pixels); the Mode X backends keep the window address
+  (vpage.c).  The unit tests misc / floor keep setting the Mode X value themselves: linking vpage.c into them would make
+  floor unlinkable against tag phase3 (phase4-check) and stale their records (native-inventory.md section 9).
+- *Item 3, the platform's drawing.*  src/platform/native/video.c (per program) and display.c (per process): every
+  pf_video_* service on linear pixels, no port, register, plane or window; front-end API machine.h pfm_scanout /
+  pfm_shown_address (sdl.c, script.c; machine.c on the VGA model); native.c's own mouse guard; events.c's
+  pfn_wait_retrace.  The direct program links no vga_modex.c, vga.c or mousecb.c; direct_check requires no port I/O, no
+  cli / sti, no VGA model service (VGA_MODEL), no planar name above the platform (PLANAR_LEFT empty) and no code stub.
+  Proof: t_vidnat (in `make sdl-test`, both backends; 60000 random calls of every service per program, all pixels,
+  picture, palette, shown page, held sections compared after each: 0 differences; 8 of 10 video.c mutants killed, the
+  survivors unreachable / equivalent), t_sdl's display checks, the six lock-step e2e scenarios and the real-time rows
+  of the direct program against the same expected files.
+- *Item 4.*  Mouse units kept (interface units = DOS driver's; one conversion per direction).  Searches / drives /
+  directories still per backend over the C library's DOS calls served by dosfs.c (native-inventory.md section 9).
+- *Item 5 (note).*  The engine code in CODE.2's ail.asm would move by splitting the assembler file at the boundary
+  with the image kept byte-identical (native-inventory.md section 9, "Result (lane 5.T)").
+- Gate b4 unchanged (the DOS build compiles none of the changed engine texts differently); *Defects:* none registered.
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
