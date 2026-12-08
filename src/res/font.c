@@ -36,7 +36,7 @@ void *res_font_load(struct res_header *res, int fd)
     trailer_res = *res;
     trailer_res.len = SPRITE_FILE_HEADER_SIZE;
     P32_SET(trailer_res.data, (char *)trailer);
-    *(struct sprite_set **)block = res_sprite_load(&trailer_res, fd);
+    FONT_SET_SPRITE_SET(block, res_sprite_load(&trailer_res, fd));
     if (quit_was_enabled) res_host_quit_enable();
     return block;
 }
@@ -78,17 +78,17 @@ void *res_font_load(struct res_header *res, int fd)
     trailer_res = *res;
     trailer_res.len = 8;
     P32_SET(trailer_res.data, (char *)trailer);
-    *(struct sprite_set **)block = res_sprite_load(&trailer_res, fd);
+    FONT_SET_SPRITE_SET(block, res_sprite_load(&trailer_res, fd));
     if (quit_was_enabled) res_host_quit_enable();
     return block;
 }
 /* @fragment CODE1:m172d0:26 */
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself. */
-void res_font_free(void **font) { res_sprite_free(*font); pf_mem_free(font); }
+void res_font_free(void **font) { res_sprite_free(FONT_SPRITE_SET(font)); pf_mem_free(font); }
 /* @fragment CODE2:m3f960:25 */
 
 #pragma pack()
 
 /* Frees a font block: the glyph sprite set it points to, then the block itself. */
-void res_font_free(void **font) { void *sprite_set = *font; pf_mem_free(sprite_set); pf_mem_free(font); }
+void res_font_free(void **font) { void *sprite_set = FONT_SPRITE_SET(font); pf_mem_free(sprite_set); pf_mem_free(font); }

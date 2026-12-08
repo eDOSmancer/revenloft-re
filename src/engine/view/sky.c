@@ -28,7 +28,7 @@ void view_draw_sky(int sky_set)
 {
     int i, y, x; struct SKY *objects; int angle, tile_base, shade, picture;
     tile_base = g_sky_tile_base[sky_set];
-    objects = P32_GET(g_sky_sets)[sky_set];
+    objects = P32_GET(P32_GET(g_sky_sets)[sky_set]);
     gfx_set_clip(4, 0x20, 0x83, 0x11f);
     rng_seed(gvr->party_facing);
     if (g_shade_level <= 8) {
@@ -252,7 +252,7 @@ void sky_hourly_update(void)
     gvr->time_of_day = ((unsigned)hour << 16) + (gvr->time_of_day & 0xffff);
     if (hour != g_sky_last_hour) {
         if (g_view_scene.level->sky_set != 0xff) {
-            sky_object = ((unsigned short **)P32_GET(g_sky_sets))[g_view_scene.level->sky_set];
+            sky_object = (unsigned short *)P32_GET(P32_GET(g_sky_sets)[g_view_scene.level->sky_set]);
             if (g_hour_darkness[hour] < 10) {
                 sky_object[0] = SKY_PIC_SUN;
                 g_sky_night_picture = -1;

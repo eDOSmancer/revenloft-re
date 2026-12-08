@@ -1,6 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2res.h"
+#include "rescodes.h"                  /* FONT_SPRITE_SET (lane 5.X) */
 /* @fragment CODE2:m1eee0:2 */
 #include "codes.h"
 #include "c2amap.h"
@@ -596,7 +597,7 @@ void inventory_draw_character_sheet(int member)
     /* current scores (strength 18 with its percentile as "18/nn") */
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x1b] = 0x45;
-    gfx_remap_picture(g_text_buf, *(unsigned char **)res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)FONT_SPRITE_SET(res_get(1, 0)));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && pm->ability[ABIL_STR][AB_CUR] == 0x12 && pm->ability[ABIL_STR_PCT][AB_CUR]) sprintf(g_text_buf, "%02d/%02d", pm->ability[k][AB_CUR], pm->ability[ABIL_STR_PCT][AB_CUR] % 100);
         else sprintf(g_text_buf, "%02d", pm->ability[k][AB_CUR]);
@@ -605,7 +606,7 @@ void inventory_draw_character_sheet(int member)
     /* rolled scores: the percentile shown whenever it is not 0 */
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x45] = 0x1b;
-    gfx_remap_picture(g_text_buf, *(unsigned char **)res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)FONT_SPRITE_SET(res_get(1, 0)));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && pm->ability[ABIL_STR_PCT][AB_ROLLED]) sprintf(g_text_buf, "%02d/%02d", pm->ability[k][AB_ROLLED], pm->ability[ABIL_STR_PCT][AB_ROLLED] % 100);
         else sprintf(g_text_buf, "%02d", pm->ability[k][AB_ROLLED]);

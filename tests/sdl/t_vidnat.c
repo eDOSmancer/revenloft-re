@@ -268,6 +268,29 @@ static void one_call(void)
     compare();
 }
 
+/* lane 5.X: the clipped blits with a row count past 0xffff (no sprite of the game has one, and the random calls above
+   stay below 25 rows): the shaded one counts its rows in 16 bits - 0x10003 rows draw 3 per plane - the plain one in 32
+   (0x10003 rows, the window's end reached after 819).  Lane 5.T's surviving mutant of video.c (the shaded blit's
+   `r & 0xffff` dropped) draws 0x10003 rows there and differs from the mode-X code */
+static unsigned char big_mx[8 + 4 * 2 * 0x10010], big_nv[sizeof big_mx];
+static void big_rows(void)
+{
+    int clip[6], shaded; unsigned long u; unsigned char info[8];
+    op = "set_mode before the long blits"; mx_pf_video_set_mode(3, info); pf_video_set_mode(3, info); calls++; compare();
+    for (shaded = 1; shaded >= 0; shaded--) {
+        memset(big_mx, 0, 8);
+        *(unsigned short *)big_mx = (unsigned short)(4 * 2 * 3); *(unsigned short *)(big_mx + 4) = 3; big_mx[6] = 1; big_mx[7] = 0;
+        for (u = 8; u < sizeof big_mx; u++) big_mx[u] = (unsigned char)rnd(255);     /* no 0xff: the unkeyed blit's key */
+        memcpy(big_nv, big_mx, sizeof big_mx);
+        clip[0] = 0; clip[1] = 0; clip[2] = 0x10003; clip[3] = 0; clip[4] = 0; clip[5] = 8;
+        mx_pf_video_set_draw_page(0); pf_video_set_draw_page(0); scramble();
+        if (shaded) { op = "blit_shaded_clip, 0x10003 rows"; mx_pf_video_blit_shaded_clip(0, 4, 4, clip, big_mx, 7); pf_video_blit_shaded_clip(0, 4, 4, clip, big_nv, 7); }
+        else { op = "blit_clip, 0x10003 rows"; mx_pf_video_blit_clip(0, 4, 4, clip, big_mx); pf_video_blit_clip(0, 4, 4, clip, big_nv); }
+        calls++;
+        compare();
+    }
+}
+
 int main(void)
 {
     unsigned char info[8]; int k; unsigned long nseq = 0;
@@ -281,6 +304,7 @@ int main(void)
     calls = 0; op = "start"; compare();
     mx_pf_video_set_mode(3, info); pf_video_set_mode(3, info); compare();
     for (nseq = 0; nseq < n_calls; nseq++) one_call();
+    big_rows();
     printf("t_vidnat CODE.%d: %lu calls, %lu comparisons, %lu differences (map mask / read map scrambled before every mode-X call; %lu retrace waits)\n",
            PROG, calls, cmps, diffs, nv_waits);
     return diffs != 0;

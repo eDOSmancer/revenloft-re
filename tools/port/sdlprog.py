@@ -524,6 +524,6 @@ if __name__ == '__main__':
     if '--bits=64' in a:                         # lane 5.U: build/sdl-direct-64[-clang]
         if not NATIVE: raise SystemExit('--bits=64: the direct backend only')
         BITS64.append(1); OUT += '-64'
-    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-clang' if cc == 'clang' else ''))
+    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     sys.exit(build(cc, '-v' in a))

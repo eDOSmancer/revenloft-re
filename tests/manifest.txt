@@ -148,6 +148,7 @@ vmath     2     engine/view/x86/t_vmath.c   link=fixed_mul_trig,math_abs stubs t
 misc      2     engine/gfx/x86/t_misc.c   link=vgat.c,src/engine/gfx/x86/misc.asm stubs timeout=300
 scale     1     engine/gfx/x86/t_scale.c   link=vgat.c,src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm stubs timeout=300
 vsprite   2     engine/view/x86/t_vsprite.c   link=vgat.c,view_draw_scaled_sprite stubs init=DAT_0005c664 timeout=300
+vsprwide  2     engine/view/x86/t_vsprw.c   link=vgat.c,view_draw_scaled_sprite stubs init=DAT_0005c664 timeout=120
 # the 3D view (U4)
 view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/party/move.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,fixed_mul_trig,math_abs newlink=src/game/level/scene_ops.c stubs timeout=60
 cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,fixed_mul_trig,fix/planemask.asm newlink=src/game/level/viewmark.c stubs timeout=60
